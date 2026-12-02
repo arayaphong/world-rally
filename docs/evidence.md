@@ -19,6 +19,8 @@ e6614aa36cd89bed24987dfe447ebcea744e5c6d7fa2463d992797cc16795b8b  WorldRal/RALLY
 818d5f2e9e5af133fdb946f9a51a5510cf37b365a3d6627cd362e47566b66d49  wrf/BACK/SKY00AP1.RAW
 52b2d699a4287b15425cf2fad8307c832ee970570dc72ecf968487a9a5360df0  wrf/BACK/SKY00AP2.RAW
 dbf10aaa8602fb106915c254ee8a9e4505914e977a0cc82359079823d6bc6359  wrf/DATA/CARS.MAW
+6d834db71975db687ae83ee5a3bcc85fa1c101d8f2cd852b21bc455495c7298c  wrf/DATA/HERO0A.MAW
+98521b6ed3c4fc2d3ceae3e8c9fbe1d031a5e360f9eb5d17b7df7f6d28897ea7  wrf/DATA/HERO0B.MAW
 3bddb20155749f2ae6be0a9a8ac5e700bd4bf4e43b06a0aa2a2e16a47164ca3d  wrf/SPL/ENGLAND.MOD
 85fc7900f43a440e935a6850519eb7dfb1b6e56d1eb78e8b8afd2ac8957cf5a9  wrf/MUSIC/TRACK05.WAV
 HASHES
@@ -142,11 +144,65 @@ LC_ALL=C grep -aobF 'C:\wrf\MUSIC\TRACK00.WAV' WorldRal/ROAD.EXE
 
 ## จากภาพดัชนีสีถึง VGA
 
-**จากพิกเซลในไฟล์** `SKY00AP1.RAW` และ `SKY00AP2.RAW` มีหัวไฟล์ 32 ไบต์ ตาราง RGB 768 ไบต์ และพิกเซล 32,000 ไบต์ คำสั่งนี้อ่านความกว้าง ความสูง และจำนวนสีได้เป็น `01 40 00 64 01 00` หรือ 320 × 100 และ 256 สี เมื่อถอดภาพด้วยพาเลตในไฟล์จะเห็นปราสาทกับแนวไม้ในภาพแรก และแนวเขาในภาพที่สอง
+<a id="image-formats"></a>
+
+### จากระเบียนภาพในไฟล์เกมเป็น PNG
+
+**จากพิกเซลในไฟล์** ระเบียนที่ขึ้นต้นด้วย `mhwanh` ในตารางเก็บความกว้างและความสูงแบบ unsigned 16 บิต big-endian ที่ +8 และ +10 ของระเบียน ส่วนระเบียน HERO เก็บค่าแบบเดียวกันที่ +0 และ +2 พิกเซลใช้หนึ่งไบต์ต่อจุด จำนวน `w × h` ไบต์
+
+| ไฟล์ใต้ `wrf/` | วิธีหาต้นระเบียน | ออฟเซ็ตพิกเซลจากต้นระเบียน | พาเลต |
+| --- | --- | --- | --- |
+| `DATA/CARS.MAW` | เริ่มที่ 0 เดิน 27 ระเบียน ระเบียนถัดไปอยู่ที่ `start + 12 + w × h + 6 × h` | +12 | ตัวอย่างใช้ BLOX |
+| `DATA/HERO[0-7][AB].MAW` | เริ่มที่ 0 เดินไฟล์ละ 27 ระเบียน ระเบียนถัดไปอยู่ที่ `start + 4 + w × h` | +4 | ตัวอย่างใช้ BLOX |
+| `OBJS/OBJS00.MAW` | จำนวน 29 อยู่ที่ไบต์ 0–3 รายการออฟเซ็ตเริ่มที่ไบต์ 4 ทั้งสองใช้ 32 บิต little-endian บวกแต่ละออฟเซ็ตกับ `0x78` | +800 | RGB 768 ไบต์ตั้งแต่ +32 |
+| `TEXT/TEXT00.MAW` | จำนวนช่อง 32 อยู่ที่ไบต์ 0–3 รายการออฟเซ็ตเริ่มที่ไบต์ 4 ทั้งสองใช้ 32 บิต little-endian บวกแต่ละออฟเซ็ตกับ `0x198` ชุดนี้พบ 20 รายการก่อนตัวจบ `0xFFFFFFFF` | +72 | ตัวอย่างใช้ BLOX |
+| `BACK/BLOX00.RAW`, `BACK/SKY00AP1.RAW`, `BACK/SKY00AP2.RAW` | ภาพเดี่ยวเริ่มที่ 0 ที่ +12 เก็บจำนวนสีแบบ unsigned 16 บิต big-endian มีค่า 256 | +800 | RGB 768 ไบต์ตั้งแต่ +32 |
+
+ท้ายแต่ละเฟรมของ `CARS.MAW` มีค่า 16 บิต little-endian สามค่าต่อแถว จาก 1,325 แถวที่ตรวจ ผลรวมทั้งสามค่าเท่ากับความกว้างและช่วงพิกเซลริมซ้ายกับขวาตามค่าสองข้างเป็นศูนย์ สอดคล้องกับตารางกำกับช่วงวาด การใช้งานตารางจริงและพาเลตของภาพตัวอย่างที่ใช้ BLOX ยังต้องตรวจที่รูทีนวาด [ภาพที่ถอดจากฉากแข่ง](scenes/road/rendering.md)
+
+คำสั่งนี้ใช้ Python 3 กับ Pillow เพื่อถอดภาพแรกของแต่ละชุดและภาพฉากหลังทั้งสองเป็น PNG ดัชนีสี โดยเก็บไว้ในโฟลเดอร์ชั่วคราว
 
 ```sh
-od -An -tx1 -j 8 -N 6 wrf/BACK/SKY00AP1.RAW
+wrf_image_dir=$(mktemp -d)
+python3 - "$wrf_image_dir" <<'PY'
+from pathlib import Path
+from struct import unpack_from
+import sys
+
+from PIL import Image
+
+root = Path("wrf")
+output = Path(sys.argv[1])
+blox = (root / "BACK/BLOX00.RAW").read_bytes()
+preview_palette = blox[32:800]
+
+# File, record start, pixel offset within the record, embedded palette
+samples = (
+    ("DATA/CARS.MAW", 0, 12, False),
+    ("DATA/HERO0A.MAW", 0, 4, False),
+    ("OBJS/OBJS00.MAW", 0x78, 800, True),
+    ("TEXT/TEXT00.MAW", 0x198, 72, False),
+    ("BACK/BLOX00.RAW", 0, 800, True),
+    ("BACK/SKY00AP1.RAW", 0, 800, True),
+    ("BACK/SKY00AP2.RAW", 0, 800, True),
+)
+for name, record, offset, embedded_palette in samples:
+    data = (root / name).read_bytes()
+    size_offset = record + 8 if data[record:record + 6] == b"mhwanh" else record
+    width, height = unpack_from(">2H", data, size_offset)
+    start = record + offset
+    pixels = data[start:start + width * height]
+    colors = data[record + 32:record + 800] if embedded_palette else preview_palette
+    image = Image.frombytes("P", (width, height), pixels)
+    image.putpalette(colors)
+    image.save(output / f"{Path(name).stem}.png")
+PY
+printf '%s\n' "$wrf_image_dir"
 ```
+
+ผลที่ตรวจได้คือ `CARS.png` 130 × 38, `HERO0A.png` 61 × 22, `OBJS00.png` 80 × 55, `TEXT00.png` 64 × 224, `BLOX00.png` 640 × 512 และ `SKY00AP1.png` กับ `SKY00AP2.png` 320 × 100 ดัชนีพิกเซลใน PNG ตรงกับช่วงข้อมูลในไฟล์เกม สำหรับภาพโลโก้ใน `LOGO.DAT` ต้นระเบียนอยู่ที่ `0x0000` และ `0x4544` ขนาดอ่านแบบ little-endian และพิกเซลเริ่มที่ +772 หลังพาเลตของแต่ละภาพ [โครงสร้างภาพฉากเปิด](scenes/README.md#opening)
+
+### จากบัฟเฟอร์ภาพและพาเลตไปยัง VGA
 
 **จากคำสั่งแสดงผล** ตรวจรุ่น EXE ตาม SHA-256 ด้านบนก่อนใช้พิกัดในตาราง สำหรับ `RALLY.EXE` ตัวอย่างคำสั่งใช้ `--adjust-vma=0xfe00` เพื่อแสดงพิกัดวิเคราะห์ตามตาราง ส่วนพิกัดของ `ROAD.EXE` นับจากต้นไฟล์
 
