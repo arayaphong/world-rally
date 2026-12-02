@@ -1,0 +1,172 @@
+# หลักฐานและวิธีตรวจสถาปัตยกรรมของเกมหลังแพตช์
+
+คำสั่งในหน้านี้ใช้จากโฟลเดอร์ชุดพร้อมเล่นที่มี `run.sh`, `WorldRal/` และ `wrf/` แต่ละระเบียนบอกว่าส่วนใดยืนยันด้วย **การรัน** ส่วนใดอ่านจาก **ไบนารีหรือข้อมูลในไฟล์** และส่วนใดเป็น **ข้ออนุมาน** ใช้ชื่อไฟล์คู่กับ SHA-256 ก่อนเทียบตำแหน่งคำสั่ง [สารบัญสถาปัตยกรรม](README.md)
+
+<a id="versions"></a>
+
+## รุ่นอ้างอิงและวิธีอ่านตำแหน่ง
+
+ชุดอ้างอิงสร้างด้วย `prepare-world-rally.pyz` SHA-256 `4d58dcc4f91da4291befc806870f38a57ffe8e3001f73c504351800078aff12f` และใช้ DOSBox Staging 0.83.1 ตรวจไฟล์หลักในชุดพร้อมเล่นได้ด้วยคำสั่งนี้
+
+```sh
+sha256sum -c <<'HASHES'
+e6614aa36cd89bed24987dfe447ebcea744e5c6d7fa2463d992797cc16795b8b  WorldRal/RALLY.EXE
+3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a  WorldRal/ROAD.EXE
+1641f75281e9f35fe8b6bfe2ec3208283de2b135d00908b3ce5209097bd52327  WorldRal/ROOTS.DIR
+5da3992b8dd44da72d38b25dfb012dca00b08be02920d880ab79d98656e22ad9  WorldRal/LOGO/LOGO.DAT
+08fe2346926343d1fc311e0433633e510dde8847787a5610a0a6220582c3f140  wrf/LOGO/SPLIT.RAW
+5b666cf200dc4b2c89fc1e16f39d25059db59ea920de02aeb7a0bae9ec398857  wrf/MAP/LEVEL00.MAP
+818d5f2e9e5af133fdb946f9a51a5510cf37b365a3d6627cd362e47566b66d49  wrf/BACK/SKY00AP1.RAW
+52b2d699a4287b15425cf2fad8307c832ee970570dc72ecf968487a9a5360df0  wrf/BACK/SKY00AP2.RAW
+dbf10aaa8602fb106915c254ee8a9e4505914e977a0cc82359079823d6bc6359  wrf/DATA/CARS.MAW
+3bddb20155749f2ae6be0a9a8ac5e700bd4bf4e43b06a0aa2a2e16a47164ca3d  wrf/SPL/ENGLAND.MOD
+85fc7900f43a440e935a6850519eb7dfb1b6e56d1eb78e8b8afd2ac8957cf5a9  wrf/MUSIC/TRACK05.WAV
+HASHES
+```
+
+<details>
+<summary>ตรวจ SHA-256 ของโปรแกรมฉากและทรัพยากรอื่นที่ใช้เทียบลำดับการรัน</summary>
+
+```sh
+sha256sum -c <<'HASHES'
+6262fa138990b708cf5516a4b6679a0a4aba26414196025dbc4a049263397bcb  WorldRal/BIGI/BIGI.EXE
+022249c24093a52e9acf5ba41a6f23ec60fa81ca99ffe77d06f3123517eb32f0  WorldRal/CREDITS/CREDITS.EXE
+7025b024e38280c7ef7a44c66a5098c34e8b65b85ca62455c7ddb75b38a43a25  WorldRal/GO/BOINK.EXE
+02afe34090944bc49358f0ff0342570ed6b0c39738de940d7fa2d9f8a65e7e77  WorldRal/GO/GOV.EXE
+e69f7423bbf3c7fd56b0b49f57318ec12c67985db303c466792afd34cd9e518c  WorldRal/GO/INTRO2.EXE
+514f8130eb7bf63ee49fe9c77ada787f1989d23b5e4b9a6fe0f93beaf535175d  WorldRal/HISCORE/HISCORE.EXE
+cdabc16d200fcd9650fc507ae98296151c43de67c7b7e4d5eb08130e75137e53  WorldRal/HISCORE/HISORT.EXE
+21812675bf6ccecc6265e24d53bb0f8924b09c2713cc1c28b6390a8e4f9c5abd  WorldRal/LOGO/FADE.EXE
+1bbbe4123680306de2f30171a8ff6abffe86783fb08bd6a1a7be73169f3c7fac  WorldRal/LOGO/SPLIT.EXE
+dc9641c0929ada856063ff0be34acb9777292b53fca4f941a3c07198a13748c1  WorldRal/ROLLING.EXE
+58211dad0966c2a8c98db483a39f114a5057c591309867fb4772d0cc46cca3d8  WorldRal/SETUP/SETUP.EXE
+3b2648f67274d6ae5d551869c3db0b2a5ae24877bf7d4f56e449c4939acea52a  WorldRal/START/START.EXE
+bc11135c6fb619f2ac7a8e9ccc3eb62b0496721ba0cbf23af4400279494664f2  wrf/BIGI/INTROBCK.RAW
+e6a04d3cc870b4ea0d8c59d782393e0109a810b9cc74503604d3f98a598496c2  wrf/BIGI/TITLE.RAW
+ffe180b6f66267c674d4a48bf73dbe3cef68e24b2089ab06ea7b1c025fee8cf6  wrf/START/BG_LOGO.RAW
+6233484f25ca545cc27bd1a296d8f5996a1deb02a71d63d5d0704d928746e2d6  wrf/SPL/EXTRA.MOD
+c3b7c3985256344ef120290d79763a513576c3cce9ddea2fe546cbec2ce27b18  wrf/GO/CUPBCK.RAW
+5e1459bc2bcae972c4efe3623e6328a063e2b12814cfe2bc5334af7901779118  wrf/GO/DRVBCK.RAW
+44c944555906660a624d529c43af0bcbbd822dbd5f11db4408f4179543104878  wrf/GO/INTENGL.RAW
+ace53f6915194ef335aa5adc621d4f085976f8f31d58856b9f83e4193fbd59ab  wrf/MAP/LEVEL00.COD
+3d3da373750a63b085ceadf3f1e26a60ce9c7a2c66226b7ba1c033cebb4548da  wrf/MAP/LEVEL00.POS
+47e944e5574c71b1cd8f1d934695bea138e7a095989c8be0e914990f3ebb7d72  wrf/MAP/LEVEL00.OBJ
+61af7b7f13018a8f29890377b72fdb5bbd4a7f71a059c0375cb2e2976f823c0c  wrf/BACK/BLOX00.RAW
+ed540fc5c93b8c3ce4f7e7cb8c445a173790cf845407bc145d1ad52a248a923f  wrf/OBJS/OBJS00.MAW
+6585fd888db099e32fe6ad70ac6e16d9197832df4db6f94f836d2b2a18b6c402  wrf/TEXT/TEXT00.MAW
+d9ea3d0d8c41855cb1f7ed44b35936cd6939d28f07d62064b03acb49e324ec3c  wrf/MUSIC/TRACK03.WAV
+2700ae99935599c39ace72fb57bab369b87b51bc25f5eaf7f260760a12b1343b  wrf/MUSIC/TRACK12.WAV
+596090c661027a96e642860c2b4fe909b17d7e3bca4830959980dc26282e7c87  wrf/MUSIC/TRACK15.WAV
+b150fe04900e26e62fae90550e060bdfe2d2c38b1c14af4db8920a87b618761a  wrf/MUSIC/TRACK19.WAV
+HASHES
+```
+
+</details>
+
+| พิกัดที่ใช้ในเอกสาร | วิธีหาในรุ่นอ้างอิง |
+| --- | --- |
+| ที่อยู่คำสั่งของ `RALLY.EXE` (DOS MZ 16 บิต) | ใช้ฐานวิเคราะห์ `0x10000` และส่วนหัว MZ ยาว `0x200` ไบต์ ดังนั้นที่อยู่คำสั่งลบ `0xFE00` จะได้ตำแหน่งจากต้นไฟล์ เช่น ตารางที่ `0x104F3` อยู่ในไฟล์ที่ `0x6F3` |
+| ที่อยู่คำสั่งของ `ROAD.EXE` (LE 32 บิต) | ตัวเลขในบท ROAD เป็น **file offset ของ EXE หลังแพตช์** เปิดตำแหน่งนั้นจากต้นไฟล์ได้เลย ส่วนหัว LE อยู่ที่ `0x2CF8` และฟิลด์ LE `+0x80` ระบุจุดเริ่ม data pages ที่ `0xDE00` เช่น `0x308FF` ในไฟล์ตรงกับ offset `0x22AFF` ภายใน object แรกของรุ่นนี้ |
+| `DS:[…]`, `[ESI+…]` และ `A000:FA00` | เป็นพิกัดขณะรัน สองแบบแรกระบุตำแหน่งในเซกเมนต์ข้อมูลหรือภายในระเบียนที่รีจิสเตอร์ชี้ ส่วน `A000:FA00` คือ segment:offset ของบล็อกที่ฉากใช้ร่วมกัน |
+
+<a id="dispatch"></a>
+
+## ตัวควบคุมเกมและการส่งสถานะ
+
+**จากไบนารี** ตารางตัวจัดการที่ file offset `0x6F3` มี 16 ช่อง ช่องละสองไบต์แบบ little-endian ช่อง 0 เริ่มด้วย `87 0c` จึงเลือกตัวจัดการที่ `0x10C87` เมื่อถึงคำสั่ง `CALL BX` ที่ `0x10FFE` ตัวช่วยโหลด EXE มีไบต์ `b8 00 4b cd 21` ที่ `0x10A14` ซึ่งเรียก DOS EXEC ส่วน `b4 4d cd 21` ที่ `0x10AA2` อ่านรหัสออกของลูก
+
+```sh
+od -An -tx1 -j 1779 -N 32 WorldRal/RALLY.EXE
+objdump -D -b binary -m i8086 -M intel --adjust-vma=0xfe00 \
+  --start-address=0x108fd --stop-address=0x10940 WorldRal/RALLY.EXE
+```
+
+รูทีน `0x1091F` และ `0x108FD` คัดบล็อกไปและกลับระหว่าง `DS:0610h` กับ `A000:FA00` ขนาดรวม 219 ไบต์ (ระเบียนรถ 8 × 24 ไบต์ และส่วนควบคุม 27 ไบต์) ค่าเลือกฉากอยู่ที่ `+0x0B` จากต้นส่วนควบคุม หรือ `+0xCB` จากต้นบล็อก ในตัวจัดการของ ROAD ที่ `0x10CAB` มี `3c 06 75 04 90 90 b0 0b` ซึ่งเปรียบเทียบสถานะกับ 6 แล้วเปลี่ยนเป็นขั้น 11 เมื่อเท่ากัน จึงเข้าขั้นจัดอันดับก่อน GOV [วิธีเลือกฉากและอ่านผล](architecture/game-runtime.md#dispatch)
+
+<a id="scenes"></a>
+
+## โปรแกรมฉากตั้งแต่เปิดเกมถึง Scotland
+
+**จากการรัน** สรุปลำดับเปิดไฟล์สำเร็จด้านล่างโดยรวมการเปิด EXE ชื่อเดิมที่ติดกันไว้ในแถวเดียว แต่ละแถวมีทรัพยากรที่พบระหว่างเปิด EXE นั้นกับ EXE ถัดไป
+
+| ลำดับ EXE | ตัวอย่างไฟล์ที่เปิด |
+| --- | --- |
+| RALLY → SETUP | `WorldRal/ROOTS.DIR` และ `WorldRal/SETUP/SETUP.CFG` ตามลำดับ |
+| FADE → SPLIT → BIGI | FADE เปิด `LOGO/LOGO.DAT` สองครั้ง ต่อมา SPLIT เปิด `wrf/LOGO/SPLIT.RAW` และ BIGI เปิด `wrf/BIGI/TITLE.RAW` กับ `wrf/MUSIC/TRACK19.WAV` |
+| START → INTRO2 → BOINK | START เปิด `BG_LOGO.RAW` ส่วน INTRO2 เปิดภาพถ้วยและ `TRACK12.WAV` จากนั้น BOINK เปิดชุดภาพรถและ `TRACK15.WAV` |
+| ROAD | เปิดกลุ่มไฟล์สนาม `LEVEL00` ตามด้วยทรัพยากรภาพ เสียงรถ และ `TRACK05.WAV` |
+
+ตรวจลำดับบน Linux ด้วย `strace` จากโฟลเดอร์ชุดพร้อมเล่น เปิดเกม เลือกแข่งที่ Scotland แล้วออกจากเกมตามปกติเพื่อกลับมาดูผล
+
+```sh
+wrf_trace=$(mktemp)
+strace -f -qq -e trace=openat -o "$wrf_trace" ./run.sh
+grep -Ei '"\.\./(WorldRal|wrf)/.*\.(EXE|DAT|RAW|MAP|MOD|WAV)".*= [0-9]+' "$wrf_trace"
+```
+
+**จากไฟล์และข้ออนุมาน** การถอด `LOGO.DAT` ระบุภาพ MicroProse และ Team17 ที่ต้นระเบียน `0x0000` และ `0x4544` ได้ ส่วนบทบาทของ INTRO2 และ BOINK อนุมานจากภาพที่เปิดและตำแหน่งก่อน ROAD การสังเกตครั้งนี้ครอบคลุมการเข้าแข่ง สำหรับการคืนผลหลังเส้นชัยให้ดูเงื่อนไขในไบนารี [โปรแกรมฉาก](scenes/README.md) · [คำสั่งคืนผล](#road)
+
+<a id="road"></a>
+
+## ลูปของ ROAD รถหนึ่งคัน และผลของทั้งสนาม
+
+**จากไบนารีหลังแพตช์** เปิดตัวอย่างจากต้นคำสั่งด้วย GNU objdump โดยอ่านเป็น x86 32 บิต
+
+```sh
+objdump -D -b binary -m i386 -M intel --start-address=0x7247a --stop-address=0x724f5 WorldRal/ROAD.EXE
+```
+
+| สิ่งที่ตรวจ | ตำแหน่งและความหมาย |
+| --- | --- |
+| รับสนาม | ที่ `0x67208` เปรียบเทียบเครื่องหมาย `0x12345678` ในส่วนควบคุม ถ้าตรงจะอ่าน `[ESI+0x07]` แล้วเก็บใน `DS:[0x593DA]` ส่วน `0x67F12` นำไปเลือกชุดทรัพยากร |
+| ลำดับงาน | `0x308FA` เรียกตัวรอเวลา แล้ว `0x308FF` เรียกส่วนเติมเพลงที่พาเข้าสู่ `0x7244C` เมื่อเข้าเงื่อนไข จุดเรียกงานจอ `0x72483` อยู่ก่อนจุดวนรถ `0x72496` และจุดตรวจจบ `0x724E6` |
+| จากปุ่มถึงอันดับ | `0x5DED8` วนรถ 8 คัน โดยเลื่อนระเบียนครั้งละ `0x148` ไบต์ การอ่านปุ่มที่ `0x5DF19` กับทางเรียก `0x69D1F` แยกตามบิตใน `[ESI+0xCC]` เมื่อระยะครบรอบ `0x5F8F9` เพิ่มตัวนับรอบ ส่วน `0x5F9C3` เขียนอันดับของรถหนึ่งคัน |
+| คืนผล | `0x32672–0x32681` คัดเวลารวมและเวลารอบดีที่สุดไปช่อง `+0x10` และ `+0x14` ของระเบียนผล แล้ว `0x326A9` เขียน `c7 47 0b 06 00 00 00` (ค่า 6) ส่วนทางออกกลางคันที่ `0x324D3` เขียน `c7 47 0b 01 00 00 00` (ค่า 1) |
+
+ตัวตรวจจบทั้งสนามที่ `0x67D84` พิจารณาอันดับของรถหลายคันและสถานะผู้เล่น ก่อนที่ทางปิดฉากจะส่งผลให้ RALLY การตีความ `0x69D1F` ว่าเป็นทางควบคุมคู่แข่งมาจากแขนงที่แยกออกจากการอ่านปุ่ม [วงจรการแข่งขัน](scenes/road/README.md) · [การจำลองรถและเวลา](scenes/road/simulation.md)
+
+<a id="resources"></a>
+
+## รากไฟล์ แผนที่ ภาพ และชื่อเพลง
+
+**จากไฟล์และการรัน** `WorldRal/ROOTS.DIR` มี 22 ไบต์ เป็น `C:\WorldRal` กับ `C:\wrf\` ลงท้ายแต่ละบรรทัดด้วย CRLF ใน Scotland พบชุด `MAP/LEVEL00.MAP`, `.COD`, `.POS`, `.OBJ` แล้วจึงพบ `BACK/SKY00AP1.RAW`, `BACK/SKY00AP2.RAW`, `DATA/CARS.MAW`, `SPL/ENGLAND.MOD` และ `MUSIC/TRACK05.WAV` ตามลำดับที่คัดมา
+
+```sh
+od -An -tx1 -v WorldRal/ROOTS.DIR
+LC_ALL=C grep -aobF 'C:\wrf\MUSIC\TRACK00.WAV' WorldRal/ROAD.EXE
+```
+
+คำสั่งที่สองพบชื่อเต็มที่ตำแหน่ง 685680 (`0xA7670`) กลไกเลือกเพลงมีสองขั้น ที่ `0x680D8` เกมอ่านค่าสนามเพื่อเลือกเลขเพลงจากตาราง จากนั้นตัวเล่นแทนตัวเลขสองหลักในชื่อแม่แบบนี้แล้วขอให้ DOS เปิดไฟล์ การเปลี่ยนรากทรัพยากรใน `ROOTS.DIR` จึงย้ายไฟล์ภาพได้ตามเส้นทางที่ฉากใช้ แต่เพลงยังอ้างพาธที่ฝังไว้ [การโหลดทรัพยากร](subsystems/resource-loading.md)
+
+<a id="graphics"></a>
+
+## จากภาพดัชนีสีถึง VGA
+
+**จากพิกเซลในไฟล์** `SKY00AP1.RAW` และ `SKY00AP2.RAW` มีหัวไฟล์ 32 ไบต์ ตาราง RGB 768 ไบต์ และพิกเซล 32,000 ไบต์ คำสั่งนี้อ่านความกว้าง ความสูง และจำนวนสีได้เป็น `01 40 00 64 01 00` หรือ 320 × 100 และ 256 สี เมื่อถอดภาพด้วยพาเลตในไฟล์จะเห็นปราสาทกับแนวไม้ในภาพแรก และแนวเขาในภาพที่สอง
+
+```sh
+od -An -tx1 -j 8 -N 6 wrf/BACK/SKY00AP1.RAW
+objdump -D -b binary -m i386 -M intel --start-address=0x57644 --stop-address=0x57679 WorldRal/ROAD.EXE
+```
+
+**จากคำสั่งแสดงผล** แขนงนี้ตั้งปลายทางที่หน่วยความจำ VGA บวกหนึ่งแถว (320 ไบต์) `0x57670: f3 a5` คัดข้อมูลจากบัฟเฟอร์ แล้ว `0x57676: f3 ab` เติมส่วนที่เหลือด้วยดัชนีสี 0 ทั้งคู่เขียนรวม `0x3DE0 × 4 = 63,360` ไบต์ หรือ 198 แถว การตั้งพาเลตที่ `0x6733D` ส่งดัชนีเริ่มต้น 0 ไปยังพอร์ต `0x3C8` และลูปที่ `0x67348` ส่ง RGB 768 ไบต์ไปพอร์ต `0x3C9` หลักฐานยืนยันการวาดบนซีพียูและการส่งภาพขึ้น VGA โดยตรง ชื่อไลบรารีที่อาจลิงก์เข้าตัว EXE และรูทีนที่วาดแต่ละชั้นยังเป็นข้อเปิด [การสร้างภาพของสนาม](scenes/road/rendering.md)
+
+<a id="sound"></a>
+
+## จาก WAV และตัวอย่าง Engine ถึงเสียงที่วัดได้
+
+**จากไฟล์และไบนารี** `TRACK05.WAV` เป็น PCM สเตอริโอ 16 บิต 44,100 Hz มี 13,719,216 เฟรม ส่วน `ENGLAND.MOD` มีลายเซ็น `M.K.` ที่ไบต์ 1080 ชื่อตัวอย่างลำดับที่สองเริ่มที่ไบต์ 50 เป็น `Engine` ในไฟล์รุ่นนี้ข้อมูลเสียงตัวอย่างดังกล่าวเริ่มที่ไบต์ 15,022 ยาว 12,394 ไบต์ ที่ `0x96CB8` รูทีน IRQ เรียกตัวเชื่อม `0xA6A75` ซึ่งเรียกมิกเซอร์เอฟเฟกต์ที่ `0x97A08` ก่อนเรียกตัวผสมเพลงที่ `0xA7177` ด้วยตัวชี้บัฟเฟอร์ DMA เดียวกัน
+
+```sh
+od -An -tc -j 50 -N 22 wrf/SPL/ENGLAND.MOD
+objdump -D -b binary -m i386 -M intel --start-address=0xa6a75 --stop-address=0xa6ab4 WorldRal/ROAD.EXE
+```
+
+**จากการวัดเสียง** ตั้งต้นเวลาที่ตรวจพบการเปิด `TRACK05.WAV` ใน Scotland จับเสียงออกของ DOSBox เป็นสเตอริโอ 48 kHz เปรียบเทียบสัญญาณโมโนที่ลดอัตราเป็น 3 kHz กับเพลงอ้างอิง แล้วเทียบส่วนที่เหลือหลังหักเพลงกับตัวอย่าง `Engine` ที่ปรับอัตราการเล่น
+
+| เงื่อนไข | สิ่งที่วัดได้ |
+| --- | --- |
+| เพลงและเอฟเฟกต์ทำงานระหว่างขับ | ในเสียง 21 วินาทีพบ 27 หน้าต่างที่ตรงกับแนวเวลาของเพลง กินระยะ 15 วินาที ที่เวลา 7.0607 วินาทีพบทั้งสองแหล่งในหน้าต่างเดียวกันยาว 73.33 มิลลิวินาที ค่าสหสัมพันธ์แบบปรับมาตรฐาน (NCC) ของเสียงเครื่องยนต์หลังหักส่วนเพลงเท่ากับ 0.9651 |
+| ใช้สำเนาเกมแล้วแทนเฉพาะข้อมูลเสียงใน TRACK05 ด้วยความเงียบ | เครื่องตรวจหาแนวเวลาเพลงไม่พบ แต่ยังจับคู่เครื่องยนต์กับตัวอย่างเดิมได้ NCC 0.9825 |
+
+หากต้องการจับเสียงใหม่ในชุด Linux ที่ระบุรุ่นไว้ ใช้ `SDL_AUDIODRIVER=disk SDL_DISKAUDIOFILE="$PWD/scotland.f32le" ./run.sh` ในสำเนาชุดเกม เลือกขับที่ Scotland แล้วออก ไฟล์ที่เขียนเป็นเสียงดิบ float32 little-endian สเตอริโอ 48 kHz เวลาเริ่มเพลงขึ้นกับจังหวะเข้าเมนูของรอบนั้น จึงควรจับเวลาเปิด WAV ควบคู่กัน ผลวัดในตารางใช้สำหรับช่วงขับของสนามนี้ [ระบบเสียงและมิกเซอร์ของเกม](subsystems/sound.md)
