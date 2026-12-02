@@ -31,6 +31,8 @@ flowchart TD
 2. [โปรแกรมฉากและลำดับการเล่น](scenes/README.md)
    - [ตั้งค่า โลโก้ และฉากเปิด](scenes/README.md#opening)
    - [จากเมนูถึงสนาม Scotland](scenes/README.md#race-entry)
+     - [ภายในฉากแข่งขัน · การโหลดสนาม ลูปหลัก และการคืนผล](scenes/road/README.md)
+     - [การจำลองรถ · จังหวะเวลา การควบคุม รอบสนาม และเส้นชัย](scenes/road/simulation.md)
    - [การคืนผลและตัวเลือกหลังแข่ง](scenes/README.md#after-race)
 
 เส้นทางเปิดเกมและเข้า Scotland ในบทเหล่านี้ตรวจได้จากลำดับไฟล์ที่เกมหลังแพตช์เปิดจริง ส่วนเส้นทางจบการแข่งขันไปยัง `HISORT.EXE` และ `GOV.EXE` อ่านจากเงื่อนไขในไบนารี ไฟล์ `WorldRal/ROAD.EXE` ที่ใช้ยืนยันรุ่นมี SHA-256 `3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a`
