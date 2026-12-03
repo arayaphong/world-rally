@@ -11,6 +11,7 @@
 ```sh
 sha256sum -c <<'HASHES'
 e6614aa36cd89bed24987dfe447ebcea744e5c6d7fa2463d992797cc16795b8b  WorldRal/RALLY.EXE
+58211dad0966c2a8c98db483a39f114a5057c591309867fb4772d0cc46cca3d8  WorldRal/SETUP/SETUP.EXE
 3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a  WorldRal/ROAD.EXE
 1641f75281e9f35fe8b6bfe2ec3208283de2b135d00908b3ce5209097bd52327  WorldRal/ROOTS.DIR
 5da3992b8dd44da72d38b25dfb012dca00b08be02920d880ab79d98656e22ad9  WorldRal/LOGO/LOGO.DAT
@@ -68,6 +69,7 @@ HASHES
 | พิกัดที่ใช้ในเอกสาร | วิธีหาในรุ่นอ้างอิง |
 | --- | --- |
 | ที่อยู่คำสั่งของ `RALLY.EXE` (DOS MZ 16 บิต) | ใช้ฐานวิเคราะห์ `0x10000` และส่วนหัว MZ ยาว `0x200` ไบต์ ดังนั้นที่อยู่คำสั่งลบ `0xFE00` จะได้ตำแหน่งจากต้นไฟล์ เช่น ตารางที่ `0x104F3` อยู่ในไฟล์ที่ `0x6F3` |
+| ที่อยู่คำสั่งของ `SETUP.EXE` | ส่วน MZ มีหัวขนาด `0x40` จุดเข้า `0000:005E` ที่นับจาก load segment จึงตรงกับ file offset `0x9E` หัว LE อยู่ที่ `0x2728` และหน้าแรกของ object 1 อยู่ที่ `0x8C00` ใช้ file offset หาตำแหน่งใน EXE และใช้ object-relative offset เมื่ออธิบายปลายทางหลังโหลด |
 | ที่อยู่คำสั่งของ `ROAD.EXE` (LE 32 บิต) | ตัวเลขในบท ROAD เป็น **file offset ของ EXE หลังแพตช์** เปิดตำแหน่งนั้นจากต้นไฟล์ได้เลย ส่วนหัว LE อยู่ที่ `0x2CF8` และฟิลด์ LE `+0x80` ระบุจุดเริ่ม data pages ที่ `0xDE00` เช่น `0x308FF` ในไฟล์ตรงกับ offset `0x22AFF` ภายใน object แรกของรุ่นนี้ |
 | `DS:[…]`, `[ESI+…]` และ `A000:FA00` | เป็นพิกัดขณะรัน สองแบบแรกระบุตำแหน่งในเซกเมนต์ข้อมูลหรือภายในระเบียนที่รีจิสเตอร์ชี้ ส่วน `A000:FA00` คือ segment:offset ของบล็อกที่ฉากใช้ร่วมกัน |
 
@@ -84,6 +86,17 @@ objdump -D -b binary -m i8086 -M intel --adjust-vma=0xfe00 \
 ```
 
 รูทีน `0x1091F` และ `0x108FD` คัดบล็อกไปและกลับระหว่าง `DS:0610h` กับ `A000:FA00` ขนาดรวม 219 ไบต์ (ระเบียนรถ 8 × 24 ไบต์ และส่วนควบคุม 27 ไบต์) ค่าเลือกฉากอยู่ที่ `+0x0B` จากต้นส่วนควบคุม หรือ `+0xCB` จากต้นบล็อก ในตัวจัดการของ ROAD ที่ `0x10CAB` มี `3c 06 75 04 90 90 b0 0b` ซึ่งเปรียบเทียบสถานะกับ 6 แล้วเปลี่ยนเป็นขั้น 11 เมื่อเท่ากัน จึงเข้าขั้นจัดอันดับก่อน GOV [วิธีเลือกฉากและอ่านผล](architecture/game-runtime.md#dispatch)
+
+**จากไบนารี** คำขอปรับหน่วยความจำก่อนเลือกฉากแรกอยู่ที่ `0x10FB3` และชุดคำสั่งที่ `0x10FB6` ใช้ `CMP BX,6400h` ตามด้วย `JA` ตัวจัดการขั้น 2 เรียกคัดบล็อกกลับหลัง EXEC แล้วเทียบ dword ที่ `DS:06DBh` กับ `1` ที่ `0x10BFB` ทางที่เท่ากันล้าง dword เป็น `0` และเขียน `0Ah` ลงในหมายเลขขั้นที่ `DS:04F1h` ณ `0x10C1C` ทางที่ต่างกันเขียน `1` ลงทั้ง dword และหมายเลขขั้น
+
+```sh
+objdump -D -b binary -m i8086 -M intel --adjust-vma=0xfe00 \
+  --start-address=0x10bdf --stop-address=0x10c24 WorldRal/RALLY.EXE
+objdump -D -b binary -m i8086 -M intel --adjust-vma=0xfe00 \
+  --start-address=0x10fa3 --stop-address=0x11014 WorldRal/RALLY.EXE
+```
+
+**จากการรันถึงคำขอ FADE** เมื่อ SETUP ส่ง `AX=4C00h` RALLY กลับมาที่ `1000:0A19h` หลังคำสั่ง EXEC แล้วคัดบล็อกกลับครบ 219 ไบต์ โดย dword ที่ `+0xCB` เป็น `1` หลังตัวจัดการเลือกขั้น 10 ลูปอ่านรหัสออกผ่าน `AH=4Dh` และได้ `AL=0` คำขอ DOS EXEC ถัดไปอยู่ที่ `1000:0A17h` ด้วย `AX=4B00h` และพาธ `C:\WorldRal\logo\fade.exe` จุดสิ้นสุดของการตรวจครั้งนี้คือคำขอ EXEC ก่อนโหลด FADE [การส่งสถานะหลัง SETUP](architecture/game-runtime.md#shared-state)
 
 <a id="scenes"></a>
 
@@ -107,6 +120,38 @@ grep -Ei '"\.\./(WorldRal|wrf)/.*\.(EXE|DAT|RAW|MAP|MOD|WAV)".*= [0-9]+' "$wrf_t
 ```
 
 **จากไฟล์และข้ออนุมาน** การถอด `LOGO.DAT` ระบุภาพ MicroProse และ Team17 ที่ต้นระเบียน `0x0000` และ `0x4544` ได้ ส่วนบทบาทของ INTRO2 และ BOINK อนุมานจากภาพที่เปิดและตำแหน่งก่อน ROAD การสังเกตครั้งนี้ครอบคลุมการเข้าแข่ง สำหรับการคืนผลหลังเส้นชัยให้ดูเงื่อนไขในไบนารี [โปรแกรมฉาก](scenes/README.md) · [คำสั่งคืนผล](#road)
+
+<a id="setup"></a>
+
+### การเริ่มต้นและไฟล์ตั้งค่าของ SETUP.EXE
+
+| หลักฐาน | พฤติกรรมที่ยืนยัน |
+| --- | --- |
+| **จากไบนารีและการรัน** หัว LE ที่ `0x2728` และไบต์ `E9 EF 87 02 00` ที่ file offset `0x18B70` | PMODE/W โหลดส่วน LE แล้วส่งการควบคุมให้โค้ด 32 บิตที่ object 1 + `FF70h` คำสั่งแรกบวก displacement `287EFh` เข้ากับ offset หลังคำสั่ง `FF75h` ได้ object 1 + `38764h` |
+| **จากไบนารี** file offsets `0x18F60`, `0x18FB8–0x18FD6` และ `0x3BC72` | SETUP ตั้ง PIT ผ่านพอร์ต `43h` รอให้บิต 3 ของสถานะ VGA ที่พอร์ต `3DAh` เปลี่ยนแล้วอ่าน PIT ที่ `40h` รูทีน IRQ0 เพิ่มตัวนับที่ `DS:[2416Eh]` |
+| **จากการรัน** หมายเลขบริการใน `AH` ของ DOS `INT 21h` กับไฟล์อ้างอิง 68 ไบต์ | `3Dh → 3Eh` เปิดแล้วปิดครั้งแรก จากนั้น `3Dh → 3Fh → 3Eh` เปิด อ่าน 68 ไบต์ และปิด แล้ว `3Ch → 40h → 3Eh` เปิดแบบล้าง เขียน 68 ไบต์ และปิดสำเร็จ |
+| **จากโฮสต์และการเปรียบเทียบไฟล์** `IN_MODIFY` ตามด้วย `IN_CLOSE_WRITE` | สำเนาของ CFG ถูกเขียนและปิดจริง เนื้อหาก่อนและหลังมี SHA-256 `c69968bd80fbafe2fd17275c8ef5a869d4639d96927e79727c3ef154f056995c` เมื่อเติมข้อมูลท้ายสำเนา 288 ไบต์แล้วทดสอบซ้ำ ไฟล์ถูกล้างและกลับมาเหลือ 68 ไบต์ |
+| **จากไบนารีและการรัน** file offset `0x18E4F` | SETUP เรียก `INT 21h` ด้วย `AX=4C00h` เพื่อจบโปรแกรม แล้ว RALLY อ่านรหัสออกได้ `0` [ผลต่อการเลือกฉาก](#dispatch) |
+
+อ่านฟิลด์จุดเข้าในหัว LE และตรวจคำสั่งของ SETUP จากชุดพร้อมเล่นด้วยคำสั่งเหล่านี้
+
+```sh
+setup_exe=WorldRal/SETUP/SETUP.EXE
+od -An -tx1 -j 0x2728 -N 2 "$setup_exe"
+od -An -tx4 -j 0x2740 -N 8 "$setup_exe"
+objdump -D -b binary -m i386 -M intel --start-address=0x18b70 --stop-address=0x18b75 "$setup_exe"
+objdump -D -b binary -m i386 -M intel --start-address=0x18f5e --stop-address=0x18fdb "$setup_exe"
+objdump -D -b binary -m i386 -M intel --start-address=0x3bc72 --stop-address=0x3bc79 "$setup_exe"
+objdump -D -b binary -m i386 -M intel --start-address=0x18e4d --stop-address=0x18e51 "$setup_exe"
+```
+
+ใน checkout ที่มีตัวรันสำหรับตรวจ ให้ใช้คำสั่งชุดนี้เพื่อทำซ้ำการตรวจไฟล์ตั้งค่าและการส่งต่อกลับ RALLY สคริปต์เตรียมสำเนาชั่วคราวก่อนรัน และรายงานจำนวนไบต์ที่อ่านและเขียนกับคำขอเปิด FADE
+
+```sh
+./scripts/build_runner.sh
+python3 scripts/verify_runner.py --step 1.8
+python3 scripts/verify_runner.py --step 1.9
+```
 
 <a id="road"></a>
 
