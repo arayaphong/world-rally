@@ -153,6 +153,19 @@ python3 scripts/verify_runner.py --step 1.8
 python3 scripts/verify_runner.py --step 1.9
 ```
 
+<a id="fade"></a>
+
+### ตัวคลาย LZEXE ที่ฝังใน FADE.EXE
+
+**จากไบนารี** `WorldRal/LOGO/FADE.EXE` รุ่นใน [รายการ SHA-256](#versions) มีเครื่องหมาย `LZ91` ที่ file offset `0x1C` หัว MZ ยาว `0x20` ไบต์และระบุจุดเข้า `0406:000Eh` สัมพัทธ์กับ load segment ซึ่งชี้ไปยังโค้ดในไฟล์ที่ `0x408E` ภายใน stub พบ `STD` และ `REP MOVSB` ที่ `0x40A3–0x40A4` และทางส่งการควบคุมด้วย far jump ผ่าน `CS:[BX]` ที่ `0x41D5` ตรงกับรูปแบบของ LZEXE ที่นำตัวคลายไปเก็บใน EXE เพื่อเรียกใช้ทันทีหลังโหลด [คำอธิบายรูปแบบจาก Fabrice Bellard](https://bellard.org/lzexe/)
+
+```sh
+fade_exe=WorldRal/LOGO/FADE.EXE
+od -An -tc -j 0x1c -N 4 "$fade_exe"
+objdump -D -b binary -m i8086 -M intel --start-address=0x408e --stop-address=0x40ac "$fade_exe"
+objdump -D -b binary -m i8086 -M intel --start-address=0x41b6 --stop-address=0x41d8 "$fade_exe"
+```
+
 <a id="road"></a>
 
 ## ลูปของ ROAD รถหนึ่งคัน และผลของทั้งสนาม
