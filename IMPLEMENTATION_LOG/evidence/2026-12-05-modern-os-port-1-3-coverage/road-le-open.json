@@ -1,0 +1,29 @@
+{
+  "target": "WorldRal/ROAD.EXE",
+  "sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+  "request": {
+    "tool": "open_binary",
+    "provider_id": "ghidra"
+  },
+  "response": {
+    "error": {
+      "code": "target_unavailable",
+      "category": "unsupported_target",
+      "message": "Cannot open artifact: unsupported LE executable in MZ image.",
+      "retryable": false,
+      "remediation": {
+        "action": "Review the reported file-format reason and select a supported, well-formed target."
+      },
+      "details": {
+        "path": "/home/arme/Projects/world-rally/WorldRal/ROAD.EXE",
+        "reason": "unsupported LE executable in MZ image",
+        "constraint": "file_format_rejected",
+        "selection_at_failure": {
+          "kind": "none"
+        },
+        "target_at_open_completion": null,
+        "provider_id_at_open_completion": null
+      }
+    }
+  }
+}
