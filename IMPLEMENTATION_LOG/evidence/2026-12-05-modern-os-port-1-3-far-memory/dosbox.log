@@ -1,0 +1,84 @@
+date       time         |
+2026-12-05 02:57:08.838 | arguments: /home/arme/Projects/world-rally/runtime/dosbox-staging-linux-x86_64-0.83.1-8888e/dosbox --noprimaryconf --nolocalconf --set cpu_cycles=max -c mount\ c\ . -c c: -c call\ run.bat -c exit
+2026-12-05 02:57:08.838 | Current dir: /tmp/wrf-far-memory-fdm1aljj
+2026-12-05 02:57:08.838 | stderr verbosity: 0
+2026-12-05 02:57:08.838 | -----------------------------------
+2026-12-05 02:57:08.838 | dosbox-staging version 0.83.1 (8888e)
+2026-12-05 02:57:08.838 | ---
+2026-12-05 02:57:08.838 | Loguru version 2.1.0 initialised
+2026-12-05 02:57:08.840 | LOCALE: Using internal English language messages
+2026-12-05 02:57:08.843 | SDL: Version 2.32.10 initialised
+2026-12-05 02:57:08.843 | SDL: offscreen video initialised
+2026-12-05 02:57:08.843 | VIDEO: Using the DOS video modes' refresh rate
+2026-12-05 02:57:08.843 | DOS: Setting hard disk disk speed to maximum
+2026-12-05 02:57:08.843 | DOS: Setting floppy disk speed to maximum
+2026-12-05 02:57:08.858 | MEMORY: Using 4096 DOS memory pages (16 MB) at address: 0x7f1abdbac010
+2026-12-05 02:57:08.858 | CPU: Invalid 'cpu_cycles_protected' setting: '60000'; fixed values are not allowed if 'cpu_cycles' is 'max', using 'auto'
+2026-12-05 02:57:08.858 | CPU: Switched to max cycles. Try setting a fixed cycles value if you're getting audio drop-outs or the programs runs too fast.
+2026-12-05 02:57:08.858 | VIDEO: Initialised S3 Trio64 VESA 2.0 compatible with 4 MB of FP DRAM supporting 89 modes
+2026-12-05 02:57:08.868 | VOODOO: Initialized with 4 MB of RAM, 16 threads, and bilinear filtering
+2026-12-05 02:57:08.869 | CAPTURE: Image capturer started
+2026-12-05 02:57:08.869 | SDL: dummy audio initialised
+2026-12-05 02:57:08.869 | MIXER: Initialised stereo 48000 Hz audio with 512 sample frame buffer
+2026-12-05 02:57:08.869 | MIXER: Reverb disabled
+2026-12-05 02:57:08.869 | MIXER: Master compressor enabled
+2026-12-05 02:57:08.869 | MPU-401: Running in intelligent mode on ports 330h and 331h
+ALSA lib ../.././../src/v1.2.15.3-f23c25925a.clean/src/seq/seq_hw.c:540:(snd_seq_hw_open) [error.sequencer] open /dev/snd/seq failed: No such file or directory
+2026-12-05 02:57:08.871 | MIDI:ALSA: Can't open MIDI sequencer
+ALSA lib ../.././../src/v1.2.15.3-f23c25925a.clean/src/seq/seq_hw.c:540:(snd_seq_hw_open) [error.sequencer] open /dev/snd/seq failed: No such file or directory
+2026-12-05 02:57:08.871 | MIDI:ALSA: Can't open MIDI sequencer
+2026-12-05 02:57:08.871 | MIDI:ALSA: No available MIDI devices found
+2026-12-05 02:57:08.871 | MIDI: Error opening MIDI device 'port'; using 'none' (disabling MIDI output)
+2026-12-05 02:57:08.872 | OPL: Operating at 49716 Hz and downsampling to the output rate
+2026-12-05 02:57:08.872 | OPL: Noise gate enabled
+2026-12-05 02:57:08.872 | OPL: Running OPL3 on ports 220h and 388h
+2026-12-05 02:57:08.872 | OPL: Sound Blaster 16 OPL output filter enabled
+2026-12-05 02:57:08.872 | DMA: Initialised primary controller
+2026-12-05 02:57:08.872 | DMA: Initialised secondary controller
+2026-12-05 02:57:08.872 | SB: Operating at 22050 Hz and upsampling to the output rate
+2026-12-05 02:57:08.872 | SB16: Modern DAC output filter enabled
+2026-12-05 02:57:08.872 | SB16: Setting 'BLASTER' environment variable to 'A220 I7 D1 H5 T6'
+2026-12-05 02:57:08.872 | SB16: Running on port 220h, IRQ 7, DMA 1, and high DMA 5
+2026-12-05 02:57:08.874 | PCSPEAKER: Operating at 32000 Hz and upsampling to the output rate
+2026-12-05 02:57:08.874 | PCSPEAKER: Initialised impulse model
+2026-12-05 02:57:08.874 | PCSPEAKER: High-pass filter enabled (18 dB/oct at 120 Hz)
+2026-12-05 02:57:08.874 | PCSPEAKER: Low-pass filter enabled (18 dB/oct at 4300 Hz)
+2026-12-05 02:57:08.874 | SHELL: Unable to update history file: '/home/arme/.config/dosbox/shell_history.txt'
+2026-12-05 02:57:08.875 | XMS: Initialised
+2026-12-05 02:57:08.875 | EMS: Initialised
+2026-12-05 02:57:08.875 | DOS: File locking set to auto
+2026-12-05 02:57:08.880 | LOCALE: Loading historic locale for country 1 - 'United States'
+2026-12-05 02:57:08.880 | LOCALE: Loaded keyboard layout 'us' - 'US (standard, QWERTY/national)'
+2026-12-05 02:57:08.881 | CONFIG: Loaded auto-mounted drive config file '/home/arme/Projects/world-rally/runtime/dosbox-staging-linux-x86_64-0.83.1-8888e/resources/drives/y.conf'
+2026-12-05 02:57:08.881 | DISPLAY: Using 758x569 window size in windowed mode on display-0
+2026-12-05 02:57:09.080 | OPENGL: Version: 4.6, GLSL version: 4.60, vendor: Mesa
+2026-12-05 02:57:09.080 | RENDER: Using adaptive CRT shader based on the graphics standard of the video mode
+2026-12-05 02:57:09.080 | RENDER: Auto-switched to shader 'crt/crt-hyllian:hercules'
+2026-12-05 02:57:09.100 | VGA: Double scanning VGA video modes enabled
+2026-12-05 02:57:09.100 | VGA: Pixel doubling enabled
+2026-12-05 02:57:09.100 | MOUSE: Will be captured after the first left or right button click
+2026-12-05 02:57:09.100 | MOUSE: Middle button will capture/release the mouse (clicks not sent to the game/program)
+2026-12-05 02:57:09.100 | RENDER: Deinterlacing disabled
+2026-12-05 02:57:09.100 | RENDER: Dedithering disabled
+2026-12-05 02:57:09.102 | MAPPER: No joysticks found
+2026-12-05 02:57:09.102 | MAPPER: Loaded default key bindings
+2026-12-05 02:57:09.103 | SHELL: Unable to update history file: '/home/arme/.config/dosbox/shell_history.txt'
+2026-12-05 02:57:09.104 | RENDER: Auto-switched to P22 CRT color profile
+2026-12-05 02:57:09.104 | RENDER: Auto-switched to 7800K colour temperature
+2026-12-05 02:57:09.104 | RENDER: Auto-switched to shader 'interpolation/sharp'
+2026-12-05 02:57:09.105 | VGA: Forcing single scanning of double-scanned VGA video modes
+2026-12-05 02:57:09.105 | VGA: Forcing no pixel doubling
+2026-12-05 02:57:09.118 | DISPLAY: VGA 720x400 16-colour text mode 03h at 70.087 Hz, scaled to 758x569 pixels with 1:1.35 (20:27) pixel aspect ratio
+2026-12-05 02:57:09.118 | DISPLAY: Presenting at DOS rate without vsync
+2026-12-05 02:57:09.119 | MOUSE (DOS): Built-in driver is simulating a 2 buttons model
+2026-12-05 02:57:13.508 | SHELL: Unable to update history file: '/home/arme/.config/dosbox/shell_history.txt'
+2026-12-05 02:57:13.508 | EMS: Shutting down
+2026-12-05 02:57:13.508 | XMS: Shutting down
+2026-12-05 02:57:13.508 | PCSPEAKER: Shutting down impulse model
+2026-12-05 02:57:13.508 | OPL: Shutting down OPL3
+2026-12-05 02:57:13.508 | SB16: Shutting down
+2026-12-05 02:57:13.508 | MPU-401: Shutting down
+2026-12-05 02:57:13.536 | CAPTURE: Image capturer shutting down
+2026-12-05 02:57:13.536 | DMA: Shutting down primary controller
+2026-12-05 02:57:13.536 | DMA: Shutting down secondary controller
+2026-12-05 02:57:13.575 | atexit
