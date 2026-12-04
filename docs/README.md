@@ -6,7 +6,7 @@
 
 ```mermaid
 flowchart TD
-    launch["run.sh → DOSBox Staging"] --> rally["RALLY.EXE · เลือกฉาก"]
+    launch["run.sh → wrf-runner"] --> rally["RALLY.EXE · เลือกฉาก"]
     roots["ROOTS.DIR · ตำแหน่งโปรแกรมและข้อมูล"] --> rally
     rally -->|"DOS โหลดและรันทีละ EXE"| scene["โปรแกรมฉาก เช่น START.EXE หรือ ROAD.EXE"]
     scene -->|"เมื่อจบ DOS คืนการควบคุม"| rally
@@ -30,6 +30,7 @@ flowchart TD
    - [สถานะที่ส่งข้ามโปรแกรม](architecture/game-runtime.md#shared-state)
 2. [โปรแกรมฉากและลำดับการเล่น](scenes/README.md)
    - [ตั้งค่า โลโก้ และฉากเปิด](scenes/README.md#opening)
+   - [หลักฐานการคลาย FADE.EXE และตาราง relocation](evidence.md#fade)
    - [จากเมนูถึงสนาม Scotland](scenes/README.md#race-entry)
      - [ภายในฉากแข่งขัน · การโหลดสนาม ลูปหลัก และการคืนผล](scenes/road/README.md)
      - [การจำลองรถ · จังหวะเวลา การควบคุม รอบสนาม และเส้นชัย](scenes/road/simulation.md)

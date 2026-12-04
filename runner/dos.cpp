@@ -63,9 +63,14 @@ std::optional<std::filesystem::path> Dos::relative_path(std::string name) const
     }
     std::replace(name.begin(), name.end(), '\\', '/');
     const std::filesystem::path parsed(name);
-    const auto from_root = parsed.is_absolute();
-    auto relative = from_root ? parsed.relative_path() :
-                               directory.lexically_relative(drive_root) / parsed;
+    auto relative = parsed.is_absolute() ? std::filesystem::path{} : directory.lexically_relative(drive_root);
+    for (const auto& component : parsed.relative_path()) {
+        auto part = component.string();
+        // Some of ROAD's DOS filenames come from space-padded table entries.
+        const auto last = part.find_last_not_of(' ');
+        part.resize(last == std::string::npos ? 0 : last + 1);
+        relative /= part;
+    }
     relative = relative.lexically_normal();
     if (!relative.empty() && *relative.begin() == "..") {
         return {};

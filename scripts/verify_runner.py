@@ -2,6 +2,7 @@
 """Verify the startup checkpoints of World Rally Fever's DOS loader."""
 
 import argparse
+from contextlib import ExitStack, contextmanager, nullcontext
 import ctypes
 import os
 from pathlib import Path
@@ -523,21 +524,35 @@ def run_opening_checkpoint(runner, game, step, *, timeout=5):
     result = subprocess.run(
         [runner, "--step", step, game / "RALLY.EXE"], capture_output=True, text=True, timeout=timeout
     )
-    lines = result.stdout.splitlines()
+    check_opening_paths(result.stdout, step, result.stderr)
+    return result
+
+
+def check_opening_paths(trace, step, errors=""):
     expected_paths = [
         r"exec_path=C:\WorldRal\setup\setup.exe",
         r"exec_path=C:\WorldRal\logo\fade.exe",
     ]
-    number = int(step.split(".")[1])
+    phase, number = (int(part) for part in step.split("."))
+    if phase > 2:
+        number = 11
     if number >= 5:
         expected_paths.append(r"exec_path=C:\WorldRal\logo\split.exe")
     if number >= 6:
         expected_paths.append(r"exec_path=C:\WorldRal\bigi\bigi.exe")
     if number >= 8:
         expected_paths.append(r"exec_path=C:\WorldRal\start\start.exe")
-    if [line for line in lines if line.startswith("exec_path=")] != expected_paths:
-        raise ValueError(f"unexpected startup EXEC sequence:\n{result.stdout}{result.stderr}")
-    return result
+    if step == "3.4":
+        expected_paths.extend([r"exec_path=C:\WorldRal\hiscore\hiscore.exe",
+                               r"exec_path=C:\WorldRal\start\start.exe"])
+    elif step in ("3.5", "3.6", "3.7", "3.8", "3.9", "3.10", "3.11", "3.12"):
+        expected_paths.append(r"exec_path=C:\WorldRal\go\intro2.exe")
+        if step != "3.5":
+            expected_paths.append(r"exec_path=C:\WorldRal\go\boink.exe")
+        if step in ("3.7", "3.8", "3.9", "3.10", "3.11", "3.12"):
+            expected_paths.append(r"exec_path=C:\WorldRal\road.exe")
+    if [line for line in trace.splitlines() if line.startswith("exec_path=")] != expected_paths:
+        raise ValueError(f"unexpected startup EXEC sequence:\n{trace}{errors}")
 
 
 def copy_fade_executable(game_root, game):
@@ -556,19 +571,19 @@ def verify_fade_entry(runner, game_root):
             raise ValueError(f"missing FADE did not fail DOS EXEC:\n{missing.stdout}{missing.stderr}")
 
         fade = copy_fade_executable(game_root, game)
-        for entry, opcode in (("0406:000e", "50"), ("0406:000f", "06")):
+        for entry, opcode in (("0000:0cc8", "e9"), ("0000:0cc9", "a4")):
             run = run_opening_checkpoint(runner, game, "2.1")
-            if run.returncode != 0 or "fade_stub_relocated=" in run.stdout:
+            if run.returncode != 0 or "fade_entry_next=" in run.stdout:
                 raise ValueError(f"runner did not stop at the FADE MZ entry:\n{run.stdout}{run.stderr}")
             trace = dict(line.split("=", 1) for line in run.stdout.splitlines() if "=" in line)
             child_psp = int(trace["child_psp"], 16)
             expected = {
                 "parent_resume": "1000:0a19",
                 "parent_psp": trace["child_parent_psp"],
-                "child_entry": f"{child_psp + 0x10 + 0x406:04x}:{entry[-4:]}",
+                "child_entry": f"{child_psp + 0x10:04x}:{entry[-4:]}",
                 "child_entry_relative": entry,
                 "child_opcode": opcode,
-                "child_stack": f"{child_psp + 0x10 + 0x1581:04x}:0080",
+                "child_stack": f"{child_psp + 0x10 + 0x1551:04x}:0800",
                 "child_state_vga": trace["state_vga"],
                 "fade_video_mode": "13",
             }
@@ -577,33 +592,34 @@ def verify_fade_entry(runner, game_root):
                     raise ValueError(f"{key}: expected {value}, got {trace.get(key)}")
             if len(bytes.fromhex(trace["child_state_vga"])) != 219:
                 raise ValueError("FADE did not inherit the full shared VGA block")
-            if entry == "0406:000e":
+            if entry == "0000:0cc8":
                 original_entry = trace["child_entry"]
                 with fade.open("r+b") as image:
                     image.seek(0x14)
-                    image.write(b"\x0f\x00")  # Advance e_ip to the next packed stub instruction.
+                    image.write(b"\xc9\x0c")  # Advance e_ip to the next byte of the load image.
 
     print(f"PASS 2.1: FADE loaded at {original_entry}, and missing FADE returned AX=2, CF=1")
 
 
-def verify_fade_unpack(runner, game_root):
+def verify_fade_relocation(runner, game_root):
     with TemporaryDirectory(prefix="wrf-runner-") as directory:
         game = copy_setup_fixture(game_root, directory)
         fade = copy_fade_executable(game_root, game)
-        for psp in (0x1273, 0x1281):
+        # Whole-image hashes captured before the first instruction after the old LZEXE jump.
+        for psp, image_hash, first_word in ((0x1273, "3a2189b8", "17a1"),
+                                            (0x1281, "8d2bcbe0", "17af")):
             run = run_opening_checkpoint(runner, game, "2.2")
             if run.returncode != 0:
-                raise ValueError(f"FADE did not unpack:\n{run.stdout}{run.stderr}")
+                raise ValueError(f"FADE did not reach its entry checkpoint:\n{run.stdout}{run.stderr}")
             trace = dict(line.split("=", 1) for line in run.stdout.splitlines() if "=" in line)
             load = psp + 0x10
-            stub = load + 0x406 + 0x115b
             expected = {
                 "child_psp": f"{psp:04x}",
-                "fade_stub_relocated": f"{stub:x}:2c instruction_le=82e8b2e",
-                "fade_far_jump": f"{stub:x}:155",
-                "fade_unpacked_entry": f"{load:x}:cc8 relative=0:cc8 pe=0",
-                "fade_unpacked_stack": f"{load + 0x1551:x}:800 ds={psp:x} es={psp:x}",
-                "fade_entry_memory": "before=b5fdb2dc after=5700a4e9",
+                "child_entry": f"{load:04x}:0cc8",
+                "child_stack": f"{load + 0x1551:04x}:0800",
+                "child_es": f"{psp:04x}",
+                "fade_entry_image": f"{image_hash} bytes=154f6 first_relocated_word={first_word}",
+                "fade_entry_next": f"{load:x}:d6f pe=0",
             }
             for key, value in expected.items():
                 if trace.get(key) != value:
@@ -613,15 +629,24 @@ def verify_fade_unpack(runner, game_root):
                     parent.seek(0x0bfd)
                     parent.write(bytes.fromhex("90 02"))  # Move the child's load segment by 0Eh.
 
-        with fade.open("r+b") as image:
-            image.seek(0x408e)
-            image.write(b"\xf4")  # HLT in the packed stub must fail the unpacking checkpoint.
+        original = fade.read_bytes()
+        header_size = struct.unpack_from("<H", original, 8)[0] * 16
+        table_at = struct.unpack_from("<H", original, 0x18)[0]
+        for offset, replacement, error in (
+            (0x18, struct.pack("<H", header_size - 4), "MZ relocation table is outside the header"),
+            (table_at, b"\xff" * 4, "MZ relocation target is outside the image"),
+            (header_size + 0x0cc8, b"\xf4", "unexpected uncompressed FADE entry instruction"),
+        ):
+            fade.write_bytes(original[:offset] + replacement + original[offset + len(replacement):])
+            stopped = run_opening_checkpoint(runner, game, "2.2")
+            if stopped.returncode != 1 or error not in stopped.stderr or "fade_entry_next=" in stopped.stdout:
+                raise ValueError(f"invalid FADE incorrectly passed:\n{stopped.stdout}{stopped.stderr}")
+        fade.write_bytes(original[:table_at + 2])
         stopped = run_opening_checkpoint(runner, game, "2.2")
-        if (stopped.returncode != 1 or "FADE stopped before entering unpacked code" not in stopped.stderr
-                or "fade_unpacked_entry=" in stopped.stdout):
-            raise ValueError(f"halted stub incorrectly passed:\n{stopped.stdout}{stopped.stderr}")
+        if stopped.returncode != 1 or "truncated MZ image" not in stopped.stderr:
+            raise ValueError(f"truncated FADE incorrectly passed:\n{stopped.stdout}{stopped.stderr}")
 
-    print("PASS 2.2: executed LZEXE's relocation and far JMP to unpacked code at two load segments")
+    print("PASS 2.2: relocated the full FADE image at two load segments and executed its first JMP")
 
 
 def fade_logo_fixture(game_root, directory):
@@ -906,17 +931,58 @@ def check_event_order(trace, *events):
             raise ValueError(f"missing or out-of-order event {event}:\n{trace}")
 
 
+def start_fixture(game_root, directory):
+    game = bigi_fixture(game_root, directory)
+    wav = copy_bigi_wav(game_root, directory)
+    for name in ("WorldRal/START/START.EXE", "wrf/START/BG_LOGO.RAW", "wrf/SPL/EXTRA.MOD"):
+        destination = Path(directory) / name
+        destination.parent.mkdir(parents=True)
+        shutil.copyfile(game_root / name, destination)
+    return game, wav
+
+
+HISCORE_FILES = (
+    "WorldRal/HISCORE/HISCORE.DAT", "wrf/HISCORE/FLG_TILE.RAW", "wrf/HISCORE/PORT16.RAW",
+    "wrf/MUSIC/TRACK16.WAV",
+)
+INTRO2_FILES = (
+    "CUPBCK.RAW", "DRVBCK.RAW", "DEWEYDEL.RAW", "KOSHIRO.RAW", "HAMADA.RAW", "AMBROISE.RAW",
+    "MATHIAS.RAW", "CHUCKIE.RAW", "ROSEMARY.RAW", "BANNER.RAW",
+    *[f"FLAG{number}{row}.RAW" for row in ("A", "B") for number in range(1, 5)],
+    *[f"CUP{number}.RAW" for number in range(1, 5)], "MAP.RAW",
+)
+BOINK_FILES = (
+    "INTENGL.RAW", "INTCAR.RAW", "INTCAR2.RAW", "INTCAR3.RAW",
+    "INTSMK.RAW", "INTSMK2.RAW", "INTSMK3.RAW", "INTSMK4.RAW",
+)
+ROAD_MAP = tuple(f"wrf/MAP/LEVEL00.{extension}" for extension in ("MAP", "COD", "POS", "OBJ"))
+ROAD_ASSETS = (
+    "WorldRal/ROAD.EXE", *ROAD_MAP,
+    *[f"wrf/DATA/{name}" for name in (
+        "TYRES.256", "TYRES.OFF", "ENGINES.256", "ENGINES.OFF", "DUST.COD", "DUST2.COD",
+        "DUST3.COD", "IMPACT1.COD", "SHADOWS.DAT", "SIN512.BIN", "CARS.MAW", "HERO0B.MAW",
+    )],
+    *[f"wrf/DATA/HERO{number}A.MAW" for number in range(8)],
+    "wrf/BACK/BLOX00.RAW", "wrf/BACK/SKY00AP1.RAW", "wrf/BACK/SKY00AP2.RAW",
+    "wrf/OBJS/OBJS00.MAW", "wrf/TEXT/TEXT00.MAW", "wrf/SPL/ENGLAND.MOD", "wrf/MUSIC/TRACK05.WAV",
+)
+
+
+def copy_scene_fixture(game_root, root, program, assets, track):
+    names = (f"WorldRal/GO/{program}.EXE", *[f"wrf/GO/{name}" for name in assets],
+             f"wrf/MUSIC/{track}.WAV")
+    for name in names:
+        target = root / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(game_root / name, target)
+
+
 def verify_start_checkpoint(runner, game_root, step):
     with TemporaryDirectory(prefix="wrf-runner-") as directory:
         root = Path(directory)
-        game = bigi_fixture(game_root, directory)
-        wav = copy_bigi_wav(game_root, directory)
+        game, wav = start_fixture(game_root, directory)
         background = "wrf/START/BG_LOGO.RAW"
         samples = "wrf/SPL/EXTRA.MOD"
-        for name in ("WorldRal/START/START.EXE", background, samples):
-            destination = root / name
-            destination.parent.mkdir(parents=True)
-            shutil.copyfile(game_root / name, destination)
         run = run_opening_checkpoint(runner, game, step, timeout=120)
         trace = run.stdout
         if run.returncode or trace.count("\nchild_entry=") != 5 or "\nstart_exit_" in trace:
@@ -1001,6 +1067,595 @@ def verify_start_checkpoint(runner, game_root, step):
     print(f"PASS {step}: VGA menu {pixels:08x}; {checkpoint}")
 
 
+def expected_menu_background(directory):
+    raw = (Path(directory) / "wrf/START/BG_LOGO.RAW").read_bytes()
+    colors = tuple(tuple((component & 0xfc) | (component >> 6)
+                         for component in raw[i:i + 3]) for i in range(32, 800, 3))
+    return bytes(component for index in raw[800:800 + 320 * 120] for component in colors[index])
+
+
+def verify_rgb_output(runner, game_root):
+    with TemporaryDirectory(prefix="wrf-runner-") as directory:
+        game, _ = start_fixture(game_root, directory)
+        result = run_opening_checkpoint(runner, game, "3.1", timeout=120)
+        trace = result.stdout
+        if (result.returncode or "x11_window=" in trace or
+                not trace.endswith("start_checkpoint=idle object_offset=231e1\n")):
+            raise ValueError(f"headless RGB run failed:\n{trace}{result.stderr}")
+        logos = re.findall(r"^logo_rgb=record=(\w+) pixels=(\w+) rgb=(\w+)$", trace, re.MULTILINE)
+        if [record for record, _, _ in logos] != ["0", "0", "4544", "4544"]:
+            raise ValueError(f"missing RGB fade samples: {logos}")
+        for height, first, last in zip((53, 140), logos[::2], logos[1::2]):
+            _, pixels_before, rgb_before = first
+            _, pixels_after, rgb_after = last
+            if (pixels_before != pixels_after or int(rgb_before, 16) != byte_hash(bytes(320 * height * 3))
+                    or rgb_before == rgb_after):
+                raise ValueError(f"FADE did not change RGB with fixed indices: {first}, {last}")
+        background = byte_hash(expected_menu_background(directory))
+        if not re.search(rf"^start_rgb=background={background:x} frame=\w+$", trace, re.MULTILINE):
+            raise ValueError(f"START RGB does not match the background converted from RAW:\n{trace}")
+    print(f"PASS 3.1: two VGA fades changed RGB with fixed indices, and START RGB background is {background:08x}")
+
+
+@contextmanager
+def record_default_audio(raw):
+    with raw.open("wb") as output, subprocess.Popen(
+        ["parec", "--device=@DEFAULT_MONITOR@", "--rate=48000",
+         "--channels=1", "--format=s16le", "--raw"], stdout=output
+    ) as recorder:
+        try:
+            yield
+        finally:
+            if recorder.poll() is None:
+                recorder.terminate()
+            if recorder.wait(timeout=5) not in (0, -15):
+                raise ValueError("could not record the default audio device monitor")
+
+
+def verify_x11(runner, game_root, step, *, pcm=None, silent=False, frame=None, monitor=None,
+               installed_command=None, inspect_process=None, opening_frames=None):
+    from queue import Empty, Queue
+    from threading import Thread
+    from time import monotonic, sleep
+
+    from runner_x11 import RunnerWindow
+
+    acceptance = step == "3.12"
+    checks_audio = step in ("3.10", "3.11") or acceptance
+    loads_road = step in ("3.8", "3.9") or checks_audio
+    loads_boink = step == "3.7" or loads_road
+    loads_intro2 = step == "3.6" or loads_boink
+    fixture = (nullcontext(game_root) if installed_command else TemporaryDirectory(prefix="wrf-runner-"))
+    with fixture as directory:
+        root = Path(directory)
+        if installed_command:
+            command = installed_command
+        else:
+            game, _ = start_fixture(game_root, directory)
+            if step == "3.4":
+                for name in ("WorldRal/HISCORE/HISCORE.EXE", *HISCORE_FILES):
+                    target = root / name
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copyfile(game_root / name, target)
+            if loads_intro2:
+                copy_scene_fixture(game_root, root, "INTRO2", INTRO2_FILES, "TRACK12")
+            if loads_boink:
+                copy_scene_fixture(game_root, root, "BOINK", BOINK_FILES, "TRACK15")
+            if loads_road:
+                for name in ROAD_ASSETS:
+                    target = root / name
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copyfile(game_root / name, target)
+            command = [runner, "--step", step, game / "RALLY.EXE"]
+        if silent:
+            if installed_command:
+                raise ValueError("The silent WAV control requires a temporary game copy")
+            with (root / "wrf/MUSIC/TRACK05.WAV").open("r+b") as track:
+                header = track.read(44)
+                if header[:4] != b"RIFF" or header[36:40] != b"data":
+                    raise ValueError("expected canonical PCM TRACK05.WAV")
+                size = os.fstat(track.fileno()).st_size
+                track.truncate(44)
+                track.truncate(size)
+        environment = {**os.environ, "WRF_ROAD_PCM": str(pcm)} if pcm is not None else None
+        with subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                              text=True, env=environment) as process, ExitStack() as contexts:
+            lines = []
+            output = Queue()
+
+            def read_stdout():
+                for line in process.stdout:
+                    lines.append(line)
+                    output.put(line.rstrip("\n"))
+                output.put(None)
+
+            reader = Thread(target=read_stdout)
+            reader.start()
+
+            def wait_line(pattern, timeout=5):
+                deadline = monotonic() + timeout
+                while True:
+                    try:
+                        remaining = deadline - monotonic()
+                        line = output.get(timeout=remaining) if remaining > 0 else None
+                    except Empty:
+                        line = None
+                    if line is None:
+                        raise ValueError(f"X11 runner stopped or timed out waiting for {pattern}:\n{''.join(lines)}")
+                    match = re.fullmatch(pattern, line)
+                    if match:
+                        return match
+
+            def turn():
+                return wait_line(r"menu_turn=(\d+) selected=(\d+) up=([01]) down=([01]) rgb=(\w+)")
+
+            def check_key(window, key, selected, expected_rgb, *, lose_focus=False):
+                window.key(key, True)
+                up, down = ("1", "0") if key == "Up" else ("0", "1")
+                wait_line(rf"menu_turn=\d+ selected={selected} up={up} down={down} rgb=\w+")
+                if lose_focus:
+                    window.focus_out()
+                else:
+                    window.key(key, False)
+                wait_line(rf"menu_turn=\d+ selected={selected} up=0 down=0 rgb=\w+")
+                for _ in range(2):
+                    settled = turn()
+                    if settled.groups()[1:4] != (str(selected), "0", "0"):
+                        raise ValueError(f"menu bar or key state changed after release: {settled[0]}")
+                if expected_rgb is not None and settled[5] != expected_rgb:
+                    raise ValueError(f"VGA did not restore the original highlight: {settled[0]}")
+                return settled[5]
+
+            try:
+                xid = int(wait_line(r"x11_window=(\w+)")[1], 16)
+                if inspect_process:
+                    inspect_process(process.pid)
+                if opening_frames is not None:
+                    logo = (root / "WorldRal/LOGO/LOGO.DAT").read_bytes()
+                    with RunnerWindow(xid) as window:
+                        for record, path in opening_frames:
+                            pattern = rf"logo_rgb=record={record} .*"
+                            wait_line(pattern, timeout=120)
+                            wait_line(pattern, timeout=120)
+                            offset = int(record, 16)
+                            width, height = struct.unpack_from("<HH", logo, offset)
+                            palette = logo[offset + 4:offset + 772]
+                            pixels = logo[offset + 772:offset + 772 + width * height]
+                            def intensity(index):
+                                return max(palette[index * 3:index * 3 + 3])
+                            color = max(set(pixels), key=intensity)
+                            row, column = divmod(pixels.index(color), width)
+                            deadline = monotonic() + 15
+                            while max(window.pixel_rgb(column, (200 - height) // 2 + row)) < intensity(color) * .7:
+                                if monotonic() >= deadline:
+                                    raise ValueError(f"Logo {record} did not fade in on the X11 window")
+                                sleep(.05)
+                            window.save_frame(path)
+                wait_line(r"x11_menu_presented=1", timeout=120)
+                with RunnerWindow(xid) as window:
+                    window.check_background(expected_menu_background(directory))
+                    if step == "3.3":
+                        first = turn()
+                        if first.groups()[1:4] != ("0", "0", "0"):
+                            raise ValueError(f"unexpected initial menu state: {first[0]}")
+                        rgb = check_key(window, "Down", 1, None)
+                        if rgb == first[5]:
+                            raise ValueError("the selection changed without changing the rendered menu")
+                        check_key(window, "Up", 0, first[5])
+                        check_key(window, "Down", 1, rgb, lose_focus=True)
+                        check_key(window, "Up", 0, first[5])
+                    if step != "3.2" and step != "3.3":
+                        first = turn()
+                        if first.groups()[1:4] != ("0", "0", "0"):
+                            raise ValueError(f"unexpected initial START state: {first[0]}")
+                        selected = 0
+                        if step == "3.4":
+                            for selected in (1, 2):
+                                check_key(window, "Down", selected, None)
+                        window.key("Return", True)
+                        wait_line(rf"menu_activate=selected={selected}")
+                        window.key("Return", False)
+                        if step == "3.4":
+                            wait_line(r"x11_hiscore_presented=1")
+                            if frame is not None:
+                                sleep(.8)  # Let the score table's palette fade in.
+                                window.save_frame(frame)
+                            window.key("Escape", True)
+                            wait_line(r"hiscore_dismiss=key=escape object_offset=45b23")
+                            window.key("Escape", False)
+                            wait_line(r"x11_menu_presented=1")
+                            window.check_background(expected_menu_background(directory))
+                            current = turn()
+                            if current.groups()[1:] != first.groups()[1:]:
+                                raise ValueError(f"START did not return to its initial selection: {current[0]}")
+                    if loads_intro2:
+                        for page in ("cup", "driver"):
+                            wait_line(rf"x11_{page}_presented=1", timeout=20)
+                            window.key("Return", True)
+                            wait_line(rf"intro2_confirm={page}")
+                            window.key("Return", False)
+                        wait_line(r"x11_name_presented=1", timeout=20)
+                        for count in range(1, 4):
+                            window.key("Return", True)
+                            wait_line(rf"intro2_name_chars={count}")
+                            window.key("Return", False)
+                            if count < 3:
+                                wait_line(rf"intro2_name_ready={count}")
+                        if loads_boink:
+                            wait_line(r"x11_boink_presented=1", timeout=20)
+                    if monitor is not None:
+                        contexts.enter_context(record_default_audio(monitor))
+                    if loads_road:
+                        wait_line(r"x11_road_presented=1", timeout=70)
+                    if step == "3.9" or checks_audio:
+                        window.key("Up", True)
+                        wait_line(r"road_control=accelerate .*", timeout=15)
+                        window.key("Right", True)
+                        wait_line(r"road_control=steer .*", timeout=15)
+                        window.key("Right", False)
+                        if checks_audio:
+                            wait_line(r"road_audio_driving=.*", timeout=110 if acceptance else 40)
+                            if frame is not None:
+                                window.save_frame(frame)
+                        window.key("Up", False)
+                    if step in ("3.2", "3.3", "3.4"):
+                        window.close()
+                checkpoint = {"3.5": 3, "3.6": 4, "3.7": 0}.get(step)
+                if step == "3.8":
+                    wait_line(r"road_checkpoint=ready object_offset=22af0")
+                elif step == "3.9":
+                    wait_line(r"road_checkpoint=controls object_offset=6469b", timeout=15)
+                elif checks_audio:
+                    wait_line(r"road_checkpoint=audio object_offset=6469b", timeout=100)
+                else:
+                    wait_line(rf"menu_checkpoint=exec_requested stage={checkpoint}" if checkpoint is not None
+                              else r"x11_window_closed=1", timeout=25)
+                if process.wait(timeout=5):
+                    raise ValueError(f"X11 runner failed:\n{''.join(lines)}")
+            finally:
+                if process.poll() is None:
+                    process.kill()
+                    process.wait()
+                reader.join()
+            trace = "".join(lines)
+        check_opening_paths(trace, step)
+        if step == "3.2":
+            check_event_order(trace, r"logo_rgb=record=0 .*", r"logo_rgb=record=4544 .*",
+                              r"start_rgb=.*", r"x11_menu_presented=1", r"x11_window_closed=1")
+            print("PASS 3.2: 320x200 X11 drawable matches VGA menu RGB and closed on WM_DELETE_WINDOW")
+        elif step == "3.3":
+            scans = re.findall(r"^keyboard_scan=(\w+)$", trace, re.MULTILINE)
+            expected = "e0 50 e0 d0 e0 48 e0 c8".split() * 2
+            if scans != expected:
+                raise ValueError(f"guest port 60h did not read the expected make/break bytes: {scans}")
+            case = f"{first[5]} → {rgb} → {first[5]}"
+            print(f"PASS 3.3: Down and Up moved the menu once each. Release and focus loss cleared keys. RGB {case}.")
+        elif step in ("3.4", "3.5"):
+            check_menu_dispatch(step, trace, root)
+        elif step in ("3.6", "3.7"):
+            check_prerace_dispatch(step, trace, root)
+        else:
+            check_road_checkpoint(step, trace, root)
+        return trace
+
+
+def check_menu_dispatch(step, trace, root):
+    stages = re.findall(r"^exec_state=(\w+)$", trace, re.MULTILINE)
+    expected = ["2", "a", "8", "5", "1"] + (["c", "1"] if step == "3.4" else ["3"])
+    if stages != expected:
+        raise ValueError(f"RALLY chose stages {stages}, expected {expected}")
+    shared = check_scene_state(trace, "start")
+    if struct.unpack_from("<I", shared, 0xcb)[0] != int(expected[5], 16):
+        raise ValueError("START did not write the expected destination to the shared block")
+    check_event_order(
+        trace,
+        rf"menu_activate=selected={2 if step == '3.4' else 0}",
+        r"start_exit_request=\w+:\w+ ax=4c00",
+        r"start_exit_at=\w+:\w+ ah=4c al=0",
+        r"parent_restored_after_start=1000:0a19",
+        r"parent_state_readback=.*",
+        r"parent_start_status=ah=0 al=0 cf=0",
+        r"exec_at=1000:0a17",
+        r"exec_ax=4b00",
+        rf"exec_state={expected[5]}",
+    )
+    if step == "3.5":
+        if trace.count("\nchild_entry=") != 5 or (root / "WorldRal/GO/INTRO2.EXE").exists():
+            raise ValueError("3.5 must stop before loading INTRO2")
+        print("PASS 3.5: START chose stage 3. RALLY received exit 0 and requested INTRO2 before loading it.")
+        return
+
+    check_event_order(
+        trace,
+        re.escape(r"exec_path=C:\WorldRal\hiscore\hiscore.exe"),
+        r"child_entry_relative=0000:005e",
+        r"le_object=1 base=\w+ entry_offset=348",
+        r"le_fixup=456 target=4a1 value=\w+",
+        r"le_jump=opcode=e9 rel32=2282c",
+        r"le_next=\w+:\w+ object_offset=22b79",
+        r"hiscore_read=path=WorldRal/HISCORE/HISCORE\.DAT .*",
+        r"hiscore_frame=width=320 height=200 blit_return=4e5d7 pixels=\w+ rgb=\w+",
+        r"x11_hiscore_presented=1",
+        r"hiscore_dismiss=key=escape object_offset=45b23",
+        r"hiscore_exit_request=\w+:\w+ ax=4c00",
+        r"hiscore_exit_at=\w+:\w+ ah=4c al=0",
+        r"parent_restored_after_hiscore=1000:0a19",
+        r"parent_hiscore_status=ah=0 al=0 cf=0",
+        re.escape(r"exec_path=C:\WorldRal\start\start.exe"),
+        r"start_menu_frame=.*",
+        r"x11_menu_presented=1",
+    )
+    for path in HISCORE_FILES:
+        data = (root / path).read_bytes()
+        read = check_image_reads(trace, data, prefix="hiscore", path=path)
+        if not read or (not path.endswith(".WAV") and read != len(data)):
+            raise ValueError(f"HISCORE did not read the expected data from {path}")
+    print("PASS 3.4: read the score table and displayed HISCORE, then Escape returned to the START menu.")
+
+
+def check_scene_state(trace, name):
+    state = re.search(
+        rf"^{name}_state_vga=([0-9a-f]+)\nparent_restored_after_{name}=1000:0a19"
+        r"\nparent_state_readback=([0-9a-f]+)$", trace, re.MULTILINE
+    )
+    if not state or len(state[1]) != 219 * 2 or state[1] != state[2]:
+        raise ValueError(f"RALLY did not read back the complete VGA block from {name}")
+    return bytes.fromhex(state[1])
+
+
+def check_prerace_dispatch(step, trace, root):
+    stages = re.findall(r"^exec_state=(\w+)$", trace, re.MULTILINE)
+    expected = ["2", "a", "8", "5", "1", "3", "4"] + (["0"] if step == "3.7" else [])
+    expected_loads = 7 if step == "3.7" else 6
+    if stages != expected or trace.count("\nchild_entry=") != expected_loads:
+        raise ValueError(f"unexpected RALLY dispatch or number of loaded programs: {stages}\n{trace}")
+    check_event_order(
+        trace,
+        r"menu_activate=selected=0",
+        r"parent_start_status=ah=0 al=0 cf=0",
+        re.escape(r"exec_path=C:\WorldRal\go\intro2.exe"),
+        r"le_object=1 base=\w+ entry_offset=649",
+        r"le_fixup=757 target=7a2 value=\w+",
+        r"le_jump=opcode=e9 rel32=2286f",
+        r"le_next=\w+:\w+ object_offset=22ebd",
+        r"intro2_read=path=wrf/MUSIC/TRACK12\.WAV .*",
+        r"intro2_frame=page=cup .*",
+        r"x11_cup_presented=1",
+        r"intro2_confirm=cup",
+        r"intro2_frame=page=driver .*",
+        r"x11_driver_presented=1",
+        r"intro2_confirm=driver",
+        r"intro2_frame=page=name .*",
+        r"x11_name_presented=1",
+        r"intro2_name_chars=1",
+        r"intro2_name_chars=2",
+        r"intro2_name_chars=3",
+        r"intro2_exit_at=\w+:\w+ ah=4c al=0",
+        r"parent_intro2_status=ah=0 al=0 cf=0",
+        r"exec_state=4",
+        re.escape(r"exec_path=C:\WorldRal\go\boink.exe"),
+    )
+    shared = check_scene_state(trace, "intro2")
+    circuit, result, _, marker = struct.unpack_from("<IIII", shared, 0xc7)
+    if shared[0xc0:0xc3] != b"aaa" or circuit != 0xffffffff or result != 0 or marker != 0x12345678:
+        raise ValueError("INTRO2 did not pass AAA and the encoded Scotland selection through VGA")
+    hashes = re.findall(r"^intro2_frame=page=\w+ .* rgb=(\w+)$", trace, re.MULTILINE)
+    if len(hashes) != 3 or len(set(hashes)) != 3:
+        raise ValueError(f"expected three distinct INTRO2 frames, got {hashes}")
+    check_prerace_reads(trace, root, "intro2", INTRO2_FILES, "TRACK12")
+    if step == "3.6":
+        if (root / "WorldRal/GO/BOINK.EXE").exists():
+            raise ValueError("3.6 must stop before loading BOINK")
+        print("PASS 3.6: confirmed the cup, driver and AAA in INTRO2. RALLY requested BOINK before loading it.")
+        return
+
+    check_event_order(
+        trace,
+        re.escape(r"exec_path=C:\WorldRal\go\boink.exe"),
+        r"le_object=1 base=\w+ entry_offset=63c",
+        r"le_fixup=74a target=795 value=\w+",
+        r"le_jump=opcode=e9 rel32=21b18",
+        r"le_next=\w+:\w+ object_offset=22159",
+        r"boink_read=path=wrf/MUSIC/TRACK15\.WAV .*",
+        r"boink_frame=.*",
+        r"x11_boink_presented=1",
+        r"boink_exit_at=\w+:\w+ ah=4c al=0",
+        r"parent_boink_status=ah=0 al=0 cf=0",
+        r"exec_state=0",
+        re.escape(r"exec_path=C:\WorldRal\road.exe"),
+    )
+    if check_scene_state(trace, "boink") != shared:
+        raise ValueError("BOINK did not preserve INTRO2's VGA handoff block")
+    if (root / "WorldRal/ROAD.EXE").exists():
+        raise ValueError("3.7 must stop before loading ROAD")
+    check_prerace_reads(trace, root, "boink", BOINK_FILES, "TRACK15")
+    hashes = re.findall(r"^boink_frame=.* rgb=(\w+)$", trace, re.MULTILINE)
+    if len(hashes) != 2 or len(set(hashes)) != 2:
+        raise ValueError(f"expected two distinct BOINK frames, got {hashes}")
+    print("PASS 3.7: BOINK displayed Scotland and played through to RALLY's request for ROAD.")
+
+
+def check_prerace_reads(trace, root, scene, assets, track):
+    for name in assets:
+        path = f"wrf/GO/{name}"
+        data = (root / path).read_bytes()
+        if check_image_reads(trace, data, scene, path=path) != len(data):
+            raise ValueError(f"{scene} did not read all of {path}")
+    path = f"wrf/MUSIC/{track}.WAV"
+    if check_image_reads(trace, (root / path).read_bytes(), scene, path=path) <= 44:
+        raise ValueError(f"{scene} did not read PCM bytes from {path}")
+
+
+def check_road_checkpoint(step, trace, root):
+    stages = re.findall(r"^exec_state=(\w+)$", trace, re.MULTILINE)
+    if stages != ["2", "a", "8", "5", "1", "3", "4", "0"] or trace.count("\nchild_entry=") != 8:
+        raise ValueError(f"ROAD did not load as the eighth child on the Scotland path: {stages}")
+    if struct.unpack_from("<I", check_scene_state(trace, "boink"), 0xc7)[0] != 0xffffffff:
+        raise ValueError("BOINK did not pass the encoded Scotland selection")
+    check_event_order(
+        trace,
+        r"parent_boink_status=ah=0 al=0 cf=0",
+        re.escape(r"exec_path=C:\WorldRal\road.exe"),
+        r"le_object=1 base=\w+ entry_offset=0",
+        r"le_fixup=1f target=159 value=\w+",
+        r"le_jump=opcode=e9 rel32=22898",
+        r"le_next=\w+:\w+ object_offset=2289d",
+        r"road_circuit=ffffffff",
+        r"road_countdown=210",
+        r"road_read=path=wrf/MAP/LEVEL00\.MAP .*",
+        r"road_read=path=wrf/DATA/CARS\.MAW .*",
+        r"road_read=path=wrf/SPL/ENGLAND\.MOD .*",
+        r"road_keys=48,50,4b,4d",
+        r"road_ready=object_offset=22af0 .*",
+        r"x11_road_presented=1",
+    )
+    roads = (*ROAD_MAP, "wrf/DATA/CARS.MAW", "wrf/SPL/ENGLAND.MOD")
+    for path in roads:
+        data = (root / path).read_bytes()
+        if check_image_reads(trace, data, "road", path=path) != len(data):
+            raise ValueError(f"ROAD did not read all of {path}")
+    wav = "wrf/MUSIC/TRACK05.WAV"
+    if check_image_reads(trace, (root / wav).read_bytes(), "road", path=wav) <= 44:
+        raise ValueError("ROAD did not read PCM bytes from TRACK05.WAV")
+    ready = re.search(
+        r"^road_ready=object_offset=22af0 countdown=(-?\d+) frame_ticks=(\d+) player=(\d+) "
+        r"distance=(-?\d+) lane=(-?\d+) timer_irqs=(\d+) rgb=(\w+)$", trace, re.MULTILINE
+    )
+    if not ready:
+        raise ValueError("ROAD did not report a complete active-race checkpoint")
+    countdown, frame_ticks, player, start_distance, _, start_irqs = map(int, ready.groups()[:6])
+    if countdown > 0 or frame_ticks <= 0 or start_irqs <= 0 or "road_exit_at=" in trace:
+        raise ValueError(f"ROAD did not stop in the active race: {ready[0]}")
+    if step == "3.8":
+        print(f"PASS 3.8: loaded Scotland, passed the countdown and presented VGA frame {ready[7]}.")
+        return
+
+    check_event_order(
+        trace[ready.end():],
+        r"keyboard_scan=e0", r"keyboard_scan=48", r"road_control=accelerate .*",
+        r"keyboard_scan=e0", r"keyboard_scan=4d", r"road_control=steer .*",
+        r"keyboard_scan=e0", r"keyboard_scan=cd", r"keyboard_scan=e0", r"keyboard_scan=c8",
+        r"road_control=release .*",
+        rf"road_checkpoint={'controls' if step == '3.9' else 'audio'} object_offset=6469b",
+    )
+    samples = re.findall(
+        r"^road_control=(\w+) player=(\d+) bits=(\w+) distance=(-?\d+) lane=(-?\d+) "
+        r"lane_before_turn=(-?\d+) timer_irqs=(\d+)$", trace, re.MULTILINE
+    )
+    if [sample[0] for sample in samples] != ["accelerate", "steer", "release"]:
+        raise ValueError(f"unexpected sequence of player inputs: {samples}")
+    if (any(int(sample[1]) != player for sample in samples)
+            or [sample[2] for sample in samples] != ["20000000", "60000000", "0"]
+            or not start_distance < int(samples[0][3]) < int(samples[1][3])
+            or samples[1][4] == samples[1][5]
+            or not start_irqs < int(samples[0][6]) < int(samples[1][6]) < int(samples[2][6])):
+        raise ValueError(f"car movement or release did not follow the guest input bits: {samples}")
+    if step == "3.9":
+        print(f"PASS 3.9: player {player} accelerated {start_distance} → {samples[0][3]}, "
+              f"steered {samples[1][5]} → {samples[1][4]}, and released both commands.")
+
+
+def write_capture_wav(path, pcm, rate, width):
+    with wave.open(str(path), "wb") as capture:
+        capture.setparams((1, width, rate, 0, "NONE", ""))
+        capture.writeframes(pcm)
+
+
+def check_race_dma(trace, raw, wav):
+    check_event_order(trace, r"road_irq=7 count=1 entry=\w+:\w+",
+                      r"road_mixer=\d+ object_offset=88eb8 blocks=\d+ .*",
+                      r"road_audio_driving=.*", r"road_dma=channel=1 .*")
+    dma = re.search(r"^road_dma=channel=1 address=(\w+) ring=(\d+) block=(\d+) rate=(\d+) "
+                    r"blocks=(\d+) acks=(\d+) samples=(\d+)$", trace, re.MULTILINE)
+    mixer = re.search(r"^road_mixer_calls=(\d+) irqs=(\d+)$", trace, re.MULTILINE)
+    if not dma or not mixer:
+        raise ValueError("ROAD omitted its DMA or mixer statistics")
+    ring, block, rate, blocks, acks, samples = map(int, dma.groups()[1:])
+    calls, irqs = map(int, mixer.groups())
+    pcm = raw.read_bytes()
+    if (not block or not rate or ring != 2 * block or samples < 12 * rate or samples != len(pcm)
+            or blocks < 12 or not 0 <= blocks - acks <= 1
+            or not 0 <= acks - irqs <= 1 or not 0 <= irqs - calls <= 1):
+        raise ValueError(f"unexpected ROAD audio activity: {dma[0]}, {mixer[0]}, captured={len(pcm)}")
+    write_capture_wav(wav, pcm, rate, 1)
+    print(f"ROAD DMA1 at {dma[1]}h: {rate} Hz U8 mono, ring {ring}, block {block}, "
+          f"{irqs} IRQ7, {calls} mixer calls, {samples} captured samples.")
+    return pcm, rate
+
+
+def check_acceptance_race(trace, sample_count, rate):
+    ticks_per_second = 1_193_182
+    hold = re.search(r"^road_audio_driving=pit_ticks=(\d+) distance=(-?\d+) timer_irqs=(\d+)$",
+                     trace, re.MULTILINE)
+    stop = re.search(r"^road_acceptance=pit_ticks=(\d+) timer_irqs=(\d+) distance=(-?\d+) bits=0$",
+                     trace, re.MULTILINE)
+    ready = re.search(r"^road_audio_start=samples=(\d+)$", trace, re.MULTILINE)
+    check_event_order(trace, r"road_control=steer .*", r"road_audio_driving=pit_ticks=.*",
+                      r"road_control=release .*", r"road_acceptance=.*",
+                      r"road_checkpoint=audio object_offset=6469b")
+    if not (hold and stop and ready):
+        raise ValueError("ROAD omitted an acceptance timing sample")
+    hold_ticks, hold_distance, hold_irqs = map(int, hold.groups())
+    stop_ticks, stop_irqs, stop_distance = map(int, stop.groups())
+    seconds = stop_ticks / ticks_per_second
+    sample_seconds = (sample_count - int(ready[1])) / rate
+    if (not 27 <= hold_ticks / ticks_per_second < 29 or not 30 <= seconds < 32
+            or abs(seconds - sample_seconds) >= .1 or stop_irqs <= hold_irqs
+            or hold_distance <= 0 or stop_distance <= 0):
+        raise ValueError(f"unexpected timing or movement: {hold[0]} / {stop[0]} / {sample_seconds:.3f}s PCM")
+    return {"guest_seconds": round(seconds, 4), "pcm_seconds_after_green": round(sample_seconds, 4),
+            "distance_before_release": hold_distance, "distance_at_stop": stop_distance}
+
+
+def verify_race_audio(runner, game_root, step, output):
+    import json
+
+    from runner_race_audio import verify, verify_mix, verify_output
+
+    output.mkdir(parents=True, exist_ok=True)
+    acceptance = step == "3.12"
+    if acceptance:
+        score_frame = output / "world-rally-3f-high-scores.png"
+        menu_trace = verify_x11(runner, game_root, "3.4", frame=score_frame)
+        (output / "menu-3.12.trace").write_text(menu_trace)
+    with TemporaryDirectory(prefix="wrf-runner-audio-") as directory:
+        scratch = Path(directory)
+        raw = scratch / "road.u8"
+        speaker_raw = scratch / "speaker.s16"
+        monitor = speaker_raw if step != "3.10" else None
+        frame = output / ("world-rally-3f-scotland.png" if acceptance else "world-rally-3e-scotland-audio.png")
+        mixed = output / ("road-mixed.wav" if step == "3.10" else "road-alsa-dma.wav")
+        trace = verify_x11(runner, game_root, step, pcm=raw, frame=frame, monitor=monitor)
+        (output / f"road-{step}.trace").write_text(trace)
+        pcm, rate = check_race_dma(trace, raw, mixed)
+        if step == "3.10":
+            silent = output / "road-track05-silent.wav"
+            trace = verify_x11(runner, game_root, step, pcm=raw, silent=True)
+            (output / "road-3.10-silent.trace").write_text(trace)
+            check_race_dma(trace, raw, silent)
+            report = verify(game_root, mixed, silent)
+        else:
+            alsa = re.search(r"^alsa_output=device=default format=U8 channels=1 rate=(\d+) submitted=(\d+) "
+                             r"accepted=(\d+) sample_hash=(\w+) underruns=(\d+) dropped=(\d+)$",
+                             trace, re.MULTILINE)
+            if (not alsa or (int(alsa[1]), int(alsa[2]), int(alsa[3]), int(alsa[4], 16), int(alsa[6]))
+                    != (rate, len(pcm), len(pcm), byte_hash(pcm), 0)):
+                raise ValueError(f"ALSA did not accept the same PCM as DMA: {alsa[0] if alsa else 'no trace'}")
+            speaker = output / "road-default-speaker.wav"
+            write_capture_wav(speaker, speaker_raw.read_bytes(), 48000, 2)
+            report = verify_output(mixed, speaker)
+            report["alsa_trace"] = alsa[0]
+            if acceptance:
+                report.update(check_acceptance_race(trace, len(pcm), rate))
+                report["mix"] = verify_mix(game_root, mixed)
+                if report["dma_match_span_seconds"] < 28:
+                    raise ValueError("The speaker monitor did not match audio across the long race")
+    if acceptance:
+        verify_start_checkpoint(runner, game_root, "2.11")
+    (output / f"road-{step}.json").write_text(json.dumps(report, indent=2) + "\n")
+    print(f"PASS {step}: {json.dumps(report)}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--game-root", type=Path, default=PROJECT_ROOT)
@@ -1016,7 +1671,7 @@ def main():
         "1.8": verify_setup_config,
         "1.9": verify_setup_return,
         "2.1": verify_fade_entry,
-        "2.2": verify_fade_unpack,
+        "2.2": verify_fade_relocation,
         "2.3": verify_fade_logo_read,
         "2.4": verify_fade_logo_frames,
         "2.5": verify_fade_return,
@@ -1026,11 +1681,32 @@ def main():
         "2.9": lambda runner, root: verify_start_checkpoint(runner, root, "2.9"),
         "2.10": lambda runner, root: verify_start_checkpoint(runner, root, "2.10"),
         "2.11": lambda runner, root: verify_start_checkpoint(runner, root, "2.11"),
+        "3.1": verify_rgb_output,
+        "3.2": lambda runner, root: verify_x11(runner, root, "3.2"),
+        "3.3": lambda runner, root: verify_x11(runner, root, "3.3"),
+        "3.4": lambda runner, root: verify_x11(runner, root, "3.4"),
+        "3.5": lambda runner, root: verify_x11(runner, root, "3.5"),
+        "3.6": lambda runner, root: verify_x11(runner, root, "3.6"),
+        "3.7": lambda runner, root: verify_x11(runner, root, "3.7"),
+        "3.8": lambda runner, root: verify_x11(runner, root, "3.8"),
+        "3.9": lambda runner, root: verify_x11(runner, root, "3.9"),
+        "3.10": None,
+        "3.11": None,
+        "3.12": None,
     }
     parser.add_argument("--step", choices=checks, default="1.1")
+    parser.add_argument("--output", type=Path, help="directory for 3.10–3.12 evidence")
     args = parser.parse_args()
     try:
-        checks[args.step](args.runner.resolve(), args.game_root.resolve())
+        runner, game_root = args.runner.resolve(), args.game_root.resolve()
+        if args.step in ("3.10", "3.11", "3.12"):
+            if args.output:
+                verify_race_audio(runner, game_root, args.step, args.output.resolve())
+            else:
+                with TemporaryDirectory(prefix="wrf-runner-audio-evidence-") as directory:
+                    verify_race_audio(runner, game_root, args.step, Path(directory))
+        else:
+            checks[args.step](runner, game_root)
     except subprocess.CalledProcessError as error:
         parser.exit(1, f"runner failed with exit code {error.returncode}: {error.stderr}")
     except (OSError, ValueError, subprocess.TimeoutExpired) as error:

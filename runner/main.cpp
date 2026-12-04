@@ -1,8 +1,10 @@
 #include "dos.h"
+#include "frontend.h"
 #include "mz.h"
 #include "protected_mode.h"
 
 #include <cstdint>
+#include <cstdlib>
 #include <iomanip>
 #include <iostream>
 #include <stdexcept>
@@ -18,8 +20,12 @@ constexpr auto state_size = 219;
 enum class StartupCheckpoint { roots, dispatch, exec, child_entry, protected_instruction, le_entry,
                                config_write, next_exec, fade_entry, fade_unpack, fade_file,
                                fade_frames, fade_return, split_return, bigi_music, bigi_return,
-                               start_menu, start_wait };
-enum class StartupChild { setup, fade, split, bigi, start };
+                               start_menu, start_wait, interactive, intro2_request, boink_request,
+                               road_request, road_ready, road_controls, road_audio_capture, road_audio_playback,
+                               road_acceptance };
+// RALLY stores the selected table index at DS:04F1h before DOS EXEC.
+enum class StartupChild { road = 0, start = 1, setup = 2, intro2 = 3, boink = 4,
+                          bigi = 5, split = 8, fade = 10, hiscore = 12 };
 
 void print_location(const char* label, std::uint16_t segment, std::uint16_t offset)
 {
@@ -99,7 +105,7 @@ void print_child_entry(const RealMode& machine, const Dos::SuspendedProgram& par
               << '\n';
 }
 
-int run_startup(RealMode& machine, Dos& dos, StartupCheckpoint checkpoint)
+int run_startup(RealMode& machine, Dos& dos, StartupCheckpoint checkpoint, Frontend* frontend)
 {
     // The dispatch checkpoint is immediately before RALLY's indirect CALL BX.
     constexpr std::uint16_t roots_parsed_ip = 0x0fa3;
@@ -107,7 +113,16 @@ int run_startup(RealMode& machine, Dos& dos, StartupCheckpoint checkpoint)
     constexpr std::uint16_t state_copied_back_ip = 0x091b;
     const auto stop_ip = checkpoint == StartupCheckpoint::roots ? roots_parsed_ip : dispatch_call_ip;
     VideoBios video;
-    auto next_child = StartupChild::setup;
+    std::optional<StartupChild> last_child;
+    const bool interactive = checkpoint == StartupCheckpoint::interactive ||
+                             checkpoint == StartupCheckpoint::intro2_request ||
+                             checkpoint == StartupCheckpoint::boink_request ||
+                             checkpoint == StartupCheckpoint::road_request ||
+                             checkpoint == StartupCheckpoint::road_ready ||
+                             checkpoint == StartupCheckpoint::road_controls ||
+                             checkpoint == StartupCheckpoint::road_audio_capture ||
+                             checkpoint == StartupCheckpoint::road_audio_playback ||
+                             checkpoint == StartupCheckpoint::road_acceptance;
 
     for (unsigned steps = 0; steps < 10000; ++steps) {
         if ((checkpoint == StartupCheckpoint::roots || checkpoint == StartupCheckpoint::dispatch) &&
@@ -130,7 +145,7 @@ int run_startup(RealMode& machine, Dos& dos, StartupCheckpoint checkpoint)
             return 0;
         }
         const auto instruction_ip = machine.cpu.ip;
-        if (next_child != StartupChild::setup && machine.cpu.segments[RealMode::cs] == load_segment &&
+        if (last_child && machine.cpu.segments[RealMode::cs] == load_segment &&
             instruction_ip == state_copied_back_ip) {
             std::cout << "parent_state_readback=" << hex_bytes(
                 machine, address(machine.cpu.segments[RealMode::es], 0x0610), state_size) << '\n';
@@ -142,7 +157,7 @@ int run_startup(RealMode& machine, Dos& dos, StartupCheckpoint checkpoint)
         if (*vector == 0x10) {
             const auto request = machine.reg(RealMode::ax);
             video.interrupt(machine);
-            if (next_child == StartupChild::split && request == 0x0013) {
+            if (last_child == StartupChild::fade && request == 0x0013) {
                 print_location("rally_video_after_fade_at", machine.cpu.segments[RealMode::cs], instruction_ip);
                 std::cout << "rally_video_after_fade=" << video.mode << '\n';
             }
@@ -150,55 +165,123 @@ int run_startup(RealMode& machine, Dos& dos, StartupCheckpoint checkpoint)
         }
         if (*vector == 0x21 && machine.reg(RealMode::ax) == 0x4b00) {
             print_exec_request(machine, dos, instruction_ip);
+            const auto child = static_cast<StartupChild>(machine.read(RealMode::ds, 0x04f1));
             if (checkpoint == StartupCheckpoint::exec ||
-                (next_child == StartupChild::start && checkpoint == StartupCheckpoint::bigi_return) ||
-                (next_child == StartupChild::bigi && checkpoint == StartupCheckpoint::split_return) ||
-                (next_child == StartupChild::split && checkpoint == StartupCheckpoint::fade_return) ||
-                (next_child == StartupChild::fade && checkpoint == StartupCheckpoint::next_exec)) {
+                (child == StartupChild::start && checkpoint == StartupCheckpoint::bigi_return) ||
+                (child == StartupChild::bigi && checkpoint == StartupCheckpoint::split_return) ||
+                (child == StartupChild::split && checkpoint == StartupCheckpoint::fade_return) ||
+                (last_child == StartupChild::setup && checkpoint == StartupCheckpoint::next_exec)) {
+                return 0;
+            }
+            const bool supported_child = child == StartupChild::start || child == StartupChild::setup ||
+                                         child == StartupChild::bigi || child == StartupChild::split ||
+                                         child == StartupChild::fade || child == StartupChild::hiscore ||
+                                         child == StartupChild::intro2 || child == StartupChild::boink ||
+                                         child == StartupChild::road;
+            if (!supported_child || (child == StartupChild::intro2 && checkpoint == StartupCheckpoint::intro2_request) ||
+                (child == StartupChild::boink && checkpoint == StartupCheckpoint::boink_request) ||
+                (child == StartupChild::road && checkpoint == StartupCheckpoint::road_request)) {
+                std::cout << "menu_checkpoint=exec_requested stage=" << std::dec
+                          << static_cast<unsigned>(child) << '\n';
                 return 0;
             }
             dos.interrupt(machine, *vector);
             const auto& parent = dos.suspended_parent();
-            if (next_child == StartupChild::start) {
+            if (child == StartupChild::road) {
+                if (!parent) {
+                    std::cout << "road_exec_error=ax=" << std::hex << machine.reg(RealMode::ax)
+                              << " cf=" << machine.cpu.carry << '\n';
+                    return 1;
+                }
+                print_child_entry(machine, *parent);
+                const auto stop = checkpoint == StartupCheckpoint::road_ready ? RoadCheckpoint::ready :
+                                  checkpoint == StartupCheckpoint::road_controls ? RoadCheckpoint::controls :
+                                  checkpoint == StartupCheckpoint::road_audio_capture ? RoadCheckpoint::audio_capture :
+                                  checkpoint == StartupCheckpoint::road_audio_playback ? RoadCheckpoint::audio_playback :
+                                  checkpoint == StartupCheckpoint::road_acceptance ? RoadCheckpoint::acceptance :
+                                  RoadCheckpoint::interactive;
+                return run_road(machine, dos, video, stop, frontend);
+            }
+            if (child == StartupChild::start) {
                 if (!parent) {
                     std::cout << "start_exec_error=ax=" << std::hex << machine.reg(RealMode::ax)
                               << " cf=" << machine.cpu.carry << '\n';
                     return 1;
                 }
                 print_child_entry(machine, *parent);
-                run_start(machine, dos, video, checkpoint == StartupCheckpoint::start_wait);
-                return 0;
+                auto start_checkpoint = StartCheckpoint::menu;
+                if (checkpoint == StartupCheckpoint::start_wait) {
+                    start_checkpoint = StartCheckpoint::idle;
+                } else if (interactive) {
+                    start_checkpoint = StartCheckpoint::interactive;
+                }
+                const auto status = run_start(machine, dos, video, start_checkpoint, frontend);
+                if (!status) {
+                    return 0;
+                }
+                std::cout << "start_state_vga=" << hex_bytes(
+                    machine, address(conventional_end_segment, vga_state_offset), state_size) << '\n';
+                dos.resume_parent(machine, *status);
+                print_location("parent_restored_after_start", machine.cpu.segments[RealMode::cs], machine.cpu.ip);
+                last_child = child;
+                continue;
             }
-            if (next_child == StartupChild::bigi) {
+            if (child == StartupChild::hiscore || child == StartupChild::intro2 || child == StartupChild::boink) {
+                auto program = SceneProgram::hiscore;
+                const char* name = "hiscore";
+                if (child == StartupChild::intro2) {
+                    program = SceneProgram::intro2;
+                    name = "intro2";
+                } else if (child == StartupChild::boink) {
+                    program = SceneProgram::boink;
+                    name = "boink";
+                }
+                if (!parent) {
+                    std::cout << name << "_exec_error=ax=" << std::hex << machine.reg(RealMode::ax)
+                              << " cf=" << machine.cpu.carry << '\n';
+                    return 1;
+                }
+                print_child_entry(machine, *parent);
+                const auto status = run_scene(machine, dos, video, program, frontend);
+                std::cout << name << "_state_vga=" << hex_bytes(
+                    machine, address(conventional_end_segment, vga_state_offset), state_size) << '\n';
+                dos.resume_parent(machine, status);
+                print_location((std::string("parent_restored_after_") + name).c_str(),
+                               machine.cpu.segments[RealMode::cs], machine.cpu.ip);
+                last_child = child;
+                continue;
+            }
+            if (child == StartupChild::bigi) {
                 if (!parent) {
                     std::cout << "bigi_exec_error=ax=" << std::hex << machine.reg(RealMode::ax)
                               << " cf=" << machine.cpu.carry << '\n';
                     return 1;
                 }
                 print_child_entry(machine, *parent);
-                const auto status = run_bigi(machine, dos, video, checkpoint == StartupCheckpoint::bigi_music);
+                const auto status = run_bigi(machine, dos, video, checkpoint == StartupCheckpoint::bigi_music,
+                                             frontend);
                 if (!status) {
                     return 0;
                 }
                 dos.resume_parent(machine, *status);
                 print_location("parent_restored_after_bigi", machine.cpu.segments[RealMode::cs], machine.cpu.ip);
-                next_child = StartupChild::start;
+                last_child = child;
                 continue;
             }
-            if (next_child == StartupChild::split) {
+            if (child == StartupChild::split) {
                 if (!parent) {
                     std::cout << "split_exec_error=ax=" << std::hex << machine.reg(RealMode::ax)
                               << " cf=" << machine.cpu.carry << '\n';
                     return 1;
                 }
                 print_child_entry(machine, *parent);
-                const auto status = run_split(machine, dos, video);
+                const auto status = run_split(machine, dos, video, frontend);
                 dos.resume_parent(machine, status);
                 print_location("parent_restored_after_split", machine.cpu.segments[RealMode::cs], machine.cpu.ip);
-                next_child = StartupChild::bigi;
+                last_child = child;
                 continue;
             }
-            if (next_child == StartupChild::fade) {
+            if (child == StartupChild::fade) {
                 if (!parent) {
                     std::cout << "fade_exec_error=ax=" << std::hex << machine.reg(RealMode::ax)
                               << " cf=" << machine.cpu.carry << '\n';
@@ -206,7 +289,7 @@ int run_startup(RealMode& machine, Dos& dos, StartupCheckpoint checkpoint)
                 }
                 print_child_entry(machine, *parent);
                 std::cout << "fade_video_mode=" << video.mode << '\n';
-                auto fade_checkpoint = FadeCheckpoint::unpack;
+                auto fade_checkpoint = FadeCheckpoint::first_instruction;
                 switch (checkpoint) {
                 case StartupCheckpoint::fade_entry: return 0;
                 case StartupCheckpoint::fade_file: fade_checkpoint = FadeCheckpoint::logo_read; break;
@@ -216,17 +299,26 @@ int run_startup(RealMode& machine, Dos& dos, StartupCheckpoint checkpoint)
                 case StartupCheckpoint::bigi_music:
                 case StartupCheckpoint::bigi_return:
                 case StartupCheckpoint::start_menu:
-                case StartupCheckpoint::start_wait: fade_checkpoint = FadeCheckpoint::terminate; break;
+                case StartupCheckpoint::start_wait:
+                case StartupCheckpoint::intro2_request:
+                case StartupCheckpoint::boink_request:
+                case StartupCheckpoint::road_request:
+                case StartupCheckpoint::road_ready:
+                case StartupCheckpoint::road_controls:
+                case StartupCheckpoint::road_audio_capture:
+                case StartupCheckpoint::road_audio_playback:
+                case StartupCheckpoint::road_acceptance:
+                case StartupCheckpoint::interactive: fade_checkpoint = FadeCheckpoint::terminate; break;
                 default: break;
                 }
-                const auto status = run_fade(machine, dos, video, fade_checkpoint);
+                const auto status = run_fade(machine, dos, video, fade_checkpoint, frontend);
                 if (!status) {
                     return 0;
                 }
                 dos.resume_parent(machine, *status);
                 print_location("parent_restored_after_fade", machine.cpu.segments[RealMode::cs], machine.cpu.ip);
                 std::cout << "parent_exec_after_fade_cf=" << machine.cpu.carry << '\n';
-                next_child = StartupChild::split;
+                last_child = child;
                 continue;
             }
             if (!parent) {
@@ -255,8 +347,17 @@ int run_startup(RealMode& machine, Dos& dos, StartupCheckpoint checkpoint)
             case StartupCheckpoint::bigi_music:
             case StartupCheckpoint::bigi_return:
             case StartupCheckpoint::start_menu:
-            case StartupCheckpoint::start_wait: {
-                const auto status = run_setup(machine, dos, video, SetupCheckpoint::terminate);
+            case StartupCheckpoint::start_wait:
+            case StartupCheckpoint::intro2_request:
+            case StartupCheckpoint::boink_request:
+            case StartupCheckpoint::road_request:
+            case StartupCheckpoint::road_ready:
+            case StartupCheckpoint::road_controls:
+            case StartupCheckpoint::road_audio_capture:
+            case StartupCheckpoint::road_audio_playback:
+            case StartupCheckpoint::road_acceptance:
+            case StartupCheckpoint::interactive: {
+                const auto status = run_setup(machine, dos, video, SetupCheckpoint::terminate, frontend);
                 if (!status) {
                     throw std::logic_error("SETUP returned without a DOS exit status");
                 }
@@ -267,7 +368,7 @@ int run_startup(RealMode& machine, Dos& dos, StartupCheckpoint checkpoint)
                 print_location("parent_restored_stack", machine.cpu.segments[RealMode::ss],
                                machine.reg(RealMode::sp));
                 std::cout << "parent_exec_cf=" << machine.cpu.carry << '\n';
-                next_child = StartupChild::fade;
+                last_child = child;
                 continue;
             }
             default: break;
@@ -285,14 +386,22 @@ int run_startup(RealMode& machine, Dos& dos, StartupCheckpoint checkpoint)
                       << "memory_result=ax=" << machine.reg(RealMode::ax)
                       << " bx=" << machine.reg(RealMode::bx) << " cf=" << machine.cpu.carry << '\n';
         }
-        if (next_child != StartupChild::setup && *vector == 0x21 && service == 0x4d) {
+        if (last_child && *vector == 0x21 && service == 0x4d) {
             const char* label = "parent_child_status";
-            if (next_child == StartupChild::split) {
+            if (last_child == StartupChild::fade) {
                 label = "parent_fade_status";
-            } else if (next_child == StartupChild::bigi) {
+            } else if (last_child == StartupChild::split) {
                 label = "parent_split_status";
-            } else if (next_child == StartupChild::start) {
+            } else if (last_child == StartupChild::bigi) {
                 label = "parent_bigi_status";
+            } else if (last_child == StartupChild::start) {
+                label = "parent_start_status";
+            } else if (last_child == StartupChild::hiscore) {
+                label = "parent_hiscore_status";
+            } else if (last_child == StartupChild::intro2) {
+                label = "parent_intro2_status";
+            } else if (last_child == StartupChild::boink) {
+                label = "parent_boink_status";
             }
             print_location((std::string(label) + "_at").c_str(), machine.cpu.segments[RealMode::cs], instruction_ip);
             std::cout << label << "=ah=" << (machine.reg(RealMode::ax) >> 8)
@@ -306,14 +415,23 @@ int run_startup(RealMode& machine, Dos& dos, StartupCheckpoint checkpoint)
 
 int main(int argc, char** argv)
 {
+    if (argc == 2 && std::string_view(argv[1]) == "--version") {
+        std::cout << "wrf-runner 1\n";
+        return 0;
+    }
     const std::string_view step = argc == 4 && std::string_view(argv[1]) == "--step" ? argv[2] : "";
-    const bool startup = step == "1.2" || step == "1.3" || step == "1.4" ||
+    const bool play = argc == 3 && std::string_view(argv[1]) == "--play";
+    const bool window_test = step == "3.2" || step == "3.3" || step == "3.4" || step == "3.5" ||
+                             step == "3.6" || step == "3.7" || step == "3.8" || step == "3.9" ||
+                             step == "3.10" || step == "3.11" || step == "3.12";
+    const bool startup = play || window_test || step == "3.1" ||
+                         step == "1.2" || step == "1.3" || step == "1.4" ||
                          step == "1.5" || step == "1.6" || step == "1.7" || step == "1.8" ||
                          step == "1.9" || step == "2.1" || step == "2.2" || step == "2.3" ||
                          step == "2.4" || step == "2.5" || step == "2.6" || step == "2.7" ||
                          step == "2.8" || step == "2.9" || step == "2.10" || step == "2.11";
     if (argc != 2 && !startup) {
-        std::cerr << "Usage: wrf-runner [--step 1.2–1.9 or 2.1–2.11] MZ_EXECUTABLE\n";
+        std::cerr << "Usage: wrf-runner [--step 1.2–1.9, 2.1–2.11, 3.1–3.12 or --play] MZ_EXECUTABLE\n";
         return 2;
     }
     try {
@@ -355,12 +473,37 @@ int main(int argc, char** argv)
                 checkpoint = StartupCheckpoint::bigi_return;
             } else if (step == "2.9") {
                 checkpoint = StartupCheckpoint::start_menu;
-            } else if (step == "2.10" || step == "2.11") {
+            } else if (step == "2.10" || step == "2.11" || step == "3.1") {
                 checkpoint = StartupCheckpoint::start_wait;
+            } else if (step == "3.5") {
+                checkpoint = StartupCheckpoint::intro2_request;
+            } else if (step == "3.6") {
+                checkpoint = StartupCheckpoint::boink_request;
+            } else if (step == "3.7") {
+                checkpoint = StartupCheckpoint::road_request;
+            } else if (step == "3.8") {
+                checkpoint = StartupCheckpoint::road_ready;
+            } else if (step == "3.9") {
+                checkpoint = StartupCheckpoint::road_controls;
+            } else if (step == "3.10") {
+                checkpoint = StartupCheckpoint::road_audio_capture;
+            } else if (step == "3.11") {
+                checkpoint = StartupCheckpoint::road_audio_playback;
+            } else if (step == "3.12") {
+                checkpoint = StartupCheckpoint::road_acceptance;
+            } else if (play || window_test) {
+                checkpoint = StartupCheckpoint::interactive;
             }
-            return run_startup(machine, dos, checkpoint);
+            std::optional<Frontend> frontend;
+            if (play || window_test || step == "3.1") {
+                frontend.emplace(play || window_test, !play || std::getenv("WRF_TRACE"));
+            }
+            return run_startup(machine, dos, checkpoint, frontend ? &*frontend : nullptr);
         }
         run_first_jump(machine);
+    } catch (const Frontend::Closed&) {
+        std::cout << "x11_window_closed=1\n";
+        return 0;
     } catch (const std::exception& error) {
         std::cerr << "wrf-runner: " << error.what() << '\n';
         return 1;

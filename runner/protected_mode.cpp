@@ -1,16 +1,22 @@
 #include "protected_mode.h"
+#include "audio_output.h"
+#include "frontend.h"
 #include "mz.h"
 #include "sound_blaster.h"
 
 #include <x86emu.h>
 
 #include <algorithm>
+#include <cstdlib>
 #include <exception>
+#include <fstream>
 #include <iomanip>
 #include <iostream>
+#include <limits>
 #include <memory>
 #include <sstream>
 #include <stdexcept>
+#include <utility>
 
 namespace {
 
@@ -20,6 +26,9 @@ constexpr std::uint8_t dos_bridge_interrupt = 0xf1;
 constexpr std::uint16_t timer_vector_offset = 0x0110;
 constexpr std::uint8_t timer_bridge_interrupt = 0xf2;
 constexpr unsigned vga_frame_ticks = 17'045;
+constexpr std::uint64_t pit_ticks_per_second = 1'193'182;
+constexpr unsigned timer_irq = 1u;
+constexpr unsigned sound_irq = 1u << 7; // The patched game's SETUP.CFG selects IRQ7.
 
 struct ControlWrite {
     std::uint16_t cs;
@@ -127,13 +136,6 @@ struct ConfigTrace {
     std::uint32_t close_ip = 0;
 };
 
-struct FadeTrace {
-    std::uint16_t relocated_cs;
-    std::optional<std::uint16_t> relocated_ip;
-    std::uint32_t relocated_instruction = 0;
-    std::optional<std::uint16_t> jump_ip;
-};
-
 struct FadeScene {
     struct Frame {
         std::optional<std::uint32_t> palette;
@@ -173,7 +175,7 @@ struct BigiScene {
 };
 
 struct StartScene {
-    bool wait_for_input;
+    StartCheckpoint checkpoint;
     std::uint16_t code_segment;
     std::uint32_t object_base;
     std::vector<std::uint8_t> background;
@@ -181,7 +183,55 @@ struct StartScene {
     bool idle_poll = false;
     bool idle_back_edge = false;
     unsigned idle_rounds = 0;
+    unsigned menu_turn = 0;
 };
+
+struct ProtectedScene {
+    SceneProgram program;
+    const char* name;
+    unsigned score_bytes = 0;
+    std::uint16_t code_segment = 0;
+    std::uint32_t object_base = 0;
+    bool displayed = false;
+    bool escape_seen = false;
+    std::string_view previous_page{};
+    std::string_view displayed_page{};
+    std::optional<std::uint32_t> first_frame = std::nullopt;
+    unsigned name_ready_slot = 0;
+};
+
+struct RoadScene {
+    RoadCheckpoint checkpoint;
+    std::uint16_t code_segment = 0;
+    std::uint32_t object_base = 0;
+    bool countdown_seen = false;
+    bool ready = false;
+    bool stop = false;
+    unsigned player = 0;
+    std::int32_t start_distance = 0;
+    std::int32_t lane_before_turn = 0;
+    bool accelerated = false;
+    bool steered = false;
+    bool released = false;
+    bool long_drive_seen = false;
+    bool up_break_seen = false;
+    unsigned mixers = 0;
+    unsigned sound_interrupts = 0;
+    std::uint64_t ready_samples = 0;
+    std::uint64_t ready_tick = 0;
+    std::optional<std::uint64_t> sound_enter_tick = std::nullopt;
+    std::uint64_t sound_work_ticks = 0;
+
+    bool checks_audio() const
+    {
+        return checkpoint == RoadCheckpoint::audio_capture || checkpoint == RoadCheckpoint::audio_playback ||
+               checkpoint == RoadCheckpoint::acceptance;
+    }
+};
+
+constexpr std::uint32_t road_car_table = 0x4f698;
+constexpr std::uint32_t road_car_size = 0x148;
+constexpr std::uint32_t road_car_control = 0xcc;
 
 struct Context {
     RealMode& machine;
@@ -196,22 +246,37 @@ struct Context {
     std::uint8_t secondary_pic_mask = 0xff;
     std::optional<LeTrace> le = std::nullopt;
     PitChannel0 pit{};
-    bool timer_in_service = false;
-    bool timer_pending = false;
+    unsigned pic_in_service = 0;
+    unsigned pic_dispatch = 0;
+    bool pic_read_isr = false;
     unsigned timer_interrupts = 0;
     std::optional<ConfigTrace> config = std::nullopt;
     std::optional<unsigned> exit_status = std::nullopt;
-    std::optional<FadeTrace> fade = std::nullopt;
     std::optional<FadeScene> fade_scene = std::nullopt;
     std::optional<SplitScene> split = std::nullopt;
     std::optional<BigiScene> bigi = std::nullopt;
     std::optional<StartScene> start = std::nullopt;
+    std::optional<ProtectedScene> scene = std::nullopt;
+    std::optional<RoadScene> road = std::nullopt;
     std::optional<SoundBlaster> audio = std::nullopt;
+    Frontend* frontend = nullptr;
+    std::uint64_t next_frontend_tick = 0;
+    AudioOutput* audio_output = nullptr;
+    std::ofstream* audio_capture = nullptr;
 };
 
 Context& context(x86emu_t* emu)
 {
     return *static_cast<Context*>(emu->_private);
+}
+
+std::uint64_t device_tick(const Context& ctx, std::uint64_t cpu_tick)
+{
+    if (!ctx.road) {
+        return cpu_tick;
+    }
+    const auto& road = *ctx.road;
+    return road.sound_enter_tick.value_or(cpu_tick) - road.sound_work_ticks;
 }
 
 std::uint32_t byte_hash(const std::uint8_t* bytes, std::size_t count)
@@ -221,6 +286,48 @@ std::uint32_t byte_hash(const std::uint8_t* bytes, std::size_t count)
         hash = (hash ^ bytes[i]) * 16777619u;
     }
     return hash;
+}
+
+void drain_road_audio(Context& ctx, std::uint64_t now)
+{
+    auto& audio = *ctx.audio;
+    audio.finish(device_tick(ctx, now), ctx.machine);
+    const auto& pcm = audio.output();
+    if (pcm.empty()) {
+        return;
+    }
+    if (ctx.audio_capture) {
+        ctx.audio_capture->write(reinterpret_cast<const char*>(pcm.data()), pcm.size());
+    }
+    if (ctx.audio_output) {
+        ctx.audio_output->submit(audio.sample_rate(), pcm.data(), pcm.size());
+    }
+    audio.clear_output();
+}
+
+unsigned run_guest(x86emu_t* emu, Context& ctx)
+{
+    if (!ctx.frontend || !ctx.frontend->has_window()) {
+        return x86emu_run(emu, X86EMU_RUN_MAX_INSTR);
+    }
+    const auto deadline = emu->max_instr;
+    for (;;) {
+        const auto cpu_tick = emu->x86.R_TSC;
+        const auto now = device_tick(ctx, cpu_tick);
+        if (now >= ctx.next_frontend_tick) {
+            if (ctx.road) {
+                drain_road_audio(ctx, cpu_tick);
+            }
+            ctx.frontend->refresh(ctx.machine, ctx.video, ctx.audio_output && ctx.audio->sample_rate());
+            ctx.next_frontend_tick = now + vga_frame_ticks;
+        }
+        emu->max_instr = std::min(deadline, cpu_tick + ctx.next_frontend_tick - now);
+        const auto stop = x86emu_run(emu, X86EMU_RUN_MAX_INSTR);
+        emu->max_instr = deadline;
+        if (stop != X86EMU_RUN_MAX_INSTR || emu->x86.R_TSC >= deadline) {
+            return stop;
+        }
+    }
 }
 
 struct LogoRecord {
@@ -411,6 +518,301 @@ void observe_start_read(Context& ctx, const Dos::FileEvent& event)
     }
 }
 
+void observe_hiscore_read(Context& ctx, const Dos::FileEvent& event)
+{
+    if (event.operation != Dos::FileOperation::read) {
+        return;
+    }
+    const auto path = dos_path_key(event.path.generic_string());
+    if (path == "WORLDRAL/HISCORE/HISCORE.DAT") {
+        ctx.scene->score_bytes += event.bytes;
+    } else if (path != "WRF/HISCORE/FLG_TILE.RAW" && path != "WRF/HISCORE/PORT16.RAW" &&
+               path != "WRF/MUSIC/TRACK16.WAV") {
+        return;
+    }
+    const auto& read = ctx.dos.last_read;
+    std::cout << "hiscore_read=path=" << event.path.generic_string()
+              << std::hex << " offset=" << read.file_offset << " bytes=" << read.bytes
+              << " hash=" << byte_hash(ctx.machine.memory.data() + read.destination, read.bytes) << '\n';
+}
+
+void observe_prerace_read(Context& ctx, const Dos::FileEvent& event)
+{
+    const auto path = dos_path_key(event.path.generic_string());
+    if (event.operation != Dos::FileOperation::read ||
+        (path.rfind("WRF/GO/", 0) != 0 && path != "WRF/MUSIC/TRACK12.WAV" && path != "WRF/MUSIC/TRACK15.WAV")) {
+        return;
+    }
+    const auto& read = ctx.dos.last_read;
+    std::cout << ctx.scene->name << "_read=path=" << event.path.generic_string()
+              << std::hex << " offset=" << read.file_offset << " bytes=" << read.bytes
+              << " hash=" << byte_hash(ctx.machine.memory.data() + read.destination, read.bytes) << '\n';
+}
+
+void observe_road_read(Context& ctx, const Dos::FileEvent& event)
+{
+    if (event.operation != Dos::FileOperation::read) {
+        return;
+    }
+    const auto path = dos_path_key(event.path.generic_string());
+    if (path.rfind("WRF/MAP/LEVEL00.", 0) != 0 && path != "WRF/DATA/CARS.MAW" &&
+        path != "WRF/SPL/ENGLAND.MOD" && path != "WRF/MUSIC/TRACK05.WAV") {
+        return;
+    }
+    const auto& read = ctx.dos.last_read;
+    std::cout << "road_read=path=" << event.path.generic_string()
+              << std::hex << " offset=" << read.file_offset << " bytes=" << read.bytes
+              << " hash=" << byte_hash(ctx.machine.memory.data() + read.destination, read.bytes) << '\n';
+}
+
+bool observe_road_progress(x86emu_t* emu, Context& ctx)
+{
+    auto& road = *ctx.road;
+    const auto& x = emu->x86;
+    if (x.R_CS != road.code_segment || !(x.R_CR0 & 1) || !ACC_D(x.R_CS_ACC)) {
+        return false;
+    }
+    const auto offset = x.R_CS_BASE + x.R_EIP - road.object_base;
+    if (offset == 0x88e24 && road.sound_enter_tick) {
+        // The lean clock counts instructions, including the mixing loop. Keep
+        // PIT and DMA at this boundary until the guest finishes servicing IRQ7.
+        road.sound_work_ticks += x.R_TSC - *road.sound_enter_tick;
+        road.sound_enter_tick.reset();
+    }
+    if (offset == 0x59427) {
+        std::cout << std::hex << "road_circuit=" << x86emu_read_dword(emu, road.object_base + 0x593da)
+                  << std::endl;
+    } else if (offset == 0x59461) {
+        std::cout << std::dec << "road_countdown=" << x86emu_read_dword(emu, road.object_base + 0x593de)
+                  << std::endl;
+    }
+    if (offset == 0x88eb8 && road.checks_audio()) {
+        if (++road.mixers <= 3) {
+            std::cout << "road_mixer=" << std::dec << road.mixers << " object_offset=88eb8"
+                      << " blocks=" << ctx.audio->completed_blocks()
+                      << std::hex << " buffer=" << x86emu_read_dword(emu, road.object_base + 0x81d38)
+                      << " frames=" << x86emu_read_dword(emu, road.object_base + 0x81d3c)
+                      << " dma=" << ctx.audio->dma_address() << '\n';
+        }
+    }
+    if (road.ready && (road.checkpoint == RoadCheckpoint::controls || road.checks_audio()) &&
+        offset == 0x6469b) {
+        // The guest has just returned from its per-car input and physics update.
+        const auto car = road.object_base + road_car_table + road.player * road_car_size;
+        const auto bits = x86emu_read_dword(emu, car + road_car_control) & 0xf0000000u;
+        const auto distance = static_cast<std::int32_t>(x86emu_read_dword(emu, car + 0xc8));
+        const auto lane = static_cast<std::int32_t>(x86emu_read_dword(emu, car + 0x44));
+        const bool accelerate = (bits & 0x20000000u) != 0;
+        const bool steering = (bits & 0xc0000000u) != 0;
+        const char* event = nullptr;
+        if (!road.accelerated && accelerate && !steering && distance > road.start_distance) {
+            road.accelerated = true;
+            event = "accelerate";
+        } else if (road.accelerated && !road.steered && accelerate && steering && lane != road.lane_before_turn) {
+            road.steered = true;
+            event = "steer";
+        } else if (road.steered && !road.released && bits == 0 &&
+                   (road.checkpoint != RoadCheckpoint::acceptance || road.up_break_seen)) {
+            road.released = true;
+            road.stop = road.checkpoint == RoadCheckpoint::controls;
+            event = "release";
+        }
+        if (!steering && !road.steered) {
+            road.lane_before_turn = lane;
+        }
+        if (event) {
+            std::cout << "road_control=" << event << std::dec << " player=" << road.player
+                      << std::hex << " bits=" << bits << std::dec << " distance=" << distance
+                      << " lane=" << lane << " lane_before_turn=" << road.lane_before_turn
+                      << " timer_irqs=" << ctx.timer_interrupts << std::endl;
+        }
+        if (road.checkpoint == RoadCheckpoint::acceptance) {
+            const auto elapsed = device_tick(ctx, x.R_TSC) - road.ready_tick;
+            if (!road.long_drive_seen && road.steered && bits == 0x20000000u &&
+                elapsed >= 27 * pit_ticks_per_second) {
+                road.long_drive_seen = true;
+                std::cout << "road_audio_driving=pit_ticks=" << std::dec << elapsed
+                          << " distance=" << distance << " timer_irqs=" << ctx.timer_interrupts << std::endl;
+            }
+            if (road.long_drive_seen && road.released && elapsed >= 30 * pit_ticks_per_second) {
+                std::cout << "road_acceptance=pit_ticks=" << std::dec << elapsed
+                          << " timer_irqs=" << ctx.timer_interrupts
+                          << " distance=" << distance << " bits=" << std::hex << bits << std::endl;
+                road.stop = true;
+            }
+            return road.stop;
+        }
+        const auto elapsed = ctx.audio->presented_samples() - road.ready_samples;
+        if (road.checks_audio() && !road.long_drive_seen && road.steered &&
+            elapsed >= 4 * ctx.audio->sample_rate()) {
+            road.long_drive_seen = true;
+            std::cout << "road_audio_driving=samples=" << std::dec << ctx.audio->presented_samples()
+                      << " distance=" << distance << std::endl;
+        }
+        constexpr unsigned capture_seconds = 12;
+        return road.stop |= road.checks_audio() && road.released &&
+                            elapsed >= capture_seconds * ctx.audio->sample_rate();
+    }
+    if (offset != 0x22af0) {
+        return false;
+    }
+    const auto countdown = static_cast<std::int32_t>(x86emu_read_dword(emu, road.object_base + 0x593de));
+    road.countdown_seen |= countdown > 0;
+    if (!road.ready && road.countdown_seen && countdown <= 0 && ctx.video.mode == 0x13) {
+        const auto rgb = vga_rgb(ctx.machine, ctx.video);
+        if (std::all_of(rgb.begin(), rgb.end(), [](auto value) { return value == 0; })) {
+            return false;
+        }
+        for (; road.player < 8; ++road.player) {
+            const auto car = road.object_base + road_car_table + road.player * road_car_size;
+            if ((x86emu_read_dword(emu, car + road_car_control) & 3) == 3) {
+                road.start_distance = static_cast<std::int32_t>(x86emu_read_dword(emu, car + 0xc8));
+                road.lane_before_turn = static_cast<std::int32_t>(x86emu_read_dword(emu, car + 0x44));
+                break;
+            }
+        }
+        if (road.player == 8) {
+            road.player = 0;
+            return false;
+        }
+        road.ready = true;
+        road.ready_tick = device_tick(ctx, x.R_TSC);
+        road.ready_samples = ctx.audio->presented_samples();
+        if (road.checks_audio()) {
+            std::cout << "road_audio_start=samples=" << std::dec << road.ready_samples << std::endl;
+        }
+        std::cout << std::hex << "road_keys="
+                  << unsigned(x86emu_read_byte(emu, road.object_base + 0x52914)) << ','
+                  << unsigned(x86emu_read_byte(emu, road.object_base + 0x52915)) << ','
+                  << unsigned(x86emu_read_byte(emu, road.object_base + 0x52916)) << ','
+                  << unsigned(x86emu_read_byte(emu, road.object_base + 0x52917)) << '\n';
+        std::cout << "road_ready=object_offset=22af0 countdown=" << std::dec << countdown
+                  << " frame_ticks=" << x86emu_read_dword(emu, road.object_base + 0x14200)
+                  << " player=" << road.player << " distance=" << road.start_distance
+                  << " lane=" << road.lane_before_turn << " timer_irqs=" << ctx.timer_interrupts
+                  << std::hex << " rgb=" << byte_hash(rgb.data(), rgb.size()) << std::endl;
+        if (ctx.frontend) {
+            ctx.frontend->scene_ready("road");
+        }
+        road.stop = road.checkpoint == RoadCheckpoint::ready;
+    }
+    return road.stop;
+}
+
+std::string_view intro2_page(x86emu_t* emu, std::uint32_t base)
+{
+    if (x86emu_read_dword(emu, base) == 0) {
+        return x86emu_read_dword(emu, base + 0x2d8c8) == 1 ? "cup" : "";
+    }
+    if (x86emu_read_dword(emu, base + 0x2cc53) == 1) {
+        return "name";
+    }
+    if (x86emu_read_dword(emu, base + 0x25eba) == 0 && x86emu_read_dword(emu, base + 0x2c4ea) == 0) {
+        return "driver";
+    }
+    return {};
+}
+
+void observe_hiscore_progress(Context& ctx, const x86emu_regs_t& x)
+{
+    auto& scene = *ctx.scene;
+    if (x.R_CS != scene.code_segment || !(x.R_CR0 & 1) || !ACC_D(x.R_CS_ACC)) {
+        return;
+    }
+    const auto offset = x.R_CS_BASE + x.R_EIP - scene.object_base;
+    if (offset == 0x45b23 && !scene.escape_seen) {
+        scene.escape_seen = true;
+        if (ctx.frontend && ctx.frontend->tracing()) {
+            std::cout << "hiscore_dismiss=key=escape object_offset=45b23" << std::endl;
+        }
+    }
+    // This is the instruction immediately after REP MOVSD to A0000h.
+    if (scene.displayed || offset != 0x4e5d7 || x.R_ECX != 0 || ctx.video.mode != 0x13) {
+        return;
+    }
+    constexpr auto screen_size = screen_width * screen_height;
+    const auto* pixels = ctx.machine.memory.data() + address(conventional_end_segment, 0);
+    if (std::all_of(pixels + 1, pixels + screen_size, [pixels](auto pixel) { return pixel == pixels[0]; })) {
+        return;
+    }
+    const auto rgb = vga_rgb(ctx.machine, ctx.video);
+    if (std::all_of(rgb.begin(), rgb.end(), [](auto value) { return value == 0; })) {
+        return;
+    }
+    scene.displayed = true;
+    std::cout << "hiscore_frame=width=320 height=200 blit_return=4e5d7 pixels="
+              << std::hex << byte_hash(pixels, screen_size)
+              << " rgb=" << byte_hash(rgb.data(), rgb.size()) << std::endl;
+    if (ctx.frontend) {
+        ctx.frontend->scene_ready("hiscore");
+    }
+}
+
+void observe_prerace_progress(x86emu_t* emu, Context& ctx)
+{
+    auto& scene = *ctx.scene;
+    const auto& x = emu->x86;
+    if (x.R_CS != scene.code_segment || !(x.R_CR0 & 1) || !ACC_D(x.R_CS_ACC)) {
+        return;
+    }
+    const auto offset = x.R_CS_BASE + x.R_EIP - scene.object_base;
+    const bool intro2 = scene.program == SceneProgram::intro2;
+    if (intro2 && ctx.frontend && ctx.frontend->tracing()) {
+        if (offset == 0x2d7a6 || offset == 0x2c470) {
+            std::cout << "intro2_confirm=" << (offset == 0x2d7a6 ? "cup" : "driver") << std::endl;
+        } else if (offset == 0x2cb7b) {
+            std::cout << std::dec << "intro2_name_chars="
+                      << x86emu_read_dword(emu, scene.object_base + 0x2cc67) << std::endl;
+        } else if (offset == 0x2cb33) {
+            const auto count = x86emu_read_dword(emu, scene.object_base + 0x2cc67);
+            if (count != scene.name_ready_slot) {
+                scene.name_ready_slot = count;
+                std::cout << std::dec << "intro2_name_ready=" << count << std::endl;
+            }
+        }
+    }
+    const auto blit_return = intro2 ? 0x2eda2u : 0x3dbcfu;
+    if ((!intro2 && scene.displayed) || offset != blit_return || x.R_ECX != 0 || ctx.video.mode != 0x13) {
+        return;
+    }
+    std::string_view page;
+    if (intro2) {
+        page = intro2_page(emu, scene.object_base);
+        const auto previous_page = std::exchange(scene.previous_page, page);
+        // INTRO2 blits the back buffer before drawing the next frame.
+        if (page.empty() || page != previous_page || page == scene.displayed_page) {
+            return;
+        }
+    }
+    const auto rgb = vga_rgb(ctx.machine, ctx.video);
+    if (std::all_of(rgb.begin(), rgb.end(), [](auto value) { return value == 0; })) {
+        return;
+    }
+    const auto digest = byte_hash(rgb.data(), rgb.size());
+    if (!intro2 && scene.first_frame == digest) {
+        return;
+    }
+    if (intro2) {
+        scene.displayed_page = page;
+        std::cout << "intro2_frame=page=" << page << ' ';
+    } else {
+        std::cout << "boink_frame=";
+    }
+    std::cout << "width=320 height=200 blit_return=" << std::hex << blit_return
+              << " rgb=" << digest << std::endl;
+    if (ctx.frontend) {
+        if (intro2) {
+            ctx.frontend->scene_ready(page);
+        } else if (!scene.first_frame) {
+            ctx.frontend->scene_ready(scene.name);
+        }
+    }
+    if (!intro2) {
+        scene.displayed = scene.first_frame.has_value();
+        scene.first_frame = digest;
+    }
+}
+
 bool observe_start_frame(Context& ctx)
 {
     constexpr unsigned width = 320;
@@ -436,6 +838,14 @@ bool observe_start_frame(Context& ctx)
               << std::dec << background_rows << std::hex << " background=" << byte_hash(vga, background_size)
               << " pixels=" << byte_hash(vga, screen_size)
               << " palette=" << byte_hash(palette.data(), palette.size()) << '\n';
+    if (ctx.frontend) {
+        ctx.frontend->scene_ready("menu");
+        if (ctx.frontend->tracing()) {
+            const auto rgb = vga_rgb(ctx.machine, ctx.video);
+            std::cout << std::hex << "start_rgb=background=" << byte_hash(rgb.data(), background_size * 3)
+                      << " frame=" << byte_hash(rgb.data(), rgb.size()) << std::endl;
+        }
+    }
     return true;
 }
 
@@ -452,7 +862,22 @@ bool observe_start_progress(x86emu_t* emu, Context& ctx)
         if (offset == 0x2494f && x.R_ECX == 0) {
             scene.menu_drawn = observe_start_frame(ctx);
         }
-        return scene.menu_drawn && !scene.wait_for_input;
+        return scene.menu_drawn && scene.checkpoint == StartCheckpoint::menu;
+    }
+    if (scene.checkpoint == StartCheckpoint::interactive) {
+        if (offset == 0x231e1 && ctx.frontend->tracing()) {
+            const auto base = scene.object_base;
+            const auto rgb = vga_rgb(ctx.machine, ctx.video);
+            std::cout << std::dec << "menu_turn=" << ++scene.menu_turn
+                      << " selected=" << x86emu_read_dword(emu, base + 0x69b)
+                      << " up=" << unsigned(x86emu_read_byte(emu, base + 0xd0a) != 0)
+                      << " down=" << unsigned(x86emu_read_byte(emu, base + 0xd12) != 0)
+                      << std::hex << " rgb=" << byte_hash(rgb.data(), rgb.size()) << std::endl;
+        } else if (offset == 0x24e0e && ctx.frontend->tracing()) {
+            std::cout << std::dec << "menu_activate=selected="
+                      << x86emu_read_dword(emu, scene.object_base + 0x69b) << std::endl;
+        }
+        return false;
     }
     if (offset == 0x24e4b) {
         // Only reached after Up, Down and confirm were idle. ZF means Esc was idle too.
@@ -527,6 +952,13 @@ void observe_logo_retrace(Context& ctx, bool retrace)
             std::cout << std::hex << "logo_frame=record=" << record_offset << " vga_offset=" << y * record->width
                       << " palette=" << palette << " pixels=" << byte_hash(row, record->size())
                       << " width=" << std::dec << record->width << " height=" << record->height << '\n';
+            if (ctx.frontend && ctx.frontend->tracing()) {
+                const auto rgb = vga_rgb(ctx.machine, ctx.video);
+                std::cout << std::hex << "logo_rgb=record=" << record_offset
+                          << " pixels=" << byte_hash(row, record->size())
+                          << " rgb=" << byte_hash(rgb.data() + y * record->width * 3, record->size() * 3)
+                          << std::endl;
+            }
             frame.palette_changed = frame.palette.has_value();
             frame.palette = palette;
             break;
@@ -718,7 +1150,7 @@ int handle_interrupt(x86emu_t* emu, std::uint8_t vector, unsigned type)
             read_access_rights(emu)) {
             return 1; // libx86emu 3.7 leaves LAR unimplemented.
         }
-        if (vector == 6 && (type & 0xff) == INTR_TYPE_FAULT && !(x.R_CR0 & 1) && context(emu).fade) {
+        if (vector == 6 && (type & 0xff) == INTR_TYPE_FAULT && !(x.R_CR0 & 1) && context(emu).fade_scene) {
             const auto opcode = x.R_CS_BASE + x.saved_eip;
             const auto first = x86emu_read_word(emu, opcode);
             // The 16-bit startup probe detects an absent x87 when FNSTCW leaves its sentinel intact.
@@ -739,10 +1171,9 @@ int handle_interrupt(x86emu_t* emu, std::uint8_t vector, unsigned type)
             }
             if (vector == 0x21 && x.R_AH == 0x4c && ACC_D(x.R_CS_ACC)) {
                 const auto& ctx = context(emu);
-                const char* label = ctx.start ? "start_exit_request=" :
-                                    ctx.bigi ? "bigi_exit_request=" :
-                                    ctx.split ? "split_exit_request=" : "setup_exit_request=";
-                std::cout << std::hex << label
+                const char* name = ctx.road ? "road" : ctx.scene ? ctx.scene->name :
+                                   ctx.start ? "start" : ctx.bigi ? "bigi" : ctx.split ? "split" : "setup";
+                std::cout << std::hex << name << "_exit_request="
                           << x.saved_cs << ':' << x.saved_eip
                           << " ax=" << x.R_AX << '\n';
             }
@@ -766,19 +1197,23 @@ int handle_interrupt(x86emu_t* emu, std::uint8_t vector, unsigned type)
                         }
                     }
                 }
-                if (const auto status = ctx.dos.interrupt(ctx.machine, 0x21, x.R_TSC)) {
+                if (const auto status = ctx.dos.interrupt(ctx.machine, 0x21, device_tick(ctx, x.R_TSC))) {
                     ctx.exit_status = *status;
-                    const char* label = "setup_exit_at=";
-                    if (ctx.start) {
-                        label = "start_exit_at=";
+                    const char* name = "setup";
+                    if (ctx.road) {
+                        name = "road";
+                    } else if (ctx.scene) {
+                        name = ctx.scene->name;
+                    } else if (ctx.start) {
+                        name = "start";
                     } else if (ctx.bigi) {
-                        label = "bigi_exit_at=";
+                        name = "bigi";
                     } else if (ctx.split) {
-                        label = "split_exit_at=";
+                        name = "split";
                     } else if (ctx.fade_scene) {
-                        label = "fade_exit_at=";
+                        name = "fade";
                     }
-                    std::cout << std::hex << label
+                    std::cout << std::hex << name << "_exit_at="
                               << x.saved_cs << ':' << x.saved_eip
                               << " ah=" << unsigned(service) << " al=" << *status << '\n';
                     x86emu_stop(emu);
@@ -803,6 +1238,16 @@ int handle_interrupt(x86emu_t* emu, std::uint8_t vector, unsigned type)
                 if (ctx.start && ctx.dos.last_file_event) {
                     observe_start_read(ctx, *ctx.dos.last_file_event);
                 }
+                if (ctx.scene && ctx.dos.last_file_event) {
+                    if (ctx.scene->program == SceneProgram::hiscore) {
+                        observe_hiscore_read(ctx, *ctx.dos.last_file_event);
+                    } else {
+                        observe_prerace_read(ctx, *ctx.dos.last_file_event);
+                    }
+                }
+                if (ctx.road && ctx.dos.last_file_event) {
+                    observe_road_read(ctx, *ctx.dos.last_file_event);
+                }
                 if (via_vector) {
                     // The real-mode IRET will restore flags from this frame.
                     const auto flags = x.R_SS_BASE + static_cast<std::uint16_t>(x.R_SP + 4);
@@ -824,7 +1269,7 @@ int handle_interrupt(x86emu_t* emu, std::uint8_t vector, unsigned type)
                 x.saved_eip == timer_vector_offset) {
                 constexpr auto bios_ticks = 0x46c;
                 x86emu_write_dword(emu, bios_ticks, x86emu_read_dword(emu, bios_ticks) + 1);
-                context(emu).timer_in_service = false;
+                context(emu).pic_in_service &= ~timer_irq;
                 return 1;
             }
             if (vector == 0x10) {
@@ -834,7 +1279,7 @@ int handle_interrupt(x86emu_t* emu, std::uint8_t vector, unsigned type)
                 transfer_regs(ctx.machine.cpu, emu, true);
                 return 1;
             }
-            if (context(emu).fade && x86emu_read_dword(emu, vector * 4) != 0) {
+            if (context(emu).fade_scene && x86emu_read_dword(emu, vector * 4) != 0) {
                 return 0; // Deliver guest-installed real-mode handlers through the IVT.
             }
         }
@@ -872,8 +1317,8 @@ unsigned handle_memory_io(x86emu_t* emu, std::uint32_t port, std::uint32_t* valu
         }
         try {
             if ((type & 0xff) == X86EMU_MEMIO_8) {
-                const auto now = emu->x86.R_TSC;
                 auto& ctx = context(emu);
+                const auto now = device_tick(ctx, emu->x86.R_TSC);
                 if (ctx.audio && ctx.audio->io(port, operation == X86EMU_MEMIO_O, *value, now, ctx.machine)) {
                     return 0;
                 }
@@ -901,12 +1346,27 @@ unsigned handle_memory_io(x86emu_t* emu, std::uint32_t port, std::uint32_t* valu
                     }
                     return 0;
                 }
-                if (port == 0x20 && operation == X86EMU_MEMIO_O && *value == 0x20) {
-                    context(emu).timer_in_service = false;
-                    return 0;
+                if (port == 0x20) {
+                    if (operation == X86EMU_MEMIO_I) {
+                        const auto timer = ctx.pit.irq_at && now >= *ctx.pit.irq_at ? timer_irq : 0;
+                        const auto sound = ctx.road && ctx.audio->irq_requested() ? sound_irq : 0;
+                        *value = ctx.pic_read_isr ? ctx.pic_in_service : timer | sound;
+                        return 0;
+                    }
+                    if (*value == 0x20) {
+                        ctx.pic_in_service &= ctx.pic_in_service - 1; // Non-specific EOI.
+                        return 0;
+                    }
+                    if (*value == 0x0a || *value == 0x0b) {
+                        ctx.pic_read_isr = *value == 0x0b;
+                        return 0;
+                    }
                 }
                 if (port == 0x60 && operation == X86EMU_MEMIO_I) {
-                    *value = 0; // No keyboard scan code is pending during unattended startup.
+                    *value = ctx.frontend ? ctx.frontend->read_keyboard() : 0;
+                    if (ctx.road && ctx.road->long_drive_seen && *value == 0xc8) {
+                        ctx.road->up_break_seen = true;
+                    }
                     return 0;
                 }
                 if (port == 0x201) { // No gameport is attached.
@@ -1081,19 +1541,49 @@ int check_protected_progress(x86emu_t* emu)
     if (ctx.start && observe_start_progress(emu, ctx)) {
         return 1;
     }
-    const auto& irq_at = ctx.pit.irq_at;
-    ctx.timer_pending = irq_at && x.R_TSC >= *irq_at && !(ctx.primary_pic_mask & 1) &&
-                        !ctx.timer_in_service && (x.R_EFLG & 0x200) && (x.R_CR0 & 1);
-    return ctx.timer_pending;
+    if (ctx.scene) {
+        if (ctx.scene->program == SceneProgram::hiscore) {
+            observe_hiscore_progress(ctx, x);
+        } else {
+            observe_prerace_progress(emu, ctx);
+        }
+    }
+    if (ctx.road && observe_road_progress(emu, ctx)) {
+        return 1;
+    }
+    const auto now = device_tick(ctx, x.R_TSC);
+    if (ctx.road && now >= ctx.audio->next_block_tick()) {
+        ctx.audio->finish(now, ctx.machine);
+    }
+    if ((x.R_EFLG & 0x200) && (x.R_CR0 & 1) && (!ctx.road || !ctx.road->sound_enter_tick)) {
+        const auto& irq_at = ctx.pit.irq_at;
+        if (irq_at && now >= *irq_at && !(ctx.primary_pic_mask & timer_irq) &&
+            !(ctx.pic_in_service & timer_irq)) {
+            ctx.pic_dispatch = timer_irq;
+        } else if (ctx.road && ctx.audio->irq_requested() && !(ctx.primary_pic_mask & sound_irq) &&
+                   !ctx.pic_in_service) {
+            ctx.pic_dispatch = sound_irq;
+        }
+    }
+    return ctx.pic_dispatch != 0;
 }
 
-void deliver_timer(x86emu_t* emu, Context& ctx)
+void deliver_pic_interrupt(x86emu_t* emu, Context& ctx)
 {
-    ctx.pit.interrupt_delivered(emu->x86.R_TSC);
-    ctx.timer_in_service = true;
-    ctx.timer_pending = false;
-    ++ctx.timer_interrupts;
-    dispatch_protected_interrupt(emu, 0x08);
+    const auto irq = std::exchange(ctx.pic_dispatch, 0u);
+    ctx.pic_in_service |= irq;
+    if (irq == timer_irq) {
+        ctx.pit.interrupt_delivered(device_tick(ctx, emu->x86.R_TSC));
+        ++ctx.timer_interrupts;
+        dispatch_protected_interrupt(emu, 0x08);
+    } else {
+        ctx.road->sound_enter_tick = emu->x86.R_TSC;
+        dispatch_protected_interrupt(emu, 0x0f);
+        if (++ctx.road->sound_interrupts <= 3 && ctx.road->checks_audio()) {
+            std::cout << "road_irq=7 count=" << std::dec << ctx.road->sound_interrupts
+                      << std::hex << " entry=" << emu->x86.R_CS << ':' << emu->x86.R_EIP << '\n';
+        }
+    }
 }
 
 void install_real_mode_vector(RealMode& machine, unsigned vector, std::uint16_t offset,
@@ -1134,28 +1624,6 @@ GuestCpu start_guest_cpu(Context& ctx)
     return owner;
 }
 
-int check_fade_unpack(x86emu_t* emu)
-{
-    auto& fade = *context(emu).fade;
-    const auto& x = emu->x86;
-    if (fade.jump_ip || (x.R_CR0 & 1)) {
-        return 1;
-    }
-    if (x.R_CS != fade.relocated_cs) {
-        return 0;
-    }
-    const auto instruction = x.R_CS_BASE + x.R_EIP;
-    if (!fade.relocated_ip) {
-        fade.relocated_ip = x.R_IP;
-        fade.relocated_instruction = x86emu_read_dword(emu, instruction);
-    }
-    // LZEXE 0.91 ends with a far JMP through its relocated entry pointer, CS:[BX].
-    if (x86emu_read_word(emu, instruction) == 0xff2e && x86emu_read_byte(emu, instruction + 2) == 0x2f) {
-        fade.jump_ip = x.R_IP;
-    }
-    return 0;
-}
-
 int check_fade_scene(x86emu_t* emu)
 {
     const auto& scene = *context(emu).fade_scene;
@@ -1179,7 +1647,7 @@ GuestCpu start_pmode_child(Context& ctx, bool run_le)
     auto* emu = owner.get();
     x86emu_set_code_handler(emu, check_descriptor);
     emu->max_instr = 2'000'000;
-    x86emu_run(emu, X86EMU_RUN_MAX_INSTR);
+    run_guest(emu, ctx);
     check_fault(ctx);
     if (!ctx.descriptor_loaded || !ctx.cr0_write) {
         throw std::runtime_error("PMODE/W stopped before loading a protected-mode CS descriptor");
@@ -1209,9 +1677,10 @@ GuestCpu start_pmode_child(Context& ctx, bool run_le)
 } // namespace
 
 std::optional<unsigned> run_setup(RealMode& machine, Dos& dos, VideoBios& video,
-                                  SetupCheckpoint checkpoint)
+                                  SetupCheckpoint checkpoint, Frontend* frontend)
 {
     Context ctx{machine, dos, video, nullptr, {}, {}};
+    ctx.frontend = frontend;
     const auto owner = start_pmode_child(ctx, checkpoint != SetupCheckpoint::protected_instruction);
     auto* emu = owner.get();
     const auto& x = emu->x86;
@@ -1221,7 +1690,7 @@ std::optional<unsigned> run_setup(RealMode& machine, Dos& dos, VideoBios& video,
         x86emu_set_code_handler(emu, check_protected_progress);
         unsigned stop;
         for (;;) {
-            stop = x86emu_run(emu, X86EMU_RUN_MAX_INSTR);
+            stop = run_guest(emu, ctx);
             check_fault(ctx);
             if (ctx.exit_status) {
                 if (checkpoint == SetupCheckpoint::terminate) {
@@ -1232,7 +1701,7 @@ std::optional<unsigned> run_setup(RealMode& machine, Dos& dos, VideoBios& video,
             if (!(stop & X86EMU_RUN_NO_CODE)) {
                 break;
             }
-            if (!ctx.timer_pending) {
+            if (!ctx.pic_dispatch) {
                 if (!ctx.config) {
                     break;
                 }
@@ -1252,7 +1721,7 @@ std::optional<unsigned> run_setup(RealMode& machine, Dos& dos, VideoBios& video,
                 ctx.config.reset();
                 continue;
             }
-            deliver_timer(emu, ctx);
+            deliver_pic_interrupt(emu, ctx);
         }
         std::ostringstream detail;
         detail << std::hex << "SETUP stopped "
@@ -1264,9 +1733,10 @@ std::optional<unsigned> run_setup(RealMode& machine, Dos& dos, VideoBios& video,
     return {};
 }
 
-unsigned run_split(RealMode& machine, Dos& dos, VideoBios& video)
+unsigned run_split(RealMode& machine, Dos& dos, VideoBios& video, Frontend* frontend)
 {
     Context ctx{machine, dos, video, nullptr, {}, {}};
+    ctx.frontend = frontend;
     ctx.split.emplace();
     const auto owner = start_pmode_child(ctx, true);
     ctx.le.reset();
@@ -1276,7 +1746,7 @@ unsigned run_split(RealMode& machine, Dos& dos, VideoBios& video)
     emu->max_instr = x.R_TSC + 30'000'000;
     unsigned stop;
     for (;;) {
-        stop = x86emu_run(emu, X86EMU_RUN_MAX_INSTR);
+        stop = run_guest(emu, ctx);
         check_fault(ctx);
         if (ctx.exit_status) {
             if (*ctx.exit_status == 0 && !ctx.split->displayed) {
@@ -1285,10 +1755,10 @@ unsigned run_split(RealMode& machine, Dos& dos, VideoBios& video)
             std::cout << std::dec << "split_timer_irqs=" << ctx.timer_interrupts << '\n';
             return *ctx.exit_status;
         }
-        if (!(stop & X86EMU_RUN_NO_CODE) || !ctx.timer_pending) {
+        if (!(stop & X86EMU_RUN_NO_CODE) || !ctx.pic_dispatch) {
             break;
         }
-        deliver_timer(emu, ctx);
+        deliver_pic_interrupt(emu, ctx);
     }
     std::ostringstream detail;
     detail << std::hex << "SPLIT stopped before DOS termination at " << x.R_CS << ':' << x.R_EIP
@@ -1296,9 +1766,11 @@ unsigned run_split(RealMode& machine, Dos& dos, VideoBios& video)
     throw std::runtime_error(detail.str());
 }
 
-std::optional<unsigned> run_bigi(RealMode& machine, Dos& dos, VideoBios& video, bool stop_at_music)
+std::optional<unsigned> run_bigi(RealMode& machine, Dos& dos, VideoBios& video, bool stop_at_music,
+                                 Frontend* frontend)
 {
     Context ctx{machine, dos, video, nullptr, {}, {}};
+    ctx.frontend = frontend;
     auto& scene = ctx.bigi.emplace();
     auto& audio = ctx.audio.emplace();
     scene.stop_at_music = stop_at_music;
@@ -1311,7 +1783,7 @@ std::optional<unsigned> run_bigi(RealMode& machine, Dos& dos, VideoBios& video, 
     emu->max_instr = x.R_TSC + 170'000'000;
     unsigned stop;
     for (;;) {
-        stop = x86emu_run(emu, X86EMU_RUN_MAX_INSTR);
+        stop = run_guest(emu, ctx);
         check_fault(ctx);
         if (stop_at_music && scene.music_requested && scene.background_bytes && scene.title_bytes) {
             return {};
@@ -1324,10 +1796,10 @@ std::optional<unsigned> run_bigi(RealMode& machine, Dos& dos, VideoBios& video, 
             }
             return ctx.exit_status;
         }
-        if (!(stop & X86EMU_RUN_NO_CODE) || !ctx.timer_pending) {
+        if (!(stop & X86EMU_RUN_NO_CODE) || !ctx.pic_dispatch) {
             break;
         }
-        deliver_timer(emu, ctx);
+        deliver_pic_interrupt(emu, ctx);
     }
     std::ostringstream detail;
     detail << std::hex << "BIGI stopped before its checkpoint at " << x.R_CS << ':' << x.R_EIP
@@ -1336,31 +1808,39 @@ std::optional<unsigned> run_bigi(RealMode& machine, Dos& dos, VideoBios& video, 
     throw std::runtime_error(detail.str());
 }
 
-void run_start(RealMode& machine, Dos& dos, VideoBios& video, bool wait_for_input)
+std::optional<unsigned> run_start(RealMode& machine, Dos& dos, VideoBios& video,
+                                  StartCheckpoint checkpoint, Frontend* frontend)
 {
     Context ctx{machine, dos, video, nullptr, {}, {}};
+    ctx.frontend = frontend;
     ctx.audio.emplace();
     const auto owner = start_pmode_child(ctx, true);
     auto* emu = owner.get();
     const auto& x = emu->x86;
-    ctx.start = StartScene{wait_for_input, x.R_CS, *ctx.le->object_base, {}};
+    ctx.start = StartScene{checkpoint, x.R_CS, *ctx.le->object_base, {}};
     ctx.le.reset();
     const auto& scene = *ctx.start;
     x86emu_set_code_handler(emu, check_protected_progress);
-    emu->max_instr = x.R_TSC + 8'000'000;
+    emu->max_instr = checkpoint == StartCheckpoint::interactive ?
+                     std::numeric_limits<std::uint64_t>::max() : x.R_TSC + 8'000'000;
     unsigned stop;
     for (;;) {
-        stop = x86emu_run(emu, X86EMU_RUN_MAX_INSTR);
+        stop = run_guest(emu, ctx);
         check_fault(ctx);
-        if (wait_for_input ? scene.idle_rounds == 2 : scene.menu_drawn) {
-            std::cout << "start_checkpoint=" << (wait_for_input ? "idle" : "menu")
+        if ((checkpoint == StartCheckpoint::menu && scene.menu_drawn) ||
+            (checkpoint == StartCheckpoint::idle && scene.idle_rounds == 2)) {
+            std::cout << "start_checkpoint=" << (checkpoint == StartCheckpoint::idle ? "idle" : "menu")
                       << std::hex << " object_offset=" << x.R_CS_BASE + x.R_EIP - scene.object_base << '\n';
-            return;
+            return {};
         }
-        if (ctx.exit_status || !(stop & X86EMU_RUN_NO_CODE) || !ctx.timer_pending) {
+        if (checkpoint == StartCheckpoint::interactive && ctx.exit_status) {
+            frontend->pause_input();
+            return ctx.exit_status;
+        }
+        if (ctx.exit_status || !(stop & X86EMU_RUN_NO_CODE) || !ctx.pic_dispatch) {
             break;
         }
-        deliver_timer(emu, ctx);
+        deliver_pic_interrupt(emu, ctx);
     }
     std::ostringstream detail;
     detail << std::hex << "START stopped before its checkpoint at " << x.R_CS << ':' << x.R_EIP
@@ -1372,59 +1852,156 @@ void run_start(RealMode& machine, Dos& dos, VideoBios& video, bool wait_for_inpu
     throw std::runtime_error(detail.str());
 }
 
-std::optional<unsigned> run_fade(RealMode& machine, Dos& dos, VideoBios& video,
-                                 FadeCheckpoint checkpoint)
+unsigned run_scene(RealMode& machine, Dos& dos, VideoBios& video, SceneProgram program, Frontend* frontend)
 {
-    const auto psp = machine.cpu.segments[RealMode::ds];
-    const auto load = psp + psp_paragraphs;
-    const auto packed_cs = machine.cpu.segments[RealMode::cs];
-    const auto entry_ip = machine.read(RealMode::cs, 0, 2);
-    const auto entry_cs = load + machine.read(RealMode::cs, 2, 2);
-    const auto stack_sp = machine.read(RealMode::cs, 4, 2);
-    const auto stack_ss = load + machine.read(RealMode::cs, 6, 2);
-    const auto relocated_cs = static_cast<std::uint16_t>(packed_cs + machine.read(RealMode::cs, 0x0a, 2));
-    constexpr auto relocated_ip = 0x2c; // First instruction in the relocated LZEXE 0.91 stub.
-    const auto copy_source = machine.read(RealMode::cs, relocated_ip, 4);
-
     Context ctx{machine, dos, video, nullptr, {}, {}};
-    ctx.fade = FadeTrace{relocated_cs, {}, 0, {}};
+    ctx.frontend = frontend;
+    ctx.audio.emplace();
+    const char* name = program == SceneProgram::hiscore ? "hiscore" :
+                       program == SceneProgram::intro2 ? "intro2" : "boink";
+    ctx.scene = ProtectedScene{program, name};
+    auto& scene = *ctx.scene;
+    const auto owner = start_pmode_child(ctx, true);
+    auto* emu = owner.get();
+    const auto& x = emu->x86;
+    scene.code_segment = x.R_CS;
+    scene.object_base = *ctx.le->object_base;
+    ctx.le.reset();
+    x86emu_set_code_handler(emu, check_protected_progress);
+    emu->max_instr = x.R_TSC + 120'000'000;
+    unsigned stop;
+    for (;;) {
+        stop = run_guest(emu, ctx);
+        check_fault(ctx);
+        if (ctx.exit_status) {
+            if (frontend) {
+                frontend->pause_input();
+            }
+            return *ctx.exit_status;
+        }
+        if (!(stop & X86EMU_RUN_NO_CODE) || !ctx.pic_dispatch) {
+            break;
+        }
+        deliver_pic_interrupt(emu, ctx);
+    }
+    std::ostringstream detail;
+    detail << std::hex << scene.name << " stopped before DOS termination at " << x.R_CS << ':' << x.R_EIP
+           << " reason=" << stop;
+    if (program == SceneProgram::hiscore) {
+        detail << " score_bytes=" << scene.score_bytes;
+    }
+    throw std::runtime_error(detail.str());
+}
+
+int run_road(RealMode& machine, Dos& dos, VideoBios& video, RoadCheckpoint checkpoint, Frontend* frontend)
+{
+    Context ctx{machine, dos, video, nullptr, {}, {}};
+    ctx.frontend = frontend;
+    auto& audio = ctx.audio.emplace();
+    audio.enable_output();
+    const auto owner = start_pmode_child(ctx, true);
+    auto* emu = owner.get();
+    const auto& x = emu->x86;
+    ctx.road = RoadScene{checkpoint, x.R_CS, *ctx.le->object_base};
+    ctx.le.reset();
+    AudioOutput output;
+    if (checkpoint == RoadCheckpoint::interactive || checkpoint == RoadCheckpoint::audio_playback ||
+        checkpoint == RoadCheckpoint::acceptance) {
+        ctx.audio_output = &output;
+    }
+    std::ofstream capture;
+    if (ctx.road->checks_audio()) {
+        if (const auto* path = std::getenv("WRF_ROAD_PCM")) {
+            capture.exceptions(std::ios::failbit | std::ios::badbit);
+            capture.open(path, std::ios::binary);
+            ctx.audio_capture = &capture;
+        }
+    }
+    x86emu_set_code_handler(emu, check_protected_progress);
+    emu->max_instr = checkpoint == RoadCheckpoint::interactive ?
+                     std::numeric_limits<std::uint64_t>::max() : x.R_TSC + 180'000'000;
+    unsigned stop;
+    for (;;) {
+        stop = run_guest(emu, ctx);
+        check_fault(ctx);
+        if (ctx.road->stop) {
+            drain_road_audio(ctx, x.R_TSC);
+            if (frontend && frontend->has_window()) {
+                frontend->refresh(machine, video);
+            }
+            if (ctx.road->checks_audio()) {
+                if (capture.is_open()) {
+                    capture.close();
+                }
+                audio.print_road_trace(std::cout);
+                std::cout << "road_mixer_calls=" << std::dec << ctx.road->mixers
+                          << " irqs=" << ctx.road->sound_interrupts << '\n';
+                if (ctx.audio_output) {
+                    output.finish();
+                    output.print_trace(std::cout);
+                }
+            }
+            const auto* name = ctx.road->checks_audio() ? "audio" :
+                               checkpoint == RoadCheckpoint::ready ? "ready" : "controls";
+            std::cout << "road_checkpoint=" << name
+                      << std::hex << " object_offset=" << x.R_CS_BASE + x.R_EIP - ctx.road->object_base
+                      << std::endl;
+            return 0;
+        }
+        if (ctx.exit_status && checkpoint == RoadCheckpoint::interactive) {
+            drain_road_audio(ctx, x.R_TSC);
+            output.finish();
+            return static_cast<int>(*ctx.exit_status);
+        }
+        if (ctx.exit_status || !(stop & X86EMU_RUN_NO_CODE) || !ctx.pic_dispatch) {
+            break;
+        }
+        deliver_pic_interrupt(emu, ctx);
+    }
+    std::ostringstream detail;
+    detail << std::hex << "ROAD stopped before its checkpoint at " << x.R_CS << ':' << x.R_EIP
+           << " reason=" << stop;
+    if (ctx.exit_status) {
+        detail << " exit=" << *ctx.exit_status;
+    }
+    throw std::runtime_error(detail.str());
+}
+
+std::optional<unsigned> run_fade(RealMode& machine, Dos& dos, VideoBios& video,
+                                 FadeCheckpoint checkpoint, Frontend* frontend)
+{
+    Context ctx{machine, dos, video, nullptr, {}, {}};
+    ctx.frontend = frontend;
+    ctx.fade_scene.emplace(FadeScene{checkpoint, {}});
     const auto owner = start_guest_cpu(ctx);
     auto* emu = owner.get();
-    const auto packed_bytes = x86emu_read_dword(emu, address(entry_cs, entry_ip));
-    x86emu_set_code_handler(emu, check_fade_unpack);
-    emu->max_instr = 2'000'000;
-    const auto stopped = x86emu_run(emu, X86EMU_RUN_MAX_INSTR);
-    check_fault(ctx);
     const auto& x = emu->x86;
-    const auto& fade = *ctx.fade;
-    const auto unpacked_bytes = x86emu_read_dword(emu, x.R_CS_BASE + x.R_EIP);
-    if (!(stopped & X86EMU_RUN_NO_CODE) || !fade.jump_ip || fade.relocated_ip != relocated_ip ||
-        fade.relocated_instruction != copy_source || (x.R_CR0 & 1) ||
-        x.R_CS != entry_cs || x.R_EIP != entry_ip || x.R_SS != stack_ss || x.R_SP != stack_sp ||
-        x.R_DS != psp || x.R_ES != psp || unpacked_bytes == packed_bytes) {
-        std::ostringstream detail;
-        detail << std::hex << "FADE stopped before entering unpacked code at " << x.R_CS << ':' << x.R_EIP
-               << " reason=" << stopped << " relocated=" << fade.relocated_ip.has_value()
-               << " far_jump=" << fade.jump_ip.has_value();
-        throw std::runtime_error(detail.str());
-    }
-    std::cout << std::hex << "fade_stub_relocated=" << fade.relocated_cs << ':' << *fade.relocated_ip
-              << " instruction_le=" << fade.relocated_instruction << '\n'
-              << "fade_far_jump=" << fade.relocated_cs << ':' << *fade.jump_ip << '\n'
-              << "fade_unpacked_entry=" << x.R_CS << ':' << x.R_EIP << " relative=" << x.R_CS - load
-              << ':' << x.R_EIP << " pe=" << (x.R_CR0 & 1) << '\n'
-              << "fade_unpacked_stack=" << x.R_SS << ':' << x.R_SP << " ds=" << x.R_DS << " es=" << x.R_ES << '\n'
-              << "fade_entry_memory=before=" << packed_bytes << " after=" << unpacked_bytes << '\n';
-    transfer_regs(machine.cpu, emu, false);
-    if (checkpoint == FadeCheckpoint::unpack) {
+    if (checkpoint == FadeCheckpoint::first_instruction) {
+        // This checkpoint compares the supported FADE image against the old stub's output.
+        constexpr std::size_t image_size = 0x154f6;
+        const auto load = x.R_DS + psp_paragraphs;
+        const auto base = address(load, 0);
+        const auto opcode = x86emu_read_byte(emu, x.R_CS_BASE + x.R_IP);
+        if ((x.R_CR0 & 1) || x.R_CS != load || x.R_IP != 0x0cc8 || opcode != 0xe9) {
+            throw std::runtime_error("unexpected uncompressed FADE entry instruction");
+        }
+        std::cout << std::hex << "fade_entry_image=" << byte_hash(machine.memory.data() + base, image_size)
+                  << " bytes=" << image_size << " first_relocated_word="
+                  << x86emu_read_word(emu, base + 0x30) << '\n';
+        emu->max_instr = x.R_TSC + 1;
+        const auto stopped = x86emu_run(emu, X86EMU_RUN_MAX_INSTR);
+        check_fault(ctx);
+        if (!(stopped & X86EMU_RUN_MAX_INSTR) || (x.R_CR0 & 1) || x.R_CS != load || x.R_IP != 0x0d6f) {
+            throw std::runtime_error("FADE did not execute its entry JMP in real mode");
+        }
+        std::cout << "fade_entry_next=" << x.R_CS << ':' << x.R_IP << " pe=0" << '\n';
         return {};
     }
 
-    ctx.fade_scene.emplace(FadeScene{checkpoint, {}});
     x86emu_set_code_handler(emu, check_fade_scene);
     // FADE's embedded software floating-point path calls an interrupt for each operation.
     emu->max_instr = x.R_TSC + 700'000'000;
-    const auto scene_stop = x86emu_run(emu, X86EMU_RUN_MAX_INSTR);
+    const auto scene_stop = run_guest(emu, ctx);
     check_fault(ctx);
     const auto& scene = *ctx.fade_scene;
     if (scene.open_error) {

@@ -1,0 +1,189 @@
+"""Drive only the X11 window created by the runner under test."""
+
+import ctypes as c
+import struct
+import zlib
+
+
+class KeyEvent(c.Structure):
+    _fields_ = [
+        ("type", c.c_int), ("serial", c.c_ulong), ("send_event", c.c_int),
+        ("display", c.c_void_p), ("window", c.c_ulong), ("root", c.c_ulong),
+        ("subwindow", c.c_ulong), ("time", c.c_ulong), ("x", c.c_int), ("y", c.c_int),
+        ("x_root", c.c_int), ("y_root", c.c_int), ("state", c.c_uint),
+        ("keycode", c.c_uint), ("same_screen", c.c_int),
+    ]
+
+
+class ClientMessage(c.Structure):
+    _fields_ = [
+        ("type", c.c_int), ("serial", c.c_ulong), ("send_event", c.c_int),
+        ("display", c.c_void_p), ("window", c.c_ulong), ("message_type", c.c_ulong),
+        ("format", c.c_int), ("data", c.c_long * 5),
+    ]
+
+
+class FocusEvent(c.Structure):
+    _fields_ = KeyEvent._fields_[:5] + [("mode", c.c_int), ("detail", c.c_int)]
+
+
+class XEvent(c.Union):
+    _fields_ = [
+        ("key", KeyEvent), ("client", ClientMessage), ("focus", FocusEvent), ("pad", c.c_long * 24),
+    ]
+
+
+class XImage(c.Structure):
+    _fields_ = [
+        ("width", c.c_int), ("height", c.c_int), ("xoffset", c.c_int), ("format", c.c_int),
+        ("data", c.c_void_p), ("byte_order", c.c_int), ("bitmap_unit", c.c_int),
+        ("bitmap_bit_order", c.c_int), ("bitmap_pad", c.c_int), ("depth", c.c_int),
+        ("bytes_per_line", c.c_int), ("bits_per_pixel", c.c_int),
+        ("red_mask", c.c_ulong), ("green_mask", c.c_ulong), ("blue_mask", c.c_ulong),
+    ]
+
+
+class RunnerWindow:
+    def __init__(self, window):
+        self.window = window
+        self.xlib = c.CDLL("libX11.so.6")
+        for name, result, arguments in (
+            ("XOpenDisplay", c.c_void_p, [c.c_char_p]),
+            ("XCloseDisplay", c.c_int, [c.c_void_p]),
+            ("XDefaultRootWindow", c.c_ulong, [c.c_void_p]),
+            ("XStringToKeysym", c.c_ulong, [c.c_char_p]),
+            ("XKeysymToKeycode", c.c_ubyte, [c.c_void_p, c.c_ulong]),
+            ("XInternAtom", c.c_ulong, [c.c_void_p, c.c_char_p, c.c_int]),
+            ("XSendEvent", c.c_int, [c.c_void_p, c.c_ulong, c.c_int, c.c_long, c.POINTER(XEvent)]),
+            ("XFlush", c.c_int, [c.c_void_p]),
+            ("XGetGeometry", c.c_int, [c.c_void_p, c.c_ulong, c.POINTER(c.c_ulong),
+                                      c.POINTER(c.c_int), c.POINTER(c.c_int),
+                                      *[c.POINTER(c.c_uint)] * 4]),
+            ("XGetImage", c.POINTER(XImage), [c.c_void_p, c.c_ulong, c.c_int, c.c_int,
+                                             c.c_uint, c.c_uint, c.c_ulong, c.c_int]),
+            ("XGetPixel", c.c_ulong, [c.POINTER(XImage), c.c_int, c.c_int]),
+            ("XDestroyImage", c.c_int, [c.POINTER(XImage)]),
+        ):
+            function = getattr(self.xlib, name)
+            function.restype, function.argtypes = result, arguments
+        self.display = self.xlib.XOpenDisplay(None)
+        if not self.display:
+            raise ValueError("X11 verification requires an accessible DISPLAY")
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_):
+        self.xlib.XCloseDisplay(self.display)
+
+    def send(self, event, mask=0):
+        if not self.xlib.XSendEvent(self.display, self.window, 0, mask, c.byref(event)):
+            raise ValueError("XSendEvent failed")
+        self.xlib.XFlush(self.display)
+
+    def key(self, name, pressed):
+        event = XEvent()
+        event.key.type = 2 if pressed else 3  # KeyPress / KeyRelease
+        event.key.display = self.display
+        event.key.window = self.window
+        event.key.root = self.xlib.XDefaultRootWindow(self.display)
+        event.key.same_screen = 1
+        event.key.keycode = self.xlib.XKeysymToKeycode(
+            self.display, self.xlib.XStringToKeysym(name.encode("ascii"))
+        )
+        if not event.key.keycode:
+            raise ValueError(f"key absent from X11 keyboard map: {name}")
+        self.send(event, 1 if pressed else 2)  # KeyPressMask / KeyReleaseMask
+
+    def focus_out(self):
+        event = XEvent()
+        event.focus.type = 10  # FocusOut
+        event.focus.display = self.display
+        event.focus.window = self.window
+        self.send(event, 1 << 21)  # FocusChangeMask
+
+    def close(self):
+        event = XEvent()
+        event.client.type = 33  # ClientMessage
+        event.client.display = self.display
+        event.client.window = self.window
+        event.client.format = 32
+        event.client.message_type = self.xlib.XInternAtom(self.display, b"WM_PROTOCOLS", 0)
+        event.client.data[0] = self.xlib.XInternAtom(self.display, b"WM_DELETE_WINDOW", 0)
+        self.send(event)
+
+    def pixel_rgb(self, x, y):
+        image = self.xlib.XGetImage(self.display, self.window, x, y, 1, 1, c.c_ulong(-1).value, 2)
+        if not image:
+            raise ValueError("could not read a pixel from the game drawable")
+        try:
+            pixel = self.xlib.XGetPixel(image, 0, 0)
+            info = image.contents
+            masks = info.red_mask, info.green_mask, info.blue_mask
+            if not all(masks):
+                raise ValueError("the runner drawable has no RGB visual")
+            return tuple(round(255 * (pixel & mask) / mask) for mask in masks)
+        finally:
+            self.xlib.XDestroyImage(image)
+
+    def save_frame(self, path):
+        width, height = 320, 200
+        image = self.xlib.XGetImage(self.display, self.window, 0, 0, width, height,
+                                   c.c_ulong(-1).value, 2)
+        if not image:
+            raise ValueError("could not capture the race drawable")
+        try:
+            masks = (image.contents.red_mask, image.contents.green_mask, image.contents.blue_mask)
+            if not all(masks):
+                raise ValueError("the runner drawable has no RGB visual")
+            units = tuple(mask & -mask for mask in masks)
+            tops = tuple(mask // unit for mask, unit in zip(masks, units))
+            palette = {}
+            rows = bytearray()
+            for y in range(height):
+                rows.append(0)  # PNG row filter type None.
+                for x in range(width):
+                    pixel = self.xlib.XGetPixel(image, x, y)
+                    if pixel not in palette:
+                        palette[pixel] = bytes(((pixel & mask) // unit * 255 + top // 2) // top
+                                               for mask, unit, top in zip(masks, units, tops))
+                    rows.extend(palette[pixel])
+        finally:
+            self.xlib.XDestroyImage(image)
+
+        def chunk(kind, data):
+            return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+
+        header = struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)
+        path.write_bytes(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header) +
+                         chunk(b"IDAT", zlib.compress(rows)) + chunk(b"IEND", b""))
+
+    def check_background(self, expected):
+        # Read only the runner's drawable. The top 120 logical rows contain BG_LOGO.RAW.
+        root, x_origin, y_origin = c.c_ulong(), c.c_int(), c.c_int()
+        width, height, border, depth = (c.c_uint() for _ in range(4))
+        if not self.xlib.XGetGeometry(self.display, self.window, c.byref(root), c.byref(x_origin),
+                                     c.byref(y_origin), c.byref(width), c.byref(height),
+                                     c.byref(border), c.byref(depth)):
+            raise ValueError("could not read the X11 window dimensions")
+        if (width.value, height.value) != (320, 200):
+            raise ValueError(f"X11 drawable is {width.value}x{height.value}, expected 320x200")
+        image = self.xlib.XGetImage(self.display, self.window, 0, 0, 320, 120, c.c_ulong(-1).value, 2)
+        if not image:
+            raise ValueError("could not read the X11 window image")
+        try:
+            masks = (image.contents.red_mask, image.contents.green_mask, image.contents.blue_mask)
+            if not all(masks):
+                raise ValueError("the runner drawable has no RGB visual")
+            for y in range(0, 120, 11):
+                for x in range(0, 320, 13):
+                    rgb = expected[(y * 320 + x) * 3:(y * 320 + x + 1) * 3]
+                    wanted = 0
+                    for value, mask in zip(rgb, masks):
+                        unit = mask & -mask
+                        wanted |= ((value * (mask // unit) + 127) // 255) * unit
+                    actual = self.xlib.XGetPixel(image, x, y)
+                    if actual != wanted:
+                        raise ValueError(f"X11 pixel ({x},{y}) is {actual:#x}, expected {wanted:#x}")
+        finally:
+            self.xlib.XDestroyImage(image)

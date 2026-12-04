@@ -1,0 +1,36 @@
+{
+  "race_asset_open_sdl_frames": {
+    "WorldRal/ROAD.EXE": 1725952,
+    "wrf/MAP/LEVEL00.MAP": 1735168,
+    "wrf/SPL/ENGLAND.MOD": 1805824,
+    "wrf/MUSIC/TRACK05.WAV": 1811968
+  },
+  "compared_seconds_after_race_open": 21.0,
+  "track05_matching_windows": 39,
+  "track05_match_span_seconds": 19.25,
+  "track05_window_ncc_median": 0.3507,
+  "track05_window_ncc_peak": 0.5413,
+  "engine_sample": "ENGLAND.MOD / Engine",
+  "engine_sample_source_offset": 9000,
+  "engine_pitch_hz": 13438.1,
+  "engine_window_ncc_after_music_subtraction": 0.9644,
+  "joint_window_seconds_after_race_open": 7.9853,
+  "joint_window_duration_ms": 73.33,
+  "joint_window_fitted_music_rms": 0.010163,
+  "joint_window_matched_engine_rms": 0.026542,
+  "excerpt_file": "no-cd-race.wav",
+  "joint_window_seconds_into_excerpt": 4.0,
+  "road_exe_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+  "track05_sha256": "85fc7900f43a440e935a6850519eb7dfb1b6e56d1eb78e8b8afd2ac8957cf5a9",
+  "engine_bank_sha256": "3bddb20155749f2ae6be0a9a8ac5e700bd4bf4e43b06a0aa2a2e16a47164ca3d",
+  "control": {
+    "silent_track05_timeline_found": false,
+    "silent_track05_engine_ncc": 0.9821,
+    "race_asset_open_sdl_frames": {
+      "WorldRal/ROAD.EXE": 1649152,
+      "wrf/MAP/LEVEL00.MAP": 1658368,
+      "wrf/SPL/ENGLAND.MOD": 1730048,
+      "wrf/MUSIC/TRACK05.WAV": 1735168
+    }
+  }
+}

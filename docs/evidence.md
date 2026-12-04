@@ -6,7 +6,9 @@
 
 ## รุ่นอ้างอิงและวิธีอ่านตำแหน่ง
 
-ชุดอ้างอิงสร้างด้วย `prepare-world-rally.pyz` SHA-256 `4d58dcc4f91da4291befc806870f38a57ffe8e3001f73c504351800078aff12f` และใช้ DOSBox Staging 0.83.1 ตรวจไฟล์หลักในชุดพร้อมเล่นได้ด้วยคำสั่งนี้
+ชุดอ้างอิงมี `FADE.EXE` แบบ DOS MZ ที่คลายแล้วและเปิดเกมผ่าน `wrf-runner` รายการด้านล่างระบุ SHA-256 ของไฟล์เกมที่ใช้ตรวจ ส่วนผลวัดเสียงที่ระบุ DOSBox มาจากชุดอ้างอิงก่อนหน้าที่รันด้วย DOSBox Staging 0.83.1 [การวัดเสียงใน Scotland](#sound)
+
+ตรวจ SHA-256 ของไฟล์หลักจากโฟลเดอร์ชุดพร้อมเล่นได้ด้วยคำสั่งนี้
 
 ```sh
 sha256sum -c <<'HASHES'
@@ -39,7 +41,7 @@ sha256sum -c <<'HASHES'
 e69f7423bbf3c7fd56b0b49f57318ec12c67985db303c466792afd34cd9e518c  WorldRal/GO/INTRO2.EXE
 514f8130eb7bf63ee49fe9c77ada787f1989d23b5e4b9a6fe0f93beaf535175d  WorldRal/HISCORE/HISCORE.EXE
 cdabc16d200fcd9650fc507ae98296151c43de67c7b7e4d5eb08130e75137e53  WorldRal/HISCORE/HISORT.EXE
-21812675bf6ccecc6265e24d53bb0f8924b09c2713cc1c28b6390a8e4f9c5abd  WorldRal/LOGO/FADE.EXE
+716b4e9871d44d2fa617226e52ae45ccd9608c02e4096d68cf0b4987db3efdf4  WorldRal/LOGO/FADE.EXE
 1bbbe4123680306de2f30171a8ff6abffe86783fb08bd6a1a7be73169f3c7fac  WorldRal/LOGO/SPLIT.EXE
 dc9641c0929ada856063ff0be34acb9777292b53fca4f941a3c07198a13748c1  WorldRal/ROLLING.EXE
 58211dad0966c2a8c98db483a39f114a5057c591309867fb4772d0cc46cca3d8  WorldRal/SETUP/SETUP.EXE
@@ -116,7 +118,7 @@ objdump -D -b binary -m i8086 -M intel --adjust-vma=0xfe00 \
 ```sh
 wrf_trace=$(mktemp)
 strace -f -qq -e trace=openat -o "$wrf_trace" ./run.sh
-grep -Ei '"\.\./(WorldRal|wrf)/.*\.(EXE|DAT|RAW|MAP|MOD|WAV)".*= [0-9]+' "$wrf_trace"
+grep -Ei '"[^"]*/(WorldRal|wrf)/[^"]*\.(EXE|DAT|RAW|MAP|MOD|WAV)".*= [0-9]+' "$wrf_trace"
 ```
 
 **จากข้อมูลภาพและการรัน** การถอด `LOGO.DAT` ระบุภาพ MicroProse และ Team17 ที่ต้นระเบียน `0x0000` และ `0x4544` การรันผ่านหน้าก่อนแข่งยืนยันลำดับหน้าเลือกถ้วย เลือกนักขับ ใส่ชื่อ และภาพนำสนามของ Scotland เงื่อนไขคืนผลหลังเส้นชัยอ้างจากไบนารี [โปรแกรมฉาก](scenes/README.md) · [คำสั่งคืนผล](#road)
@@ -177,16 +179,22 @@ python3 scripts/verify_runner.py --step 1.9
 
 <a id="fade"></a>
 
-### ตัวคลาย LZEXE ที่ฝังใน FADE.EXE
+### หัว MZ และ relocation ของ FADE.EXE
 
-**จากไบนารี** `WorldRal/LOGO/FADE.EXE` รุ่นใน [รายการ SHA-256](#versions) มีเครื่องหมาย `LZ91` ที่ file offset `0x1C` หัว MZ ยาว `0x20` ไบต์และระบุจุดเข้า `0406:000Eh` สัมพัทธ์กับ load segment ซึ่งชี้ไปยังโค้ดในไฟล์ที่ `0x408E` ภายใน stub พบ `STD` และ `REP MOVSB` ที่ `0x40A3–0x40A4` และทางส่งการควบคุมด้วย far jump ผ่าน `CS:[BX]` ที่ `0x41D5` ตรงกับรูปแบบของ LZEXE ที่นำตัวคลายไปเก็บใน EXE เพื่อเรียกใช้ทันทีหลังโหลด [คำอธิบายรูปแบบจาก Fabrice Bellard](https://bellard.org/lzexe/)
+**จากไบนารีของชุดพร้อมเล่น** `WorldRal/LOGO/FADE.EXE` มีหัว MZ ยาว `0x240` ไบต์ ตาราง relocation 136 รายการเริ่มที่ `0x1C` และ load image ยาว `0x154F6` ไบต์ จุดเข้าคือ `0000:0CC8h` และสแตก `1551:0800h` สัมพัทธ์กับ load segment ดังนั้น `E9 A4 00` ที่ file offset `0xF08` คือคำสั่งแรกของฉาก [รายการ SHA-256](#versions)
+
+**จากการรัน** ที่ load segment `1283h` และ `1291h` image ที่ MZ โหลดและปรับ relocation แล้วตรงทุกไบต์กับ RAM ที่จับหลังตัวคลาย LZEXE 0.91 ของรุ่นก่อนแพตช์ส่งการควบคุมและก่อนเริ่มคำสั่งแรกของฉาก ค่าตรวจ FNV-1a คือ `3A2189B8h` และ `8D2BCBE0h` ตามลำดับ ในทั้งสองรอบคำสั่งแรกกระโดดไป `0000:0D6Fh` โดยยังอยู่ใน real mode ใช้ `python3 scripts/verify_runner.py --step 2.2` ใน checkout ที่มีตัวรัน
+
+ตรวจหัว MZ ไบต์คำสั่งแรก และแฮชของ `FADE.EXE` ที่ RALLY เรียกจากโฟลเดอร์ชุดพร้อมเล่น
 
 ```sh
 fade_exe=WorldRal/LOGO/FADE.EXE
-od -An -tc -j 0x1c -N 4 "$fade_exe"
-objdump -D -b binary -m i8086 -M intel --start-address=0x408e --stop-address=0x40ac "$fade_exe"
-objdump -D -b binary -m i8086 -M intel --start-address=0x41b6 --stop-address=0x41d8 "$fade_exe"
+od -An -tx1 -N 32 "$fade_exe"
+od -An -tx1 -j 0xf08 -N 3 "$fade_exe"
+sha256sum "$fade_exe"
 ```
+
+**จากการรันฉากเปิดของชุดที่คลายแล้ว** จุดตรวจ `2.4` ยืนยันเฟรม MicroProse และ Team17 พร้อมการเปลี่ยนพาเลต จุดตรวจ `2.5` ยืนยันว่า FADE คืนรหัส `0` แล้ว RALLY ขอโหลด SPLIT ขั้น `8` และจุดตรวจ `2.11` ยืนยันว่าลำดับเปิดเกมไปถึงเมนู START ใช้ `python3 scripts/verify_runner.py --step` ตามด้วยหมายเลขจุดตรวจใน checkout ที่มีตัวรัน [ผลสังเกตพิกเซลและพาเลต](#opening-runtime)
 
 <a id="road"></a>
 
@@ -330,4 +338,4 @@ objdump -D -b binary -m i386 -M intel --start-address=0xa6a75 --stop-address=0xa
 | เพลงและเอฟเฟกต์ทำงานระหว่างขับ | ในเสียง 21 วินาทีพบ 27 หน้าต่างที่ตรงกับแนวเวลาของเพลง กินระยะ 15 วินาที ที่เวลา 7.0607 วินาทีพบทั้งสองแหล่งในหน้าต่างเดียวกันยาว 73.33 มิลลิวินาที ค่าสหสัมพันธ์แบบปรับมาตรฐาน (NCC) ของเสียงเครื่องยนต์หลังหักส่วนเพลงเท่ากับ 0.9651 |
 | ใช้สำเนาเกมแล้วแทนเฉพาะข้อมูลเสียงใน TRACK05 ด้วยความเงียบ | เครื่องตรวจหาแนวเวลาเพลงไม่พบ แต่ยังจับคู่เครื่องยนต์กับตัวอย่างเดิมได้ NCC 0.9825 |
 
-หากต้องการจับเสียงใหม่ในชุด Linux ที่ระบุรุ่นไว้ ใช้ `SDL_AUDIODRIVER=disk SDL_DISKAUDIOFILE="$PWD/scotland.f32le" ./run.sh` ในสำเนาชุดเกม เลือกขับที่ Scotland แล้วออก ไฟล์ที่เขียนเป็นเสียงดิบ float32 little-endian สเตอริโอ 48 kHz เวลาเริ่มเพลงขึ้นกับจังหวะเข้าเมนูของรอบนั้น จึงควรจับเวลาเปิด WAV ควบคู่กัน ผลวัดในตารางใช้สำหรับช่วงขับของสนามนี้ [ระบบเสียงและมิกเซอร์ของเกม](subsystems/sound.md)
+ในชุดอ้างอิงที่ใช้ DOSBox Staging 0.83.1 จับเสียงด้วย `SDL_AUDIODRIVER=disk SDL_DISKAUDIOFILE="$PWD/scotland.f32le" ./run.sh` ในสำเนาชุดเกม เลือกขับที่ Scotland แล้วออก ไฟล์ที่เขียนเป็นเสียงดิบ float32 little-endian สเตอริโอ 48 kHz เวลาเริ่มเพลงขึ้นกับจังหวะเข้าเมนูของรอบนั้น จึงควรจับเวลาเปิด WAV ควบคู่กัน ผลวัดในตารางใช้สำหรับช่วงขับของสนามนี้ [ระบบเสียงและมิกเซอร์ของเกม](subsystems/sound.md)

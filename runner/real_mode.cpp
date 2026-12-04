@@ -84,10 +84,11 @@ RealMode::ModRM RealMode::decode_modrm(Segment segment)
         case 7: operand.offset = static_cast<std::uint16_t>(reg(bx)); return operand;
         }
     }
-    if (mode == 1 && rm == 4) {
+    if (mode == 1 && (rm == 4 || rm == 7)) {
+        const auto base = rm == 4 ? si : bx;
         const auto displacement = fetch();
         operand.offset = static_cast<std::uint16_t>(
-            reg(si) + (displacement < 0x80 ? displacement : displacement - 0x100));
+            reg(base) + (displacement < 0x80 ? displacement : displacement - 0x100));
         return operand;
     }
     throw std::runtime_error("unsupported ModR/M addressing");
@@ -274,12 +275,12 @@ std::optional<std::uint8_t> RealMode::step()
         return {};
     }
     case 0xcd: return static_cast<std::uint8_t>(fetch());
-    case 0xc1: case 0xd1: {
+    case 0xc1: case 0xd1: case 0xd3: {
         const auto operand = decode_modrm(data_segment);
         if (operand.reg != 4) {
             break;
         }
-        const auto count = opcode == 0xc1 ? fetch() & 0x1f : 1;
+        const auto count = (opcode == 0xc1 ? fetch() : opcode == 0xd3 ? reg(cx, 1) : 1u) & 0x1f;
         if (count == 0) {
             return {};
         }

@@ -2,24 +2,44 @@
 
 #include "real_mode.h"
 
+#include <algorithm>
 #include <array>
+#include <limits>
 #include <ostream>
 #include <stdexcept>
+#include <vector>
 
 // The auto-init 8-bit PCM path used by the game's Sound Blaster Pro drivers.
 class SoundBlaster {
 public:
+    void enable_output() { output_enabled = true; }
+    const auto& output() const { return pcm; }
+    void clear_output() { pcm.clear(); }
+    unsigned sample_rate() const { return rate; }
+    unsigned dma_address() const { return started_address; }
+    bool irq_requested() const { return irq_latched; }
+    unsigned completed_blocks() const { return blocks; }
+    std::uint64_t presented_samples() const { return speaker_bytes; }
+    std::uint64_t next_block_tick() const { return block_tick; }
+
     bool io(unsigned port, bool writing, std::uint32_t& value, std::uint64_t now, const RealMode& machine)
     {
+        bool handled;
         switch (port) {
         case 0x02: case 0x03: case 0x0a: case 0x0b: case 0x0c: case 0x83:
             advance(now, machine);
-            return dma_io(port, writing, value);
+            handled = dma_io(port, writing, value);
+            break;
         case 0x224: case 0x225: case 0x226: case 0x22a: case 0x22c: case 0x22e:
             advance(now, machine);
-            return dsp_io(port, writing, value, now, machine);
+            handled = dsp_io(port, writing, value, now, machine);
+            break;
         default: return false;
         }
+        if (writing) {
+            update_block_tick(now);
+        }
+        return handled;
     }
 
     void finish(std::uint64_t now, const RealMode& machine)
@@ -46,6 +66,14 @@ public:
                << " stopped=" << stopped << '\n';
     }
 
+    void print_road_trace(std::ostream& output) const
+    {
+        output << std::hex << "road_dma=channel=1 address=" << started_address
+               << std::dec << " ring=" << started_size << " block=" << unsigned(block_count) + 1
+               << " rate=" << rate << " blocks=" << blocks << " acks=" << irq_acks
+               << " samples=" << speaker_bytes << '\n';
+    }
+
 private:
     std::uint16_t address = 0;
     std::uint16_t count = 0xffff;
@@ -65,6 +93,7 @@ private:
     unsigned pending = 0;
     unsigned parameters = 0;
     unsigned cursor = 0;
+    unsigned bytes_to_stop = 0;
     std::uint64_t last_tick = 0;
     std::uint64_t remainder = 0;
     unsigned started_address = 0;
@@ -74,6 +103,24 @@ private:
     unsigned count_reads = 0;
     std::array<std::uint8_t, 1024> sample{};
     std::size_t sampled = 0;
+    static constexpr std::uint64_t pit_clock = 1'193'182;
+    static constexpr auto no_deadline = std::numeric_limits<std::uint64_t>::max();
+    bool output_enabled = false;
+    bool irq_latched = false;
+    unsigned blocks = 0;
+    unsigned irq_acks = 0;
+    unsigned block_cursor = 0;
+    std::uint64_t block_tick = no_deadline;
+    std::vector<std::uint8_t> pcm{};
+
+    void update_block_tick(std::uint64_t now)
+    {
+        block_tick = no_deadline;
+        if (output_enabled && active && !masked) {
+            const auto left = unsigned(block_count) + 1 - block_cursor;
+            block_tick = now + (left * pit_clock - remainder + rate - 1) / rate;
+        }
+    }
 
     void advance(std::uint64_t now, const RealMode& machine)
     {
@@ -82,17 +129,37 @@ private:
         if (!active || masked) {
             return;
         }
-        constexpr std::uint64_t pit_clock = 1'193'182;
         const auto scaled = elapsed * rate + remainder;
-        const auto bytes = scaled / pit_clock;
+        auto bytes = scaled / pit_clock;
         remainder = scaled % pit_clock;
+        if (bytes_to_stop) {
+            bytes = std::min<std::uint64_t>(bytes, bytes_to_stop);
+            bytes_to_stop -= bytes;
+            if (!bytes_to_stop) {
+                active = false;
+                stopped = true;
+            }
+        }
         for (std::uint64_t i = 0; i < bytes; ++i) {
             const auto physical = (unsigned(page) << 16) | std::uint16_t(address + cursor);
-            const auto pcm = machine.memory[physical];
+            const auto value = machine.memory[physical];
             if (sampled < sample.size()) {
-                sample[sampled++] = pcm;
+                sample[sampled++] = value;
+            }
+            if (output_enabled && speaker) {
+                pcm.push_back(value);
             }
             cursor = cursor == count ? 0 : cursor + 1;
+        }
+        if (output_enabled) {
+            const auto size = unsigned(block_count) + 1;
+            const auto completed = (block_cursor + bytes) / size;
+            block_cursor = (block_cursor + bytes) % size;
+            if (completed) {
+                blocks += completed;
+                irq_latched = true;
+            }
+            update_block_tick(now);
         }
         transferred += bytes;
         if (speaker) {
@@ -154,6 +221,13 @@ private:
         case 0xd0:
             stopped |= active;
             active = false;
+            bytes_to_stop = 0;
+            break;
+        case 0xda: // Finish the current 8-bit DSP block and leave auto-init mode.
+            if (active) {
+                const unsigned block_size = unsigned(block_count) + 1;
+                bytes_to_stop = block_size - cursor % block_size;
+            }
             break;
         case 0x1c:
             started_address = (unsigned(page) << 16) | address;
@@ -165,6 +239,9 @@ private:
                 throw std::runtime_error("invalid Sound Blaster DMA channel 1 setup");
             }
             cursor = 0;
+            block_cursor = 0;
+            irq_latched = false;
+            bytes_to_stop = 0;
             remainder = 0;
             last_tick = now;
             active = true;
@@ -191,8 +268,10 @@ private:
                 reset = (value & 1) != 0;
                 if (reset_reply) {
                     active = false;
+                    bytes_to_stop = 0;
                     speaker = false;
                     parameters = 0;
+                    irq_latched = false;
                 }
             } else {
                 value = 0;
@@ -209,7 +288,11 @@ private:
             return true;
         case 0x22e:
             if (writing) return false;
-            value = reset_reply ? 0x80 : 0;
+            value = reset_reply || irq_latched ? 0x80 : 0;
+            if (irq_latched) {
+                irq_latched = false;
+                ++irq_acks;
+            }
             return true;
         default: return false;
         }

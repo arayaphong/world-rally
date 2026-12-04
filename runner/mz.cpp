@@ -27,9 +27,6 @@ std::uint16_t load_mz(RealMode& machine, const std::filesystem::path& path,
     if (pages == 0 || last_page_bytes >= page_size) {
         throw std::runtime_error("invalid MZ file size");
     }
-    if (field(0x06) != 0) {
-        throw std::runtime_error("MZ relocation entries are unsupported");
-    }
     const auto header_size = field(0x08) * paragraph_size;
     const auto file_size = (pages - 1) * page_size +
                            (last_page_bytes == 0 ? page_size : last_page_bytes);
@@ -60,6 +57,27 @@ std::uint16_t load_mz(RealMode& machine, const std::filesystem::path& path,
     }
 
     const auto load_segment = static_cast<std::uint16_t>(psp_segment + psp_paragraphs);
+    const auto relocation_count = field(0x06);
+    if (relocation_count) {
+        const std::size_t table_at = field(0x18);
+        if (table_at < header.size() || table_at + relocation_count * 4u > header_size) {
+            throw std::runtime_error("MZ relocation table is outside the header");
+        }
+        file.seekg(static_cast<std::streamoff>(table_at));
+        for (unsigned index = 0; index < relocation_count; ++index) {
+            std::array<std::uint8_t, 4> entry{};
+            if (!file.read(reinterpret_cast<char*>(entry.data()), entry.size())) {
+                throw std::runtime_error("truncated MZ relocation table");
+            }
+            const auto offset = address(word(entry[2], entry[3]), word(entry[0], entry[1]));
+            if (offset + 2 > image.size()) {
+                throw std::runtime_error("MZ relocation target is outside the image");
+            }
+            const auto segment = static_cast<std::uint16_t>(word(image[offset], image[offset + 1]) + load_segment);
+            image[offset] = static_cast<std::uint8_t>(segment);
+            image[offset + 1] = static_cast<std::uint8_t>(segment >> 8);
+        }
+    }
     std::fill_n(machine.memory.begin() + address(psp_segment, 0), psp_paragraphs * paragraph_size, 0);
     std::copy(image.begin(), image.end(), machine.memory.begin() + address(load_segment, 0));
     machine.cpu = {};

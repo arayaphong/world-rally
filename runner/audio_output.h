@@ -1,0 +1,30 @@
+#pragma once
+
+#include <cstddef>
+#include <cstdint>
+#include <iosfwd>
+#include <memory>
+#include <vector>
+
+class AudioOutput {
+public:
+    AudioOutput();
+    ~AudioOutput();
+
+    void submit(unsigned rate, const std::uint8_t* samples, std::size_t count);
+    void finish();
+    void print_trace(std::ostream& output) const;
+
+private:
+    struct Device;
+    std::unique_ptr<Device> device;
+    std::vector<std::uint8_t> pending;
+    unsigned sample_rate = 0;
+    std::uint64_t submitted = 0;
+    std::uint64_t accepted = 0;
+    std::uint64_t dropped = 0;
+    unsigned underruns = 0;
+    std::uint32_t sample_hash = 2166136261u;
+
+    void write_pending();
+};

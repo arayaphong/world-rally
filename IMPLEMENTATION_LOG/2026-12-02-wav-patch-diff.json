@@ -1,0 +1,596 @@
+{
+  "BIGI/BIGI.EXE": {
+    "hooks": [
+      {
+        "offset": "0x29a71",
+        "before": "e86d040000",
+        "after": "e9aaa50400",
+        "meaning": "hook_play"
+      },
+      {
+        "offset": "0x29a8e",
+        "before": "e870000000",
+        "after": "e9f6a50400",
+        "meaning": "hook_stop"
+      },
+      {
+        "offset": "0x29a94",
+        "before": "e8",
+        "after": "c3",
+        "meaning": "skip MSCDEX init"
+      },
+      {
+        "offset": "0x29af4",
+        "before": "e8",
+        "after": "c3",
+        "meaning": "skip CD close"
+      },
+      {
+        "offset": "0x29bcf",
+        "before": "5053515257",
+        "after": "e9c4a40400",
+        "meaning": "hook_pause"
+      },
+      {
+        "offset": "0x29c33",
+        "before": "5053515257",
+        "after": "e96fa40400",
+        "meaning": "hook_resume"
+      },
+      {
+        "offset": "0x29cf5",
+        "before": "5053515257",
+        "after": "e956a30400",
+        "meaning": "hook_volume"
+      },
+      {
+        "offset": "0x2a653",
+        "before": "74",
+        "after": "eb",
+        "meaning": "skip CD last-track check"
+      },
+      {
+        "offset": "0x2a6d2",
+        "before": "e8c98d0400",
+        "after": "e89f990400",
+        "meaning": "hook_scene"
+      }
+    ],
+    "payload_object_offset": "0x6c620",
+    "original_sha256": "dab5ed6ec8317f066e1e6132ac75240db9a9af0fd0977518bd00a549d9241419",
+    "patched_sha256": "6262fa138990b708cf5516a4b6679a0a4aba26414196025dbc4a049263397bcb",
+    "new_data_pages_offset": "0x8400",
+    "payload_bytes": 1052883
+  },
+  "GO/BOINK.EXE": {
+    "hooks": [
+      {
+        "offset": "0x27255",
+        "before": "e86d040000",
+        "after": "e9a6750400",
+        "meaning": "hook_play"
+      },
+      {
+        "offset": "0x27272",
+        "before": "e870000000",
+        "after": "e93d760400",
+        "meaning": "hook_stop"
+      },
+      {
+        "offset": "0x27278",
+        "before": "e8",
+        "after": "c3",
+        "meaning": "skip MSCDEX init"
+      },
+      {
+        "offset": "0x272d8",
+        "before": "e8",
+        "after": "c3",
+        "meaning": "skip CD close"
+      },
+      {
+        "offset": "0x273b3",
+        "before": "5053515257",
+        "after": "e90b750400",
+        "meaning": "hook_pause"
+      },
+      {
+        "offset": "0x27417",
+        "before": "5053515257",
+        "after": "e9b6740400",
+        "meaning": "hook_resume"
+      },
+      {
+        "offset": "0x274d9",
+        "before": "5053515257",
+        "after": "e95e730400",
+        "meaning": "hook_volume"
+      },
+      {
+        "offset": "0x27f26",
+        "before": "74",
+        "after": "eb",
+        "meaning": "skip CD last-track check"
+      },
+      {
+        "offset": "0x27fb5",
+        "before": "e8deb90100",
+        "after": "e8a8680400",
+        "meaning": "hook_scene"
+      },
+      {
+        "offset": "0x5eab8",
+        "before": "e84b0d0000",
+        "after": "e8b8fd0000",
+        "meaning": "hook_mixer"
+      }
+    ],
+    "payload_object_offset": "0x68c00",
+    "original_sha256": "2792b9d94e8d749597e448387f82f5b8d62462ba578b1fddf79256d47cd44353",
+    "patched_sha256": "7025b024e38280c7ef7a44c66a5098c34e8b65b85ca62455c7ddb75b38a43a25",
+    "new_data_pages_offset": "0x6600",
+    "payload_bytes": 1052947
+  },
+  "GO/GOV.EXE": {
+    "hooks": [
+      {
+        "offset": "0x2acd9",
+        "before": "e86d040000",
+        "after": "e9229d0500",
+        "meaning": "hook_play"
+      },
+      {
+        "offset": "0x2acf6",
+        "before": "e870000000",
+        "after": "e9b99d0500",
+        "meaning": "hook_stop"
+      },
+      {
+        "offset": "0x2acfc",
+        "before": "e8",
+        "after": "c3",
+        "meaning": "skip MSCDEX init"
+      },
+      {
+        "offset": "0x2ad5c",
+        "before": "e8",
+        "after": "c3",
+        "meaning": "skip CD close"
+      },
+      {
+        "offset": "0x2ae37",
+        "before": "5053515257",
+        "after": "e9879c0500",
+        "meaning": "hook_pause"
+      },
+      {
+        "offset": "0x2ae9b",
+        "before": "5053515257",
+        "after": "e9329c0500",
+        "meaning": "hook_resume"
+      },
+      {
+        "offset": "0x2af5d",
+        "before": "5053515257",
+        "after": "e9da9a0500",
+        "meaning": "hook_volume"
+      },
+      {
+        "offset": "0x2b9b1",
+        "before": "74",
+        "after": "eb",
+        "meaning": "skip CD last-track check"
+      },
+      {
+        "offset": "0x2ba53",
+        "before": "e8aadd0200",
+        "after": "e80a900500",
+        "meaning": "hook_scene"
+      },
+      {
+        "offset": "0x74cb8",
+        "before": "e84b0d0000",
+        "after": "e8b8fd0000",
+        "meaning": "hook_mixer"
+      }
+    ],
+    "payload_object_offset": "0x7be00",
+    "original_sha256": "6a6b3bcd4c803da474288f10f377aea20022ca24195dfeacea6f1a136bb536d5",
+    "patched_sha256": "02afe34090944bc49358f0ff0342570ed6b0c39738de940d7fa2d9f8a65e7e77",
+    "new_data_pages_offset": "0x9600",
+    "payload_bytes": 1052947
+  },
+  "GO/INTRO2.EXE": {
+    "hooks": [
+      {
+        "offset": "0x2a7b9",
+        "before": "e86d040000",
+        "after": "e9427b0300",
+        "meaning": "hook_play"
+      },
+      {
+        "offset": "0x2a7d6",
+        "before": "e870000000",
+        "after": "e9d97b0300",
+        "meaning": "hook_stop"
+      },
+      {
+        "offset": "0x2a7dc",
+        "before": "e8",
+        "after": "c3",
+        "meaning": "skip MSCDEX init"
+      },
+      {
+        "offset": "0x2a83c",
+        "before": "e8",
+        "after": "c3",
+        "meaning": "skip CD close"
+      },
+      {
+        "offset": "0x2a917",
+        "before": "5053515257",
+        "after": "e9a77a0300",
+        "meaning": "hook_pause"
+      },
+      {
+        "offset": "0x2a97b",
+        "before": "5053515257",
+        "after": "e9527a0300",
+        "meaning": "hook_resume"
+      },
+      {
+        "offset": "0x2aa3d",
+        "before": "5053515257",
+        "after": "e9fa780300",
+        "meaning": "hook_volume"
+      },
+      {
+        "offset": "0x2b491",
+        "before": "74",
+        "after": "eb",
+        "meaning": "skip CD last-track check"
+      },
+      {
+        "offset": "0x2b533",
+        "before": "e8fbbe0000",
+        "after": "e82a6e0300",
+        "meaning": "hook_scene"
+      },
+      {
+        "offset": "0x525b8",
+        "before": "e84b0d0000",
+        "after": "e8b8fd0000",
+        "meaning": "hook_mixer"
+      }
+    ],
+    "payload_object_offset": "0x59f00",
+    "original_sha256": "b5f73a3d59a35b6025c2de5683575c80fbd0a3f207587774507442866436a0b9",
+    "patched_sha256": "e69f7423bbf3c7fd56b0b49f57318ec12c67985db303c466792afd34cd9e518c",
+    "new_data_pages_offset": "0x8e00",
+    "payload_bytes": 1052947
+  },
+  "HISCORE/HISCORE.EXE": {
+    "hooks": [
+      {
+        "offset": "0x27a75",
+        "before": "e86d040000",
+        "after": "e9c6c60200",
+        "meaning": "hook_play"
+      },
+      {
+        "offset": "0x27a92",
+        "before": "e870000000",
+        "after": "e912c70200",
+        "meaning": "hook_stop"
+      },
+      {
+        "offset": "0x27a98",
+        "before": "e8",
+        "after": "c3",
+        "meaning": "skip MSCDEX init"
+      },
+      {
+        "offset": "0x27af8",
+        "before": "e8",
+        "after": "c3",
+        "meaning": "skip CD close"
+      },
+      {
+        "offset": "0x27bd3",
+        "before": "5053515257",
+        "after": "e9e0c50200",
+        "meaning": "hook_pause"
+      },
+      {
+        "offset": "0x27c37",
+        "before": "5053515257",
+        "after": "e98bc50200",
+        "meaning": "hook_resume"
+      },
+      {
+        "offset": "0x27cf9",
+        "before": "5053515257",
+        "after": "e972c40200",
+        "meaning": "hook_volume"
+      },
+      {
+        "offset": "0x28657",
+        "before": "74",
+        "after": "eb",
+        "meaning": "skip CD last-track check"
+      },
+      {
+        "offset": "0x286d6",
+        "before": "e826ba0200",
+        "after": "e8bbba0200",
+        "meaning": "hook_scene"
+      }
+    ],
+    "payload_object_offset": "0x4e740",
+    "original_sha256": "50c3a6a2d200a84f17fbda9962dccd26d16253ade3f20f5048727cae1fd2f418",
+    "patched_sha256": "514f8130eb7bf63ee49fe9c77ada787f1989d23b5e4b9a6fe0f93beaf535175d",
+    "new_data_pages_offset": "0x6400",
+    "payload_bytes": 1052883
+  },
+  "LOGO/SPLIT.EXE": {
+    "hooks": [
+      {
+        "offset": "0x25695",
+        "before": "e86d040000",
+        "after": "e9e6230000",
+        "meaning": "hook_play"
+      },
+      {
+        "offset": "0x256b2",
+        "before": "e870000000",
+        "after": "e932240000",
+        "meaning": "hook_stop"
+      },
+      {
+        "offset": "0x256b8",
+        "before": "e8",
+        "after": "c3",
+        "meaning": "skip MSCDEX init"
+      },
+      {
+        "offset": "0x25718",
+        "before": "e8",
+        "after": "c3",
+        "meaning": "skip CD close"
+      },
+      {
+        "offset": "0x257f3",
+        "before": "5053515257",
+        "after": "e900230000",
+        "meaning": "hook_pause"
+      },
+      {
+        "offset": "0x25857",
+        "before": "5053515257",
+        "after": "e9ab220000",
+        "meaning": "hook_resume"
+      },
+      {
+        "offset": "0x25919",
+        "before": "5053515257",
+        "after": "e992210000",
+        "meaning": "hook_volume"
+      },
+      {
+        "offset": "0x26270",
+        "before": "74",
+        "after": "eb",
+        "meaning": "skip CD last-track check"
+      },
+      {
+        "offset": "0x262dc",
+        "before": "e8a0160000",
+        "after": "e8f5170000",
+        "meaning": "hook_scene"
+      }
+    ],
+    "payload_object_offset": "0x23a80",
+    "original_sha256": "4407d9bb78148f44428ef8c4b59b32f2702a412e7d33b53d40d1925604ef83cc",
+    "patched_sha256": "1bbbe4123680306de2f30171a8ff6abffe86783fb08bd6a1a7be73169f3c7fac",
+    "new_data_pages_offset": "0x4a00",
+    "payload_bytes": 1052883
+  },
+  "ROAD.EXE": {
+    "hooks": [
+      {
+        "offset": "0x2f199",
+        "before": "e86d040000",
+        "after": "e9626e0700",
+        "meaning": "hook_play"
+      },
+      {
+        "offset": "0x2f1b6",
+        "before": "e870000000",
+        "after": "e9f96e0700",
+        "meaning": "hook_stop"
+      },
+      {
+        "offset": "0x2f1bc",
+        "before": "e8",
+        "after": "c3",
+        "meaning": "skip MSCDEX init"
+      },
+      {
+        "offset": "0x2f21c",
+        "before": "e8",
+        "after": "c3",
+        "meaning": "skip CD close"
+      },
+      {
+        "offset": "0x2f2f7",
+        "before": "5053515257",
+        "after": "e9c76d0700",
+        "meaning": "hook_pause"
+      },
+      {
+        "offset": "0x2f35b",
+        "before": "5053515257",
+        "after": "e9726d0700",
+        "meaning": "hook_resume"
+      },
+      {
+        "offset": "0x2f41d",
+        "before": "5053515257",
+        "after": "e91a6c0700",
+        "meaning": "hook_volume"
+      },
+      {
+        "offset": "0x2feff",
+        "before": "e8481b0400",
+        "after": "e85e610700",
+        "meaning": "hook_scene"
+      },
+      {
+        "offset": "0x962b8",
+        "before": "e84b0d0000",
+        "after": "e8b8fd0000",
+        "meaning": "hook_mixer"
+      }
+    ],
+    "payload_object_offset": "0x98c00",
+    "original_sha256": "90e8e41b25f4b8643e1e3e0443d45b1833c797c3ec599b49c9bd7f76e6dfbcf3",
+    "patched_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+    "new_data_pages_offset": "0xde00",
+    "payload_bytes": 1052947
+  },
+  "ROLLING.EXE": {
+    "hooks": [
+      {
+        "offset": "0x2f199",
+        "before": "e86d040000",
+        "after": "e9626e0700",
+        "meaning": "hook_play"
+      },
+      {
+        "offset": "0x2f1b6",
+        "before": "e870000000",
+        "after": "e9f96e0700",
+        "meaning": "hook_stop"
+      },
+      {
+        "offset": "0x2f1bc",
+        "before": "e8",
+        "after": "c3",
+        "meaning": "skip MSCDEX init"
+      },
+      {
+        "offset": "0x2f21c",
+        "before": "e8",
+        "after": "c3",
+        "meaning": "skip CD close"
+      },
+      {
+        "offset": "0x2f2f7",
+        "before": "5053515257",
+        "after": "e9c76d0700",
+        "meaning": "hook_pause"
+      },
+      {
+        "offset": "0x2f35b",
+        "before": "5053515257",
+        "after": "e9726d0700",
+        "meaning": "hook_resume"
+      },
+      {
+        "offset": "0x2f41d",
+        "before": "5053515257",
+        "after": "e91a6c0700",
+        "meaning": "hook_volume"
+      },
+      {
+        "offset": "0x2feff",
+        "before": "e8cc1a0400",
+        "after": "e85e610700",
+        "meaning": "hook_scene"
+      },
+      {
+        "offset": "0x962b8",
+        "before": "e84b0d0000",
+        "after": "e8b8fd0000",
+        "meaning": "hook_mixer"
+      }
+    ],
+    "payload_object_offset": "0x98c00",
+    "original_sha256": "e1204f92bc6868ec5c6b075e81bf45be657f93a3c3eb13f8c422effbcb73bc5b",
+    "patched_sha256": "dc9641c0929ada856063ff0be34acb9777292b53fca4f941a3c07198a13748c1",
+    "new_data_pages_offset": "0xde00",
+    "payload_bytes": 1052947
+  },
+  "START/START.EXE": {
+    "hooks": [
+      {
+        "offset": "0x28875",
+        "before": "e86d040000",
+        "after": "e986d90200",
+        "meaning": "hook_play"
+      },
+      {
+        "offset": "0x28892",
+        "before": "e870000000",
+        "after": "e91dda0200",
+        "meaning": "hook_stop"
+      },
+      {
+        "offset": "0x28898",
+        "before": "e8",
+        "after": "c3",
+        "meaning": "skip MSCDEX init"
+      },
+      {
+        "offset": "0x288f8",
+        "before": "e8",
+        "after": "c3",
+        "meaning": "skip CD close"
+      },
+      {
+        "offset": "0x289d3",
+        "before": "5053515257",
+        "after": "e9ebd80200",
+        "meaning": "hook_pause"
+      },
+      {
+        "offset": "0x28a37",
+        "before": "5053515257",
+        "after": "e996d80200",
+        "meaning": "hook_resume"
+      },
+      {
+        "offset": "0x28af9",
+        "before": "5053515257",
+        "after": "e93ed70200",
+        "meaning": "hook_volume"
+      },
+      {
+        "offset": "0x2954d",
+        "before": "74",
+        "after": "eb",
+        "meaning": "skip CD last-track check"
+      },
+      {
+        "offset": "0x295ef",
+        "before": "e8441a0000",
+        "after": "e86ecc0200",
+        "meaning": "hook_scene"
+      },
+      {
+        "offset": "0x464b8",
+        "before": "e84b0d0000",
+        "after": "e8b8fd0000",
+        "meaning": "hook_mixer"
+      }
+    ],
+    "payload_object_offset": "0x4fe00",
+    "original_sha256": "6d6a66284ddd1d38ccb5d3308979f3a2cbfc347c2d158f052bb88adce1b1f64d",
+    "patched_sha256": "3b2648f67274d6ae5d551869c3db0b2a5ae24877bf7d4f56e449c4939acea52a",
+    "new_data_pages_offset": "0x6e00",
+    "payload_bytes": 1052947
+  },
+  "dosbox-world-rally.conf": {
+    "diff": "--- before/dosbox-world-rally.conf\n+++ after/dosbox-world-rally.conf\n@@ -22,8 +22,6 @@\n @echo off\n # Program: C:\\WorldRal; extracted game data: C:\\wrf.\n mount c ..\n-# Keep the CD image available for CD Audio playback.\n-mount d WRF.cue\n c:\n cd WorldRal\n rally.exe\n"
+  }
+}

@@ -1,0 +1,7 @@
+exe,event,track,bin_sector,length_sectors,trailing_sectors,return_ax_or_status
+BIGI,lookup,19,283585,,,0x0007
+BIGI,play,19,283585,2111,0,0x0300
+BIGI,stop,,,,,0x0100
+ROLLING,lookup,3,37272,,,0x0007
+ROLLING,lookup,4,60023,,,0x0007
+ROLLING,play,3,37272,22601,150,0x0300

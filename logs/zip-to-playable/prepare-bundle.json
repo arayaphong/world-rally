@@ -1,0 +1,22 @@
+{
+  "bundle_sha256": "4d58dcc4f91da4291befc806870f38a57ffe8e3001f73c504351800078aff12f",
+  "source_zip_sha256": "8718244dcd81c7bf5233d46d184f38f97e5b8c85cffe2689278dc0b266c5e374",
+  "runtime_archive_sha256": "3c7c925e28a5c88ae9f9f1a315ad07d91176b135fbe5f6f240eeee148ed176b0",
+  "installed_files": 18,
+  "disc_files_after_cleanup": 448,
+  "wav_files_verified": 18,
+  "setup_and_scores": {
+    "score_bytes": 512,
+    "score_sha256": "8f45c49c117072f4940892735a6ed9fd27859d2d191d6a4cf7f36811f656a11b",
+    "setup_saved": true
+  },
+  "expected_failures": {
+    "missing_zip": "Preparation failed: [Errno 2] No such file or directory: '/tmp/wrf-zipapp-test-30uwgz9n/failures/World_Rally_Fever_-_Born_on_the_Road_1996.zip'",
+    "invalid_zip": "Preparation failed: Unsupported or damaged ZIP: World_Rally_Fever_-_Born_on_the_Road_1996.zip",
+    "existing_destination": "Preparation failed: Destination already exists: /tmp/wrf-zipapp-test-30uwgz9n/failures/World Rally Fever",
+    "low_disk": "Preparation failed: Need at least 1.55 GB of free space in /tmp/wrf-zipapp-test-30uwgz9n/failures",
+    "network_error": "Preparation failed: <urlopen error simulated network unavailable>",
+    "bad_download_sha256": "Preparation failed: DOSBox download failed size/SHA-256 verification",
+    "cannot_run_dosbox": "Preparation failed: DOSBox could not start (exit 127): simulated missing library"
+  }
+}

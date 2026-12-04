@@ -1,0 +1,15 @@
+exe,event,track,bin_sector,length_sectors,trailing_sectors,return_ax_or_status
+BIGI,lookup,19,283585,,,0x0007
+BIGI,play,19,283585,2111,0,0x0300
+BIGI,stop,,,,,0x0100
+INTRO2,lookup,12,244570,,,0x0007
+INTRO2,lookup,13,260173,,,0x0007
+INTRO2,play,12,244570,15453,150,0x0300
+INTRO2,stop,,,,,0x0100
+BOINK,lookup,15,261770,,,0x0007
+BOINK,lookup,16,262222,,,0x0007
+BOINK,play,15,261770,302,150,0x0300
+BOINK,stop,,,,,0x0100
+ROAD,lookup,5,82473,,,0x0007
+ROAD,lookup,6,105805,,,0x0007
+ROAD,play,5,82473,23182,150,0x0300
