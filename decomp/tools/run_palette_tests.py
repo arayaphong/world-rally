@@ -64,16 +64,16 @@ def expected_ports(args):
     return bytes(ports), last
 
 
-def compare_ports(expected, actual):
+def compare_ports(expected, actual, instruction="OUT"):
     for offset, (left, right) in enumerate(zip(expected, actual)):
         if left != right:
             start = offset // 3 * 3
             port, value = struct.unpack_from("<HB", expected, start)
             found_port, found_value = struct.unpack_from("<HB", actual, start)
-            return (f"OUT #{start // 3 + 1}: expected {port:#05x}={value:#04x}, "
+            return (f"{instruction} #{start // 3 + 1}: expected {port:#05x}={value:#04x}, "
                     f"got {found_port:#05x}={found_value:#04x}")
     if len(expected) != len(actual):
-        return f"OUT count: expected {len(expected) // 3}, got {len(actual) // 3}"
+        return f"{instruction} count: expected {len(expected) // 3}, got {len(actual) // 3}"
     return None
 
 
@@ -92,7 +92,7 @@ def run_port_cases(work, addresses):
         for variant, symbols in addresses.items():
             directory = work / variant / name
             path = directory / "PORTS.BIN"
-            subprocess.run([work / "palette-ports", directory / "PALTEST.COM", directory / "INPUT.BIN",
+            subprocess.run([work / "dos-far-trace", directory / "PALTEST.COM", directory / "INPUT.BIN",
                             *symbols, path], check=True)
             trace = path.read_bytes()
             registers = STATE.unpack_from(trace)
@@ -115,10 +115,10 @@ def run_port_cases(work, addresses):
     return reports
 
 
-def run_dosbox_cases(work, dosbox, output, reports):
+def run_dosbox(work, dosbox, output, cases):
     commands = ["@echo off"]
     for variant in ("ORIG", "REBUILT"):
-        for name in CASES:
+        for name in cases:
             commands.extend((f"cd \\{variant}\\{name}", "PALTEST.COM"))
     (work / "RUN.BAT").write_bytes(("\r\n".join(commands) + "\r\n").encode("ascii"))
     with (output / "dosbox.log").open("w") as log:
@@ -127,6 +127,9 @@ def run_dosbox_cases(work, dosbox, output, reports):
                        env={**os.environ, "SDL_AUDIODRIVER": "dummy", "SDL_VIDEODRIVER": "offscreen"},
                        stdout=log, stderr=subprocess.STDOUT, timeout=60, check=True)
 
+
+def run_dosbox_cases(work, dosbox, output, reports):
+    run_dosbox(work, dosbox, output, CASES)
     for report in reports:
         name = report["case"]
         args = CASES[name]
@@ -161,28 +164,38 @@ def write_json(path, value):
     path.write_text(json.dumps(value, indent=2) + "\n")
 
 
-def verify(fade, dosbox, output):
+def read_routine(fade, image_offset, size):
     original = fade.read_bytes()
     if sha256(original).hexdigest() != probe.SOURCE_SHA:
         raise ValueError("input must be FADE.EXE from the supported prepared game")
-    offset = struct.unpack_from("<H", original, 8)[0] * 16 + probe.PALETTE_ENTRY
-    original_routine = original[offset:offset + 0x33]
-    if len(original_routine) != 0x33 or original_routine[-1] != 0xcb:
-        raise ValueError("unexpected size or far return of the original palette routine")
+    offset = struct.unpack_from("<H", original, 8)[0] * 16 + image_offset
+    original_routine = original[offset:offset + size]
+    if len(original_routine) != size or original_routine[-1] != 0xcb:
+        raise ValueError("unexpected size or far return of the original routine")
     reloc_count = struct.unpack_from("<H", original, 6)[0]
     reloc_table = struct.unpack_from("<H", original, 0x18)[0]
     for pointer, segment in struct.iter_unpack("<HH", original[reloc_table:reloc_table + reloc_count * 4]):
         target = segment * 16 + pointer
-        if probe.PALETTE_ENTRY - 1 <= target < probe.PALETTE_ENTRY + len(original_routine):
-            raise ValueError("MZ relocation overlaps the palette routine")
+        if image_offset - 1 <= target < image_offset + size:
+            raise ValueError("MZ relocation overlaps the routine")
+    return offset, original_routine
+
+
+def build_trace_driver(work):
+    trace_driver = work / "dos-far-trace"
+    subprocess.run(["gcc", "-std=c11", "-Wall", "-Wextra", "-Werror",
+                    ROOT / "decomp/tests/dos_far_trace.c", "-o", trace_driver, "-lx86emu"], check=True)
+    return trace_driver
+
+
+def verify(fade, dosbox, output):
+    offset, original_routine = read_routine(fade, probe.PALETTE_ENTRY, 0x33)
     with TemporaryDirectory(prefix="wrf-palette-test-") as scratch:
         work = Path(scratch)
         payload = probe.build_payload(work)
         addresses = {variant: build_fixture(work / variant, code)
                      for variant, code in (("ORIG", original_routine), ("REBUILT", payload))}
-        subprocess.run(["gcc", "-std=c11", "-Wall", "-Wextra", "-Werror",
-                        ROOT / "decomp/tests/palette_ports.c", "-o", work / "palette-ports", "-lx86emu"],
-                       check=True)
+        build_trace_driver(work)
         for variant in addresses:
             for name, args in CASES.items():
                 directory = work / variant / name

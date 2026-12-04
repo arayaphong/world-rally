@@ -1,0 +1,9 @@
+PASS ACTIVE: 2 reads of 0x3da and far-return ABI
+PASS DELAY: 5 reads of 0x3da and far-return ABI
+PASS OTHERBIT: 5 reads of 0x3da and far-return ABI
+PASS MONO: 3 reads of 0x3ba and far-return ABI
+PASS WRAP: 3 reads of 0x304 and far-return ABI
+PASS REVERSE: 3 reads of 0x3da and far-return ABI
+PASS NEVERON: both variants still polling after 3 samples
+PASS NEVEROFF: both variants still polling after 3 samples
+PASS DOSBox: far return and unchanged VGA DAC in both variants

@@ -1,4 +1,4 @@
-/* Execute the DOS fixture through its far return and record the CPU and OUT trace. */
+/* Execute the DOS fixture through its far return and record the CPU and I/O trace. */
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -11,7 +11,9 @@ enum { psp = 0x1000, data_seg = 0x2000, ram_size = 0x40000, state_words = 12 };
 struct capture {
     FILE *output;
     x86emu_memio_handler_t previous_io;
-    unsigned writes;
+    const uint8_t *inputs;
+    size_t input_count;
+    unsigned event_count;
     bool failed;
     uint16_t return_ip;
 };
@@ -19,21 +21,29 @@ struct capture {
 static unsigned memory_io(x86emu_t *emu, uint32_t address, uint32_t *value, unsigned type)
 {
     struct capture *capture = emu->_private;
-    switch (type & 0xff00) {
-    case X86EMU_MEMIO_O: {
-        const uint8_t event[] = {address & 0xff, address >> 8, *value};
-        if ((type & 0xff) == X86EMU_MEMIO_8 && fwrite(event, 1, 3, capture->output) == 3) {
-            ++capture->writes;
-            return 0;
-        }
-        break;
-    }
-    case X86EMU_MEMIO_I:
-        break;
-    default:
+    const unsigned operation = type & 0xff00;
+    const bool reading = operation == X86EMU_MEMIO_I;
+    if (!reading && operation != X86EMU_MEMIO_O) {
         return capture->previous_io(emu, address, value, type);
     }
+    if (reading && capture->event_count < capture->input_count) {
+        *value = capture->inputs[capture->event_count];
+    } else if (reading || capture->inputs) {
+        fprintf(stderr, "unexpected %s at port %04x (event %u)\n",
+                reading ? "IN" : "OUT", address, capture->event_count + 1);
+        capture->failed = true;
+        x86emu_stop(emu);
+        return 1;
+    }
+    if ((type & 0xff) == X86EMU_MEMIO_8) {
+        const uint8_t event[] = {address & 0xff, address >> 8, *value};
+        if (fwrite(event, 1, 3, capture->output) == 3) {
+            ++capture->event_count;
+            return 0;
+        }
+    }
     capture->failed = true;
+    x86emu_stop(emu);
     return 1;
 }
 
@@ -98,7 +108,7 @@ static bool run_fixture(uint8_t *ram, struct capture *capture, uint16_t start)
     const uint32_t state[] = {
         emu->x86.R_EAX, emu->x86.R_EBX, emu->x86.R_ECX, emu->x86.R_EDX,
         emu->x86.R_ESI, emu->x86.R_EDI, emu->x86.R_EBP, emu->x86.R_ESP,
-        emu->x86.R_DS, emu->x86.R_ES, emu->x86.R_EFLG & 0xed5, capture->writes,
+        emu->x86.R_DS, emu->x86.R_ES, emu->x86.R_EFLG & 0xed5, capture->event_count,
     };
     x86emu_done(emu);
     for (unsigned offset = 0; offset < 0x10000; ++offset) {
@@ -113,8 +123,8 @@ static bool run_fixture(uint8_t *ram, struct capture *capture, uint16_t start)
 
 int main(int nargs, char **arg)
 {
-    if (nargs != 7) {
-        fprintf(stderr, "Usage: %s COM INPUT START_IP RETURN_IP INPUT_IP TRACE\n", arg[0]);
+    if (nargs != 7 && nargs != 8) {
+        fprintf(stderr, "Usage: %s COM INPUT START_IP RETURN_IP INPUT_IP TRACE [RETRACE]\n", arg[0]);
         return 2;
     }
     const unsigned input = strtoul(arg[5], NULL, 16);
@@ -133,6 +143,24 @@ int main(int nargs, char **arg)
         return 1;
     }
     struct capture capture = {.output = output, .return_ip = strtoul(arg[4], NULL, 16)};
+    uint8_t retrace[258];
+    if (nargs == 8) {
+        FILE *input_file = fopen(arg[7], "rb");
+        const size_t size = input_file ? fread(retrace, 1, sizeof(retrace), input_file) : 0;
+        const bool valid = input_file && size >= 4 && fgetc(input_file) == EOF && !ferror(input_file);
+        if (input_file) {
+            fclose(input_file);
+        }
+        if (!valid) {
+            fprintf(stderr, "invalid CRT base and input samples\n");
+            fclose(output);
+            free(ram);
+            return 1;
+        }
+        memcpy(ram + 0x463, retrace, 2);
+        capture.inputs = retrace + 2;
+        capture.input_count = size - 2;
+    }
     const uint32_t placeholder[state_words] = {0};
     const bool ok = fwrite(placeholder, sizeof(placeholder[0]), state_words, output) == state_words &&
                     run_fixture(ram, &capture, strtoul(arg[3], NULL, 16));

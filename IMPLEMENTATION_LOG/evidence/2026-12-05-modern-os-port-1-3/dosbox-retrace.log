@@ -1,0 +1,78 @@
+date       time         |
+2026-12-05 02:35:43.363 | arguments: /home/arme/Projects/world-rally/runtime/dosbox-staging-linux-x86_64-0.83.1-8888e/dosbox --noprimaryconf --nolocalconf --set cpu_cycles=max -c mount\ c\ . -c c: -c call\ run.bat -c exit
+2026-12-05 02:35:43.363 | Current dir: /tmp/wrf-retrace-8bgnpedy
+2026-12-05 02:35:43.363 | stderr verbosity: 0
+2026-12-05 02:35:43.363 | -----------------------------------
+2026-12-05 02:35:43.363 | dosbox-staging version 0.83.1 (8888e)
+2026-12-05 02:35:43.363 | ---
+2026-12-05 02:35:43.363 | Loguru version 2.1.0 initialised
+2026-12-05 02:35:43.365 | LOCALE: Using internal English language messages
+2026-12-05 02:35:43.367 | SDL: Version 2.32.10 initialised
+2026-12-05 02:35:43.367 | SDL: offscreen video initialised
+2026-12-05 02:35:43.367 | VIDEO: Using the DOS video modes' refresh rate
+2026-12-05 02:35:43.367 | DOS: Setting hard disk disk speed to maximum
+2026-12-05 02:35:43.367 | DOS: Setting floppy disk speed to maximum
+2026-12-05 02:35:43.374 | MEMORY: Using 4096 DOS memory pages (16 MB) at address: 0x7f5dbb9ac010
+2026-12-05 02:35:43.374 | CPU: Invalid 'cpu_cycles_protected' setting: '60000'; fixed values are not allowed if 'cpu_cycles' is 'max', using 'auto'
+2026-12-05 02:35:43.374 | CPU: Switched to max cycles. Try setting a fixed cycles value if you're getting audio drop-outs or the programs runs too fast.
+2026-12-05 02:35:43.374 | VIDEO: Initialised S3 Trio64 VESA 2.0 compatible with 4 MB of FP DRAM supporting 89 modes
+2026-12-05 02:35:43.381 | VOODOO: Initialized with 4 MB of RAM, 16 threads, and bilinear filtering
+2026-12-05 02:35:43.381 | CAPTURE: Image capturer started
+2026-12-05 02:35:43.405 | SDL: dummy audio initialised
+2026-12-05 02:35:43.405 | MIXER: Initialised stereo 48000 Hz audio with 512 sample frame buffer
+2026-12-05 02:35:43.406 | MIXER: Reverb disabled
+2026-12-05 02:35:43.406 | MIXER: Master compressor enabled
+2026-12-05 02:35:43.406 | MPU-401: Running in intelligent mode on ports 330h and 331h
+2026-12-05 02:35:43.425 | MIDI:ALSA: No available MIDI devices found
+2026-12-05 02:35:43.425 | MIDI: Error opening MIDI device 'port'; using 'none' (disabling MIDI output)
+2026-12-05 02:35:43.425 | OPL: Operating at 49716 Hz and downsampling to the output rate
+2026-12-05 02:35:43.425 | OPL: Noise gate enabled
+2026-12-05 02:35:43.425 | OPL: Running OPL3 on ports 220h and 388h
+2026-12-05 02:35:43.425 | OPL: Sound Blaster 16 OPL output filter enabled
+2026-12-05 02:35:43.425 | DMA: Initialised primary controller
+2026-12-05 02:35:43.425 | DMA: Initialised secondary controller
+2026-12-05 02:35:43.426 | SB: Operating at 22050 Hz and upsampling to the output rate
+2026-12-05 02:35:43.426 | SB16: Modern DAC output filter enabled
+2026-12-05 02:35:43.426 | SB16: Setting 'BLASTER' environment variable to 'A220 I7 D1 H5 T6'
+2026-12-05 02:35:43.426 | SB16: Running on port 220h, IRQ 7, DMA 1, and high DMA 5
+2026-12-05 02:35:43.428 | PCSPEAKER: Operating at 32000 Hz and upsampling to the output rate
+2026-12-05 02:35:43.428 | PCSPEAKER: Initialised impulse model
+2026-12-05 02:35:43.428 | PCSPEAKER: High-pass filter enabled (18 dB/oct at 120 Hz)
+2026-12-05 02:35:43.428 | PCSPEAKER: Low-pass filter enabled (18 dB/oct at 4300 Hz)
+2026-12-05 02:35:43.430 | XMS: Initialised
+2026-12-05 02:35:43.430 | EMS: Initialised
+2026-12-05 02:35:43.430 | DOS: File locking set to auto
+2026-12-05 02:35:43.435 | LOCALE: Loading historic locale for country 1 - 'United States'
+2026-12-05 02:35:43.435 | LOCALE: Loaded keyboard layout 'us' - 'US (standard, QWERTY/national)'
+2026-12-05 02:35:43.435 | CONFIG: Loaded auto-mounted drive config file '/home/arme/Projects/world-rally/runtime/dosbox-staging-linux-x86_64-0.83.1-8888e/resources/drives/y.conf'
+2026-12-05 02:35:43.435 | DISPLAY: Using 758x569 window size in windowed mode on display-0
+2026-12-05 02:35:45.211 | OPENGL: Version: 3.3, GLSL version: 3.30 NVIDIA via Cg compiler, vendor: NVIDIA Corporation
+2026-12-05 02:35:45.211 | RENDER: Using adaptive CRT shader based on the graphics standard of the video mode
+2026-12-05 02:35:45.211 | RENDER: Auto-switched to shader 'crt/crt-hyllian:hercules'
+2026-12-05 02:35:45.213 | VGA: Double scanning VGA video modes enabled
+2026-12-05 02:35:45.213 | VGA: Pixel doubling enabled
+2026-12-05 02:35:45.213 | MOUSE: Will be captured after the first left or right button click
+2026-12-05 02:35:45.213 | MOUSE: Middle button will capture/release the mouse (clicks not sent to the game/program)
+2026-12-05 02:35:45.213 | RENDER: Deinterlacing disabled
+2026-12-05 02:35:45.213 | RENDER: Dedithering disabled
+2026-12-05 02:35:45.228 | MAPPER: No joysticks found
+2026-12-05 02:35:45.229 | MAPPER: Loaded default key bindings
+2026-12-05 02:35:45.229 | RENDER: Auto-switched to P22 CRT color profile
+2026-12-05 02:35:45.229 | RENDER: Auto-switched to 7800K colour temperature
+2026-12-05 02:35:45.229 | RENDER: Auto-switched to shader 'interpolation/sharp'
+2026-12-05 02:35:45.230 | VGA: Forcing single scanning of double-scanned VGA video modes
+2026-12-05 02:35:45.230 | VGA: Forcing no pixel doubling
+2026-12-05 02:35:45.233 | DISPLAY: VGA 720x400 16-colour text mode 03h at 70.087 Hz, scaled to 758x569 pixels with 1:1.35 (20:27) pixel aspect ratio
+2026-12-05 02:35:45.233 | DISPLAY: Presenting at DOS rate without vsync
+2026-12-05 02:35:45.233 | MOUSE (DOS): Built-in driver is simulating a 2 buttons model
+2026-12-05 02:35:45.237 | DISPLAY: VGA 320x200 256-colour graphics mode 13h at 70.086 Hz, scaled to 758x569 pixels with 1:1.2 (5:6) pixel aspect ratio
+2026-12-05 02:35:45.600 | EMS: Shutting down
+2026-12-05 02:35:45.600 | XMS: Shutting down
+2026-12-05 02:35:45.600 | PCSPEAKER: Shutting down impulse model
+2026-12-05 02:35:45.600 | OPL: Shutting down OPL3
+2026-12-05 02:35:45.600 | SB16: Shutting down
+2026-12-05 02:35:45.600 | MPU-401: Shutting down
+2026-12-05 02:35:45.623 | CAPTURE: Image capturer shutting down
+2026-12-05 02:35:45.623 | DMA: Shutting down primary controller
+2026-12-05 02:35:45.623 | DMA: Shutting down secondary controller
+2026-12-05 02:35:45.654 | atexit
