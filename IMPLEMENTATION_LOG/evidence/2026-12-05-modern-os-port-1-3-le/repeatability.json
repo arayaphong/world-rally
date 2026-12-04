@@ -1,0 +1,40 @@
+[
+  {
+    "configuration": "4-core",
+    "identical_entries": true,
+    "identical_indirect_sites": true,
+    "body_range_variations": [
+      {
+        "module": "GOV",
+        "analysis_address": "0x31d13",
+        "object_offset": "0x21d13",
+        "file_offset": "0x2b313",
+        "first_body": "0x21d13-0x21d1a",
+        "repeat_body": "0x21d13-0x21d18"
+      }
+    ]
+  },
+  {
+    "configuration": "1-core",
+    "identical_entries": true,
+    "identical_indirect_sites": true,
+    "body_range_variations": [
+      {
+        "module": "CREDITS",
+        "analysis_address": "0x32567",
+        "object_offset": "0x22567",
+        "file_offset": "0x28367",
+        "first_body": "0x22567-0x2256e",
+        "repeat_body": "0x22567-0x22578 0x225a4-0x225bf"
+      },
+      {
+        "module": "START",
+        "analysis_address": "0x320af",
+        "object_offset": "0x220af",
+        "file_offset": "0x28eaf",
+        "first_body": "0x220af-0x220c0 0x220ec-0x22107",
+        "repeat_body": "0x220af-0x220b6"
+      }
+    ]
+  }
+]

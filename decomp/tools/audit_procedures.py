@@ -3,6 +3,7 @@
 
 import argparse
 from collections import Counter
+import csv
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -60,8 +61,27 @@ def rally_procedures(data, baseline, evidence_path):
     }
 
 
-def audit(game, baseline, fade_evidence, rally_evidence, report_paths):
+def le_evidence(path):
+    modules = json.loads(path.read_text())["modules"]
+    by_path = {}
+    for module in modules.values():
+        for key, count in (("procedures", "entries"), ("unresolved_indirect", "count")):
+            summary = module[key]
+            with (path.parent / summary["file"]).open(newline="", encoding="ascii") as stream:
+                rows = csv.reader(stream)
+                next(rows)
+                if sum(1 for _ in rows) != summary[count]:
+                    raise ValueError(f"LE inventory row count differs for {module['path']}")
+        if module["path"] in by_path:
+            raise ValueError(f"duplicate LE inventory: {module['path']}")
+        by_path[module["path"]] = module
+    return by_path
+
+
+def audit(game, baseline, fade_evidence, rally_evidence, report_paths,
+          le_inventory=None, far_memory_report=None):
     records = json.loads(baseline.read_text())["executables"]
+    le_modules = le_evidence(le_inventory) if le_inventory else {}
     results = []
     seen = set()
     for entry in records:
@@ -79,7 +99,7 @@ def audit(game, baseline, fade_evidence, rally_evidence, report_paths):
             raise ValueError(f"executable header differs from the baseline: {primary}")
         result = {"paths": entry["paths"], "sha256": entry["sha256"], **header}
         if primary == FADE:
-            procedures = index(game / primary, fade_evidence, report_paths)
+            procedures = index(game / primary, fade_evidence, report_paths, far_memory_report)
             result.update(
                 inventory_status="provider_entries",
                 provider_entries=len(procedures),
@@ -89,11 +109,22 @@ def audit(game, baseline, fade_evidence, rally_evidence, report_paths):
             result.update(inventory_status="provider_entries_and_dispatch_table",
                           **rally_procedures(data, entry, rally_evidence))
         elif header["format"] == "DOS MZ + LE":
-            result.update(inventory_status="le_entry_only", provider_entries=None, verified_c_entries=None)
+            module = le_modules.pop(primary, None)
+            if module:
+                if (module["sha256"] != entry["sha256"]
+                        or module["mapping"]["entry_offset"] != header["le_entry"]["offset"]):
+                    raise ValueError(f"LE inventory does not match the baseline: {primary}")
+                result.update(inventory_status="le_provider_entries",
+                              provider_entries=module["procedures"]["entries"], verified_c_entries=None,
+                              unresolved_indirect=module["unresolved_indirect"]["count"])
+            else:
+                result.update(inventory_status="le_entry_only", provider_entries=None, verified_c_entries=None)
         else:
             result.update(inventory_status="mz_entry_only", provider_entries=None, verified_c_entries=None)
         results.append(result)
 
+    if le_modules:
+        raise ValueError("LE inventory contains executables outside the prepared baseline")
     return {
         "checked_paths": len(seen),
         "distinct_executables": len(results),
@@ -111,9 +142,11 @@ def main():
     parser.add_argument("palette_report", type=Path)
     parser.add_argument("retrace_report", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--le-inventory", type=Path, help="LE report from audit_le_procedures.py")
+    parser.add_argument("--far-memory-report", type=Path, help="FADE far-memory verification report")
     args = parser.parse_args()
     report = audit(args.game, args.baseline, args.fade_evidence, args.rally_evidence,
-                   (args.palette_report, args.retrace_report))
+                   (args.palette_report, args.retrace_report), args.le_inventory, args.far_memory_report)
     with args.output.open("x", encoding="utf-8") as output:
         json.dump(report, output, indent=2)
         output.write("\n")

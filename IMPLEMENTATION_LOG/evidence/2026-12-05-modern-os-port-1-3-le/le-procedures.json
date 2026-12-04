@@ -1,0 +1,510 @@
+{
+  "ghidra_version": "12.2",
+  "discovery": "static Ghidra auto-analysis",
+  "modules": {
+    "BIGI": {
+      "path": "WorldRal/BIGI/BIGI.EXE",
+      "sha256": "6262fa138990b708cf5516a4b6679a0a4aba26414196025dbc4a049263397bcb",
+      "relocated_image_sha256": "df70b76709dad9354e4f86b64d948eec0605ec2e181b90817f41205b6dde7ebd",
+      "mapping": {
+        "image_base": 65536,
+        "image_size": 1496832,
+        "image_sha256": "df70b76709dad9354e4f86b64d948eec0605ec2e181b90817f41205b6dde7ebd",
+        "entry_offset": 835,
+        "data_file_offset": 33792,
+        "file_backed_bytes": 1496832,
+        "page_size": 4096,
+        "page_count": 366,
+        "stack_base": 1572864,
+        "stack_size": 4096,
+        "fixup_count": 2265,
+        "duplicate_fixups": 0,
+        "first_fixup": {
+          "source_offset": 1105,
+          "source_address": 66641,
+          "target_offset": 1180,
+          "value": 66716
+        }
+      },
+      "reference_startup": {
+        "object_base": 1052672,
+        "entry_offset": 835,
+        "jump_target_offset": 142197,
+        "first_fixup_source": 1105,
+        "first_fixup_target": 1180,
+        "first_fixup_value": 1053852
+      },
+      "procedures": {
+        "file": "BIGI-procedures.csv",
+        "entries": 120,
+        "thunks": 4
+      },
+      "unresolved_indirect": {
+        "file": "BIGI-indirect.csv",
+        "count": 58
+      }
+    },
+    "CREDITS": {
+      "path": "WorldRal/CREDITS/CREDITS.EXE",
+      "sha256": "022249c24093a52e9acf5ba41a6f23ec60fa81ca99ffe77d06f3123517eb32f0",
+      "relocated_image_sha256": "0f5007fc8aaf156f3c58fd1e6960f8663841f76b091cd7387970b31754f5dacd",
+      "mapping": {
+        "image_base": 65536,
+        "image_size": 374773,
+        "image_sha256": "0f5007fc8aaf156f3c58fd1e6960f8663841f76b091cd7387970b31754f5dacd",
+        "entry_offset": 3005,
+        "data_file_offset": 24064,
+        "file_backed_bytes": 374773,
+        "page_size": 4096,
+        "page_count": 92,
+        "stack_base": 458752,
+        "stack_size": 4096,
+        "fixup_count": 1477,
+        "duplicate_fixups": 1,
+        "first_fixup": {
+          "source_offset": 3275,
+          "source_address": 68811,
+          "target_offset": 3350,
+          "value": 68886
+        }
+      },
+      "reference_startup": null,
+      "procedures": {
+        "file": "CREDITS-procedures.csv",
+        "entries": 114,
+        "thunks": 1
+      },
+      "unresolved_indirect": {
+        "file": "CREDITS-indirect.csv",
+        "count": 59
+      }
+    },
+    "BOINK": {
+      "path": "WorldRal/GO/BOINK.EXE",
+      "sha256": "7025b024e38280c7ef7a44c66a5098c34e8b65b85ca62455c7ddb75b38a43a25",
+      "relocated_image_sha256": "c5446257b35a6db4c130dc3e052aef114a5e4539a3b184a08ced70be661f35fb",
+      "mapping": {
+        "image_base": 65536,
+        "image_size": 1482016,
+        "image_sha256": "c5446257b35a6db4c130dc3e052aef114a5e4539a3b184a08ced70be661f35fb",
+        "entry_offset": 1596,
+        "data_file_offset": 26112,
+        "file_backed_bytes": 1482016,
+        "page_size": 4096,
+        "page_count": 362,
+        "stack_base": 1572864,
+        "stack_size": 4096,
+        "fixup_count": 1382,
+        "duplicate_fixups": 0,
+        "first_fixup": {
+          "source_offset": 1866,
+          "source_address": 67402,
+          "target_offset": 1941,
+          "value": 67477
+        }
+      },
+      "reference_startup": {
+        "object_base": 1052672,
+        "entry_offset": 1596,
+        "jump_target_offset": 139609,
+        "first_fixup_source": 1866,
+        "first_fixup_target": 1941,
+        "first_fixup_value": 1054613
+      },
+      "procedures": {
+        "file": "BOINK-procedures.csv",
+        "entries": 155,
+        "thunks": 4
+      },
+      "unresolved_indirect": {
+        "file": "BOINK-indirect.csv",
+        "count": 60
+      }
+    },
+    "GOV": {
+      "path": "WorldRal/GO/GOV.EXE",
+      "sha256": "02afe34090944bc49358f0ff0342570ed6b0c39738de940d7fa2d9f8a65e7e77",
+      "relocated_image_sha256": "a59e4e806a6e5493d71b3c1595380af6d96bfca3522013f0a63e0c36564dfe07",
+      "mapping": {
+        "image_base": 65536,
+        "image_size": 1560352,
+        "image_sha256": "a59e4e806a6e5493d71b3c1595380af6d96bfca3522013f0a63e0c36564dfe07",
+        "entry_offset": 873,
+        "data_file_offset": 38400,
+        "file_backed_bytes": 1560352,
+        "page_size": 4096,
+        "page_count": 381,
+        "stack_base": 1638400,
+        "stack_size": 4096,
+        "fixup_count": 2749,
+        "duplicate_fixups": 3,
+        "first_fixup": {
+          "source_offset": 1143,
+          "source_address": 66679,
+          "target_offset": 1218,
+          "value": 66754
+        }
+      },
+      "reference_startup": null,
+      "procedures": {
+        "file": "GOV-procedures.csv",
+        "entries": 211,
+        "thunks": 4
+      },
+      "unresolved_indirect": {
+        "file": "GOV-indirect.csv",
+        "count": 73
+      }
+    },
+    "INTRO2": {
+      "path": "WorldRal/GO/INTRO2.EXE",
+      "sha256": "e69f7423bbf3c7fd56b0b49f57318ec12c67985db303c466792afd34cd9e518c",
+      "relocated_image_sha256": "9253fa4a121c92a5ac462ace6132274807ae1b096a6d2afa7c8ff2c2fcc97ccf",
+      "mapping": {
+        "image_base": 65536,
+        "image_size": 1421344,
+        "image_sha256": "9253fa4a121c92a5ac462ace6132274807ae1b096a6d2afa7c8ff2c2fcc97ccf",
+        "entry_offset": 1609,
+        "data_file_offset": 36352,
+        "file_backed_bytes": 1421344,
+        "page_size": 4096,
+        "page_count": 348,
+        "stack_base": 1507328,
+        "stack_size": 4096,
+        "fixup_count": 2564,
+        "duplicate_fixups": 1,
+        "first_fixup": {
+          "source_offset": 1879,
+          "source_address": 67415,
+          "target_offset": 1954,
+          "value": 67490
+        }
+      },
+      "reference_startup": {
+        "object_base": 1052672,
+        "entry_offset": 1609,
+        "jump_target_offset": 143037,
+        "first_fixup_source": 1879,
+        "first_fixup_target": 1954,
+        "first_fixup_value": 1054626
+      },
+      "procedures": {
+        "file": "INTRO2-procedures.csv",
+        "entries": 185,
+        "thunks": 4
+      },
+      "unresolved_indirect": {
+        "file": "INTRO2-indirect.csv",
+        "count": 69
+      }
+    },
+    "HISCORE": {
+      "path": "WorldRal/HISCORE/HISCORE.EXE",
+      "sha256": "514f8130eb7bf63ee49fe9c77ada787f1989d23b5e4b9a6fe0f93beaf535175d",
+      "relocated_image_sha256": "0232e733b7a4e2437e4deaa7cb72381376698f939824b060f0eac69efad5944b",
+      "mapping": {
+        "image_base": 65536,
+        "image_size": 1374240,
+        "image_sha256": "0232e733b7a4e2437e4deaa7cb72381376698f939824b060f0eac69efad5944b",
+        "entry_offset": 840,
+        "data_file_offset": 25600,
+        "file_backed_bytes": 1374240,
+        "page_size": 4096,
+        "page_count": 336,
+        "stack_base": 1441792,
+        "stack_size": 4096,
+        "fixup_count": 1327,
+        "duplicate_fixups": 2,
+        "first_fixup": {
+          "source_offset": 1110,
+          "source_address": 66646,
+          "target_offset": 1185,
+          "value": 66721
+        }
+      },
+      "reference_startup": null,
+      "procedures": {
+        "file": "HISCORE-procedures.csv",
+        "entries": 107,
+        "thunks": 4
+      },
+      "unresolved_indirect": {
+        "file": "HISCORE-indirect.csv",
+        "count": 62
+      }
+    },
+    "HISORT": {
+      "path": "WorldRal/HISCORE/HISORT.EXE",
+      "sha256": "cdabc16d200fcd9650fc507ae98296151c43de67c7b7e4d5eb08130e75137e53",
+      "relocated_image_sha256": "6a9c9a4cb97d70c9a4ab26cc3847e2d369c54b198be66ac3bec17bdd3fc2d4da",
+      "mapping": {
+        "image_base": 65536,
+        "image_size": 84692,
+        "image_sha256": "6a9c9a4cb97d70c9a4ab26cc3847e2d369c54b198be66ac3bec17bdd3fc2d4da",
+        "entry_offset": 807,
+        "data_file_offset": 11776,
+        "file_backed_bytes": 84661,
+        "page_size": 4096,
+        "page_count": 21,
+        "stack_base": 196608,
+        "stack_size": 4096,
+        "fixup_count": 116,
+        "duplicate_fixups": 0,
+        "first_fixup": {
+          "source_offset": 1039,
+          "source_address": 66575,
+          "target_offset": 1114,
+          "value": 66650
+        }
+      },
+      "reference_startup": null,
+      "procedures": {
+        "file": "HISORT-procedures.csv",
+        "entries": 14,
+        "thunks": 1
+      },
+      "unresolved_indirect": {
+        "file": "HISORT-indirect.csv",
+        "count": 23
+      }
+    },
+    "POST": {
+      "path": "WorldRal/LOGO/POST.EXE",
+      "sha256": "660dd1b1f3a9aef1de9aa0d01b910a0704cf7d53563b0e4c8dad65edbc2f8d66",
+      "relocated_image_sha256": "96f4dae5bea921528090c595a873fb233fc7bd060f73487bbea70dc50899c3cb",
+      "mapping": {
+        "image_base": 65536,
+        "image_size": 143067,
+        "image_sha256": "96f4dae5bea921528090c595a873fb233fc7bd060f73487bbea70dc50899c3cb",
+        "entry_offset": 1658,
+        "data_file_offset": 14848,
+        "file_backed_bytes": 143067,
+        "page_size": 4096,
+        "page_count": 35,
+        "stack_base": 262144,
+        "stack_size": 4096,
+        "fixup_count": 465,
+        "duplicate_fixups": 0,
+        "first_fixup": {
+          "source_offset": 1854,
+          "source_address": 67390,
+          "target_offset": 1941,
+          "value": 67477
+        }
+      },
+      "reference_startup": null,
+      "procedures": {
+        "file": "POST-procedures.csv",
+        "entries": 40,
+        "thunks": 1
+      },
+      "unresolved_indirect": {
+        "file": "POST-indirect.csv",
+        "count": 35
+      }
+    },
+    "SPLIT": {
+      "path": "WorldRal/LOGO/SPLIT.EXE",
+      "sha256": "1bbbe4123680306de2f30171a8ff6abffe86783fb08bd6a1a7be73169f3c7fac",
+      "relocated_image_sha256": "f9835c7e81b469f9aa9d2b1babb0cf2a510ff2922fb27ec5f159d0ab72ddc4ec",
+      "mapping": {
+        "image_base": 65536,
+        "image_size": 1198944,
+        "image_sha256": "f9835c7e81b469f9aa9d2b1babb0cf2a510ff2922fb27ec5f159d0ab72ddc4ec",
+        "entry_offset": 1659,
+        "data_file_offset": 18944,
+        "file_backed_bytes": 1198944,
+        "page_size": 4096,
+        "page_count": 293,
+        "stack_base": 1310720,
+        "stack_size": 4096,
+        "fixup_count": 661,
+        "duplicate_fixups": 0,
+        "first_fixup": {
+          "source_offset": 1929,
+          "source_address": 67465,
+          "target_offset": 2004,
+          "value": 67540
+        }
+      },
+      "reference_startup": {
+        "object_base": 1052672,
+        "entry_offset": 1659,
+        "jump_target_offset": 139673,
+        "first_fixup_source": 1929,
+        "first_fixup_target": 2004,
+        "first_fixup_value": 1054676
+      },
+      "procedures": {
+        "file": "SPLIT-procedures.csv",
+        "entries": 74,
+        "thunks": 4
+      },
+      "unresolved_indirect": {
+        "file": "SPLIT-indirect.csv",
+        "count": 48
+      }
+    },
+    "ROAD": {
+      "path": "WorldRal/ROAD.EXE",
+      "sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+      "relocated_image_sha256": "b8e2b7d0d5ddb63b19ae65b4a666061131239058f654099822ffe7fa5477ca94",
+      "mapping": {
+        "image_base": 65536,
+        "image_size": 1678624,
+        "image_sha256": "b8e2b7d0d5ddb63b19ae65b4a666061131239058f654099822ffe7fa5477ca94",
+        "entry_offset": 0,
+        "data_file_offset": 56832,
+        "file_backed_bytes": 1678624,
+        "page_size": 4096,
+        "page_count": 410,
+        "stack_base": 1769472,
+        "stack_size": 4096,
+        "fixup_count": 4613,
+        "duplicate_fixups": 4,
+        "first_fixup": {
+          "source_offset": 31,
+          "source_address": 65567,
+          "target_offset": 345,
+          "value": 65881
+        }
+      },
+      "reference_startup": {
+        "object_base": 1052672,
+        "entry_offset": 0,
+        "jump_target_offset": 141469,
+        "first_fixup_source": 31,
+        "first_fixup_target": 345,
+        "first_fixup_value": 1053017
+      },
+      "procedures": {
+        "file": "ROAD-procedures.csv",
+        "entries": 308,
+        "thunks": 6
+      },
+      "unresolved_indirect": {
+        "file": "ROAD-indirect.csv",
+        "count": 84
+      }
+    },
+    "ROLLING": {
+      "path": "WorldRal/ROLLING.EXE",
+      "sha256": "dc9641c0929ada856063ff0be34acb9777292b53fca4f941a3c07198a13748c1",
+      "relocated_image_sha256": "3813671ffe3e483f72c829a2fc022cb3ddc9b8c29c01ba573b53c357d12a62c0",
+      "mapping": {
+        "image_base": 65536,
+        "image_size": 1678624,
+        "image_sha256": "3813671ffe3e483f72c829a2fc022cb3ddc9b8c29c01ba573b53c357d12a62c0",
+        "entry_offset": 0,
+        "data_file_offset": 56832,
+        "file_backed_bytes": 1678624,
+        "page_size": 4096,
+        "page_count": 410,
+        "stack_base": 1769472,
+        "stack_size": 4096,
+        "fixup_count": 4593,
+        "duplicate_fixups": 0,
+        "first_fixup": {
+          "source_offset": 31,
+          "source_address": 65567,
+          "target_offset": 345,
+          "value": 65881
+        }
+      },
+      "reference_startup": null,
+      "procedures": {
+        "file": "ROLLING-procedures.csv",
+        "entries": 307,
+        "thunks": 6
+      },
+      "unresolved_indirect": {
+        "file": "ROLLING-indirect.csv",
+        "count": 83
+      }
+    },
+    "SETUP": {
+      "path": "WorldRal/SETUP/SETUP.EXE",
+      "sha256": "58211dad0966c2a8c98db483a39f114a5057c591309867fb4772d0cc46cca3d8",
+      "relocated_image_sha256": "0d2750fbf0032f9b0c448138d67ea035a490f988ab382c68cea0a66cf0fe29ad",
+      "mapping": {
+        "image_base": 65536,
+        "image_size": 408309,
+        "image_sha256": "0d2750fbf0032f9b0c448138d67ea035a490f988ab382c68cea0a66cf0fe29ad",
+        "entry_offset": 65392,
+        "data_file_offset": 35840,
+        "file_backed_bytes": 408309,
+        "page_size": 4096,
+        "page_count": 100,
+        "stack_base": 524288,
+        "stack_size": 4096,
+        "fixup_count": 2952,
+        "duplicate_fixups": 4,
+        "first_fixup": {
+          "source_offset": 3788,
+          "source_address": 69324,
+          "target_offset": 4032,
+          "value": 69568
+        }
+      },
+      "reference_startup": {
+        "object_base": 126976,
+        "entry_offset": 65392,
+        "jump_target_offset": 231268,
+        "first_fixup_source": 3788,
+        "first_fixup_target": 4032,
+        "first_fixup_value": 131008
+      },
+      "procedures": {
+        "file": "SETUP-procedures.csv",
+        "entries": 67,
+        "thunks": 2
+      },
+      "unresolved_indirect": {
+        "file": "SETUP-indirect.csv",
+        "count": 58
+      }
+    },
+    "START": {
+      "path": "WorldRal/START/START.EXE",
+      "sha256": "3b2648f67274d6ae5d551869c3db0b2a5ae24877bf7d4f56e449c4939acea52a",
+      "relocated_image_sha256": "49b78b469259abaa6a8540ad867108b67d6004f728c9fd2d7916b239cf093fa8",
+      "mapping": {
+        "image_base": 65536,
+        "image_size": 1380128,
+        "image_sha256": "49b78b469259abaa6a8540ad867108b67d6004f728c9fd2d7916b239cf093fa8",
+        "entry_offset": 1800,
+        "data_file_offset": 28160,
+        "file_backed_bytes": 1380128,
+        "page_size": 4096,
+        "page_count": 337,
+        "stack_base": 1507328,
+        "stack_size": 4096,
+        "fixup_count": 1660,
+        "duplicate_fixups": 1,
+        "first_fixup": {
+          "source_offset": 2070,
+          "source_address": 67606,
+          "target_offset": 2145,
+          "value": 67681
+        }
+      },
+      "reference_startup": {
+        "object_base": 1052672,
+        "entry_offset": 1800,
+        "jump_target_offset": 143225,
+        "first_fixup_source": 2070,
+        "first_fixup_target": 2145,
+        "first_fixup_value": 1054817
+      },
+      "procedures": {
+        "file": "START-procedures.csv",
+        "entries": 148,
+        "thunks": 4
+      },
+      "unresolved_indirect": {
+        "file": "START-indirect.csv",
+        "count": 69
+      }
+    }
+  }
+}

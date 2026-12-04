@@ -44,7 +44,7 @@
 
 ขั้นนี้ใช้ผลจาก assembly กำหนดกรณีทดสอบ การเล่นตามปกติใช้ตรวจว่าฟังก์ชันที่ประกอบเข้าด้วยกันยังทำงานร่วมกันถูกต้อง
 
-[ความคืบหน้าขั้น 1.3 สำหรับ FADE และการตรวจ VGA retrace](2026-12-05-modern-os-port-1-3-fade.md) · [การทดสอบ far fill และ far copy](2026-12-05-modern-os-port-1-3-far-memory.md) · [ผลตรวจความครอบคลุมของบัญชีฟังก์ชัน](2026-12-05-modern-os-port-1-3-coverage.md)
+[ความคืบหน้าขั้น 1.3 สำหรับ FADE และการตรวจ VGA retrace](2026-12-05-modern-os-port-1-3-fade.md) · [การทดสอบ far fill และ far copy](2026-12-05-modern-os-port-1-3-far-memory.md) · [ผลตรวจความครอบคลุมของบัญชีฟังก์ชัน](2026-12-05-modern-os-port-1-3-coverage.md) · [บัญชีฟังก์ชัน 32 บิตของ EXE แบบ LE](2026-12-05-modern-os-port-1-3-le.md)
 
 ### 1.4 บิลด์ EXE ทั้งตัวและรวมเส้นทางถึงสนาม Scotland
 

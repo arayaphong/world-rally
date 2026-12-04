@@ -1,0 +1,492 @@
+{
+  "checked_paths": 30,
+  "distinct_executables": 15,
+  "inventory_status_counts": {
+    "le_provider_entries": 13,
+    "provider_entries": 1,
+    "provider_entries_and_dispatch_table": 1
+  },
+  "executables": [
+    {
+      "paths": [
+        "WorldRal/BIGI/BIGI.EXE",
+        "wrf/BIGI/BIGI.EXE"
+      ],
+      "sha256": "6262fa138990b708cf5516a4b6679a0a4aba26414196025dbc4a049263397bcb",
+      "format": "DOS MZ + LE",
+      "cpu_mode": "16-bit x86 stub, 32-bit protected mode",
+      "mz_header_bytes": 64,
+      "mz_relocations": 0,
+      "mz_entry": {
+        "cs": 0,
+        "ip": 94,
+        "file_offset": 158
+      },
+      "le_entry": {
+        "header_file_offset": 10024,
+        "object": 1,
+        "offset": 835
+      },
+      "inventory_status": "le_provider_entries",
+      "provider_entries": 120,
+      "verified_c_entries": null,
+      "unresolved_indirect": 58
+    },
+    {
+      "paths": [
+        "WorldRal/CREDITS/CREDITS.EXE",
+        "wrf/CREDITS/CREDITS.EXE"
+      ],
+      "sha256": "022249c24093a52e9acf5ba41a6f23ec60fa81ca99ffe77d06f3123517eb32f0",
+      "format": "DOS MZ + LE",
+      "cpu_mode": "16-bit x86 stub, 32-bit protected mode",
+      "mz_header_bytes": 64,
+      "mz_relocations": 0,
+      "mz_entry": {
+        "cs": 0,
+        "ip": 94,
+        "file_offset": 158
+      },
+      "le_entry": {
+        "header_file_offset": 10024,
+        "object": 1,
+        "offset": 3005
+      },
+      "inventory_status": "le_provider_entries",
+      "provider_entries": 114,
+      "verified_c_entries": null,
+      "unresolved_indirect": 59
+    },
+    {
+      "paths": [
+        "WorldRal/GO/BOINK.EXE",
+        "wrf/GO/BOINK.EXE"
+      ],
+      "sha256": "7025b024e38280c7ef7a44c66a5098c34e8b65b85ca62455c7ddb75b38a43a25",
+      "format": "DOS MZ + LE",
+      "cpu_mode": "16-bit x86 stub, 32-bit protected mode",
+      "mz_header_bytes": 64,
+      "mz_relocations": 0,
+      "mz_entry": {
+        "cs": 0,
+        "ip": 94,
+        "file_offset": 158
+      },
+      "le_entry": {
+        "header_file_offset": 10024,
+        "object": 1,
+        "offset": 1596
+      },
+      "inventory_status": "le_provider_entries",
+      "provider_entries": 155,
+      "verified_c_entries": null,
+      "unresolved_indirect": 60
+    },
+    {
+      "paths": [
+        "WorldRal/GO/GOV.EXE",
+        "wrf/GO/GOV.EXE"
+      ],
+      "sha256": "02afe34090944bc49358f0ff0342570ed6b0c39738de940d7fa2d9f8a65e7e77",
+      "format": "DOS MZ + LE",
+      "cpu_mode": "16-bit x86 stub, 32-bit protected mode",
+      "mz_header_bytes": 64,
+      "mz_relocations": 0,
+      "mz_entry": {
+        "cs": 0,
+        "ip": 94,
+        "file_offset": 158
+      },
+      "le_entry": {
+        "header_file_offset": 10024,
+        "object": 1,
+        "offset": 873
+      },
+      "inventory_status": "le_provider_entries",
+      "provider_entries": 211,
+      "verified_c_entries": null,
+      "unresolved_indirect": 73
+    },
+    {
+      "paths": [
+        "WorldRal/GO/INTRO2.EXE",
+        "wrf/GO/INTRO2.EXE"
+      ],
+      "sha256": "e69f7423bbf3c7fd56b0b49f57318ec12c67985db303c466792afd34cd9e518c",
+      "format": "DOS MZ + LE",
+      "cpu_mode": "16-bit x86 stub, 32-bit protected mode",
+      "mz_header_bytes": 64,
+      "mz_relocations": 0,
+      "mz_entry": {
+        "cs": 0,
+        "ip": 94,
+        "file_offset": 158
+      },
+      "le_entry": {
+        "header_file_offset": 10024,
+        "object": 1,
+        "offset": 1609
+      },
+      "inventory_status": "le_provider_entries",
+      "provider_entries": 185,
+      "verified_c_entries": null,
+      "unresolved_indirect": 69
+    },
+    {
+      "paths": [
+        "WorldRal/HISCORE/HISCORE.EXE",
+        "wrf/HISCORE/HISCORE.EXE"
+      ],
+      "sha256": "514f8130eb7bf63ee49fe9c77ada787f1989d23b5e4b9a6fe0f93beaf535175d",
+      "format": "DOS MZ + LE",
+      "cpu_mode": "16-bit x86 stub, 32-bit protected mode",
+      "mz_header_bytes": 64,
+      "mz_relocations": 0,
+      "mz_entry": {
+        "cs": 0,
+        "ip": 94,
+        "file_offset": 158
+      },
+      "le_entry": {
+        "header_file_offset": 10024,
+        "object": 1,
+        "offset": 840
+      },
+      "inventory_status": "le_provider_entries",
+      "provider_entries": 107,
+      "verified_c_entries": null,
+      "unresolved_indirect": 62
+    },
+    {
+      "paths": [
+        "WorldRal/HISCORE/HISORT.EXE",
+        "wrf/HISCORE/HISORT.EXE"
+      ],
+      "sha256": "cdabc16d200fcd9650fc507ae98296151c43de67c7b7e4d5eb08130e75137e53",
+      "format": "DOS MZ + LE",
+      "cpu_mode": "16-bit x86 stub, 32-bit protected mode",
+      "mz_header_bytes": 64,
+      "mz_relocations": 0,
+      "mz_entry": {
+        "cs": 0,
+        "ip": 94,
+        "file_offset": 158
+      },
+      "le_entry": {
+        "header_file_offset": 10024,
+        "object": 1,
+        "offset": 807
+      },
+      "inventory_status": "le_provider_entries",
+      "provider_entries": 14,
+      "verified_c_entries": null,
+      "unresolved_indirect": 23
+    },
+    {
+      "paths": [
+        "WorldRal/LOGO/FADE.EXE",
+        "wrf/LOGO/FADE.EXE"
+      ],
+      "sha256": "716b4e9871d44d2fa617226e52ae45ccd9608c02e4096d68cf0b4987db3efdf4",
+      "format": "DOS MZ",
+      "cpu_mode": "x86 real mode, 16 bit",
+      "mz_header_bytes": 576,
+      "mz_relocations": 136,
+      "mz_entry": {
+        "cs": 0,
+        "ip": 3272,
+        "file_offset": 3848
+      },
+      "inventory_status": "provider_entries",
+      "provider_entries": 93,
+      "verified_c_entries": 4
+    },
+    {
+      "paths": [
+        "WorldRal/LOGO/POST.EXE",
+        "wrf/LOGO/POST.EXE"
+      ],
+      "sha256": "660dd1b1f3a9aef1de9aa0d01b910a0704cf7d53563b0e4c8dad65edbc2f8d66",
+      "format": "DOS MZ + LE",
+      "cpu_mode": "16-bit x86 stub, 32-bit protected mode",
+      "mz_header_bytes": 64,
+      "mz_relocations": 0,
+      "mz_entry": {
+        "cs": 0,
+        "ip": 94,
+        "file_offset": 158
+      },
+      "le_entry": {
+        "header_file_offset": 10024,
+        "object": 1,
+        "offset": 1658
+      },
+      "inventory_status": "le_provider_entries",
+      "provider_entries": 40,
+      "verified_c_entries": null,
+      "unresolved_indirect": 35
+    },
+    {
+      "paths": [
+        "WorldRal/LOGO/SPLIT.EXE",
+        "wrf/LOGO/SPLIT.EXE"
+      ],
+      "sha256": "1bbbe4123680306de2f30171a8ff6abffe86783fb08bd6a1a7be73169f3c7fac",
+      "format": "DOS MZ + LE",
+      "cpu_mode": "16-bit x86 stub, 32-bit protected mode",
+      "mz_header_bytes": 64,
+      "mz_relocations": 0,
+      "mz_entry": {
+        "cs": 0,
+        "ip": 94,
+        "file_offset": 158
+      },
+      "le_entry": {
+        "header_file_offset": 10024,
+        "object": 1,
+        "offset": 1659
+      },
+      "inventory_status": "le_provider_entries",
+      "provider_entries": 74,
+      "verified_c_entries": null,
+      "unresolved_indirect": 48
+    },
+    {
+      "paths": [
+        "WorldRal/RALLY.EXE",
+        "wrf/RALLY.EXE"
+      ],
+      "sha256": "e6614aa36cd89bed24987dfe447ebcea744e5c6d7fa2463d992797cc16795b8b",
+      "format": "DOS MZ",
+      "cpu_mode": "x86 real mode, 16 bit",
+      "mz_header_bytes": 512,
+      "mz_relocations": 0,
+      "mz_entry": {
+        "cs": 0,
+        "ip": 0,
+        "file_offset": 512
+      },
+      "inventory_status": "provider_entries_and_dispatch_table",
+      "procedure_inventory_evidence": "ev_28415cf02946a57588eb13453552ac362b36919c56d2908c71d51bbb2dd5c29c",
+      "provider_entries": 10,
+      "verified_c_entries": 0,
+      "dispatch_evidence": "ev_09a157e968f065024f876078cd29968cd1df6f8e9fdff21cf070bb3f76520f6c",
+      "dispatch_table_file_offset": 1779,
+      "dispatch_table_only_entries": 15,
+      "dispatch_slots": [
+        {
+          "stage": 0,
+          "analysis_address": "0x10c87",
+          "image_offset": 3207,
+          "file_offset": 3719,
+          "provider_symbol": null
+        },
+        {
+          "stage": 1,
+          "analysis_address": "0x10af8",
+          "image_offset": 2808,
+          "file_offset": 3320,
+          "provider_symbol": null
+        },
+        {
+          "stage": 2,
+          "analysis_address": "0x10bdf",
+          "image_offset": 3039,
+          "file_offset": 3551,
+          "provider_symbol": "FUN_1000_0bdf"
+        },
+        {
+          "stage": 3,
+          "analysis_address": "0x10c24",
+          "image_offset": 3108,
+          "file_offset": 3620,
+          "provider_symbol": null
+        },
+        {
+          "stage": 4,
+          "analysis_address": "0x10c6a",
+          "image_offset": 3178,
+          "file_offset": 3690,
+          "provider_symbol": null
+        },
+        {
+          "stage": 5,
+          "analysis_address": "0x10aa7",
+          "image_offset": 2727,
+          "file_offset": 3239,
+          "provider_symbol": null
+        },
+        {
+          "stage": 6,
+          "analysis_address": "0x10cbe",
+          "image_offset": 3262,
+          "file_offset": 3774,
+          "provider_symbol": null
+        },
+        {
+          "stage": 7,
+          "analysis_address": "0x10e55",
+          "image_offset": 3669,
+          "file_offset": 4181,
+          "provider_symbol": null
+        },
+        {
+          "stage": 8,
+          "analysis_address": "0x10e72",
+          "image_offset": 3698,
+          "file_offset": 4210,
+          "provider_symbol": null
+        },
+        {
+          "stage": 9,
+          "analysis_address": "0x10e9e",
+          "image_offset": 3742,
+          "file_offset": 4254,
+          "provider_symbol": null
+        },
+        {
+          "stage": 10,
+          "analysis_address": "0x10ec0",
+          "image_offset": 3776,
+          "file_offset": 4288,
+          "provider_symbol": null
+        },
+        {
+          "stage": 11,
+          "analysis_address": "0x10edc",
+          "image_offset": 3804,
+          "file_offset": 4316,
+          "provider_symbol": null
+        },
+        {
+          "stage": 12,
+          "analysis_address": "0x10ef9",
+          "image_offset": 3833,
+          "file_offset": 4345,
+          "provider_symbol": null
+        },
+        {
+          "stage": 13,
+          "analysis_address": "0x10f25",
+          "image_offset": 3877,
+          "file_offset": 4389,
+          "provider_symbol": null
+        },
+        {
+          "stage": 14,
+          "analysis_address": "0x10f51",
+          "image_offset": 3921,
+          "file_offset": 4433,
+          "provider_symbol": null
+        },
+        {
+          "stage": 15,
+          "analysis_address": "0x10f68",
+          "image_offset": 3944,
+          "file_offset": 4456,
+          "provider_symbol": null
+        }
+      ]
+    },
+    {
+      "paths": [
+        "WorldRal/ROAD.EXE",
+        "wrf/ROAD.EXE"
+      ],
+      "sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+      "format": "DOS MZ + LE",
+      "cpu_mode": "16-bit x86 stub, 32-bit protected mode",
+      "mz_header_bytes": 64,
+      "mz_relocations": 0,
+      "mz_entry": {
+        "cs": 0,
+        "ip": 94,
+        "file_offset": 158
+      },
+      "le_entry": {
+        "header_file_offset": 11512,
+        "object": 1,
+        "offset": 0
+      },
+      "inventory_status": "le_provider_entries",
+      "provider_entries": 308,
+      "verified_c_entries": null,
+      "unresolved_indirect": 84
+    },
+    {
+      "paths": [
+        "WorldRal/ROLLING.EXE",
+        "wrf/ROLLING.EXE"
+      ],
+      "sha256": "dc9641c0929ada856063ff0be34acb9777292b53fca4f941a3c07198a13748c1",
+      "format": "DOS MZ + LE",
+      "cpu_mode": "16-bit x86 stub, 32-bit protected mode",
+      "mz_header_bytes": 64,
+      "mz_relocations": 0,
+      "mz_entry": {
+        "cs": 0,
+        "ip": 94,
+        "file_offset": 158
+      },
+      "le_entry": {
+        "header_file_offset": 11512,
+        "object": 1,
+        "offset": 0
+      },
+      "inventory_status": "le_provider_entries",
+      "provider_entries": 307,
+      "verified_c_entries": null,
+      "unresolved_indirect": 83
+    },
+    {
+      "paths": [
+        "WorldRal/SETUP/SETUP.EXE",
+        "wrf/SETUP/SETUP.EXE"
+      ],
+      "sha256": "58211dad0966c2a8c98db483a39f114a5057c591309867fb4772d0cc46cca3d8",
+      "format": "DOS MZ + LE",
+      "cpu_mode": "16-bit x86 stub, 32-bit protected mode",
+      "mz_header_bytes": 64,
+      "mz_relocations": 0,
+      "mz_entry": {
+        "cs": 0,
+        "ip": 94,
+        "file_offset": 158
+      },
+      "le_entry": {
+        "header_file_offset": 10024,
+        "object": 1,
+        "offset": 65392
+      },
+      "inventory_status": "le_provider_entries",
+      "provider_entries": 67,
+      "verified_c_entries": null,
+      "unresolved_indirect": 58
+    },
+    {
+      "paths": [
+        "WorldRal/START/START.EXE",
+        "wrf/START/START.EXE"
+      ],
+      "sha256": "3b2648f67274d6ae5d551869c3db0b2a5ae24877bf7d4f56e449c4939acea52a",
+      "format": "DOS MZ + LE",
+      "cpu_mode": "16-bit x86 stub, 32-bit protected mode",
+      "mz_header_bytes": 64,
+      "mz_relocations": 0,
+      "mz_entry": {
+        "cs": 0,
+        "ip": 94,
+        "file_offset": 158
+      },
+      "le_entry": {
+        "header_file_offset": 10024,
+        "object": 1,
+        "offset": 1800
+      },
+      "inventory_status": "le_provider_entries",
+      "provider_entries": 148,
+      "verified_c_entries": null,
+      "unresolved_indirect": 69
+    }
+  ]
+}
