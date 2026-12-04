@@ -1,0 +1,288 @@
+{
+  "baseline_sha256": "716b4e9871d44d2fa617226e52ae45ccd9608c02e4096d68cf0b4987db3efdf4",
+  "routine_file_offset": 1197,
+  "routine_image_offset": 621,
+  "routine_size": 51,
+  "routine_sha256": "2209ec549a5c7efcd77b70a5101e64dda242246a6aff64b9371f6b7782d121d6",
+  "c_payload_size": 263,
+  "c_payload_sha256": "5c81476e129e1808b07e6e484e61b5778b70a12906d614dfa3c6f54321e97a94",
+  "emulated_flags_mask": 3797,
+  "source_palette_unchanged": true,
+  "cases": [
+    {
+      "case": "SINGLE",
+      "source_offset": 4660,
+      "first": 7,
+      "cx": 1,
+      "direction_flag": false,
+      "out_count": 5,
+      "return_registers": {
+        "EAX": 324477983,
+        "EBX": 610795528,
+        "ECX": 2309685248,
+        "EDX": 1985217480,
+        "ESI": 2309737967,
+        "EDI": 19088743,
+        "EBP": 2557891634,
+        "ESP": 32756,
+        "DS": 4096,
+        "ES": 8192,
+        "FLAGS": 581
+      },
+      "out_sha256": "1b16b2630d5632e6147960a76d81767fcff90eef66f61bed00607007899cf255",
+      "dosbox": {
+        "return_registers": {
+          "EAX": 324477983,
+          "EBX": 610795528,
+          "ECX": 2309685248,
+          "EDX": 1985217480,
+          "ESI": 2309737967,
+          "EDI": 19088743,
+          "EBP": 2557891634,
+          "ESP": 32756,
+          "DS": 403,
+          "ES": 4499,
+          "FLAGS": 29255
+        },
+        "dac_mask": 255,
+        "dac_sha256": "f616f5989f81cc7f1cdb653b290dab9ec4a9e8d07548b1d942361cc9b7f9f841"
+      }
+    },
+    {
+      "case": "STARTUP",
+      "source_offset": 52,
+      "first": 0,
+      "cx": 255,
+      "direction_flag": false,
+      "out_count": 1021,
+      "return_registers": {
+        "EAX": 324477978,
+        "EBX": 610795775,
+        "ECX": 2309685248,
+        "EDX": 1985217480,
+        "ESI": 2309737967,
+        "EDI": 19088743,
+        "EBP": 2557891634,
+        "ESP": 32756,
+        "DS": 4096,
+        "ES": 8192,
+        "FLAGS": 580
+      },
+      "out_sha256": "5b8f0ec58a03f89ee751d1f2b443bed8e08692ad121e7f6641c36c7c08aac6dd",
+      "dosbox": {
+        "return_registers": {
+          "EAX": 324477978,
+          "EBX": 610795775,
+          "ECX": 2309685248,
+          "EDX": 1985217480,
+          "ESI": 2309737967,
+          "EDI": 19088743,
+          "EBP": 2557891634,
+          "ESP": 32756,
+          "DS": 403,
+          "ES": 4499,
+          "FLAGS": 29254
+        },
+        "dac_mask": 255,
+        "dac_sha256": "8ccb5951f3350e2538139eb46ee21d5652ec604b968ebf55a6d1e1b282f32c4a"
+      }
+    },
+    {
+      "case": "FULL",
+      "source_offset": 2798,
+      "first": 0,
+      "cx": 256,
+      "direction_flag": false,
+      "out_count": 1025,
+      "return_registers": {
+        "EAX": 324477998,
+        "EBX": 610795776,
+        "ECX": 2309685248,
+        "EDX": 1985217480,
+        "ESI": 2309737967,
+        "EDI": 19088743,
+        "EBP": 2557891634,
+        "ESP": 32756,
+        "DS": 4096,
+        "ES": 8192,
+        "FLAGS": 581
+      },
+      "out_sha256": "8d4ff209ca283e3bbedabbb829f46ad0d5f1782cb6ab98c5f9ddb0a02f41ec58",
+      "dosbox": {
+        "return_registers": {
+          "EAX": 324477998,
+          "EBX": 610795776,
+          "ECX": 2309685248,
+          "EDX": 1985217480,
+          "ESI": 2309737967,
+          "EDI": 19088743,
+          "EBP": 2557891634,
+          "ESP": 32756,
+          "DS": 403,
+          "ES": 4499,
+          "FLAGS": 29255
+        },
+        "dac_mask": 255,
+        "dac_sha256": "5b933b3f3e41aaf50127abadc909717f5c365cea1c36da9a9ed4b3d4b15ff97c"
+      }
+    },
+    {
+      "case": "DACWRAP",
+      "source_offset": 17185,
+      "first": 65534,
+      "cx": 3,
+      "direction_flag": false,
+      "out_count": 13,
+      "return_registers": {
+        "EAX": 324477964,
+        "EBX": 610795521,
+        "ECX": 2309685248,
+        "EDX": 1985217480,
+        "ESI": 2309737967,
+        "EDI": 19088743,
+        "EBP": 2557891634,
+        "ESP": 32756,
+        "DS": 4096,
+        "ES": 8192,
+        "FLAGS": 580
+      },
+      "out_sha256": "4be1f0d250745be84da468e3413c4a774d41c07e00d36dd53ab75d970a21fe27",
+      "dosbox": {
+        "return_registers": {
+          "EAX": 324477964,
+          "EBX": 610795521,
+          "ECX": 2309685248,
+          "EDX": 1985217480,
+          "ESI": 2309737967,
+          "EDI": 19088743,
+          "EBP": 2557891634,
+          "ESP": 32756,
+          "DS": 403,
+          "ES": 4499,
+          "FLAGS": 29254
+        },
+        "dac_mask": 255,
+        "dac_sha256": "c55f68c67e3b793aaae0184dbdc1fb396c18e2915f03e6919e3b8078de6a0068"
+      }
+    },
+    {
+      "case": "PTRWRAP",
+      "source_offset": 65534,
+      "first": 45,
+      "cx": 3,
+      "direction_flag": false,
+      "out_count": 13,
+      "return_registers": {
+        "EAX": 324477975,
+        "EBX": 610795568,
+        "ECX": 2309685248,
+        "EDX": 1985217480,
+        "ESI": 2309737967,
+        "EDI": 19088743,
+        "EBP": 2557891634,
+        "ESP": 32756,
+        "DS": 4096,
+        "ES": 8192,
+        "FLAGS": 580
+      },
+      "out_sha256": "1af93a26a8192265efad7292a821f290684d4be84f9163afafef125a739f48a9",
+      "dosbox": {
+        "return_registers": {
+          "EAX": 324477975,
+          "EBX": 610795568,
+          "ECX": 2309685248,
+          "EDX": 1985217480,
+          "ESI": 2309737967,
+          "EDI": 19088743,
+          "EBP": 2557891634,
+          "ESP": 32756,
+          "DS": 403,
+          "ES": 4499,
+          "FLAGS": 29254
+        },
+        "dac_mask": 255,
+        "dac_sha256": "7d3bab3242b83a531236d9bc19680d87087372c80a0902bcf38a097ac8740f65"
+      }
+    },
+    {
+      "case": "REVERSE",
+      "source_offset": 1,
+      "first": 11,
+      "cx": 3,
+      "direction_flag": true,
+      "out_count": 13,
+      "return_registers": {
+        "EAX": 324477975,
+        "EBX": 610795534,
+        "ECX": 2309685248,
+        "EDX": 1985217480,
+        "ESI": 2309737967,
+        "EDI": 19088743,
+        "EBP": 2557891634,
+        "ESP": 32756,
+        "DS": 4096,
+        "ES": 8192,
+        "FLAGS": 1604
+      },
+      "out_sha256": "1d62babbf7c0ba229521178166ec554c8c99ec1f60dd2da94fa1435ab567b918",
+      "dosbox": {
+        "return_registers": {
+          "EAX": 324477975,
+          "EBX": 610795534,
+          "ECX": 2309685248,
+          "EDX": 1985217480,
+          "ESI": 2309737967,
+          "EDI": 19088743,
+          "EBP": 2557891634,
+          "ESP": 32756,
+          "DS": 403,
+          "ES": 4499,
+          "FLAGS": 30278
+        },
+        "dac_mask": 255,
+        "dac_sha256": "4ac2c442c9fb70f4cda2b6791184e5c595aa79fe0ef8691ea81a0c82c34090c4"
+      }
+    },
+    {
+      "case": "ZERO",
+      "source_offset": 4660,
+      "first": 0,
+      "cx": 0,
+      "direction_flag": false,
+      "out_count": 262145,
+      "return_registers": {
+        "EAX": 324477982,
+        "EBX": 610795520,
+        "ECX": 2309685248,
+        "EDX": 1985217480,
+        "ESI": 2309737967,
+        "EDI": 19088743,
+        "EBP": 2557891634,
+        "ESP": 32756,
+        "DS": 4096,
+        "ES": 8192,
+        "FLAGS": 581
+      },
+      "out_sha256": "4feb33f2ffa8778b23d5f9a79d9600b5254d0e04984cecfd0301e3a6934826ba",
+      "dosbox": {
+        "return_registers": {
+          "EAX": 324477982,
+          "EBX": 610795520,
+          "ECX": 2309685248,
+          "EDX": 1985217480,
+          "ESI": 2309737967,
+          "EDI": 19088743,
+          "EBP": 2557891634,
+          "ESP": 32756,
+          "DS": 403,
+          "ES": 4499,
+          "FLAGS": 29255
+        },
+        "dac_mask": 255,
+        "dac_sha256": "f72e4b9c11c85e05b18f07fea1eb5053f936d32ccd0e46aebbf39a2cc501c8d7"
+      }
+    }
+  ],
+  "dosbox_register_and_vga_readback": "pass",
+  "synthetic_mismatch": "OUT #1: expected 0x3c6=0xff, got 0x3c6=0xfe"
+}

@@ -1,0 +1,24 @@
+diff --git a/scripts/check_wav_reader.py b/scripts/check_wav_reader.py
+index 36f6d90..a1f32ec 100755
+--- a/scripts/check_wav_reader.py
++++ b/scripts/check_wav_reader.py
+@@ -2,0 +3 @@
++import argparse
+@@ -15,2 +16,13 @@ def main():
+-    with ZipFile(next(patch.ROOT.glob("World_Rally_Fever*.zip"))) as archive:
+-        exe = archive.read("WorldRal/ROAD.EXE")
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--road", type=Path, help="prepared ROAD.EXE to supply the DOS extender and LE image")
++    parser.add_argument("--dosbox", type=Path, help="path to the DOSBox executable")
++    args = parser.parse_args()
++    if args.road is None:
++        with ZipFile(next(patch.ROOT.glob("World_Rally_Fever*.zip"))) as archive:
++            exe = archive.read("WorldRal/ROAD.EXE")
++    else:
++        exe = args.road.read_bytes()
++    if args.dosbox is None:
++        dosbox, = (patch.ROOT/"runtime").glob("dosbox-staging-*/dosbox")
++    else:
++        dosbox = args.dosbox.resolve()
+@@ -44 +55,0 @@ def main():
+-        dosbox, = (patch.ROOT/"runtime").glob("dosbox-staging-*/dosbox")

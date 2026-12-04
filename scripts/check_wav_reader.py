@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Exercise the production DOS reader across buffer wraps, pause and track ends."""
+import argparse
 import os
 from pathlib import Path
 import struct
@@ -12,8 +13,19 @@ import apply_wav_patch as patch
 
 
 def main():
-    with ZipFile(next(patch.ROOT.glob("World_Rally_Fever*.zip"))) as archive:
-        exe = archive.read("WorldRal/ROAD.EXE")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--road", type=Path, help="prepared ROAD.EXE to supply the DOS extender and LE image")
+    parser.add_argument("--dosbox", type=Path, help="path to the DOSBox executable")
+    args = parser.parse_args()
+    if args.road is None:
+        with ZipFile(next(patch.ROOT.glob("World_Rally_Fever*.zip"))) as archive:
+            exe = archive.read("WorldRal/ROAD.EXE")
+    else:
+        exe = args.road.read_bytes()
+    if args.dosbox is None:
+        dosbox, = (patch.ROOT/"runtime").glob("dosbox-staging-*/dosbox")
+    else:
+        dosbox = args.dosbox.resolve()
     le = exe.index(b"LE\0\0")
     dp = patch.u32(exe, le+0x80)
     with TemporaryDirectory(prefix="wrf-reader-") as tmp:
@@ -41,7 +53,6 @@ def main():
         (d/"TEST.EXE").write_bytes(built)
         (d/"RUN.BAT").write_bytes(b"@echo off\r\ntest.exe\r\nif errorlevel 1 goto end\r\n"
                                   b"echo OK>PASS.TXT\r\n:end\r\n")
-        dosbox, = (patch.ROOT/"runtime").glob("dosbox-staging-*/dosbox")
         subprocess.run([dosbox, "--noprimaryconf", "--nolocalconf", "--set", "cpu_cycles_protected=60000",
                         "-c", "mount c .", "-c", "c:", "-c", "call run.bat", "-c", "exit"], cwd=d,
                        env=dict(os.environ, SDL_AUDIODRIVER="dummy", SDL_VIDEODRIVER="offscreen"),

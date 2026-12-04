@@ -1,0 +1,1296 @@
+{
+  "bundle_sha256": "7ce3657b09b644affe070af60615ed7ee67f0c399e742e17e2477bd5179145ac",
+  "bundle_manifest_format": 3,
+  "source_zip_sha256_declared_by_bundle": "8718244dcd81c7bf5233d46d184f38f97e5b8c85cffe2689278dc0b266c5e374",
+  "executable_path_count": 30,
+  "distinct_executable_count": 15,
+  "runtime": {
+    "wrf-runner": "installed Linux launcher target and DOS compatibility host",
+    "libx86emu.so.3": "installed guest CPU engine for DOS children",
+    "X11": "host window and test input",
+    "ALSA": "host audio playback",
+    "DOSBox": "external DOS reference tool, outside the prepared kit"
+  },
+  "runtime_sha256": {
+    "runtime/lib/libx86emu.so.3": "765e6bd8a6870775824029b319f8ba9843496c05d7d676c0a44ecb960548ca66",
+    "runtime/licenses/GCC-Runtime-Library-Exception.txt": "9d6b43ce4d8de0c878bf16b54d8e7a10d9bd42b75178153e3af6a815bdc90f74",
+    "runtime/licenses/GPL-3.0.txt": "fb981668c18a279e285fc4d83fba1e836cc84dd4daa73c9697d3cfd2d8aca6e0",
+    "runtime/licenses/libx86emu.txt": "ae75006b2e3b5733b30933bfa18f0f167c2ac2f6e410cd420fb927fe361e8f71",
+    "runtime/wrf-runner": "b99ec767e153dab00520b8d077f1da6b582f5c768157dcb2554b6b8bc7d81f7f"
+  },
+  "rally_dispatch_names_file_offset": 1811,
+  "rally_dispatch_names": [
+    "bigi\\bigi.exe",
+    "start\\start.exe",
+    "setup\\setup.exe",
+    "go\\intro2.exe",
+    "go\\boink.exe",
+    "road.exe",
+    "go\\gov.exe",
+    "credits\\credits.exe",
+    "logo\\split.exe",
+    "logo\\fade.exe",
+    "logo\\fade.exe",
+    "hiscore\\hisort.exe",
+    "hiscore\\hiscore.exe",
+    "rolling.exe",
+    "tracker\\scinit.exe",
+    "tracker\\scuninit.exe"
+  ],
+  "executables": [
+    {
+      "paths": [
+        "WorldRal/BIGI/BIGI.EXE",
+        "wrf/BIGI/BIGI.EXE"
+      ],
+      "sha256": "6262fa138990b708cf5516a4b6679a0a4aba26414196025dbc4a049263397bcb",
+      "bytes": 1530624,
+      "format": "DOS MZ + LE",
+      "cpu_mode": "16-bit x86 stub, 32-bit protected mode",
+      "mz_header_bytes": 64,
+      "mz_relocations": 0,
+      "mz_entry": {
+        "cs": 0,
+        "ip": 94,
+        "file_offset": 158
+      },
+      "le_entry": {
+        "header_file_offset": 10024,
+        "object": 1,
+        "offset": 835
+      },
+      "role": "animated opening, RALLY stage 5",
+      "caller": "RALLY.EXE",
+      "reference_run_observed_resources": [
+        "wrf/BIGI/INTROBCK.RAW",
+        "wrf/BIGI/TITLE.RAW",
+        "wrf/MUSIC/TRACK19.WAV"
+      ],
+      "resources_documented_in_prior_runs": [],
+      "resource_string_candidates": [],
+      "preparation": "WAV patched"
+    },
+    {
+      "paths": [
+        "WorldRal/CREDITS/CREDITS.EXE",
+        "wrf/CREDITS/CREDITS.EXE"
+      ],
+      "sha256": "022249c24093a52e9acf5ba41a6f23ec60fa81ca99ffe77d06f3123517eb32f0",
+      "bytes": 398837,
+      "format": "DOS MZ + LE",
+      "cpu_mode": "16-bit x86 stub, 32-bit protected mode",
+      "mz_header_bytes": 64,
+      "mz_relocations": 0,
+      "mz_entry": {
+        "cs": 0,
+        "ip": 94,
+        "file_offset": 158
+      },
+      "le_entry": {
+        "header_file_offset": 10024,
+        "object": 1,
+        "offset": 3005
+      },
+      "role": "credits, RALLY stage 7",
+      "caller": "RALLY.EXE",
+      "reference_run_observed_resources": [],
+      "resources_documented_in_prior_runs": [],
+      "resource_string_candidates": [
+        {
+          "path": "WorldRal/ROOTS.DIR",
+          "file_offset": 168701,
+          "literal": "roots.dir"
+        },
+        {
+          "path": "WorldRal/SETUP/SETUP.CFG",
+          "file_offset": 168173,
+          "literal": "setup\\setup.cfg"
+        },
+        {
+          "path": "wrf/CREDITS/ENDINGF.RAW",
+          "file_offset": 24133,
+          "literal": "credits\\endingf.raw"
+        },
+        {
+          "path": "wrf/DATA/FNT32X32.COD",
+          "file_offset": 110499,
+          "literal": "data\\fnt32x32.cod"
+        },
+        {
+          "path": "wrf/DATA/FON16X16.COD",
+          "file_offset": 110455,
+          "literal": "data\\fon16x16.cod"
+        },
+        {
+          "path": "wrf/DATA/FONT8X16.COD",
+          "file_offset": 110433,
+          "literal": "data\\font8x16.cod"
+        },
+        {
+          "path": "wrf/DATA/FONT8X82.COD",
+          "file_offset": 110411,
+          "literal": "data\\font8x82.cod"
+        },
+        {
+          "path": "wrf/DATA/SPD16X16.COD",
+          "file_offset": 110477,
+          "literal": "data\\spd16x16.cod"
+        },
+        {
+          "path": "wrf/SPL/EXTRA.MOD",
+          "file_offset": 24077,
+          "literal": "spl\\extra.mod"
+        }
+      ],
+      "preparation": "no EXE transformation in the manifest"
+    },
+    {
+      "paths": [
+        "WorldRal/GO/BOINK.EXE",
+        "wrf/GO/BOINK.EXE"
+      ],
+      "sha256": "7025b024e38280c7ef7a44c66a5098c34e8b65b85ca62455c7ddb75b38a43a25",
+      "bytes": 1508128,
+      "format": "DOS MZ + LE",
+      "cpu_mode": "16-bit x86 stub, 32-bit protected mode",
+      "mz_header_bytes": 64,
+      "mz_relocations": 0,
+      "mz_entry": {
+        "cs": 0,
+        "ip": 94,
+        "file_offset": 158
+      },
+      "le_entry": {
+        "header_file_offset": 10024,
+        "object": 1,
+        "offset": 1596
+      },
+      "role": "circuit introduction, RALLY stage 4",
+      "caller": "RALLY.EXE",
+      "reference_run_observed_resources": [
+        "wrf/GO/INTCAR.RAW",
+        "wrf/GO/INTCAR2.RAW",
+        "wrf/GO/INTCAR3.RAW",
+        "wrf/GO/INTENGL.RAW",
+        "wrf/GO/INTSMK.RAW",
+        "wrf/GO/INTSMK2.RAW",
+        "wrf/GO/INTSMK3.RAW",
+        "wrf/GO/INTSMK4.RAW",
+        "wrf/MUSIC/TRACK15.WAV"
+      ],
+      "resources_documented_in_prior_runs": [],
+      "resource_string_candidates": [],
+      "preparation": "WAV patched"
+    },
+    {
+      "paths": [
+        "WorldRal/GO/GOV.EXE",
+        "wrf/GO/GOV.EXE"
+      ],
+      "sha256": "02afe34090944bc49358f0ff0342570ed6b0c39738de940d7fa2d9f8a65e7e77",
+      "bytes": 1598752,
+      "format": "DOS MZ + LE",
+      "cpu_mode": "16-bit x86 stub, 32-bit protected mode",
+      "mz_header_bytes": 64,
+      "mz_relocations": 0,
+      "mz_entry": {
+        "cs": 0,
+        "ip": 94,
+        "file_offset": 158
+      },
+      "le_entry": {
+        "header_file_offset": 10024,
+        "object": 1,
+        "offset": 873
+      },
+      "role": "post-race results, RALLY stage 6",
+      "caller": "RALLY.EXE",
+      "reference_run_observed_resources": [],
+      "resources_documented_in_prior_runs": [],
+      "resource_string_candidates": [
+        {
+          "path": "WorldRal/ROOTS.DIR",
+          "file_offset": 183312,
+          "literal": "roots.dir"
+        },
+        {
+          "path": "WorldRal/SETUP/SETUP.CFG",
+          "file_offset": 182784,
+          "literal": "setup\\setup.cfg"
+        },
+        {
+          "path": "wrf/DATA/FNT32X32.COD",
+          "file_offset": 122703,
+          "literal": "data\\fnt32x32.cod"
+        },
+        {
+          "path": "wrf/DATA/FON16X16.COD",
+          "file_offset": 122659,
+          "literal": "data\\fon16x16.cod"
+        },
+        {
+          "path": "wrf/DATA/FONT8X16.COD",
+          "file_offset": 122637,
+          "literal": "data\\font8x16.cod"
+        },
+        {
+          "path": "wrf/DATA/FONT8X82.COD",
+          "file_offset": 122615,
+          "literal": "data\\font8x82.cod"
+        },
+        {
+          "path": "wrf/DATA/SPD16X16.COD",
+          "file_offset": 122681,
+          "literal": "data\\spd16x16.cod"
+        },
+        {
+          "path": "wrf/GO/CONTINUE.RAW",
+          "file_offset": 260683,
+          "literal": "go\\continue.raw"
+        },
+        {
+          "path": "wrf/GO/EIGHT.RAW",
+          "file_offset": 260618,
+          "literal": "go\\eight.raw"
+        },
+        {
+          "path": "wrf/GO/ENDBCK.RAW",
+          "file_offset": 278572,
+          "literal": "go\\endbck.raw"
+        },
+        {
+          "path": "wrf/GO/ENDCO.RAW",
+          "file_offset": 359682,
+          "literal": "go\\endco.raw"
+        },
+        {
+          "path": "wrf/GO/ENDCO2.RAW",
+          "file_offset": 359695,
+          "literal": "go\\endco2.raw"
+        },
+        {
+          "path": "wrf/GO/ENDCO3.RAW",
+          "file_offset": 359709,
+          "literal": "go\\endco3.raw"
+        },
+        {
+          "path": "wrf/GO/ENDCO4.RAW",
+          "file_offset": 359723,
+          "literal": "go\\endco4.raw"
+        },
+        {
+          "path": "wrf/GO/ENDCO5.RAW",
+          "file_offset": 359737,
+          "literal": "go\\endco5.raw"
+        },
+        {
+          "path": "wrf/GO/ENDCO6.RAW",
+          "file_offset": 359751,
+          "literal": "go\\endco6.raw"
+        },
+        {
+          "path": "wrf/GO/ENDCO7.RAW",
+          "file_offset": 359765,
+          "literal": "go\\endco7.raw"
+        },
+        {
+          "path": "wrf/GO/ENDCO8.RAW",
+          "file_offset": 359779,
+          "literal": "go\\endco8.raw"
+        },
+        {
+          "path": "wrf/GO/ENDCOB.RAW",
+          "file_offset": 359793,
+          "literal": "go\\endcob.raw"
+        },
+        {
+          "path": "wrf/GO/ENDCOB2.RAW",
+          "file_offset": 359807,
+          "literal": "go\\endcob2.raw"
+        },
+        {
+          "path": "wrf/GO/ENDCOB3.RAW",
+          "file_offset": 359822,
+          "literal": "go\\endcob3.raw"
+        },
+        {
+          "path": "wrf/GO/ENDCOB4.RAW",
+          "file_offset": 359837,
+          "literal": "go\\endcob4.raw"
+        },
+        {
+          "path": "wrf/GO/ENDCOB5.RAW",
+          "file_offset": 359852,
+          "literal": "go\\endcob5.raw"
+        },
+        {
+          "path": "wrf/GO/ENDCOB6.RAW",
+          "file_offset": 359867,
+          "literal": "go\\endcob6.raw"
+        },
+        {
+          "path": "wrf/GO/ENDCOB7.RAW",
+          "file_offset": 359882,
+          "literal": "go\\endcob7.raw"
+        },
+        {
+          "path": "wrf/GO/ENDCOB8.RAW",
+          "file_offset": 359897,
+          "literal": "go\\endcob8.raw"
+        },
+        {
+          "path": "wrf/GO/ENDCOC.RAW",
+          "file_offset": 359912,
+          "literal": "go\\endcoc.raw"
+        },
+        {
+          "path": "wrf/GO/ENDCOC2.RAW",
+          "file_offset": 359926,
+          "literal": "go\\endcoc2.raw"
+        },
+        {
+          "path": "wrf/GO/ENDCOC3.RAW",
+          "file_offset": 359941,
+          "literal": "go\\endcoc3.raw"
+        },
+        {
+          "path": "wrf/GO/ENDCOC4.RAW",
+          "file_offset": 359956,
+          "literal": "go\\endcoc4.raw"
+        },
+        {
+          "path": "wrf/GO/ENDCOC5.RAW",
+          "file_offset": 359971,
+          "literal": "go\\endcoc5.raw"
+        },
+        {
+          "path": "wrf/GO/ENDCOC6.RAW",
+          "file_offset": 359986,
+          "literal": "go\\endcoc6.raw"
+        },
+        {
+          "path": "wrf/GO/ENDCOC7.RAW",
+          "file_offset": 360001,
+          "literal": "go\\endcoc7.raw"
+        },
+        {
+          "path": "wrf/GO/ENDCOC8.RAW",
+          "file_offset": 360016,
+          "literal": "go\\endcoc8.raw"
+        },
+        {
+          "path": "wrf/GO/ENDCOD.RAW",
+          "file_offset": 360031,
+          "literal": "go\\endcod.raw"
+        },
+        {
+          "path": "wrf/GO/ENDCOD2.RAW",
+          "file_offset": 360045,
+          "literal": "go\\endcod2.raw"
+        },
+        {
+          "path": "wrf/GO/ENDCOD3.RAW",
+          "file_offset": 360060,
+          "literal": "go\\endcod3.raw"
+        },
+        {
+          "path": "wrf/GO/ENDCOD4.RAW",
+          "file_offset": 360075,
+          "literal": "go\\endcod4.raw"
+        },
+        {
+          "path": "wrf/GO/ENDCOD5.RAW",
+          "file_offset": 360090,
+          "literal": "go\\endcod5.raw"
+        },
+        {
+          "path": "wrf/GO/ENDCOD6.RAW",
+          "file_offset": 360105,
+          "literal": "go\\endcod6.raw"
+        },
+        {
+          "path": "wrf/GO/ENDCOD7.RAW",
+          "file_offset": 360120,
+          "literal": "go\\endcod7.raw"
+        },
+        {
+          "path": "wrf/GO/ENDCOD8.RAW",
+          "file_offset": 360135,
+          "literal": "go\\endcod8.raw"
+        },
+        {
+          "path": "wrf/GO/ENDFG0.RAW",
+          "file_offset": 278630,
+          "literal": "go\\endfg0.raw"
+        },
+        {
+          "path": "wrf/GO/ENDFG1.RAW",
+          "file_offset": 278644,
+          "literal": "go\\endfg1.raw"
+        },
+        {
+          "path": "wrf/GO/ENDFG2.RAW",
+          "file_offset": 278658,
+          "literal": "go\\endfg2.raw"
+        },
+        {
+          "path": "wrf/GO/ENDFG3.RAW",
+          "file_offset": 278672,
+          "literal": "go\\endfg3.raw"
+        },
+        {
+          "path": "wrf/GO/ENDFG4.RAW",
+          "file_offset": 278686,
+          "literal": "go\\endfg4.raw"
+        },
+        {
+          "path": "wrf/GO/ENDFG5.RAW",
+          "file_offset": 278700,
+          "literal": "go\\endfg5.raw"
+        },
+        {
+          "path": "wrf/GO/ENDFG6.RAW",
+          "file_offset": 278714,
+          "literal": "go\\endfg6.raw"
+        },
+        {
+          "path": "wrf/GO/ENDFG7.RAW",
+          "file_offset": 278728,
+          "literal": "go\\endfg7.raw"
+        },
+        {
+          "path": "wrf/GO/FIVE.RAW",
+          "file_offset": 260582,
+          "literal": "go\\five.raw"
+        },
+        {
+          "path": "wrf/GO/FOUR.RAW",
+          "file_offset": 260570,
+          "literal": "go\\four.raw"
+        },
+        {
+          "path": "wrf/GO/GAME.RAW",
+          "file_offset": 258361,
+          "literal": "go\\game.raw"
+        },
+        {
+          "path": "wrf/GO/GOBCK.RAW",
+          "file_offset": 258393,
+          "literal": "go\\gobck.raw"
+        },
+        {
+          "path": "wrf/GO/NINE.RAW",
+          "file_offset": 260631,
+          "literal": "go\\nine.raw"
+        },
+        {
+          "path": "wrf/GO/ONE.RAW",
+          "file_offset": 260535,
+          "literal": "go\\one.raw"
+        },
+        {
+          "path": "wrf/GO/OVER.RAW",
+          "file_offset": 258373,
+          "literal": "go\\over.raw"
+        },
+        {
+          "path": "wrf/GO/P_AMBROI.RAW",
+          "file_offset": 254937,
+          "literal": "go\\p_ambroi.raw"
+        },
+        {
+          "path": "wrf/GO/P_BANNER.RAW",
+          "file_offset": 255001,
+          "literal": "go\\p_banner.raw"
+        },
+        {
+          "path": "wrf/GO/P_CHUCKI.RAW",
+          "file_offset": 254969,
+          "literal": "go\\p_chucki.raw"
+        },
+        {
+          "path": "wrf/GO/P_DEWEYD.RAW",
+          "file_offset": 254889,
+          "literal": "go\\p_deweyd.raw"
+        },
+        {
+          "path": "wrf/GO/P_HAMADA.RAW",
+          "file_offset": 254921,
+          "literal": "go\\p_hamada.raw"
+        },
+        {
+          "path": "wrf/GO/P_KOSHIR.RAW",
+          "file_offset": 254905,
+          "literal": "go\\p_koshir.raw"
+        },
+        {
+          "path": "wrf/GO/P_MATHIA.RAW",
+          "file_offset": 254953,
+          "literal": "go\\p_mathia.raw"
+        },
+        {
+          "path": "wrf/GO/P_ROSEMA.RAW",
+          "file_offset": 254985,
+          "literal": "go\\p_rosema.raw"
+        },
+        {
+          "path": "wrf/GO/RANKBCK.RAW",
+          "file_offset": 184783,
+          "literal": "go\\rankbck.raw"
+        },
+        {
+          "path": "wrf/GO/SEVEN.RAW",
+          "file_offset": 260605,
+          "literal": "go\\seven.raw"
+        },
+        {
+          "path": "wrf/GO/SIX.RAW",
+          "file_offset": 260594,
+          "literal": "go\\six.raw"
+        },
+        {
+          "path": "wrf/GO/STAR1.RAW",
+          "file_offset": 255121,
+          "literal": "go\\star1.raw"
+        },
+        {
+          "path": "wrf/GO/STAR2.RAW",
+          "file_offset": 255134,
+          "literal": "go\\star2.raw"
+        },
+        {
+          "path": "wrf/GO/THREE.RAW",
+          "file_offset": 260557,
+          "literal": "go\\three.raw"
+        },
+        {
+          "path": "wrf/GO/TWO.RAW",
+          "file_offset": 260546,
+          "literal": "go\\two.raw"
+        },
+        {
+          "path": "wrf/GO/ZERO.RAW",
+          "file_offset": 260523,
+          "literal": "go\\zero.raw"
+        },
+        {
+          "path": "wrf/SPL/EXTRA.MOD",
+          "file_offset": 39221,
+          "literal": "spl\\extra.mod"
+        }
+      ],
+      "preparation": "WAV patched"
+    },
+    {
+      "paths": [
+        "WorldRal/GO/INTRO2.EXE",
+        "wrf/GO/INTRO2.EXE"
+      ],
+      "sha256": "e69f7423bbf3c7fd56b0b49f57318ec12c67985db303c466792afd34cd9e518c",
+      "bytes": 1457696,
+      "format": "DOS MZ + LE",
+      "cpu_mode": "16-bit x86 stub, 32-bit protected mode",
+      "mz_header_bytes": 64,
+      "mz_relocations": 0,
+      "mz_entry": {
+        "cs": 0,
+        "ip": 94,
+        "file_offset": 158
+      },
+      "le_entry": {
+        "header_file_offset": 10024,
+        "object": 1,
+        "offset": 1609
+      },
+      "role": "cup, driver and name selection, RALLY stage 3",
+      "caller": "RALLY.EXE",
+      "reference_run_observed_resources": [
+        "wrf/GO/AMBROISE.RAW",
+        "wrf/GO/BANNER.RAW",
+        "wrf/GO/CHUCKIE.RAW",
+        "wrf/GO/CUP1.RAW",
+        "wrf/GO/CUP2.RAW",
+        "wrf/GO/CUP3.RAW",
+        "wrf/GO/CUP4.RAW",
+        "wrf/GO/CUPBCK.RAW",
+        "wrf/GO/DEWEYDEL.RAW",
+        "wrf/GO/DRVBCK.RAW",
+        "wrf/GO/FLAG1A.RAW",
+        "wrf/GO/FLAG1B.RAW",
+        "wrf/GO/FLAG2A.RAW",
+        "wrf/GO/FLAG2B.RAW",
+        "wrf/GO/FLAG3A.RAW",
+        "wrf/GO/FLAG3B.RAW",
+        "wrf/GO/FLAG4A.RAW",
+        "wrf/GO/FLAG4B.RAW",
+        "wrf/GO/HAMADA.RAW",
+        "wrf/GO/KOSHIRO.RAW",
+        "wrf/GO/MAP.RAW",
+        "wrf/GO/MATHIAS.RAW",
+        "wrf/GO/ROSEMARY.RAW",
+        "wrf/MUSIC/TRACK12.WAV"
+      ],
+      "resources_documented_in_prior_runs": [],
+      "resource_string_candidates": [],
+      "preparation": "WAV patched"
+    },
+    {
+      "paths": [
+        "WorldRal/HISCORE/HISCORE.EXE",
+        "wrf/HISCORE/HISCORE.EXE"
+      ],
+      "sha256": "514f8130eb7bf63ee49fe9c77ada787f1989d23b5e4b9a6fe0f93beaf535175d",
+      "bytes": 1399840,
+      "format": "DOS MZ + LE",
+      "cpu_mode": "16-bit x86 stub, 32-bit protected mode",
+      "mz_header_bytes": 64,
+      "mz_relocations": 0,
+      "mz_entry": {
+        "cs": 0,
+        "ip": 94,
+        "file_offset": 158
+      },
+      "le_entry": {
+        "header_file_offset": 10024,
+        "object": 1,
+        "offset": 840
+      },
+      "role": "score table, RALLY stage 12",
+      "caller": "RALLY.EXE",
+      "reference_run_observed_resources": [],
+      "resources_documented_in_prior_runs": [
+        "WorldRal/HISCORE/HISCORE.DAT"
+      ],
+      "resource_string_candidates": [
+        {
+          "path": "WorldRal/ROOTS.DIR",
+          "file_offset": 169773,
+          "literal": "roots.dir"
+        },
+        {
+          "path": "WorldRal/SETUP/SETUP.CFG",
+          "file_offset": 169245,
+          "literal": "setup\\setup.cfg"
+        },
+        {
+          "path": "wrf/DATA/FNT32X32.COD",
+          "file_offset": 109867,
+          "literal": "data\\fnt32x32.cod"
+        },
+        {
+          "path": "wrf/DATA/FON16X16.COD",
+          "file_offset": 109823,
+          "literal": "data\\fon16x16.cod"
+        },
+        {
+          "path": "wrf/DATA/FONT8X16.COD",
+          "file_offset": 109801,
+          "literal": "data\\font8x16.cod"
+        },
+        {
+          "path": "wrf/DATA/FONT8X82.COD",
+          "file_offset": 109779,
+          "literal": "data\\font8x82.cod"
+        },
+        {
+          "path": "wrf/DATA/SPD16X16.COD",
+          "file_offset": 109845,
+          "literal": "data\\spd16x16.cod"
+        },
+        {
+          "path": "wrf/HISCORE/FLG_TILE.RAW",
+          "file_offset": 311325,
+          "literal": "hiscore\\flg_tile.raw"
+        },
+        {
+          "path": "wrf/HISCORE/PORT16.RAW",
+          "file_offset": 306410,
+          "literal": "hiscore\\port16.raw"
+        }
+      ],
+      "preparation": "WAV patched"
+    },
+    {
+      "paths": [
+        "WorldRal/HISCORE/HISORT.EXE",
+        "wrf/HISCORE/HISORT.EXE"
+      ],
+      "sha256": "cdabc16d200fcd9650fc507ae98296151c43de67c7b7e4d5eb08130e75137e53",
+      "bytes": 96437,
+      "format": "DOS MZ + LE",
+      "cpu_mode": "16-bit x86 stub, 32-bit protected mode",
+      "mz_header_bytes": 64,
+      "mz_relocations": 0,
+      "mz_entry": {
+        "cs": 0,
+        "ip": 94,
+        "file_offset": 158
+      },
+      "le_entry": {
+        "header_file_offset": 10024,
+        "object": 1,
+        "offset": 807
+      },
+      "role": "score sorting, RALLY stage 11",
+      "caller": "RALLY.EXE",
+      "reference_run_observed_resources": [],
+      "resources_documented_in_prior_runs": [
+        "WorldRal/HISCORE/HISCORE.DAT (output)"
+      ],
+      "resource_string_candidates": [],
+      "preparation": "no EXE transformation in the manifest"
+    },
+    {
+      "paths": [
+        "WorldRal/LOGO/FADE.EXE",
+        "wrf/LOGO/FADE.EXE"
+      ],
+      "sha256": "716b4e9871d44d2fa617226e52ae45ccd9608c02e4096d68cf0b4987db3efdf4",
+      "bytes": 87862,
+      "format": "DOS MZ",
+      "cpu_mode": "x86 real mode, 16 bit",
+      "mz_header_bytes": 576,
+      "mz_relocations": 136,
+      "mz_entry": {
+        "cs": 0,
+        "ip": 3272,
+        "file_offset": 3848
+      },
+      "role": "MicroProse and Team17 logos, RALLY stages 9 and 10",
+      "caller": "RALLY.EXE",
+      "reference_run_observed_resources": [
+        "WorldRal/LOGO/LOGO.DAT"
+      ],
+      "resources_documented_in_prior_runs": [],
+      "resource_string_candidates": [],
+      "preparation": "LZEXE unpacked"
+    },
+    {
+      "paths": [
+        "WorldRal/LOGO/POST.EXE",
+        "wrf/LOGO/POST.EXE"
+      ],
+      "sha256": "660dd1b1f3a9aef1de9aa0d01b910a0704cf7d53563b0e4c8dad65edbc2f8d66",
+      "bytes": 157915,
+      "format": "DOS MZ + LE",
+      "cpu_mode": "16-bit x86 stub, 32-bit protected mode",
+      "mz_header_bytes": 64,
+      "mz_relocations": 0,
+      "mz_entry": {
+        "cs": 0,
+        "ip": 94,
+        "file_offset": 158
+      },
+      "le_entry": {
+        "header_file_offset": 10024,
+        "object": 1,
+        "offset": 1658
+      },
+      "role": "additional logo program, startup diagnostic names LOADER.EXE",
+      "caller": "undetermined in the prepared game",
+      "reference_run_observed_resources": [],
+      "resources_documented_in_prior_runs": [],
+      "resource_string_candidates": [
+        {
+          "path": "WorldRal/ROOTS.DIR",
+          "file_offset": 153515,
+          "literal": "roots.dir"
+        },
+        {
+          "path": "WorldRal/SETUP/SETUP.CFG",
+          "file_offset": 152987,
+          "literal": "setup\\setup.cfg"
+        },
+        {
+          "path": "wrf/DATA/FNT32X32.COD",
+          "file_offset": 99859,
+          "literal": "data\\fnt32x32.cod"
+        },
+        {
+          "path": "wrf/DATA/FON16X16.COD",
+          "file_offset": 99815,
+          "literal": "data\\fon16x16.cod"
+        },
+        {
+          "path": "wrf/DATA/FONT8X16.COD",
+          "file_offset": 99793,
+          "literal": "data\\font8x16.cod"
+        },
+        {
+          "path": "wrf/DATA/FONT8X82.COD",
+          "file_offset": 99771,
+          "literal": "data\\font8x82.cod"
+        },
+        {
+          "path": "wrf/DATA/SPD16X16.COD",
+          "file_offset": 99837,
+          "literal": "data\\spd16x16.cod"
+        },
+        {
+          "path": "wrf/LOGO/POST.RAW",
+          "file_offset": 14920,
+          "literal": "logo\\post.raw"
+        }
+      ],
+      "preparation": "no EXE transformation in the manifest"
+    },
+    {
+      "paths": [
+        "WorldRal/LOGO/SPLIT.EXE",
+        "wrf/LOGO/SPLIT.EXE"
+      ],
+      "sha256": "1bbbe4123680306de2f30171a8ff6abffe86783fb08bd6a1a7be73169f3c7fac",
+      "bytes": 1217888,
+      "format": "DOS MZ + LE",
+      "cpu_mode": "16-bit x86 stub, 32-bit protected mode",
+      "mz_header_bytes": 64,
+      "mz_relocations": 0,
+      "mz_entry": {
+        "cs": 0,
+        "ip": 94,
+        "file_offset": 158
+      },
+      "le_entry": {
+        "header_file_offset": 10024,
+        "object": 1,
+        "offset": 1659
+      },
+      "role": "SPLIT logo, RALLY stage 8",
+      "caller": "RALLY.EXE",
+      "reference_run_observed_resources": [
+        "wrf/LOGO/SPLIT.RAW"
+      ],
+      "resources_documented_in_prior_runs": [],
+      "resource_string_candidates": [],
+      "preparation": "WAV patched"
+    },
+    {
+      "paths": [
+        "WorldRal/RALLY.EXE",
+        "wrf/RALLY.EXE"
+      ],
+      "sha256": "e6614aa36cd89bed24987dfe447ebcea744e5c6d7fa2463d992797cc16795b8b",
+      "bytes": 5216,
+      "format": "DOS MZ",
+      "cpu_mode": "x86 real mode, 16 bit",
+      "mz_header_bytes": 512,
+      "mz_relocations": 0,
+      "mz_entry": {
+        "cs": 0,
+        "ip": 0,
+        "file_offset": 512
+      },
+      "role": "parent program, launched by wrf-runner",
+      "caller": "wrf-runner launcher",
+      "reference_run_observed_resources": [],
+      "resources_documented_in_prior_runs": [],
+      "resource_string_candidates": [
+        {
+          "path": "WorldRal/ROOTS.DIR",
+          "file_offset": 1097,
+          "literal": "roots.dir"
+        }
+      ],
+      "preparation": "no EXE transformation in the manifest"
+    },
+    {
+      "paths": [
+        "WorldRal/ROAD.EXE",
+        "wrf/ROAD.EXE"
+      ],
+      "sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+      "bytes": 1735456,
+      "format": "DOS MZ + LE",
+      "cpu_mode": "16-bit x86 stub, 32-bit protected mode",
+      "mz_header_bytes": 64,
+      "mz_relocations": 0,
+      "mz_entry": {
+        "cs": 0,
+        "ip": 94,
+        "file_offset": 158
+      },
+      "le_entry": {
+        "header_file_offset": 11512,
+        "object": 1,
+        "offset": 0
+      },
+      "role": "race, RALLY stage 0",
+      "caller": "RALLY.EXE",
+      "reference_run_observed_resources": [
+        "wrf/DATA/CARS.MAW",
+        "wrf/MAP/LEVEL00.COD",
+        "wrf/MAP/LEVEL00.MAP",
+        "wrf/MAP/LEVEL00.OBJ",
+        "wrf/MAP/LEVEL00.POS",
+        "wrf/MUSIC/TRACK05.WAV",
+        "wrf/SPL/ENGLAND.MOD"
+      ],
+      "resources_documented_in_prior_runs": [],
+      "resource_string_candidates": [],
+      "preparation": "WAV patched"
+    },
+    {
+      "paths": [
+        "WorldRal/ROLLING.EXE",
+        "wrf/ROLLING.EXE"
+      ],
+      "sha256": "dc9641c0929ada856063ff0be34acb9777292b53fca4f941a3c07198a13748c1",
+      "bytes": 1735456,
+      "format": "DOS MZ + LE",
+      "cpu_mode": "16-bit x86 stub, 32-bit protected mode",
+      "mz_header_bytes": 64,
+      "mz_relocations": 0,
+      "mz_entry": {
+        "cs": 0,
+        "ip": 94,
+        "file_offset": 158
+      },
+      "le_entry": {
+        "header_file_offset": 11512,
+        "object": 1,
+        "offset": 0
+      },
+      "role": "automatic demo, RALLY stage 13",
+      "caller": "RALLY.EXE",
+      "reference_run_observed_resources": [],
+      "resources_documented_in_prior_runs": [
+        "wrf/MUSIC/TRACK03.WAV"
+      ],
+      "resource_string_candidates": [
+        {
+          "path": "WorldRal/ROOTS.DIR",
+          "file_offset": 200525,
+          "literal": "roots.dir"
+        },
+        {
+          "path": "WorldRal/SETUP/SETUP.CFG",
+          "file_offset": 199997,
+          "literal": "setup\\setup.cfg"
+        },
+        {
+          "path": "wrf/BACK/BLOX00.RAW",
+          "file_offset": 483704,
+          "literal": "back\\blox00.raw"
+        },
+        {
+          "path": "wrf/BACK/SKY00AP1.RAW",
+          "file_offset": 253005,
+          "literal": "back\\sky00ap1.raw"
+        },
+        {
+          "path": "wrf/BACK/SKY00AP2.RAW",
+          "file_offset": 253023,
+          "literal": "back\\sky00ap2.raw"
+        },
+        {
+          "path": "wrf/DATA/BOMB.RAW",
+          "file_offset": 426137,
+          "literal": "data\\bomb.raw"
+        },
+        {
+          "path": "wrf/DATA/CARS.MAW",
+          "file_offset": 331727,
+          "literal": "data\\cars.maw"
+        },
+        {
+          "path": "wrf/DATA/DUST.COD",
+          "file_offset": 483737,
+          "literal": "data\\dust.cod"
+        },
+        {
+          "path": "wrf/DATA/DUST2.COD",
+          "file_offset": 483751,
+          "literal": "data\\dust2.cod"
+        },
+        {
+          "path": "wrf/DATA/DUST3.COD",
+          "file_offset": 483766,
+          "literal": "data\\dust3.cod"
+        },
+        {
+          "path": "wrf/DATA/ENGINES.OFF",
+          "file_offset": 483909,
+          "literal": "data\\engines.off"
+        },
+        {
+          "path": "wrf/DATA/FNT32X32.COD",
+          "file_offset": 140303,
+          "literal": "data\\fnt32x32.cod"
+        },
+        {
+          "path": "wrf/DATA/FON16X16.COD",
+          "file_offset": 140259,
+          "literal": "data\\fon16x16.cod"
+        },
+        {
+          "path": "wrf/DATA/FONT8X16.COD",
+          "file_offset": 140237,
+          "literal": "data\\font8x16.cod"
+        },
+        {
+          "path": "wrf/DATA/FONT8X82.COD",
+          "file_offset": 140215,
+          "literal": "data\\font8x82.cod"
+        },
+        {
+          "path": "wrf/DATA/HERO0A.MAW",
+          "file_offset": 344868,
+          "literal": "data\\hero0a.maw"
+        },
+        {
+          "path": "wrf/DATA/HERO0B.MAW",
+          "file_offset": 345012,
+          "literal": "data\\hero0b.maw"
+        },
+        {
+          "path": "wrf/DATA/HERO1A.MAW",
+          "file_offset": 344886,
+          "literal": "data\\hero1a.maw"
+        },
+        {
+          "path": "wrf/DATA/HERO2A.MAW",
+          "file_offset": 344904,
+          "literal": "data\\hero2a.maw"
+        },
+        {
+          "path": "wrf/DATA/HERO3A.MAW",
+          "file_offset": 344922,
+          "literal": "data\\hero3a.maw"
+        },
+        {
+          "path": "wrf/DATA/HERO4A.MAW",
+          "file_offset": 344940,
+          "literal": "data\\hero4a.maw"
+        },
+        {
+          "path": "wrf/DATA/HERO5A.MAW",
+          "file_offset": 344958,
+          "literal": "data\\hero5a.maw"
+        },
+        {
+          "path": "wrf/DATA/HERO6A.MAW",
+          "file_offset": 344976,
+          "literal": "data\\hero6a.maw"
+        },
+        {
+          "path": "wrf/DATA/HERO7A.MAW",
+          "file_offset": 344994,
+          "literal": "data\\hero7a.maw"
+        },
+        {
+          "path": "wrf/DATA/IMPACT1.COD",
+          "file_offset": 483781,
+          "literal": "data\\impact1.cod"
+        },
+        {
+          "path": "wrf/DATA/RAINBOW.RAW",
+          "file_offset": 426209,
+          "literal": "data\\rainbow.raw"
+        },
+        {
+          "path": "wrf/DATA/SHADOWS.DAT",
+          "file_offset": 483720,
+          "literal": "data\\shadows.dat"
+        },
+        {
+          "path": "wrf/DATA/SJUMP.RAW",
+          "file_offset": 426155,
+          "literal": "data\\sjump.raw"
+        },
+        {
+          "path": "wrf/DATA/SPD16X16.COD",
+          "file_offset": 140281,
+          "literal": "data\\spd16x16.cod"
+        },
+        {
+          "path": "wrf/DATA/TYRES.OFF",
+          "file_offset": 483877,
+          "literal": "data\\tyres.off"
+        },
+        {
+          "path": "wrf/DATA/WEAPON1.RAW",
+          "file_offset": 426065,
+          "literal": "data\\weapon1.raw"
+        },
+        {
+          "path": "wrf/DATA/WEAPON1B.RAW",
+          "file_offset": 426083,
+          "literal": "data\\weapon1b.raw"
+        },
+        {
+          "path": "wrf/DATA/WEAPON1C.RAW",
+          "file_offset": 426101,
+          "literal": "data\\weapon1c.raw"
+        },
+        {
+          "path": "wrf/DATA/WEAPON1D.RAW",
+          "file_offset": 426119,
+          "literal": "data\\weapon1d.raw"
+        },
+        {
+          "path": "wrf/DATA/WEAPON4.RAW",
+          "file_offset": 426227,
+          "literal": "data\\weapon4.raw"
+        },
+        {
+          "path": "wrf/DATA/WRF2.COD",
+          "file_offset": 467695,
+          "literal": "data\\wrf2.cod"
+        },
+        {
+          "path": "wrf/DATA/XPLOS.RAW",
+          "file_offset": 426173,
+          "literal": "data\\xplos.raw"
+        },
+        {
+          "path": "wrf/DATA/XPLOS2.RAW",
+          "file_offset": 426191,
+          "literal": "data\\xplos2.raw"
+        },
+        {
+          "path": "wrf/MAP/LEVEL00.COD",
+          "file_offset": 483830,
+          "literal": "map\\level00.cod"
+        },
+        {
+          "path": "wrf/MAP/LEVEL00.MAP",
+          "file_offset": 483798,
+          "literal": "map\\level00.map"
+        },
+        {
+          "path": "wrf/MAP/LEVEL00.OBJ",
+          "file_offset": 483846,
+          "literal": "map\\level00.obj"
+        },
+        {
+          "path": "wrf/MAP/LEVEL00.POS",
+          "file_offset": 483814,
+          "literal": "map\\level00.pos"
+        },
+        {
+          "path": "wrf/OBJS/OBJS00.MAW",
+          "file_offset": 270397,
+          "literal": "objs\\objs00.maw"
+        },
+        {
+          "path": "wrf/SPL/BRAZIL.MOD",
+          "file_offset": 431693,
+          "literal": "spl\\brazil.mod"
+        },
+        {
+          "path": "wrf/SPL/DESERT.MOD",
+          "file_offset": 431778,
+          "literal": "spl\\desert.mod"
+        },
+        {
+          "path": "wrf/SPL/ENGLAND.MOD",
+          "file_offset": 431676,
+          "literal": "spl\\england.mod"
+        },
+        {
+          "path": "wrf/SPL/FRANCE.MOD",
+          "file_offset": 431710,
+          "literal": "spl\\france.mod"
+        },
+        {
+          "path": "wrf/SPL/HAWAII.MOD",
+          "file_offset": 431812,
+          "literal": "spl\\hawaii.mod"
+        },
+        {
+          "path": "wrf/SPL/ITALY.MOD",
+          "file_offset": 431897,
+          "literal": "spl\\italy.mod"
+        },
+        {
+          "path": "wrf/SPL/JAPGARD.MOD",
+          "file_offset": 431863,
+          "literal": "spl\\japgard.mod"
+        },
+        {
+          "path": "wrf/SPL/NEWYORK.MOD",
+          "file_offset": 431727,
+          "literal": "spl\\newyork.mod"
+        },
+        {
+          "path": "wrf/SPL/TIBET.MOD",
+          "file_offset": 431982,
+          "literal": "spl\\tibet.mod"
+        },
+        {
+          "path": "wrf/SPL/TOKYO.MOD",
+          "file_offset": 431761,
+          "literal": "spl\\tokyo.mod"
+        },
+        {
+          "path": "wrf/TEXT/TEXT00.MAW",
+          "file_offset": 224893,
+          "literal": "text\\text00.maw"
+        }
+      ],
+      "preparation": "WAV patched"
+    },
+    {
+      "paths": [
+        "WorldRal/SETUP/SETUP.EXE",
+        "wrf/SETUP/SETUP.EXE"
+      ],
+      "sha256": "58211dad0966c2a8c98db483a39f114a5057c591309867fb4772d0cc46cca3d8",
+      "bytes": 444149,
+      "format": "DOS MZ + LE",
+      "cpu_mode": "16-bit x86 stub, 32-bit protected mode",
+      "mz_header_bytes": 64,
+      "mz_relocations": 0,
+      "mz_entry": {
+        "cs": 0,
+        "ip": 94,
+        "file_offset": 158
+      },
+      "le_entry": {
+        "header_file_offset": 10024,
+        "object": 1,
+        "offset": 65392
+      },
+      "role": "startup configuration, RALLY stage 2",
+      "caller": "RALLY.EXE",
+      "reference_run_observed_resources": [
+        "WorldRal/SETUP/SETUP.CFG"
+      ],
+      "resources_documented_in_prior_runs": [],
+      "resource_string_candidates": [],
+      "preparation": "no EXE transformation in the manifest"
+    },
+    {
+      "paths": [
+        "WorldRal/START/START.EXE",
+        "wrf/START/START.EXE"
+      ],
+      "sha256": "3b2648f67274d6ae5d551869c3db0b2a5ae24877bf7d4f56e449c4939acea52a",
+      "bytes": 1408288,
+      "format": "DOS MZ + LE",
+      "cpu_mode": "16-bit x86 stub, 32-bit protected mode",
+      "mz_header_bytes": 64,
+      "mz_relocations": 0,
+      "mz_entry": {
+        "cs": 0,
+        "ip": 94,
+        "file_offset": 158
+      },
+      "le_entry": {
+        "header_file_offset": 10024,
+        "object": 1,
+        "offset": 1800
+      },
+      "role": "main menu, RALLY stage 1",
+      "caller": "RALLY.EXE",
+      "reference_run_observed_resources": [
+        "WorldRal/SETUP/SETUP.CFG",
+        "wrf/SPL/EXTRA.MOD",
+        "wrf/START/BG_LOGO.RAW"
+      ],
+      "resources_documented_in_prior_runs": [],
+      "resource_string_candidates": [],
+      "preparation": "WAV patched"
+    }
+  ]
+}

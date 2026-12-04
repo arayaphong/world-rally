@@ -1113,7 +1113,8 @@ def record_default_audio(raw):
 
 
 def verify_x11(runner, game_root, step, *, pcm=None, silent=False, frame=None, monitor=None,
-               installed_command=None, inspect_process=None, opening_frames=None):
+               installed_command=None, inspect_process=None, opening_frames=None,
+               menu_frame=None, road_ready_frame=None):
     from queue import Empty, Queue
     from threading import Thread
     from time import monotonic, sleep
@@ -1234,6 +1235,8 @@ def verify_x11(runner, game_root, step, *, pcm=None, silent=False, frame=None, m
                 wait_line(r"x11_menu_presented=1", timeout=120)
                 with RunnerWindow(xid) as window:
                     window.check_background(expected_menu_background(directory))
+                    if menu_frame is not None:
+                        window.save_frame(menu_frame)
                     if step == "3.3":
                         first = turn()
                         if first.groups()[1:4] != ("0", "0", "0"):
@@ -1287,6 +1290,8 @@ def verify_x11(runner, game_root, step, *, pcm=None, silent=False, frame=None, m
                         contexts.enter_context(record_default_audio(monitor))
                     if loads_road:
                         wait_line(r"x11_road_presented=1", timeout=70)
+                        if road_ready_frame is not None:
+                            window.save_frame(road_ready_frame)
                     if step == "3.9" or checks_audio:
                         window.key("Up", True)
                         wait_line(r"road_control=accelerate .*", timeout=15)

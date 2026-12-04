@@ -1,0 +1,14 @@
+diff --git a/scripts/verify_runner.py b/scripts/verify_runner.py
+index 3092285..b70b4f2 100755
+--- a/scripts/verify_runner.py
++++ b/scripts/verify_runner.py
+@@ -1116 +1116,2 @@ def verify_x11(runner, game_root, step, *, pcm=None, silent=False, frame=None, m
+-               installed_command=None, inspect_process=None, opening_frames=None):
++               installed_command=None, inspect_process=None, opening_frames=None,
++               menu_frame=None, road_ready_frame=None):
+@@ -1236,0 +1238,2 @@ def verify_x11(runner, game_root, step, *, pcm=None, silent=False, frame=None, m
++                    if menu_frame is not None:
++                        window.save_frame(menu_frame)
+@@ -1289,0 +1293,2 @@ def verify_x11(runner, game_root, step, *, pcm=None, silent=False, frame=None, m
++                        if road_ready_frame is not None:
++                            window.save_frame(road_ready_frame)

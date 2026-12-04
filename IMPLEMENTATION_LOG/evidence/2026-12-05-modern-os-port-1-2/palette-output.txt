@@ -1,0 +1,8 @@
+PASS SINGLE: 5 ordered OUTs, DOS ABI and VGA DAC readback
+PASS STARTUP: 1021 ordered OUTs, DOS ABI and VGA DAC readback
+PASS FULL: 1025 ordered OUTs, DOS ABI and VGA DAC readback
+PASS DACWRAP: 13 ordered OUTs, DOS ABI and VGA DAC readback
+PASS PTRWRAP: 13 ordered OUTs, DOS ABI and VGA DAC readback
+PASS REVERSE: 13 ordered OUTs, DOS ABI and VGA DAC readback
+PASS ZERO: 262145 ordered OUTs, DOS ABI and VGA DAC readback
+Comparator example: OUT #1: expected 0x3c6=0xff, got 0x3c6=0xfe
