@@ -12,7 +12,8 @@
 // The auto-init 8-bit PCM path used by the game's Sound Blaster Pro drivers.
 class SoundBlaster {
 public:
-    void enable_output() { output_enabled = true; }
+    void enable_capture() { capture_enabled = true; }
+    void enable_output() { enable_capture(); output_enabled = true; }
     const auto& output() const { return pcm; }
     void clear_output() { pcm.clear(); }
     unsigned sample_rate() const { return rate; }
@@ -20,6 +21,14 @@ public:
     bool irq_requested() const { return irq_latched; }
     unsigned completed_blocks() const { return blocks; }
     std::uint64_t presented_samples() const { return speaker_bytes; }
+    std::uint64_t presented_samples_at(std::uint64_t now) const
+    {
+        if (!active || masked || !speaker) {
+            return speaker_bytes;
+        }
+        const auto pending = ((now - last_tick) * rate + remainder) / pit_clock;
+        return speaker_bytes + (bytes_to_stop ? std::min<std::uint64_t>(pending, bytes_to_stop) : pending);
+    }
     std::uint64_t next_block_tick() const { return block_tick; }
     void write_dma_prefix(std::ostream& output) const
     {
@@ -110,6 +119,7 @@ private:
     static constexpr std::uint64_t pit_clock = 1'193'182;
     static constexpr auto no_deadline = std::numeric_limits<std::uint64_t>::max();
     bool output_enabled = false;
+    bool capture_enabled = false;
     bool irq_latched = false;
     unsigned blocks = 0;
     unsigned irq_acks = 0;
@@ -150,7 +160,7 @@ private:
             if (sampled < sample.size()) {
                 sample[sampled++] = value;
             }
-            if (output_enabled && speaker) {
+            if (capture_enabled && speaker) {
                 pcm.push_back(value);
             }
             cursor = cursor == count ? 0 : cursor + 1;

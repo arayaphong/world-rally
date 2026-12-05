@@ -17,7 +17,7 @@ std::optional<unsigned> run_fade(RealMode& machine, Dos& dos, VideoBios& video,
                                  FadeCheckpoint checkpoint, Frontend* frontend = nullptr);
 unsigned run_split(RealMode& machine, Dos& dos, VideoBios& video, Frontend* frontend = nullptr);
 std::optional<unsigned> run_bigi(RealMode& machine, Dos& dos, VideoBios& video, bool stop_at_music,
-                                 Frontend* frontend = nullptr);
+                                 Frontend* frontend = nullptr, bool playback = false);
 std::optional<unsigned> run_start(RealMode& machine, Dos& dos, VideoBios& video,
                                   StartCheckpoint checkpoint, Frontend* frontend = nullptr);
 unsigned run_scene(RealMode& machine, Dos& dos, VideoBios& video, SceneProgram program, Frontend* frontend);

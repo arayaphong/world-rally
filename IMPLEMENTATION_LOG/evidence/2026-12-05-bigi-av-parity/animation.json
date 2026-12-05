@@ -1,0 +1,157 @@
+{
+  "bundle_sha256": "a57ab9ff777cadb63e8b4316683ed501ab0d4436b28c62488681428601ed369e",
+  "runner_sha256": "c9dd0ef21032d4a7287135a0169739d45e43130184e55faa5b2348d6b0a0c5b2",
+  "setup_config_sha256": "a4bed94be4759af62bb37078b74b90e6ace8c5b58961d48009daee80a8df5076",
+  "reference": {
+    "assets": {
+      "wrf/BIGI/INTROBCK.RAW": {
+        "sha256": "bc11135c6fb619f2ac7a8e9ccc3eb62b0496721ba0cbf23af4400279494664f2",
+        "size": 128800,
+        "covered_bytes": 128800,
+        "read_calls": 32,
+        "read_bytes": 128800
+      },
+      "wrf/BIGI/TITLE.RAW": {
+        "sha256": "e6a04d3cc870b4ea0d8c59d782393e0109a810b9cc74503604d3f98a598496c2",
+        "size": 34400,
+        "covered_bytes": 34400,
+        "read_calls": 9,
+        "read_bytes": 34400
+      },
+      "wrf/MUSIC/TRACK19.WAV": {
+        "sha256": "b150fe04900e26e62fae90550e060bdfe2d2c38b1c14af4db8920a87b618761a",
+        "size": 4965116,
+        "covered_bytes": 4965116,
+        "read_calls": 1217,
+        "read_bytes": 4965116
+      }
+    },
+    "vga_frames": [
+      {
+        "indices_fnv1a32": "16b53fd4",
+        "palette_fnv1a32": "f59c39c5"
+      },
+      {
+        "indices_fnv1a32": "22f45128",
+        "palette_fnv1a32": "f59c39c5"
+      }
+    ],
+    "dma_transferred_bytes": 694287,
+    "dma_sample_fnv1a32": "30ed5923",
+    "expected_pcm_sha256": "b93585cb87623772f425a153750e64840d42a57de6db668a5d9c5a4da291d9a9",
+    "captures": {
+      "frame": {
+        "path": "bigi.ppm",
+        "indices_fnv1a32": "f75e2073",
+        "palette_fnv1a32": "c6bda8a0",
+        "rgb_fnv1a32": "9d349b11",
+        "rgb_sha256": "2d85f3e80c49a621b4e7dc8b431e1b6efde6db42bdfee6ed67a809fcd0c77d07"
+      },
+      "pcm": {
+        "path": "bigi-dma.u8",
+        "bytes": 1024,
+        "sha256": "b93585cb87623772f425a153750e64840d42a57de6db668a5d9c5a4da291d9a9"
+      }
+    },
+    "bigi_exit": 0,
+    "start_exec": "C:\\WorldRal\\start\\start.exe",
+    "start_state_hex": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000",
+    "start_rgb_fnv1a32": "9f7e9fa9",
+    "bigi_sha256": "6262fa138990b708cf5516a4b6679a0a4aba26414196025dbc4a049263397bcb",
+    "full_timing": {
+      "frames": 110,
+      "first_tick": 874430,
+      "last_tick": 62657420,
+      "end_tick": 62913962,
+      "video_sha256": "64180b5bda32ba63bfc02c82e3d0771955b531fac50d5116fd5cc617b1ba0346",
+      "last_frame_rgb_sha256": "ea668e5d44f2c7ff3a7f36337187938ddf98aac785384e6ca7e8165abc660905",
+      "pcm_samples": 694286,
+      "pcm_sha256": "94b2e2ce00f68541e506d9b1b2d59b6176986d96fb0be6b9f710f5407024daaa"
+    },
+    "c_copy_events": []
+  },
+  "same_bigi_binary": false,
+  "candidate": {
+    "assets": {
+      "wrf/BIGI/INTROBCK.RAW": {
+        "sha256": "bc11135c6fb619f2ac7a8e9ccc3eb62b0496721ba0cbf23af4400279494664f2",
+        "size": 128800,
+        "covered_bytes": 128800,
+        "read_calls": 32,
+        "read_bytes": 128800
+      },
+      "wrf/BIGI/TITLE.RAW": {
+        "sha256": "e6a04d3cc870b4ea0d8c59d782393e0109a810b9cc74503604d3f98a598496c2",
+        "size": 34400,
+        "covered_bytes": 34400,
+        "read_calls": 9,
+        "read_bytes": 34400
+      },
+      "wrf/MUSIC/TRACK19.WAV": {
+        "sha256": "b150fe04900e26e62fae90550e060bdfe2d2c38b1c14af4db8920a87b618761a",
+        "size": 4965116,
+        "covered_bytes": 4965116,
+        "read_calls": 1217,
+        "read_bytes": 4965116
+      }
+    },
+    "vga_frames": [
+      {
+        "indices_fnv1a32": "16b53fd4",
+        "palette_fnv1a32": "f59c39c5"
+      },
+      {
+        "indices_fnv1a32": "22f45128",
+        "palette_fnv1a32": "f59c39c5"
+      }
+    ],
+    "dma_transferred_bytes": 694287,
+    "dma_sample_fnv1a32": "30ed5923",
+    "expected_pcm_sha256": "b93585cb87623772f425a153750e64840d42a57de6db668a5d9c5a4da291d9a9",
+    "captures": {
+      "frame": {
+        "path": "bigi.ppm",
+        "indices_fnv1a32": "f75e2073",
+        "palette_fnv1a32": "c6bda8a0",
+        "rgb_fnv1a32": "9d349b11",
+        "rgb_sha256": "2d85f3e80c49a621b4e7dc8b431e1b6efde6db42bdfee6ed67a809fcd0c77d07"
+      },
+      "pcm": {
+        "path": "bigi-dma.u8",
+        "bytes": 1024,
+        "sha256": "b93585cb87623772f425a153750e64840d42a57de6db668a5d9c5a4da291d9a9"
+      }
+    },
+    "bigi_exit": 0,
+    "start_exec": "C:\\WorldRal\\start\\start.exe",
+    "start_state_hex": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000",
+    "start_rgb_fnv1a32": "9f7e9fa9",
+    "bigi_sha256": "1836daff4b1dce02a4ae7efea6927e46f89ca850c4691844ab1bacf037f04c93",
+    "full_timing": {
+      "frames": 110,
+      "first_tick": 874430,
+      "last_tick": 62657420,
+      "end_tick": 62913962,
+      "video_sha256": "64180b5bda32ba63bfc02c82e3d0771955b531fac50d5116fd5cc617b1ba0346",
+      "last_frame_rgb_sha256": "ea668e5d44f2c7ff3a7f36337187938ddf98aac785384e6ca7e8165abc660905",
+      "pcm_samples": 694286,
+      "pcm_sha256": "94b2e2ce00f68541e506d9b1b2d59b6176986d96fb0be6b9f710f5407024daaa"
+    },
+    "c_copy_events": [
+      "in",
+      "out"
+    ]
+  },
+  "patches": [
+    {
+      "offset": 474206,
+      "before_hex": "b918000000c1e10383c11bf3a4",
+      "after_hex": "b9db000000c1e10083c100f3a4"
+    },
+    {
+      "offset": 474244,
+      "before_hex": "b918000000c1e10383c11bf3a4",
+      "after_hex": "b9db000000c1e10083c100f3a4"
+    }
+  ]
+}

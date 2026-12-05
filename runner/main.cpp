@@ -138,7 +138,7 @@ void print_child_entry(const RealMode& machine, const Dos::SuspendedProgram& par
               << '\n';
 }
 
-int run_startup(RealMode& machine, Dos& dos, StartupCheckpoint checkpoint, Frontend* frontend)
+int run_startup(RealMode& machine, Dos& dos, StartupCheckpoint checkpoint, Frontend* frontend, bool play)
 {
     const RallyLayout layout(machine);
     const auto stop_ip = checkpoint == StartupCheckpoint::roots ? layout.roots_ready : layout.dispatch_ready;
@@ -301,7 +301,7 @@ int run_startup(RealMode& machine, Dos& dos, StartupCheckpoint checkpoint, Front
                 }
                 print_child_entry(machine, *parent);
                 const auto status = run_bigi(machine, dos, video, checkpoint == StartupCheckpoint::bigi_music,
-                                             frontend);
+                                             frontend, play);
                 if (!status) {
                     return 0;
                 }
@@ -540,7 +540,7 @@ int main(int argc, char** argv)
             if (play || window_test || step == "3.1") {
                 frontend.emplace(play || window_test, !play || std::getenv("WRF_TRACE"));
             }
-            return run_startup(machine, dos, checkpoint, frontend ? &*frontend : nullptr);
+            return run_startup(machine, dos, checkpoint, frontend ? &*frontend : nullptr, play);
         }
         run_first_jump(machine);
     } catch (const Frontend::Closed&) {

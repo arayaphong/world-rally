@@ -1,6 +1,8 @@
 # 1.3.5 · บิลด์และตรวจ BIGI.EXE จาก C
 
-**ผ่านจุดตรวจตามแผน** วาง DOS MZ+LE ที่บิลด์จาก C แทน `WorldRal/BIGI/BIGI.EXE` ในชุดทดสอบ ให้ RALLY เรียกตามปกติ ตรวจทั้งทางข้ามและทางเล่นจนจบ สองเฟรมดัชนีสีก่อนขอ WAV เฟรมที่เปิดพาเลตแล้วหนึ่งเฟรม ตัวอย่าง PCM จาก DMA และสถานะที่ START ใช้ตรงกับตัวอ้างอิง [แผน 1.3](MODERN_OS_PORT_PLAN.md#13-ถอดและแปลทีละฟังก์ชัน) · [ซอร์ส](../decomp/src/dos/bigi.c) · [DOS EXE](../decomp/bin/BIGI.EXE)
+> บันทึกตัวบิลด์ C ชุดแรกที่ยังมีจังหวะช่วงท้ายต่างจากต้นฉบับ รายงานและคำสั่งปัจจุบันอยู่ใน [การเทียบจังหวะภาพและเสียงทั้งฉาก](2026-12-05-bigi-original-timing.md)
+
+ในรอบนี้วาง DOS MZ+LE ที่บิลด์จาก C แทน `WorldRal/BIGI/BIGI.EXE` ในชุดทดสอบ ให้ RALLY เรียกตามปกติ ตรวจทั้งทางข้ามและทางเล่นจนจบ สองเฟรมดัชนีสีก่อนขอ WAV เฟรมที่เปิดพาเลตแล้วหนึ่งเฟรม ตัวอย่าง PCM จาก DMA และสถานะที่ START ใช้ตรงกับตัวอ้างอิง [แผน 1.3](MODERN_OS_PORT_PLAN.md#13-ถอดและแปลทีละฟังก์ชัน)
 
 | รายการ | SHA-256 |
 | --- | --- |
@@ -25,18 +27,7 @@
 
 ตัวบิลด์ใช้ GCC 16.2.1 i386 freestanding, GNU Binutils 2.47 และ `build_setup.py` สร้าง LE จาก ELF แล้วผูก PMODE/W stub จุดเข้า LE offset `0` กระโดดไป `0x10005` ใน ELF ที่แมป และเรียก `bigi_main` ที่ `0x107B1` REA ยืนยันทางเข้าและคำสั่งส่งสถานะกลับ DOS ผลบิลด์มี 174 fixups [ข้อมูลแมปตัวบิลด์](evidence/2026-12-05-bigi-rebuild/candidate-le.json) · [REA ของตัวบิลด์](evidence/2026-12-05-bigi-rebuild/candidate-entry.rea.json)
 
-## ทำซ้ำและผลตรวจ
-
-รันจากราก repository ด้วย ZIP ต้นทาง ตัวเตรียมเกมที่อยู่ใน repo และ DOSBox Staging 0.83.1 ตัวบิลด์และรายงานออกในไดเรกทอรีใหม่ อ่านไฟล์ตั้งต้นจากเกมที่สคริปต์เตรียมเอง
-
-```sh
-work=$(mktemp -d)
-decomp/tools/run_bigi_checks.sh \
-  World_Rally_Fever_-_Born_on_the_Road_1996.zip \
-  runtime/dosbox-staging-linux-x86_64-0.83.1-8888e/dosbox \
-  "$work/bigi"
-cmp decomp/bin/BIGI.EXE "$work/bigi/BIGI.EXE"
-```
+## ผลตรวจของรอบทดลอง
 
 - รอบปกติอ่าน INTROBCK.RAW ครบ 128,800 ไบต์และ TITLE.RAW ครบ 34,400 ไบต์ ก่อนขอเปิด TRACK19.WAV เฟรมสองจุดตรงกัน ตัวบิลด์และตัวอ้างอิงคืน DOS 0 พร้อมธงข้าม 1 และ START ได้รับสถานะ 219 ไบต์ตรงกัน เฟรม START ได้ RGB FNV-1a `9f7e9fa9` ทั้งสองชุด [ผลเทียบทางข้าม](evidence/2026-12-05-bigi-rebuild/quick.json)
 - รอบเล่นจนจบใช้ runner สำเนาทดสอบป้อน `80h` ที่พอร์ตคีย์บอร์ดตลอดฉาก เก็บเฟรมที่เปิดพาเลตแล้วตามคู่แฮชจากตัวอ้างอิง เฟรม 320×200 ตรงกันครบ 192,000 RGB ไบต์ แฮช `41214fe65fa126054e2d89036ef871b79d758ed67ab4e7cbd3a674563f6b6775` ทั้งสองจบเองด้วยธงข้าม 0 คืน DOS 0 และเปิดเมนู START เฟรมเดียวกัน [เฟรมจากตัวบิลด์](evidence/2026-12-05-bigi-rebuild/opening.png) · [ผลเทียบทางเล่นจนจบ](evidence/2026-12-05-bigi-rebuild/animation.json) · [แพตช์ runner สำหรับทดสอบ](evidence/2026-12-05-bigi-rebuild/animation-fixture.patch)

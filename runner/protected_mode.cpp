@@ -181,6 +181,13 @@ struct BigiScene {
     std::uint32_t frame_brightness = 0;
     std::uint32_t capture_pixels = 0;
     std::uint32_t capture_palette = 0;
+    std::uint16_t code_segment = 0;
+    std::uint32_t object_base = 0;
+    bool neutral_keyboard = false;
+    std::ofstream timeline;
+    std::uint64_t next_timeline_tick = 0;
+    std::vector<std::uint8_t> last_video;
+    unsigned last_pixel_mask = 0;
 };
 
 struct StartScene {
@@ -304,7 +311,7 @@ std::uint32_t byte_hash(const std::uint8_t* bytes, std::size_t count)
     return hash;
 }
 
-void drain_road_audio(Context& ctx, std::uint64_t now)
+void drain_audio(Context& ctx, std::uint64_t now)
 {
     auto& audio = *ctx.audio;
     audio.finish(device_tick(ctx, now), ctx.machine);
@@ -331,8 +338,8 @@ unsigned run_guest(x86emu_t* emu, Context& ctx)
         const auto cpu_tick = emu->x86.R_TSC;
         const auto now = device_tick(ctx, cpu_tick);
         if (now >= ctx.next_frontend_tick) {
-            if (ctx.road) {
-                drain_road_audio(ctx, cpu_tick);
+            if (ctx.road || ctx.audio_output) {
+                drain_audio(ctx, cpu_tick);
             }
             ctx.frontend->refresh(ctx.machine, ctx.video, ctx.audio_output && ctx.audio->sample_rate());
             ctx.next_frontend_tick = now + vga_frame_ticks;
@@ -566,6 +573,30 @@ void observe_bigi_frame(Context& ctx, std::uint64_t now)
             scene.capture_palette = palette;
         }
     }
+}
+
+void observe_bigi_timeline(Context& ctx, std::uint64_t now)
+{
+    auto& scene = *ctx.bigi;
+    if (now < scene.next_timeline_tick || ctx.video.mode != 0x13) {
+        return;
+    }
+    scene.next_timeline_tick = now - now % vga_frame_ticks + vga_frame_ticks;
+    constexpr auto pixels = screen_width * screen_height;
+    const auto* vga = ctx.machine.memory.data() + address(conventional_end_segment, 0);
+    const auto& palette = ctx.video.palette;
+    if (!scene.last_video.empty() && scene.last_pixel_mask == ctx.video.pixel_mask &&
+        std::equal(vga, vga + pixels, scene.last_video.begin()) &&
+        std::equal(palette.begin(), palette.end(), scene.last_video.begin() + pixels)) {
+        return;
+    }
+    const std::uint64_t header[] = {now, ctx.audio->presented_samples_at(now), ctx.video.pixel_mask};
+    scene.timeline.write(reinterpret_cast<const char*>(header), sizeof(header));
+    scene.timeline.write(reinterpret_cast<const char*>(vga), pixels);
+    scene.timeline.write(reinterpret_cast<const char*>(palette.data()), palette.size());
+    scene.last_video.assign(vga, vga + pixels);
+    scene.last_video.insert(scene.last_video.end(), palette.begin(), palette.end());
+    scene.last_pixel_mask = ctx.video.pixel_mask;
 }
 
 void observe_start_read(Context& ctx, const Dos::FileEvent& event)
@@ -1471,6 +1502,9 @@ unsigned handle_memory_io(x86emu_t* emu, std::uint32_t port, std::uint32_t* valu
                 }
                 if (port == 0x60 && operation == X86EMU_MEMIO_I) {
                     *value = ctx.frontend ? ctx.frontend->read_keyboard() : 0;
+                    if (!*value && ctx.bigi && ctx.bigi->neutral_keyboard) {
+                        *value = 0x80;
+                    }
                     if (ctx.road && ctx.road->long_drive_seen && *value == 0xc8) {
                         ctx.road->up_break_seen = true;
                     }
@@ -1649,6 +1683,17 @@ int check_protected_progress(x86emu_t* emu)
             return 1;
         }
         observe_bigi_frame(ctx, x.R_TSC);
+        auto& scene = *ctx.bigi;
+        if (scene.timeline.is_open()) {
+            observe_bigi_timeline(ctx, x.R_TSC);
+            if (x.R_CS == scene.code_segment && (x.R_CR0 & 1) && ACC_D(x.R_CS_ACC)) {
+                const auto offset = x.R_CS_BASE + x.R_EIP - scene.object_base;
+                if ((offset == 0x6b85e || offset == 0x6b884) &&
+                    x86emu_read_word(emu, scene.object_base + offset) == 0xdbb9) {
+                    std::cout << "bigi_copy_c=" << (offset == 0x6b85e ? "in" : "out") << '\n';
+                }
+            }
+        }
     }
     if (ctx.start && observe_start_progress(emu, ctx)) {
         return 1;
@@ -1883,7 +1928,7 @@ unsigned run_split(RealMode& machine, Dos& dos, VideoBios& video, Frontend* fron
 }
 
 std::optional<unsigned> run_bigi(RealMode& machine, Dos& dos, VideoBios& video, bool stop_at_music,
-                                 Frontend* frontend)
+                                 Frontend* frontend, bool playback)
 {
     Context ctx{machine, dos, video, nullptr, {}, {}};
     ctx.frontend = frontend;
@@ -1891,11 +1936,34 @@ std::optional<unsigned> run_bigi(RealMode& machine, Dos& dos, VideoBios& video, 
     auto& audio = ctx.audio.emplace();
     scene.stop_at_music = stop_at_music;
     scene.frame_path = std::getenv("WRF_BIGI_FRAME");
+    scene.neutral_keyboard = playback || std::getenv("WRF_BIGI_NO_SKIP") != nullptr;
+    if (const auto* path = std::getenv("WRF_BIGI_VIDEO")) {
+        scene.timeline.exceptions(std::ios::failbit | std::ios::badbit);
+        scene.timeline.open(path, std::ios::binary);
+    }
+    std::ofstream capture;
+    if (const auto* path = std::getenv("WRF_BIGI_FULL_PCM")) {
+        capture.exceptions(std::ios::failbit | std::ios::badbit);
+        capture.open(path, std::ios::binary);
+        ctx.audio_capture = &capture;
+    }
+    AudioOutput output;
+    if (playback) {
+        ctx.audio_output = &output;
+    }
+    if (ctx.audio_capture || ctx.audio_output) {
+        audio.enable_capture();
+    }
     scene.inherited_frame = byte_hash(machine.memory.data() + address(conventional_end_segment, 0), 320 * 200);
     const auto owner = start_pmode_child(ctx, true);
-    ctx.le.reset();
     auto* emu = owner.get();
     const auto& x = emu->x86;
+    scene.code_segment = x.R_CS;
+    scene.object_base = *ctx.le->object_base;
+    ctx.le.reset();
+    if (playback) {
+        frontend->scene_ready("bigi");
+    }
     x86emu_set_code_handler(emu, check_protected_progress);
     emu->max_instr = x.R_TSC + 170'000'000;
     unsigned stop;
@@ -1906,7 +1974,7 @@ std::optional<unsigned> run_bigi(RealMode& machine, Dos& dos, VideoBios& video, 
             return {};
         }
         if (ctx.exit_status && !stop_at_music) {
-            audio.finish(x.R_TSC, machine);
+            drain_audio(ctx, x.R_TSC);
             audio.print_trace(std::cout);
             if (*ctx.exit_status == 0 && (!scene.displayed || !scene.wav_bytes || !audio.has_played())) {
                 throw std::runtime_error("BIGI exited before the frame and WAV transfer were verified");
@@ -1923,6 +1991,18 @@ std::optional<unsigned> run_bigi(RealMode& machine, Dos& dos, VideoBios& video, 
                 output.open(path, std::ios::binary);
                 audio.write_dma_prefix(output);
                 output.close();
+            }
+            if (scene.timeline.is_open()) {
+                scene.timeline.close();
+                std::cout << std::dec << "bigi_video_end=tick=" << x.R_TSC
+                          << " samples=" << audio.presented_samples() << '\n';
+            }
+            if (playback) {
+                frontend->pause_input();
+                output.finish();
+                if (frontend->tracing()) {
+                    output.print_trace(std::cout);
+                }
             }
             return ctx.exit_status;
         }
@@ -2060,7 +2140,7 @@ int run_road(RealMode& machine, Dos& dos, VideoBios& video, RoadCheckpoint check
         stop = run_guest(emu, ctx);
         check_fault(ctx);
         if (ctx.road->stop) {
-            drain_road_audio(ctx, x.R_TSC);
+            drain_audio(ctx, x.R_TSC);
             if (frontend && frontend->has_window()) {
                 frontend->refresh(machine, video);
             }
@@ -2084,7 +2164,7 @@ int run_road(RealMode& machine, Dos& dos, VideoBios& video, RoadCheckpoint check
             return 0;
         }
         if (ctx.exit_status && checkpoint == RoadCheckpoint::interactive) {
-            drain_road_audio(ctx, x.R_TSC);
+            drain_audio(ctx, x.R_TSC);
             output.finish();
             return static_cast<int>(*ctx.exit_status);
         }

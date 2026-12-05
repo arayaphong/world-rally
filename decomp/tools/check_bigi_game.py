@@ -2,27 +2,31 @@
 """Verify BIGI asset reads, Sound Blaster output, and the START handoff."""
 
 import argparse
+from filecmp import cmp
 from hashlib import sha256
 import json
 import os
 from pathlib import Path
 import re
 from shutil import copyfile
+import struct
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
+from time import monotonic, sleep
 
 
 sys.dont_write_bytecode = True
 from check_fade_game import SETUP_CFG, prepare_game
-from check_split_game import RUNNER, frame_pixels
+from build_bigi import BIGI, C_COPY, ORIGINAL_COPY, build
+from check_split_game import RGB_HEADER, RUNNER, frame_pixels
+from runner_x11 import RunnerWindow
 from verify_runner import (
     byte_hash, check_bigi_output, check_event_order, check_image_reads, check_opening_paths,
     expected_menu_background, expected_mono_pcm,
 )
 
 
-BIGI = Path("WorldRal/BIGI/BIGI.EXE")
 BIGI_EXEC = r"C:\WorldRal\bigi\bigi.exe"
 START_EXEC = r"C:\WorldRal\start\start.exe"
 IMAGES = ("wrf/BIGI/INTROBCK.RAW", "wrf/BIGI/TITLE.RAW")
@@ -33,6 +37,8 @@ SAMPLE_SIZE = 1_024
 FRAME = r"bigi_frame=width=320 height=200 pixels=([0-9a-f]+) palette=([0-9a-f]+)"
 CAPTURE = r"bigi_capture=width=320 height=200 pixels=([0-9a-f]+) palette=([0-9a-f]+) rgb=([0-9a-f]+)"
 MENU = r"start_rgb=background=([0-9a-f]+) frame=([0-9a-f]+)"
+VIDEO_HEADER = struct.Struct("<QQQ")
+VIDEO_PLANE_SIZE = 320 * 200 + 768
 
 
 def assets_read(trace, game):
@@ -81,7 +87,7 @@ def captures(bigi_trace, frame_path, pcm_path, expected_pcm, required):
     return {"frame": frame_report, "pcm": pcm_report}
 
 
-def check_bigi(trace, game, frame_path, pcm_path, require_captures):
+def check_bigi(trace, game, frame_path, pcm_path, require_captures, playback):
     check_opening_paths(trace, "3.1")
     check_event_order(
         trace, r"parent_split_status=ah=0 al=0 cf=0", r"exec_ax=4b00", r"exec_state=5",
@@ -91,7 +97,7 @@ def check_bigi(trace, game, frame_path, pcm_path, require_captures):
         r"parent_restored_after_bigi=\w+:\w+", r"parent_bigi_status=ah=0 al=0 cf=0",
         r"exec_ax=4b00", r"exec_state=1", re.escape(f"exec_path={START_EXEC}"),
         r"start_open=path=WorldRal/SETUP/SETUP\.CFG", r"start_open=path=wrf/START/BG_LOGO\.RAW",
-        MENU, r"start_checkpoint=idle object_offset=231e1",
+        MENU, r"x11_menu_presented=1" if playback else r"start_checkpoint=idle object_offset=231e1",
     )
     if trace.count("\nchild_entry=") != 5:
         raise ValueError("expected the five startup executables to run through START")
@@ -127,31 +133,115 @@ def check_bigi(trace, game, frame_path, pcm_path, require_captures):
     }
 
 
-def run_variant(game, output, setup_config, require_captures, play_animation):
+def full_timing(trace, video, audio):
+    end = re.search(r"^bigi_video_end=tick=(\d+) samples=(\d+)$", trace, re.MULTILINE)
+    if end is None:
+        raise ValueError("missing BIGI video clock and full PCM end marker")
+    end_tick, samples = map(int, end.groups())
+    pcm = audio.read_bytes()
+    if len(pcm) != samples or samples < RATE * 10:
+        raise ValueError("BIGI did not capture a full natural PCM stream")
+
+    frames = []
+    digest = sha256()
+    with video.open("rb") as capture:
+        while header := capture.read(VIDEO_HEADER.size):
+            tick, audio_position, mask = VIDEO_HEADER.unpack(header)
+            plane = capture.read(VIDEO_PLANE_SIZE)
+            if (len(plane) != VIDEO_PLANE_SIZE or tick > end_tick or audio_position > samples or mask > 255
+                    or (frames and (tick <= frames[-1][0] or audio_position < frames[-1][1]))):
+                raise ValueError(f"invalid frame data or clock at {tick} in {video}")
+            frames.append((tick, audio_position, mask, sha256(plane).hexdigest()))
+            digest.update(header)
+            digest.update(plane)
+    if len(frames) < 30:
+        raise ValueError("expected changing VGA frames throughout BIGI")
+    pixels = plane[:320 * 200]
+    palette = bytes((channel << 2) | (channel >> 4) for channel in plane[320 * 200:])
+    colors = [palette[index:index + 3] for index in range(0, len(palette), 3)]
+    rgb = b"".join(colors[pixel & mask] for pixel in pixels)
+    video.with_name("bigi-final.ppm").write_bytes(RGB_HEADER + rgb)
+    edges = video.with_suffix(".csv")
+    with edges.open("w") as timeline:
+        timeline.write("guest_tick,speaker_sample,pixel_mask,vga_sha256\n")
+        for tick, audio_position, mask, frame_hash in frames:
+            timeline.write(f"{tick},{audio_position},{mask},{frame_hash}\n")
+    return {"frames": len(frames), "first_tick": frames[0][0], "last_tick": frames[-1][0],
+            "end_tick": end_tick, "video_sha256": digest.hexdigest(),
+            "last_frame_rgb_sha256": sha256(rgb).hexdigest(),
+            "pcm_samples": samples, "pcm_sha256": sha256(pcm).hexdigest()}
+
+
+def run_playback(game, trace, environment):
+    alsa = trace.with_name("alsa-null.conf")
+    alsa.write_text("pcm.!default { type null }\n")
+    environment.update(ALSA_CONFIG_PATH=str(alsa), WRF_TRACE="1")
+    with trace.open("w") as log, trace.open() as events, subprocess.Popen(
+        [game / "run.sh", "--play"], env=environment, stdout=log, stderr=subprocess.STDOUT,
+    ) as process:
+        deadline = monotonic() + 240
+        xid = None
+        try:
+            while monotonic() < deadline:
+                line = events.readline().strip()
+                if line.startswith("x11_window="):
+                    xid = int(line.split("=", 1)[1], 16)
+                elif line == "x11_menu_presented=1" and xid is not None:
+                    with RunnerWindow(xid) as window:
+                        window.close()
+                    if process.wait(timeout=10) == 0:
+                        return
+                    break
+                elif not line:
+                    if process.poll() is not None:
+                        break
+                    sleep(.05)
+            raise ValueError(f"BIGI playback did not reach and close START; inspect {trace}")
+        finally:
+            if process.poll() is None:
+                process.kill()
+                process.wait(timeout=5)
+
+
+def run_variant(game, output, setup_config, require_captures, play_animation, playback):
     output.mkdir()
     (game / SETUP_CFG).write_bytes(setup_config)
     trace = output / "startup.trace"
     frame = output / "bigi.ppm"
     pcm = output / "bigi-dma.u8"
     environment = {**os.environ, "WRF_BIGI_FRAME": str(frame), "WRF_BIGI_PCM": str(pcm)}
-    anchor = output / "bigi-animation.ppm"
+    video = output / "bigi-video.bin"
+    full_pcm = output / "bigi-full.u8"
     if play_animation:
-        environment["WRF_BIGI_ANIMATION_ANCHOR"] = str(anchor)
-    with trace.open("w") as stream:
-        subprocess.run([game / "run.sh", "--step", "3.1"], env=environment, stdout=stream,
-                       stderr=subprocess.STDOUT, check=True, timeout=240 if play_animation else 120)
+        environment.update(WRF_BIGI_VIDEO=str(video), WRF_BIGI_FULL_PCM=str(full_pcm))
+        if not playback:
+            environment["WRF_BIGI_NO_SKIP"] = "1"
+    if playback:
+        run_playback(game, trace, environment)
+    else:
+        with trace.open("w") as stream:
+            subprocess.run([game / "run.sh", "--step", "3.1"], env=environment, stdout=stream,
+                           stderr=subprocess.STDOUT, check=True, timeout=240 if play_animation else 120)
+    log = trace.read_text()
     try:
-        report = check_bigi(trace.read_text(), game, frame, pcm, require_captures)
+        report = check_bigi(log, game, frame, pcm, require_captures, playback)
     except ValueError as error:
         raise ValueError(f"{trace}: {error}") from error
     report["bigi_sha256"] = sha256((game / BIGI).read_bytes()).hexdigest()
     if play_animation:
-        if not anchor.is_file() or not any(frame_pixels(anchor)):
-            raise ValueError(f"{trace}: missing lit opening frame from the animation fixture")
         state = bytes.fromhex(report["start_state_hex"])
         if state[0xcb:0xcf] != b"\0" * 4:
             raise ValueError(f"{trace}: BIGI did not take the natural completion branch")
-        report["animation_anchor_rgb_sha256"] = sha256(frame_pixels(anchor)).hexdigest()
+        report["full_timing"] = full_timing(log, video, full_pcm)
+        report["c_copy_events"] = re.findall(r"^bigi_copy_c=(in|out)$", log, re.MULTILINE)
+    if playback:
+        audio = full_pcm.read_bytes()
+        playback_line = (f"alsa_output=device=default format=U8 channels=1 rate={RATE} "
+                         f"submitted={len(audio)} accepted={len(audio)} sample_hash={byte_hash(audio):x} "
+                         "underruns=0 dropped=0")
+        if playback_line not in log.splitlines():
+            raise ValueError(f"the complete BIGI PCM stream did not reach ALSA; inspect {trace}")
+        report["playback"] = playback_line
     return report
 
 
@@ -164,8 +254,12 @@ def main():
     parser.add_argument("--runner", type=Path, help="use this runner for both fixture runs")
     parser.add_argument("--require-captures", action="store_true", help="require RGB and raw guest DMA captures")
     parser.add_argument("--play-animation", action="store_true",
-                        help="run both scenes to completion with the animation fixture runner")
+                        help="capture the full video timeline and Sound Blaster stream")
+    parser.add_argument("--playback", action="store_true",
+                        help="use --play on X11 and verify delivery to an isolated ALSA null device")
     args = parser.parse_args()
+    if args.playback:
+        args.play_animation = True
     candidate = args.candidate.read_bytes() if args.candidate else None
     if candidate is not None and candidate[:2] != b"MZ":
         parser.error(f"{args.candidate}: expected a DOS MZ executable")
@@ -179,26 +273,44 @@ def main():
             copyfile(args.runner, game / RUNNER)
         runner_hash = sha256((game / RUNNER).read_bytes()).hexdigest()
         setup_config = (game / SETUP_CFG).read_bytes()
-        reference = run_variant(game, output / "reference", setup_config, args.require_captures, args.play_animation)
+        if candidate is not None:
+            original = (game / BIGI).read_bytes()
+            expected, offsets = build(original)
+            if candidate != expected:
+                parser.error("candidate must match the locally built BIGI copy patch")
+        reference = run_variant(game, output / "reference", setup_config, args.require_captures,
+                                args.play_animation, args.playback)
         report = {"bundle_sha256": bundle_hash, "runner_sha256": runner_hash,
                   "setup_config_sha256": sha256(setup_config).hexdigest(), "reference": reference}
         if candidate is not None:
             (game / BIGI).write_bytes(candidate)
             replacement = run_variant(game, output / "candidate", setup_config,
-                                      args.require_captures, args.play_animation)
+                                      args.require_captures, args.play_animation, args.playback)
             report["same_bigi_binary"] = reference["bigi_sha256"] == replacement["bigi_sha256"]
             report["candidate"] = replacement
+            report["patches"] = [{"offset": offset, "before_hex": ORIGINAL_COPY.hex(), "after_hex": C_COPY.hex()}
+                                 for offset in offsets]
 
     report_path = output / ("reference.json" if candidate is None else "comparison.json")
     report_path.write_text(json.dumps(report, indent=2) + "\n")
     if candidate is not None:
-        capture = "animation_anchor_rgb_sha256" if args.play_animation else "captures"
-        for observation in ("vga_frames", "dma_sample_fnv1a32", capture, "start_state_hex", "start_rgb_fnv1a32"):
+        for observation in ("vga_frames", "dma_sample_fnv1a32", "captures", "dma_transferred_bytes",
+                            "start_state_hex", "start_rgb_fnv1a32"):
             if reference[observation] != replacement[observation]:
                 raise ValueError(f"BIGI differs at {observation}; see {report_path}")
+        if args.play_animation:
+            if reference["c_copy_events"] or replacement["c_copy_events"] != ["in", "out"]:
+                raise ValueError("expected both C state-copy sites to run only in the candidate")
+            for name in ("bigi-video.bin", "bigi-full.u8"):
+                if not cmp(output / "reference" / name, output / "candidate" / name, shallow=False):
+                    raise ValueError(f"full BIGI {name} differs; see {report_path}")
+            if reference["full_timing"] != replacement["full_timing"]:
+                raise ValueError("BIGI video/PCM duration differs")
+            print("PASS: complete BIGI video timeline and Sound Blaster stream match byte for byte")
+            if args.playback:
+                print("PASS: all BIGI samples reached the ALSA test device on both runs")
     sound = "exact guest DMA sample" if reference["captures"]["pcm"] else "guest DMA sample hash"
-    pictures = "two VGA checkpoints and a lit opening frame" if args.play_animation else "two VGA checkpoints"
-    print(f"PASS: BIGI assets, {pictures}, {sound}, DOS exit 0, and the START menu")
+    print(f"PASS: BIGI assets, VGA checkpoints, {sound}, DOS exit 0, and the START menu")
 
 
 if __name__ == "__main__":
