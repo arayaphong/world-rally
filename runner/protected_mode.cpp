@@ -8,6 +8,7 @@
 
 #include <algorithm>
 #include <cstdlib>
+#include <deque>
 #include <exception>
 #include <fstream>
 #include <iomanip>
@@ -29,6 +30,7 @@ constexpr std::uint8_t timer_bridge_interrupt = 0xf2;
 constexpr unsigned vga_frame_ticks = 17'045;
 constexpr std::uint64_t pit_ticks_per_second = 1'193'182;
 constexpr unsigned timer_irq = 1u;
+constexpr unsigned keyboard_irq = 1u << 1;
 constexpr unsigned sound_irq = 1u << 7; // The patched game's SETUP.CFG selects IRQ7.
 
 struct ControlWrite {
@@ -135,6 +137,21 @@ struct ConfigTrace {
     bool closed = false;
     std::uint16_t close_cs = 0;
     std::uint32_t close_ip = 0;
+};
+
+struct SetupScene {
+    struct Scan {
+        std::uint64_t tick;
+        unsigned byte;
+    };
+
+    std::uint16_t code_segment;
+    std::uint32_t object_base;
+    const char* capture_prefix;
+    std::deque<Scan> replay{};
+    std::optional<std::uint64_t> keyboard_tick = std::nullopt;
+    std::optional<std::uint32_t> last_frame = std::nullopt;
+    unsigned frames = 0;
 };
 
 struct FadeScene {
@@ -274,6 +291,7 @@ struct Context {
     bool pic_read_isr = false;
     unsigned timer_interrupts = 0;
     std::optional<ConfigTrace> config = std::nullopt;
+    std::optional<SetupScene> setup = std::nullopt;
     std::optional<unsigned> exit_status = std::nullopt;
     std::optional<FadeScene> fade_scene = std::nullopt;
     std::optional<SplitScene> split = std::nullopt;
@@ -492,6 +510,36 @@ void write_rgb_capture(const char* path, const std::vector<std::uint8_t>& rgb)
     output << "P6\n" << screen_width << ' ' << screen_height << "\n255\n";
     output.write(reinterpret_cast<const char*>(rgb.data()), rgb.size());
     output.close();
+}
+
+void observe_setup_frame(Context& ctx, const x86emu_regs_t& x)
+{
+    auto& scene = *ctx.setup;
+    if (x.R_CS != scene.code_segment || !(x.R_CR0 & 1) || !ACC_D(x.R_CS_ACC) ||
+        x.R_CS_BASE + x.R_EIP - scene.object_base != 0x33206 || x.R_ECX != 0 || ctx.video.mode != 0x13) {
+        return;
+    }
+    if (scene.last_frame && !scene.capture_prefix) {
+        return;
+    }
+    const auto rgb = vga_rgb(ctx.machine, ctx.video);
+    if (!scene.last_frame && std::all_of(rgb.begin(), rgb.end(), [](auto byte) { return byte == 0; })) {
+        return;
+    }
+    const auto hash = byte_hash(rgb.data(), rgb.size());
+    if (hash == scene.last_frame) {
+        return;
+    }
+    if (!scene.last_frame) {
+        ctx.frontend->scene_ready("setup");
+    }
+    scene.last_frame = hash;
+    if (scene.capture_prefix) {
+        const auto path = std::string(scene.capture_prefix) + '-' + std::to_string(scene.frames) + ".ppm";
+        write_rgb_capture(path.c_str(), {rgb.begin(), rgb.end()});
+        std::cout << std::dec << "setup_capture=frame=" << scene.frames++
+                  << std::hex << " rgb=" << hash << std::endl;
+    }
 }
 
 void report_split_frame(const Context& ctx)
@@ -1287,13 +1335,20 @@ int handle_interrupt(x86emu_t* emu, std::uint8_t vector, unsigned type)
             }
         }
         if ((type & 0xff) == INTR_TYPE_SOFT && (x.R_CR0 & 1)) {
-            auto& config = context(emu).config;
+            auto& ctx = context(emu);
+            auto& config = ctx.config;
             if (config && vector == 0x21 && x.R_AH == 0x3e && ACC_D(x.R_CS_ACC) && config->rewriting) {
                 config->close_cs = x.R_CS;
                 config->close_ip = x.R_EIP;
             }
+            if (config && config->rewriting && vector == 0x21 && x.R_AH == 0x40 && ACC_D(x.R_CS_ACC) &&
+                ctx.le && ctx.le->object_base) {
+                const auto base = *ctx.le->object_base;
+                if (x.R_CS_BASE + x.saved_eip - base == 0x10224 && x86emu_read_word(emu, base + 0x10217) == 0xb850) {
+                    std::cout << std::dec << "setup_write_c=bytes=" << x.R_ECX << '\n';
+                }
+            }
             if (vector == 0x21 && x.R_AH == 0x4c && ACC_D(x.R_CS_ACC)) {
-                const auto& ctx = context(emu);
                 const char* name = ctx.road ? "road" : ctx.scene ? ctx.scene->name :
                                    ctx.start ? "start" : ctx.bigi ? "bigi" : ctx.split ? "split" : "setup";
                 std::cout << std::hex << name << "_exit_request="
@@ -1501,7 +1556,20 @@ unsigned handle_memory_io(x86emu_t* emu, std::uint32_t port, std::uint32_t* valu
                     return 0;
                 }
                 if (port == 0x60 && operation == X86EMU_MEMIO_I) {
-                    *value = ctx.frontend ? ctx.frontend->read_keyboard() : 0;
+                    if (ctx.setup && ctx.setup->keyboard_tick && !ctx.setup->replay.empty() &&
+                        ctx.setup->replay.front().tick <= *ctx.setup->keyboard_tick) {
+                        *value = ctx.setup->replay.front().byte;
+                        ctx.setup->replay.pop_front();
+                    } else {
+                        *value = ctx.frontend ? ctx.frontend->read_keyboard() : 0;
+                    }
+                    if (ctx.setup && ctx.setup->keyboard_tick) {
+                        if (ctx.frontend->tracing()) {
+                            std::cout << std::dec << "setup_key=tick=" << *ctx.setup->keyboard_tick
+                                      << std::hex << " scan=" << *value << std::endl;
+                        }
+                        ctx.setup->keyboard_tick.reset();
+                    }
                     if (!*value && ctx.bigi && ctx.bigi->neutral_keyboard) {
                         *value = 0x80;
                     }
@@ -1672,6 +1740,9 @@ int check_protected_progress(x86emu_t* emu)
 {
     auto& ctx = context(emu);
     const auto& x = emu->x86;
+    if (ctx.setup) {
+        observe_setup_frame(ctx, x);
+    }
     if (ctx.config && returned_from_config_close(x, *ctx.config)) {
         return 1;
     }
@@ -1720,6 +1791,11 @@ int check_protected_progress(x86emu_t* emu)
         } else if (ctx.road && ctx.audio->irq_requested() && !(ctx.primary_pic_mask & sound_irq) &&
                    !ctx.pic_in_service) {
             ctx.pic_dispatch = sound_irq;
+        } else if (ctx.setup && !(ctx.primary_pic_mask & keyboard_irq) && !ctx.pic_in_service) {
+            const auto& replay = ctx.setup->replay;
+            if ((!replay.empty() && x.R_TSC >= replay.front().tick) || ctx.frontend->keyboard_pending()) {
+                ctx.pic_dispatch = keyboard_irq;
+            }
         }
     }
     return ctx.pic_dispatch != 0;
@@ -1733,6 +1809,9 @@ void deliver_pic_interrupt(x86emu_t* emu, Context& ctx)
         ctx.pit.interrupt_delivered(device_tick(ctx, emu->x86.R_TSC));
         ++ctx.timer_interrupts;
         dispatch_protected_interrupt(emu, 0x08);
+    } else if (irq == keyboard_irq) {
+        ctx.setup->keyboard_tick = emu->x86.R_TSC;
+        dispatch_protected_interrupt(emu, 0x09);
     } else {
         ctx.road->sound_enter_tick = emu->x86.R_TSC;
         dispatch_protected_interrupt(emu, 0x0f);
@@ -1841,16 +1920,40 @@ std::optional<unsigned> run_setup(RealMode& machine, Dos& dos, VideoBios& video,
     const auto owner = start_pmode_child(ctx, checkpoint != SetupCheckpoint::protected_instruction);
     auto* emu = owner.get();
     const auto& x = emu->x86;
-    if (checkpoint == SetupCheckpoint::config_write || checkpoint == SetupCheckpoint::terminate) {
+    const bool interactive = checkpoint == SetupCheckpoint::interactive;
+    if (interactive) {
+        ctx.setup = SetupScene{x.R_CS, *ctx.le->object_base, std::getenv("WRF_SETUP_FRAME_PREFIX")};
+        if (const auto* path = std::getenv("WRF_SETUP_KEY_REPLAY")) {
+            std::ifstream keys(path);
+            SetupScene::Scan scan{};
+            auto& replay = ctx.setup->replay;
+            while (keys >> std::dec >> scan.tick >> std::hex >> scan.byte) {
+                if (scan.byte == 0 || scan.byte > 0xff || (!replay.empty() && scan.tick <= replay.back().tick)) {
+                    throw std::runtime_error("invalid SETUP keyboard replay");
+                }
+                replay.push_back(scan);
+            }
+            if (!keys.eof() || replay.empty()) {
+                throw std::runtime_error("could not load the SETUP keyboard replay");
+            }
+        }
+    }
+    if (checkpoint == SetupCheckpoint::config_write || checkpoint == SetupCheckpoint::terminate || interactive) {
         ctx.config.emplace();
-        emu->max_instr = x.R_TSC + 5'000'000;
+        emu->max_instr = interactive ? std::numeric_limits<std::uint64_t>::max() : x.R_TSC + 5'000'000;
         x86emu_set_code_handler(emu, check_protected_progress);
         unsigned stop;
         for (;;) {
             stop = run_guest(emu, ctx);
             check_fault(ctx);
             if (ctx.exit_status) {
-                if (checkpoint == SetupCheckpoint::terminate) {
+                if (checkpoint != SetupCheckpoint::config_write) {
+                    if (interactive) {
+                        if (!ctx.setup->replay.empty()) {
+                            throw std::runtime_error("SETUP exited before consuming its keyboard replay");
+                        }
+                        frontend->pause_input();
+                    }
                     return ctx.exit_status;
                 }
                 throw std::runtime_error("SETUP terminated before completing the config rewrite");
@@ -1875,7 +1978,11 @@ std::optional<unsigned> run_setup(RealMode& machine, Dos& dos, VideoBios& video,
                 if (checkpoint == SetupCheckpoint::config_write) {
                     return {};
                 }
-                ctx.config.reset();
+                if (interactive) {
+                    ctx.config->closed = false;
+                } else {
+                    ctx.config.reset();
+                }
                 continue;
             }
             deliver_pic_interrupt(emu, ctx);

@@ -399,7 +399,9 @@ int run_startup(RealMode& machine, Dos& dos, StartupCheckpoint checkpoint, Front
             case StartupCheckpoint::road_audio_playback:
             case StartupCheckpoint::road_acceptance:
             case StartupCheckpoint::interactive: {
-                const auto status = run_setup(machine, dos, video, SetupCheckpoint::terminate, frontend);
+                const auto setup_checkpoint = last_child == StartupChild::start && frontend && frontend->has_window() ?
+                                              SetupCheckpoint::interactive : SetupCheckpoint::terminate;
+                const auto status = run_setup(machine, dos, video, setup_checkpoint, frontend);
                 if (!status) {
                     throw std::logic_error("SETUP returned without a DOS exit status");
                 }

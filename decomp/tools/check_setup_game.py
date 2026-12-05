@@ -14,7 +14,7 @@ from tempfile import TemporaryDirectory
 
 sys.dont_write_bytecode = True
 from check_fade_game import SETUP_CFG, prepare_game
-from verify_runner import check_event_order
+from verify_runner import check_event_order, copy_setup_fixture
 
 
 SETUP = Path("WorldRal/SETUP/SETUP.EXE")
@@ -140,13 +140,13 @@ def check_trace(trace, process_exit, case):
     }, events
 
 
-def run_cases(game, output, cases):
+def run_cases(game, runner, output, cases):
     output.mkdir()
     observations = {}
     for case in cases:
         make_config(game, case)
         path = output / f"{case.name}.trace"
-        process = subprocess.run([game / "run.sh", "--step", "1.9"], stdout=subprocess.PIPE,
+        process = subprocess.run([runner, "--step", "1.9", game / "WorldRal/RALLY.EXE"], stdout=subprocess.PIPE,
                                  stderr=subprocess.STDOUT, text=True, timeout=30)
         path.write_text(process.stdout)
         try:
@@ -164,6 +164,8 @@ def main():
     parser.add_argument("source_zip", type=Path, help="local original archive")
     parser.add_argument("candidate", type=Path, help="replacement DOS SETUP.EXE")
     parser.add_argument("output", type=Path, help="new directory for execution traces and comparison")
+    parser.add_argument("--prepared-game", type=Path, help="copy only the SETUP startup fixture from this game")
+    parser.add_argument("--runner", type=Path, help="test with this runner instead of the bundled one")
     args = parser.parse_args()
     candidate = args.candidate.read_bytes()
     if candidate[:2] != b"MZ":
@@ -172,14 +174,24 @@ def main():
     output = args.output.resolve()
     output.mkdir(parents=True)
     with TemporaryDirectory(prefix="wrf-setup-game-") as scratch:
-        game, bundle_hash = prepare_game(Path(scratch), args.bundle.resolve(strict=True),
-                                        args.source_zip.resolve(strict=True), output)
-        runner_hash = sha256((game / "runtime/wrf-runner").read_bytes()).hexdigest()
+        if args.prepared_game:
+            game = Path(scratch) / "game"
+            copy_setup_fixture(args.prepared_game, game)
+            (game / "wrf").mkdir()
+            runner = args.prepared_game / "runtime/wrf-runner"
+            bundle_hash = sha256(args.bundle.read_bytes()).hexdigest()
+        else:
+            game, bundle_hash = prepare_game(Path(scratch), args.bundle.resolve(strict=True),
+                                            args.source_zip.resolve(strict=True), output)
+            runner = game / "runtime/wrf-runner"
+        if args.runner:
+            runner = args.runner.resolve(strict=True)
+        runner_hash = sha256(runner.read_bytes()).hexdigest()
         reference_hash = sha256((game / SETUP).read_bytes()).hexdigest()
         cases = config_cases((game / SETUP_CFG).read_bytes())
-        reference = run_cases(game, output / "reference", cases)
+        reference = run_cases(game, runner, output / "reference", cases)
         (game / SETUP).write_bytes(candidate)
-        replacement = run_cases(game, output / "candidate", cases)
+        replacement = run_cases(game, runner, output / "candidate", cases)
 
     report = {
         "bundle_sha256": bundle_hash,

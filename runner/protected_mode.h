@@ -5,7 +5,7 @@
 
 class Frontend;
 
-enum class SetupCheckpoint { protected_instruction, le_jump, config_write, terminate };
+enum class SetupCheckpoint { protected_instruction, le_jump, config_write, terminate, interactive };
 enum class FadeCheckpoint { first_instruction, logo_read, logo_frames, terminate };
 enum class StartCheckpoint { menu, idle, interactive };
 enum class SceneProgram { hiscore, intro2, boink };

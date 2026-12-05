@@ -1,6 +1,8 @@
 # 1.3.3 · SETUP.EXE สำหรับเส้นทางเปิดเกมอัตโนมัติ
 
-**ผ่านจุดตรวจตามแผน** เมื่อ RALLY เรียก SETUP ด้วย DWORD ค่า 1 ที่ `A000:FA00+CBh` โปรแกรมที่บิลด์จาก C อ่านและเขียน `SETUP.CFG` แล้วให้ RALLY เรียก FADE ด้วยรหัสคืน 0 ผลเทียบผ่าน 10 กรณีใน runner และ 6 กรณีใน DOSBox [แผน 1.3](MODERN_OS_PORT_PLAN.md#13-ถอดและแปลทีละฟังก์ชัน) · [ไฟล์ SETUP.EXE](../decomp/bin/SETUP.EXE) · [ซอร์ส C](../decomp/src/dos/setup.c)
+> บันทึกตัวบิลด์ C ชุดแรกที่รองรับเฉพาะทางอัตโนมัติ ผลเทียบและคำสั่งปัจจุบันอยู่ใน [การคืนหน้าตั้งค่าเดิม](2026-12-05-setup-original-menu-parity.md)
+
+เมื่อ RALLY เรียก SETUP ด้วย DWORD ค่า 1 ที่ `A000:FA00+CBh` โปรแกรมที่บิลด์จาก C อ่านและเขียน `SETUP.CFG` แล้วให้ RALLY เรียก FADE ด้วยรหัสคืน 0 ผลเทียบผ่าน 10 กรณีใน runner และ 6 กรณีใน DOSBox [แผน 1.3](MODERN_OS_PORT_PLAN.md#13-ถอดและแปลทีละฟังก์ชัน)
 
 | ไฟล์ | ขนาด | SHA-256 |
 | --- | ---: | --- |
@@ -22,21 +24,3 @@ REA 6.10.1 ตอบ `target_unavailable` เมื่อเปิด MZ+LE โ�
 - **ผ่าน `run.sh --step 1.9`** เปรียบเทียบ 10 กรณี ได้แก่ไฟล์จากชุดเกม ไฟล์ที่เปลี่ยนค่า calibration และค่าอื่น ไฟล์มีข้อมูลต่อท้าย ไฟล์สั้น 16 และ 67 ไบต์ ไฟล์ว่าง ไฟล์หาย พาธเป็นไดเรกทอรี และเวอร์ชันผิด ตรวจลำดับเปิด อ่าน ตัดไฟล์ เขียน ปิด ไบต์ของไฟล์ผลลัพธ์ รหัสจบ และสถานะ VGA 219 ไบต์ กรณีเวอร์ชันผิดคืน SETUP 1 และ RALLY 12 โดยไม่เขียนและไม่เรียก FADE [รายงานและ trace สองชุด](evidence/2026-12-05-setup-rebuild/comparison.json)
 - **ผ่าน DOSBox Staging 0.83.1** ทดสอบผ่าน RALLY กับไฟล์ปกติ ยาว สั้น ว่าง หาย และเวอร์ชันผิด ใน fixture นี้ปล่อยให้ RALLY หยุดที่การเรียก FADE ที่ยังไม่มีไฟล์ จึงได้ loader error 7 ในเส้นทางสำเร็จ และได้ 12 เมื่อเวอร์ชันผิด ผลลัพธ์และข้อความตรงกันทุกกรณี การทดลองเรียก SETUP ตัวอ้างอิงตรงจาก text mode พบ loader guard จึงใช้ RALLY เป็นทางเข้าชุดเทียบ ส่วนการเปิดเกมด้วย runner เก่าในสำเนาแรกติดคำสั่ง CLD ของ RALLY ที่บิลด์ใหม่ แก้โดยใช้ runner จากชุดเตรียมเกมปัจจุบัน [ผล DOSBox](evidence/2026-12-05-setup-rebuild/dosbox.json)
 - **ทดสอบผลบิลด์ทั้งสามร่วมกัน** วาง RALLY, SETUP และ FADE ที่บิลด์จาก C ลงในสำเนาชุดเล่น แล้วรัน `run.sh --step 3.1` ผ่านถึงเมนู START โดยได้ RGB `9f7e9fa9` การตรวจรับ SETUP ใช้ผลการเขียนไฟล์ รหัส DOS และจุดส่งต่อเป็นหลักฐาน เพราะเส้นทางเปิดเกมอัตโนมัติไม่มีหน้าตั้งค่าที่ต้องจับเฟรม [trace เปิดถึง START](evidence/2026-12-05-setup-rebuild/all-three.trace)
-
-## ทำซ้ำ
-
-รันจากราก repository โดยมี ZIP ต้นทางอยู่ข้าง `prepare-world-rally.pyz`
-
-```sh
-work=$(mktemp -d)
-python3 prepare-world-rally.pyz --output "$work/game"
-python3 decomp/tools/build_setup.py "$work/game/WorldRal/LOGO/SPLIT.EXE" "$work/SETUP.EXE"
-cmp "$work/SETUP.EXE" decomp/bin/SETUP.EXE
-python3 decomp/tools/check_setup_game.py prepare-world-rally.pyz \
-  "World_Rally_Fever_-_Born_on_the_Road_1996.zip" "$work/SETUP.EXE" "$work/comparison"
-python3 decomp/tools/check_setup_dosbox.py \
-  runtime/dosbox-staging-linux-x86_64-0.83.1-8888e/dosbox \
-  "$work/game" "$work/SETUP.EXE" "$work/dosbox.json"
-```
-
-เปิดทดสอบผ่านเกมโดยใช้สำเนาชุดพร้อมเล่น วางไฟล์ผลบิลด์ที่ `WorldRal/SETUP/SETUP.EXE` แล้วใช้ `./run.sh --step 1.9` เพื่อตรวจการส่งต่อไป FADE หรือ `./run.sh --step 3.1` เพื่อตรวจถึงหน้า START

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Link freestanding i386 C and bind the common PMODE/W extender as a DOS LE."""
+"""Patch the prepared SETUP and provide the shared freestanding DOS LE build helpers."""
 
 import argparse
 from hashlib import sha256
@@ -11,6 +11,12 @@ from tempfile import TemporaryDirectory
 SOURCE = Path(__file__).resolve().parents[1] / "src/dos"
 PAGE = 4096
 STUB_SHA256 = "553c9f390ddec2c879ea0031562ab06c471fad9002b70e87ee4f678b3a80c647"
+
+SETUP_REFERENCE_SHA256 = "58211dad0966c2a8c98db483a39f114a5057c591309867fb4772d0cc46cca3d8"
+SETUP_WRITE = 0x10217
+SETUP_HANDLE = 0x10110
+SETUP_ORIGINAL_WRITE = bytes.fromhex("50 53 b8 00 40 00 00 8b 1d 10 01 01 00 cd 21 5b 58 c3")
+SETUP_C_LEAF = bytes.fromhex("b8 00 40 00 00 53 8b 1d 10 01 01 00 cd 21 5b c3")
 
 
 def extender(path):
@@ -134,16 +140,37 @@ def build(stub_source, sources, *, entry_point="setup_main", module="setup"):
     return make_le(extender(stub_source), image, fixups, module)
 
 
+def build_setup_patch(reference):
+    from le_image import load_le
+
+    if sha256(reference).hexdigest() != SETUP_REFERENCE_SHA256:
+        raise ValueError("expected the prepared WorldRal/SETUP/SETUP.EXE")
+    le = load_le(reference)
+    offset = le.data_file_offset + SETUP_WRITE
+    end = offset + len(SETUP_ORIGINAL_WRITE)
+    fixups = {(fixup.source_offset, fixup.target_offset) for fixup in le.fixups
+              if SETUP_WRITE - 3 <= fixup.source_offset < SETUP_WRITE + len(SETUP_ORIGINAL_WRITE)}
+    if fixups != {(SETUP_WRITE + 9, SETUP_HANDLE)} or reference[offset:end] != SETUP_ORIGINAL_WRITE:
+        raise ValueError("unexpected SETUP DOS write routine or handle fixup")
+
+    with TemporaryDirectory(prefix="wrf-setup-patch-") as directory:
+        leaf = compile_dos_leaf(Path(directory), SOURCE / "setup.c")
+    if leaf != SETUP_C_LEAF:
+        raise ValueError("compiled SETUP write must keep the DOS register and LE fixup contract")
+    # Save EAX around the C leaf. The absolute operand stays at the original fixup.
+    patch = b"\x50" + leaf[:-1] + b"\x58\xc3"
+    return reference[:offset] + patch + reference[end:], offset
+
+
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("stub_source", type=Path, help="prepared SETUP/SETUP.EXE or LOGO/SPLIT.EXE")
-    parser.add_argument("output", type=Path)
+    parser = argparse.ArgumentParser(description="Patch the config writer in the prepared DOS SETUP.EXE")
+    parser.add_argument("reference", type=Path, help="prepared WorldRal/SETUP/SETUP.EXE")
+    parser.add_argument("output", type=Path, help="new locally patched SETUP.EXE")
     args = parser.parse_args()
-    binary = build(args.stub_source, [SOURCE / "setup.c"])
+    binary, offset = build_setup_patch(args.reference.read_bytes())
     with args.output.open("xb") as output:
         output.write(binary)
-    print(f"SETUP sha256={sha256(binary).hexdigest()} size={len(binary)}")
-
+    print(f"SETUP sha256={sha256(binary).hexdigest()} patch={offset:#x}+{len(SETUP_ORIGINAL_WRITE):#x}")
 
 if __name__ == "__main__":
     main()
