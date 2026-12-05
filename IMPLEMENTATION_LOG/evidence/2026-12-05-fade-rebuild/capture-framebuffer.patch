@@ -1,0 +1,95 @@
+--- a/runner/protected_mode.cpp
++++ b/runner/protected_mode.cpp
+@@ -9,6 +9,7 @@
+ #include <algorithm>
+ #include <cstdlib>
+ #include <exception>
++#include <filesystem>
+ #include <fstream>
+ #include <iomanip>
+ #include <iostream>
+@@ -813,6 +814,68 @@
+     }
+ }
+
++void capture_frame(const char* name, const RgbFrame& rgb)
++{
++    const auto* path = std::getenv("WRF_CAPTURE_DIRECTORY");
++    if (!path) {
++        return;
++    }
++    std::ofstream output(std::filesystem::path(path) / name, std::ios::binary);
++    output << "P6\n320 200\n255\n";
++    output.write(reinterpret_cast<const char*>(rgb.data()), rgb.size());
++    if (!output) {
++        throw std::runtime_error("cannot save framebuffer");
++    }
++}
++
++void capture_logo(Context& ctx)
++{
++    if (!std::getenv("WRF_CAPTURE_DIRECTORY") || ctx.video.mode != 0x13) {
++        return;
++    }
++
++    const auto& scene = *ctx.fade_scene;
++    constexpr std::array<std::size_t, 2> offsets{0, 0x4544};
++    constexpr std::array<const char*, 2> names{
++        "world-rally-fade-microprose.ppm", "world-rally-fade-team17.ppm"};
++    static std::array<unsigned, 2> brightest{};
++    const auto* vga = ctx.machine.memory.data() + address(conventional_end_segment, 0);
++    for (std::size_t image = 0; image < offsets.size(); ++image) {
++        if (brightest[image] == 255) {
++            continue;
++        }
++        const auto record = logo_record(scene, offsets[image]);
++        if (!record) {
++            continue;
++        }
++        const auto* pixels = scene.logo_file.data() + record->pixels;
++        const auto y = (200 - record->height) / 2;
++        const auto* row = vga + y * record->width;
++        if (!std::equal(pixels, pixels + record->size(), row)) {
++            continue;
++        }
++
++        const auto* palette = scene.logo_file.data() + offsets[image] + 4;
++        const auto intensity = [palette](auto index) {
++            const auto* color = palette + index * 3;
++            return *std::max_element(color, color + 3);
++        };
++        const auto* sample = std::max_element(pixels, pixels + record->size(),
++            [&intensity](auto left, auto right) { return intensity(left) < intensity(right); });
++        const auto* color = ctx.video.palette.data() + (*sample & ctx.video.pixel_mask) * 3;
++        const unsigned dac = *std::max_element(color, color + 3);
++        const unsigned level = (dac << 2) | (dac >> 4);
++        if (level <= brightest[image] || level * 10 < intensity(*sample) * 7u) {
++            continue;
++        }
++        brightest[image] = level;
++        capture_frame(names[image], vga_rgb(ctx.machine, ctx.video));
++        std::cout << "frame_capture=record=" << std::hex << offsets[image] << std::dec
++                  << " row=" << y << " retrace=" << scene.retrace_cycles
++                  << " sample=" << level << " reference=" << unsigned(intensity(*sample)) << '\n';
++    }
++}
++
+ bool observe_start_frame(Context& ctx)
+ {
+     constexpr unsigned width = 320;
+@@ -842,6 +905,7 @@
+         ctx.frontend->scene_ready("menu");
+         if (ctx.frontend->tracing()) {
+             const auto rgb = vga_rgb(ctx.machine, ctx.video);
++            capture_frame("world-rally-fade-start.ppm", rgb);
+             std::cout << std::hex << "start_rgb=background=" << byte_hash(rgb.data(), background_size * 3)
+                       << " frame=" << byte_hash(rgb.data(), rgb.size()) << std::endl;
+         }
+@@ -908,6 +972,7 @@
+         return;
+     }
+     ++scene.retrace_cycles;
++    capture_logo(ctx);
+     if (scene.checkpoint == FadeCheckpoint::logo_read || scene.frames_complete()) {
+         return;
+     }

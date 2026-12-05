@@ -1,0 +1,14 @@
+exec_path=C:\WorldRal\setup\setup.exe
+exec_path=C:\WorldRal\logo\fade.exe
+logo_frame=record=0 vga_offset=5b40 palette=f59c39c5 pixels=81a10650 width=320 height=53
+logo_frame=record=0 vga_offset=5b40 palette=6ac48e0d pixels=81a10650 width=320 height=53
+logo_frame=record=4544 vga_offset=2580 palette=f59c39c5 pixels=d595c92a width=320 height=140
+logo_frame=record=4544 vga_offset=2580 palette=3e8384c9 pixels=d595c92a width=320 height=140
+fade_exit_at=1283:15 ah=4c al=0
+fade_retrace_cycles=400
+parent_fade_status=ah=0 al=0 cf=0
+exec_path=C:\WorldRal\logo\split.exe
+exec_path=C:\WorldRal\bigi\bigi.exe
+exec_path=C:\WorldRal\start\start.exe
+start_rgb=background=f3bdef86 frame=9f7e9fa9
+start_checkpoint=idle object_offset=231e1

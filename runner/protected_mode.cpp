@@ -1950,21 +1950,25 @@ std::optional<unsigned> run_fade(RealMode& machine, Dos& dos, VideoBios& video,
     auto* emu = owner.get();
     const auto& x = emu->x86;
     if (checkpoint == FadeCheckpoint::first_instruction) {
-        // This checkpoint compares the supported FADE image against the old stub's output.
-        constexpr std::size_t image_size = 0x154f6;
-        const auto load = x.R_DS + psp_paragraphs;
-        const auto base = address(load, 0);
-        const auto opcode = x86emu_read_byte(emu, x.R_CS_BASE + x.R_IP);
-        if ((x.R_CR0 & 1) || x.R_CS != load || x.R_IP != 0x0cc8 || opcode != 0xe9) {
+        const auto base = address(x.R_DS + psp_paragraphs, 0);
+        const auto entry = address(x.R_CS, x.R_IP);
+        const auto cs = x.R_CS;
+        const auto image_end = base + dos.last_exec.image_size;
+        if ((x.R_CR0 & 1) || entry < base || entry + 3 > image_end || x86emu_read_byte(emu, entry) != 0xe9) {
             throw std::runtime_error("unexpected uncompressed FADE entry instruction");
         }
-        std::cout << std::hex << "fade_entry_image=" << byte_hash(machine.memory.data() + base, image_size)
-                  << " bytes=" << image_size << " first_relocated_word="
-                  << x86emu_read_word(emu, base + 0x30) << '\n';
+        const auto target = static_cast<std::uint16_t>(x.R_IP + 3 + x86emu_read_word(emu, entry + 1));
+        std::cout << std::hex << "fade_entry_image=" << byte_hash(machine.memory.data() + base, dos.last_exec.image_size)
+                  << " bytes=" << dos.last_exec.image_size;
+        if (dos.last_exec.first_relocation) {
+            std::cout << " first_relocated_word=" << x86emu_read_word(emu, base + *dos.last_exec.first_relocation);
+        }
+        std::cout << '\n';
         emu->max_instr = x.R_TSC + 1;
         const auto stopped = x86emu_run(emu, X86EMU_RUN_MAX_INSTR);
         check_fault(ctx);
-        if (!(stopped & X86EMU_RUN_MAX_INSTR) || (x.R_CR0 & 1) || x.R_CS != load || x.R_IP != 0x0d6f) {
+        if (!(stopped & X86EMU_RUN_MAX_INSTR) || (x.R_CR0 & 1) || x.R_CS != cs ||
+            x.R_IP != target || address(cs, target) < base || address(cs, target) >= image_end) {
             throw std::runtime_error("FADE did not execute its entry JMP in real mode");
         }
         std::cout << "fade_entry_next=" << x.R_CS << ':' << x.R_IP << " pe=0" << '\n';

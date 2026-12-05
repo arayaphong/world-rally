@@ -1,6 +1,6 @@
 #pragma once
 
-#include "real_mode.h"
+#include "mz.h"
 
 #include <filesystem>
 #include <fstream>
@@ -39,6 +39,7 @@ public:
     const std::optional<SuspendedProgram>& suspended_parent() const { return parent; }
     void resume_parent(RealMode& machine, unsigned child_exit);
     FileRead last_read{};
+    LoadedMz last_exec{};
     std::optional<FileEvent> last_file_event;
 
 private:

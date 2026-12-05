@@ -4,9 +4,9 @@
 #include <fstream>
 #include <stdexcept>
 
-std::uint16_t load_mz(RealMode& machine, const std::filesystem::path& path,
-                      std::uint16_t psp_segment, std::uint16_t memory_end,
-                      std::uint16_t parent_psp)
+LoadedMz load_mz(RealMode& machine, const std::filesystem::path& path,
+                 std::uint16_t psp_segment, std::uint16_t memory_end,
+                 std::uint16_t parent_psp)
 {
     std::ifstream file(path, std::ios::binary);
     if (!file) {
@@ -58,6 +58,7 @@ std::uint16_t load_mz(RealMode& machine, const std::filesystem::path& path,
 
     const auto load_segment = static_cast<std::uint16_t>(psp_segment + psp_paragraphs);
     const auto relocation_count = field(0x06);
+    std::optional<std::size_t> first_relocation;
     if (relocation_count) {
         const std::size_t table_at = field(0x18);
         if (table_at < header.size() || table_at + relocation_count * 4u > header_size) {
@@ -72,6 +73,9 @@ std::uint16_t load_mz(RealMode& machine, const std::filesystem::path& path,
             const auto offset = address(word(entry[2], entry[3]), word(entry[0], entry[1]));
             if (offset + 2 > image.size()) {
                 throw std::runtime_error("MZ relocation target is outside the image");
+            }
+            if (index == 0) {
+                first_relocation = offset;
             }
             const auto segment = static_cast<std::uint16_t>(word(image[offset], image[offset + 1]) + load_segment);
             image[offset] = static_cast<std::uint8_t>(segment);
@@ -91,5 +95,5 @@ std::uint16_t load_mz(RealMode& machine, const std::filesystem::path& path,
     machine.write(RealMode::ds, 0x02, psp_segment + paragraphs, 2);
     machine.write(RealMode::ds, 0x16, parent_psp, 2);
     machine.write(RealMode::ds, 0x81, '\r');
-    return static_cast<std::uint16_t>(paragraphs);
+    return {static_cast<std::uint16_t>(paragraphs), image_size, first_relocation};
 }

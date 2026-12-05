@@ -479,9 +479,9 @@ int main(int argc, char** argv)
     try {
         const auto* path = argv[argc - 1];
         RealMode machine;
-        const auto paragraphs = load_mz(machine, path, psp_segment, conventional_end_segment, 0);
+        const auto executable = load_mz(machine, path, psp_segment, conventional_end_segment, 0);
         if (startup) {
-            Dos dos(std::filesystem::absolute(path).lexically_normal().parent_path(), psp_segment, paragraphs);
+            Dos dos(std::filesystem::absolute(path).lexically_normal().parent_path(), psp_segment, executable.paragraphs);
             auto checkpoint = StartupCheckpoint::child_entry;
             if (step == "1.2") {
                 checkpoint = StartupCheckpoint::roots;

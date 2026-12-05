@@ -1,0 +1,32 @@
+logo_open=handle=5 path=WorldRal/LOGO/LOGO.DAT
+logo_seek=offset=0
+logo_read=offset=0 bytes=4400 buffer=17a10 hash=504e0268
+logo_read=offset=4400 bytes=200 buffer=37752 hash=825e1567
+logo_seek=offset=4600
+logo_seek=offset=4544
+logo_close=handle=5
+logo_frame=record=0 vga_offset=5b40 palette=f59c39c5 pixels=81a10650 width=320 height=53
+logo_rgb=record=0 pixels=81a10650 rgb=b73f3cc5
+logo_frame=record=0 vga_offset=5b40 palette=6ac48e0d pixels=81a10650 width=320 height=53
+logo_rgb=record=0 pixels=81a10650 rgb=390fd2e1
+frame_capture=record=0 row=73 retrace=101 sample=255 reference=255
+logo_open=handle=5 path=WorldRal/LOGO/LOGO.DAT
+logo_seek=offset=0
+logo_seek=offset=4544
+logo_read=offset=4544 bytes=b200 buffer=17a10 hash=21584a57
+logo_read=offset=f744 bytes=4 buffer=37752 hash=4b95f515
+logo_seek=offset=f748
+logo_seek=offset=f748
+logo_close=handle=5
+logo_frame=record=4544 vga_offset=2580 palette=f59c39c5 pixels=d595c92a width=320 height=140
+logo_rgb=record=4544 pixels=d595c92a rgb=69a841c5
+logo_frame=record=4544 vga_offset=2580 palette=3e8384c9 pixels=d595c92a width=320 height=140
+logo_rgb=record=4544 pixels=d595c92a rgb=c3016dfd
+frame_capture=record=4544 row=30 retrace=301 sample=255 reference=255
+fade_exit_at=1283:f3e ah=4c al=0
+fade_retrace_cycles=400
+rally_video_after_fade=13
+parent_fade_status=ah=0 al=0 cf=0
+exec_path=C:\WorldRal\logo\split.exe
+start_rgb=background=f3bdef86 frame=9f7e9fa9
+start_checkpoint=idle object_offset=231e1

@@ -1,5 +1,4 @@
 #include "dos.h"
-#include "mz.h"
 
 #include <algorithm>
 #include <iostream>
@@ -475,8 +474,7 @@ void Dos::execute(RealMode& machine)
     }
     const SuspendedProgram saved{machine.cpu, program_segment, program_paragraphs,
                                  memory_end, dta_segment, dta_offset};
-    const auto paragraphs = load_mz(machine, *path, child_psp, environment_segment,
-                                    program_segment);
+    last_exec = load_mz(machine, *path, child_psp, environment_segment, program_segment);
     const auto environment = machine.memory.begin() + address(environment_segment, 0);
     std::fill_n(environment, environment_paragraphs * paragraph_size, 0);
     environment[2] = 1;
@@ -484,7 +482,7 @@ void Dos::execute(RealMode& machine)
     machine.write(RealMode::ds, 0x2c, environment_segment, 2);
     parent = saved;
     program_segment = static_cast<std::uint16_t>(child_psp);
-    program_paragraphs = paragraphs;
+    program_paragraphs = last_exec.paragraphs;
     memory_end = static_cast<std::uint16_t>(environment_segment);
     dta_segment = program_segment;
     dta_offset = 0x80;

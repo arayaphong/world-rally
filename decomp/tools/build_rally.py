@@ -23,9 +23,10 @@ CC_FLAGS = (
 )
 
 
-def compile_image(work, sources):
+def compile_image(work, sources, *, assembly=SOURCE / "rally_runtime.S",
+                  linker=SOURCE / "rally_runtime.ld"):
     runtime = work / "runtime.o"
-    subprocess.run(["as", "--32", "-o", runtime, SOURCE / "rally_runtime.S"], check=True)
+    subprocess.run(["as", "--32", "-o", runtime, assembly], check=True)
     objects = [runtime]
     for index, path in enumerate(sources):
         result = work / f"rally-{index}.o"
@@ -33,7 +34,7 @@ def compile_image(work, sources):
         objects.append(result)
     linked = work / "rally.elf"
     subprocess.run(["ld", "-m", "elf_i386", "--build-id=none", "--no-warn-rwx-segments",
-                    "-T", SOURCE / "rally_runtime.ld", "-o", linked, *objects], check=True)
+                    "-T", linker, "-o", linked, *objects], check=True)
     flat = work / "rally.bin"
     subprocess.run(["objcopy", "-O", "binary", linked, flat], check=True)
     symbols = {}
@@ -49,14 +50,17 @@ def encode_mz(image, symbols):
         raise ValueError("invalid RALLY entry or runner checkpoint directory")
     if symbols["rally_entry"] != 0 or symbols["__bss_end"] < len(image):
         raise ValueError("unexpected image or entry layout")
-    stack = symbols["__stack_top"]
+    return encode_single_segment_mz(image, symbols["__stack_top"])
+
+
+def encode_single_segment_mz(image, stack):
     min_extra = (stack + 15) // 16 - (len(image) + 15) // 16
     # The image uses one segment and every code/data reference is a linked offset.
     header_size = 32
     size = len(image) + header_size
     header = struct.pack("<14H", 0x5a4d, size % 512, (size + 511) // 512, 0,
                          header_size // 16, min_extra, 0xffff, 0, stack,
-                         0, symbols["rally_entry"], 0, 0x1c, 0)
+                         0, 0, 0, 0x1c, 0)
     return header.ljust(header_size, b"\0") + image
 
 
