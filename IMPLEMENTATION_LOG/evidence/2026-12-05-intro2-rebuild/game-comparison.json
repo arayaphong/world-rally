@@ -1,0 +1,147 @@
+{
+  "candidate": {
+    "exe_sha256": "24956f6d19ef591909ae9c71a6d7a541d798fa642e1206832f77b619735b69e6",
+    "state_hex": "010000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000050000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000070000000000000000000000000000000000000000000000000000000300000000000000000000000000000000000000616161feffffffffffffff00000000feffffff7856341200000000",
+    "frames": [
+      {
+        "checkpoint": "rookie",
+        "file": "vga-0.ppm",
+        "rgb_sha256": "e1070634787bfa0883e9f2d4f45bf6b5679e6ff53941a657c41903a71a1c4124",
+        "evidence_png": "candidate-rookie.png"
+      },
+      {
+        "checkpoint": "default-driver",
+        "file": "vga-1.ppm",
+        "rgb_sha256": "2b3fb50d87a692f43a808e0c5e8f501c1934c5e7f6d368f82661affe013f1916",
+        "evidence_png": "candidate-default-driver.png"
+      },
+      {
+        "checkpoint": "initials-first",
+        "file": "vga-2.ppm",
+        "rgb_sha256": "8df69b8e92aa52f6ddae7ba6d52c819d67a0ef5bd9ed3c896be026d49783d28a"
+      },
+      {
+        "checkpoint": "initials-second",
+        "file": "vga-3.ppm",
+        "rgb_sha256": "2028058cfbd7e8547cf0e1207851f388435bc859ace235244c7196f82d18c8f1"
+      },
+      {
+        "checkpoint": "initials-third",
+        "file": "vga-4.ppm",
+        "rgb_sha256": "b924513a23f1405fa86956130c6b96370729f0cf22697219f28e39528a7ef946"
+      },
+      {
+        "checkpoint": "initials-confirmed",
+        "file": "vga-5.ppm",
+        "rgb_sha256": "81a057db499cfa923bcaabaa9897147cb49ad05494e594cf9d7da00a92161e2f",
+        "evidence_png": "candidate-initials-confirmed.png"
+      }
+    ],
+    "drivers": [
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        3,
+        0
+      ],
+      [
+        4,
+        0
+      ],
+      [
+        5,
+        0
+      ],
+      [
+        6,
+        0
+      ],
+      [
+        7,
+        0
+      ],
+      [
+        0,
+        3
+      ]
+    ],
+    "boink_rgb": [
+      "58a52ec7",
+      "4ab28ee9"
+    ],
+    "track12_pcm_sha256": "d3ec1539c11908ff86ed966578ddf40e1184556480469ee98952b554abc38a2d",
+    "trophy_pixels": 8100,
+    "driver_pixels": 2527
+  },
+  "reference": {
+    "exe_sha256": "e69f7423bbf3c7fd56b0b49f57318ec12c67985db303c466792afd34cd9e518c",
+    "state_hex": "010000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000050000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000070000000000000000000000000000000000000000000000000000000300000000000000000000000000000000000000616161feffffffffffffff00000000feffffff7856341200000000",
+    "frames": [
+      {
+        "checkpoint": "cup",
+        "file": "vga-0.ppm",
+        "rgb_sha256": "a2c1380dd0a8efed5946e0bce9f576e9beea12fb4e913698e1573dcf16920919"
+      },
+      {
+        "checkpoint": "driver",
+        "file": "vga-1.ppm",
+        "rgb_sha256": "44a5611dc82b99132ed52d131a8e46305b4af75f345c67eae6d9c18126fca826"
+      },
+      {
+        "checkpoint": "name",
+        "file": "vga-2.ppm",
+        "rgb_sha256": "8d2c11b9967cef4a32bad90dd9313918ca91e8b2d44b88d988da79683a21e818"
+      },
+      {
+        "checkpoint": "initials-confirmed",
+        "file": "vga-3.ppm",
+        "rgb_sha256": "e7c867dda0dbe6d3c55ea9998dbeadb5f1911d0e735c16439f7aee1a77e4fd9b",
+        "evidence_png": "reference-initials-confirmed.png"
+      }
+    ],
+    "drivers": [
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        3,
+        0
+      ],
+      [
+        4,
+        0
+      ],
+      [
+        5,
+        0
+      ],
+      [
+        6,
+        0
+      ],
+      [
+        7,
+        0
+      ],
+      [
+        0,
+        3
+      ]
+    ],
+    "boink_rgb": [
+      "58a52ec7",
+      "4ab28ee9"
+    ]
+  }
+}

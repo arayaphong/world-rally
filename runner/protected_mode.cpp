@@ -212,6 +212,10 @@ struct ProtectedScene {
     std::string_view displayed_page{};
     std::optional<std::uint32_t> first_frame = std::nullopt;
     unsigned name_ready_slot = 0;
+    bool rebuilt_intro2 = false;
+    bool blit_complete = false;
+    const char* capture_prefix = nullptr;
+    unsigned captures = 0;
 };
 
 struct RoadScene {
@@ -608,7 +612,7 @@ void observe_hiscore_read(Context& ctx, const Dos::FileEvent& event)
 void observe_prerace_read(Context& ctx, const Dos::FileEvent& event)
 {
     const auto path = dos_path_key(event.path.generic_string());
-    if (event.operation != Dos::FileOperation::read ||
+    if (event.operation != Dos::FileOperation::read || event.bytes == 0 ||
         (path.rfind("WRF/GO/", 0) != 0 && path != "WRF/MUSIC/TRACK12.WAV" && path != "WRF/MUSIC/TRACK15.WAV")) {
         return;
     }
@@ -817,6 +821,16 @@ void observe_hiscore_progress(Context& ctx, const x86emu_regs_t& x)
     }
 }
 
+void capture_intro2_frame(ProtectedScene& scene, const RgbFrame& rgb)
+{
+    if (scene.capture_prefix) {
+        const auto path = std::string(scene.capture_prefix) + '-' + std::to_string(scene.captures) + ".ppm";
+        write_rgb_capture(path.c_str(), {rgb.begin(), rgb.end()});
+        std::cout << std::dec << "intro2_capture=frame=" << scene.captures++
+                  << std::hex << " rgb=" << byte_hash(rgb.data(), rgb.size()) << std::endl;
+    }
+}
+
 void observe_prerace_progress(x86emu_t* emu, Context& ctx)
 {
     auto& scene = *ctx.scene;
@@ -826,12 +840,30 @@ void observe_prerace_progress(x86emu_t* emu, Context& ctx)
     }
     const auto offset = x.R_CS_BASE + x.R_EIP - scene.object_base;
     const bool intro2 = scene.program == SceneProgram::intro2;
+    if (scene.rebuilt_intro2) {
+        if (!std::exchange(scene.blit_complete, false) || ctx.video.mode != 0x13) {
+            return;
+        }
+        if (scene.capture_prefix) {
+            capture_intro2_frame(scene, vga_rgb(ctx.machine, ctx.video));
+        }
+        if (!scene.displayed) {
+            scene.displayed = true;
+            if (ctx.frontend) {
+                ctx.frontend->scene_ready(scene.name);
+            }
+        }
+        return;
+    }
     if (intro2 && ctx.frontend && ctx.frontend->tracing()) {
         if (offset == 0x2d7a6 || offset == 0x2c470) {
             std::cout << "intro2_confirm=" << (offset == 0x2d7a6 ? "cup" : "driver") << std::endl;
         } else if (offset == 0x2cb7b) {
-            std::cout << std::dec << "intro2_name_chars="
-                      << x86emu_read_dword(emu, scene.object_base + 0x2cc67) << std::endl;
+            const auto count = x86emu_read_dword(emu, scene.object_base + 0x2cc67);
+            if (count == 3 && scene.capture_prefix) {
+                capture_intro2_frame(scene, vga_rgb(ctx.machine, ctx.video));
+            }
+            std::cout << std::dec << "intro2_name_chars=" << count << std::endl;
         } else if (offset == 0x2cb33) {
             const auto count = x86emu_read_dword(emu, scene.object_base + 0x2cc67);
             if (count != scene.name_ready_slot) {
@@ -869,6 +901,9 @@ void observe_prerace_progress(x86emu_t* emu, Context& ctx)
     }
     std::cout << "width=320 height=200 blit_return=" << std::hex << blit_return
               << " rgb=" << digest << std::endl;
+    if (intro2) {
+        capture_intro2_frame(scene, rgb);
+    }
     if (ctx.frontend) {
         if (intro2) {
             ctx.frontend->scene_ready(page);
@@ -1475,10 +1510,15 @@ unsigned handle_memory_io(x86emu_t* emu, std::uint32_t port, std::uint32_t* valu
     if (ctx.bigi && operation == X86EMU_MEMIO_W && port >= 0xa0000 && port < 0xafa00) {
         ctx.bigi->vga_written = true;
     }
-    if (ctx.start && !ctx.start->reference_layout && operation == X86EMU_MEMIO_W &&
+    if (operation == X86EMU_MEMIO_W &&
         port == address(conventional_end_segment, screen_width * screen_height - 4) &&
         (type & 0xff) == X86EMU_MEMIO_32) {
-        ctx.start->blit_complete = true;
+        if (ctx.start && !ctx.start->reference_layout) {
+            ctx.start->blit_complete = true;
+        }
+        if (ctx.scene && ctx.scene->rebuilt_intro2) {
+            ctx.scene->blit_complete = true;
+        }
     }
     if (auto& le = ctx.le; le && le->page_buffer && (emu->x86.R_CR0 & 1)) {
         const auto instruction = emu->x86.R_CS_BASE + emu->x86.saved_eip;
@@ -1884,7 +1924,7 @@ std::optional<unsigned> run_bigi(RealMode& machine, Dos& dos, VideoBios& video, 
         }
         if (ctx.exit_status && !stop_at_music) {
             audio.finish(x.R_TSC, machine);
-            audio.print_trace(std::cout);
+            audio.print_trace(std::cout, "bigi");
             if (*ctx.exit_status == 0 && (!scene.displayed || !scene.wav_bytes || !audio.has_played())) {
                 throw std::runtime_error("BIGI exited before the frame and WAV transfer were verified");
             }
@@ -1975,6 +2015,10 @@ unsigned run_scene(RealMode& machine, Dos& dos, VideoBios& video, SceneProgram p
     const auto& x = emu->x86;
     scene.code_segment = x.R_CS;
     scene.object_base = *ctx.le->object_base;
+    if (program == SceneProgram::intro2) {
+        scene.rebuilt_intro2 = ctx.le->entry_offset == 0;
+        scene.capture_prefix = std::getenv("WRF_INTRO2_FRAME_PREFIX");
+    }
     ctx.le.reset();
     x86emu_set_code_handler(emu, check_protected_progress);
     emu->max_instr = x.R_TSC + 120'000'000;
@@ -1983,6 +2027,18 @@ unsigned run_scene(RealMode& machine, Dos& dos, VideoBios& video, SceneProgram p
         stop = run_guest(emu, ctx);
         check_fault(ctx);
         if (ctx.exit_status) {
+            if (scene.rebuilt_intro2) {
+                if (const auto* path = std::getenv("WRF_INTRO2_PCM")) {
+                    auto& audio = *ctx.audio;
+                    audio.finish(device_tick(ctx, x.R_TSC), machine);
+                    std::ofstream output;
+                    output.exceptions(std::ios::failbit | std::ios::badbit);
+                    output.open(path, std::ios::binary);
+                    audio.write_dma_prefix(output);
+                    output.close();
+                    audio.print_trace(std::cout, scene.name);
+                }
+            }
             if (frontend) {
                 frontend->pause_input();
             }
