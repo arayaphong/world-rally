@@ -13,7 +13,8 @@
 class SoundBlaster {
 public:
     void enable_capture() { capture_enabled = true; }
-    void enable_output() { enable_capture(); output_enabled = true; }
+    void enable_irq() { irq_enabled = true; }
+    void enable_output() { enable_capture(); enable_irq(); }
     const auto& output() const { return pcm; }
     void clear_output() { pcm.clear(); }
     unsigned sample_rate() const { return rate; }
@@ -65,13 +66,13 @@ public:
         return stopped && sampled == sample.size();
     }
 
-    void print_trace(std::ostream& output) const
+    void print_trace(std::ostream& output, const char* scene = "bigi") const
     {
         std::uint32_t hash = 2166136261u;
         for (std::size_t i = 0; i < sampled; ++i) {
             hash = (hash ^ sample[i]) * 16777619u;
         }
-        output << std::hex << "bigi_dma=channel=1 address=" << started_address
+        output << std::hex << scene << "_dma=channel=1 address=" << started_address
                << std::dec << " ring=" << started_size << " rate=" << rate
                << " transferred=" << transferred << " speaker_bytes=" << speaker_bytes
                << " count_reads=" << count_reads
@@ -118,7 +119,7 @@ private:
     std::size_t sampled = 0;
     static constexpr std::uint64_t pit_clock = 1'193'182;
     static constexpr auto no_deadline = std::numeric_limits<std::uint64_t>::max();
-    bool output_enabled = false;
+    bool irq_enabled = false;
     bool capture_enabled = false;
     bool irq_latched = false;
     unsigned blocks = 0;
@@ -130,7 +131,7 @@ private:
     void update_block_tick(std::uint64_t now)
     {
         block_tick = no_deadline;
-        if (output_enabled && active && !masked) {
+        if (irq_enabled && active && !masked) {
             const auto left = unsigned(block_count) + 1 - block_cursor;
             block_tick = now + (left * pit_clock - remainder + rate - 1) / rate;
         }
@@ -165,7 +166,7 @@ private:
             }
             cursor = cursor == count ? 0 : cursor + 1;
         }
-        if (output_enabled) {
+        if (irq_enabled) {
             const auto size = unsigned(block_count) + 1;
             const auto completed = (block_cursor + bytes) / size;
             block_cursor = (block_cursor + bytes) % size;

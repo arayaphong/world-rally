@@ -9,7 +9,6 @@ import os
 from pathlib import Path
 import re
 from shutil import copyfile
-import struct
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
@@ -18,8 +17,10 @@ from time import monotonic, sleep
 
 sys.dont_write_bytecode = True
 from check_fade_game import SETUP_CFG, prepare_game
-from build_bigi import BIGI, C_COPY, ORIGINAL_COPY, build
-from check_split_game import RGB_HEADER, RUNNER, frame_pixels
+from build_bigi import BIGI, build
+from patch_scene_copy import C_COPY, ORIGINAL_COPY
+from check_split_game import RUNNER, frame_pixels
+from scene_capture import full_timing
 from runner_x11 import RunnerWindow
 from verify_runner import (
     byte_hash, check_bigi_output, check_event_order, check_image_reads, check_opening_paths,
@@ -37,8 +38,6 @@ SAMPLE_SIZE = 1_024
 FRAME = r"bigi_frame=width=320 height=200 pixels=([0-9a-f]+) palette=([0-9a-f]+)"
 CAPTURE = r"bigi_capture=width=320 height=200 pixels=([0-9a-f]+) palette=([0-9a-f]+) rgb=([0-9a-f]+)"
 MENU = r"start_rgb=background=([0-9a-f]+) frame=([0-9a-f]+)"
-VIDEO_HEADER = struct.Struct("<QQQ")
-VIDEO_PLANE_SIZE = 320 * 200 + 768
 
 
 def assets_read(trace, game):
@@ -133,45 +132,6 @@ def check_bigi(trace, game, frame_path, pcm_path, require_captures, playback):
     }
 
 
-def full_timing(trace, video, audio):
-    end = re.search(r"^bigi_video_end=tick=(\d+) samples=(\d+)$", trace, re.MULTILINE)
-    if end is None:
-        raise ValueError("missing BIGI video clock and full PCM end marker")
-    end_tick, samples = map(int, end.groups())
-    pcm = audio.read_bytes()
-    if len(pcm) != samples or samples < RATE * 10:
-        raise ValueError("BIGI did not capture a full natural PCM stream")
-
-    frames = []
-    digest = sha256()
-    with video.open("rb") as capture:
-        while header := capture.read(VIDEO_HEADER.size):
-            tick, audio_position, mask = VIDEO_HEADER.unpack(header)
-            plane = capture.read(VIDEO_PLANE_SIZE)
-            if (len(plane) != VIDEO_PLANE_SIZE or tick > end_tick or audio_position > samples or mask > 255
-                    or (frames and (tick <= frames[-1][0] or audio_position < frames[-1][1]))):
-                raise ValueError(f"invalid frame data or clock at {tick} in {video}")
-            frames.append((tick, audio_position, mask, sha256(plane).hexdigest()))
-            digest.update(header)
-            digest.update(plane)
-    if len(frames) < 30:
-        raise ValueError("expected changing VGA frames throughout BIGI")
-    pixels = plane[:320 * 200]
-    palette = bytes((channel << 2) | (channel >> 4) for channel in plane[320 * 200:])
-    colors = [palette[index:index + 3] for index in range(0, len(palette), 3)]
-    rgb = b"".join(colors[pixel & mask] for pixel in pixels)
-    video.with_name("bigi-final.ppm").write_bytes(RGB_HEADER + rgb)
-    edges = video.with_suffix(".csv")
-    with edges.open("w") as timeline:
-        timeline.write("guest_tick,speaker_sample,pixel_mask,vga_sha256\n")
-        for tick, audio_position, mask, frame_hash in frames:
-            timeline.write(f"{tick},{audio_position},{mask},{frame_hash}\n")
-    return {"frames": len(frames), "first_tick": frames[0][0], "last_tick": frames[-1][0],
-            "end_tick": end_tick, "video_sha256": digest.hexdigest(),
-            "last_frame_rgb_sha256": sha256(rgb).hexdigest(),
-            "pcm_samples": samples, "pcm_sha256": sha256(pcm).hexdigest()}
-
-
 def run_playback(game, trace, environment):
     alsa = trace.with_name("alsa-null.conf")
     alsa.write_text("pcm.!default { type null }\n")
@@ -232,7 +192,8 @@ def run_variant(game, output, setup_config, require_captures, play_animation, pl
         state = bytes.fromhex(report["start_state_hex"])
         if state[0xcb:0xcf] != b"\0" * 4:
             raise ValueError(f"{trace}: BIGI did not take the natural completion branch")
-        report["full_timing"] = full_timing(log, video, full_pcm)
+        report["full_timing"] = full_timing(log, video, full_pcm, scene="bigi",
+                                            minimum_samples=RATE * 10, minimum_frames=30)
         report["c_copy_events"] = re.findall(r"^bigi_copy_c=(in|out)$", log, re.MULTILINE)
     if playback:
         audio = full_pcm.read_bytes()

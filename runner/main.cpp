@@ -284,7 +284,7 @@ int run_startup(RealMode& machine, Dos& dos, StartupCheckpoint checkpoint, Front
                     return 1;
                 }
                 print_child_entry(machine, *parent);
-                const auto status = run_scene(machine, dos, video, program, frontend);
+                const auto status = run_scene(machine, dos, video, program, frontend, play);
                 std::cout << name << "_state_vga=" << hex_bytes(
                     machine, address(conventional_end_segment, vga_state_offset), state_size) << '\n';
                 dos.resume_parent(machine, status);

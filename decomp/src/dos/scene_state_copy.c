@@ -1,4 +1,4 @@
-/* The original BIGI wrapper supplies flat DOS selectors and saves ESI, EDI and ECX. */
+/* The original scene wrapper supplies flat DOS selectors and saves ESI, EDI and ECX. */
 #include <stdint.h>
 
 enum {
@@ -11,7 +11,7 @@ enum {
 register const uint8_t *source __asm__("esi");
 register uint8_t *destination __asm__("edi");
 
-void bigi_copy_state(void)
+void copy_scene_state(void)
 {
     unsigned count = SHARED_BYTES;
     /* Preserve the original instruction count and arithmetic flags at the copy. */

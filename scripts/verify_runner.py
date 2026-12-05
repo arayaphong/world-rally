@@ -1114,7 +1114,7 @@ def record_default_audio(raw):
 
 def verify_x11(runner, game_root, step, *, pcm=None, silent=False, frame=None, monitor=None,
                installed_command=None, inspect_process=None, opening_frames=None,
-               menu_frame=None, road_ready_frame=None):
+               menu_frame=None, road_ready_frame=None, extra_env=None):
     from queue import Empty, Queue
     from threading import Thread
     from time import monotonic, sleep
@@ -1158,7 +1158,9 @@ def verify_x11(runner, game_root, step, *, pcm=None, silent=False, frame=None, m
                 size = os.fstat(track.fileno()).st_size
                 track.truncate(44)
                 track.truncate(size)
-        environment = {**os.environ, "WRF_ROAD_PCM": str(pcm)} if pcm is not None else None
+        environment = {**os.environ, **(extra_env or {})}
+        if pcm is not None:
+            environment["WRF_ROAD_PCM"] = str(pcm)
         with subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                               text=True, env=environment) as process, ExitStack() as contexts:
             lines = []

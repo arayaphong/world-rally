@@ -182,6 +182,13 @@ struct SplitScene {
     std::uint32_t palette_hash = 0;
 };
 
+struct VgaTimeline {
+    std::ofstream output;
+    std::uint64_t next_tick = 0;
+    std::vector<std::uint8_t> last_video;
+    unsigned last_pixel_mask = 0;
+};
+
 struct BigiScene {
     bool stop_at_music = false;
     bool music_requested = false;
@@ -201,10 +208,7 @@ struct BigiScene {
     std::uint16_t code_segment = 0;
     std::uint32_t object_base = 0;
     bool neutral_keyboard = false;
-    std::ofstream timeline;
-    std::uint64_t next_timeline_tick = 0;
-    std::vector<std::uint8_t> last_video;
-    unsigned last_pixel_mask = 0;
+    VgaTimeline timeline{};
 };
 
 struct StartScene {
@@ -238,6 +242,7 @@ struct ProtectedScene {
     unsigned name_ready_slot = 0;
     const char* capture_prefix = nullptr;
     unsigned captures = 0;
+    VgaTimeline timeline{};
 };
 
 struct RoadScene {
@@ -256,17 +261,22 @@ struct RoadScene {
     bool long_drive_seen = false;
     bool up_break_seen = false;
     unsigned mixers = 0;
-    unsigned sound_interrupts = 0;
     std::uint64_t ready_samples = 0;
     std::uint64_t ready_tick = 0;
-    std::optional<std::uint64_t> sound_enter_tick = std::nullopt;
-    std::uint64_t sound_work_ticks = 0;
 
     bool checks_audio() const
     {
         return checkpoint == RoadCheckpoint::audio_capture || checkpoint == RoadCheckpoint::audio_playback ||
                checkpoint == RoadCheckpoint::acceptance;
     }
+};
+
+struct SoundClock {
+    std::uint16_t code_segment;
+    std::uint32_t irq_return_address;
+    std::optional<std::uint64_t> enter_tick = std::nullopt;
+    std::uint64_t work_ticks = 0;
+    unsigned interrupts = 0;
 };
 
 constexpr std::uint32_t road_car_table = 0x4f698;
@@ -300,6 +310,7 @@ struct Context {
     std::optional<ProtectedScene> scene = std::nullopt;
     std::optional<RoadScene> road = std::nullopt;
     std::optional<SoundBlaster> audio = std::nullopt;
+    std::optional<SoundClock> sound_clock = std::nullopt;
     Frontend* frontend = nullptr;
     std::uint64_t next_frontend_tick = 0;
     AudioOutput* audio_output = nullptr;
@@ -313,11 +324,11 @@ Context& context(x86emu_t* emu)
 
 std::uint64_t device_tick(const Context& ctx, std::uint64_t cpu_tick)
 {
-    if (!ctx.road) {
+    if (!ctx.sound_clock) {
         return cpu_tick;
     }
-    const auto& road = *ctx.road;
-    return road.sound_enter_tick.value_or(cpu_tick) - road.sound_work_ticks;
+    const auto& clock = *ctx.sound_clock;
+    return clock.enter_tick.value_or(cpu_tick) - clock.work_ticks;
 }
 
 std::uint32_t byte_hash(const std::uint8_t* bytes, std::size_t count)
@@ -623,13 +634,30 @@ void observe_bigi_frame(Context& ctx, std::uint64_t now)
     }
 }
 
-void observe_bigi_timeline(Context& ctx, std::uint64_t now)
+void open_output(std::ofstream& output, const char* variable)
 {
-    auto& scene = *ctx.bigi;
-    if (now < scene.next_timeline_tick || ctx.video.mode != 0x13) {
+    if (const auto* path = std::getenv(variable)) {
+        output.exceptions(std::ios::failbit | std::ios::badbit);
+        output.open(path, std::ios::binary);
+    }
+}
+
+void close_vga_timeline(VgaTimeline& timeline, const char* name, std::uint64_t tick,
+                        const SoundBlaster& audio)
+{
+    if (timeline.output.is_open()) {
+        timeline.output.close();
+        std::cout << std::dec << name << "_video_end=tick=" << tick
+                  << " samples=" << audio.presented_samples() << '\n';
+    }
+}
+
+void observe_vga_timeline(VgaTimeline& scene, const Context& ctx, std::uint64_t now)
+{
+    if (now < scene.next_tick || ctx.video.mode != 0x13) {
         return;
     }
-    scene.next_timeline_tick = now - now % vga_frame_ticks + vga_frame_ticks;
+    scene.next_tick = now - now % vga_frame_ticks + vga_frame_ticks;
     constexpr auto pixels = screen_width * screen_height;
     const auto* vga = ctx.machine.memory.data() + address(conventional_end_segment, 0);
     const auto& palette = ctx.video.palette;
@@ -639,9 +667,9 @@ void observe_bigi_timeline(Context& ctx, std::uint64_t now)
         return;
     }
     const std::uint64_t header[] = {now, ctx.audio->presented_samples_at(now), ctx.video.pixel_mask};
-    scene.timeline.write(reinterpret_cast<const char*>(header), sizeof(header));
-    scene.timeline.write(reinterpret_cast<const char*>(vga), pixels);
-    scene.timeline.write(reinterpret_cast<const char*>(palette.data()), palette.size());
+    scene.output.write(reinterpret_cast<const char*>(header), sizeof(header));
+    scene.output.write(reinterpret_cast<const char*>(vga), pixels);
+    scene.output.write(reinterpret_cast<const char*>(palette.data()), palette.size());
     scene.last_video.assign(vga, vga + pixels);
     scene.last_video.insert(scene.last_video.end(), palette.begin(), palette.end());
     scene.last_pixel_mask = ctx.video.pixel_mask;
@@ -723,12 +751,6 @@ bool observe_road_progress(x86emu_t* emu, Context& ctx)
         return false;
     }
     const auto offset = x.R_CS_BASE + x.R_EIP - road.object_base;
-    if (offset == 0x88e24 && road.sound_enter_tick) {
-        // The lean clock counts instructions, including the mixing loop. Keep
-        // PIT and DMA at this boundary until the guest finishes servicing IRQ7.
-        road.sound_work_ticks += x.R_TSC - *road.sound_enter_tick;
-        road.sound_enter_tick.reset();
-    }
     if (offset == 0x59427) {
         std::cout << std::hex << "road_circuit=" << x86emu_read_dword(emu, road.object_base + 0x593da)
                   << std::endl;
@@ -917,6 +939,10 @@ void observe_prerace_progress(x86emu_t* emu, Context& ctx)
     }
     const auto offset = x.R_CS_BASE + x.R_EIP - scene.object_base;
     const bool intro2 = scene.program == SceneProgram::intro2;
+    if (!intro2 && scene.timeline.output.is_open() && (offset == 0x238ee || offset == 0x23914) &&
+        x86emu_read_word(emu, scene.object_base + offset) == 0xdbb9) {
+        std::cout << "boink_copy_c=" << (offset == 0x238ee ? "in" : "out") << '\n';
+    }
     if (intro2 && ctx.frontend && ctx.frontend->tracing()) {
         if (offset == 0x2d7a6 || offset == 0x2c470) {
             std::cout << "intro2_confirm=" << (offset == 0x2d7a6 ? "cup" : "driver") << std::endl;
@@ -1533,7 +1559,7 @@ unsigned handle_memory_io(x86emu_t* emu, std::uint32_t port, std::uint32_t* valu
                 if (port == 0x20) {
                     if (operation == X86EMU_MEMIO_I) {
                         const auto timer = ctx.pit.irq_at && now >= *ctx.pit.irq_at ? timer_irq : 0;
-                        const auto sound = ctx.road && ctx.audio->irq_requested() ? sound_irq : 0;
+                        const auto sound = ctx.sound_clock && ctx.audio->irq_requested() ? sound_irq : 0;
                         *value = ctx.pic_read_isr ? ctx.pic_in_service : timer | sound;
                         return 0;
                     }
@@ -1740,6 +1766,13 @@ int check_protected_progress(x86emu_t* emu)
 {
     auto& ctx = context(emu);
     const auto& x = emu->x86;
+    auto& sound = ctx.sound_clock;
+    if (sound && sound->enter_tick && x.R_CS == sound->code_segment && (x.R_CR0 & 1) &&
+        ACC_D(x.R_CS_ACC) && x.R_CS_BASE + x.R_EIP == sound->irq_return_address) {
+        // Keep device time fixed while the instruction-counted guest mixes an IRQ7 block.
+        sound->work_ticks += x.R_TSC - *sound->enter_tick;
+        sound->enter_tick.reset();
+    }
     if (ctx.setup) {
         observe_setup_frame(ctx, x);
     }
@@ -1755,8 +1788,8 @@ int check_protected_progress(x86emu_t* emu)
         }
         observe_bigi_frame(ctx, x.R_TSC);
         auto& scene = *ctx.bigi;
-        if (scene.timeline.is_open()) {
-            observe_bigi_timeline(ctx, x.R_TSC);
+        if (scene.timeline.output.is_open()) {
+            observe_vga_timeline(scene.timeline, ctx, x.R_TSC);
             if (x.R_CS == scene.code_segment && (x.R_CR0 & 1) && ACC_D(x.R_CS_ACC)) {
                 const auto offset = x.R_CS_BASE + x.R_EIP - scene.object_base;
                 if ((offset == 0x6b85e || offset == 0x6b884) &&
@@ -1770,6 +1803,9 @@ int check_protected_progress(x86emu_t* emu)
         return 1;
     }
     if (ctx.scene) {
+        if (ctx.scene->timeline.output.is_open()) {
+            observe_vga_timeline(ctx.scene->timeline, ctx, device_tick(ctx, x.R_TSC));
+        }
         if (ctx.scene->program == SceneProgram::hiscore) {
             observe_hiscore_progress(ctx, x);
         } else {
@@ -1780,15 +1816,15 @@ int check_protected_progress(x86emu_t* emu)
         return 1;
     }
     const auto now = device_tick(ctx, x.R_TSC);
-    if (ctx.road && now >= ctx.audio->next_block_tick()) {
+    if (sound && now >= ctx.audio->next_block_tick()) {
         ctx.audio->finish(now, ctx.machine);
     }
-    if ((x.R_EFLG & 0x200) && (x.R_CR0 & 1) && (!ctx.road || !ctx.road->sound_enter_tick)) {
+    if ((x.R_EFLG & 0x200) && (x.R_CR0 & 1) && (!sound || !sound->enter_tick)) {
         const auto& irq_at = ctx.pit.irq_at;
         if (irq_at && now >= *irq_at && !(ctx.primary_pic_mask & timer_irq) &&
             !(ctx.pic_in_service & timer_irq)) {
             ctx.pic_dispatch = timer_irq;
-        } else if (ctx.road && ctx.audio->irq_requested() && !(ctx.primary_pic_mask & sound_irq) &&
+        } else if (sound && ctx.audio->irq_requested() && !(ctx.primary_pic_mask & sound_irq) &&
                    !ctx.pic_in_service) {
             ctx.pic_dispatch = sound_irq;
         } else if (ctx.setup && !(ctx.primary_pic_mask & keyboard_irq) && !ctx.pic_in_service) {
@@ -1813,10 +1849,11 @@ void deliver_pic_interrupt(x86emu_t* emu, Context& ctx)
         ctx.setup->keyboard_tick = emu->x86.R_TSC;
         dispatch_protected_interrupt(emu, 0x09);
     } else {
-        ctx.road->sound_enter_tick = emu->x86.R_TSC;
+        auto& sound = *ctx.sound_clock;
+        sound.enter_tick = emu->x86.R_TSC;
         dispatch_protected_interrupt(emu, 0x0f);
-        if (++ctx.road->sound_interrupts <= 3 && ctx.road->checks_audio()) {
-            std::cout << "road_irq=7 count=" << std::dec << ctx.road->sound_interrupts
+        if (++sound.interrupts <= 3 && ctx.road && ctx.road->checks_audio()) {
+            std::cout << "road_irq=7 count=" << std::dec << sound.interrupts
                       << std::hex << " entry=" << emu->x86.R_CS << ':' << emu->x86.R_EIP << '\n';
         }
     }
@@ -2044,14 +2081,10 @@ std::optional<unsigned> run_bigi(RealMode& machine, Dos& dos, VideoBios& video, 
     scene.stop_at_music = stop_at_music;
     scene.frame_path = std::getenv("WRF_BIGI_FRAME");
     scene.neutral_keyboard = playback || std::getenv("WRF_BIGI_NO_SKIP") != nullptr;
-    if (const auto* path = std::getenv("WRF_BIGI_VIDEO")) {
-        scene.timeline.exceptions(std::ios::failbit | std::ios::badbit);
-        scene.timeline.open(path, std::ios::binary);
-    }
+    open_output(scene.timeline.output, "WRF_BIGI_VIDEO");
     std::ofstream capture;
-    if (const auto* path = std::getenv("WRF_BIGI_FULL_PCM")) {
-        capture.exceptions(std::ios::failbit | std::ios::badbit);
-        capture.open(path, std::ios::binary);
+    open_output(capture, "WRF_BIGI_FULL_PCM");
+    if (capture.is_open()) {
         ctx.audio_capture = &capture;
     }
     AudioOutput output;
@@ -2099,11 +2132,7 @@ std::optional<unsigned> run_bigi(RealMode& machine, Dos& dos, VideoBios& video, 
                 audio.write_dma_prefix(output);
                 output.close();
             }
-            if (scene.timeline.is_open()) {
-                scene.timeline.close();
-                std::cout << std::dec << "bigi_video_end=tick=" << x.R_TSC
-                          << " samples=" << audio.presented_samples() << '\n';
-            }
+            close_vga_timeline(scene.timeline, "bigi", x.R_TSC, audio);
             if (playback) {
                 frontend->pause_input();
                 output.finish();
@@ -2171,20 +2200,42 @@ std::optional<unsigned> run_start(RealMode& machine, Dos& dos, VideoBios& video,
     throw std::runtime_error(detail.str());
 }
 
-unsigned run_scene(RealMode& machine, Dos& dos, VideoBios& video, SceneProgram program, Frontend* frontend)
+unsigned run_scene(RealMode& machine, Dos& dos, VideoBios& video, SceneProgram program, Frontend* frontend,
+                   bool playback)
 {
     Context ctx{machine, dos, video, nullptr, {}, {}};
     ctx.frontend = frontend;
-    ctx.audio.emplace();
+    auto& audio = ctx.audio.emplace();
     const char* name = program == SceneProgram::hiscore ? "hiscore" :
                        program == SceneProgram::intro2 ? "intro2" : "boink";
     ctx.scene = ProtectedScene{program, name};
     auto& scene = *ctx.scene;
+    const bool boink = program == SceneProgram::boink;
+    const bool play_scene = boink && (playback || std::getenv("WRF_BOINK_PLAYBACK"));
+    std::ofstream capture;
+    AudioOutput output;
+    if (boink) {
+        audio.enable_irq();
+        open_output(scene.timeline.output, "WRF_BOINK_VIDEO");
+        open_output(capture, "WRF_BOINK_PCM");
+        if (capture.is_open()) {
+            ctx.audio_capture = &capture;
+        }
+        if (play_scene) {
+            ctx.audio_output = &output;
+        }
+        if (ctx.audio_capture || ctx.audio_output) {
+            audio.enable_capture();
+        }
+    }
     const auto owner = start_pmode_child(ctx, true);
     auto* emu = owner.get();
     const auto& x = emu->x86;
     scene.code_segment = x.R_CS;
     scene.object_base = *ctx.le->object_base;
+    if (boink) {
+        ctx.sound_clock = SoundClock{x.R_CS, scene.object_base + 0x58e24};
+    }
     if (program == SceneProgram::intro2) {
         scene.capture_prefix = std::getenv("WRF_INTRO2_FRAME_PREFIX");
     }
@@ -2196,6 +2247,24 @@ unsigned run_scene(RealMode& machine, Dos& dos, VideoBios& video, SceneProgram p
         stop = run_guest(emu, ctx);
         check_fault(ctx);
         if (ctx.exit_status) {
+            if (boink) {
+                drain_audio(ctx, x.R_TSC);
+                if (capture.is_open() || scene.timeline.output.is_open() || play_scene) {
+                    audio.print_trace(std::cout, scene.name);
+                }
+                if (scene.timeline.output.is_open()) {
+                    const auto& sound = *ctx.sound_clock;
+                    std::cout << std::dec << "boink_mixer_irqs=" << sound.interrupts
+                              << " work_ticks=" << sound.work_ticks << '\n';
+                }
+                close_vga_timeline(scene.timeline, scene.name, device_tick(ctx, x.R_TSC), audio);
+                if (play_scene) {
+                    output.finish();
+                    if (frontend && frontend->tracing()) {
+                        output.print_trace(std::cout);
+                    }
+                }
+            }
             if (frontend) {
                 frontend->pause_input();
             }
@@ -2225,6 +2294,7 @@ int run_road(RealMode& machine, Dos& dos, VideoBios& video, RoadCheckpoint check
     auto* emu = owner.get();
     const auto& x = emu->x86;
     ctx.road = RoadScene{checkpoint, x.R_CS, *ctx.le->object_base};
+    ctx.sound_clock = SoundClock{x.R_CS, ctx.road->object_base + 0x88e24};
     ctx.le.reset();
     AudioOutput output;
     if (checkpoint == RoadCheckpoint::interactive || checkpoint == RoadCheckpoint::audio_playback ||
@@ -2248,6 +2318,12 @@ int run_road(RealMode& machine, Dos& dos, VideoBios& video, RoadCheckpoint check
         check_fault(ctx);
         if (ctx.road->stop) {
             drain_audio(ctx, x.R_TSC);
+            if (checkpoint == RoadCheckpoint::ready) {
+                if (const auto* path = std::getenv("WRF_ROAD_READY_FRAME")) {
+                    const auto rgb = vga_rgb(machine, video);
+                    write_rgb_capture(path, {rgb.begin(), rgb.end()});
+                }
+            }
             if (frontend && frontend->has_window()) {
                 frontend->refresh(machine, video);
             }
@@ -2257,7 +2333,7 @@ int run_road(RealMode& machine, Dos& dos, VideoBios& video, RoadCheckpoint check
                 }
                 audio.print_road_trace(std::cout);
                 std::cout << "road_mixer_calls=" << std::dec << ctx.road->mixers
-                          << " irqs=" << ctx.road->sound_interrupts << '\n';
+                          << " irqs=" << ctx.sound_clock->interrupts << '\n';
                 if (ctx.audio_output) {
                     output.finish();
                     output.print_trace(std::cout);

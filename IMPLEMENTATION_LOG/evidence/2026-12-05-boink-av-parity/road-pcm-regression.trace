@@ -1,0 +1,13 @@
+road_irq=7 count=1 entry=868:189df6
+road_mixer=1 object_offset=88eb8 blocks=1 buffer=20010 frames=13d dma=20010
+road_irq=7 count=2 entry=868:189df6
+road_mixer=2 object_offset=88eb8 blocks=2 buffer=2014d frames=13d dma=20010
+road_irq=7 count=3 entry=868:189df6
+road_mixer=3 object_offset=88eb8 blocks=3 buffer=20010 frames=13d dma=20010
+road_control=accelerate player=0 bits=20000000 distance=68 lane=-136 lane_before_turn=-136 timer_irqs=833
+road_control=steer player=0 bits=60000000 distance=199 lane=-54 lane_before_turn=-136 timer_irqs=941
+road_audio_driving=samples=229191 distance=1627
+road_control=release player=0 bits=0 distance=1896 lane=-26 lane_before_turn=-136 timer_irqs=1537
+road_dma=channel=1 address=20010 ring=634 block=317 rate=22222 blocks=1282 acks=1282 samples=406570
+road_mixer_calls=1282 irqs=1282
+road_checkpoint=audio object_offset=6469b

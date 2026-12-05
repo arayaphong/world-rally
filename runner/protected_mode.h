@@ -20,5 +20,6 @@ std::optional<unsigned> run_bigi(RealMode& machine, Dos& dos, VideoBios& video, 
                                  Frontend* frontend = nullptr, bool playback = false);
 std::optional<unsigned> run_start(RealMode& machine, Dos& dos, VideoBios& video,
                                   StartCheckpoint checkpoint, Frontend* frontend = nullptr);
-unsigned run_scene(RealMode& machine, Dos& dos, VideoBios& video, SceneProgram program, Frontend* frontend);
+unsigned run_scene(RealMode& machine, Dos& dos, VideoBios& video, SceneProgram program, Frontend* frontend,
+                   bool playback);
 int run_road(RealMode& machine, Dos& dos, VideoBios& video, RoadCheckpoint checkpoint, Frontend* frontend);
