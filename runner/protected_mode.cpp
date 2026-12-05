@@ -243,6 +243,8 @@ struct ProtectedScene {
     const char* capture_prefix = nullptr;
     unsigned captures = 0;
     VgaTimeline timeline{};
+    std::ofstream blits{};
+    std::optional<std::uint32_t> rebuilt_blit_return = std::nullopt;
 };
 
 struct RoadScene {
@@ -652,6 +654,16 @@ void close_vga_timeline(VgaTimeline& timeline, const char* name, std::uint64_t t
     }
 }
 
+void write_vga_sample(std::ofstream& output, const Context& ctx, std::uint64_t now)
+{
+    const auto* vga = ctx.machine.memory.data() + address(conventional_end_segment, 0);
+    const auto& palette = ctx.video.palette;
+    const std::uint64_t header[] = {now, ctx.audio->presented_samples_at(now), ctx.video.pixel_mask};
+    output.write(reinterpret_cast<const char*>(header), sizeof(header));
+    output.write(reinterpret_cast<const char*>(vga), screen_width * screen_height);
+    output.write(reinterpret_cast<const char*>(palette.data()), palette.size());
+}
+
 void observe_vga_timeline(VgaTimeline& scene, const Context& ctx, std::uint64_t now)
 {
     if (now < scene.next_tick || ctx.video.mode != 0x13) {
@@ -666,10 +678,7 @@ void observe_vga_timeline(VgaTimeline& scene, const Context& ctx, std::uint64_t 
         std::equal(palette.begin(), palette.end(), scene.last_video.begin() + pixels)) {
         return;
     }
-    const std::uint64_t header[] = {now, ctx.audio->presented_samples_at(now), ctx.video.pixel_mask};
-    scene.output.write(reinterpret_cast<const char*>(header), sizeof(header));
-    scene.output.write(reinterpret_cast<const char*>(vga), pixels);
-    scene.output.write(reinterpret_cast<const char*>(palette.data()), palette.size());
+    write_vga_sample(scene.output, ctx, now);
     scene.last_video.assign(vga, vga + pixels);
     scene.last_video.insert(scene.last_video.end(), palette.begin(), palette.end());
     scene.last_pixel_mask = ctx.video.pixel_mask;
@@ -939,7 +948,8 @@ void observe_prerace_progress(x86emu_t* emu, Context& ctx)
     }
     const auto offset = x.R_CS_BASE + x.R_EIP - scene.object_base;
     const bool intro2 = scene.program == SceneProgram::intro2;
-    if (!intro2 && scene.timeline.output.is_open() && (offset == 0x238ee || offset == 0x23914) &&
+    if (!intro2 && !scene.rebuilt_blit_return && scene.timeline.output.is_open() &&
+        (offset == 0x238ee || offset == 0x23914) &&
         x86emu_read_word(emu, scene.object_base + offset) == 0xdbb9) {
         std::cout << "boink_copy_c=" << (offset == 0x238ee ? "in" : "out") << '\n';
     }
@@ -962,8 +972,14 @@ void observe_prerace_progress(x86emu_t* emu, Context& ctx)
             std::cout << std::dec << "intro2_lineup_c=player=" << x.R_EAX << std::endl;
         }
     }
-    const auto blit_return = intro2 ? 0x2eda2u : 0x3dbcfu;
-    if ((!intro2 && scene.displayed) || offset != blit_return || x.R_ECX != 0 || ctx.video.mode != 0x13) {
+    const auto blit_return = scene.rebuilt_blit_return.value_or(intro2 ? 0x2eda2u : 0x3dbcfu);
+    if (offset != blit_return || (!scene.rebuilt_blit_return && x.R_ECX != 0) || ctx.video.mode != 0x13) {
+        return;
+    }
+    if (scene.blits.is_open()) {
+        write_vga_sample(scene.blits, ctx, device_tick(ctx, x.R_TSC));
+    }
+    if (!intro2 && scene.displayed) {
         return;
     }
     std::string_view page;
@@ -2217,6 +2233,7 @@ unsigned run_scene(RealMode& machine, Dos& dos, VideoBios& video, SceneProgram p
     if (boink) {
         audio.enable_irq();
         open_output(scene.timeline.output, "WRF_BOINK_VIDEO");
+        open_output(scene.blits, "WRF_BOINK_BLITS");
         open_output(capture, "WRF_BOINK_PCM");
         if (capture.is_open()) {
             ctx.audio_capture = &capture;
@@ -2234,7 +2251,19 @@ unsigned run_scene(RealMode& machine, Dos& dos, VideoBios& video, SceneProgram p
     scene.code_segment = x.R_CS;
     scene.object_base = *ctx.le->object_base;
     if (boink) {
-        ctx.sound_clock = SoundClock{x.R_CS, scene.object_base + 0x58e24};
+        auto irq_return = scene.object_base + 0x58e24;
+        constexpr std::uint32_t boink_c_magic = 0x314f4257; // "WBO1" after the LE entry JMP.
+        if (ctx.le->entry_offset == 0 && x86emu_read_dword(emu, scene.object_base + 5) == boink_c_magic) {
+            const auto blit = x86emu_read_dword(emu, scene.object_base + 9);
+            irq_return = x86emu_read_dword(emu, scene.object_base + 13);
+            if (blit < scene.object_base || blit >= machine.memory.size() || irq_return < scene.object_base ||
+                irq_return >= machine.memory.size() || x86emu_read_byte(emu, irq_return) != 0xcf) {
+                throw std::runtime_error("invalid BOINK C checkpoint record");
+            }
+            scene.rebuilt_blit_return = blit - scene.object_base;
+            std::cout << "boink_rebuild=1\n";
+        }
+        ctx.sound_clock = SoundClock{x.R_CS, irq_return};
     }
     if (program == SceneProgram::intro2) {
         scene.capture_prefix = std::getenv("WRF_INTRO2_FRAME_PREFIX");

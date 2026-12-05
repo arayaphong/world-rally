@@ -1,0 +1,20 @@
+exec_path=C:\WorldRal\go\boink.exe
+boink_exit_at=1283:d7c ah=4c al=0
+boink_dma=channel=1 address=20010 ring=634 rate=22222 transferred=44951 speaker_bytes=44951 count_reads=0 sample_bytes=1024 sample_hash=f3be2345 stopped=0
+boink_mixer_irqs=141 work_ticks=2930847
+boink_video_end=tick=3476653 samples=44951
+alsa_output=device=default format=U8 channels=1 rate=22222 submitted=44951 accepted=44951 sample_hash=e09169b4 underruns=0 dropped=0
+parent_boink_status=ah=0 al=0 cf=0
+exec_path=C:\WorldRal\road.exe
+child_state_vga=010000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000050000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000070000000000000000000000000000000000000000000000000000000300000000000000000000000000000000000000616161feffffffffffffff00000000feffffff7856341200000000
+road_circuit=ffffffff
+road_read=path=wrf/MAP/LEVEL00.MAP offset=0 bytes=1000 hash=e49c8e00
+road_read=path=wrf/MAP/LEVEL00.MAP offset=1000 bytes=32 hash=4fb0dd81
+road_read=path=wrf/MAP/LEVEL00.COD offset=0 bytes=8f9 hash=adb72ca2
+road_read=path=wrf/MAP/LEVEL00.POS offset=0 bytes=4a0 hash=f97e4355
+road_read=path=wrf/MAP/LEVEL00.OBJ offset=0 bytes=1000 hash=30f77c07
+road_read=path=wrf/MAP/LEVEL00.OBJ offset=1000 bytes=1000 hash=fec41b13
+road_read=path=wrf/MAP/LEVEL00.OBJ offset=2000 bytes=1000 hash=ad96f2e5
+road_read=path=wrf/MAP/LEVEL00.OBJ offset=3000 bytes=800 hash=2e495f79
+road_ready=object_offset=22af0 countdown=-7 frame_ticks=54 player=0 distance=0 lane=-128 timer_irqs=809 rgb=8088069a
+road_checkpoint=ready object_offset=22af0

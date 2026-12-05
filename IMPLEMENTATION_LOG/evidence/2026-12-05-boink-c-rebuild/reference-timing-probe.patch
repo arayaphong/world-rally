@@ -1,0 +1,70 @@
+--- a/runner/protected_mode.cpp
++++ b/runner/protected_mode.cpp
+@@ -948,6 +948,28 @@
+     }
+     const auto offset = x.R_CS_BASE + x.R_EIP - scene.object_base;
+     const bool intro2 = scene.program == SceneProgram::intro2;
++    if (scene.program == SceneProgram::boink &&
++        (offset == 0x3dd98 || offset == 0x3dbcf || offset == 0x3dd9d || offset == 0x3dda2 ||
++         offset == 0x3dda7 || offset == 0x3ddac || offset == 0x3ddba || offset == 0x3ddce)) {
++        const auto now = device_tick(ctx, x.R_TSC);
++        std::cout << "boink_lab_cost=site=" << std::hex << offset
++                  << std::dec << " cpu_tick=" << x.R_TSC << " device_tick=" << now
++                  << " samples=" << ctx.audio->presented_samples_at(now) << '\n';
++    }
++    if (scene.program == SceneProgram::boink &&
++        (offset == 0x3dbcf || offset == 0x3ddc0 || offset == 0x22b54)) {
++        const auto now = device_tick(ctx, x.R_TSC);
++        const auto value = [&](unsigned offset) { return x86emu_read_dword(emu, scene.object_base + offset); };
++        const auto pixels = byte_hash(ctx.machine.memory.data() + 0xa0000, 64000);
++        const auto palette = byte_hash(ctx.video.palette.data(), ctx.video.palette.size());
++        std::cout << "boink_lab_frame=site=" << std::hex << offset
++                  << std::dec << " tick=" << now << " samples=" << ctx.audio->presented_samples_at(now)
++                  << " timer_irqs=" << ctx.timer_interrupts << " dt=" << value(0x14810)
++                  << " min_dt=" << value(0x14814) << " car_x=" << int(value(0x23977))
++                  << " car_y=" << int(value(0x2397b)) << " smoke_x=" << int(value(0x23a19))
++                  << " smoke_y=" << int(value(0x23a1d)) << " title_x=" << int(value(0x2b34e))
++                  << std::hex << " pixels=" << pixels << " palette=" << palette << '\n';
++    }
+     if (!intro2 && !scene.rebuilt_blit_return && scene.timeline.output.is_open() &&
+         (offset == 0x238ee || offset == 0x23914) &&
+         x86emu_read_word(emu, scene.object_base + offset) == 0xdbb9) {
+@@ -1495,6 +1517,10 @@
+             if (vector == 0x10) {
+                 auto& ctx = context(emu);
+                 transfer_regs(ctx.machine.cpu, emu, false);
++                if (ctx.scene && ctx.scene->program == SceneProgram::boink) {
++                    std::cout << "boink_lab_mode=ax=" << std::hex << x.R_AX
++                              << std::dec << " tick=" << device_tick(ctx, x.R_TSC) << '\n';
++                }
+                 ctx.video.interrupt(ctx.machine);
+                 transfer_regs(ctx.machine.cpu, emu, true);
+                 return 1;
+@@ -1539,6 +1565,14 @@
+             if ((type & 0xff) == X86EMU_MEMIO_8) {
+                 auto& ctx = context(emu);
+                 const auto now = device_tick(ctx, emu->x86.R_TSC);
++                if (ctx.scene && ctx.scene->program == SceneProgram::boink &&
++                    operation == X86EMU_MEMIO_O && (port == 0x22c || port == 0x226 || port == 0x3c8 ||
++                    port == 0x3c6 || port == 0x43)) {
++                    const auto site = emu->x86.R_CS_BASE + emu->x86.saved_eip - ctx.scene->object_base;
++                    std::cout << "boink_lab_io=port=" << std::hex << port << " value=" << *value
++                              << " site=" << site << std::dec << " tick=" << now
++                              << " samples=" << ctx.audio->presented_samples_at(now) << '\n';
++                }
+                 if (ctx.audio && ctx.audio->io(port, operation == X86EMU_MEMIO_O, *value, now, ctx.machine)) {
+                     return 0;
+                 }
+@@ -1546,6 +1580,12 @@
+                     observe_split_frame(ctx, now, true); // Before a full DAC rewrite.
+                 }
+                 if (ctx.video.dac(port, operation == X86EMU_MEMIO_O, *value)) {
++                    if (ctx.scene && ctx.scene->program == SceneProgram::boink && port == 0x3c9 &&
++                        operation == X86EMU_MEMIO_O && ctx.video.palette_write == 0) {
++                        std::cout << "boink_lab_palette=tick=" << std::dec << now << " samples="
++                                  << ctx.audio->presented_samples_at(now) << std::hex << " hash="
++                                  << byte_hash(ctx.video.palette.data(), ctx.video.palette.size()) << '\n';
++                    }
+                     if (ctx.split && operation == X86EMU_MEMIO_O && port == 0x3c9 && ctx.video.palette_write == 0) {
+                         observe_split_frame(ctx, now, true);
+                     }

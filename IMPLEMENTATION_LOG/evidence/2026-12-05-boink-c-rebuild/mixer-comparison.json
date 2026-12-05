@@ -1,0 +1,36 @@
+{
+  "reference_sha256": "7025b024e38280c7ef7a44c66a5098c34e8b65b85ca62455c7ddb75b38a43a25",
+  "gain_table_entries": 16640,
+  "dma_rate": 22222,
+  "dma_block_bytes": 317,
+  "verified_mixer_blocks": 141,
+  "bounce_file": "wrf/SPL/EXTRA.MOD",
+  "bounce_file_sha256": "6233484f25ca545cc27bd1a296d8f5996a1deb02a71d63d5d0704d928746e2d6",
+  "bounce_sample": 7,
+  "bounce_file_offset": 32770,
+  "bounce_sample_bytes": 3332,
+  "bounce_period": 428,
+  "bounce_step_q16": 24914,
+  "bounce_events": [
+    {
+      "device_tick": 1586837,
+      "sound_sample": 11297
+    },
+    {
+      "device_tick": 2115232,
+      "sound_sample": 21138
+    },
+    {
+      "device_tick": 2558286,
+      "sound_sample": 29389
+    },
+    {
+      "device_tick": 2950311,
+      "sound_sample": 36691
+    }
+  ],
+  "premix_sha256": "2963f33edd37ae685d3ab7c988f219eaa849838dbadaffab77058f88010e6238",
+  "mixed_blocks_sha256": "6a8a006310cf3b6b07c39c1d319cf8284fe1fcb23844439c957db89c078399c9",
+  "dma_pcm_sha256": "67913deea44a3a3bbad34713b5882fcfa4bfdbf6e7a267ed487942f68922335c",
+  "dma_pcm_samples": 44951
+}
