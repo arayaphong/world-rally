@@ -1032,33 +1032,6 @@ std::array<std::uint32_t*, 8> general_registers(x86emu_regs_t& x)
     return {&x.R_EAX, &x.R_ECX, &x.R_EDX, &x.R_EBX, &x.R_ESP, &x.R_EBP, &x.R_ESI, &x.R_EDI};
 }
 
-void transfer_regs(RealMode::CpuState& cpu, x86emu_t* emu, bool to_emulator)
-{
-    auto& x = emu->x86;
-    const auto refs = general_registers(x);
-    for (std::size_t i = 0; i < refs.size(); ++i) {
-        if (to_emulator) {
-            *refs[i] = cpu.registers[i];
-        } else {
-            cpu.registers[i] = *refs[i];
-        }
-    }
-    for (unsigned i = 0; i < cpu.segments.size(); ++i) {
-        if (!to_emulator) {
-            cpu.segments[i] = x.seg[i].sel;
-        } else if (x.seg[i].sel != cpu.segments[i]) {
-            x86emu_set_seg_register(emu, &x.seg[i], cpu.segments[i]);
-        }
-    }
-    if (to_emulator) {
-        x.R_EIP = cpu.ip;
-        x.R_EFLG = (x.R_EFLG & ~1u) | cpu.carry;
-    } else {
-        cpu.ip = static_cast<std::uint16_t>(x.R_EIP);
-        cpu.carry = (x.R_EFLG & 1) != 0;
-    }
-}
-
 void dispatch_protected_interrupt(x86emu_t* emu, std::uint8_t vector)
 {
     auto& x = emu->x86;

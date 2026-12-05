@@ -1,0 +1,90 @@
+{
+  "reference": {
+    "parent_sha256": "e6614aa36cd89bed24987dfe447ebcea744e5c6d7fa2463d992797cc16795b8b",
+    "runner_sha256": "c74b7b04613c742416bf947b6366b3a71f0d1340ddd0ead7123ad4c6d362dac5",
+    "roots": [
+      "roots_read_bytes=22",
+      "roots_program=C:\\WorldRal",
+      "roots_resources=C:\\wrf\\"
+    ],
+    "race": {
+      "exec": [
+        "C:\\WorldRal\\setup\\setup.exe",
+        "C:\\WorldRal\\logo\\fade.exe",
+        "C:\\WorldRal\\logo\\split.exe",
+        "C:\\WorldRal\\bigi\\bigi.exe",
+        "C:\\WorldRal\\start\\start.exe",
+        "C:\\WorldRal\\go\\intro2.exe",
+        "C:\\WorldRal\\go\\boink.exe",
+        "C:\\WorldRal\\road.exe"
+      ],
+      "readbacks": 6,
+      "events_sha256": "914eb00d478ee13a20a71e5fe84510ad33ab3c431d3dd9f7e3b6c3cd55eda76c"
+    },
+    "scores": {
+      "exec": [
+        "C:\\WorldRal\\setup\\setup.exe",
+        "C:\\WorldRal\\logo\\fade.exe",
+        "C:\\WorldRal\\logo\\split.exe",
+        "C:\\WorldRal\\bigi\\bigi.exe",
+        "C:\\WorldRal\\start\\start.exe",
+        "C:\\WorldRal\\hiscore\\hiscore.exe",
+        "C:\\WorldRal\\start\\start.exe"
+      ],
+      "readbacks": 5,
+      "events_sha256": "96505b0ba1906f5893e953a55bca106e2630bdff4832fd78245791995d64f111"
+    },
+    "frame_rgb_fnv1a32": {
+      "menu.png": "9f7e9fa9",
+      "scotland.png": "8088069a"
+    },
+    "missing_setup": {
+      "exit": 7,
+      "message": "WRF loader error #7: int 21,4b - undefined error."
+    }
+  },
+  "rebuilt": {
+    "parent_sha256": "50f4ceef079c5e9ab770bdb6e37f2746f9ef4461e2f9539745dc59c8d6131f59",
+    "runner_sha256": "c74b7b04613c742416bf947b6366b3a71f0d1340ddd0ead7123ad4c6d362dac5",
+    "roots": [
+      "roots_read_bytes=22",
+      "roots_program=C:\\WorldRal",
+      "roots_resources=C:\\wrf\\"
+    ],
+    "race": {
+      "exec": [
+        "C:\\WorldRal\\setup\\setup.exe",
+        "C:\\WorldRal\\logo\\fade.exe",
+        "C:\\WorldRal\\logo\\split.exe",
+        "C:\\WorldRal\\bigi\\bigi.exe",
+        "C:\\WorldRal\\start\\start.exe",
+        "C:\\WorldRal\\go\\intro2.exe",
+        "C:\\WorldRal\\go\\boink.exe",
+        "C:\\WorldRal\\road.exe"
+      ],
+      "readbacks": 6,
+      "events_sha256": "914eb00d478ee13a20a71e5fe84510ad33ab3c431d3dd9f7e3b6c3cd55eda76c"
+    },
+    "scores": {
+      "exec": [
+        "C:\\WorldRal\\setup\\setup.exe",
+        "C:\\WorldRal\\logo\\fade.exe",
+        "C:\\WorldRal\\logo\\split.exe",
+        "C:\\WorldRal\\bigi\\bigi.exe",
+        "C:\\WorldRal\\start\\start.exe",
+        "C:\\WorldRal\\hiscore\\hiscore.exe",
+        "C:\\WorldRal\\start\\start.exe"
+      ],
+      "readbacks": 5,
+      "events_sha256": "96505b0ba1906f5893e953a55bca106e2630bdff4832fd78245791995d64f111"
+    },
+    "frame_rgb_fnv1a32": {
+      "menu.png": "9f7e9fa9",
+      "scotland.png": "8088069a"
+    },
+    "missing_setup": {
+      "exit": 7,
+      "message": "WRF loader error #7: int 21,4b - undefined error."
+    }
+  }
+}

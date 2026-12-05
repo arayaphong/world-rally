@@ -3,6 +3,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <memory>
 #include <optional>
 #include <vector>
 
@@ -12,7 +13,11 @@ constexpr std::size_t paragraph_size = 16;
 std::size_t address(std::uint16_t segment, std::uint16_t offset);
 std::uint16_t word(std::uint8_t low, std::uint8_t high);
 
+struct x86emu_s;
+
 struct RealMode {
+    RealMode();
+    ~RealMode();
     enum Register { ax, cx, dx, bx, sp, bp, si, di };
     enum Segment { es, cs, ss, ds };
 
@@ -21,9 +26,7 @@ struct RealMode {
         std::array<std::uint16_t, 4> segments{};
         std::uint16_t ip = 0;
         bool carry = false;
-        bool zero = false;
-        bool sign = false;
-        bool overflow = false;
+        std::uint32_t flags = 0x202; // IF set at DOS program entry.
     };
 
     std::vector<std::uint8_t> memory = std::vector<std::uint8_t>(real_mode_memory_size);
@@ -36,20 +39,9 @@ struct RealMode {
     std::optional<std::uint8_t> step();
 
 private:
-    struct ModRM {
-        bool in_register;
-        unsigned rm;
-        unsigned reg;
-        std::uint16_t offset;
-        Segment segment;
-    };
-
-    std::uint32_t fetch(unsigned bytes = 1);
-    ModRM decode_modrm(Segment segment);
-    std::uint32_t read_rm(const ModRM& operand, unsigned bytes) const;
-    void write_rm(const ModRM& operand, std::uint32_t value, unsigned bytes);
-    void push(std::uint32_t value, unsigned bytes);
-    std::uint32_t pop(unsigned bytes);
-    std::uint32_t add(std::uint32_t left, std::uint32_t right, unsigned bytes);
-    std::uint32_t sub(std::uint32_t left, std::uint32_t right, unsigned bytes);
+    struct Emulator;
+    std::unique_ptr<Emulator> emulator;
 };
+
+// Child DOS calls use the same register layout in protected and real mode.
+void transfer_regs(RealMode::CpuState& cpu, x86emu_s* emu, bool to_emulator);

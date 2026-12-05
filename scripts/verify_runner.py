@@ -1349,6 +1349,7 @@ def check_menu_dispatch(step, trace, root):
     expected = ["2", "a", "8", "5", "1"] + (["c", "1"] if step == "3.4" else ["3"])
     if stages != expected:
         raise ValueError(f"RALLY chose stages {stages}, expected {expected}")
+    exec_at, resume_at = parent_exec_locations(trace)
     shared = check_scene_state(trace, "start")
     if struct.unpack_from("<I", shared, 0xcb)[0] != int(expected[5], 16):
         raise ValueError("START did not write the expected destination to the shared block")
@@ -1357,10 +1358,10 @@ def check_menu_dispatch(step, trace, root):
         rf"menu_activate=selected={2 if step == '3.4' else 0}",
         r"start_exit_request=\w+:\w+ ax=4c00",
         r"start_exit_at=\w+:\w+ ah=4c al=0",
-        r"parent_restored_after_start=1000:0a19",
+        rf"parent_restored_after_start={resume_at}",
         r"parent_state_readback=.*",
         r"parent_start_status=ah=0 al=0 cf=0",
-        r"exec_at=1000:0a17",
+        rf"exec_at={exec_at}",
         r"exec_ax=4b00",
         rf"exec_state={expected[5]}",
     )
@@ -1378,19 +1379,23 @@ def check_menu_dispatch(step, trace, root):
         r"le_fixup=456 target=4a1 value=\w+",
         r"le_jump=opcode=e9 rel32=2282c",
         r"le_next=\w+:\w+ object_offset=22b79",
-        r"hiscore_read=path=WorldRal/HISCORE/HISCORE\.DAT .*",
+        r"hiscore_read=path=WorldRal/HISCORE/(?i:hiscore\.dat) .*",
         r"hiscore_frame=width=320 height=200 blit_return=4e5d7 pixels=\w+ rgb=\w+",
         r"x11_hiscore_presented=1",
         r"hiscore_dismiss=key=escape object_offset=45b23",
         r"hiscore_exit_request=\w+:\w+ ax=4c00",
         r"hiscore_exit_at=\w+:\w+ ah=4c al=0",
-        r"parent_restored_after_hiscore=1000:0a19",
+        rf"parent_restored_after_hiscore={resume_at}",
         r"parent_hiscore_status=ah=0 al=0 cf=0",
         re.escape(r"exec_path=C:\WorldRal\start\start.exe"),
         r"start_menu_frame=.*",
         r"x11_menu_presented=1",
     )
     for path in HISCORE_FILES:
+        # A fresh installation lets HISCORE create its lowercase DOS filename.
+        if path.endswith("/HISCORE.DAT"):
+            path = re.search(r"^hiscore_read=path=(WorldRal/HISCORE/(?i:hiscore\.dat)) ",
+                             trace, re.MULTILINE)[1]
         data = (root / path).read_bytes()
         read = check_image_reads(trace, data, prefix="hiscore", path=path)
         if not read or (not path.endswith(".WAV") and read != len(data)):
@@ -1398,9 +1403,17 @@ def check_menu_dispatch(step, trace, root):
     print("PASS 3.4: read the score table and displayed HISCORE, then Escape returned to the START menu.")
 
 
+def parent_exec_locations(trace):
+    call = re.search(r"^exec_at=([0-9a-f]{4}):([0-9a-f]{4})$", trace, re.MULTILINE)
+    if not call:
+        raise ValueError("RALLY did not execute DOS EXEC")
+    return f"{call[1]}:{call[2]}", f"{call[1]}:{(int(call[2], 16) + 2) & 0xffff:04x}"
+
+
 def check_scene_state(trace, name):
+    _, resume_at = parent_exec_locations(trace)
     state = re.search(
-        rf"^{name}_state_vga=([0-9a-f]+)\nparent_restored_after_{name}=1000:0a19"
+        rf"^{name}_state_vga=([0-9a-f]+)\nparent_restored_after_{name}={resume_at}"
         r"\nparent_state_readback=([0-9a-f]+)$", trace, re.MULTILINE
     )
     if not state or len(state[1]) != 219 * 2 or state[1] != state[2]:

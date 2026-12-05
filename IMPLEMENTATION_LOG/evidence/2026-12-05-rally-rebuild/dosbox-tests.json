@@ -1,0 +1,47 @@
+{
+  "reference_sha256": "e6614aa36cd89bed24987dfe447ebcea744e5c6d7fa2463d992797cc16795b8b",
+  "rebuilt_sha256": "50f4ceef079c5e9ab770bdb6e37f2746f9ef4461e2f9539745dc59c8d6131f59",
+  "cases": {
+    "opening": {
+      "dos_exit_code": 0,
+      "console": [
+        "fixture SETUP",
+        "fixture FADE",
+        "fixture SPLIT",
+        "fixture BIGI",
+        "fixture START",
+        "- World Rally Fever - Copyright (C) Team17 Software Ltd 1996."
+      ]
+    },
+    "missing_child": {
+      "dos_exit_code": 7,
+      "console": [
+        "WRF loader error #7: int 21,4b - undefined error."
+      ]
+    },
+    "child_status_3": {
+      "dos_exit_code": 14,
+      "console": [
+        "fixture SETUP",
+        "(child error #3)"
+      ]
+    },
+    "missing_roots": {
+      "dos_exit_code": 9,
+      "console": [
+        "WRF loader error #9: file \"roots.dir\" not found. run \"install.exe\"."
+      ]
+    },
+    "read_only_roots": {
+      "dos_exit_code": 0,
+      "console": [
+        "fixture SETUP",
+        "fixture FADE",
+        "fixture SPLIT",
+        "fixture BIGI",
+        "fixture START",
+        "- World Rally Fever - Copyright (C) Team17 Software Ltd 1996."
+      ]
+    }
+  }
+}

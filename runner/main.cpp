@@ -27,6 +27,38 @@ enum class StartupCheckpoint { roots, dispatch, exec, child_entry, protected_ins
 enum class StartupChild { road = 0, start = 1, setup = 2, intro2 = 3, boink = 4,
                           bigi = 5, split = 8, fade = 10, hiscore = 12 };
 
+// The rebuilt MZ publishes linked offsets after its entry jump. For the
+// shipped executable these locations come from the reference disassembly.
+struct RallyLayout {
+    std::uint16_t roots_ready = 0x0fa3;
+    std::uint16_t dispatch_ready = 0x0ffe;
+    std::uint16_t state_readback = 0x091b;
+    std::uint16_t program_root = 0x08f5;
+    std::uint16_t resource_root = 0x08f7;
+    std::uint16_t stage = 0x04f1;
+    std::uint16_t state = 0x0610;
+    std::uint16_t previous_mode = 0x060e;
+    bool reference = true;
+
+    explicit RallyLayout(const RealMode& machine)
+    {
+        if (machine.read(RealMode::cs, 3, 4) == 0x31465257) { // "WRF1"
+            const auto symbol = [&machine](unsigned i) {
+                return static_cast<std::uint16_t>(machine.read(RealMode::cs, 7 + i * 2, 2));
+            };
+            roots_ready = symbol(0);
+            dispatch_ready = symbol(1);
+            state_readback = symbol(2);
+            program_root = symbol(3);
+            resource_root = symbol(4);
+            stage = symbol(5);
+            state = symbol(6);
+            previous_mode = symbol(7);
+            reference = false;
+        }
+    }
+};
+
 void print_location(const char* label, std::uint16_t segment, std::uint16_t offset)
 {
     std::cout << label << '=' << std::hex << std::setfill('0')
@@ -63,7 +95,8 @@ std::string hex_bytes(const RealMode& machine, std::size_t start, std::size_t co
     return result;
 }
 
-void print_exec_request(const RealMode& machine, const Dos& dos, std::uint16_t interrupt_ip)
+void print_exec_request(const RealMode& machine, const Dos& dos, const RallyLayout& layout,
+                        std::uint16_t interrupt_ip)
 {
     const auto ds = machine.cpu.segments[RealMode::ds];
     const auto es = machine.cpu.segments[RealMode::es];
@@ -73,13 +106,13 @@ void print_exec_request(const RealMode& machine, const Dos& dos, std::uint16_t i
 
     print_location("exec_at", machine.cpu.segments[RealMode::cs], interrupt_ip);
     std::cout << "exec_ax=" << machine.reg(RealMode::ax) << '\n'
-              << "exec_state=" << machine.read(RealMode::ds, 0x04f1) << '\n';
+              << "exec_state=" << machine.read(RealMode::ds, layout.stage) << '\n';
     print_location("exec_name_at", ds, machine.reg(RealMode::dx));
     std::cout << "exec_name=" << name << '\n'
               << "exec_path=" << dos.absolute_guest_path(name) << '\n';
     print_location("exec_params_at", es, parameters);
     std::cout << "exec_params=" << hex_bytes(machine, address(es, parameters), 14) << '\n'
-              << "state_source=" << hex_bytes(machine, address(ds, 0x0610), state_size) << '\n'
+              << "state_source=" << hex_bytes(machine, address(ds, layout.state), state_size) << '\n'
               << "state_vga=" << hex_bytes(machine, vga, state_size) << '\n'
               << "state_vga_after=" << hex_bytes(machine, vga + state_size, 1) << '\n';
 }
@@ -107,11 +140,8 @@ void print_child_entry(const RealMode& machine, const Dos::SuspendedProgram& par
 
 int run_startup(RealMode& machine, Dos& dos, StartupCheckpoint checkpoint, Frontend* frontend)
 {
-    // The dispatch checkpoint is immediately before RALLY's indirect CALL BX.
-    constexpr std::uint16_t roots_parsed_ip = 0x0fa3;
-    constexpr std::uint16_t dispatch_call_ip = 0x0ffe;
-    constexpr std::uint16_t state_copied_back_ip = 0x091b;
-    const auto stop_ip = checkpoint == StartupCheckpoint::roots ? roots_parsed_ip : dispatch_call_ip;
+    const RallyLayout layout(machine);
+    const auto stop_ip = checkpoint == StartupCheckpoint::roots ? layout.roots_ready : layout.dispatch_ready;
     VideoBios video;
     std::optional<StartupChild> last_child;
     const bool interactive = checkpoint == StartupCheckpoint::interactive ||
@@ -124,31 +154,33 @@ int run_startup(RealMode& machine, Dos& dos, StartupCheckpoint checkpoint, Front
                              checkpoint == StartupCheckpoint::road_audio_playback ||
                              checkpoint == StartupCheckpoint::road_acceptance;
 
-    for (unsigned steps = 0; steps < 10000; ++steps) {
+    for (unsigned steps_since_exec = 0; steps_since_exec < 1'000'000; ++steps_since_exec) {
         if ((checkpoint == StartupCheckpoint::roots || checkpoint == StartupCheckpoint::dispatch) &&
             machine.cpu.segments[RealMode::cs] == load_segment && machine.cpu.ip == stop_ip) {
             if (checkpoint == StartupCheckpoint::roots) {
-                const auto program_path = machine.read(RealMode::ds, 0x08f5, 2);
-                const auto resource_path = machine.read(RealMode::ds, 0x08f7, 2);
+                const auto program_path = machine.read(RealMode::ds, layout.program_root, 2);
+                const auto resource_path = machine.read(RealMode::ds, layout.resource_root, 2);
                 std::cout << "roots_read_bytes=" << dos.last_read.bytes << '\n'
                           << "roots_program=" << guest_string(machine, program_path, '\0') << '\n'
                           << "roots_resources=" << guest_string(machine, resource_path, '\0') << '\n';
             } else {
                 std::cout << std::hex
-                          << "video_previous=" << machine.read(RealMode::ds, 0x060e) << '\n'
+                          << "video_previous=" << machine.read(RealMode::ds, layout.previous_mode) << '\n'
                           << "video_mode=" << video.mode << '\n'
-                          << "dispatch_state=" << machine.read(RealMode::ds, 0x04f1) << '\n';
-                print_location("dispatch_target", machine.cpu.segments[RealMode::cs],
-                               machine.reg(RealMode::bx));
+                          << "dispatch_state=" << machine.read(RealMode::ds, layout.stage) << '\n';
+                if (layout.reference) {
+                    // The original checkpoint is directly before CALL BX.
+                    print_location("dispatch_target", machine.cpu.segments[RealMode::cs], machine.reg(RealMode::bx));
+                }
             }
             print_location("next", machine.cpu.segments[RealMode::cs], machine.cpu.ip);
             return 0;
         }
         const auto instruction_ip = machine.cpu.ip;
         if (last_child && machine.cpu.segments[RealMode::cs] == load_segment &&
-            instruction_ip == state_copied_back_ip) {
+            instruction_ip == layout.state_readback) {
             std::cout << "parent_state_readback=" << hex_bytes(
-                machine, address(machine.cpu.segments[RealMode::es], 0x0610), state_size) << '\n';
+                machine, address(load_segment, layout.state), state_size) << '\n';
         }
         const auto vector = machine.step();
         if (!vector) {
@@ -164,8 +196,8 @@ int run_startup(RealMode& machine, Dos& dos, StartupCheckpoint checkpoint, Front
             continue;
         }
         if (*vector == 0x21 && machine.reg(RealMode::ax) == 0x4b00) {
-            print_exec_request(machine, dos, instruction_ip);
-            const auto child = static_cast<StartupChild>(machine.read(RealMode::ds, 0x04f1));
+            print_exec_request(machine, dos, layout, instruction_ip);
+            const auto child = static_cast<StartupChild>(machine.read(RealMode::ds, layout.stage));
             if (checkpoint == StartupCheckpoint::exec ||
                 (child == StartupChild::start && checkpoint == StartupCheckpoint::bigi_return) ||
                 (child == StartupChild::bigi && checkpoint == StartupCheckpoint::split_return) ||
@@ -187,6 +219,16 @@ int run_startup(RealMode& machine, Dos& dos, StartupCheckpoint checkpoint, Front
             }
             dos.interrupt(machine, *vector);
             const auto& parent = dos.suspended_parent();
+            if (parent) {
+                steps_since_exec = 0;
+            }
+            if (!parent && checkpoint == StartupCheckpoint::interactive) {
+                // EXEC failed. Let the DOS program print its own diagnostic and
+                // return its exit status, including in ordinary --play mode.
+                std::cout << "parent_exec_error=ax=" << std::hex << machine.reg(RealMode::ax)
+                          << " cf=" << machine.cpu.carry << '\n';
+                continue;
+            }
             if (child == StartupChild::road) {
                 if (!parent) {
                     std::cout << "road_exec_error=ax=" << std::hex << machine.reg(RealMode::ax)
