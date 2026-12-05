@@ -1,6 +1,8 @@
 # 1.3.6 · บิลด์ START.EXE และตรวจการเลือกเมนู
 
-**ผ่านจุดตรวจ 1.3.6** ให้ RALLY เปิด START ที่บิลด์จาก C ตรวจพื้นหลัง VGA การเลื่อนรายการด้วยปุ่มขึ้นและลง และการส่งสถานะไป INTRO2 หรือ HISCORE บนตัวรันปกติ รอบ HISCORE โหลดตารางจริง กด Esc แล้วกลับ START ได้ ทดสอบทางหมดเวลาเข้าเดโมแยกบน DOSBox [แผน 1.3](MODERN_OS_PORT_PLAN.md#13-ถอดและแปลทีละฟังก์ชัน) · [ซอร์ส C](../decomp/src/dos/start.c) · [START.EXE](../decomp/bin/START.EXE)
+> บันทึกการทดลองเมนู C ชุดแรก หลักฐานและคำสั่งปัจจุบันอยู่ใน [การเทียบภาพต้นฉบับ](2026-12-05-start-original-frame-parity.md)
+
+ในรอบนี้ให้ RALLY เปิด START ที่บิลด์จาก C ตรวจพื้นหลัง VGA การเลื่อนรายการด้วยปุ่มขึ้นและลง และการส่งสถานะไป INTRO2 หรือ HISCORE บนตัวรันปกติ รอบ HISCORE โหลดตารางจริง กด Esc แล้วกลับ START ได้ ทดสอบทางหมดเวลาเข้าเดโมแยกบน DOSBox [แผน 1.3](MODERN_OS_PORT_PLAN.md#13-ถอดและแปลทีละฟังก์ชัน)
 
 | อินพุตหรือเอาต์พุต | SHA-256 |
 | --- | --- |
@@ -28,18 +30,7 @@
 
 ตัวบิลด์ใช้ GCC 16.2.1 i386, GNU Binutils 2.47 และตัวบิลด์ LE ร่วมกับ SETUP จุดเข้า LE `0` กระโดดไป `0x10005` ตอนแมป ELF แล้วเรียก `start_main` ที่ `0x101BB` ก่อนใช้ DOS `INT 21h` คืนรหัส [ข้อมูลแมปตัวบิลด์](evidence/2026-12-05-start-rebuild/candidate-le.json) · [ผลตรวจทางเข้าจาก REA](evidence/2026-12-05-start-rebuild/candidate.rea.json)
 
-## ทำซ้ำและผลตรวจ
-
-รันจากรากโปรเจกต์โดยใช้ ZIP ต้นทาง โปรแกรมเตรียมเกมใน repo, X11 ที่เข้าถึงได้ผ่าน `DISPLAY` และ DOSBox Staging 0.83.1 สคริปต์บิลด์ตัวรันและ START จากไดเรกทอรีว่าง แล้วรันคู่เทียบในสำเนาคนละชุด
-
-```sh
-work=$(mktemp -d)
-decomp/tools/run_start_checks.sh \
-  World_Rally_Fever_-_Born_on_the_Road_1996.zip \
-  runtime/dosbox-staging-linux-x86_64-0.83.1-8888e/dosbox \
-  "$work/start"
-cmp decomp/bin/START.EXE "$work/start/START.EXE"
-```
+## ผลตรวจของรอบทดลอง
 
 - พื้นหลัง 120 แถวแรกตรงกันทุก RGB ไบต์ SHA-256 `d3f44b80688e9854f63b50f93cba1bd96b14cf900720cce53e242c68d9abd18a` พาเลต DAC ให้ FNV-1a `08867f07` ตัวตรวจยืนยันภาพตามหน้าต่าง X11 และเฟรมจาก VGA โดยตรง [รายงานคู่เทียบ](evidence/2026-12-05-start-rebuild/game-comparison.json)
 - รอบเริ่มแข่งกด Down แล้ว Up ได้ตัวเลือก `0 → 1 → 0` พร้อมกลับมาเป็นเฟรมตั้งต้น เมื่อกด Enter ทั้งสองคืน DOS 0 และสถานะ 219 ไบต์ตรงกันโดย `+CBh = 3` และ `+CFh = FFFFFFFEh` RALLY ขอเปิด `GO/INTRO2.EXE` ตามจุดตรวจ 3.5 [trace ตัวบิลด์](evidence/2026-12-05-start-rebuild/intro2-candidate.trace)

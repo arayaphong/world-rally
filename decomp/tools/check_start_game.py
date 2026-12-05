@@ -17,6 +17,7 @@ from threading import Thread
 from time import monotonic
 
 sys.dont_write_bytecode = True
+from build_start import ORIGINAL_STORES, REFERENCE_SHA256, build
 from check_split_game import frame_pixels
 from runner_x11 import RunnerWindow
 from verify_runner import (
@@ -25,21 +26,17 @@ from verify_runner import (
 )
 
 START = Path("WorldRal/START/START.EXE")
-REFERENCE_SHA256 = "3b2648f67274d6ae5d551869c3db0b2a5ae24877bf7d4f56e449c4939acea52a"
 BACKGROUND = Path("wrf/START/BG_LOGO.RAW")
 SETUP = Path("WorldRal/SETUP/SETUP.CFG")
 BACKGROUND_BYTES = 320 * 120 * 3
 MARKER_INDEX = 235
-ROUTES = {"intro2": ("3.5", 3, r"C:\WorldRal\go\intro2.exe", ("Down", "Up")),
+ROUTES = {"intro2": ("3.5", 3, r"C:\WorldRal\go\intro2.exe", ("Up", "Down", "Down", "Up")),
           "hiscore": ("3.4", 12, r"C:\WorldRal\hiscore\hiscore.exe", ("Down", "Down"))}
 SCAN_BREAK = {"Down": "d0", "Up": "c8"}
 
 
-def marker_counts(rgb, marker, rebuilt):
-    if rebuilt:
-        boxes = [(96, 122 + i * 17, 4, 15) for i in range(4)]
-    else:
-        boxes = [(140, 120, 40, 8), (140, 130, 40, 8), (116, 140, 88, 8), (144, 160, 32, 8)]
+def marker_counts(rgb, marker):
+    boxes = [(140, 120, 40, 8), (140, 130, 40, 8), (116, 140, 88, 8), (144, 160, 32, 8)]
     counts = []
     for x, y, width, height in boxes:
         found = 0
@@ -51,7 +48,7 @@ def marker_counts(rgb, marker, rebuilt):
     return counts
 
 
-def run_route(runner, work, output, source, candidate, route, rebuilt):
+def run_route(runner, work, output, source, candidate, route):
     program, _ = start_fixture(source, work)
     if route == "hiscore":
         for name in ("WorldRal/HISCORE/HISCORE.EXE", *HISCORE_FILES):
@@ -60,7 +57,7 @@ def run_route(runner, work, output, source, candidate, route, rebuilt):
             path = work / name
             path.parent.mkdir(parents=True, exist_ok=True)
             copyfile(source / name, path)
-    if rebuilt:
+    if candidate:
         copyfile(candidate, work / START)
     if (source / SETUP).is_file():
         copyfile(source / SETUP, work / SETUP)
@@ -109,7 +106,7 @@ def run_route(runner, work, output, source, candidate, route, rebuilt):
             match = wait_line(rf"start_capture=frame={number} rgb=(\w+)", timeout)
             source_frame = output / f"vga-{number}.ppm"
             rgb = frame_pixels(source_frame)
-            counts = marker_counts(rgb, marker, rebuilt)
+            counts = marker_counts(rgb, marker)
             if (rgb[:BACKGROUND_BYTES] != background or byte_hash(rgb) != int(match[1], 16)
                     or counts[selection] == 0 or any(count for i, count in enumerate(counts) if i != selection)):
                 raise ValueError(f"unexpected frame or selection {selection} in {source_frame}: {counts}")
@@ -128,13 +125,15 @@ def run_route(runner, work, output, source, candidate, route, rebuilt):
                 selection = 0
                 for number, key in enumerate(keys, 1):
                     window.key(key, True)
-                    selection += 1 if key == "Down" else -1
+                    selection = (selection + (1 if key == "Down" else -1)) % 4
                     rgb = capture(number, selection)
                     if (selection == 0) != (rgb == first):
                         raise ValueError("selection did not move away or return to the initial frame")
                     window.key(key, False)
                     wait_line(rf"keyboard_scan={SCAN_BREAK[key]}")
                 window.key("Return", True)
+                if candidate:
+                    wait_line(rf"start_handoff_c=stage={destination}")
                 wait_line(r"start_exit_at=\w+:\w+ ah=4c al=0")
                 if route == "hiscore":
                     window.key("Return", False)
@@ -162,7 +161,7 @@ def run_route(runner, work, output, source, candidate, route, rebuilt):
     check_event_order(text, r"start_exit_at=\w+:\w+ ah=4c al=0", r"parent_start_status=ah=0 al=0 cf=0",
                       rf"exec_state={destination:x}", re.escape(f"exec_path={exec_path}"))
     shared = check_scene_state(text, "start")
-    if struct.unpack_from("<I", shared, 0xcb)[0] != destination:
+    if struct.unpack_from("<II", shared, 0xcb) != (destination, 0xfffffffe):
         raise ValueError(f"unexpected RALLY destination in {trace}")
     size = check_image_reads(text, raw, prefix="start", path=BACKGROUND.as_posix())
     if size != len(raw):
@@ -185,17 +184,18 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("game_root", type=Path, help="prepared reference game")
     parser.add_argument("runner", type=Path, help="runner built from this checkout")
-    parser.add_argument("candidate", type=Path, help="rebuilt DOS START.EXE")
+    parser.add_argument("candidate", type=Path, help="patched DOS START.EXE")
     parser.add_argument("output", type=Path, help="new directory for VGA captures and trace reports")
     parser.add_argument("--route", choices=ROUTES, help="limit the comparison to one route")
     args = parser.parse_args()
     root, runner, candidate, output = (path.resolve() for path in
                                        (args.game_root, args.runner, args.candidate, args.output))
-    if sha256((root / START).read_bytes()).hexdigest() != REFERENCE_SHA256:
+    original = (root / START).read_bytes()
+    if sha256(original).hexdigest() != REFERENCE_SHA256:
         parser.error("expected the prepared reference START.EXE")
-    expected = sha256(candidate.read_bytes()).hexdigest()
-    if expected == REFERENCE_SHA256:
-        parser.error("candidate must differ from the reference")
+    expected, offset = build(original)
+    if candidate.read_bytes() != expected:
+        parser.error("candidate must match the locally built START handoff patch")
     output.mkdir(parents=True)
     comparisons = {}
     with TemporaryDirectory(prefix="wrf-start-compare-") as temporary:
@@ -207,15 +207,29 @@ def main():
                 work.mkdir()
                 results_dir = output / label
                 results_dir.mkdir()
-                results[variant] = run_route(runner, work, results_dir, root, candidate, route,
-                                             variant == "candidate")
+                results[variant] = run_route(runner, work, results_dir, root,
+                                             candidate if variant == "candidate" else None, route)
             for field in ("state_hex", "status", "destination", "background_rgb_sha256"):
                 if results["reference"][field] != results["candidate"][field]:
                     raise ValueError(f"{route}: reference and candidate differ at {field}")
-            if results["candidate"]["start_sha256"] != expected:
-                raise ValueError("wrong candidate EXE in the paired DOS run")
+            reference_dir = output / f"{route}-reference"
+            candidate_dir = output / f"{route}-candidate"
+            frames = sorted(path.name for path in reference_dir.glob("*.ppm"))
+            if frames != sorted(path.name for path in candidate_dir.glob("*.ppm")):
+                raise ValueError(f"{route}: reference and candidate captured different sets of VGA frames")
+            framebuffer_hashes = {}
+            for name in frames:
+                frame = reference_dir / name
+                if frame_pixels(frame) != frame_pixels(candidate_dir / name):
+                    raise ValueError(f"{route}: full VGA frame differs at {name}")
+                if name.startswith("vga-"):
+                    framebuffer_hashes[name] = sha256(frame.read_bytes()).hexdigest()
+            results["framebuffer_ppm_sha256"] = framebuffer_hashes
             comparisons[route] = results
-            print(f"PASS {route}: VGA background, keyboard selection, DOS exit and RALLY handoff", flush=True)
+            print(f"PASS {route}: full VGA parity, keyboard selection and RALLY handoff", flush=True)
+    end = offset + len(ORIGINAL_STORES)
+    comparisons["patch"] = {"offset": offset, "length": end - offset,
+                            "before_hex": original[offset:end].hex(), "after_hex": expected[offset:end].hex()}
     (output / "comparison.json").write_text(json.dumps(comparisons, indent=2) + "\n")
 
 

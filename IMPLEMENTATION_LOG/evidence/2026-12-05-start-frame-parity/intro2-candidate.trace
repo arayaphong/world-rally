@@ -1,0 +1,727 @@
+x11_window=c00001
+memory_request=ffff
+memory_result=ax=8 bx=9010 cf=1
+memory_request=282
+memory_result=ax=ff0 bx=282 cf=0
+exec_at=1000:0a17
+exec_ax=4b00
+exec_state=2
+exec_name_at=1000:0531
+exec_name=setup\setup.exe
+exec_path=C:\WorldRal\setup\setup.exe
+exec_params_at=1000:0a94
+exec_params=0000000000000000000000000000
+state_source=000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000
+state_vga=000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000
+state_vga_after=00
+parent_resume=1000:0a19
+parent_stack=1106:01dc
+parent_psp=0ff0
+parent_paragraphs=0282
+child_psp=1273
+child_es=1273
+child_parent_psp=0ff0
+child_entry=1283:005e
+child_entry_relative=0000:005e
+child_stack=15d9:0100
+child_opcode=fc
+child_state_vga=000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000
+pe_write=1283:9e6 opcode=0f22c0
+protected_cr0=1
+protected_gdt=1df30:86f
+protected_cs=8 base=12830 limit=ffff access=19a
+protected_instruction=8:9ee opcode=1f ds=0 sp=3d4
+protected_next=8:9ef ds=8 sp=3d6
+le_object=1 base=1f000 entry_offset=ff70
+le_fixup=ecc target=fc0 value=1ffc0
+le_entry=860:2ef70 cs_base=0 cr0=1 code_bits=32
+le_stack=858:84000 ss_base=0 object=2 offset=1000
+le_jump=opcode=e9 rel32=287ef
+le_next=860:57764 object_offset=38764
+cfg_event=open handle=5 bytes=0 cf=0 path=WorldRal/SETUP/SETUP.CFG
+cfg_event=close handle=5 bytes=0 cf=0 path=WorldRal/SETUP/SETUP.CFG
+cfg_event=open handle=5 bytes=0 cf=0 path=WorldRal/SETUP/SETUP.CFG
+cfg_event=read handle=5 bytes=68 cf=0 path=WorldRal/SETUP/SETUP.CFG
+cfg_event=close handle=5 bytes=0 cf=0 path=WorldRal/SETUP/SETUP.CFG
+cfg_event=truncate handle=5 bytes=0 cf=0 path=WorldRal/SETUP/SETUP.CFG
+cfg_event=write handle=5 bytes=68 cf=0 path=WorldRal/SETUP/SETUP.CFG
+cfg_event=close handle=5 bytes=0 cf=0 path=WorldRal/SETUP/SETUP.CFG
+cfg_complete=read=68 written=68 timer_irqs=31 cf=0 resumed=860:2f1c1
+setup_exit_request=860:2f24f ax=4c00
+setup_exit_at=1283:d7c ah=4c al=0
+setup_state_vga=000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000
+parent_restored=1000:0a19
+parent_restored_stack=1106:01dc
+parent_exec_cf=0
+parent_state_readback=000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000
+parent_child_status_at=1000:0aa4
+parent_child_status=ah=0 al=0 cf=0
+memory_request=282
+memory_result=ax=ff0 bx=282 cf=0
+exec_at=1000:0a17
+exec_ax=4b00
+exec_state=a
+exec_name_at=1000:05a1
+exec_name=logo\fade.exe
+exec_path=C:\WorldRal\logo\fade.exe
+exec_params_at=1000:0a94
+exec_params=0000000000000000000000000000
+state_source=000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+state_vga=000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000
+state_vga_after=00
+parent_resume=1000:0a19
+parent_stack=1106:01dc
+parent_psp=0ff0
+parent_paragraphs=0282
+child_psp=1273
+child_es=1273
+child_parent_psp=0ff0
+child_entry=1283:0cc8
+child_entry_relative=0000:0cc8
+child_stack=27d4:0800
+child_opcode=e9
+child_state_vga=000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000
+fade_video_mode=13
+logo_open=handle=5 path=WorldRal/LOGO/LOGO.DAT
+logo_seek=offset=0
+logo_read=offset=0 bytes=4400 buffer=17a10 hash=504e0268
+logo_read=offset=4400 bytes=200 buffer=37752 hash=825e1567
+logo_seek=offset=4600
+logo_seek=offset=4544
+logo_close=handle=5
+logo_frame=record=0 vga_offset=5b40 palette=f59c39c5 pixels=81a10650 width=320 height=53
+logo_rgb=record=0 pixels=81a10650 rgb=b73f3cc5
+logo_frame=record=0 vga_offset=5b40 palette=6ac48e0d pixels=81a10650 width=320 height=53
+logo_rgb=record=0 pixels=81a10650 rgb=390fd2e1
+logo_open=handle=5 path=WorldRal/LOGO/LOGO.DAT
+logo_seek=offset=0
+logo_seek=offset=4544
+logo_read=offset=4544 bytes=b200 buffer=17a10 hash=21584a57
+logo_read=offset=f744 bytes=4 buffer=37752 hash=4b95f515
+logo_seek=offset=f748
+logo_seek=offset=f748
+logo_close=handle=5
+logo_frame=record=4544 vga_offset=2580 palette=f59c39c5 pixels=d595c92a width=320 height=140
+logo_rgb=record=4544 pixels=d595c92a rgb=69a841c5
+logo_frame=record=4544 vga_offset=2580 palette=3e8384c9 pixels=d595c92a width=320 height=140
+logo_rgb=record=4544 pixels=d595c92a rgb=c3016dfd
+fade_exit_at=1283:f3e ah=4c al=0
+fade_retrace_cycles=400
+parent_restored_after_fade=1000:0a19
+parent_exec_after_fade_cf=0
+rally_video_after_fade_at=1000:0ed2
+rally_video_after_fade=13
+parent_fade_status_at=1000:0aa4
+parent_fade_status=ah=0 al=0 cf=0
+memory_request=282
+memory_result=ax=ff0 bx=282 cf=0
+exec_at=1000:0a17
+exec_ax=4b00
+exec_state=8
+exec_name_at=1000:0584
+exec_name=logo\split.exe
+exec_path=C:\WorldRal\logo\split.exe
+exec_params_at=1000:0a94
+exec_params=0000000000000000000000000000
+state_source=000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+state_vga=000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+state_vga_after=00
+parent_resume=1000:0a19
+parent_stack=1106:01dc
+parent_psp=0ff0
+parent_paragraphs=0282
+child_psp=1273
+child_es=1273
+child_parent_psp=0ff0
+child_entry=1283:005e
+child_entry_relative=0000:005e
+child_stack=15d9:0100
+child_opcode=fc
+child_state_vga=000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+pe_write=1283:9e6 opcode=0f22c0
+protected_cr0=1
+protected_gdt=1df30:86f
+protected_cs=8 base=12830 limit=ffff access=19a
+protected_instruction=8:9ee opcode=1f ds=0 sp=3d4
+protected_next=8:9ef ds=8 sp=3d6
+le_object=1 base=101000 entry_offset=67b
+le_fixup=789 target=7d4 value=1017d4
+le_entry=860:10167b cs_base=0 cr0=1 code_bits=32
+le_stack=858:20000 ss_base=0 object=2 offset=1000
+le_jump=opcode=e9 rel32=21b19
+le_next=860:123199 object_offset=22199
+split_open=path=wrf/LOGO/SPLIT.RAW
+split_read=offset=0 bytes=1000 hash=25500694
+split_read=offset=1000 bytes=1000 hash=7d1449f9
+split_read=offset=2000 bytes=1000 hash=59f5e815
+split_read=offset=3000 bytes=1000 hash=b78b0414
+split_read=offset=4000 bytes=1000 hash=cc254d25
+split_read=offset=5000 bytes=1000 hash=61f614b4
+split_read=offset=6000 bytes=1000 hash=a039554
+split_read=offset=7000 bytes=1000 hash=56098113
+split_read=offset=8000 bytes=1000 hash=2d069d9
+split_read=offset=9000 bytes=1000 hash=f6ca9641
+split_read=offset=a000 bytes=1000 hash=b97cbae9
+split_read=offset=b000 bytes=1000 hash=835acf6a
+split_read=offset=c000 bytes=1000 hash=c7e986c0
+split_read=offset=d000 bytes=1000 hash=cc9c354e
+split_read=offset=e000 bytes=1000 hash=e88e5eba
+split_read=offset=f000 bytes=d20 hash=63f08845
+split_frame=width=320 height=200 pixels=396f4320 palette=f8875d91
+split_exit_request=860:101931 ax=4c00
+split_exit_at=1283:d7c ah=4c al=0
+split_capture=width=320 height=200 pixels=396f4320 palette=f8875d91
+split_rgb=frame=b2e1cd95
+split_handoff=mode=13 pixels=396f4320 palette=f59c39c5 rgb=f5caf5c5
+split_timer_irqs=6
+parent_restored_after_split=1000:0a19
+parent_state_readback=000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+parent_split_status_at=1000:0aa4
+parent_split_status=ah=0 al=0 cf=0
+memory_request=282
+memory_result=ax=ff0 bx=282 cf=0
+exec_at=1000:0a17
+exec_ax=4b00
+exec_state=5
+exec_name_at=1000:0513
+exec_name=bigi\bigi.exe
+exec_path=C:\WorldRal\bigi\bigi.exe
+exec_params_at=1000:0a94
+exec_params=0000000000000000000000000000
+state_source=000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000
+state_vga=000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000
+state_vga_after=00
+parent_resume=1000:0a19
+parent_stack=1106:01dc
+parent_psp=0ff0
+parent_paragraphs=0282
+child_psp=1273
+child_es=1273
+child_parent_psp=0ff0
+child_entry=1283:005e
+child_entry_relative=0000:005e
+child_stack=15d9:0100
+child_opcode=fc
+child_state_vga=000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000
+pe_write=1283:9e6 opcode=0f22c0
+protected_cr0=1
+protected_gdt=1df30:86f
+protected_cs=8 base=12830 limit=ffff access=19a
+protected_instruction=8:9ee opcode=1f ds=0 sp=3d4
+protected_next=8:9ef ds=8 sp=3d6
+le_object=1 base=101000 entry_offset=343
+le_fixup=451 target=49c value=10149c
+le_entry=860:101343 cs_base=0 cr0=1 code_bits=32
+le_stack=858:20000 ss_base=0 object=2 offset=1000
+le_jump=opcode=e9 rel32=2282d
+le_next=860:123b75 object_offset=22b75
+bigi_read=path=wrf/BIGI/INTROBCK.RAW offset=0 bytes=1000 hash=db1dd6d6
+bigi_read=path=wrf/BIGI/INTROBCK.RAW offset=1000 bytes=1000 hash=6c80ddc5
+bigi_read=path=wrf/BIGI/INTROBCK.RAW offset=2000 bytes=1000 hash=6c80ddc5
+bigi_read=path=wrf/BIGI/INTROBCK.RAW offset=3000 bytes=1000 hash=6c80ddc5
+bigi_read=path=wrf/BIGI/INTROBCK.RAW offset=4000 bytes=1000 hash=868fc781
+bigi_read=path=wrf/BIGI/INTROBCK.RAW offset=5000 bytes=1000 hash=c8f24b23
+bigi_read=path=wrf/BIGI/INTROBCK.RAW offset=6000 bytes=1000 hash=c7b5b01c
+bigi_read=path=wrf/BIGI/INTROBCK.RAW offset=7000 bytes=1000 hash=1dfc43fe
+bigi_read=path=wrf/BIGI/INTROBCK.RAW offset=8000 bytes=1000 hash=eec51408
+bigi_read=path=wrf/BIGI/INTROBCK.RAW offset=9000 bytes=1000 hash=8e14009f
+bigi_read=path=wrf/BIGI/INTROBCK.RAW offset=a000 bytes=1000 hash=b3e96f74
+bigi_read=path=wrf/BIGI/INTROBCK.RAW offset=b000 bytes=1000 hash=522a04f3
+bigi_read=path=wrf/BIGI/INTROBCK.RAW offset=c000 bytes=1000 hash=aa0d211a
+bigi_read=path=wrf/BIGI/INTROBCK.RAW offset=d000 bytes=1000 hash=ff00aa7d
+bigi_read=path=wrf/BIGI/INTROBCK.RAW offset=e000 bytes=1000 hash=dddaf2b5
+bigi_read=path=wrf/BIGI/INTROBCK.RAW offset=f000 bytes=1000 hash=7f17f60b
+bigi_read=path=wrf/BIGI/INTROBCK.RAW offset=10000 bytes=1000 hash=49a14e22
+bigi_read=path=wrf/BIGI/INTROBCK.RAW offset=11000 bytes=1000 hash=e7efeb80
+bigi_read=path=wrf/BIGI/INTROBCK.RAW offset=12000 bytes=1000 hash=8b47d6b7
+bigi_read=path=wrf/BIGI/INTROBCK.RAW offset=13000 bytes=1000 hash=adab1c8d
+bigi_read=path=wrf/BIGI/INTROBCK.RAW offset=14000 bytes=1000 hash=c942383c
+bigi_read=path=wrf/BIGI/INTROBCK.RAW offset=15000 bytes=1000 hash=f5b50425
+bigi_read=path=wrf/BIGI/INTROBCK.RAW offset=16000 bytes=1000 hash=b1c8aeef
+bigi_read=path=wrf/BIGI/INTROBCK.RAW offset=17000 bytes=1000 hash=7259a484
+bigi_read=path=wrf/BIGI/INTROBCK.RAW offset=18000 bytes=1000 hash=be98fe
+bigi_read=path=wrf/BIGI/INTROBCK.RAW offset=19000 bytes=1000 hash=b8c5690d
+bigi_read=path=wrf/BIGI/INTROBCK.RAW offset=1a000 bytes=1000 hash=ee99a178
+bigi_read=path=wrf/BIGI/INTROBCK.RAW offset=1b000 bytes=1000 hash=eb9103ed
+bigi_read=path=wrf/BIGI/INTROBCK.RAW offset=1c000 bytes=1000 hash=6c80ddc5
+bigi_read=path=wrf/BIGI/INTROBCK.RAW offset=1d000 bytes=1000 hash=6c80ddc5
+bigi_read=path=wrf/BIGI/INTROBCK.RAW offset=1e000 bytes=1000 hash=6c80ddc5
+bigi_read=path=wrf/BIGI/INTROBCK.RAW offset=1f000 bytes=720 hash=61746245
+bigi_read=path=wrf/BIGI/TITLE.RAW offset=0 bytes=1000 hash=a092a909
+bigi_read=path=wrf/BIGI/TITLE.RAW offset=1000 bytes=1000 hash=c118ad59
+bigi_read=path=wrf/BIGI/TITLE.RAW offset=2000 bytes=1000 hash=966d7b1d
+bigi_read=path=wrf/BIGI/TITLE.RAW offset=3000 bytes=1000 hash=295b53e3
+bigi_read=path=wrf/BIGI/TITLE.RAW offset=4000 bytes=1000 hash=8a4f84b5
+bigi_read=path=wrf/BIGI/TITLE.RAW offset=5000 bytes=1000 hash=9d7c7614
+bigi_read=path=wrf/BIGI/TITLE.RAW offset=6000 bytes=1000 hash=458a2682
+bigi_read=path=wrf/BIGI/TITLE.RAW offset=7000 bytes=1000 hash=eb4be939
+bigi_read=path=wrf/BIGI/TITLE.RAW offset=8000 bytes=660 hash=62f17149
+bigi_frame=width=320 height=200 pixels=16b53fd4 palette=f59c39c5
+bigi_frame=width=320 height=200 pixels=22f45128 palette=f59c39c5
+bigi_wav_request=path=C:\wrf\MUSIC\TRACK19.WAV
+bigi_wav_open=path=wrf/MUSIC/TRACK19.WAV
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=0 bytes=c hash=dc55caf0
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=c bytes=8 hash=e6ab72d8
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=14 bytes=10 hash=94800fdf
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=24 bytes=8 hash=f5be4bc
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=2c bytes=1000 hash=d849ad17
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=102c bytes=1000 hash=6a098935
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=202c bytes=1000 hash=b9ec57f7
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=302c bytes=1000 hash=216b6d62
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=402c bytes=1000 hash=deedf397
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=502c bytes=1000 hash=53f470dc
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=602c bytes=1000 hash=e8549e05
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=702c bytes=1000 hash=f063d2d7
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=802c bytes=1000 hash=4f9e1fe3
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=902c bytes=1000 hash=2c4aa64e
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=a02c bytes=1000 hash=f760bc9d
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=b02c bytes=1000 hash=83a39333
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=c02c bytes=1000 hash=fff0ab23
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=d02c bytes=1000 hash=25f60423
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=e02c bytes=1000 hash=1e379f49
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=f02c bytes=1000 hash=826eb5a6
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=1002c bytes=1000 hash=d51204e6
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=1102c bytes=1000 hash=7e9a5522
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=1202c bytes=1000 hash=fe0d7246
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=1302c bytes=1000 hash=bad8ef8a
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=1402c bytes=1000 hash=97b3fe5e
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=1502c bytes=1000 hash=6417c922
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=1602c bytes=1000 hash=87ac7369
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=1702c bytes=1000 hash=8f2dd724
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=1802c bytes=1000 hash=fcc8db2d
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=1902c bytes=1000 hash=7bbaf981
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=1a02c bytes=1000 hash=a27f157e
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=1b02c bytes=1000 hash=7f15278e
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=1c02c bytes=1000 hash=d7876c43
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=1d02c bytes=1000 hash=d035850a
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=1e02c bytes=1000 hash=3ec7af11
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=1f02c bytes=1000 hash=14456317
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=2002c bytes=1000 hash=42fe57d4
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=2102c bytes=1000 hash=fc690cfe
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=2202c bytes=1000 hash=6e9c2ed3
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=2302c bytes=1000 hash=18728515
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=2402c bytes=1000 hash=687e589
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=2502c bytes=1000 hash=a7612051
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=2602c bytes=1000 hash=8c64fda6
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=2702c bytes=1000 hash=af3a617e
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=2802c bytes=1000 hash=9769775f
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=2902c bytes=1000 hash=d82ed416
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=2a02c bytes=1000 hash=67dbe608
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=2b02c bytes=1000 hash=61dbf055
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=2c02c bytes=1000 hash=51fe471e
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=2d02c bytes=1000 hash=d6b6ccce
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=2e02c bytes=1000 hash=d84fb1fe
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=2f02c bytes=1000 hash=955de214
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=3002c bytes=1000 hash=d2da66c4
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=3102c bytes=1000 hash=eee4c9fa
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=3202c bytes=1000 hash=b7d71bba
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=3302c bytes=1000 hash=82e0db23
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=3402c bytes=1000 hash=4e1b1792
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=3502c bytes=1000 hash=755cfce0
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=3602c bytes=1000 hash=1d97043
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=3702c bytes=1000 hash=e58bf290
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=3802c bytes=1000 hash=16ddc443
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=3902c bytes=1000 hash=def33c63
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=3a02c bytes=1000 hash=3c1952e9
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=3b02c bytes=1000 hash=bd32e4cf
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=3c02c bytes=1000 hash=b6b23dab
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=3d02c bytes=1000 hash=47e721e
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=3e02c bytes=1000 hash=7aeccdd0
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=3f02c bytes=1000 hash=195070e0
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=4002c bytes=1000 hash=23dacbe5
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=4102c bytes=1000 hash=b1785679
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=4202c bytes=1000 hash=dd2679b4
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=4302c bytes=1000 hash=e84c0a70
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=4402c bytes=1000 hash=7ae3e56f
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=4502c bytes=1000 hash=5860bd8f
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=4602c bytes=1000 hash=b1176bed
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=4702c bytes=1000 hash=93f6142b
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=4802c bytes=1000 hash=2d3b6201
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=4902c bytes=1000 hash=5b55d2f
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=4a02c bytes=1000 hash=e3e2c774
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=4b02c bytes=1000 hash=64199bfd
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=4c02c bytes=1000 hash=27999a73
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=4d02c bytes=1000 hash=8d13fb30
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=4e02c bytes=1000 hash=1442ee2
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=4f02c bytes=1000 hash=ceac6c6a
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=5002c bytes=1000 hash=88f08183
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=5102c bytes=1000 hash=d1fe8ac9
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=5202c bytes=1000 hash=fd08ebf3
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=5302c bytes=1000 hash=3038cfcb
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=5402c bytes=1000 hash=12f748d7
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=5502c bytes=1000 hash=c918d2a0
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=5602c bytes=1000 hash=1574f412
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=5702c bytes=1000 hash=932c8bfc
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=5802c bytes=1000 hash=ac331e1f
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=5902c bytes=1000 hash=de1472c6
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=5a02c bytes=1000 hash=3e8daa79
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=5b02c bytes=1000 hash=f896ee7e
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=5c02c bytes=1000 hash=a5220a8f
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=5d02c bytes=1000 hash=eddef9b4
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=5e02c bytes=1000 hash=a4701054
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=5f02c bytes=1000 hash=93437796
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=6002c bytes=1000 hash=9b62485a
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=6102c bytes=1000 hash=66450b5
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=6202c bytes=1000 hash=d151f4a4
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=6302c bytes=1000 hash=3de63745
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=6402c bytes=1000 hash=fea67ce9
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=6502c bytes=1000 hash=e1e539f5
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=6602c bytes=1000 hash=81d550bc
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=6702c bytes=1000 hash=3a1f6378
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=6802c bytes=1000 hash=c9111a5c
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=6902c bytes=1000 hash=e6e91efa
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=6a02c bytes=1000 hash=484bb7ab
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=6b02c bytes=1000 hash=53157466
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=6c02c bytes=1000 hash=d4bc79a0
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=6d02c bytes=1000 hash=5d909107
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=6e02c bytes=1000 hash=196d0bbc
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=6f02c bytes=1000 hash=ff7478fb
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=7002c bytes=1000 hash=e96c66f2
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=7102c bytes=1000 hash=87b504a9
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=7202c bytes=1000 hash=96fcd834
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=7302c bytes=1000 hash=96a68fc9
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=7402c bytes=1000 hash=fa8847a5
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=7502c bytes=1000 hash=f46b4842
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=7602c bytes=1000 hash=ed7ea9b2
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=7702c bytes=1000 hash=f757bb1b
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=7802c bytes=1000 hash=f8de9418
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=7902c bytes=1000 hash=99388d4a
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=7a02c bytes=1000 hash=36db818a
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=7b02c bytes=1000 hash=5fa70df1
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=7c02c bytes=1000 hash=ecd12160
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=7d02c bytes=1000 hash=76ca4b
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=7e02c bytes=1000 hash=c72a438f
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=7f02c bytes=1000 hash=d29ab5bc
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=8002c bytes=1000 hash=cc676f90
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=8102c bytes=1000 hash=c493d92c
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=8202c bytes=1000 hash=b424dccb
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=8302c bytes=1000 hash=4eb65623
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=8402c bytes=1000 hash=e23c22d8
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=8502c bytes=1000 hash=12479d5e
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=8602c bytes=1000 hash=a764ded9
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=8702c bytes=1000 hash=4975da9d
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=8802c bytes=1000 hash=1ef170ac
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=8902c bytes=1000 hash=5c741213
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=8a02c bytes=1000 hash=2183b40e
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=8b02c bytes=1000 hash=c949ed64
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=8c02c bytes=1000 hash=24f256c0
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=8d02c bytes=1000 hash=26be472a
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=8e02c bytes=1000 hash=52844eb4
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=8f02c bytes=1000 hash=2a8aefe0
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=9002c bytes=1000 hash=fb4b373f
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=9102c bytes=1000 hash=a66fcadf
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=9202c bytes=1000 hash=eee84f50
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=9302c bytes=1000 hash=cedeff60
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=9402c bytes=1000 hash=4f9cd91a
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=9502c bytes=1000 hash=c449c80a
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=9602c bytes=1000 hash=25088744
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=9702c bytes=1000 hash=68a08e4
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=9802c bytes=1000 hash=9531f51d
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=9902c bytes=1000 hash=18b5164
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=9a02c bytes=1000 hash=1fc424bb
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=9b02c bytes=1000 hash=b36026c8
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=9c02c bytes=1000 hash=35b117b8
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=9d02c bytes=1000 hash=c33b2628
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=9e02c bytes=1000 hash=e567f82b
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=9f02c bytes=1000 hash=5a6d721b
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=a002c bytes=1000 hash=328f3e35
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=a102c bytes=1000 hash=82feb01c
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=a202c bytes=1000 hash=df84874a
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=a302c bytes=1000 hash=7f137dc1
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=a402c bytes=1000 hash=df3bfe40
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=a502c bytes=1000 hash=bde6da25
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=a602c bytes=1000 hash=601e166a
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=a702c bytes=1000 hash=29306dbb
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=a802c bytes=1000 hash=2048fd5b
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=a902c bytes=1000 hash=1bfe52f2
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=aa02c bytes=1000 hash=c649c891
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=ab02c bytes=1000 hash=53d37300
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=ac02c bytes=1000 hash=668e2c0d
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=ad02c bytes=1000 hash=8076d04e
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=ae02c bytes=1000 hash=d8bec0de
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=af02c bytes=1000 hash=4561576c
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=b002c bytes=1000 hash=92c21a4d
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=b102c bytes=1000 hash=a292ef3d
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=b202c bytes=1000 hash=d784404a
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=b302c bytes=1000 hash=3b2c805c
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=b402c bytes=1000 hash=e19883b6
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=b502c bytes=1000 hash=42387118
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=b602c bytes=1000 hash=dc9f4805
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=b702c bytes=1000 hash=3d61c52c
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=b802c bytes=1000 hash=82bc8bd9
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=b902c bytes=1000 hash=53cc9729
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=ba02c bytes=1000 hash=26217601
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=bb02c bytes=1000 hash=7ae987a8
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=bc02c bytes=1000 hash=53635c78
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=bd02c bytes=1000 hash=1ea42d7a
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=be02c bytes=1000 hash=8a986b08
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=bf02c bytes=1000 hash=68da58cf
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=c002c bytes=1000 hash=93f90841
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=c102c bytes=1000 hash=4e2910c7
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=c202c bytes=1000 hash=3bb7086
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=c302c bytes=1000 hash=d2e29209
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=c402c bytes=1000 hash=a511f22c
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=c502c bytes=1000 hash=b0cd2db5
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=c602c bytes=1000 hash=33b78231
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=c702c bytes=1000 hash=c128bf08
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=c802c bytes=1000 hash=9692658d
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=c902c bytes=1000 hash=3cf47097
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=ca02c bytes=1000 hash=99829001
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=cb02c bytes=1000 hash=502defea
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=cc02c bytes=1000 hash=7d58c934
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=cd02c bytes=1000 hash=5261a9dd
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=ce02c bytes=1000 hash=af15e35b
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=cf02c bytes=1000 hash=41e5cb75
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=d002c bytes=1000 hash=29761420
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=d102c bytes=1000 hash=ecfefa03
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=d202c bytes=1000 hash=168de0e1
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=d302c bytes=1000 hash=28c3797b
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=d402c bytes=1000 hash=3c9153e4
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=d502c bytes=1000 hash=d98a7308
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=d602c bytes=1000 hash=45bb3a20
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=d702c bytes=1000 hash=b7fd4300
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=d802c bytes=1000 hash=28cbc49e
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=d902c bytes=1000 hash=4c83e4bc
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=da02c bytes=1000 hash=288b779
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=db02c bytes=1000 hash=117fa776
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=dc02c bytes=1000 hash=f3c3c9a9
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=dd02c bytes=1000 hash=519e3a43
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=de02c bytes=1000 hash=5e6d26c7
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=df02c bytes=1000 hash=79d2baa5
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=e002c bytes=1000 hash=25a7f20e
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=e102c bytes=1000 hash=30fd8cf4
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=e202c bytes=1000 hash=4d09e0ed
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=e302c bytes=1000 hash=61be55ef
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=e402c bytes=1000 hash=25bc81f1
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=e502c bytes=1000 hash=b6ce9cdf
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=e602c bytes=1000 hash=a794853a
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=e702c bytes=1000 hash=3d85ec5d
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=e802c bytes=1000 hash=b6a2ab51
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=e902c bytes=1000 hash=3b52b35e
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=ea02c bytes=1000 hash=a1b538ea
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=eb02c bytes=1000 hash=b882bbd9
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=ec02c bytes=1000 hash=d4d65e73
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=ed02c bytes=1000 hash=16762edb
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=ee02c bytes=1000 hash=40f673cd
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=ef02c bytes=1000 hash=3e2f79b6
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=f002c bytes=1000 hash=61961e2f
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=f102c bytes=1000 hash=b1476595
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=f202c bytes=1000 hash=cea9a315
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=f302c bytes=1000 hash=ae078196
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=f402c bytes=1000 hash=ca75931b
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=f502c bytes=1000 hash=6e30c909
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=f602c bytes=1000 hash=8ad2fecd
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=f702c bytes=1000 hash=8fb4149b
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=f802c bytes=1000 hash=d52ccdc3
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=f902c bytes=1000 hash=b8d3a21f
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=fa02c bytes=1000 hash=3b55d45a
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=fb02c bytes=1000 hash=9a1b5e11
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=fc02c bytes=1000 hash=865e5588
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=fd02c bytes=1000 hash=e57a3d64
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=fe02c bytes=1000 hash=30310765
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=ff02c bytes=1000 hash=96cf462d
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=10002c bytes=1000 hash=3c34a4d9
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=10102c bytes=1000 hash=60fa9c65
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=10202c bytes=1000 hash=27b5e3d8
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=10302c bytes=1000 hash=fbc2a994
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=10402c bytes=1000 hash=46c7ca15
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=10502c bytes=1000 hash=f804984c
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=10602c bytes=1000 hash=2bbea762
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=10702c bytes=1000 hash=808f43dc
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=10802c bytes=1000 hash=831d1409
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=10902c bytes=1000 hash=47a9743a
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=10a02c bytes=1000 hash=9263b6c
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=10b02c bytes=1000 hash=b80b0c35
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=10c02c bytes=1000 hash=e30e116f
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=10d02c bytes=1000 hash=bee204ae
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=10e02c bytes=1000 hash=c0d55873
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=10f02c bytes=1000 hash=e4dcbcb1
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=11002c bytes=1000 hash=203347d9
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=11102c bytes=1000 hash=a881ea6
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=11202c bytes=1000 hash=5c79a4ab
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=11302c bytes=1000 hash=479790f0
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=11402c bytes=1000 hash=8a964139
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=11502c bytes=1000 hash=ea076475
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=11602c bytes=1000 hash=6457780b
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=11702c bytes=1000 hash=9aa41fc5
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=11802c bytes=1000 hash=4263ca0f
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=11902c bytes=1000 hash=fd6726d4
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=11a02c bytes=1000 hash=c1ad1ecb
+bigi_read=path=wrf/MUSIC/TRACK19.WAV offset=11b02c bytes=1000 hash=b06f7aa7
+bigi_exit_request=860:1015f9 ax=4c00
+bigi_exit_at=1283:d7c ah=4c al=0
+bigi_dma=channel=1 address=20010 ring=16384 rate=22222 transferred=6059 speaker_bytes=6057 count_reads=4 sample_bytes=1024 sample_hash=30ed5923 stopped=1
+parent_restored_after_bigi=1000:0a19
+parent_state_readback=000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000ffffffff0000000000000000
+parent_bigi_status_at=1000:0aa4
+parent_bigi_status=ah=0 al=0 cf=0
+memory_request=282
+memory_result=ax=ff0 bx=282 cf=0
+exec_at=1000:0a17
+exec_ax=4b00
+exec_state=1
+exec_name_at=1000:0521
+exec_name=start\start.exe
+exec_path=C:\WorldRal\start\start.exe
+exec_params_at=1000:0a94
+exec_params=0000000000000000000000000000
+state_source=000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000ffffffff0000000000000000
+state_vga=000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000ffffffff0000000000000000
+state_vga_after=00
+parent_resume=1000:0a19
+parent_stack=1106:01dc
+parent_psp=0ff0
+parent_paragraphs=0282
+child_psp=1273
+child_es=1273
+child_parent_psp=0ff0
+child_entry=1283:005e
+child_entry_relative=0000:005e
+child_stack=15d9:0100
+child_opcode=fc
+child_state_vga=000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000ffffffff0000000000000000
+pe_write=1283:9e6 opcode=0f22c0
+protected_cr0=1
+protected_gdt=1df30:86f
+protected_cs=8 base=12830 limit=ffff access=19a
+protected_instruction=8:9ee opcode=1f ds=0 sp=3d4
+protected_next=8:9ef ds=8 sp=3d6
+le_object=1 base=101000 entry_offset=708
+le_fixup=816 target=861 value=101861
+le_entry=860:101708 cs_base=0 cr0=1 code_bits=32
+le_stack=858:20000 ss_base=0 object=2 offset=1000
+le_jump=opcode=e9 rel32=2286c
+le_next=860:123f79 object_offset=22f79
+start_open=path=WorldRal/SETUP/SETUP.CFG
+start_open=path=WorldRal/SETUP/SETUP.CFG
+start_read=path=WorldRal/SETUP/SETUP.CFG offset=0 bytes=44 hash=e99baf4c
+start_open=path=wrf/START/BG_LOGO.RAW
+start_read=path=wrf/START/BG_LOGO.RAW offset=0 bytes=1000 hash=9a3c9b3d
+start_read=path=wrf/START/BG_LOGO.RAW offset=1000 bytes=1000 hash=483d15e2
+start_read=path=wrf/START/BG_LOGO.RAW offset=2000 bytes=1000 hash=3eeb7ac8
+start_read=path=wrf/START/BG_LOGO.RAW offset=3000 bytes=1000 hash=1d518ecb
+start_read=path=wrf/START/BG_LOGO.RAW offset=4000 bytes=1000 hash=edf9e3b0
+start_read=path=wrf/START/BG_LOGO.RAW offset=5000 bytes=1000 hash=efee487a
+start_read=path=wrf/START/BG_LOGO.RAW offset=6000 bytes=1000 hash=5b48c88a
+start_read=path=wrf/START/BG_LOGO.RAW offset=7000 bytes=1000 hash=4e791c02
+start_read=path=wrf/START/BG_LOGO.RAW offset=8000 bytes=1000 hash=c605efcb
+start_read=path=wrf/START/BG_LOGO.RAW offset=9000 bytes=1000 hash=4046a325
+start_read=path=wrf/START/BG_LOGO.RAW offset=a000 bytes=1000 hash=12e18680
+start_read=path=wrf/START/BG_LOGO.RAW offset=b000 bytes=1000 hash=6a22e2d9
+start_read=path=wrf/START/BG_LOGO.RAW offset=c000 bytes=1000 hash=648d6c8e
+start_read=path=wrf/START/BG_LOGO.RAW offset=d000 bytes=1000 hash=bd1c9411
+start_read=path=wrf/START/BG_LOGO.RAW offset=e000 bytes=1000 hash=fc188ad6
+start_read=path=wrf/START/BG_LOGO.RAW offset=f000 bytes=d20 hash=57a0872c
+start_open=path=wrf/SPL/EXTRA.MOD
+start_read=path=wrf/SPL/EXTRA.MOD offset=0 bytes=1000 hash=ee0cc9ed
+start_read=path=wrf/SPL/EXTRA.MOD offset=1000 bytes=1000 hash=b0ff257b
+start_read=path=wrf/SPL/EXTRA.MOD offset=2000 bytes=1000 hash=c8d738ff
+start_read=path=wrf/SPL/EXTRA.MOD offset=3000 bytes=1000 hash=5d8a647f
+start_read=path=wrf/SPL/EXTRA.MOD offset=4000 bytes=1000 hash=9580d2c5
+start_read=path=wrf/SPL/EXTRA.MOD offset=5000 bytes=1000 hash=b0d9843b
+start_read=path=wrf/SPL/EXTRA.MOD offset=6000 bytes=1000 hash=bd80af40
+start_read=path=wrf/SPL/EXTRA.MOD offset=7000 bytes=1000 hash=ff66abdb
+start_read=path=wrf/SPL/EXTRA.MOD offset=8000 bytes=1000 hash=30a5b12a
+start_read=path=wrf/SPL/EXTRA.MOD offset=9000 bytes=1000 hash=1df5549b
+start_read=path=wrf/SPL/EXTRA.MOD offset=a000 bytes=1000 hash=993e879e
+start_read=path=wrf/SPL/EXTRA.MOD offset=b000 bytes=1000 hash=c94b11c2
+start_read=path=wrf/SPL/EXTRA.MOD offset=c000 bytes=1000 hash=350e2e94
+start_read=path=wrf/SPL/EXTRA.MOD offset=d000 bytes=1000 hash=1217ee4a
+start_read=path=wrf/SPL/EXTRA.MOD offset=e000 bytes=1000 hash=6a56e20a
+start_read=path=wrf/SPL/EXTRA.MOD offset=f000 bytes=1000 hash=b91d3829
+start_read=path=wrf/SPL/EXTRA.MOD offset=10000 bytes=1000 hash=131ee383
+start_read=path=wrf/SPL/EXTRA.MOD offset=11000 bytes=1000 hash=5cc2cd65
+start_read=path=wrf/SPL/EXTRA.MOD offset=12000 bytes=1000 hash=4f90455c
+start_read=path=wrf/SPL/EXTRA.MOD offset=13000 bytes=1000 hash=1687d4af
+start_read=path=wrf/SPL/EXTRA.MOD offset=14000 bytes=1000 hash=14d9ab0f
+start_read=path=wrf/SPL/EXTRA.MOD offset=15000 bytes=7e2 hash=248dafa1
+start_menu_frame=width=320 height=200 blit_return=2494f background_rows=120 background=b475bc1f pixels=141b4ec8 palette=8867f07
+start_rgb=background=f3bdef86 frame=9f7e9fa9
+start_capture=frame=0 rgb=9f7e9fa9
+x11_menu_presented=1
+menu_turn=1 selected=0 up=0 down=0 rgb=9f7e9fa9
+menu_turn=2 selected=0 up=0 down=0 rgb=9f7e9fa9
+keyboard_scan=e0
+menu_turn=3 selected=0 up=0 down=0 rgb=9f7e9fa9
+keyboard_scan=48
+menu_turn=4 selected=3 up=1 down=0 rgb=9f7e9fa9
+start_capture=frame=1 rgb=b9de4d33
+menu_turn=5 selected=3 up=1 down=0 rgb=b9de4d33
+keyboard_scan=e0
+menu_turn=6 selected=3 up=1 down=0 rgb=b9de4d33
+keyboard_scan=c8
+keyboard_scan=e0
+menu_turn=7 selected=3 up=0 down=0 rgb=b9de4d33
+keyboard_scan=50
+menu_turn=8 selected=0 up=0 down=1 rgb=b9de4d33
+start_capture=frame=2 rgb=9f7e9fa9
+menu_turn=9 selected=0 up=0 down=1 rgb=9f7e9fa9
+menu_turn=10 selected=0 up=0 down=1 rgb=9f7e9fa9
+keyboard_scan=e0
+keyboard_scan=d0
+menu_turn=11 selected=0 up=0 down=0 rgb=9f7e9fa9
+keyboard_scan=e0
+keyboard_scan=50
+menu_turn=12 selected=0 up=0 down=1 rgb=9f7e9fa9
+menu_turn=13 selected=1 up=0 down=1 rgb=9f7e9fa9
+start_capture=frame=3 rgb=db5fae89
+menu_turn=14 selected=1 up=0 down=1 rgb=db5fae89
+menu_turn=15 selected=1 up=0 down=1 rgb=db5fae89
+keyboard_scan=e0
+keyboard_scan=d0
+menu_turn=16 selected=1 up=0 down=0 rgb=db5fae89
+keyboard_scan=e0
+keyboard_scan=48
+menu_turn=17 selected=1 up=1 down=0 rgb=db5fae89
+menu_turn=18 selected=0 up=1 down=0 rgb=db5fae89
+start_capture=frame=4 rgb=9f7e9fa9
+menu_turn=19 selected=0 up=1 down=0 rgb=9f7e9fa9
+menu_turn=20 selected=0 up=1 down=0 rgb=9f7e9fa9
+keyboard_scan=e0
+keyboard_scan=c8
+menu_turn=21 selected=0 up=0 down=0 rgb=9f7e9fa9
+keyboard_scan=1c
+menu_activate=selected=0
+menu_turn=22 selected=0 up=0 down=0 rgb=9f7e9fa9
+menu_turn=23 selected=0 up=0 down=0 rgb=9f7e9fa9
+menu_turn=24 selected=0 up=0 down=0 rgb=9f7e9fa9
+menu_turn=25 selected=0 up=0 down=0 rgb=9f7e9fa9
+menu_turn=26 selected=0 up=0 down=0 rgb=9f7e9fa9
+start_capture=frame=5 rgb=32be232e
+menu_turn=27 selected=0 up=0 down=0 rgb=32be232e
+start_capture=frame=6 rgb=fd2708ba
+menu_turn=28 selected=0 up=0 down=0 rgb=fd2708ba
+start_capture=frame=7 rgb=319af44b
+menu_turn=29 selected=0 up=0 down=0 rgb=319af44b
+start_capture=frame=8 rgb=e91a716d
+menu_turn=30 selected=0 up=0 down=0 rgb=e91a716d
+start_capture=frame=9 rgb=44fb00b7
+menu_turn=31 selected=0 up=0 down=0 rgb=44fb00b7
+start_capture=frame=10 rgb=d519d345
+menu_turn=32 selected=0 up=0 down=0 rgb=d519d345
+start_capture=frame=11 rgb=b2f40e75
+menu_turn=33 selected=0 up=0 down=0 rgb=b2f40e75
+start_capture=frame=12 rgb=f5caf5c5
+menu_turn=34 selected=0 up=0 down=0 rgb=f5caf5c5
+start_handoff_c=stage=3
+start_exit_request=860:1019be ax=4c00
+start_exit_at=1283:d7c ah=4c al=0
+start_state_vga=000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003000000feffffff0000000000000000
+parent_restored_after_start=1000:0a19
+parent_state_readback=000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003000000feffffff0000000000000000
+parent_start_status_at=1000:0aa4
+parent_start_status=ah=0 al=0 cf=0
+memory_request=282
+memory_result=ax=ff0 bx=282 cf=0
+exec_at=1000:0a17
+exec_ax=4b00
+exec_state=3
+exec_name_at=1000:0541
+exec_name=go\intro2.exe
+exec_path=C:\WorldRal\go\intro2.exe
+exec_params_at=1000:0a94
+exec_params=0000000000000000000000000000
+state_source=000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003000000feffffff0000000000000000
+state_vga=000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003000000feffffff0000000000000000
+state_vga_after=00
+menu_checkpoint=exec_requested stage=3

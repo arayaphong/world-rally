@@ -29,6 +29,9 @@ int rally_main(void)
         return 41;
     if (state[0xcb] != 5 || state[0xcc] || state[0xcd] || state[0xce])
         return 42;
+    if (state[0xcf] != 0xfe || state[0xd0] != 0xff ||
+        state[0xd1] != 0xff || state[0xd2] != 0xff)
+        return 44;
     if (state[0xd3] != 0x78 || state[0xd4] != 0x56 ||
         state[0xd5] != 0x34 || state[0xd6] != 0x12)
         return 43;
@@ -64,7 +67,7 @@ def run_case(work, dosbox, root, start, rolling):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("game_root", type=Path, help="prepared reference game")
-    parser.add_argument("candidate", type=Path, help="rebuilt START.EXE")
+    parser.add_argument("candidate", type=Path, help="patched START.EXE")
     parser.add_argument("dosbox", type=Path, help="DOSBox Staging executable")
     parser.add_argument("output", type=Path, help="new JSON report")
     args = parser.parse_args()

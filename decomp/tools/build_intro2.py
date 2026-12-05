@@ -5,32 +5,17 @@ import argparse
 from hashlib import sha256
 from pathlib import Path
 import struct
-import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
 sys.dont_write_bytecode = True
-from build_setup import SOURCE
+from build_setup import SOURCE, compile_dos_leaf
 from le_image import load_le
 
 REFERENCE_SHA256 = "e69f7423bbf3c7fd56b0b49f57318ec12c67985db303c466792afd34cd9e518c"
 LINEUP = 0x2ee68
 END = 0x2eec5
 STATE = 0x2ec60
-
-
-def compile_lineup(work):
-    obj = work / "lineup.o"
-    code = work / "lineup.bin"
-    subprocess.run(["gcc", "-m32", "-march=i386", "-Os", "-ffreestanding",
-                    "-fomit-frame-pointer", "-fno-pic", "-fno-pie", "-fno-stack-protector",
-                    "-fno-asynchronous-unwind-tables", "-fno-unwind-tables",
-                    "-Wall", "-Wextra", "-Werror", "-c", SOURCE / "intro2.c", "-o", obj], check=True)
-    relocations = subprocess.check_output(["objdump", "-r", "-j", ".text", obj], text=True)
-    if "R_386_" in relocations:
-        raise ValueError("INTRO2 lineup C routine must fit without address relocations")
-    subprocess.run(["objcopy", "-O", "binary", "--only-section=.text", obj, code], check=True)
-    return code.read_bytes()
 
 
 def build(reference):
@@ -45,7 +30,7 @@ def build(reference):
         raise ValueError("unexpected original lineup procedure or its pointer relocation")
 
     with TemporaryDirectory(prefix="wrf-intro2-") as directory:
-        code = compile_lineup(Path(directory))
+        code = compile_dos_leaf(Path(directory), SOURCE / "intro2.c")
     # Keep PUSHAD and the existing relocated dword. MOV EDX supplies the second
     # regparm argument. CALL skips the POPAD and RET of the assembly wrapper.
     wrapper = b"\x60\xba" + reference[offset + 2:offset + 6] + b"\xe8" + struct.pack("<i", 2) + b"\x61\xc3"

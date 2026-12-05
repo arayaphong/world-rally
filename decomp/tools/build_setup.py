@@ -29,6 +29,21 @@ def extender(path):
     return stub
 
 
+def compile_dos_leaf(work, source):
+    """Extract a relocation-free i386 leaf routine for an in-place patch."""
+    obj = work / "leaf.o"
+    code = work / "leaf.bin"
+    subprocess.run(["gcc", "-m32", "-march=i386", "-Os", "-ffreestanding",
+                    "-fomit-frame-pointer", "-fno-pic", "-fno-pie", "-fno-stack-protector",
+                    "-fno-asynchronous-unwind-tables", "-fno-unwind-tables",
+                    "-Wall", "-Wextra", "-Werror", "-c", source, "-o", obj], check=True)
+    relocations = subprocess.check_output(["objdump", "-r", "-j", ".text", obj], text=True)
+    if "R_386_" in relocations:
+        raise ValueError("patch leaf must not need address relocations")
+    subprocess.run(["objcopy", "-O", "binary", "--only-section=.text", obj, code], check=True)
+    return code.read_bytes()
+
+
 def compile_program(directory, sources, entry_point="setup_main"):
     objects = []
     for index, source in enumerate([SOURCE / "setup_entry.S", *sources]):

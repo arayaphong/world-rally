@@ -992,6 +992,9 @@ bool observe_start_progress(x86emu_t* emu, Context& ctx)
         } else if (offset == 0x24e0e && ctx.frontend->tracing()) {
             std::cout << std::dec << "menu_activate=selected="
                       << x86emu_read_dword(emu, scene.object_base + 0x69b) << std::endl;
+        } else if (offset == 0x24fd3 && ctx.frontend->tracing() &&
+                   x86emu_read_word(emu, scene.object_base + offset) == 0x43c7) {
+            std::cout << std::dec << "start_handoff_c=stage=" << x.R_EAX << std::endl;
         }
         return false;
     }
