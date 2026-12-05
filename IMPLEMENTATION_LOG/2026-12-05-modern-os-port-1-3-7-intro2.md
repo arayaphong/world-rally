@@ -1,6 +1,8 @@
 # 1.3.7 · บิลด์ INTRO2.EXE และตรวจการส่งต่อไป BOINK
 
-RALLY เรียก `GO/INTRO2.EXE` ที่บิลด์จาก C ตามเส้นทางเปิดเกม เลือก Rookie นักขับเริ่มต้น และ `AAA` ก่อนรัน BOINK ฉาก Scotland จนถึงคำขอเปิด ROAD [แผน 1.3](MODERN_OS_PORT_PLAN.md) · [ซอร์ส C](../decomp/src/dos/intro2.c) · [INTRO2.EXE](../decomp/bin/INTRO2.EXE)
+> บันทึกการทดลองเมนู C ชุดแรก ใช้ประกอบการหาสาเหตุเรื่องภาพ หลักฐานและคำสั่งสำหรับงานปัจจุบันอยู่ใน [การเทียบภาพต้นฉบับ](2026-12-05-intro2-original-frame-parity.md)
+
+ในรอบนี้ RALLY เรียก `GO/INTRO2.EXE` ที่บิลด์จาก C ตามเส้นทางเปิดเกม เลือก Rookie นักขับเริ่มต้น และ `AAA` ก่อนรัน BOINK ฉาก Scotland จนถึงคำขอเปิด ROAD [แผน 1.3](MODERN_OS_PORT_PLAN.md)
 
 | อินพุตหรือเอาต์พุต | SHA-256 |
 | --- | --- |
@@ -29,25 +31,6 @@ RALLY เรียก `GO/INTRO2.EXE` ที่บิลด์จาก C ตา
 อ่าน make/break จาก `60h` เมื่อ `64h` แจ้งข้อมูล และระงับ IRQ1 ระหว่างทำงาน คืน mask ตอนออก ลูกศรเปลี่ยนรายการ Enter หรือ Space ยืนยัน และ Esc ส่งสถานะกลับไปยัง START เริ่มเพลงด้วยตัวเล่น WAV ร่วมกับ BIGI ที่ไดเรกทอรีทรัพยากร ใช้ Sound Blaster Pro, DMA 1 และ PCM โมโน 22,222 Hz เมื่อล็อกชื่อครบ แสดงเฟรมชื่ออีกครั้ง ลดพาเลต 8 ขั้นและหยุด WAV แล้วเขียนสถานะก่อนคืน DOS 0 รุ่น C ใช้สนามเริ่มต้นของถ้วย เลือกทางคีย์บอร์ด และใช้ธงชุด A การหมุนแบบเดิม ธงชุด B เสียงกดยืนยัน จอยสติ๊ก และเส้นทางเลือกสนามลับอยู่นอกจุดตรวจนี้
 
 บิลด์เป็น MZ+LE ทั้งไฟล์จาก GCC 16.2.1, GNU Binutils 2.47, PMODE/W และรันไทม์ใน repo ขนาดผลบิลด์ 1,399,091 ไบต์ จุดเข้า LE offset `0` กระโดดไป `0x10005` เมื่อแมปที่ `0x10000` แล้วเรียก `intro2_main` ที่ `0x106DA` โดยมี fixup แรกที่ object offset `7` ตัวรันแยกฉบับ C ด้วย entry offset และใช้การเขียน dword ท้าย framebuffer เป็นจุดสังเกต แยกจากตำแหน่งคำสั่งของไฟล์อ้างอิง [ข้อมูลแมปฉบับ C](evidence/2026-12-05-intro2-rebuild/candidate-le.json) · [หลักฐาน REA ฉบับ C](evidence/2026-12-05-intro2-rebuild/candidate.rea.json) · [จุดสังเกตในตัวรัน](../runner/protected_mode.cpp)
-
-## ทำซ้ำ
-
-ใช้ X11 ที่เข้าถึงได้ผ่าน `DISPLAY` และ ZIP ต้นทาง SHA-256 `8718244dcd81c7bf5233d46d184f38f97e5b8c85cffe2689278dc0b266c5e374` สคริปต์เตรียมเกม บิลด์ EXE และตัวรัน แล้วเปิดจาก RALLY ในชุดทดสอบสองชุดที่ต่างกันเฉพาะ `INTRO2.EXE`
-
-```sh
-work=$(mktemp -d)
-decomp/tools/run_intro2_checks.sh World_Rally_Fever_-_Born_on_the_Road_1996.zip "$work/intro2"
-cmp decomp/bin/INTRO2.EXE "$work/intro2/INTRO2.EXE"
-```
-
-คาดว่าจะได้ `game-check/comparison.json` พร้อม trace และ PPM 320×200 ของแต่ละรอบ เปิดการจับภาพผ่าน `WRF_INTRO2_FRAME_PREFIX` ส่วน `WRF_INTRO2_PCM` บันทึกตัวอย่าง DMA ต้นแทร็กของฉบับ C ตัวตรวจป้อน Enter ห้าครั้งหลังเข้า INTRO2 ผ่านคิว X11 ของตัวรัน และยืนยันการอ่านไฟล์ทรัพยากรตาม offset กับแฮชของข้อมูลจริง จุดตรวจ 3.7 หยุดหลัง RALLY ขอเปิด ROAD
-
-ตรวจร่วมกับผลบิลด์ก่อนหน้าได้โดยใช้สำเนาไดเรกทอรี `game` ที่สคริปต์สร้าง แล้ววาง RALLY, SETUP, FADE, SPLIT, BIGI และ START จาก `decomp/bin/` ที่พาธตามตารางแผน เรียกตัวตรวจโดยตรงกับสำเนานี้
-
-```sh
-PYTHONPATH=scripts python3 decomp/tools/check_intro2_game.py \
-  "$work/chain-game" "$work/intro2/wrf-runner" decomp/bin/INTRO2.EXE "$work/chain-check"
-```
 
 ## ผลตรวจ
 

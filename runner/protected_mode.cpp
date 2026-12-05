@@ -212,8 +212,6 @@ struct ProtectedScene {
     std::string_view displayed_page{};
     std::optional<std::uint32_t> first_frame = std::nullopt;
     unsigned name_ready_slot = 0;
-    bool rebuilt_intro2 = false;
-    bool blit_complete = false;
     const char* capture_prefix = nullptr;
     unsigned captures = 0;
 };
@@ -840,21 +838,6 @@ void observe_prerace_progress(x86emu_t* emu, Context& ctx)
     }
     const auto offset = x.R_CS_BASE + x.R_EIP - scene.object_base;
     const bool intro2 = scene.program == SceneProgram::intro2;
-    if (scene.rebuilt_intro2) {
-        if (!std::exchange(scene.blit_complete, false) || ctx.video.mode != 0x13) {
-            return;
-        }
-        if (scene.capture_prefix) {
-            capture_intro2_frame(scene, vga_rgb(ctx.machine, ctx.video));
-        }
-        if (!scene.displayed) {
-            scene.displayed = true;
-            if (ctx.frontend) {
-                ctx.frontend->scene_ready(scene.name);
-            }
-        }
-        return;
-    }
     if (intro2 && ctx.frontend && ctx.frontend->tracing()) {
         if (offset == 0x2d7a6 || offset == 0x2c470) {
             std::cout << "intro2_confirm=" << (offset == 0x2d7a6 ? "cup" : "driver") << std::endl;
@@ -870,6 +853,8 @@ void observe_prerace_progress(x86emu_t* emu, Context& ctx)
                 scene.name_ready_slot = count;
                 std::cout << std::dec << "intro2_name_ready=" << count << std::endl;
             }
+        } else if (offset == 0x2ee75 && x86emu_read_word(emu, scene.object_base + 0x2ee68) == 0xba60) {
+            std::cout << std::dec << "intro2_lineup_c=player=" << x.R_EAX << std::endl;
         }
     }
     const auto blit_return = intro2 ? 0x2eda2u : 0x3dbcfu;
@@ -1510,15 +1495,10 @@ unsigned handle_memory_io(x86emu_t* emu, std::uint32_t port, std::uint32_t* valu
     if (ctx.bigi && operation == X86EMU_MEMIO_W && port >= 0xa0000 && port < 0xafa00) {
         ctx.bigi->vga_written = true;
     }
-    if (operation == X86EMU_MEMIO_W &&
+    if (ctx.start && !ctx.start->reference_layout && operation == X86EMU_MEMIO_W &&
         port == address(conventional_end_segment, screen_width * screen_height - 4) &&
         (type & 0xff) == X86EMU_MEMIO_32) {
-        if (ctx.start && !ctx.start->reference_layout) {
-            ctx.start->blit_complete = true;
-        }
-        if (ctx.scene && ctx.scene->rebuilt_intro2) {
-            ctx.scene->blit_complete = true;
-        }
+        ctx.start->blit_complete = true;
     }
     if (auto& le = ctx.le; le && le->page_buffer && (emu->x86.R_CR0 & 1)) {
         const auto instruction = emu->x86.R_CS_BASE + emu->x86.saved_eip;
@@ -1924,7 +1904,7 @@ std::optional<unsigned> run_bigi(RealMode& machine, Dos& dos, VideoBios& video, 
         }
         if (ctx.exit_status && !stop_at_music) {
             audio.finish(x.R_TSC, machine);
-            audio.print_trace(std::cout, "bigi");
+            audio.print_trace(std::cout);
             if (*ctx.exit_status == 0 && (!scene.displayed || !scene.wav_bytes || !audio.has_played())) {
                 throw std::runtime_error("BIGI exited before the frame and WAV transfer were verified");
             }
@@ -2016,7 +1996,6 @@ unsigned run_scene(RealMode& machine, Dos& dos, VideoBios& video, SceneProgram p
     scene.code_segment = x.R_CS;
     scene.object_base = *ctx.le->object_base;
     if (program == SceneProgram::intro2) {
-        scene.rebuilt_intro2 = ctx.le->entry_offset == 0;
         scene.capture_prefix = std::getenv("WRF_INTRO2_FRAME_PREFIX");
     }
     ctx.le.reset();
@@ -2027,18 +2006,6 @@ unsigned run_scene(RealMode& machine, Dos& dos, VideoBios& video, SceneProgram p
         stop = run_guest(emu, ctx);
         check_fault(ctx);
         if (ctx.exit_status) {
-            if (scene.rebuilt_intro2) {
-                if (const auto* path = std::getenv("WRF_INTRO2_PCM")) {
-                    auto& audio = *ctx.audio;
-                    audio.finish(device_tick(ctx, x.R_TSC), machine);
-                    std::ofstream output;
-                    output.exceptions(std::ios::failbit | std::ios::badbit);
-                    output.open(path, std::ios::binary);
-                    audio.write_dma_prefix(output);
-                    output.close();
-                    audio.print_trace(std::cout, scene.name);
-                }
-            }
             if (frontend) {
                 frontend->pause_input();
             }

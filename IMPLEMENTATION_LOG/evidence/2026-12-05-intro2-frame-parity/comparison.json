@@ -1,0 +1,152 @@
+{
+  "patch_file_offset": 228456,
+  "patch_length": 93,
+  "lineup_player_ids_checked": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "candidate": {
+    "exe_sha256": "028ddea3f6a04bac736a3a54dee8929da1b84e4d6369ac2f07d9d29d8fab08fc",
+    "state_hex": "010000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000050000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000070000000000000000000000000000000000000000000000000000000300000000000000000000000000000000000000616161feffffffffffffff00000000feffffff7856341200000000",
+    "frames": [
+      {
+        "checkpoint": "cup",
+        "file": "vga-0.ppm",
+        "rgb_sha256": "a2c1380dd0a8efed5946e0bce9f576e9beea12fb4e913698e1573dcf16920919",
+        "evidence_png": "cup.png"
+      },
+      {
+        "checkpoint": "driver",
+        "file": "vga-1.ppm",
+        "rgb_sha256": "44a5611dc82b99132ed52d131a8e46305b4af75f345c67eae6d9c18126fca826",
+        "evidence_png": "driver.png"
+      },
+      {
+        "checkpoint": "name",
+        "file": "vga-2.ppm",
+        "rgb_sha256": "8d2c11b9967cef4a32bad90dd9313918ca91e8b2d44b88d988da79683a21e818",
+        "evidence_png": "name.png"
+      },
+      {
+        "checkpoint": "initials-confirmed",
+        "file": "vga-3.ppm",
+        "rgb_sha256": "e7c867dda0dbe6d3c55ea9998dbeadb5f1911d0e735c16439f7aee1a77e4fd9b",
+        "evidence_png": "initials-confirmed.png"
+      }
+    ],
+    "drivers": [
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        3,
+        0
+      ],
+      [
+        4,
+        0
+      ],
+      [
+        5,
+        0
+      ],
+      [
+        6,
+        0
+      ],
+      [
+        7,
+        0
+      ],
+      [
+        0,
+        3
+      ]
+    ],
+    "boink_rgb": [
+      "58a52ec7",
+      "4ab28ee9"
+    ]
+  },
+  "reference": {
+    "exe_sha256": "e69f7423bbf3c7fd56b0b49f57318ec12c67985db303c466792afd34cd9e518c",
+    "state_hex": "010000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000050000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000070000000000000000000000000000000000000000000000000000000300000000000000000000000000000000000000616161feffffffffffffff00000000feffffff7856341200000000",
+    "frames": [
+      {
+        "checkpoint": "cup",
+        "file": "vga-0.ppm",
+        "rgb_sha256": "a2c1380dd0a8efed5946e0bce9f576e9beea12fb4e913698e1573dcf16920919",
+        "evidence_png": "cup.png"
+      },
+      {
+        "checkpoint": "driver",
+        "file": "vga-1.ppm",
+        "rgb_sha256": "44a5611dc82b99132ed52d131a8e46305b4af75f345c67eae6d9c18126fca826",
+        "evidence_png": "driver.png"
+      },
+      {
+        "checkpoint": "name",
+        "file": "vga-2.ppm",
+        "rgb_sha256": "8d2c11b9967cef4a32bad90dd9313918ca91e8b2d44b88d988da79683a21e818",
+        "evidence_png": "name.png"
+      },
+      {
+        "checkpoint": "initials-confirmed",
+        "file": "vga-3.ppm",
+        "rgb_sha256": "e7c867dda0dbe6d3c55ea9998dbeadb5f1911d0e735c16439f7aee1a77e4fd9b",
+        "evidence_png": "initials-confirmed.png"
+      }
+    ],
+    "drivers": [
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        3,
+        0
+      ],
+      [
+        4,
+        0
+      ],
+      [
+        5,
+        0
+      ],
+      [
+        6,
+        0
+      ],
+      [
+        7,
+        0
+      ],
+      [
+        0,
+        3
+      ]
+    ],
+    "boink_rgb": [
+      "58a52ec7",
+      "4ab28ee9"
+    ]
+  },
+  "patch_before_hex": "60be60ec02008bc84083f8087c05b8000000003bc1741c8906c7460400000000c7460800000000c746100000000083c618ebd5890ec7460403000000c7460800000000c746100000000083c618c7461378563412c7460b0000000061c3",
+  "patch_after_hex": "60ba60ec0200e80200000061c357565389c689d189d08dbac000000089f24283e207891031db39d60f94c38d1c5b89580431db89580889581083c01839f875de31c08981cb000000c781d3000000785634125b5e5fc390909090909090"
+}

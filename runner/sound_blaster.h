@@ -56,13 +56,13 @@ public:
         return stopped && sampled == sample.size();
     }
 
-    void print_trace(std::ostream& output, const char* scene) const
+    void print_trace(std::ostream& output) const
     {
         std::uint32_t hash = 2166136261u;
         for (std::size_t i = 0; i < sampled; ++i) {
             hash = (hash ^ sample[i]) * 16777619u;
         }
-        output << std::hex << scene << "_dma=channel=1 address=" << started_address
+        output << std::hex << "bigi_dma=channel=1 address=" << started_address
                << std::dec << " ring=" << started_size << " rate=" << rate
                << " transferred=" << transferred << " speaker_bytes=" << speaker_bytes
                << " count_reads=" << count_reads

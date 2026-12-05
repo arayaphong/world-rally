@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Compare the reference and C INTRO2 through RALLY using VGA and real keyboard scans."""
+"""Compare the reference and C lineup patch through RALLY using VGA and keyboard scans."""
 
 import argparse
+import ctypes
 from hashlib import sha256
 import json
 import os
@@ -17,18 +18,17 @@ from threading import Thread
 from time import monotonic
 
 sys.dont_write_bytecode = True
+from build_intro2 import REFERENCE_SHA256, build
+from build_setup import SOURCE
 from check_split_game import frame_pixels
 from runner_x11 import RunnerWindow
 from verify_runner import (
     BOINK_FILES, INTRO2_FILES, byte_hash, check_event_order, check_opening_paths,
-    check_prerace_reads, check_scene_state, copy_scene_fixture, expected_mono_pcm, start_fixture,
+    check_prerace_reads, check_scene_state, copy_scene_fixture, start_fixture,
 )
 
 INTRO2 = Path("WorldRal/GO/INTRO2.EXE")
-REFERENCE_SHA256 = "e69f7423bbf3c7fd56b0b49f57318ec12c67985db303c466792afd34cd9e518c"
-TRACK = Path("wrf/MUSIC/TRACK12.WAV")
 SETUP = Path("WorldRal/SETUP/SETUP.CFG")
-C_ASSETS = tuple(name for name in INTRO2_FILES if not re.fullmatch(r"FLAG[1-4]B\.RAW", name))
 
 
 def read_frame(output, match, label):
@@ -39,21 +39,28 @@ def read_frame(output, match, label):
     return {"checkpoint": label, "file": path.name, "rgb_sha256": sha256(pixels).hexdigest()}
 
 
-def asset_pixels(frame, source, x, y, transparent=False):
-    raw = source.read_bytes()
-    width, _ = struct.unpack_from(">HH", raw, 8)
-    palette = bytes((channel & 0xfc) | (channel >> 6) for channel in raw[32:800])
-    expected = matched = 0
-    for index, pixel in enumerate(raw[800:]):
-        if (transparent and pixel == 0) or pixel >= 252:
-            continue
-        row, col = divmod(index, width)
-        offset = ((y + row) * 320 + x + col) * 3
-        expected += 1
-        matched += frame[offset:offset + 3] == palette[pixel * 3:pixel * 3 + 3]
-    if not expected or matched != expected:
-        raise ValueError(f"{source.name}: {matched} of {expected} VGA pixels matched")
-    return matched
+def check_lineup(work):
+    library = work / "intro2-lineup.so"
+    subprocess.run(["gcc", "-shared", "-fPIC", "-Wall", "-Wextra", "-Werror",
+                    SOURCE / "intro2.c", "-o", library], check=True)
+    lineup = ctypes.CDLL(str(library)).intro2_lineup
+    lineup.argtypes = (ctypes.c_uint, ctypes.c_void_p)
+    lineup.restype = None
+
+    for player in range(8):
+        seed = bytes((37 * index + player) % 256 for index in range(219))
+        expected = bytearray(seed)
+        for slot in range(8):
+            driver = (player + slot + 1) % 8
+            struct.pack_into("<III", expected, slot * 24, driver, 3 if slot == 7 else 0, 0)
+            struct.pack_into("<I", expected, slot * 24 + 16, 0)
+        struct.pack_into("<I", expected, 0xcb, 0)
+        struct.pack_into("<I", expected, 0xd3, 0x12345678)
+        actual = ctypes.create_string_buffer(seed, len(seed))
+        lineup(player, actual)
+        if actual.raw != expected:
+            raise ValueError(f"C lineup overwrote or misencoded state for player {player}")
+    return list(range(8))
 
 
 def run_case(runner, root, work, output, candidate=None):
@@ -68,9 +75,7 @@ def run_case(runner, root, work, output, candidate=None):
     queue = Queue()
     frames = []
     trace = output / "startup.trace"
-    pcm = output / "track12.pcm"
-    env = {**os.environ, "WRF_INTRO2_FRAME_PREFIX": str(output / "vga"),
-           "WRF_INTRO2_PCM": str(pcm)}
+    env = {**os.environ, "WRF_INTRO2_FRAME_PREFIX": str(output / "vga")}
     with trace.open("w") as log, subprocess.Popen(
         [runner, "--step", "3.7", program / "RALLY.EXE"],
         env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
@@ -104,12 +109,9 @@ def run_case(runner, root, work, output, candidate=None):
                 raise ValueError(f"missed frame {len(frames)} at {label}")
             frames.append(read_frame(output, match, label))
 
-        def advance(window, label, event=None, release_event=None):
+        def advance(window, event, release_event=None):
             window.key("Return", True)
-            if event:
-                wait_line(event)
-            else:
-                capture(label)
+            wait_line(event)
             window.key("Return", False)
             if release_event:
                 wait_line(release_event)
@@ -118,26 +120,20 @@ def run_case(runner, root, work, output, candidate=None):
             xid = int(wait_line(r"x11_window=([0-9a-f]+)")[1], 16)
             wait_line(r"x11_menu_presented=1", 120)
             with RunnerWindow(xid) as window:
-                advance(window, "start", r"start_exit_at=\w+:\w+ ah=4c al=0")
+                advance(window, r"start_exit_at=\w+:\w+ ah=4c al=0")
+                for page in ("cup", "driver", "name"):
+                    capture(page)
+                    wait_line(rf"x11_{page}_presented=1")
+                    if page != "name":
+                        advance(window, rf"intro2_confirm={page}")
+                for count in (1, 2):
+                    advance(window, rf"intro2_name_chars={count}", rf"intro2_name_ready={count}")
+                window.key("Return", True)
+                capture("initials-confirmed")
+                wait_line(r"intro2_name_chars=3")
+                window.key("Return", False)
                 if candidate:
-                    capture("rookie")
-                    wait_line(r"x11_intro2_presented=1")
-                    for label in ("default-driver", "initials-first", "initials-second", "initials-third"):
-                        advance(window, label, release_event=r"keyboard_scan=9c")
-                    advance(window, "initials-confirmed")
-                else:
-                    for page in ("cup", "driver", "name"):
-                        capture(page)
-                        wait_line(rf"x11_{page}_presented=1")
-                        if page != "name":
-                            advance(window, page, rf"intro2_confirm={page}")
-                    for count in range(1, 4):
-                        ready = rf"intro2_name_ready={count}" if count < 3 else None
-                        if count < 3:
-                            advance(window, "name", rf"intro2_name_chars={count}", ready)
-                        else:
-                            advance(window, "initials-confirmed")
-                            wait_line(r"intro2_name_chars=3")
+                    wait_line(r"intro2_lineup_c=player=0")
                 wait_line(r"x11_boink_presented=1", 30)
                 wait_line(r"menu_checkpoint=exec_requested stage=0", 30)
             if process.wait(timeout=10):
@@ -170,33 +166,13 @@ def run_case(runner, root, work, output, candidate=None):
     drivers = [struct.unpack_from("<II", shared, driver * 24) for driver in range(8)]
     if drivers != [(1, 0), (2, 0), (3, 0), (4, 0), (5, 0), (6, 0), (7, 0), (0, 3)]:
         raise ValueError(f"unexpected default driver lineup {drivers}")
-    check_prerace_reads(log, work, "intro2", C_ASSETS if candidate else INTRO2_FILES, "TRACK12")
+    check_prerace_reads(log, work, "intro2", INTRO2_FILES, "TRACK12")
     check_prerace_reads(log, work, "boink", BOINK_FILES, "TRACK15")
-    report = {
+    return {
         "exe_sha256": sha256((work / INTRO2).read_bytes()).hexdigest(),
         "state_hex": shared.hex(), "frames": frames, "drivers": drivers,
         "boink_rgb": re.findall(r"^boink_frame=.* rgb=([0-9a-f]+)$", log, re.MULTILINE),
     }
-    if candidate:
-        pcm_data = pcm.read_bytes()
-        if (pcm_data != expected_mono_pcm(work / TRACK, 22222, 1024)
-                or not re.search(r"^intro2_dma=.* rate=22222 .* stopped=1$", log, re.MULTILINE)):
-            raise ValueError("INTRO2 did not play the expected first 1024 Sound Blaster DMA samples")
-        report["track12_pcm_sha256"] = sha256(pcm_data).hexdigest()
-        raw = work / "wrf/GO"
-        portrait = raw / "DEWEYDEL.RAW"
-        width = struct.unpack_from(">H", portrait.read_bytes(), 8)[0]
-        report["trophy_pixels"] = asset_pixels(frame_pixels(output / "vga-0.ppm"), raw / "CUP1.RAW", 205, 50)
-        report["driver_pixels"] = asset_pixels(frame_pixels(output / "vga-1.ppm"), portrait,
-                                               242 - width // 2, 42, transparent=True)
-        for slot, capture in enumerate(range(2, 6)):
-            rgb = frame_pixels(output / f"vga-{capture}.ppm")
-            markers = [rgb[offset:offset + 3] for offset in ((143 * 320 + x) * 3 for x in (23, 69, 115))]
-            if [i for i, color in enumerate(markers) if color == bytes((255, 170, 52))] != (
-                [slot] if slot < 3 else []
-            ):
-                raise ValueError(f"incorrect initials cursor in frame {capture}")
-    return report
 
 
 def main():
@@ -206,13 +182,16 @@ def main():
     args = parser.parse_args()
     root, runner, candidate, output = (path.resolve() for path in
                                        (args.game_root, args.runner, args.candidate, args.output))
-    if sha256((root / INTRO2).read_bytes()).hexdigest() != REFERENCE_SHA256:
+    reference = (root / INTRO2).read_bytes()
+    if sha256(reference).hexdigest() != REFERENCE_SHA256:
         parser.error("expected the prepared reference INTRO2.EXE")
-    if sha256(candidate.read_bytes()).hexdigest() == REFERENCE_SHA256:
-        parser.error("candidate must differ from the reference")
+    expected, offset, length = build(reference)
+    if candidate.read_bytes() != expected:
+        parser.error("candidate must match the locally built INTRO2 lineup patch")
     output.mkdir(parents=True)
-    report = {}
+    report = {"patch_file_offset": offset, "patch_length": length}
     with TemporaryDirectory(prefix="wrf-intro2-compare-") as scratch:
+        report["lineup_player_ids_checked"] = check_lineup(Path(scratch))
         for name, executable in (("candidate", candidate), ("reference", None)):
             work = Path(scratch) / name
             work.mkdir()
@@ -222,6 +201,11 @@ def main():
             print(f"PASS {name}: entered AAA, ran BOINK and reached ROAD dispatch", flush=True)
     if report["reference"]["state_hex"] != report["candidate"]["state_hex"]:
         raise ValueError("reference and C handoff states differ")
+    for frame in report["reference"]["frames"]:
+        name = frame["file"]
+        if frame_pixels(output / "reference" / name) != frame_pixels(output / "candidate" / name):
+            raise ValueError(f'{frame["checkpoint"]}: reference and patched VGA frames differ')
+    print("PASS: all four 320x200 INTRO2 checkpoints match pixel for pixel")
     boink_frames = report["reference"]["boink_rgb"]
     if len(boink_frames) != 2 or len(set(boink_frames)) != 2 or boink_frames != report["candidate"]["boink_rgb"]:
         raise ValueError("expected the same two distinct Scotland frames from BOINK")
