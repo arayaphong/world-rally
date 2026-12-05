@@ -127,21 +127,31 @@ def check_bigi(trace, game, frame_path, pcm_path, require_captures):
     }
 
 
-def run_variant(game, output, setup_config, require_captures):
+def run_variant(game, output, setup_config, require_captures, play_animation):
     output.mkdir()
     (game / SETUP_CFG).write_bytes(setup_config)
     trace = output / "startup.trace"
     frame = output / "bigi.ppm"
     pcm = output / "bigi-dma.u8"
     environment = {**os.environ, "WRF_BIGI_FRAME": str(frame), "WRF_BIGI_PCM": str(pcm)}
+    anchor = output / "bigi-animation.ppm"
+    if play_animation:
+        environment["WRF_BIGI_ANIMATION_ANCHOR"] = str(anchor)
     with trace.open("w") as stream:
         subprocess.run([game / "run.sh", "--step", "3.1"], env=environment, stdout=stream,
-                       stderr=subprocess.STDOUT, check=True, timeout=120)
+                       stderr=subprocess.STDOUT, check=True, timeout=240 if play_animation else 120)
     try:
         report = check_bigi(trace.read_text(), game, frame, pcm, require_captures)
     except ValueError as error:
         raise ValueError(f"{trace}: {error}") from error
     report["bigi_sha256"] = sha256((game / BIGI).read_bytes()).hexdigest()
+    if play_animation:
+        if not anchor.is_file() or not any(frame_pixels(anchor)):
+            raise ValueError(f"{trace}: missing lit opening frame from the animation fixture")
+        state = bytes.fromhex(report["start_state_hex"])
+        if state[0xcb:0xcf] != b"\0" * 4:
+            raise ValueError(f"{trace}: BIGI did not take the natural completion branch")
+        report["animation_anchor_rgb_sha256"] = sha256(frame_pixels(anchor)).hexdigest()
     return report
 
 
@@ -153,6 +163,8 @@ def main():
     parser.add_argument("--candidate", type=Path, help="optional DOS BIGI.EXE for a paired comparison")
     parser.add_argument("--runner", type=Path, help="use this runner for both fixture runs")
     parser.add_argument("--require-captures", action="store_true", help="require RGB and raw guest DMA captures")
+    parser.add_argument("--play-animation", action="store_true",
+                        help="run both scenes to completion with the animation fixture runner")
     args = parser.parse_args()
     candidate = args.candidate.read_bytes() if args.candidate else None
     if candidate is not None and candidate[:2] != b"MZ":
@@ -167,23 +179,26 @@ def main():
             copyfile(args.runner, game / RUNNER)
         runner_hash = sha256((game / RUNNER).read_bytes()).hexdigest()
         setup_config = (game / SETUP_CFG).read_bytes()
-        reference = run_variant(game, output / "reference", setup_config, args.require_captures)
+        reference = run_variant(game, output / "reference", setup_config, args.require_captures, args.play_animation)
         report = {"bundle_sha256": bundle_hash, "runner_sha256": runner_hash,
                   "setup_config_sha256": sha256(setup_config).hexdigest(), "reference": reference}
         if candidate is not None:
             (game / BIGI).write_bytes(candidate)
-            replacement = run_variant(game, output / "candidate", setup_config, args.require_captures)
+            replacement = run_variant(game, output / "candidate", setup_config,
+                                      args.require_captures, args.play_animation)
             report["same_bigi_binary"] = reference["bigi_sha256"] == replacement["bigi_sha256"]
             report["candidate"] = replacement
 
     report_path = output / ("reference.json" if candidate is None else "comparison.json")
     report_path.write_text(json.dumps(report, indent=2) + "\n")
     if candidate is not None:
-        for observation in ("vga_frames", "dma_sample_fnv1a32", "captures", "start_state_hex", "start_rgb_fnv1a32"):
+        capture = "animation_anchor_rgb_sha256" if args.play_animation else "captures"
+        for observation in ("vga_frames", "dma_sample_fnv1a32", capture, "start_state_hex", "start_rgb_fnv1a32"):
             if reference[observation] != replacement[observation]:
                 raise ValueError(f"BIGI differs at {observation}; see {report_path}")
     sound = "exact guest DMA sample" if reference["captures"]["pcm"] else "guest DMA sample hash"
-    print(f"PASS: BIGI assets, two VGA checkpoints, {sound}, DOS exit 0, and the START menu")
+    pictures = "two VGA checkpoints and a lit opening frame" if args.play_animation else "two VGA checkpoints"
+    print(f"PASS: BIGI assets, {pictures}, {sound}, DOS exit 0, and the START menu")
 
 
 if __name__ == "__main__":

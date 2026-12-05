@@ -1,0 +1,122 @@
+{
+  "bundle_sha256": "a57ab9ff777cadb63e8b4316683ed501ab0d4436b28c62488681428601ed369e",
+  "runner_sha256": "c323129af3a9e096608737b4ee4175efaef784458e92a2aded9a4f5420c20af7",
+  "setup_config_sha256": "a4bed94be4759af62bb37078b74b90e6ace8c5b58961d48009daee80a8df5076",
+  "reference": {
+    "assets": {
+      "wrf/BIGI/INTROBCK.RAW": {
+        "sha256": "bc11135c6fb619f2ac7a8e9ccc3eb62b0496721ba0cbf23af4400279494664f2",
+        "size": 128800,
+        "covered_bytes": 128800,
+        "read_calls": 32,
+        "read_bytes": 128800
+      },
+      "wrf/BIGI/TITLE.RAW": {
+        "sha256": "e6a04d3cc870b4ea0d8c59d782393e0109a810b9cc74503604d3f98a598496c2",
+        "size": 34400,
+        "covered_bytes": 34400,
+        "read_calls": 9,
+        "read_bytes": 34400
+      },
+      "wrf/MUSIC/TRACK19.WAV": {
+        "sha256": "b150fe04900e26e62fae90550e060bdfe2d2c38b1c14af4db8920a87b618761a",
+        "size": 4965116,
+        "covered_bytes": 4965116,
+        "read_calls": 1217,
+        "read_bytes": 4965116
+      }
+    },
+    "vga_frames": [
+      {
+        "indices_fnv1a32": "16b53fd4",
+        "palette_fnv1a32": "f59c39c5"
+      },
+      {
+        "indices_fnv1a32": "22f45128",
+        "palette_fnv1a32": "f59c39c5"
+      }
+    ],
+    "dma_transferred_bytes": 694287,
+    "dma_sample_fnv1a32": "30ed5923",
+    "expected_pcm_sha256": "b93585cb87623772f425a153750e64840d42a57de6db668a5d9c5a4da291d9a9",
+    "captures": {
+      "frame": {
+        "path": "bigi.ppm",
+        "indices_fnv1a32": "f75e2073",
+        "palette_fnv1a32": "c6bda8a0",
+        "rgb_fnv1a32": "9d349b11",
+        "rgb_sha256": "2d85f3e80c49a621b4e7dc8b431e1b6efde6db42bdfee6ed67a809fcd0c77d07"
+      },
+      "pcm": {
+        "path": "bigi-dma.u8",
+        "bytes": 1024,
+        "sha256": "b93585cb87623772f425a153750e64840d42a57de6db668a5d9c5a4da291d9a9"
+      }
+    },
+    "bigi_exit": 0,
+    "start_exec": "C:\\WorldRal\\start\\start.exe",
+    "start_state_hex": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000",
+    "start_rgb_fnv1a32": "9f7e9fa9",
+    "bigi_sha256": "6262fa138990b708cf5516a4b6679a0a4aba26414196025dbc4a049263397bcb",
+    "animation_anchor_rgb_sha256": "41214fe65fa126054e2d89036ef871b79d758ed67ab4e7cbd3a674563f6b6775"
+  },
+  "same_bigi_binary": false,
+  "candidate": {
+    "assets": {
+      "wrf/BIGI/INTROBCK.RAW": {
+        "sha256": "bc11135c6fb619f2ac7a8e9ccc3eb62b0496721ba0cbf23af4400279494664f2",
+        "size": 128800,
+        "covered_bytes": 128800,
+        "read_calls": 32,
+        "read_bytes": 128800
+      },
+      "wrf/BIGI/TITLE.RAW": {
+        "sha256": "e6a04d3cc870b4ea0d8c59d782393e0109a810b9cc74503604d3f98a598496c2",
+        "size": 34400,
+        "covered_bytes": 34400,
+        "read_calls": 9,
+        "read_bytes": 34400
+      },
+      "wrf/MUSIC/TRACK19.WAV": {
+        "sha256": "b150fe04900e26e62fae90550e060bdfe2d2c38b1c14af4db8920a87b618761a",
+        "size": 4965116,
+        "covered_bytes": 4965116,
+        "read_calls": 1217,
+        "read_bytes": 4965116
+      }
+    },
+    "vga_frames": [
+      {
+        "indices_fnv1a32": "16b53fd4",
+        "palette_fnv1a32": "f59c39c5"
+      },
+      {
+        "indices_fnv1a32": "22f45128",
+        "palette_fnv1a32": "f59c39c5"
+      }
+    ],
+    "dma_transferred_bytes": 1137813,
+    "dma_sample_fnv1a32": "30ed5923",
+    "expected_pcm_sha256": "b93585cb87623772f425a153750e64840d42a57de6db668a5d9c5a4da291d9a9",
+    "captures": {
+      "frame": {
+        "path": "bigi.ppm",
+        "indices_fnv1a32": "6a4aa750",
+        "palette_fnv1a32": "8867f07",
+        "rgb_fnv1a32": "a010809e",
+        "rgb_sha256": "4909cbafc7867d2b78b2d80cbb85d55b8b49d1dd71ae7d50f997731d52648839"
+      },
+      "pcm": {
+        "path": "bigi-dma.u8",
+        "bytes": 1024,
+        "sha256": "b93585cb87623772f425a153750e64840d42a57de6db668a5d9c5a4da291d9a9"
+      }
+    },
+    "bigi_exit": 0,
+    "start_exec": "C:\\WorldRal\\start\\start.exe",
+    "start_state_hex": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000",
+    "start_rgb_fnv1a32": "9f7e9fa9",
+    "bigi_sha256": "1196fd0149586543cf9df23d0e70274cf8cbf7fad8eb4c5a2f60e4c46c82c751",
+    "animation_anchor_rgb_sha256": "41214fe65fa126054e2d89036ef871b79d758ed67ab4e7cbd3a674563f6b6775"
+  }
+}

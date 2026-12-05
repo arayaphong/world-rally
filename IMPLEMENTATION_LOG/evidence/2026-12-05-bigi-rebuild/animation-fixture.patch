@@ -1,0 +1,25 @@
+--- a/runner/protected_mode.cpp
++++ b/runner/protected_mode.cpp
+@@ -549,6 +549,12 @@
+             scene.first_frame = digest;
+         }
+     }
++    if (digest == 0xf6b4fe05 && palette == 0x680dfd0c) {
++        if (const auto* path = std::getenv("WRF_BIGI_ANIMATION_ANCHOR")) {
++            const auto rgb = vga_rgb(ctx.machine, ctx.video);
++            write_rgb_capture(path, {rgb.begin(), rgb.end()});
++        }
++    }
+     if (scene.frame_path) {
+         const auto rgb = vga_rgb(ctx.machine, ctx.video);
+         const auto brightness = std::accumulate(rgb.begin(), rgb.end(), std::uint32_t{0});
+@@ -1407,6 +1413,9 @@
+                 }
+                 if (port == 0x60 && operation == X86EMU_MEMIO_I) {
+                     *value = ctx.frontend ? ctx.frontend->read_keyboard() : 0;
++                    if (ctx.bigi && std::getenv("WRF_BIGI_ANIMATION_ANCHOR")) {
++                        *value = 0x80; // Neutral keyboard state during the fixture.
++                    }
+                     if (ctx.road && ctx.road->long_drive_seen && *value == 0xc8) {
+                         ctx.road->up_break_seen = true;
+                     }

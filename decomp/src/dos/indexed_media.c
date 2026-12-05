@@ -99,3 +99,35 @@ bool indexed_par_row_copy(const struct indexed_par_row *row, uint8_t *dst, size_
     }
     return true;
 }
+
+void indexed_par_row_overlay(const struct indexed_par_row *row, uint8_t *dst, size_t size,
+                             int x)
+{
+    const uint8_t *run = row->runs;
+    size_t offset = le16(run + 2) - LEFT_GUARD;
+    size_t left_crop = x < 0 ? 0u - (unsigned)x : 0;
+    size_t left_margin = x > 0 ? (unsigned)x : 0;
+    if (left_margin >= size)
+        return;
+    dst += left_margin;
+    size -= left_margin;
+    run += RUN_HEADER;
+    while (run < row->runs_end) {
+        size_t count = le16(run + 2);
+        run += RUN_HEADER;
+        size_t start = offset < left_crop ? left_crop - offset : 0;
+        size_t column = offset + start - left_crop;
+        if (column >= size)
+            break;
+        if (start < count) {
+            size_t length = count - start;
+            if (length > size - column)
+                length = size - column;
+            for (size_t i = 0; i < length; ++i)
+                dst[column + i] = run[start + i];
+        }
+        run += count;
+        offset += count + le16(run + 2);
+        run += RUN_HEADER;
+    }
+}

@@ -1,0 +1,16 @@
+exec_path=C:\WorldRal\setup\setup.exe
+exec_path=C:\WorldRal\logo\fade.exe
+exec_path=C:\WorldRal\logo\split.exe
+exec_path=C:\WorldRal\bigi\bigi.exe
+bigi_frame=width=320 height=200 pixels=16b53fd4 palette=f59c39c5
+bigi_frame=width=320 height=200 pixels=22f45128 palette=f59c39c5
+bigi_wav_request=path=C:\wrf\MUSIC\TRACK19.WAV
+bigi_wav_open=path=wrf/MUSIC/TRACK19.WAV
+bigi_exit_request=860:1015f9 ax=4c00
+bigi_exit_at=1283:d7c ah=4c al=0
+bigi_dma=channel=1 address=20010 ring=16384 rate=22222 transferred=694287 speaker_bytes=694286 count_reads=284 sample_bytes=1024 sample_hash=30ed5923 stopped=1
+bigi_capture=width=320 height=200 pixels=f75e2073 palette=c6bda8a0 rgb=9d349b11
+parent_bigi_status=ah=0 al=0 cf=0
+exec_path=C:\WorldRal\start\start.exe
+start_rgb=background=f3bdef86 frame=9f7e9fa9
+start_checkpoint=idle object_offset=231e1

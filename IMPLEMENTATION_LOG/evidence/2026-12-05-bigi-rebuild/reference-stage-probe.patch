@@ -1,0 +1,34 @@
+--- a/runner/protected_mode.cpp
++++ b/runner/protected_mode.cpp
+@@ -526 +526 @@
+-void observe_bigi_frame(Context& ctx, std::uint64_t now)
++void observe_bigi_frame(Context& ctx, std::uint64_t now, std::uint32_t ip)
+@@ -544,0 +545,3 @@
++        std::ofstream file(scene.first_frame ? "./bigi-stage-captures/probe2" : "./bigi-stage-captures/probe1", std::ios::binary);
++        file.write(reinterpret_cast<const char*>(vga), screen_size);
++        std::cout << std::hex << "probe_ip=" << ip << " tick=" << now << '\n';
+@@ -1409,0 +1413,3 @@
++                    if (ctx.bigi && std::getenv("BIGI_CAPTURE_KEY")) {
++                        *value = ctx.audio->presented_samples() < std::strtoul(std::getenv("BIGI_CAPTURE_KEY"), nullptr, 10) ? 0x80 : 0x1c;
++                    }
+@@ -1582 +1588,19 @@
+-        observe_bigi_frame(ctx, x.R_TSC);
++        observe_bigi_frame(ctx, x.R_TSC, x.R_EIP);
++        if (x.R_CS == 0x860 && (x.R_EIP == 0x16cb93 || x.R_EIP == 0x16cbb2 ||
++               x.R_EIP == 0x16cbd1 || x.R_EIP == 0x16cbe9 || x.R_EIP == 0x16cc01 ||
++               x.R_EIP == 0x16cc19 || x.R_EIP == 0x16cc2c ||
++               x.R_EIP == 0x16cb0c || x.R_EIP == 0x16d5f1)) {
++            auto where = x.R_EIP;
++            const auto* vga = ctx.machine.memory.data() + 0xa0000;
++            static unsigned step = 0;
++            ++step;
++            if (step <= 500) {
++                std::ofstream file("./bigi-stage-captures/full-" + std::to_string(step), std::ios::binary);
++                file.write(reinterpret_cast<const char*>(vga), 64000);
++                file.write(reinterpret_cast<const char*>(ctx.video.palette.data()), ctx.video.palette.size());
++                std::cout << std::hex << "bigi_stage=" << where << " step=" << std::dec << step
++                          << " phase=" << x86emu_read_dword(emu, 0x101000)
++                          << " elapsed=" << x86emu_read_dword(emu, 0x115518)
++                          << " pcm=" << ctx.audio->presented_samples() << '\n';
++            }
++        }

@@ -29,5 +29,7 @@ bool indexed_par_row_read(const uint8_t *data, size_t size, size_t offset,
 
 /* Copy the literal runs of a validated row. Transparent pixels preserve dst. */
 bool indexed_par_row_copy(const struct indexed_par_row *row, uint8_t *dst, size_t size);
+void indexed_par_row_overlay(const struct indexed_par_row *row, uint8_t *dst, size_t size,
+                             int x);
 
 #endif

@@ -5,6 +5,7 @@
    A card argument of zero selects stand-alone Sound Blaster Pro playback. */
 void wav_start(unsigned track, unsigned card, unsigned rate, unsigned volume);
 void wav_poll(void);
+void wav_volume(unsigned volume);
 void wav_stop(void);
 
 #endif

@@ -1,5 +1,7 @@
 # 1.3.5 · หลักฐานภาพและการทดสอบ WAV ของ BIGI
 
+[ผลตรวจล่าสุดของ BIGI.EXE จาก C](2026-12-05-modern-os-port-1-3-5-bigi-rebuild.md)
+
 **ตรวจได้บางส่วน** เก็บเฟรมจริงและตัวอย่าง PCM จาก BIGI ที่เตรียมแล้ว และบิลด์ชุดทดสอบฝั่ง WAV/Sound Blaster จาก C รันบน DOSBox เกณฑ์บิลด์ `BIGI.EXE` ทั้งตัวเป็น C ยังไม่ผ่าน การตรวจภาพและการส่งต่อถึง START ใช้ฉากเฉพาะของเกมจากไบนารีอ้างอิง [แผน 1.3](MODERN_OS_PORT_PLAN.md#13-ถอดและแปลทีละฟังก์ชัน) · [ตัวตรวจ BIGI](../decomp/tools/check_bigi_game.py) · [ตัวตรวจ WAV จาก C](../decomp/tools/check_wav_dma.py)
 
 การตรวจรอบถัดมาครอบคลุมตัวอ่านภาพ RAW และ PAR จาก C บน Linux และ DOS [ผลและวิธีทำซ้ำ](2026-12-05-modern-os-port-1-3-5-media-readers.md)
