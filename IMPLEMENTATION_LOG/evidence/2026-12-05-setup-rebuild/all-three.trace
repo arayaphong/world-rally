@@ -1,0 +1,36 @@
+exec_path=C:\WorldRal\setup\setup.exe
+le_object=1 base=1f000 entry_offset=0
+le_fixup=7 target=12 value=1f012
+le_entry=860:1f000 cs_base=0 cr0=1 code_bits=32
+le_next=860:1f005 object_offset=5
+cfg_event=open handle=5 bytes=0 cf=0 path=WorldRal/SETUP/SETUP.CFG
+cfg_event=close handle=5 bytes=0 cf=0 path=WorldRal/SETUP/SETUP.CFG
+cfg_event=open handle=5 bytes=0 cf=0 path=WorldRal/SETUP/SETUP.CFG
+cfg_event=read handle=5 bytes=68 cf=0 path=WorldRal/SETUP/SETUP.CFG
+cfg_event=close handle=5 bytes=0 cf=0 path=WorldRal/SETUP/SETUP.CFG
+cfg_event=truncate handle=5 bytes=0 cf=0 path=WorldRal/SETUP/SETUP.CFG
+cfg_event=write handle=5 bytes=68 cf=0 path=WorldRal/SETUP/SETUP.CFG
+cfg_event=close handle=5 bytes=0 cf=0 path=WorldRal/SETUP/SETUP.CFG
+cfg_complete=read=68 written=68 timer_irqs=0 cf=0 resumed=860:1f118
+setup_exit_request=860:1f00f ax=4c00
+setup_exit_at=1283:d7c ah=4c al=0
+parent_child_status=ah=0 al=0 cf=0
+exec_path=C:\WorldRal\logo\fade.exe
+fade_retrace_cycles=400
+exec_path=C:\WorldRal\logo\split.exe
+le_object=1 base=101000 entry_offset=67b
+le_fixup=789 target=7d4 value=1017d4
+le_entry=860:10167b cs_base=0 cr0=1 code_bits=32
+le_next=860:123199 object_offset=22199
+exec_path=C:\WorldRal\bigi\bigi.exe
+le_object=1 base=101000 entry_offset=343
+le_fixup=451 target=49c value=10149c
+le_entry=860:101343 cs_base=0 cr0=1 code_bits=32
+le_next=860:123b75 object_offset=22b75
+exec_path=C:\WorldRal\start\start.exe
+le_object=1 base=101000 entry_offset=708
+le_fixup=816 target=861 value=101861
+le_entry=860:101708 cs_base=0 cr0=1 code_bits=32
+le_next=860:123f79 object_offset=22f79
+start_rgb=background=f3bdef86 frame=9f7e9fa9
+start_checkpoint=idle object_offset=231e1

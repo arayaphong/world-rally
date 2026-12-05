@@ -1,0 +1,132 @@
+#!/usr/bin/env python3
+"""Link freestanding i386 C and bind the common PMODE/W extender as a DOS LE."""
+
+import argparse
+from hashlib import sha256
+from pathlib import Path
+import struct
+import subprocess
+from tempfile import TemporaryDirectory
+
+SOURCE = Path(__file__).resolve().parents[1] / "src/dos"
+PAGE = 4096
+STUB_SHA256 = "553c9f390ddec2c879ea0031562ab06c471fad9002b70e87ee4f678b3a80c647"
+
+
+def extender(path):
+    # The SHA-256 covers exactly the shared DOS extender, ending at the LE header.
+    with path.open("rb") as f:
+        header = f.read(64)
+        if len(header) != 64 or header[:2] != b"MZ":
+            raise ValueError("expected a prepared DOS MZ with the PMODE/W extender")
+        offset, = struct.unpack_from("<I", header, 0x3c)
+        if offset != 0x2728:
+            raise ValueError("unrecognized PMODE/W extender length")
+        f.seek(0)
+        stub = f.read(offset)
+        if sha256(stub).hexdigest() != STUB_SHA256 or f.read(4) != b"LE\0\0":
+            raise ValueError("unrecognized PMODE/W extender or missing LE signature")
+    return stub
+
+
+def compile_program(directory, sources):
+    objects = []
+    for index, source in enumerate([SOURCE / "setup_entry.S", *sources]):
+        obj = directory / f"{index}.o"
+        subprocess.run(["gcc", "-m32", "-march=i386", "-Os", "-ffreestanding",
+                        "-fno-pie", "-fno-stack-protector", "-fno-asynchronous-unwind-tables",
+                        "-Wall", "-Wextra", "-Werror", "-c", source, "-o", obj], check=True)
+        objects.append(obj)
+    elf = directory / "program.elf"
+    out = directory / "image.bin"
+    subprocess.run(["ld", "-m", "elf_i386", "--emit-relocs", "--build-id=none",
+                    "--no-warn-rwx-segments", "-T", SOURCE / "setup.ld", "-o", elf, *objects], check=True)
+    subprocess.run(["objcopy", "-O", "binary", "--only-section=.image", elf, out], check=True)
+    image = out.read_bytes()
+    listing = subprocess.check_output(["objdump", "-r", "-j", ".image", elf], text=True)
+    fixups = []
+    for line in listing.splitlines():
+        parts = line.split()
+        if len(parts) < 2 or not parts[1].startswith("R_386_"):
+            continue
+        if parts[1] == "R_386_PC32":
+            continue  # Relocation within the same object keeps the same relative displacement.
+        if parts[1] != "R_386_32":
+            raise ValueError(f"unsupported i386 relocation: {line}")
+        at = int(parts[0], 16)
+        target, = struct.unpack_from("<I", image, at)
+        if target >= len(image):
+            raise ValueError(f"absolute relocation outside object 1: {line}")
+        fixups.append((at, target))
+    if not fixups or image[0] != 0xe9:
+        raise ValueError("missing entry jump or relocatable C entry address")
+    return image, sorted(fixups)
+
+
+def make_le(stub, image, fixups):
+    page_count = (len(image) + PAGE - 1) // PAGE
+    records_by_page = [bytearray() for _ in range(page_count)]
+    for at, target in fixups:
+        target_format = "I" if target > 0xffff else "H"
+        flags = 0x10 if target > 0xffff else 0
+        # A dword crossing a boundary has a fixup record on both pages.
+        for page in range(at // PAGE, (at + 3) // PAGE + 1):
+            records_by_page[page] += struct.pack("<BBhB" + target_format, 7, flags,
+                                                 at - page * PAGE, 1, target)
+    records = bytearray()
+    fixup_page_table = bytearray()
+    for page in records_by_page:
+        fixup_page_table += struct.pack("<I", len(records))
+        records += page
+    fixup_page_table += struct.pack("<I", len(records))
+
+    # One code/data object and a zero-filled stack in a second object.
+    header = bytearray(0xc4)
+    header[:4] = b"LE\0\0"
+    stack_size = 0x1000
+    objects = struct.pack("<12I", len(image), 0x10000, 0x2045, 1, page_count, 0,
+                          stack_size, 0x10000 + page_count * PAGE, 0x2043, page_count + 1, 0, 0)
+    pages = b"".join(i.to_bytes(3, "big") + b"\0" for i in range(1, page_count + 1))
+    names = b"\x05setup\0\0\0"
+    names_at = len(header) + len(objects) + len(pages)
+    entries_at = names_at + len(names)
+    pages_at = entries_at + 1
+    records_at = pages_at + len(fixup_page_table)
+    imports_at = records_at + len(records)
+    tables_end = imports_at + 1
+    data_at = (len(stub) + tables_end + 511) & ~511
+    # Relative offsets address tables from the LE header. The page data offset
+    # at 80h is absolute from the start of the bound MZ file.
+    words = {
+        0x08: 0x10002, 0x10: 0x200, 0x14: page_count, 0x18: 1, 0x20: 2,
+        0x24: stack_size, 0x28: PAGE, 0x2c: len(image) - (page_count - 1) * PAGE,
+        0x30: tables_end - pages_at, 0x38: tables_end - len(header),
+        0x40: len(header), 0x44: 2, 0x48: len(header) + len(objects),
+        0x50: names_at, 0x58: names_at, 0x5c: entries_at, 0x68: pages_at,
+        0x6c: records_at, 0x70: imports_at, 0x78: imports_at, 0x80: data_at,
+    }
+    for offset, value in words.items():
+        struct.pack_into("<I", header, offset, value)
+    bound = stub + header + objects + pages + names + b"\0" + fixup_page_table + records + b"\0"
+    return bound.ljust(data_at, b"\0") + image
+
+
+def build(stub_source, sources):
+    with TemporaryDirectory(prefix="wrf-le-build-") as directory:
+        image, fixups = compile_program(Path(directory), sources)
+    return make_le(extender(stub_source), image, fixups)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("stub_source", type=Path, help="prepared SETUP/SETUP.EXE or LOGO/SPLIT.EXE")
+    parser.add_argument("output", type=Path)
+    args = parser.parse_args()
+    binary = build(args.stub_source, [SOURCE / "setup.c"])
+    with args.output.open("xb") as output:
+        output.write(binary)
+    print(f"SETUP sha256={sha256(binary).hexdigest()} size={len(binary)}")
+
+
+if __name__ == "__main__":
+    main()
