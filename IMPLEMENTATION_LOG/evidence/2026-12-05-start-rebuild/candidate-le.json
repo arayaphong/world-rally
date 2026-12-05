@@ -1,0 +1,22 @@
+{
+  "input_sha256": "cc71a61265208f1454a9cccb4f590488fd6946e10cad0b891df5209ccb9f685c",
+  "image_base": 65536,
+  "image_size": 131329,
+  "image_sha256": "8f87c1138e68d89efe6a2ee8b1f1b5333a7831cc507cfe02280c74effba1c370",
+  "entry_offset": 0,
+  "data_file_offset": 10752,
+  "file_backed_bytes": 131329,
+  "page_size": 4096,
+  "page_count": 33,
+  "stack_base": 200704,
+  "stack_size": 4096,
+  "fixup_count": 19,
+  "duplicate_fixups": 0,
+  "first_fixup": {
+    "source_offset": 7,
+    "source_address": 65543,
+    "target_offset": 443,
+    "value": 65979
+  },
+  "elf_sha256": "b8294d83e4f4ac6554890040de92e602c42749d08f8c18c2f40d4f860b8bc635"
+}

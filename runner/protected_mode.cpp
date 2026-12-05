@@ -188,6 +188,11 @@ struct StartScene {
     std::uint16_t code_segment;
     std::uint32_t object_base;
     std::vector<std::uint8_t> background;
+    bool reference_layout = true;
+    bool blit_complete = false;
+    const char* capture_prefix = nullptr;
+    std::optional<std::uint32_t> last_captured_rgb = std::nullopt;
+    unsigned captures = 0;
     bool menu_drawn = false;
     bool idle_poll = false;
     bool idle_back_edge = false;
@@ -877,7 +882,7 @@ void observe_prerace_progress(x86emu_t* emu, Context& ctx)
     }
 }
 
-bool observe_start_frame(Context& ctx)
+bool observe_start_frame(Context& ctx, std::uint32_t blit_return)
 {
     constexpr unsigned width = 320;
     constexpr unsigned height = 200;
@@ -898,8 +903,9 @@ bool observe_start_frame(Context& ctx)
                     [](auto vga_component, auto file_component) { return vga_component == file_component >> 2; })) {
         return false;
     }
-    std::cout << "start_menu_frame=width=320 height=200 blit_return=2494f background_rows="
-              << std::dec << background_rows << std::hex << " background=" << byte_hash(vga, background_size)
+    std::cout << std::hex << "start_menu_frame=width=320 height=200 blit_return=" << blit_return
+              << " background_rows=" << std::dec << background_rows
+              << std::hex << " background=" << byte_hash(vga, background_size)
               << " pixels=" << byte_hash(vga, screen_size)
               << " palette=" << byte_hash(palette.data(), palette.size()) << '\n';
     if (ctx.frontend) {
@@ -913,6 +919,23 @@ bool observe_start_frame(Context& ctx)
     return true;
 }
 
+void capture_start_frame(Context& ctx)
+{
+    auto& scene = *ctx.start;
+    if (!scene.capture_prefix) {
+        return;
+    }
+    const auto rgb = vga_rgb(ctx.machine, ctx.video);
+    const auto hash = byte_hash(rgb.data(), rgb.size());
+    if (hash != scene.last_captured_rgb) {
+        auto path = std::string(scene.capture_prefix) + '-' + std::to_string(scene.captures) + ".ppm";
+        write_rgb_capture(path.c_str(), {rgb.begin(), rgb.end()});
+        scene.last_captured_rgb = hash;
+        std::cout << std::dec << "start_capture=frame=" << scene.captures++
+                  << std::hex << " rgb=" << hash << std::endl;
+    }
+}
+
 bool observe_start_progress(x86emu_t* emu, Context& ctx)
 {
     auto& scene = *ctx.start;
@@ -921,11 +944,20 @@ bool observe_start_progress(x86emu_t* emu, Context& ctx)
         return false;
     }
     const auto offset = x.R_CS_BASE + x.R_EIP - scene.object_base;
-    if (!scene.menu_drawn) {
-        // START has completed the 16,000-dword blit to A0000h.
-        if (offset == 0x2494f && x.R_ECX == 0) {
-            scene.menu_drawn = observe_start_frame(ctx);
+    const bool completed = scene.reference_layout ? offset == 0x2494f && x.R_ECX == 0 : scene.blit_complete;
+    if (completed) {
+        scene.blit_complete = false;
+        if (!scene.menu_drawn) {
+            scene.menu_drawn = observe_start_frame(ctx, offset);
         }
+        if (scene.menu_drawn) {
+            capture_start_frame(ctx);
+        }
+    }
+    if (!scene.reference_layout) {
+        return (scene.menu_drawn && scene.checkpoint == StartCheckpoint::menu) || scene.idle_rounds == 2;
+    }
+    if (!scene.menu_drawn || scene.checkpoint == StartCheckpoint::menu) {
         return scene.menu_drawn && scene.checkpoint == StartCheckpoint::menu;
     }
     if (scene.checkpoint == StartCheckpoint::interactive) {
@@ -1405,6 +1437,15 @@ unsigned handle_memory_io(x86emu_t* emu, std::uint32_t port, std::uint32_t* valu
                         return 0;
                     }
                 }
+                if (port == 0x64 && operation == X86EMU_MEMIO_I) {
+                    *value = ctx.frontend && ctx.frontend->keyboard_pending() ? 1 : 0;
+                    if (!*value && ctx.start && !ctx.start->reference_layout && ctx.start->menu_drawn &&
+                        ctx.start->checkpoint == StartCheckpoint::idle) {
+                        std::cout << std::dec << "start_idle=round=" << ++ctx.start->idle_rounds
+                                  << " poll=keyboard scan=0\n";
+                    }
+                    return 0;
+                }
                 if (port == 0x60 && operation == X86EMU_MEMIO_I) {
                     *value = ctx.frontend ? ctx.frontend->read_keyboard() : 0;
                     if (ctx.road && ctx.road->long_drive_seen && *value == 0xc8) {
@@ -1433,6 +1474,11 @@ unsigned handle_memory_io(x86emu_t* emu, std::uint32_t port, std::uint32_t* valu
     auto& ctx = context(emu);
     if (ctx.bigi && operation == X86EMU_MEMIO_W && port >= 0xa0000 && port < 0xafa00) {
         ctx.bigi->vga_written = true;
+    }
+    if (ctx.start && !ctx.start->reference_layout && operation == X86EMU_MEMIO_W &&
+        port == address(conventional_end_segment, screen_width * screen_height - 4) &&
+        (type & 0xff) == X86EMU_MEMIO_32) {
+        ctx.start->blit_complete = true;
     }
     if (auto& le = ctx.le; le && le->page_buffer && (emu->x86.R_CR0 & 1)) {
         const auto instruction = emu->x86.R_CS_BASE + emu->x86.saved_eip;
@@ -1879,6 +1925,8 @@ std::optional<unsigned> run_start(RealMode& machine, Dos& dos, VideoBios& video,
     auto* emu = owner.get();
     const auto& x = emu->x86;
     ctx.start = StartScene{checkpoint, x.R_CS, *ctx.le->object_base, {}};
+    ctx.start->reference_layout = ctx.le->entry_offset == 0x708;
+    ctx.start->capture_prefix = std::getenv("WRF_START_FRAME_PREFIX");
     ctx.le.reset();
     const auto& scene = *ctx.start;
     x86emu_set_code_handler(emu, check_protected_progress);

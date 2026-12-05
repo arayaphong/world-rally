@@ -236,9 +236,14 @@ void Frontend::pause_input()
     }
 }
 
+bool Frontend::keyboard_pending() const
+{
+    return input_enabled && window && !window->scan_codes.empty();
+}
+
 std::uint8_t Frontend::read_keyboard()
 {
-    if (!input_enabled || !window || window->scan_codes.empty()) {
+    if (!keyboard_pending()) {
         return 0;
     }
     const auto scan = window->scan_codes.front();

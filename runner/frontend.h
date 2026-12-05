@@ -23,6 +23,7 @@ public:
     void refresh(const RealMode& machine, const VideoBios& video, bool pace = false);
     void scene_ready(std::string_view name) { input_enabled = true; pending_scene = name; }
     void pause_input();
+    bool keyboard_pending() const;
     std::uint8_t read_keyboard();
 
 private:
