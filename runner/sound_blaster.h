@@ -21,6 +21,10 @@ public:
     unsigned completed_blocks() const { return blocks; }
     std::uint64_t presented_samples() const { return speaker_bytes; }
     std::uint64_t next_block_tick() const { return block_tick; }
+    void write_dma_prefix(std::ostream& output) const
+    {
+        output.write(reinterpret_cast<const char*>(sample.data()), sampled);
+    }
 
     bool io(unsigned port, bool writing, std::uint32_t& value, std::uint64_t now, const RealMode& machine)
     {

@@ -176,6 +176,11 @@ struct BigiScene {
     std::optional<std::uint32_t> first_frame;
     bool vga_written = false;
     bool displayed = false;
+    const char* frame_path = nullptr;
+    std::vector<std::uint8_t> frame;
+    std::uint32_t frame_brightness = 0;
+    std::uint32_t capture_pixels = 0;
+    std::uint32_t capture_palette = 0;
 };
 
 struct StartScene {
@@ -465,6 +470,16 @@ void observe_split_frame(Context& ctx, std::uint64_t now, bool palette_boundary 
     }
 }
 
+void write_rgb_capture(const char* path, const std::vector<std::uint8_t>& rgb)
+{
+    std::ofstream output;
+    output.exceptions(std::ios::failbit | std::ios::badbit);
+    output.open(path, std::ios::binary);
+    output << "P6\n" << screen_width << ' ' << screen_height << "\n255\n";
+    output.write(reinterpret_cast<const char*>(rgb.data()), rgb.size());
+    output.close();
+}
+
 void report_split_frame(const Context& ctx)
 {
     const auto& scene = *ctx.split;
@@ -479,12 +494,7 @@ void report_split_frame(const Context& ctx)
               << " palette=" << byte_hash(ctx.video.palette.data(), ctx.video.palette.size())
               << " rgb=" << byte_hash(final_rgb.data(), final_rgb.size()) << '\n';
     if (const auto* path = std::getenv("WRF_SPLIT_FRAME")) {
-        std::ofstream output;
-        output.exceptions(std::ios::failbit | std::ios::badbit);
-        output.open(path, std::ios::binary);
-        output << "P6\n" << screen_width << ' ' << screen_height << "\n255\n";
-        output.write(reinterpret_cast<const char*>(rgb.data()), rgb.size());
-        output.close();
+        write_rgb_capture(path, rgb);
     }
 }
 
@@ -516,7 +526,7 @@ void observe_bigi_read(Context& ctx, const Dos::FileEvent& event)
 void observe_bigi_frame(Context& ctx, std::uint64_t now)
 {
     auto& scene = *ctx.bigi;
-    if (scene.stop_at_music || scene.displayed || !scene.title_bytes || !scene.vga_written ||
+    if (scene.stop_at_music || (scene.displayed && !scene.frame_path) || !scene.title_bytes || !scene.vga_written ||
         ctx.video.mode != 0x13 || now < scene.next_frame_probe) {
         return;
     }
@@ -527,12 +537,26 @@ void observe_bigi_frame(Context& ctx, std::uint64_t now)
         return;
     }
     const auto digest = byte_hash(vga, screen_size);
-    if (digest != scene.inherited_frame && digest != scene.first_frame) {
+    if (digest == scene.inherited_frame) {
+        return;
+    }
+    const auto palette = byte_hash(ctx.video.palette.data(), ctx.video.palette.size());
+    if (!scene.displayed && digest != scene.first_frame) {
         std::cout << std::hex << "bigi_frame=width=320 height=200 pixels=" << digest
-                  << " palette=" << byte_hash(ctx.video.palette.data(), ctx.video.palette.size()) << '\n';
+                  << " palette=" << palette << '\n';
         scene.displayed = scene.first_frame.has_value();
         if (!scene.first_frame) {
             scene.first_frame = digest;
+        }
+    }
+    if (scene.frame_path) {
+        const auto rgb = vga_rgb(ctx.machine, ctx.video);
+        const auto brightness = std::accumulate(rgb.begin(), rgb.end(), std::uint32_t{0});
+        if (scene.frame.empty() || brightness > scene.frame_brightness) {
+            scene.frame.assign(rgb.begin(), rgb.end());
+            scene.frame_brightness = brightness;
+            scene.capture_pixels = digest;
+            scene.capture_palette = palette;
         }
     }
 }
@@ -1797,6 +1821,7 @@ std::optional<unsigned> run_bigi(RealMode& machine, Dos& dos, VideoBios& video, 
     auto& scene = ctx.bigi.emplace();
     auto& audio = ctx.audio.emplace();
     scene.stop_at_music = stop_at_music;
+    scene.frame_path = std::getenv("WRF_BIGI_FRAME");
     scene.inherited_frame = byte_hash(machine.memory.data() + address(conventional_end_segment, 0), 320 * 200);
     const auto owner = start_pmode_child(ctx, true);
     ctx.le.reset();
@@ -1816,6 +1841,19 @@ std::optional<unsigned> run_bigi(RealMode& machine, Dos& dos, VideoBios& video, 
             audio.print_trace(std::cout);
             if (*ctx.exit_status == 0 && (!scene.displayed || !scene.wav_bytes || !audio.has_played())) {
                 throw std::runtime_error("BIGI exited before the frame and WAV transfer were verified");
+            }
+            if (scene.frame_path && !scene.frame.empty()) {
+                write_rgb_capture(scene.frame_path, scene.frame);
+                std::cout << std::hex << "bigi_capture=width=320 height=200 pixels=" << scene.capture_pixels
+                          << " palette=" << scene.capture_palette
+                          << " rgb=" << byte_hash(scene.frame.data(), scene.frame.size()) << '\n';
+            }
+            if (const auto* path = std::getenv("WRF_BIGI_PCM")) {
+                std::ofstream output;
+                output.exceptions(std::ios::failbit | std::ios::badbit);
+                output.open(path, std::ios::binary);
+                audio.write_dma_prefix(output);
+                output.close();
             }
             return ctx.exit_status;
         }
