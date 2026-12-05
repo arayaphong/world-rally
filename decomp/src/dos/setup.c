@@ -1,6 +1,7 @@
 /* Binary SETUP.CFG compatibility for the automatic DOS startup path. */
 #include <stdbool.h>
 #include <stdint.h>
+#include "dos_le.h"
 
 enum {
     CONFIG_SIZE = 68,
@@ -23,15 +24,6 @@ static uint8_t config[CONFIG_SIZE] = {
     [0x3c] = 0x02, [0x3d] = 0x03, [0x3e] = 0x01, [0x3f] = 0x01,
     [0x40] = 0x01, [0x41] = 0x01,
 };
-
-static int dos_call(unsigned ax, unsigned bx, unsigned cx, const void *dx)
-{
-    unsigned carry;
-    __asm__ volatile ("int $0x21" : "+a"(ax), "+b"(bx), "+c"(cx), "+d"(dx), "=@ccc"(carry)
-                      : : "memory");
-    const unsigned result = ax & 0xffff;
-    return carry ? -(int)result : (int)result;
-}
 
 static bool load_config(void)
 {

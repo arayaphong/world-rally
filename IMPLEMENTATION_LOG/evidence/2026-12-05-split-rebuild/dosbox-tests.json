@@ -1,0 +1,42 @@
+{
+  "reference_sha256": "1bbbe4123680306de2f30171a8ff6abffe86783fb08bd6a1a7be73169f3c7fac",
+  "candidate_sha256": "9cb9d4e3cc0deca43be277cb29e002652aea34a297f22218f82c78704a90cc05",
+  "raw_sha256": "08fe2346926343d1fc311e0433633e510dde8847787a5610a0a6220582c3f140",
+  "cases": {
+    "handoff": {
+      "reference": {
+        "rally_status": 20,
+        "bigi_verified": true,
+        "console": [
+          "fixture BIGI verified VGA mode, pixels, and split return state",
+          "(child error #9)"
+        ]
+      },
+      "rebuilt": {
+        "rally_status": 20,
+        "bigi_verified": true,
+        "console": [
+          "fixture BIGI verified VGA mode, pixels, and split return state",
+          "(child error #9)"
+        ]
+      }
+    },
+    "missing_raw": {
+      "reference": {
+        "rally_status": 13,
+        "bigi_verified": false,
+        "console": [
+          "Could not open file \"logo\\split.raw\"",
+          "(child error #2)"
+        ]
+      },
+      "rebuilt": {
+        "rally_status": 13,
+        "bigi_verified": false,
+        "console": [
+          "(child error #2)"
+        ]
+      }
+    }
+  }
+}

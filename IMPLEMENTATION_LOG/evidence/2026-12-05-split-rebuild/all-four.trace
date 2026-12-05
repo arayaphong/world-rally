@@ -1,0 +1,31 @@
+exec_path=C:\WorldRal\setup\setup.exe
+exec_path=C:\WorldRal\logo\fade.exe
+exec_path=C:\WorldRal\logo\split.exe
+split_open=path=wrf/LOGO/SPLIT.RAW
+split_read=offset=0 bytes=1000 hash=25500694
+split_read=offset=1000 bytes=1000 hash=7d1449f9
+split_read=offset=2000 bytes=1000 hash=59f5e815
+split_read=offset=3000 bytes=1000 hash=b78b0414
+split_read=offset=4000 bytes=1000 hash=cc254d25
+split_read=offset=5000 bytes=1000 hash=61f614b4
+split_read=offset=6000 bytes=1000 hash=a039554
+split_read=offset=7000 bytes=1000 hash=56098113
+split_read=offset=8000 bytes=1000 hash=2d069d9
+split_read=offset=9000 bytes=1000 hash=f6ca9641
+split_read=offset=a000 bytes=1000 hash=b97cbae9
+split_read=offset=b000 bytes=1000 hash=835acf6a
+split_read=offset=c000 bytes=1000 hash=c7e986c0
+split_read=offset=d000 bytes=1000 hash=cc9c354e
+split_read=offset=e000 bytes=1000 hash=e88e5eba
+split_read=offset=f000 bytes=d20 hash=63f08845
+split_frame=width=320 height=200 pixels=396f4320 palette=f8875d91
+split_exit_at=1283:d7c ah=4c al=0
+split_capture=width=320 height=200 pixels=396f4320 palette=f8875d91
+split_rgb=frame=b2e1cd95
+split_handoff=mode=13 pixels=396f4320 palette=f59c39c5 rgb=f5caf5c5
+split_timer_irqs=0
+parent_split_status=ah=0 al=0 cf=0
+exec_path=C:\WorldRal\bigi\bigi.exe
+exec_path=C:\WorldRal\start\start.exe
+start_rgb=background=f3bdef86 frame=9f7e9fa9
+start_checkpoint=idle object_offset=231e1

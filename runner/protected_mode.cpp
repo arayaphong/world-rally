@@ -14,6 +14,7 @@
 #include <iostream>
 #include <limits>
 #include <memory>
+#include <numeric>
 #include <sstream>
 #include <stdexcept>
 #include <utility>
@@ -158,7 +159,10 @@ struct FadeScene {
 struct SplitScene {
     std::vector<std::uint8_t> raw;
     std::uint64_t next_frame_probe = 0;
-    bool displayed = false;
+    std::vector<std::uint8_t> captured;
+    std::uint32_t brightness = 0;
+    std::uint32_t pixel_hash = 0;
+    std::uint32_t palette_hash = 0;
 };
 
 struct BigiScene {
@@ -428,23 +432,59 @@ void observe_split_dos(Context& ctx, const Dos::FileEvent& event)
     }
 }
 
-void observe_split_frame(Context& ctx, std::uint64_t now)
+void observe_split_frame(Context& ctx, std::uint64_t now, bool palette_boundary = false)
 {
-    constexpr unsigned width = 320;
-    constexpr unsigned height = 200;
     constexpr unsigned pixel_offset = 800;
+    constexpr auto pixels = screen_width * screen_height;
     auto& scene = *ctx.split;
-    if (scene.displayed || now < scene.next_frame_probe ||
-        scene.raw.size() < pixel_offset + width * height) {
+    if ((!palette_boundary && now < scene.next_frame_probe) ||
+        scene.raw.size() < pixel_offset + pixels || ctx.video.mode != 0x13) {
         return;
     }
-    scene.next_frame_probe = now + vga_frame_ticks;
+    if (!palette_boundary) {
+        scene.next_frame_probe = now + vga_frame_ticks;
+    }
     const auto* vga = ctx.machine.memory.data() + address(conventional_end_segment, 0);
-    const auto* pixels = scene.raw.data() + pixel_offset;
-    if (ctx.video.mode == 0x13 && std::equal(pixels, pixels + width * height, vga)) {
-        scene.displayed = true;
-        std::cout << "split_frame=width=320 height=200 pixels=" << std::hex << byte_hash(vga, width * height)
-                  << " palette=" << byte_hash(ctx.video.palette.data(), ctx.video.palette.size()) << '\n';
+    if (!std::equal(vga, vga + pixels, scene.raw.data() + pixel_offset)) {
+        return;
+    }
+    const auto palette = byte_hash(ctx.video.palette.data(), ctx.video.palette.size());
+    if (scene.captured.empty()) {
+        scene.pixel_hash = byte_hash(vga, pixels);
+        std::cout << "split_frame=width=320 height=200 pixels=" << std::hex << scene.pixel_hash
+                  << " palette=" << palette << '\n';
+    }
+    // SPLIT fades back to black before returning. Keep the brightest complete
+    // rendered frame actually observed at a sample or a DAC update boundary.
+    const auto rgb = vga_rgb(ctx.machine, ctx.video);
+    const auto brightness = std::accumulate(rgb.begin(), rgb.end(), std::uint32_t{0});
+    if (scene.captured.empty() || brightness >= scene.brightness) {
+        scene.captured.assign(rgb.begin(), rgb.end());
+        scene.brightness = brightness;
+        scene.palette_hash = palette;
+    }
+}
+
+void report_split_frame(const Context& ctx)
+{
+    const auto& scene = *ctx.split;
+    const auto& rgb = scene.captured;
+    std::cout << std::hex << "split_capture=width=320 height=200 pixels=" << scene.pixel_hash
+              << " palette=" << scene.palette_hash << '\n'
+              << "split_rgb=frame=" << byte_hash(rgb.data(), rgb.size()) << '\n';
+    const auto final_rgb = vga_rgb(ctx.machine, ctx.video);
+    const auto* vga = ctx.machine.memory.data() + address(conventional_end_segment, 0);
+    std::cout << "split_handoff=mode=" << ctx.video.mode
+              << " pixels=" << byte_hash(vga, screen_width * screen_height)
+              << " palette=" << byte_hash(ctx.video.palette.data(), ctx.video.palette.size())
+              << " rgb=" << byte_hash(final_rgb.data(), final_rgb.size()) << '\n';
+    if (const auto* path = std::getenv("WRF_SPLIT_FRAME")) {
+        std::ofstream output;
+        output.exceptions(std::ios::failbit | std::ios::badbit);
+        output.open(path, std::ios::binary);
+        output << "P6\n" << screen_width << ' ' << screen_height << "\n255\n";
+        output.write(reinterpret_cast<const char*>(rgb.data()), rgb.size());
+        output.close();
     }
 }
 
@@ -1295,7 +1335,13 @@ unsigned handle_memory_io(x86emu_t* emu, std::uint32_t port, std::uint32_t* valu
                 if (ctx.audio && ctx.audio->io(port, operation == X86EMU_MEMIO_O, *value, now, ctx.machine)) {
                     return 0;
                 }
+                if (ctx.split && operation == X86EMU_MEMIO_O && port == 0x3c8 && (*value & 0xff) == 0) {
+                    observe_split_frame(ctx, now, true); // Before a full DAC rewrite.
+                }
                 if (ctx.video.dac(port, operation == X86EMU_MEMIO_O, *value)) {
+                    if (ctx.split && operation == X86EMU_MEMIO_O && port == 0x3c9 && ctx.video.palette_write == 0) {
+                        observe_split_frame(ctx, now, true);
+                    }
                     return 0;
                 }
                 auto& pit = ctx.pit;
@@ -1722,8 +1768,12 @@ unsigned run_split(RealMode& machine, Dos& dos, VideoBios& video, Frontend* fron
         stop = run_guest(emu, ctx);
         check_fault(ctx);
         if (ctx.exit_status) {
-            if (*ctx.exit_status == 0 && !ctx.split->displayed) {
+            observe_split_frame(ctx, x.R_TSC, true);
+            if (*ctx.exit_status == 0 && ctx.split->captured.empty()) {
                 throw std::runtime_error("SPLIT exited before the logo reached the framebuffer");
+            }
+            if (!ctx.split->captured.empty()) {
+                report_split_frame(ctx);
             }
             std::cout << std::dec << "split_timer_irqs=" << ctx.timer_interrupts << '\n';
             return *ctx.exit_status;

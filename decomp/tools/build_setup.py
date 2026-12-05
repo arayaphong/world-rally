@@ -29,13 +29,14 @@ def extender(path):
     return stub
 
 
-def compile_program(directory, sources):
+def compile_program(directory, sources, entry_point="setup_main"):
     objects = []
     for index, source in enumerate([SOURCE / "setup_entry.S", *sources]):
         obj = directory / f"{index}.o"
         subprocess.run(["gcc", "-m32", "-march=i386", "-Os", "-ffreestanding",
                         "-fno-pie", "-fno-stack-protector", "-fno-asynchronous-unwind-tables",
-                        "-Wall", "-Wextra", "-Werror", "-c", source, "-o", obj], check=True)
+                        "-Wall", "-Wextra", "-Werror", f"-DLE_MAIN={entry_point}",
+                        "-c", source, "-o", obj], check=True)
         objects.append(obj)
     elf = directory / "program.elf"
     out = directory / "image.bin"
@@ -63,7 +64,7 @@ def compile_program(directory, sources):
     return image, sorted(fixups)
 
 
-def make_le(stub, image, fixups):
+def make_le(stub, image, fixups, module="setup"):
     page_count = (len(image) + PAGE - 1) // PAGE
     records_by_page = [bytearray() for _ in range(page_count)]
     for at, target in fixups:
@@ -87,7 +88,8 @@ def make_le(stub, image, fixups):
     objects = struct.pack("<12I", len(image), 0x10000, 0x2045, 1, page_count, 0,
                           stack_size, 0x10000 + page_count * PAGE, 0x2043, page_count + 1, 0, 0)
     pages = b"".join(i.to_bytes(3, "big") + b"\0" for i in range(1, page_count + 1))
-    names = b"\x05setup\0\0\0"
+    module_name = module.encode("ascii")
+    names = bytes([len(module_name)]) + module_name + b"\0\0\0"
     names_at = len(header) + len(objects) + len(pages)
     entries_at = names_at + len(names)
     pages_at = entries_at + 1
@@ -111,10 +113,10 @@ def make_le(stub, image, fixups):
     return bound.ljust(data_at, b"\0") + image
 
 
-def build(stub_source, sources):
+def build(stub_source, sources, *, entry_point="setup_main", module="setup"):
     with TemporaryDirectory(prefix="wrf-le-build-") as directory:
-        image, fixups = compile_program(Path(directory), sources)
-    return make_le(extender(stub_source), image, fixups)
+        image, fixups = compile_program(Path(directory), sources, entry_point)
+    return make_le(extender(stub_source), image, fixups, module)
 
 
 def main():
