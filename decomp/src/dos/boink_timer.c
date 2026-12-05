@@ -3,12 +3,12 @@
 
 #include <stdint.h>
 
+#include "boink_audio.h"
+
 enum {
     TIMER_VECTOR = 8,
     RETRACE = 8,
-    RETRACE_MARGIN = 0xc0,
-    VGA_RETRACE_TICKS = 17045,
-    AUDIO_START_PHASE = 7106
+    RETRACE_MARGIN = 0xc0
 };
 
 static struct {
@@ -20,7 +20,7 @@ static uint8_t saved_mask;
 static uint16_t period;
 static uint16_t bios_ticks;
 static volatile uint16_t scene_ticks;
-static unsigned turn_start;
+static bool advance_ultrasound_music;
 
 static uint8_t read_port(uint16_t port)
 {
@@ -38,13 +38,6 @@ static void write_count(uint16_t count)
 {
     write_port(0x40, count);
     write_port(0x40, count >> 8);
-}
-
-static unsigned read_count(void)
-{
-    write_port(0x43, 0);
-    unsigned low = read_port(0x40);
-    return low | (unsigned)read_port(0x40) << 8;
 }
 
 static void wait_retrace(void)
@@ -84,6 +77,8 @@ static bool __attribute__((used, noinline)) timer_irq(void)
         ;
     write_count(period);
     ++scene_ticks;
+    if (advance_ultrasound_music)
+        boink_audio_tick();
 
     /* Preserve the slower BIOS clock when the accumulated PIT count wraps. */
     bios_ticks += period;
@@ -103,11 +98,12 @@ static void __attribute__((naked)) timer_entry(void)
                       "1:\tpopfl\n\tpopal\n\tljmp *%cs:saved_timer");
 }
 
-bool boink_timer_start(void)
+bool boink_timer_start(bool advance_ultrasound)
 {
     unsigned selector = 0;
     uint32_t offset = 0;
     unsigned interrupts = irq_disable();
+    advance_ultrasound_music = advance_ultrasound;
     if (!timer_vector(0x204, &selector, &offset)) {
         irq_restore(interrupts);
         return false;
@@ -139,44 +135,17 @@ bool boink_timer_start(void)
     return true;
 }
 
-unsigned boink_timer_wait(unsigned minimum_ticks)
+unsigned boink_timer_wait_next(unsigned minimum_ticks)
 {
-    if (!minimum_ticks)
-        minimum_ticks = 1;
+    /* 10B81h waits for a new IRQ before applying SETUP's minimum. */
+    const unsigned previous = scene_ticks;
+    while (scene_ticks == previous)
+        ;
     while (scene_ticks < minimum_ticks)
         ;
     unsigned elapsed = scene_ticks;
     scene_ticks = 0;
-    turn_start = read_count();
     return elapsed;
-}
-
-void boink_timer_align_audio(void)
-{
-    /* The original starts DMA partway through a retrace interval, then
-       waits for two timer events before entering the scene loop. */
-    scene_ticks = 0;
-    boink_timer_wait(1);
-    while (read_count() > AUDIO_START_PHASE)
-        ;
-}
-
-unsigned boink_timer_draw_ticks(unsigned draw_cost)
-{
-    return (draw_cost + RETRACE_MARGIN + VGA_RETRACE_TICKS - 1) / VGA_RETRACE_TICKS;
-}
-
-void boink_timer_finish_frame(unsigned draw_cost)
-{
-    /* The final computed back buffer is never displayed. Keep its original
-       sub-retrace contribution while waiting to stop the audio device. */
-    if (draw_cost >= turn_start)
-        return;
-    unsigned limit = turn_start - draw_cost;
-    unsigned count;
-    do {
-        count = read_count();
-    } while (!scene_ticks && count > limit && count <= turn_start);
 }
 
 void boink_timer_stop(void)

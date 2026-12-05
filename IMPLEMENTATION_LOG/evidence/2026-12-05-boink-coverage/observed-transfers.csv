@@ -1,0 +1,456 @@
+run,source,object_offset,elf_address,kind,hits,runtime_targets,comparison
+address-no-card,baseline,0x66c,0x1066c,software interrupt,1,0868:000005c6=1,runtime vector observed
+address-no-card,baseline,0x69f,0x1069f,software interrupt,1,0868:000005c6=1,runtime vector observed
+address-no-card,baseline,0x6b2,0x106b2,software interrupt,0,,unobserved
+address-no-card,baseline,0x6c5,0x106c5,software interrupt,0,,unobserved
+address-no-card,baseline,0x700,0x10700,software interrupt,1,0868:000005c6=1,runtime vector observed
+address-no-card,baseline,0x722,0x10722,software interrupt,0,,unobserved
+address-no-card,baseline,0x73a,0x1073a,software interrupt,0,,unobserved
+address-no-card,baseline,0x753,0x10753,software interrupt,0,,unobserved
+address-no-card,baseline,0x7d9,0x107d9,software interrupt,1,0868:000005c6=1,runtime vector observed
+address-no-card,baseline,0x7fd,0x107fd,software interrupt,15,0868:0000105e=15,runtime vector observed
+address-no-card,baseline,0x805,0x10805,software interrupt,0,,unobserved
+address-no-card,baseline,0x80e,0x1080e,software interrupt,0,,unobserved
+address-no-card,baseline,0x822,0x10822,software interrupt,0,,unobserved
+address-no-card,baseline,0x82b,0x1082b,software interrupt,0,,unobserved
+address-no-card,baseline,0x831,0x10831,software interrupt,0,,unobserved
+address-no-card,baseline,0x862,0x10862,software interrupt,16,0868:0000105e=16,runtime vector observed
+address-no-card,baseline,0x87c,0x1087c,software interrupt,5,0868:0000105e=5,runtime vector observed
+address-no-card,baseline,0x88e,0x1088e,software interrupt,5,0868:0000105e=5,runtime vector observed
+address-no-card,baseline,0x8a1,0x108a1,software interrupt,5,0868:0000105e=5,runtime vector observed
+address-no-card,baseline,0x8b5,0x108b5,software interrupt,15,0868:0000105e=15,runtime vector observed
+address-no-card,baseline,0x8d7,0x108d7,software interrupt,1,0868:000005c6=1,runtime vector observed
+address-no-card,baseline,0x8e9,0x108e9,software interrupt,2,0868:000005c6=2,runtime vector observed
+address-no-card,baseline,0x8f2,0x108f2,software interrupt,1,0868:0000105e=1,runtime vector observed
+address-no-card,baseline,0x8f8,0x108f8,software interrupt,1,0868:0000105e=1,runtime vector observed
+address-no-card,baseline,0x951,0x10951,software interrupt,1,0008:00000191=1,runtime vector observed
+address-no-card,baseline,0x9d8,0x109d8,software interrupt,1,0868:000005c6=1,runtime vector observed
+address-no-card,baseline,0xa1d,0x10a1d,software interrupt,1,0868:000005c6=1,runtime vector observed
+address-no-card,baseline,0xa24,0x10a24,software interrupt,1,0868:000005c6=1,runtime vector observed
+address-no-card,baseline,0xa48,0x10a48,software interrupt,1,0868:000005c6=1,runtime vector observed
+address-no-card,baseline,0xa4f,0x10a4f,software interrupt,1,0868:000005c6=1,runtime vector observed
+address-no-card,baseline,0xaa1,0x10aa1,software interrupt,1,0868:000005c6=1,runtime vector observed
+address-no-card,baseline,0xbd4,0x10bd4,software interrupt,0,,unobserved
+address-no-card,baseline,0xbe5,0x10be5,software interrupt,1,0868:0000105e=1,runtime vector observed
+address-no-card,additional,0x14987,0x24987,resource entry,0,,unobserved
+address-no-card,baseline,0x22474,0x32474,software interrupt,0,,unobserved
+address-no-card,additional,0x225c1,0x325c1,saved IRQ handler,54,0008:00000189=54,runtime vector observed
+address-no-card,baseline,0x22ac9,0x32ac9,software interrupt,0,,unobserved
+address-no-card,baseline,0x22bb1,0x32bb1,software interrupt,0,,unobserved
+address-no-card,baseline,0x22bc5,0x32bc5,software interrupt,1,0868:0000105e=1,runtime vector observed
+address-no-card,baseline,0x22bdd,0x32bdd,software interrupt,1,0868:0000105e=1,runtime vector observed
+address-no-card,additional,0x23df5,0x33df5,generated code,480,le+23e10=480,matches static destinations
+address-no-card,baseline,0x2b682,0x3b682,resource entry,132,le+17dec=22 le+18a1d=11 le+18cdd=11 le+18e51=11 le+19824=11 le+19aee=11 le+19c4b=11 le+1a1cb=11 le+1a2ef=11 le+1ab9d=11 le+1ac04=11,matches static destinations
+address-no-card,baseline,0x58ed8,0x68ed8,software interrupt,0,,unobserved
+address-no-card,baseline,0x58ef4,0x68ef4,software interrupt,0,,unobserved
+address-no-card,baseline,0x58fb4,0x68fb4,software interrupt,0,,unobserved
+address-no-card,baseline,0x5953c,0x6953c,table dispatch,0,,unobserved
+address-no-card,baseline,0x5957c,0x6957c,table dispatch,0,,unobserved
+address-no-card,additional,0x59909,0x69909,table dispatch,0,,unobserved
+address-no-card,additional,0x59919,0x69919,table dispatch,0,,unobserved
+address-no-card,baseline,0x59cf3,0x69cf3,calculated loop entry,0,,unobserved
+address-no-card,baseline,0x5cf79,0x6cf79,calculated loop entry,0,,unobserved
+address-no-card,baseline,0x60253,0x70253,calculated loop entry,0,,unobserved
+address-no-card,baseline,0x634e8,0x734e8,calculated loop entry,0,,unobserved
+address-no-card,baseline,0x64ab9,0x74ab9,calculated loop entry,0,,unobserved
+address-no-card,baseline,0x65cd9,0x75cd9,calculated loop entry,0,,unobserved
+address-no-card,baseline,0x68d0a,0x78d0a,software interrupt,0,,unobserved
+address-no-card,baseline,0x68d29,0x78d29,software interrupt,0,,unobserved
+address-no-card,baseline,0x68d40,0x78d40,software interrupt,0,,unobserved
+address-no-card,baseline,0x68d51,0x78d51,software interrupt,0,,unobserved
+address-no-card,baseline,0x68d81,0x78d81,software interrupt,48,0868:0000105e=48,runtime vector observed
+address-no-card,baseline,0x68dc7,0x78dc7,software interrupt,1,0868:0000105e=1,runtime vector observed
+address-no-card,baseline,0x690c2,0x790c2,software interrupt,1,0868:0000105e=1,runtime vector observed
+address-no-card,baseline,0x6927b,0x7927b,software interrupt,0,,unobserved
+address-no-card,baseline,0x695d6,0x795d6,software interrupt,1,0868:000005c6=1,runtime vector observed
+address-no-card,baseline,0x69608,0x79608,software interrupt,1,0868:000005c6=1,runtime vector observed
+address-sb16-dma1,baseline,0x66c,0x1066c,software interrupt,1,0868:000005c6=1,runtime vector observed
+address-sb16-dma1,baseline,0x69f,0x1069f,software interrupt,1,0868:000005c6=1,runtime vector observed
+address-sb16-dma1,baseline,0x6b2,0x106b2,software interrupt,0,,unobserved
+address-sb16-dma1,baseline,0x6c5,0x106c5,software interrupt,0,,unobserved
+address-sb16-dma1,baseline,0x700,0x10700,software interrupt,1,0868:000005c6=1,runtime vector observed
+address-sb16-dma1,baseline,0x722,0x10722,software interrupt,0,,unobserved
+address-sb16-dma1,baseline,0x73a,0x1073a,software interrupt,0,,unobserved
+address-sb16-dma1,baseline,0x753,0x10753,software interrupt,0,,unobserved
+address-sb16-dma1,baseline,0x7d9,0x107d9,software interrupt,0,,unobserved
+address-sb16-dma1,baseline,0x7fd,0x107fd,software interrupt,16,0868:0000105e=16,runtime vector observed
+address-sb16-dma1,baseline,0x805,0x10805,software interrupt,0,,unobserved
+address-sb16-dma1,baseline,0x80e,0x1080e,software interrupt,0,,unobserved
+address-sb16-dma1,baseline,0x822,0x10822,software interrupt,0,,unobserved
+address-sb16-dma1,baseline,0x82b,0x1082b,software interrupt,0,,unobserved
+address-sb16-dma1,baseline,0x831,0x10831,software interrupt,0,,unobserved
+address-sb16-dma1,baseline,0x862,0x10862,software interrupt,17,0868:0000105e=17,runtime vector observed
+address-sb16-dma1,baseline,0x87c,0x1087c,software interrupt,6,0868:0000105e=6,runtime vector observed
+address-sb16-dma1,baseline,0x88e,0x1088e,software interrupt,6,0868:0000105e=6,runtime vector observed
+address-sb16-dma1,baseline,0x8a1,0x108a1,software interrupt,6,0868:0000105e=6,runtime vector observed
+address-sb16-dma1,baseline,0x8b5,0x108b5,software interrupt,16,0868:0000105e=16,runtime vector observed
+address-sb16-dma1,baseline,0x8d7,0x108d7,software interrupt,2,0868:000005c6=2,runtime vector observed
+address-sb16-dma1,baseline,0x8e9,0x108e9,software interrupt,2,0868:000005c6=2,runtime vector observed
+address-sb16-dma1,baseline,0x8f2,0x108f2,software interrupt,0,,unobserved
+address-sb16-dma1,baseline,0x8f8,0x108f8,software interrupt,0,,unobserved
+address-sb16-dma1,baseline,0x951,0x10951,software interrupt,1,0008:00000191=1,runtime vector observed
+address-sb16-dma1,baseline,0x9d8,0x109d8,software interrupt,1,0868:000005c6=1,runtime vector observed
+address-sb16-dma1,baseline,0xa1d,0x10a1d,software interrupt,1,0868:000005c6=1,runtime vector observed
+address-sb16-dma1,baseline,0xa24,0x10a24,software interrupt,0,,unobserved
+address-sb16-dma1,baseline,0xa48,0x10a48,software interrupt,0,,unobserved
+address-sb16-dma1,baseline,0xa4f,0x10a4f,software interrupt,1,0868:000005c6=1,runtime vector observed
+address-sb16-dma1,baseline,0xaa1,0x10aa1,software interrupt,1,0868:000005c6=1,runtime vector observed
+address-sb16-dma1,baseline,0xbd4,0x10bd4,software interrupt,0,,unobserved
+address-sb16-dma1,baseline,0xbe5,0x10be5,software interrupt,1,0868:0000105e=1,runtime vector observed
+address-sb16-dma1,additional,0x14987,0x24987,resource entry,0,,unobserved
+address-sb16-dma1,baseline,0x22474,0x32474,software interrupt,0,,unobserved
+address-sb16-dma1,additional,0x225c1,0x325c1,saved IRQ handler,36,0008:00000189=36,runtime vector observed
+address-sb16-dma1,baseline,0x22ac9,0x32ac9,software interrupt,0,,unobserved
+address-sb16-dma1,baseline,0x22bb1,0x32bb1,software interrupt,0,,unobserved
+address-sb16-dma1,baseline,0x22bc5,0x32bc5,software interrupt,1,0868:0000105e=1,runtime vector observed
+address-sb16-dma1,baseline,0x22bdd,0x32bdd,software interrupt,1,0868:0000105e=1,runtime vector observed
+address-sb16-dma1,additional,0x23df5,0x33df5,generated code,4580,le+23e10=4580,matches static destinations
+address-sb16-dma1,baseline,0x2b682,0x3b682,resource entry,1104,le+17dec=184 le+18a1d=92 le+18cdd=92 le+18e51=92 le+19824=92 le+19aee=92 le+19c4b=92 le+1a1cb=92 le+1a2ef=92 le+1ab9d=92 le+1ac04=92,matches static destinations
+address-sb16-dma1,baseline,0x58ed8,0x68ed8,software interrupt,1,0868:000005c6=1,runtime vector observed
+address-sb16-dma1,baseline,0x58ef4,0x68ef4,software interrupt,1,0868:000005c6=1,runtime vector observed
+address-sb16-dma1,baseline,0x58fb4,0x68fb4,software interrupt,0,,unobserved
+address-sb16-dma1,baseline,0x5953c,0x6953c,table dispatch,136,le+59696=136,matches static destinations
+address-sb16-dma1,baseline,0x5957c,0x6957c,table dispatch,672,le+596f2=672,matches static destinations
+address-sb16-dma1,additional,0x59909,0x69909,table dispatch,0,,unobserved
+address-sb16-dma1,additional,0x59919,0x69919,table dispatch,0,,unobserved
+address-sb16-dma1,baseline,0x59cf3,0x69cf3,calculated loop entry,102,le+5bd86=102,matches static destinations
+address-sb16-dma1,baseline,0x5cf79,0x6cf79,calculated loop entry,1,le+5f424=1,matches static destinations
+address-sb16-dma1,baseline,0x60253,0x70253,calculated loop entry,0,,unobserved
+address-sb16-dma1,baseline,0x634e8,0x734e8,calculated loop entry,4,le+642e2=3 le+64882=1,matches static destinations
+address-sb16-dma1,baseline,0x64ab9,0x74ab9,calculated loop entry,0,,unobserved
+address-sb16-dma1,baseline,0x65cd9,0x75cd9,calculated loop entry,141,le+6766d=141,matches static destinations
+address-sb16-dma1,baseline,0x68d0a,0x78d0a,software interrupt,0,,unobserved
+address-sb16-dma1,baseline,0x68d29,0x78d29,software interrupt,0,,unobserved
+address-sb16-dma1,baseline,0x68d40,0x78d40,software interrupt,0,,unobserved
+address-sb16-dma1,baseline,0x68d51,0x78d51,software interrupt,0,,unobserved
+address-sb16-dma1,baseline,0x68d81,0x78d81,software interrupt,48,0868:0000105e=48,runtime vector observed
+address-sb16-dma1,baseline,0x68dc7,0x78dc7,software interrupt,1,0868:0000105e=1,runtime vector observed
+address-sb16-dma1,baseline,0x690c2,0x790c2,software interrupt,1,0868:0000105e=1,runtime vector observed
+address-sb16-dma1,baseline,0x6927b,0x7927b,software interrupt,0,,unobserved
+address-sb16-dma1,baseline,0x695d6,0x795d6,software interrupt,0,,unobserved
+address-sb16-dma1,baseline,0x69608,0x79608,software interrupt,0,,unobserved
+address-sb16-dma5,baseline,0x66c,0x1066c,software interrupt,1,0868:000005c6=1,runtime vector observed
+address-sb16-dma5,baseline,0x69f,0x1069f,software interrupt,1,0868:000005c6=1,runtime vector observed
+address-sb16-dma5,baseline,0x6b2,0x106b2,software interrupt,0,,unobserved
+address-sb16-dma5,baseline,0x6c5,0x106c5,software interrupt,0,,unobserved
+address-sb16-dma5,baseline,0x700,0x10700,software interrupt,1,0868:000005c6=1,runtime vector observed
+address-sb16-dma5,baseline,0x722,0x10722,software interrupt,0,,unobserved
+address-sb16-dma5,baseline,0x73a,0x1073a,software interrupt,0,,unobserved
+address-sb16-dma5,baseline,0x753,0x10753,software interrupt,0,,unobserved
+address-sb16-dma5,baseline,0x7d9,0x107d9,software interrupt,0,,unobserved
+address-sb16-dma5,baseline,0x7fd,0x107fd,software interrupt,16,0868:0000105e=16,runtime vector observed
+address-sb16-dma5,baseline,0x805,0x10805,software interrupt,0,,unobserved
+address-sb16-dma5,baseline,0x80e,0x1080e,software interrupt,0,,unobserved
+address-sb16-dma5,baseline,0x822,0x10822,software interrupt,0,,unobserved
+address-sb16-dma5,baseline,0x82b,0x1082b,software interrupt,0,,unobserved
+address-sb16-dma5,baseline,0x831,0x10831,software interrupt,0,,unobserved
+address-sb16-dma5,baseline,0x862,0x10862,software interrupt,17,0868:0000105e=17,runtime vector observed
+address-sb16-dma5,baseline,0x87c,0x1087c,software interrupt,6,0868:0000105e=6,runtime vector observed
+address-sb16-dma5,baseline,0x88e,0x1088e,software interrupt,6,0868:0000105e=6,runtime vector observed
+address-sb16-dma5,baseline,0x8a1,0x108a1,software interrupt,6,0868:0000105e=6,runtime vector observed
+address-sb16-dma5,baseline,0x8b5,0x108b5,software interrupt,16,0868:0000105e=16,runtime vector observed
+address-sb16-dma5,baseline,0x8d7,0x108d7,software interrupt,1,0868:000005c6=1,runtime vector observed
+address-sb16-dma5,baseline,0x8e9,0x108e9,software interrupt,1,0868:000005c6=1,runtime vector observed
+address-sb16-dma5,baseline,0x8f2,0x108f2,software interrupt,0,,unobserved
+address-sb16-dma5,baseline,0x8f8,0x108f8,software interrupt,0,,unobserved
+address-sb16-dma5,baseline,0x951,0x10951,software interrupt,1,0008:00000191=1,runtime vector observed
+address-sb16-dma5,baseline,0x9d8,0x109d8,software interrupt,1,0868:000005c6=1,runtime vector observed
+address-sb16-dma5,baseline,0xa1d,0x10a1d,software interrupt,1,0868:000005c6=1,runtime vector observed
+address-sb16-dma5,baseline,0xa24,0x10a24,software interrupt,0,,unobserved
+address-sb16-dma5,baseline,0xa48,0x10a48,software interrupt,0,,unobserved
+address-sb16-dma5,baseline,0xa4f,0x10a4f,software interrupt,1,0868:000005c6=1,runtime vector observed
+address-sb16-dma5,baseline,0xaa1,0x10aa1,software interrupt,1,0868:000005c6=1,runtime vector observed
+address-sb16-dma5,baseline,0xbd4,0x10bd4,software interrupt,0,,unobserved
+address-sb16-dma5,baseline,0xbe5,0x10be5,software interrupt,1,0868:0000105e=1,runtime vector observed
+address-sb16-dma5,additional,0x14987,0x24987,resource entry,0,,unobserved
+address-sb16-dma5,baseline,0x22474,0x32474,software interrupt,0,,unobserved
+address-sb16-dma5,additional,0x225c1,0x325c1,saved IRQ handler,0,,unobserved
+address-sb16-dma5,baseline,0x22ac9,0x32ac9,software interrupt,0,,unobserved
+address-sb16-dma5,baseline,0x22bb1,0x32bb1,software interrupt,0,,unobserved
+address-sb16-dma5,baseline,0x22bc5,0x32bc5,software interrupt,1,0868:0000105e=1,runtime vector observed
+address-sb16-dma5,baseline,0x22bdd,0x32bdd,software interrupt,1,0868:0000105e=1,runtime vector observed
+address-sb16-dma5,additional,0x23df5,0x33df5,generated code,0,,unobserved
+address-sb16-dma5,baseline,0x2b682,0x3b682,resource entry,0,,unobserved
+address-sb16-dma5,baseline,0x58ed8,0x68ed8,software interrupt,1,0868:000005c6=1,runtime vector observed
+address-sb16-dma5,baseline,0x58ef4,0x68ef4,software interrupt,1,0868:000005c6=1,runtime vector observed
+address-sb16-dma5,baseline,0x58fb4,0x68fb4,software interrupt,0,,unobserved
+address-sb16-dma5,baseline,0x5953c,0x6953c,table dispatch,0,,unobserved
+address-sb16-dma5,baseline,0x5957c,0x6957c,table dispatch,0,,unobserved
+address-sb16-dma5,additional,0x59909,0x69909,table dispatch,0,,unobserved
+address-sb16-dma5,additional,0x59919,0x69919,table dispatch,0,,unobserved
+address-sb16-dma5,baseline,0x59cf3,0x69cf3,calculated loop entry,0,,unobserved
+address-sb16-dma5,baseline,0x5cf79,0x6cf79,calculated loop entry,0,,unobserved
+address-sb16-dma5,baseline,0x60253,0x70253,calculated loop entry,0,,unobserved
+address-sb16-dma5,baseline,0x634e8,0x734e8,calculated loop entry,0,,unobserved
+address-sb16-dma5,baseline,0x64ab9,0x74ab9,calculated loop entry,0,,unobserved
+address-sb16-dma5,baseline,0x65cd9,0x75cd9,calculated loop entry,0,,unobserved
+address-sb16-dma5,baseline,0x68d0a,0x78d0a,software interrupt,0,,unobserved
+address-sb16-dma5,baseline,0x68d29,0x78d29,software interrupt,0,,unobserved
+address-sb16-dma5,baseline,0x68d40,0x78d40,software interrupt,0,,unobserved
+address-sb16-dma5,baseline,0x68d51,0x78d51,software interrupt,0,,unobserved
+address-sb16-dma5,baseline,0x68d81,0x78d81,software interrupt,48,0868:0000105e=48,runtime vector observed
+address-sb16-dma5,baseline,0x68dc7,0x78dc7,software interrupt,1,0868:0000105e=1,runtime vector observed
+address-sb16-dma5,baseline,0x690c2,0x790c2,software interrupt,1,0868:0000105e=1,runtime vector observed
+address-sb16-dma5,baseline,0x6927b,0x7927b,software interrupt,0,,unobserved
+address-sb16-dma5,baseline,0x695d6,0x795d6,software interrupt,0,,unobserved
+address-sb16-dma5,baseline,0x69608,0x79608,software interrupt,0,,unobserved
+address-sb2,baseline,0x66c,0x1066c,software interrupt,1,0868:000005c6=1,runtime vector observed
+address-sb2,baseline,0x69f,0x1069f,software interrupt,1,0868:000005c6=1,runtime vector observed
+address-sb2,baseline,0x6b2,0x106b2,software interrupt,0,,unobserved
+address-sb2,baseline,0x6c5,0x106c5,software interrupt,0,,unobserved
+address-sb2,baseline,0x700,0x10700,software interrupt,1,0868:000005c6=1,runtime vector observed
+address-sb2,baseline,0x722,0x10722,software interrupt,0,,unobserved
+address-sb2,baseline,0x73a,0x1073a,software interrupt,0,,unobserved
+address-sb2,baseline,0x753,0x10753,software interrupt,0,,unobserved
+address-sb2,baseline,0x7d9,0x107d9,software interrupt,1,0868:000005c6=1,runtime vector observed
+address-sb2,baseline,0x7fd,0x107fd,software interrupt,16,0868:0000105e=16,runtime vector observed
+address-sb2,baseline,0x805,0x10805,software interrupt,0,,unobserved
+address-sb2,baseline,0x80e,0x1080e,software interrupt,0,,unobserved
+address-sb2,baseline,0x822,0x10822,software interrupt,0,,unobserved
+address-sb2,baseline,0x82b,0x1082b,software interrupt,0,,unobserved
+address-sb2,baseline,0x831,0x10831,software interrupt,0,,unobserved
+address-sb2,baseline,0x862,0x10862,software interrupt,17,0868:0000105e=17,runtime vector observed
+address-sb2,baseline,0x87c,0x1087c,software interrupt,6,0868:0000105e=6,runtime vector observed
+address-sb2,baseline,0x88e,0x1088e,software interrupt,6,0868:0000105e=6,runtime vector observed
+address-sb2,baseline,0x8a1,0x108a1,software interrupt,6,0868:0000105e=6,runtime vector observed
+address-sb2,baseline,0x8b5,0x108b5,software interrupt,16,0868:0000105e=16,runtime vector observed
+address-sb2,baseline,0x8d7,0x108d7,software interrupt,2,0868:000005c6=2,runtime vector observed
+address-sb2,baseline,0x8e9,0x108e9,software interrupt,4,0868:000005c6=4,runtime vector observed
+address-sb2,baseline,0x8f2,0x108f2,software interrupt,1,0868:0000105e=1,runtime vector observed
+address-sb2,baseline,0x8f8,0x108f8,software interrupt,1,0868:0000105e=1,runtime vector observed
+address-sb2,baseline,0x951,0x10951,software interrupt,1,0008:00000191=1,runtime vector observed
+address-sb2,baseline,0x9d8,0x109d8,software interrupt,1,0868:000005c6=1,runtime vector observed
+address-sb2,baseline,0xa1d,0x10a1d,software interrupt,1,0868:000005c6=1,runtime vector observed
+address-sb2,baseline,0xa24,0x10a24,software interrupt,1,0868:000005c6=1,runtime vector observed
+address-sb2,baseline,0xa48,0x10a48,software interrupt,1,0868:000005c6=1,runtime vector observed
+address-sb2,baseline,0xa4f,0x10a4f,software interrupt,1,0868:000005c6=1,runtime vector observed
+address-sb2,baseline,0xaa1,0x10aa1,software interrupt,1,0868:000005c6=1,runtime vector observed
+address-sb2,baseline,0xbd4,0x10bd4,software interrupt,0,,unobserved
+address-sb2,baseline,0xbe5,0x10be5,software interrupt,1,0868:0000105e=1,runtime vector observed
+address-sb2,additional,0x14987,0x24987,resource entry,0,,unobserved
+address-sb2,baseline,0x22474,0x32474,software interrupt,0,,unobserved
+address-sb2,additional,0x225c1,0x325c1,saved IRQ handler,36,0008:00000189=36,runtime vector observed
+address-sb2,baseline,0x22ac9,0x32ac9,software interrupt,0,,unobserved
+address-sb2,baseline,0x22bb1,0x32bb1,software interrupt,0,,unobserved
+address-sb2,baseline,0x22bc5,0x32bc5,software interrupt,1,0868:0000105e=1,runtime vector observed
+address-sb2,baseline,0x22bdd,0x32bdd,software interrupt,1,0868:0000105e=1,runtime vector observed
+address-sb2,additional,0x23df5,0x33df5,generated code,4580,le+23e10=4580,matches static destinations
+address-sb2,baseline,0x2b682,0x3b682,resource entry,1104,le+17dec=184 le+18a1d=92 le+18cdd=92 le+18e51=92 le+19824=92 le+19aee=92 le+19c4b=92 le+1a1cb=92 le+1a2ef=92 le+1ab9d=92 le+1ac04=92,matches static destinations
+address-sb2,baseline,0x58ed8,0x68ed8,software interrupt,1,0868:000005c6=1,runtime vector observed
+address-sb2,baseline,0x58ef4,0x68ef4,software interrupt,1,0868:000005c6=1,runtime vector observed
+address-sb2,baseline,0x58fb4,0x68fb4,software interrupt,1,0868:000005c6=1,runtime vector observed
+address-sb2,baseline,0x5953c,0x6953c,table dispatch,136,le+59696=136,matches static destinations
+address-sb2,baseline,0x5957c,0x6957c,table dispatch,672,le+596f2=672,matches static destinations
+address-sb2,additional,0x59909,0x69909,table dispatch,0,,unobserved
+address-sb2,additional,0x59919,0x69919,table dispatch,0,,unobserved
+address-sb2,baseline,0x59cf3,0x69cf3,calculated loop entry,102,le+5bd6a=102,matches static destinations
+address-sb2,baseline,0x5cf79,0x6cf79,calculated loop entry,1,le+5f408=1,matches static destinations
+address-sb2,baseline,0x60253,0x70253,calculated loop entry,0,,unobserved
+address-sb2,baseline,0x634e8,0x734e8,calculated loop entry,4,le+642d6=3 le+64882=1,matches static destinations
+address-sb2,baseline,0x64ab9,0x74ab9,calculated loop entry,141,le+65651=141,matches static destinations
+address-sb2,baseline,0x65cd9,0x75cd9,calculated loop entry,0,,unobserved
+address-sb2,baseline,0x68d0a,0x78d0a,software interrupt,0,,unobserved
+address-sb2,baseline,0x68d29,0x78d29,software interrupt,0,,unobserved
+address-sb2,baseline,0x68d40,0x78d40,software interrupt,0,,unobserved
+address-sb2,baseline,0x68d51,0x78d51,software interrupt,0,,unobserved
+address-sb2,baseline,0x68d81,0x78d81,software interrupt,48,0868:0000105e=48,runtime vector observed
+address-sb2,baseline,0x68dc7,0x78dc7,software interrupt,1,0868:0000105e=1,runtime vector observed
+address-sb2,baseline,0x690c2,0x790c2,software interrupt,1,0868:0000105e=1,runtime vector observed
+address-sb2,baseline,0x6927b,0x7927b,software interrupt,0,,unobserved
+address-sb2,baseline,0x695d6,0x795d6,software interrupt,0,,unobserved
+address-sb2,baseline,0x69608,0x79608,software interrupt,0,,unobserved
+address-sbpro,baseline,0x66c,0x1066c,software interrupt,1,0868:000005c6=1,runtime vector observed
+address-sbpro,baseline,0x69f,0x1069f,software interrupt,1,0868:000005c6=1,runtime vector observed
+address-sbpro,baseline,0x6b2,0x106b2,software interrupt,0,,unobserved
+address-sbpro,baseline,0x6c5,0x106c5,software interrupt,0,,unobserved
+address-sbpro,baseline,0x700,0x10700,software interrupt,1,0868:000005c6=1,runtime vector observed
+address-sbpro,baseline,0x722,0x10722,software interrupt,0,,unobserved
+address-sbpro,baseline,0x73a,0x1073a,software interrupt,0,,unobserved
+address-sbpro,baseline,0x753,0x10753,software interrupt,0,,unobserved
+address-sbpro,baseline,0x7d9,0x107d9,software interrupt,1,0868:000005c6=1,runtime vector observed
+address-sbpro,baseline,0x7fd,0x107fd,software interrupt,16,0868:0000105e=16,runtime vector observed
+address-sbpro,baseline,0x805,0x10805,software interrupt,0,,unobserved
+address-sbpro,baseline,0x80e,0x1080e,software interrupt,0,,unobserved
+address-sbpro,baseline,0x822,0x10822,software interrupt,0,,unobserved
+address-sbpro,baseline,0x82b,0x1082b,software interrupt,0,,unobserved
+address-sbpro,baseline,0x831,0x10831,software interrupt,0,,unobserved
+address-sbpro,baseline,0x862,0x10862,software interrupt,17,0868:0000105e=17,runtime vector observed
+address-sbpro,baseline,0x87c,0x1087c,software interrupt,6,0868:0000105e=6,runtime vector observed
+address-sbpro,baseline,0x88e,0x1088e,software interrupt,6,0868:0000105e=6,runtime vector observed
+address-sbpro,baseline,0x8a1,0x108a1,software interrupt,6,0868:0000105e=6,runtime vector observed
+address-sbpro,baseline,0x8b5,0x108b5,software interrupt,16,0868:0000105e=16,runtime vector observed
+address-sbpro,baseline,0x8d7,0x108d7,software interrupt,2,0868:000005c6=2,runtime vector observed
+address-sbpro,baseline,0x8e9,0x108e9,software interrupt,4,0868:000005c6=4,runtime vector observed
+address-sbpro,baseline,0x8f2,0x108f2,software interrupt,1,0868:0000105e=1,runtime vector observed
+address-sbpro,baseline,0x8f8,0x108f8,software interrupt,1,0868:0000105e=1,runtime vector observed
+address-sbpro,baseline,0x951,0x10951,software interrupt,1,0008:00000191=1,runtime vector observed
+address-sbpro,baseline,0x9d8,0x109d8,software interrupt,1,0868:000005c6=1,runtime vector observed
+address-sbpro,baseline,0xa1d,0x10a1d,software interrupt,1,0868:000005c6=1,runtime vector observed
+address-sbpro,baseline,0xa24,0x10a24,software interrupt,1,0868:000005c6=1,runtime vector observed
+address-sbpro,baseline,0xa48,0x10a48,software interrupt,1,0868:000005c6=1,runtime vector observed
+address-sbpro,baseline,0xa4f,0x10a4f,software interrupt,1,0868:000005c6=1,runtime vector observed
+address-sbpro,baseline,0xaa1,0x10aa1,software interrupt,1,0868:000005c6=1,runtime vector observed
+address-sbpro,baseline,0xbd4,0x10bd4,software interrupt,0,,unobserved
+address-sbpro,baseline,0xbe5,0x10be5,software interrupt,1,0868:0000105e=1,runtime vector observed
+address-sbpro,additional,0x14987,0x24987,resource entry,0,,unobserved
+address-sbpro,baseline,0x22474,0x32474,software interrupt,0,,unobserved
+address-sbpro,additional,0x225c1,0x325c1,saved IRQ handler,36,0008:00000189=36,runtime vector observed
+address-sbpro,baseline,0x22ac9,0x32ac9,software interrupt,0,,unobserved
+address-sbpro,baseline,0x22bb1,0x32bb1,software interrupt,0,,unobserved
+address-sbpro,baseline,0x22bc5,0x32bc5,software interrupt,1,0868:0000105e=1,runtime vector observed
+address-sbpro,baseline,0x22bdd,0x32bdd,software interrupt,1,0868:0000105e=1,runtime vector observed
+address-sbpro,additional,0x23df5,0x33df5,generated code,4580,le+23e10=4580,matches static destinations
+address-sbpro,baseline,0x2b682,0x3b682,resource entry,1104,le+17dec=184 le+18a1d=92 le+18cdd=92 le+18e51=92 le+19824=92 le+19aee=92 le+19c4b=92 le+1a1cb=92 le+1a2ef=92 le+1ab9d=92 le+1ac04=92,matches static destinations
+address-sbpro,baseline,0x58ed8,0x68ed8,software interrupt,1,0868:000005c6=1,runtime vector observed
+address-sbpro,baseline,0x58ef4,0x68ef4,software interrupt,1,0868:000005c6=1,runtime vector observed
+address-sbpro,baseline,0x58fb4,0x68fb4,software interrupt,1,0868:000005c6=1,runtime vector observed
+address-sbpro,baseline,0x5953c,0x6953c,table dispatch,136,le+59696=136,matches static destinations
+address-sbpro,baseline,0x5957c,0x6957c,table dispatch,672,le+596f2=672,matches static destinations
+address-sbpro,additional,0x59909,0x69909,table dispatch,0,,unobserved
+address-sbpro,additional,0x59919,0x69919,table dispatch,0,,unobserved
+address-sbpro,baseline,0x59cf3,0x69cf3,calculated loop entry,102,le+5bd6a=102,matches static destinations
+address-sbpro,baseline,0x5cf79,0x6cf79,calculated loop entry,1,le+5f408=1,matches static destinations
+address-sbpro,baseline,0x60253,0x70253,calculated loop entry,0,,unobserved
+address-sbpro,baseline,0x634e8,0x734e8,calculated loop entry,4,le+642d6=3 le+64882=1,matches static destinations
+address-sbpro,baseline,0x64ab9,0x74ab9,calculated loop entry,141,le+65651=141,matches static destinations
+address-sbpro,baseline,0x65cd9,0x75cd9,calculated loop entry,0,,unobserved
+address-sbpro,baseline,0x68d0a,0x78d0a,software interrupt,0,,unobserved
+address-sbpro,baseline,0x68d29,0x78d29,software interrupt,0,,unobserved
+address-sbpro,baseline,0x68d40,0x78d40,software interrupt,0,,unobserved
+address-sbpro,baseline,0x68d51,0x78d51,software interrupt,0,,unobserved
+address-sbpro,baseline,0x68d81,0x78d81,software interrupt,48,0868:0000105e=48,runtime vector observed
+address-sbpro,baseline,0x68dc7,0x78dc7,software interrupt,1,0868:0000105e=1,runtime vector observed
+address-sbpro,baseline,0x690c2,0x790c2,software interrupt,1,0868:0000105e=1,runtime vector observed
+address-sbpro,baseline,0x6927b,0x7927b,software interrupt,0,,unobserved
+address-sbpro,baseline,0x695d6,0x795d6,software interrupt,0,,unobserved
+address-sbpro,baseline,0x69608,0x79608,software interrupt,0,,unobserved
+address-synthetic-tracker,baseline,0x66c,0x1066c,software interrupt,1,0868:000005c6=1,runtime vector observed
+address-synthetic-tracker,baseline,0x69f,0x1069f,software interrupt,1,0868:000005c6=1,runtime vector observed
+address-synthetic-tracker,baseline,0x6b2,0x106b2,software interrupt,0,,unobserved
+address-synthetic-tracker,baseline,0x6c5,0x106c5,software interrupt,0,,unobserved
+address-synthetic-tracker,baseline,0x700,0x10700,software interrupt,1,0868:000005c6=1,runtime vector observed
+address-synthetic-tracker,baseline,0x722,0x10722,software interrupt,0,,unobserved
+address-synthetic-tracker,baseline,0x73a,0x1073a,software interrupt,0,,unobserved
+address-synthetic-tracker,baseline,0x753,0x10753,software interrupt,0,,unobserved
+address-synthetic-tracker,baseline,0x7d9,0x107d9,software interrupt,1,0868:000005c6=1,runtime vector observed
+address-synthetic-tracker,baseline,0x7fd,0x107fd,software interrupt,17,0868:0000105e=17,runtime vector observed
+address-synthetic-tracker,baseline,0x805,0x10805,software interrupt,0,,unobserved
+address-synthetic-tracker,baseline,0x80e,0x1080e,software interrupt,0,,unobserved
+address-synthetic-tracker,baseline,0x822,0x10822,software interrupt,0,,unobserved
+address-synthetic-tracker,baseline,0x82b,0x1082b,software interrupt,0,,unobserved
+address-synthetic-tracker,baseline,0x831,0x10831,software interrupt,0,,unobserved
+address-synthetic-tracker,baseline,0x862,0x10862,software interrupt,18,0868:0000105e=18,runtime vector observed
+address-synthetic-tracker,baseline,0x87c,0x1087c,software interrupt,7,0868:0000105e=7,runtime vector observed
+address-synthetic-tracker,baseline,0x88e,0x1088e,software interrupt,7,0868:0000105e=7,runtime vector observed
+address-synthetic-tracker,baseline,0x8a1,0x108a1,software interrupt,7,0868:0000105e=7,runtime vector observed
+address-synthetic-tracker,baseline,0x8b5,0x108b5,software interrupt,17,0868:0000105e=17,runtime vector observed
+address-synthetic-tracker,baseline,0x8d7,0x108d7,software interrupt,2,0868:000005c6=2,runtime vector observed
+address-synthetic-tracker,baseline,0x8e9,0x108e9,software interrupt,4,0868:000005c6=4,runtime vector observed
+address-synthetic-tracker,baseline,0x8f2,0x108f2,software interrupt,1,0868:0000105e=1,runtime vector observed
+address-synthetic-tracker,baseline,0x8f8,0x108f8,software interrupt,1,0868:0000105e=1,runtime vector observed
+address-synthetic-tracker,baseline,0x951,0x10951,software interrupt,1,0008:00000191=1,runtime vector observed
+address-synthetic-tracker,baseline,0x9d8,0x109d8,software interrupt,1,0868:000005c6=1,runtime vector observed
+address-synthetic-tracker,baseline,0xa1d,0x10a1d,software interrupt,1,0868:000005c6=1,runtime vector observed
+address-synthetic-tracker,baseline,0xa24,0x10a24,software interrupt,1,0868:000005c6=1,runtime vector observed
+address-synthetic-tracker,baseline,0xa48,0x10a48,software interrupt,1,0868:000005c6=1,runtime vector observed
+address-synthetic-tracker,baseline,0xa4f,0x10a4f,software interrupt,1,0868:000005c6=1,runtime vector observed
+address-synthetic-tracker,baseline,0xaa1,0x10aa1,software interrupt,1,0868:000005c6=1,runtime vector observed
+address-synthetic-tracker,baseline,0xbd4,0x10bd4,software interrupt,0,,unobserved
+address-synthetic-tracker,baseline,0xbe5,0x10be5,software interrupt,1,0868:0000105e=1,runtime vector observed
+address-synthetic-tracker,additional,0x14987,0x24987,resource entry,0,,unobserved
+address-synthetic-tracker,baseline,0x22474,0x32474,software interrupt,0,,unobserved
+address-synthetic-tracker,additional,0x225c1,0x325c1,saved IRQ handler,36,0008:00000189=36,runtime vector observed
+address-synthetic-tracker,baseline,0x22ac9,0x32ac9,software interrupt,0,,unobserved
+address-synthetic-tracker,baseline,0x22bb1,0x32bb1,software interrupt,0,,unobserved
+address-synthetic-tracker,baseline,0x22bc5,0x32bc5,software interrupt,1,0868:0000105e=1,runtime vector observed
+address-synthetic-tracker,baseline,0x22bdd,0x32bdd,software interrupt,1,0868:0000105e=1,runtime vector observed
+address-synthetic-tracker,additional,0x23df5,0x33df5,generated code,4580,le+23e10=4580,matches static destinations
+address-synthetic-tracker,baseline,0x2b682,0x3b682,resource entry,1104,le+17dec=184 le+18a1d=92 le+18cdd=92 le+18e51=92 le+19824=92 le+19aee=92 le+19c4b=92 le+1a1cb=92 le+1a2ef=92 le+1ab9d=92 le+1ac04=92,matches static destinations
+address-synthetic-tracker,baseline,0x58ed8,0x68ed8,software interrupt,1,0868:000005c6=1,runtime vector observed
+address-synthetic-tracker,baseline,0x58ef4,0x68ef4,software interrupt,1,0868:000005c6=1,runtime vector observed
+address-synthetic-tracker,baseline,0x58fb4,0x68fb4,software interrupt,1,0868:000005c6=1,runtime vector observed
+address-synthetic-tracker,baseline,0x5953c,0x6953c,table dispatch,204,le+59696=203 le+598fb=1,matches static destinations
+address-synthetic-tracker,baseline,0x5957c,0x6957c,table dispatch,1008,le+596f2=1003 le+5990b=5,matches static destinations
+address-synthetic-tracker,additional,0x59909,0x69909,table dispatch,1,le+59695=1,matches static destinations
+address-synthetic-tracker,additional,0x59919,0x69919,table dispatch,5,le+599ca=5,matches static destinations
+address-synthetic-tracker,baseline,0x59cf3,0x69cf3,calculated loop entry,236,le+5bd6a=236,matches static destinations
+address-synthetic-tracker,baseline,0x5cf79,0x6cf79,calculated loop entry,8,le+5f408=1 le+5f4a2=1 le+5f5c8=1 le+5f6ee=1 le+5f814=1 le+5f93a=1 le+5fa60=1 le+5fb86=1,matches static destinations
+address-synthetic-tracker,baseline,0x60253,0x70253,calculated loop entry,7,le+62888=1 le+629ae=1 le+62ad4=1 le+62bfa=1 le+62d20=1 le+62e46=1 le+62f6c=1,matches static destinations
+address-synthetic-tracker,baseline,0x634e8,0x734e8,calculated loop entry,4,le+642d6=3 le+64882=1,matches static destinations
+address-synthetic-tracker,baseline,0x64ab9,0x74ab9,calculated loop entry,141,le+65651=141,matches static destinations
+address-synthetic-tracker,baseline,0x65cd9,0x75cd9,calculated loop entry,0,,unobserved
+address-synthetic-tracker,baseline,0x68d0a,0x78d0a,software interrupt,0,,unobserved
+address-synthetic-tracker,baseline,0x68d29,0x78d29,software interrupt,0,,unobserved
+address-synthetic-tracker,baseline,0x68d40,0x78d40,software interrupt,0,,unobserved
+address-synthetic-tracker,baseline,0x68d51,0x78d51,software interrupt,0,,unobserved
+address-synthetic-tracker,baseline,0x68d81,0x78d81,software interrupt,48,0868:0000105e=48,runtime vector observed
+address-synthetic-tracker,baseline,0x68dc7,0x78dc7,software interrupt,1,0868:0000105e=1,runtime vector observed
+address-synthetic-tracker,baseline,0x690c2,0x790c2,software interrupt,1,0868:0000105e=1,runtime vector observed
+address-synthetic-tracker,baseline,0x6927b,0x7927b,software interrupt,0,,unobserved
+address-synthetic-tracker,baseline,0x695d6,0x795d6,software interrupt,0,,unobserved
+address-synthetic-tracker,baseline,0x69608,0x79608,software interrupt,0,,unobserved
+address-tracker,baseline,0x66c,0x1066c,software interrupt,1,0868:000005c6=1,runtime vector observed
+address-tracker,baseline,0x69f,0x1069f,software interrupt,1,0868:000005c6=1,runtime vector observed
+address-tracker,baseline,0x6b2,0x106b2,software interrupt,0,,unobserved
+address-tracker,baseline,0x6c5,0x106c5,software interrupt,0,,unobserved
+address-tracker,baseline,0x700,0x10700,software interrupt,1,0868:000005c6=1,runtime vector observed
+address-tracker,baseline,0x722,0x10722,software interrupt,0,,unobserved
+address-tracker,baseline,0x73a,0x1073a,software interrupt,0,,unobserved
+address-tracker,baseline,0x753,0x10753,software interrupt,0,,unobserved
+address-tracker,baseline,0x7d9,0x107d9,software interrupt,0,,unobserved
+address-tracker,baseline,0x7fd,0x107fd,software interrupt,16,0868:0000105e=16,runtime vector observed
+address-tracker,baseline,0x805,0x10805,software interrupt,1,0008:00000191=1,runtime vector observed
+address-tracker,baseline,0x80e,0x1080e,software interrupt,1,0868:0000105e=1,runtime vector observed
+address-tracker,baseline,0x822,0x10822,software interrupt,1,0868:0000105e=1,runtime vector observed
+address-tracker,baseline,0x82b,0x1082b,software interrupt,1,0868:0000105e=1,runtime vector observed
+address-tracker,baseline,0x831,0x10831,software interrupt,1,0868:0000105e=1,runtime vector observed
+address-tracker,baseline,0x862,0x10862,software interrupt,16,0868:0000105e=16,runtime vector observed
+address-tracker,baseline,0x87c,0x1087c,software interrupt,5,0868:0000105e=5,runtime vector observed
+address-tracker,baseline,0x88e,0x1088e,software interrupt,5,0868:0000105e=5,runtime vector observed
+address-tracker,baseline,0x8a1,0x108a1,software interrupt,5,0868:0000105e=5,runtime vector observed
+address-tracker,baseline,0x8b5,0x108b5,software interrupt,15,0868:0000105e=15,runtime vector observed
+address-tracker,baseline,0x8d7,0x108d7,software interrupt,0,,unobserved
+address-tracker,baseline,0x8e9,0x108e9,software interrupt,0,,unobserved
+address-tracker,baseline,0x8f2,0x108f2,software interrupt,0,,unobserved
+address-tracker,baseline,0x8f8,0x108f8,software interrupt,0,,unobserved
+address-tracker,baseline,0x951,0x10951,software interrupt,1,0008:00000191=1,runtime vector observed
+address-tracker,baseline,0x9d8,0x109d8,software interrupt,0,,unobserved
+address-tracker,baseline,0xa1d,0x10a1d,software interrupt,0,,unobserved
+address-tracker,baseline,0xa24,0x10a24,software interrupt,0,,unobserved
+address-tracker,baseline,0xa48,0x10a48,software interrupt,0,,unobserved
+address-tracker,baseline,0xa4f,0x10a4f,software interrupt,0,,unobserved
+address-tracker,baseline,0xaa1,0x10aa1,software interrupt,0,,unobserved
+address-tracker,baseline,0xbd4,0x10bd4,software interrupt,0,,unobserved
+address-tracker,baseline,0xbe5,0x10be5,software interrupt,1,0868:0000105e=1,runtime vector observed
+address-tracker,additional,0x14987,0x24987,resource entry,0,,unobserved
+address-tracker,baseline,0x22474,0x32474,software interrupt,0,,unobserved
+address-tracker,additional,0x225c1,0x325c1,saved IRQ handler,0,,unobserved
+address-tracker,baseline,0x22ac9,0x32ac9,software interrupt,0,,unobserved
+address-tracker,baseline,0x22bb1,0x32bb1,software interrupt,0,,unobserved
+address-tracker,baseline,0x22bc5,0x32bc5,software interrupt,1,0868:0000105e=1,runtime vector observed
+address-tracker,baseline,0x22bdd,0x32bdd,software interrupt,1,0868:0000105e=1,runtime vector observed
+address-tracker,additional,0x23df5,0x33df5,generated code,0,,unobserved
+address-tracker,baseline,0x2b682,0x3b682,resource entry,0,,unobserved
+address-tracker,baseline,0x58ed8,0x68ed8,software interrupt,0,,unobserved
+address-tracker,baseline,0x58ef4,0x68ef4,software interrupt,0,,unobserved
+address-tracker,baseline,0x58fb4,0x68fb4,software interrupt,0,,unobserved
+address-tracker,baseline,0x5953c,0x6953c,table dispatch,0,,unobserved
+address-tracker,baseline,0x5957c,0x6957c,table dispatch,0,,unobserved
+address-tracker,additional,0x59909,0x69909,table dispatch,0,,unobserved
+address-tracker,additional,0x59919,0x69919,table dispatch,0,,unobserved
+address-tracker,baseline,0x59cf3,0x69cf3,calculated loop entry,0,,unobserved
+address-tracker,baseline,0x5cf79,0x6cf79,calculated loop entry,0,,unobserved
+address-tracker,baseline,0x60253,0x70253,calculated loop entry,0,,unobserved
+address-tracker,baseline,0x634e8,0x734e8,calculated loop entry,0,,unobserved
+address-tracker,baseline,0x64ab9,0x74ab9,calculated loop entry,0,,unobserved
+address-tracker,baseline,0x65cd9,0x75cd9,calculated loop entry,0,,unobserved
+address-tracker,baseline,0x68d0a,0x78d0a,software interrupt,0,,unobserved
+address-tracker,baseline,0x68d29,0x78d29,software interrupt,0,,unobserved
+address-tracker,baseline,0x68d40,0x78d40,software interrupt,0,,unobserved
+address-tracker,baseline,0x68d51,0x78d51,software interrupt,0,,unobserved
+address-tracker,baseline,0x68d81,0x78d81,software interrupt,0,,unobserved
+address-tracker,baseline,0x68dc7,0x78dc7,software interrupt,0,,unobserved
+address-tracker,baseline,0x690c2,0x790c2,software interrupt,0,,unobserved
+address-tracker,baseline,0x6927b,0x7927b,software interrupt,0,,unobserved
+address-tracker,baseline,0x695d6,0x795d6,software interrupt,0,,unobserved
+address-tracker,baseline,0x69608,0x79608,software interrupt,0,,unobserved

@@ -1,0 +1,137 @@
+{
+  "executables": {
+    "reference": "7025b024e38280c7ef7a44c66a5098c34e8b65b85ca62455c7ddb75b38a43a25",
+    "rebuilt": "b0e208bad07d5c18d79fca512186d22af9454a09563b6668fd01f6a9525c8319"
+  },
+  "cases": {
+    "sbpro": {
+      "reference": {
+        "cfg_sound_hex": "212002070122560040ff0864",
+        "dos_exit": 0,
+        "timed_out": false,
+        "dosbox_exit": 0,
+        "console": "",
+        "invalid_memory": 0,
+        "vga_handoff_sha256": "43653461afc7a971b5dfb5fff645913a74a9718f41c4886ab916c5b0206e3ffa",
+        "audio_active_frames": 89651,
+        "audio_span_frames": 101370,
+        "audio_rate": 48000,
+        "synthetic_gf1_pitch_hz": null,
+        "synthetic_gf1_note_rms": null,
+        "wav_error": null
+      },
+      "rebuilt": {
+        "cfg_sound_hex": "212002070122560040ff0864",
+        "dos_exit": 0,
+        "timed_out": false,
+        "dosbox_exit": 0,
+        "console": "",
+        "invalid_memory": 0,
+        "vga_handoff_sha256": "43653461afc7a971b5dfb5fff645913a74a9718f41c4886ab916c5b0206e3ffa",
+        "audio_active_frames": 87964,
+        "audio_span_frames": 100251,
+        "audio_rate": 48000,
+        "synthetic_gf1_pitch_hz": null,
+        "synthetic_gf1_note_rms": null,
+        "wav_error": null
+      }
+    },
+    "sbpro-tracker": {
+      "reference": {
+        "cfg_sound_hex": "212002070122560140ff0864",
+        "dos_exit": 2,
+        "timed_out": false,
+        "dosbox_exit": 0,
+        "console": "Could not open file \"..\\spl\\coffee2.mod\"",
+        "invalid_memory": 0,
+        "vga_handoff_sha256": null,
+        "audio_active_frames": 0,
+        "audio_span_frames": 0,
+        "audio_rate": 48000,
+        "synthetic_gf1_pitch_hz": null,
+        "synthetic_gf1_note_rms": null,
+        "wav_error": null
+      },
+      "rebuilt": {
+        "cfg_sound_hex": "212002070122560140ff0864",
+        "dos_exit": 2,
+        "timed_out": false,
+        "dosbox_exit": 0,
+        "console": "Could not open file \"..\\spl\\coffee2.mod\"",
+        "invalid_memory": 0,
+        "vga_handoff_sha256": null,
+        "audio_active_frames": 0,
+        "audio_span_frames": 0,
+        "audio_rate": 48000,
+        "synthetic_gf1_pitch_hz": null,
+        "synthetic_gf1_note_rms": null,
+        "wav_error": null
+      }
+    },
+    "sbpro-truncated-tracker": {
+      "reference": {
+        "cfg_sound_hex": "212002070122560140ff0864",
+        "dos_exit": 3,
+        "timed_out": false,
+        "dosbox_exit": 0,
+        "console": "init32_r error #3 : tune module not found",
+        "invalid_memory": 0,
+        "vga_handoff_sha256": null,
+        "audio_active_frames": 0,
+        "audio_span_frames": 0,
+        "audio_rate": 48000,
+        "synthetic_gf1_pitch_hz": null,
+        "synthetic_gf1_note_rms": null,
+        "wav_error": null
+      },
+      "rebuilt": {
+        "cfg_sound_hex": "212002070122560140ff0864",
+        "dos_exit": 3,
+        "timed_out": false,
+        "dosbox_exit": 0,
+        "console": "init32_r error #3 : tune module not found",
+        "invalid_memory": 0,
+        "vga_handoff_sha256": null,
+        "audio_active_frames": 0,
+        "audio_span_frames": 0,
+        "audio_rate": 48000,
+        "synthetic_gf1_pitch_hz": null,
+        "synthetic_gf1_note_rms": null,
+        "wav_error": null
+      }
+    },
+    "sbpro-valid-tracker": {
+      "reference": {
+        "cfg_sound_hex": "212002070122560140ff0864",
+        "dos_exit": 0,
+        "timed_out": false,
+        "dosbox_exit": 0,
+        "console": "",
+        "invalid_memory": 0,
+        "vga_handoff_sha256": "43653461afc7a971b5dfb5fff645913a74a9718f41c4886ab916c5b0206e3ffa",
+        "audio_active_frames": 84725,
+        "audio_span_frames": 101863,
+        "audio_rate": 48000,
+        "synthetic_gf1_pitch_hz": null,
+        "synthetic_gf1_note_rms": null,
+        "wav_error": null
+      },
+      "rebuilt": {
+        "cfg_sound_hex": "212002070122560140ff0864",
+        "dos_exit": 0,
+        "timed_out": false,
+        "dosbox_exit": 0,
+        "console": "",
+        "invalid_memory": 0,
+        "vga_handoff_sha256": "43653461afc7a971b5dfb5fff645913a74a9718f41c4886ab916c5b0206e3ffa",
+        "audio_active_frames": 72148,
+        "audio_span_frames": 103643,
+        "audio_rate": 48000,
+        "synthetic_gf1_pitch_hz": null,
+        "synthetic_gf1_note_rms": null,
+        "wav_error": null
+      }
+    }
+  },
+  "differences": {}
+}

@@ -3,11 +3,8 @@
 
 #include <stdbool.h>
 
-bool boink_timer_start(void);
-void boink_timer_align_audio(void);
-unsigned boink_timer_wait(unsigned minimum_ticks);
-unsigned boink_timer_draw_ticks(unsigned draw_cost);
-void boink_timer_finish_frame(unsigned draw_cost);
+bool boink_timer_start(bool advance_ultrasound);
+unsigned boink_timer_wait_next(unsigned minimum_ticks);
 void boink_timer_stop(void);
 
 #endif

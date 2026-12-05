@@ -1,0 +1,188 @@
+{
+  "fixture_sha256": "cbc68de96abf1c438560ac15941f1d3329669d27dad8648eba39f02c4bb82571",
+  "effects_voices": 8,
+  "card": "ultrasound",
+  "reference": {
+    "status": 1,
+    "guest_exit": false,
+    "image_sha256": "7025b024e38280c7ef7a44c66a5098c34e8b65b85ca62455c7ddb75b38a43a25",
+    "records": 2693110,
+    "le_unique_addresses": 2595,
+    "dma.u8": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "messages": [],
+    "gravis_voices": [
+      {
+        "voice": 0,
+        "length": 512,
+        "frequency": 196,
+        "volume": 61888,
+        "sample_hash": "91a0b5c5"
+      },
+      {
+        "voice": 1,
+        "length": 32,
+        "frequency": 0,
+        "volume": 8304,
+        "sample_hash": "b2ae445"
+      },
+      {
+        "voice": 2,
+        "length": 32,
+        "frequency": 0,
+        "volume": 8304,
+        "sample_hash": "b2ae445"
+      },
+      {
+        "voice": 3,
+        "length": 32,
+        "frequency": 0,
+        "volume": 8304,
+        "sample_hash": "b2ae445"
+      },
+      {
+        "voice": 4,
+        "length": 32,
+        "frequency": 0,
+        "volume": 8304,
+        "sample_hash": "b2ae445"
+      },
+      {
+        "voice": 5,
+        "length": 32,
+        "frequency": 0,
+        "volume": 8304,
+        "sample_hash": "b2ae445"
+      },
+      {
+        "voice": 6,
+        "length": 32,
+        "frequency": 0,
+        "volume": 8304,
+        "sample_hash": "b2ae445"
+      },
+      {
+        "voice": 7,
+        "length": 32,
+        "frequency": 0,
+        "volume": 8304,
+        "sample_hash": "b2ae445"
+      },
+      {
+        "voice": 8,
+        "length": 32,
+        "frequency": 0,
+        "volume": 8304,
+        "sample_hash": "b2ae445"
+      },
+      {
+        "voice": 9,
+        "length": 32,
+        "frequency": 0,
+        "volume": 8304,
+        "sample_hash": "b2ae445"
+      },
+      {
+        "voice": 10,
+        "length": 32,
+        "frequency": 0,
+        "volume": 8304,
+        "sample_hash": "b2ae445"
+      },
+      {
+        "voice": 11,
+        "length": 32,
+        "frequency": 0,
+        "volume": 8304,
+        "sample_hash": "b2ae445"
+      }
+    ],
+    "loop_resume": {
+      "procedure_object_offset": "0x59c08",
+      "instruction_object_offset": "0x60253",
+      "flow": "jump",
+      "hits": 0,
+      "prefixes": [],
+      "observed": []
+    },
+    "extended_effects": [
+      {
+        "offset": "0x59909",
+        "kind": "jump",
+        "hits": 1,
+        "targets": {
+          "le+59695": 1
+        }
+      },
+      {
+        "offset": "0x59919",
+        "kind": "jump",
+        "hits": 5,
+        "targets": {
+          "le+599ca": 5
+        }
+      }
+    ]
+  },
+  "candidate": {
+    "status": 0,
+    "guest_exit": true,
+    "image_sha256": "15fa144db81daa5001991497fe46c99bbe94138062710787c8d4d0e056fcfb32",
+    "records": 6358582,
+    "le_unique_addresses": 3319,
+    "dma.u8": {
+      "bytes": 73544,
+      "sha256": "6c7ff457c1d67098f16f57f01fbb111ff8597a5138aff39d9664196271e9edc1"
+    },
+    "final.ppm": {
+      "bytes": 192015,
+      "sha256": "42b421b6f8de7bcdf567c08d65c8596ad42b1e7a53d4475e98ac020ffde485af"
+    },
+    "messages": [
+      "boink_return_mode=13"
+    ],
+    "gravis_voices": [
+      {
+        "voice": 0,
+        "length": 512,
+        "frequency": 196,
+        "volume": 61888,
+        "sample_hash": "91a0b5c5"
+      },
+      {
+        "voice": 4,
+        "length": 3332,
+        "frequency": 196,
+        "volume": 65520,
+        "sample_hash": "bd11f207"
+      },
+      {
+        "voice": 4,
+        "length": 3332,
+        "frequency": 196,
+        "volume": 65520,
+        "sample_hash": "bd11f207"
+      },
+      {
+        "voice": 4,
+        "length": 3332,
+        "frequency": 196,
+        "volume": 65520,
+        "sample_hash": "bd11f207"
+      },
+      {
+        "voice": 4,
+        "length": 3332,
+        "frequency": 196,
+        "volume": 65520,
+        "sample_hash": "bd11f207"
+      }
+    ]
+  },
+  "comparison": {
+    "gravis_fixture_note_matches": true,
+    "gravis_voices_match": false
+  }
+}

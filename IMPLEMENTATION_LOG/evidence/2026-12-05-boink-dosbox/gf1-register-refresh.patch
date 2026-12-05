@@ -1,0 +1,45 @@
+--- a/decomp/src/dos/boink_audio.c
++++ b/decomp/src/dos/boink_audio.c
+@@ -46,7 +46,7 @@
+     unsigned saved_irq_mask, saved_cascade, previous_selector, previous_offset;
+     uint8_t saved_dma_map;
+     unsigned gus_frequency, gus_volume, gus_rate;
+-    bool owns_irq, standalone, gus_active, tracker;
++    bool owns_irq, standalone, gus_active, tracker, gus_effect_active;
+     volatile unsigned effect_position;
+     volatile bool effect_started, effect_playing, gus_effect_pending;
+ } sound;
+@@ -159,14 +159,16 @@
+ 
+ static void gus_play_effect(void)
+ {
+-    gus_stop_voice(sound.tracker ? BOINK_TUNE_CHANNELS : GF1_VOICE);
++    unsigned voice = sound.tracker ? BOINK_TUNE_CHANNELS : GF1_VOICE;
++    write_port(sound.base + GF1_SELECT_VOICE, voice);
+     gus_write16(0x01, sound.gus_frequency);
++    gus_write16(0x09, sound.gus_volume);
++    gus_stop_voice(voice);
+     gus_write16(0x02, GF1_SAMPLE >> 7);
+     gus_write16(0x03, (uint16_t)(GF1_SAMPLE << 9));
+     unsigned end = GF1_SAMPLE + sound.limit - 1;
+     gus_write16(0x04, end >> 7);
+     gus_write16(0x05, end << 9);
+-    gus_write16(0x09, sound.gus_volume);
+     gus_write16(0x0a, GF1_SAMPLE >> 7);
+     gus_write16(0x0b, (uint16_t)(GF1_SAMPLE << 9));
+     gus_write8(0x00, 0);
+@@ -743,7 +745,14 @@
+     }
+     if (sound.gus_effect_pending) {
+         sound.gus_effect_pending = false;
++        sound.gus_effect_active = true;
+         gus_play_effect();
++    } else if (sound.gus_effect_active) {
++        write_port(sound.base + GF1_SELECT_VOICE, sound.tracker ? BOINK_TUNE_CHANNELS : GF1_VOICE);
++        gus_write16(0x01, sound.gus_frequency);
++        gus_write16(0x09, sound.gus_volume);
++        write_port(sound.base + GF1_SELECT_REGISTER, 0x80);
++        sound.gus_effect_active = !(read_port(sound.base + GF1_DATA_HIGH) & 1);
+     }
+ }
+ 

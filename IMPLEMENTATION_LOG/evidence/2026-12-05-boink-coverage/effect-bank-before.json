@@ -1,0 +1,66 @@
+{
+  "dosbox": "dosbox-staging, version 0.83.1 (8888e)",
+  "timeout_seconds": 12,
+  "sha256": {
+    "reference": "7025b024e38280c7ef7a44c66a5098c34e8b65b85ca62455c7ddb75b38a43a25",
+    "rebuilt": "5f469c3f084849e4d374bcfedb44571c05595a65df8425333c80adc6e2464985"
+  },
+  "cases": {
+    "effect_bank_exceeds_reference_heap": {
+      "reference": {
+        "result": "returned",
+        "exit_code": 0,
+        "dos_status": 4,
+        "before": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "1b4f9352c2c3dff1e33fd8d5ed23ea5624c89455f36c0d381d65124d63d0fe2a"
+        },
+        "after": {
+          "video_mode": 3,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "9d58138f657b07ebfd9811d7fef7409c3c47339003e6075d53f03ca038fbcd40"
+        },
+        "illegal_reads": 0,
+        "illegal_writes": 0,
+        "console": "init32_r error #4 : not enough mem for sound fx",
+        "wav_error": null
+      },
+      "rebuilt": {
+        "result": "returned",
+        "exit_code": 0,
+        "dos_status": 0,
+        "before": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "1b4f9352c2c3dff1e33fd8d5ed23ea5624c89455f36c0d381d65124d63d0fe2a"
+        },
+        "after": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "1b4f9352c2c3dff1e33fd8d5ed23ea5624c89455f36c0d381d65124d63d0fe2a"
+        },
+        "illegal_reads": 0,
+        "illegal_writes": 0,
+        "console": "",
+        "wav_error": null
+      }
+    }
+  }
+}

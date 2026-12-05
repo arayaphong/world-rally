@@ -1,0 +1,41 @@
+{
+  "executables": {
+    "reference": "7025b024e38280c7ef7a44c66a5098c34e8b65b85ca62455c7ddb75b38a43a25",
+    "rebuilt": "b0e208bad07d5c18d79fca512186d22af9454a09563b6668fd01f6a9525c8319"
+  },
+  "cases": {
+    "sbpro": {
+      "reference": {
+        "cfg_sound_hex": "212002070122560040ff0064",
+        "dos_exit": 0,
+        "timed_out": false,
+        "dosbox_exit": 0,
+        "console": "",
+        "invalid_memory": 0,
+        "vga_handoff_sha256": "43653461afc7a971b5dfb5fff645913a74a9718f41c4886ab916c5b0206e3ffa",
+        "audio_active_frames": 61866,
+        "audio_span_frames": 95208,
+        "audio_rate": 48000,
+        "synthetic_gf1_pitch_hz": null,
+        "synthetic_gf1_note_rms": null,
+        "wav_error": null
+      },
+      "rebuilt": {
+        "cfg_sound_hex": "212002070122560040ff0064",
+        "dos_exit": 0,
+        "timed_out": false,
+        "dosbox_exit": 0,
+        "console": "",
+        "invalid_memory": 0,
+        "vga_handoff_sha256": "43653461afc7a971b5dfb5fff645913a74a9718f41c4886ab916c5b0206e3ffa",
+        "audio_active_frames": 61894,
+        "audio_span_frames": 94744,
+        "audio_rate": 48000,
+        "synthetic_gf1_pitch_hz": null,
+        "synthetic_gf1_note_rms": null,
+        "wav_error": null
+      }
+    }
+  },
+  "differences": {}
+}

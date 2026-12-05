@@ -1,0 +1,314 @@
+{
+  "dosbox": "95b7f058e626afc40f1d71e5d655d0f4a78423d0f0170adff23e90ba280d3f24",
+  "executables": {
+    "reference": "7025b024e38280c7ef7a44c66a5098c34e8b65b85ca62455c7ddb75b38a43a25",
+    "rebuilt": "b0e208bad07d5c18d79fca512186d22af9454a09563b6668fd01f6a9525c8319"
+  },
+  "cases": {
+    "finetune": {
+      "mod_sha256": "2785ec1a28683cc8db317f6d4e077d2d52f9c109485732fd2b7438d177705de7",
+      "reference": {
+        "attempts": [
+          {
+            "cfg_sound_hex": "104002070322560140ff0064",
+            "dos_exit": 0,
+            "timed_out": false,
+            "dosbox_exit": 0,
+            "console": "",
+            "invalid_memory": 0,
+            "vga_handoff_sha256": "43653461afc7a971b5dfb5fff645913a74a9718f41c4886ab916c5b0206e3ffa",
+            "audio_active_frames": 96904,
+            "audio_span_frames": 102124,
+            "audio_rate": 48000,
+            "synthetic_gf1_pitch_hz": 263.7362637362637,
+            "synthetic_gf1_note_rms": 0.06301726647647914,
+            "wav_error": "Sound output unavailable for C:\\wrf\\MUSIC\\TRACK15.WAV"
+          }
+        ],
+        "windows": [
+          {
+            "offset_ms": 30,
+            "rms": 0.06323364491143792,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 75,
+            "rms": 0.06293928785295959,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 110,
+            "rms": 0.06309520738071486,
+            "pitch_hz": 265.9279778393352
+          },
+          {
+            "offset_ms": 150,
+            "rms": 0.0628594432672693,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 195,
+            "rms": 0.063155454031983,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 240,
+            "rms": 0.06206575437234838,
+            "pitch_hz": 265.1933701657459
+          },
+          {
+            "offset_ms": 285,
+            "rms": 0.06325680651737554,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 330,
+            "rms": 0.06296243242070981,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 410,
+            "rms": 0.06324816593558127,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 550,
+            "rms": 0.06290488564739377,
+            "pitch_hz": 263.7362637362637
+          }
+        ]
+      },
+      "rebuilt": {
+        "attempts": [
+          {
+            "cfg_sound_hex": "104002070322560140ff0064",
+            "dos_exit": 3,
+            "timed_out": false,
+            "dosbox_exit": 0,
+            "console": "init32_r error #3 : tune module not found",
+            "invalid_memory": 0,
+            "vga_handoff_sha256": null,
+            "audio_active_frames": 0,
+            "audio_span_frames": 0,
+            "audio_rate": 48000,
+            "synthetic_gf1_pitch_hz": null,
+            "synthetic_gf1_note_rms": null,
+            "wav_error": null
+          }
+        ],
+        "windows": []
+      }
+    },
+    "arpeggio": {
+      "mod_sha256": "9ab707ccc41620ae0abd929f87300a8c6765da1119aedf0c4be790d3593db978",
+      "reference": {
+        "attempts": [
+          {
+            "cfg_sound_hex": "104002070322560140ff0064",
+            "dos_exit": 0,
+            "timed_out": false,
+            "dosbox_exit": 0,
+            "console": "",
+            "invalid_memory": 0,
+            "vga_handoff_sha256": "43653461afc7a971b5dfb5fff645913a74a9718f41c4886ab916c5b0206e3ffa",
+            "audio_active_frames": 96935,
+            "audio_span_frames": 102155,
+            "audio_rate": 48000,
+            "synthetic_gf1_pitch_hz": 396.6942148760331,
+            "synthetic_gf1_note_rms": 0.059677550333103346,
+            "wav_error": "Sound output unavailable for C:\\wrf\\MUSIC\\TRACK15.WAV"
+          }
+        ],
+        "windows": [
+          {
+            "offset_ms": 30,
+            "rms": 0.06279633014069678,
+            "pitch_hz": 396.6942148760331
+          },
+          {
+            "offset_ms": 75,
+            "rms": 0.05671480753576163,
+            "pitch_hz": 322.1476510067114
+          },
+          {
+            "offset_ms": 110,
+            "rms": 0.06248507239828892,
+            "pitch_hz": 398.3402489626556
+          },
+          {
+            "offset_ms": 150,
+            "rms": 0.06270874262001493,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 195,
+            "rms": 0.06306419043091212,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 240,
+            "rms": 0.06318930646358262,
+            "pitch_hz": 265.1933701657459
+          },
+          {
+            "offset_ms": 285,
+            "rms": 0.06293345507691187,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 330,
+            "rms": 0.06268030070824188,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 410,
+            "rms": 0.06293849340367236,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 550,
+            "rms": 0.06282161535831965,
+            "pitch_hz": 263.7362637362637
+          }
+        ]
+      },
+      "rebuilt": {
+        "attempts": [
+          {
+            "cfg_sound_hex": "104002070322560140ff0064",
+            "dos_exit": 3,
+            "timed_out": false,
+            "dosbox_exit": 0,
+            "console": "init32_r error #3 : tune module not found",
+            "invalid_memory": 0,
+            "vga_handoff_sha256": null,
+            "audio_active_frames": 0,
+            "audio_span_frames": 0,
+            "audio_rate": 48000,
+            "synthetic_gf1_pitch_hz": null,
+            "synthetic_gf1_note_rms": null,
+            "wav_error": null
+          }
+        ],
+        "windows": []
+      }
+    },
+    "ignored-commands": {
+      "mod_sha256": "57ca2c8983aeecfd2d5ecebd37994fd12247d32d02cfe2b5640bcc9b019ec4f0",
+      "reference": {
+        "attempts": [
+          {
+            "cfg_sound_hex": "104002070322560140ff0064",
+            "dos_exit": 0,
+            "timed_out": false,
+            "dosbox_exit": 0,
+            "console": "",
+            "invalid_memory": 0,
+            "vga_handoff_sha256": "43653461afc7a971b5dfb5fff645913a74a9718f41c4886ab916c5b0206e3ffa",
+            "audio_active_frames": 97145,
+            "audio_span_frames": 102876,
+            "audio_rate": 48000,
+            "synthetic_gf1_pitch_hz": 263.7362637362637,
+            "synthetic_gf1_note_rms": 0.05984347706635692,
+            "wav_error": "Sound output unavailable for C:\\wrf\\MUSIC\\TRACK15.WAV"
+          }
+        ],
+        "windows": [
+          {
+            "offset_ms": 30,
+            "rms": 0.06323364491143792,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 75,
+            "rms": 0.04305003733830816,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 110,
+            "rms": 0.06278212207958915,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 150,
+            "rms": 0.06294086716465468,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 195,
+            "rms": 0.06268364487428146,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 240,
+            "rms": 0.063306274246882,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 285,
+            "rms": 0.0630093841920341,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 330,
+            "rms": 0.06277658732734001,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 410,
+            "rms": 0.06303208809724675,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 550,
+            "rms": 0.06312770525839588,
+            "pitch_hz": 263.7362637362637
+          }
+        ]
+      },
+      "rebuilt": {
+        "attempts": [
+          {
+            "cfg_sound_hex": "104002070322560140ff0064",
+            "dos_exit": 3,
+            "timed_out": false,
+            "dosbox_exit": 0,
+            "console": "init32_r error #3 : tune module not found",
+            "invalid_memory": 0,
+            "vga_handoff_sha256": null,
+            "audio_active_frames": 0,
+            "audio_span_frames": 0,
+            "audio_rate": 48000,
+            "synthetic_gf1_pitch_hz": null,
+            "synthetic_gf1_note_rms": null,
+            "wav_error": null
+          }
+        ],
+        "windows": []
+      }
+    }
+  },
+  "differences": {
+    "finetune": [
+      "rebuilt.complete_scene",
+      "vga_handoff_sha256",
+      "console",
+      "wav_error",
+      "rebuilt.tracker_audio"
+    ],
+    "arpeggio": [
+      "rebuilt.complete_scene",
+      "vga_handoff_sha256",
+      "console",
+      "wav_error",
+      "rebuilt.tracker_audio"
+    ],
+    "ignored-commands": [
+      "rebuilt.complete_scene",
+      "vga_handoff_sha256",
+      "console",
+      "wav_error",
+      "rebuilt.tracker_audio"
+    ]
+  }
+}

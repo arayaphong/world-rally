@@ -1,0 +1,332 @@
+{
+  "sb2": {
+    "runs": {
+      "reference": {
+        "image_sha256": "7025b024e38280c7ef7a44c66a5098c34e8b65b85ca62455c7ddb75b38a43a25",
+        "status": 0,
+        "dos_exit": 0,
+        "handoff_preserved": true,
+        "records": 6407782,
+        "le_unique_addresses": 9201
+      },
+      "candidate": {
+        "image_sha256": "b0e208bad07d5c18d79fca512186d22af9454a09563b6668fd01f6a9525c8319",
+        "status": 0,
+        "dos_exit": 0,
+        "handoff_preserved": true,
+        "records": 6767355,
+        "le_unique_addresses": 2742
+      }
+    },
+    "pcm": {
+      "reference_bytes": 44951,
+      "candidate_bytes": 44951,
+      "common_prefix_bytes": 44951,
+      "first_difference_in_common_range": null
+    },
+    "vga": {
+      "reference_blits": 92,
+      "candidate_blits": 92,
+      "matching_blits_in_order": 92,
+      "max_matching_blit_pcm_skew": 10,
+      "final_ppm_equal": true
+    }
+  },
+  "sbpro": {
+    "runs": {
+      "reference": {
+        "image_sha256": "7025b024e38280c7ef7a44c66a5098c34e8b65b85ca62455c7ddb75b38a43a25",
+        "status": 0,
+        "dos_exit": 0,
+        "handoff_preserved": true,
+        "records": 6407784,
+        "le_unique_addresses": 9266
+      },
+      "candidate": {
+        "image_sha256": "b0e208bad07d5c18d79fca512186d22af9454a09563b6668fd01f6a9525c8319",
+        "status": 0,
+        "dos_exit": 0,
+        "handoff_preserved": true,
+        "records": 6767352,
+        "le_unique_addresses": 2765
+      }
+    },
+    "pcm": {
+      "reference_bytes": 44951,
+      "candidate_bytes": 44951,
+      "common_prefix_bytes": 44951,
+      "first_difference_in_common_range": null
+    },
+    "vga": {
+      "reference_blits": 92,
+      "candidate_blits": 92,
+      "matching_blits_in_order": 92,
+      "max_matching_blit_pcm_skew": 10,
+      "final_ppm_equal": true
+    }
+  },
+  "sb16-dma1": {
+    "runs": {
+      "reference": {
+        "image_sha256": "7025b024e38280c7ef7a44c66a5098c34e8b65b85ca62455c7ddb75b38a43a25",
+        "status": 0,
+        "dos_exit": 0,
+        "handoff_preserved": true,
+        "records": 6357954,
+        "le_unique_addresses": 9559
+      },
+      "candidate": {
+        "image_sha256": "b0e208bad07d5c18d79fca512186d22af9454a09563b6668fd01f6a9525c8319",
+        "status": 0,
+        "dos_exit": 0,
+        "handoff_preserved": true,
+        "records": 7027783,
+        "le_unique_addresses": 2793
+      }
+    },
+    "pcm": {
+      "reference_bytes": 89206,
+      "candidate_bytes": 89206,
+      "common_prefix_bytes": 89206,
+      "first_difference_in_common_range": null
+    },
+    "vga": {
+      "reference_blits": 92,
+      "candidate_blits": 92,
+      "matching_blits_in_order": 92,
+      "max_matching_blit_pcm_skew": 9,
+      "final_ppm_equal": true
+    }
+  },
+  "sb16-dma5": {
+    "runs": {
+      "reference": {
+        "image_sha256": "7025b024e38280c7ef7a44c66a5098c34e8b65b85ca62455c7ddb75b38a43a25",
+        "status": 0,
+        "dos_exit": 0,
+        "handoff_preserved": true,
+        "records": 6357953,
+        "le_unique_addresses": 9572
+      },
+      "candidate": {
+        "image_sha256": "b0e208bad07d5c18d79fca512186d22af9454a09563b6668fd01f6a9525c8319",
+        "status": 0,
+        "dos_exit": 0,
+        "handoff_preserved": true,
+        "records": 7027785,
+        "le_unique_addresses": 2807
+      }
+    },
+    "pcm": {
+      "reference_bytes": 89206,
+      "candidate_bytes": 89206,
+      "common_prefix_bytes": 89206,
+      "first_difference_in_common_range": null
+    },
+    "vga": {
+      "reference_blits": 92,
+      "candidate_blits": 92,
+      "matching_blits_in_order": 92,
+      "max_matching_blit_pcm_skew": 9,
+      "final_ppm_equal": true
+    }
+  },
+  "no-card": {
+    "runs": {
+      "reference": {
+        "image_sha256": "7025b024e38280c7ef7a44c66a5098c34e8b65b85ca62455c7ddb75b38a43a25",
+        "status": 0,
+        "dos_exit": 0,
+        "handoff_preserved": true,
+        "records": 5742640,
+        "le_unique_addresses": 3738
+      },
+      "candidate": {
+        "image_sha256": "b0e208bad07d5c18d79fca512186d22af9454a09563b6668fd01f6a9525c8319",
+        "status": 0,
+        "dos_exit": 0,
+        "handoff_preserved": true,
+        "records": 5489378,
+        "le_unique_addresses": 2388
+      }
+    },
+    "pcm": {
+      "reference_bytes": 70462,
+      "candidate_bytes": 60985,
+      "common_prefix_bytes": 60985,
+      "first_difference_in_common_range": null
+    },
+    "vga": {
+      "reference_blits": 11,
+      "candidate_blits": 13,
+      "matching_blits_in_order": 4,
+      "max_matching_blit_pcm_skew": 2724,
+      "final_ppm_equal": false
+    }
+  },
+  "gf1": {
+    "runs": {
+      "reference": {
+        "image_sha256": "7025b024e38280c7ef7a44c66a5098c34e8b65b85ca62455c7ddb75b38a43a25",
+        "status": 0,
+        "dos_exit": 0,
+        "handoff_preserved": true,
+        "records": 5900235,
+        "le_unique_addresses": 4262
+      },
+      "candidate": {
+        "image_sha256": "b0e208bad07d5c18d79fca512186d22af9454a09563b6668fd01f6a9525c8319",
+        "status": 0,
+        "dos_exit": 0,
+        "handoff_preserved": true,
+        "records": 5591642,
+        "le_unique_addresses": 2787
+      }
+    },
+    "pcm": {
+      "reference_bytes": 62532,
+      "candidate_bytes": 59866,
+      "common_prefix_bytes": 59866,
+      "first_difference_in_common_range": null
+    },
+    "vga": {
+      "reference_blits": 9,
+      "candidate_blits": 12,
+      "matching_blits_in_order": 3,
+      "max_matching_blit_pcm_skew": 2986,
+      "final_ppm_equal": false
+    }
+  },
+  "missing-tracker": {
+    "runs": {
+      "reference": {
+        "image_sha256": "7025b024e38280c7ef7a44c66a5098c34e8b65b85ca62455c7ddb75b38a43a25",
+        "status": 2,
+        "dos_exit": 2,
+        "handoff_preserved": true,
+        "records": 871559,
+        "le_unique_addresses": 685
+      },
+      "candidate": {
+        "image_sha256": "b0e208bad07d5c18d79fca512186d22af9454a09563b6668fd01f6a9525c8319",
+        "status": 2,
+        "dos_exit": 2,
+        "handoff_preserved": true,
+        "records": 1178020,
+        "le_unique_addresses": 1003
+      }
+    },
+    "pcm": {
+      "reference_bytes": 0,
+      "candidate_bytes": 0,
+      "common_prefix_bytes": 0,
+      "first_difference_in_common_range": null
+    },
+    "vga": {
+      "reference_blits": 0,
+      "candidate_blits": 0,
+      "matching_blits_in_order": 0,
+      "max_matching_blit_pcm_skew": null,
+      "final_ppm_equal": true
+    }
+  },
+  "bad-config": {
+    "runs": {
+      "reference": {
+        "image_sha256": "7025b024e38280c7ef7a44c66a5098c34e8b65b85ca62455c7ddb75b38a43a25",
+        "status": 1,
+        "dos_exit": 1,
+        "handoff_preserved": true,
+        "records": 840005,
+        "le_unique_addresses": 250
+      },
+      "candidate": {
+        "image_sha256": "b0e208bad07d5c18d79fca512186d22af9454a09563b6668fd01f6a9525c8319",
+        "status": 1,
+        "dos_exit": 1,
+        "handoff_preserved": true,
+        "records": 850222,
+        "le_unique_addresses": 127
+      }
+    },
+    "pcm": {
+      "reference_bytes": 0,
+      "candidate_bytes": 0,
+      "common_prefix_bytes": 0,
+      "first_difference_in_common_range": null
+    },
+    "vga": {
+      "reference_blits": 0,
+      "candidate_blits": 0,
+      "matching_blits_in_order": 0,
+      "max_matching_blit_pcm_skew": null,
+      "final_ppm_equal": true
+    }
+  },
+  "missing-wav": {
+    "runs": {
+      "reference": {
+        "image_sha256": "7025b024e38280c7ef7a44c66a5098c34e8b65b85ca62455c7ddb75b38a43a25",
+        "status": 0,
+        "dos_exit": 0,
+        "handoff_preserved": true,
+        "records": 3795270,
+        "le_unique_addresses": 9067
+      },
+      "candidate": {
+        "image_sha256": "b0e208bad07d5c18d79fca512186d22af9454a09563b6668fd01f6a9525c8319",
+        "status": 0,
+        "dos_exit": 0,
+        "handoff_preserved": true,
+        "records": 4154840,
+        "le_unique_addresses": 2566
+      }
+    },
+    "pcm": {
+      "reference_bytes": 44950,
+      "candidate_bytes": 44947,
+      "common_prefix_bytes": 44947,
+      "first_difference_in_common_range": null
+    },
+    "vga": {
+      "reference_blits": 92,
+      "candidate_blits": 92,
+      "matching_blits_in_order": 92,
+      "max_matching_blit_pcm_skew": 8,
+      "final_ppm_equal": true
+    }
+  },
+  "dma-allocation-failure": {
+    "runs": {
+      "reference": {
+        "image_sha256": "7025b024e38280c7ef7a44c66a5098c34e8b65b85ca62455c7ddb75b38a43a25",
+        "status": 0,
+        "dos_exit": 0,
+        "handoff_preserved": true,
+        "records": 1056263,
+        "le_unique_addresses": 1394
+      },
+      "candidate": {
+        "image_sha256": "b0e208bad07d5c18d79fca512186d22af9454a09563b6668fd01f6a9525c8319",
+        "status": 0,
+        "dos_exit": 0,
+        "handoff_preserved": true,
+        "records": 1259246,
+        "le_unique_addresses": 1531
+      }
+    },
+    "pcm": {
+      "reference_bytes": 0,
+      "candidate_bytes": 0,
+      "common_prefix_bytes": 0,
+      "first_difference_in_common_range": null
+    },
+    "vga": {
+      "reference_blits": 0,
+      "candidate_blits": 0,
+      "matching_blits_in_order": 0,
+      "max_matching_blit_pcm_skew": null,
+      "final_ppm_equal": true
+    }
+  }
+}

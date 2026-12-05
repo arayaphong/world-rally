@@ -1,0 +1,66 @@
+source,object_offset,elf_address,file_offset,procedure_elf_address,opcode,kind,static_targets,evidence
+baseline,0x66c,0x1066c,0x6c6c,0x10659,cd31,software interrupt,INT 31h,DPMI through the current protected-mode vector
+baseline,0x69f,0x1069f,0x6c9f,0x10659,cd31,software interrupt,INT 31h,DPMI through the current protected-mode vector
+baseline,0x6b2,0x106b2,0x6cb2,0x10659,cd31,software interrupt,INT 31h,DPMI through the current protected-mode vector
+baseline,0x6c5,0x106c5,0x6cc5,0x10659,cd31,software interrupt,INT 31h,DPMI through the current protected-mode vector
+baseline,0x700,0x10700,0x6d00,0x10659,cd31,software interrupt,INT 31h,DPMI through the current protected-mode vector
+baseline,0x722,0x10722,0x6d22,0x10659,cd10,software interrupt,INT 10h,video BIOS through the current protected-mode vector
+baseline,0x73a,0x1073a,0x6d3a,0x10659,cd21,software interrupt,INT 21h,DOS through the current protected-mode vector
+baseline,0x753,0x10753,0x6d53,0x10659,cd21,software interrupt,INT 21h,DOS through the current protected-mode vector
+baseline,0x7d9,0x107d9,0x6dd9,0x107c7,cd31,software interrupt,INT 31h,DPMI through the current protected-mode vector
+baseline,0x7fd,0x107fd,0x6dfd,0x107f6,cd21,software interrupt,INT 21h,DOS through the current protected-mode vector
+baseline,0x805,0x10805,0x6e05,0x107f6,cd10,software interrupt,INT 10h,video BIOS through the current protected-mode vector
+baseline,0x80e,0x1080e,0x6e0e,0x107f6,cd21,software interrupt,INT 21h,DOS through the current protected-mode vector
+baseline,0x822,0x10822,0x6e22,0x107f6,cd21,software interrupt,INT 21h,DOS through the current protected-mode vector
+baseline,0x82b,0x1082b,0x6e2b,0x107f6,cd21,software interrupt,INT 21h,DOS through the current protected-mode vector
+baseline,0x831,0x10831,0x6e31,0x107f6,cd21,software interrupt,INT 21h,DOS through the current protected-mode vector
+baseline,0x862,0x10862,0x6e62,0x10855,cd21,software interrupt,INT 21h,DOS through the current protected-mode vector
+baseline,0x87c,0x1087c,0x6e7c,0x10867,cd21,software interrupt,INT 21h,DOS through the current protected-mode vector
+baseline,0x88e,0x1088e,0x6e8e,0x10867,cd21,software interrupt,INT 21h,DOS through the current protected-mode vector
+baseline,0x8a1,0x108a1,0x6ea1,0x10867,cd21,software interrupt,INT 21h,DOS through the current protected-mode vector
+baseline,0x8b5,0x108b5,0x6eb5,0x108a8,cd21,software interrupt,INT 21h,DOS through the current protected-mode vector
+baseline,0x8d7,0x108d7,0x6ed7,0x108cc,cd31,software interrupt,INT 31h,DPMI through the current protected-mode vector
+baseline,0x8e9,0x108e9,0x6ee9,0x108de,cd31,software interrupt,INT 31h,DPMI through the current protected-mode vector
+baseline,0x8f2,0x108f2,0x6ef2,0x1063c,cd21,software interrupt,INT 21h,DOS through the current protected-mode vector
+baseline,0x8f8,0x108f8,0x6ef8,0x108f4,cd21,software interrupt,INT 21h,DOS through the current protected-mode vector
+baseline,0x951,0x10951,0x6f51,0x1094d,cd10,software interrupt,INT 10h,video BIOS through the current protected-mode vector
+baseline,0x9d8,0x109d8,0x6fd8,0x109d4,cd31,software interrupt,INT 31h,DPMI through the current protected-mode vector
+baseline,0xa1d,0x10a1d,0x701d,0x109d4,cd31,software interrupt,INT 31h,DPMI through the current protected-mode vector
+baseline,0xa24,0x10a24,0x7024,0x10a20,cd31,software interrupt,INT 31h,DPMI through the current protected-mode vector
+baseline,0xa48,0x10a48,0x7048,0x10a20,cd31,software interrupt,INT 31h,DPMI through the current protected-mode vector
+baseline,0xa4f,0x10a4f,0x704f,0x10a4b,cd31,software interrupt,INT 31h,DPMI through the current protected-mode vector
+baseline,0xaa1,0x10aa1,0x70a1,0x10a4b,cd31,software interrupt,INT 31h,DPMI through the current protected-mode vector
+baseline,0xbd4,0x10bd4,0x71d4,0x10bbf,cd21,software interrupt,INT 21h,DOS through the current protected-mode vector
+baseline,0xbe5,0x10be5,0x71e5,0x10bde,cd21,software interrupt,INT 21h,DOS through the current protected-mode vector
+additional,0x14987,0x24987,0x1af87,0x2493d,ffd3,resource entry,font_base + 8*glyph_count + glyph_entry_offset,generic font helper using font descriptor 0x24999 and glyph lookup at 0x249A5
+baseline,0x22474,0x32474,0x28a74,0x32159,cd10,software interrupt,INT 10h,video BIOS through the current protected-mode vector
+additional,0x225c1,0x325c1,0x28bc1,0x324b0,ff2dfe470200,saved IRQ handler,far vector loaded from 0x247FE,DPMI Get Protected Mode Interrupt Vector for IRQ0 in 0x109D4
+baseline,0x22ac9,0x32ac9,0x290c9,0x32ab7,cd31,software interrupt,INT 31h,DPMI through the current protected-mode vector
+baseline,0x22bb1,0x32bb1,0x291b1,0x32ab7,cd31,software interrupt,INT 31h,DPMI through the current protected-mode vector
+baseline,0x22bc5,0x32bc5,0x291c5,0x32bb5,cd21,software interrupt,INT 21h,DOS through the current protected-mode vector
+baseline,0x22bdd,0x32bdd,0x291dd,0x32bb5,cd21,software interrupt,INT 21h,DOS through the current protected-mode vector
+additional,0x23df5,0x33df5,0x2a3f5,0x33d1d,e816000000,generated code,0x33E10,direct transfer to a dynamically generated scanline procedure from 0x34AF4
+baseline,0x2b682,0x3b682,0x31c82,0x3b614,ffd3,resource entry,0x2ab9d 0x2ac04 0x27dec 0x27f64 0x280b3 0x281f2 0x28a1d 0x28cdd 0x28e51 0x28fba 0x290d3 0x29385 0x2947e 0x296f9 0x29824 0x2998a 0x29aee 0x29c4b 0x2a068 0x2a1cb 0x2a2ef 0x2a44c 0x2a73e 0x2a99d,caption glyph entrypoints from installed FON16X16.COD
+baseline,0x58ed8,0x68ed8,0x5f4d8,0x68ec4,cd31,software interrupt,INT 31h,DPMI through the current protected-mode vector
+baseline,0x58ef4,0x68ef4,0x5f4f4,0x68ec4,cd31,software interrupt,INT 31h,DPMI through the current protected-mode vector
+baseline,0x58fb4,0x68fb4,0x5f5b4,0x68fa8,cd31,software interrupt,INT 31h,DPMI through the current protected-mode vector
+baseline,0x5953c,0x6953c,0x5fb3c,0x69515,ffd0,table dispatch,0x69696 0x69695 0x69695 0x69760 0x697b2 0x69695 0x69695 0x69816 0x69695 0x69858 0x69695 0x69894 0x698b4 0x698c1 0x698fb 0x69a84,MOD first tick effect
+baseline,0x5957c,0x6957c,0x5fb7c,0x69555,ffd0,table dispatch,0x696f2 0x69715 0x6973a 0x69771 0x697cd 0x69800 0x6980b 0x69831 0x69695 0x69695 0x6986b 0x69695 0x69695 0x69695 0x6990b 0x69695,MOD subsequent tick effect
+additional,0x59909,0x69909,0x5ff09,0x698fb,ffe0,table dispatch,0x6991b 0x6991c 0x69945 0x6996f 0x69970 0x69971 0x6997f 0x699c9 0x69695 0x69695 0x699f5 0x69a08 0x69695 0x69a3f 0x69a77 0x69a83,MOD first tick E command
+additional,0x59919,0x69919,0x5ff19,0x6990b,ffe0,table dispatch,0x6991b 0x69695 0x69695 0x6996f 0x69695 0x69971 0x69695 0x69695 0x69695 0x699ca 0x69695 0x69695 0x69a1b 0x69a54 0x69695 0x69a83,MOD subsequent tick E command
+baseline,0x59cf3,0x69cf3,0x602f3,0x69c08,ff25d99b0600,calculated loop entry,"0x6cec0 - 14*N, N=0..910",mix one DMA block from a playing channel
+baseline,0x5cf79,0x6cf79,0x63579,0x69c08,ff25d99b0600,calculated loop entry,"0x70144 - 14*N, N=0..910",mix up to the end of a playing sample
+baseline,0x60253,0x70253,0x66853,0x69c08,ff25d99b0600,calculated loop entry,"0x73420 - 14*N, N=0..910",resume mixing a looped sample to the end of the buffer
+baseline,0x634e8,0x734e8,0x69ae8,0x69c08,ff25d99b0600,calculated loop entry,"0x74a44 - 6*N, N=0..910",fill remaining output for a disabled/exhausted channel
+baseline,0x64ab9,0x74ab9,0x6b0b9,0x69c08,ffe0,calculated loop entry,"0x75c82 - 5*N, N=0..910",convert one accumulator block to unsigned 8-bit DMA samples
+baseline,0x65cd9,0x75cd9,0x6c2d9,0x69c08,ffe5,calculated loop entry,"0x783f6 - 11*N, N=0..910",convert one accumulator block to signed 16-bit DMA samples
+baseline,0x68d0a,0x78d0a,0x6f30a,0x78ce1,cd21,software interrupt,INT 21h,DOS through the current protected-mode vector
+baseline,0x68d29,0x78d29,0x6f329,0x78ce1,cd21,software interrupt,INT 21h,DOS through the current protected-mode vector
+baseline,0x68d40,0x78d40,0x6f340,0x78ce1,cd21,software interrupt,INT 21h,DOS through the current protected-mode vector
+baseline,0x68d51,0x78d51,0x6f351,0x78ce1,cd21,software interrupt,INT 21h,DOS through the current protected-mode vector
+baseline,0x68d81,0x78d81,0x6f381,0x78d5d,cd21,software interrupt,INT 21h,DOS through the current protected-mode vector
+baseline,0x68dc7,0x78dc7,0x6f3c7,0x78d9e,cd21,software interrupt,INT 21h,DOS through the current protected-mode vector
+baseline,0x690c2,0x790c2,0x6f6c2,0x7905b,cd21,software interrupt,INT 21h,DOS through the current protected-mode vector
+baseline,0x6927b,0x7927b,0x6f87b,0x7905b,cd21,software interrupt,INT 21h,DOS through the current protected-mode vector
+baseline,0x695d6,0x795d6,0x6fbd6,0x79547,cd31,software interrupt,INT 31h,DPMI through the current protected-mode vector
+baseline,0x69608,0x79608,0x6fc08,0x795e5,cd31,software interrupt,INT 31h,DPMI through the current protected-mode vector

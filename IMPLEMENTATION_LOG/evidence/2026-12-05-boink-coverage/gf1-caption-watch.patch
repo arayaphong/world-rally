@@ -1,0 +1,31 @@
+--- a/runner/protected_mode.cpp
++++ b/runner/protected_mode.cpp
+@@ -1763,6 +1763,12 @@
+         return 1;
+     }
+     auto& ctx = context(emu);
++    if (operation == X86EMU_MEMIO_W && port >= 0x1159d3 && port <= 0x1159d6 &&
++        ctx.scene && ctx.scene->object_base && ctx.scene->gravis_probe) {
++        const auto& x = emu->x86;
++        std::cout << std::hex << "gf1_caption_write=" << port << " value=" << *value
++                  << " ip=" << x.R_CS_BASE + x.saved_eip << " tick=" << x.R_TSC << '\n';
++    }
+     if (ctx.bigi && operation == X86EMU_MEMIO_W && port >= 0xa0000 && port < 0xafa00) {
+         ctx.bigi->vga_written = true;
+     }
+@@ -1981,6 +1987,15 @@
+             observe_prerace_progress(emu, ctx);
+         }
+     }
++    if (ctx.scene && ctx.scene->gravis_probe && !ctx.scene->rebuilt_blit_return &&
++        x.R_CS == ctx.scene->code_segment && x.R_EIP == ctx.scene->object_base + 0x2b682) {
++        auto font = x86emu_read_dword(emu, ctx.scene->object_base + 0x14999);
++        auto index = x86emu_read_byte(emu, x.R_EAX);
++        auto item = font + 8 * index;
++        std::cout << std::hex << "gf1_caption_lookup=" << x.R_EAX << " index=" << +index
++                  << " font=" << font << " glyph_ptr=" << x86emu_read_dword(emu, item + 4)
++                  << " call=" << x.R_EBX << '\n';
++    }
+     if (ctx.road && observe_road_progress(emu, ctx)) {
+         return 1;
+     }

@@ -1,4 +1,6 @@
 /* DOS parent for a direct BOINK EXEC at the same VGA and shared-state boundary as RALLY. */
+#include <stdbool.h>
+
 #include "rally_runtime.h"
 
 enum { WIDTH = 320, HEIGHT = 200, PALETTE = 768, CHUNK = 256 };
@@ -35,6 +37,28 @@ static int save_frame(void)
     return success;
 }
 
+static bool retracing(void)
+{
+    uint8_t vga_status;
+    __asm__ volatile ("inb %%dx,%%al" : "=a"(vga_status) : "d"(0x3da));
+    return (vga_status & 8) != 0;
+}
+
+static void hold_capture_tail(void)
+{
+    int signal = rally_dos_open("C:\\AVCAP.DAT");
+    if (signal < 0)
+        return;
+    rally_dos_close(signal);
+    /* Keep the same capture dimensions until DOSBox's audio buffer drains. */
+    for (unsigned frame = 0; frame < 20; ++frame) {
+        while (retracing())
+            ;
+        while (!retracing())
+            ;
+    }
+}
+
 int rally_main(void)
 {
     int input = rally_dos_open("C:\\STATE.BIN");
@@ -60,6 +84,7 @@ int rally_main(void)
     }
     if (!save_frame())
         return 37;
+    hold_capture_tail();
     rally_bios_video_mode(3);
     return 0;
 }

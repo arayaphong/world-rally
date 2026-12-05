@@ -1,0 +1,963 @@
+{
+  "executables": {
+    "reference": "7025b024e38280c7ef7a44c66a5098c34e8b65b85ca62455c7ddb75b38a43a25",
+    "rebuilt": "8b7c4cfd4b969c3f2c433f23e67a3d9a1e9bb3f37bdec074f9907f1139907005"
+  },
+  "cases": {
+    "none": {
+      "baseline": [
+        [
+          {
+            "offset_ms": 200,
+            "correlation": 0.9650489309721648,
+            "lag_ms": -8.104166666666666
+          },
+          {
+            "offset_ms": 600,
+            "correlation": 0.998076700241135,
+            "lag_ms": -2.4791666666666665
+          },
+          {
+            "offset_ms": 1000,
+            "correlation": 0.9924001199956808,
+            "lag_ms": -2.4791666666666665
+          },
+          {
+            "offset_ms": 1400,
+            "correlation": 0.9897573890855321,
+            "lag_ms": -2.4791666666666665
+          }
+        ]
+      ],
+      "rebuilt": {
+        "reference-1": {
+          "differences": [
+            "audio_waveform_600ms",
+            "audio_waveform_1000ms",
+            "audio_waveform_1400ms"
+          ],
+          "waveforms": [
+            {
+              "offset_ms": 200,
+              "correlation": 0.9650489309721648,
+              "lag_ms": -9.770833333333334
+            },
+            {
+              "offset_ms": 600,
+              "correlation": 0.9975706489278032,
+              "lag_ms": -5.75
+            },
+            {
+              "offset_ms": 1000,
+              "correlation": 0.9908224635682824,
+              "lag_ms": -5.75
+            },
+            {
+              "offset_ms": 1400,
+              "correlation": 0.987964610643669,
+              "lag_ms": -5.75
+            }
+          ]
+        },
+        "reference-2": {
+          "differences": [],
+          "waveforms": [
+            {
+              "offset_ms": 200,
+              "correlation": 1,
+              "lag_ms": -1.6666666666666667
+            },
+            {
+              "offset_ms": 600,
+              "correlation": 0.9990728632825511,
+              "lag_ms": -3.2916666666666665
+            },
+            {
+              "offset_ms": 1000,
+              "correlation": 0.9962024201855548,
+              "lag_ms": -3.2916666666666665
+            },
+            {
+              "offset_ms": 1400,
+              "correlation": 0.9959800184989888,
+              "lag_ms": -3.2916666666666665
+            }
+          ]
+        }
+      }
+    },
+    "ultrasound": {
+      "baseline": [
+        [
+          {
+            "offset_ms": 200,
+            "correlation": 1,
+            "lag_ms": 0.0
+          },
+          {
+            "offset_ms": 600,
+            "correlation": 1,
+            "lag_ms": 0.3333333333333333
+          },
+          {
+            "offset_ms": 1000,
+            "correlation": 1,
+            "lag_ms": 0.3333333333333333
+          },
+          {
+            "offset_ms": 1400,
+            "correlation": 1,
+            "lag_ms": 0.3333333333333333
+          }
+        ]
+      ],
+      "rebuilt": {
+        "reference-1": {
+          "differences": [
+            "end_from_last_video_ms",
+            "span_ms",
+            "audio_waveform_600ms",
+            "audio_waveform_1000ms",
+            "audio_waveform_1400ms"
+          ],
+          "waveforms": [
+            {
+              "offset_ms": 200,
+              "correlation": 1,
+              "lag_ms": -0.6458333333333334
+            },
+            {
+              "offset_ms": 600,
+              "correlation": 0.628038036124784,
+              "lag_ms": 0.9166666666666666
+            },
+            {
+              "offset_ms": 1000,
+              "correlation": 0.9921093190444061,
+              "lag_ms": 25.958333333333332
+            },
+            {
+              "offset_ms": 1400,
+              "correlation": 0.9936070259088484,
+              "lag_ms": 25.958333333333332
+            }
+          ]
+        },
+        "reference-2": {
+          "differences": [
+            "end_from_last_video_ms",
+            "span_ms",
+            "audio_waveform_600ms",
+            "audio_waveform_1000ms",
+            "audio_waveform_1400ms"
+          ],
+          "waveforms": [
+            {
+              "offset_ms": 200,
+              "correlation": 1,
+              "lag_ms": -0.6458333333333334
+            },
+            {
+              "offset_ms": 600,
+              "correlation": 0.6274205710448193,
+              "lag_ms": 0.5833333333333334
+            },
+            {
+              "offset_ms": 1000,
+              "correlation": 0.9918883521043782,
+              "lag_ms": 25.625
+            },
+            {
+              "offset_ms": 1400,
+              "correlation": 0.9936193965403717,
+              "lag_ms": 25.625
+            }
+          ]
+        }
+      }
+    },
+    "ultrasound-only": {
+      "baseline": [
+        [
+          {
+            "offset_ms": 200,
+            "correlation": 1,
+            "lag_ms": 0.0
+          },
+          {
+            "offset_ms": 600,
+            "correlation": 1,
+            "lag_ms": 0.0
+          },
+          {
+            "offset_ms": 1000,
+            "correlation": 1,
+            "lag_ms": 0.0
+          },
+          {
+            "offset_ms": 1400,
+            "correlation": 1,
+            "lag_ms": 0.0
+          }
+        ]
+      ],
+      "rebuilt": {
+        "reference-1": {
+          "differences": [
+            "onset_from_first_video_ms",
+            "end_from_last_video_ms",
+            "audio_waveform_200ms",
+            "audio_waveform_600ms",
+            "audio_waveform_1000ms",
+            "audio_waveform_1400ms"
+          ],
+          "waveforms": [
+            {
+              "offset_ms": 200,
+              "correlation": 0.9999583338225829,
+              "lag_ms": 0.0
+            },
+            {
+              "offset_ms": 600,
+              "correlation": 0.999958222400329,
+              "lag_ms": 0.7708333333333334
+            },
+            {
+              "offset_ms": 1000,
+              "correlation": 0.9999985504514752,
+              "lag_ms": 0.7916666666666666
+            },
+            {
+              "offset_ms": 1400,
+              "correlation": 0.9984741942146041,
+              "lag_ms": 0.7708333333333334
+            }
+          ]
+        },
+        "reference-2": {
+          "differences": [
+            "onset_from_first_video_ms",
+            "end_from_last_video_ms",
+            "audio_waveform_200ms",
+            "audio_waveform_600ms",
+            "audio_waveform_1000ms",
+            "audio_waveform_1400ms"
+          ],
+          "waveforms": [
+            {
+              "offset_ms": 200,
+              "correlation": 0.9999583338225829,
+              "lag_ms": 0.0
+            },
+            {
+              "offset_ms": 600,
+              "correlation": 0.999958222400329,
+              "lag_ms": 0.7708333333333334
+            },
+            {
+              "offset_ms": 1000,
+              "correlation": 0.9999985504514752,
+              "lag_ms": 0.7916666666666666
+            },
+            {
+              "offset_ms": 1400,
+              "correlation": 0.9984741942146041,
+              "lag_ms": 0.7708333333333334
+            }
+          ]
+        }
+      }
+    },
+    "sb2": {
+      "baseline": [
+        [
+          {
+            "offset_ms": 200,
+            "correlation": 0.9989345801357062,
+            "lag_ms": -7.25
+          },
+          {
+            "offset_ms": 600,
+            "correlation": 0.7478180635177265,
+            "lag_ms": 48.020833333333336
+          },
+          {
+            "offset_ms": 1000,
+            "correlation": 0.9989962745186552,
+            "lag_ms": -8.645833333333334
+          },
+          {
+            "offset_ms": 1400,
+            "correlation": 0.9990012366446747,
+            "lag_ms": -8.645833333333334
+          }
+        ]
+      ],
+      "rebuilt": {
+        "reference-1": {
+          "differences": [
+            "audio_waveform_1000ms"
+          ],
+          "waveforms": [
+            {
+              "offset_ms": 200,
+              "correlation": 0.9989345801357062,
+              "lag_ms": -8.229166666666666
+            },
+            {
+              "offset_ms": 600,
+              "correlation": 0.9182745443702015,
+              "lag_ms": -9.166666666666666
+            },
+            {
+              "offset_ms": 1000,
+              "correlation": 0.9707884071545668,
+              "lag_ms": -22.854166666666668
+            },
+            {
+              "offset_ms": 1400,
+              "correlation": 0.9999999092781005,
+              "lag_ms": -8.583333333333334
+            }
+          ]
+        },
+        "reference-2": {
+          "differences": [
+            "audio_waveform_1000ms",
+            "audio_waveform_1400ms"
+          ],
+          "waveforms": [
+            {
+              "offset_ms": 200,
+              "correlation": 0.9999999999999999,
+              "lag_ms": -0.9791666666666666
+            },
+            {
+              "offset_ms": 600,
+              "correlation": 0.7828796180518094,
+              "lag_ms": 49.791666666666664
+            },
+            {
+              "offset_ms": 1000,
+              "correlation": 0.9644945827505103,
+              "lag_ms": -14.208333333333334
+            },
+            {
+              "offset_ms": 1400,
+              "correlation": 0.9986799503782762,
+              "lag_ms": 0.0625
+            }
+          ]
+        }
+      }
+    },
+    "sbpro": {
+      "baseline": [
+        [
+          {
+            "offset_ms": 200,
+            "correlation": 1,
+            "lag_ms": 2.2083333333333335
+          },
+          {
+            "offset_ms": 600,
+            "correlation": 0.8795953089059052,
+            "lag_ms": 2.2083333333333335
+          },
+          {
+            "offset_ms": 1000,
+            "correlation": 0.9705679815938764,
+            "lag_ms": -6.4375
+          },
+          {
+            "offset_ms": 1400,
+            "correlation": 0.9999997203336618,
+            "lag_ms": 7.833333333333333
+          }
+        ]
+      ],
+      "rebuilt": {
+        "reference-1": {
+          "differences": [
+            "audio_waveform_200ms",
+            "audio_waveform_600ms",
+            "audio_waveform_1400ms"
+          ],
+          "waveforms": [
+            {
+              "offset_ms": 200,
+              "correlation": 0.9992872820384816,
+              "lag_ms": -3.5416666666666665
+            },
+            {
+              "offset_ms": 600,
+              "correlation": 0.879018990349199,
+              "lag_ms": -3.5416666666666665
+            },
+            {
+              "offset_ms": 1000,
+              "correlation": 0.9710543440912345,
+              "lag_ms": 13.75
+            },
+            {
+              "offset_ms": 1400,
+              "correlation": 0.9815046447185849,
+              "lag_ms": 13.75
+            }
+          ]
+        },
+        "reference-2": {
+          "differences": [
+            "audio_waveform_200ms",
+            "audio_waveform_1000ms",
+            "audio_waveform_1400ms"
+          ],
+          "waveforms": [
+            {
+              "offset_ms": 200,
+              "correlation": 0.9990480262486419,
+              "lag_ms": -5.75
+            },
+            {
+              "offset_ms": 600,
+              "correlation": 0.9983540340933131,
+              "lag_ms": -5.75
+            },
+            {
+              "offset_ms": 1000,
+              "correlation": 0.9436982872328046,
+              "lag_ms": 20.166666666666668
+            },
+            {
+              "offset_ms": 1400,
+              "correlation": 0.9825192042505039,
+              "lag_ms": 5.916666666666667
+            }
+          ]
+        }
+      }
+    },
+    "sb16": {
+      "baseline": [
+        [
+          {
+            "offset_ms": 200,
+            "correlation": 0.9991428159155107,
+            "lag_ms": 7.291666666666667
+          },
+          {
+            "offset_ms": 600,
+            "correlation": 0.9974060968106632,
+            "lag_ms": 7.291666666666667
+          },
+          {
+            "offset_ms": 1000,
+            "correlation": 0.9721449235089021,
+            "lag_ms": -4.0
+          },
+          {
+            "offset_ms": 1400,
+            "correlation": 0.9947289051197356,
+            "lag_ms": -4.0
+          }
+        ]
+      ],
+      "rebuilt": {
+        "reference-1": {
+          "differences": [
+            "audio_waveform_1000ms",
+            "audio_waveform_1400ms"
+          ],
+          "waveforms": [
+            {
+              "offset_ms": 200,
+              "correlation": 0.9992220205695346,
+              "lag_ms": 7.979166666666667
+            },
+            {
+              "offset_ms": 600,
+              "correlation": 0.9981390588592087,
+              "lag_ms": 7.979166666666667
+            },
+            {
+              "offset_ms": 1000,
+              "correlation": 0.9556430948449033,
+              "lag_ms": -16.916666666666668
+            },
+            {
+              "offset_ms": 1400,
+              "correlation": 0.9935985949112485,
+              "lag_ms": -2.6458333333333335
+            }
+          ]
+        },
+        "reference-2": {
+          "differences": [
+            "audio_waveform_200ms",
+            "audio_waveform_600ms",
+            "audio_waveform_1000ms"
+          ],
+          "waveforms": [
+            {
+              "offset_ms": 200,
+              "correlation": 0.9984433577920272,
+              "lag_ms": 0.6875
+            },
+            {
+              "offset_ms": 600,
+              "correlation": 0.9917414081089028,
+              "lag_ms": 0.6875
+            },
+            {
+              "offset_ms": 1000,
+              "correlation": 0.9648027205440135,
+              "lag_ms": -12.9375
+            },
+            {
+              "offset_ms": 1400,
+              "correlation": 0.9996953687733462,
+              "lag_ms": 1.3541666666666667
+            }
+          ]
+        }
+      }
+    },
+    "ultrasound-valid-tracker": {
+      "baseline": [
+        [
+          {
+            "offset_ms": 200,
+            "correlation": 1,
+            "lag_ms": 0.0
+          },
+          {
+            "offset_ms": 600,
+            "correlation": 0.9999999999999998,
+            "lag_ms": 0.0
+          },
+          {
+            "offset_ms": 1000,
+            "correlation": 1,
+            "lag_ms": 0.0
+          },
+          {
+            "offset_ms": 1400,
+            "correlation": 1,
+            "lag_ms": 0.0
+          }
+        ]
+      ],
+      "rebuilt": {
+        "reference-1": {
+          "differences": [
+            "distinct_vga_frames",
+            "audio_waveform_200ms",
+            "audio_waveform_600ms",
+            "audio_waveform_1000ms",
+            "audio_waveform_1400ms"
+          ],
+          "waveforms": [
+            {
+              "offset_ms": 200,
+              "correlation": 0.9574583262697086,
+              "lag_ms": 11.354166666666666
+            },
+            {
+              "offset_ms": 600,
+              "correlation": 0.9257070844293364,
+              "lag_ms": 0.0
+            },
+            {
+              "offset_ms": 1000,
+              "correlation": 0.9968967331701675,
+              "lag_ms": 0.0
+            },
+            {
+              "offset_ms": 1400,
+              "correlation": 0.9952017963634043,
+              "lag_ms": 0.0
+            }
+          ]
+        },
+        "reference-2": {
+          "differences": [
+            "distinct_vga_frames",
+            "audio_waveform_200ms",
+            "audio_waveform_600ms",
+            "audio_waveform_1000ms",
+            "audio_waveform_1400ms"
+          ],
+          "waveforms": [
+            {
+              "offset_ms": 200,
+              "correlation": 0.9574583262697086,
+              "lag_ms": 11.354166666666666
+            },
+            {
+              "offset_ms": 600,
+              "correlation": 0.9257070844293364,
+              "lag_ms": 0.0
+            },
+            {
+              "offset_ms": 1000,
+              "correlation": 0.9968967331701675,
+              "lag_ms": 0.0
+            },
+            {
+              "offset_ms": 1400,
+              "correlation": 0.9952017963634043,
+              "lag_ms": 0.0
+            }
+          ]
+        }
+      }
+    },
+    "ultrasound-only-valid-tracker": {
+      "baseline": [
+        [
+          {
+            "offset_ms": 200,
+            "correlation": 0.9999999999999999,
+            "lag_ms": 0.0
+          },
+          {
+            "offset_ms": 600,
+            "correlation": 1,
+            "lag_ms": 0.0
+          },
+          {
+            "offset_ms": 1000,
+            "correlation": 0.9999999999999999,
+            "lag_ms": 0.0
+          },
+          {
+            "offset_ms": 1400,
+            "correlation": 0.9999999999999998,
+            "lag_ms": 0.0
+          }
+        ]
+      ],
+      "rebuilt": {
+        "reference-1": {
+          "differences": [
+            "audio_waveform_200ms",
+            "audio_waveform_600ms",
+            "audio_waveform_1000ms",
+            "audio_waveform_1400ms"
+          ],
+          "waveforms": [
+            {
+              "offset_ms": 200,
+              "correlation": 0.999772878708979,
+              "lag_ms": 0.6666666666666666
+            },
+            {
+              "offset_ms": 600,
+              "correlation": 0.9990757722737142,
+              "lag_ms": 0.6666666666666666
+            },
+            {
+              "offset_ms": 1000,
+              "correlation": 0.9925252792826903,
+              "lag_ms": 0.6458333333333334
+            },
+            {
+              "offset_ms": 1400,
+              "correlation": 0.9918857444061469,
+              "lag_ms": 0.6458333333333334
+            }
+          ]
+        },
+        "reference-2": {
+          "differences": [
+            "audio_waveform_200ms",
+            "audio_waveform_600ms",
+            "audio_waveform_1000ms",
+            "audio_waveform_1400ms"
+          ],
+          "waveforms": [
+            {
+              "offset_ms": 200,
+              "correlation": 0.999772878708979,
+              "lag_ms": 0.6666666666666666
+            },
+            {
+              "offset_ms": 600,
+              "correlation": 0.9990757722737142,
+              "lag_ms": 0.6666666666666666
+            },
+            {
+              "offset_ms": 1000,
+              "correlation": 0.9925252792826903,
+              "lag_ms": 0.6458333333333334
+            },
+            {
+              "offset_ms": 1400,
+              "correlation": 0.9918857444061469,
+              "lag_ms": 0.6458333333333334
+            }
+          ]
+        }
+      }
+    },
+    "sb2-valid-tracker": {
+      "baseline": [
+        [
+          {
+            "offset_ms": 200,
+            "correlation": 1,
+            "lag_ms": 2.9791666666666665
+          },
+          {
+            "offset_ms": 600,
+            "correlation": 0.9999999999999998,
+            "lag_ms": 2.9791666666666665
+          },
+          {
+            "offset_ms": 1000,
+            "correlation": 0.9999999999999998,
+            "lag_ms": 2.9791666666666665
+          },
+          {
+            "offset_ms": 1400,
+            "correlation": 0.9999999999999999,
+            "lag_ms": 2.9791666666666665
+          }
+        ]
+      ],
+      "rebuilt": {
+        "reference-1": {
+          "differences": [
+            "audio_waveform_200ms",
+            "audio_waveform_600ms",
+            "audio_waveform_1000ms",
+            "audio_waveform_1400ms"
+          ],
+          "waveforms": [
+            {
+              "offset_ms": 200,
+              "correlation": 0.9596254658949569,
+              "lag_ms": -12.270833333333334
+            },
+            {
+              "offset_ms": 600,
+              "correlation": 0.9183537364364218,
+              "lag_ms": -13.25
+            },
+            {
+              "offset_ms": 1000,
+              "correlation": 0.9970135092997264,
+              "lag_ms": -41.791666666666664
+            },
+            {
+              "offset_ms": 1400,
+              "correlation": 0.9998225316416642,
+              "lag_ms": -41.791666666666664
+            }
+          ]
+        },
+        "reference-2": {
+          "differences": [
+            "audio_waveform_200ms",
+            "audio_waveform_600ms",
+            "audio_waveform_1000ms",
+            "audio_waveform_1400ms"
+          ],
+          "waveforms": [
+            {
+              "offset_ms": 200,
+              "correlation": 0.9498471460265262,
+              "lag_ms": -15.25
+            },
+            {
+              "offset_ms": 600,
+              "correlation": 0.9321240249692653,
+              "lag_ms": -16.25
+            },
+            {
+              "offset_ms": 1000,
+              "correlation": 0.9946159770208282,
+              "lag_ms": -44.770833333333336
+            },
+            {
+              "offset_ms": 1400,
+              "correlation": 0.9997686387688377,
+              "lag_ms": -44.770833333333336
+            }
+          ]
+        }
+      }
+    },
+    "sbpro-valid-tracker": {
+      "baseline": [
+        [
+          {
+            "offset_ms": 200,
+            "correlation": 1,
+            "lag_ms": -9.3125
+          },
+          {
+            "offset_ms": 600,
+            "correlation": 0.7327852562331117,
+            "lag_ms": -11.958333333333334
+          },
+          {
+            "offset_ms": 1000,
+            "correlation": 0.9985599776951862,
+            "lag_ms": 34.833333333333336
+          },
+          {
+            "offset_ms": 1400,
+            "correlation": 0.9998593472801487,
+            "lag_ms": 34.833333333333336
+          }
+        ]
+      ],
+      "rebuilt": {
+        "reference-1": {
+          "differences": [
+            "audio_waveform_200ms",
+            "audio_waveform_600ms",
+            "audio_waveform_1000ms",
+            "audio_waveform_1400ms"
+          ],
+          "waveforms": [
+            {
+              "offset_ms": 200,
+              "correlation": 0.964920984443776,
+              "lag_ms": 0.375
+            },
+            {
+              "offset_ms": 600,
+              "correlation": 0.6525101323781517,
+              "lag_ms": 0.375
+            },
+            {
+              "offset_ms": 1000,
+              "correlation": 0.9950869406158451,
+              "lag_ms": 4.0625
+            },
+            {
+              "offset_ms": 1400,
+              "correlation": 0.9986238793884464,
+              "lag_ms": -38.729166666666664
+            }
+          ]
+        },
+        "reference-2": {
+          "differences": [
+            "audio_waveform_200ms",
+            "audio_waveform_1000ms",
+            "audio_waveform_1400ms"
+          ],
+          "waveforms": [
+            {
+              "offset_ms": 200,
+              "correlation": 0.9727971583647893,
+              "lag_ms": 9.6875
+            },
+            {
+              "offset_ms": 600,
+              "correlation": 0.9289057532389997,
+              "lag_ms": 12.354166666666666
+            },
+            {
+              "offset_ms": 1000,
+              "correlation": 0.9962316261313064,
+              "lag_ms": 26.291666666666668
+            },
+            {
+              "offset_ms": 1400,
+              "correlation": 0.9995138695185202,
+              "lag_ms": 26.291666666666668
+            }
+          ]
+        }
+      }
+    },
+    "sb16-valid-tracker": {
+      "baseline": [
+        [
+          {
+            "offset_ms": 200,
+            "correlation": 0.998439350247703,
+            "lag_ms": -2.7291666666666665
+          },
+          {
+            "offset_ms": 600,
+            "correlation": 0.2942778228568854,
+            "lag_ms": 7.625
+          },
+          {
+            "offset_ms": 1000,
+            "correlation": 0.9990746146777831,
+            "lag_ms": -6.666666666666667
+          },
+          {
+            "offset_ms": 1400,
+            "correlation": 0.29713856884540224,
+            "lag_ms": 7.625
+          }
+        ]
+      ],
+      "rebuilt": {
+        "reference-1": {
+          "differences": [
+            "audio_waveform_600ms",
+            "audio_waveform_1000ms"
+          ],
+          "waveforms": [
+            {
+              "offset_ms": 200,
+              "correlation": 0.9999823654333486,
+              "lag_ms": 2.9791666666666665
+            },
+            {
+              "offset_ms": 600,
+              "correlation": 0.18044714444138882,
+              "lag_ms": 11.604166666666666
+            },
+            {
+              "offset_ms": 1000,
+              "correlation": 0.30348522241538023,
+              "lag_ms": 8.979166666666666
+            },
+            {
+              "offset_ms": 1400,
+              "correlation": 0.29848448649695086,
+              "lag_ms": 8.979166666666666
+            }
+          ]
+        },
+        "reference-2": {
+          "differences": [
+            "audio_waveform_200ms",
+            "audio_waveform_1000ms"
+          ],
+          "waveforms": [
+            {
+              "offset_ms": 200,
+              "correlation": 0.9983978105648509,
+              "lag_ms": 5.708333333333333
+            },
+            {
+              "offset_ms": 600,
+              "correlation": 0.6332336619636899,
+              "lag_ms": 3.9791666666666665
+            },
+            {
+              "offset_ms": 1000,
+              "correlation": 0.28197718647585285,
+              "lag_ms": 15.645833333333334
+            },
+            {
+              "offset_ms": 1400,
+              "correlation": 0.9851762172060824,
+              "lag_ms": 1.3541666666666667
+            }
+          ]
+        }
+      }
+    }
+  }
+}

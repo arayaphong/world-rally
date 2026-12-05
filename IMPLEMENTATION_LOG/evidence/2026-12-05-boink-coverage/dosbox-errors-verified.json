@@ -1,0 +1,1402 @@
+{
+  "dosbox": "dosbox-staging, version 0.83.1 (8888e)",
+  "timeout_seconds": 12,
+  "sha256": {
+    "reference": "7025b024e38280c7ef7a44c66a5098c34e8b65b85ca62455c7ddb75b38a43a25",
+    "rebuilt": "b0e208bad07d5c18d79fca512186d22af9454a09563b6668fd01f6a9525c8319"
+  },
+  "cases": {
+    "baseline": {
+      "reference": {
+        "result": "returned",
+        "exit_code": 0,
+        "dos_status": 0,
+        "before": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "1b4f9352c2c3dff1e33fd8d5ed23ea5624c89455f36c0d381d65124d63d0fe2a"
+        },
+        "after": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "1b4f9352c2c3dff1e33fd8d5ed23ea5624c89455f36c0d381d65124d63d0fe2a"
+        },
+        "illegal_reads": 0,
+        "illegal_writes": 0,
+        "console": "",
+        "wav_error": null
+      },
+      "rebuilt": {
+        "result": "returned",
+        "exit_code": 0,
+        "dos_status": 0,
+        "before": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "1b4f9352c2c3dff1e33fd8d5ed23ea5624c89455f36c0d381d65124d63d0fe2a"
+        },
+        "after": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "1b4f9352c2c3dff1e33fd8d5ed23ea5624c89455f36c0d381d65124d63d0fe2a"
+        },
+        "illegal_reads": 0,
+        "illegal_writes": 0,
+        "console": "",
+        "wav_error": null
+      }
+    },
+    "missing_config": {
+      "reference": {
+        "result": "returned",
+        "exit_code": 0,
+        "dos_status": 1,
+        "before": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "1b4f9352c2c3dff1e33fd8d5ed23ea5624c89455f36c0d381d65124d63d0fe2a"
+        },
+        "after": {
+          "video_mode": 3,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "9d58138f657b07ebfd9811d7fef7409c3c47339003e6075d53f03ca038fbcd40"
+        },
+        "illegal_reads": 0,
+        "illegal_writes": 0,
+        "console": "init32_r error #1 : bad setup version",
+        "wav_error": null
+      },
+      "rebuilt": {
+        "result": "returned",
+        "exit_code": 0,
+        "dos_status": 1,
+        "before": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "1b4f9352c2c3dff1e33fd8d5ed23ea5624c89455f36c0d381d65124d63d0fe2a"
+        },
+        "after": {
+          "video_mode": 3,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "9d58138f657b07ebfd9811d7fef7409c3c47339003e6075d53f03ca038fbcd40"
+        },
+        "illegal_reads": 0,
+        "illegal_writes": 0,
+        "console": "init32_r error #1 : bad setup version",
+        "wav_error": null
+      }
+    },
+    "empty_config": {
+      "reference": {
+        "result": "returned",
+        "exit_code": 0,
+        "dos_status": 1,
+        "before": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "1b4f9352c2c3dff1e33fd8d5ed23ea5624c89455f36c0d381d65124d63d0fe2a"
+        },
+        "after": {
+          "video_mode": 3,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "9d58138f657b07ebfd9811d7fef7409c3c47339003e6075d53f03ca038fbcd40"
+        },
+        "illegal_reads": 0,
+        "illegal_writes": 0,
+        "console": "init32_r error #1 : bad setup version",
+        "wav_error": null
+      },
+      "rebuilt": {
+        "result": "returned",
+        "exit_code": 0,
+        "dos_status": 1,
+        "before": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "1b4f9352c2c3dff1e33fd8d5ed23ea5624c89455f36c0d381d65124d63d0fe2a"
+        },
+        "after": {
+          "video_mode": 3,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "9d58138f657b07ebfd9811d7fef7409c3c47339003e6075d53f03ca038fbcd40"
+        },
+        "illegal_reads": 0,
+        "illegal_writes": 0,
+        "console": "init32_r error #1 : bad setup version",
+        "wav_error": null
+      }
+    },
+    "short_config": {
+      "reference": {
+        "result": "returned",
+        "exit_code": 0,
+        "dos_status": 0,
+        "before": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "1b4f9352c2c3dff1e33fd8d5ed23ea5624c89455f36c0d381d65124d63d0fe2a"
+        },
+        "after": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "1b4f9352c2c3dff1e33fd8d5ed23ea5624c89455f36c0d381d65124d63d0fe2a"
+        },
+        "illegal_reads": 0,
+        "illegal_writes": 0,
+        "console": "",
+        "wav_error": null
+      },
+      "rebuilt": {
+        "result": "returned",
+        "exit_code": 0,
+        "dos_status": 0,
+        "before": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "1b4f9352c2c3dff1e33fd8d5ed23ea5624c89455f36c0d381d65124d63d0fe2a"
+        },
+        "after": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "1b4f9352c2c3dff1e33fd8d5ed23ea5624c89455f36c0d381d65124d63d0fe2a"
+        },
+        "illegal_reads": 0,
+        "illegal_writes": 0,
+        "console": "",
+        "wav_error": null
+      }
+    },
+    "bad_config_magic": {
+      "reference": {
+        "result": "returned",
+        "exit_code": 0,
+        "dos_status": 1,
+        "before": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "1b4f9352c2c3dff1e33fd8d5ed23ea5624c89455f36c0d381d65124d63d0fe2a"
+        },
+        "after": {
+          "video_mode": 3,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "9d58138f657b07ebfd9811d7fef7409c3c47339003e6075d53f03ca038fbcd40"
+        },
+        "illegal_reads": 0,
+        "illegal_writes": 0,
+        "console": "init32_r error #1 : bad setup version",
+        "wav_error": null
+      },
+      "rebuilt": {
+        "result": "returned",
+        "exit_code": 0,
+        "dos_status": 1,
+        "before": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "1b4f9352c2c3dff1e33fd8d5ed23ea5624c89455f36c0d381d65124d63d0fe2a"
+        },
+        "after": {
+          "video_mode": 3,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "9d58138f657b07ebfd9811d7fef7409c3c47339003e6075d53f03ca038fbcd40"
+        },
+        "illegal_reads": 0,
+        "illegal_writes": 0,
+        "console": "init32_r error #1 : bad setup version",
+        "wav_error": null
+      }
+    },
+    "read_only_config": {
+      "reference": {
+        "result": "returned",
+        "exit_code": 0,
+        "dos_status": 0,
+        "before": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "1b4f9352c2c3dff1e33fd8d5ed23ea5624c89455f36c0d381d65124d63d0fe2a"
+        },
+        "after": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "1b4f9352c2c3dff1e33fd8d5ed23ea5624c89455f36c0d381d65124d63d0fe2a"
+        },
+        "illegal_reads": 0,
+        "illegal_writes": 0,
+        "console": "",
+        "wav_error": null
+      },
+      "rebuilt": {
+        "result": "returned",
+        "exit_code": 0,
+        "dos_status": 0,
+        "before": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "1b4f9352c2c3dff1e33fd8d5ed23ea5624c89455f36c0d381d65124d63d0fe2a"
+        },
+        "after": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "1b4f9352c2c3dff1e33fd8d5ed23ea5624c89455f36c0d381d65124d63d0fe2a"
+        },
+        "illegal_reads": 0,
+        "illegal_writes": 0,
+        "console": "",
+        "wav_error": null
+      }
+    },
+    "missing_roots": {
+      "reference": {
+        "result": "returned",
+        "exit_code": 0,
+        "dos_status": 2,
+        "before": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "1b4f9352c2c3dff1e33fd8d5ed23ea5624c89455f36c0d381d65124d63d0fe2a"
+        },
+        "after": {
+          "video_mode": 3,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "9d58138f657b07ebfd9811d7fef7409c3c47339003e6075d53f03ca038fbcd40"
+        },
+        "illegal_reads": 0,
+        "illegal_writes": 0,
+        "console": "Could not open file \"roots.dir\"",
+        "wav_error": null
+      },
+      "rebuilt": {
+        "result": "returned",
+        "exit_code": 0,
+        "dos_status": 2,
+        "before": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "1b4f9352c2c3dff1e33fd8d5ed23ea5624c89455f36c0d381d65124d63d0fe2a"
+        },
+        "after": {
+          "video_mode": 3,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "9d58138f657b07ebfd9811d7fef7409c3c47339003e6075d53f03ca038fbcd40"
+        },
+        "illegal_reads": 0,
+        "illegal_writes": 0,
+        "console": "Could not open file \"roots.dir\"",
+        "wav_error": null
+      }
+    },
+    "empty_roots": {
+      "reference": {
+        "result": "returned",
+        "exit_code": 0,
+        "dos_status": 0,
+        "before": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "1b4f9352c2c3dff1e33fd8d5ed23ea5624c89455f36c0d381d65124d63d0fe2a"
+        },
+        "after": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "1b4f9352c2c3dff1e33fd8d5ed23ea5624c89455f36c0d381d65124d63d0fe2a"
+        },
+        "illegal_reads": 0,
+        "illegal_writes": 0,
+        "console": "",
+        "wav_error": null
+      },
+      "rebuilt": {
+        "result": "returned",
+        "exit_code": 0,
+        "dos_status": 0,
+        "before": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "1b4f9352c2c3dff1e33fd8d5ed23ea5624c89455f36c0d381d65124d63d0fe2a"
+        },
+        "after": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "1b4f9352c2c3dff1e33fd8d5ed23ea5624c89455f36c0d381d65124d63d0fe2a"
+        },
+        "illegal_reads": 0,
+        "illegal_writes": 0,
+        "console": "",
+        "wav_error": null
+      }
+    },
+    "short_roots": {
+      "reference": {
+        "result": "returned",
+        "exit_code": 0,
+        "dos_status": 0,
+        "before": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "1b4f9352c2c3dff1e33fd8d5ed23ea5624c89455f36c0d381d65124d63d0fe2a"
+        },
+        "after": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "1b4f9352c2c3dff1e33fd8d5ed23ea5624c89455f36c0d381d65124d63d0fe2a"
+        },
+        "illegal_reads": 0,
+        "illegal_writes": 0,
+        "console": "",
+        "wav_error": null
+      },
+      "rebuilt": {
+        "result": "returned",
+        "exit_code": 0,
+        "dos_status": 0,
+        "before": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "1b4f9352c2c3dff1e33fd8d5ed23ea5624c89455f36c0d381d65124d63d0fe2a"
+        },
+        "after": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "1b4f9352c2c3dff1e33fd8d5ed23ea5624c89455f36c0d381d65124d63d0fe2a"
+        },
+        "illegal_reads": 0,
+        "illegal_writes": 0,
+        "console": "",
+        "wav_error": null
+      }
+    },
+    "wrong_resource_directory": {
+      "reference": {
+        "result": "returned",
+        "exit_code": 0,
+        "dos_status": 0,
+        "before": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "1b4f9352c2c3dff1e33fd8d5ed23ea5624c89455f36c0d381d65124d63d0fe2a"
+        },
+        "after": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "1b4f9352c2c3dff1e33fd8d5ed23ea5624c89455f36c0d381d65124d63d0fe2a"
+        },
+        "illegal_reads": 0,
+        "illegal_writes": 0,
+        "console": "",
+        "wav_error": null
+      },
+      "rebuilt": {
+        "result": "returned",
+        "exit_code": 0,
+        "dos_status": 0,
+        "before": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "1b4f9352c2c3dff1e33fd8d5ed23ea5624c89455f36c0d381d65124d63d0fe2a"
+        },
+        "after": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "1b4f9352c2c3dff1e33fd8d5ed23ea5624c89455f36c0d381d65124d63d0fe2a"
+        },
+        "illegal_reads": 0,
+        "illegal_writes": 0,
+        "console": "",
+        "wav_error": null
+      }
+    },
+    "wrong_video_mode": {
+      "reference": {
+        "result": "returned",
+        "exit_code": 0,
+        "dos_status": 7,
+        "before": {
+          "video_mode": 3,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "9d58138f657b07ebfd9811d7fef7409c3c47339003e6075d53f03ca038fbcd40"
+        },
+        "after": {
+          "video_mode": 3,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "9d58138f657b07ebfd9811d7fef7409c3c47339003e6075d53f03ca038fbcd40"
+        },
+        "illegal_reads": 0,
+        "illegal_writes": 0,
+        "console": "init32_r error #7 : run \"rally.exe\" to execute this program.",
+        "wav_error": null
+      },
+      "rebuilt": {
+        "result": "returned",
+        "exit_code": 0,
+        "dos_status": 7,
+        "before": {
+          "video_mode": 3,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "9d58138f657b07ebfd9811d7fef7409c3c47339003e6075d53f03ca038fbcd40"
+        },
+        "after": {
+          "video_mode": 3,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "9d58138f657b07ebfd9811d7fef7409c3c47339003e6075d53f03ca038fbcd40"
+        },
+        "illegal_reads": 0,
+        "illegal_writes": 0,
+        "console": "init32_r error #7 : run \"rally.exe\" to execute this program.",
+        "wav_error": null
+      }
+    },
+    "unsupported_circuit": {
+      "reference": {
+        "result": "returned",
+        "exit_code": 0,
+        "dos_status": 2,
+        "before": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "e5844f9d81f5057079f674cceb9b77b008ebb10d94d95b3e111cb9d3682aa563"
+        },
+        "after": {
+          "video_mode": 3,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "9d58138f657b07ebfd9811d7fef7409c3c47339003e6075d53f03ca038fbcd40"
+        },
+        "illegal_reads": 0,
+        "illegal_writes": 0,
+        "console": "Could not open file \"go\\-----------\"",
+        "wav_error": null
+      },
+      "rebuilt": {
+        "result": "returned",
+        "exit_code": 0,
+        "dos_status": 2,
+        "before": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "e5844f9d81f5057079f674cceb9b77b008ebb10d94d95b3e111cb9d3682aa563"
+        },
+        "after": {
+          "video_mode": 3,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "9d58138f657b07ebfd9811d7fef7409c3c47339003e6075d53f03ca038fbcd40"
+        },
+        "illegal_reads": 0,
+        "illegal_writes": 0,
+        "console": "Could not open file \"go\\-----------\"",
+        "wav_error": null
+      }
+    },
+    "missing_background": {
+      "reference": {
+        "result": "returned",
+        "exit_code": 0,
+        "dos_status": 2,
+        "before": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "1b4f9352c2c3dff1e33fd8d5ed23ea5624c89455f36c0d381d65124d63d0fe2a"
+        },
+        "after": {
+          "video_mode": 3,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "9d58138f657b07ebfd9811d7fef7409c3c47339003e6075d53f03ca038fbcd40"
+        },
+        "illegal_reads": 0,
+        "illegal_writes": 0,
+        "console": "Could not open file \"go\\intengl.raw\"",
+        "wav_error": null
+      },
+      "rebuilt": {
+        "result": "returned",
+        "exit_code": 0,
+        "dos_status": 2,
+        "before": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "1b4f9352c2c3dff1e33fd8d5ed23ea5624c89455f36c0d381d65124d63d0fe2a"
+        },
+        "after": {
+          "video_mode": 3,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "9d58138f657b07ebfd9811d7fef7409c3c47339003e6075d53f03ca038fbcd40"
+        },
+        "illegal_reads": 0,
+        "illegal_writes": 0,
+        "console": "Could not open file \"go\\intengl.raw\"",
+        "wav_error": null
+      }
+    },
+    "short_background": {
+      "reference": {
+        "result": "returned",
+        "exit_code": 0,
+        "dos_status": 0,
+        "before": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "1b4f9352c2c3dff1e33fd8d5ed23ea5624c89455f36c0d381d65124d63d0fe2a"
+        },
+        "after": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "1b4f9352c2c3dff1e33fd8d5ed23ea5624c89455f36c0d381d65124d63d0fe2a"
+        },
+        "illegal_reads": 2,
+        "illegal_writes": 2,
+        "console": "",
+        "wav_error": null
+      },
+      "rebuilt": {
+        "result": "returned",
+        "exit_code": 0,
+        "dos_status": 2,
+        "before": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "1b4f9352c2c3dff1e33fd8d5ed23ea5624c89455f36c0d381d65124d63d0fe2a"
+        },
+        "after": {
+          "video_mode": 3,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "9d58138f657b07ebfd9811d7fef7409c3c47339003e6075d53f03ca038fbcd40"
+        },
+        "illegal_reads": 0,
+        "illegal_writes": 0,
+        "console": "Could not open file \"go\\intengl.raw\"",
+        "wav_error": null
+      }
+    },
+    "missing_car_sprite": {
+      "reference": {
+        "result": "returned",
+        "exit_code": 0,
+        "dos_status": 2,
+        "before": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "1b4f9352c2c3dff1e33fd8d5ed23ea5624c89455f36c0d381d65124d63d0fe2a"
+        },
+        "after": {
+          "video_mode": 3,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "9d58138f657b07ebfd9811d7fef7409c3c47339003e6075d53f03ca038fbcd40"
+        },
+        "illegal_reads": 0,
+        "illegal_writes": 0,
+        "console": "Could not open file \"go\\intcar3.raw\"",
+        "wav_error": null
+      },
+      "rebuilt": {
+        "result": "returned",
+        "exit_code": 0,
+        "dos_status": 2,
+        "before": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "1b4f9352c2c3dff1e33fd8d5ed23ea5624c89455f36c0d381d65124d63d0fe2a"
+        },
+        "after": {
+          "video_mode": 3,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "9d58138f657b07ebfd9811d7fef7409c3c47339003e6075d53f03ca038fbcd40"
+        },
+        "illegal_reads": 0,
+        "illegal_writes": 0,
+        "console": "Could not open file \"go\\intcar3.raw\"",
+        "wav_error": null
+      }
+    },
+    "missing_smoke_sprite": {
+      "reference": {
+        "result": "returned",
+        "exit_code": 0,
+        "dos_status": 2,
+        "before": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "1b4f9352c2c3dff1e33fd8d5ed23ea5624c89455f36c0d381d65124d63d0fe2a"
+        },
+        "after": {
+          "video_mode": 3,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "9d58138f657b07ebfd9811d7fef7409c3c47339003e6075d53f03ca038fbcd40"
+        },
+        "illegal_reads": 0,
+        "illegal_writes": 0,
+        "console": "Could not open file \"go\\intsmk2.raw\"",
+        "wav_error": null
+      },
+      "rebuilt": {
+        "result": "returned",
+        "exit_code": 0,
+        "dos_status": 2,
+        "before": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "1b4f9352c2c3dff1e33fd8d5ed23ea5624c89455f36c0d381d65124d63d0fe2a"
+        },
+        "after": {
+          "video_mode": 3,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "9d58138f657b07ebfd9811d7fef7409c3c47339003e6075d53f03ca038fbcd40"
+        },
+        "illegal_reads": 0,
+        "illegal_writes": 0,
+        "console": "Could not open file \"go\\intsmk2.raw\"",
+        "wav_error": null
+      }
+    },
+    "missing_font": {
+      "reference": {
+        "result": "returned",
+        "exit_code": 0,
+        "dos_status": 2,
+        "before": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "1b4f9352c2c3dff1e33fd8d5ed23ea5624c89455f36c0d381d65124d63d0fe2a"
+        },
+        "after": {
+          "video_mode": 3,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "9d58138f657b07ebfd9811d7fef7409c3c47339003e6075d53f03ca038fbcd40"
+        },
+        "illegal_reads": 0,
+        "illegal_writes": 0,
+        "console": "Could not open file \"data\\fon16x16.cod\"",
+        "wav_error": null
+      },
+      "rebuilt": {
+        "result": "returned",
+        "exit_code": 0,
+        "dos_status": 2,
+        "before": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "1b4f9352c2c3dff1e33fd8d5ed23ea5624c89455f36c0d381d65124d63d0fe2a"
+        },
+        "after": {
+          "video_mode": 3,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "9d58138f657b07ebfd9811d7fef7409c3c47339003e6075d53f03ca038fbcd40"
+        },
+        "illegal_reads": 0,
+        "illegal_writes": 0,
+        "console": "Could not open file \"data\\fon16x16.cod\"",
+        "wav_error": null
+      }
+    },
+    "missing_secondary_font": {
+      "reference": {
+        "result": "returned",
+        "exit_code": 0,
+        "dos_status": 2,
+        "before": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "1b4f9352c2c3dff1e33fd8d5ed23ea5624c89455f36c0d381d65124d63d0fe2a"
+        },
+        "after": {
+          "video_mode": 3,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "9d58138f657b07ebfd9811d7fef7409c3c47339003e6075d53f03ca038fbcd40"
+        },
+        "illegal_reads": 0,
+        "illegal_writes": 0,
+        "console": "Could not open file \"data\\font8x16.cod\"",
+        "wav_error": null
+      },
+      "rebuilt": {
+        "result": "returned",
+        "exit_code": 0,
+        "dos_status": 2,
+        "before": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "1b4f9352c2c3dff1e33fd8d5ed23ea5624c89455f36c0d381d65124d63d0fe2a"
+        },
+        "after": {
+          "video_mode": 3,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "9d58138f657b07ebfd9811d7fef7409c3c47339003e6075d53f03ca038fbcd40"
+        },
+        "illegal_reads": 0,
+        "illegal_writes": 0,
+        "console": "Could not open file \"data\\font8x16.cod\"",
+        "wav_error": null
+      }
+    },
+    "missing_effect_module": {
+      "reference": {
+        "result": "returned",
+        "exit_code": 0,
+        "dos_status": 2,
+        "before": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "1b4f9352c2c3dff1e33fd8d5ed23ea5624c89455f36c0d381d65124d63d0fe2a"
+        },
+        "after": {
+          "video_mode": 3,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "9d58138f657b07ebfd9811d7fef7409c3c47339003e6075d53f03ca038fbcd40"
+        },
+        "illegal_reads": 0,
+        "illegal_writes": 0,
+        "console": "Could not open file \"spl\\extra.mod\"",
+        "wav_error": null
+      },
+      "rebuilt": {
+        "result": "returned",
+        "exit_code": 0,
+        "dos_status": 2,
+        "before": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "1b4f9352c2c3dff1e33fd8d5ed23ea5624c89455f36c0d381d65124d63d0fe2a"
+        },
+        "after": {
+          "video_mode": 3,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "9d58138f657b07ebfd9811d7fef7409c3c47339003e6075d53f03ca038fbcd40"
+        },
+        "illegal_reads": 0,
+        "illegal_writes": 0,
+        "console": "Could not open file \"spl\\extra.mod\"",
+        "wav_error": null
+      }
+    },
+    "short_effect_module": {
+      "reference": {
+        "result": "returned",
+        "exit_code": 0,
+        "dos_status": 6,
+        "before": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "1b4f9352c2c3dff1e33fd8d5ed23ea5624c89455f36c0d381d65124d63d0fe2a"
+        },
+        "after": {
+          "video_mode": 3,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "9d58138f657b07ebfd9811d7fef7409c3c47339003e6075d53f03ca038fbcd40"
+        },
+        "illegal_reads": 0,
+        "illegal_writes": 0,
+        "console": "init32_r error #6 : bad sound fx module",
+        "wav_error": null
+      },
+      "rebuilt": {
+        "result": "returned",
+        "exit_code": 0,
+        "dos_status": 6,
+        "before": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "1b4f9352c2c3dff1e33fd8d5ed23ea5624c89455f36c0d381d65124d63d0fe2a"
+        },
+        "after": {
+          "video_mode": 3,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "9d58138f657b07ebfd9811d7fef7409c3c47339003e6075d53f03ca038fbcd40"
+        },
+        "illegal_reads": 0,
+        "illegal_writes": 0,
+        "console": "init32_r error #6 : bad sound fx module",
+        "wav_error": null
+      }
+    },
+    "effect_bank_exceeds_reference_heap": {
+      "reference": {
+        "result": "returned",
+        "exit_code": 0,
+        "dos_status": 4,
+        "before": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "1b4f9352c2c3dff1e33fd8d5ed23ea5624c89455f36c0d381d65124d63d0fe2a"
+        },
+        "after": {
+          "video_mode": 3,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "9d58138f657b07ebfd9811d7fef7409c3c47339003e6075d53f03ca038fbcd40"
+        },
+        "illegal_reads": 0,
+        "illegal_writes": 0,
+        "console": "init32_r error #4 : not enough mem for sound fx",
+        "wav_error": null
+      },
+      "rebuilt": {
+        "result": "returned",
+        "exit_code": 0,
+        "dos_status": 4,
+        "before": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "1b4f9352c2c3dff1e33fd8d5ed23ea5624c89455f36c0d381d65124d63d0fe2a"
+        },
+        "after": {
+          "video_mode": 3,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "9d58138f657b07ebfd9811d7fef7409c3c47339003e6075d53f03ca038fbcd40"
+        },
+        "illegal_reads": 0,
+        "illegal_writes": 0,
+        "console": "init32_r error #4 : not enough mem for sound fx",
+        "wav_error": null
+      }
+    },
+    "missing_music": {
+      "reference": {
+        "result": "returned",
+        "exit_code": 0,
+        "dos_status": 0,
+        "before": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "1b4f9352c2c3dff1e33fd8d5ed23ea5624c89455f36c0d381d65124d63d0fe2a"
+        },
+        "after": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "1b4f9352c2c3dff1e33fd8d5ed23ea5624c89455f36c0d381d65124d63d0fe2a"
+        },
+        "illegal_reads": 0,
+        "illegal_writes": 0,
+        "console": "",
+        "wav_error": "Cannot open C:\\wrf\\MUSIC\\TRACK15.WAV"
+      },
+      "rebuilt": {
+        "result": "returned",
+        "exit_code": 0,
+        "dos_status": 0,
+        "before": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "1b4f9352c2c3dff1e33fd8d5ed23ea5624c89455f36c0d381d65124d63d0fe2a"
+        },
+        "after": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "1b4f9352c2c3dff1e33fd8d5ed23ea5624c89455f36c0d381d65124d63d0fe2a"
+        },
+        "illegal_reads": 0,
+        "illegal_writes": 0,
+        "console": "",
+        "wav_error": "Cannot open C:\\wrf\\MUSIC\\TRACK15.WAV"
+      }
+    },
+    "short_music": {
+      "reference": {
+        "result": "timeout",
+        "exit_code": null,
+        "dos_status": null,
+        "before": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "1b4f9352c2c3dff1e33fd8d5ed23ea5624c89455f36c0d381d65124d63d0fe2a"
+        },
+        "after": null,
+        "illegal_reads": 0,
+        "illegal_writes": 0,
+        "console": "",
+        "wav_error": "Error reading C:\\wrf\\MUSIC\\TRACK15.WAV"
+      },
+      "rebuilt": {
+        "result": "returned",
+        "exit_code": 0,
+        "dos_status": 0,
+        "before": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "1b4f9352c2c3dff1e33fd8d5ed23ea5624c89455f36c0d381d65124d63d0fe2a"
+        },
+        "after": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "1b4f9352c2c3dff1e33fd8d5ed23ea5624c89455f36c0d381d65124d63d0fe2a"
+        },
+        "illegal_reads": 0,
+        "illegal_writes": 0,
+        "console": "",
+        "wav_error": "Error reading C:\\wrf\\MUSIC\\TRACK15.WAV"
+      }
+    },
+    "missing_sound_card": {
+      "reference": {
+        "result": "returned",
+        "exit_code": 0,
+        "dos_status": 2,
+        "before": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "1b4f9352c2c3dff1e33fd8d5ed23ea5624c89455f36c0d381d65124d63d0fe2a"
+        },
+        "after": {
+          "video_mode": 3,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "9d58138f657b07ebfd9811d7fef7409c3c47339003e6075d53f03ca038fbcd40"
+        },
+        "illegal_reads": 0,
+        "illegal_writes": 0,
+        "console": "init32_r error #2 : soundcard not found",
+        "wav_error": null
+      },
+      "rebuilt": {
+        "result": "returned",
+        "exit_code": 0,
+        "dos_status": 2,
+        "before": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "1b4f9352c2c3dff1e33fd8d5ed23ea5624c89455f36c0d381d65124d63d0fe2a"
+        },
+        "after": {
+          "video_mode": 3,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "9d58138f657b07ebfd9811d7fef7409c3c47339003e6075d53f03ca038fbcd40"
+        },
+        "illegal_reads": 0,
+        "illegal_writes": 0,
+        "console": "init32_r error #2 : soundcard not found",
+        "wav_error": null
+      }
+    },
+    "invalid_sound_card": {
+      "reference": {
+        "result": "returned",
+        "exit_code": 0,
+        "dos_status": 2,
+        "before": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "1b4f9352c2c3dff1e33fd8d5ed23ea5624c89455f36c0d381d65124d63d0fe2a"
+        },
+        "after": {
+          "video_mode": 3,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "9d58138f657b07ebfd9811d7fef7409c3c47339003e6075d53f03ca038fbcd40"
+        },
+        "illegal_reads": 0,
+        "illegal_writes": 0,
+        "console": "init32_r error #2 : soundcard not found",
+        "wav_error": null
+      },
+      "rebuilt": {
+        "result": "returned",
+        "exit_code": 0,
+        "dos_status": 2,
+        "before": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "1b4f9352c2c3dff1e33fd8d5ed23ea5624c89455f36c0d381d65124d63d0fe2a"
+        },
+        "after": {
+          "video_mode": 3,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "9d58138f657b07ebfd9811d7fef7409c3c47339003e6075d53f03ca038fbcd40"
+        },
+        "illegal_reads": 0,
+        "illegal_writes": 0,
+        "console": "init32_r error #2 : soundcard not found",
+        "wav_error": null
+      }
+    }
+  }
+}

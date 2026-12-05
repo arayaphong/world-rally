@@ -1,0 +1,104 @@
+{
+  "dosbox": "dosbox-staging, version 0.83.1 (8888e)",
+  "rally_observer": false,
+  "reference": {
+    "boink_sha256": "7025b024e38280c7ef7a44c66a5098c34e8b65b85ca62455c7ddb75b38a43a25",
+    "rally_sha256": "e6614aa36cd89bed24987dfe447ebcea744e5c6d7fa2463d992797cc16795b8b",
+    "road_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+    "map_sha256": "5b666cf200dc4b2c89fc1e16f39d25059db59ea920de02aeb7a0bae9ec398857",
+    "asset_events_elapsed_seconds": {
+      "WorldRal/GO/BOINK.EXE": {
+        "open": 30.411,
+        "read": 30.411
+      },
+      "WorldRal/ROAD.EXE": {
+        "open": 32.776,
+        "read": 32.776
+      },
+      "wrf/MAP/LEVEL00.MAP": {
+        "open": 32.928,
+        "read": 32.953
+      },
+      "wrf/MUSIC/TRACK05.WAV": {
+        "open": 34.466,
+        "read": 34.466
+      }
+    },
+    "asset_open_order": [
+      "WorldRal/GO/BOINK.EXE",
+      "WorldRal/ROAD.EXE",
+      "wrf/MAP/LEVEL00.MAP",
+      "wrf/MUSIC/TRACK05.WAV"
+    ],
+    "illegal_reads": 0,
+    "illegal_writes": 0,
+    "dosbox_avi": [
+      "capture/video0001.avi"
+    ],
+    "dosbox_config_overrides": [
+      "memsize=16",
+      "core=normal",
+      "cpu_cycles=30000",
+      "cpu_cycles_protected=60000",
+      "sbtype=sbpro2",
+      "sbbase=220",
+      "irq=7",
+      "dma=1",
+      "mididevice=none",
+      "joysticktype=none",
+      "output=surface"
+    ],
+    "directory": "reference",
+    "prior_timeouts": []
+  },
+  "rebuilt": {
+    "boink_sha256": "5de88da7a5d39241ef69513e21049faf7943d7fe6d86ef45ef54cfe45030f801",
+    "rally_sha256": "e6614aa36cd89bed24987dfe447ebcea744e5c6d7fa2463d992797cc16795b8b",
+    "road_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+    "map_sha256": "5b666cf200dc4b2c89fc1e16f39d25059db59ea920de02aeb7a0bae9ec398857",
+    "asset_events_elapsed_seconds": {
+      "WorldRal/GO/BOINK.EXE": {
+        "open": 30.476,
+        "read": 30.476
+      },
+      "WorldRal/ROAD.EXE": {
+        "open": 32.789,
+        "read": 32.789
+      },
+      "wrf/MAP/LEVEL00.MAP": {
+        "open": 32.94,
+        "read": 32.94
+      },
+      "wrf/MUSIC/TRACK05.WAV": {
+        "open": 34.451,
+        "read": 34.451
+      }
+    },
+    "asset_open_order": [
+      "WorldRal/GO/BOINK.EXE",
+      "WorldRal/ROAD.EXE",
+      "wrf/MAP/LEVEL00.MAP",
+      "wrf/MUSIC/TRACK05.WAV"
+    ],
+    "illegal_reads": 0,
+    "illegal_writes": 0,
+    "dosbox_avi": [
+      "capture/video0001.avi"
+    ],
+    "dosbox_config_overrides": [
+      "memsize=16",
+      "core=normal",
+      "cpu_cycles=30000",
+      "cpu_cycles_protected=60000",
+      "sbtype=sbpro2",
+      "sbbase=220",
+      "irq=7",
+      "dma=1",
+      "mididevice=none",
+      "joysticktype=none",
+      "output=surface"
+    ],
+    "directory": "rebuilt",
+    "prior_timeouts": []
+  }
+}

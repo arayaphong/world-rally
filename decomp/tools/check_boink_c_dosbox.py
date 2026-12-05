@@ -14,9 +14,6 @@ import sys
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 from build_rally import build
-from check_split_game import RGB_HEADER
-from scene_capture import decode_rgb
-from verify_runner import BOINK_FILES
 
 DECOMP = Path(__file__).resolve().parents[1]
 PREVIOUS_REFERENCE = (DECOMP.parent / "IMPLEMENTATION_LOG/evidence/2026-12-05-boink-av-parity/"
@@ -24,16 +21,24 @@ PREVIOUS_REFERENCE = (DECOMP.parent / "IMPLEMENTATION_LOG/evidence/2026-12-05-bo
 ASSETS = (
     "WorldRal/ROOTS.DIR", "WorldRal/SETUP/SETUP.CFG",
     *(f"wrf/DATA/{name}.COD" for name in ("FONT8X82", "FONT8X16", "FON16X16", "SPD16X16", "FNT32X32")),
-    "wrf/SPL/EXTRA.MOD", "wrf/MUSIC/TRACK15.WAV", *(f"wrf/GO/{name}" for name in BOINK_FILES),
+    "wrf/SPL/EXTRA.MOD", "wrf/MUSIC/TRACK15.WAV",
+    *(f"wrf/GO/{name}.RAW" for name in ("INTENGL", "INTCAR", "INTCAR2", "INTCAR3", "INTSMK", "INTSMK2",
+                                        "INTSMK3", "INTSMK4")),
 )
+RGB_HEADER = b"P6\n320 200\n255\n"
 
 
-def run(dosbox, source, executable, state, probe, output):
+def run(dosbox, source, executable, state, probe, output, *, extra_assets=(), truncated_asset=None,
+        require_memory_clean=True):
     output.mkdir()
-    for name in ASSETS:
+    for name in dict.fromkeys((*ASSETS, *extra_assets)):
         target = output / name
         target.parent.mkdir(parents=True, exist_ok=True)
         copyfile(source / name, target)
+    if truncated_asset is not None:
+        name, size = truncated_asset
+        with (output / name).open("r+b") as stream:
+            stream.truncate(size)
     child = output / "WorldRal/GO/BOINK.EXE"
     child.parent.mkdir(parents=True)
     copyfile(executable, child)
@@ -59,12 +64,16 @@ def run(dosbox, source, executable, state, probe, output):
     status = int((output / "STATUS.TXT").read_text())
     if status:
         raise ValueError(f"DOS BOINK EXEC or VGA handoff returned {status} in {output}; see CONSOLE.TXT and dosbox.log")
-    if "Illegal read" in log_path.read_text() or "Illegal write" in log_path.read_text():
+    log = log_path.read_text()
+    invalid_memory = log.count("Illegal read") + log.count("Illegal write")
+    if require_memory_clean and invalid_memory:
         raise ValueError(f"DOSBox reported an invalid guest memory access in {log_path}")
     data = (output / "FRAME.BIN").read_bytes()
     if len(data) != 768 + 64000:
         raise ValueError("invalid VGA capture length")
-    rgb = decode_rgb(data[768:] + data[:768], 255)
+    palette = [bytes((channel << 2) | (channel >> 4) for channel in data[i:i + 3])
+               for i in range(0, 768, 3)]
+    rgb = b"".join(palette[index] for index in data[768:])
     (output / "boink-final.ppm").write_bytes(RGB_HEADER + rgb)
     samples = array("f")
     samples.frombytes(audio.read_bytes())
@@ -73,7 +82,7 @@ def run(dosbox, source, executable, state, probe, output):
         raise ValueError(f"DOSBox captured silence in {output}")
     return {"boink_sha256": sha256(executable.read_bytes()).hexdigest(), "handoff_bytes": len(state),
             "frame_rgb_sha256": sha256(rgb).hexdigest(), "audio_active_first": active[0],
-            "audio_active_last": active[-1], "audio_capture_rate": 48000}
+            "audio_active_last": active[-1], "audio_capture_rate": 48000, "invalid_memory": invalid_memory}
 
 
 def main():

@@ -67,7 +67,6 @@ static struct indexed_raw background;
 static struct indexed_raw cars[3];
 static struct indexed_raw dust[DUST_FRAMES];
 static struct sprite_profile {
-    uint16_t opaque[CAR_WIDTH + 1];
     struct sprite_row {
         uint8_t count;
         struct sprite_run {
@@ -76,8 +75,8 @@ static struct sprite_profile {
         } spans[(CAR_WIDTH + 1) / 2];
     } rows[CAR_HEIGHT];
 } car_profiles[3], dust_profiles[DUST_FRAMES];
-static unsigned caption_work;
 static uint8_t frame[FRAME_BYTES];
+static const char *loading_asset;
 
 static struct {
     int car_x;
@@ -88,31 +87,40 @@ static struct {
     int caption_x;
     int32_t bounce_peak;
     int32_t bounce_position;
-    unsigned frame_cost;
 } motion;
 
-static bool read_asset(const char *path, uint8_t *data, unsigned size)
+static int read_asset(const char *path, uint8_t *data, unsigned size)
 {
+    loading_asset = path;
     int handle = dos_call(0x3d00, 0, 0, path);
     if (handle < 0)
-        return false;
+        return -1;
     unsigned offset = 0;
+    int result = 0;
     while (offset < size) {
         unsigned count = size - offset < 4096 ? size - offset : 4096;
-        int result = dos_call(0x3f00, (unsigned)handle, count, data + offset);
+        result = dos_call(0x3f00, (unsigned)handle, count, data + offset);
+        if (result > 0)
+            offset += result;
         if (result != (int)count)
             break;
-        offset += count;
     }
     dos_call(0x3e00, (unsigned)handle, 0, 0);
-    return offset == size;
+    return result < 0 ? result : (int)offset;
 }
 
 static bool read_image(const char *path, uint8_t *data, unsigned width, unsigned height,
                        struct indexed_raw *image)
 {
     unsigned size = RAW_OVERHEAD + width * height;
-    return read_asset(path, data, size) && indexed_raw_read(data, size, image)
+    int received = read_asset(path, data, size);
+    if (received < RAW_OVERHEAD)
+        return false;
+    /* The original renders a fixed-size image after a short DOS read. The
+       backing storage starts cleared, so keep missing pixels at index 0. */
+    for (unsigned i = (unsigned)received; i < size; ++i)
+        data[i] = 0;
+    return indexed_raw_read(data, size, image)
         && image->width == width && image->height == height;
 }
 
@@ -133,7 +141,7 @@ static unsigned caption_glyph(char letter)
 
 /* FON16X16.COD stores a 43-entry table, literal pixels and row-copy commands.
    Read the supported commands as runs of pixels and gaps in a 16×16 cell. */
-static unsigned decode_glyph(unsigned index, uint8_t *output)
+static bool decode_glyph(unsigned index, uint8_t *output)
 {
     enum { TABLE_BYTES = FONT_GLYPHS * 8, FONT_BODY_BYTES = FONT_BYTES - TABLE_BYTES };
     const uint8_t *entry = font + index * 8;
@@ -141,49 +149,47 @@ static unsigned decode_glyph(unsigned index, uint8_t *output)
     unsigned commands = read_le32(entry + 4);
     unsigned x = 0;
     unsigned y = 0;
-    unsigned work = 0;
     if (pixels > commands || commands >= FONT_BODY_BYTES)
-        return 0;
+        return false;
     const uint8_t *body = font + TABLE_BYTES;
     unsigned pixel_end = commands;
     while (commands < FONT_BODY_BYTES) {
         unsigned opcode = body[commands++];
-        ++work;
         if (opcode == 0xc3)
-            return y == CAPTION_HEIGHT && x == 0 && pixels == pixel_end ? work : 0;
+            return y == CAPTION_HEIGHT && x == 0 && pixels == pixel_end;
         if (y >= CAPTION_HEIGHT)
-            return 0;
+            return false;
         switch (opcode) {
         case 0x47: /* Skip one transparent pixel. */
             ++x;
             break;
         case 0x83: /* Skip a run of transparent pixels. */
             if (FONT_BODY_BYTES - commands < 2 || body[commands++] != 0xc7)
-                return 0;
+                return false;
             x += body[commands++];
             break;
         case 0xa4:
         case 0xa5: {
             unsigned count = opcode == 0xa4 ? 1 : 4;
             if (x > CAPTION_WIDTH || count > CAPTION_WIDTH - x || count > pixel_end - pixels)
-                return 0;
+                return false;
             for (unsigned i = 0; i < count; ++i)
                 output[y * CAPTION_WIDTH + x++] = body[pixels++];
             break;
         }
         case 0x03: /* End of a row, padded to the full glyph width. */
             if (x != CAPTION_WIDTH || commands == FONT_BODY_BYTES || body[commands++] != 0xfa)
-                return 0;
+                return false;
             x = 0;
             ++y;
             break;
         default:
-            return 0;
+            return false;
         }
         if (x > CAPTION_WIDTH)
-            return 0;
+            return false;
     }
-    return 0;
+    return false;
 }
 
 static bool load_caption(unsigned cup, unsigned circuit)
@@ -196,19 +202,14 @@ static bool load_caption(unsigned cup, unsigned circuit)
             return false;
         text[caption_count++] = *place++;
     }
-    if (!read_asset("data\\fon16x16.cod", font, sizeof(font)))
+    if (read_asset("data\\fon16x16.cod", font, sizeof(font)) != sizeof(font))
         return false;
-    /* The reference copies the 16-row background to and from a 640-wide strip.
-       Count its caption wrapper and 24 instructions around each glyph command stream. */
-    caption_work = 220 + 24 * caption_count;
     for (unsigned ch = 0; ch < caption_count; ++ch) {
         struct caption_character *glyph = &caption[ch];
         for (unsigned pixel = 0; pixel < CAPTION_BYTES; ++pixel)
             glyph->pixels[pixel] = 0;
-        unsigned work = decode_glyph(caption_glyph(text[ch]), glyph->pixels);
-        if (!work)
+        if (!decode_glyph(caption_glyph(text[ch]), glyph->pixels))
             return false;
-        caption_work += work;
         glyph->run_count = 0;
         for (unsigned row = 0; row < CAPTION_BYTES; row += CAPTION_WIDTH) {
             unsigned pixel = row;
@@ -230,8 +231,6 @@ static bool load_caption(unsigned cup, unsigned circuit)
 
 static void index_sprite(const struct indexed_raw *image, struct sprite_profile *profile)
 {
-    for (unsigned x = 0; x <= image->width; ++x)
-        profile->opaque[x] = 0;
     for (unsigned y = 0; y < image->height; ++y) {
         const uint8_t *row = image->pixels + y * image->width;
         struct sprite_row *index = &profile->rows[y];
@@ -243,13 +242,11 @@ static void index_sprite(const struct indexed_raw *image, struct sprite_profile 
             }
             unsigned start = x;
             do {
-                ++profile->opaque[++x];
+                ++x;
             } while (x < image->width && row[x]);
             index->spans[index->count++] = (struct sprite_run){start, x};
         }
     }
-    for (unsigned x = 1; x <= image->width; ++x)
-        profile->opaque[x] += profile->opaque[x - 1];
 }
 
 bool boink_video_load(uint32_t circuit)
@@ -261,6 +258,7 @@ bool boink_video_load(uint32_t circuit)
         "go\\intsmk.raw", "go\\intsmk2.raw", "go\\intsmk3.raw", "go\\intsmk4.raw"
     };
 
+    loading_asset = "go\\-----------";
     if (cup >= 4 || track >= 4 || !load_caption(cup, track)
             || !read_image(circuits[cup][track].background, background_bytes,
                            SCREEN_WIDTH, SCREEN_HEIGHT, &background))
@@ -276,6 +274,11 @@ bool boink_video_load(uint32_t circuit)
         index_sprite(&dust[i], &dust_profiles[i]);
     }
     return true;
+}
+
+const char *boink_video_error_asset(void)
+{
+    return loading_asset;
 }
 
 static void write_port(uint16_t port, uint8_t value)
@@ -332,7 +335,6 @@ static void begin_motion(void)
     motion.caption_x = SCREEN_WIDTH;
     motion.bounce_peak = 0x90000;
     motion.bounce_position = -motion.bounce_peak;
-    motion.frame_cost = 0;
 }
 
 void boink_video_begin(void)
@@ -394,7 +396,7 @@ static void draw_sprite(const struct indexed_raw *image, const struct sprite_pro
     }
 }
 
-static unsigned draw_caption(unsigned ticks, bool visible)
+static void draw_caption(unsigned ticks, bool visible)
 {
     if (visible)
         restore_rectangle(0, CAPTION_Y, SCREEN_WIDTH, CAPTION_HEIGHT);
@@ -419,7 +421,6 @@ static unsigned draw_caption(unsigned ticks, bool visible)
     }
     int next_caption_x = motion.caption_x - (int)ticks * 4;
     motion.caption_x = next_caption_x > CAPTION_MIN_X ? next_caption_x : CAPTION_MIN_X;
-    return caption_work + (next_caption_x < CAPTION_MIN_X);
 }
 
 static int bounce_height(int32_t coordinate)
@@ -427,14 +428,12 @@ static int bounce_height(int32_t coordinate)
     return (int)(((int64_t)coordinate * coordinate) >> 32);
 }
 
-static unsigned advance_motion(unsigned ticks)
+static void advance_motion(unsigned ticks)
 {
     /* The reference actor wrapper, move loop and bounce update (33B64h/33B90h). */
-    unsigned work = 28;
     for (unsigned tick = 0; tick < ticks; ++tick) {
         int speed = (500 - motion.car_x) / 48;
         motion.car_x += speed < 4 ? speed : 4;
-        work += 9 + (speed > 4);
     }
     motion.bounce_position = (int32_t)((uint32_t)motion.bounce_position + ticks * 0x88b8u);
     if (motion.bounce_position >= motion.bounce_peak) {
@@ -442,56 +441,25 @@ static unsigned advance_motion(unsigned ticks)
         motion.bounce_position = -motion.bounce_peak;
         motion.dust_x = motion.car_x + 10;
         motion.dust_tick = 0;
-        work += 12;
-        if (motion.bounce_peak >= 0x50000) {
+        if (motion.bounce_peak >= 0x50000)
             boink_audio_bounce();
-            work += 63;
-        }
     }
     motion.car_y = TRACK_Y - bounce_height(motion.bounce_peak) + bounce_height(motion.bounce_position);
-    return work;
-}
-
-static unsigned sprite_frame_cost(const struct indexed_raw *image, int center_x,
-                                  const uint16_t *opaque)
-{
-    int width = (int)image->width;
-    int x = center_x - width / 2;
-    if (x >= SCREEN_WIDTH - 1)
-        return 8;
-    if (x + width <= 0)
-        return 21;
-
-    unsigned left = x < 0 ? -x : 0;
-    unsigned end = x + width > SCREEN_WIDTH ? SCREEN_WIDTH - x : width;
-    unsigned visible = end - left;
-
-    /* 33C30h clips the sprite, 34AF4h writes a generated scanline and 33D1Dh
-       calls it for each row. The BOINK actors are vertically within the viewport.
-       Each transparent pixel takes four instructions, and each store adds one. */
-    unsigned setup = 106 + 3 * (left != 0) + 2 * (x + width >= SCREEN_WIDTH);
-    unsigned scanline = 6 * visible + (left ? 6 + 4 * left : 0);
-    unsigned rows = image->height * (11 + 4 * visible + (left != 0));
-    return setup + scanline + rows + opaque[end] - opaque[left];
 }
 
 static bool draw_next_frame(unsigned ticks)
 {
     /* BOINK's original blit, actor erasure and exit test (4DBB4h/33983h/4DDAC). */
-    unsigned work = 9 + 4 + 783 + 2;
     int old_car_x = motion.car_x, old_car_y = motion.car_y;
-    work += advance_motion(ticks);
+    advance_motion(ticks);
     bool finished = motion.car_x >= CAR_FINISH;
     if (!finished)
         restore_rectangle(old_car_x - CAR_WIDTH / 2, old_car_y - CAR_HEIGHT / 2,
                           CAR_WIDTH & ~3u, CAR_HEIGHT);
-    if (motion.old_dust_x != -1) {
-        if (!finished)
-            restore_rectangle(motion.old_dust_x - DUST_SIZE / 2, TRACK_Y - DUST_SIZE / 2,
-                              DUST_SIZE, DUST_SIZE);
-        work += 229;
-    }
-    work += draw_caption(ticks, !finished);
+    if (!finished && motion.old_dust_x != -1)
+        restore_rectangle(motion.old_dust_x - DUST_SIZE / 2, TRACK_Y - DUST_SIZE / 2,
+                          DUST_SIZE, DUST_SIZE);
+    draw_caption(ticks, !finished);
 
     unsigned car = 1;
     if (motion.bounce_position < 0 && -motion.bounce_position >= motion.bounce_peak / 5)
@@ -500,20 +468,14 @@ static bool draw_next_frame(unsigned ticks)
         car = 2;
     if (!finished)
         draw_sprite(&cars[car], &car_profiles[car], motion.car_x, motion.car_y);
-    work += 14 + (motion.bounce_position < 0 ? 8 : 7);
-    work += car == 0 ? 2 : car == 2;
-    work += sprite_frame_cost(&cars[car], motion.car_x, car_profiles[car].opaque);
     motion.old_dust_x = -1;
-    work += 5;
     if (motion.dust_tick < DUST_FRAMES * 4) {
         unsigned age = motion.dust_tick / 4;
         if (!finished)
             draw_sprite(&dust[age], &dust_profiles[age], motion.dust_x, TRACK_Y);
-        work += 17 + sprite_frame_cost(&dust[age], motion.dust_x, dust_profiles[age].opaque);
         motion.old_dust_x = motion.dust_x;
         motion.dust_tick += ticks;
     }
-    motion.frame_cost = work + (finished ? 15 : 0);
     return finished;
 }
 
@@ -521,9 +483,4 @@ bool boink_video_step(unsigned ticks)
 {
     present_frame();
     return draw_next_frame(ticks);
-}
-
-unsigned boink_video_frame_cost(void)
-{
-    return motion.frame_cost;
 }

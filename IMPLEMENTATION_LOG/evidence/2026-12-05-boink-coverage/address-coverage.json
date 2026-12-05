@@ -1,0 +1,133 @@
+{
+  "reference_sha256": "7025b024e38280c7ef7a44c66a5098c34e8b65b85ca62455c7ddb75b38a43a25",
+  "unique_le_addresses": 13262,
+  "procedure_entries_executed": 155,
+  "procedure_entries_in_inventory": 155,
+  "unobserved_procedure_entry_offsets": [],
+  "transfer_sites_observed": {
+    "baseline: software interrupt": 43,
+    "additional: saved IRQ handler": 1,
+    "additional: generated code": 1,
+    "baseline: resource entry": 1,
+    "baseline: table dispatch": 2,
+    "additional: table dispatch": 2,
+    "baseline: calculated loop entry": 6
+  },
+  "unexplained_transfers": [
+    {
+      "run": "synthetic-tracker-gf1",
+      "elf_address": "0x3b682",
+      "targets": {
+        "le+17dec": 1,
+        "le+1ac04": 1,
+        "0860:f809841a": 1
+      }
+    }
+  ],
+  "cases": {
+    "bad-config": {
+      "baseline: runtime vector observed": 14,
+      "baseline: unobserved": 46,
+      "additional: unobserved": 5
+    },
+    "dma-allocation-failure": {
+      "baseline: runtime vector observed": 28,
+      "baseline: unobserved": 32,
+      "additional: unobserved": 5
+    },
+    "gf1": {
+      "baseline: runtime vector observed": 29,
+      "baseline: unobserved": 28,
+      "additional: unobserved": 3,
+      "additional: runtime vector observed": 1,
+      "additional: matches static destinations": 1,
+      "baseline: matches static destinations": 3
+    },
+    "missing-tracker": {
+      "baseline: runtime vector observed": 18,
+      "baseline: unobserved": 42,
+      "additional: unobserved": 5
+    },
+    "missing-wav": {
+      "baseline: runtime vector observed": 32,
+      "baseline: unobserved": 21,
+      "additional: unobserved": 3,
+      "additional: runtime vector observed": 1,
+      "additional: matches static destinations": 1,
+      "baseline: matches static destinations": 7
+    },
+    "no-card": {
+      "baseline: runtime vector observed": 29,
+      "baseline: unobserved": 30,
+      "additional: unobserved": 3,
+      "additional: runtime vector observed": 1,
+      "additional: matches static destinations": 1,
+      "baseline: matches static destinations": 1
+    },
+    "sb16-dma1": {
+      "baseline: runtime vector observed": 30,
+      "baseline: unobserved": 23,
+      "additional: unobserved": 3,
+      "additional: runtime vector observed": 1,
+      "additional: matches static destinations": 1,
+      "baseline: matches static destinations": 7
+    },
+    "sb16-dma5": {
+      "baseline: runtime vector observed": 30,
+      "baseline: unobserved": 23,
+      "additional: unobserved": 3,
+      "additional: runtime vector observed": 1,
+      "additional: matches static destinations": 1,
+      "baseline: matches static destinations": 7
+    },
+    "sb2": {
+      "baseline: runtime vector observed": 30,
+      "baseline: unobserved": 23,
+      "additional: unobserved": 3,
+      "additional: runtime vector observed": 1,
+      "additional: matches static destinations": 1,
+      "baseline: matches static destinations": 7
+    },
+    "sbpro": {
+      "baseline: runtime vector observed": 30,
+      "baseline: unobserved": 23,
+      "additional: unobserved": 3,
+      "additional: runtime vector observed": 1,
+      "additional: matches static destinations": 1,
+      "baseline: matches static destinations": 7
+    },
+    "synthetic-tracker-0": {
+      "baseline: runtime vector observed": 30,
+      "baseline: unobserved": 23,
+      "additional: unobserved": 1,
+      "additional: runtime vector observed": 1,
+      "additional: matches static destinations": 3,
+      "baseline: matches static destinations": 7
+    },
+    "synthetic-tracker-4": {
+      "baseline: runtime vector observed": 30,
+      "baseline: unobserved": 22,
+      "additional: unobserved": 1,
+      "additional: runtime vector observed": 1,
+      "additional: matches static destinations": 3,
+      "baseline: matches static destinations": 8
+    },
+    "synthetic-tracker-8": {
+      "baseline: runtime vector observed": 30,
+      "baseline: unobserved": 22,
+      "additional: unobserved": 1,
+      "additional: runtime vector observed": 1,
+      "additional: matches static destinations": 3,
+      "baseline: matches static destinations": 8
+    },
+    "synthetic-tracker-gf1": {
+      "baseline: runtime vector observed": 23,
+      "baseline: unobserved": 34,
+      "additional: unobserved": 2,
+      "additional: runtime vector observed": 1,
+      "baseline: outside LE": 1,
+      "baseline: matches static destinations": 2,
+      "additional: matches static destinations": 2
+    }
+  }
+}

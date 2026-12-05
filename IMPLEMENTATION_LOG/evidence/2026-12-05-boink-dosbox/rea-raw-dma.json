@@ -1,0 +1,233 @@
+[
+  {
+    "evidence_id": "ev_a048a30efde26244063cf0aabd23ce5a7ece6dafd6c507e46c8ad5a69b31aacb",
+    "evidence_format": 2,
+    "subject": {
+      "identity": {
+        "kind": "file",
+        "sha256": "0dd1322c808be0ab45022b069beb787f36c6b38fda4bf111a40a9180f7747c32",
+        "selection": null,
+        "format": "elf",
+        "architecture": "x86"
+      },
+      "name": "reference.elf",
+      "local_path": "/home/arme/Projects/world-rally/build/boink/coverage/reference-elf/reference.elf"
+    },
+    "provider": {
+      "id": "ghidra",
+      "name": "Ghidra",
+      "version": "12.2"
+    },
+    "analysis_profile": {
+      "provider": {
+        "id": "ghidra",
+        "name": "Ghidra",
+        "version": "12.2"
+      },
+      "parameters": {
+        "target_kind": "executable",
+        "target_format": "elf",
+        "architecture": "x86",
+        "available_architectures": [
+          "x86"
+        ],
+        "import_mode": "ephemeral-source-immutable",
+        "producer": {
+          "rea_version": "6.10.1",
+          "sources_sha256": "2acc01df6e538ba5171b72dc8d8b1752a57b3dacd670979ea84a07661bd7ef1f"
+        },
+        "annotation_policy": "atomic-function-entry-metadata",
+        "loader_relocation_semantics": "volatile-unapplied-relocation-destinations",
+        "no_return_repair": "returning-imports-decoded-return",
+        "process_launch": "inspected-jvm-launch-support",
+        "decompiler_jump_loads": true,
+        "loader": "auto-from-header",
+        "language_id": "auto-from-header",
+        "compiler_spec_id": "auto-default",
+        "analyzer_preset": "ghidra-default",
+        "function_coordinate_context": {
+          "kind": "native-function-coordinate-context-v1",
+          "selected_image": null,
+          "mapping_sha256": "55a7964dc0bcdf067484a281c658e6ca8457a49405e0ea9dbd080366ee4c3198"
+        }
+      },
+      "digest": "c2c8ccf986c853711f6492e4fb1afd6b61a1e75464a8780100d24d8f9f4ce500"
+    },
+    "predicate_type": "rea.analysis",
+    "operation": "procedure_assembly",
+    "parameters": {
+      "procedure": "0x3b31a"
+    },
+    "raw_result": null,
+    "normalized_result": "0x3b31a: MOV EAX, [0x0003b2cc]\n0x3b31f: NOT EAX\n0x3b321: MOVZX EBX, AH\n0x3b324: IMUL EBX, EBX, 0x5\n0x3b327: ADD BL, AL\n0x3b329: IMUL EBX, EBX, 0xf\n0x3b32c: ADD EBX, 0x3b46a\n0x3b332: MOV EDX, EBX\n0x3b334: CALL 0x000107f6\n0x3b339: MOV EDX, 0x3de94\n0x3b33e: MOV ECX, 0xfd20\n0x3b343: CALL 0x000108a8\n0x3b348: CALL 0x00010855\n0x3b34d: RET",
+    "confidence": "observed",
+    "authority": "shipped-artifact",
+    "environment": null,
+    "limitations": [
+      "The session serves operations only after Ghidra reports default auto-analysis complete; incomplete analysis does not expose partial results.",
+      "Ghidra Program checkpoint mode is disabled: closing discards metadata edits; original executable bytes are unchanged. For stock ELF/PE/Mach-O on Linux/macOS, set REA_GHIDRA_CHECKPOINT_DIR to a private absolute directory before starting REA (restart MCP after changing its startup environment).",
+      "Cancelling an active Ghidra request terminates its ephemeral database and discards session annotations. The selected target remains open; the next provider query imports the original artifact again.",
+      "Default-space addresses use lowercase 0x-prefixed hexadecimal; other address spaces use <percent-encoded-space>:0x<hex>.",
+      "Assembly is Ghidra Listing text and does not claim textual equivalence with Hopper output.",
+      "Known provider defect ghidra-9996 (jump-table-flow-references-omitted): Ghidra 12.2 can omit jump-table flow references and emit incorrect decompiler output for clang -O0 x86-64 switches whose case labels start above zero. Upstream issue https://github.com/NationalSecurityAgency/ghidra/issues/9996 is closed by c93917a622211349998f641de54cfdbe0e0e5bee, milestone 12.2.1, which is not yet released. This limitation is recorded for parsed 12.2 releases whose patch is below 12.2.1, including a zero patch and a suffix, and clears on 12.2.1. REA's verified switch lane compiles with -O2 and does not cover this shape.",
+      "Known provider defect ghidra-10154 (jump-table-unrecovered-function-truncated): Ghidra 12.2 leaves an aarch64 switch unrecovered when it is a byte-offset bounded by and-0xff. The function body stops at the indirect branch. Upstream issue https://github.com/NationalSecurityAgency/ghidra/issues/10154 is open and names a Swift -O swift-enum switch; it has no fix commit and no milestone. REA reproduced the unrecovered jump table on the exact 12.2 build with an AArch64 ELF object of that instruction shape. A compare-bounded byte table still recovers. This record stays on every admitted build until a release is known to clear it."
+    ],
+    "relationship_coverage": null,
+    "locations": [],
+    "evidence_links": []
+  },
+  {
+    "evidence_id": "ev_722e483c809254407027c73cb24452f4755906dbc05cdc3242865320ccdf27b2",
+    "evidence_format": 2,
+    "subject": {
+      "identity": {
+        "kind": "file",
+        "sha256": "0dd1322c808be0ab45022b069beb787f36c6b38fda4bf111a40a9180f7747c32",
+        "selection": null,
+        "format": "elf",
+        "architecture": "x86"
+      },
+      "name": "reference.elf",
+      "local_path": "/home/arme/Projects/world-rally/build/boink/coverage/reference-elf/reference.elf"
+    },
+    "provider": {
+      "id": "ghidra",
+      "name": "Ghidra",
+      "version": "12.2"
+    },
+    "analysis_profile": {
+      "provider": {
+        "id": "ghidra",
+        "name": "Ghidra",
+        "version": "12.2"
+      },
+      "parameters": {
+        "target_kind": "executable",
+        "target_format": "elf",
+        "architecture": "x86",
+        "available_architectures": [
+          "x86"
+        ],
+        "import_mode": "ephemeral-source-immutable",
+        "producer": {
+          "rea_version": "6.10.1",
+          "sources_sha256": "2acc01df6e538ba5171b72dc8d8b1752a57b3dacd670979ea84a07661bd7ef1f"
+        },
+        "annotation_policy": "atomic-function-entry-metadata",
+        "loader_relocation_semantics": "volatile-unapplied-relocation-destinations",
+        "no_return_repair": "returning-imports-decoded-return",
+        "process_launch": "inspected-jvm-launch-support",
+        "decompiler_jump_loads": true,
+        "loader": "auto-from-header",
+        "language_id": "auto-from-header",
+        "compiler_spec_id": "auto-default",
+        "analyzer_preset": "ghidra-default",
+        "function_coordinate_context": {
+          "kind": "native-function-coordinate-context-v1",
+          "selected_image": null,
+          "mapping_sha256": "55a7964dc0bcdf067484a281c658e6ca8457a49405e0ea9dbd080366ee4c3198"
+        }
+      },
+      "digest": "c2c8ccf986c853711f6492e4fb1afd6b61a1e75464a8780100d24d8f9f4ce500"
+    },
+    "predicate_type": "rea.analysis",
+    "operation": "procedure_assembly",
+    "parameters": {
+      "procedure": "0x108a8"
+    },
+    "raw_result": null,
+    "normalized_result": "0x108a8: PUSH EAX\n0x108a9: PUSH EBX\n0x108aa: MOV EAX, 0x3f00\n0x108af: MOV EBX, dword ptr [0x000107dc]\n0x108b5: INT 0x21\n0x108b7: POP EBX\n0x108b8: POP EAX\n0x108b9: RET",
+    "confidence": "observed",
+    "authority": "shipped-artifact",
+    "environment": null,
+    "limitations": [
+      "The session serves operations only after Ghidra reports default auto-analysis complete; incomplete analysis does not expose partial results.",
+      "Ghidra Program checkpoint mode is disabled: closing discards metadata edits; original executable bytes are unchanged. For stock ELF/PE/Mach-O on Linux/macOS, set REA_GHIDRA_CHECKPOINT_DIR to a private absolute directory before starting REA (restart MCP after changing its startup environment).",
+      "Cancelling an active Ghidra request terminates its ephemeral database and discards session annotations. The selected target remains open; the next provider query imports the original artifact again.",
+      "Default-space addresses use lowercase 0x-prefixed hexadecimal; other address spaces use <percent-encoded-space>:0x<hex>.",
+      "Assembly is Ghidra Listing text and does not claim textual equivalence with Hopper output.",
+      "Known provider defect ghidra-9996 (jump-table-flow-references-omitted): Ghidra 12.2 can omit jump-table flow references and emit incorrect decompiler output for clang -O0 x86-64 switches whose case labels start above zero. Upstream issue https://github.com/NationalSecurityAgency/ghidra/issues/9996 is closed by c93917a622211349998f641de54cfdbe0e0e5bee, milestone 12.2.1, which is not yet released. This limitation is recorded for parsed 12.2 releases whose patch is below 12.2.1, including a zero patch and a suffix, and clears on 12.2.1. REA's verified switch lane compiles with -O2 and does not cover this shape.",
+      "Known provider defect ghidra-10154 (jump-table-unrecovered-function-truncated): Ghidra 12.2 leaves an aarch64 switch unrecovered when it is a byte-offset bounded by and-0xff. The function body stops at the indirect branch. Upstream issue https://github.com/NationalSecurityAgency/ghidra/issues/10154 is open and names a Swift -O swift-enum switch; it has no fix commit and no milestone. REA reproduced the unrecovered jump table on the exact 12.2 build with an AArch64 ELF object of that instruction shape. A compare-bounded byte table still recovers. This record stays on every admitted build until a release is known to clear it."
+    ],
+    "relationship_coverage": null,
+    "locations": [],
+    "evidence_links": []
+  },
+  {
+    "evidence_id": "ev_ea8f7dd75456538bb07db7d1442a95b44c2e6128331221d0fda48a976d7d0358",
+    "evidence_format": 2,
+    "subject": {
+      "identity": {
+        "kind": "file",
+        "sha256": "0dd1322c808be0ab45022b069beb787f36c6b38fda4bf111a40a9180f7747c32",
+        "selection": null,
+        "format": "elf",
+        "architecture": "x86"
+      },
+      "name": "reference.elf",
+      "local_path": "/home/arme/Projects/world-rally/build/boink/coverage/reference-elf/reference.elf"
+    },
+    "provider": {
+      "id": "ghidra",
+      "name": "Ghidra",
+      "version": "12.2"
+    },
+    "analysis_profile": {
+      "provider": {
+        "id": "ghidra",
+        "name": "Ghidra",
+        "version": "12.2"
+      },
+      "parameters": {
+        "target_kind": "executable",
+        "target_format": "elf",
+        "architecture": "x86",
+        "available_architectures": [
+          "x86"
+        ],
+        "import_mode": "ephemeral-source-immutable",
+        "producer": {
+          "rea_version": "6.10.1",
+          "sources_sha256": "2acc01df6e538ba5171b72dc8d8b1752a57b3dacd670979ea84a07661bd7ef1f"
+        },
+        "annotation_policy": "atomic-function-entry-metadata",
+        "loader_relocation_semantics": "volatile-unapplied-relocation-destinations",
+        "no_return_repair": "returning-imports-decoded-return",
+        "process_launch": "inspected-jvm-launch-support",
+        "decompiler_jump_loads": true,
+        "loader": "auto-from-header",
+        "language_id": "auto-from-header",
+        "compiler_spec_id": "auto-default",
+        "analyzer_preset": "ghidra-default",
+        "function_coordinate_context": {
+          "kind": "native-function-coordinate-context-v1",
+          "selected_image": null,
+          "mapping_sha256": "55a7964dc0bcdf067484a281c658e6ca8457a49405e0ea9dbd080366ee4c3198"
+        }
+      },
+      "digest": "c2c8ccf986c853711f6492e4fb1afd6b61a1e75464a8780100d24d8f9f4ce500"
+    },
+    "predicate_type": "rea.analysis",
+    "operation": "procedure_assembly",
+    "parameters": {
+      "procedure": "0x68ec4"
+    },
+    "raw_result": null,
+    "normalized_result": "0x68ec4: PUSHAD\n0x68ec5: MOV EAX, 0x100\n0x68eca: MOV EBX, dword ptr [0x0006245c]\n0x68ed0: ADD EBX, 0x10\n0x68ed3: SHL EBX, 0x1\n0x68ed5: SHR EBX, 0x4\n0x68ed8: INT 0x31\n0x68eda: MOV [0x00068ec0], AX\n0x68ee0: MOV word ptr [0x00068ec2], DX\n0x68ee7: JC 0x00068fa2\n0x68eed: MOV AX, 0x6\n0x68ef1: MOV BX, DX\n0x68ef4: INT 0x31\n0x68ef6: MOV AX, CX\n0x68ef9: SHL EAX, 0x10\n0x68efc: MOV AX, DX\n0x68eff: PUSHAD\n0x68f00: MOV EDI, EAX\n0x68f02: MOV EAX, 0x80808080\n0x68f07: MOV ECX, dword ptr [0x0006245c]\n0x68f0d: STOSB.REP ES:EDI\n0x68f0f: POPAD\n0x68f10: MOV dword ptr [0x00068fa4], 0x0\n0x68f1a: MOV EBX, EAX\n0x68f1c: ADD EBX, dword ptr [0x0006245c]\n0x68f22: MOV EBX, EBX\n0x68f24: ADD EBX, dword ptr [0x00010791]\n0x68f2a: MOV dword ptr [0x00061d28], EBX\n0x68f30: SHR EBX, 0x10\n0x68f33: SHL EBX, 0x1c\n0x68f36: AND dword ptr [0x00061d28], 0xffff\n0x68f40: OR EBX, dword ptr [0x00061d28]\n0x68f46: MOV ECX, EAX\n0x68f48: ADD ECX, dword ptr [0x00010791]\n0x68f4e: MOV dword ptr [0x00061d28], ECX\n0x68f54: SHR ECX, 0x10\n0x68f57: SHL ECX, 0x1c\n0x68f5a: AND dword ptr [0x00061d28], 0xffff\n0x68f64: OR ECX, dword ptr [0x00061d28]\n0x68f6a: ROL EBX, 0x10\n0x68f6d: ROL ECX, 0x10\n0x68f70: CMP BX, CX\n0x68f73: JZ 0x00068f8d\n0x68f75: MOV dword ptr [0x00068fa4], 0x1\n0x68f7f: ROL ECX, 0x10\n0x68f82: NEG CX\n0x68f85: AND ECX, 0xffff\n0x68f8b: ADD EAX, ECX\n0x68f8d: MOV [0x00061d38], EAX\n0x68f92: MOV [0x00061d30], EAX\n0x68f97: ADD EAX, dword ptr [0x0006245c]\n0x68f9d: MOV [0x00061d34], EAX\n0x68fa2: POPAD\n0x68fa3: RET",
+    "confidence": "observed",
+    "authority": "shipped-artifact",
+    "environment": null,
+    "limitations": [
+      "The session serves operations only after Ghidra reports default auto-analysis complete; incomplete analysis does not expose partial results.",
+      "Ghidra Program checkpoint mode is disabled: closing discards metadata edits; original executable bytes are unchanged. For stock ELF/PE/Mach-O on Linux/macOS, set REA_GHIDRA_CHECKPOINT_DIR to a private absolute directory before starting REA (restart MCP after changing its startup environment).",
+      "Cancelling an active Ghidra request terminates its ephemeral database and discards session annotations. The selected target remains open; the next provider query imports the original artifact again.",
+      "Default-space addresses use lowercase 0x-prefixed hexadecimal; other address spaces use <percent-encoded-space>:0x<hex>.",
+      "Assembly is Ghidra Listing text and does not claim textual equivalence with Hopper output.",
+      "Known provider defect ghidra-9996 (jump-table-flow-references-omitted): Ghidra 12.2 can omit jump-table flow references and emit incorrect decompiler output for clang -O0 x86-64 switches whose case labels start above zero. Upstream issue https://github.com/NationalSecurityAgency/ghidra/issues/9996 is closed by c93917a622211349998f641de54cfdbe0e0e5bee, milestone 12.2.1, which is not yet released. This limitation is recorded for parsed 12.2 releases whose patch is below 12.2.1, including a zero patch and a suffix, and clears on 12.2.1. REA's verified switch lane compiles with -O2 and does not cover this shape.",
+      "Known provider defect ghidra-10154 (jump-table-unrecovered-function-truncated): Ghidra 12.2 leaves an aarch64 switch unrecovered when it is a byte-offset bounded by and-0xff. The function body stops at the indirect branch. Upstream issue https://github.com/NationalSecurityAgency/ghidra/issues/10154 is open and names a Swift -O swift-enum switch; it has no fix commit and no milestone. REA reproduced the unrecovered jump table on the exact 12.2 build with an AArch64 ELF object of that instruction shape. A compare-bounded byte table still recovers. This record stays on every admitted build until a release is known to clear it."
+    ],
+    "relationship_coverage": null,
+    "locations": [],
+    "evidence_links": []
+  }
+]

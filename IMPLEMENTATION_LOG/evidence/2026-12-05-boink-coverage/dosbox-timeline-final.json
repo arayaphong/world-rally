@@ -1,0 +1,3185 @@
+{
+  "dosbox": "dosbox-staging, version 0.83.1 (8888e)",
+  "executables": {
+    "reference": "7025b024e38280c7ef7a44c66a5098c34e8b65b85ca62455c7ddb75b38a43a25",
+    "rebuilt": "8b7c4cfd4b969c3f2c433f23e67a3d9a1e9bb3f37bdec074f9907f1139907005"
+  },
+  "cases": {
+    "none": {
+      "runs": {
+        "reference-1": {
+          "cfg_sound_hex": "002002070122560040ff0864",
+          "dosbox_hdma": null,
+          "dos_exit": 0,
+          "timed_out": false,
+          "dosbox_exit": 0,
+          "console": "",
+          "invalid_memory": 0,
+          "vga_handoff_sha256": "43653461afc7a971b5dfb5fff645913a74a9718f41c4886ab916c5b0206e3ffa",
+          "audio_active_frames": 62169,
+          "audio_span_frames": 92455,
+          "audio_rate": 48000,
+          "synthetic_gf1_pitch_hz": null,
+          "synthetic_gf1_note_rms": null,
+          "wav_error": null
+        },
+        "reference-2": {
+          "cfg_sound_hex": "002002070122560040ff0864",
+          "dosbox_hdma": null,
+          "dos_exit": 0,
+          "timed_out": false,
+          "dosbox_exit": 0,
+          "console": "",
+          "invalid_memory": 0,
+          "vga_handoff_sha256": "43653461afc7a971b5dfb5fff645913a74a9718f41c4886ab916c5b0206e3ffa",
+          "audio_active_frames": 62104,
+          "audio_span_frames": 92337,
+          "audio_rate": 48000,
+          "synthetic_gf1_pitch_hz": null,
+          "synthetic_gf1_note_rms": null,
+          "wav_error": null
+        },
+        "rebuilt": {
+          "cfg_sound_hex": "002002070122560040ff0864",
+          "dosbox_hdma": null,
+          "dos_exit": 0,
+          "timed_out": false,
+          "dosbox_exit": 0,
+          "console": "",
+          "invalid_memory": 0,
+          "vga_handoff_sha256": "43653461afc7a971b5dfb5fff645913a74a9718f41c4886ab916c5b0206e3ffa",
+          "audio_active_frames": 61870,
+          "audio_span_frames": 92179,
+          "audio_rate": 48000,
+          "synthetic_gf1_pitch_hz": null,
+          "synthetic_gf1_note_rms": null,
+          "wav_error": null
+        }
+      },
+      "reference_repeatability": [
+        {
+          "original_run": "reference-2",
+          "video_rate_hz": 70.086304,
+          "reference_distinct_frame_events": 121,
+          "rebuilt_distinct_frame_events": 121,
+          "matching_frame_events_in_order": 121,
+          "exact_distinct_frame_sequence": true,
+          "maximum_matching_event_skew_frames": 0,
+          "final_frame_matches": true,
+          "audio": {
+            "signal_present_in_both": true,
+            "sample_rate": 48000,
+            "reference_timing": {
+              "onset_from_first_video_ms": 42.36670840377982,
+              "end_from_last_video_ms": 227.80154633350324,
+              "span_ms": 1926.1666666666667
+            },
+            "rebuilt_timing": {
+              "onset_from_first_video_ms": 48.07504173711313,
+              "end_from_last_video_ms": 231.0515463335032,
+              "span_ms": 1923.7083333333333
+            },
+            "timing_delta_ms": {
+              "onset_from_first_video_ms": 5.708333333333314,
+              "end_from_last_video_ms": 3.2499999999999716,
+              "span_ms": -2.458333333333485
+            },
+            "exact_pcm_after_audio_onset": false,
+            "waveform_windows": [
+              {
+                "offset_ms": 200,
+                "correlation": 0.9650489309721648,
+                "lag_ms": -8.104166666666666
+              },
+              {
+                "offset_ms": 600,
+                "correlation": 0.998076700241135,
+                "lag_ms": -2.4791666666666665
+              },
+              {
+                "offset_ms": 1000,
+                "correlation": 0.9924001199956808,
+                "lag_ms": -2.4791666666666665
+              },
+              {
+                "offset_ms": 1400,
+                "correlation": 0.9897573890855321,
+                "lag_ms": -2.4791666666666665
+              }
+            ]
+          }
+        }
+      ],
+      "rebuilt_comparisons": [
+        {
+          "original_run": "reference-1",
+          "video_rate_hz": 70.086304,
+          "reference_distinct_frame_events": 121,
+          "rebuilt_distinct_frame_events": 121,
+          "matching_frame_events_in_order": 121,
+          "exact_distinct_frame_sequence": true,
+          "maximum_matching_event_skew_frames": 0,
+          "final_frame_matches": true,
+          "audio": {
+            "signal_present_in_both": true,
+            "sample_rate": 48000,
+            "reference_timing": {
+              "onset_from_first_video_ms": 42.36670840377982,
+              "end_from_last_video_ms": 227.80154633350324,
+              "span_ms": 1926.1666666666667
+            },
+            "rebuilt_timing": {
+              "onset_from_first_video_ms": 43.140252157302164,
+              "end_from_last_video_ms": 222.82509008702567,
+              "span_ms": 1920.4166666666667
+            },
+            "timing_delta_ms": {
+              "onset_from_first_video_ms": 0.7735437535223468,
+              "end_from_last_video_ms": -4.976456246477568,
+              "span_ms": -5.75
+            },
+            "exact_pcm_after_audio_onset": false,
+            "waveform_windows": [
+              {
+                "offset_ms": 200,
+                "correlation": 0.9650489309721648,
+                "lag_ms": -9.770833333333334
+              },
+              {
+                "offset_ms": 600,
+                "correlation": 0.9975706489278032,
+                "lag_ms": -5.75
+              },
+              {
+                "offset_ms": 1000,
+                "correlation": 0.7847857859225847,
+                "lag_ms": -6.145833333333333
+              },
+              {
+                "offset_ms": 1400,
+                "correlation": 0.987964610643669,
+                "lag_ms": -5.75
+              }
+            ]
+          },
+          "differences": [
+            "audio_waveform_600ms",
+            "audio_waveform_1000ms",
+            "audio_waveform_1400ms"
+          ]
+        },
+        {
+          "original_run": "reference-2",
+          "video_rate_hz": 70.086304,
+          "reference_distinct_frame_events": 121,
+          "rebuilt_distinct_frame_events": 121,
+          "matching_frame_events_in_order": 121,
+          "exact_distinct_frame_sequence": true,
+          "maximum_matching_event_skew_frames": 0,
+          "final_frame_matches": true,
+          "audio": {
+            "signal_present_in_both": true,
+            "sample_rate": 48000,
+            "reference_timing": {
+              "onset_from_first_video_ms": 48.07504173711313,
+              "end_from_last_video_ms": 231.0515463335032,
+              "span_ms": 1923.7083333333333
+            },
+            "rebuilt_timing": {
+              "onset_from_first_video_ms": 43.140252157302164,
+              "end_from_last_video_ms": 222.82509008702567,
+              "span_ms": 1920.4166666666667
+            },
+            "timing_delta_ms": {
+              "onset_from_first_video_ms": -4.9347895798109676,
+              "end_from_last_video_ms": -8.22645624647754,
+              "span_ms": -3.291666666666515
+            },
+            "exact_pcm_after_audio_onset": false,
+            "waveform_windows": [
+              {
+                "offset_ms": 200,
+                "correlation": 1,
+                "lag_ms": -1.6666666666666667
+              },
+              {
+                "offset_ms": 600,
+                "correlation": 0.9990728632825511,
+                "lag_ms": -3.2916666666666665
+              },
+              {
+                "offset_ms": 1000,
+                "correlation": 0.9962024201855548,
+                "lag_ms": -3.2916666666666665
+              },
+              {
+                "offset_ms": 1400,
+                "correlation": 0.9959800184989888,
+                "lag_ms": -3.2916666666666665
+              }
+            ]
+          },
+          "differences": []
+        }
+      ]
+    },
+    "ultrasound": {
+      "runs": {
+        "reference-1": {
+          "cfg_sound_hex": "104002070322560040ff0864",
+          "dosbox_hdma": null,
+          "dos_exit": 0,
+          "timed_out": false,
+          "dosbox_exit": 0,
+          "console": "",
+          "invalid_memory": 0,
+          "vga_handoff_sha256": "43653461afc7a971b5dfb5fff645913a74a9718f41c4886ab916c5b0206e3ffa",
+          "audio_active_frames": 89723,
+          "audio_span_frames": 98770,
+          "audio_rate": 48000,
+          "synthetic_gf1_pitch_hz": null,
+          "synthetic_gf1_note_rms": null,
+          "wav_error": null
+        },
+        "reference-2": {
+          "cfg_sound_hex": "104002070322560040ff0864",
+          "dosbox_hdma": null,
+          "dos_exit": 0,
+          "timed_out": false,
+          "dosbox_exit": 0,
+          "console": "",
+          "invalid_memory": 0,
+          "vga_handoff_sha256": "43653461afc7a971b5dfb5fff645913a74a9718f41c4886ab916c5b0206e3ffa",
+          "audio_active_frames": 89723,
+          "audio_span_frames": 98770,
+          "audio_rate": 48000,
+          "synthetic_gf1_pitch_hz": null,
+          "synthetic_gf1_note_rms": null,
+          "wav_error": null
+        },
+        "rebuilt": {
+          "cfg_sound_hex": "104002070322560040ff0864",
+          "dosbox_hdma": null,
+          "dos_exit": 0,
+          "timed_out": false,
+          "dosbox_exit": 0,
+          "console": "",
+          "invalid_memory": 0,
+          "vga_handoff_sha256": "43653461afc7a971b5dfb5fff645913a74a9718f41c4886ab916c5b0206e3ffa",
+          "audio_active_frames": 90675,
+          "audio_span_frames": 99065,
+          "audio_rate": 48000,
+          "synthetic_gf1_pitch_hz": null,
+          "synthetic_gf1_note_rms": null,
+          "wav_error": null
+        }
+      },
+      "reference_repeatability": [
+        {
+          "original_run": "reference-2",
+          "video_rate_hz": 70.086304,
+          "reference_distinct_frame_events": 121,
+          "rebuilt_distinct_frame_events": 121,
+          "matching_frame_events_in_order": 121,
+          "exact_distinct_frame_sequence": true,
+          "maximum_matching_event_skew_frames": 0,
+          "final_frame_matches": true,
+          "audio": {
+            "signal_present_in_both": true,
+            "sample_rate": 48000,
+            "reference_timing": {
+              "onset_from_first_video_ms": 38.06776050472477,
+              "end_from_last_video_ms": 249.21093176778174,
+              "span_ms": 1951.875
+            },
+            "rebuilt_timing": {
+              "onset_from_first_video_ms": 37.73442717139142,
+              "end_from_last_video_ms": 249.54426510111506,
+              "span_ms": 1952.5416666666667
+            },
+            "timing_delta_ms": {
+              "onset_from_first_video_ms": -0.3333333333333499,
+              "end_from_last_video_ms": 0.3333333333333144,
+              "span_ms": 0.6666666666667425
+            },
+            "exact_pcm_after_audio_onset": false,
+            "waveform_windows": [
+              {
+                "offset_ms": 200,
+                "correlation": 1,
+                "lag_ms": 0.0
+              },
+              {
+                "offset_ms": 600,
+                "correlation": 1,
+                "lag_ms": 0.3333333333333333
+              },
+              {
+                "offset_ms": 1000,
+                "correlation": 1,
+                "lag_ms": 0.3333333333333333
+              },
+              {
+                "offset_ms": 1400,
+                "correlation": 1,
+                "lag_ms": 0.3333333333333333
+              }
+            ]
+          }
+        }
+      ],
+      "rebuilt_comparisons": [
+        {
+          "original_run": "reference-1",
+          "video_rate_hz": 70.086304,
+          "reference_distinct_frame_events": 121,
+          "rebuilt_distinct_frame_events": 121,
+          "matching_frame_events_in_order": 121,
+          "exact_distinct_frame_sequence": true,
+          "maximum_matching_event_skew_frames": 0,
+          "final_frame_matches": true,
+          "audio": {
+            "signal_present_in_both": true,
+            "sample_rate": 48000,
+            "reference_timing": {
+              "onset_from_first_video_ms": 38.06776050472477,
+              "end_from_last_video_ms": 249.21093176778174,
+              "span_ms": 1951.875
+            },
+            "rebuilt_timing": {
+              "onset_from_first_video_ms": 31.517962577491122,
+              "end_from_last_video_ms": 269.82780050721453,
+              "span_ms": 1979.0416666666667
+            },
+            "timing_delta_ms": {
+              "onset_from_first_video_ms": -6.549797927233644,
+              "end_from_last_video_ms": 20.61686873943279,
+              "span_ms": 27.166666666666742
+            },
+            "exact_pcm_after_audio_onset": false,
+            "waveform_windows": [
+              {
+                "offset_ms": 200,
+                "correlation": 1,
+                "lag_ms": -0.6458333333333334
+              },
+              {
+                "offset_ms": 600,
+                "correlation": 0.628038036124784,
+                "lag_ms": 0.9166666666666666
+              },
+              {
+                "offset_ms": 1000,
+                "correlation": 0.9921093190444061,
+                "lag_ms": 25.958333333333332
+              },
+              {
+                "offset_ms": 1400,
+                "correlation": 0.9936070259088484,
+                "lag_ms": 25.958333333333332
+              }
+            ]
+          },
+          "differences": [
+            "end_from_last_video_ms",
+            "span_ms",
+            "audio_waveform_600ms",
+            "audio_waveform_1000ms",
+            "audio_waveform_1400ms"
+          ]
+        },
+        {
+          "original_run": "reference-2",
+          "video_rate_hz": 70.086304,
+          "reference_distinct_frame_events": 121,
+          "rebuilt_distinct_frame_events": 121,
+          "matching_frame_events_in_order": 121,
+          "exact_distinct_frame_sequence": true,
+          "maximum_matching_event_skew_frames": 0,
+          "final_frame_matches": true,
+          "audio": {
+            "signal_present_in_both": true,
+            "sample_rate": 48000,
+            "reference_timing": {
+              "onset_from_first_video_ms": 37.73442717139142,
+              "end_from_last_video_ms": 249.54426510111506,
+              "span_ms": 1952.5416666666667
+            },
+            "rebuilt_timing": {
+              "onset_from_first_video_ms": 31.517962577491122,
+              "end_from_last_video_ms": 269.82780050721453,
+              "span_ms": 1979.0416666666667
+            },
+            "timing_delta_ms": {
+              "onset_from_first_video_ms": -6.2164645939002945,
+              "end_from_last_video_ms": 20.283535406099475,
+              "span_ms": 26.5
+            },
+            "exact_pcm_after_audio_onset": false,
+            "waveform_windows": [
+              {
+                "offset_ms": 200,
+                "correlation": 1,
+                "lag_ms": -0.6458333333333334
+              },
+              {
+                "offset_ms": 600,
+                "correlation": 0.6274205710448193,
+                "lag_ms": 0.5833333333333334
+              },
+              {
+                "offset_ms": 1000,
+                "correlation": 0.9918883521043782,
+                "lag_ms": 25.625
+              },
+              {
+                "offset_ms": 1400,
+                "correlation": 0.9936193965403717,
+                "lag_ms": 25.625
+              }
+            ]
+          },
+          "differences": [
+            "end_from_last_video_ms",
+            "span_ms",
+            "audio_waveform_600ms",
+            "audio_waveform_1000ms",
+            "audio_waveform_1400ms"
+          ]
+        }
+      ]
+    },
+    "ultrasound-only": {
+      "runs": {
+        "reference-1": {
+          "cfg_sound_hex": "104002070322560040ff0864",
+          "dosbox_hdma": null,
+          "dos_exit": 0,
+          "timed_out": false,
+          "dosbox_exit": 0,
+          "console": "",
+          "invalid_memory": 0,
+          "vga_handoff_sha256": "43653461afc7a971b5dfb5fff645913a74a9718f41c4886ab916c5b0206e3ffa",
+          "audio_active_frames": 67460,
+          "audio_span_frames": 75775,
+          "audio_rate": 48000,
+          "synthetic_gf1_pitch_hz": null,
+          "synthetic_gf1_note_rms": null,
+          "wav_error": "Sound output unavailable for C:\\wrf\\MUSIC\\TRACK15.WAV"
+        },
+        "reference-2": {
+          "cfg_sound_hex": "104002070322560040ff0864",
+          "dosbox_hdma": null,
+          "dos_exit": 0,
+          "timed_out": false,
+          "dosbox_exit": 0,
+          "console": "",
+          "invalid_memory": 0,
+          "vga_handoff_sha256": "43653461afc7a971b5dfb5fff645913a74a9718f41c4886ab916c5b0206e3ffa",
+          "audio_active_frames": 67460,
+          "audio_span_frames": 76287,
+          "audio_rate": 48000,
+          "synthetic_gf1_pitch_hz": null,
+          "synthetic_gf1_note_rms": null,
+          "wav_error": "Sound output unavailable for C:\\wrf\\MUSIC\\TRACK15.WAV"
+        },
+        "rebuilt": {
+          "cfg_sound_hex": "104002070322560040ff0864",
+          "dosbox_hdma": null,
+          "dos_exit": 0,
+          "timed_out": false,
+          "dosbox_exit": 0,
+          "console": "",
+          "invalid_memory": 0,
+          "vga_handoff_sha256": "43653461afc7a971b5dfb5fff645913a74a9718f41c4886ab916c5b0206e3ffa",
+          "audio_active_frames": 67443,
+          "audio_span_frames": 75278,
+          "audio_rate": 48000,
+          "synthetic_gf1_pitch_hz": null,
+          "synthetic_gf1_note_rms": null,
+          "wav_error": "Sound output unavailable for C:\\wrf\\MUSIC\\TRACK15.WAV"
+        }
+      },
+      "reference_repeatability": [
+        {
+          "original_run": "reference-2",
+          "video_rate_hz": 70.086304,
+          "reference_distinct_frame_events": 121,
+          "rebuilt_distinct_frame_events": 121,
+          "matching_frame_events_in_order": 121,
+          "exact_distinct_frame_sequence": true,
+          "maximum_matching_event_skew_frames": 0,
+          "final_frame_matches": true,
+          "audio": {
+            "signal_present_in_both": true,
+            "sample_rate": 48000,
+            "reference_timing": {
+              "onset_from_first_video_ms": 487.74340846013683,
+              "end_from_last_video_ms": 251.5115797231937,
+              "span_ms": 1504.5
+            },
+            "rebuilt_timing": {
+              "onset_from_first_video_ms": 485.74340846013695,
+              "end_from_last_video_ms": 249.51157972319348,
+              "span_ms": 1504.5
+            },
+            "timing_delta_ms": {
+              "onset_from_first_video_ms": -1.9999999999998863,
+              "end_from_last_video_ms": -2.0000000000002274,
+              "span_ms": 0.0
+            },
+            "exact_pcm_after_audio_onset": true,
+            "waveform_windows": [
+              {
+                "offset_ms": 200,
+                "correlation": 1,
+                "lag_ms": 0.0
+              },
+              {
+                "offset_ms": 600,
+                "correlation": 1,
+                "lag_ms": 0.0
+              },
+              {
+                "offset_ms": 1000,
+                "correlation": 1,
+                "lag_ms": 0.0
+              },
+              {
+                "offset_ms": 1400,
+                "correlation": 1,
+                "lag_ms": 0.0
+              }
+            ]
+          }
+        }
+      ],
+      "rebuilt_comparisons": [
+        {
+          "original_run": "reference-1",
+          "video_rate_hz": 70.086304,
+          "reference_distinct_frame_events": 121,
+          "rebuilt_distinct_frame_events": 121,
+          "matching_frame_events_in_order": 121,
+          "exact_distinct_frame_sequence": true,
+          "maximum_matching_event_skew_frames": 0,
+          "final_frame_matches": true,
+          "audio": {
+            "signal_present_in_both": true,
+            "sample_rate": 48000,
+            "reference_timing": {
+              "onset_from_first_video_ms": 487.74340846013683,
+              "end_from_last_video_ms": 251.5115797231937,
+              "span_ms": 1504.5
+            },
+            "rebuilt_timing": {
+              "onset_from_first_video_ms": 522.7117334460477,
+              "end_from_last_video_ms": 286.79240470910463,
+              "span_ms": 1504.8125
+            },
+            "timing_delta_ms": {
+              "onset_from_first_video_ms": 34.96832498591084,
+              "end_from_last_video_ms": 35.280824985910925,
+              "span_ms": 0.3125
+            },
+            "exact_pcm_after_audio_onset": false,
+            "waveform_windows": [
+              {
+                "offset_ms": 200,
+                "correlation": 0.9999583338225829,
+                "lag_ms": 0.0
+              },
+              {
+                "offset_ms": 600,
+                "correlation": 0.999958222400329,
+                "lag_ms": 0.7708333333333334
+              },
+              {
+                "offset_ms": 1000,
+                "correlation": 0.9999985504514752,
+                "lag_ms": 0.7916666666666666
+              },
+              {
+                "offset_ms": 1400,
+                "correlation": 0.9984741942146041,
+                "lag_ms": 0.7708333333333334
+              }
+            ]
+          },
+          "differences": [
+            "onset_from_first_video_ms",
+            "end_from_last_video_ms",
+            "audio_waveform_200ms",
+            "audio_waveform_600ms",
+            "audio_waveform_1000ms",
+            "audio_waveform_1400ms"
+          ]
+        },
+        {
+          "original_run": "reference-2",
+          "video_rate_hz": 70.086304,
+          "reference_distinct_frame_events": 121,
+          "rebuilt_distinct_frame_events": 121,
+          "matching_frame_events_in_order": 121,
+          "exact_distinct_frame_sequence": true,
+          "maximum_matching_event_skew_frames": 0,
+          "final_frame_matches": true,
+          "audio": {
+            "signal_present_in_both": true,
+            "sample_rate": 48000,
+            "reference_timing": {
+              "onset_from_first_video_ms": 485.74340846013695,
+              "end_from_last_video_ms": 249.51157972319348,
+              "span_ms": 1504.5
+            },
+            "rebuilt_timing": {
+              "onset_from_first_video_ms": 522.7117334460477,
+              "end_from_last_video_ms": 286.79240470910463,
+              "span_ms": 1504.8125
+            },
+            "timing_delta_ms": {
+              "onset_from_first_video_ms": 36.968324985910726,
+              "end_from_last_video_ms": 37.28082498591115,
+              "span_ms": 0.3125
+            },
+            "exact_pcm_after_audio_onset": false,
+            "waveform_windows": [
+              {
+                "offset_ms": 200,
+                "correlation": 0.9999583338225829,
+                "lag_ms": 0.0
+              },
+              {
+                "offset_ms": 600,
+                "correlation": 0.999958222400329,
+                "lag_ms": 0.7708333333333334
+              },
+              {
+                "offset_ms": 1000,
+                "correlation": 0.9999985504514752,
+                "lag_ms": 0.7916666666666666
+              },
+              {
+                "offset_ms": 1400,
+                "correlation": 0.9984741942146041,
+                "lag_ms": 0.7708333333333334
+              }
+            ]
+          },
+          "differences": [
+            "onset_from_first_video_ms",
+            "end_from_last_video_ms",
+            "audio_waveform_200ms",
+            "audio_waveform_600ms",
+            "audio_waveform_1000ms",
+            "audio_waveform_1400ms"
+          ]
+        }
+      ]
+    },
+    "sb2": {
+      "runs": {
+        "reference-1": {
+          "cfg_sound_hex": "202002070122560040ff0864",
+          "dosbox_hdma": null,
+          "dos_exit": 0,
+          "timed_out": false,
+          "dosbox_exit": 0,
+          "console": "",
+          "invalid_memory": 0,
+          "vga_handoff_sha256": "43653461afc7a971b5dfb5fff645913a74a9718f41c4886ab916c5b0206e3ffa",
+          "audio_active_frames": 89582,
+          "audio_span_frames": 101456,
+          "audio_rate": 48000,
+          "synthetic_gf1_pitch_hz": null,
+          "synthetic_gf1_note_rms": null,
+          "wav_error": null
+        },
+        "reference-2": {
+          "cfg_sound_hex": "202002070122560040ff0864",
+          "dosbox_hdma": null,
+          "dos_exit": 0,
+          "timed_out": false,
+          "dosbox_exit": 0,
+          "console": "",
+          "invalid_memory": 0,
+          "vga_handoff_sha256": "43653461afc7a971b5dfb5fff645913a74a9718f41c4886ab916c5b0206e3ffa",
+          "audio_active_frames": 89073,
+          "audio_span_frames": 100983,
+          "audio_rate": 48000,
+          "synthetic_gf1_pitch_hz": null,
+          "synthetic_gf1_note_rms": null,
+          "wav_error": null
+        },
+        "rebuilt": {
+          "cfg_sound_hex": "202002070122560040ff0864",
+          "dosbox_hdma": null,
+          "dos_exit": 0,
+          "timed_out": false,
+          "dosbox_exit": 0,
+          "console": "",
+          "invalid_memory": 0,
+          "vga_handoff_sha256": "43653461afc7a971b5dfb5fff645913a74a9718f41c4886ab916c5b0206e3ffa",
+          "audio_active_frames": 88937,
+          "audio_span_frames": 100983,
+          "audio_rate": 48000,
+          "synthetic_gf1_pitch_hz": null,
+          "synthetic_gf1_note_rms": null,
+          "wav_error": null
+        }
+      },
+      "reference_repeatability": [
+        {
+          "original_run": "reference-2",
+          "video_rate_hz": 70.086304,
+          "reference_distinct_frame_events": 121,
+          "rebuilt_distinct_frame_events": 121,
+          "matching_frame_events_in_order": 121,
+          "exact_distinct_frame_sequence": true,
+          "maximum_matching_event_skew_frames": 0,
+          "final_frame_matches": true,
+          "audio": {
+            "signal_present_in_both": true,
+            "sample_rate": 48000,
+            "reference_timing": {
+              "onset_from_first_video_ms": 63.15566465025746,
+              "end_from_last_video_ms": 436.06966924664727,
+              "span_ms": 2113.6458333333335
+            },
+            "rebuilt_timing": {
+              "onset_from_first_video_ms": 66.67649798359082,
+              "end_from_last_video_ms": 429.7363359133142,
+              "span_ms": 2103.7916666666665
+            },
+            "timing_delta_ms": {
+              "onset_from_first_video_ms": 3.520833333333364,
+              "end_from_last_video_ms": -6.333333333333087,
+              "span_ms": -9.85416666666697
+            },
+            "exact_pcm_after_audio_onset": false,
+            "waveform_windows": [
+              {
+                "offset_ms": 200,
+                "correlation": 0.9989345801357062,
+                "lag_ms": -7.25
+              },
+              {
+                "offset_ms": 600,
+                "correlation": 0.7478180635177265,
+                "lag_ms": 48.020833333333336
+              },
+              {
+                "offset_ms": 1000,
+                "correlation": 0.9989962745186552,
+                "lag_ms": -8.645833333333334
+              },
+              {
+                "offset_ms": 1400,
+                "correlation": 0.9990012366446747,
+                "lag_ms": -8.645833333333334
+              }
+            ]
+          }
+        }
+      ],
+      "rebuilt_comparisons": [
+        {
+          "original_run": "reference-1",
+          "video_rate_hz": 70.086304,
+          "reference_distinct_frame_events": 121,
+          "rebuilt_distinct_frame_events": 121,
+          "matching_frame_events_in_order": 121,
+          "exact_distinct_frame_sequence": true,
+          "maximum_matching_event_skew_frames": 0,
+          "final_frame_matches": true,
+          "audio": {
+            "signal_present_in_both": true,
+            "sample_rate": 48000,
+            "reference_timing": {
+              "onset_from_first_video_ms": 63.15566465025746,
+              "end_from_last_video_ms": 436.06966924664727,
+              "span_ms": 2113.6458333333335
+            },
+            "rebuilt_timing": {
+              "onset_from_first_video_ms": 68.7208750704465,
+              "end_from_last_video_ms": 431.80154633350344,
+              "span_ms": 2103.8125
+            },
+            "timing_delta_ms": {
+              "onset_from_first_video_ms": 5.5652104201890396,
+              "end_from_last_video_ms": -4.268122913143827,
+              "span_ms": -9.833333333333485
+            },
+            "exact_pcm_after_audio_onset": false,
+            "waveform_windows": [
+              {
+                "offset_ms": 200,
+                "correlation": 0.9989345801357062,
+                "lag_ms": -8.229166666666666
+              },
+              {
+                "offset_ms": 600,
+                "correlation": 0.9182745443702015,
+                "lag_ms": -9.166666666666666
+              },
+              {
+                "offset_ms": 1000,
+                "correlation": 0.9707884071545668,
+                "lag_ms": -22.854166666666668
+              },
+              {
+                "offset_ms": 1400,
+                "correlation": 0.9999999092781005,
+                "lag_ms": -8.583333333333334
+              }
+            ]
+          },
+          "differences": [
+            "audio_waveform_1000ms"
+          ]
+        },
+        {
+          "original_run": "reference-2",
+          "video_rate_hz": 70.086304,
+          "reference_distinct_frame_events": 121,
+          "rebuilt_distinct_frame_events": 121,
+          "matching_frame_events_in_order": 121,
+          "exact_distinct_frame_sequence": true,
+          "maximum_matching_event_skew_frames": 0,
+          "final_frame_matches": true,
+          "audio": {
+            "signal_present_in_both": true,
+            "sample_rate": 48000,
+            "reference_timing": {
+              "onset_from_first_video_ms": 66.67649798359082,
+              "end_from_last_video_ms": 429.7363359133142,
+              "span_ms": 2103.7916666666665
+            },
+            "rebuilt_timing": {
+              "onset_from_first_video_ms": 68.7208750704465,
+              "end_from_last_video_ms": 431.80154633350344,
+              "span_ms": 2103.8125
+            },
+            "timing_delta_ms": {
+              "onset_from_first_video_ms": 2.0443770868556754,
+              "end_from_last_video_ms": 2.06521042018926,
+              "span_ms": 0.020833333333484916
+            },
+            "exact_pcm_after_audio_onset": false,
+            "waveform_windows": [
+              {
+                "offset_ms": 200,
+                "correlation": 0.9999999999999999,
+                "lag_ms": -0.9791666666666666
+              },
+              {
+                "offset_ms": 600,
+                "correlation": 0.7828796180518094,
+                "lag_ms": 49.791666666666664
+              },
+              {
+                "offset_ms": 1000,
+                "correlation": 0.9644945827505103,
+                "lag_ms": -14.208333333333334
+              },
+              {
+                "offset_ms": 1400,
+                "correlation": 0.9986799503782762,
+                "lag_ms": 0.0625
+              }
+            ]
+          },
+          "differences": [
+            "audio_waveform_1000ms",
+            "audio_waveform_1400ms"
+          ]
+        }
+      ]
+    },
+    "sbpro": {
+      "runs": {
+        "reference-1": {
+          "cfg_sound_hex": "212002070122560040ff0864",
+          "dosbox_hdma": null,
+          "dos_exit": 0,
+          "timed_out": false,
+          "dosbox_exit": 0,
+          "console": "",
+          "invalid_memory": 0,
+          "vga_handoff_sha256": "43653461afc7a971b5dfb5fff645913a74a9718f41c4886ab916c5b0206e3ffa",
+          "audio_active_frames": 89524,
+          "audio_span_frames": 101398,
+          "audio_rate": 48000,
+          "synthetic_gf1_pitch_hz": null,
+          "synthetic_gf1_note_rms": null,
+          "wav_error": null
+        },
+        "reference-2": {
+          "cfg_sound_hex": "212002070122560040ff0864",
+          "dosbox_hdma": null,
+          "dos_exit": 0,
+          "timed_out": false,
+          "dosbox_exit": 0,
+          "console": "",
+          "invalid_memory": 0,
+          "vga_handoff_sha256": "43653461afc7a971b5dfb5fff645913a74a9718f41c4886ab916c5b0206e3ffa",
+          "audio_active_frames": 89718,
+          "audio_span_frames": 101746,
+          "audio_rate": 48000,
+          "synthetic_gf1_pitch_hz": null,
+          "synthetic_gf1_note_rms": null,
+          "wav_error": null
+        },
+        "rebuilt": {
+          "cfg_sound_hex": "212002070122560040ff0864",
+          "dosbox_hdma": null,
+          "dos_exit": 0,
+          "timed_out": false,
+          "dosbox_exit": 0,
+          "console": "",
+          "invalid_memory": 0,
+          "vga_handoff_sha256": "43653461afc7a971b5dfb5fff645913a74a9718f41c4886ab916c5b0206e3ffa",
+          "audio_active_frames": 90476,
+          "audio_span_frames": 102986,
+          "audio_rate": 48000,
+          "synthetic_gf1_pitch_hz": null,
+          "synthetic_gf1_note_rms": null,
+          "wav_error": null
+        }
+      },
+      "reference_repeatability": [
+        {
+          "original_run": "reference-2",
+          "video_rate_hz": 70.086304,
+          "reference_distinct_frame_events": 121,
+          "rebuilt_distinct_frame_events": 121,
+          "matching_frame_events_in_order": 121,
+          "exact_distinct_frame_sequence": true,
+          "maximum_matching_event_skew_frames": 0,
+          "final_frame_matches": true,
+          "audio": {
+            "signal_present_in_both": true,
+            "sample_rate": 48000,
+            "reference_timing": {
+              "onset_from_first_video_ms": 60.36399798359082,
+              "end_from_last_video_ms": 432.06966924664727,
+              "span_ms": 2112.4375
+            },
+            "rebuilt_timing": {
+              "onset_from_first_video_ms": 63.15566465025746,
+              "end_from_last_video_ms": 442.1113359133142,
+              "span_ms": 2119.6875
+            },
+            "timing_delta_ms": {
+              "onset_from_first_video_ms": 2.791666666666636,
+              "end_from_last_video_ms": 10.041666666666913,
+              "span_ms": 7.25
+            },
+            "exact_pcm_after_audio_onset": false,
+            "waveform_windows": [
+              {
+                "offset_ms": 200,
+                "correlation": 1,
+                "lag_ms": 2.2083333333333335
+              },
+              {
+                "offset_ms": 600,
+                "correlation": 0.8795953089059052,
+                "lag_ms": 2.2083333333333335
+              },
+              {
+                "offset_ms": 1000,
+                "correlation": 0.9705679815938764,
+                "lag_ms": -6.4375
+              },
+              {
+                "offset_ms": 1400,
+                "correlation": 0.9999997203336618,
+                "lag_ms": 7.833333333333333
+              }
+            ]
+          }
+        }
+      ],
+      "rebuilt_comparisons": [
+        {
+          "original_run": "reference-1",
+          "video_rate_hz": 70.086304,
+          "reference_distinct_frame_events": 121,
+          "rebuilt_distinct_frame_events": 121,
+          "matching_frame_events_in_order": 121,
+          "exact_distinct_frame_sequence": true,
+          "maximum_matching_event_skew_frames": 0,
+          "final_frame_matches": true,
+          "audio": {
+            "signal_present_in_both": true,
+            "sample_rate": 48000,
+            "reference_timing": {
+              "onset_from_first_video_ms": 60.36399798359082,
+              "end_from_last_video_ms": 432.06966924664727,
+              "span_ms": 2112.4375
+            },
+            "rebuilt_timing": {
+              "onset_from_first_video_ms": 61.679208403779825,
+              "end_from_last_video_ms": 445.1557130001702,
+              "span_ms": 2124.2083333333335
+            },
+            "timing_delta_ms": {
+              "onset_from_first_video_ms": 1.315210420189004,
+              "end_from_last_video_ms": 13.086043753522915,
+              "span_ms": 11.770833333333485
+            },
+            "exact_pcm_after_audio_onset": false,
+            "waveform_windows": [
+              {
+                "offset_ms": 200,
+                "correlation": 0.9992872820384816,
+                "lag_ms": -3.5416666666666665
+              },
+              {
+                "offset_ms": 600,
+                "correlation": 0.879018990349199,
+                "lag_ms": -3.5416666666666665
+              },
+              {
+                "offset_ms": 1000,
+                "correlation": 0.9710543440912345,
+                "lag_ms": 13.75
+              },
+              {
+                "offset_ms": 1400,
+                "correlation": 0.9815046447185849,
+                "lag_ms": 13.75
+              }
+            ]
+          },
+          "differences": [
+            "audio_waveform_200ms",
+            "audio_waveform_600ms",
+            "audio_waveform_1400ms"
+          ]
+        },
+        {
+          "original_run": "reference-2",
+          "video_rate_hz": 70.086304,
+          "reference_distinct_frame_events": 121,
+          "rebuilt_distinct_frame_events": 121,
+          "matching_frame_events_in_order": 121,
+          "exact_distinct_frame_sequence": true,
+          "maximum_matching_event_skew_frames": 0,
+          "final_frame_matches": true,
+          "audio": {
+            "signal_present_in_both": true,
+            "sample_rate": 48000,
+            "reference_timing": {
+              "onset_from_first_video_ms": 63.15566465025746,
+              "end_from_last_video_ms": 442.1113359133142,
+              "span_ms": 2119.6875
+            },
+            "rebuilt_timing": {
+              "onset_from_first_video_ms": 61.679208403779825,
+              "end_from_last_video_ms": 445.1557130001702,
+              "span_ms": 2124.2083333333335
+            },
+            "timing_delta_ms": {
+              "onset_from_first_video_ms": -1.4764562464776319,
+              "end_from_last_video_ms": 3.0443770868560023,
+              "span_ms": 4.520833333333485
+            },
+            "exact_pcm_after_audio_onset": false,
+            "waveform_windows": [
+              {
+                "offset_ms": 200,
+                "correlation": 0.9990480262486419,
+                "lag_ms": -5.75
+              },
+              {
+                "offset_ms": 600,
+                "correlation": 0.9983540340933131,
+                "lag_ms": -5.75
+              },
+              {
+                "offset_ms": 1000,
+                "correlation": 0.9436982872328046,
+                "lag_ms": 20.166666666666668
+              },
+              {
+                "offset_ms": 1400,
+                "correlation": 0.9825192042505039,
+                "lag_ms": 5.916666666666667
+              }
+            ]
+          },
+          "differences": [
+            "audio_waveform_200ms",
+            "audio_waveform_1000ms",
+            "audio_waveform_1400ms"
+          ]
+        }
+      ]
+    },
+    "sb16": {
+      "runs": {
+        "reference-1": {
+          "cfg_sound_hex": "222002070522560040ff0864",
+          "dosbox_hdma": 5,
+          "dos_exit": 0,
+          "timed_out": false,
+          "dosbox_exit": 0,
+          "console": "",
+          "invalid_memory": 0,
+          "vga_handoff_sha256": "43653461afc7a971b5dfb5fff645913a74a9718f41c4886ab916c5b0206e3ffa",
+          "audio_active_frames": 90475,
+          "audio_span_frames": 101399,
+          "audio_rate": 48000,
+          "synthetic_gf1_pitch_hz": null,
+          "synthetic_gf1_note_rms": null,
+          "wav_error": null
+        },
+        "reference-2": {
+          "cfg_sound_hex": "222002070522560040ff0864",
+          "dosbox_hdma": 5,
+          "dos_exit": 0,
+          "timed_out": false,
+          "dosbox_exit": 0,
+          "console": "",
+          "invalid_memory": 0,
+          "vga_handoff_sha256": "43653461afc7a971b5dfb5fff645913a74a9718f41c4886ab916c5b0206e3ffa",
+          "audio_active_frames": 90649,
+          "audio_span_frames": 101158,
+          "audio_rate": 48000,
+          "synthetic_gf1_pitch_hz": null,
+          "synthetic_gf1_note_rms": null,
+          "wav_error": null
+        },
+        "rebuilt": {
+          "cfg_sound_hex": "222002070522560040ff0864",
+          "dosbox_hdma": 5,
+          "dos_exit": 0,
+          "timed_out": false,
+          "dosbox_exit": 0,
+          "console": "",
+          "invalid_memory": 0,
+          "vga_handoff_sha256": "43653461afc7a971b5dfb5fff645913a74a9718f41c4886ab916c5b0206e3ffa",
+          "audio_active_frames": 90603,
+          "audio_span_frames": 101173,
+          "audio_rate": 48000,
+          "synthetic_gf1_pitch_hz": null,
+          "synthetic_gf1_note_rms": null,
+          "wav_error": null
+        }
+      },
+      "reference_repeatability": [
+        {
+          "original_run": "reference-2",
+          "video_rate_hz": 70.086304,
+          "reference_distinct_frame_events": 121,
+          "rebuilt_distinct_frame_events": 121,
+          "matching_frame_events_in_order": 121,
+          "exact_distinct_frame_sequence": true,
+          "maximum_matching_event_skew_frames": 0,
+          "final_frame_matches": true,
+          "audio": {
+            "signal_present_in_both": true,
+            "sample_rate": 48000,
+            "reference_timing": {
+              "onset_from_first_video_ms": 62.988997983590814,
+              "end_from_last_video_ms": 434.73633591331406,
+              "span_ms": 2112.4791666666665
+            },
+            "rebuilt_timing": {
+              "onset_from_first_video_ms": 60.98899798359081,
+              "end_from_last_video_ms": 427.6946692466472,
+              "span_ms": 2107.4375
+            },
+            "timing_delta_ms": {
+              "onset_from_first_video_ms": -2.000000000000007,
+              "end_from_last_video_ms": -7.041666666666856,
+              "span_ms": -5.041666666666515
+            },
+            "exact_pcm_after_audio_onset": false,
+            "waveform_windows": [
+              {
+                "offset_ms": 200,
+                "correlation": 0.9991428159155107,
+                "lag_ms": 7.291666666666667
+              },
+              {
+                "offset_ms": 600,
+                "correlation": 0.9974060968106632,
+                "lag_ms": 7.291666666666667
+              },
+              {
+                "offset_ms": 1000,
+                "correlation": 0.9721449235089021,
+                "lag_ms": -4.0
+              },
+              {
+                "offset_ms": 1400,
+                "correlation": 0.9947289051197356,
+                "lag_ms": -4.0
+              }
+            ]
+          }
+        }
+      ],
+      "rebuilt_comparisons": [
+        {
+          "original_run": "reference-1",
+          "video_rate_hz": 70.086304,
+          "reference_distinct_frame_events": 121,
+          "rebuilt_distinct_frame_events": 121,
+          "matching_frame_events_in_order": 121,
+          "exact_distinct_frame_sequence": true,
+          "maximum_matching_event_skew_frames": 0,
+          "final_frame_matches": true,
+          "audio": {
+            "signal_present_in_both": true,
+            "sample_rate": 48000,
+            "reference_timing": {
+              "onset_from_first_video_ms": 62.988997983590814,
+              "end_from_last_video_ms": 434.73633591331406,
+              "span_ms": 2112.4791666666665
+            },
+            "rebuilt_timing": {
+              "onset_from_first_video_ms": 65.40837507044644,
+              "end_from_last_video_ms": 432.4265463335033,
+              "span_ms": 2107.75
+            },
+            "timing_delta_ms": {
+              "onset_from_first_video_ms": 2.4193770868556257,
+              "end_from_last_video_ms": -2.30978957981074,
+              "span_ms": -4.729166666666515
+            },
+            "exact_pcm_after_audio_onset": false,
+            "waveform_windows": [
+              {
+                "offset_ms": 200,
+                "correlation": 0.9992220205695346,
+                "lag_ms": 7.979166666666667
+              },
+              {
+                "offset_ms": 600,
+                "correlation": 0.9981390588592087,
+                "lag_ms": 7.979166666666667
+              },
+              {
+                "offset_ms": 1000,
+                "correlation": 0.9556430948449033,
+                "lag_ms": -16.916666666666668
+              },
+              {
+                "offset_ms": 1400,
+                "correlation": 0.9935985949112485,
+                "lag_ms": -2.6458333333333335
+              }
+            ]
+          },
+          "differences": [
+            "audio_waveform_1000ms",
+            "audio_waveform_1400ms"
+          ]
+        },
+        {
+          "original_run": "reference-2",
+          "video_rate_hz": 70.086304,
+          "reference_distinct_frame_events": 121,
+          "rebuilt_distinct_frame_events": 121,
+          "matching_frame_events_in_order": 121,
+          "exact_distinct_frame_sequence": true,
+          "maximum_matching_event_skew_frames": 0,
+          "final_frame_matches": true,
+          "audio": {
+            "signal_present_in_both": true,
+            "sample_rate": 48000,
+            "reference_timing": {
+              "onset_from_first_video_ms": 60.98899798359081,
+              "end_from_last_video_ms": 427.6946692466472,
+              "span_ms": 2107.4375
+            },
+            "rebuilt_timing": {
+              "onset_from_first_video_ms": 65.40837507044644,
+              "end_from_last_video_ms": 432.4265463335033,
+              "span_ms": 2107.75
+            },
+            "timing_delta_ms": {
+              "onset_from_first_video_ms": 4.419377086855633,
+              "end_from_last_video_ms": 4.731877086856116,
+              "span_ms": 0.3125
+            },
+            "exact_pcm_after_audio_onset": false,
+            "waveform_windows": [
+              {
+                "offset_ms": 200,
+                "correlation": 0.9984433577920272,
+                "lag_ms": 0.6875
+              },
+              {
+                "offset_ms": 600,
+                "correlation": 0.9917414081089028,
+                "lag_ms": 0.6875
+              },
+              {
+                "offset_ms": 1000,
+                "correlation": 0.9648027205440135,
+                "lag_ms": -12.9375
+              },
+              {
+                "offset_ms": 1400,
+                "correlation": 0.9996953687733462,
+                "lag_ms": 1.3541666666666667
+              }
+            ]
+          },
+          "differences": [
+            "audio_waveform_200ms",
+            "audio_waveform_600ms",
+            "audio_waveform_1000ms"
+          ]
+        }
+      ]
+    },
+    "sb16-hdma1": {
+      "runs": {
+        "reference-1": {
+          "cfg_sound_hex": "222002070122560040ff0864",
+          "dosbox_hdma": 1,
+          "dos_exit": 0,
+          "timed_out": false,
+          "dosbox_exit": 0,
+          "console": "",
+          "invalid_memory": 0,
+          "vga_handoff_sha256": "43653461afc7a971b5dfb5fff645913a74a9718f41c4886ab916c5b0206e3ffa",
+          "audio_active_frames": 0,
+          "audio_span_frames": 0,
+          "audio_rate": 48000,
+          "synthetic_gf1_pitch_hz": null,
+          "synthetic_gf1_note_rms": null,
+          "wav_error": null
+        },
+        "reference-2": {
+          "cfg_sound_hex": "222002070122560040ff0864",
+          "dosbox_hdma": 1,
+          "dos_exit": 0,
+          "timed_out": false,
+          "dosbox_exit": 0,
+          "console": "",
+          "invalid_memory": 0,
+          "vga_handoff_sha256": "43653461afc7a971b5dfb5fff645913a74a9718f41c4886ab916c5b0206e3ffa",
+          "audio_active_frames": 0,
+          "audio_span_frames": 0,
+          "audio_rate": 48000,
+          "synthetic_gf1_pitch_hz": null,
+          "synthetic_gf1_note_rms": null,
+          "wav_error": null
+        },
+        "rebuilt": {
+          "cfg_sound_hex": "222002070122560040ff0864",
+          "dosbox_hdma": 1,
+          "dos_exit": 0,
+          "timed_out": false,
+          "dosbox_exit": 0,
+          "console": "",
+          "invalid_memory": 0,
+          "vga_handoff_sha256": "43653461afc7a971b5dfb5fff645913a74a9718f41c4886ab916c5b0206e3ffa",
+          "audio_active_frames": 0,
+          "audio_span_frames": 0,
+          "audio_rate": 48000,
+          "synthetic_gf1_pitch_hz": null,
+          "synthetic_gf1_note_rms": null,
+          "wav_error": null
+        }
+      },
+      "reference_repeatability": [
+        {
+          "original_run": "reference-2",
+          "video_rate_hz": 70.086304,
+          "reference_distinct_frame_events": 121,
+          "rebuilt_distinct_frame_events": 121,
+          "matching_frame_events_in_order": 121,
+          "exact_distinct_frame_sequence": true,
+          "maximum_matching_event_skew_frames": 0,
+          "final_frame_matches": true,
+          "audio": {
+            "signal_present_in_both": false,
+            "both_silent": true
+          }
+        }
+      ],
+      "rebuilt_comparisons": [
+        {
+          "original_run": "reference-1",
+          "video_rate_hz": 70.086304,
+          "reference_distinct_frame_events": 121,
+          "rebuilt_distinct_frame_events": 121,
+          "matching_frame_events_in_order": 121,
+          "exact_distinct_frame_sequence": true,
+          "maximum_matching_event_skew_frames": 0,
+          "final_frame_matches": true,
+          "audio": {
+            "signal_present_in_both": false,
+            "both_silent": true
+          },
+          "differences": []
+        },
+        {
+          "original_run": "reference-2",
+          "video_rate_hz": 70.086304,
+          "reference_distinct_frame_events": 121,
+          "rebuilt_distinct_frame_events": 121,
+          "matching_frame_events_in_order": 121,
+          "exact_distinct_frame_sequence": true,
+          "maximum_matching_event_skew_frames": 0,
+          "final_frame_matches": true,
+          "audio": {
+            "signal_present_in_both": false,
+            "both_silent": true
+          },
+          "differences": []
+        }
+      ]
+    },
+    "sb16-dma1": {
+      "runs": {
+        "reference-1": {
+          "cfg_sound_hex": "222002070122560040ff0864",
+          "dosbox_hdma": 5,
+          "dos_exit": 0,
+          "timed_out": false,
+          "dosbox_exit": 0,
+          "console": "",
+          "invalid_memory": 0,
+          "vga_handoff_sha256": "43653461afc7a971b5dfb5fff645913a74a9718f41c4886ab916c5b0206e3ffa",
+          "audio_active_frames": 0,
+          "audio_span_frames": 0,
+          "audio_rate": 48000,
+          "synthetic_gf1_pitch_hz": null,
+          "synthetic_gf1_note_rms": null,
+          "wav_error": null
+        },
+        "reference-2": {
+          "cfg_sound_hex": "222002070122560040ff0864",
+          "dosbox_hdma": 5,
+          "dos_exit": 0,
+          "timed_out": false,
+          "dosbox_exit": 0,
+          "console": "",
+          "invalid_memory": 0,
+          "vga_handoff_sha256": "43653461afc7a971b5dfb5fff645913a74a9718f41c4886ab916c5b0206e3ffa",
+          "audio_active_frames": 0,
+          "audio_span_frames": 0,
+          "audio_rate": 48000,
+          "synthetic_gf1_pitch_hz": null,
+          "synthetic_gf1_note_rms": null,
+          "wav_error": null
+        },
+        "rebuilt": {
+          "cfg_sound_hex": "222002070122560040ff0864",
+          "dosbox_hdma": 5,
+          "dos_exit": 0,
+          "timed_out": false,
+          "dosbox_exit": 0,
+          "console": "",
+          "invalid_memory": 0,
+          "vga_handoff_sha256": "43653461afc7a971b5dfb5fff645913a74a9718f41c4886ab916c5b0206e3ffa",
+          "audio_active_frames": 0,
+          "audio_span_frames": 0,
+          "audio_rate": 48000,
+          "synthetic_gf1_pitch_hz": null,
+          "synthetic_gf1_note_rms": null,
+          "wav_error": null
+        }
+      },
+      "reference_repeatability": [
+        {
+          "original_run": "reference-2",
+          "video_rate_hz": 70.086304,
+          "reference_distinct_frame_events": 121,
+          "rebuilt_distinct_frame_events": 121,
+          "matching_frame_events_in_order": 121,
+          "exact_distinct_frame_sequence": true,
+          "maximum_matching_event_skew_frames": 0,
+          "final_frame_matches": true,
+          "audio": {
+            "signal_present_in_both": false,
+            "both_silent": true
+          }
+        }
+      ],
+      "rebuilt_comparisons": [
+        {
+          "original_run": "reference-1",
+          "video_rate_hz": 70.086304,
+          "reference_distinct_frame_events": 121,
+          "rebuilt_distinct_frame_events": 121,
+          "matching_frame_events_in_order": 121,
+          "exact_distinct_frame_sequence": true,
+          "maximum_matching_event_skew_frames": 0,
+          "final_frame_matches": true,
+          "audio": {
+            "signal_present_in_both": false,
+            "both_silent": true
+          },
+          "differences": []
+        },
+        {
+          "original_run": "reference-2",
+          "video_rate_hz": 70.086304,
+          "reference_distinct_frame_events": 121,
+          "rebuilt_distinct_frame_events": 121,
+          "matching_frame_events_in_order": 121,
+          "exact_distinct_frame_sequence": true,
+          "maximum_matching_event_skew_frames": 0,
+          "final_frame_matches": true,
+          "audio": {
+            "signal_present_in_both": false,
+            "both_silent": true
+          },
+          "differences": []
+        }
+      ]
+    },
+    "sb16-dma1-no-hdma": {
+      "runs": {
+        "reference-1": {
+          "cfg_sound_hex": "222002070122560040ff0864",
+          "dosbox_hdma": 0,
+          "dos_exit": 0,
+          "timed_out": false,
+          "dosbox_exit": 0,
+          "console": "",
+          "invalid_memory": 0,
+          "vga_handoff_sha256": "43653461afc7a971b5dfb5fff645913a74a9718f41c4886ab916c5b0206e3ffa",
+          "audio_active_frames": 0,
+          "audio_span_frames": 0,
+          "audio_rate": 48000,
+          "synthetic_gf1_pitch_hz": null,
+          "synthetic_gf1_note_rms": null,
+          "wav_error": null
+        },
+        "reference-2": {
+          "cfg_sound_hex": "222002070122560040ff0864",
+          "dosbox_hdma": 0,
+          "dos_exit": 0,
+          "timed_out": false,
+          "dosbox_exit": 0,
+          "console": "",
+          "invalid_memory": 0,
+          "vga_handoff_sha256": "43653461afc7a971b5dfb5fff645913a74a9718f41c4886ab916c5b0206e3ffa",
+          "audio_active_frames": 0,
+          "audio_span_frames": 0,
+          "audio_rate": 48000,
+          "synthetic_gf1_pitch_hz": null,
+          "synthetic_gf1_note_rms": null,
+          "wav_error": null
+        },
+        "rebuilt": {
+          "cfg_sound_hex": "222002070122560040ff0864",
+          "dosbox_hdma": 0,
+          "dos_exit": 0,
+          "timed_out": false,
+          "dosbox_exit": 0,
+          "console": "",
+          "invalid_memory": 0,
+          "vga_handoff_sha256": "43653461afc7a971b5dfb5fff645913a74a9718f41c4886ab916c5b0206e3ffa",
+          "audio_active_frames": 0,
+          "audio_span_frames": 0,
+          "audio_rate": 48000,
+          "synthetic_gf1_pitch_hz": null,
+          "synthetic_gf1_note_rms": null,
+          "wav_error": null
+        }
+      },
+      "reference_repeatability": [
+        {
+          "original_run": "reference-2",
+          "video_rate_hz": 70.086304,
+          "reference_distinct_frame_events": 121,
+          "rebuilt_distinct_frame_events": 121,
+          "matching_frame_events_in_order": 121,
+          "exact_distinct_frame_sequence": true,
+          "maximum_matching_event_skew_frames": 0,
+          "final_frame_matches": true,
+          "audio": {
+            "signal_present_in_both": false,
+            "both_silent": true
+          }
+        }
+      ],
+      "rebuilt_comparisons": [
+        {
+          "original_run": "reference-1",
+          "video_rate_hz": 70.086304,
+          "reference_distinct_frame_events": 121,
+          "rebuilt_distinct_frame_events": 121,
+          "matching_frame_events_in_order": 121,
+          "exact_distinct_frame_sequence": true,
+          "maximum_matching_event_skew_frames": 0,
+          "final_frame_matches": true,
+          "audio": {
+            "signal_present_in_both": false,
+            "both_silent": true
+          },
+          "differences": []
+        },
+        {
+          "original_run": "reference-2",
+          "video_rate_hz": 70.086304,
+          "reference_distinct_frame_events": 121,
+          "rebuilt_distinct_frame_events": 121,
+          "matching_frame_events_in_order": 121,
+          "exact_distinct_frame_sequence": true,
+          "maximum_matching_event_skew_frames": 0,
+          "final_frame_matches": true,
+          "audio": {
+            "signal_present_in_both": false,
+            "both_silent": true
+          },
+          "differences": []
+        }
+      ]
+    },
+    "ultrasound-valid-tracker": {
+      "runs": {
+        "reference-1": {
+          "cfg_sound_hex": "104002070322560140ff0864",
+          "dosbox_hdma": null,
+          "dos_exit": 0,
+          "timed_out": false,
+          "dosbox_exit": 0,
+          "console": "",
+          "invalid_memory": 0,
+          "vga_handoff_sha256": "43653461afc7a971b5dfb5fff645913a74a9718f41c4886ab916c5b0206e3ffa",
+          "audio_active_frames": 97027,
+          "audio_span_frames": 102478,
+          "audio_rate": 48000,
+          "synthetic_gf1_pitch_hz": null,
+          "synthetic_gf1_note_rms": null,
+          "wav_error": null
+        },
+        "reference-2": {
+          "cfg_sound_hex": "104002070322560140ff0864",
+          "dosbox_hdma": null,
+          "dos_exit": 0,
+          "timed_out": false,
+          "dosbox_exit": 0,
+          "console": "",
+          "invalid_memory": 0,
+          "vga_handoff_sha256": "43653461afc7a971b5dfb5fff645913a74a9718f41c4886ab916c5b0206e3ffa",
+          "audio_active_frames": 97027,
+          "audio_span_frames": 101966,
+          "audio_rate": 48000,
+          "synthetic_gf1_pitch_hz": null,
+          "synthetic_gf1_note_rms": null,
+          "wav_error": null
+        },
+        "rebuilt": {
+          "cfg_sound_hex": "104002070322560140ff0864",
+          "dosbox_hdma": null,
+          "dos_exit": 0,
+          "timed_out": false,
+          "dosbox_exit": 0,
+          "console": "",
+          "invalid_memory": 0,
+          "vga_handoff_sha256": "43653461afc7a971b5dfb5fff645913a74a9718f41c4886ab916c5b0206e3ffa",
+          "audio_active_frames": 96452,
+          "audio_span_frames": 101891,
+          "audio_rate": 48000,
+          "synthetic_gf1_pitch_hz": null,
+          "synthetic_gf1_note_rms": null,
+          "wav_error": null
+        }
+      },
+      "reference_repeatability": [
+        {
+          "original_run": "reference-2",
+          "video_rate_hz": 70.086304,
+          "reference_distinct_frame_events": 122,
+          "rebuilt_distinct_frame_events": 122,
+          "matching_frame_events_in_order": 122,
+          "exact_distinct_frame_sequence": true,
+          "maximum_matching_event_skew_frames": 0,
+          "final_frame_matches": true,
+          "audio": {
+            "signal_present_in_both": true,
+            "sample_rate": 48000,
+            "reference_timing": {
+              "onset_from_first_video_ms": -28.86973949527527,
+              "end_from_last_video_ms": 260.64843176778174,
+              "span_ms": 2030.25
+            },
+            "rebuilt_timing": {
+              "onset_from_first_video_ms": -24.536406161941915,
+              "end_from_last_video_ms": 264.98176510111506,
+              "span_ms": 2030.25
+            },
+            "timing_delta_ms": {
+              "onset_from_first_video_ms": 4.3333333333333535,
+              "end_from_last_video_ms": 4.333333333333314,
+              "span_ms": 0.0
+            },
+            "exact_pcm_after_audio_onset": false,
+            "waveform_windows": [
+              {
+                "offset_ms": 200,
+                "correlation": 1,
+                "lag_ms": 0.0
+              },
+              {
+                "offset_ms": 600,
+                "correlation": 0.9999999999999998,
+                "lag_ms": 0.0
+              },
+              {
+                "offset_ms": 1000,
+                "correlation": 1,
+                "lag_ms": 0.0
+              },
+              {
+                "offset_ms": 1400,
+                "correlation": 1,
+                "lag_ms": 0.0
+              }
+            ]
+          }
+        }
+      ],
+      "rebuilt_comparisons": [
+        {
+          "original_run": "reference-1",
+          "video_rate_hz": 70.086304,
+          "reference_distinct_frame_events": 122,
+          "rebuilt_distinct_frame_events": 121,
+          "matching_frame_events_in_order": 121,
+          "exact_distinct_frame_sequence": false,
+          "maximum_matching_event_skew_frames": 1,
+          "final_frame_matches": true,
+          "audio": {
+            "signal_present_in_both": true,
+            "sample_rate": 48000,
+            "reference_timing": {
+              "onset_from_first_video_ms": -28.86973949527527,
+              "end_from_last_video_ms": 260.64843176778174,
+              "span_ms": 2030.25
+            },
+            "rebuilt_timing": {
+              "onset_from_first_video_ms": -22.21120408917554,
+              "end_from_last_video_ms": 267.7653005072145,
+              "span_ms": 2030.7083333333333
+            },
+            "timing_delta_ms": {
+              "onset_from_first_video_ms": 6.65853540609973,
+              "end_from_last_video_ms": 7.116868739432732,
+              "span_ms": 0.45833333333325754
+            },
+            "exact_pcm_after_audio_onset": false,
+            "waveform_windows": [
+              {
+                "offset_ms": 200,
+                "correlation": 0.9569599079564443,
+                "lag_ms": 0.0
+              },
+              {
+                "offset_ms": 600,
+                "correlation": 0.9257070844293364,
+                "lag_ms": 0.0
+              },
+              {
+                "offset_ms": 1000,
+                "correlation": 0.9968967331701675,
+                "lag_ms": 0.0
+              },
+              {
+                "offset_ms": 1400,
+                "correlation": 0.9952017963634043,
+                "lag_ms": 0.0
+              }
+            ]
+          },
+          "differences": [
+            "distinct_vga_frames",
+            "audio_waveform_200ms",
+            "audio_waveform_600ms",
+            "audio_waveform_1000ms",
+            "audio_waveform_1400ms"
+          ]
+        },
+        {
+          "original_run": "reference-2",
+          "video_rate_hz": 70.086304,
+          "reference_distinct_frame_events": 122,
+          "rebuilt_distinct_frame_events": 121,
+          "matching_frame_events_in_order": 121,
+          "exact_distinct_frame_sequence": false,
+          "maximum_matching_event_skew_frames": 1,
+          "final_frame_matches": true,
+          "audio": {
+            "signal_present_in_both": true,
+            "sample_rate": 48000,
+            "reference_timing": {
+              "onset_from_first_video_ms": -24.536406161941915,
+              "end_from_last_video_ms": 264.98176510111506,
+              "span_ms": 2030.25
+            },
+            "rebuilt_timing": {
+              "onset_from_first_video_ms": -22.21120408917554,
+              "end_from_last_video_ms": 267.7653005072145,
+              "span_ms": 2030.7083333333333
+            },
+            "timing_delta_ms": {
+              "onset_from_first_video_ms": 2.325202072766377,
+              "end_from_last_video_ms": 2.7835354060994177,
+              "span_ms": 0.45833333333325754
+            },
+            "exact_pcm_after_audio_onset": false,
+            "waveform_windows": [
+              {
+                "offset_ms": 200,
+                "correlation": 0.9569599079564443,
+                "lag_ms": 0.0
+              },
+              {
+                "offset_ms": 600,
+                "correlation": 0.9257070844293364,
+                "lag_ms": 0.0
+              },
+              {
+                "offset_ms": 1000,
+                "correlation": 0.9968967331701675,
+                "lag_ms": 0.0
+              },
+              {
+                "offset_ms": 1400,
+                "correlation": 0.9952017963634043,
+                "lag_ms": 0.0
+              }
+            ]
+          },
+          "differences": [
+            "distinct_vga_frames",
+            "audio_waveform_200ms",
+            "audio_waveform_600ms",
+            "audio_waveform_1000ms",
+            "audio_waveform_1400ms"
+          ]
+        }
+      ]
+    },
+    "ultrasound-only-valid-tracker": {
+      "runs": {
+        "reference-1": {
+          "cfg_sound_hex": "104002070322560140ff0864",
+          "dosbox_hdma": null,
+          "dos_exit": 0,
+          "timed_out": false,
+          "dosbox_exit": 0,
+          "console": "",
+          "invalid_memory": 0,
+          "vga_handoff_sha256": "43653461afc7a971b5dfb5fff645913a74a9718f41c4886ab916c5b0206e3ffa",
+          "audio_active_frames": 97076,
+          "audio_span_frames": 102488,
+          "audio_rate": 48000,
+          "synthetic_gf1_pitch_hz": 263.7362637362637,
+          "synthetic_gf1_note_rms": 0.06303808684070594,
+          "wav_error": "Sound output unavailable for C:\\wrf\\MUSIC\\TRACK15.WAV"
+        },
+        "reference-2": {
+          "cfg_sound_hex": "104002070322560140ff0864",
+          "dosbox_hdma": null,
+          "dos_exit": 0,
+          "timed_out": false,
+          "dosbox_exit": 0,
+          "console": "",
+          "invalid_memory": 0,
+          "vga_handoff_sha256": "43653461afc7a971b5dfb5fff645913a74a9718f41c4886ab916c5b0206e3ffa",
+          "audio_active_frames": 97076,
+          "audio_span_frames": 102488,
+          "audio_rate": 48000,
+          "synthetic_gf1_pitch_hz": 263.7362637362637,
+          "synthetic_gf1_note_rms": 0.06303808684070594,
+          "wav_error": "Sound output unavailable for C:\\wrf\\MUSIC\\TRACK15.WAV"
+        },
+        "rebuilt": {
+          "cfg_sound_hex": "104002070322560140ff0864",
+          "dosbox_hdma": null,
+          "dos_exit": 0,
+          "timed_out": false,
+          "dosbox_exit": 0,
+          "console": "",
+          "invalid_memory": 0,
+          "vga_handoff_sha256": "43653461afc7a971b5dfb5fff645913a74a9718f41c4886ab916c5b0206e3ffa",
+          "audio_active_frames": 96453,
+          "audio_span_frames": 102370,
+          "audio_rate": 48000,
+          "synthetic_gf1_pitch_hz": 263.7362637362637,
+          "synthetic_gf1_note_rms": 0.0630376006790274,
+          "wav_error": "Sound output unavailable for C:\\wrf\\MUSIC\\TRACK15.WAV"
+        }
+      },
+      "reference_repeatability": [
+        {
+          "original_run": "reference-2",
+          "video_rate_hz": 70.086304,
+          "reference_distinct_frame_events": 121,
+          "rebuilt_distinct_frame_events": 121,
+          "matching_frame_events_in_order": 121,
+          "exact_distinct_frame_sequence": true,
+          "maximum_matching_event_skew_frames": 0,
+          "final_frame_matches": true,
+          "audio": {
+            "signal_present_in_both": true,
+            "sample_rate": 48000,
+            "reference_timing": {
+              "onset_from_first_video_ms": -28.860758206529724,
+              "end_from_last_video_ms": 260.8032463898602,
+              "span_ms": 2030.3958333333333
+            },
+            "rebuilt_timing": {
+              "onset_from_first_video_ms": -28.194091539863074,
+              "end_from_last_video_ms": 261.46991305652676,
+              "span_ms": 2030.3958333333333
+            },
+            "timing_delta_ms": {
+              "onset_from_first_video_ms": 0.6666666666666501,
+              "end_from_last_video_ms": 0.6666666666665719,
+              "span_ms": 0.0
+            },
+            "exact_pcm_after_audio_onset": true,
+            "waveform_windows": [
+              {
+                "offset_ms": 200,
+                "correlation": 0.9999999999999999,
+                "lag_ms": 0.0
+              },
+              {
+                "offset_ms": 600,
+                "correlation": 1,
+                "lag_ms": 0.0
+              },
+              {
+                "offset_ms": 1000,
+                "correlation": 0.9999999999999999,
+                "lag_ms": 0.0
+              },
+              {
+                "offset_ms": 1400,
+                "correlation": 0.9999999999999998,
+                "lag_ms": 0.0
+              }
+            ]
+          }
+        }
+      ],
+      "rebuilt_comparisons": [
+        {
+          "original_run": "reference-1",
+          "video_rate_hz": 70.086304,
+          "reference_distinct_frame_events": 121,
+          "rebuilt_distinct_frame_events": 121,
+          "matching_frame_events_in_order": 121,
+          "exact_distinct_frame_sequence": true,
+          "maximum_matching_event_skew_frames": 0,
+          "final_frame_matches": true,
+          "audio": {
+            "signal_present_in_both": true,
+            "sample_rate": 48000,
+            "reference_timing": {
+              "onset_from_first_video_ms": -28.860758206529724,
+              "end_from_last_video_ms": 260.8032463898602,
+              "span_ms": 2030.3958333333333
+            },
+            "rebuilt_timing": {
+              "onset_from_first_video_ms": -29.535556133763297,
+              "end_from_last_video_ms": 261.21178179595984,
+              "span_ms": 2031.4791666666667
+            },
+            "timing_delta_ms": {
+              "onset_from_first_video_ms": -0.6747979272335733,
+              "end_from_last_video_ms": 0.4085354060996451,
+              "span_ms": 1.083333333333485
+            },
+            "exact_pcm_after_audio_onset": false,
+            "waveform_windows": [
+              {
+                "offset_ms": 200,
+                "correlation": 0.999772878708979,
+                "lag_ms": 0.6666666666666666
+              },
+              {
+                "offset_ms": 600,
+                "correlation": 0.9990757722737142,
+                "lag_ms": 0.6666666666666666
+              },
+              {
+                "offset_ms": 1000,
+                "correlation": 0.9925252792826903,
+                "lag_ms": 0.6458333333333334
+              },
+              {
+                "offset_ms": 1400,
+                "correlation": 0.9918857444061469,
+                "lag_ms": 0.6458333333333334
+              }
+            ]
+          },
+          "differences": [
+            "audio_waveform_200ms",
+            "audio_waveform_600ms",
+            "audio_waveform_1000ms",
+            "audio_waveform_1400ms"
+          ]
+        },
+        {
+          "original_run": "reference-2",
+          "video_rate_hz": 70.086304,
+          "reference_distinct_frame_events": 121,
+          "rebuilt_distinct_frame_events": 121,
+          "matching_frame_events_in_order": 121,
+          "exact_distinct_frame_sequence": true,
+          "maximum_matching_event_skew_frames": 0,
+          "final_frame_matches": true,
+          "audio": {
+            "signal_present_in_both": true,
+            "sample_rate": 48000,
+            "reference_timing": {
+              "onset_from_first_video_ms": -28.194091539863074,
+              "end_from_last_video_ms": 261.46991305652676,
+              "span_ms": 2030.3958333333333
+            },
+            "rebuilt_timing": {
+              "onset_from_first_video_ms": -29.535556133763297,
+              "end_from_last_video_ms": 261.21178179595984,
+              "span_ms": 2031.4791666666667
+            },
+            "timing_delta_ms": {
+              "onset_from_first_video_ms": -1.3414645939002234,
+              "end_from_last_video_ms": -0.2581312605669268,
+              "span_ms": 1.083333333333485
+            },
+            "exact_pcm_after_audio_onset": false,
+            "waveform_windows": [
+              {
+                "offset_ms": 200,
+                "correlation": 0.999772878708979,
+                "lag_ms": 0.6666666666666666
+              },
+              {
+                "offset_ms": 600,
+                "correlation": 0.9990757722737142,
+                "lag_ms": 0.6666666666666666
+              },
+              {
+                "offset_ms": 1000,
+                "correlation": 0.9925252792826903,
+                "lag_ms": 0.6458333333333334
+              },
+              {
+                "offset_ms": 1400,
+                "correlation": 0.9918857444061469,
+                "lag_ms": 0.6458333333333334
+              }
+            ]
+          },
+          "differences": [
+            "audio_waveform_200ms",
+            "audio_waveform_600ms",
+            "audio_waveform_1000ms",
+            "audio_waveform_1400ms"
+          ]
+        }
+      ]
+    },
+    "sb2-valid-tracker": {
+      "runs": {
+        "reference-1": {
+          "cfg_sound_hex": "202002070122560140ff0864",
+          "dosbox_hdma": null,
+          "dos_exit": 0,
+          "timed_out": false,
+          "dosbox_exit": 0,
+          "console": "",
+          "invalid_memory": 0,
+          "vga_handoff_sha256": "43653461afc7a971b5dfb5fff645913a74a9718f41c4886ab916c5b0206e3ffa",
+          "audio_active_frames": 84456,
+          "audio_span_frames": 101403,
+          "audio_rate": 48000,
+          "synthetic_gf1_pitch_hz": null,
+          "synthetic_gf1_note_rms": null,
+          "wav_error": null
+        },
+        "reference-2": {
+          "cfg_sound_hex": "202002070122560140ff0864",
+          "dosbox_hdma": null,
+          "dos_exit": 0,
+          "timed_out": false,
+          "dosbox_exit": 0,
+          "console": "",
+          "invalid_memory": 0,
+          "vga_handoff_sha256": "43653461afc7a971b5dfb5fff645913a74a9718f41c4886ab916c5b0206e3ffa",
+          "audio_active_frames": 84759,
+          "audio_span_frames": 101728,
+          "audio_rate": 48000,
+          "synthetic_gf1_pitch_hz": null,
+          "synthetic_gf1_note_rms": null,
+          "wav_error": null
+        },
+        "rebuilt": {
+          "cfg_sound_hex": "202002070122560140ff0864",
+          "dosbox_hdma": null,
+          "dos_exit": 0,
+          "timed_out": false,
+          "dosbox_exit": 0,
+          "console": "",
+          "invalid_memory": 0,
+          "vga_handoff_sha256": "43653461afc7a971b5dfb5fff645913a74a9718f41c4886ab916c5b0206e3ffa",
+          "audio_active_frames": 72194,
+          "audio_span_frames": 102061,
+          "audio_rate": 48000,
+          "synthetic_gf1_pitch_hz": null,
+          "synthetic_gf1_note_rms": null,
+          "wav_error": null
+        }
+      },
+      "reference_repeatability": [
+        {
+          "original_run": "reference-2",
+          "video_rate_hz": 70.086304,
+          "reference_distinct_frame_events": 121,
+          "rebuilt_distinct_frame_events": 121,
+          "matching_frame_events_in_order": 121,
+          "exact_distinct_frame_sequence": true,
+          "maximum_matching_event_skew_frames": 0,
+          "final_frame_matches": true,
+          "audio": {
+            "signal_present_in_both": true,
+            "sample_rate": 48000,
+            "reference_timing": {
+              "onset_from_first_video_ms": 62.343164650257464,
+              "end_from_last_video_ms": 434.1530025799809,
+              "span_ms": 2112.5416666666665
+            },
+            "rebuilt_timing": {
+              "onset_from_first_video_ms": 61.69733131692412,
+              "end_from_last_video_ms": 440.27800257998086,
+              "span_ms": 2119.3125
+            },
+            "timing_delta_ms": {
+              "onset_from_first_video_ms": -0.6458333333333428,
+              "end_from_last_video_ms": 6.124999999999943,
+              "span_ms": 6.770833333333485
+            },
+            "exact_pcm_after_audio_onset": false,
+            "waveform_windows": [
+              {
+                "offset_ms": 200,
+                "correlation": 0.9082122574895483,
+                "lag_ms": 31.5
+              },
+              {
+                "offset_ms": 600,
+                "correlation": 0.9999999999999998,
+                "lag_ms": 2.9791666666666665
+              },
+              {
+                "offset_ms": 1000,
+                "correlation": 0.9576466199094344,
+                "lag_ms": 31.5
+              },
+              {
+                "offset_ms": 1400,
+                "correlation": 0.9390385650057835,
+                "lag_ms": 31.520833333333332
+              }
+            ]
+          }
+        }
+      ],
+      "rebuilt_comparisons": [
+        {
+          "original_run": "reference-1",
+          "video_rate_hz": 70.086304,
+          "reference_distinct_frame_events": 121,
+          "rebuilt_distinct_frame_events": 121,
+          "matching_frame_events_in_order": 121,
+          "exact_distinct_frame_sequence": true,
+          "maximum_matching_event_skew_frames": 0,
+          "final_frame_matches": true,
+          "audio": {
+            "signal_present_in_both": true,
+            "sample_rate": 48000,
+            "reference_timing": {
+              "onset_from_first_video_ms": 62.343164650257464,
+              "end_from_last_video_ms": 434.1530025799809,
+              "span_ms": 2112.5416666666665
+            },
+            "rebuilt_timing": {
+              "onset_from_first_video_ms": 65.98899798359082,
+              "end_from_last_video_ms": 440.861335913314,
+              "span_ms": 2115.6041666666665
+            },
+            "timing_delta_ms": {
+              "onset_from_first_video_ms": 3.645833333333357,
+              "end_from_last_video_ms": 6.708333333333087,
+              "span_ms": 3.0625
+            },
+            "exact_pcm_after_audio_onset": false,
+            "waveform_windows": [
+              {
+                "offset_ms": 200,
+                "correlation": 0.8207097265460008,
+                "lag_ms": 2.0
+              },
+              {
+                "offset_ms": 600,
+                "correlation": 0.7964547570962621,
+                "lag_ms": 1.0
+              },
+              {
+                "offset_ms": 1000,
+                "correlation": 0.9870959846922642,
+                "lag_ms": 1.0
+              },
+              {
+                "offset_ms": 1400,
+                "correlation": 0.9851666261437366,
+                "lag_ms": 1.0
+              }
+            ]
+          },
+          "differences": [
+            "audio_waveform_200ms",
+            "audio_waveform_600ms"
+          ]
+        },
+        {
+          "original_run": "reference-2",
+          "video_rate_hz": 70.086304,
+          "reference_distinct_frame_events": 121,
+          "rebuilt_distinct_frame_events": 121,
+          "matching_frame_events_in_order": 121,
+          "exact_distinct_frame_sequence": true,
+          "maximum_matching_event_skew_frames": 0,
+          "final_frame_matches": true,
+          "audio": {
+            "signal_present_in_both": true,
+            "sample_rate": 48000,
+            "reference_timing": {
+              "onset_from_first_video_ms": 61.69733131692412,
+              "end_from_last_video_ms": 440.27800257998086,
+              "span_ms": 2119.3125
+            },
+            "rebuilt_timing": {
+              "onset_from_first_video_ms": 65.98899798359082,
+              "end_from_last_video_ms": 440.861335913314,
+              "span_ms": 2115.6041666666665
+            },
+            "timing_delta_ms": {
+              "onset_from_first_video_ms": 4.2916666666667,
+              "end_from_last_video_ms": 0.5833333333331439,
+              "span_ms": -3.708333333333485
+            },
+            "exact_pcm_after_audio_onset": false,
+            "waveform_windows": [
+              {
+                "offset_ms": 200,
+                "correlation": 0.6790452473680917,
+                "lag_ms": -29.5
+              },
+              {
+                "offset_ms": 600,
+                "correlation": 0.7762522868582239,
+                "lag_ms": -30.520833333333332
+              },
+              {
+                "offset_ms": 1000,
+                "correlation": 0.9710680481174839,
+                "lag_ms": -30.5
+              },
+              {
+                "offset_ms": 1400,
+                "correlation": 0.9894697776713209,
+                "lag_ms": -30.5
+              }
+            ]
+          },
+          "differences": [
+            "audio_waveform_200ms",
+            "audio_waveform_600ms"
+          ]
+        }
+      ]
+    },
+    "sbpro-valid-tracker": {
+      "runs": {
+        "reference-1": {
+          "cfg_sound_hex": "212002070122560140ff0864",
+          "dosbox_hdma": null,
+          "dos_exit": 0,
+          "timed_out": false,
+          "dosbox_exit": 0,
+          "console": "",
+          "invalid_memory": 4,
+          "vga_handoff_sha256": "43653461afc7a971b5dfb5fff645913a74a9718f41c4886ab916c5b0206e3ffa",
+          "audio_active_frames": 84226,
+          "audio_span_frames": 101163,
+          "audio_rate": 48000,
+          "synthetic_gf1_pitch_hz": null,
+          "synthetic_gf1_note_rms": null,
+          "wav_error": null
+        },
+        "reference-2": {
+          "cfg_sound_hex": "212002070122560140ff0864",
+          "dosbox_hdma": null,
+          "dos_exit": 0,
+          "timed_out": false,
+          "dosbox_exit": 0,
+          "console": "",
+          "invalid_memory": 4,
+          "vga_handoff_sha256": "43653461afc7a971b5dfb5fff645913a74a9718f41c4886ab916c5b0206e3ffa",
+          "audio_active_frames": 85007,
+          "audio_span_frames": 102848,
+          "audio_rate": 48000,
+          "synthetic_gf1_pitch_hz": null,
+          "synthetic_gf1_note_rms": null,
+          "wav_error": null
+        },
+        "rebuilt": {
+          "cfg_sound_hex": "212002070122560140ff0864",
+          "dosbox_hdma": null,
+          "dos_exit": 0,
+          "timed_out": false,
+          "dosbox_exit": 0,
+          "console": "",
+          "invalid_memory": 0,
+          "vga_handoff_sha256": "43653461afc7a971b5dfb5fff645913a74a9718f41c4886ab916c5b0206e3ffa",
+          "audio_active_frames": 72556,
+          "audio_span_frames": 101214,
+          "audio_rate": 48000,
+          "synthetic_gf1_pitch_hz": null,
+          "synthetic_gf1_note_rms": null,
+          "wav_error": null
+        }
+      },
+      "reference_repeatability": [
+        {
+          "original_run": "reference-2",
+          "video_rate_hz": 70.086304,
+          "reference_distinct_frame_events": 121,
+          "rebuilt_distinct_frame_events": 121,
+          "matching_frame_events_in_order": 121,
+          "exact_distinct_frame_sequence": true,
+          "maximum_matching_event_skew_frames": 0,
+          "final_frame_matches": true,
+          "audio": {
+            "signal_present_in_both": true,
+            "sample_rate": 48000,
+            "reference_timing": {
+              "onset_from_first_video_ms": 62.36399798359082,
+              "end_from_last_video_ms": 429.1738359133142,
+              "span_ms": 2107.5416666666665
+            },
+            "rebuilt_timing": {
+              "onset_from_first_video_ms": 69.00983131692412,
+              "end_from_last_video_ms": 460.25716924664727,
+              "span_ms": 2131.9791666666665
+            },
+            "timing_delta_ms": {
+              "onset_from_first_video_ms": 6.6458333333333,
+              "end_from_last_video_ms": 31.083333333333087,
+              "span_ms": 24.4375
+            },
+            "exact_pcm_after_audio_onset": false,
+            "waveform_windows": [
+              {
+                "offset_ms": 200,
+                "correlation": 0.8329173791142187,
+                "lag_ms": -37.833333333333336
+              },
+              {
+                "offset_ms": 600,
+                "correlation": 0.6758051595221156,
+                "lag_ms": -40.5
+              },
+              {
+                "offset_ms": 1000,
+                "correlation": 0.9985599776951862,
+                "lag_ms": 34.833333333333336
+              },
+              {
+                "offset_ms": 1400,
+                "correlation": 0.9998593472801487,
+                "lag_ms": 34.833333333333336
+              }
+            ]
+          }
+        }
+      ],
+      "rebuilt_comparisons": [
+        {
+          "original_run": "reference-1",
+          "video_rate_hz": 70.086304,
+          "reference_distinct_frame_events": 121,
+          "rebuilt_distinct_frame_events": 121,
+          "matching_frame_events_in_order": 121,
+          "exact_distinct_frame_sequence": true,
+          "maximum_matching_event_skew_frames": 0,
+          "final_frame_matches": true,
+          "audio": {
+            "signal_present_in_both": true,
+            "sample_rate": 48000,
+            "reference_timing": {
+              "onset_from_first_video_ms": 62.36399798359082,
+              "end_from_last_video_ms": 429.1738359133142,
+              "span_ms": 2107.5416666666665
+            },
+            "rebuilt_timing": {
+              "onset_from_first_video_ms": 64.9889979835908,
+              "end_from_last_video_ms": 432.88216924664755,
+              "span_ms": 2108.625
+            },
+            "timing_delta_ms": {
+              "onset_from_first_video_ms": 2.624999999999986,
+              "end_from_last_video_ms": 3.7083333333333712,
+              "span_ms": 1.083333333333485
+            },
+            "exact_pcm_after_audio_onset": false,
+            "waveform_windows": [
+              {
+                "offset_ms": 200,
+                "correlation": 0.8313202620568022,
+                "lag_ms": 43.166666666666664
+              },
+              {
+                "offset_ms": 600,
+                "correlation": 0.580107172592924,
+                "lag_ms": -28.145833333333332
+              },
+              {
+                "offset_ms": 1000,
+                "correlation": 0.991929631830936,
+                "lag_ms": 18.333333333333332
+              },
+              {
+                "offset_ms": 1400,
+                "correlation": 0.9917530799083868,
+                "lag_ms": 18.333333333333332
+              }
+            ]
+          },
+          "differences": [
+            "audio_waveform_200ms",
+            "audio_waveform_600ms",
+            "audio_waveform_1000ms",
+            "audio_waveform_1400ms"
+          ]
+        },
+        {
+          "original_run": "reference-2",
+          "video_rate_hz": 70.086304,
+          "reference_distinct_frame_events": 121,
+          "rebuilt_distinct_frame_events": 121,
+          "matching_frame_events_in_order": 121,
+          "exact_distinct_frame_sequence": true,
+          "maximum_matching_event_skew_frames": 0,
+          "final_frame_matches": true,
+          "audio": {
+            "signal_present_in_both": true,
+            "sample_rate": 48000,
+            "reference_timing": {
+              "onset_from_first_video_ms": 69.00983131692412,
+              "end_from_last_video_ms": 460.25716924664727,
+              "span_ms": 2131.9791666666665
+            },
+            "rebuilt_timing": {
+              "onset_from_first_video_ms": 64.9889979835908,
+              "end_from_last_video_ms": 432.88216924664755,
+              "span_ms": 2108.625
+            },
+            "timing_delta_ms": {
+              "onset_from_first_video_ms": -4.020833333333314,
+              "end_from_last_video_ms": -27.374999999999716,
+              "span_ms": -23.354166666666515
+            },
+            "exact_pcm_after_audio_onset": false,
+            "waveform_windows": [
+              {
+                "offset_ms": 200,
+                "correlation": 0.9727971583647893,
+                "lag_ms": 9.6875
+              },
+              {
+                "offset_ms": 600,
+                "correlation": 0.9289057532389997,
+                "lag_ms": 12.354166666666666
+              },
+              {
+                "offset_ms": 1000,
+                "correlation": 0.9927379997669392,
+                "lag_ms": -16.5
+              },
+              {
+                "offset_ms": 1400,
+                "correlation": 0.996316063558484,
+                "lag_ms": -16.5
+              }
+            ]
+          },
+          "differences": [
+            "audio_waveform_1000ms",
+            "audio_waveform_1400ms"
+          ]
+        }
+      ]
+    },
+    "sb16-valid-tracker": {
+      "runs": {
+        "reference-1": {
+          "cfg_sound_hex": "222002070522560140ff0864",
+          "dosbox_hdma": 5,
+          "dos_exit": 0,
+          "timed_out": false,
+          "dosbox_exit": 0,
+          "console": "",
+          "invalid_memory": 8,
+          "vga_handoff_sha256": "43653461afc7a971b5dfb5fff645913a74a9718f41c4886ab916c5b0206e3ffa",
+          "audio_active_frames": 99984,
+          "audio_span_frames": 100209,
+          "audio_rate": 48000,
+          "synthetic_gf1_pitch_hz": null,
+          "synthetic_gf1_note_rms": null,
+          "wav_error": null
+        },
+        "reference-2": {
+          "cfg_sound_hex": "222002070522560140ff0864",
+          "dosbox_hdma": 5,
+          "dos_exit": 0,
+          "timed_out": false,
+          "dosbox_exit": 0,
+          "console": "",
+          "invalid_memory": 0,
+          "vga_handoff_sha256": "43653461afc7a971b5dfb5fff645913a74a9718f41c4886ab916c5b0206e3ffa",
+          "audio_active_frames": 99952,
+          "audio_span_frames": 100159,
+          "audio_rate": 48000,
+          "synthetic_gf1_pitch_hz": null,
+          "synthetic_gf1_note_rms": null,
+          "wav_error": null
+        },
+        "rebuilt": {
+          "cfg_sound_hex": "222002070522560140ff0864",
+          "dosbox_hdma": 5,
+          "dos_exit": 0,
+          "timed_out": false,
+          "dosbox_exit": 0,
+          "console": "",
+          "invalid_memory": 0,
+          "vga_handoff_sha256": "43653461afc7a971b5dfb5fff645913a74a9718f41c4886ab916c5b0206e3ffa",
+          "audio_active_frames": 99897,
+          "audio_span_frames": 100586,
+          "audio_rate": 48000,
+          "synthetic_gf1_pitch_hz": null,
+          "synthetic_gf1_note_rms": null,
+          "wav_error": null
+        }
+      },
+      "reference_repeatability": [
+        {
+          "original_run": "reference-2",
+          "video_rate_hz": 70.086304,
+          "reference_distinct_frame_events": 121,
+          "rebuilt_distinct_frame_events": 121,
+          "matching_frame_events_in_order": 121,
+          "exact_distinct_frame_sequence": true,
+          "maximum_matching_event_skew_frames": 0,
+          "final_frame_matches": true,
+          "audio": {
+            "signal_present_in_both": true,
+            "sample_rate": 48000,
+            "reference_timing": {
+              "onset_from_first_video_ms": 61.32233131692416,
+              "end_from_last_video_ms": 408.29883591331395,
+              "span_ms": 2087.7083333333335
+            },
+            "rebuilt_timing": {
+              "onset_from_first_video_ms": 66.3223313169241,
+              "end_from_last_video_ms": 412.2571692466472,
+              "span_ms": 2086.6666666666665
+            },
+            "timing_delta_ms": {
+              "onset_from_first_video_ms": 4.999999999999943,
+              "end_from_last_video_ms": 3.9583333333332575,
+              "span_ms": -1.0416666666669698
+            },
+            "exact_pcm_after_audio_onset": false,
+            "waveform_windows": [
+              {
+                "offset_ms": 200,
+                "correlation": 0.990746483518752,
+                "lag_ms": 12.520833333333334
+              },
+              {
+                "offset_ms": 600,
+                "correlation": 0.2942778228568854,
+                "lag_ms": 7.625
+              },
+              {
+                "offset_ms": 1000,
+                "correlation": 0.9990746146777831,
+                "lag_ms": -6.666666666666667
+              },
+              {
+                "offset_ms": 1400,
+                "correlation": 0.29713856884540224,
+                "lag_ms": 7.625
+              }
+            ]
+          }
+        }
+      ],
+      "rebuilt_comparisons": [
+        {
+          "original_run": "reference-1",
+          "video_rate_hz": 70.086304,
+          "reference_distinct_frame_events": 121,
+          "rebuilt_distinct_frame_events": 121,
+          "matching_frame_events_in_order": 121,
+          "exact_distinct_frame_sequence": true,
+          "maximum_matching_event_skew_frames": 0,
+          "final_frame_matches": true,
+          "audio": {
+            "signal_present_in_both": true,
+            "sample_rate": 48000,
+            "reference_timing": {
+              "onset_from_first_video_ms": 61.32233131692416,
+              "end_from_last_video_ms": 408.29883591331395,
+              "span_ms": 2087.7083333333335
+            },
+            "rebuilt_timing": {
+              "onset_from_first_video_ms": 64.3223313169241,
+              "end_from_last_video_ms": 408.44466924664727,
+              "span_ms": 2084.8541666666665
+            },
+            "timing_delta_ms": {
+              "onset_from_first_video_ms": 2.999999999999943,
+              "end_from_last_video_ms": 0.14583333333331439,
+              "span_ms": -2.85416666666697
+            },
+            "exact_pcm_after_audio_onset": false,
+            "waveform_windows": [
+              {
+                "offset_ms": 200,
+                "correlation": 0.9999823654333486,
+                "lag_ms": 2.9791666666666665
+              },
+              {
+                "offset_ms": 600,
+                "correlation": 0.14160736609823402,
+                "lag_ms": 9.604166666666666
+              },
+              {
+                "offset_ms": 1000,
+                "correlation": 0.30348522241538023,
+                "lag_ms": 8.979166666666666
+              },
+              {
+                "offset_ms": 1400,
+                "correlation": 0.29848448649695086,
+                "lag_ms": 8.979166666666666
+              }
+            ]
+          },
+          "differences": [
+            "audio_waveform_600ms",
+            "audio_waveform_1000ms"
+          ]
+        },
+        {
+          "original_run": "reference-2",
+          "video_rate_hz": 70.086304,
+          "reference_distinct_frame_events": 121,
+          "rebuilt_distinct_frame_events": 121,
+          "matching_frame_events_in_order": 121,
+          "exact_distinct_frame_sequence": true,
+          "maximum_matching_event_skew_frames": 0,
+          "final_frame_matches": true,
+          "audio": {
+            "signal_present_in_both": true,
+            "sample_rate": 48000,
+            "reference_timing": {
+              "onset_from_first_video_ms": 66.3223313169241,
+              "end_from_last_video_ms": 412.2571692466472,
+              "span_ms": 2086.6666666666665
+            },
+            "rebuilt_timing": {
+              "onset_from_first_video_ms": 64.3223313169241,
+              "end_from_last_video_ms": 408.44466924664727,
+              "span_ms": 2084.8541666666665
+            },
+            "timing_delta_ms": {
+              "onset_from_first_video_ms": -2.0,
+              "end_from_last_video_ms": -3.812499999999943,
+              "span_ms": -1.8125
+            },
+            "exact_pcm_after_audio_onset": false,
+            "waveform_windows": [
+              {
+                "offset_ms": 200,
+                "correlation": 0.9868421643567856,
+                "lag_ms": 36.166666666666664
+              },
+              {
+                "offset_ms": 600,
+                "correlation": 0.6332336619636899,
+                "lag_ms": 3.9791666666666665
+              },
+              {
+                "offset_ms": 1000,
+                "correlation": 0.28197718647585285,
+                "lag_ms": 15.645833333333334
+              },
+              {
+                "offset_ms": 1400,
+                "correlation": 0.9851762172060824,
+                "lag_ms": 1.3541666666666667
+              }
+            ]
+          },
+          "differences": [
+            "audio_waveform_200ms",
+            "audio_waveform_1000ms"
+          ]
+        }
+      ]
+    },
+    "sb16-hdma1-valid-tracker": {
+      "runs": {
+        "reference-1": {
+          "cfg_sound_hex": "222002070122560140ff0864",
+          "dosbox_hdma": 1,
+          "dos_exit": 0,
+          "timed_out": false,
+          "dosbox_exit": 0,
+          "console": "",
+          "invalid_memory": 0,
+          "vga_handoff_sha256": "43653461afc7a971b5dfb5fff645913a74a9718f41c4886ab916c5b0206e3ffa",
+          "audio_active_frames": 0,
+          "audio_span_frames": 0,
+          "audio_rate": 48000,
+          "synthetic_gf1_pitch_hz": null,
+          "synthetic_gf1_note_rms": null,
+          "wav_error": null
+        },
+        "reference-2": {
+          "cfg_sound_hex": "222002070122560140ff0864",
+          "dosbox_hdma": 1,
+          "dos_exit": 0,
+          "timed_out": false,
+          "dosbox_exit": 0,
+          "console": "",
+          "invalid_memory": 0,
+          "vga_handoff_sha256": "43653461afc7a971b5dfb5fff645913a74a9718f41c4886ab916c5b0206e3ffa",
+          "audio_active_frames": 0,
+          "audio_span_frames": 0,
+          "audio_rate": 48000,
+          "synthetic_gf1_pitch_hz": null,
+          "synthetic_gf1_note_rms": null,
+          "wav_error": null
+        },
+        "rebuilt": {
+          "cfg_sound_hex": "222002070122560140ff0864",
+          "dosbox_hdma": 1,
+          "dos_exit": 0,
+          "timed_out": false,
+          "dosbox_exit": 0,
+          "console": "",
+          "invalid_memory": 0,
+          "vga_handoff_sha256": "43653461afc7a971b5dfb5fff645913a74a9718f41c4886ab916c5b0206e3ffa",
+          "audio_active_frames": 0,
+          "audio_span_frames": 0,
+          "audio_rate": 48000,
+          "synthetic_gf1_pitch_hz": null,
+          "synthetic_gf1_note_rms": null,
+          "wav_error": null
+        }
+      },
+      "reference_repeatability": [
+        {
+          "original_run": "reference-2",
+          "video_rate_hz": 70.086304,
+          "reference_distinct_frame_events": 121,
+          "rebuilt_distinct_frame_events": 121,
+          "matching_frame_events_in_order": 121,
+          "exact_distinct_frame_sequence": true,
+          "maximum_matching_event_skew_frames": 0,
+          "final_frame_matches": true,
+          "audio": {
+            "signal_present_in_both": false,
+            "both_silent": true
+          }
+        }
+      ],
+      "rebuilt_comparisons": [
+        {
+          "original_run": "reference-1",
+          "video_rate_hz": 70.086304,
+          "reference_distinct_frame_events": 121,
+          "rebuilt_distinct_frame_events": 121,
+          "matching_frame_events_in_order": 121,
+          "exact_distinct_frame_sequence": true,
+          "maximum_matching_event_skew_frames": 0,
+          "final_frame_matches": true,
+          "audio": {
+            "signal_present_in_both": false,
+            "both_silent": true
+          },
+          "differences": []
+        },
+        {
+          "original_run": "reference-2",
+          "video_rate_hz": 70.086304,
+          "reference_distinct_frame_events": 121,
+          "rebuilt_distinct_frame_events": 121,
+          "matching_frame_events_in_order": 121,
+          "exact_distinct_frame_sequence": true,
+          "maximum_matching_event_skew_frames": 0,
+          "final_frame_matches": true,
+          "audio": {
+            "signal_present_in_both": false,
+            "both_silent": true
+          },
+          "differences": []
+        }
+      ]
+    },
+    "sb16-dma1-valid-tracker": {
+      "runs": {
+        "reference-1": {
+          "cfg_sound_hex": "222002070122560140ff0864",
+          "dosbox_hdma": 5,
+          "dos_exit": 0,
+          "timed_out": false,
+          "dosbox_exit": 0,
+          "console": "",
+          "invalid_memory": 0,
+          "vga_handoff_sha256": "43653461afc7a971b5dfb5fff645913a74a9718f41c4886ab916c5b0206e3ffa",
+          "audio_active_frames": 0,
+          "audio_span_frames": 0,
+          "audio_rate": 48000,
+          "synthetic_gf1_pitch_hz": null,
+          "synthetic_gf1_note_rms": null,
+          "wav_error": null
+        },
+        "reference-2": {
+          "cfg_sound_hex": "222002070122560140ff0864",
+          "dosbox_hdma": 5,
+          "dos_exit": 0,
+          "timed_out": false,
+          "dosbox_exit": 0,
+          "console": "",
+          "invalid_memory": 0,
+          "vga_handoff_sha256": "43653461afc7a971b5dfb5fff645913a74a9718f41c4886ab916c5b0206e3ffa",
+          "audio_active_frames": 0,
+          "audio_span_frames": 0,
+          "audio_rate": 48000,
+          "synthetic_gf1_pitch_hz": null,
+          "synthetic_gf1_note_rms": null,
+          "wav_error": null
+        },
+        "rebuilt": {
+          "cfg_sound_hex": "222002070122560140ff0864",
+          "dosbox_hdma": 5,
+          "dos_exit": 0,
+          "timed_out": false,
+          "dosbox_exit": 0,
+          "console": "",
+          "invalid_memory": 0,
+          "vga_handoff_sha256": "43653461afc7a971b5dfb5fff645913a74a9718f41c4886ab916c5b0206e3ffa",
+          "audio_active_frames": 0,
+          "audio_span_frames": 0,
+          "audio_rate": 48000,
+          "synthetic_gf1_pitch_hz": null,
+          "synthetic_gf1_note_rms": null,
+          "wav_error": null
+        }
+      },
+      "reference_repeatability": [
+        {
+          "original_run": "reference-2",
+          "video_rate_hz": 70.086304,
+          "reference_distinct_frame_events": 121,
+          "rebuilt_distinct_frame_events": 121,
+          "matching_frame_events_in_order": 121,
+          "exact_distinct_frame_sequence": true,
+          "maximum_matching_event_skew_frames": 0,
+          "final_frame_matches": true,
+          "audio": {
+            "signal_present_in_both": false,
+            "both_silent": true
+          }
+        }
+      ],
+      "rebuilt_comparisons": [
+        {
+          "original_run": "reference-1",
+          "video_rate_hz": 70.086304,
+          "reference_distinct_frame_events": 121,
+          "rebuilt_distinct_frame_events": 121,
+          "matching_frame_events_in_order": 121,
+          "exact_distinct_frame_sequence": true,
+          "maximum_matching_event_skew_frames": 0,
+          "final_frame_matches": true,
+          "audio": {
+            "signal_present_in_both": false,
+            "both_silent": true
+          },
+          "differences": []
+        },
+        {
+          "original_run": "reference-2",
+          "video_rate_hz": 70.086304,
+          "reference_distinct_frame_events": 121,
+          "rebuilt_distinct_frame_events": 121,
+          "matching_frame_events_in_order": 121,
+          "exact_distinct_frame_sequence": true,
+          "maximum_matching_event_skew_frames": 0,
+          "final_frame_matches": true,
+          "audio": {
+            "signal_present_in_both": false,
+            "both_silent": true
+          },
+          "differences": []
+        }
+      ]
+    },
+    "sb16-dma1-no-hdma-valid-tracker": {
+      "runs": {
+        "reference-1": {
+          "cfg_sound_hex": "222002070122560140ff0864",
+          "dosbox_hdma": 0,
+          "dos_exit": 0,
+          "timed_out": false,
+          "dosbox_exit": 0,
+          "console": "",
+          "invalid_memory": 0,
+          "vga_handoff_sha256": "43653461afc7a971b5dfb5fff645913a74a9718f41c4886ab916c5b0206e3ffa",
+          "audio_active_frames": 0,
+          "audio_span_frames": 0,
+          "audio_rate": 48000,
+          "synthetic_gf1_pitch_hz": null,
+          "synthetic_gf1_note_rms": null,
+          "wav_error": null
+        },
+        "reference-2": {
+          "cfg_sound_hex": "222002070122560140ff0864",
+          "dosbox_hdma": 0,
+          "dos_exit": 0,
+          "timed_out": false,
+          "dosbox_exit": 0,
+          "console": "",
+          "invalid_memory": 0,
+          "vga_handoff_sha256": "43653461afc7a971b5dfb5fff645913a74a9718f41c4886ab916c5b0206e3ffa",
+          "audio_active_frames": 0,
+          "audio_span_frames": 0,
+          "audio_rate": 48000,
+          "synthetic_gf1_pitch_hz": null,
+          "synthetic_gf1_note_rms": null,
+          "wav_error": null
+        },
+        "rebuilt": {
+          "cfg_sound_hex": "222002070122560140ff0864",
+          "dosbox_hdma": 0,
+          "dos_exit": 0,
+          "timed_out": false,
+          "dosbox_exit": 0,
+          "console": "",
+          "invalid_memory": 0,
+          "vga_handoff_sha256": "43653461afc7a971b5dfb5fff645913a74a9718f41c4886ab916c5b0206e3ffa",
+          "audio_active_frames": 0,
+          "audio_span_frames": 0,
+          "audio_rate": 48000,
+          "synthetic_gf1_pitch_hz": null,
+          "synthetic_gf1_note_rms": null,
+          "wav_error": null
+        }
+      },
+      "reference_repeatability": [
+        {
+          "original_run": "reference-2",
+          "video_rate_hz": 70.086304,
+          "reference_distinct_frame_events": 121,
+          "rebuilt_distinct_frame_events": 121,
+          "matching_frame_events_in_order": 121,
+          "exact_distinct_frame_sequence": true,
+          "maximum_matching_event_skew_frames": 0,
+          "final_frame_matches": true,
+          "audio": {
+            "signal_present_in_both": false,
+            "both_silent": true
+          }
+        }
+      ],
+      "rebuilt_comparisons": [
+        {
+          "original_run": "reference-1",
+          "video_rate_hz": 70.086304,
+          "reference_distinct_frame_events": 121,
+          "rebuilt_distinct_frame_events": 121,
+          "matching_frame_events_in_order": 121,
+          "exact_distinct_frame_sequence": true,
+          "maximum_matching_event_skew_frames": 0,
+          "final_frame_matches": true,
+          "audio": {
+            "signal_present_in_both": false,
+            "both_silent": true
+          },
+          "differences": []
+        },
+        {
+          "original_run": "reference-2",
+          "video_rate_hz": 70.086304,
+          "reference_distinct_frame_events": 121,
+          "rebuilt_distinct_frame_events": 121,
+          "matching_frame_events_in_order": 121,
+          "exact_distinct_frame_sequence": true,
+          "maximum_matching_event_skew_frames": 0,
+          "final_frame_matches": true,
+          "audio": {
+            "signal_present_in_both": false,
+            "both_silent": true
+          },
+          "differences": []
+        }
+      ]
+    }
+  },
+  "differences": {
+    "ultrasound": {
+      "reference-1": [
+        "end_from_last_video_ms",
+        "span_ms",
+        "audio_waveform_600ms",
+        "audio_waveform_1000ms",
+        "audio_waveform_1400ms"
+      ],
+      "reference-2": [
+        "end_from_last_video_ms",
+        "span_ms",
+        "audio_waveform_600ms",
+        "audio_waveform_1000ms",
+        "audio_waveform_1400ms"
+      ]
+    },
+    "ultrasound-only": {
+      "reference-1": [
+        "onset_from_first_video_ms",
+        "end_from_last_video_ms",
+        "audio_waveform_200ms",
+        "audio_waveform_600ms",
+        "audio_waveform_1000ms",
+        "audio_waveform_1400ms"
+      ],
+      "reference-2": [
+        "onset_from_first_video_ms",
+        "end_from_last_video_ms",
+        "audio_waveform_200ms",
+        "audio_waveform_600ms",
+        "audio_waveform_1000ms",
+        "audio_waveform_1400ms"
+      ]
+    },
+    "sb2": {
+      "reference-1": [
+        "audio_waveform_1000ms"
+      ],
+      "reference-2": [
+        "audio_waveform_1000ms",
+        "audio_waveform_1400ms"
+      ]
+    },
+    "sbpro": {
+      "reference-1": [
+        "audio_waveform_200ms",
+        "audio_waveform_600ms",
+        "audio_waveform_1400ms"
+      ],
+      "reference-2": [
+        "audio_waveform_200ms",
+        "audio_waveform_1000ms",
+        "audio_waveform_1400ms"
+      ]
+    },
+    "sb16": {
+      "reference-1": [
+        "audio_waveform_1000ms",
+        "audio_waveform_1400ms"
+      ],
+      "reference-2": [
+        "audio_waveform_200ms",
+        "audio_waveform_600ms",
+        "audio_waveform_1000ms"
+      ]
+    },
+    "ultrasound-valid-tracker": {
+      "reference-1": [
+        "distinct_vga_frames",
+        "audio_waveform_200ms",
+        "audio_waveform_600ms",
+        "audio_waveform_1000ms",
+        "audio_waveform_1400ms"
+      ],
+      "reference-2": [
+        "distinct_vga_frames",
+        "audio_waveform_200ms",
+        "audio_waveform_600ms",
+        "audio_waveform_1000ms",
+        "audio_waveform_1400ms"
+      ]
+    },
+    "ultrasound-only-valid-tracker": {
+      "reference-1": [
+        "audio_waveform_200ms",
+        "audio_waveform_600ms",
+        "audio_waveform_1000ms",
+        "audio_waveform_1400ms"
+      ],
+      "reference-2": [
+        "audio_waveform_200ms",
+        "audio_waveform_600ms",
+        "audio_waveform_1000ms",
+        "audio_waveform_1400ms"
+      ]
+    },
+    "sb2-valid-tracker": {
+      "reference-1": [
+        "audio_waveform_200ms",
+        "audio_waveform_600ms"
+      ],
+      "reference-2": [
+        "audio_waveform_200ms",
+        "audio_waveform_600ms"
+      ]
+    },
+    "sbpro-valid-tracker": {
+      "reference-1": [
+        "audio_waveform_200ms",
+        "audio_waveform_600ms",
+        "audio_waveform_1000ms",
+        "audio_waveform_1400ms"
+      ],
+      "reference-2": [
+        "audio_waveform_1000ms",
+        "audio_waveform_1400ms"
+      ]
+    },
+    "sb16-valid-tracker": {
+      "reference-1": [
+        "audio_waveform_600ms",
+        "audio_waveform_1000ms"
+      ],
+      "reference-2": [
+        "audio_waveform_200ms",
+        "audio_waveform_1000ms"
+      ]
+    }
+  }
+}

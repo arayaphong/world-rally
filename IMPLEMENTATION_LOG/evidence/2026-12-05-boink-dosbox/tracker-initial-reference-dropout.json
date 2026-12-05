@@ -1,0 +1,1484 @@
+{
+  "dosbox": "95b7f058e626afc40f1d71e5d655d0f4a78423d0f0170adff23e90ba280d3f24",
+  "executables": {
+    "reference": "7025b024e38280c7ef7a44c66a5098c34e8b65b85ca62455c7ddb75b38a43a25",
+    "rebuilt": "cf06358fbf91310badfb076e69e43a399a45e5a792e288a7d463293c97c539d7"
+  },
+  "cases": {
+    "finetune": {
+      "mod_sha256": "2785ec1a28683cc8db317f6d4e077d2d52f9c109485732fd2b7438d177705de7",
+      "reference": {
+        "attempts": [
+          {
+            "cfg_sound_hex": "104002070322560140ff0064",
+            "dosbox_hdma": null,
+            "dos_exit": 0,
+            "timed_out": false,
+            "dosbox_exit": 0,
+            "console": "",
+            "invalid_memory": 0,
+            "vga_handoff_sha256": "43653461afc7a971b5dfb5fff645913a74a9718f41c4886ab916c5b0206e3ffa",
+            "audio_active_frames": 96904,
+            "audio_span_frames": 104172,
+            "audio_rate": 48000,
+            "synthetic_gf1_pitch_hz": 263.7362637362637,
+            "synthetic_gf1_note_rms": 0.04692847869897811,
+            "wav_error": "Sound output unavailable for C:\\wrf\\MUSIC\\TRACK15.WAV"
+          }
+        ],
+        "windows": [
+          {
+            "offset_ms": 30,
+            "rms": 0.06323364491143792,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 75,
+            "rms": 0.03324690619548663,
+            "pitch_hz": null
+          },
+          {
+            "offset_ms": 110,
+            "rms": 0.0,
+            "pitch_hz": null
+          },
+          {
+            "offset_ms": 150,
+            "rms": 0.06308279731967958,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 195,
+            "rms": 0.0631600460261773,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 240,
+            "rms": 0.06291537026722058,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 285,
+            "rms": 0.0628091445421966,
+            "pitch_hz": 265.1933701657459
+          },
+          {
+            "offset_ms": 330,
+            "rms": 0.06298194284656455,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 410,
+            "rms": 0.06281296691103602,
+            "pitch_hz": 265.9279778393352
+          },
+          {
+            "offset_ms": 550,
+            "rms": 0.06301156677990134,
+            "pitch_hz": 263.7362637362637
+          }
+        ]
+      },
+      "rebuilt": {
+        "attempts": [
+          {
+            "cfg_sound_hex": "104002070322560140ff0064",
+            "dosbox_hdma": null,
+            "dos_exit": 0,
+            "timed_out": false,
+            "dosbox_exit": 0,
+            "console": "",
+            "invalid_memory": 0,
+            "vga_handoff_sha256": "43653461afc7a971b5dfb5fff645913a74a9718f41c4886ab916c5b0206e3ffa",
+            "audio_active_frames": 96482,
+            "audio_span_frames": 102216,
+            "audio_rate": 48000,
+            "synthetic_gf1_pitch_hz": 263.7362637362637,
+            "synthetic_gf1_note_rms": 0.052905408231484846,
+            "wav_error": "Sound output unavailable for C:\\wrf\\MUSIC\\TRACK15.WAV"
+          }
+        ],
+        "windows": [
+          {
+            "offset_ms": 30,
+            "rms": 0.06323543001128233,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 75,
+            "rms": 0.05129195521540108,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 110,
+            "rms": 0.04382092754599834,
+            "pitch_hz": null
+          },
+          {
+            "offset_ms": 150,
+            "rms": 0.06278526321432176,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 195,
+            "rms": 0.06301693568030699,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 240,
+            "rms": 0.048101099700776584,
+            "pitch_hz": 265.1933701657459
+          },
+          {
+            "offset_ms": 285,
+            "rms": 0.06312223886080795,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 330,
+            "rms": 0.06306858279329816,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 410,
+            "rms": 0.0631024015057838,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 550,
+            "rms": 0.06320053095264126,
+            "pitch_hz": 263.7362637362637
+          }
+        ]
+      }
+    },
+    "arpeggio": {
+      "mod_sha256": "9ab707ccc41620ae0abd929f87300a8c6765da1119aedf0c4be790d3593db978",
+      "reference": {
+        "attempts": [
+          {
+            "cfg_sound_hex": "104002070322560140ff0064",
+            "dosbox_hdma": null,
+            "dos_exit": 0,
+            "timed_out": false,
+            "dosbox_exit": 0,
+            "console": "",
+            "invalid_memory": 0,
+            "vga_handoff_sha256": "43653461afc7a971b5dfb5fff645913a74a9718f41c4886ab916c5b0206e3ffa",
+            "audio_active_frames": 96935,
+            "audio_span_frames": 102155,
+            "audio_rate": 48000,
+            "synthetic_gf1_pitch_hz": 396.6942148760331,
+            "synthetic_gf1_note_rms": 0.06284176019717624,
+            "wav_error": "Sound output unavailable for C:\\wrf\\MUSIC\\TRACK15.WAV"
+          }
+        ],
+        "windows": [
+          {
+            "offset_ms": 30,
+            "rms": 0.06279633014069678,
+            "pitch_hz": 396.6942148760331
+          },
+          {
+            "offset_ms": 75,
+            "rms": 0.06292710188480412,
+            "pitch_hz": 355.55555555555554
+          },
+          {
+            "offset_ms": 110,
+            "rms": 0.06287652258932158,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 150,
+            "rms": 0.06318288406354669,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 195,
+            "rms": 0.06300848211520922,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 240,
+            "rms": 0.04718862041413808,
+            "pitch_hz": null
+          },
+          {
+            "offset_ms": 285,
+            "rms": 0.06293345507691187,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 330,
+            "rms": 0.06268030070824188,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 410,
+            "rms": 0.04823067704047304,
+            "pitch_hz": null
+          },
+          {
+            "offset_ms": 550,
+            "rms": 0.06324922943159446,
+            "pitch_hz": 263.7362637362637
+          }
+        ]
+      },
+      "rebuilt": {
+        "attempts": [
+          {
+            "cfg_sound_hex": "104002070322560140ff0064",
+            "dosbox_hdma": null,
+            "dos_exit": 0,
+            "timed_out": false,
+            "dosbox_exit": 0,
+            "console": "",
+            "invalid_memory": 0,
+            "vga_handoff_sha256": "43653461afc7a971b5dfb5fff645913a74a9718f41c4886ab916c5b0206e3ffa",
+            "audio_active_frames": 97005,
+            "audio_span_frames": 102222,
+            "audio_rate": 48000,
+            "synthetic_gf1_pitch_hz": 396.6942148760331,
+            "synthetic_gf1_note_rms": 0.059673914715875194,
+            "wav_error": "Sound output unavailable for C:\\wrf\\MUSIC\\TRACK15.WAV"
+          }
+        ],
+        "windows": [
+          {
+            "offset_ms": 30,
+            "rms": 0.06279796351579545,
+            "pitch_hz": 400.0
+          },
+          {
+            "offset_ms": 75,
+            "rms": 0.051171380617098264,
+            "pitch_hz": 318.936877076412
+          },
+          {
+            "offset_ms": 110,
+            "rms": 0.06247521493605077,
+            "pitch_hz": 398.3402489626556
+          },
+          {
+            "offset_ms": 150,
+            "rms": 0.0626788210719949,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 195,
+            "rms": 0.06303538431997104,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 240,
+            "rms": 0.06320672471679643,
+            "pitch_hz": 265.9279778393352
+          },
+          {
+            "offset_ms": 285,
+            "rms": 0.06295630510323517,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 330,
+            "rms": 0.04299480446378906,
+            "pitch_hz": null
+          },
+          {
+            "offset_ms": 410,
+            "rms": 0.06312599370320508,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 550,
+            "rms": 0.06276417194665737,
+            "pitch_hz": 263.7362637362637
+          }
+        ]
+      }
+    },
+    "tone-portamento": {
+      "mod_sha256": "0b6b7d8b0ac5986c4ec03cd4b088cb52eaf07710716c23ddf6c8b1d56806277a",
+      "reference": {
+        "attempts": [
+          {
+            "cfg_sound_hex": "104002070322560140ff0064",
+            "dosbox_hdma": null,
+            "dos_exit": 0,
+            "timed_out": false,
+            "dosbox_exit": 0,
+            "console": "",
+            "invalid_memory": 0,
+            "vga_handoff_sha256": "43653461afc7a971b5dfb5fff645913a74a9718f41c4886ab916c5b0206e3ffa",
+            "audio_active_frames": 96902,
+            "audio_span_frames": 102131,
+            "audio_rate": 48000,
+            "synthetic_gf1_pitch_hz": 263.7362637362637,
+            "synthetic_gf1_note_rms": 0.05983163997328634,
+            "wav_error": "Sound output unavailable for C:\\wrf\\MUSIC\\TRACK15.WAV"
+          }
+        ],
+        "windows": [
+          {
+            "offset_ms": 30,
+            "rms": 0.06323364491143792,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 75,
+            "rms": 0.05669660780331981,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 110,
+            "rms": 0.0629506134636555,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 150,
+            "rms": 0.06301029054951855,
+            "pitch_hz": 269.6629213483146
+          },
+          {
+            "offset_ms": 195,
+            "rms": 0.06287239463342406,
+            "pitch_hz": 285.7142857142857
+          },
+          {
+            "offset_ms": 240,
+            "rms": 0.0631530511179215,
+            "pitch_hz": 290.90909090909093
+          },
+          {
+            "offset_ms": 285,
+            "rms": 0.060510372012466944,
+            "pitch_hz": 296.2962962962963
+          },
+          {
+            "offset_ms": 330,
+            "rms": 0.056824934409354155,
+            "pitch_hz": 296.2962962962963
+          },
+          {
+            "offset_ms": 410,
+            "rms": 0.05390230268646321,
+            "pitch_hz": 296.2962962962963
+          },
+          {
+            "offset_ms": 550,
+            "rms": 0.05397049807915992,
+            "pitch_hz": 296.2962962962963
+          }
+        ]
+      },
+      "rebuilt": {
+        "attempts": [
+          {
+            "cfg_sound_hex": "104002070322560140ff0064",
+            "dosbox_hdma": null,
+            "dos_exit": 0,
+            "timed_out": false,
+            "dosbox_exit": 0,
+            "console": "",
+            "invalid_memory": 0,
+            "vga_handoff_sha256": "43653461afc7a971b5dfb5fff645913a74a9718f41c4886ab916c5b0206e3ffa",
+            "audio_active_frames": 96643,
+            "audio_span_frames": 101875,
+            "audio_rate": 48000,
+            "synthetic_gf1_pitch_hz": 263.7362637362637,
+            "synthetic_gf1_note_rms": 0.06300356206332085,
+            "wav_error": "Sound output unavailable for C:\\wrf\\MUSIC\\TRACK15.WAV"
+          }
+        ],
+        "windows": [
+          {
+            "offset_ms": 30,
+            "rms": 0.06323543001128233,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 75,
+            "rms": 0.06293998493033684,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 110,
+            "rms": 0.06306342735008892,
+            "pitch_hz": 298.1366459627329
+          },
+          {
+            "offset_ms": 150,
+            "rms": 0.06294993861925062,
+            "pitch_hz": 274.2857142857143
+          },
+          {
+            "offset_ms": 195,
+            "rms": 0.045831267475635276,
+            "pitch_hz": null
+          },
+          {
+            "offset_ms": 240,
+            "rms": 0.06287633255572252,
+            "pitch_hz": 290.90909090909093
+          },
+          {
+            "offset_ms": 285,
+            "rms": 0.05937263101148923,
+            "pitch_hz": 296.2962962962963
+          },
+          {
+            "offset_ms": 330,
+            "rms": 0.0548367068912883,
+            "pitch_hz": 296.2962962962963
+          },
+          {
+            "offset_ms": 410,
+            "rms": 0.03684167437884254,
+            "pitch_hz": null
+          },
+          {
+            "offset_ms": 550,
+            "rms": 0.0538905763468842,
+            "pitch_hz": 296.2962962962963
+          }
+        ]
+      }
+    },
+    "vibrato-tremolo": {
+      "mod_sha256": "f4a9b2f6f781fd2f6b4f4fb41df7bdb10aa1147e58254ca58d9c693f251f06a2",
+      "reference": {
+        "attempts": [
+          {
+            "cfg_sound_hex": "104002070322560140ff0064",
+            "dosbox_hdma": null,
+            "dos_exit": 0,
+            "timed_out": false,
+            "dosbox_exit": 0,
+            "console": "",
+            "invalid_memory": 0,
+            "vga_handoff_sha256": "43653461afc7a971b5dfb5fff645913a74a9718f41c4886ab916c5b0206e3ffa",
+            "audio_active_frames": 97162,
+            "audio_span_frames": 102370,
+            "audio_rate": 48000,
+            "synthetic_gf1_pitch_hz": 261.58038147138967,
+            "synthetic_gf1_note_rms": 0.05982314734587104,
+            "wav_error": "Sound output unavailable for C:\\wrf\\MUSIC\\TRACK15.WAV"
+          }
+        ],
+        "windows": [
+          {
+            "offset_ms": 30,
+            "rms": 0.06323364491143792,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 75,
+            "rms": 0.056513936505789265,
+            "pitch_hz": 260.8695652173913
+          },
+          {
+            "offset_ms": 110,
+            "rms": 0.06294825014512699,
+            "pitch_hz": 260.8695652173913
+          },
+          {
+            "offset_ms": 150,
+            "rms": 0.06406468226209376,
+            "pitch_hz": 260.8695652173913
+          },
+          {
+            "offset_ms": 195,
+            "rms": 0.06808416069363254,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 240,
+            "rms": 0.06935326410262321,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 285,
+            "rms": 0.06583465255659644,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 330,
+            "rms": 0.0686629673921607,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 410,
+            "rms": 0.06916578760748471,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 550,
+            "rms": 0.06953737484027997,
+            "pitch_hz": 263.7362637362637
+          }
+        ]
+      },
+      "rebuilt": {
+        "attempts": [
+          {
+            "cfg_sound_hex": "104002070322560140ff0064",
+            "dosbox_hdma": null,
+            "dos_exit": 0,
+            "timed_out": false,
+            "dosbox_exit": 0,
+            "console": "",
+            "invalid_memory": 0,
+            "vga_handoff_sha256": "43653461afc7a971b5dfb5fff645913a74a9718f41c4886ab916c5b0206e3ffa",
+            "audio_active_frames": 97122,
+            "audio_span_frames": 102337,
+            "audio_rate": 48000,
+            "synthetic_gf1_pitch_hz": 260.8695652173913,
+            "synthetic_gf1_note_rms": 0.06302637252396971,
+            "wav_error": "Sound output unavailable for C:\\wrf\\MUSIC\\TRACK15.WAV"
+          }
+        ],
+        "windows": [
+          {
+            "offset_ms": 30,
+            "rms": 0.06323543001128233,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 75,
+            "rms": 0.06275014703263405,
+            "pitch_hz": 260.8695652173913
+          },
+          {
+            "offset_ms": 110,
+            "rms": 0.06325735285401833,
+            "pitch_hz": 260.8695652173913
+          },
+          {
+            "offset_ms": 150,
+            "rms": 0.06493208577694204,
+            "pitch_hz": 260.8695652173913
+          },
+          {
+            "offset_ms": 195,
+            "rms": 0.06798268437090911,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 240,
+            "rms": 0.04740136246686608,
+            "pitch_hz": null
+          },
+          {
+            "offset_ms": 285,
+            "rms": 0.06744063679625413,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 330,
+            "rms": 0.06947792433086249,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 410,
+            "rms": 0.06913483408166679,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 550,
+            "rms": 0.0690856073692958,
+            "pitch_hz": 263.7362637362637
+          }
+        ]
+      }
+    },
+    "ignored-commands": {
+      "mod_sha256": "57ca2c8983aeecfd2d5ecebd37994fd12247d32d02cfe2b5640bcc9b019ec4f0",
+      "reference": {
+        "attempts": [
+          {
+            "cfg_sound_hex": "104002070322560140ff0064",
+            "dosbox_hdma": null,
+            "dos_exit": 0,
+            "timed_out": false,
+            "dosbox_exit": 0,
+            "console": "",
+            "invalid_memory": 0,
+            "vga_handoff_sha256": "43653461afc7a971b5dfb5fff645913a74a9718f41c4886ab916c5b0206e3ffa",
+            "audio_active_frames": 97145,
+            "audio_span_frames": 102876,
+            "audio_rate": 48000,
+            "synthetic_gf1_pitch_hz": 263.7362637362637,
+            "synthetic_gf1_note_rms": 0.05984347706635692,
+            "wav_error": "Sound output unavailable for C:\\wrf\\MUSIC\\TRACK15.WAV"
+          }
+        ],
+        "windows": [
+          {
+            "offset_ms": 30,
+            "rms": 0.06323364491143792,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 75,
+            "rms": 0.05669660780331981,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 110,
+            "rms": 0.06278212207958915,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 150,
+            "rms": 0.06294086716465468,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 195,
+            "rms": 0.06268364487428146,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 240,
+            "rms": 0.063306274246882,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 285,
+            "rms": 0.04298753558612437,
+            "pitch_hz": null
+          },
+          {
+            "offset_ms": 330,
+            "rms": 0.06277658732734001,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 410,
+            "rms": 0.06303208809724675,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 550,
+            "rms": 0.06271017919611321,
+            "pitch_hz": 263.7362637362637
+          }
+        ]
+      },
+      "rebuilt": {
+        "attempts": [
+          {
+            "cfg_sound_hex": "104002070322560140ff0064",
+            "dosbox_hdma": null,
+            "dos_exit": 0,
+            "timed_out": false,
+            "dosbox_exit": 0,
+            "console": "",
+            "invalid_memory": 0,
+            "vga_handoff_sha256": "43653461afc7a971b5dfb5fff645913a74a9718f41c4886ab916c5b0206e3ffa",
+            "audio_active_frames": 97138,
+            "audio_span_frames": 102870,
+            "audio_rate": 48000,
+            "synthetic_gf1_pitch_hz": 263.7362637362637,
+            "synthetic_gf1_note_rms": 0.05984344361505774,
+            "wav_error": "Sound output unavailable for C:\\wrf\\MUSIC\\TRACK15.WAV"
+          }
+        ],
+        "windows": [
+          {
+            "offset_ms": 30,
+            "rms": 0.06323543001128233,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 75,
+            "rms": 0.05129195521540108,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 110,
+            "rms": 0.06278287889664265,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 150,
+            "rms": 0.06294156322466507,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 195,
+            "rms": 0.0626843131680866,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 240,
+            "rms": 0.06330753470302863,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 285,
+            "rms": 0.06268148073705607,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 330,
+            "rms": 0.042920789605178485,
+            "pitch_hz": null
+          },
+          {
+            "offset_ms": 410,
+            "rms": 0.06303274705252297,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 550,
+            "rms": 0.06312680467097158,
+            "pitch_hz": 263.7362637362637
+          }
+        ]
+      }
+    },
+    "fine-slides": {
+      "mod_sha256": "038839ee3d9de70d802ab5465e52c830d18ea18ae526c6535e6a9647c4789fe4",
+      "reference": {
+        "attempts": [
+          {
+            "cfg_sound_hex": "104002070322560140ff0064",
+            "dosbox_hdma": null,
+            "dos_exit": 0,
+            "timed_out": false,
+            "dosbox_exit": 0,
+            "console": "",
+            "invalid_memory": 0,
+            "vga_handoff_sha256": "43653461afc7a971b5dfb5fff645913a74a9718f41c4886ab916c5b0206e3ffa",
+            "audio_active_frames": 96988,
+            "audio_span_frames": 102201,
+            "audio_rate": 48000,
+            "synthetic_gf1_pitch_hz": 274.2857142857143,
+            "synthetic_gf1_note_rms": 0.06296122733048874,
+            "wav_error": "Sound output unavailable for C:\\wrf\\MUSIC\\TRACK15.WAV"
+          }
+        ],
+        "windows": [
+          {
+            "offset_ms": 30,
+            "rms": 0.0629561675316649,
+            "pitch_hz": 274.2857142857143
+          },
+          {
+            "offset_ms": 75,
+            "rms": 0.06294848867836157,
+            "pitch_hz": 274.2857142857143
+          },
+          {
+            "offset_ms": 110,
+            "rms": 0.06300293224977352,
+            "pitch_hz": 268.9075630252101
+          },
+          {
+            "offset_ms": 150,
+            "rms": 0.06323278191795141,
+            "pitch_hz": 266.6666666666667
+          },
+          {
+            "offset_ms": 195,
+            "rms": 0.058110348530789634,
+            "pitch_hz": 266.6666666666667
+          },
+          {
+            "offset_ms": 240,
+            "rms": 0.06737462995070456,
+            "pitch_hz": 266.6666666666667
+          },
+          {
+            "offset_ms": 285,
+            "rms": 0.07088257748381142,
+            "pitch_hz": 266.6666666666667
+          },
+          {
+            "offset_ms": 330,
+            "rms": 0.07086874924249106,
+            "pitch_hz": 266.6666666666667
+          },
+          {
+            "offset_ms": 410,
+            "rms": 0.06515625015405827,
+            "pitch_hz": 266.6666666666667
+          },
+          {
+            "offset_ms": 550,
+            "rms": 0.06518575491074036,
+            "pitch_hz": 266.6666666666667
+          }
+        ]
+      },
+      "rebuilt": {
+        "attempts": [
+          {
+            "cfg_sound_hex": "104002070322560140ff0064",
+            "dosbox_hdma": null,
+            "dos_exit": 0,
+            "timed_out": false,
+            "dosbox_exit": 0,
+            "console": "",
+            "invalid_memory": 0,
+            "vga_handoff_sha256": "43653461afc7a971b5dfb5fff645913a74a9718f41c4886ab916c5b0206e3ffa",
+            "audio_active_frames": 97063,
+            "audio_span_frames": 102274,
+            "audio_rate": 48000,
+            "synthetic_gf1_pitch_hz": 274.2857142857143,
+            "synthetic_gf1_note_rms": 0.059750719313876204,
+            "wav_error": "Sound output unavailable for C:\\wrf\\MUSIC\\TRACK15.WAV"
+          }
+        ],
+        "windows": [
+          {
+            "offset_ms": 30,
+            "rms": 0.06295619810580397,
+            "pitch_hz": 274.2857142857143
+          },
+          {
+            "offset_ms": 75,
+            "rms": 0.05131040709480164,
+            "pitch_hz": 274.2857142857143
+          },
+          {
+            "offset_ms": 110,
+            "rms": 0.06303416628404117,
+            "pitch_hz": 274.2857142857143
+          },
+          {
+            "offset_ms": 150,
+            "rms": 0.06274917544098241,
+            "pitch_hz": 266.6666666666667
+          },
+          {
+            "offset_ms": 195,
+            "rms": 0.06280688053713107,
+            "pitch_hz": 266.6666666666667
+          },
+          {
+            "offset_ms": 240,
+            "rms": 0.07074780048737317,
+            "pitch_hz": 268.9075630252101
+          },
+          {
+            "offset_ms": 285,
+            "rms": 0.07065167774251375,
+            "pitch_hz": 266.6666666666667
+          },
+          {
+            "offset_ms": 330,
+            "rms": 0.07071063058575157,
+            "pitch_hz": 266.6666666666667
+          },
+          {
+            "offset_ms": 410,
+            "rms": 0.04469401188895747,
+            "pitch_hz": null
+          },
+          {
+            "offset_ms": 550,
+            "rms": 0.06567313755863095,
+            "pitch_hz": 266.6666666666667
+          }
+        ]
+      }
+    },
+    "cut-retrigger": {
+      "mod_sha256": "6e6507b8c93be00c5a03eae924a27978211f89aa8c09babc76f6431f9dfa43d9",
+      "reference": {
+        "attempts": [
+          {
+            "cfg_sound_hex": "104002070322560140ff0064",
+            "dosbox_hdma": null,
+            "dos_exit": 0,
+            "timed_out": false,
+            "dosbox_exit": 0,
+            "console": "",
+            "invalid_memory": 0,
+            "vga_handoff_sha256": "43653461afc7a971b5dfb5fff645913a74a9718f41c4886ab916c5b0206e3ffa",
+            "audio_active_frames": 95607,
+            "audio_span_frames": 102876,
+            "audio_rate": 48000,
+            "synthetic_gf1_pitch_hz": 263.7362637362637,
+            "synthetic_gf1_note_rms": 0.04487051557123438,
+            "wav_error": "Sound output unavailable for C:\\wrf\\MUSIC\\TRACK15.WAV"
+          }
+        ],
+        "windows": [
+          {
+            "offset_ms": 30,
+            "rms": 0.06323364491143792,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 75,
+            "rms": 0.0011161829692421044,
+            "pitch_hz": null
+          },
+          {
+            "offset_ms": 110,
+            "rms": 0.03214379204788381,
+            "pitch_hz": 24000.0
+          },
+          {
+            "offset_ms": 150,
+            "rms": 0.06270906744971175,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 195,
+            "rms": 0.06306411603510953,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 240,
+            "rms": 0.06299262614438904,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 285,
+            "rms": 0.06301846723531264,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 330,
+            "rms": 0.0629130234716831,
+            "pitch_hz": 265.9279778393352
+          },
+          {
+            "offset_ms": 410,
+            "rms": 0.06303201133664002,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 550,
+            "rms": 0.06312761648446383,
+            "pitch_hz": 263.7362637362637
+          }
+        ]
+      },
+      "rebuilt": {
+        "attempts": [
+          {
+            "cfg_sound_hex": "104002070322560140ff0064",
+            "dosbox_hdma": null,
+            "dos_exit": 0,
+            "timed_out": false,
+            "dosbox_exit": 0,
+            "console": "",
+            "invalid_memory": 0,
+            "vga_handoff_sha256": "43653461afc7a971b5dfb5fff645913a74a9718f41c4886ab916c5b0206e3ffa",
+            "audio_active_frames": 95586,
+            "audio_span_frames": 102870,
+            "audio_rate": 48000,
+            "synthetic_gf1_pitch_hz": 263.7362637362637,
+            "synthetic_gf1_note_rms": 0.04487851570339587,
+            "wav_error": "Sound output unavailable for C:\\wrf\\MUSIC\\TRACK15.WAV"
+          }
+        ],
+        "windows": [
+          {
+            "offset_ms": 30,
+            "rms": 0.06323543001128233,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 75,
+            "rms": 0.0010468994218485836,
+            "pitch_hz": null
+          },
+          {
+            "offset_ms": 110,
+            "rms": 0.03223389416810226,
+            "pitch_hz": 24000.0
+          },
+          {
+            "offset_ms": 150,
+            "rms": 0.06267898374019229,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 195,
+            "rms": 0.0630353379233031,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 240,
+            "rms": 0.06306054507740215,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 285,
+            "rms": 0.06268195557382227,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 330,
+            "rms": 0.056956036136608615,
+            "pitch_hz": 268.1564245810056
+          },
+          {
+            "offset_ms": 410,
+            "rms": 0.06303267012454766,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 550,
+            "rms": 0.0631267162549334,
+            "pitch_hz": 263.7362637362637
+          }
+        ]
+      }
+    },
+    "pattern-loop": {
+      "mod_sha256": "0976e609a5eb83cb12b9eef8b09fa0a6d6414e16192ed91bbdf11f346a0dae56",
+      "reference": {
+        "attempts": [
+          {
+            "cfg_sound_hex": "104002070322560140ff0064",
+            "dosbox_hdma": null,
+            "dos_exit": 0,
+            "timed_out": false,
+            "dosbox_exit": 0,
+            "console": "",
+            "invalid_memory": 0,
+            "vga_handoff_sha256": "43653461afc7a971b5dfb5fff645913a74a9718f41c4886ab916c5b0206e3ffa",
+            "audio_active_frames": 97141,
+            "audio_span_frames": 102355,
+            "audio_rate": 48000,
+            "synthetic_gf1_pitch_hz": 263.7362637362637,
+            "synthetic_gf1_note_rms": 0.06298791166910302,
+            "wav_error": "Sound output unavailable for C:\\wrf\\MUSIC\\TRACK15.WAV"
+          }
+        ],
+        "windows": [
+          {
+            "offset_ms": 30,
+            "rms": 0.06323364491143792,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 75,
+            "rms": 0.06293928785295959,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 110,
+            "rms": 0.0630151470433581,
+            "pitch_hz": 296.2962962962963
+          },
+          {
+            "offset_ms": 150,
+            "rms": 0.06286470043771893,
+            "pitch_hz": 296.2962962962963
+          },
+          {
+            "offset_ms": 195,
+            "rms": 0.06305684308894445,
+            "pitch_hz": 296.2962962962963
+          },
+          {
+            "offset_ms": 240,
+            "rms": 0.06288598769953914,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 285,
+            "rms": 0.06268282689902024,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 330,
+            "rms": 0.06305140330205812,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 410,
+            "rms": 0.06287368064222382,
+            "pitch_hz": 296.2962962962963
+          },
+          {
+            "offset_ms": 550,
+            "rms": 0.06286114018860484,
+            "pitch_hz": 263.7362637362637
+          }
+        ]
+      },
+      "rebuilt": {
+        "attempts": [
+          {
+            "cfg_sound_hex": "104002070322560140ff0064",
+            "dosbox_hdma": null,
+            "dos_exit": 0,
+            "timed_out": false,
+            "dosbox_exit": 0,
+            "console": "",
+            "invalid_memory": 0,
+            "vga_handoff_sha256": "43653461afc7a971b5dfb5fff645913a74a9718f41c4886ab916c5b0206e3ffa",
+            "audio_active_frames": 97111,
+            "audio_span_frames": 102326,
+            "audio_rate": 48000,
+            "synthetic_gf1_pitch_hz": 263.7362637362637,
+            "synthetic_gf1_note_rms": 0.06298494299493045,
+            "wav_error": "Sound output unavailable for C:\\wrf\\MUSIC\\TRACK15.WAV"
+          }
+        ],
+        "windows": [
+          {
+            "offset_ms": 30,
+            "rms": 0.06323543001128233,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 75,
+            "rms": 0.06293998493033684,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 110,
+            "rms": 0.06301250939898435,
+            "pitch_hz": 296.2962962962963
+          },
+          {
+            "offset_ms": 150,
+            "rms": 0.06287310196875165,
+            "pitch_hz": 296.2962962962963
+          },
+          {
+            "offset_ms": 195,
+            "rms": 0.06301793433905112,
+            "pitch_hz": 296.2962962962963
+          },
+          {
+            "offset_ms": 240,
+            "rms": 0.061247790142519735,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 285,
+            "rms": 0.06268182289403719,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 330,
+            "rms": 0.06305053091438037,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 410,
+            "rms": 0.06287772046476123,
+            "pitch_hz": 296.2962962962963
+          },
+          {
+            "offset_ms": 550,
+            "rms": 0.06288501163139244,
+            "pitch_hz": 263.7362637362637
+          }
+        ]
+      }
+    },
+    "pattern-delay": {
+      "mod_sha256": "f64bb18d137fa0f614a1e96a3245a6c881375ed00fd549a45b96a62db128677d",
+      "reference": {
+        "attempts": [
+          {
+            "cfg_sound_hex": "104002070322560140ff0064",
+            "dosbox_hdma": null,
+            "dos_exit": 0,
+            "timed_out": false,
+            "dosbox_exit": 0,
+            "console": "",
+            "invalid_memory": 0,
+            "vga_handoff_sha256": "43653461afc7a971b5dfb5fff645913a74a9718f41c4886ab916c5b0206e3ffa",
+            "audio_active_frames": 97127,
+            "audio_span_frames": 102344,
+            "audio_rate": 48000,
+            "synthetic_gf1_pitch_hz": 263.7362637362637,
+            "synthetic_gf1_note_rms": 0.06298791166910302,
+            "wav_error": "Sound output unavailable for C:\\wrf\\MUSIC\\TRACK15.WAV"
+          }
+        ],
+        "windows": [
+          {
+            "offset_ms": 30,
+            "rms": 0.06323364491143792,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 75,
+            "rms": 0.06293928785295959,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 110,
+            "rms": 0.0630151470433581,
+            "pitch_hz": 296.2962962962963
+          },
+          {
+            "offset_ms": 150,
+            "rms": 0.06286470043771893,
+            "pitch_hz": 296.2962962962963
+          },
+          {
+            "offset_ms": 195,
+            "rms": 0.051853749268475656,
+            "pitch_hz": 296.2962962962963
+          },
+          {
+            "offset_ms": 240,
+            "rms": 0.06287824187808772,
+            "pitch_hz": 296.2962962962963
+          },
+          {
+            "offset_ms": 285,
+            "rms": 0.06300136299268597,
+            "pitch_hz": 296.2962962962963
+          },
+          {
+            "offset_ms": 330,
+            "rms": 0.06301527007928394,
+            "pitch_hz": 296.2962962962963
+          },
+          {
+            "offset_ms": 410,
+            "rms": 0.06280872260994014,
+            "pitch_hz": 296.2962962962963
+          },
+          {
+            "offset_ms": 550,
+            "rms": 0.06302577958041214,
+            "pitch_hz": 296.2962962962963
+          }
+        ]
+      },
+      "rebuilt": {
+        "attempts": [
+          {
+            "cfg_sound_hex": "104002070322560140ff0064",
+            "dosbox_hdma": null,
+            "dos_exit": 0,
+            "timed_out": false,
+            "dosbox_exit": 0,
+            "console": "",
+            "invalid_memory": 0,
+            "vga_handoff_sha256": "43653461afc7a971b5dfb5fff645913a74a9718f41c4886ab916c5b0206e3ffa",
+            "audio_active_frames": 97133,
+            "audio_span_frames": 102860,
+            "audio_rate": 48000,
+            "synthetic_gf1_pitch_hz": 263.7362637362637,
+            "synthetic_gf1_note_rms": 0.05982660597186535,
+            "wav_error": "Sound output unavailable for C:\\wrf\\MUSIC\\TRACK15.WAV"
+          }
+        ],
+        "windows": [
+          {
+            "offset_ms": 30,
+            "rms": 0.06323543001128233,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 75,
+            "rms": 0.05129195521540108,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 110,
+            "rms": 0.06280940311551617,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 150,
+            "rms": 0.06295680766701488,
+            "pitch_hz": 296.2962962962963
+          },
+          {
+            "offset_ms": 195,
+            "rms": 0.0629605868843092,
+            "pitch_hz": 296.2962962962963
+          },
+          {
+            "offset_ms": 240,
+            "rms": 0.06295365707758306,
+            "pitch_hz": 296.2962962962963
+          },
+          {
+            "offset_ms": 285,
+            "rms": 0.06297058129298931,
+            "pitch_hz": 296.2962962962963
+          },
+          {
+            "offset_ms": 330,
+            "rms": 0.06288123957221291,
+            "pitch_hz": 296.2962962962963
+          },
+          {
+            "offset_ms": 410,
+            "rms": 0.06299228462938655,
+            "pitch_hz": 296.2962962962963
+          },
+          {
+            "offset_ms": 550,
+            "rms": 0.06290229320324552,
+            "pitch_hz": 296.2962962962963
+          }
+        ]
+      }
+    },
+    "position-tempo": {
+      "mod_sha256": "d50715c8e6694694eb4b8c4fccd7b636685da033b54e3177c1cc8943be201e9f",
+      "reference": {
+        "attempts": [
+          {
+            "cfg_sound_hex": "104002070322560140ff0064",
+            "dosbox_hdma": null,
+            "dos_exit": 0,
+            "timed_out": false,
+            "dosbox_exit": 0,
+            "console": "",
+            "invalid_memory": 0,
+            "vga_handoff_sha256": "43653461afc7a971b5dfb5fff645913a74a9718f41c4886ab916c5b0206e3ffa",
+            "audio_active_frames": 96714,
+            "audio_span_frames": 106027,
+            "audio_rate": 48000,
+            "synthetic_gf1_pitch_hz": 263.7362637362637,
+            "synthetic_gf1_note_rms": 0.05984347706635692,
+            "wav_error": "Sound output unavailable for C:\\wrf\\MUSIC\\TRACK15.WAV"
+          }
+        ],
+        "windows": [
+          {
+            "offset_ms": 30,
+            "rms": 0.06323364491143792,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 75,
+            "rms": 0.05669660780331981,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 110,
+            "rms": 0.06278212207958915,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 150,
+            "rms": 0.06294086716465468,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 195,
+            "rms": 0.06268364487428146,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 240,
+            "rms": 0.041641829867221876,
+            "pitch_hz": null
+          },
+          {
+            "offset_ms": 285,
+            "rms": 0.06312314569810465,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 330,
+            "rms": 0.06295818391779046,
+            "pitch_hz": 333.3333333333333
+          },
+          {
+            "offset_ms": 410,
+            "rms": 0.06298394102634819,
+            "pitch_hz": 334.49477351916374
+          },
+          {
+            "offset_ms": 550,
+            "rms": 0.06308980327086015,
+            "pitch_hz": 333.3333333333333
+          }
+        ]
+      },
+      "rebuilt": {
+        "attempts": [
+          {
+            "cfg_sound_hex": "104002070322560140ff0064",
+            "dosbox_hdma": null,
+            "dos_exit": 0,
+            "timed_out": false,
+            "dosbox_exit": 0,
+            "console": "",
+            "invalid_memory": 0,
+            "vga_handoff_sha256": "43653461afc7a971b5dfb5fff645913a74a9718f41c4886ab916c5b0206e3ffa",
+            "audio_active_frames": 96897,
+            "audio_span_frames": 105200,
+            "audio_rate": 48000,
+            "synthetic_gf1_pitch_hz": 263.7362637362637,
+            "synthetic_gf1_note_rms": 0.0630173292611103,
+            "wav_error": "Sound output unavailable for C:\\wrf\\MUSIC\\TRACK15.WAV"
+          }
+        ],
+        "windows": [
+          {
+            "offset_ms": 30,
+            "rms": 0.06323543001128233,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 75,
+            "rms": 0.06293998493033684,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 110,
+            "rms": 0.06309425603753109,
+            "pitch_hz": 265.9279778393352
+          },
+          {
+            "offset_ms": 150,
+            "rms": 0.06285864825919378,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 195,
+            "rms": 0.0430893397986283,
+            "pitch_hz": null
+          },
+          {
+            "offset_ms": 240,
+            "rms": 0.06280151150733283,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 285,
+            "rms": 0.06282834606100121,
+            "pitch_hz": 263.7362637362637
+          },
+          {
+            "offset_ms": 330,
+            "rms": 0.06279744779691918,
+            "pitch_hz": 333.3333333333333
+          },
+          {
+            "offset_ms": 410,
+            "rms": 0.06295043655924502,
+            "pitch_hz": 333.3333333333333
+          },
+          {
+            "offset_ms": 550,
+            "rms": 0.0628244445423226,
+            "pitch_hz": 333.3333333333333
+          }
+        ]
+      }
+    }
+  },
+  "differences": {
+    "finetune": [
+      "reference.pitch_at_30ms"
+    ]
+  }
+}

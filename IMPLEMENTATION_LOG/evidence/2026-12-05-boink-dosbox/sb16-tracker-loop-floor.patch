@@ -1,0 +1,27 @@
+--- prior/boink_tracker.c
++++ scratch/boink_tracker.c
+@@ -439,11 +439,21 @@
+         }
+         unsigned phase = 0;
+         unsigned position = voice->position;
++        unsigned restart_at = frames;
++        if (instrument->loop_end && position >= end)
++            restart_at = 0;
++        else if (instrument->loop_end && end - position <= 65535)
++            restart_at = ((end - position) << 16) / voice->step;
+         for (unsigned frame = 0; frame < frames; ++frame) {
+-            if (position >= end && instrument->loop_end)
+-                position = instrument->loop_start + (position - end) % (end - instrument->loop_start);
++            if (frame == restart_at) {
++                int restart = (int)position - (int)end + (int)instrument->loop_start;
++                position = restart < 0 || (unsigned)restart >= instrument->length ?
++                           instrument->loop_start : (unsigned)restart;
++            }
++            if (instrument->loop_end && position >= instrument->length)
++                position = instrument->loop_start;
+             unsigned sample = 128;
+-            if (position < end) {
++            if (position < end || (instrument->loop_end && position < instrument->length)) {
+                 sample = gain[source[instrument->offset + position]];
+                 phase += voice->step;
+                 position += phase >> 16;

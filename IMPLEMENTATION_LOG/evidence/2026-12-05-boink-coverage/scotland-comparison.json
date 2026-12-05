@@ -1,0 +1,66 @@
+{
+  "reference": {
+    "boink_sha256": "7025b024e38280c7ef7a44c66a5098c34e8b65b85ca62455c7ddb75b38a43a25",
+    "timing": {
+      "frames": 76,
+      "first_tick": 835770,
+      "last_tick": 3085145,
+      "end_tick": 3476653,
+      "video_sha256": "d7717bb716fb1280f085edce23e4348914f8f671e4e6a977e2491f93b2e02e28",
+      "last_frame_rgb_sha256": "940ac9afb543b6fbaf7875e5336675fcd07cd4c8c739250dfbefbb575b11e6ff",
+      "pcm_samples": 44951,
+      "pcm_sha256": "67913deea44a3a3bbad34713b5882fcfa4bfdbf6e7a267ed487942f68922335c"
+    },
+    "alsa": "alsa_output=device=default format=U8 channels=1 rate=22222 submitted=44951 accepted=44951 sample_hash=e09169b4 underruns=0 dropped=0",
+    "c_copy_events": [],
+    "mixer_interrupts": 141,
+    "dsp_stopped": false,
+    "shared_hex": "010000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000050000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000070000000000000000000000000000000000000000000000000000000300000000000000000000000000000000000000616161feffffffffffffff00000000feffffff7856341200000000",
+    "circuit": "ffffffff",
+    "road_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+    "road_maps": {
+      "wrf/MAP/LEVEL00.MAP": "5b666cf200dc4b2c89fc1e16f39d25059db59ea920de02aeb7a0bae9ec398857",
+      "wrf/MAP/LEVEL00.COD": "ace53f6915194ef335aa5adc621d4f085976f8f31d58856b9f83e4193fbd59ab",
+      "wrf/MAP/LEVEL00.POS": "3d3da373750a63b085ceadf3f1e26a60ce9c7a2c66226b7ba1c033cebb4548da",
+      "wrf/MAP/LEVEL00.OBJ": "47e944e5574c71b1cd8f1d934695bea138e7a095989c8be0e914990f3ebb7d72"
+    },
+    "road_ready_rgb_sha256": "4caf0a0e05b173b2bb7287ceade74ab973963f0528ba7511b21fc1525abfce5f"
+  },
+  "candidate": {
+    "boink_sha256": "b0e208bad07d5c18d79fca512186d22af9454a09563b6668fd01f6a9525c8319",
+    "timing": {
+      "frames": 75,
+      "first_tick": 847320,
+      "last_tick": 3374910,
+      "end_tick": 3685415,
+      "video_sha256": "e766ec5a847a4b2ee27636acbfdd745eabb1a5e7292f2e2e474f49019cd8a4d2",
+      "last_frame_rgb_sha256": "940ac9afb543b6fbaf7875e5336675fcd07cd4c8c739250dfbefbb575b11e6ff",
+      "pcm_samples": 44951,
+      "pcm_sha256": "67913deea44a3a3bbad34713b5882fcfa4bfdbf6e7a267ed487942f68922335c"
+    },
+    "alsa": "alsa_output=device=default format=U8 channels=1 rate=22222 submitted=44951 accepted=44951 sample_hash=e09169b4 underruns=0 dropped=0",
+    "c_copy_events": [],
+    "mixer_interrupts": 141,
+    "dsp_stopped": false,
+    "shared_hex": "010000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000050000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000070000000000000000000000000000000000000000000000000000000300000000000000000000000000000000000000616161feffffffffffffff00000000feffffff7856341200000000",
+    "circuit": "ffffffff",
+    "road_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+    "road_maps": {
+      "wrf/MAP/LEVEL00.MAP": "5b666cf200dc4b2c89fc1e16f39d25059db59ea920de02aeb7a0bae9ec398857",
+      "wrf/MAP/LEVEL00.COD": "ace53f6915194ef335aa5adc621d4f085976f8f31d58856b9f83e4193fbd59ab",
+      "wrf/MAP/LEVEL00.POS": "3d3da373750a63b085ceadf3f1e26a60ce9c7a2c66226b7ba1c033cebb4548da",
+      "wrf/MAP/LEVEL00.OBJ": "47e944e5574c71b1cd8f1d934695bea138e7a095989c8be0e914990f3ebb7d72"
+    },
+    "road_ready_rgb_sha256": "4caf0a0e05b173b2bb7287ceade74ab973963f0528ba7511b21fc1525abfce5f"
+  },
+  "patches": [],
+  "completed_blits": {
+    "reference_frames": 92,
+    "candidate_frames": 92,
+    "frame_matches_in_order": 92,
+    "first_frame_difference": null,
+    "first_reference_pcm": 783,
+    "first_candidate_pcm": 778,
+    "maximum_pcm_frame_skew": 10
+  }
+}

@@ -50,13 +50,15 @@ def compile_dos_leaf(work, source):
     return code.read_bytes()
 
 
-def compile_program(directory, sources, entry_point="setup_main"):
+def compile_program(directory, sources, entry_point="setup_main", *, source_flags=None):
+    source_flags = source_flags or {}
     objects = []
     for index, source in enumerate([SOURCE / "setup_entry.S", *sources]):
         obj = directory / f"{index}.o"
         subprocess.run(["gcc", "-m32", "-march=i386", "-Os", "-ffreestanding",
                         "-fno-pie", "-fno-stack-protector", "-fno-asynchronous-unwind-tables",
                         "-Wall", "-Wextra", "-Werror", f"-DLE_MAIN={entry_point}",
+                        *source_flags.get(source, ()),
                         "-c", source, "-o", obj], check=True)
         objects.append(obj)
     elf = directory / "program.elf"
@@ -71,8 +73,8 @@ def compile_program(directory, sources, entry_point="setup_main"):
         parts = line.split()
         if len(parts) < 2 or not parts[1].startswith("R_386_"):
             continue
-        if parts[1] == "R_386_PC32":
-            continue  # Relocation within the same object keeps the same relative displacement.
+        if parts[1] in {"R_386_PC32", "R_386_PLT32", "R_386_GOTPC", "R_386_GOTOFF"}:
+            continue  # Relative references stay within the same LE object.
         if parts[1] != "R_386_32":
             raise ValueError(f"unsupported i386 relocation: {line}")
         at = int(parts[0], 16)

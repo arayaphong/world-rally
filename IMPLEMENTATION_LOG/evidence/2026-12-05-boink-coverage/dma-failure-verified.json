@@ -1,0 +1,33 @@
+{
+  "runs": {
+    "reference": {
+      "image_sha256": "7025b024e38280c7ef7a44c66a5098c34e8b65b85ca62455c7ddb75b38a43a25",
+      "status": 0,
+      "dos_exit": 0,
+      "handoff_preserved": true,
+      "records": 1056263,
+      "le_unique_addresses": 1394
+    },
+    "candidate": {
+      "image_sha256": "b0e208bad07d5c18d79fca512186d22af9454a09563b6668fd01f6a9525c8319",
+      "status": 0,
+      "dos_exit": 0,
+      "handoff_preserved": true,
+      "records": 1259246,
+      "le_unique_addresses": 1531
+    }
+  },
+  "pcm": {
+    "reference_bytes": 0,
+    "candidate_bytes": 0,
+    "common_prefix_bytes": 0,
+    "first_difference_in_common_range": null
+  },
+  "vga": {
+    "reference_blits": 0,
+    "candidate_blits": 0,
+    "matching_blits_in_order": 0,
+    "max_matching_blit_pcm_skew": null,
+    "final_ppm_equal": true
+  }
+}

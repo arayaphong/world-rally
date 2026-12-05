@@ -1,0 +1,22 @@
+{
+  "boink_sha256": "7025b024e38280c7ef7a44c66a5098c34e8b65b85ca62455c7ddb75b38a43a25",
+  "font_sha256": "bcbec750d4fb75bad21dd359a077e66dd172e409e8f86384020b66c85233f3de",
+  "base": "0x10000",
+  "totals": {
+    "additional: generated code": 1,
+    "additional: resource entry": 1,
+    "additional: saved IRQ handler": 1,
+    "additional: table dispatch": 2,
+    "baseline: calculated loop entry": 6,
+    "baseline: resource entry": 1,
+    "baseline: software interrupt": 51,
+    "baseline: table dispatch": 2
+  },
+  "interrupts": {
+    "INT 10h": 4,
+    "INT 21h": 26,
+    "INT 31h": 21
+  },
+  "prepared_visual_asset_slots": 16,
+  "prepared_caption_glyph_targets": 24
+}

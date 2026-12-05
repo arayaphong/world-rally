@@ -1,0 +1,82 @@
+{
+  "fixture_sha256": "cbc68de96abf1c438560ac15941f1d3329669d27dad8648eba39f02c4bb82571",
+  "reference": {
+    "status": 0,
+    "guest_exit": true,
+    "image_sha256": "7025b024e38280c7ef7a44c66a5098c34e8b65b85ca62455c7ddb75b38a43a25",
+    "records": 6699167,
+    "le_unique_addresses": 10844,
+    "dma.u8": {
+      "bytes": 44951,
+      "sha256": "bccaa7a2e826b8c0d615fcb20f02960d08c6a09dfd05192775c6a2fe79ada8ac"
+    },
+    "final.ppm": {
+      "bytes": 192015,
+      "sha256": "e586d36648fb57a1b937414829273e928c47c40c262d70fe1e8dfbf4ed4c9b7a"
+    },
+    "messages": [
+      "boink_return_mode=13"
+    ],
+    "loop_resume": {
+      "procedure_object_offset": "0x59c08",
+      "instruction_object_offset": "0x60253",
+      "flow": "jump",
+      "hits": 7,
+      "prefixes": [
+        "ff25d9ab"
+      ],
+      "observed": [
+        {
+          "kind": "jump",
+          "hits": 7,
+          "targets": {
+            "le+62888": 1,
+            "le+629ae": 1,
+            "le+62ad4": 1,
+            "le+62bfa": 1,
+            "le+62d20": 1,
+            "le+62e46": 1,
+            "le+62f6c": 1
+          }
+        }
+      ]
+    },
+    "extended_effects": [
+      {
+        "offset": "0x59909",
+        "kind": "jump",
+        "hits": 1,
+        "targets": {
+          "le+59695": 1
+        }
+      },
+      {
+        "offset": "0x59919",
+        "kind": "jump",
+        "hits": 5,
+        "targets": {
+          "le+599ca": 5
+        }
+      }
+    ]
+  },
+  "candidate": {
+    "status": 2,
+    "guest_exit": true,
+    "image_sha256": "1d110b3584fc6c19bcd077b2cde1afbbe249a84adee277a0e0de16b9a778bf35",
+    "records": 1075398,
+    "le_unique_addresses": 950,
+    "dma.u8": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "final.ppm": {
+      "bytes": 192015,
+      "sha256": "a95d4cb55feeb7b3ef7c2bd289f32d1ce3105da4e91d71348eb1eaa6dc9adce2"
+    },
+    "messages": [
+      "Could not open file \"..\\spl\\coffee2.mod\"",
+      "boink_return_mode=3"
+    ]
+  }
+}

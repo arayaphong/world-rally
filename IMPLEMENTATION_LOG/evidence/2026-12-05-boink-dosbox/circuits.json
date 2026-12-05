@@ -1,0 +1,475 @@
+{
+  "dosbox": "dosbox-staging, version 0.83.1 (8888e)",
+  "sha256": {
+    "reference": "7025b024e38280c7ef7a44c66a5098c34e8b65b85ca62455c7ddb75b38a43a25",
+    "rebuilt": "cf06358fbf91310badfb076e69e43a399a45e5a792e288a7d463293c97c539d7"
+  },
+  "cases": {
+    "1.1": {
+      "runs": {
+        "reference": {
+          "boink_sha256": "7025b024e38280c7ef7a44c66a5098c34e8b65b85ca62455c7ddb75b38a43a25",
+          "handoff_bytes": 219,
+          "frame_rgb_sha256": "940ac9afb543b6fbaf7875e5336675fcd07cd4c8c739250dfbefbb575b11e6ff",
+          "audio_active_first": 27988,
+          "audio_active_last": 133745,
+          "audio_capture_rate": 48000,
+          "invalid_memory": 0
+        },
+        "rebuilt": {
+          "boink_sha256": "cf06358fbf91310badfb076e69e43a399a45e5a792e288a7d463293c97c539d7",
+          "handoff_bytes": 219,
+          "frame_rgb_sha256": "940ac9afb543b6fbaf7875e5336675fcd07cd4c8c739250dfbefbb575b11e6ff",
+          "audio_active_first": 27286,
+          "audio_active_last": 127999,
+          "audio_capture_rate": 48000,
+          "invalid_memory": 0
+        }
+      },
+      "unsuccessful_attempts": {},
+      "truncated_asset": null
+    },
+    "1.2": {
+      "runs": {
+        "reference": {
+          "boink_sha256": "7025b024e38280c7ef7a44c66a5098c34e8b65b85ca62455c7ddb75b38a43a25",
+          "handoff_bytes": 219,
+          "frame_rgb_sha256": "6fdd6168ba740e33c0cf471b27daedf650fcb216eac3eff4fde6a518f2435c86",
+          "audio_active_first": 28861,
+          "audio_active_last": 134141,
+          "audio_capture_rate": 48000,
+          "invalid_memory": 0
+        },
+        "rebuilt": {
+          "boink_sha256": "cf06358fbf91310badfb076e69e43a399a45e5a792e288a7d463293c97c539d7",
+          "handoff_bytes": 219,
+          "frame_rgb_sha256": "6fdd6168ba740e33c0cf471b27daedf650fcb216eac3eff4fde6a518f2435c86",
+          "audio_active_first": 28358,
+          "audio_active_last": 128511,
+          "audio_capture_rate": 48000,
+          "invalid_memory": 0
+        }
+      },
+      "unsuccessful_attempts": {},
+      "truncated_asset": null
+    },
+    "1.3": {
+      "runs": {
+        "reference": {
+          "boink_sha256": "7025b024e38280c7ef7a44c66a5098c34e8b65b85ca62455c7ddb75b38a43a25",
+          "handoff_bytes": 219,
+          "frame_rgb_sha256": "93bcc7008a0344c0fa8857a4debafc2d79a03bd405992c287ffa20f025f7eeee",
+          "audio_active_first": 27591,
+          "audio_active_last": 131645,
+          "audio_capture_rate": 48000,
+          "invalid_memory": 4
+        },
+        "rebuilt": {
+          "boink_sha256": "cf06358fbf91310badfb076e69e43a399a45e5a792e288a7d463293c97c539d7",
+          "handoff_bytes": 219,
+          "frame_rgb_sha256": "93bcc7008a0344c0fa8857a4debafc2d79a03bd405992c287ffa20f025f7eeee",
+          "audio_active_first": 26133,
+          "audio_active_last": 124415,
+          "audio_capture_rate": 48000,
+          "invalid_memory": 0
+        }
+      },
+      "unsuccessful_attempts": {},
+      "truncated_asset": null
+    },
+    "1.4": {
+      "runs": {
+        "reference": {
+          "boink_sha256": "7025b024e38280c7ef7a44c66a5098c34e8b65b85ca62455c7ddb75b38a43a25",
+          "handoff_bytes": 219,
+          "frame_rgb_sha256": "05525768fe5600db70d603ac2e8f6915c3e290be00304c83c4ad3a9e9d30b82c",
+          "audio_active_first": 26774,
+          "audio_active_last": 131165,
+          "audio_capture_rate": 48000,
+          "invalid_memory": 4
+        },
+        "rebuilt": {
+          "boink_sha256": "cf06358fbf91310badfb076e69e43a399a45e5a792e288a7d463293c97c539d7",
+          "handoff_bytes": 219,
+          "frame_rgb_sha256": "05525768fe5600db70d603ac2e8f6915c3e290be00304c83c4ad3a9e9d30b82c",
+          "audio_active_first": 27142,
+          "audio_active_last": 125439,
+          "audio_capture_rate": 48000,
+          "invalid_memory": 0
+        }
+      },
+      "unsuccessful_attempts": {},
+      "truncated_asset": null
+    },
+    "2.1": {
+      "runs": {
+        "reference": {
+          "boink_sha256": "7025b024e38280c7ef7a44c66a5098c34e8b65b85ca62455c7ddb75b38a43a25",
+          "handoff_bytes": 219,
+          "frame_rgb_sha256": "85a3bbdab58523d6a3712fd303a01b009ab5ebe052165152cad509ad92aa437d",
+          "audio_active_first": 27142,
+          "audio_active_last": 128462,
+          "audio_capture_rate": 48000,
+          "invalid_memory": 0
+        },
+        "rebuilt": {
+          "boink_sha256": "cf06358fbf91310badfb076e69e43a399a45e5a792e288a7d463293c97c539d7",
+          "handoff_bytes": 219,
+          "frame_rgb_sha256": "85a3bbdab58523d6a3712fd303a01b009ab5ebe052165152cad509ad92aa437d",
+          "audio_active_first": 27654,
+          "audio_active_last": 126463,
+          "audio_capture_rate": 48000,
+          "invalid_memory": 0
+        }
+      },
+      "unsuccessful_attempts": {},
+      "truncated_asset": null
+    },
+    "2.2": {
+      "runs": {
+        "reference": {
+          "boink_sha256": "7025b024e38280c7ef7a44c66a5098c34e8b65b85ca62455c7ddb75b38a43a25",
+          "handoff_bytes": 219,
+          "frame_rgb_sha256": "c11d4bd7eec979701c19f937a5ac9835f5456eb636dd7633def3b091ac09e137",
+          "audio_active_first": 27381,
+          "audio_active_last": 128974,
+          "audio_capture_rate": 48000,
+          "invalid_memory": 0
+        },
+        "rebuilt": {
+          "boink_sha256": "cf06358fbf91310badfb076e69e43a399a45e5a792e288a7d463293c97c539d7",
+          "handoff_bytes": 219,
+          "frame_rgb_sha256": "c11d4bd7eec979701c19f937a5ac9835f5456eb636dd7633def3b091ac09e137",
+          "audio_active_first": 28500,
+          "audio_active_last": 126975,
+          "audio_capture_rate": 48000,
+          "invalid_memory": 0
+        }
+      },
+      "unsuccessful_attempts": {},
+      "truncated_asset": null
+    },
+    "2.3": {
+      "runs": {
+        "reference": {
+          "boink_sha256": "7025b024e38280c7ef7a44c66a5098c34e8b65b85ca62455c7ddb75b38a43a25",
+          "handoff_bytes": 219,
+          "frame_rgb_sha256": "06764f8793b9903abbbad505d45bea47c92f0ce399134b190bee253de1d1cf34",
+          "audio_active_first": 29110,
+          "audio_active_last": 132239,
+          "audio_capture_rate": 48000,
+          "invalid_memory": 0
+        },
+        "rebuilt": {
+          "boink_sha256": "cf06358fbf91310badfb076e69e43a399a45e5a792e288a7d463293c97c539d7",
+          "handoff_bytes": 219,
+          "frame_rgb_sha256": "06764f8793b9903abbbad505d45bea47c92f0ce399134b190bee253de1d1cf34",
+          "audio_active_first": 27526,
+          "audio_active_last": 126463,
+          "audio_capture_rate": 48000,
+          "invalid_memory": 0
+        }
+      },
+      "unsuccessful_attempts": {},
+      "truncated_asset": null
+    },
+    "2.4": {
+      "runs": {
+        "reference": {
+          "boink_sha256": "7025b024e38280c7ef7a44c66a5098c34e8b65b85ca62455c7ddb75b38a43a25",
+          "handoff_bytes": 219,
+          "frame_rgb_sha256": "a5cc21ee743e009c4ae2fbf40f6cfc9c53fc7f0ee56d6454a83287f04ed8977e",
+          "audio_active_first": 27837,
+          "audio_active_last": 130414,
+          "audio_capture_rate": 48000,
+          "invalid_memory": 16
+        },
+        "rebuilt": {
+          "boink_sha256": "cf06358fbf91310badfb076e69e43a399a45e5a792e288a7d463293c97c539d7",
+          "handoff_bytes": 219,
+          "frame_rgb_sha256": "a5cc21ee743e009c4ae2fbf40f6cfc9c53fc7f0ee56d6454a83287f04ed8977e",
+          "audio_active_first": 30261,
+          "audio_active_last": 128511,
+          "audio_capture_rate": 48000,
+          "invalid_memory": 0
+        }
+      },
+      "unsuccessful_attempts": {},
+      "truncated_asset": null
+    },
+    "3.1": {
+      "runs": {
+        "reference": {
+          "boink_sha256": "7025b024e38280c7ef7a44c66a5098c34e8b65b85ca62455c7ddb75b38a43a25",
+          "handoff_bytes": 219,
+          "frame_rgb_sha256": "bc0bdc44435b37618fd4cae631de38c03a8e167c2018cdfe01eb8ba6d34319d3",
+          "audio_active_first": 26452,
+          "audio_active_last": 127854,
+          "audio_capture_rate": 48000,
+          "invalid_memory": 4
+        },
+        "rebuilt": {
+          "boink_sha256": "cf06358fbf91310badfb076e69e43a399a45e5a792e288a7d463293c97c539d7",
+          "handoff_bytes": 219,
+          "frame_rgb_sha256": "bc0bdc44435b37618fd4cae631de38c03a8e167c2018cdfe01eb8ba6d34319d3",
+          "audio_active_first": 31479,
+          "audio_active_last": 131071,
+          "audio_capture_rate": 48000,
+          "invalid_memory": 0
+        }
+      },
+      "unsuccessful_attempts": {},
+      "truncated_asset": null
+    },
+    "3.2": {
+      "runs": {
+        "reference": {
+          "boink_sha256": "7025b024e38280c7ef7a44c66a5098c34e8b65b85ca62455c7ddb75b38a43a25",
+          "handoff_bytes": 219,
+          "frame_rgb_sha256": "b2cb5ba1e4e8ccc119e4a4a2944bfe218ec8935a7e5fb701bcc61a79747b2c38",
+          "audio_active_first": 25478,
+          "audio_active_last": 127120,
+          "audio_capture_rate": 48000,
+          "invalid_memory": 0
+        },
+        "rebuilt": {
+          "boink_sha256": "cf06358fbf91310badfb076e69e43a399a45e5a792e288a7d463293c97c539d7",
+          "handoff_bytes": 219,
+          "frame_rgb_sha256": "b2cb5ba1e4e8ccc119e4a4a2944bfe218ec8935a7e5fb701bcc61a79747b2c38",
+          "audio_active_first": 32599,
+          "audio_active_last": 132607,
+          "audio_capture_rate": 48000,
+          "invalid_memory": 0
+        }
+      },
+      "unsuccessful_attempts": {},
+      "truncated_asset": null
+    },
+    "3.3": {
+      "runs": {
+        "reference": {
+          "boink_sha256": "7025b024e38280c7ef7a44c66a5098c34e8b65b85ca62455c7ddb75b38a43a25",
+          "handoff_bytes": 219,
+          "frame_rgb_sha256": "5862cd011592104153bd74a8f1130a8516f52be66da0aedbcdd0560dedf82c03",
+          "audio_active_first": 28135,
+          "audio_active_last": 129949,
+          "audio_capture_rate": 48000,
+          "invalid_memory": 0
+        },
+        "rebuilt": {
+          "boink_sha256": "cf06358fbf91310badfb076e69e43a399a45e5a792e288a7d463293c97c539d7",
+          "handoff_bytes": 219,
+          "frame_rgb_sha256": "5862cd011592104153bd74a8f1130a8516f52be66da0aedbcdd0560dedf82c03",
+          "audio_active_first": 25893,
+          "audio_active_last": 124415,
+          "audio_capture_rate": 48000,
+          "invalid_memory": 0
+        }
+      },
+      "unsuccessful_attempts": {},
+      "truncated_asset": null
+    },
+    "3.4": {
+      "runs": {
+        "reference": {
+          "boink_sha256": "7025b024e38280c7ef7a44c66a5098c34e8b65b85ca62455c7ddb75b38a43a25",
+          "handoff_bytes": 219,
+          "frame_rgb_sha256": "02d3d71fe1ba80d9bca7ebefef70dd67f2e9fbc32efd81e61708d230cc78fb41",
+          "audio_active_first": 28278,
+          "audio_active_last": 129584,
+          "audio_capture_rate": 48000,
+          "invalid_memory": 4
+        },
+        "rebuilt": {
+          "boink_sha256": "cf06358fbf91310badfb076e69e43a399a45e5a792e288a7d463293c97c539d7",
+          "handoff_bytes": 219,
+          "frame_rgb_sha256": "02d3d71fe1ba80d9bca7ebefef70dd67f2e9fbc32efd81e61708d230cc78fb41",
+          "audio_active_first": 27988,
+          "audio_active_last": 126463,
+          "audio_capture_rate": 48000,
+          "invalid_memory": 0
+        }
+      },
+      "unsuccessful_attempts": {},
+      "truncated_asset": null
+    },
+    "4.1": {
+      "runs": {
+        "reference": {
+          "boink_sha256": "7025b024e38280c7ef7a44c66a5098c34e8b65b85ca62455c7ddb75b38a43a25",
+          "handoff_bytes": 219,
+          "frame_rgb_sha256": "c8c74477ba69c40341ca9a9f6914e4965c55354b055466c29b5ad2e15d81f48a",
+          "audio_active_first": 28166,
+          "audio_active_last": 129891,
+          "audio_capture_rate": 48000,
+          "invalid_memory": 0
+        },
+        "rebuilt": {
+          "boink_sha256": "cf06358fbf91310badfb076e69e43a399a45e5a792e288a7d463293c97c539d7",
+          "handoff_bytes": 219,
+          "frame_rgb_sha256": "c8c74477ba69c40341ca9a9f6914e4965c55354b055466c29b5ad2e15d81f48a",
+          "audio_active_first": 27846,
+          "audio_active_last": 127487,
+          "audio_capture_rate": 48000,
+          "invalid_memory": 0
+        }
+      },
+      "unsuccessful_attempts": {},
+      "truncated_asset": null
+    },
+    "4.2": {
+      "runs": {
+        "reference": {
+          "boink_sha256": "7025b024e38280c7ef7a44c66a5098c34e8b65b85ca62455c7ddb75b38a43a25",
+          "handoff_bytes": 219,
+          "frame_rgb_sha256": "1ed237e1b3d24ecc5ff7ea6afc77de5231a637689c173e5d861b4fbfb55f6a2c",
+          "audio_active_first": 26262,
+          "audio_active_last": 127756,
+          "audio_capture_rate": 48000,
+          "invalid_memory": 8
+        },
+        "rebuilt": {
+          "boink_sha256": "cf06358fbf91310badfb076e69e43a399a45e5a792e288a7d463293c97c539d7",
+          "handoff_bytes": 219,
+          "frame_rgb_sha256": "1ed237e1b3d24ecc5ff7ea6afc77de5231a637689c173e5d861b4fbfb55f6a2c",
+          "audio_active_first": 26455,
+          "audio_active_last": 126975,
+          "audio_capture_rate": 48000,
+          "invalid_memory": 0
+        }
+      },
+      "unsuccessful_attempts": {},
+      "truncated_asset": null
+    },
+    "4.3": {
+      "runs": {
+        "reference": {
+          "boink_sha256": "7025b024e38280c7ef7a44c66a5098c34e8b65b85ca62455c7ddb75b38a43a25",
+          "handoff_bytes": 219,
+          "frame_rgb_sha256": "49c93b9b16d9b6debfea1017f8439b3bbda479e4a90553ab79a1a236d5a539e7",
+          "audio_active_first": 27574,
+          "audio_active_last": 129136,
+          "audio_capture_rate": 48000,
+          "invalid_memory": 4
+        },
+        "rebuilt": {
+          "boink_sha256": "cf06358fbf91310badfb076e69e43a399a45e5a792e288a7d463293c97c539d7",
+          "handoff_bytes": 219,
+          "frame_rgb_sha256": "49c93b9b16d9b6debfea1017f8439b3bbda479e4a90553ab79a1a236d5a539e7",
+          "audio_active_first": 29382,
+          "audio_active_last": 127487,
+          "audio_capture_rate": 48000,
+          "invalid_memory": 0
+        }
+      },
+      "unsuccessful_attempts": {},
+      "truncated_asset": null
+    },
+    "4.4": {
+      "runs": {
+        "reference": {
+          "boink_sha256": "7025b024e38280c7ef7a44c66a5098c34e8b65b85ca62455c7ddb75b38a43a25",
+          "handoff_bytes": 219,
+          "frame_rgb_sha256": "16285025fe892e0b475708be38f32f712d99d68558e3eb1083b29c83b6ab8f54",
+          "audio_active_first": 26964,
+          "audio_active_last": 128285,
+          "audio_capture_rate": 48000,
+          "invalid_memory": 0
+        },
+        "rebuilt": {
+          "boink_sha256": "cf06358fbf91310badfb076e69e43a399a45e5a792e288a7d463293c97c539d7",
+          "handoff_bytes": 219,
+          "frame_rgb_sha256": "16285025fe892e0b475708be38f32f712d99d68558e3eb1083b29c83b6ab8f54",
+          "audio_active_first": 28053,
+          "audio_active_last": 126463,
+          "audio_capture_rate": 48000,
+          "invalid_memory": 0
+        }
+      },
+      "unsuccessful_attempts": {},
+      "truncated_asset": null
+    },
+    "short-background": {
+      "runs": {
+        "reference": {
+          "boink_sha256": "7025b024e38280c7ef7a44c66a5098c34e8b65b85ca62455c7ddb75b38a43a25",
+          "handoff_bytes": 219,
+          "frame_rgb_sha256": "a5869ca4cb5c5b42add6ca8ed09f196fc57658fed6a6c2758751a11456d11208",
+          "audio_active_first": 29622,
+          "audio_active_last": 133629,
+          "audio_capture_rate": 48000,
+          "invalid_memory": 0
+        },
+        "rebuilt": {
+          "boink_sha256": "cf06358fbf91310badfb076e69e43a399a45e5a792e288a7d463293c97c539d7",
+          "handoff_bytes": 219,
+          "frame_rgb_sha256": "a5869ca4cb5c5b42add6ca8ed09f196fc57658fed6a6c2758751a11456d11208",
+          "audio_active_first": 30086,
+          "audio_active_last": 132095,
+          "audio_capture_rate": 48000,
+          "invalid_memory": 0
+        }
+      },
+      "unsuccessful_attempts": {},
+      "truncated_asset": [
+        "wrf/GO/INTENGL.RAW",
+        1000
+      ]
+    },
+    "short-car": {
+      "runs": {
+        "reference": {
+          "boink_sha256": "7025b024e38280c7ef7a44c66a5098c34e8b65b85ca62455c7ddb75b38a43a25",
+          "handoff_bytes": 219,
+          "frame_rgb_sha256": "940ac9afb543b6fbaf7875e5336675fcd07cd4c8c739250dfbefbb575b11e6ff",
+          "audio_active_first": 28261,
+          "audio_active_last": 132240,
+          "audio_capture_rate": 48000,
+          "invalid_memory": 4
+        },
+        "rebuilt": {
+          "boink_sha256": "cf06358fbf91310badfb076e69e43a399a45e5a792e288a7d463293c97c539d7",
+          "handoff_bytes": 219,
+          "frame_rgb_sha256": "940ac9afb543b6fbaf7875e5336675fcd07cd4c8c739250dfbefbb575b11e6ff",
+          "audio_active_first": 30358,
+          "audio_active_last": 131071,
+          "audio_capture_rate": 48000,
+          "invalid_memory": 0
+        }
+      },
+      "unsuccessful_attempts": {},
+      "truncated_asset": [
+        "wrf/GO/INTCAR3.RAW",
+        900
+      ]
+    },
+    "short-smoke": {
+      "runs": {
+        "reference": {
+          "boink_sha256": "7025b024e38280c7ef7a44c66a5098c34e8b65b85ca62455c7ddb75b38a43a25",
+          "handoff_bytes": 219,
+          "frame_rgb_sha256": "940ac9afb543b6fbaf7875e5336675fcd07cd4c8c739250dfbefbb575b11e6ff",
+          "audio_active_first": 25286,
+          "audio_active_last": 127216,
+          "audio_capture_rate": 48000,
+          "invalid_memory": 8
+        },
+        "rebuilt": {
+          "boink_sha256": "cf06358fbf91310badfb076e69e43a399a45e5a792e288a7d463293c97c539d7",
+          "handoff_bytes": 219,
+          "frame_rgb_sha256": "940ac9afb543b6fbaf7875e5336675fcd07cd4c8c739250dfbefbb575b11e6ff",
+          "audio_active_first": 26919,
+          "audio_active_last": 125439,
+          "audio_capture_rate": 48000,
+          "invalid_memory": 0
+        }
+      },
+      "unsuccessful_attempts": {},
+      "truncated_asset": [
+        "wrf/GO/INTSMK2.RAW",
+        900
+      ]
+    }
+  },
+  "differences": []
+}

@@ -1,0 +1,88 @@
+{
+  "fixture_sha256": "cbc68de96abf1c438560ac15941f1d3329669d27dad8648eba39f02c4bb82571",
+  "effects_voices": 0,
+  "reference": {
+    "status": 0,
+    "guest_exit": true,
+    "image_sha256": "7025b024e38280c7ef7a44c66a5098c34e8b65b85ca62455c7ddb75b38a43a25",
+    "records": 6451865,
+    "le_unique_addresses": 10021,
+    "dma.u8": {
+      "bytes": 44951,
+      "sha256": "fa1301e0f44ee0a2a3ea7f7cd05f41ce05e7b8f1c413729d910d3770882ae201"
+    },
+    "final.ppm": {
+      "bytes": 192015,
+      "sha256": "e586d36648fb57a1b937414829273e928c47c40c262d70fe1e8dfbf4ed4c9b7a"
+    },
+    "messages": [
+      "boink_return_mode=13"
+    ],
+    "loop_resume": {
+      "procedure_object_offset": "0x59c08",
+      "instruction_object_offset": "0x60253",
+      "flow": "jump",
+      "hits": 7,
+      "prefixes": [
+        "ff25d9ab"
+      ],
+      "observed": [
+        {
+          "kind": "jump",
+          "hits": 7,
+          "targets": {
+            "le+62888": 1,
+            "le+629ae": 1,
+            "le+62ad4": 1,
+            "le+62bfa": 1,
+            "le+62d20": 1,
+            "le+62e46": 1,
+            "le+62f6c": 1
+          }
+        }
+      ]
+    },
+    "extended_effects": [
+      {
+        "offset": "0x59909",
+        "kind": "jump",
+        "hits": 1,
+        "targets": {
+          "le+59695": 1
+        }
+      },
+      {
+        "offset": "0x59919",
+        "kind": "jump",
+        "hits": 5,
+        "targets": {
+          "le+599ca": 5
+        }
+      }
+    ]
+  },
+  "candidate": {
+    "status": 0,
+    "guest_exit": true,
+    "image_sha256": "1f99392cafdcdb8955128b886bc9af89ac4e37e3ae3f4daebf32234fc1ec0391",
+    "records": 8525592,
+    "le_unique_addresses": 2996,
+    "dma.u8": {
+      "bytes": 44947,
+      "sha256": "bc6cf097ca40df8eb736a4a5c7ad037f938aca71503bd03b9cd8ccea03e55fea"
+    },
+    "final.ppm": {
+      "bytes": 192015,
+      "sha256": "e586d36648fb57a1b937414829273e928c47c40c262d70fe1e8dfbf4ed4c9b7a"
+    },
+    "messages": [
+      "boink_return_mode=13"
+    ]
+  },
+  "comparison": {
+    "common_dma_samples": 44947,
+    "different_common_dma_samples": 0,
+    "candidate_end_sample_delta": -4,
+    "final_frames_match": true
+  }
+}

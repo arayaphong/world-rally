@@ -1,0 +1,12 @@
+boink_gf1_model=registers-and-dram
+le_object=1 base=101000 entry_offset=63c
+gf1_caption_write=1159d5 value=0 ip=115936 tick=cce25
+gf1_caption_write=1159d6 value=1 ip=115936 tick=cce2d
+gf1_caption_write=1159d3 value=25 ip=115936 tick=ccf4d
+gf1_caption_write=1159d4 value=31 ip=115936 tick=ccfad
+gf1_caption_write=1159d6 value=d7 ip=1234ac tick=2912a7
+gf1_caption_write=1159d6 value=ad ip=1234ae tick=2912a8
+gf1_caption_lookup=1159d6 index=ad font=118acc glyph_ptr=f7f7f7f6 call=118dec
+gf1_caption_lookup=1159d3 index=25 font=118acc glyph_ptr=2fe0 call=11bc04
+gf1_caption_lookup=1159d6 index=ad font=118acc glyph_ptr=f7f7f7f6 call=f809841a
+wrf-runner: boink stopped before DOS termination at 860:f809841a reason=4

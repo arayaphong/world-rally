@@ -1,0 +1,85 @@
+{
+  "dosbox": "dosbox-staging, version 0.83.1 (8888e)",
+  "sha256": {
+    "reference": "7025b024e38280c7ef7a44c66a5098c34e8b65b85ca62455c7ddb75b38a43a25",
+    "rebuilt": "d033d6fff37c834887a08bfbab3d7939affa89d039a0b5999c052135b727a915"
+  },
+  "cases": {
+    "short-background": {
+      "runs": {
+        "reference": {
+          "boink_sha256": "7025b024e38280c7ef7a44c66a5098c34e8b65b85ca62455c7ddb75b38a43a25",
+          "handoff_bytes": 219,
+          "frame_rgb_sha256": "a5869ca4cb5c5b42add6ca8ed09f196fc57658fed6a6c2758751a11456d11208",
+          "audio_active_first": 28548,
+          "audio_active_last": 133629,
+          "audio_capture_rate": 48000
+        },
+        "rebuilt": {
+          "boink_sha256": "d033d6fff37c834887a08bfbab3d7939affa89d039a0b5999c052135b727a915",
+          "handoff_bytes": 219,
+          "frame_rgb_sha256": "a5869ca4cb5c5b42add6ca8ed09f196fc57658fed6a6c2758751a11456d11208",
+          "audio_active_first": 29062,
+          "audio_active_last": 131071,
+          "audio_capture_rate": 48000
+        }
+      },
+      "unsuccessful_attempts": {},
+      "truncated_asset": [
+        "wrf/GO/INTENGL.RAW",
+        1000
+      ]
+    },
+    "short-car": {
+      "runs": {
+        "reference": {
+          "boink_sha256": "7025b024e38280c7ef7a44c66a5098c34e8b65b85ca62455c7ddb75b38a43a25",
+          "handoff_bytes": 219,
+          "frame_rgb_sha256": "940ac9afb543b6fbaf7875e5336675fcd07cd4c8c739250dfbefbb575b11e6ff",
+          "audio_active_first": 29479,
+          "audio_active_last": 133135,
+          "audio_capture_rate": 48000
+        },
+        "rebuilt": {
+          "boink_sha256": "d033d6fff37c834887a08bfbab3d7939affa89d039a0b5999c052135b727a915",
+          "handoff_bytes": 219,
+          "frame_rgb_sha256": "940ac9afb543b6fbaf7875e5336675fcd07cd4c8c739250dfbefbb575b11e6ff",
+          "audio_active_first": 29943,
+          "audio_active_last": 132607,
+          "audio_capture_rate": 48000
+        }
+      },
+      "unsuccessful_attempts": {},
+      "truncated_asset": [
+        "wrf/GO/INTCAR3.RAW",
+        900
+      ]
+    },
+    "short-smoke": {
+      "runs": {
+        "reference": {
+          "boink_sha256": "7025b024e38280c7ef7a44c66a5098c34e8b65b85ca62455c7ddb75b38a43a25",
+          "handoff_bytes": 219,
+          "frame_rgb_sha256": "940ac9afb543b6fbaf7875e5336675fcd07cd4c8c739250dfbefbb575b11e6ff",
+          "audio_active_first": 26262,
+          "audio_active_last": 127292,
+          "audio_capture_rate": 48000
+        },
+        "rebuilt": {
+          "boink_sha256": "d033d6fff37c834887a08bfbab3d7939affa89d039a0b5999c052135b727a915",
+          "handoff_bytes": 219,
+          "frame_rgb_sha256": "940ac9afb543b6fbaf7875e5336675fcd07cd4c8c739250dfbefbb575b11e6ff",
+          "audio_active_first": 26500,
+          "audio_active_last": 127487,
+          "audio_capture_rate": 48000
+        }
+      },
+      "unsuccessful_attempts": {},
+      "truncated_asset": [
+        "wrf/GO/INTSMK2.RAW",
+        900
+      ]
+    }
+  },
+  "differences": []
+}
