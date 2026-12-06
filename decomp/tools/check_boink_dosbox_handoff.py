@@ -18,6 +18,7 @@ DECOMP = Path(__file__).resolve().parents[1]
 BOINK = "WorldRal/GO/BOINK.EXE"
 RALLY = "WorldRal/RALLY.EXE"
 ROAD = "WorldRal/ROAD.EXE"
+ROAD_ENGINE = "WorldRal/ROADREF.EXE"
 LEVEL = "wrf/MAP/LEVEL00.MAP"
 ROAD_MUSIC = "wrf/MUSIC/TRACK05.WAV"
 ASSETS = (BOINK, ROAD, LEVEL, ROAD_MUSIC)
@@ -71,7 +72,7 @@ def build_observed_rally(reference, output):
 
 
 @contextmanager
-def watch_assets(work):
+def watch_assets(work, assets):
     """Observe DOSBox opening and reading the private fixture's actual files."""
     libc = ctypes.CDLL(None, use_errno=True)
     fd = libc.inotify_init1(os.O_NONBLOCK | os.O_CLOEXEC)
@@ -79,7 +80,7 @@ def watch_assets(work):
         raise OSError(ctypes.get_errno(), "inotify_init1")
     try:
         watches = {}
-        for name in ASSETS:
+        for name in assets:
             watch = libc.inotify_add_watch(fd, os.fsencode(work / name), OPEN | READ)
             if watch < 0:
                 raise OSError(ctypes.get_errno(), name)
@@ -114,10 +115,14 @@ def save_boink_frame(path, output):
     return sha256(rgb).hexdigest()
 
 
-def run(game, dosbox, boink, observed_rally, work, timeout, capture_seconds, protected_cycles):
+def run(game, dosbox, boink, observed_rally, work, timeout, capture_seconds, protected_cycles,
+        *, road_assets=(), road_input=None, road_entry=None):
     work.mkdir()
     subprocess.run(["cp", "-a", "--reflink=auto", game / "WorldRal", game / "wrf", work], check=True)
     copyfile(boink, work / BOINK)
+    if road_entry is not None:
+        (work / ROAD).rename(work / ROAD_ENGINE)
+        copyfile(road_entry, work / ROAD)
     if observed_rally is not None:
         copyfile(observed_rally, work / RALLY)
     captures = work / "capture"
@@ -137,10 +142,13 @@ def run(game, dosbox, boink, observed_rally, work, timeout, capture_seconds, pro
     for option in settings:
         command.extend(("--set", option))
     command.extend(("-c", "mount c .", "-c", "c:", "-c", "call play.bat", "-c", "exit"))
-    environment = dict(os.environ, SDL_VIDEODRIVER="offscreen", SDL_AUDIODRIVER="dummy")
-    seen = {name: {} for name in ASSETS}
+    environment = dict(os.environ, SDL_VIDEODRIVER="x11" if road_input else "offscreen",
+                       SDL_AUDIODRIVER="dummy")
+    exec_assets = (BOINK, ROAD, ROAD_ENGINE, LEVEL, ROAD_MUSIC) if road_entry is not None else ASSETS
+    assets = exec_assets + tuple(road_assets)
+    seen = {name: {} for name in assets}
     open_order = []
-    with watch_assets(work) as pending, (work / "dosbox.log").open("w") as log:
+    with watch_assets(work, assets) as pending, (work / "dosbox.log").open("w") as log:
         process = subprocess.Popen(command, cwd=work, env=environment, stdout=log, stderr=subprocess.STDOUT)
         try:
             start = monotonic()
@@ -150,9 +158,12 @@ def run(game, dosbox, boink, observed_rally, work, timeout, capture_seconds, pro
                     if event == "open" and event not in seen[name]:
                         open_order.append(name)
                     seen[name].setdefault(event, round(elapsed, 3))
-                if (all("read" in seen[name] for name in ASSETS) and
-                        elapsed >= seen[ROAD_MUSIC]["read"] + capture_seconds):
-                    break
+                if all("read" in seen[name] for name in assets):
+                    if road_input is not None:
+                        road_input(process.pid)
+                        road_input = None
+                    if elapsed >= seen[ROAD_MUSIC]["read"] + capture_seconds:
+                        break
                 if process.poll() is not None:
                     raise RuntimeError(f"{work.name}: Scotland did not load; observed {seen}, see dosbox.log")
                 if elapsed > timeout:
@@ -167,7 +178,7 @@ def run(game, dosbox, boink, observed_rally, work, timeout, capture_seconds, pro
                     process.kill()
                     process.wait()
 
-    if tuple(open_order) != ASSETS:
+    if tuple(name for name in open_order if name in exec_assets) != exec_assets:
         raise ValueError(f"{work.name}: Wrong asset-open order {open_order}")
     diagnostic = (work / "dosbox.log").read_text(errors="replace")
     result = {
@@ -180,6 +191,8 @@ def run(game, dosbox, boink, observed_rally, work, timeout, capture_seconds, pro
         "dosbox_avi": [str(path.relative_to(work)) for path in sorted(captures.glob("*.avi"))],
         "dosbox_config_overrides": settings,
     }
+    if road_entry is not None:
+        result["road_engine_sha256"] = digest(work / ROAD_ENGINE)
     if observed_rally is not None:
         boink_state = (work / "BOINK.IN").read_bytes()
         road_state = (work / "ROAD.IN").read_bytes()

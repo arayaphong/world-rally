@@ -1,0 +1,84 @@
+{
+  "dosbox": "dosbox-staging, version 0.83.1 (8888e)",
+  "road_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+  "boink_sha256": "cf06358fbf91310badfb076e69e43a399a45e5a792e288a7d463293c97c539d7",
+  "rally_probe": {
+    "original_sha256": "e6614aa36cd89bed24987dfe447ebcea744e5c6d7fa2463d992797cc16795b8b",
+    "patched_sha256": "15fd2e0fcb0a7b21a74f5d288686115173a4a805d5729dbabc7ce97923269d58",
+    "hook_file_offset": "0xe99",
+    "before": "e861fc",
+    "after": "e8c405"
+  },
+  "capture": {
+    "asset_reads": [
+      {
+        "path": "WorldRal/START/START.EXE",
+        "seconds_after_launch": 14.587862470012624
+      },
+      {
+        "path": "WorldRal/GO/BOINK.EXE",
+        "seconds_after_launch": 30.315840121998917
+      },
+      {
+        "path": "WorldRal/ROAD.EXE",
+        "seconds_after_launch": 32.61036258802051
+      },
+      {
+        "path": "wrf/MAP/LEVEL00.MAP",
+        "seconds_after_launch": 32.771031601005234
+      },
+      {
+        "path": "wrf/MUSIC/TRACK05.WAV",
+        "seconds_after_launch": 34.278862286999356
+      }
+    ],
+    "keys": [
+      {
+        "key": "KP_Up",
+        "down": true,
+        "seconds_after_launch": 42.279368986026384
+      },
+      {
+        "key": "KP_Up",
+        "down": false,
+        "seconds_after_launch": 49.279220917029306
+      },
+      {
+        "key": "Escape",
+        "down": true,
+        "seconds_after_launch": 49.77938918501604
+      },
+      {
+        "key": "Escape",
+        "down": false,
+        "seconds_after_launch": 49.999224806029815
+      },
+      {
+        "key": "KP_Up",
+        "down": true,
+        "seconds_after_launch": 51.2791908379877
+      },
+      {
+        "key": "KP_Up",
+        "down": false,
+        "seconds_after_launch": 51.49922440602677
+      },
+      {
+        "key": "Return",
+        "down": true,
+        "seconds_after_launch": 52.679151242016815
+      },
+      {
+        "key": "Return",
+        "down": false,
+        "seconds_after_launch": 52.899100377981085
+      }
+    ],
+    "failure": "DOSBox timed out waiting for the return to START.EXE",
+    "illegal_access": false,
+    "captures": [
+      "capture/video0001.avi"
+    ]
+  },
+  "result_error": "[Errno 2] No such file or directory: '/home/arme/Projects/world-rally/build/road/phase-1-3-9/quit/verified/ROAD.OUT'"
+}

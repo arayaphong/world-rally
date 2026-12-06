@@ -1,0 +1,36 @@
+{
+  "reference_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+  "road_sha256": "6e598c154a05195b2176cb604b50285dad0fccf6341c32ed2caf57b495a74f02",
+  "observer": false,
+  "payload": {
+    "file_offset": "0x1a7b20",
+    "object_offset": "0x199d20",
+    "length": 238,
+    "sha256": "7e0de366430a130b1a14b0f494d225a9b03529fbe8843f44684e2d5f31367534",
+    "header_edits": [
+      {
+        "file_offset": "0x2dbc",
+        "before": "209d1900",
+        "after": "0e9e1900"
+      },
+      {
+        "file_offset": "0x2d24",
+        "before": "200d0000",
+        "after": "0e0e0000"
+      }
+    ]
+  },
+  "symbols": {
+    "road_keyboard_abi": "0x199d20",
+    "road_keyboard_read": "0x199d71",
+    "road_resume_controls": "0x501b1"
+  },
+  "edits": [
+    {
+      "object_offset": "0x50113",
+      "file_offset": "0x5df13",
+      "before": "0f8398000000",
+      "after": "e9089c140090"
+    }
+  ]
+}

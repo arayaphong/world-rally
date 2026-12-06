@@ -1,0 +1,244 @@
+{
+  "road_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+  "impact_sha256": "8723c3c35e94c18a91883041bb204fb7f11aa4dc0372fabe534f29b9c5538a95",
+  "object_1_file_start": "0xde00",
+  "routines": [
+    {
+      "name": "Wait for race ticks",
+      "file_entry": "0xe36e",
+      "le_entry": "0x56e",
+      "instructions": 14,
+      "edges": {
+        "conditional": 3
+      }
+    },
+    {
+      "name": "Outer race loop",
+      "file_entry": "0x308f0",
+      "le_entry": "0x22af0",
+      "instructions": 9,
+      "edges": {
+        "call": 2,
+        "conditional": 3,
+        "jump": 1
+      }
+    },
+    {
+      "name": "WAV wrapper",
+      "file_entry": "0xa6a62",
+      "le_entry": "0x98c62",
+      "instructions": 11,
+      "edges": {
+        "call": 1,
+        "jump": 1
+      }
+    },
+    {
+      "name": "Update race scene",
+      "file_entry": "0x7244c",
+      "le_entry": "0x6464c",
+      "instructions": 47,
+      "edges": {
+        "call": 33,
+        "conditional": 4
+      }
+    },
+    {
+      "name": "Update eight cars",
+      "file_entry": "0x5ded8",
+      "le_entry": "0x500d8",
+      "instructions": 62,
+      "edges": {
+        "call": 5,
+        "conditional": 12,
+        "jump": 2
+      }
+    },
+    {
+      "name": "Reset two per-car outputs",
+      "file_entry": "0x31881",
+      "le_entry": "0x23a81",
+      "instructions": 3,
+      "edges": {}
+    },
+    {
+      "name": "Update car motion and lap",
+      "file_entry": "0x5e37b",
+      "le_entry": "0x5057b",
+      "instructions": 1575,
+      "edges": {
+        "call": 7,
+        "conditional": 263,
+        "jump": 48
+      }
+    },
+    {
+      "name": "Sample track at updated position",
+      "file_entry": "0x5dfe7",
+      "le_entry": "0x501e7",
+      "instructions": 226,
+      "edges": {
+        "call": 1,
+        "conditional": 37,
+        "jump": 11
+      }
+    },
+    {
+      "name": "Dispatch car action and update timers",
+      "file_entry": "0x6084c",
+      "le_entry": "0x52a4c",
+      "instructions": 352,
+      "edges": {
+        "call": 9,
+        "conditional": 34,
+        "jump": 10,
+        "table_jump": 9
+      }
+    },
+    {
+      "name": "Brake effect request",
+      "file_entry": "0x319fe",
+      "le_entry": "0x23bfe",
+      "instructions": 9,
+      "edges": {}
+    },
+    {
+      "name": "Detect contact between cars",
+      "file_entry": "0x5ada6",
+      "le_entry": "0x4cfa6",
+      "instructions": 170,
+      "edges": {
+        "call": 1,
+        "conditional": 28,
+        "jump": 10
+      }
+    },
+    {
+      "name": "Detect contact with track objects",
+      "file_entry": "0x5a06e",
+      "le_entry": "0x4c26e",
+      "instructions": 723,
+      "edges": {
+        "call": 3,
+        "conditional": 111,
+        "jump": 31
+      }
+    },
+    {
+      "name": "Draw impact effect",
+      "file_entry": "0x72548",
+      "le_entry": "0x64748",
+      "instructions": 39,
+      "edges": {
+        "conditional": 7,
+        "indirect_call": 1
+      }
+    }
+  ],
+  "action_table": [
+    {
+      "selector": -1,
+      "slot_le": "0x52a96",
+      "target_le": "0x52f23",
+      "target_file": "0x60d23"
+    },
+    {
+      "selector": 0,
+      "slot_le": "0x52a9a",
+      "target_le": "0x52aba",
+      "target_file": "0x608ba"
+    },
+    {
+      "selector": 1,
+      "slot_le": "0x52a9e",
+      "target_le": "0x52b81",
+      "target_file": "0x60981"
+    },
+    {
+      "selector": 2,
+      "slot_le": "0x52aa2",
+      "target_le": "0x52cd4",
+      "target_file": "0x60ad4"
+    },
+    {
+      "selector": 3,
+      "slot_le": "0x52aa6",
+      "target_le": "0x52ce2",
+      "target_file": "0x60ae2"
+    },
+    {
+      "selector": 4,
+      "slot_le": "0x52aaa",
+      "target_le": "0x52d97",
+      "target_file": "0x60b97"
+    },
+    {
+      "selector": 5,
+      "slot_le": "0x52aae",
+      "target_le": "0x52dec",
+      "target_file": "0x60bec"
+    },
+    {
+      "selector": 6,
+      "slot_le": "0x52ab2",
+      "target_le": "0x52dfa",
+      "target_file": "0x60bfa"
+    },
+    {
+      "selector": 7,
+      "slot_le": "0x52ab6",
+      "target_le": "0x52f21",
+      "target_file": "0x60d21"
+    }
+  ],
+  "impact_table": [
+    {
+      "frame": 0,
+      "draw_data_file_offset": "0x20",
+      "entry_file_offset": "0x87",
+      "return_file_offset": "0x176"
+    },
+    {
+      "frame": 1,
+      "draw_data_file_offset": "0x177",
+      "entry_file_offset": "0x1de",
+      "return_file_offset": "0x2cd"
+    },
+    {
+      "frame": 2,
+      "draw_data_file_offset": "0x2ce",
+      "entry_file_offset": "0x39b",
+      "return_file_offset": "0x4d5"
+    },
+    {
+      "frame": 3,
+      "draw_data_file_offset": "0x4d6",
+      "entry_file_offset": "0x5a3",
+      "return_file_offset": "0x6dd"
+    }
+  ],
+  "indirect_sites": [
+    {
+      "file": "0x725d4",
+      "le": "0x647d4",
+      "kind": "indirect_call",
+      "operand": "ebx",
+      "resolution": "impact_asset_table"
+    }
+  ],
+  "track_object_selector_table": {
+    "le_start": "0x4cea6",
+    "counts": {
+      "0": 66,
+      "1": 75,
+      "2": 53,
+      "5": 53,
+      "6": 9
+    }
+  },
+  "impact_asset": {
+    "filename_le": "0x68441",
+    "base_pointer_le": "0x64572",
+    "dos_read_call_file": "0x75f63"
+  }
+}

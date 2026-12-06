@@ -1,0 +1,98 @@
+{
+  "reference_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+  "dosbox": "dosbox-staging, version 0.83.1 (8888e)",
+  "cases": {
+    "valid_cfg": {
+      "expected_dos_child_exit": 93,
+      "cfg_version_byte": "0b",
+      "edits": [
+        {
+          "object_offset": "0x593f8",
+          "file_offset": "0x671f8",
+          "before": "81c600fa0000",
+          "after": "66b85d4ccd21"
+        },
+        {
+          "object_offset": "0x2e1",
+          "file_offset": "0xe0e1",
+          "before": "66b8ff0ccd21",
+          "after": "66b85e4ccd21"
+        }
+      ],
+      "road_sha256": "23c6db15c75a4cd037d852a5b04078e4b7d654544d92751ab620a1738debf125",
+      "dosbox_exit": 0,
+      "dos_child_exit": 93,
+      "illegal_access": false,
+      "console": ""
+    },
+    "forced_exit": {
+      "expected_dos_child_exit": 94,
+      "cfg_version_byte": "0b",
+      "edits": [
+        {
+          "object_offset": "0x593f8",
+          "file_offset": "0x671f8",
+          "before": "81c600fa0000",
+          "after": "66b85d4ccd21"
+        },
+        {
+          "object_offset": "0x2e1",
+          "file_offset": "0xe0e1",
+          "before": "66b8ff0ccd21",
+          "after": "66b85e4ccd21"
+        },
+        {
+          "object_offset": "0x228d9",
+          "file_offset": "0x306d9",
+          "before": "0f85b0020000",
+          "after": "90e9b0020000"
+        }
+      ],
+      "road_sha256": "112ccf9540d4cf0049c95a371a92d2b515e23ffa2d2d35c303ea120afe20e416",
+      "dosbox_exit": 0,
+      "dos_child_exit": 94,
+      "illegal_access": false,
+      "console": ""
+    },
+    "bad_cfg": {
+      "expected_dos_child_exit": 94,
+      "cfg_version_byte": "00",
+      "edits": [
+        {
+          "object_offset": "0x593f8",
+          "file_offset": "0x671f8",
+          "before": "81c600fa0000",
+          "after": "66b85d4ccd21"
+        },
+        {
+          "object_offset": "0x2e1",
+          "file_offset": "0xe0e1",
+          "before": "66b8ff0ccd21",
+          "after": "66b85e4ccd21"
+        }
+      ],
+      "road_sha256": "23c6db15c75a4cd037d852a5b04078e4b7d654544d92751ab620a1738debf125",
+      "dosbox_exit": 0,
+      "dos_child_exit": 94,
+      "illegal_access": false,
+      "console": ""
+    },
+    "forced_exit_without_markers": {
+      "expected_dos_child_exit": 1,
+      "cfg_version_byte": "0b",
+      "edits": [
+        {
+          "object_offset": "0x228d9",
+          "file_offset": "0x306d9",
+          "before": "0f85b0020000",
+          "after": "90e9b0020000"
+        }
+      ],
+      "road_sha256": "c8856ea835eb37f4681e48feb5a7dab518cde4b7eb5dd30d750fda24002d61f5",
+      "dosbox_exit": 0,
+      "dos_child_exit": 1,
+      "illegal_access": false,
+      "console": "init32_r error #1 : bad setup version"
+    }
+  }
+}

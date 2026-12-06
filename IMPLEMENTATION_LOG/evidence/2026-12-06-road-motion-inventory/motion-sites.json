@@ -1,0 +1,140 @@
+{
+  "road_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+  "object_1_file_base": "0xde00",
+  "speed_hook_candidate": {
+    "file_offset": "0x5ef77",
+    "object_offset": "0x51177",
+    "original_hex": "0fbae51d7369",
+    "overlapping_fixups": [],
+    "resume_file_offset": "0x5f03d",
+    "resume_object_offset": "0x5123d"
+  },
+  "ranges": [
+    {
+      "title": "Scene call order",
+      "file_start": "0x72496",
+      "file_end_exclusive": "0x724c8",
+      "object_start": "0x64696",
+      "object_end_exclusive": "0x646c8"
+    },
+    {
+      "title": "Countdown and VGA palette in the neighboring scene call",
+      "file_start": "0x60ebc",
+      "file_end_exclusive": "0x60f8e",
+      "object_start": "0x530bc",
+      "object_end_exclusive": "0x5318e"
+    },
+    {
+      "title": "Control-word store and shared physics calls",
+      "file_start": "0x5dfb1",
+      "file_end_exclusive": "0x5dfe7",
+      "object_start": "0x501b1",
+      "object_end_exclusive": "0x501e7"
+    },
+    {
+      "title": "Read flags and select track surface",
+      "file_start": "0x5e37b",
+      "file_end_exclusive": "0x5e485",
+      "object_start": "0x5057b",
+      "object_end_exclusive": "0x50685"
+    },
+    {
+      "title": "Set speed limit and rate, and reduce excess speed",
+      "file_start": "0x5e486",
+      "file_end_exclusive": "0x5e54a",
+      "object_start": "0x50686",
+      "object_end_exclusive": "0x5074a"
+    },
+    {
+      "title": "Countdown timers, finish guard and throttle",
+      "file_start": "0x5eed6",
+      "file_end_exclusive": "0x5efda",
+      "object_start": "0x510d6",
+      "object_end_exclusive": "0x511da"
+    },
+    {
+      "title": "Coasting, brake and return to steering",
+      "file_start": "0x5efe6",
+      "file_end_exclusive": "0x5f04f",
+      "object_start": "0x511e6",
+      "object_end_exclusive": "0x5124f"
+    },
+    {
+      "title": "Steering command and lateral rate",
+      "file_start": "0x5f04f",
+      "file_end_exclusive": "0x5f2e5",
+      "object_start": "0x5124f",
+      "object_end_exclusive": "0x514e5"
+    },
+    {
+      "title": "First lateral collision response",
+      "file_start": "0x5f36e",
+      "file_end_exclusive": "0x5f4a2",
+      "object_start": "0x5156e",
+      "object_end_exclusive": "0x516a2"
+    },
+    {
+      "title": "Mirrored lateral collision response",
+      "file_start": "0x5f4a2",
+      "file_end_exclusive": "0x5f5d6",
+      "object_start": "0x516a2",
+      "object_end_exclusive": "0x517d6"
+    },
+    {
+      "title": "Pending replacement of forward speed",
+      "file_start": "0x5f5d6",
+      "file_end_exclusive": "0x5f62a",
+      "object_start": "0x517d6",
+      "object_end_exclusive": "0x5182a"
+    },
+    {
+      "title": "Brake effects helper",
+      "file_start": "0x319fe",
+      "file_end_exclusive": "0x31a2a",
+      "object_start": "0x23bfe",
+      "object_end_exclusive": "0x23c2a"
+    },
+    {
+      "title": "Track object overlap",
+      "file_start": "0x5a06e",
+      "file_end_exclusive": "0x5a16a",
+      "object_start": "0x4c26e",
+      "object_end_exclusive": "0x4c36a"
+    },
+    {
+      "title": "Track object side-contact flags",
+      "file_start": "0x5a991",
+      "file_end_exclusive": "0x5a9cc",
+      "object_start": "0x4cb91",
+      "object_end_exclusive": "0x4cbcc"
+    },
+    {
+      "title": "Car pair detection and contact response data",
+      "file_start": "0x5ada6",
+      "file_end_exclusive": "0x5b066",
+      "object_start": "0x4cfa6",
+      "object_end_exclusive": "0x4d266"
+    },
+    {
+      "title": "Forward displacement, wrap and lap accounting",
+      "file_start": "0x5f851",
+      "file_end_exclusive": "0x5f9c9",
+      "object_start": "0x51a51",
+      "object_end_exclusive": "0x51bc9"
+    },
+    {
+      "title": "Apply lateral displacement and turn correction",
+      "file_start": "0x5fa4a",
+      "file_end_exclusive": "0x5fb91",
+      "object_start": "0x51c4a",
+      "object_end_exclusive": "0x51d91"
+    },
+    {
+      "title": "Publish player lap and speed for the HUD",
+      "file_start": "0x5fbfc",
+      "file_end_exclusive": "0x5fc64",
+      "object_start": "0x51dfc",
+      "object_end_exclusive": "0x51e64"
+    }
+  ]
+}

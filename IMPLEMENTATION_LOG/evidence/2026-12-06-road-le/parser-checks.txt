@@ -1,0 +1,10 @@
+PASS 0x0: expected an MZ header
+PASS 0x2cf8: expected a little-endian LE header
+PASS 0x2d20: expected at least one 4 KiB LE page
+PASS 0x2d68: LE object, page, fixup or data ranges are inconsistent
+PASS 0x2def: LE page 1 is not a sequential file-backed page
+PASS 0x345d: LE fixup page offsets do not span the fixup records
+PASS 0x3461: truncated LE fixup at file offset 0x3ac9
+PASS 0x3aca: unsupported LE fixup at file offset 0x3ac9
+PASS 0x3acb: LE fixup at file offset 0x3ac9 is outside its object
+PASS ROAD first fixup and 9 rejected mutations

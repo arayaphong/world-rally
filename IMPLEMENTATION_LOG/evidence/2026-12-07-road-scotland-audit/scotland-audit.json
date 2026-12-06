@@ -1,0 +1,501 @@
+{
+  "road_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+  "scoped_instruction_count": 3944,
+  "instruction_counts_by_owner": {
+    "1": 38,
+    "10": 53,
+    "11": 126,
+    "12": 181,
+    "13": 306,
+    "14": 111,
+    "15": 23,
+    "16": 385,
+    "2": 56,
+    "3": 116,
+    "4": 68,
+    "5": 266,
+    "6": 537,
+    "7": 170,
+    "8": 723,
+    "9": 172,
+    "DOS timing": 23,
+    "WAV playback": 11,
+    "brake effect helper": 9,
+    "car icon": 17,
+    "car loop and opposing driver dispatch": 13,
+    "car loop and previous-position copy": 11,
+    "car presentation and effect output": 138,
+    "car presentation and effect setup": 47,
+    "car presentation timers": 8,
+    "effect output reset": 3,
+    "impact rendering": 39,
+    "opposing driver scheduling": 65,
+    "scene dispatch": 47,
+    "scene palette and shake": 44,
+    "shared object pool operations": 138
+  },
+  "progress": {
+    "work_states": {
+      "1": "C accepted",
+      "2": "LE speed fixture passed",
+      "3": "planned",
+      "4": "planned",
+      "5": "planned",
+      "6": "planned",
+      "7": "planned",
+      "8": "planned",
+      "9": "planned",
+      "10": "planned",
+      "11": "LE finish reference passed",
+      "12": "planned",
+      "13": "planned",
+      "14": "planned",
+      "15": "planned",
+      "16": "planned"
+    },
+    "accepted": 1,
+    "total": 16,
+    "percent_by_work_item": 6.25,
+    "keyboard_build": "6e598c154a05195b2176cb604b50285dad0fccf6341c32ed2caf57b495a74f02",
+    "speed_reference": "a28cdeb4c806839462649d881dec492105f04cd9935f822de9100dcbde0e1fd2",
+    "finish_reference": "7920f85141502911d0bc4be9ed67f27eedc9cb558c4465b950c81eff931319b9"
+  },
+  "intervals": [
+    {
+      "file_start": "0xe36e",
+      "file_end_exclusive": "0xe3ac",
+      "le_start": "0x56e",
+      "le_end_exclusive": "0x5ac",
+      "owner": "DOS timing"
+    },
+    {
+      "file_start": "0x308f0",
+      "file_end_exclusive": "0x30918",
+      "le_start": "0x22af0",
+      "le_end_exclusive": "0x22b18",
+      "owner": "DOS timing"
+    },
+    {
+      "file_start": "0x31881",
+      "file_end_exclusive": "0x31894",
+      "le_start": "0x23a81",
+      "le_end_exclusive": "0x23a94",
+      "owner": "effect output reset"
+    },
+    {
+      "file_start": "0x319fe",
+      "file_end_exclusive": "0x31a2a",
+      "le_start": "0x23bfe",
+      "le_end_exclusive": "0x23c2a",
+      "owner": "brake effect helper"
+    },
+    {
+      "file_start": "0x5a06e",
+      "file_end_exclusive": "0x5ab98",
+      "le_start": "0x4c26e",
+      "le_end_exclusive": "0x4cd98",
+      "owner": 8
+    },
+    {
+      "file_start": "0x5ada6",
+      "file_end_exclusive": "0x5b066",
+      "le_start": "0x4cfa6",
+      "le_end_exclusive": "0x4d266",
+      "owner": 7
+    },
+    {
+      "file_start": "0x5ded8",
+      "file_end_exclusive": "0x5defa",
+      "le_start": "0x500d8",
+      "le_end_exclusive": "0x500fa",
+      "owner": "car loop and previous-position copy"
+    },
+    {
+      "file_start": "0x5defa",
+      "file_end_exclusive": "0x5dfb7",
+      "le_start": "0x500fa",
+      "le_end_exclusive": "0x501b7",
+      "owner": 1
+    },
+    {
+      "file_start": "0x5dfb7",
+      "file_end_exclusive": "0x5dfe7",
+      "le_start": "0x501b7",
+      "le_end_exclusive": "0x501e7",
+      "owner": "car loop and opposing driver dispatch"
+    },
+    {
+      "file_start": "0x5dfe7",
+      "file_end_exclusive": "0x5e0b7",
+      "le_start": "0x501e7",
+      "le_end_exclusive": "0x502b7",
+      "owner": 4
+    },
+    {
+      "file_start": "0x5e0b7",
+      "file_end_exclusive": "0x5e37b",
+      "le_start": "0x502b7",
+      "le_end_exclusive": "0x5057b",
+      "owner": 6
+    },
+    {
+      "file_start": "0x5e37b",
+      "file_end_exclusive": "0x5e539",
+      "le_start": "0x5057b",
+      "le_end_exclusive": "0x50739",
+      "owner": 3
+    },
+    {
+      "file_start": "0x5e539",
+      "file_end_exclusive": "0x5e57b",
+      "le_start": "0x50739",
+      "le_end_exclusive": "0x5077b",
+      "owner": 5
+    },
+    {
+      "file_start": "0x5e57b",
+      "file_end_exclusive": "0x5e643",
+      "le_start": "0x5077b",
+      "le_end_exclusive": "0x50843",
+      "owner": "car presentation and effect setup"
+    },
+    {
+      "file_start": "0x5e643",
+      "file_end_exclusive": "0x5e6c6",
+      "le_start": "0x50843",
+      "le_end_exclusive": "0x508c6",
+      "owner": 12
+    },
+    {
+      "file_start": "0x5e6c6",
+      "file_end_exclusive": "0x5e6ec",
+      "le_start": "0x508c6",
+      "le_end_exclusive": "0x508ec",
+      "owner": 14
+    },
+    {
+      "file_start": "0x5e6ec",
+      "file_end_exclusive": "0x5e6f7",
+      "le_start": "0x508ec",
+      "le_end_exclusive": "0x508f7",
+      "owner": 5
+    },
+    {
+      "file_start": "0x5e6f7",
+      "file_end_exclusive": "0x5ea32",
+      "le_start": "0x508f7",
+      "le_end_exclusive": "0x50c32",
+      "owner": 6
+    },
+    {
+      "file_start": "0x5ea32",
+      "file_end_exclusive": "0x5ea5f",
+      "le_start": "0x50c32",
+      "le_end_exclusive": "0x50c5f",
+      "owner": "car presentation timers"
+    },
+    {
+      "file_start": "0x5ea5f",
+      "file_end_exclusive": "0x5eb58",
+      "le_start": "0x50c5f",
+      "le_end_exclusive": "0x50d58",
+      "owner": 5
+    },
+    {
+      "file_start": "0x5eb58",
+      "file_end_exclusive": "0x5eb73",
+      "le_start": "0x50d58",
+      "le_end_exclusive": "0x50d73",
+      "owner": 6
+    },
+    {
+      "file_start": "0x5eb73",
+      "file_end_exclusive": "0x5eb93",
+      "le_start": "0x50d73",
+      "le_end_exclusive": "0x50d93",
+      "owner": 9
+    },
+    {
+      "file_start": "0x5eb93",
+      "file_end_exclusive": "0x5eed6",
+      "le_start": "0x50d93",
+      "le_end_exclusive": "0x510d6",
+      "owner": 6
+    },
+    {
+      "file_start": "0x5eed6",
+      "file_end_exclusive": "0x5ef58",
+      "le_start": "0x510d6",
+      "le_end_exclusive": "0x51158",
+      "owner": 14
+    },
+    {
+      "file_start": "0x5ef58",
+      "file_end_exclusive": "0x5ef77",
+      "le_start": "0x51158",
+      "le_end_exclusive": "0x51177",
+      "owner": 11
+    },
+    {
+      "file_start": "0x5ef77",
+      "file_end_exclusive": "0x5f03d",
+      "le_start": "0x51177",
+      "le_end_exclusive": "0x5123d",
+      "owner": 2
+    },
+    {
+      "file_start": "0x5f03d",
+      "file_end_exclusive": "0x5f2e5",
+      "le_start": "0x5123d",
+      "le_end_exclusive": "0x514e5",
+      "owner": 5
+    },
+    {
+      "file_start": "0x5f2e5",
+      "file_end_exclusive": "0x5f341",
+      "le_start": "0x514e5",
+      "le_end_exclusive": "0x51541",
+      "owner": 14
+    },
+    {
+      "file_start": "0x5f341",
+      "file_end_exclusive": "0x5f36e",
+      "le_start": "0x51541",
+      "le_end_exclusive": "0x5156e",
+      "owner": 6
+    },
+    {
+      "file_start": "0x5f36e",
+      "file_end_exclusive": "0x5f62a",
+      "le_start": "0x5156e",
+      "le_end_exclusive": "0x5182a",
+      "owner": 9
+    },
+    {
+      "file_start": "0x5f62a",
+      "file_end_exclusive": "0x5f820",
+      "le_start": "0x5182a",
+      "le_end_exclusive": "0x51a20",
+      "owner": "car presentation and effect output"
+    },
+    {
+      "file_start": "0x5f820",
+      "file_end_exclusive": "0x5f8c6",
+      "le_start": "0x51a20",
+      "le_end_exclusive": "0x51ac6",
+      "owner": 10
+    },
+    {
+      "file_start": "0x5f8c6",
+      "file_end_exclusive": "0x5f9c9",
+      "le_start": "0x51ac6",
+      "le_end_exclusive": "0x51bc9",
+      "owner": 11
+    },
+    {
+      "file_start": "0x5f9c9",
+      "file_end_exclusive": "0x5fbbd",
+      "le_start": "0x51bc9",
+      "le_end_exclusive": "0x51dbd",
+      "owner": 12
+    },
+    {
+      "file_start": "0x5fbbd",
+      "file_end_exclusive": "0x5fbd8",
+      "le_start": "0x51dbd",
+      "le_end_exclusive": "0x51dd8",
+      "owner": 6
+    },
+    {
+      "file_start": "0x5fbd8",
+      "file_end_exclusive": "0x5fbf2",
+      "le_start": "0x51dd8",
+      "le_end_exclusive": "0x51df2",
+      "owner": 14
+    },
+    {
+      "file_start": "0x5fbf2",
+      "file_end_exclusive": "0x5fc64",
+      "le_start": "0x51df2",
+      "le_end_exclusive": "0x51e64",
+      "owner": 15
+    },
+    {
+      "file_start": "0x5fc64",
+      "file_end_exclusive": "0x5fc7c",
+      "le_start": "0x51e64",
+      "le_end_exclusive": "0x51e7c",
+      "owner": "car icon"
+    },
+    {
+      "file_start": "0x5fc7c",
+      "file_end_exclusive": "0x5fc82",
+      "le_start": "0x51e7c",
+      "le_end_exclusive": "0x51e82",
+      "owner": 14
+    },
+    {
+      "file_start": "0x5fc82",
+      "file_end_exclusive": "0x5fca6",
+      "le_start": "0x51e82",
+      "le_end_exclusive": "0x51ea6",
+      "owner": "car icon"
+    },
+    {
+      "file_start": "0x6084c",
+      "file_end_exclusive": "0x60d24",
+      "le_start": "0x52a4c",
+      "le_end_exclusive": "0x52f24",
+      "owner": 13
+    },
+    {
+      "file_start": "0x60d24",
+      "file_end_exclusive": "0x60dec",
+      "le_start": "0x52f24",
+      "le_end_exclusive": "0x52fec",
+      "owner": 14
+    },
+    {
+      "file_start": "0x60ebc",
+      "file_end_exclusive": "0x60ee5",
+      "le_start": "0x530bc",
+      "le_end_exclusive": "0x530e5",
+      "owner": 14
+    },
+    {
+      "file_start": "0x60ee5",
+      "file_end_exclusive": "0x60f8e",
+      "le_start": "0x530e5",
+      "le_end_exclusive": "0x5318e",
+      "owner": "scene palette and shake"
+    },
+    {
+      "file_start": "0x64394",
+      "file_end_exclusive": "0x648fa",
+      "le_start": "0x56594",
+      "le_end_exclusive": "0x56afa",
+      "owner": 16
+    },
+    {
+      "file_start": "0x6491c",
+      "file_end_exclusive": "0x64a80",
+      "le_start": "0x56b1c",
+      "le_end_exclusive": "0x56c80",
+      "owner": "shared object pool operations"
+    },
+    {
+      "file_start": "0x6a085",
+      "file_end_exclusive": "0x6a164",
+      "le_start": "0x5c285",
+      "le_end_exclusive": "0x5c364",
+      "owner": 11
+    },
+    {
+      "file_start": "0x6a224",
+      "file_end_exclusive": "0x6a25d",
+      "le_start": "0x5c424",
+      "le_end_exclusive": "0x5c45d",
+      "owner": "opposing driver scheduling"
+    },
+    {
+      "file_start": "0x6a286",
+      "file_end_exclusive": "0x6a36a",
+      "le_start": "0x5c486",
+      "le_end_exclusive": "0x5c56a",
+      "owner": "opposing driver scheduling"
+    },
+    {
+      "file_start": "0x7244c",
+      "file_end_exclusive": "0x7253c",
+      "le_start": "0x6464c",
+      "le_end_exclusive": "0x6473c",
+      "owner": "scene dispatch"
+    },
+    {
+      "file_start": "0x72548",
+      "file_end_exclusive": "0x7260e",
+      "le_start": "0x64748",
+      "le_end_exclusive": "0x6480e",
+      "owner": "impact rendering"
+    },
+    {
+      "file_start": "0xa6a62",
+      "file_end_exclusive": "0xa6a75",
+      "le_start": "0x98c62",
+      "le_end_exclusive": "0x98c75",
+      "owner": "WAV playback"
+    }
+  ],
+  "added_call_and_boundary_edges": [
+    {
+      "caller_le": "0x56594",
+      "site_file": "0x643f7",
+      "site_le": "0x565f7",
+      "kind": "call",
+      "target_le": "0x56b6f"
+    },
+    {
+      "caller_le": "0x56594",
+      "site_file": "0x64432",
+      "site_le": "0x56632",
+      "kind": "call",
+      "target_le": "0x56b1c"
+    },
+    {
+      "caller_le": "0x56594",
+      "site_file": "0x64562",
+      "site_le": "0x56762",
+      "kind": "call",
+      "target_le": "0x56b4a"
+    },
+    {
+      "caller_le": "0x56594",
+      "site_file": "0x6462c",
+      "site_le": "0x5682c",
+      "kind": "call",
+      "target_le": "0x56b6f"
+    },
+    {
+      "caller_le": "0x56594",
+      "site_file": "0x6471f",
+      "site_le": "0x5691f",
+      "kind": "call",
+      "target_le": "0x56b1c"
+    },
+    {
+      "caller_le": "0x56594",
+      "site_file": "0x647e7",
+      "site_le": "0x569e7",
+      "kind": "call",
+      "target_le": "0x56b6f"
+    },
+    {
+      "caller_le": "0x56594",
+      "site_file": "0x6484c",
+      "site_le": "0x56a4c",
+      "kind": "call",
+      "target_le": "0x56b4a"
+    },
+    {
+      "caller_le": "0x56594",
+      "site_file": "0x6489f",
+      "site_le": "0x56a9f",
+      "kind": "call",
+      "target_le": "0x56b4a"
+    },
+    {
+      "caller_le": "0x5c486",
+      "site_file": "0x6a355",
+      "site_le": "0x5c555",
+      "kind": "call",
+      "target_le": "0x23cad"
+    },
+    {
+      "caller_le": "0x5c486",
+      "site_file": "0x6a364",
+      "site_le": "0x5c564",
+      "kind": "call",
+      "target_le": "0x5c469"
+    }
+  ]
+}

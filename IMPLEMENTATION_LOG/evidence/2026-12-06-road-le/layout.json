@@ -1,0 +1,72 @@
+{
+  "target": "build/boink/rebuild/verified-c/game/WorldRal/ROAD.EXE",
+  "sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+  "size": 1735456,
+  "mz": {
+    "header_bytes": 64,
+    "cs": 0,
+    "ip": 94,
+    "entry_file_offset": 158
+  },
+  "le": {
+    "header_file_offset": 11512,
+    "object_table_file_offset": 11708,
+    "objects": [
+      {
+        "memory_size": 1678624,
+        "preferred_base": 65536,
+        "flags": 8261,
+        "first_page": 1,
+        "page_count": 410,
+        "reserved": 0
+      },
+      {
+        "memory_size": 4096,
+        "preferred_base": 1769472,
+        "flags": 8259,
+        "first_page": 411,
+        "page_count": 0,
+        "reserved": 0
+      }
+    ],
+    "page_map_file_offset": 11756,
+    "page_size": 4096,
+    "page_count": 410,
+    "last_page_bytes": 3360,
+    "first_page_map_record_hex": "00000100",
+    "last_page_map_record_hex": "00019a00",
+    "data_pages_file_offset": 56832,
+    "entry_object": 1,
+    "initial_stack_object": 2,
+    "initial_stack_offset": 4096,
+    "fixup_page_table_file_offset": 13405,
+    "fixup_records_file_offset": 15049,
+    "fixup_count": 4613,
+    "cross_page_duplicate_records": 4,
+    "first_fixup": {
+      "record_hex": "07001f00015901",
+      "operand_file_offset": 56863,
+      "operand_hex_on_disk": "59010000",
+      "source_object_offset": 31,
+      "target_object_offset": 345,
+      "value_at_preferred_base": 65881
+    }
+  },
+  "entry_jump": {
+    "source_object_offset": 0,
+    "source_file_offset": 56832,
+    "bytes": "e998280200",
+    "target_object_offset": 141469,
+    "target_file_offset": 198301
+  },
+  "checkpoints": {
+    "race_selector": {
+      "object_offset": 365542,
+      "file_offset": 422374
+    },
+    "resource_digits": {
+      "object_offset": 368914,
+      "file_offset": 425746
+    }
+  }
+}

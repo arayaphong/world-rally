@@ -1,0 +1,67 @@
+{
+  "road_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+  "functions": {
+    "0x0": {
+      "label": "Protected-mode entry jump",
+      "entry_bytes": "e998280200",
+      "evidence": "../2026-12-06-road-le/file-offsets.asm"
+    },
+    "0x1d": {
+      "label": "DPMI memory information",
+      "entry_bytes": "c705590100000000000066b80005",
+      "evidence": "../2026-12-06-road-le/file-offsets.asm"
+    },
+    "0x1ba": {
+      "label": "Open a DOS file with a filename fallback",
+      "entry_bytes": "5052b8003d0000cd21",
+      "evidence": "dos-file-helpers.asm"
+    },
+    "0x242": {
+      "label": "Close the saved DOS file handle",
+      "entry_bytes": "50538b1da0010000b8003e0000cd21",
+      "evidence": "dos-file-helpers.asm"
+    },
+    "0x254": {
+      "label": "Get file size by seeking and restoring the cursor",
+      "entry_bytes": "5153528b1da001000066b80142",
+      "evidence": "dos-file-helpers.asm"
+    },
+    "0x295": {
+      "label": "Read from the saved DOS file handle",
+      "entry_bytes": "5053b8003f00008b1da0010000cd21",
+      "evidence": "dos-file-helpers.asm"
+    },
+    "0x2e1": {
+      "label": "DOS keyboard-buffer service from the startup exit path",
+      "entry_bytes": "66b8ff0ccd21c3",
+      "evidence": "startup-exit.asm",
+      "dosbox": [
+        {"case": "forced_exit", "marker_file_offset": "0xe0e1", "exit": 94},
+        {"case": "bad_cfg", "marker_file_offset": "0xe0e1", "exit": 94}
+      ]
+    },
+    "0x2289d": {
+      "label": "ROAD initializer",
+      "entry_bytes": "fbfc1e07e877d7fdff",
+      "evidence": "../2026-12-06-road-le/file-offsets.asm"
+    },
+    "0x233bb": {
+      "label": "Load setup and initialize startup settings",
+      "entry_bytes": "60e8aaffffff",
+      "evidence": "startup-exit.asm"
+    },
+    "0x593e6": {
+      "label": "Read the race selector from VGA state",
+      "entry_bytes": "c605779e050000be00000a00",
+      "evidence": "../2026-12-06-road-le/file-offsets.asm",
+      "dosbox": [
+        {"case": "valid_cfg", "marker_file_offset": "0x671f8", "exit": 93}
+      ]
+    },
+    "0x5a112": {
+      "label": "Prepare course resource digits and table entries",
+      "entry_bytes": "a1da930500f7d00fb6dc",
+      "evidence": "../2026-12-06-road-le/file-offsets.asm"
+    }
+  }
+}

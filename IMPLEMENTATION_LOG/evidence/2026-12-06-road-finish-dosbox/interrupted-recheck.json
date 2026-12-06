@@ -1,0 +1,148 @@
+{
+  "runner_exit": 143,
+  "captured_results": {
+    "skipped_to_lap": 4,
+    "stock_finish_events": [
+      {
+        "car_slot": 1,
+        "lap": 5,
+        "rank_at_finish": 0,
+        "flags": 553648128,
+        "total_ticks": 204,
+        "best_lap_ticks": 204
+      },
+      {
+        "car_slot": 2,
+        "lap": 5,
+        "rank_at_finish": 1,
+        "flags": 553648128,
+        "total_ticks": 230,
+        "best_lap_ticks": 230
+      },
+      {
+        "car_slot": 3,
+        "lap": 5,
+        "rank_at_finish": 2,
+        "flags": 553648128,
+        "total_ticks": 256,
+        "best_lap_ticks": 256
+      },
+      {
+        "car_slot": 4,
+        "lap": 5,
+        "rank_at_finish": 3,
+        "flags": 553648128,
+        "total_ticks": 286,
+        "best_lap_ticks": 286
+      },
+      {
+        "car_slot": 5,
+        "lap": 5,
+        "rank_at_finish": 4,
+        "flags": 553648128,
+        "total_ticks": 306,
+        "best_lap_ticks": 306
+      },
+      {
+        "car_slot": 6,
+        "lap": 5,
+        "rank_at_finish": 5,
+        "flags": 553648128,
+        "total_ticks": 328,
+        "best_lap_ticks": 328
+      },
+      {
+        "car_slot": 7,
+        "lap": 5,
+        "rank_at_finish": 6,
+        "flags": 553648128,
+        "total_ticks": 350,
+        "best_lap_ticks": 350
+      },
+      {
+        "car_slot": 0,
+        "lap": 5,
+        "rank_at_finish": 7,
+        "flags": 570425347,
+        "total_ticks": 570,
+        "best_lap_ticks": 570
+      }
+    ],
+    "results_received_by_rally": [
+      {
+        "place": 1,
+        "car_type": 1,
+        "flags": 553648128,
+        "total_ticks": 204,
+        "best_lap_ticks": 204
+      },
+      {
+        "place": 2,
+        "car_type": 2,
+        "flags": 553648128,
+        "total_ticks": 230,
+        "best_lap_ticks": 230
+      },
+      {
+        "place": 3,
+        "car_type": 3,
+        "flags": 553648128,
+        "total_ticks": 256,
+        "best_lap_ticks": 256
+      },
+      {
+        "place": 4,
+        "car_type": 4,
+        "flags": 553648128,
+        "total_ticks": 286,
+        "best_lap_ticks": 286
+      },
+      {
+        "place": 5,
+        "car_type": 5,
+        "flags": 553648128,
+        "total_ticks": 306,
+        "best_lap_ticks": 306
+      },
+      {
+        "place": 6,
+        "car_type": 6,
+        "flags": 553648128,
+        "total_ticks": 328,
+        "best_lap_ticks": 328
+      },
+      {
+        "place": 7,
+        "car_type": 7,
+        "flags": 553648128,
+        "total_ticks": 350,
+        "best_lap_ticks": 350
+      },
+      {
+        "place": 8,
+        "car_type": 0,
+        "flags": 16777219,
+        "total_ticks": 570,
+        "best_lap_ticks": 570
+      }
+    ],
+    "player": {
+      "place": 8,
+      "car_type": 0,
+      "flags": 16777219,
+      "total_ticks": 570,
+      "best_lap_ticks": 570
+    },
+    "transition": 6,
+    "state_sha256": "5a05c26af21aa393b85dc5f892c4e0f8cd8aaefa8bf1d0515a6a1a9e89aa0085",
+    "state_bytes": 219,
+    "state_hex": "01000000000000210000000000000000cc000000cc00000002000000000000210000000000000000e6000000e6000000030000000000002100000000000000000001000000010000040000000000002100000000000000001e0100001e010000050000000000002100000000000000003201000032010000060000000000002100000000000000004801000048010000070000000000002100000000000000005e0100005e010000000000000300000100000000000000003a0200003a020000616161feffffffffffffff06000000feffffff7856341200000000"
+  },
+  "first_illegal_access": "2026-12-06 21:07:08.402 | Illegal read from 33b17d8, CS:IP      868:  1cd560",
+  "log_sample": [
+    "2026-12-06 21:07:08.402 | Illegal read from 33b17d8, CS:IP      868:  1cd560",
+    "2026-12-06 21:07:08.402 | Illegal read from 33b17d9, CS:IP      868:  1cd560",
+    "2026-12-06 21:07:08.402 | Illegal read from 33b17da, CS:IP      868:  1cd560",
+    "2026-12-06 21:07:08.402 | Illegal read from 33b17db, CS:IP      868:  1cd560"
+  ]
+}

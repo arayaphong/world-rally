@@ -1,0 +1,151 @@
+{
+  "dosbox": "dosbox-staging, version 0.83.1 (8888e)",
+  "course_assets": [
+    "wrf/MAP/LEVEL00.COD",
+    "wrf/MAP/LEVEL00.POS",
+    "wrf/MAP/LEVEL00.OBJ"
+  ],
+  "throttle": {
+    "x11_keysym": "KP_Up",
+    "seconds_after_music_read": 8,
+    "hold_seconds": 7
+  },
+  "cases": {
+    "idle": {
+      "boink_sha256": "cf06358fbf91310badfb076e69e43a399a45e5a792e288a7d463293c97c539d7",
+      "rally_sha256": "e6614aa36cd89bed24987dfe447ebcea744e5c6d7fa2463d992797cc16795b8b",
+      "road_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+      "map_sha256": "5b666cf200dc4b2c89fc1e16f39d25059db59ea920de02aeb7a0bae9ec398857",
+      "asset_events_elapsed_seconds": {
+        "WorldRal/GO/BOINK.EXE": {
+          "open": 31.854,
+          "read": 31.854
+        },
+        "WorldRal/ROAD.EXE": {
+          "open": 34.122,
+          "read": 34.122
+        },
+        "wrf/MAP/LEVEL00.MAP": {
+          "open": 34.273,
+          "read": 34.298
+        },
+        "wrf/MUSIC/TRACK05.WAV": {
+          "open": 35.807,
+          "read": 35.807
+        },
+        "wrf/MAP/LEVEL00.COD": {
+          "open": 34.298,
+          "read": 34.298
+        },
+        "wrf/MAP/LEVEL00.POS": {
+          "open": 34.298,
+          "read": 34.298
+        },
+        "wrf/MAP/LEVEL00.OBJ": {
+          "open": 34.298,
+          "read": 34.298
+        }
+      },
+      "asset_open_order": [
+        "WorldRal/GO/BOINK.EXE",
+        "WorldRal/ROAD.EXE",
+        "wrf/MAP/LEVEL00.MAP",
+        "wrf/MAP/LEVEL00.COD",
+        "wrf/MAP/LEVEL00.POS",
+        "wrf/MAP/LEVEL00.OBJ",
+        "wrf/MUSIC/TRACK05.WAV"
+      ],
+      "illegal_reads": 0,
+      "illegal_writes": 0,
+      "dosbox_avi": [
+        "capture/video0001.avi"
+      ],
+      "dosbox_config_overrides": [
+        "memsize=16",
+        "core=normal",
+        "cpu_cycles=30000",
+        "cpu_cycles_protected=60000",
+        "sbtype=sbpro2",
+        "sbbase=220",
+        "irq=7",
+        "dma=1",
+        "mididevice=none",
+        "joysticktype=none",
+        "output=surface"
+      ],
+      "sample_seconds_from_capture_start": 51.807,
+      "frame_rgb_sha256": "1f77ac994afd67e13385eec159ca356080b6938a3ea95bbe644b44bb1a7e1b87",
+      "speed_display_rgb_sha256": "f0553b900a3fce4780331d3fa7b9e98194dfc09e3707b5a47881fa35a62e7349",
+      "lap_display_rgb_sha256": "376d9a76b429bb76a1ab127e24de978c523dae22783da45262110530f80324c1",
+      "audio_rms_s16": 1070.2898093750512
+    },
+    "throttle": {
+      "boink_sha256": "cf06358fbf91310badfb076e69e43a399a45e5a792e288a7d463293c97c539d7",
+      "rally_sha256": "e6614aa36cd89bed24987dfe447ebcea744e5c6d7fa2463d992797cc16795b8b",
+      "road_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+      "map_sha256": "5b666cf200dc4b2c89fc1e16f39d25059db59ea920de02aeb7a0bae9ec398857",
+      "asset_events_elapsed_seconds": {
+        "WorldRal/GO/BOINK.EXE": {
+          "open": 30.281,
+          "read": 30.281
+        },
+        "WorldRal/ROAD.EXE": {
+          "open": 32.573,
+          "read": 32.573
+        },
+        "wrf/MAP/LEVEL00.MAP": {
+          "open": 32.749,
+          "read": 32.749
+        },
+        "wrf/MUSIC/TRACK05.WAV": {
+          "open": 34.256,
+          "read": 34.256
+        },
+        "wrf/MAP/LEVEL00.COD": {
+          "open": 32.749,
+          "read": 32.749
+        },
+        "wrf/MAP/LEVEL00.POS": {
+          "open": 32.749,
+          "read": 32.749
+        },
+        "wrf/MAP/LEVEL00.OBJ": {
+          "open": 32.749,
+          "read": 32.749
+        }
+      },
+      "asset_open_order": [
+        "WorldRal/GO/BOINK.EXE",
+        "WorldRal/ROAD.EXE",
+        "wrf/MAP/LEVEL00.MAP",
+        "wrf/MAP/LEVEL00.COD",
+        "wrf/MAP/LEVEL00.POS",
+        "wrf/MAP/LEVEL00.OBJ",
+        "wrf/MUSIC/TRACK05.WAV"
+      ],
+      "illegal_reads": 0,
+      "illegal_writes": 0,
+      "dosbox_avi": [
+        "capture/video0001.avi"
+      ],
+      "dosbox_config_overrides": [
+        "memsize=16",
+        "core=normal",
+        "cpu_cycles=30000",
+        "cpu_cycles_protected=60000",
+        "sbtype=sbpro2",
+        "sbbase=220",
+        "irq=7",
+        "dma=1",
+        "mididevice=none",
+        "joysticktype=none",
+        "output=surface"
+      ],
+      "sample_seconds_from_capture_start": 50.256,
+      "frame_rgb_sha256": "e787910c0477898c7cd5bc287c403ce41f8066331b8ba3d61e8468bc72807cc3",
+      "speed_display_rgb_sha256": "9ea633b1da25ebf49d29fb7e9e3d5d74a0c620c01a405b8e6679ac491d5761aa",
+      "lap_display_rgb_sha256": "3203a1bdf628b5a19fec696b97a32f949a0d2db2204124176704713fe72d7139",
+      "audio_rms_s16": 1198.3183923037038
+    }
+  }
+}

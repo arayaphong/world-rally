@@ -1,5 +1,9 @@
 # การโหลดสนาม ลูปแข่ง และการคืนผลของ ROAD.EXE
 
+การจบรอบสุดท้ายแบบอัตโนมัติและการอ่านบล็อกผลกลับของ RALLY มีหลักฐานจากการรันภายหลัง [ผลทดสอบใน DOSBox](2026-12-06-road-finish-dosbox.md)
+
+ทาง `QUIT` ผ่านการรัน DOSBox เพิ่มเติมในรอบ Scotland 1/4 โดย ROAD คืน transition `1` และ RALLY เปิดเมนูหลักอีกครั้ง [ผลทดสอบ QUIT](2026-12-06-road-quit-dosbox.md)
+
 2 ธันวาคม 2026 (Asia/Bangkok) · คำค้น ROAD.EXE, LEVEL00, race loop, final lap, Sound Blaster, A000:FA00, HISORT
 
 เป้าหมายคือทำแผนผังภาพใหญ่ของ `ROAD.EXE` ตั้งแต่รับสนามจาก `RALLY.EXE` จนคืนผลการแข่งขัน อ่านโค้ดจาก `WorldRal/ROAD.EXE` ใน ZIP ต้นทางที่มี SHA-256 `90e8e41b25f4b8643e1e3e0443d45b1833c797c3ec599b49c9bd7f76e6dfbcf3` ส่วนชุดที่ใช้ตรวจการเปิดฉากและเสียงจริงใช้ EXE แพตช์ SHA-256 `3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a` ที่อยู่ในตารางด้านล่างเป็น file offset ของ EXE เดิม ส่วนค่าใน `DS:[...]` เป็น offset ภายใน object

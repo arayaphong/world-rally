@@ -1,0 +1,405 @@
+{
+  "ready_frame_rgb_sha256": "f61652a7663c4571f5b02cd9e22b57354199fe4f2fc6c5b4e28c2b991fd5b942",
+  "modes": {
+    "music": {
+      "reference": {
+        "directory": "reference",
+        "dosbox_avi": [
+          "capture/video0001.avi"
+        ],
+        "files_read_at_seconds_after_launch": {
+          "WorldRal/ROAD.EXE": 1.8995507460203953,
+          "wrf/MAP/LEVEL00.MAP": 2.0424444130039774,
+          "wrf/SPL/ENGLAND.MOD": 3.4583575050346553,
+          "wrf/MUSIC/TRACK05.WAV": 3.5605705860070884
+        },
+        "keys": [],
+        "entry_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+        "engine_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+        "music_sha256": "85fc7900f43a440e935a6850519eb7dfb1b6e56d1eb78e8b8afd2ac8957cf5a9",
+        "effects_sha256": "1a12adcec013f1af98ec107711f15b3871c05d1ecc0720fd0ab0e828e9e87f19",
+        "avi_sha256": "cb0609468e7f47bd5afd3ed514f713c872dae09fb15459f56d2590b48d05ecaa",
+        "vga_frame_ms": 14.268122913144342,
+        "first_road_frame_seconds": 1.869124101621909,
+        "ready_frame_seconds": 4.2376325052038695,
+        "first_audio_seconds": 2.05575,
+        "audio_after_first_frame_ms": 186.62589837809128,
+        "lap_one_seconds": null,
+        "countdown_lights_seconds": [
+          3.952270046940983,
+          4.922502405034798,
+          5.9212710089549025,
+          6.920039612875007
+        ]
+      },
+      "rebuilt": {
+        "directory": "rebuilt",
+        "dosbox_avi": [
+          "capture/video0001.avi"
+        ],
+        "files_read_at_seconds_after_launch": {
+          "WorldRal/ROAD.EXE": 0.2234049430117011,
+          "WorldRal/ROADREF.EXE": 0.2234049430117011,
+          "wrf/MAP/LEVEL00.MAP": 0.3655848890193738,
+          "wrf/SPL/ENGLAND.MOD": 1.7864784970297478,
+          "wrf/MUSIC/TRACK05.WAV": 1.887725222040899
+        },
+        "keys": [],
+        "entry_sha256": "012bd5dc4777ce0ccddd714fd87285526106b7281a53b896a284761daf011d6e",
+        "engine_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+        "music_sha256": "85fc7900f43a440e935a6850519eb7dfb1b6e56d1eb78e8b8afd2ac8957cf5a9",
+        "effects_sha256": "1a12adcec013f1af98ec107711f15b3871c05d1ecc0720fd0ab0e828e9e87f19",
+        "avi_sha256": "797ed3fe6a1105b0dde5fcc08450a09c932c72e0695f54f70574433a1d8da3ab",
+        "vga_frame_ms": 14.268122913144342,
+        "first_road_frame_seconds": 1.869124101621909,
+        "ready_frame_seconds": 4.408849980161602,
+        "first_audio_seconds": 2.0554166666666664,
+        "audio_after_first_frame_ms": 186.29256504475757,
+        "lap_one_seconds": null,
+        "countdown_lights_seconds": [
+          4.052146907332993,
+          5.22213298621083,
+          6.434923433828098,
+          7.647713881445368
+        ]
+      },
+      "entry_minus_reference_audio_onset_ms": -0.3333333333337123,
+      "music_alignment": [
+        {
+          "seconds_after_first_frame": 1,
+          "entry_minus_reference_ms": -0.5,
+          "correlation": 0.9285347731835977
+        },
+        {
+          "seconds_after_first_frame": 3,
+          "entry_minus_reference_ms": -0.5,
+          "correlation": 0.7645010665043831
+        },
+        {
+          "seconds_after_first_frame": 6,
+          "entry_minus_reference_ms": 14.0,
+          "correlation": 0.7130161166837773
+        },
+        {
+          "seconds_after_first_frame": 9,
+          "entry_minus_reference_ms": 16.0,
+          "correlation": 0.3905829102602064
+        },
+        {
+          "seconds_after_first_frame": 12,
+          "entry_minus_reference_ms": 42.5,
+          "correlation": 0.7706545169050973
+        },
+        {
+          "seconds_after_first_frame": 15,
+          "entry_minus_reference_ms": -14.5,
+          "correlation": 0.32846972363597404
+        }
+      ]
+    },
+    "countdown": {
+      "reference": {
+        "directory": "reference",
+        "dosbox_avi": [
+          "capture/video0001.avi"
+        ],
+        "files_read_at_seconds_after_launch": {
+          "WorldRal/ROAD.EXE": 0.28414036898175254,
+          "wrf/MAP/LEVEL00.MAP": 0.44639305997407064,
+          "wrf/SPL/ENGLAND.MOD": 1.8369125479948707,
+          "wrf/MUSIC/TRACK05.WAV": 1.9385910889832303
+        },
+        "keys": [],
+        "entry_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+        "engine_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+        "music_sha256": "f79c548ddf4e2f9295b37642e2cb88d7899bf31897a0c7ca1ecfdf2c347cc65a",
+        "effects_sha256": "e21daab9fe43ebc07026d23d7c27b8fdd996c81a5b91271210d6819420f0ee72",
+        "avi_sha256": "98d6d8405f146350de051a060328d493feea994ed8c85fa5245e707f826b1ed0",
+        "vga_frame_ms": 14.268122913144342,
+        "first_road_frame_seconds": 1.869124101621909,
+        "ready_frame_seconds": 4.251900628117014,
+        "first_audio_seconds": 4.2184375,
+        "audio_after_first_frame_ms": 2349.3133983780913,
+        "lap_one_seconds": null,
+        "countdown_lights_seconds": [
+          3.952270046940983,
+          4.922502405034798,
+          5.9212710089549025,
+          6.920039612875007
+        ],
+        "audio_bursts": [
+          {
+            "onset": 4.21,
+            "duration": 0.36
+          },
+          {
+            "onset": 5.24,
+            "duration": 0.35
+          },
+          {
+            "onset": 6.28,
+            "duration": 0.35
+          },
+          {
+            "onset": 7.34,
+            "duration": 0.63
+          },
+          {
+            "onset": 8.88,
+            "duration": 0.07
+          },
+          {
+            "onset": 9.43,
+            "duration": 0.07
+          },
+          {
+            "onset": 14.49,
+            "duration": 0.09
+          },
+          {
+            "onset": 17.58,
+            "duration": 0.07
+          }
+        ],
+        "cue_onsets_seconds": [
+          4.21,
+          5.24,
+          6.28,
+          7.34
+        ],
+        "cue_after_light_ms": [
+          257.7299530590169,
+          317.4975949652019,
+          358.7289910450977,
+          419.9603871249931
+        ]
+      },
+      "rebuilt": {
+        "directory": "rebuilt",
+        "dosbox_avi": [
+          "capture/video0001.avi"
+        ],
+        "files_read_at_seconds_after_launch": {
+          "WorldRal/ROAD.EXE": 0.23341545701259747,
+          "WorldRal/ROADREF.EXE": 0.23341545701259747,
+          "wrf/MAP/LEVEL00.MAP": 0.3758717570453882,
+          "wrf/SPL/ENGLAND.MOD": 1.7892227860284038,
+          "wrf/MUSIC/TRACK05.WAV": 1.8909218430053443
+        },
+        "keys": [],
+        "entry_sha256": "012bd5dc4777ce0ccddd714fd87285526106b7281a53b896a284761daf011d6e",
+        "engine_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+        "music_sha256": "f79c548ddf4e2f9295b37642e2cb88d7899bf31897a0c7ca1ecfdf2c347cc65a",
+        "effects_sha256": "e21daab9fe43ebc07026d23d7c27b8fdd996c81a5b91271210d6819420f0ee72",
+        "avi_sha256": "72f91eac3d911ab3cc243e3f20de51b107c2e72b8114e8fce49d025d84e4eebc",
+        "vga_frame_ms": 14.268122913144342,
+        "first_road_frame_seconds": 1.869124101621909,
+        "ready_frame_seconds": 4.2376325052038695,
+        "first_audio_seconds": 4.1955625,
+        "audio_after_first_frame_ms": 2326.4383983780913,
+        "lap_one_seconds": null,
+        "countdown_lights_seconds": [
+          3.952270046940983,
+          4.922502405034798,
+          6.092488483912635,
+          7.219670194051037
+        ],
+        "audio_bursts": [
+          {
+            "onset": 4.19,
+            "duration": 0.35
+          },
+          {
+            "onset": 5.22,
+            "duration": 0.35
+          },
+          {
+            "onset": 6.09,
+            "duration": 0.08
+          },
+          {
+            "onset": 6.43,
+            "duration": 0.37
+          },
+          {
+            "onset": 7.61,
+            "duration": 0.68
+          },
+          {
+            "onset": 9.0,
+            "duration": 0.07
+          },
+          {
+            "onset": 16.73,
+            "duration": 0.09
+          },
+          {
+            "onset": 19.28,
+            "duration": 0.07
+          },
+          {
+            "onset": 19.82,
+            "duration": 0.06
+          }
+        ],
+        "cue_onsets_seconds": [
+          4.19,
+          5.22,
+          6.43,
+          7.61
+        ],
+        "cue_after_light_ms": [
+          237.72995305901733,
+          297.4975949652015,
+          337.51151608736495,
+          390.32980594896304
+        ]
+      },
+      "entry_minus_reference_audio_onset_ms": -22.875,
+      "entry_minus_reference_cue_relative_to_light_ms": [
+        -19.999999999999574,
+        -20.000000000000455,
+        -21.217474957732747,
+        -29.630581176030034
+      ],
+      "entry_minus_reference_lamp_relative_to_first_frame_ms": [
+        0.0,
+        0.0,
+        171.2174749577322,
+        299.6305811760305
+      ]
+    },
+    "driving": {
+      "reference": {
+        "directory": "reference",
+        "dosbox_avi": [
+          "capture/video0001.avi"
+        ],
+        "files_read_at_seconds_after_launch": {
+          "WorldRal/ROAD.EXE": 0.2637891420163214,
+          "wrf/MAP/LEVEL00.MAP": 0.4160202839993872,
+          "wrf/SPL/ENGLAND.MOD": 1.8285313580418006,
+          "wrf/MUSIC/TRACK05.WAV": 1.9298528000363149
+        },
+        "keys": [
+          {
+            "key": "KP_Up",
+            "down": true,
+            "seconds_after_launch": 9.930261556000914
+          },
+          {
+            "key": "KP_Right",
+            "down": true,
+            "seconds_after_launch": 15.430146625032648
+          },
+          {
+            "key": "KP_Right",
+            "down": false,
+            "seconds_after_launch": 15.730212610040326
+          },
+          {
+            "key": "KP_Up",
+            "down": false,
+            "seconds_after_launch": 16.930061496037524
+          },
+          {
+            "key": "KP_Down",
+            "down": true,
+            "seconds_after_launch": 16.9301017440157
+          },
+          {
+            "key": "KP_Down",
+            "down": false,
+            "seconds_after_launch": 18.930103930004407
+          }
+        ],
+        "entry_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+        "engine_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+        "music_sha256": "85fc7900f43a440e935a6850519eb7dfb1b6e56d1eb78e8b8afd2ac8957cf5a9",
+        "effects_sha256": "3bddb20155749f2ae6be0a9a8ac5e700bd4bf4e43b06a0aa2a2e16a47164ca3d",
+        "avi_sha256": "bffd5afa6981e294042aae136b879958a071ea59413f4f48cffad32a801c90eb",
+        "vga_frame_ms": 14.268122913144342,
+        "first_road_frame_seconds": 1.869124101621909,
+        "ready_frame_seconds": 4.2376325052038695,
+        "first_audio_seconds": 1.97175,
+        "audio_after_first_frame_ms": 102.625898378091,
+        "lap_one_seconds": 13.783006734097436,
+        "countdown_lights_seconds": [
+          3.952270046940983,
+          4.922502405034798,
+          5.9212710089549025,
+          6.920039612875007
+        ],
+        "idle_speed_kmh": 0.0,
+        "speed_before_brake_kmh": 134,
+        "speed_after_brake_kmh": 0
+      },
+      "rebuilt": {
+        "directory": "rebuilt",
+        "dosbox_avi": [
+          "capture/video0001.avi"
+        ],
+        "files_read_at_seconds_after_launch": {
+          "WorldRal/ROAD.EXE": 0.2440381069900468,
+          "WorldRal/ROADREF.EXE": 0.2440381069900468,
+          "wrf/MAP/LEVEL00.MAP": 0.3959190889727324,
+          "wrf/SPL/ENGLAND.MOD": 1.814392530999612,
+          "wrf/MUSIC/TRACK05.WAV": 1.9055340529885143
+        },
+        "keys": [
+          {
+            "key": "KP_Up",
+            "down": true,
+            "seconds_after_launch": 9.905813432997093
+          },
+          {
+            "key": "KP_Right",
+            "down": true,
+            "seconds_after_launch": 15.40574368997477
+          },
+          {
+            "key": "KP_Right",
+            "down": false,
+            "seconds_after_launch": 15.705844301963225
+          },
+          {
+            "key": "KP_Up",
+            "down": false,
+            "seconds_after_launch": 16.905748137971386
+          },
+          {
+            "key": "KP_Down",
+            "down": true,
+            "seconds_after_launch": 16.905779929016717
+          },
+          {
+            "key": "KP_Down",
+            "down": false,
+            "seconds_after_launch": 18.905879609985277
+          }
+        ],
+        "entry_sha256": "012bd5dc4777ce0ccddd714fd87285526106b7281a53b896a284761daf011d6e",
+        "engine_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+        "music_sha256": "85fc7900f43a440e935a6850519eb7dfb1b6e56d1eb78e8b8afd2ac8957cf5a9",
+        "effects_sha256": "3bddb20155749f2ae6be0a9a8ac5e700bd4bf4e43b06a0aa2a2e16a47164ca3d",
+        "avi_sha256": "cbe171c4d044384c6f2ca2307ed085c3414b72cd92d6a7519cfef83d38e739de",
+        "vga_frame_ms": 14.268122913144342,
+        "first_road_frame_seconds": 1.869124101621909,
+        "ready_frame_seconds": 4.380313734335314,
+        "first_audio_seconds": 1.9755,
+        "audio_after_first_frame_ms": 106.37589837809114,
+        "lap_one_seconds": 14.910188444235839,
+        "countdown_lights_seconds": [
+          4.052146907332993,
+          5.165060494558253,
+          6.363582819262377,
+          7.633445758532224
+        ],
+        "idle_speed_kmh": 0.0,
+        "speed_before_brake_kmh": 131,
+        "speed_after_brake_kmh": 0
+      },
+      "entry_minus_reference_audio_onset_ms": 3.750000000000142
+    }
+  }
+}

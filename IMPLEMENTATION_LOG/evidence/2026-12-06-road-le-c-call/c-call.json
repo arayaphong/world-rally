@@ -1,0 +1,228 @@
+{
+  "reference_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+  "dosbox": "dosbox-staging, version 0.83.1 (8888e)",
+  "patched_without_observer": {
+    "road_sha256": "c5189be1489e00873a69fe68e546bbe8ec0c2eb9bd483c8081a92c668a6d9342",
+    "append": {
+      "file_offset": "0x1a7b20",
+      "object_offset": "0x199d20",
+      "length": 46,
+      "sha256": "a5d4109b95bc18a829078f1594140a2eb08a6e7a5ad22cff4764fa9450890a0d",
+      "header_edits": [
+        {
+          "file_offset": "0x2dbc",
+          "before": "209d1900",
+          "after": "4e9d1900"
+        },
+        {
+          "file_offset": "0x2d24",
+          "before": "200d0000",
+          "after": "4e0d0000"
+        }
+      ]
+    },
+    "edits": [
+      {
+        "object_offset": "0x228f0",
+        "file_offset": "0x306f0",
+        "before": "e845dafdff",
+        "after": "e82b741700"
+      }
+    ]
+  },
+  "cases": {
+    "reference_13": {
+      "video_mode": "0x13",
+      "expected_dos_child_exit": 96,
+      "append": {
+        "file_offset": "0x1a7b20",
+        "object_offset": "0x199d20",
+        "length": 46,
+        "sha256": "a5d4109b95bc18a829078f1594140a2eb08a6e7a5ad22cff4764fa9450890a0d",
+        "header_edits": [
+          {
+            "file_offset": "0x2dbc",
+            "before": "209d1900",
+            "after": "4e9d1900"
+          },
+          {
+            "file_offset": "0x2d24",
+            "before": "200d0000",
+            "after": "4e0d0000"
+          }
+        ]
+      },
+      "edits": [
+        {
+          "object_offset": "0x228ff",
+          "file_offset": "0x306ff",
+          "before": "0f828a020000",
+          "after": "e93274170090"
+        }
+      ],
+      "road_sha256": "4098357c67b45f8730674aefa032751cc7524c39defda4387b46fc7d36182a2c",
+      "dosbox_exit": 0,
+      "dos_child_exit": 96,
+      "illegal_access": false,
+      "console": ""
+    },
+    "c_13": {
+      "video_mode": "0x13",
+      "expected_dos_child_exit": 96,
+      "append": {
+        "file_offset": "0x1a7b20",
+        "object_offset": "0x199d20",
+        "length": 46,
+        "sha256": "a5d4109b95bc18a829078f1594140a2eb08a6e7a5ad22cff4764fa9450890a0d",
+        "header_edits": [
+          {
+            "file_offset": "0x2dbc",
+            "before": "209d1900",
+            "after": "4e9d1900"
+          },
+          {
+            "file_offset": "0x2d24",
+            "before": "200d0000",
+            "after": "4e0d0000"
+          }
+        ]
+      },
+      "edits": [
+        {
+          "object_offset": "0x228f0",
+          "file_offset": "0x306f0",
+          "before": "e845dafdff",
+          "after": "e82b741700"
+        },
+        {
+          "object_offset": "0x228ff",
+          "file_offset": "0x306ff",
+          "before": "0f828a020000",
+          "after": "e93274170090"
+        }
+      ],
+      "road_sha256": "7f05cd8027c39787083f2be0fba57775b9f5faa6ec7cac03f3b9866bc6bff1c6",
+      "dosbox_exit": 0,
+      "dos_child_exit": 96,
+      "illegal_access": false,
+      "console": ""
+    },
+    "reference_12": {
+      "video_mode": "0x12",
+      "expected_dos_child_exit": 97,
+      "append": {
+        "file_offset": "0x1a7b20",
+        "object_offset": "0x199d20",
+        "length": 46,
+        "sha256": "a5d4109b95bc18a829078f1594140a2eb08a6e7a5ad22cff4764fa9450890a0d",
+        "header_edits": [
+          {
+            "file_offset": "0x2dbc",
+            "before": "209d1900",
+            "after": "4e9d1900"
+          },
+          {
+            "file_offset": "0x2d24",
+            "before": "200d0000",
+            "after": "4e0d0000"
+          }
+        ]
+      },
+      "edits": [
+        {
+          "object_offset": "0x228ff",
+          "file_offset": "0x306ff",
+          "before": "0f828a020000",
+          "after": "e93274170090"
+        }
+      ],
+      "road_sha256": "4098357c67b45f8730674aefa032751cc7524c39defda4387b46fc7d36182a2c",
+      "dosbox_exit": 0,
+      "dos_child_exit": 97,
+      "illegal_access": false,
+      "console": ""
+    },
+    "c_12": {
+      "video_mode": "0x12",
+      "expected_dos_child_exit": 97,
+      "append": {
+        "file_offset": "0x1a7b20",
+        "object_offset": "0x199d20",
+        "length": 46,
+        "sha256": "a5d4109b95bc18a829078f1594140a2eb08a6e7a5ad22cff4764fa9450890a0d",
+        "header_edits": [
+          {
+            "file_offset": "0x2dbc",
+            "before": "209d1900",
+            "after": "4e9d1900"
+          },
+          {
+            "file_offset": "0x2d24",
+            "before": "200d0000",
+            "after": "4e0d0000"
+          }
+        ]
+      },
+      "edits": [
+        {
+          "object_offset": "0x228f0",
+          "file_offset": "0x306f0",
+          "before": "e845dafdff",
+          "after": "e82b741700"
+        },
+        {
+          "object_offset": "0x228ff",
+          "file_offset": "0x306ff",
+          "before": "0f828a020000",
+          "after": "e93274170090"
+        }
+      ],
+      "road_sha256": "7f05cd8027c39787083f2be0fba57775b9f5faa6ec7cac03f3b9866bc6bff1c6",
+      "dosbox_exit": 0,
+      "dos_child_exit": 97,
+      "illegal_access": false,
+      "console": ""
+    },
+    "altered_c_13": {
+      "video_mode": "0x13",
+      "expected_dos_child_exit": 97,
+      "append": {
+        "file_offset": "0x1a7b20",
+        "object_offset": "0x199d20",
+        "length": 46,
+        "sha256": "2fd115f5c60ddd8ae2930130a78187c85cc64b4308a18eee9eec2a8df31d4b58",
+        "header_edits": [
+          {
+            "file_offset": "0x2dbc",
+            "before": "209d1900",
+            "after": "4e9d1900"
+          },
+          {
+            "file_offset": "0x2d24",
+            "before": "200d0000",
+            "after": "4e0d0000"
+          }
+        ]
+      },
+      "edits": [
+        {
+          "object_offset": "0x228f0",
+          "file_offset": "0x306f0",
+          "before": "e845dafdff",
+          "after": "e82b741700"
+        },
+        {
+          "object_offset": "0x228ff",
+          "file_offset": "0x306ff",
+          "before": "0f828a020000",
+          "after": "e93274170090"
+        }
+      ],
+      "road_sha256": "1c21bde5cc0a00ae1053fa2be2d25c8e3278a2221b5d8790dc25383beee75a7d",
+      "dosbox_exit": 0,
+      "dos_child_exit": 97,
+      "illegal_access": false,
+      "console": ""
+    }
+  }
+}

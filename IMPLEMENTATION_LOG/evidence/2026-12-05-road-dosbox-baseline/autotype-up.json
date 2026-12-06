@@ -1,0 +1,186 @@
+{
+  "dosbox": "dosbox-staging, version 0.83.1 (8888e)",
+  "course_assets": [
+    "wrf/MAP/LEVEL00.COD",
+    "wrf/MAP/LEVEL00.POS",
+    "wrf/MAP/LEVEL00.OBJ"
+  ],
+  "throttle_commands_after_menu": [
+    ",",
+    ",",
+    ",",
+    ",",
+    ",",
+    ",",
+    ",",
+    ",",
+    ",",
+    ",",
+    ",",
+    ",",
+    ",",
+    ",",
+    ",",
+    ",",
+    "up",
+    "up",
+    "up",
+    "up",
+    "up",
+    "up",
+    "up",
+    "up",
+    "up",
+    "up",
+    "up",
+    "up",
+    "up",
+    "up",
+    "up",
+    "up",
+    "up",
+    "up",
+    "up",
+    "up",
+    "up",
+    "up",
+    "up",
+    "up"
+  ],
+  "cases": {
+    "idle": {
+      "boink_sha256": "cf06358fbf91310badfb076e69e43a399a45e5a792e288a7d463293c97c539d7",
+      "rally_sha256": "e6614aa36cd89bed24987dfe447ebcea744e5c6d7fa2463d992797cc16795b8b",
+      "road_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+      "map_sha256": "5b666cf200dc4b2c89fc1e16f39d25059db59ea920de02aeb7a0bae9ec398857",
+      "asset_events_elapsed_seconds": {
+        "WorldRal/GO/BOINK.EXE": {
+          "open": 31.863,
+          "read": 31.863
+        },
+        "WorldRal/ROAD.EXE": {
+          "open": 34.13,
+          "read": 34.13
+        },
+        "wrf/MAP/LEVEL00.MAP": {
+          "open": 34.306,
+          "read": 34.306
+        },
+        "wrf/MUSIC/TRACK05.WAV": {
+          "open": 35.815,
+          "read": 35.815
+        },
+        "wrf/MAP/LEVEL00.COD": {
+          "open": 34.306,
+          "read": 34.306
+        },
+        "wrf/MAP/LEVEL00.POS": {
+          "open": 34.306,
+          "read": 34.306
+        },
+        "wrf/MAP/LEVEL00.OBJ": {
+          "open": 34.306,
+          "read": 34.306
+        }
+      },
+      "asset_open_order": [
+        "WorldRal/GO/BOINK.EXE",
+        "WorldRal/ROAD.EXE",
+        "wrf/MAP/LEVEL00.MAP",
+        "wrf/MAP/LEVEL00.COD",
+        "wrf/MAP/LEVEL00.POS",
+        "wrf/MAP/LEVEL00.OBJ",
+        "wrf/MUSIC/TRACK05.WAV"
+      ],
+      "illegal_reads": 0,
+      "illegal_writes": 0,
+      "dosbox_avi": [
+        "capture/video0001.avi"
+      ],
+      "dosbox_config_overrides": [
+        "memsize=16",
+        "core=normal",
+        "cpu_cycles=30000",
+        "cpu_cycles_protected=60000",
+        "sbtype=sbpro2",
+        "sbbase=220",
+        "irq=7",
+        "dma=1",
+        "mididevice=none",
+        "joysticktype=none",
+        "output=surface"
+      ],
+      "sample_seconds_from_capture_start": 51.815,
+      "frame_rgb_sha256": "98ad07be0e0ca34cc5508ea4dbc04151563c593463211933cc4c2bdd0d7b16ae",
+      "speed_display_rgb_sha256": "f0553b900a3fce4780331d3fa7b9e98194dfc09e3707b5a47881fa35a62e7349",
+      "audio_rms_s16": 1040.6715687678159
+    },
+    "throttle": {
+      "boink_sha256": "cf06358fbf91310badfb076e69e43a399a45e5a792e288a7d463293c97c539d7",
+      "rally_sha256": "e6614aa36cd89bed24987dfe447ebcea744e5c6d7fa2463d992797cc16795b8b",
+      "road_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+      "map_sha256": "5b666cf200dc4b2c89fc1e16f39d25059db59ea920de02aeb7a0bae9ec398857",
+      "asset_events_elapsed_seconds": {
+        "WorldRal/GO/BOINK.EXE": {
+          "open": 31.838,
+          "read": 31.838
+        },
+        "WorldRal/ROAD.EXE": {
+          "open": 34.106,
+          "read": 34.131
+        },
+        "wrf/MAP/LEVEL00.MAP": {
+          "open": 34.282,
+          "read": 34.282
+        },
+        "wrf/MUSIC/TRACK05.WAV": {
+          "open": 35.791,
+          "read": 35.791
+        },
+        "wrf/MAP/LEVEL00.COD": {
+          "open": 34.282,
+          "read": 34.282
+        },
+        "wrf/MAP/LEVEL00.POS": {
+          "open": 34.282,
+          "read": 34.282
+        },
+        "wrf/MAP/LEVEL00.OBJ": {
+          "open": 34.282,
+          "read": 34.282
+        }
+      },
+      "asset_open_order": [
+        "WorldRal/GO/BOINK.EXE",
+        "WorldRal/ROAD.EXE",
+        "wrf/MAP/LEVEL00.MAP",
+        "wrf/MAP/LEVEL00.COD",
+        "wrf/MAP/LEVEL00.POS",
+        "wrf/MAP/LEVEL00.OBJ",
+        "wrf/MUSIC/TRACK05.WAV"
+      ],
+      "illegal_reads": 0,
+      "illegal_writes": 0,
+      "dosbox_avi": [
+        "capture/video0001.avi"
+      ],
+      "dosbox_config_overrides": [
+        "memsize=16",
+        "core=normal",
+        "cpu_cycles=30000",
+        "cpu_cycles_protected=60000",
+        "sbtype=sbpro2",
+        "sbbase=220",
+        "irq=7",
+        "dma=1",
+        "mididevice=none",
+        "joysticktype=none",
+        "output=surface"
+      ],
+      "sample_seconds_from_capture_start": 51.791,
+      "frame_rgb_sha256": "6ce33925eb2b1cece8a6dc8e180c75c5812fd5d8624b058034fd0a075ca97a44",
+      "speed_display_rgb_sha256": "f0553b900a3fce4780331d3fa7b9e98194dfc09e3707b5a47881fa35a62e7349",
+      "audio_rms_s16": 1051.6872641637183
+    }
+  }
+}
