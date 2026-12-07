@@ -11,6 +11,7 @@ import subprocess
 
 from build_rally import build as build_probe
 from build_road_car_contact import build as build_car_contact
+from build_road_distance import build as build_distance
 from build_road_ground import build as build_ground
 from build_road_height import build as build_height
 from build_road_impact import build as build_impact
@@ -119,6 +120,7 @@ def main():
     implementation.add_argument("--car-contact", action="store_true", help="drive with the C car-pair detector")
     implementation.add_argument("--object-contact", action="store_true", help="drive with the C track-object detector")
     implementation.add_argument("--impact", action="store_true", help="drive with the C collision response")
+    implementation.add_argument("--distance", action="store_true", help="drive with the C longitudinal distance update")
     args = parser.parse_args()
     game, dosbox, handoff, output = map(Path.resolve, (args.game, args.dosbox, args.handoff, args.output))
     state = bytes.fromhex(json.loads(handoff.read_text())["rebuilt"]["road_in_hex"])
@@ -128,7 +130,9 @@ def main():
     probe, _ = build_probe([TESTS / "road_replay_probe.c"])
     report = {"dosbox": subprocess.check_output([dosbox, "--version"], text=True).splitlines()[0],
               "cases": {}}
-    if args.impact:
+    if args.distance:
+        build_road, report_name = build_distance, "distance-driving-report.json"
+    elif args.impact:
         build_road, report_name = build_impact, "impact-driving-report.json"
     elif args.object_contact:
         build_road, report_name = build_object_contact, "object-contact-driving-report.json"
@@ -158,7 +162,7 @@ def main():
                 raise ValueError("DOSBox did not load the newly built ROAD.EXE")
             if observe:
                 settle_ticks = 12 if any((args.surface, args.ground, args.steering, args.height,
-                                          args.car_contact, args.object_contact, args.impact)) else 0
+                                          args.car_contact, args.object_contact, args.impact, args.distance)) else 0
                 case["motion"] = motion(work, steering_settle_ticks=settle_ticks)
             case["hud"] = hud(work, case["capture"])
         except (ValueError, OSError, RuntimeError, subprocess.SubprocessError) as error:
