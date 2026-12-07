@@ -60,6 +60,21 @@
       "entry_bytes": "60e8aaffffff",
       "evidence": "../2026-12-07-road-track-input-c/track-input-sites.asm"
     },
+    "0x4cda4": {
+      "label": "Raise type 9 stationary objects during track setup",
+      "entry_bytes": "bea47a060033c9",
+      "evidence": "../2026-12-07-road-track-tables-c/track-tables-sites.asm"
+    },
+    "0x52954": {
+      "label": "Build the list of oscillating type 8 objects",
+      "entry_bytes": "66c705ca2905000000",
+      "evidence": "../2026-12-07-road-track-tables-c/track-tables-sites.asm"
+    },
+    "0x59295": {
+      "label": "Populate moving objects from track rows and compact stationary groups",
+      "entry_bytes": "c705806c0500b4700500",
+      "evidence": "../2026-12-07-road-track-tables-c/track-tables-sites.asm"
+    },
     "0x593e6": {
       "label": "Read the race selector from VGA state",
       "entry_bytes": "c605779e050000be00000a00",
@@ -72,6 +87,16 @@
       "label": "Prepare course resource digits and table entries",
       "entry_bytes": "a1da930500f7d00fb6dc",
       "evidence": "../2026-12-06-road-le/file-offsets.asm"
+    },
+    "0x5ba37": {
+      "label": "Index type 6 triggers by track distance",
+      "entry_bytes": "66c7058bbb05000000",
+      "evidence": "../2026-12-07-road-track-tables-c/track-tables-sites.asm"
+    },
+    "0x67a23": {
+      "label": "Index the sentinel-delimited OBJ groups",
+      "entry_bytes": "bfa47a0600b8cea50600ab",
+      "evidence": "../2026-12-07-road-track-tables-c/track-tables-sites.asm"
     },
     "0x67ea8": {
       "label": "Load MAP, COD, POS and OBJ and initialize track tables",

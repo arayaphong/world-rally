@@ -1,0 +1,17 @@
+{
+  "assembler_attempt": {
+    "error": "too many positional arguments",
+    "operand": "write_field 0x4bcee, 39 * 36",
+    "fixed_operand": "write_field 0x4bcee, 39*36"
+  },
+  "initial_model_reports": {
+    "c": {
+      "LEVEL01": "unpack_from requires a buffer of at least 3404 bytes for unpacking 2 bytes at offset 3402 (actual buffer size is 3402)",
+      "LEVEL10": "unpack_from requires a buffer of at least 4076 bytes for unpacking 2 bytes at offset 4074 (actual buffer size is 4074)"
+    },
+    "le": {
+      "LEVEL01": "unpack_from requires a buffer of at least 3404 bytes for unpacking 2 bytes at offset 3402 (actual buffer size is 3402)",
+      "LEVEL10": "unpack_from requires a buffer of at least 4076 bytes for unpacking 2 bytes at offset 4074 (actual buffer size is 4074)"
+    }
+  }
+}

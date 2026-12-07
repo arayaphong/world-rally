@@ -1,0 +1,1062 @@
+{
+  "dosbox": "dosbox-staging, version 0.83.1 (8888e)",
+  "reference_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+  "implementation": "le",
+  "build": {
+    "reference_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+    "base_sha256": "37cf104ae76adbd205e9331ec02d34627ce816a09620483eef30e30368beaf2a",
+    "road_sha256": "39829363dfeab4d1509de8791807ddc53818fef24f7f93e2b4190aa08aa99b11",
+    "integrated": true,
+    "observer": false,
+    "payload": {
+      "object_offset": "0x19d89b",
+      "file_offset": "0x1abe9b",
+      "length": 975,
+      "sha256": "1c806b62ec7290d01cd806f5b82ff313c47f08af252ef7dd6416c5bfe8353e69",
+      "header_edits": [
+        {
+          "field": "last_page_bytes",
+          "file_offset": "0x2d24",
+          "before": "9b080000",
+          "after": "6a0c0000"
+        },
+        {
+          "field": "object_1_bytes",
+          "file_offset": "0x2dbc",
+          "before": "9bd81900",
+          "after": "6adc1900"
+        }
+      ],
+      "added_pages": 0
+    },
+    "symbols": {
+      "road_track_apply_config": "0x19d9e8",
+      "road_track_check_access": "0x19d90c",
+      "road_track_close": "0x19d950",
+      "road_track_config_apply_abi": "0x19d8b6",
+      "road_track_config_apply_resume": "0x23687",
+      "road_track_config_error": "0x2368a",
+      "road_track_config_read_abi": "0x19d89c",
+      "road_track_config_read_resume": "0x233e8",
+      "road_track_course_abi": "0x19d8d5",
+      "road_track_file_size": "0x19d955",
+      "road_track_files_abi": "0x19d8f0",
+      "road_track_le_check_access": "0x5cb",
+      "road_track_le_close": "0x242",
+      "road_track_le_open": "0x1ba",
+      "road_track_le_read": "0x295",
+      "road_track_le_size": "0x254",
+      "road_track_load_files": "0x19dbd3",
+      "road_track_open": "0x19d924",
+      "road_track_read": "0x19d93c",
+      "road_track_read_config": "0x19d9a5",
+      "road_track_receive_course": "0x19db98"
+    },
+    "edits": [
+      {
+        "object_offset": "0x233c6",
+        "file_offset": "0x319c6",
+        "before": "e800d2fdff",
+        "after": "e9d1a41700",
+        "output_file_offset": "0x319c6"
+      },
+      {
+        "object_offset": "0x23413",
+        "file_offset": "0x31a13",
+        "before": "0f8271020000",
+        "after": "e99ea4170090",
+        "output_file_offset": "0x31a13"
+      },
+      {
+        "object_offset": "0x228eb",
+        "file_offset": "0x30eeb",
+        "before": "e8f66a0300",
+        "after": "e8e5af1700",
+        "output_file_offset": "0x30eeb"
+      },
+      {
+        "object_offset": "0x67ee9",
+        "file_offset": "0x764e9",
+        "before": "e8cc82f9ff",
+        "after": "e9025a1300",
+        "output_file_offset": "0x764e9"
+      }
+    ]
+  },
+  "fixtures": {
+    "0": {
+      "type_override": 0,
+      "append": {
+        "object_offset": "0x19dc6a",
+        "file_offset": "0x1ac46a",
+        "length": 1626,
+        "sha256": "e168581c4269dffd60087ff157b0399cecb81c287459412e11c878c978c8689c",
+        "header_edits": [
+          {
+            "field": "module_pages",
+            "file_offset": "0x2d0c",
+            "before": "9e010000",
+            "after": "9f010000"
+          },
+          {
+            "field": "last_page_bytes",
+            "file_offset": "0x2d24",
+            "before": "6a0c0000",
+            "after": "c4020000"
+          },
+          {
+            "field": "fixup_bytes",
+            "file_offset": "0x2d28",
+            "before": "dea60000",
+            "after": "e2a60000"
+          },
+          {
+            "field": "loader_bytes",
+            "file_offset": "0x2d30",
+            "before": "8fad0000",
+            "after": "97ad0000"
+          },
+          {
+            "field": "resource_table",
+            "file_offset": "0x2d48",
+            "before": "6c070000",
+            "after": "70070000"
+          },
+          {
+            "field": "resident_names",
+            "file_offset": "0x2d50",
+            "before": "6c070000",
+            "after": "70070000"
+          },
+          {
+            "field": "entry_table",
+            "file_offset": "0x2d54",
+            "before": "74070000",
+            "after": "78070000"
+          },
+          {
+            "field": "fixup_pages",
+            "file_offset": "0x2d60",
+            "before": "75070000",
+            "after": "79070000"
+          },
+          {
+            "field": "fixup_records",
+            "file_offset": "0x2d64",
+            "before": "f10d0000",
+            "after": "f90d0000"
+          },
+          {
+            "field": "import_modules",
+            "file_offset": "0x2d68",
+            "before": "52ae0000",
+            "after": "5aae0000"
+          },
+          {
+            "field": "import_procedures",
+            "file_offset": "0x2d70",
+            "before": "52ae0000",
+            "after": "5aae0000"
+          },
+          {
+            "field": "file_data",
+            "file_offset": "0x2d78",
+            "before": "00e60000",
+            "after": "00e80000"
+          },
+          {
+            "field": "object_1_bytes",
+            "file_offset": "0x2dbc",
+            "before": "6adc1900",
+            "after": "c4e21900"
+          },
+          {
+            "field": "object_1_pages",
+            "file_offset": "0x2dcc",
+            "before": "9e010000",
+            "after": "9f010000"
+          },
+          {
+            "field": "object_2_page_index",
+            "file_offset": "0x2de0",
+            "before": "9f010000",
+            "after": "a0010000"
+          }
+        ],
+        "added_pages": 1
+      },
+      "hooks": [
+        {
+          "object_offset": "0x6460a",
+          "file_offset": "0x72c0a",
+          "before": "e80be3feff",
+          "after": "e85d961300",
+          "output_file_offset": "0x72e0a"
+        },
+        {
+          "object_offset": "0x681c8",
+          "file_offset": "0x767c8",
+          "before": "bf00500a00",
+          "after": "e9685c1300",
+          "output_file_offset": "0x769c8"
+        },
+        {
+          "object_offset": "0x67a59",
+          "file_offset": "0x76059",
+          "before": "bf00000a00",
+          "after": "e9dd631300",
+          "output_file_offset": "0x76259"
+        },
+        {
+          "object_offset": "0x5939f",
+          "file_offset": "0x6799f",
+          "before": "bf00000a00",
+          "after": "e99d4a1400",
+          "output_file_offset": "0x67b9f"
+        }
+      ]
+    },
+    "4": {
+      "type_override": 4,
+      "append": {
+        "object_offset": "0x19dc6a",
+        "file_offset": "0x1ac46a",
+        "length": 1662,
+        "sha256": "d6b2cbdc46945050b4a40394118dcb7358ea496635d2d8ab7108fbcce367e389",
+        "header_edits": [
+          {
+            "field": "module_pages",
+            "file_offset": "0x2d0c",
+            "before": "9e010000",
+            "after": "9f010000"
+          },
+          {
+            "field": "last_page_bytes",
+            "file_offset": "0x2d24",
+            "before": "6a0c0000",
+            "after": "e8020000"
+          },
+          {
+            "field": "fixup_bytes",
+            "file_offset": "0x2d28",
+            "before": "dea60000",
+            "after": "e2a60000"
+          },
+          {
+            "field": "loader_bytes",
+            "file_offset": "0x2d30",
+            "before": "8fad0000",
+            "after": "97ad0000"
+          },
+          {
+            "field": "resource_table",
+            "file_offset": "0x2d48",
+            "before": "6c070000",
+            "after": "70070000"
+          },
+          {
+            "field": "resident_names",
+            "file_offset": "0x2d50",
+            "before": "6c070000",
+            "after": "70070000"
+          },
+          {
+            "field": "entry_table",
+            "file_offset": "0x2d54",
+            "before": "74070000",
+            "after": "78070000"
+          },
+          {
+            "field": "fixup_pages",
+            "file_offset": "0x2d60",
+            "before": "75070000",
+            "after": "79070000"
+          },
+          {
+            "field": "fixup_records",
+            "file_offset": "0x2d64",
+            "before": "f10d0000",
+            "after": "f90d0000"
+          },
+          {
+            "field": "import_modules",
+            "file_offset": "0x2d68",
+            "before": "52ae0000",
+            "after": "5aae0000"
+          },
+          {
+            "field": "import_procedures",
+            "file_offset": "0x2d70",
+            "before": "52ae0000",
+            "after": "5aae0000"
+          },
+          {
+            "field": "file_data",
+            "file_offset": "0x2d78",
+            "before": "00e60000",
+            "after": "00e80000"
+          },
+          {
+            "field": "object_1_bytes",
+            "file_offset": "0x2dbc",
+            "before": "6adc1900",
+            "after": "e8e21900"
+          },
+          {
+            "field": "object_1_pages",
+            "file_offset": "0x2dcc",
+            "before": "9e010000",
+            "after": "9f010000"
+          },
+          {
+            "field": "object_2_page_index",
+            "file_offset": "0x2de0",
+            "before": "9f010000",
+            "after": "a0010000"
+          }
+        ],
+        "added_pages": 1
+      },
+      "hooks": [
+        {
+          "object_offset": "0x6460a",
+          "file_offset": "0x72c0a",
+          "before": "e80be3feff",
+          "after": "e883961300",
+          "output_file_offset": "0x72e0a"
+        },
+        {
+          "object_offset": "0x681c8",
+          "file_offset": "0x767c8",
+          "before": "bf00500a00",
+          "after": "e98e5c1300",
+          "output_file_offset": "0x769c8"
+        },
+        {
+          "object_offset": "0x67a59",
+          "file_offset": "0x76059",
+          "before": "bf00000a00",
+          "after": "e903641300",
+          "output_file_offset": "0x76259"
+        },
+        {
+          "object_offset": "0x5939f",
+          "file_offset": "0x6799f",
+          "before": "bf00000a00",
+          "after": "e9c34a1400",
+          "output_file_offset": "0x67b9f"
+        },
+        {
+          "object_offset": "0x645f6",
+          "file_offset": "0x72bf6",
+          "before": "e828340000",
+          "after": "e871961300",
+          "output_file_offset": "0x72df6"
+        }
+      ]
+    },
+    "6": {
+      "type_override": 6,
+      "append": {
+        "object_offset": "0x19dc6a",
+        "file_offset": "0x1ac46a",
+        "length": 1662,
+        "sha256": "0e04a95251215f3fabeb1aebe0c565becf1af0b90ac9d7c349ea8abfbf29d74f",
+        "header_edits": [
+          {
+            "field": "module_pages",
+            "file_offset": "0x2d0c",
+            "before": "9e010000",
+            "after": "9f010000"
+          },
+          {
+            "field": "last_page_bytes",
+            "file_offset": "0x2d24",
+            "before": "6a0c0000",
+            "after": "e8020000"
+          },
+          {
+            "field": "fixup_bytes",
+            "file_offset": "0x2d28",
+            "before": "dea60000",
+            "after": "e2a60000"
+          },
+          {
+            "field": "loader_bytes",
+            "file_offset": "0x2d30",
+            "before": "8fad0000",
+            "after": "97ad0000"
+          },
+          {
+            "field": "resource_table",
+            "file_offset": "0x2d48",
+            "before": "6c070000",
+            "after": "70070000"
+          },
+          {
+            "field": "resident_names",
+            "file_offset": "0x2d50",
+            "before": "6c070000",
+            "after": "70070000"
+          },
+          {
+            "field": "entry_table",
+            "file_offset": "0x2d54",
+            "before": "74070000",
+            "after": "78070000"
+          },
+          {
+            "field": "fixup_pages",
+            "file_offset": "0x2d60",
+            "before": "75070000",
+            "after": "79070000"
+          },
+          {
+            "field": "fixup_records",
+            "file_offset": "0x2d64",
+            "before": "f10d0000",
+            "after": "f90d0000"
+          },
+          {
+            "field": "import_modules",
+            "file_offset": "0x2d68",
+            "before": "52ae0000",
+            "after": "5aae0000"
+          },
+          {
+            "field": "import_procedures",
+            "file_offset": "0x2d70",
+            "before": "52ae0000",
+            "after": "5aae0000"
+          },
+          {
+            "field": "file_data",
+            "file_offset": "0x2d78",
+            "before": "00e60000",
+            "after": "00e80000"
+          },
+          {
+            "field": "object_1_bytes",
+            "file_offset": "0x2dbc",
+            "before": "6adc1900",
+            "after": "e8e21900"
+          },
+          {
+            "field": "object_1_pages",
+            "file_offset": "0x2dcc",
+            "before": "9e010000",
+            "after": "9f010000"
+          },
+          {
+            "field": "object_2_page_index",
+            "file_offset": "0x2de0",
+            "before": "9f010000",
+            "after": "a0010000"
+          }
+        ],
+        "added_pages": 1
+      },
+      "hooks": [
+        {
+          "object_offset": "0x6460a",
+          "file_offset": "0x72c0a",
+          "before": "e80be3feff",
+          "after": "e883961300",
+          "output_file_offset": "0x72e0a"
+        },
+        {
+          "object_offset": "0x681c8",
+          "file_offset": "0x767c8",
+          "before": "bf00500a00",
+          "after": "e98e5c1300",
+          "output_file_offset": "0x769c8"
+        },
+        {
+          "object_offset": "0x67a59",
+          "file_offset": "0x76059",
+          "before": "bf00000a00",
+          "after": "e903641300",
+          "output_file_offset": "0x76259"
+        },
+        {
+          "object_offset": "0x5939f",
+          "file_offset": "0x6799f",
+          "before": "bf00000a00",
+          "after": "e9c34a1400",
+          "output_file_offset": "0x67b9f"
+        },
+        {
+          "object_offset": "0x645f6",
+          "file_offset": "0x72bf6",
+          "before": "e828340000",
+          "after": "e871961300",
+          "output_file_offset": "0x72df6"
+        }
+      ]
+    }
+  },
+  "cases": {
+    "LEVEL00": {
+      "road_sha256": "37e6768d1f904a7a04c3959484a5cd7ed083bcf25a2c03415935b8914f124fca",
+      "dosbox_exit": 0,
+      "dos_child_exit": 0,
+      "illegal_access": false,
+      "console": "",
+      "rows": 296,
+      "groups": 53,
+      "moving": 0,
+      "triggers": 0,
+      "oscillators": 2,
+      "elevated": 0,
+      "map_length": 18944,
+      "snapshot_bytes": 33648,
+      "snapshot_sha256": "0c86aa37a37eb3450f604c6b4ace2c19ee30b370a3d4f67e6f9a216f6c35c505",
+      "expected_dos_child_exit": 0,
+      "type_override": 0,
+      "checks": {
+        "exit": true,
+        "road_sha256": true,
+        "no_illegal_memory_access": true,
+        "snapshot": true,
+        "selector": true,
+        "map_rows": true,
+        "object_groups": true,
+        "moving_pool": true,
+        "triggers": true,
+        "oscillators": true,
+        "static_objects": true
+      },
+      "passed": true
+    },
+    "LEVEL01": {
+      "road_sha256": "37e6768d1f904a7a04c3959484a5cd7ed083bcf25a2c03415935b8914f124fca",
+      "dosbox_exit": 0,
+      "dos_child_exit": 0,
+      "illegal_access": false,
+      "console": "",
+      "rows": 242,
+      "groups": 88,
+      "moving": 10,
+      "triggers": 0,
+      "oscillators": 1,
+      "elevated": 0,
+      "map_length": 15488,
+      "snapshot_bytes": 33648,
+      "snapshot_sha256": "150e3fa52099411105d5ceace5024848189bfe9ff1040ee86c0b4354949b7e80",
+      "expected_dos_child_exit": 0,
+      "type_override": 0,
+      "checks": {
+        "exit": true,
+        "road_sha256": true,
+        "no_illegal_memory_access": true,
+        "snapshot": true,
+        "selector": true,
+        "map_rows": true,
+        "object_groups": true,
+        "moving_pool": true,
+        "triggers": true,
+        "oscillators": true,
+        "static_objects": true
+      },
+      "passed": true
+    },
+    "LEVEL02": {
+      "road_sha256": "37e6768d1f904a7a04c3959484a5cd7ed083bcf25a2c03415935b8914f124fca",
+      "dosbox_exit": 0,
+      "dos_child_exit": 0,
+      "illegal_access": false,
+      "console": "",
+      "rows": 290,
+      "groups": 29,
+      "moving": 52,
+      "triggers": 0,
+      "oscillators": 1,
+      "elevated": 0,
+      "map_length": 18560,
+      "snapshot_bytes": 33648,
+      "snapshot_sha256": "9df63fe08c96948bf4316ab534200adbb592660ff37efb5f600b9610e25f17a4",
+      "expected_dos_child_exit": 0,
+      "type_override": 0,
+      "checks": {
+        "exit": true,
+        "road_sha256": true,
+        "no_illegal_memory_access": true,
+        "snapshot": true,
+        "selector": true,
+        "map_rows": true,
+        "object_groups": true,
+        "moving_pool": true,
+        "triggers": true,
+        "oscillators": true,
+        "static_objects": true
+      },
+      "passed": true
+    },
+    "LEVEL03": {
+      "road_sha256": "37e6768d1f904a7a04c3959484a5cd7ed083bcf25a2c03415935b8914f124fca",
+      "dosbox_exit": 0,
+      "dos_child_exit": 0,
+      "illegal_access": false,
+      "console": "",
+      "rows": 264,
+      "groups": 28,
+      "moving": 24,
+      "triggers": 0,
+      "oscillators": 1,
+      "elevated": 0,
+      "map_length": 16896,
+      "snapshot_bytes": 33648,
+      "snapshot_sha256": "a3d55003a6a739d33b4f1034335f95ad581b13d0a26fa8cb1ddbcf4119f365b9",
+      "expected_dos_child_exit": 0,
+      "type_override": 0,
+      "checks": {
+        "exit": true,
+        "road_sha256": true,
+        "no_illegal_memory_access": true,
+        "snapshot": true,
+        "selector": true,
+        "map_rows": true,
+        "object_groups": true,
+        "moving_pool": true,
+        "triggers": true,
+        "oscillators": true,
+        "static_objects": true
+      },
+      "passed": true
+    },
+    "LEVEL10": {
+      "road_sha256": "37e6768d1f904a7a04c3959484a5cd7ed083bcf25a2c03415935b8914f124fca",
+      "dosbox_exit": 0,
+      "dos_child_exit": 0,
+      "illegal_access": false,
+      "console": "",
+      "rows": 290,
+      "groups": 160,
+      "moving": 0,
+      "triggers": 0,
+      "oscillators": 5,
+      "elevated": 0,
+      "map_length": 18560,
+      "snapshot_bytes": 33648,
+      "snapshot_sha256": "94750bd83e707713bcee4f1a6a374d9246696379f9de0a40a1444939f38a2e3c",
+      "expected_dos_child_exit": 0,
+      "type_override": 0,
+      "checks": {
+        "exit": true,
+        "road_sha256": true,
+        "no_illegal_memory_access": true,
+        "snapshot": true,
+        "selector": true,
+        "map_rows": true,
+        "object_groups": true,
+        "moving_pool": true,
+        "triggers": true,
+        "oscillators": true,
+        "static_objects": true
+      },
+      "passed": true
+    },
+    "LEVEL11": {
+      "road_sha256": "37e6768d1f904a7a04c3959484a5cd7ed083bcf25a2c03415935b8914f124fca",
+      "dosbox_exit": 0,
+      "dos_child_exit": 0,
+      "illegal_access": false,
+      "console": "",
+      "rows": 290,
+      "groups": 113,
+      "moving": 62,
+      "triggers": 0,
+      "oscillators": 1,
+      "elevated": 0,
+      "map_length": 18560,
+      "snapshot_bytes": 33648,
+      "snapshot_sha256": "994a637858a345ac042485a7c2a126818642272112e0febf6c9c7e565f272d78",
+      "expected_dos_child_exit": 0,
+      "type_override": 0,
+      "checks": {
+        "exit": true,
+        "road_sha256": true,
+        "no_illegal_memory_access": true,
+        "snapshot": true,
+        "selector": true,
+        "map_rows": true,
+        "object_groups": true,
+        "moving_pool": true,
+        "triggers": true,
+        "oscillators": true,
+        "static_objects": true
+      },
+      "passed": true
+    },
+    "LEVEL12": {
+      "road_sha256": "37e6768d1f904a7a04c3959484a5cd7ed083bcf25a2c03415935b8914f124fca",
+      "dosbox_exit": 0,
+      "dos_child_exit": 0,
+      "illegal_access": false,
+      "console": "",
+      "rows": 286,
+      "groups": 61,
+      "moving": 0,
+      "triggers": 0,
+      "oscillators": 1,
+      "elevated": 1,
+      "map_length": 18304,
+      "snapshot_bytes": 33648,
+      "snapshot_sha256": "4bff0e26df5f66eab9e4eaac5ed8009bbdf1753f1931e8254a960af472df5a97",
+      "expected_dos_child_exit": 0,
+      "type_override": 0,
+      "checks": {
+        "exit": true,
+        "road_sha256": true,
+        "no_illegal_memory_access": true,
+        "snapshot": true,
+        "selector": true,
+        "map_rows": true,
+        "object_groups": true,
+        "moving_pool": true,
+        "triggers": true,
+        "oscillators": true,
+        "static_objects": true
+      },
+      "passed": true
+    },
+    "LEVEL13": {
+      "road_sha256": "37e6768d1f904a7a04c3959484a5cd7ed083bcf25a2c03415935b8914f124fca",
+      "dosbox_exit": 0,
+      "dos_child_exit": 0,
+      "illegal_access": false,
+      "console": "",
+      "rows": 262,
+      "groups": 102,
+      "moving": 18,
+      "triggers": 0,
+      "oscillators": 1,
+      "elevated": 0,
+      "map_length": 16768,
+      "snapshot_bytes": 33648,
+      "snapshot_sha256": "0b53982429d4e6776096ac8c3b5ac56ec88b1ef4f2bcadbc901d9c767f12222d",
+      "expected_dos_child_exit": 0,
+      "type_override": 0,
+      "checks": {
+        "exit": true,
+        "road_sha256": true,
+        "no_illegal_memory_access": true,
+        "snapshot": true,
+        "selector": true,
+        "map_rows": true,
+        "object_groups": true,
+        "moving_pool": true,
+        "triggers": true,
+        "oscillators": true,
+        "static_objects": true
+      },
+      "passed": true
+    },
+    "LEVEL20": {
+      "road_sha256": "37e6768d1f904a7a04c3959484a5cd7ed083bcf25a2c03415935b8914f124fca",
+      "dosbox_exit": 0,
+      "dos_child_exit": 0,
+      "illegal_access": false,
+      "console": "",
+      "rows": 276,
+      "groups": 78,
+      "moving": 23,
+      "triggers": 0,
+      "oscillators": 1,
+      "elevated": 0,
+      "map_length": 17664,
+      "snapshot_bytes": 33648,
+      "snapshot_sha256": "bc70786e3656aef4bab2be9b4f61dc191d1a91381c907c42fa7aaedf9745dfce",
+      "expected_dos_child_exit": 0,
+      "type_override": 0,
+      "checks": {
+        "exit": true,
+        "road_sha256": true,
+        "no_illegal_memory_access": true,
+        "snapshot": true,
+        "selector": true,
+        "map_rows": true,
+        "object_groups": true,
+        "moving_pool": true,
+        "triggers": true,
+        "oscillators": true,
+        "static_objects": true
+      },
+      "passed": true
+    },
+    "LEVEL21": {
+      "road_sha256": "37e6768d1f904a7a04c3959484a5cd7ed083bcf25a2c03415935b8914f124fca",
+      "dosbox_exit": 0,
+      "dos_child_exit": 0,
+      "illegal_access": false,
+      "console": "",
+      "rows": 304,
+      "groups": 47,
+      "moving": 0,
+      "triggers": 0,
+      "oscillators": 1,
+      "elevated": 0,
+      "map_length": 19456,
+      "snapshot_bytes": 33648,
+      "snapshot_sha256": "a44382296035acabda128b2f94e612a818b9b2cad60e2062866a2e924fd5ad2a",
+      "expected_dos_child_exit": 0,
+      "type_override": 0,
+      "checks": {
+        "exit": true,
+        "road_sha256": true,
+        "no_illegal_memory_access": true,
+        "snapshot": true,
+        "selector": true,
+        "map_rows": true,
+        "object_groups": true,
+        "moving_pool": true,
+        "triggers": true,
+        "oscillators": true,
+        "static_objects": true
+      },
+      "passed": true
+    },
+    "LEVEL22": {
+      "road_sha256": "37e6768d1f904a7a04c3959484a5cd7ed083bcf25a2c03415935b8914f124fca",
+      "dosbox_exit": 0,
+      "dos_child_exit": 0,
+      "illegal_access": false,
+      "console": "",
+      "rows": 270,
+      "groups": 42,
+      "moving": 41,
+      "triggers": 0,
+      "oscillators": 1,
+      "elevated": 0,
+      "map_length": 17280,
+      "snapshot_bytes": 33648,
+      "snapshot_sha256": "b2a9bb052dfa26eca46f536122fe89f56dc341778481e02b69d4a7777df7494d",
+      "expected_dos_child_exit": 0,
+      "type_override": 0,
+      "checks": {
+        "exit": true,
+        "road_sha256": true,
+        "no_illegal_memory_access": true,
+        "snapshot": true,
+        "selector": true,
+        "map_rows": true,
+        "object_groups": true,
+        "moving_pool": true,
+        "triggers": true,
+        "oscillators": true,
+        "static_objects": true
+      },
+      "passed": true
+    },
+    "LEVEL23": {
+      "road_sha256": "37e6768d1f904a7a04c3959484a5cd7ed083bcf25a2c03415935b8914f124fca",
+      "dosbox_exit": 0,
+      "dos_child_exit": 0,
+      "illegal_access": false,
+      "console": "",
+      "rows": 312,
+      "groups": 72,
+      "moving": 0,
+      "triggers": 0,
+      "oscillators": 1,
+      "elevated": 0,
+      "map_length": 19968,
+      "snapshot_bytes": 33648,
+      "snapshot_sha256": "2b4dde29124a406209ced5ba543a578d409f3833a61eab8adbec220f8eed400e",
+      "expected_dos_child_exit": 0,
+      "type_override": 0,
+      "checks": {
+        "exit": true,
+        "road_sha256": true,
+        "no_illegal_memory_access": true,
+        "snapshot": true,
+        "selector": true,
+        "map_rows": true,
+        "object_groups": true,
+        "moving_pool": true,
+        "triggers": true,
+        "oscillators": true,
+        "static_objects": true
+      },
+      "passed": true
+    },
+    "LEVEL30": {
+      "road_sha256": "37e6768d1f904a7a04c3959484a5cd7ed083bcf25a2c03415935b8914f124fca",
+      "dosbox_exit": 0,
+      "dos_child_exit": 0,
+      "illegal_access": false,
+      "console": "",
+      "rows": 302,
+      "groups": 57,
+      "moving": 47,
+      "triggers": 0,
+      "oscillators": 2,
+      "elevated": 0,
+      "map_length": 19328,
+      "snapshot_bytes": 33648,
+      "snapshot_sha256": "22b05075a0eaba45ee070922f2bf1fa2f711ea9e86e4e0297dd3efc0aa710f5d",
+      "expected_dos_child_exit": 0,
+      "type_override": 0,
+      "checks": {
+        "exit": true,
+        "road_sha256": true,
+        "no_illegal_memory_access": true,
+        "snapshot": true,
+        "selector": true,
+        "map_rows": true,
+        "object_groups": true,
+        "moving_pool": true,
+        "triggers": true,
+        "oscillators": true,
+        "static_objects": true
+      },
+      "passed": true
+    },
+    "LEVEL31": {
+      "road_sha256": "37e6768d1f904a7a04c3959484a5cd7ed083bcf25a2c03415935b8914f124fca",
+      "dosbox_exit": 0,
+      "dos_child_exit": 0,
+      "illegal_access": false,
+      "console": "",
+      "rows": 318,
+      "groups": 68,
+      "moving": 0,
+      "triggers": 0,
+      "oscillators": 2,
+      "elevated": 0,
+      "map_length": 20352,
+      "snapshot_bytes": 33648,
+      "snapshot_sha256": "35489bb587f8d42b0c029cd282d006f86d77156e0b81ebe6b1300ec83381d0ef",
+      "expected_dos_child_exit": 0,
+      "type_override": 0,
+      "checks": {
+        "exit": true,
+        "road_sha256": true,
+        "no_illegal_memory_access": true,
+        "snapshot": true,
+        "selector": true,
+        "map_rows": true,
+        "object_groups": true,
+        "moving_pool": true,
+        "triggers": true,
+        "oscillators": true,
+        "static_objects": true
+      },
+      "passed": true
+    },
+    "LEVEL32": {
+      "road_sha256": "37e6768d1f904a7a04c3959484a5cd7ed083bcf25a2c03415935b8914f124fca",
+      "dosbox_exit": 0,
+      "dos_child_exit": 0,
+      "illegal_access": false,
+      "console": "",
+      "rows": 250,
+      "groups": 40,
+      "moving": 170,
+      "triggers": 0,
+      "oscillators": 2,
+      "elevated": 0,
+      "map_length": 16000,
+      "snapshot_bytes": 33648,
+      "snapshot_sha256": "b261931109d5c90f9de564e4840a354b39c9a7909c1e4a909df2a72467e06f67",
+      "expected_dos_child_exit": 0,
+      "type_override": 0,
+      "checks": {
+        "exit": true,
+        "road_sha256": true,
+        "no_illegal_memory_access": true,
+        "snapshot": true,
+        "selector": true,
+        "map_rows": true,
+        "object_groups": true,
+        "moving_pool": true,
+        "triggers": true,
+        "oscillators": true,
+        "static_objects": true
+      },
+      "passed": true
+    },
+    "LEVEL33": {
+      "road_sha256": "37e6768d1f904a7a04c3959484a5cd7ed083bcf25a2c03415935b8914f124fca",
+      "dosbox_exit": 0,
+      "dos_child_exit": 0,
+      "illegal_access": false,
+      "console": "",
+      "rows": 260,
+      "groups": 73,
+      "moving": 0,
+      "triggers": 0,
+      "oscillators": 1,
+      "elevated": 0,
+      "map_length": 16640,
+      "snapshot_bytes": 33648,
+      "snapshot_sha256": "92fc4df3f91ec38964429e1cc72530e3fa0ae5b6eb4fdf6d785203069ade0ba4",
+      "expected_dos_child_exit": 0,
+      "type_override": 0,
+      "checks": {
+        "exit": true,
+        "road_sha256": true,
+        "no_illegal_memory_access": true,
+        "snapshot": true,
+        "selector": true,
+        "map_rows": true,
+        "object_groups": true,
+        "moving_pool": true,
+        "triggers": true,
+        "oscillators": true,
+        "static_objects": true
+      },
+      "passed": true
+    },
+    "trigger_table_full": {
+      "road_sha256": "cb1303ae6a4b7f3316ef9120d87e6b9c134dbb6c3d80f732adae94554c5954e5",
+      "dosbox_exit": 0,
+      "dos_child_exit": 0,
+      "illegal_access": false,
+      "console": "",
+      "rows": 296,
+      "groups": 53,
+      "moving": 0,
+      "triggers": 16,
+      "oscillators": 2,
+      "elevated": 0,
+      "map_length": 18944,
+      "snapshot_bytes": 33648,
+      "snapshot_sha256": "e7ff5f8d05e593c3c30e0148c9c945f8a7d608cad58f8475b03a9797ef26eb31",
+      "expected_dos_child_exit": 0,
+      "type_override": 6,
+      "checks": {
+        "exit": true,
+        "road_sha256": true,
+        "no_illegal_memory_access": true,
+        "snapshot": true,
+        "selector": true,
+        "map_rows": true,
+        "object_groups": true,
+        "moving_pool": true,
+        "triggers": true,
+        "oscillators": true,
+        "static_objects": true,
+        "reaches_trigger_capacity": true
+      },
+      "passed": true
+    },
+    "moving_table_full": {
+      "road_sha256": "9796697d2ed163631629691af9e0ca189c805441f62890f3baeffd70d28e1643",
+      "dosbox_exit": 0,
+      "dos_child_exit": 118,
+      "illegal_access": false,
+      "console": "",
+      "expected_dos_child_exit": 118,
+      "type_override": 4,
+      "checks": {
+        "exit": true,
+        "road_sha256": true,
+        "no_illegal_memory_access": true,
+        "snapshot": true
+      },
+      "passed": true
+    }
+  },
+  "passed": true
+}
