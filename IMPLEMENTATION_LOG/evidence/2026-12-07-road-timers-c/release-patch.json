@@ -1,0 +1,87 @@
+{
+  "reference_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+  "base_sha256": "c00d7855adc16561f4f0b52c67abcf578e419bc60e5af6d3894888898e588127",
+  "road_sha256": "6847d157213f80f9fb7c8e51fbe91f28395734553520a7d63ab5d75194f27700",
+  "integrated": true,
+  "observer": false,
+  "payload": {
+    "object_offset": "0x19cc40",
+    "file_offset": "0x1ab040",
+    "length": 798,
+    "sha256": "abf3e74593420b5ab70807bb3119aee60ab6e8ee371259e3931ac66cde394349",
+    "header_edits": [
+      {
+        "field": "last_page_bytes",
+        "file_offset": "0x2d24",
+        "before": "400c0000",
+        "after": "5e0f0000"
+      },
+      {
+        "field": "object_1_bytes",
+        "file_offset": "0x2dbc",
+        "before": "40cc1900",
+        "after": "5ecf1900"
+      }
+    ],
+    "added_pages": 0
+  },
+  "symbols": {
+    "road_timers_after_command": "0x19cde9",
+    "road_timers_before_speed": "0x19ccc4",
+    "road_timers_command_abi": "0x19cc8b",
+    "road_timers_expire_target": "0x19cf22",
+    "road_timers_flags_abi": "0x19cc5f",
+    "road_timers_flags_resume": "0x51df2",
+    "road_timers_icon": "0x19cd83",
+    "road_timers_icon_abi": "0x19cc70",
+    "road_timers_speed_abi": "0x19cc40",
+    "road_timers_speed_resume": "0x51177",
+    "road_timers_store_flags": "0x19cd68",
+    "road_timers_target_abi": "0x19cca6",
+    "road_timers_target_resume": "0x530e5"
+  },
+  "edits": [
+    {
+      "object_offset": "0x52f2c",
+      "file_offset": "0x6132c",
+      "before": "7445",
+      "after": "eb45",
+      "output_file_offset": "0x6132c"
+    },
+    {
+      "object_offset": "0x510dd",
+      "file_offset": "0x5f4dd",
+      "before": "7f7990909090",
+      "after": "e95ebb140090",
+      "output_file_offset": "0x5f4dd"
+    },
+    {
+      "object_offset": "0x51dd8",
+      "file_offset": "0x601d8",
+      "before": "81a6cc000000ff7ff7ff",
+      "after": "e982ae14009090909090",
+      "output_file_offset": "0x601d8"
+    },
+    {
+      "object_offset": "0x51e64",
+      "file_offset": "0x60264",
+      "before": "8b8614010000",
+      "after": "e907ae140090",
+      "output_file_offset": "0x60264"
+    },
+    {
+      "object_offset": "0x52f73",
+      "file_offset": "0x61373",
+      "before": "6683be1801000000",
+      "after": "e9139d1400909090",
+      "output_file_offset": "0x61373"
+    },
+    {
+      "object_offset": "0x6469b",
+      "file_offset": "0x72a9b",
+      "before": "e81ceafeff",
+      "after": "e806861300",
+      "output_file_offset": "0x72a9b"
+    }
+  ]
+}

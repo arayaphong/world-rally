@@ -1,0 +1,2397 @@
+{
+  "dosbox": "dosbox-staging, version 0.83.1 (8888e)",
+  "implementation": "c",
+  "reference_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+  "timers_build": {
+    "reference_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+    "base_sha256": "c00d7855adc16561f4f0b52c67abcf578e419bc60e5af6d3894888898e588127",
+    "road_sha256": "6847d157213f80f9fb7c8e51fbe91f28395734553520a7d63ab5d75194f27700",
+    "integrated": true,
+    "observer": false,
+    "payload": {
+      "object_offset": "0x19cc40",
+      "file_offset": "0x1ab040",
+      "length": 798,
+      "sha256": "abf3e74593420b5ab70807bb3119aee60ab6e8ee371259e3931ac66cde394349",
+      "header_edits": [
+        {
+          "field": "last_page_bytes",
+          "file_offset": "0x2d24",
+          "before": "400c0000",
+          "after": "5e0f0000"
+        },
+        {
+          "field": "object_1_bytes",
+          "file_offset": "0x2dbc",
+          "before": "40cc1900",
+          "after": "5ecf1900"
+        }
+      ],
+      "added_pages": 0
+    },
+    "symbols": {
+      "road_timers_after_command": "0x19cde9",
+      "road_timers_before_speed": "0x19ccc4",
+      "road_timers_command_abi": "0x19cc8b",
+      "road_timers_expire_target": "0x19cf22",
+      "road_timers_flags_abi": "0x19cc5f",
+      "road_timers_flags_resume": "0x51df2",
+      "road_timers_icon": "0x19cd83",
+      "road_timers_icon_abi": "0x19cc70",
+      "road_timers_speed_abi": "0x19cc40",
+      "road_timers_speed_resume": "0x51177",
+      "road_timers_store_flags": "0x19cd68",
+      "road_timers_target_abi": "0x19cca6",
+      "road_timers_target_resume": "0x530e5"
+    },
+    "edits": [
+      {
+        "object_offset": "0x52f2c",
+        "file_offset": "0x6132c",
+        "before": "7445",
+        "after": "eb45",
+        "output_file_offset": "0x6132c"
+      },
+      {
+        "object_offset": "0x510dd",
+        "file_offset": "0x5f4dd",
+        "before": "7f7990909090",
+        "after": "e95ebb140090",
+        "output_file_offset": "0x5f4dd"
+      },
+      {
+        "object_offset": "0x51dd8",
+        "file_offset": "0x601d8",
+        "before": "81a6cc000000ff7ff7ff",
+        "after": "e982ae14009090909090",
+        "output_file_offset": "0x601d8"
+      },
+      {
+        "object_offset": "0x51e64",
+        "file_offset": "0x60264",
+        "before": "8b8614010000",
+        "after": "e907ae140090",
+        "output_file_offset": "0x60264"
+      },
+      {
+        "object_offset": "0x52f73",
+        "file_offset": "0x61373",
+        "before": "6683be1801000000",
+        "after": "e9139d1400909090",
+        "output_file_offset": "0x61373"
+      },
+      {
+        "object_offset": "0x6469b",
+        "file_offset": "0x72a9b",
+        "before": "e81ceafeff",
+        "after": "e806861300",
+        "output_file_offset": "0x72a9b"
+      }
+    ]
+  },
+  "patch": {
+    "append": {
+      "object_offset": "0x19cf5e",
+      "file_offset": "0x1ab55e",
+      "length": 1290,
+      "sha256": "94cdc12a7dab9c29c4f0f7897e592412c4547e5fd8ee3c9d67fe0ffe1678dfcf",
+      "header_edits": [
+        {
+          "field": "module_pages",
+          "file_offset": "0x2d0c",
+          "before": "9d010000",
+          "after": "9e010000"
+        },
+        {
+          "field": "last_page_bytes",
+          "file_offset": "0x2d24",
+          "before": "5e0f0000",
+          "after": "68040000"
+        },
+        {
+          "field": "fixup_bytes",
+          "file_offset": "0x2d28",
+          "before": "daa60000",
+          "after": "dea60000"
+        },
+        {
+          "field": "loader_bytes",
+          "file_offset": "0x2d30",
+          "before": "87ad0000",
+          "after": "8fad0000"
+        },
+        {
+          "field": "resource_table",
+          "file_offset": "0x2d48",
+          "before": "68070000",
+          "after": "6c070000"
+        },
+        {
+          "field": "resident_names",
+          "file_offset": "0x2d50",
+          "before": "68070000",
+          "after": "6c070000"
+        },
+        {
+          "field": "entry_table",
+          "file_offset": "0x2d54",
+          "before": "70070000",
+          "after": "74070000"
+        },
+        {
+          "field": "fixup_pages",
+          "file_offset": "0x2d60",
+          "before": "71070000",
+          "after": "75070000"
+        },
+        {
+          "field": "fixup_records",
+          "file_offset": "0x2d64",
+          "before": "e90d0000",
+          "after": "f10d0000"
+        },
+        {
+          "field": "import_modules",
+          "file_offset": "0x2d68",
+          "before": "4aae0000",
+          "after": "52ae0000"
+        },
+        {
+          "field": "import_procedures",
+          "file_offset": "0x2d70",
+          "before": "4aae0000",
+          "after": "52ae0000"
+        },
+        {
+          "field": "file_data",
+          "file_offset": "0x2d78",
+          "before": "00e40000",
+          "after": "00e60000"
+        },
+        {
+          "field": "object_1_bytes",
+          "file_offset": "0x2dbc",
+          "before": "5ecf1900",
+          "after": "68d41900"
+        },
+        {
+          "field": "object_1_pages",
+          "file_offset": "0x2dcc",
+          "before": "9d010000",
+          "after": "9e010000"
+        },
+        {
+          "field": "object_2_page_index",
+          "file_offset": "0x2de0",
+          "before": "9e010000",
+          "after": "9f010000"
+        }
+      ],
+      "added_pages": 1
+    },
+    "hooks": [
+      {
+        "object_offset": "0x646c3",
+        "file_offset": "0x72ac3",
+        "before": "e8a67bfeff",
+        "after": "e898881300",
+        "output_file_offset": "0x72cc3"
+      },
+      {
+        "object_offset": "0x51177",
+        "file_offset": "0x5f577",
+        "before": "e9",
+        "after": "c3",
+        "output_file_offset": "0x5f777"
+      },
+      {
+        "object_offset": "0x51df2",
+        "file_offset": "0x601f2",
+        "before": "0f",
+        "after": "c3",
+        "output_file_offset": "0x603f2"
+      },
+      {
+        "object_offset": "0x530e5",
+        "file_offset": "0x614e5",
+        "before": "c7",
+        "after": "c3",
+        "output_file_offset": "0x616e5"
+      }
+    ]
+  },
+  "run": {
+    "road_sha256": "8ba83bc987dd227e6f1365fd5671175084351cb94f7c53bdafae4dce1360ec92",
+    "dosbox_exit": 0,
+    "dos_child_exit": 0,
+    "illegal_access": false,
+    "console": ""
+  },
+  "trace_bytes": 14520,
+  "cases": {
+    "positive_start_timers_decrement": {
+      "header": [
+        0,
+        0,
+        3,
+        2,
+        0,
+        0,
+        5,
+        3,
+        65535,
+        0,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "car": {
+        "finish": -1,
+        "flags": 65536,
+        "selector": -1
+      },
+      "expected": {
+        "ebp": 3,
+        "fast": 3,
+        "slow": 1,
+        "eax": 2
+      },
+      "actual": {
+        "eax": 2,
+        "ebx": 573785173,
+        "ecx": 860116326,
+        "edx": 1146447479,
+        "ebp": 3,
+        "preview": 0,
+        "fast": 3,
+        "slow": 1,
+        "target": 65535,
+        "duration": 0,
+        "icon": 113,
+        "velocities": [
+          0,
+          0,
+          0
+        ],
+        "count": 0,
+        "distance": 0,
+        "distance_fraction": 0,
+        "lateral": 0,
+        "lateral_fraction": 0,
+        "height": 0,
+        "flags": 65536,
+        "previous": 0,
+        "finish": -1,
+        "cooldown": 0,
+        "selector": -1,
+        "boost": 0,
+        "reverse": 0,
+        "protection": 0,
+        "positions": [
+          0,
+          0,
+          0
+        ]
+      },
+      "passed": true
+    },
+    "start_timer_can_go_negative": {
+      "header": [
+        0,
+        0,
+        3,
+        2,
+        -2,
+        0,
+        1,
+        -3,
+        65535,
+        0,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "car": {
+        "finish": -1,
+        "flags": 65536,
+        "selector": -1
+      },
+      "expected": {
+        "ebp": 3,
+        "fast": -1,
+        "slow": -3
+      },
+      "actual": {
+        "eax": 2,
+        "ebx": 573785173,
+        "ecx": 860116326,
+        "edx": 1146447479,
+        "ebp": 3,
+        "preview": 0,
+        "fast": -1,
+        "slow": -3,
+        "target": 65535,
+        "duration": 0,
+        "icon": 113,
+        "velocities": [
+          0,
+          0,
+          0
+        ],
+        "count": 0,
+        "distance": 0,
+        "distance_fraction": 0,
+        "lateral": 0,
+        "lateral_fraction": 0,
+        "height": 0,
+        "flags": 65536,
+        "previous": 0,
+        "finish": -1,
+        "cooldown": 0,
+        "selector": -1,
+        "boost": 0,
+        "reverse": 0,
+        "protection": 0,
+        "positions": [
+          0,
+          0,
+          0
+        ]
+      },
+      "passed": true
+    },
+    "countdown_blocks_start_timer_updates": {
+      "header": [
+        0,
+        0,
+        3,
+        2,
+        1,
+        0,
+        5,
+        3,
+        65535,
+        0,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "car": {
+        "finish": -1,
+        "flags": 65536,
+        "selector": -1
+      },
+      "expected": {
+        "ebp": 3,
+        "fast": 5,
+        "slow": 3,
+        "eax": 287454020
+      },
+      "actual": {
+        "eax": 287454020,
+        "ebx": 573785173,
+        "ecx": 860116326,
+        "edx": 1146447479,
+        "ebp": 3,
+        "preview": 0,
+        "fast": 5,
+        "slow": 3,
+        "target": 65535,
+        "duration": 0,
+        "icon": 113,
+        "velocities": [
+          0,
+          0,
+          0
+        ],
+        "count": 0,
+        "distance": 0,
+        "distance_fraction": 0,
+        "lateral": 0,
+        "lateral_fraction": 0,
+        "height": 0,
+        "flags": 65536,
+        "previous": 0,
+        "finish": -1,
+        "cooldown": 0,
+        "selector": -1,
+        "boost": 0,
+        "reverse": 0,
+        "protection": 0,
+        "positions": [
+          0,
+          0,
+          0
+        ]
+      },
+      "passed": true
+    },
+    "ai_does_not_consume_preview_speed": {
+      "header": [
+        0,
+        0,
+        1,
+        2,
+        0,
+        69632,
+        5,
+        0,
+        65535,
+        0,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "car": {
+        "finish": -1,
+        "flags": 65536,
+        "selector": -1
+      },
+      "expected": {
+        "ebp": 1,
+        "preview": 69632,
+        "fast": 5
+      },
+      "actual": {
+        "eax": 287454020,
+        "ebx": 573785173,
+        "ecx": 860116326,
+        "edx": 1146447479,
+        "ebp": 1,
+        "preview": 69632,
+        "fast": 5,
+        "slow": 0,
+        "target": 65535,
+        "duration": 0,
+        "icon": 113,
+        "velocities": [
+          0,
+          0,
+          0
+        ],
+        "count": 0,
+        "distance": 0,
+        "distance_fraction": 0,
+        "lateral": 0,
+        "lateral_fraction": 0,
+        "height": 0,
+        "flags": 65536,
+        "previous": 0,
+        "finish": -1,
+        "cooldown": 0,
+        "selector": -1,
+        "boost": 0,
+        "reverse": 0,
+        "protection": 0,
+        "positions": [
+          0,
+          0,
+          0
+        ]
+      },
+      "passed": true
+    },
+    "preview_below_minimum_is_kept": {
+      "header": [
+        0,
+        0,
+        3,
+        2,
+        0,
+        61439,
+        5,
+        0,
+        65535,
+        0,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "car": {
+        "finish": -1,
+        "flags": 65536,
+        "selector": -1
+      },
+      "expected": {
+        "ebp": 3,
+        "preview": 61439,
+        "fast": 3
+      },
+      "actual": {
+        "eax": 2,
+        "ebx": 573785173,
+        "ecx": 860116326,
+        "edx": 1146447479,
+        "ebp": 3,
+        "preview": 61439,
+        "fast": 3,
+        "slow": 0,
+        "target": 65535,
+        "duration": 0,
+        "icon": 113,
+        "velocities": [
+          0,
+          0,
+          0
+        ],
+        "count": 0,
+        "distance": 0,
+        "distance_fraction": 0,
+        "lateral": 0,
+        "lateral_fraction": 0,
+        "height": 0,
+        "flags": 65536,
+        "previous": 0,
+        "finish": -1,
+        "cooldown": 0,
+        "selector": -1,
+        "boost": 0,
+        "reverse": 0,
+        "protection": 0,
+        "positions": [
+          0,
+          0,
+          0
+        ]
+      },
+      "passed": true
+    },
+    "preview_at_lower_boundary_loads_fast_timer": {
+      "header": [
+        0,
+        0,
+        3,
+        2,
+        0,
+        61440,
+        5,
+        3,
+        65535,
+        0,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "car": {
+        "finish": -1,
+        "flags": 65536,
+        "selector": -1
+      },
+      "expected": {
+        "ebp": 3,
+        "preview": 0,
+        "fast": 200,
+        "slow": 1
+      },
+      "actual": {
+        "eax": 2,
+        "ebx": 573785173,
+        "ecx": 860116326,
+        "edx": 1146447479,
+        "ebp": 3,
+        "preview": 0,
+        "fast": 200,
+        "slow": 1,
+        "target": 65535,
+        "duration": 0,
+        "icon": 113,
+        "velocities": [
+          0,
+          0,
+          0
+        ],
+        "count": 0,
+        "distance": 0,
+        "distance_fraction": 0,
+        "lateral": 0,
+        "lateral_fraction": 0,
+        "height": 0,
+        "flags": 65536,
+        "previous": 0,
+        "finish": -1,
+        "cooldown": 0,
+        "selector": -1,
+        "boost": 0,
+        "reverse": 0,
+        "protection": 0,
+        "positions": [
+          0,
+          0,
+          0
+        ]
+      },
+      "passed": true
+    },
+    "preview_at_upper_boundary_loads_fast_timer": {
+      "header": [
+        0,
+        0,
+        3,
+        2,
+        0,
+        73728,
+        0,
+        1,
+        65535,
+        0,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "car": {
+        "finish": -1,
+        "flags": 65536,
+        "selector": -1
+      },
+      "expected": {
+        "ebp": 3,
+        "preview": 0,
+        "fast": 200,
+        "slow": -1
+      },
+      "actual": {
+        "eax": 2,
+        "ebx": 573785173,
+        "ecx": 860116326,
+        "edx": 1146447479,
+        "ebp": 3,
+        "preview": 0,
+        "fast": 200,
+        "slow": -1,
+        "target": 65535,
+        "duration": 0,
+        "icon": 113,
+        "velocities": [
+          0,
+          0,
+          0
+        ],
+        "count": 0,
+        "distance": 0,
+        "distance_fraction": 0,
+        "lateral": 0,
+        "lateral_fraction": 0,
+        "height": 0,
+        "flags": 65536,
+        "previous": 0,
+        "finish": -1,
+        "cooldown": 0,
+        "selector": -1,
+        "boost": 0,
+        "reverse": 0,
+        "protection": 0,
+        "positions": [
+          0,
+          0,
+          0
+        ]
+      },
+      "passed": true
+    },
+    "preview_above_upper_boundary_loads_slow_timer": {
+      "header": [
+        0,
+        0,
+        3,
+        2,
+        0,
+        73729,
+        5,
+        0,
+        65535,
+        0,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "car": {
+        "finish": -1,
+        "flags": 65536,
+        "selector": -1
+      },
+      "expected": {
+        "ebp": 3,
+        "preview": 0,
+        "fast": 3,
+        "slow": 200
+      },
+      "actual": {
+        "eax": 2,
+        "ebx": 573785173,
+        "ecx": 860116326,
+        "edx": 1146447479,
+        "ebp": 3,
+        "preview": 0,
+        "fast": 3,
+        "slow": 200,
+        "target": 65535,
+        "duration": 0,
+        "icon": 113,
+        "velocities": [
+          0,
+          0,
+          0
+        ],
+        "count": 0,
+        "distance": 0,
+        "distance_fraction": 0,
+        "lateral": 0,
+        "lateral_fraction": 0,
+        "height": 0,
+        "flags": 65536,
+        "previous": 0,
+        "finish": -1,
+        "cooldown": 0,
+        "selector": -1,
+        "boost": 0,
+        "reverse": 0,
+        "protection": 0,
+        "positions": [
+          0,
+          0,
+          0
+        ]
+      },
+      "passed": true
+    },
+    "finished_car_loses_acceleration_in_both_flag_stores": {
+      "header": [
+        0,
+        0,
+        536870915,
+        2,
+        1,
+        0,
+        0,
+        0,
+        65535,
+        0,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "car": {
+        "finish": 2,
+        "flags": 536936448,
+        "selector": -1
+      },
+      "expected": {
+        "ebp": 3,
+        "flags": 65536
+      },
+      "actual": {
+        "eax": 287454020,
+        "ebx": 573785173,
+        "ecx": 860116326,
+        "edx": 1146447479,
+        "ebp": 3,
+        "preview": 0,
+        "fast": 0,
+        "slow": 0,
+        "target": 65535,
+        "duration": 0,
+        "icon": 113,
+        "velocities": [
+          0,
+          0,
+          0
+        ],
+        "count": 0,
+        "distance": 0,
+        "distance_fraction": 0,
+        "lateral": 0,
+        "lateral_fraction": 0,
+        "height": 0,
+        "flags": 65536,
+        "previous": 0,
+        "finish": 2,
+        "cooldown": 0,
+        "selector": -1,
+        "boost": 0,
+        "reverse": 0,
+        "protection": 0,
+        "positions": [
+          0,
+          0,
+          0
+        ]
+      },
+      "passed": true
+    },
+    "finished_car_with_motion_flag_clear_keeps_acceleration": {
+      "header": [
+        0,
+        0,
+        536870914,
+        2,
+        0,
+        0,
+        0,
+        0,
+        65535,
+        0,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "car": {
+        "finish": 2,
+        "flags": 536936448,
+        "selector": -1
+      },
+      "expected": {
+        "ebp": 536870914,
+        "flags": 536936448
+      },
+      "actual": {
+        "eax": 287454020,
+        "ebx": 573785173,
+        "ecx": 860116326,
+        "edx": 1146447479,
+        "ebp": 536870914,
+        "preview": 0,
+        "fast": 0,
+        "slow": 0,
+        "target": 65535,
+        "duration": 0,
+        "icon": 113,
+        "velocities": [
+          0,
+          0,
+          0
+        ],
+        "count": 0,
+        "distance": 0,
+        "distance_fraction": 0,
+        "lateral": 0,
+        "lateral_fraction": 0,
+        "height": 0,
+        "flags": 536936448,
+        "previous": 0,
+        "finish": 2,
+        "cooldown": 0,
+        "selector": -1,
+        "boost": 0,
+        "reverse": 0,
+        "protection": 0,
+        "positions": [
+          0,
+          0,
+          0
+        ]
+      },
+      "passed": true
+    },
+    "flags_cleanup_and_snapshot_are_separate": {
+      "header": [
+        1,
+        0,
+        2768797699,
+        2,
+        0,
+        0,
+        0,
+        0,
+        65535,
+        0,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "car": {
+        "finish": -1,
+        "flags": 4294967295,
+        "selector": -1
+      },
+      "expected": {
+        "ebp": 2768797699,
+        "flags": 4160192511,
+        "previous": 2768797699
+      },
+      "actual": {
+        "eax": 287454020,
+        "ebx": 573785173,
+        "ecx": 860116326,
+        "edx": 1146447479,
+        "ebp": 2768797699,
+        "preview": 0,
+        "fast": 0,
+        "slow": 0,
+        "target": 65535,
+        "duration": 0,
+        "icon": 113,
+        "velocities": [
+          0,
+          0,
+          0
+        ],
+        "count": 0,
+        "distance": 0,
+        "distance_fraction": 0,
+        "lateral": 0,
+        "lateral_fraction": 0,
+        "height": 0,
+        "flags": 4160192511,
+        "previous": 2768797699,
+        "finish": -1,
+        "cooldown": 0,
+        "selector": -1,
+        "boost": 0,
+        "reverse": 0,
+        "protection": 0,
+        "positions": [
+          0,
+          0,
+          0
+        ]
+      },
+      "passed": true
+    },
+    "zero_cooldown_uses_selector_icon": {
+      "header": [
+        2,
+        0,
+        3,
+        2,
+        0,
+        0,
+        0,
+        0,
+        65535,
+        0,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "car": {
+        "finish": -1,
+        "flags": 65536,
+        "selector": 2
+      },
+      "expected": {
+        "ebp": 3,
+        "cooldown": 0,
+        "icon": 11,
+        "eax": 11
+      },
+      "actual": {
+        "eax": 11,
+        "ebx": 573785173,
+        "ecx": 860116326,
+        "edx": 1146447479,
+        "ebp": 3,
+        "preview": 0,
+        "fast": 0,
+        "slow": 0,
+        "target": 65535,
+        "duration": 0,
+        "icon": 11,
+        "velocities": [
+          0,
+          0,
+          0
+        ],
+        "count": 0,
+        "distance": 0,
+        "distance_fraction": 0,
+        "lateral": 0,
+        "lateral_fraction": 0,
+        "height": 0,
+        "flags": 65536,
+        "previous": 0,
+        "finish": -1,
+        "cooldown": 0,
+        "selector": 2,
+        "boost": 0,
+        "reverse": 0,
+        "protection": 0,
+        "positions": [
+          0,
+          0,
+          0
+        ]
+      },
+      "passed": true
+    },
+    "negative_cooldown_uses_empty_icon": {
+      "header": [
+        2,
+        0,
+        3,
+        2,
+        0,
+        0,
+        0,
+        0,
+        65535,
+        0,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "car": {
+        "finish": -1,
+        "flags": 65536,
+        "selector": -1,
+        "cooldown": -1
+      },
+      "expected": {
+        "ebp": 3,
+        "cooldown": -1,
+        "icon": 8,
+        "eax": 8
+      },
+      "actual": {
+        "eax": 8,
+        "ebx": 573785173,
+        "ecx": 860116326,
+        "edx": 1146447479,
+        "ebp": 3,
+        "preview": 0,
+        "fast": 0,
+        "slow": 0,
+        "target": 65535,
+        "duration": 0,
+        "icon": 8,
+        "velocities": [
+          0,
+          0,
+          0
+        ],
+        "count": 0,
+        "distance": 0,
+        "distance_fraction": 0,
+        "lateral": 0,
+        "lateral_fraction": 0,
+        "height": 0,
+        "flags": 65536,
+        "previous": 0,
+        "finish": -1,
+        "cooldown": -1,
+        "selector": -1,
+        "boost": 0,
+        "reverse": 0,
+        "protection": 0,
+        "positions": [
+          0,
+          0,
+          0
+        ]
+      },
+      "passed": true
+    },
+    "active_cooldown_decrements_and_selects_mixed_icon": {
+      "header": [
+        2,
+        0,
+        3,
+        2,
+        0,
+        0,
+        0,
+        0,
+        65535,
+        0,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "car": {
+        "finish": -1,
+        "flags": 65536,
+        "selector": -1,
+        "cooldown": 5,
+        "distance": 100,
+        "distance_fraction": 18,
+        "lateral": 48,
+        "lateral_fraction": 2,
+        "height": 20
+      },
+      "expected": {
+        "ebp": 3,
+        "cooldown": 3,
+        "icon": 12,
+        "eax": 12,
+        "ebx": 252
+      },
+      "actual": {
+        "eax": 12,
+        "ebx": 252,
+        "ecx": 860116326,
+        "edx": 1146447479,
+        "ebp": 3,
+        "preview": 0,
+        "fast": 0,
+        "slow": 0,
+        "target": 65535,
+        "duration": 0,
+        "icon": 12,
+        "velocities": [
+          0,
+          0,
+          0
+        ],
+        "count": 0,
+        "distance": 100,
+        "distance_fraction": 18,
+        "lateral": 48,
+        "lateral_fraction": 2,
+        "height": 20,
+        "flags": 65536,
+        "previous": 0,
+        "finish": -1,
+        "cooldown": 3,
+        "selector": -1,
+        "boost": 0,
+        "reverse": 0,
+        "protection": 0,
+        "positions": [
+          0,
+          0,
+          0
+        ]
+      },
+      "passed": true
+    },
+    "cooldown_crosses_zero_and_preserves_upper_icon_bits": {
+      "header": [
+        2,
+        0,
+        3,
+        2,
+        0,
+        0,
+        0,
+        0,
+        65535,
+        0,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "car": {
+        "finish": -1,
+        "flags": 65536,
+        "selector": 305419896,
+        "cooldown": 1,
+        "distance": 100,
+        "distance_fraction": 18,
+        "lateral": 48,
+        "lateral_fraction": 2,
+        "height": 20
+      },
+      "expected": {
+        "ebp": 3,
+        "cooldown": -1,
+        "icon": 12,
+        "eax": 305419788
+      },
+      "actual": {
+        "eax": 305419788,
+        "ebx": 252,
+        "ecx": 860116326,
+        "edx": 1146447479,
+        "ebp": 3,
+        "preview": 0,
+        "fast": 0,
+        "slow": 0,
+        "target": 65535,
+        "duration": 0,
+        "icon": 12,
+        "velocities": [
+          0,
+          0,
+          0
+        ],
+        "count": 0,
+        "distance": 100,
+        "distance_fraction": 18,
+        "lateral": 48,
+        "lateral_fraction": 2,
+        "height": 20,
+        "flags": 65536,
+        "previous": 0,
+        "finish": -1,
+        "cooldown": -1,
+        "selector": 305419896,
+        "boost": 0,
+        "reverse": 0,
+        "protection": 0,
+        "positions": [
+          0,
+          0,
+          0
+        ]
+      },
+      "passed": true
+    },
+    "cooldown_icon_uses_both_low_bytes": {
+      "header": [
+        2,
+        0,
+        3,
+        2,
+        0,
+        0,
+        0,
+        0,
+        65535,
+        0,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "car": {
+        "finish": -1,
+        "flags": 65536,
+        "selector": -1,
+        "cooldown": 3,
+        "distance": 86
+      },
+      "expected": {
+        "ebp": 3,
+        "icon": 11,
+        "ebx": 258
+      },
+      "actual": {
+        "eax": 11,
+        "ebx": 258,
+        "ecx": 860116326,
+        "edx": 1146447479,
+        "ebp": 3,
+        "preview": 0,
+        "fast": 0,
+        "slow": 0,
+        "target": 65535,
+        "duration": 0,
+        "icon": 11,
+        "velocities": [
+          0,
+          0,
+          0
+        ],
+        "count": 0,
+        "distance": 86,
+        "distance_fraction": 0,
+        "lateral": 0,
+        "lateral_fraction": 0,
+        "height": 0,
+        "flags": 65536,
+        "previous": 0,
+        "finish": -1,
+        "cooldown": 1,
+        "selector": -1,
+        "boost": 0,
+        "reverse": 0,
+        "protection": 0,
+        "positions": [
+          0,
+          0,
+          0
+        ]
+      },
+      "passed": true
+    },
+    "empty_post_command_clears_request": {
+      "header": [
+        3,
+        0,
+        3,
+        2,
+        0,
+        0,
+        0,
+        0,
+        65535,
+        0,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "car": {
+        "finish": -1,
+        "flags": 65536,
+        "selector": -1
+      },
+      "expected": {
+        "ebp": 3,
+        "flags": 0,
+        "eax": 287454020
+      },
+      "actual": {
+        "eax": 287454020,
+        "ebx": 573785173,
+        "ecx": 860116326,
+        "edx": 1146447479,
+        "ebp": 3,
+        "preview": 0,
+        "fast": 0,
+        "slow": 0,
+        "target": 65535,
+        "duration": 0,
+        "icon": 113,
+        "velocities": [
+          0,
+          0,
+          0
+        ],
+        "count": 0,
+        "distance": 0,
+        "distance_fraction": 0,
+        "lateral": 0,
+        "lateral_fraction": 0,
+        "height": 0,
+        "flags": 0,
+        "previous": 0,
+        "finish": -1,
+        "cooldown": 0,
+        "selector": -1,
+        "boost": 0,
+        "reverse": 0,
+        "protection": 0,
+        "positions": [
+          0,
+          0,
+          0
+        ]
+      },
+      "passed": true
+    },
+    "word_timers_wrap_and_nonpositive_timers_stay": {
+      "header": [
+        3,
+        0,
+        3,
+        2,
+        0,
+        0,
+        0,
+        0,
+        65535,
+        0,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "car": {
+        "finish": -1,
+        "flags": 65536,
+        "selector": -1,
+        "boost": 5,
+        "reverse": 1,
+        "protection": 32768
+      },
+      "expected": {
+        "ebp": 3,
+        "boost": 3,
+        "reverse": 65535,
+        "protection": 32768,
+        "flags": 0
+      },
+      "actual": {
+        "eax": 2,
+        "ebx": 573785173,
+        "ecx": 860116326,
+        "edx": 1146447479,
+        "ebp": 3,
+        "preview": 0,
+        "fast": 0,
+        "slow": 0,
+        "target": 65535,
+        "duration": 0,
+        "icon": 113,
+        "velocities": [
+          0,
+          0,
+          0
+        ],
+        "count": 0,
+        "distance": 0,
+        "distance_fraction": 0,
+        "lateral": 0,
+        "lateral_fraction": 0,
+        "height": 0,
+        "flags": 0,
+        "previous": 0,
+        "finish": -1,
+        "cooldown": 0,
+        "selector": -1,
+        "boost": 3,
+        "reverse": 65535,
+        "protection": 32768,
+        "positions": [
+          0,
+          0,
+          0
+        ]
+      },
+      "passed": true
+    },
+    "protection_decrements_after_reverse_selection": {
+      "header": [
+        3,
+        0,
+        3,
+        2,
+        0,
+        0,
+        0,
+        0,
+        1,
+        7,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "car": {
+        "finish": -1,
+        "flags": 65536,
+        "selector": -1,
+        "boost": 2,
+        "reverse": 2,
+        "protection": 6
+      },
+      "expected": {
+        "ebp": 3,
+        "boost": 0,
+        "reverse": 0,
+        "protection": 4,
+        "eax": 2,
+        "flags": 134217728
+      },
+      "actual": {
+        "eax": 2,
+        "ebx": 328,
+        "ecx": 860116326,
+        "edx": 0,
+        "ebp": 3,
+        "preview": 0,
+        "fast": 0,
+        "slow": 0,
+        "target": 1,
+        "duration": 7,
+        "icon": 113,
+        "velocities": [
+          0,
+          0,
+          0
+        ],
+        "count": 0,
+        "distance": 0,
+        "distance_fraction": 0,
+        "lateral": 0,
+        "lateral_fraction": 0,
+        "height": 0,
+        "flags": 134217728,
+        "previous": 0,
+        "finish": -1,
+        "cooldown": 0,
+        "selector": -1,
+        "boost": 0,
+        "reverse": 0,
+        "protection": 4,
+        "positions": [
+          0,
+          0,
+          0
+        ]
+      },
+      "passed": true
+    },
+    "targeted_car_is_excluded_from_reverse_flag": {
+      "header": [
+        3,
+        3,
+        3,
+        2,
+        0,
+        0,
+        0,
+        0,
+        3,
+        10,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "car": {
+        "finish": -1,
+        "flags": 65536,
+        "selector": -1
+      },
+      "expected": {
+        "ebp": 3,
+        "flags": 0,
+        "eax": 3,
+        "ebx": 328,
+        "edx": 0
+      },
+      "actual": {
+        "eax": 3,
+        "ebx": 328,
+        "ecx": 860116326,
+        "edx": 0,
+        "ebp": 3,
+        "preview": 0,
+        "fast": 0,
+        "slow": 0,
+        "target": 3,
+        "duration": 10,
+        "icon": 113,
+        "velocities": [
+          0,
+          0,
+          0
+        ],
+        "count": 0,
+        "distance": 0,
+        "distance_fraction": 0,
+        "lateral": 0,
+        "lateral_fraction": 0,
+        "height": 0,
+        "flags": 0,
+        "previous": 0,
+        "finish": -1,
+        "cooldown": 0,
+        "selector": -1,
+        "boost": 0,
+        "reverse": 0,
+        "protection": 0,
+        "positions": [
+          0,
+          0,
+          0
+        ]
+      },
+      "passed": true
+    },
+    "reverse_flag_is_added_to_other_car": {
+      "header": [
+        3,
+        3,
+        3,
+        2,
+        0,
+        0,
+        0,
+        0,
+        2,
+        10,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "car": {
+        "finish": -1,
+        "flags": 65536,
+        "selector": -1
+      },
+      "expected": {
+        "ebp": 3,
+        "flags": 134217728,
+        "eax": 3
+      },
+      "actual": {
+        "eax": 3,
+        "ebx": 328,
+        "ecx": 860116326,
+        "edx": 0,
+        "ebp": 3,
+        "preview": 0,
+        "fast": 0,
+        "slow": 0,
+        "target": 2,
+        "duration": 10,
+        "icon": 113,
+        "velocities": [
+          0,
+          0,
+          0
+        ],
+        "count": 0,
+        "distance": 0,
+        "distance_fraction": 0,
+        "lateral": 0,
+        "lateral_fraction": 0,
+        "height": 0,
+        "flags": 134217728,
+        "previous": 0,
+        "finish": -1,
+        "cooldown": 0,
+        "selector": -1,
+        "boost": 0,
+        "reverse": 0,
+        "protection": 0,
+        "positions": [
+          0,
+          0,
+          0
+        ]
+      },
+      "passed": true
+    },
+    "expired_target_does_not_add_reverse_flag": {
+      "header": [
+        3,
+        0,
+        3,
+        2,
+        0,
+        0,
+        0,
+        0,
+        1,
+        65535,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "car": {
+        "finish": -1,
+        "flags": 65536,
+        "selector": -1
+      },
+      "expected": {
+        "ebp": 3,
+        "flags": 0
+      },
+      "actual": {
+        "eax": 287454020,
+        "ebx": 573785173,
+        "ecx": 860116326,
+        "edx": 1146447479,
+        "ebp": 3,
+        "preview": 0,
+        "fast": 0,
+        "slow": 0,
+        "target": 1,
+        "duration": 65535,
+        "icon": 113,
+        "velocities": [
+          0,
+          0,
+          0
+        ],
+        "count": 0,
+        "distance": 0,
+        "distance_fraction": 0,
+        "lateral": 0,
+        "lateral_fraction": 0,
+        "height": 0,
+        "flags": 0,
+        "previous": 0,
+        "finish": -1,
+        "cooldown": 0,
+        "selector": -1,
+        "boost": 0,
+        "reverse": 0,
+        "protection": 0,
+        "positions": [
+          0,
+          0,
+          0
+        ]
+      },
+      "passed": true
+    },
+    "objects_bounce_at_both_exact_edges": {
+      "header": [
+        3,
+        0,
+        3,
+        1,
+        0,
+        0,
+        0,
+        0,
+        65535,
+        0,
+        3,
+        3,
+        1195,
+        5,
+        -395,
+        -5,
+        1250,
+        -5
+      ],
+      "car": {
+        "finish": -1,
+        "flags": 65536,
+        "selector": -1
+      },
+      "expected": {
+        "ebp": 3,
+        "positions": [
+          1200,
+          -400,
+          1245
+        ],
+        "velocities": [
+          -5,
+          5,
+          -5
+        ],
+        "ebx": 356596
+      },
+      "actual": {
+        "eax": 4294967291,
+        "ebx": 356596,
+        "ecx": 0,
+        "edx": 1146447479,
+        "ebp": 3,
+        "preview": 0,
+        "fast": 0,
+        "slow": 0,
+        "target": 65535,
+        "duration": 0,
+        "icon": 113,
+        "velocities": [
+          -5,
+          5,
+          -5
+        ],
+        "count": 3,
+        "distance": 0,
+        "distance_fraction": 0,
+        "lateral": 0,
+        "lateral_fraction": 0,
+        "height": 0,
+        "flags": 0,
+        "previous": 0,
+        "finish": -1,
+        "cooldown": 0,
+        "selector": -1,
+        "boost": 0,
+        "reverse": 0,
+        "protection": 0,
+        "positions": [
+          1200,
+          -400,
+          1245
+        ]
+      },
+      "passed": true
+    },
+    "objects_cross_edges_and_keep_the_overshoot": {
+      "header": [
+        3,
+        0,
+        3,
+        1,
+        0,
+        0,
+        0,
+        0,
+        65535,
+        0,
+        3,
+        3,
+        1199,
+        5,
+        -399,
+        -5,
+        -405,
+        5
+      ],
+      "car": {
+        "finish": -1,
+        "flags": 65536,
+        "selector": -1
+      },
+      "expected": {
+        "ebp": 3,
+        "positions": [
+          1204,
+          -404,
+          -400
+        ],
+        "velocities": [
+          -5,
+          5,
+          5
+        ]
+      },
+      "actual": {
+        "eax": 5,
+        "ebx": 356596,
+        "ecx": 0,
+        "edx": 1146447479,
+        "ebp": 3,
+        "preview": 0,
+        "fast": 0,
+        "slow": 0,
+        "target": 65535,
+        "duration": 0,
+        "icon": 113,
+        "velocities": [
+          -5,
+          5,
+          5
+        ],
+        "count": 3,
+        "distance": 0,
+        "distance_fraction": 0,
+        "lateral": 0,
+        "lateral_fraction": 0,
+        "height": 0,
+        "flags": 0,
+        "previous": 0,
+        "finish": -1,
+        "cooldown": 0,
+        "selector": -1,
+        "boost": 0,
+        "reverse": 0,
+        "protection": 0,
+        "positions": [
+          1204,
+          -404,
+          -400
+        ]
+      },
+      "passed": true
+    },
+    "lateral_position_wraps_as_a_signed_word": {
+      "header": [
+        3,
+        0,
+        3,
+        1,
+        0,
+        0,
+        0,
+        0,
+        65535,
+        0,
+        3,
+        1,
+        32766,
+        5,
+        0,
+        0,
+        0,
+        0
+      ],
+      "car": {
+        "finish": -1,
+        "flags": 65536,
+        "selector": -1
+      },
+      "expected": {
+        "ebp": 3,
+        "positions": [
+          -32765,
+          0,
+          0
+        ],
+        "velocities": [
+          5,
+          0,
+          0
+        ]
+      },
+      "actual": {
+        "eax": 5,
+        "ebx": 356532,
+        "ecx": 0,
+        "edx": 1146447479,
+        "ebp": 3,
+        "preview": 0,
+        "fast": 0,
+        "slow": 0,
+        "target": 65535,
+        "duration": 0,
+        "icon": 113,
+        "velocities": [
+          5,
+          0,
+          0
+        ],
+        "count": 1,
+        "distance": 0,
+        "distance_fraction": 0,
+        "lateral": 0,
+        "lateral_fraction": 0,
+        "height": 0,
+        "flags": 0,
+        "previous": 0,
+        "finish": -1,
+        "cooldown": 0,
+        "selector": -1,
+        "boost": 0,
+        "reverse": 0,
+        "protection": 0,
+        "positions": [
+          -32765,
+          0,
+          0
+        ]
+      },
+      "passed": true
+    },
+    "missing_target_leaves_timer_alone": {
+      "header": [
+        4,
+        0,
+        3,
+        2,
+        0,
+        0,
+        0,
+        0,
+        65535,
+        120,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "car": {
+        "finish": -1,
+        "flags": 65536,
+        "selector": -1
+      },
+      "expected": {
+        "ebp": 3,
+        "target": 65535,
+        "duration": 120,
+        "eax": 287454020
+      },
+      "actual": {
+        "eax": 287454020,
+        "ebx": 573785173,
+        "ecx": 860116326,
+        "edx": 1146447479,
+        "ebp": 3,
+        "preview": 0,
+        "fast": 0,
+        "slow": 0,
+        "target": 65535,
+        "duration": 120,
+        "icon": 113,
+        "velocities": [
+          0,
+          0,
+          0
+        ],
+        "count": 0,
+        "distance": 0,
+        "distance_fraction": 0,
+        "lateral": 0,
+        "lateral_fraction": 0,
+        "height": 0,
+        "flags": 65536,
+        "previous": 0,
+        "finish": -1,
+        "cooldown": 0,
+        "selector": -1,
+        "boost": 0,
+        "reverse": 0,
+        "protection": 0,
+        "positions": [
+          0,
+          0,
+          0
+        ]
+      },
+      "passed": true
+    },
+    "active_target_keeps_its_slot": {
+      "header": [
+        4,
+        0,
+        3,
+        2,
+        0,
+        0,
+        0,
+        0,
+        1,
+        5,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "car": {
+        "finish": -1,
+        "flags": 65536,
+        "selector": -1
+      },
+      "expected": {
+        "ebp": 3,
+        "target": 1,
+        "duration": 3,
+        "eax": 2
+      },
+      "actual": {
+        "eax": 2,
+        "ebx": 573785173,
+        "ecx": 860116326,
+        "edx": 1146447479,
+        "ebp": 3,
+        "preview": 0,
+        "fast": 0,
+        "slow": 0,
+        "target": 1,
+        "duration": 3,
+        "icon": 113,
+        "velocities": [
+          0,
+          0,
+          0
+        ],
+        "count": 0,
+        "distance": 0,
+        "distance_fraction": 0,
+        "lateral": 0,
+        "lateral_fraction": 0,
+        "height": 0,
+        "flags": 65536,
+        "previous": 0,
+        "finish": -1,
+        "cooldown": 0,
+        "selector": -1,
+        "boost": 0,
+        "reverse": 0,
+        "protection": 0,
+        "positions": [
+          0,
+          0,
+          0
+        ]
+      },
+      "passed": true
+    },
+    "target_expires_exactly_at_zero": {
+      "header": [
+        4,
+        0,
+        3,
+        2,
+        0,
+        0,
+        0,
+        0,
+        1,
+        2,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "car": {
+        "finish": -1,
+        "flags": 65536,
+        "selector": -1
+      },
+      "expected": {
+        "ebp": 3,
+        "target": 65535,
+        "duration": 0
+      },
+      "actual": {
+        "eax": 2,
+        "ebx": 573785173,
+        "ecx": 860116326,
+        "edx": 1146447479,
+        "ebp": 3,
+        "preview": 0,
+        "fast": 0,
+        "slow": 0,
+        "target": 65535,
+        "duration": 0,
+        "icon": 113,
+        "velocities": [
+          0,
+          0,
+          0
+        ],
+        "count": 0,
+        "distance": 0,
+        "distance_fraction": 0,
+        "lateral": 0,
+        "lateral_fraction": 0,
+        "height": 0,
+        "flags": 65536,
+        "previous": 0,
+        "finish": -1,
+        "cooldown": 0,
+        "selector": -1,
+        "boost": 0,
+        "reverse": 0,
+        "protection": 0,
+        "positions": [
+          0,
+          0,
+          0
+        ]
+      },
+      "passed": true
+    },
+    "target_expiry_keeps_negative_word": {
+      "header": [
+        4,
+        0,
+        3,
+        2,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "car": {
+        "finish": -1,
+        "flags": 65536,
+        "selector": -1
+      },
+      "expected": {
+        "ebp": 3,
+        "target": 65535,
+        "duration": 65535
+      },
+      "actual": {
+        "eax": 2,
+        "ebx": 573785173,
+        "ecx": 860116326,
+        "edx": 1146447479,
+        "ebp": 3,
+        "preview": 0,
+        "fast": 0,
+        "slow": 0,
+        "target": 65535,
+        "duration": 65535,
+        "icon": 113,
+        "velocities": [
+          0,
+          0,
+          0
+        ],
+        "count": 0,
+        "distance": 0,
+        "distance_fraction": 0,
+        "lateral": 0,
+        "lateral_fraction": 0,
+        "height": 0,
+        "flags": 65536,
+        "previous": 0,
+        "finish": -1,
+        "cooldown": 0,
+        "selector": -1,
+        "boost": 0,
+        "reverse": 0,
+        "protection": 0,
+        "positions": [
+          0,
+          0,
+          0
+        ]
+      },
+      "passed": true
+    },
+    "target_expiry_uses_low_word_of_delta": {
+      "header": [
+        4,
+        0,
+        3,
+        65538,
+        0,
+        0,
+        0,
+        0,
+        1,
+        5,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "car": {
+        "finish": -1,
+        "flags": 65536,
+        "selector": -1
+      },
+      "expected": {
+        "ebp": 3,
+        "target": 1,
+        "duration": 3,
+        "eax": 65538
+      },
+      "actual": {
+        "eax": 65538,
+        "ebx": 573785173,
+        "ecx": 860116326,
+        "edx": 1146447479,
+        "ebp": 3,
+        "preview": 0,
+        "fast": 0,
+        "slow": 0,
+        "target": 1,
+        "duration": 3,
+        "icon": 113,
+        "velocities": [
+          0,
+          0,
+          0
+        ],
+        "count": 0,
+        "distance": 0,
+        "distance_fraction": 0,
+        "lateral": 0,
+        "lateral_fraction": 0,
+        "height": 0,
+        "flags": 65536,
+        "previous": 0,
+        "finish": -1,
+        "cooldown": 0,
+        "selector": -1,
+        "boost": 0,
+        "reverse": 0,
+        "protection": 0,
+        "positions": [
+          0,
+          0,
+          0
+        ]
+      },
+      "passed": true
+    }
+  },
+  "passed": true
+}

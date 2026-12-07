@@ -4,6 +4,9 @@
 .text
 .global seed_final_lap, observe_car_finish, observe_result_write
 .extern original_result_writer
+.ifdef ROAD_FINISH_AFTER_CAR_UPDATE
+.extern original_car_update
+.endif
 
 .equ cars, 0x4f698
 .equ car_size, 0x148
@@ -49,6 +52,9 @@ seed_final_lap:
 
 /* Observe the first update with a recorded rank on the final line crossing. */
 observe_car_finish:
+.ifdef ROAD_FINISH_AFTER_CAR_UPDATE
+    call original_car_update
+.endif
 .ifndef ROAD_FINISH_AT_RESUME
     mov dword ptr [esi + 0xe4], eax
 .endif
@@ -98,11 +104,13 @@ observe_car_finish:
     popad
     popfd
 .ifdef ROAD_FINISH_AT_RESUME
+.ifndef ROAD_FINISH_AFTER_CAR_UPDATE
 .ifdef ROAD_FINISH_AFTER_MOTION
     and dword ptr [esi + 0xcc], 0xfff77fff
 .else
     mov eax, dword ptr [esi + 0x74]
     add eax, dword ptr [esi + 0x8c]
+.endif
 .endif
 .endif
     ret

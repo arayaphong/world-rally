@@ -1,0 +1,301 @@
+{
+  "dosbox": "dosbox-staging, version 0.83.1 (8888e)",
+  "boink_sha256": "cf06358fbf91310badfb076e69e43a399a45e5a792e288a7d463293c97c539d7",
+  "road_probe": {
+    "original_sha256": "6847d157213f80f9fb7c8e51fbe91f28395734553520a7d63ab5d75194f27700",
+    "patched_sha256": "95f60423d2a85942e102051a1d9b966664016d60225a3b04d14ab4d03833bfc1",
+    "observation": "car-update-return",
+    "append": {
+      "object_offset": "0x19cf5e",
+      "file_offset": "0x1ab55e",
+      "length": 622,
+      "sha256": "56ab9a30c7e5d5274e8dc3c936301aecd366866d08a43002cc67f06e3c49011a",
+      "header_edits": [
+        {
+          "field": "module_pages",
+          "file_offset": "0x2d0c",
+          "before": "9d010000",
+          "after": "9e010000"
+        },
+        {
+          "field": "last_page_bytes",
+          "file_offset": "0x2d24",
+          "before": "5e0f0000",
+          "after": "cc010000"
+        },
+        {
+          "field": "fixup_bytes",
+          "file_offset": "0x2d28",
+          "before": "daa60000",
+          "after": "dea60000"
+        },
+        {
+          "field": "loader_bytes",
+          "file_offset": "0x2d30",
+          "before": "87ad0000",
+          "after": "8fad0000"
+        },
+        {
+          "field": "resource_table",
+          "file_offset": "0x2d48",
+          "before": "68070000",
+          "after": "6c070000"
+        },
+        {
+          "field": "resident_names",
+          "file_offset": "0x2d50",
+          "before": "68070000",
+          "after": "6c070000"
+        },
+        {
+          "field": "entry_table",
+          "file_offset": "0x2d54",
+          "before": "70070000",
+          "after": "74070000"
+        },
+        {
+          "field": "fixup_pages",
+          "file_offset": "0x2d60",
+          "before": "71070000",
+          "after": "75070000"
+        },
+        {
+          "field": "fixup_records",
+          "file_offset": "0x2d64",
+          "before": "e90d0000",
+          "after": "f10d0000"
+        },
+        {
+          "field": "import_modules",
+          "file_offset": "0x2d68",
+          "before": "4aae0000",
+          "after": "52ae0000"
+        },
+        {
+          "field": "import_procedures",
+          "file_offset": "0x2d70",
+          "before": "4aae0000",
+          "after": "52ae0000"
+        },
+        {
+          "field": "file_data",
+          "file_offset": "0x2d78",
+          "before": "00e40000",
+          "after": "00e60000"
+        },
+        {
+          "field": "object_1_bytes",
+          "file_offset": "0x2dbc",
+          "before": "5ecf1900",
+          "after": "ccd11900"
+        },
+        {
+          "field": "object_1_pages",
+          "file_offset": "0x2dcc",
+          "before": "9d010000",
+          "after": "9e010000"
+        },
+        {
+          "field": "object_2_page_index",
+          "file_offset": "0x2de0",
+          "before": "9e010000",
+          "after": "9f010000"
+        }
+      ],
+      "added_pages": 1
+    },
+    "hooks": [
+      {
+        "object_offset": "0x59c32",
+        "file_offset": "0x68032",
+        "before": "e990000000",
+        "after": "e929331400",
+        "output_file_offset": "0x68232"
+      },
+      {
+        "object_offset": "0x501c7",
+        "file_offset": "0x5e5c7",
+        "before": "e8af030000",
+        "after": "e8ffcd1400",
+        "output_file_offset": "0x5e7c7"
+      },
+      {
+        "object_offset": "0x59583",
+        "file_offset": "0x67983",
+        "before": "e895b1fcff",
+        "after": "e8f03a1400",
+        "output_file_offset": "0x67b83"
+      }
+    ]
+  },
+  "rally_probe": {
+    "original_sha256": "e6614aa36cd89bed24987dfe447ebcea744e5c6d7fa2463d992797cc16795b8b",
+    "patched_sha256": "15fd2e0fcb0a7b21a74f5d288686115173a4a805d5729dbabc7ce97923269d58",
+    "hook_file_offset": "0xe99",
+    "before": "e861fc",
+    "after": "e8c405"
+  },
+  "capture": {
+    "asset_read_order": [
+      "WorldRal/GO/BOINK.EXE",
+      "WorldRal/ROAD.EXE",
+      "wrf/MAP/LEVEL00.MAP",
+      "wrf/MUSIC/TRACK05.WAV",
+      "WorldRal/HISCORE/HISORT.EXE",
+      "WorldRal/GO/GOV.EXE"
+    ],
+    "reads_seconds": {
+      "WorldRal/GO/BOINK.EXE": 30.29782526899362,
+      "WorldRal/ROAD.EXE": 32.56766440300271,
+      "wrf/MAP/LEVEL00.MAP": 32.75072347401874,
+      "wrf/MUSIC/TRACK05.WAV": 34.25414723000722,
+      "WorldRal/HISCORE/HISORT.EXE": 54.37293272401439,
+      "WorldRal/GO/GOV.EXE": 54.37293272401439
+    },
+    "checkpoint": "WorldRal/HISCORE/HISORT.EXE",
+    "accelerate_seconds": 42.25786358001642,
+    "failure": null,
+    "illegal_access": false,
+    "captures": [
+      "capture/video0001.avi"
+    ]
+  },
+  "finish": {
+    "skipped_to_lap": 4,
+    "finish_events": [
+      {
+        "car_slot": 1,
+        "lap": 5,
+        "rank_at_finish": 0,
+        "flags": 553648128,
+        "total_ticks": 204,
+        "best_lap_ticks": 204
+      },
+      {
+        "car_slot": 2,
+        "lap": 5,
+        "rank_at_finish": 1,
+        "flags": 553648128,
+        "total_ticks": 230,
+        "best_lap_ticks": 230
+      },
+      {
+        "car_slot": 3,
+        "lap": 5,
+        "rank_at_finish": 2,
+        "flags": 553648128,
+        "total_ticks": 256,
+        "best_lap_ticks": 256
+      },
+      {
+        "car_slot": 4,
+        "lap": 5,
+        "rank_at_finish": 3,
+        "flags": 553648128,
+        "total_ticks": 286,
+        "best_lap_ticks": 286
+      },
+      {
+        "car_slot": 5,
+        "lap": 5,
+        "rank_at_finish": 4,
+        "flags": 553648128,
+        "total_ticks": 306,
+        "best_lap_ticks": 306
+      },
+      {
+        "car_slot": 6,
+        "lap": 5,
+        "rank_at_finish": 5,
+        "flags": 553648128,
+        "total_ticks": 328,
+        "best_lap_ticks": 328
+      },
+      {
+        "car_slot": 7,
+        "lap": 5,
+        "rank_at_finish": 6,
+        "flags": 553648128,
+        "total_ticks": 350,
+        "best_lap_ticks": 350
+      },
+      {
+        "car_slot": 0,
+        "lap": 5,
+        "rank_at_finish": 7,
+        "flags": 570425347,
+        "total_ticks": 504,
+        "best_lap_ticks": 504
+      }
+    ],
+    "results_received_by_rally": [
+      {
+        "place": 1,
+        "car_type": 1,
+        "flags": 553648128,
+        "total_ticks": 204,
+        "best_lap_ticks": 204
+      },
+      {
+        "place": 2,
+        "car_type": 2,
+        "flags": 553648128,
+        "total_ticks": 230,
+        "best_lap_ticks": 230
+      },
+      {
+        "place": 3,
+        "car_type": 3,
+        "flags": 553648128,
+        "total_ticks": 256,
+        "best_lap_ticks": 256
+      },
+      {
+        "place": 4,
+        "car_type": 4,
+        "flags": 553648128,
+        "total_ticks": 286,
+        "best_lap_ticks": 286
+      },
+      {
+        "place": 5,
+        "car_type": 5,
+        "flags": 553648128,
+        "total_ticks": 306,
+        "best_lap_ticks": 306
+      },
+      {
+        "place": 6,
+        "car_type": 6,
+        "flags": 553648128,
+        "total_ticks": 328,
+        "best_lap_ticks": 328
+      },
+      {
+        "place": 7,
+        "car_type": 7,
+        "flags": 553648128,
+        "total_ticks": 350,
+        "best_lap_ticks": 350
+      },
+      {
+        "place": 8,
+        "car_type": 0,
+        "flags": 16777219,
+        "total_ticks": 504,
+        "best_lap_ticks": 504
+      }
+    ],
+    "player": {
+      "place": 8,
+      "car_type": 0,
+      "flags": 16777219,
+      "total_ticks": 504,
+      "best_lap_ticks": 504
+    },
+    "transition": 6,
+    "state_sha256": "6f3fb9dd45a4cc9acf5ccdc34eb350d28796ddba9a63214a6ffcd9ccc7717c98",
+    "state_bytes": 219,
+    "state_hex": "01000000000000210000000000000000cc000000cc00000002000000000000210000000000000000e6000000e6000000030000000000002100000000000000000001000000010000040000000000002100000000000000001e0100001e010000050000000000002100000000000000003201000032010000060000000000002100000000000000004801000048010000070000000000002100000000000000005e0100005e01000000000000030000010000000000000000f8010000f8010000616161feffffffffffffff06000000feffffff7856341200000000"
+  }
+}

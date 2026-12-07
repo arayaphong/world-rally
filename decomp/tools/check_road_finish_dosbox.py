@@ -47,6 +47,7 @@ def road_probe(road, output, *, at_resume=False):
     layout = load_le(original)
     pad = -layout.file_backed_bytes % 4
     defines = ()
+    linker_symbols = {"original_result_writer": 0x2471d}
     finish_hook = (0x51bc3, "8986e4000000")
     observation = "original-rank-store"
     if at_resume:
@@ -58,8 +59,14 @@ def road_probe(road, output, *, at_resume=False):
             finish_hook = (0x51dd8, "81a6cc000000ff7ff7ff")
             defines += ("ROAD_FINISH_AFTER_MOTION=1",)
             observation = "height-continuation"
+        if original[layout.data_file_offset + 0x51dd8] == 0xe9:
+            # A rebuilt flag update now owns the height continuation.
+            finish_hook = (0x501c7, "e8af030000")
+            defines = ("ROAD_FINISH_AT_RESUME=1", "ROAD_FINISH_AFTER_CAR_UPDATE=1")
+            linker_symbols["original_car_update"] = 0x5057b
+            observation = "car-update-return"
     payload, symbols = assemble("road_finish_probe.S", "road-finish-probe", output, layout.file_backed_bytes + pad,
-                                {"original_result_writer": 0x2471d}, defines=defines)
+                                linker_symbols, defines=defines)
     hooks = (
         (0x59c32, "e990000000", b"\xe9", "seed_final_lap"),
         (*finish_hook, b"\xe8", "observe_car_finish"),
