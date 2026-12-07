@@ -1,0 +1,531 @@
+{
+  "dosbox": "dosbox-staging, version 0.83.1 (8888e)",
+  "implementation": "le",
+  "speed_build": null,
+  "source_road_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+  "patch": {
+    "append": {
+      "file_offset": "0x1a7b20",
+      "object_offset": "0x199d20",
+      "length": 520,
+      "sha256": "fd16ac46a261419dd6fa7df759d8acf211aec5c194ec4bc253d4907f32f54860",
+      "header_edits": [
+        {
+          "file_offset": "0x2dbc",
+          "before": "209d1900",
+          "after": "289f1900"
+        },
+        {
+          "file_offset": "0x2d24",
+          "before": "200d0000",
+          "after": "280f0000"
+        }
+      ]
+    },
+    "hooks": [
+      {
+        "object_offset": "0x51158",
+        "file_offset": "0x5ef58",
+        "before": "0fbae5007319",
+        "after": "e9248c140090"
+      },
+      {
+        "object_offset": "0x5123d",
+        "file_offset": "0x5f03d",
+        "before": "837e2c00750c",
+        "after": "e9458c140090"
+      }
+    ]
+  },
+  "run": {
+    "road_sha256": "05137b9dec7405b45f5bba7821f970eef17b8dd7f709d990850e22a99da08e90",
+    "dosbox_exit": 0,
+    "dos_child_exit": 0,
+    "illegal_access": false,
+    "console": ""
+  },
+  "trace_bytes": 300,
+  "cases": {
+    "accelerate_from_rest": {
+      "inputs": {
+        "flags": 536870915,
+        "speed": 0,
+        "rate": 12,
+        "limit": 100,
+        "delta": 3,
+        "countdown": 0,
+        "preview": 40,
+        "boost": 0,
+        "slow": 0
+      },
+      "expected": {
+        "speed": 36,
+        "preview": 40,
+        "effect_accumulator": 305419896,
+        "effect_id": 48879,
+        "effect_pitch": 48879,
+        "effect_pan": 48879,
+        "effect_level": 48879
+      },
+      "actual": {
+        "speed": 36,
+        "preview": 40,
+        "effect_accumulator": 305419896,
+        "effect_id": 48879,
+        "effect_pitch": 48879,
+        "effect_pan": 48879,
+        "effect_level": 48879
+      },
+      "passed": true
+    },
+    "accelerate_at_limit": {
+      "inputs": {
+        "flags": 536870915,
+        "speed": 95,
+        "rate": 4,
+        "limit": 100,
+        "delta": 2,
+        "countdown": 0,
+        "preview": 40,
+        "boost": 0,
+        "slow": 0
+      },
+      "expected": {
+        "speed": 100,
+        "preview": 40,
+        "effect_accumulator": 305419896,
+        "effect_id": 48879,
+        "effect_pitch": 48879,
+        "effect_pan": 48879,
+        "effect_level": 48879
+      },
+      "actual": {
+        "speed": 100,
+        "preview": 40,
+        "effect_accumulator": 305419896,
+        "effect_id": 48879,
+        "effect_pitch": 48879,
+        "effect_pan": 48879,
+        "effect_level": 48879
+      },
+      "passed": true
+    },
+    "coast": {
+      "inputs": {
+        "flags": 3,
+        "speed": 80,
+        "rate": 2,
+        "limit": 100,
+        "delta": 3,
+        "countdown": 0,
+        "preview": 40,
+        "boost": 0,
+        "slow": 0
+      },
+      "expected": {
+        "speed": 74,
+        "preview": 40,
+        "effect_accumulator": 305419896,
+        "effect_id": 48879,
+        "effect_pitch": 48879,
+        "effect_pan": 48879,
+        "effect_level": 48879
+      },
+      "actual": {
+        "speed": 74,
+        "preview": 40,
+        "effect_accumulator": 305419896,
+        "effect_id": 48879,
+        "effect_pitch": 48879,
+        "effect_pan": 48879,
+        "effect_level": 48879
+      },
+      "passed": true
+    },
+    "brake_while_moving": {
+      "inputs": {
+        "flags": 268435459,
+        "speed": 80,
+        "rate": 2,
+        "limit": 100,
+        "delta": 3,
+        "countdown": 0,
+        "preview": 40,
+        "boost": 0,
+        "slow": 0
+      },
+      "expected": {
+        "speed": 56,
+        "preview": 40,
+        "effect_accumulator": 0,
+        "effect_id": 41,
+        "effect_pitch": 280,
+        "effect_pan": 0,
+        "effect_level": 48
+      },
+      "actual": {
+        "speed": 56,
+        "preview": 40,
+        "effect_accumulator": 0,
+        "effect_id": 41,
+        "effect_pitch": 280,
+        "effect_pan": 0,
+        "effect_level": 48
+      },
+      "passed": true
+    },
+    "brake_clamps_to_zero": {
+      "inputs": {
+        "flags": 268435459,
+        "speed": 12,
+        "rate": 2,
+        "limit": 100,
+        "delta": 3,
+        "countdown": 0,
+        "preview": 40,
+        "boost": 0,
+        "slow": 0
+      },
+      "expected": {
+        "speed": 0,
+        "preview": 40,
+        "effect_accumulator": 0,
+        "effect_id": 41,
+        "effect_pitch": 280,
+        "effect_pan": 0,
+        "effect_level": 48
+      },
+      "actual": {
+        "speed": 0,
+        "preview": 40,
+        "effect_accumulator": 0,
+        "effect_id": 41,
+        "effect_pitch": 280,
+        "effect_pan": 0,
+        "effect_level": 48
+      },
+      "passed": true
+    },
+    "brake_when_stopped": {
+      "inputs": {
+        "flags": 268435459,
+        "speed": 0,
+        "rate": 2,
+        "limit": 100,
+        "delta": 3,
+        "countdown": 0,
+        "preview": 40,
+        "boost": 0,
+        "slow": 0
+      },
+      "expected": {
+        "speed": 0,
+        "preview": 40,
+        "effect_accumulator": 0,
+        "effect_id": 48879,
+        "effect_pitch": 48879,
+        "effect_pan": 48879,
+        "effect_level": 48879
+      },
+      "actual": {
+        "speed": 0,
+        "preview": 40,
+        "effect_accumulator": 0,
+        "effect_id": 48879,
+        "effect_pitch": 48879,
+        "effect_pan": 48879,
+        "effect_level": 48879
+      },
+      "passed": true
+    },
+    "accelerate_and_brake": {
+      "inputs": {
+        "flags": 805306371,
+        "speed": 80,
+        "rate": 2,
+        "limit": 100,
+        "delta": 3,
+        "countdown": 0,
+        "preview": 40,
+        "boost": 0,
+        "slow": 0
+      },
+      "expected": {
+        "speed": 86,
+        "preview": 40,
+        "effect_accumulator": 305419896,
+        "effect_id": 48879,
+        "effect_pitch": 48879,
+        "effect_pan": 48879,
+        "effect_level": 48879
+      },
+      "actual": {
+        "speed": 86,
+        "preview": 40,
+        "effect_accumulator": 305419896,
+        "effect_id": 48879,
+        "effect_pitch": 48879,
+        "effect_pan": 48879,
+        "effect_level": 48879
+      },
+      "passed": true
+    },
+    "countdown_player_accelerate": {
+      "inputs": {
+        "flags": 536870915,
+        "speed": 80,
+        "rate": 2,
+        "limit": 100,
+        "delta": 3,
+        "countdown": 1,
+        "preview": 40,
+        "boost": 0,
+        "slow": 0
+      },
+      "expected": {
+        "speed": 80,
+        "preview": 46,
+        "effect_accumulator": 305419896,
+        "effect_id": 48879,
+        "effect_pitch": 48879,
+        "effect_pan": 48879,
+        "effect_level": 48879
+      },
+      "actual": {
+        "speed": 80,
+        "preview": 46,
+        "effect_accumulator": 305419896,
+        "effect_id": 48879,
+        "effect_pitch": 48879,
+        "effect_pan": 48879,
+        "effect_level": 48879
+      },
+      "passed": true
+    },
+    "countdown_player_brake": {
+      "inputs": {
+        "flags": 268435459,
+        "speed": 80,
+        "rate": 2,
+        "limit": 100,
+        "delta": 3,
+        "countdown": 1,
+        "preview": 40,
+        "boost": 0,
+        "slow": 0
+      },
+      "expected": {
+        "speed": 80,
+        "preview": 16,
+        "effect_accumulator": 0,
+        "effect_id": 41,
+        "effect_pitch": 280,
+        "effect_pan": 0,
+        "effect_level": 48
+      },
+      "actual": {
+        "speed": 80,
+        "preview": 16,
+        "effect_accumulator": 0,
+        "effect_id": 41,
+        "effect_pitch": 280,
+        "effect_pan": 0,
+        "effect_level": 48
+      },
+      "passed": true
+    },
+    "countdown_other_car": {
+      "inputs": {
+        "flags": 536870913,
+        "speed": 80,
+        "rate": 2,
+        "limit": 100,
+        "delta": 3,
+        "countdown": 1,
+        "preview": 40,
+        "boost": 4,
+        "slow": 0
+      },
+      "expected": {
+        "speed": 80,
+        "preview": 40,
+        "effect_accumulator": 305419896,
+        "effect_id": 48879,
+        "effect_pitch": 48879,
+        "effect_pan": 48879,
+        "effect_level": 48879
+      },
+      "actual": {
+        "speed": 80,
+        "preview": 40,
+        "effect_accumulator": 305419896,
+        "effect_id": 48879,
+        "effect_pitch": 48879,
+        "effect_pan": 48879,
+        "effect_level": 48879
+      },
+      "passed": true
+    },
+    "active_boost": {
+      "inputs": {
+        "flags": 536870915,
+        "speed": 80,
+        "rate": 2,
+        "limit": 200,
+        "delta": 3,
+        "countdown": 0,
+        "preview": 40,
+        "boost": 4,
+        "slow": 0
+      },
+      "expected": {
+        "speed": 104,
+        "preview": 40,
+        "effect_accumulator": 305419896,
+        "effect_id": 48879,
+        "effect_pitch": 48879,
+        "effect_pan": 48879,
+        "effect_level": 48879
+      },
+      "actual": {
+        "speed": 104,
+        "preview": 40,
+        "effect_accumulator": 305419896,
+        "effect_id": 48879,
+        "effect_pitch": 48879,
+        "effect_pan": 48879,
+        "effect_level": 48879
+      },
+      "passed": true
+    },
+    "active_slow": {
+      "inputs": {
+        "flags": 536870915,
+        "speed": 80,
+        "rate": 2,
+        "limit": 100,
+        "delta": 3,
+        "countdown": 0,
+        "preview": 40,
+        "boost": 0,
+        "slow": 4
+      },
+      "expected": {
+        "speed": 81,
+        "preview": 40,
+        "effect_accumulator": 305419896,
+        "effect_id": 48879,
+        "effect_pitch": 48879,
+        "effect_pan": 48879,
+        "effect_level": 48879
+      },
+      "actual": {
+        "speed": 81,
+        "preview": 40,
+        "effect_accumulator": 305419896,
+        "effect_id": 48879,
+        "effect_pitch": 48879,
+        "effect_pan": 48879,
+        "effect_level": 48879
+      },
+      "passed": true
+    },
+    "both_timers": {
+      "inputs": {
+        "flags": 536870915,
+        "speed": 80,
+        "rate": 2,
+        "limit": 100,
+        "delta": 3,
+        "countdown": 0,
+        "preview": 40,
+        "boost": 4,
+        "slow": 4
+      },
+      "expected": {
+        "speed": 86,
+        "preview": 40,
+        "effect_accumulator": 305419896,
+        "effect_id": 48879,
+        "effect_pitch": 48879,
+        "effect_pan": 48879,
+        "effect_level": 48879
+      },
+      "actual": {
+        "speed": 86,
+        "preview": 40,
+        "effect_accumulator": 305419896,
+        "effect_id": 48879,
+        "effect_pitch": 48879,
+        "effect_pan": 48879,
+        "effect_level": 48879
+      },
+      "passed": true
+    },
+    "expired_timers": {
+      "inputs": {
+        "flags": 536870915,
+        "speed": 80,
+        "rate": 2,
+        "limit": 100,
+        "delta": 3,
+        "countdown": -1,
+        "preview": 40,
+        "boost": -1,
+        "slow": -1
+      },
+      "expected": {
+        "speed": 86,
+        "preview": 40,
+        "effect_accumulator": 305419896,
+        "effect_id": 48879,
+        "effect_pitch": 48879,
+        "effect_pan": 48879,
+        "effect_level": 48879
+      },
+      "actual": {
+        "speed": 86,
+        "preview": 40,
+        "effect_accumulator": 305419896,
+        "effect_id": 48879,
+        "effect_pitch": 48879,
+        "effect_pan": 48879,
+        "effect_level": 48879
+      },
+      "passed": true
+    },
+    "logical_shift_after_product_wrap": {
+      "inputs": {
+        "flags": 536870915,
+        "speed": 0,
+        "rate": 1073741825,
+        "limit": 2147483647,
+        "delta": 2,
+        "countdown": 0,
+        "preview": 40,
+        "boost": 0,
+        "slow": 1
+      },
+      "expected": {
+        "speed": 536870912,
+        "preview": 40,
+        "effect_accumulator": 305419896,
+        "effect_id": 48879,
+        "effect_pitch": 48879,
+        "effect_pan": 48879,
+        "effect_level": 48879
+      },
+      "actual": {
+        "speed": 536870912,
+        "preview": 40,
+        "effect_accumulator": 305419896,
+        "effect_id": 48879,
+        "effect_pitch": 48879,
+        "effect_pan": 48879,
+        "effect_level": 48879
+      },
+      "passed": true
+    }
+  },
+  "passed": true
+}

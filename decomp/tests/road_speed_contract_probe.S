@@ -11,6 +11,30 @@
     sub edi, offset 1b
 .endm
 
+.balign 4
+saved_edi: .long 0
+saved_car: .long 0
+input_handle: .long 0
+output_handle: .long 0
+input_row:
+input_flags: .long 0
+input_speed: .long 0
+input_rate: .long 0
+input_limit: .long 0
+input_delta: .long 0
+input_countdown: .long 0
+input_preview: .long 0
+input_boost: .long 0
+input_slow: .long 0
+input_end:
+output_speed: .long 0
+output_preview: .long 0
+output_effect: .long 0
+output_words: .space 8
+output_end:
+input_name: .asciz "C:\\SPEED.IN"
+output_name: .asciz "C:\\SPEED.OUT"
+
 /* Enter from ROAD's live player update, then replay only the speed block. */
 speed_seed:
     mov edx, edi
@@ -49,22 +73,23 @@ speed_seed:
     jne .Lfailure
 
     mov esi, dword ptr [edi + saved_car]
-    mov ebp, dword ptr [edi + input_flags]
-    mov eax, dword ptr [edi + input_speed]
+    lea edx, [edi + input_row]
+    mov ebp, dword ptr [edx + input_flags - input_row]
+    mov eax, dword ptr [edx + input_speed - input_row]
     mov dword ptr [esi + 0x2c], eax
-    mov eax, dword ptr [edi + input_rate]
+    mov eax, dword ptr [edx + input_rate - input_row]
     mov dword ptr [esi + 0x30], eax
-    mov eax, dword ptr [edi + input_limit]
+    mov eax, dword ptr [edx + input_limit - input_row]
     mov dword ptr [esi + 0x3c], eax
-    mov eax, dword ptr [edi + input_delta]
+    mov eax, dword ptr [edx + input_delta - input_row]
     mov dword ptr [edi + 0x14200], eax
-    mov eax, dword ptr [edi + input_countdown]
+    mov eax, dword ptr [edx + input_countdown - input_row]
     mov dword ptr [edi + 0x593de], eax
-    mov eax, dword ptr [edi + input_preview]
+    mov eax, dword ptr [edx + input_preview - input_row]
     mov dword ptr [edi + 0x511da], eax
-    mov eax, dword ptr [edi + input_boost]
+    mov eax, dword ptr [edx + input_boost - input_row]
     mov dword ptr [edi + 0x511de], eax
-    mov eax, dword ptr [edi + input_slow]
+    mov eax, dword ptr [edx + input_slow - input_row]
     mov dword ptr [edi + 0x511e2], eax
     mov dword ptr [esi + 0xf0], 0x12345678
     mov dword ptr [esi + 0x12c], 0xbeefbeef
@@ -101,29 +126,5 @@ speed_capture:
     mov ax, 0x4cff
     int 0x21
     hlt
-
-.balign 4
-saved_edi: .long 0
-saved_car: .long 0
-input_handle: .long 0
-output_handle: .long 0
-input_row:
-input_flags: .long 0
-input_speed: .long 0
-input_rate: .long 0
-input_limit: .long 0
-input_delta: .long 0
-input_countdown: .long 0
-input_preview: .long 0
-input_boost: .long 0
-input_slow: .long 0
-input_end:
-output_speed: .long 0
-output_preview: .long 0
-output_effect: .long 0
-output_words: .space 8
-output_end:
-input_name: .asciz "C:\\SPEED.IN"
-output_name: .asciz "C:\\SPEED.OUT"
 
 .section .note.GNU-stack,"",@progbits

@@ -18,6 +18,22 @@ RESUME = 0x5dfb1
 MOTION_HOOK = 0x5dfd6
 
 
+def link_payload(output, objects, offset, entry, definitions):
+    linked = output / "payload.elf"
+    raw = output / "payload.bin"
+    subprocess.run(["ld", "-m", "elf_i386", "--build-id=none", f"-Ttext={offset:#x}",
+                    *[f"--defsym={name}={value:#x}" for name, value in definitions.items()],
+                    "-e", entry, "-o", linked, *objects], check=True)
+    subprocess.run(["objcopy", "-O", "binary", "-j", ".text", linked, raw], check=True)
+    symbols = {}
+    for line in subprocess.check_output(["nm", "-g", "--defined-only", linked], text=True).splitlines():
+        address, _, name = line.split()
+        symbols[name] = int(address, 16)
+    with (output / "payload.asm").open("w") as listing:
+        subprocess.run(["objdump", "-d", "-Mintel", linked], stdout=listing, check=True)
+    return raw.read_bytes(), symbols
+
+
 def build(road, output, *, observe=False):
     if digest(road) != ROAD_SHA256:
         raise ValueError("Expected the prepared WAV build of ROAD.EXE")
@@ -26,8 +42,6 @@ def build(road, output, *, observe=False):
     output.mkdir(parents=True)
     code = output / "keyboard.o"
     abi = output / "keyboard-abi.o"
-    linked = output / "payload.elf"
-    raw = output / "payload.bin"
     subprocess.run(["gcc", "-m32", *CC_FLAGS[1:], "-c", SOURCE / "road_keyboard.c", "-o", code], check=True)
     defines = ["--defsym", "ROAD_TRACE_KEYS=1"] if observe else []
     subprocess.run(["as", "--32", *defines, "-o", abi, SOURCE / "road_keyboard_abi.S"], check=True)
@@ -37,18 +51,8 @@ def build(road, output, *, observe=False):
         subprocess.run(["as", "--32", "-o", observer, TESTS / "road_keyboard_observer.S"], check=True)
         objects.append(observer)
     offset = layout.file_backed_bytes
-    subprocess.run(["ld", "-m", "elf_i386", "--build-id=none", f"-Ttext={offset:#x}",
-                    f"--defsym=road_resume_controls={RESUME - layout.data_file_offset:#x}",
-                    "-e", "road_keyboard_abi", "-o", linked, *objects], check=True)
-    subprocess.run(["objcopy", "-O", "binary", "-j", ".text", linked, raw], check=True)
-    symbols = {}
-    for line in subprocess.check_output(["nm", "-g", "--defined-only", linked], text=True).splitlines():
-        address, _, name = line.split()
-        symbols[name] = int(address, 16)
-    with (output / "payload.asm").open("w") as listing:
-        subprocess.run(["objdump", "-d", "-Mintel", linked], stdout=listing, check=True)
-
-    payload = raw.read_bytes()
+    payload, symbols = link_payload(output, objects, offset, "road_keyboard_abi",
+                                    {"road_resume_controls": RESUME - layout.data_file_offset})
     binary, appended = append_to_last_page(reference, payload)
     entry = layout.data_file_offset + symbols["road_keyboard_abi"]
     if entry != len(reference) or not offset <= symbols["road_keyboard_read"] < offset + len(payload):

@@ -11,6 +11,7 @@ import subprocess
 
 from build_rally import build as build_probe
 from build_road_keyboard import build
+from build_road_speed import build as build_speed
 from capture_road_dosbox_replay import ROAD, ROAD_MUSIC, TESTS, capture
 from measure_road_dosbox_replay import LAP_ONE, READY, capture_clock, frame_bytes, lap_digit, read_video
 
@@ -93,6 +94,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("game", "dosbox", "handoff", "output"):
         parser.add_argument(name, type=Path)
+    implementation = parser.add_mutually_exclusive_group()
+    implementation.add_argument("--speed", action="store_true", help="drive with the C speed block enabled")
     args = parser.parse_args()
     game, dosbox, handoff, output = map(Path.resolve, (args.game, args.dosbox, args.handoff, args.output))
     state = bytes.fromhex(json.loads(handoff.read_text())["rebuilt"]["road_in_hex"])
@@ -102,9 +105,13 @@ def main():
     probe, _ = build_probe([TESTS / "road_replay_probe.c"])
     report = {"dosbox": subprocess.check_output([dosbox, "--version"], text=True).splitlines()[0],
               "cases": {}}
-    destination = output / "keyboard-report.json"
+    if args.speed:
+        build_road, report_name = build_speed, "speed-driving-report.json"
+    else:
+        build_road, report_name = build, "keyboard-report.json"
+    destination = output / report_name
     for name, observe in (("road-c", False), ("road-c-observed", True)):
-        target = build(game / ROAD, output / name, observe=observe)
+        target = build_road(game / ROAD, output / name, observe=observe)
         case = {"build": json.loads((target.parent / "patch.json").read_text())}
         report["cases"][name] = case
         work = target.parent / "dosbox"

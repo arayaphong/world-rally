@@ -8,6 +8,7 @@ import struct
 import subprocess
 
 from build_rally import build
+from build_road_speed import ENTRY, build as build_speed
 from check_boink_dosbox_handoff import digest
 from check_road_finish_dosbox import assemble
 from check_road_le_c_call import append_to_last_page, branch
@@ -15,7 +16,6 @@ from check_road_le_checkpoints import ROAD_SHA256, TESTS, patch_road, run_case
 from le_image import load_le
 
 
-ENTRY = 0x5ef77
 ACCELERATE = 0x20000000
 BRAKE = 0x10000000
 EFFECT_SENTINEL = 0x12345678
@@ -73,6 +73,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("game", "dosbox", "handoff", "output"):
         parser.add_argument(name, type=Path)
+    parser.add_argument("--implementation", choices=("le", "c"), default="le")
     args = parser.parse_args()
     game, dosbox, handoff, output = map(Path.resolve, (args.game, args.dosbox, args.handoff, args.output))
     road = game / "WorldRal/ROAD.EXE"
@@ -83,6 +84,10 @@ def main():
         raise ValueError("Expected the captured valid Scotland state")
     output.mkdir(parents=True)
     probe, _ = build([TESTS / "road_replay_probe.c"])
+    build_report = None
+    if args.implementation == "c":
+        road = build_speed(road, output / "speed-c", keyboard=False)
+        build_report = json.loads((road.parent / "patch.json").read_text())
     binary, patch = build_probe_image(road, output)
     fixture = b"".join(INPUT.pack(*(inputs[field] for field in INPUT_FIELDS)) for _, inputs, _ in CASES)
     work = output / "dosbox"
@@ -98,6 +103,7 @@ def main():
     passed = (run["dosbox_exit"] == run["dos_child_exit"] == 0 and not run["illegal_access"]
               and len(observed) == len(CASES) and all(row["passed"] for row in results.values()))
     report = {"dosbox": subprocess.check_output([dosbox, "--version"], text=True).splitlines()[0],
+              "implementation": args.implementation, "speed_build": build_report,
               "source_road_sha256": ROAD_SHA256, "patch": patch, "run": run,
               "trace_bytes": len(data), "cases": results, "passed": passed}
     destination = output / "speed-report.json"

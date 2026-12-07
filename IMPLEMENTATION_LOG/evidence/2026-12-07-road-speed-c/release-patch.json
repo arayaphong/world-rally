@@ -1,0 +1,40 @@
+{
+  "reference_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+  "base_sha256": "6e598c154a05195b2176cb604b50285dad0fccf6341c32ed2caf57b495a74f02",
+  "road_sha256": "32073c48a120ba31bfd4850d31bc0756b671169e001dd64c2e0eb40059180dd5",
+  "keyboard": true,
+  "observer": false,
+  "payload": {
+    "file_offset": "0x1a7c0e",
+    "object_offset": "0x199e0e",
+    "length": 208,
+    "sha256": "2ecd81c922b0b88c6a6ba3b951bea243dfd49e5f712fcea2ef05dc7816da6ffa",
+    "header_edits": [
+      {
+        "file_offset": "0x2dbc",
+        "before": "0e9e1900",
+        "after": "de9e1900"
+      },
+      {
+        "file_offset": "0x2d24",
+        "before": "0e0e0000",
+        "after": "de0e0000"
+      }
+    ]
+  },
+  "symbols": {
+    "road_brake_effect": "0x23bfe",
+    "road_speed_abi": "0x199e0e",
+    "road_speed_request_brake_effect": "0x199e3d",
+    "road_speed_resume": "0x5123d",
+    "road_speed_update": "0x199e49"
+  },
+  "edits": [
+    {
+      "object_offset": "0x51177",
+      "file_offset": "0x5ef77",
+      "before": "0fbae51d7369",
+      "after": "e9928c140090"
+    }
+  ]
+}
