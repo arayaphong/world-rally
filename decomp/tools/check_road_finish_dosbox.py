@@ -11,9 +11,10 @@ import struct
 import subprocess
 from time import monotonic, sleep
 
+from build_road_surface import append_payload
 from capture_road_dosbox_replay import dosbox_window, RunnerWindow
 from check_boink_dosbox_handoff import BOINK, LEVEL, RALLY, RALLY_SHA256, ROAD, ROAD_MUSIC, SOUND_CONFIG, digest, watch_assets
-from check_road_le_c_call import append_to_last_page, branch
+from check_road_le_c_call import branch
 from check_road_le_checkpoints import ROAD_SHA256, TESTS, patch_road
 from le_image import load_le
 
@@ -27,10 +28,10 @@ TRANSITION = 0xcb
 FINISH_RECORD = struct.Struct("<6I")
 
 
-def assemble(source, name, output, address, linker_symbols):
+def assemble(source, name, output, address, linker_symbols, *, defines=()):
     obj = output / f"{name}.o"
     binary = output / f"{name}.bin"
-    subprocess.run(["as", "--32", "-o", obj, TESTS / source], check=True)
+    subprocess.run(["as", "--32", *[f"--defsym={define}" for define in defines], "-o", obj, TESTS / source], check=True)
     subprocess.run(["ld", "-m", "elf_i386", "-N", "--oformat", "binary", "-Ttext", hex(address), "-e", hex(address),
                     *[f"--defsym={key}={value:#x}" for key, value in linker_symbols.items()],
                     "-o", binary, obj], check=True)
@@ -41,23 +42,32 @@ def assemble(source, name, output, address, linker_symbols):
     return binary.read_bytes(), symbols
 
 
-def road_probe(road, output):
-    if digest(road) != ROAD_SHA256:
-        raise ValueError("Expected the prepared WAV build of ROAD.EXE")
+def road_probe(road, output, *, at_resume=False):
     original = road.read_bytes()
     layout = load_le(original)
-    payload, symbols = assemble("road_finish_probe.S", "road-finish-probe", output, layout.file_backed_bytes,
-                                {"original_result_writer": 0x3251d - layout.data_file_offset})
-    appended, append_report = append_to_last_page(original, payload)
-    entry = len(original)
-    edits = (
-        (0x67a32, "e990000000", branch(b"\xe9", 0x67a32, entry + symbols["seed_final_lap"])),
-        (0x5f9c3, "8986e4000000", branch(b"\xe8", 0x5f9c3, entry + symbols["observe_car_finish"]) + "90"),
-        (0x67383, "e895b1fcff", branch(b"\xe8", 0x67383, entry + symbols["observe_result_write"])),
+    pad = -layout.file_backed_bytes % 4
+    payload, symbols = assemble("road_finish_probe.S", "road-finish-probe", output, layout.file_backed_bytes + pad,
+                                {"original_result_writer": 0x2471d},
+                                defines=("ROAD_FINISH_AT_RESUME=1",) if at_resume else ())
+    finish_hook = (0x51bc9, "8b467403868c000000") if at_resume else (0x51bc3, "8986e4000000")
+    hooks = (
+        (0x59c32, "e990000000", b"\xe9", "seed_final_lap"),
+        (*finish_hook, b"\xe8", "observe_car_finish"),
+        (0x59583, "e895b1fcff", b"\xe8", "observe_result_write"),
     )
-    patched, before_after = patch_road(appended, load_le(appended), edits)
-    return patched, {"original_sha256": ROAD_SHA256, "patched_sha256": sha256(patched).hexdigest(),
-                     "append": append_report, "hooks": before_after}
+    edits = []
+    for offset, before, opcode, symbol in hooks:
+        at = layout.data_file_offset + offset
+        target = len(original) + pad + symbols[symbol]
+        edits.append((at, before, branch(opcode, at, target) + "90" * (len(before) // 2 - 5)))
+    patched, before_after = patch_road(original, layout, edits)
+    binary, append_report = append_payload(patched, bytes(pad) + payload)
+    shift = load_le(binary).data_file_offset - layout.data_file_offset
+    for edit in before_after:
+        edit["output_file_offset"] = hex(int(edit["file_offset"], 16) + shift)
+    return binary, {"original_sha256": sha256(original).hexdigest(), "patched_sha256": sha256(binary).hexdigest(),
+                    "observation": "lap-continuation" if at_resume else "original-rank-store",
+                    "append": append_report, "hooks": before_after}
 
 
 def rally_probe(rally, output):
@@ -141,7 +151,7 @@ def capture(dosbox, work, verify_gov):
             "captures": [str(p.relative_to(work)) for p in sorted(captures.glob("*.avi"))]}
 
 
-def read_results(work):
+def read_results(work, *, at_resume=False):
     data = (work / "FINISH.BIN").read_bytes()
     if len(data) != 12 + FINISH_RECORD.size * 8 or data[:4] != b"RDF1":
         raise ValueError("ROAD's finish-event trace is incomplete")
@@ -153,7 +163,7 @@ def read_results(work):
                 for i in range(count)]
     if len({row["car_slot"] for row in finishes}) != count or any(
             row["lap"] != lap_limit + 1 or row["car_slot"] >= 8 or row["rank_at_finish"] >= 8 for row in finishes):
-        raise ValueError("The stock finish branch did not see distinct cars completing the final lap")
+        raise ValueError("The finish branch did not see distinct cars completing the final lap")
     road, rally = ((work / name).read_bytes() for name in ("ROAD.OUT", "RALLY.OUT"))
     if len(road) != STATE_SIZE or road != rally:
         raise ValueError("RALLY did not receive the complete ROAD result block")
@@ -174,7 +184,8 @@ def read_results(work):
             or player["best_lap_ticks"] <= 0 or player["total_ticks"] < player["best_lap_ticks"]
             or (player["total_ticks"], player["best_lap_ticks"]) != (returned["total_ticks"], returned["best_lap_ticks"])):
         raise ValueError("The player's place or nonzero race timing did not carry over to RALLY")
-    return {"skipped_to_lap": lap_limit, "stock_finish_events": finishes, "results_received_by_rally": results,
+    events = "finish_events" if at_resume else "stock_finish_events"
+    return {"skipped_to_lap": lap_limit, events: finishes, "results_received_by_rally": results,
             "player": returned, "transition": road[TRANSITION], "state_sha256": sha256(road).hexdigest(),
             "state_bytes": len(road), "state_hex": road.hex()}
 
@@ -184,11 +195,15 @@ def main():
     for name in ("game", "dosbox", "boink", "output"):
         parser.add_argument(name, type=Path)
     parser.add_argument("--verify-gov", action="store_true", help="also wait for the program after HISORT")
+    parser.add_argument("--road", type=Path, help="verify the race finish with a rebuilt ROAD.EXE")
     args = parser.parse_args()
     game, dosbox, boink, output = map(Path.resolve, (args.game, args.dosbox, args.boink, args.output))
+    if digest(game / ROAD) != ROAD_SHA256:
+        raise ValueError("Expected the prepared WAV build of ROAD.EXE in the game directory")
     output.mkdir()
     subprocess.run(["cp", "-a", "--reflink=auto", game / "WorldRal", game / "wrf", output], check=True)
-    patched_road, road_report = road_probe(game / ROAD, output)
+    rebuilt = args.road is not None
+    patched_road, road_report = road_probe(args.road or game / ROAD, output, at_resume=rebuilt)
     patched_rally, rally_report = rally_probe(game / RALLY, output)
     for name, data in ((BOINK, boink.read_bytes()), (ROAD, patched_road), (RALLY, patched_rally)):
         (output / name).unlink()
@@ -201,7 +216,7 @@ def main():
     destination = output / "finish-report.json"
     destination.write_text(json.dumps(report, indent=2) + "\n")
     race = report["capture"]
-    report["finish"] = read_results(output)
+    report["finish"] = read_results(output, at_resume=rebuilt)
     destination.write_text(json.dumps(report, indent=2) + "\n")
     expected = ASSETS if args.verify_gov else ASSETS[:-1]
     if race["failure"] or race["illegal_access"] or tuple(race["asset_read_order"][:len(expected)]) != expected:

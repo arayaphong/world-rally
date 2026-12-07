@@ -1,0 +1,51 @@
+{
+  "reference_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+  "base_sha256": "3f5a2a8d0ec39f4f1cb97490be606e7c8404ad02b09d2ddc584f5bbf4dc9a46e",
+  "road_sha256": "1be22017ae69c92c00e3d10e928c611124c16cd7cd8e482f586f428fed47dda0",
+  "integrated": true,
+  "observer": false,
+  "payload": {
+    "object_offset": "0x19c213",
+    "file_offset": "0x1aa613",
+    "length": 762,
+    "sha256": "76a599d40ab655c2a713f2d9bb0f429b6744d3a52bb2aa5c21bfd7051400744e",
+    "header_edits": [
+      {
+        "field": "last_page_bytes",
+        "file_offset": "0x2d24",
+        "before": "13020000",
+        "after": "0d050000"
+      },
+      {
+        "field": "object_1_bytes",
+        "file_offset": "0x2dbc",
+        "before": "13c21900",
+        "after": "0dc51900"
+      }
+    ],
+    "added_pages": 0
+  },
+  "symbols": {
+    "road_lap_abi": "0x19c230",
+    "road_lap_resume": "0x51bc9",
+    "road_lap_update": "0x19c38f",
+    "road_rank_abi": "0x19c214",
+    "road_rank_update": "0x19c250"
+  },
+  "edits": [
+    {
+      "object_offset": "0x5c28d",
+      "file_offset": "0x6a68d",
+      "before": "0f85d0000000",
+      "after": "e982ff130090",
+      "output_file_offset": "0x6a68d"
+    },
+    {
+      "object_offset": "0x51ad0",
+      "file_offset": "0x5fed0",
+      "before": "99bb0e000000",
+      "after": "e95ba7140090",
+      "output_file_offset": "0x5fed0"
+    }
+  ]
+}

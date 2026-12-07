@@ -47,12 +47,30 @@ seed_final_lap:
     popfd
     ret
 
-/* Preserve the overwritten stock rank store before logging the event. */
+/* Observe the first update with a recorded rank on the final line crossing. */
 observe_car_finish:
+.ifndef ROAD_FINISH_AT_RESUME
     mov dword ptr [esi + 0xe4], eax
+.endif
     pushfd
     pushad
     get_image_base
+.ifdef ROAD_FINISH_AT_RESUME
+    cmp dword ptr [esi + 0xe4], -1
+    je .finish_done
+    mov ax, word ptr [ebx + lap_limit]
+    inc ax
+    cmp word ptr [esi + 0xa2], ax
+    jne .finish_done
+    mov eax, esi
+    sub eax, ebx
+    sub eax, cars
+    xor edx, edx
+    mov ecx, car_size
+    div ecx
+    bts dword ptr [ebx + observed_slots], eax
+    jc .finish_done
+.endif
     mov ecx, dword ptr [ebx + finish_count]
     cmp ecx, 8
     jae .finish_done
@@ -79,6 +97,10 @@ observe_car_finish:
 .finish_done:
     popad
     popfd
+.ifdef ROAD_FINISH_AT_RESUME
+    mov eax, dword ptr [esi + 0x74]
+    add eax, dword ptr [esi + 0x8c]
+.endif
     ret
 
 observe_result_write:
@@ -106,6 +128,9 @@ observe_result_write:
 
 trace_name: .asciz "C:\\FINISH.BIN"
 .align 4
+.ifdef ROAD_FINISH_AT_RESUME
+observed_slots: .long 0
+.endif
 trace_data: .ascii "RDF1"
 seeded_laps: .long 0
 finish_count: .long 0
