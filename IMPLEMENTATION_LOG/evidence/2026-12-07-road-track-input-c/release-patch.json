@@ -1,0 +1,81 @@
+{
+  "reference_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+  "base_sha256": "37cf104ae76adbd205e9331ec02d34627ce816a09620483eef30e30368beaf2a",
+  "road_sha256": "39829363dfeab4d1509de8791807ddc53818fef24f7f93e2b4190aa08aa99b11",
+  "integrated": true,
+  "observer": false,
+  "payload": {
+    "object_offset": "0x19d89b",
+    "file_offset": "0x1abe9b",
+    "length": 975,
+    "sha256": "1c806b62ec7290d01cd806f5b82ff313c47f08af252ef7dd6416c5bfe8353e69",
+    "header_edits": [
+      {
+        "field": "last_page_bytes",
+        "file_offset": "0x2d24",
+        "before": "9b080000",
+        "after": "6a0c0000"
+      },
+      {
+        "field": "object_1_bytes",
+        "file_offset": "0x2dbc",
+        "before": "9bd81900",
+        "after": "6adc1900"
+      }
+    ],
+    "added_pages": 0
+  },
+  "symbols": {
+    "road_track_apply_config": "0x19d9e8",
+    "road_track_check_access": "0x19d90c",
+    "road_track_close": "0x19d950",
+    "road_track_config_apply_abi": "0x19d8b6",
+    "road_track_config_apply_resume": "0x23687",
+    "road_track_config_error": "0x2368a",
+    "road_track_config_read_abi": "0x19d89c",
+    "road_track_config_read_resume": "0x233e8",
+    "road_track_course_abi": "0x19d8d5",
+    "road_track_file_size": "0x19d955",
+    "road_track_files_abi": "0x19d8f0",
+    "road_track_le_check_access": "0x5cb",
+    "road_track_le_close": "0x242",
+    "road_track_le_open": "0x1ba",
+    "road_track_le_read": "0x295",
+    "road_track_le_size": "0x254",
+    "road_track_load_files": "0x19dbd3",
+    "road_track_open": "0x19d924",
+    "road_track_read": "0x19d93c",
+    "road_track_read_config": "0x19d9a5",
+    "road_track_receive_course": "0x19db98"
+  },
+  "edits": [
+    {
+      "object_offset": "0x233c6",
+      "file_offset": "0x319c6",
+      "before": "e800d2fdff",
+      "after": "e9d1a41700",
+      "output_file_offset": "0x319c6"
+    },
+    {
+      "object_offset": "0x23413",
+      "file_offset": "0x31a13",
+      "before": "0f8271020000",
+      "after": "e99ea4170090",
+      "output_file_offset": "0x31a13"
+    },
+    {
+      "object_offset": "0x228eb",
+      "file_offset": "0x30eeb",
+      "before": "e8f66a0300",
+      "after": "e8e5af1700",
+      "output_file_offset": "0x30eeb"
+    },
+    {
+      "object_offset": "0x67ee9",
+      "file_offset": "0x764e9",
+      "before": "e8cc82f9ff",
+      "after": "e9025a1300",
+      "output_file_offset": "0x764e9"
+    }
+  ]
+}

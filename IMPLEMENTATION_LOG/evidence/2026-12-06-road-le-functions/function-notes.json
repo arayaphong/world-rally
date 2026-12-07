@@ -40,15 +40,25 @@
         {"case": "bad_cfg", "marker_file_offset": "0xe0e1", "exit": 94}
       ]
     },
+    "0x5cb": {
+      "label": "Check DOS read-write access before reading SETUP.CFG",
+      "entry_bytes": "5052b8023d0000cd21",
+      "evidence": "../2026-12-07-road-track-input-c/track-input-sites.asm"
+    },
     "0x2289d": {
       "label": "ROAD initializer",
       "entry_bytes": "fbfc1e07e877d7fdff",
       "evidence": "../2026-12-06-road-le/file-offsets.asm"
     },
+    "0x2336b": {
+      "label": "Read ROOTS.DIR and split the game and resource paths",
+      "entry_bytes": "60ba4d310200e844cefdff",
+      "evidence": "../2026-12-07-road-track-input-c/track-input-sites.asm"
+    },
     "0x233bb": {
       "label": "Load setup and initialize startup settings",
       "entry_bytes": "60e8aaffffff",
-      "evidence": "startup-exit.asm"
+      "evidence": "../2026-12-07-road-track-input-c/track-input-sites.asm"
     },
     "0x593e6": {
       "label": "Read the race selector from VGA state",
@@ -62,6 +72,11 @@
       "label": "Prepare course resource digits and table entries",
       "entry_bytes": "a1da930500f7d00fb6dc",
       "evidence": "../2026-12-06-road-le/file-offsets.asm"
+    },
+    "0x67ea8": {
+      "label": "Load MAP, COD, POS and OBJ and initialize track tables",
+      "entry_bytes": "c705ec0f030000000000",
+      "evidence": "../2026-12-07-road-track-input-c/track-input-sites.asm"
     }
   }
 }

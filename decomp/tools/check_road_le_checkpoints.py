@@ -48,7 +48,8 @@ def status_batch():
     return ("\r\n".join(lines) + "\r\n").encode("ascii")
 
 
-def run_case(game, dosbox, work, binary, probe, state, bad_cfg, *, video_mode=None, fixture_files=()):
+def run_case(game, dosbox, work, binary, probe, state, bad_cfg, *, video_mode=None, fixture_files=(),
+             missing_files=()):
     work.mkdir()
     subprocess.run(["cp", "-a", "--reflink=auto", game / "WorldRal", game / "wrf", work], check=True)
     target = work / "WorldRal/ROAD.EXE"
@@ -67,6 +68,8 @@ def run_case(game, dosbox, work, binary, probe, state, bad_cfg, *, video_mode=No
         (work / "VIDEO.BIN").write_bytes(bytes([video_mode]))
     for name, data in fixture_files:
         (work / name).write_bytes(data)
+    for name in missing_files:
+        (work / name).unlink()
     (work / "CHECK.BAT").write_bytes(status_batch())
     command = [dosbox, "--noprimaryconf", "--nolocalconf"]
     for setting in SOUND_CONFIG:

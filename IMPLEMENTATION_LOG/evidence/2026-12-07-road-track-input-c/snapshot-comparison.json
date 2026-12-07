@@ -1,0 +1,105 @@
+{
+  "cases": 14,
+  "sha256": "af1b97054405d062a89885f27537f8a5c43d1623c1db37a905b5509750f64227",
+  "bytes": 90040,
+  "captures": [
+    {
+      "case": "scotland",
+      "capture": "CONFIG.OUT",
+      "start": 0,
+      "bytes": 164,
+      "sha256": "1209925c22650dd58275fc048f512fb4a5f7e1a65f0bfc2e97b0065fe925fc19"
+    },
+    {
+      "case": "scotland",
+      "capture": "TRACK.OUT",
+      "start": 164,
+      "bytes": 29412,
+      "sha256": "d9615a02b38005fd0ac6c0b080e92efd983a4248dd933ed7f93005d345d81b05"
+    },
+    {
+      "case": "alternate_course",
+      "capture": "CONFIG.OUT",
+      "start": 29576,
+      "bytes": 164,
+      "sha256": "1209925c22650dd58275fc048f512fb4a5f7e1a65f0bfc2e97b0065fe925fc19"
+    },
+    {
+      "case": "alternate_course",
+      "capture": "TRACK.OUT",
+      "start": 29740,
+      "bytes": 29412,
+      "sha256": "c4babe326d8e8e6f1cba3da8ea2cd60783db77d379dc0448b175943741390c82"
+    },
+    {
+      "case": "bad_magic_uses_default_course",
+      "capture": "CONFIG.OUT",
+      "start": 59152,
+      "bytes": 164,
+      "sha256": "1209925c22650dd58275fc048f512fb4a5f7e1a65f0bfc2e97b0065fe925fc19"
+    },
+    {
+      "case": "bad_magic_uses_default_course",
+      "capture": "TRACK.OUT",
+      "start": 59316,
+      "bytes": 29412,
+      "sha256": "4c570733f71ce8ac9d0cdb94f8dd59dafb69a827748fd5a7bcbbaaf31e05edf9"
+    },
+    {
+      "case": "changed_values_and_sound_off",
+      "capture": "CONFIG.OUT",
+      "start": 88728,
+      "bytes": 164,
+      "sha256": "cc3fe182d804a67a463a7752215f19680c522cf0bb85b576e1c25896534d7b2e"
+    },
+    {
+      "case": "joystick_mapping_and_gain_range",
+      "capture": "CONFIG.OUT",
+      "start": 88892,
+      "bytes": 164,
+      "sha256": "e14d0ef52db4bf2ec95bf0c386eaa58c10d0f3540a1d3149c03614c66d84c1a6"
+    },
+    {
+      "case": "short_cfg_with_valid_version",
+      "capture": "CONFIG.OUT",
+      "start": 89056,
+      "bytes": 164,
+      "sha256": "26ec76915bec935f877ab21edbfe957c5e752aee9627d63c2c28c07d7583fe5d"
+    },
+    {
+      "case": "missing_map",
+      "capture": "CONFIG.OUT",
+      "start": 89220,
+      "bytes": 164,
+      "sha256": "1209925c22650dd58275fc048f512fb4a5f7e1a65f0bfc2e97b0065fe925fc19"
+    },
+    {
+      "case": "map_too_big",
+      "capture": "CONFIG.OUT",
+      "start": 89384,
+      "bytes": 164,
+      "sha256": "1209925c22650dd58275fc048f512fb4a5f7e1a65f0bfc2e97b0065fe925fc19"
+    },
+    {
+      "case": "cod_too_big",
+      "capture": "CONFIG.OUT",
+      "start": 89548,
+      "bytes": 164,
+      "sha256": "1209925c22650dd58275fc048f512fb4a5f7e1a65f0bfc2e97b0065fe925fc19"
+    },
+    {
+      "case": "pos_too_big",
+      "capture": "CONFIG.OUT",
+      "start": 89712,
+      "bytes": 164,
+      "sha256": "1209925c22650dd58275fc048f512fb4a5f7e1a65f0bfc2e97b0065fe925fc19"
+    },
+    {
+      "case": "obj_too_big",
+      "capture": "CONFIG.OUT",
+      "start": 89876,
+      "bytes": 164,
+      "sha256": "1209925c22650dd58275fc048f512fb4a5f7e1a65f0bfc2e97b0065fe925fc19"
+    }
+  ]
+}

@@ -1,0 +1,1430 @@
+{
+  "dosbox": "dosbox-staging, version 0.83.1 (8888e)",
+  "reference_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+  "implementation": "c",
+  "build": {
+    "reference_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+    "base_sha256": "37cf104ae76adbd205e9331ec02d34627ce816a09620483eef30e30368beaf2a",
+    "road_sha256": "39829363dfeab4d1509de8791807ddc53818fef24f7f93e2b4190aa08aa99b11",
+    "integrated": true,
+    "observer": false,
+    "payload": {
+      "object_offset": "0x19d89b",
+      "file_offset": "0x1abe9b",
+      "length": 975,
+      "sha256": "1c806b62ec7290d01cd806f5b82ff313c47f08af252ef7dd6416c5bfe8353e69",
+      "header_edits": [
+        {
+          "field": "last_page_bytes",
+          "file_offset": "0x2d24",
+          "before": "9b080000",
+          "after": "6a0c0000"
+        },
+        {
+          "field": "object_1_bytes",
+          "file_offset": "0x2dbc",
+          "before": "9bd81900",
+          "after": "6adc1900"
+        }
+      ],
+      "added_pages": 0
+    },
+    "symbols": {
+      "road_track_apply_config": "0x19d9e8",
+      "road_track_check_access": "0x19d90c",
+      "road_track_close": "0x19d950",
+      "road_track_config_apply_abi": "0x19d8b6",
+      "road_track_config_apply_resume": "0x23687",
+      "road_track_config_error": "0x2368a",
+      "road_track_config_read_abi": "0x19d89c",
+      "road_track_config_read_resume": "0x233e8",
+      "road_track_course_abi": "0x19d8d5",
+      "road_track_file_size": "0x19d955",
+      "road_track_files_abi": "0x19d8f0",
+      "road_track_le_check_access": "0x5cb",
+      "road_track_le_close": "0x242",
+      "road_track_le_open": "0x1ba",
+      "road_track_le_read": "0x295",
+      "road_track_le_size": "0x254",
+      "road_track_load_files": "0x19dbd3",
+      "road_track_open": "0x19d924",
+      "road_track_read": "0x19d93c",
+      "road_track_read_config": "0x19d9a5",
+      "road_track_receive_course": "0x19db98"
+    },
+    "edits": [
+      {
+        "object_offset": "0x233c6",
+        "file_offset": "0x319c6",
+        "before": "e800d2fdff",
+        "after": "e9d1a41700",
+        "output_file_offset": "0x319c6"
+      },
+      {
+        "object_offset": "0x23413",
+        "file_offset": "0x31a13",
+        "before": "0f8271020000",
+        "after": "e99ea4170090",
+        "output_file_offset": "0x31a13"
+      },
+      {
+        "object_offset": "0x228eb",
+        "file_offset": "0x30eeb",
+        "before": "e8f66a0300",
+        "after": "e8e5af1700",
+        "output_file_offset": "0x30eeb"
+      },
+      {
+        "object_offset": "0x67ee9",
+        "file_offset": "0x764e9",
+        "before": "e8cc82f9ff",
+        "after": "e9025a1300",
+        "output_file_offset": "0x764e9"
+      }
+    ]
+  },
+  "cases": {
+    "scotland": {
+      "road_sha256": "70bbe0c7855c81fcce87b246dfd236233603a3c2b89334d4a4d2b5f2b6c978d9",
+      "dosbox_exit": 0,
+      "dos_child_exit": 0,
+      "illegal_access": false,
+      "console": "",
+      "config": {
+        "file": "0b212002070122560040ff086448504b4d1c36000048504b4d1c360000000000000000000000000000000000000400080001000200100020000000010204010101010000",
+        "joystick": "00000000",
+        "main_gain": "ff",
+        "sound": "210020022256070001",
+        "mix": "640000000000000008000000",
+        "channel_gain": "40404040",
+        "keyboard": "48504b4d1c36",
+        "device": "0000480050004b004d001c003600000000",
+        "axes": "000000000000000000000000",
+        "joy_keys": "00004b4d48501c3600000000",
+        "display": "010204000000",
+        "extra_graphics": "01",
+        "extra_options": "010000000100000001000000"
+      },
+      "track": {
+        "selector": "0xffffffff",
+        "files": {
+          "MAP": {
+            "path": "map\\level00.map",
+            "bytes": 4146,
+            "sha256": "5b666cf200dc4b2c89fc1e16f39d25059db59ea920de02aeb7a0bae9ec398857"
+          },
+          "COD": {
+            "path": "map\\level00.cod",
+            "bytes": 2297,
+            "sha256": "ace53f6915194ef335aa5adc621d4f085976f8f31d58856b9f83e4193fbd59ab"
+          },
+          "POS": {
+            "path": "map\\level00.pos",
+            "bytes": 1184,
+            "sha256": "3d3da373750a63b085ceadf3f1e26a60ce9c7a2c66226b7ba1c033cebb4548da"
+          },
+          "OBJ": {
+            "path": "map\\level00.obj",
+            "bytes": 14336,
+            "sha256": "47e944e5574c71b1cd8f1d934695bea138e7a095989c8be0e914990f3ebb7d72"
+          }
+        }
+      },
+      "expected_dos_child_exit": 0,
+      "fixture_patch": {
+        "append": {
+          "object_offset": "0x19dc6a",
+          "file_offset": "0x1ac26a",
+          "length": 710,
+          "sha256": "69d362686c8d3950c976f2264e2f228cd29bd02156b61e9681018f95066ca26a",
+          "header_edits": [
+            {
+              "field": "last_page_bytes",
+              "file_offset": "0x2d24",
+              "before": "6a0c0000",
+              "after": "300f0000"
+            },
+            {
+              "field": "object_1_bytes",
+              "file_offset": "0x2dbc",
+              "before": "6adc1900",
+              "after": "30df1900"
+            }
+          ],
+          "added_pages": 0
+        },
+        "hooks": [
+          {
+            "object_offset": "0x228e6",
+            "file_offset": "0x30ee6",
+            "before": "e8111cffff",
+            "after": "e881b31700",
+            "output_file_offset": "0x30ee6"
+          },
+          {
+            "object_offset": "0x645b5",
+            "file_offset": "0x72bb5",
+            "before": "e8ee380000",
+            "after": "e81c981300",
+            "output_file_offset": "0x72bb5"
+          },
+          {
+            "object_offset": "0x681c8",
+            "file_offset": "0x767c8",
+            "before": "bf00500a00",
+            "after": "e9c15c1300",
+            "output_file_offset": "0x767c8"
+          },
+          {
+            "object_offset": "0x67fc0",
+            "file_offset": "0x765c0",
+            "before": "be",
+            "after": "c3",
+            "output_file_offset": "0x765c0"
+          }
+        ]
+      },
+      "checks": {
+        "exit": true,
+        "road_sha256": true,
+        "no_illegal_memory_access": true,
+        "config_snapshot": true,
+        "track_snapshot": true,
+        "read_file_bytes": true,
+        "main_gain": true,
+        "keyboard": true,
+        "display": true,
+        "extra_graphics": true,
+        "extra_options": true,
+        "sound": true,
+        "mix": true,
+        "input_device": true,
+        "joystick": true,
+        "selector": true,
+        "MAP": true,
+        "COD": true,
+        "POS": true,
+        "OBJ": true
+      },
+      "passed": true
+    },
+    "alternate_course": {
+      "road_sha256": "70bbe0c7855c81fcce87b246dfd236233603a3c2b89334d4a4d2b5f2b6c978d9",
+      "dosbox_exit": 0,
+      "dos_child_exit": 0,
+      "illegal_access": false,
+      "console": "",
+      "config": {
+        "file": "0b212002070122560040ff086448504b4d1c36000048504b4d1c360000000000000000000000000000000000000400080001000200100020000000010204010101010000",
+        "joystick": "00000000",
+        "main_gain": "ff",
+        "sound": "210020022256070001",
+        "mix": "640000000000000008000000",
+        "channel_gain": "40404040",
+        "keyboard": "48504b4d1c36",
+        "device": "0000480050004b004d001c003600000000",
+        "axes": "000000000000000000000000",
+        "joy_keys": "00004b4d48501c3600000000",
+        "display": "010204000000",
+        "extra_graphics": "01",
+        "extra_options": "010000000100000001000000"
+      },
+      "track": {
+        "selector": "0xfffffffe",
+        "files": {
+          "MAP": {
+            "path": "map\\level01.map",
+            "bytes": 3402,
+            "sha256": "c9322761e4b54d266840f0e9ce19b7281970418dfffd201af5d4a5f50c231604"
+          },
+          "COD": {
+            "path": "map\\level01.cod",
+            "bytes": 2081,
+            "sha256": "69e6a150b0e87e7ba4895f430e14dc8ef157c4891ec95817895bf6f7c2be4b99"
+          },
+          "POS": {
+            "path": "map\\level01.pos",
+            "bytes": 968,
+            "sha256": "bb9af1c27965836b618a03c840de7f4b8754f7bc7a42020993a20df95e57181f"
+          },
+          "OBJ": {
+            "path": "map\\level01.obj",
+            "bytes": 14336,
+            "sha256": "54f5770fa682d644d1f5ee8352f9951cae74976625fa4396685b2d66ddeab183"
+          }
+        }
+      },
+      "expected_dos_child_exit": 0,
+      "fixture_patch": {
+        "append": {
+          "object_offset": "0x19dc6a",
+          "file_offset": "0x1ac26a",
+          "length": 710,
+          "sha256": "69d362686c8d3950c976f2264e2f228cd29bd02156b61e9681018f95066ca26a",
+          "header_edits": [
+            {
+              "field": "last_page_bytes",
+              "file_offset": "0x2d24",
+              "before": "6a0c0000",
+              "after": "300f0000"
+            },
+            {
+              "field": "object_1_bytes",
+              "file_offset": "0x2dbc",
+              "before": "6adc1900",
+              "after": "30df1900"
+            }
+          ],
+          "added_pages": 0
+        },
+        "hooks": [
+          {
+            "object_offset": "0x228e6",
+            "file_offset": "0x30ee6",
+            "before": "e8111cffff",
+            "after": "e881b31700",
+            "output_file_offset": "0x30ee6"
+          },
+          {
+            "object_offset": "0x645b5",
+            "file_offset": "0x72bb5",
+            "before": "e8ee380000",
+            "after": "e81c981300",
+            "output_file_offset": "0x72bb5"
+          },
+          {
+            "object_offset": "0x681c8",
+            "file_offset": "0x767c8",
+            "before": "bf00500a00",
+            "after": "e9c15c1300",
+            "output_file_offset": "0x767c8"
+          },
+          {
+            "object_offset": "0x67fc0",
+            "file_offset": "0x765c0",
+            "before": "be",
+            "after": "c3",
+            "output_file_offset": "0x765c0"
+          }
+        ]
+      },
+      "checks": {
+        "exit": true,
+        "road_sha256": true,
+        "no_illegal_memory_access": true,
+        "config_snapshot": true,
+        "track_snapshot": true,
+        "read_file_bytes": true,
+        "main_gain": true,
+        "keyboard": true,
+        "display": true,
+        "extra_graphics": true,
+        "extra_options": true,
+        "sound": true,
+        "mix": true,
+        "input_device": true,
+        "joystick": true,
+        "selector": true,
+        "MAP": true,
+        "COD": true,
+        "POS": true,
+        "OBJ": true
+      },
+      "passed": true
+    },
+    "bad_magic_uses_default_course": {
+      "road_sha256": "70bbe0c7855c81fcce87b246dfd236233603a3c2b89334d4a4d2b5f2b6c978d9",
+      "dosbox_exit": 0,
+      "dos_child_exit": 0,
+      "illegal_access": false,
+      "console": "",
+      "config": {
+        "file": "0b212002070122560040ff086448504b4d1c36000048504b4d1c360000000000000000000000000000000000000400080001000200100020000000010204010101010000",
+        "joystick": "00000000",
+        "main_gain": "ff",
+        "sound": "210020022256070001",
+        "mix": "640000000000000008000000",
+        "channel_gain": "40404040",
+        "keyboard": "48504b4d1c36",
+        "device": "0000480050004b004d001c003600000000",
+        "axes": "000000000000000000000000",
+        "joy_keys": "00004b4d48501c3600000000",
+        "display": "010204000000",
+        "extra_graphics": "01",
+        "extra_options": "010000000100000001000000"
+      },
+      "track": {
+        "selector": "0xfffffeff",
+        "files": {
+          "MAP": {
+            "path": "map\\level10.map",
+            "bytes": 4074,
+            "sha256": "c308cf10345246bb98c11cc8d33521ae5c8b60558c6cdd8e7d27ec7f89d1d92c"
+          },
+          "COD": {
+            "path": "map\\level10.cod",
+            "bytes": 2158,
+            "sha256": "d2ad4a112c74e631ee4a781365ca277a467ec65ba51dc3a27e3f7646917ddd7d"
+          },
+          "POS": {
+            "path": "map\\level10.pos",
+            "bytes": 1160,
+            "sha256": "131db04402977308d9bbeeffaa2e68faa38ecfd41500aa54ed2c117f374177a9"
+          },
+          "OBJ": {
+            "path": "map\\level10.obj",
+            "bytes": 14336,
+            "sha256": "6832546aedb67ac7419a0f136b0980e536bf15460f307e3984fdf1926fefee45"
+          }
+        }
+      },
+      "expected_dos_child_exit": 0,
+      "fixture_patch": {
+        "append": {
+          "object_offset": "0x19dc6a",
+          "file_offset": "0x1ac26a",
+          "length": 710,
+          "sha256": "69d362686c8d3950c976f2264e2f228cd29bd02156b61e9681018f95066ca26a",
+          "header_edits": [
+            {
+              "field": "last_page_bytes",
+              "file_offset": "0x2d24",
+              "before": "6a0c0000",
+              "after": "300f0000"
+            },
+            {
+              "field": "object_1_bytes",
+              "file_offset": "0x2dbc",
+              "before": "6adc1900",
+              "after": "30df1900"
+            }
+          ],
+          "added_pages": 0
+        },
+        "hooks": [
+          {
+            "object_offset": "0x228e6",
+            "file_offset": "0x30ee6",
+            "before": "e8111cffff",
+            "after": "e881b31700",
+            "output_file_offset": "0x30ee6"
+          },
+          {
+            "object_offset": "0x645b5",
+            "file_offset": "0x72bb5",
+            "before": "e8ee380000",
+            "after": "e81c981300",
+            "output_file_offset": "0x72bb5"
+          },
+          {
+            "object_offset": "0x681c8",
+            "file_offset": "0x767c8",
+            "before": "bf00500a00",
+            "after": "e9c15c1300",
+            "output_file_offset": "0x767c8"
+          },
+          {
+            "object_offset": "0x67fc0",
+            "file_offset": "0x765c0",
+            "before": "be",
+            "after": "c3",
+            "output_file_offset": "0x765c0"
+          }
+        ]
+      },
+      "checks": {
+        "exit": true,
+        "road_sha256": true,
+        "no_illegal_memory_access": true,
+        "config_snapshot": true,
+        "track_snapshot": true,
+        "read_file_bytes": true,
+        "main_gain": true,
+        "keyboard": true,
+        "display": true,
+        "extra_graphics": true,
+        "extra_options": true,
+        "sound": true,
+        "mix": true,
+        "input_device": true,
+        "joystick": true,
+        "selector": true,
+        "MAP": true,
+        "COD": true,
+        "POS": true,
+        "OBJ": true
+      },
+      "passed": true
+    },
+    "changed_values_and_sound_off": {
+      "road_sha256": "bb87f3cc9bf430f48d09cf2d6920b3a6df26b42dda2d6a77d5be91be81e399e2",
+      "dosbox_exit": 0,
+      "dos_child_exit": 0,
+      "illegal_access": false,
+      "console": "",
+      "config": {
+        "file": "0b212002070122560040030064111f2627390f000048504b4d1c360000000000000000000000000000000000000400080001000200100020000000000202010101010000",
+        "joystick": "00000000",
+        "main_gain": "03",
+        "sound": "000020022256070001",
+        "mix": "640000000000000000000000",
+        "channel_gain": "40404040",
+        "keyboard": "111f2627390f",
+        "device": "0000480050004b004d001c003600000000",
+        "axes": "000000000000000000000000",
+        "joy_keys": "00004b4d48501c3600000000",
+        "display": "000202000000",
+        "extra_graphics": "01",
+        "extra_options": "010000000100000001000000"
+      },
+      "expected_dos_child_exit": 0,
+      "fixture_patch": {
+        "append": {
+          "object_offset": "0x19dc6a",
+          "file_offset": "0x1ac26a",
+          "length": 714,
+          "sha256": "af1197420876a8824eeb92857e03df89d872eae8359c25591ed58e708fb4bb26",
+          "header_edits": [
+            {
+              "field": "last_page_bytes",
+              "file_offset": "0x2d24",
+              "before": "6a0c0000",
+              "after": "340f0000"
+            },
+            {
+              "field": "object_1_bytes",
+              "file_offset": "0x2dbc",
+              "before": "6adc1900",
+              "after": "34df1900"
+            }
+          ],
+          "added_pages": 0
+        },
+        "hooks": [
+          {
+            "object_offset": "0x228e6",
+            "file_offset": "0x30ee6",
+            "before": "e8111cffff",
+            "after": "e881b31700",
+            "output_file_offset": "0x30ee6"
+          },
+          {
+            "object_offset": "0x645b5",
+            "file_offset": "0x72bb5",
+            "before": "e8ee380000",
+            "after": "e821981300",
+            "output_file_offset": "0x72bb5"
+          },
+          {
+            "object_offset": "0x681c8",
+            "file_offset": "0x767c8",
+            "before": "bf00500a00",
+            "after": "e9c65c1300",
+            "output_file_offset": "0x767c8"
+          },
+          {
+            "object_offset": "0x67fc0",
+            "file_offset": "0x765c0",
+            "before": "be",
+            "after": "c3",
+            "output_file_offset": "0x765c0"
+          }
+        ]
+      },
+      "checks": {
+        "exit": true,
+        "road_sha256": true,
+        "no_illegal_memory_access": true,
+        "config_snapshot": true,
+        "track_snapshot": true,
+        "read_file_bytes": true,
+        "main_gain": true,
+        "keyboard": true,
+        "display": true,
+        "extra_graphics": true,
+        "extra_options": true,
+        "sound": true,
+        "mix": true,
+        "input_device": true,
+        "joystick": true
+      },
+      "passed": true
+    },
+    "joystick_mapping_and_gain_range": {
+      "road_sha256": "dd417cfc73f25ff204b3bbf4c475b4904ba2b10e4d4411798ddc5bfc7af14a68",
+      "dosbox_exit": 0,
+      "dos_child_exit": 0,
+      "illegal_access": false,
+      "console": "",
+      "config": {
+        "file": "0b212002070122560081ff086448504b4d1c360000202122232425262728292a2b0000000000000000000000000400080001000200100020000000010204010101010000",
+        "joystick": "01000000",
+        "main_gain": "ff",
+        "sound": "210020022256070001",
+        "mix": "640000000000000008000000",
+        "channel_gain": "40404040",
+        "keyboard": "48504b4d1c36",
+        "device": "0000000000000000000000000000000000",
+        "axes": "000000000000000000000000",
+        "joy_keys": "202122232425262728292a2b",
+        "display": "010204000000",
+        "extra_graphics": "01",
+        "extra_options": "010000000100000001000000"
+      },
+      "expected_dos_child_exit": 0,
+      "fixture_patch": {
+        "append": {
+          "object_offset": "0x19dc6a",
+          "file_offset": "0x1ac26a",
+          "length": 714,
+          "sha256": "af1197420876a8824eeb92857e03df89d872eae8359c25591ed58e708fb4bb26",
+          "header_edits": [
+            {
+              "field": "last_page_bytes",
+              "file_offset": "0x2d24",
+              "before": "6a0c0000",
+              "after": "340f0000"
+            },
+            {
+              "field": "object_1_bytes",
+              "file_offset": "0x2dbc",
+              "before": "6adc1900",
+              "after": "34df1900"
+            }
+          ],
+          "added_pages": 0
+        },
+        "hooks": [
+          {
+            "object_offset": "0x228e6",
+            "file_offset": "0x30ee6",
+            "before": "e8111cffff",
+            "after": "e881b31700",
+            "output_file_offset": "0x30ee6"
+          },
+          {
+            "object_offset": "0x645b5",
+            "file_offset": "0x72bb5",
+            "before": "e8ee380000",
+            "after": "e821981300",
+            "output_file_offset": "0x72bb5"
+          },
+          {
+            "object_offset": "0x681c8",
+            "file_offset": "0x767c8",
+            "before": "bf00500a00",
+            "after": "e9c65c1300",
+            "output_file_offset": "0x767c8"
+          },
+          {
+            "object_offset": "0x23413",
+            "file_offset": "0x31a13",
+            "before": "e99ea4170090",
+            "after": "e99ea9170090",
+            "output_file_offset": "0x31a13"
+          },
+          {
+            "object_offset": "0x67fc0",
+            "file_offset": "0x765c0",
+            "before": "be",
+            "after": "c3",
+            "output_file_offset": "0x765c0"
+          }
+        ]
+      },
+      "checks": {
+        "exit": true,
+        "road_sha256": true,
+        "no_illegal_memory_access": true,
+        "config_snapshot": true,
+        "track_snapshot": true,
+        "read_file_bytes": true,
+        "main_gain": true,
+        "keyboard": true,
+        "display": true,
+        "extra_graphics": true,
+        "extra_options": true,
+        "sound": true,
+        "mix": true,
+        "input_device": true,
+        "joystick": true
+      },
+      "passed": true
+    },
+    "short_cfg_with_valid_version": {
+      "road_sha256": "bb87f3cc9bf430f48d09cf2d6920b3a6df26b42dda2d6a77d5be91be81e399e2",
+      "dosbox_exit": 0,
+      "dos_child_exit": 0,
+      "illegal_access": false,
+      "console": "",
+      "config": {
+        "file": "0b002002070122560040ff046448504b4d1c3600000000000000000000000000000000000000000000000000000400080001000200100020000000000203010101010000",
+        "joystick": "00000000",
+        "main_gain": "ff",
+        "sound": "000020022256070001",
+        "mix": "640000000000000004000000",
+        "channel_gain": "40404040",
+        "keyboard": "48504b4d1c36",
+        "device": "0000000000000000000000000000000000",
+        "axes": "000000000000000000000000",
+        "joy_keys": "00004b4d48501c3600000000",
+        "display": "000203000000",
+        "extra_graphics": "01",
+        "extra_options": "010000000100000001000000"
+      },
+      "expected_dos_child_exit": 0,
+      "fixture_patch": {
+        "append": {
+          "object_offset": "0x19dc6a",
+          "file_offset": "0x1ac26a",
+          "length": 714,
+          "sha256": "af1197420876a8824eeb92857e03df89d872eae8359c25591ed58e708fb4bb26",
+          "header_edits": [
+            {
+              "field": "last_page_bytes",
+              "file_offset": "0x2d24",
+              "before": "6a0c0000",
+              "after": "340f0000"
+            },
+            {
+              "field": "object_1_bytes",
+              "file_offset": "0x2dbc",
+              "before": "6adc1900",
+              "after": "34df1900"
+            }
+          ],
+          "added_pages": 0
+        },
+        "hooks": [
+          {
+            "object_offset": "0x228e6",
+            "file_offset": "0x30ee6",
+            "before": "e8111cffff",
+            "after": "e881b31700",
+            "output_file_offset": "0x30ee6"
+          },
+          {
+            "object_offset": "0x645b5",
+            "file_offset": "0x72bb5",
+            "before": "e8ee380000",
+            "after": "e821981300",
+            "output_file_offset": "0x72bb5"
+          },
+          {
+            "object_offset": "0x681c8",
+            "file_offset": "0x767c8",
+            "before": "bf00500a00",
+            "after": "e9c65c1300",
+            "output_file_offset": "0x767c8"
+          },
+          {
+            "object_offset": "0x67fc0",
+            "file_offset": "0x765c0",
+            "before": "be",
+            "after": "c3",
+            "output_file_offset": "0x765c0"
+          }
+        ]
+      },
+      "checks": {
+        "exit": true,
+        "road_sha256": true,
+        "no_illegal_memory_access": true,
+        "config_snapshot": true,
+        "track_snapshot": true,
+        "read_file_bytes": true,
+        "main_gain": true,
+        "keyboard": true,
+        "display": true,
+        "extra_graphics": true,
+        "extra_options": true,
+        "sound": true,
+        "mix": true,
+        "input_device": true,
+        "joystick": true
+      },
+      "passed": true
+    },
+    "wrong_cfg_version": {
+      "road_sha256": "70bbe0c7855c81fcce87b246dfd236233603a3c2b89334d4a4d2b5f2b6c978d9",
+      "dosbox_exit": 0,
+      "dos_child_exit": 1,
+      "illegal_access": false,
+      "console": "init32_r error #1 : bad setup version",
+      "expected_dos_child_exit": 1,
+      "fixture_patch": {
+        "append": {
+          "object_offset": "0x19dc6a",
+          "file_offset": "0x1ac26a",
+          "length": 710,
+          "sha256": "69d362686c8d3950c976f2264e2f228cd29bd02156b61e9681018f95066ca26a",
+          "header_edits": [
+            {
+              "field": "last_page_bytes",
+              "file_offset": "0x2d24",
+              "before": "6a0c0000",
+              "after": "300f0000"
+            },
+            {
+              "field": "object_1_bytes",
+              "file_offset": "0x2dbc",
+              "before": "6adc1900",
+              "after": "30df1900"
+            }
+          ],
+          "added_pages": 0
+        },
+        "hooks": [
+          {
+            "object_offset": "0x228e6",
+            "file_offset": "0x30ee6",
+            "before": "e8111cffff",
+            "after": "e881b31700",
+            "output_file_offset": "0x30ee6"
+          },
+          {
+            "object_offset": "0x645b5",
+            "file_offset": "0x72bb5",
+            "before": "e8ee380000",
+            "after": "e81c981300",
+            "output_file_offset": "0x72bb5"
+          },
+          {
+            "object_offset": "0x681c8",
+            "file_offset": "0x767c8",
+            "before": "bf00500a00",
+            "after": "e9c15c1300",
+            "output_file_offset": "0x767c8"
+          },
+          {
+            "object_offset": "0x67fc0",
+            "file_offset": "0x765c0",
+            "before": "be",
+            "after": "c3",
+            "output_file_offset": "0x765c0"
+          }
+        ]
+      },
+      "checks": {
+        "exit": true,
+        "road_sha256": true,
+        "no_illegal_memory_access": true,
+        "config_snapshot": true,
+        "track_snapshot": true,
+        "setup_error": true
+      },
+      "passed": true
+    },
+    "empty_cfg": {
+      "road_sha256": "70bbe0c7855c81fcce87b246dfd236233603a3c2b89334d4a4d2b5f2b6c978d9",
+      "dosbox_exit": 0,
+      "dos_child_exit": 1,
+      "illegal_access": false,
+      "console": "init32_r error #1 : bad setup version",
+      "expected_dos_child_exit": 1,
+      "fixture_patch": {
+        "append": {
+          "object_offset": "0x19dc6a",
+          "file_offset": "0x1ac26a",
+          "length": 710,
+          "sha256": "69d362686c8d3950c976f2264e2f228cd29bd02156b61e9681018f95066ca26a",
+          "header_edits": [
+            {
+              "field": "last_page_bytes",
+              "file_offset": "0x2d24",
+              "before": "6a0c0000",
+              "after": "300f0000"
+            },
+            {
+              "field": "object_1_bytes",
+              "file_offset": "0x2dbc",
+              "before": "6adc1900",
+              "after": "30df1900"
+            }
+          ],
+          "added_pages": 0
+        },
+        "hooks": [
+          {
+            "object_offset": "0x228e6",
+            "file_offset": "0x30ee6",
+            "before": "e8111cffff",
+            "after": "e881b31700",
+            "output_file_offset": "0x30ee6"
+          },
+          {
+            "object_offset": "0x645b5",
+            "file_offset": "0x72bb5",
+            "before": "e8ee380000",
+            "after": "e81c981300",
+            "output_file_offset": "0x72bb5"
+          },
+          {
+            "object_offset": "0x681c8",
+            "file_offset": "0x767c8",
+            "before": "bf00500a00",
+            "after": "e9c15c1300",
+            "output_file_offset": "0x767c8"
+          },
+          {
+            "object_offset": "0x67fc0",
+            "file_offset": "0x765c0",
+            "before": "be",
+            "after": "c3",
+            "output_file_offset": "0x765c0"
+          }
+        ]
+      },
+      "checks": {
+        "exit": true,
+        "road_sha256": true,
+        "no_illegal_memory_access": true,
+        "config_snapshot": true,
+        "track_snapshot": true,
+        "setup_error": true
+      },
+      "passed": true
+    },
+    "missing_cfg": {
+      "road_sha256": "70bbe0c7855c81fcce87b246dfd236233603a3c2b89334d4a4d2b5f2b6c978d9",
+      "dosbox_exit": 0,
+      "dos_child_exit": 1,
+      "illegal_access": false,
+      "console": "init32_r error #1 : bad setup version",
+      "expected_dos_child_exit": 1,
+      "fixture_patch": {
+        "append": {
+          "object_offset": "0x19dc6a",
+          "file_offset": "0x1ac26a",
+          "length": 710,
+          "sha256": "69d362686c8d3950c976f2264e2f228cd29bd02156b61e9681018f95066ca26a",
+          "header_edits": [
+            {
+              "field": "last_page_bytes",
+              "file_offset": "0x2d24",
+              "before": "6a0c0000",
+              "after": "300f0000"
+            },
+            {
+              "field": "object_1_bytes",
+              "file_offset": "0x2dbc",
+              "before": "6adc1900",
+              "after": "30df1900"
+            }
+          ],
+          "added_pages": 0
+        },
+        "hooks": [
+          {
+            "object_offset": "0x228e6",
+            "file_offset": "0x30ee6",
+            "before": "e8111cffff",
+            "after": "e881b31700",
+            "output_file_offset": "0x30ee6"
+          },
+          {
+            "object_offset": "0x645b5",
+            "file_offset": "0x72bb5",
+            "before": "e8ee380000",
+            "after": "e81c981300",
+            "output_file_offset": "0x72bb5"
+          },
+          {
+            "object_offset": "0x681c8",
+            "file_offset": "0x767c8",
+            "before": "bf00500a00",
+            "after": "e9c15c1300",
+            "output_file_offset": "0x767c8"
+          },
+          {
+            "object_offset": "0x67fc0",
+            "file_offset": "0x765c0",
+            "before": "be",
+            "after": "c3",
+            "output_file_offset": "0x765c0"
+          }
+        ]
+      },
+      "checks": {
+        "exit": true,
+        "road_sha256": true,
+        "no_illegal_memory_access": true,
+        "config_snapshot": true,
+        "track_snapshot": true,
+        "setup_error": true
+      },
+      "passed": true
+    },
+    "missing_map": {
+      "road_sha256": "70bbe0c7855c81fcce87b246dfd236233603a3c2b89334d4a4d2b5f2b6c978d9",
+      "dosbox_exit": 0,
+      "dos_child_exit": 2,
+      "illegal_access": false,
+      "console": "Could not open file \"map\\level00.map\"",
+      "config": {
+        "file": "0b212002070122560040ff086448504b4d1c36000048504b4d1c360000000000000000000000000000000000000400080001000200100020000000010204010101010000",
+        "joystick": "00000000",
+        "main_gain": "ff",
+        "sound": "210020022256070001",
+        "mix": "640000000000000008000000",
+        "channel_gain": "40404040",
+        "keyboard": "48504b4d1c36",
+        "device": "0000480050004b004d001c003600000000",
+        "axes": "000000000000000000000000",
+        "joy_keys": "00004b4d48501c3600000000",
+        "display": "010204000000",
+        "extra_graphics": "01",
+        "extra_options": "010000000100000001000000"
+      },
+      "expected_dos_child_exit": 2,
+      "fixture_patch": {
+        "append": {
+          "object_offset": "0x19dc6a",
+          "file_offset": "0x1ac26a",
+          "length": 710,
+          "sha256": "69d362686c8d3950c976f2264e2f228cd29bd02156b61e9681018f95066ca26a",
+          "header_edits": [
+            {
+              "field": "last_page_bytes",
+              "file_offset": "0x2d24",
+              "before": "6a0c0000",
+              "after": "300f0000"
+            },
+            {
+              "field": "object_1_bytes",
+              "file_offset": "0x2dbc",
+              "before": "6adc1900",
+              "after": "30df1900"
+            }
+          ],
+          "added_pages": 0
+        },
+        "hooks": [
+          {
+            "object_offset": "0x228e6",
+            "file_offset": "0x30ee6",
+            "before": "e8111cffff",
+            "after": "e881b31700",
+            "output_file_offset": "0x30ee6"
+          },
+          {
+            "object_offset": "0x645b5",
+            "file_offset": "0x72bb5",
+            "before": "e8ee380000",
+            "after": "e81c981300",
+            "output_file_offset": "0x72bb5"
+          },
+          {
+            "object_offset": "0x681c8",
+            "file_offset": "0x767c8",
+            "before": "bf00500a00",
+            "after": "e9c15c1300",
+            "output_file_offset": "0x767c8"
+          },
+          {
+            "object_offset": "0x67fc0",
+            "file_offset": "0x765c0",
+            "before": "be",
+            "after": "c3",
+            "output_file_offset": "0x765c0"
+          }
+        ]
+      },
+      "checks": {
+        "exit": true,
+        "road_sha256": true,
+        "no_illegal_memory_access": true,
+        "config_snapshot": true,
+        "track_snapshot": true,
+        "read_file_bytes": true,
+        "main_gain": true,
+        "keyboard": true,
+        "display": true,
+        "extra_graphics": true,
+        "extra_options": true,
+        "sound": true,
+        "mix": true,
+        "input_device": true,
+        "joystick": true
+      },
+      "passed": true
+    },
+    "map_too_big": {
+      "road_sha256": "70bbe0c7855c81fcce87b246dfd236233603a3c2b89334d4a4d2b5f2b6c978d9",
+      "dosbox_exit": 0,
+      "dos_child_exit": 75,
+      "illegal_access": false,
+      "console": "",
+      "config": {
+        "file": "0b212002070122560040ff086448504b4d1c36000048504b4d1c360000000000000000000000000000000000000400080001000200100020000000010204010101010000",
+        "joystick": "00000000",
+        "main_gain": "ff",
+        "sound": "210020022256070001",
+        "mix": "640000000000000008000000",
+        "channel_gain": "40404040",
+        "keyboard": "48504b4d1c36",
+        "device": "0000480050004b004d001c003600000000",
+        "axes": "000000000000000000000000",
+        "joy_keys": "00004b4d48501c3600000000",
+        "display": "010204000000",
+        "extra_graphics": "01",
+        "extra_options": "010000000100000001000000"
+      },
+      "expected_dos_child_exit": 75,
+      "fixture_patch": {
+        "append": {
+          "object_offset": "0x19dc6a",
+          "file_offset": "0x1ac26a",
+          "length": 710,
+          "sha256": "69d362686c8d3950c976f2264e2f228cd29bd02156b61e9681018f95066ca26a",
+          "header_edits": [
+            {
+              "field": "last_page_bytes",
+              "file_offset": "0x2d24",
+              "before": "6a0c0000",
+              "after": "300f0000"
+            },
+            {
+              "field": "object_1_bytes",
+              "file_offset": "0x2dbc",
+              "before": "6adc1900",
+              "after": "30df1900"
+            }
+          ],
+          "added_pages": 0
+        },
+        "hooks": [
+          {
+            "object_offset": "0x228e6",
+            "file_offset": "0x30ee6",
+            "before": "e8111cffff",
+            "after": "e881b31700",
+            "output_file_offset": "0x30ee6"
+          },
+          {
+            "object_offset": "0x645b5",
+            "file_offset": "0x72bb5",
+            "before": "e8ee380000",
+            "after": "e81c981300",
+            "output_file_offset": "0x72bb5"
+          },
+          {
+            "object_offset": "0x681c8",
+            "file_offset": "0x767c8",
+            "before": "bf00500a00",
+            "after": "e9c15c1300",
+            "output_file_offset": "0x767c8"
+          },
+          {
+            "object_offset": "0x67fc0",
+            "file_offset": "0x765c0",
+            "before": "be",
+            "after": "c3",
+            "output_file_offset": "0x765c0"
+          }
+        ]
+      },
+      "checks": {
+        "exit": true,
+        "road_sha256": true,
+        "no_illegal_memory_access": true,
+        "config_snapshot": true,
+        "track_snapshot": true,
+        "read_file_bytes": true,
+        "main_gain": true,
+        "keyboard": true,
+        "display": true,
+        "extra_graphics": true,
+        "extra_options": true,
+        "sound": true,
+        "mix": true,
+        "input_device": true,
+        "joystick": true
+      },
+      "passed": true
+    },
+    "cod_too_big": {
+      "road_sha256": "70bbe0c7855c81fcce87b246dfd236233603a3c2b89334d4a4d2b5f2b6c978d9",
+      "dosbox_exit": 0,
+      "dos_child_exit": 101,
+      "illegal_access": false,
+      "console": "",
+      "config": {
+        "file": "0b212002070122560040ff086448504b4d1c36000048504b4d1c360000000000000000000000000000000000000400080001000200100020000000010204010101010000",
+        "joystick": "00000000",
+        "main_gain": "ff",
+        "sound": "210020022256070001",
+        "mix": "640000000000000008000000",
+        "channel_gain": "40404040",
+        "keyboard": "48504b4d1c36",
+        "device": "0000480050004b004d001c003600000000",
+        "axes": "000000000000000000000000",
+        "joy_keys": "00004b4d48501c3600000000",
+        "display": "010204000000",
+        "extra_graphics": "01",
+        "extra_options": "010000000100000001000000"
+      },
+      "expected_dos_child_exit": 101,
+      "fixture_patch": {
+        "append": {
+          "object_offset": "0x19dc6a",
+          "file_offset": "0x1ac26a",
+          "length": 710,
+          "sha256": "69d362686c8d3950c976f2264e2f228cd29bd02156b61e9681018f95066ca26a",
+          "header_edits": [
+            {
+              "field": "last_page_bytes",
+              "file_offset": "0x2d24",
+              "before": "6a0c0000",
+              "after": "300f0000"
+            },
+            {
+              "field": "object_1_bytes",
+              "file_offset": "0x2dbc",
+              "before": "6adc1900",
+              "after": "30df1900"
+            }
+          ],
+          "added_pages": 0
+        },
+        "hooks": [
+          {
+            "object_offset": "0x228e6",
+            "file_offset": "0x30ee6",
+            "before": "e8111cffff",
+            "after": "e881b31700",
+            "output_file_offset": "0x30ee6"
+          },
+          {
+            "object_offset": "0x645b5",
+            "file_offset": "0x72bb5",
+            "before": "e8ee380000",
+            "after": "e81c981300",
+            "output_file_offset": "0x72bb5"
+          },
+          {
+            "object_offset": "0x681c8",
+            "file_offset": "0x767c8",
+            "before": "bf00500a00",
+            "after": "e9c15c1300",
+            "output_file_offset": "0x767c8"
+          },
+          {
+            "object_offset": "0x67fc0",
+            "file_offset": "0x765c0",
+            "before": "be",
+            "after": "c3",
+            "output_file_offset": "0x765c0"
+          }
+        ]
+      },
+      "checks": {
+        "exit": true,
+        "road_sha256": true,
+        "no_illegal_memory_access": true,
+        "config_snapshot": true,
+        "track_snapshot": true,
+        "read_file_bytes": true,
+        "main_gain": true,
+        "keyboard": true,
+        "display": true,
+        "extra_graphics": true,
+        "extra_options": true,
+        "sound": true,
+        "mix": true,
+        "input_device": true,
+        "joystick": true
+      },
+      "passed": true
+    },
+    "pos_too_big": {
+      "road_sha256": "70bbe0c7855c81fcce87b246dfd236233603a3c2b89334d4a4d2b5f2b6c978d9",
+      "dosbox_exit": 0,
+      "dos_child_exit": 131,
+      "illegal_access": false,
+      "console": "",
+      "config": {
+        "file": "0b212002070122560040ff086448504b4d1c36000048504b4d1c360000000000000000000000000000000000000400080001000200100020000000010204010101010000",
+        "joystick": "00000000",
+        "main_gain": "ff",
+        "sound": "210020022256070001",
+        "mix": "640000000000000008000000",
+        "channel_gain": "40404040",
+        "keyboard": "48504b4d1c36",
+        "device": "0000480050004b004d001c003600000000",
+        "axes": "000000000000000000000000",
+        "joy_keys": "00004b4d48501c3600000000",
+        "display": "010204000000",
+        "extra_graphics": "01",
+        "extra_options": "010000000100000001000000"
+      },
+      "expected_dos_child_exit": 131,
+      "fixture_patch": {
+        "append": {
+          "object_offset": "0x19dc6a",
+          "file_offset": "0x1ac26a",
+          "length": 710,
+          "sha256": "69d362686c8d3950c976f2264e2f228cd29bd02156b61e9681018f95066ca26a",
+          "header_edits": [
+            {
+              "field": "last_page_bytes",
+              "file_offset": "0x2d24",
+              "before": "6a0c0000",
+              "after": "300f0000"
+            },
+            {
+              "field": "object_1_bytes",
+              "file_offset": "0x2dbc",
+              "before": "6adc1900",
+              "after": "30df1900"
+            }
+          ],
+          "added_pages": 0
+        },
+        "hooks": [
+          {
+            "object_offset": "0x228e6",
+            "file_offset": "0x30ee6",
+            "before": "e8111cffff",
+            "after": "e881b31700",
+            "output_file_offset": "0x30ee6"
+          },
+          {
+            "object_offset": "0x645b5",
+            "file_offset": "0x72bb5",
+            "before": "e8ee380000",
+            "after": "e81c981300",
+            "output_file_offset": "0x72bb5"
+          },
+          {
+            "object_offset": "0x681c8",
+            "file_offset": "0x767c8",
+            "before": "bf00500a00",
+            "after": "e9c15c1300",
+            "output_file_offset": "0x767c8"
+          },
+          {
+            "object_offset": "0x67fc0",
+            "file_offset": "0x765c0",
+            "before": "be",
+            "after": "c3",
+            "output_file_offset": "0x765c0"
+          }
+        ]
+      },
+      "checks": {
+        "exit": true,
+        "road_sha256": true,
+        "no_illegal_memory_access": true,
+        "config_snapshot": true,
+        "track_snapshot": true,
+        "read_file_bytes": true,
+        "main_gain": true,
+        "keyboard": true,
+        "display": true,
+        "extra_graphics": true,
+        "extra_options": true,
+        "sound": true,
+        "mix": true,
+        "input_device": true,
+        "joystick": true
+      },
+      "passed": true
+    },
+    "obj_too_big": {
+      "road_sha256": "70bbe0c7855c81fcce87b246dfd236233603a3c2b89334d4a4d2b5f2b6c978d9",
+      "dosbox_exit": 0,
+      "dos_child_exit": 163,
+      "illegal_access": false,
+      "console": "",
+      "config": {
+        "file": "0b212002070122560040ff086448504b4d1c36000048504b4d1c360000000000000000000000000000000000000400080001000200100020000000010204010101010000",
+        "joystick": "00000000",
+        "main_gain": "ff",
+        "sound": "210020022256070001",
+        "mix": "640000000000000008000000",
+        "channel_gain": "40404040",
+        "keyboard": "48504b4d1c36",
+        "device": "0000480050004b004d001c003600000000",
+        "axes": "000000000000000000000000",
+        "joy_keys": "00004b4d48501c3600000000",
+        "display": "010204000000",
+        "extra_graphics": "01",
+        "extra_options": "010000000100000001000000"
+      },
+      "expected_dos_child_exit": 163,
+      "fixture_patch": {
+        "append": {
+          "object_offset": "0x19dc6a",
+          "file_offset": "0x1ac26a",
+          "length": 710,
+          "sha256": "69d362686c8d3950c976f2264e2f228cd29bd02156b61e9681018f95066ca26a",
+          "header_edits": [
+            {
+              "field": "last_page_bytes",
+              "file_offset": "0x2d24",
+              "before": "6a0c0000",
+              "after": "300f0000"
+            },
+            {
+              "field": "object_1_bytes",
+              "file_offset": "0x2dbc",
+              "before": "6adc1900",
+              "after": "30df1900"
+            }
+          ],
+          "added_pages": 0
+        },
+        "hooks": [
+          {
+            "object_offset": "0x228e6",
+            "file_offset": "0x30ee6",
+            "before": "e8111cffff",
+            "after": "e881b31700",
+            "output_file_offset": "0x30ee6"
+          },
+          {
+            "object_offset": "0x645b5",
+            "file_offset": "0x72bb5",
+            "before": "e8ee380000",
+            "after": "e81c981300",
+            "output_file_offset": "0x72bb5"
+          },
+          {
+            "object_offset": "0x681c8",
+            "file_offset": "0x767c8",
+            "before": "bf00500a00",
+            "after": "e9c15c1300",
+            "output_file_offset": "0x767c8"
+          },
+          {
+            "object_offset": "0x67fc0",
+            "file_offset": "0x765c0",
+            "before": "be",
+            "after": "c3",
+            "output_file_offset": "0x765c0"
+          }
+        ]
+      },
+      "checks": {
+        "exit": true,
+        "road_sha256": true,
+        "no_illegal_memory_access": true,
+        "config_snapshot": true,
+        "track_snapshot": true,
+        "read_file_bytes": true,
+        "main_gain": true,
+        "keyboard": true,
+        "display": true,
+        "extra_graphics": true,
+        "extra_options": true,
+        "sound": true,
+        "mix": true,
+        "input_device": true,
+        "joystick": true
+      },
+      "passed": true
+    }
+  },
+  "passed": true
+}
