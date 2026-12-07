@@ -1,0 +1,21 @@
+{
+  "attempt": "quit",
+  "source": "quit/dosbox.log",
+  "log_sha256": "35e4eeb29701aeee9313872745e8504ef96355e00e9186e92cd6dce792c07a7c",
+  "exit_status": 143,
+  "has_quit_report": false,
+  "illegal_read_count": 1000,
+  "first_reads": [
+    "2026-12-07 20:34:14.716 | Illegal read from 33b17d8, CS:IP      868:  1cd560",
+    "2026-12-07 20:34:14.716 | Illegal read from 33b17d9, CS:IP      868:  1cd560",
+    "2026-12-07 20:34:14.716 | Illegal read from 33b17da, CS:IP      868:  1cd560",
+    "2026-12-07 20:34:14.716 | Illegal read from 33b17db, CS:IP      868:  1cd560"
+  ],
+  "last_reads": [
+    "2026-12-07 20:34:15.161 | Illegal read from 33b17d8, CS:IP      868:  1cd560",
+    "2026-12-07 20:34:15.161 | Illegal read from 33b17d9, CS:IP      868:  1cd560",
+    "2026-12-07 20:34:15.161 | Illegal read from 33b17da, CS:IP      868:  1cd560",
+    "2026-12-07 20:34:15.161 | Illegal read from 33b17db, CS:IP      868:  1cd560"
+  ],
+  "known_demo_signature": "868:1cd560"
+}

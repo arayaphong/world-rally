@@ -1,0 +1,1133 @@
+{
+  "dosbox": "dosbox-staging, version 0.83.1 (8888e)",
+  "implementation": "le",
+  "reference_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+  "hud_build": null,
+  "patch": {
+    "append": {
+      "object_offset": "0x199d20",
+      "file_offset": "0x1a7d20",
+      "length": 768,
+      "sha256": "0f114148424b007ba4c32e4993ad40a3da6f8dbb9bdcb0c18ea425acd5efbf28",
+      "header_edits": [
+        {
+          "field": "module_pages",
+          "file_offset": "0x2d0c",
+          "before": "9a010000",
+          "after": "9b010000"
+        },
+        {
+          "field": "last_page_bytes",
+          "file_offset": "0x2d24",
+          "before": "200d0000",
+          "after": "20000000"
+        },
+        {
+          "field": "fixup_bytes",
+          "file_offset": "0x2d28",
+          "before": "cea60000",
+          "after": "d2a60000"
+        },
+        {
+          "field": "loader_bytes",
+          "file_offset": "0x2d30",
+          "before": "6fad0000",
+          "after": "77ad0000"
+        },
+        {
+          "field": "resource_table",
+          "file_offset": "0x2d48",
+          "before": "5c070000",
+          "after": "60070000"
+        },
+        {
+          "field": "resident_names",
+          "file_offset": "0x2d50",
+          "before": "5c070000",
+          "after": "60070000"
+        },
+        {
+          "field": "entry_table",
+          "file_offset": "0x2d54",
+          "before": "64070000",
+          "after": "68070000"
+        },
+        {
+          "field": "fixup_pages",
+          "file_offset": "0x2d60",
+          "before": "65070000",
+          "after": "69070000"
+        },
+        {
+          "field": "fixup_records",
+          "file_offset": "0x2d64",
+          "before": "d10d0000",
+          "after": "d90d0000"
+        },
+        {
+          "field": "import_modules",
+          "file_offset": "0x2d68",
+          "before": "32ae0000",
+          "after": "3aae0000"
+        },
+        {
+          "field": "import_procedures",
+          "file_offset": "0x2d70",
+          "before": "32ae0000",
+          "after": "3aae0000"
+        },
+        {
+          "field": "file_data",
+          "file_offset": "0x2d78",
+          "before": "00de0000",
+          "after": "00e00000"
+        },
+        {
+          "field": "object_1_bytes",
+          "file_offset": "0x2dbc",
+          "before": "209d1900",
+          "after": "20a01900"
+        },
+        {
+          "field": "object_1_pages",
+          "file_offset": "0x2dcc",
+          "before": "9a010000",
+          "after": "9b010000"
+        },
+        {
+          "field": "object_2_page_index",
+          "file_offset": "0x2de0",
+          "before": "9b010000",
+          "after": "9c010000"
+        }
+      ],
+      "added_pages": 1
+    },
+    "hooks": [
+      {
+        "object_offset": "0x646c3",
+        "file_offset": "0x724c3",
+        "before": "e8a67bfeff",
+        "after": "e858561300",
+        "output_file_offset": "0x726c3"
+      },
+      {
+        "object_offset": "0x51e64",
+        "file_offset": "0x5fc64",
+        "before": "8b",
+        "after": "c3",
+        "output_file_offset": "0x5fe64"
+      }
+    ]
+  },
+  "run": {
+    "road_sha256": "4da5503023b132a81722212ea0315498285b2986dfd0978661261ee3421dc056",
+    "dosbox_exit": 0,
+    "dos_child_exit": 0,
+    "illegal_access": false,
+    "console": ""
+  },
+  "trace_bytes": 6732,
+  "initial_hud": [
+    26214,
+    30583,
+    2271560481,
+    -191,
+    23100,
+    2863311530,
+    3149642683,
+    3435973836
+  ],
+  "register_order": [
+    "eax",
+    "ebx",
+    "ecx",
+    "edx",
+    "ebp"
+  ],
+  "hud_order": [
+    "lap",
+    "lap_status",
+    "distance",
+    "speed",
+    "rank",
+    "total_time",
+    "lap_time",
+    "best_time"
+  ],
+  "cases": {
+    "plan_example_lap_one": {
+      "live_flags": 2,
+      "car": {
+        "speed": 14568,
+        "drag": 500,
+        "lap": 1,
+        "lap_status": 1312,
+        "distance": 200,
+        "total_time": 100,
+        "lap_time": 25,
+        "best_time": 50
+      },
+      "expected": {
+        "registers": [
+          4,
+          3517,
+          305419896,
+          0,
+          2
+        ],
+        "hud": [
+          1,
+          5,
+          200,
+          4,
+          23100,
+          100,
+          25,
+          50
+        ],
+        "car_unchanged": true
+      },
+      "actual": {
+        "registers": [
+          4,
+          3517,
+          305419896,
+          0,
+          2
+        ],
+        "hud": [
+          1,
+          5,
+          200,
+          4,
+          23100,
+          100,
+          25,
+          50
+        ],
+        "car_unchanged": true
+      },
+      "passed": true
+    },
+    "idle": {
+      "live_flags": 2,
+      "car": {
+        "speed": 0,
+        "drag": 0,
+        "lap": 0,
+        "lap_status": 255,
+        "distance": 0,
+        "total_time": 0,
+        "lap_time": 0,
+        "best_time": 0
+      },
+      "expected": {
+        "registers": [
+          0,
+          3517,
+          305419896,
+          0,
+          2
+        ],
+        "hud": [
+          0,
+          0,
+          0,
+          0,
+          23100,
+          0,
+          0,
+          0
+        ],
+        "car_unchanged": true
+      },
+      "actual": {
+        "registers": [
+          0,
+          3517,
+          305419896,
+          0,
+          2
+        ],
+        "hud": [
+          0,
+          0,
+          0,
+          0,
+          23100,
+          0,
+          0,
+          0
+        ],
+        "car_unchanged": true
+      },
+      "passed": true
+    },
+    "ai_with_no_flags_leaves_player_hud_alone": {
+      "live_flags": 0,
+      "car": {
+        "speed": 14568,
+        "drag": 500,
+        "lap": 1,
+        "lap_status": 1312,
+        "distance": 200,
+        "total_time": 100,
+        "lap_time": 25,
+        "best_time": 50
+      },
+      "expected": {
+        "registers": [
+          270544960,
+          287454020,
+          305419896,
+          591751049,
+          0
+        ],
+        "hud": [
+          26214,
+          30583,
+          2271560481,
+          -191,
+          23100,
+          2863311530,
+          3149642683,
+          3435973836
+        ],
+        "car_unchanged": true
+      },
+      "actual": {
+        "registers": [
+          270544960,
+          287454020,
+          305419896,
+          591751049,
+          0
+        ],
+        "hud": [
+          26214,
+          30583,
+          2271560481,
+          -191,
+          23100,
+          2863311530,
+          3149642683,
+          3435973836
+        ],
+        "car_unchanged": true
+      },
+      "passed": true
+    },
+    "ai_with_motion_and_accelerator_flags_skips_hud": {
+      "live_flags": 536870913,
+      "car": {
+        "speed": 14568,
+        "drag": 500,
+        "lap": 1,
+        "lap_status": 1312,
+        "distance": 200,
+        "total_time": 100,
+        "lap_time": 25,
+        "best_time": 50
+      },
+      "expected": {
+        "registers": [
+          270544960,
+          287454020,
+          305419896,
+          591751049,
+          536870913
+        ],
+        "hud": [
+          26214,
+          30583,
+          2271560481,
+          -191,
+          23100,
+          2863311530,
+          3149642683,
+          3435973836
+        ],
+        "car_unchanged": true
+      },
+      "actual": {
+        "registers": [
+          270544960,
+          287454020,
+          305419896,
+          591751049,
+          536870913
+        ],
+        "hud": [
+          26214,
+          30583,
+          2271560481,
+          -191,
+          23100,
+          2863311530,
+          3149642683,
+          3435973836
+        ],
+        "car_unchanged": true
+      },
+      "passed": true
+    },
+    "player_bit_with_other_live_flags": {
+      "live_flags": 2282225667,
+      "car": {
+        "speed": 14568,
+        "drag": 500,
+        "lap": 1,
+        "lap_status": 1312,
+        "distance": 200,
+        "total_time": 100,
+        "lap_time": 25,
+        "best_time": 50
+      },
+      "expected": {
+        "registers": [
+          4,
+          3517,
+          305419896,
+          0,
+          2282225667
+        ],
+        "hud": [
+          1,
+          5,
+          200,
+          4,
+          23100,
+          100,
+          25,
+          50
+        ],
+        "car_unchanged": true
+      },
+      "actual": {
+        "registers": [
+          4,
+          3517,
+          305419896,
+          0,
+          2282225667
+        ],
+        "hud": [
+          1,
+          5,
+          200,
+          4,
+          23100,
+          100,
+          25,
+          50
+        ],
+        "car_unchanged": true
+      },
+      "passed": true
+    },
+    "lap_counter_and_timing_at_finish": {
+      "live_flags": 2,
+      "car": {
+        "speed": 14568,
+        "drag": 500,
+        "lap": 5,
+        "lap_status": 1312,
+        "distance": 32768,
+        "total_time": 504,
+        "lap_time": 0,
+        "best_time": 212
+      },
+      "expected": {
+        "registers": [
+          4,
+          3517,
+          305419896,
+          0,
+          2
+        ],
+        "hud": [
+          5,
+          5,
+          32768,
+          4,
+          23100,
+          504,
+          0,
+          212
+        ],
+        "car_unchanged": true
+      },
+      "actual": {
+        "registers": [
+          4,
+          3517,
+          305419896,
+          0,
+          2
+        ],
+        "hud": [
+          5,
+          5,
+          32768,
+          4,
+          23100,
+          504,
+          0,
+          212
+        ],
+        "car_unchanged": true
+      },
+      "passed": true
+    },
+    "unsigned_lap_status_and_raw_counter_bits": {
+      "live_flags": 2,
+      "car": {
+        "speed": 14568,
+        "drag": 500,
+        "lap": 65535,
+        "lap_status": 65407,
+        "distance": 4294967295,
+        "total_time": 2147483648,
+        "lap_time": 4294967295,
+        "best_time": 2147483647
+      },
+      "expected": {
+        "registers": [
+          4,
+          3517,
+          305419896,
+          0,
+          2
+        ],
+        "hud": [
+          65535,
+          255,
+          4294967295,
+          4,
+          23100,
+          2147483648,
+          4294967295,
+          2147483647
+        ],
+        "car_unchanged": true
+      },
+      "actual": {
+        "registers": [
+          4,
+          3517,
+          305419896,
+          0,
+          2
+        ],
+        "hud": [
+          65535,
+          255,
+          4294967295,
+          4,
+          23100,
+          2147483648,
+          4294967295,
+          2147483647
+        ],
+        "car_unchanged": true
+      },
+      "passed": true
+    },
+    "below_positive_division_boundary": {
+      "live_flags": 2,
+      "car": {
+        "speed": 4016,
+        "drag": 500,
+        "lap": 1,
+        "lap_status": 1312,
+        "distance": 200,
+        "total_time": 100,
+        "lap_time": 25,
+        "best_time": 50
+      },
+      "expected": {
+        "registers": [
+          0,
+          3517,
+          305419896,
+          3516,
+          2
+        ],
+        "hud": [
+          1,
+          5,
+          200,
+          0,
+          23100,
+          100,
+          25,
+          50
+        ],
+        "car_unchanged": true
+      },
+      "actual": {
+        "registers": [
+          0,
+          3517,
+          305419896,
+          3516,
+          2
+        ],
+        "hud": [
+          1,
+          5,
+          200,
+          0,
+          23100,
+          100,
+          25,
+          50
+        ],
+        "car_unchanged": true
+      },
+      "passed": true
+    },
+    "at_positive_division_boundary": {
+      "live_flags": 2,
+      "car": {
+        "speed": 4017,
+        "drag": 500,
+        "lap": 1,
+        "lap_status": 1312,
+        "distance": 200,
+        "total_time": 100,
+        "lap_time": 25,
+        "best_time": 50
+      },
+      "expected": {
+        "registers": [
+          1,
+          3517,
+          305419896,
+          0,
+          2
+        ],
+        "hud": [
+          1,
+          5,
+          200,
+          1,
+          23100,
+          100,
+          25,
+          50
+        ],
+        "car_unchanged": true
+      },
+      "actual": {
+        "registers": [
+          1,
+          3517,
+          305419896,
+          0,
+          2
+        ],
+        "hud": [
+          1,
+          5,
+          200,
+          1,
+          23100,
+          100,
+          25,
+          50
+        ],
+        "car_unchanged": true
+      },
+      "passed": true
+    },
+    "above_positive_division_boundary": {
+      "live_flags": 2,
+      "car": {
+        "speed": 4018,
+        "drag": 500,
+        "lap": 1,
+        "lap_status": 1312,
+        "distance": 200,
+        "total_time": 100,
+        "lap_time": 25,
+        "best_time": 50
+      },
+      "expected": {
+        "registers": [
+          1,
+          3517,
+          305419896,
+          1,
+          2
+        ],
+        "hud": [
+          1,
+          5,
+          200,
+          1,
+          23100,
+          100,
+          25,
+          50
+        ],
+        "car_unchanged": true
+      },
+      "actual": {
+        "registers": [
+          1,
+          3517,
+          305419896,
+          1,
+          2
+        ],
+        "hud": [
+          1,
+          5,
+          200,
+          1,
+          23100,
+          100,
+          25,
+          50
+        ],
+        "car_unchanged": true
+      },
+      "passed": true
+    },
+    "below_negative_magnitude_boundary": {
+      "live_flags": 2,
+      "car": {
+        "speed": 500,
+        "drag": 4016,
+        "lap": 1,
+        "lap_status": 1312,
+        "distance": 200,
+        "total_time": 100,
+        "lap_time": 25,
+        "best_time": 50
+      },
+      "expected": {
+        "registers": [
+          0,
+          3517,
+          305419896,
+          -3516,
+          2
+        ],
+        "hud": [
+          1,
+          5,
+          200,
+          0,
+          23100,
+          100,
+          25,
+          50
+        ],
+        "car_unchanged": true
+      },
+      "actual": {
+        "registers": [
+          0,
+          3517,
+          305419896,
+          -3516,
+          2
+        ],
+        "hud": [
+          1,
+          5,
+          200,
+          0,
+          23100,
+          100,
+          25,
+          50
+        ],
+        "car_unchanged": true
+      },
+      "passed": true
+    },
+    "at_negative_division_boundary": {
+      "live_flags": 2,
+      "car": {
+        "speed": 500,
+        "drag": 4017,
+        "lap": 1,
+        "lap_status": 1312,
+        "distance": 200,
+        "total_time": 100,
+        "lap_time": 25,
+        "best_time": 50
+      },
+      "expected": {
+        "registers": [
+          -1,
+          3517,
+          305419896,
+          0,
+          2
+        ],
+        "hud": [
+          1,
+          5,
+          200,
+          -1,
+          23100,
+          100,
+          25,
+          50
+        ],
+        "car_unchanged": true
+      },
+      "actual": {
+        "registers": [
+          -1,
+          3517,
+          305419896,
+          0,
+          2
+        ],
+        "hud": [
+          1,
+          5,
+          200,
+          -1,
+          23100,
+          100,
+          25,
+          50
+        ],
+        "car_unchanged": true
+      },
+      "passed": true
+    },
+    "above_negative_magnitude_boundary": {
+      "live_flags": 2,
+      "car": {
+        "speed": 500,
+        "drag": 4018,
+        "lap": 1,
+        "lap_status": 1312,
+        "distance": 200,
+        "total_time": 100,
+        "lap_time": 25,
+        "best_time": 50
+      },
+      "expected": {
+        "registers": [
+          -1,
+          3517,
+          305419896,
+          -1,
+          2
+        ],
+        "hud": [
+          1,
+          5,
+          200,
+          -1,
+          23100,
+          100,
+          25,
+          50
+        ],
+        "car_unchanged": true
+      },
+      "actual": {
+        "registers": [
+          -1,
+          3517,
+          305419896,
+          -1,
+          2
+        ],
+        "hud": [
+          1,
+          5,
+          200,
+          -1,
+          23100,
+          100,
+          25,
+          50
+        ],
+        "car_unchanged": true
+      },
+      "passed": true
+    },
+    "maximum_signed_net_speed": {
+      "live_flags": 2,
+      "car": {
+        "speed": 2147483647,
+        "drag": 0,
+        "lap": 1,
+        "lap_status": 1312,
+        "distance": 200,
+        "total_time": 100,
+        "lap_time": 25,
+        "best_time": 50
+      },
+      "expected": {
+        "registers": [
+          610600,
+          3517,
+          305419896,
+          3447,
+          2
+        ],
+        "hud": [
+          1,
+          5,
+          200,
+          610600,
+          23100,
+          100,
+          25,
+          50
+        ],
+        "car_unchanged": true
+      },
+      "actual": {
+        "registers": [
+          610600,
+          3517,
+          305419896,
+          3447,
+          2
+        ],
+        "hud": [
+          1,
+          5,
+          200,
+          610600,
+          23100,
+          100,
+          25,
+          50
+        ],
+        "car_unchanged": true
+      },
+      "passed": true
+    },
+    "minimum_signed_net_speed": {
+      "live_flags": 2,
+      "car": {
+        "speed": 2147483648,
+        "drag": 0,
+        "lap": 1,
+        "lap_status": 1312,
+        "distance": 200,
+        "total_time": 100,
+        "lap_time": 25,
+        "best_time": 50
+      },
+      "expected": {
+        "registers": [
+          -610600,
+          3517,
+          305419896,
+          -3448,
+          2
+        ],
+        "hud": [
+          1,
+          5,
+          200,
+          -610600,
+          23100,
+          100,
+          25,
+          50
+        ],
+        "car_unchanged": true
+      },
+      "actual": {
+        "registers": [
+          -610600,
+          3517,
+          305419896,
+          -3448,
+          2
+        ],
+        "hud": [
+          1,
+          5,
+          200,
+          -610600,
+          23100,
+          100,
+          25,
+          50
+        ],
+        "car_unchanged": true
+      },
+      "passed": true
+    },
+    "positive_difference_wraps_negative": {
+      "live_flags": 2,
+      "car": {
+        "speed": 2147483647,
+        "drag": 4294967295,
+        "lap": 1,
+        "lap_status": 1312,
+        "distance": 200,
+        "total_time": 100,
+        "lap_time": 25,
+        "best_time": 50
+      },
+      "expected": {
+        "registers": [
+          -610600,
+          3517,
+          305419896,
+          -3448,
+          2
+        ],
+        "hud": [
+          1,
+          5,
+          200,
+          -610600,
+          23100,
+          100,
+          25,
+          50
+        ],
+        "car_unchanged": true
+      },
+      "actual": {
+        "registers": [
+          -610600,
+          3517,
+          305419896,
+          -3448,
+          2
+        ],
+        "hud": [
+          1,
+          5,
+          200,
+          -610600,
+          23100,
+          100,
+          25,
+          50
+        ],
+        "car_unchanged": true
+      },
+      "passed": true
+    },
+    "negative_difference_wraps_positive": {
+      "live_flags": 2,
+      "car": {
+        "speed": 2147483648,
+        "drag": 1,
+        "lap": 1,
+        "lap_status": 1312,
+        "distance": 200,
+        "total_time": 100,
+        "lap_time": 25,
+        "best_time": 50
+      },
+      "expected": {
+        "registers": [
+          610600,
+          3517,
+          305419896,
+          3447,
+          2
+        ],
+        "hud": [
+          1,
+          5,
+          200,
+          610600,
+          23100,
+          100,
+          25,
+          50
+        ],
+        "car_unchanged": true
+      },
+      "actual": {
+        "registers": [
+          610600,
+          3517,
+          305419896,
+          3447,
+          2
+        ],
+        "hud": [
+          1,
+          5,
+          200,
+          610600,
+          23100,
+          100,
+          25,
+          50
+        ],
+        "car_unchanged": true
+      },
+      "passed": true
+    },
+    "equal_large_raw_values_cancel": {
+      "live_flags": 2,
+      "car": {
+        "speed": 4294967295,
+        "drag": 4294967295,
+        "lap": 1,
+        "lap_status": 1312,
+        "distance": 200,
+        "total_time": 100,
+        "lap_time": 25,
+        "best_time": 50
+      },
+      "expected": {
+        "registers": [
+          0,
+          3517,
+          305419896,
+          0,
+          2
+        ],
+        "hud": [
+          1,
+          5,
+          200,
+          0,
+          23100,
+          100,
+          25,
+          50
+        ],
+        "car_unchanged": true
+      },
+      "actual": {
+        "registers": [
+          0,
+          3517,
+          305419896,
+          0,
+          2
+        ],
+        "hud": [
+          1,
+          5,
+          200,
+          0,
+          23100,
+          100,
+          25,
+          50
+        ],
+        "car_unchanged": true
+      },
+      "passed": true
+    }
+  },
+  "passed": true
+}
