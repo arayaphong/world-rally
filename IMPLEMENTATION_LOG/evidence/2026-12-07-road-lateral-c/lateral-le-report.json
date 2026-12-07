@@ -1,0 +1,2217 @@
+{
+  "dosbox": "dosbox-staging, version 0.83.1 (8888e)",
+  "implementation": "le",
+  "reference_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+  "lateral_build": null,
+  "patch": {
+    "append": {
+      "object_offset": "0x199d20",
+      "file_offset": "0x1a7d20",
+      "length": 1080,
+      "sha256": "cdc3c652c00be4160fae4e87ab3148a636a026cea6af91418fbd09989f150271",
+      "header_edits": [
+        {
+          "field": "module_pages",
+          "file_offset": "0x2d0c",
+          "before": "9a010000",
+          "after": "9b010000"
+        },
+        {
+          "field": "last_page_bytes",
+          "file_offset": "0x2d24",
+          "before": "200d0000",
+          "after": "58010000"
+        },
+        {
+          "field": "fixup_bytes",
+          "file_offset": "0x2d28",
+          "before": "cea60000",
+          "after": "d2a60000"
+        },
+        {
+          "field": "loader_bytes",
+          "file_offset": "0x2d30",
+          "before": "6fad0000",
+          "after": "77ad0000"
+        },
+        {
+          "field": "resource_table",
+          "file_offset": "0x2d48",
+          "before": "5c070000",
+          "after": "60070000"
+        },
+        {
+          "field": "resident_names",
+          "file_offset": "0x2d50",
+          "before": "5c070000",
+          "after": "60070000"
+        },
+        {
+          "field": "entry_table",
+          "file_offset": "0x2d54",
+          "before": "64070000",
+          "after": "68070000"
+        },
+        {
+          "field": "fixup_pages",
+          "file_offset": "0x2d60",
+          "before": "65070000",
+          "after": "69070000"
+        },
+        {
+          "field": "fixup_records",
+          "file_offset": "0x2d64",
+          "before": "d10d0000",
+          "after": "d90d0000"
+        },
+        {
+          "field": "import_modules",
+          "file_offset": "0x2d68",
+          "before": "32ae0000",
+          "after": "3aae0000"
+        },
+        {
+          "field": "import_procedures",
+          "file_offset": "0x2d70",
+          "before": "32ae0000",
+          "after": "3aae0000"
+        },
+        {
+          "field": "file_data",
+          "file_offset": "0x2d78",
+          "before": "00de0000",
+          "after": "00e00000"
+        },
+        {
+          "field": "object_1_bytes",
+          "file_offset": "0x2dbc",
+          "before": "209d1900",
+          "after": "58a11900"
+        },
+        {
+          "field": "object_1_pages",
+          "file_offset": "0x2dcc",
+          "before": "9a010000",
+          "after": "9b010000"
+        },
+        {
+          "field": "object_2_page_index",
+          "file_offset": "0x2de0",
+          "before": "9b010000",
+          "after": "9c010000"
+        }
+      ],
+      "added_pages": 1
+    },
+    "hooks": [
+      {
+        "object_offset": "0x646c3",
+        "file_offset": "0x724c3",
+        "before": "e8a67bfeff",
+        "after": "e858561300",
+        "output_file_offset": "0x726c3"
+      },
+      {
+        "object_offset": "0x51dbd",
+        "file_offset": "0x5fbbd",
+        "before": "8b",
+        "after": "c3",
+        "output_file_offset": "0x5fdbd"
+      }
+    ]
+  },
+  "run": {
+    "road_sha256": "dae12ad02974774411cab627db99cb5b3e9046247ea1ce0424f698a722e0ad20",
+    "dosbox_exit": 0,
+    "dos_child_exit": 0,
+    "illegal_access": false,
+    "console": ""
+  },
+  "trace_bytes": 13764,
+  "cases": {
+    "unchanged_on_straight": {
+      "header": [
+        1,
+        1,
+        3,
+        9,
+        5,
+        48879
+      ],
+      "angles": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "car": {
+        "previous": 10,
+        "distance": 10,
+        "lateral": 10,
+        "curve": 1193046,
+        "stored": 1
+      },
+      "expected": {
+        "ebp": 1,
+        "edx": 800,
+        "lateral": 10,
+        "fraction": 0,
+        "curve": 0,
+        "edi": 427276
+      },
+      "actual": {
+        "eax": 0,
+        "ebx": 0,
+        "ecx": 0,
+        "edx": 800,
+        "ebp": 1,
+        "edi": 427276,
+        "yaw": 9,
+        "camera": 5,
+        "reset": 48879,
+        "history": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "previous": 10,
+        "curve": 0,
+        "distance": 10,
+        "lateral": 10,
+        "fraction": 0,
+        "steering": 0,
+        "force": 0,
+        "adjustment": 0,
+        "stored": 1
+      },
+      "passed": true
+    },
+    "positive_fraction_carries": {
+      "header": [
+        1,
+        1,
+        3,
+        9,
+        5,
+        48879
+      ],
+      "angles": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "car": {
+        "previous": 10,
+        "distance": 10,
+        "lateral": 10,
+        "curve": 1193046,
+        "stored": 1,
+        "steering": 32768,
+        "fraction": 3758096384
+      },
+      "expected": {
+        "ebp": 1,
+        "edx": 800,
+        "lateral": 11,
+        "fraction": 1610612736,
+        "curve": 0
+      },
+      "actual": {
+        "eax": 0,
+        "ebx": 0,
+        "ecx": 0,
+        "edx": 800,
+        "ebp": 1,
+        "edi": 427276,
+        "yaw": 9,
+        "camera": 5,
+        "reset": 48879,
+        "history": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "previous": 10,
+        "curve": 0,
+        "distance": 10,
+        "lateral": 11,
+        "fraction": 1610612736,
+        "steering": 32768,
+        "force": 0,
+        "adjustment": 0,
+        "stored": 1
+      },
+      "passed": true
+    },
+    "negative_fraction_changes_integer": {
+      "header": [
+        1,
+        1,
+        3,
+        9,
+        5,
+        48879
+      ],
+      "angles": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "car": {
+        "previous": 10,
+        "distance": 10,
+        "lateral": 10,
+        "curve": 1193046,
+        "stored": 1,
+        "steering": -32768,
+        "fraction": 536870912
+      },
+      "expected": {
+        "ebp": 1,
+        "edx": 800,
+        "lateral": 9,
+        "fraction": 2684354560
+      },
+      "actual": {
+        "eax": 0,
+        "ebx": 0,
+        "ecx": 0,
+        "edx": 800,
+        "ebp": 1,
+        "edi": 427276,
+        "yaw": 9,
+        "camera": 5,
+        "reset": 48879,
+        "history": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "previous": 10,
+        "curve": 0,
+        "distance": 10,
+        "lateral": 9,
+        "fraction": 2684354560,
+        "steering": -32768,
+        "force": 0,
+        "adjustment": 0,
+        "stored": 1
+      },
+      "passed": true
+    },
+    "negative_fraction_carry_cancels_integer": {
+      "header": [
+        1,
+        1,
+        3,
+        9,
+        5,
+        48879
+      ],
+      "angles": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "car": {
+        "previous": 10,
+        "distance": 10,
+        "lateral": 10,
+        "curve": 1193046,
+        "stored": 1,
+        "steering": -32768,
+        "fraction": 3758096384
+      },
+      "expected": {
+        "ebp": 1,
+        "edx": 800,
+        "lateral": 10,
+        "fraction": 1610612736
+      },
+      "actual": {
+        "eax": 0,
+        "ebx": 0,
+        "ecx": 0,
+        "edx": 800,
+        "ebp": 1,
+        "edi": 427276,
+        "yaw": 9,
+        "camera": 5,
+        "reset": 48879,
+        "history": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "previous": 10,
+        "curve": 0,
+        "distance": 10,
+        "lateral": 10,
+        "fraction": 1610612736,
+        "steering": -32768,
+        "force": 0,
+        "adjustment": 0,
+        "stored": 1
+      },
+      "passed": true
+    },
+    "combined_steering_terms_and_delta": {
+      "header": [
+        1,
+        2,
+        3,
+        9,
+        5,
+        48879
+      ],
+      "angles": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "car": {
+        "previous": 10,
+        "distance": 10,
+        "lateral": 10,
+        "curve": 1193046,
+        "stored": 1,
+        "force": 65536,
+        "steering": -16384,
+        "adjustment": -16384
+      },
+      "expected": {
+        "ebp": 1,
+        "edx": 800,
+        "lateral": 11,
+        "fraction": 0
+      },
+      "actual": {
+        "eax": 0,
+        "ebx": 0,
+        "ecx": 0,
+        "edx": 800,
+        "ebp": 1,
+        "edi": 427276,
+        "yaw": 9,
+        "camera": 5,
+        "reset": 48879,
+        "history": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "previous": 10,
+        "curve": 0,
+        "distance": 10,
+        "lateral": 11,
+        "fraction": 0,
+        "steering": -16384,
+        "force": 65536,
+        "adjustment": -16384,
+        "stored": 1
+      },
+      "passed": true
+    },
+    "positive_curve_subtracts_whole_units": {
+      "header": [
+        1,
+        1,
+        3,
+        9,
+        5,
+        48879
+      ],
+      "angles": [
+        0,
+        -256,
+        0,
+        0
+      ],
+      "car": {
+        "previous": 10,
+        "distance": 20,
+        "lateral": 10,
+        "curve": 1193046,
+        "stored": 1
+      },
+      "expected": {
+        "ebp": 1,
+        "edx": 800,
+        "curve": 655360,
+        "lateral": 0
+      },
+      "actual": {
+        "eax": 0,
+        "ebx": 0,
+        "ecx": 10,
+        "edx": 800,
+        "ebp": 1,
+        "edi": 427276,
+        "yaw": 9,
+        "camera": 5,
+        "reset": 48879,
+        "history": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "previous": 10,
+        "curve": 655360,
+        "distance": 20,
+        "lateral": 0,
+        "fraction": 0,
+        "steering": 0,
+        "force": 0,
+        "adjustment": 0,
+        "stored": 1
+      },
+      "passed": true
+    },
+    "negative_curve_adds_whole_units": {
+      "header": [
+        1,
+        1,
+        3,
+        9,
+        5,
+        48879
+      ],
+      "angles": [
+        0,
+        256,
+        0,
+        0
+      ],
+      "car": {
+        "previous": 10,
+        "distance": 20,
+        "lateral": 10,
+        "curve": 1193046,
+        "stored": 1
+      },
+      "expected": {
+        "ebp": 1,
+        "edx": 800,
+        "curve": -655360,
+        "lateral": 20
+      },
+      "actual": {
+        "eax": 0,
+        "ebx": 0,
+        "ecx": 10,
+        "edx": 800,
+        "ebp": 1,
+        "edi": 427276,
+        "yaw": 9,
+        "camera": 5,
+        "reset": 48879,
+        "history": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "previous": 10,
+        "curve": -655360,
+        "distance": 20,
+        "lateral": 20,
+        "fraction": 0,
+        "steering": 0,
+        "force": 0,
+        "adjustment": 0,
+        "stored": 1
+      },
+      "passed": true
+    },
+    "curve_fraction_borrows_from_position": {
+      "header": [
+        1,
+        1,
+        3,
+        9,
+        5,
+        48879
+      ],
+      "angles": [
+        0,
+        -4,
+        0,
+        0
+      ],
+      "car": {
+        "previous": 10,
+        "distance": 42,
+        "lateral": 10,
+        "curve": 1193046,
+        "stored": 1,
+        "fraction": 536870912
+      },
+      "expected": {
+        "ebp": 1,
+        "edx": 800,
+        "curve": 32768,
+        "lateral": 9,
+        "fraction": 2684354560
+      },
+      "actual": {
+        "eax": -2147483648,
+        "ebx": 0,
+        "ecx": 32,
+        "edx": 800,
+        "ebp": 1,
+        "edi": 427276,
+        "yaw": 9,
+        "camera": 5,
+        "reset": 48879,
+        "history": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "previous": 10,
+        "curve": 32768,
+        "distance": 42,
+        "lateral": 9,
+        "fraction": 2684354560,
+        "steering": 0,
+        "force": 0,
+        "adjustment": 0,
+        "stored": 1
+      },
+      "passed": true
+    },
+    "curve_fraction_without_borrow": {
+      "header": [
+        1,
+        1,
+        3,
+        9,
+        5,
+        48879
+      ],
+      "angles": [
+        0,
+        -4,
+        0,
+        0
+      ],
+      "car": {
+        "previous": 10,
+        "distance": 42,
+        "lateral": 10,
+        "curve": 1193046,
+        "stored": 1,
+        "fraction": 3758096384
+      },
+      "expected": {
+        "ebp": 1,
+        "edx": 800,
+        "curve": 32768,
+        "lateral": 10,
+        "fraction": 1610612736
+      },
+      "actual": {
+        "eax": -2147483648,
+        "ebx": 0,
+        "ecx": 32,
+        "edx": 800,
+        "ebp": 1,
+        "edi": 427276,
+        "yaw": 9,
+        "camera": 5,
+        "reset": 48879,
+        "history": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "previous": 10,
+        "curve": 32768,
+        "distance": 42,
+        "lateral": 10,
+        "fraction": 1610612736,
+        "steering": 0,
+        "force": 0,
+        "adjustment": 0,
+        "stored": 1
+      },
+      "passed": true
+    },
+    "negative_curve_fraction": {
+      "header": [
+        1,
+        1,
+        3,
+        9,
+        5,
+        48879
+      ],
+      "angles": [
+        0,
+        4,
+        0,
+        0
+      ],
+      "car": {
+        "previous": 10,
+        "distance": 42,
+        "lateral": 10,
+        "curve": 1193046,
+        "stored": 1,
+        "fraction": 3758096384
+      },
+      "expected": {
+        "ebp": 1,
+        "edx": 800,
+        "curve": -32768,
+        "lateral": 11,
+        "fraction": 1610612736
+      },
+      "actual": {
+        "eax": -2147483648,
+        "ebx": 0,
+        "ecx": 32,
+        "edx": 800,
+        "ebp": 1,
+        "edi": 427276,
+        "yaw": 9,
+        "camera": 5,
+        "reset": 48879,
+        "history": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "previous": 10,
+        "curve": -32768,
+        "distance": 42,
+        "lateral": 11,
+        "fraction": 1610612736,
+        "steering": 0,
+        "force": 0,
+        "adjustment": 0,
+        "stored": 1
+      },
+      "passed": true
+    },
+    "stored_motion_bit_only_subtracts_curve": {
+      "header": [
+        0,
+        1,
+        3,
+        9,
+        5,
+        48879
+      ],
+      "angles": [
+        0,
+        -256,
+        0,
+        0
+      ],
+      "car": {
+        "previous": 10,
+        "distance": 11,
+        "lateral": 10,
+        "curve": 1193046,
+        "stored": 1,
+        "steering": 65536
+      },
+      "expected": {
+        "ebp": 0,
+        "edx": 800,
+        "curve": 65536,
+        "lateral": 9
+      },
+      "actual": {
+        "eax": 0,
+        "ebx": 0,
+        "ecx": 1,
+        "edx": 800,
+        "ebp": 0,
+        "edi": 427276,
+        "yaw": 9,
+        "camera": 5,
+        "reset": 48879,
+        "history": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "previous": 10,
+        "curve": 65536,
+        "distance": 11,
+        "lateral": 9,
+        "fraction": 0,
+        "steering": 65536,
+        "force": 0,
+        "adjustment": 0,
+        "stored": 1
+      },
+      "passed": true
+    },
+    "live_motion_bit_only_adds_steering": {
+      "header": [
+        1,
+        1,
+        3,
+        9,
+        5,
+        48879
+      ],
+      "angles": [
+        0,
+        -256,
+        0,
+        0
+      ],
+      "car": {
+        "previous": 10,
+        "distance": 11,
+        "lateral": 10,
+        "curve": 1193046,
+        "stored": 0,
+        "steering": 65536
+      },
+      "expected": {
+        "ebp": 1,
+        "edx": 800,
+        "curve": 65536,
+        "lateral": 11
+      },
+      "actual": {
+        "eax": 65536,
+        "ebx": 0,
+        "ecx": 1,
+        "edx": 800,
+        "ebp": 1,
+        "edi": 427276,
+        "yaw": 9,
+        "camera": 5,
+        "reset": 48879,
+        "history": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "previous": 10,
+        "curve": 65536,
+        "distance": 11,
+        "lateral": 11,
+        "fraction": 0,
+        "steering": 65536,
+        "force": 0,
+        "adjustment": 0,
+        "stored": 0
+      },
+      "passed": true
+    },
+    "negative_headings_use_arithmetic_shift": {
+      "header": [
+        1,
+        1,
+        3,
+        9,
+        5,
+        48879
+      ],
+      "angles": [
+        0,
+        -1,
+        0,
+        0
+      ],
+      "car": {
+        "previous": 10,
+        "distance": 11,
+        "lateral": 10,
+        "curve": 1193046,
+        "stored": 1
+      },
+      "expected": {
+        "ebp": 1,
+        "edx": 800,
+        "curve": 1024,
+        "ecx": 1
+      },
+      "actual": {
+        "eax": 67108864,
+        "ebx": 0,
+        "ecx": 1,
+        "edx": 800,
+        "ebp": 1,
+        "edi": 427276,
+        "yaw": 9,
+        "camera": 5,
+        "reset": 48879,
+        "history": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "previous": 10,
+        "curve": 1024,
+        "distance": 11,
+        "lateral": 9,
+        "fraction": 4227858432,
+        "steering": 0,
+        "force": 0,
+        "adjustment": 0,
+        "stored": 1
+      },
+      "passed": true
+    },
+    "positive_half_turn_wraps": {
+      "header": [
+        1,
+        1,
+        3,
+        9,
+        5,
+        48879
+      ],
+      "angles": [
+        0,
+        -5760,
+        0,
+        0
+      ],
+      "car": {
+        "previous": 10,
+        "distance": 11,
+        "lateral": 10,
+        "curve": 1193046,
+        "stored": 1
+      },
+      "expected": {
+        "ebp": 1,
+        "edx": 800,
+        "curve": -1474560
+      },
+      "actual": {
+        "eax": -2147483648,
+        "ebx": 0,
+        "ecx": 1,
+        "edx": 800,
+        "ebp": 1,
+        "edi": 427276,
+        "yaw": 9,
+        "camera": 5,
+        "reset": 48879,
+        "history": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "previous": 10,
+        "curve": -1474560,
+        "distance": 11,
+        "lateral": 32,
+        "fraction": 2147483648,
+        "steering": 0,
+        "force": 0,
+        "adjustment": 0,
+        "stored": 1
+      },
+      "passed": true
+    },
+    "negative_half_turn_wraps": {
+      "header": [
+        1,
+        1,
+        3,
+        9,
+        5,
+        48879
+      ],
+      "angles": [
+        0,
+        5760,
+        0,
+        0
+      ],
+      "car": {
+        "previous": 10,
+        "distance": 11,
+        "lateral": 10,
+        "curve": 1193046,
+        "stored": 1
+      },
+      "expected": {
+        "ebp": 1,
+        "edx": 800,
+        "curve": 1474560
+      },
+      "actual": {
+        "eax": -2147483648,
+        "ebx": 0,
+        "ecx": 1,
+        "edx": 800,
+        "ebp": 1,
+        "edi": 427276,
+        "yaw": 9,
+        "camera": 5,
+        "reset": 48879,
+        "history": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "previous": 10,
+        "curve": 1474560,
+        "distance": 11,
+        "lateral": -13,
+        "fraction": 2147483648,
+        "steering": 0,
+        "force": 0,
+        "adjustment": 0,
+        "stored": 1
+      },
+      "passed": true
+    },
+    "heading_just_below_full_turn": {
+      "header": [
+        1,
+        1,
+        3,
+        9,
+        5,
+        48879
+      ],
+      "angles": [
+        0,
+        -11516,
+        0,
+        0
+      ],
+      "car": {
+        "previous": 10,
+        "distance": 11,
+        "lateral": 10,
+        "curve": 1193046,
+        "stored": 1
+      },
+      "expected": {
+        "ebp": 1,
+        "edx": 800,
+        "curve": -1024
+      },
+      "actual": {
+        "eax": -67108864,
+        "ebx": 0,
+        "ecx": 1,
+        "edx": 800,
+        "ebp": 1,
+        "edi": 427276,
+        "yaw": 9,
+        "camera": 5,
+        "reset": 48879,
+        "history": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "previous": 10,
+        "curve": -1024,
+        "distance": 11,
+        "lateral": 10,
+        "fraction": 67108864,
+        "steering": 0,
+        "force": 0,
+        "adjustment": 0,
+        "stored": 1
+      },
+      "passed": true
+    },
+    "first_span_uses_original_mask": {
+      "header": [
+        1,
+        1,
+        3,
+        9,
+        5,
+        48879
+      ],
+      "angles": [
+        0,
+        -4,
+        -12,
+        -12
+      ],
+      "car": {
+        "previous": 32,
+        "distance": 120,
+        "lateral": 10,
+        "curve": 1193046,
+        "stored": 1
+      },
+      "expected": {
+        "ebp": 1,
+        "edx": 800,
+        "curve": 110592,
+        "lateral": 8,
+        "fraction": 1342177280,
+        "edi": 427290,
+        "ecx": 20
+      },
+      "actual": {
+        "eax": -1342177280,
+        "ebx": 1,
+        "ecx": 20,
+        "edx": 800,
+        "ebp": 1,
+        "edi": 427290,
+        "yaw": 9,
+        "camera": 5,
+        "reset": 48879,
+        "history": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "previous": 32,
+        "curve": 110592,
+        "distance": 120,
+        "lateral": 8,
+        "fraction": 1342177280,
+        "steering": 0,
+        "force": 0,
+        "adjustment": 0,
+        "stored": 1
+      },
+      "passed": true
+    },
+    "exact_span_uses_only_first_heading_pair": {
+      "header": [
+        1,
+        1,
+        3,
+        9,
+        5,
+        48879
+      ],
+      "angles": [
+        0,
+        -4,
+        -12,
+        -12
+      ],
+      "car": {
+        "previous": 32,
+        "distance": 100,
+        "lateral": 10,
+        "curve": 1193046,
+        "stored": 1
+      },
+      "expected": {
+        "ebp": 1,
+        "edx": 800,
+        "curve": 69632,
+        "edi": 427276,
+        "ecx": 68
+      },
+      "actual": {
+        "eax": 268435456,
+        "ebx": 0,
+        "ecx": 68,
+        "edx": 800,
+        "ebp": 1,
+        "edi": 427276,
+        "yaw": 9,
+        "camera": 5,
+        "reset": 48879,
+        "history": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "previous": 32,
+        "curve": 69632,
+        "distance": 100,
+        "lateral": 8,
+        "fraction": 4026531840,
+        "steering": 0,
+        "force": 0,
+        "adjustment": 0,
+        "stored": 1
+      },
+      "passed": true
+    },
+    "three_spans_accumulate_heading_differences": {
+      "header": [
+        1,
+        1,
+        3,
+        9,
+        5,
+        48879
+      ],
+      "angles": [
+        0,
+        -4,
+        -12,
+        -24
+      ],
+      "car": {
+        "previous": 63,
+        "distance": 213,
+        "lateral": 10,
+        "curve": 1193046,
+        "stored": 1
+      },
+      "expected": {
+        "ebp": 1,
+        "edx": 800,
+        "curve": 262144,
+        "lateral": 6,
+        "edi": 427304,
+        "ecx": 21
+      },
+      "actual": {
+        "eax": 0,
+        "ebx": 3,
+        "ecx": 21,
+        "edx": 800,
+        "ebp": 1,
+        "edi": 427304,
+        "yaw": 9,
+        "camera": 5,
+        "reset": 48879,
+        "history": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "previous": 63,
+        "curve": 262144,
+        "distance": 213,
+        "lateral": 6,
+        "fraction": 0,
+        "steering": 0,
+        "force": 0,
+        "adjustment": 0,
+        "stored": 1
+      },
+      "passed": true
+    },
+    "track_wrap_uses_first_row_again": {
+      "header": [
+        1,
+        1,
+        3,
+        9,
+        5,
+        48879
+      ],
+      "angles": [
+        0,
+        -4,
+        -8,
+        -12
+      ],
+      "car": {
+        "previous": 250,
+        "distance": 3,
+        "lateral": 10,
+        "curve": 1193046,
+        "stored": 1
+      },
+      "expected": {
+        "ebp": 1,
+        "edx": 800,
+        "curve": 1024,
+        "edi": 427276,
+        "ecx": 7
+      },
+      "actual": {
+        "eax": 67108864,
+        "ebx": 0,
+        "ecx": 7,
+        "edx": 800,
+        "ebp": 1,
+        "edi": 427276,
+        "yaw": 9,
+        "camera": 5,
+        "reset": 48879,
+        "history": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "previous": 250,
+        "curve": 1024,
+        "distance": 3,
+        "lateral": 9,
+        "fraction": 4227858432,
+        "steering": 0,
+        "force": 0,
+        "adjustment": 0,
+        "stored": 1
+      },
+      "passed": true
+    },
+    "zero_ticks_still_accounts_for_passed_track": {
+      "header": [
+        1,
+        0,
+        3,
+        9,
+        5,
+        48879
+      ],
+      "angles": [
+        0,
+        -256,
+        0,
+        0
+      ],
+      "car": {
+        "previous": 10,
+        "distance": 11,
+        "lateral": 10,
+        "curve": 1193046,
+        "stored": 1,
+        "steering": 65536
+      },
+      "expected": {
+        "ebp": 1,
+        "edx": 800,
+        "curve": 65536,
+        "lateral": 9
+      },
+      "actual": {
+        "eax": 0,
+        "ebx": 0,
+        "ecx": 1,
+        "edx": 800,
+        "ebp": 1,
+        "edi": 427276,
+        "yaw": 9,
+        "camera": 5,
+        "reset": 48879,
+        "history": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "previous": 10,
+        "curve": 65536,
+        "distance": 11,
+        "lateral": 9,
+        "fraction": 0,
+        "steering": 65536,
+        "force": 0,
+        "adjustment": 0,
+        "stored": 1
+      },
+      "passed": true
+    },
+    "clamps_below_left_boundary": {
+      "header": [
+        1,
+        1,
+        3,
+        9,
+        5,
+        48879
+      ],
+      "angles": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "car": {
+        "previous": 10,
+        "distance": 10,
+        "lateral": -801,
+        "curve": 1193046,
+        "stored": 1,
+        "fraction": 3
+      },
+      "expected": {
+        "ebp": 1,
+        "edx": 800,
+        "lateral": -800,
+        "fraction": 0
+      },
+      "actual": {
+        "eax": 0,
+        "ebx": 0,
+        "ecx": 0,
+        "edx": 800,
+        "ebp": 1,
+        "edi": 427276,
+        "yaw": 9,
+        "camera": 5,
+        "reset": 48879,
+        "history": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "previous": 10,
+        "curve": 0,
+        "distance": 10,
+        "lateral": -800,
+        "fraction": 0,
+        "steering": 0,
+        "force": 0,
+        "adjustment": 0,
+        "stored": 1
+      },
+      "passed": true
+    },
+    "clamps_at_left_boundary": {
+      "header": [
+        1,
+        1,
+        3,
+        9,
+        5,
+        48879
+      ],
+      "angles": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "car": {
+        "previous": 10,
+        "distance": 10,
+        "lateral": -800,
+        "curve": 1193046,
+        "stored": 1,
+        "fraction": 3
+      },
+      "expected": {
+        "ebp": 1,
+        "edx": 800,
+        "lateral": -800,
+        "fraction": 0
+      },
+      "actual": {
+        "eax": 0,
+        "ebx": 0,
+        "ecx": 0,
+        "edx": 800,
+        "ebp": 1,
+        "edi": 427276,
+        "yaw": 9,
+        "camera": 5,
+        "reset": 48879,
+        "history": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "previous": 10,
+        "curve": 0,
+        "distance": 10,
+        "lateral": -800,
+        "fraction": 0,
+        "steering": 0,
+        "force": 0,
+        "adjustment": 0,
+        "stored": 1
+      },
+      "passed": true
+    },
+    "clamps_above_right_boundary": {
+      "header": [
+        1,
+        1,
+        3,
+        9,
+        5,
+        48879
+      ],
+      "angles": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "car": {
+        "previous": 10,
+        "distance": 10,
+        "lateral": 801,
+        "curve": 1193046,
+        "stored": 1,
+        "fraction": 3
+      },
+      "expected": {
+        "ebp": 1,
+        "edx": 800,
+        "lateral": 800,
+        "fraction": 0
+      },
+      "actual": {
+        "eax": 0,
+        "ebx": 0,
+        "ecx": 0,
+        "edx": 800,
+        "ebp": 1,
+        "edi": 427276,
+        "yaw": 9,
+        "camera": 5,
+        "reset": 48879,
+        "history": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "previous": 10,
+        "curve": 0,
+        "distance": 10,
+        "lateral": 800,
+        "fraction": 0,
+        "steering": 0,
+        "force": 0,
+        "adjustment": 0,
+        "stored": 1
+      },
+      "passed": true
+    },
+    "clamps_at_right_boundary": {
+      "header": [
+        1,
+        1,
+        3,
+        9,
+        5,
+        48879
+      ],
+      "angles": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "car": {
+        "previous": 10,
+        "distance": 10,
+        "lateral": 800,
+        "curve": 1193046,
+        "stored": 1,
+        "fraction": 3
+      },
+      "expected": {
+        "ebp": 1,
+        "edx": 800,
+        "lateral": 800,
+        "fraction": 0
+      },
+      "actual": {
+        "eax": 0,
+        "ebx": 0,
+        "ecx": 0,
+        "edx": 800,
+        "ebp": 1,
+        "edi": 427276,
+        "yaw": 9,
+        "camera": 5,
+        "reset": 48879,
+        "history": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "previous": 10,
+        "curve": 0,
+        "distance": 10,
+        "lateral": 800,
+        "fraction": 0,
+        "steering": 0,
+        "force": 0,
+        "adjustment": 0,
+        "stored": 1
+      },
+      "passed": true
+    },
+    "position_just_inside_boundaries_keeps_fraction": {
+      "header": [
+        1,
+        1,
+        3,
+        9,
+        5,
+        48879
+      ],
+      "angles": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "car": {
+        "previous": 10,
+        "distance": 10,
+        "lateral": 799,
+        "curve": 1193046,
+        "stored": 1,
+        "fraction": 3
+      },
+      "expected": {
+        "ebp": 1,
+        "edx": 800,
+        "lateral": 799,
+        "fraction": 3
+      },
+      "actual": {
+        "eax": 0,
+        "ebx": 0,
+        "ecx": 0,
+        "edx": 800,
+        "ebp": 1,
+        "edi": 427276,
+        "yaw": 9,
+        "camera": 5,
+        "reset": 48879,
+        "history": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "previous": 10,
+        "curve": 0,
+        "distance": 10,
+        "lateral": 799,
+        "fraction": 3,
+        "steering": 0,
+        "force": 0,
+        "adjustment": 0,
+        "stored": 1
+      },
+      "passed": true
+    },
+    "player_history_shifts_and_camera_eases": {
+      "header": [
+        2,
+        1,
+        3,
+        9,
+        5,
+        48879
+      ],
+      "angles": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "car": {
+        "previous": 10,
+        "distance": 10,
+        "lateral": 10,
+        "curve": 1193046,
+        "stored": 1,
+        "steering": 32768
+      },
+      "expected": {
+        "ebp": 2,
+        "edx": 800,
+        "history": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          32768
+        ],
+        "yaw": 45,
+        "camera": -3,
+        "reset": 0,
+        "eax": -10,
+        "ebx": -8,
+        "ecx": 0
+      },
+      "actual": {
+        "eax": -10,
+        "ebx": -8,
+        "ecx": 0,
+        "edx": 800,
+        "ebp": 2,
+        "edi": 427276,
+        "yaw": 45,
+        "camera": -3,
+        "reset": 0,
+        "history": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          32768
+        ],
+        "previous": 10,
+        "curve": 0,
+        "distance": 10,
+        "lateral": 10,
+        "fraction": 0,
+        "steering": 32768,
+        "force": 0,
+        "adjustment": 0,
+        "stored": 1
+      },
+      "passed": true
+    },
+    "three_ticks_interpolate_player_history": {
+      "header": [
+        2,
+        3,
+        1,
+        9,
+        0,
+        48879
+      ],
+      "angles": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "car": {
+        "previous": 10,
+        "distance": 10,
+        "lateral": -9,
+        "curve": 1193046,
+        "stored": 1,
+        "steering": 100
+      },
+      "expected": {
+        "ebp": 2,
+        "edx": 800,
+        "history": [
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          44,
+          72,
+          100
+        ],
+        "yaw": 21,
+        "camera": 4,
+        "reset": 0
+      },
+      "actual": {
+        "eax": 9,
+        "ebx": 4,
+        "ecx": 0,
+        "edx": 800,
+        "ebp": 2,
+        "edi": 427276,
+        "yaw": 21,
+        "camera": 4,
+        "reset": 0,
+        "history": [
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          44,
+          72,
+          100
+        ],
+        "previous": 10,
+        "curve": 0,
+        "distance": 10,
+        "lateral": -9,
+        "fraction": 0,
+        "steering": 100,
+        "force": 0,
+        "adjustment": 0,
+        "stored": 1
+      },
+      "passed": true
+    },
+    "negative_interpolation_rounds_towards_zero": {
+      "header": [
+        2,
+        2,
+        0,
+        9,
+        5,
+        48879
+      ],
+      "angles": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "car": {
+        "previous": 10,
+        "distance": 10,
+        "lateral": 10,
+        "curve": 1193046,
+        "stored": 1,
+        "steering": -4
+      },
+      "expected": {
+        "ebp": 2,
+        "edx": 800,
+        "history": [
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          4,
+          -4
+        ],
+        "yaw": 9,
+        "reset": 0
+      },
+      "actual": {
+        "eax": -10,
+        "ebx": -8,
+        "ecx": 0,
+        "edx": 800,
+        "ebp": 2,
+        "edi": 427276,
+        "yaw": 9,
+        "camera": -3,
+        "reset": 0,
+        "history": [
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          4,
+          -4
+        ],
+        "previous": 10,
+        "curve": 0,
+        "distance": 10,
+        "lateral": 10,
+        "fraction": 0,
+        "steering": -4,
+        "force": 0,
+        "adjustment": 0,
+        "stored": 1
+      },
+      "passed": true
+    },
+    "camera_centres_using_clamped_lateral": {
+      "header": [
+        2,
+        1,
+        3,
+        9,
+        0,
+        48879
+      ],
+      "angles": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "car": {
+        "previous": 10,
+        "distance": 10,
+        "lateral": -810,
+        "curve": 1193046,
+        "stored": 1,
+        "fraction": 255
+      },
+      "expected": {
+        "ebp": 2,
+        "edx": 800,
+        "lateral": -800,
+        "fraction": 0,
+        "camera": 400,
+        "reset": 0
+      },
+      "actual": {
+        "eax": 800,
+        "ebx": 400,
+        "ecx": 0,
+        "edx": 800,
+        "ebp": 2,
+        "edi": 427276,
+        "yaw": 45,
+        "camera": 400,
+        "reset": 0,
+        "history": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          0
+        ],
+        "previous": 10,
+        "curve": 0,
+        "distance": 10,
+        "lateral": -800,
+        "fraction": 0,
+        "steering": 0,
+        "force": 0,
+        "adjustment": 0,
+        "stored": 1
+      },
+      "passed": true
+    },
+    "opponent_leaves_player_history_and_camera": {
+      "header": [
+        0,
+        1,
+        3,
+        9,
+        5,
+        48879
+      ],
+      "angles": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "car": {
+        "previous": 10,
+        "distance": 10,
+        "lateral": 10,
+        "curve": 1193046,
+        "stored": 1,
+        "steering": 123
+      },
+      "expected": {
+        "ebp": 0,
+        "edx": 800,
+        "history": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "yaw": 9,
+        "camera": 5,
+        "reset": 48879
+      },
+      "actual": {
+        "eax": 0,
+        "ebx": 0,
+        "ecx": 0,
+        "edx": 800,
+        "ebp": 0,
+        "edi": 427276,
+        "yaw": 9,
+        "camera": 5,
+        "reset": 48879,
+        "history": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "previous": 10,
+        "curve": 0,
+        "distance": 10,
+        "lateral": 10,
+        "fraction": 0,
+        "steering": 123,
+        "force": 0,
+        "adjustment": 0,
+        "stored": 1
+      },
+      "passed": true
+    }
+  },
+  "passed": true
+}

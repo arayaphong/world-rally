@@ -46,10 +46,20 @@ def road_probe(road, output, *, at_resume=False):
     original = road.read_bytes()
     layout = load_le(original)
     pad = -layout.file_backed_bytes % 4
+    defines = ()
+    finish_hook = (0x51bc3, "8986e4000000")
+    observation = "original-rank-store"
+    if at_resume:
+        defines = ("ROAD_FINISH_AT_RESUME=1",)
+        finish_hook = (0x51bc9, "8b467403868c000000")
+        observation = "lap-continuation"
+        if original[layout.data_file_offset + 0x51bc9] == 0xe9:
+            # The lateral build uses the lap continuation as its entry hook.
+            finish_hook = (0x51dd8, "81a6cc000000ff7ff7ff")
+            defines += ("ROAD_FINISH_AFTER_MOTION=1",)
+            observation = "height-continuation"
     payload, symbols = assemble("road_finish_probe.S", "road-finish-probe", output, layout.file_backed_bytes + pad,
-                                {"original_result_writer": 0x2471d},
-                                defines=("ROAD_FINISH_AT_RESUME=1",) if at_resume else ())
-    finish_hook = (0x51bc9, "8b467403868c000000") if at_resume else (0x51bc3, "8986e4000000")
+                                {"original_result_writer": 0x2471d}, defines=defines)
     hooks = (
         (0x59c32, "e990000000", b"\xe9", "seed_final_lap"),
         (*finish_hook, b"\xe8", "observe_car_finish"),
@@ -66,7 +76,7 @@ def road_probe(road, output, *, at_resume=False):
     for edit in before_after:
         edit["output_file_offset"] = hex(int(edit["file_offset"], 16) + shift)
     return binary, {"original_sha256": sha256(original).hexdigest(), "patched_sha256": sha256(binary).hexdigest(),
-                    "observation": "lap-continuation" if at_resume else "original-rank-store",
+                    "observation": observation,
                     "append": append_report, "hooks": before_after}
 
 

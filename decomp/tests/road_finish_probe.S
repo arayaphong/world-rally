@@ -98,8 +98,12 @@ observe_car_finish:
     popad
     popfd
 .ifdef ROAD_FINISH_AT_RESUME
+.ifdef ROAD_FINISH_AFTER_MOTION
+    and dword ptr [esi + 0xcc], 0xfff77fff
+.else
     mov eax, dword ptr [esi + 0x74]
     add eax, dword ptr [esi + 0x8c]
+.endif
 .endif
     ret
 
