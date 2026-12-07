@@ -1,0 +1,3205 @@
+{
+  "dosbox": "dosbox-staging, version 0.83.1 (8888e)",
+  "implementation": "c",
+  "reference_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+  "object_contact_build": {
+    "reference_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+    "base_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+    "road_sha256": "3cbce73153860647c395126c1dd270f8ff3d04cb34fc5e9087f20b0f918f6aef",
+    "integrated": false,
+    "observer": false,
+    "payload": {
+      "object_offset": "0x199d20",
+      "file_offset": "0x1a7d20",
+      "length": 2877,
+      "sha256": "f793ace32064a17d0c49432dece0ffb1740b6132230bba28231d2553728bee67",
+      "header_edits": [
+        {
+          "field": "module_pages",
+          "file_offset": "0x2d0c",
+          "before": "9a010000",
+          "after": "9b010000"
+        },
+        {
+          "field": "last_page_bytes",
+          "file_offset": "0x2d24",
+          "before": "200d0000",
+          "after": "5d080000"
+        },
+        {
+          "field": "fixup_bytes",
+          "file_offset": "0x2d28",
+          "before": "cea60000",
+          "after": "d2a60000"
+        },
+        {
+          "field": "loader_bytes",
+          "file_offset": "0x2d30",
+          "before": "6fad0000",
+          "after": "77ad0000"
+        },
+        {
+          "field": "resource_table",
+          "file_offset": "0x2d48",
+          "before": "5c070000",
+          "after": "60070000"
+        },
+        {
+          "field": "resident_names",
+          "file_offset": "0x2d50",
+          "before": "5c070000",
+          "after": "60070000"
+        },
+        {
+          "field": "entry_table",
+          "file_offset": "0x2d54",
+          "before": "64070000",
+          "after": "68070000"
+        },
+        {
+          "field": "fixup_pages",
+          "file_offset": "0x2d60",
+          "before": "65070000",
+          "after": "69070000"
+        },
+        {
+          "field": "fixup_records",
+          "file_offset": "0x2d64",
+          "before": "d10d0000",
+          "after": "d90d0000"
+        },
+        {
+          "field": "import_modules",
+          "file_offset": "0x2d68",
+          "before": "32ae0000",
+          "after": "3aae0000"
+        },
+        {
+          "field": "import_procedures",
+          "file_offset": "0x2d70",
+          "before": "32ae0000",
+          "after": "3aae0000"
+        },
+        {
+          "field": "file_data",
+          "file_offset": "0x2d78",
+          "before": "00de0000",
+          "after": "00e00000"
+        },
+        {
+          "field": "object_1_bytes",
+          "file_offset": "0x2dbc",
+          "before": "209d1900",
+          "after": "5da81900"
+        },
+        {
+          "field": "object_1_pages",
+          "file_offset": "0x2dcc",
+          "before": "9a010000",
+          "after": "9b010000"
+        },
+        {
+          "field": "object_2_page_index",
+          "file_offset": "0x2de0",
+          "before": "9b010000",
+          "after": "9c010000"
+        }
+      ],
+      "added_pages": 1
+    },
+    "symbols": {
+      "road_le_object_contact_sound": "0x23a94",
+      "road_object_contact_abi": "0x199d20",
+      "road_object_contact_detect": "0x199e10",
+      "road_object_contact_flash": "0x199d55",
+      "road_object_contact_sound": "0x199d43"
+    },
+    "edits": [
+      {
+        "object_offset": "0x4c273",
+        "file_offset": "0x5a073",
+        "before": "b908000000",
+        "after": "e9a8da1400",
+        "output_file_offset": "0x5a273"
+      }
+    ]
+  },
+  "patch": {
+    "append": {
+      "object_offset": "0x19a85d",
+      "file_offset": "0x1a8a5d",
+      "length": 4235,
+      "sha256": "2415861143db25be8541eb77dd8a6e67304e4d61fe52194860ae97fc7e967c30",
+      "header_edits": [
+        {
+          "field": "module_pages",
+          "file_offset": "0x2d0c",
+          "before": "9b010000",
+          "after": "9c010000"
+        },
+        {
+          "field": "last_page_bytes",
+          "file_offset": "0x2d24",
+          "before": "5d080000",
+          "after": "e8080000"
+        },
+        {
+          "field": "fixup_bytes",
+          "file_offset": "0x2d28",
+          "before": "d2a60000",
+          "after": "d6a60000"
+        },
+        {
+          "field": "loader_bytes",
+          "file_offset": "0x2d30",
+          "before": "77ad0000",
+          "after": "7fad0000"
+        },
+        {
+          "field": "resource_table",
+          "file_offset": "0x2d48",
+          "before": "60070000",
+          "after": "64070000"
+        },
+        {
+          "field": "resident_names",
+          "file_offset": "0x2d50",
+          "before": "60070000",
+          "after": "64070000"
+        },
+        {
+          "field": "entry_table",
+          "file_offset": "0x2d54",
+          "before": "68070000",
+          "after": "6c070000"
+        },
+        {
+          "field": "fixup_pages",
+          "file_offset": "0x2d60",
+          "before": "69070000",
+          "after": "6d070000"
+        },
+        {
+          "field": "fixup_records",
+          "file_offset": "0x2d64",
+          "before": "d90d0000",
+          "after": "e10d0000"
+        },
+        {
+          "field": "import_modules",
+          "file_offset": "0x2d68",
+          "before": "3aae0000",
+          "after": "42ae0000"
+        },
+        {
+          "field": "import_procedures",
+          "file_offset": "0x2d70",
+          "before": "3aae0000",
+          "after": "42ae0000"
+        },
+        {
+          "field": "file_data",
+          "file_offset": "0x2d78",
+          "before": "00e00000",
+          "after": "00e20000"
+        },
+        {
+          "field": "object_1_bytes",
+          "file_offset": "0x2dbc",
+          "before": "5da81900",
+          "after": "e8b81900"
+        },
+        {
+          "field": "object_1_pages",
+          "file_offset": "0x2dcc",
+          "before": "9b010000",
+          "after": "9c010000"
+        },
+        {
+          "field": "object_2_page_index",
+          "file_offset": "0x2de0",
+          "before": "9c010000",
+          "after": "9d010000"
+        }
+      ],
+      "added_pages": 1
+    },
+    "hooks": [
+      {
+        "object_offset": "0x646c3",
+        "file_offset": "0x726c3",
+        "before": "e8a67bfeff",
+        "after": "e898611300",
+        "output_file_offset": "0x728c3"
+      }
+    ]
+  },
+  "run": {
+    "road_sha256": "bf6ff38c7391ec3c6cd2991b30eda2b4cea0cf5fc23a6af77cec3620fdf6f7ac",
+    "dosbox_exit": 0,
+    "dos_child_exit": 0,
+    "illegal_access": false,
+    "console": ""
+  },
+  "trace_bytes": 153250,
+  "cases": {
+    "left_of_center": {
+      "expected": {
+        "flags": 2097152,
+        "effect": 44,
+        "pitch": 360,
+        "pan": 0,
+        "level": 32
+      },
+      "actual": {
+        "distance": 70,
+        "speed": 163840,
+        "rate": 458752,
+        "lateral": 0,
+        "steering": 3,
+        "height": 0,
+        "object_slope": 0,
+        "lap": 1,
+        "contact_ticks": 0,
+        "flags": 2097152,
+        "previous": 0,
+        "object_height": 2147483647,
+        "bonus_timer": 7,
+        "last_bonus": -1,
+        "bonus": -1,
+        "reverse_ticks": 0,
+        "protected_ticks": 0,
+        "effect": 44,
+        "pitch": 360,
+        "pan": 0,
+        "level": 32,
+        "surface_state": 0,
+        "event": 0,
+        "gate": 0,
+        "gate_heights": [
+          0,
+          200
+        ],
+        "palette": [
+          0,
+          0,
+          0
+        ],
+        "offset": 0,
+        "bonus_index": -1,
+        "impact": [
+          -1,
+          85,
+          102
+        ],
+        "sound_pitch": 360,
+        "sound_pan": 0,
+        "moving": [
+          127,
+          127,
+          0,
+          77
+        ]
+      },
+      "passed": true
+    },
+    "right_of_center": {
+      "expected": {
+        "flags": 4194304,
+        "effect": 44,
+        "pitch": 360,
+        "pan": 0,
+        "level": 32
+      },
+      "actual": {
+        "distance": 70,
+        "speed": 163840,
+        "rate": 458752,
+        "lateral": 20,
+        "steering": 3,
+        "height": 0,
+        "object_slope": 0,
+        "lap": 1,
+        "contact_ticks": 0,
+        "flags": 4194304,
+        "previous": 0,
+        "object_height": 2147483647,
+        "bonus_timer": 7,
+        "last_bonus": -1,
+        "bonus": -1,
+        "reverse_ticks": 0,
+        "protected_ticks": 0,
+        "effect": 44,
+        "pitch": 360,
+        "pan": 0,
+        "level": 32,
+        "surface_state": 0,
+        "event": 0,
+        "gate": 0,
+        "gate_heights": [
+          0,
+          200
+        ],
+        "palette": [
+          0,
+          0,
+          0
+        ],
+        "offset": 0,
+        "bonus_index": -1,
+        "impact": [
+          -1,
+          85,
+          102
+        ],
+        "sound_pitch": 360,
+        "sound_pan": 0,
+        "moving": [
+          127,
+          127,
+          0,
+          77
+        ]
+      },
+      "passed": true
+    },
+    "center_tie_is_left": {
+      "expected": {
+        "flags": 2097152
+      },
+      "actual": {
+        "distance": 70,
+        "speed": 163840,
+        "rate": 458752,
+        "lateral": 10,
+        "steering": 3,
+        "height": 0,
+        "object_slope": 0,
+        "lap": 1,
+        "contact_ticks": 0,
+        "flags": 2097152,
+        "previous": 0,
+        "object_height": 2147483647,
+        "bonus_timer": 7,
+        "last_bonus": -1,
+        "bonus": -1,
+        "reverse_ticks": 0,
+        "protected_ticks": 0,
+        "effect": 44,
+        "pitch": 360,
+        "pan": 0,
+        "level": 32,
+        "surface_state": 0,
+        "event": 0,
+        "gate": 0,
+        "gate_heights": [
+          0,
+          200
+        ],
+        "palette": [
+          0,
+          0,
+          0
+        ],
+        "offset": 0,
+        "bonus_index": -1,
+        "impact": [
+          -1,
+          85,
+          102
+        ],
+        "sound_pitch": 360,
+        "sound_pan": 0,
+        "moving": [
+          127,
+          127,
+          0,
+          77
+        ]
+      },
+      "passed": true
+    },
+    "longitudinal_front_edge_inclusive": {
+      "expected": {
+        "flags": 2097152
+      },
+      "actual": {
+        "distance": 70,
+        "speed": 163840,
+        "rate": 458752,
+        "lateral": 0,
+        "steering": 3,
+        "height": 0,
+        "object_slope": 0,
+        "lap": 1,
+        "contact_ticks": 0,
+        "flags": 2097152,
+        "previous": 0,
+        "object_height": 2147483647,
+        "bonus_timer": 7,
+        "last_bonus": -1,
+        "bonus": -1,
+        "reverse_ticks": 0,
+        "protected_ticks": 0,
+        "effect": 44,
+        "pitch": 360,
+        "pan": 0,
+        "level": 32,
+        "surface_state": 0,
+        "event": 0,
+        "gate": 0,
+        "gate_heights": [
+          0,
+          200
+        ],
+        "palette": [
+          0,
+          0,
+          0
+        ],
+        "offset": 0,
+        "bonus_index": -1,
+        "impact": [
+          -1,
+          85,
+          102
+        ],
+        "sound_pitch": 360,
+        "sound_pan": 0,
+        "moving": [
+          127,
+          127,
+          0,
+          77
+        ]
+      },
+      "passed": true
+    },
+    "longitudinal_front_edge_excluded": {
+      "expected": {
+        "flags": 0,
+        "bonus": -1,
+        "effect": 48879,
+        "pitch": 48879,
+        "pan": 48879,
+        "level": 48879
+      },
+      "actual": {
+        "distance": 70,
+        "speed": 163840,
+        "rate": 458752,
+        "lateral": 0,
+        "steering": 3,
+        "height": 0,
+        "object_slope": 0,
+        "lap": 1,
+        "contact_ticks": 0,
+        "flags": 0,
+        "previous": 0,
+        "object_height": 2147483647,
+        "bonus_timer": 7,
+        "last_bonus": -1,
+        "bonus": -1,
+        "reverse_ticks": 0,
+        "protected_ticks": 0,
+        "effect": 48879,
+        "pitch": 48879,
+        "pan": 48879,
+        "level": 48879,
+        "surface_state": 0,
+        "event": 0,
+        "gate": 0,
+        "gate_heights": [
+          0,
+          200
+        ],
+        "palette": [
+          0,
+          0,
+          0
+        ],
+        "offset": 64,
+        "bonus_index": -1,
+        "impact": [
+          -1,
+          85,
+          102
+        ],
+        "sound_pitch": 8738,
+        "sound_pan": 4369,
+        "moving": [
+          127,
+          127,
+          0,
+          77
+        ]
+      },
+      "passed": true
+    },
+    "longitudinal_back_edge_inclusive": {
+      "expected": {
+        "flags": 2097152
+      },
+      "actual": {
+        "distance": 84,
+        "speed": 163840,
+        "rate": 458752,
+        "lateral": 0,
+        "steering": 3,
+        "height": 0,
+        "object_slope": 0,
+        "lap": 1,
+        "contact_ticks": 0,
+        "flags": 2097152,
+        "previous": 0,
+        "object_height": 2147483647,
+        "bonus_timer": 7,
+        "last_bonus": -1,
+        "bonus": -1,
+        "reverse_ticks": 0,
+        "protected_ticks": 0,
+        "effect": 44,
+        "pitch": 360,
+        "pan": 0,
+        "level": 32,
+        "surface_state": 0,
+        "event": 0,
+        "gate": 0,
+        "gate_heights": [
+          0,
+          200
+        ],
+        "palette": [
+          0,
+          0,
+          0
+        ],
+        "offset": 0,
+        "bonus_index": -1,
+        "impact": [
+          -1,
+          85,
+          102
+        ],
+        "sound_pitch": 360,
+        "sound_pan": 0,
+        "moving": [
+          127,
+          127,
+          0,
+          77
+        ]
+      },
+      "passed": true
+    },
+    "longitudinal_back_edge_excluded": {
+      "expected": {
+        "flags": 0,
+        "effect": 48879,
+        "pitch": 48879,
+        "pan": 48879,
+        "level": 48879
+      },
+      "actual": {
+        "distance": 85,
+        "speed": 163840,
+        "rate": 458752,
+        "lateral": 0,
+        "steering": 3,
+        "height": 0,
+        "object_slope": 0,
+        "lap": 1,
+        "contact_ticks": 0,
+        "flags": 0,
+        "previous": 0,
+        "object_height": 2147483647,
+        "bonus_timer": 7,
+        "last_bonus": -1,
+        "bonus": -1,
+        "reverse_ticks": 0,
+        "protected_ticks": 0,
+        "effect": 48879,
+        "pitch": 48879,
+        "pan": 48879,
+        "level": 48879,
+        "surface_state": 0,
+        "event": 0,
+        "gate": 0,
+        "gate_heights": [
+          0,
+          200
+        ],
+        "palette": [
+          0,
+          0,
+          0
+        ],
+        "offset": 64,
+        "bonus_index": -1,
+        "impact": [
+          -1,
+          85,
+          102
+        ],
+        "sound_pitch": 8738,
+        "sound_pan": 4369,
+        "moving": [
+          127,
+          127,
+          0,
+          77
+        ]
+      },
+      "passed": true
+    },
+    "lateral_edge_inclusive": {
+      "expected": {
+        "flags": 4194304
+      },
+      "actual": {
+        "distance": 70,
+        "speed": 163840,
+        "rate": 458752,
+        "lateral": 61,
+        "steering": 3,
+        "height": 0,
+        "object_slope": 0,
+        "lap": 1,
+        "contact_ticks": 0,
+        "flags": 4194304,
+        "previous": 0,
+        "object_height": 2147483647,
+        "bonus_timer": 7,
+        "last_bonus": -1,
+        "bonus": -1,
+        "reverse_ticks": 0,
+        "protected_ticks": 0,
+        "effect": 44,
+        "pitch": 360,
+        "pan": 0,
+        "level": 32,
+        "surface_state": 0,
+        "event": 0,
+        "gate": 0,
+        "gate_heights": [
+          0,
+          200
+        ],
+        "palette": [
+          0,
+          0,
+          0
+        ],
+        "offset": 0,
+        "bonus_index": -1,
+        "impact": [
+          -1,
+          85,
+          102
+        ],
+        "sound_pitch": 360,
+        "sound_pan": 0,
+        "moving": [
+          127,
+          127,
+          0,
+          77
+        ]
+      },
+      "passed": true
+    },
+    "lateral_edge_excluded": {
+      "expected": {
+        "flags": 0,
+        "effect": 48879,
+        "pitch": 48879,
+        "pan": 48879,
+        "level": 48879
+      },
+      "actual": {
+        "distance": 70,
+        "speed": 163840,
+        "rate": 458752,
+        "lateral": 62,
+        "steering": 3,
+        "height": 0,
+        "object_slope": 0,
+        "lap": 1,
+        "contact_ticks": 0,
+        "flags": 0,
+        "previous": 0,
+        "object_height": 2147483647,
+        "bonus_timer": 7,
+        "last_bonus": -1,
+        "bonus": -1,
+        "reverse_ticks": 0,
+        "protected_ticks": 0,
+        "effect": 48879,
+        "pitch": 48879,
+        "pan": 48879,
+        "level": 48879,
+        "surface_state": 0,
+        "event": 0,
+        "gate": 0,
+        "gate_heights": [
+          0,
+          200
+        ],
+        "palette": [
+          0,
+          0,
+          0
+        ],
+        "offset": 64,
+        "bonus_index": -1,
+        "impact": [
+          -1,
+          85,
+          102
+        ],
+        "sound_pitch": 8738,
+        "sound_pan": 4369,
+        "moving": [
+          127,
+          127,
+          0,
+          77
+        ]
+      },
+      "passed": true
+    },
+    "vertical_edge_inclusive": {
+      "expected": {
+        "flags": 2097152
+      },
+      "actual": {
+        "distance": 70,
+        "speed": 163840,
+        "rate": 458752,
+        "lateral": 0,
+        "steering": 3,
+        "height": -4325376,
+        "object_slope": 0,
+        "lap": 1,
+        "contact_ticks": 0,
+        "flags": 2097152,
+        "previous": 0,
+        "object_height": 2147483647,
+        "bonus_timer": 7,
+        "last_bonus": -1,
+        "bonus": -1,
+        "reverse_ticks": 0,
+        "protected_ticks": 0,
+        "effect": 44,
+        "pitch": 360,
+        "pan": 0,
+        "level": 32,
+        "surface_state": 0,
+        "event": 0,
+        "gate": 0,
+        "gate_heights": [
+          0,
+          200
+        ],
+        "palette": [
+          0,
+          0,
+          0
+        ],
+        "offset": 0,
+        "bonus_index": -1,
+        "impact": [
+          -1,
+          85,
+          102
+        ],
+        "sound_pitch": 360,
+        "sound_pan": 0,
+        "moving": [
+          127,
+          127,
+          0,
+          77
+        ]
+      },
+      "passed": true
+    },
+    "vertical_edge_excluded": {
+      "expected": {
+        "flags": 0,
+        "effect": 48879,
+        "pitch": 48879,
+        "pan": 48879,
+        "level": 48879
+      },
+      "actual": {
+        "distance": 70,
+        "speed": 163840,
+        "rate": 458752,
+        "lateral": 0,
+        "steering": 3,
+        "height": -4390912,
+        "object_slope": 0,
+        "lap": 1,
+        "contact_ticks": 0,
+        "flags": 0,
+        "previous": 0,
+        "object_height": 2147483647,
+        "bonus_timer": 7,
+        "last_bonus": -1,
+        "bonus": -1,
+        "reverse_ticks": 0,
+        "protected_ticks": 0,
+        "effect": 48879,
+        "pitch": 48879,
+        "pan": 48879,
+        "level": 48879,
+        "surface_state": 0,
+        "event": 0,
+        "gate": 0,
+        "gate_heights": [
+          0,
+          200
+        ],
+        "palette": [
+          0,
+          0,
+          0
+        ],
+        "offset": 64,
+        "bonus_index": -1,
+        "impact": [
+          -1,
+          85,
+          102
+        ],
+        "sound_pitch": 8738,
+        "sound_pan": 4369,
+        "moving": [
+          127,
+          127,
+          0,
+          77
+        ]
+      },
+      "passed": true
+    },
+    "later_box_is_checked": {
+      "expected": {
+        "flags": 2097152
+      },
+      "actual": {
+        "distance": 70,
+        "speed": 163840,
+        "rate": 458752,
+        "lateral": 0,
+        "steering": 3,
+        "height": 0,
+        "object_slope": 0,
+        "lap": 1,
+        "contact_ticks": 0,
+        "flags": 2097152,
+        "previous": 0,
+        "object_height": 2147483647,
+        "bonus_timer": 7,
+        "last_bonus": -1,
+        "bonus": -1,
+        "reverse_ticks": 0,
+        "protected_ticks": 0,
+        "effect": 44,
+        "pitch": 360,
+        "pan": 0,
+        "level": 32,
+        "surface_state": 0,
+        "event": 0,
+        "gate": 0,
+        "gate_heights": [
+          0,
+          200
+        ],
+        "palette": [
+          0,
+          0,
+          0
+        ],
+        "offset": 0,
+        "bonus_index": -1,
+        "impact": [
+          -1,
+          85,
+          102
+        ],
+        "sound_pitch": 360,
+        "sound_pan": 0,
+        "moving": [
+          127,
+          127,
+          0,
+          77
+        ]
+      },
+      "passed": true
+    },
+    "fixed_contact_wraps_to_next_row": {
+      "expected": {
+        "flags": 2097152,
+        "offset": 64
+      },
+      "actual": {
+        "distance": 251,
+        "speed": 163840,
+        "rate": 458752,
+        "lateral": 0,
+        "steering": 3,
+        "height": 0,
+        "object_slope": 0,
+        "lap": 1,
+        "contact_ticks": 0,
+        "flags": 2097152,
+        "previous": 0,
+        "object_height": 2147483647,
+        "bonus_timer": 7,
+        "last_bonus": -1,
+        "bonus": -1,
+        "reverse_ticks": 0,
+        "protected_ticks": 0,
+        "effect": 44,
+        "pitch": 360,
+        "pan": 0,
+        "level": 32,
+        "surface_state": 0,
+        "event": 0,
+        "gate": 0,
+        "gate_heights": [
+          0,
+          200
+        ],
+        "palette": [
+          0,
+          0,
+          0
+        ],
+        "offset": 64,
+        "bonus_index": -1,
+        "impact": [
+          -1,
+          85,
+          102
+        ],
+        "sound_pitch": 360,
+        "sound_pan": 0,
+        "moving": [
+          127,
+          127,
+          0,
+          77
+        ]
+      },
+      "passed": true
+    },
+    "recovering_skips_contact": {
+      "expected": {
+        "flags": 0,
+        "object_height": 2147483647,
+        "effect": 48879,
+        "pitch": 48879,
+        "pan": 48879,
+        "level": 48879
+      },
+      "actual": {
+        "distance": 70,
+        "speed": 163840,
+        "rate": 458752,
+        "lateral": 0,
+        "steering": 3,
+        "height": 0,
+        "object_slope": 0,
+        "lap": 1,
+        "contact_ticks": 0,
+        "flags": 0,
+        "previous": 8388608,
+        "object_height": 2147483647,
+        "bonus_timer": 7,
+        "last_bonus": -1,
+        "bonus": -1,
+        "reverse_ticks": 0,
+        "protected_ticks": 0,
+        "effect": 48879,
+        "pitch": 48879,
+        "pan": 48879,
+        "level": 48879,
+        "surface_state": 0,
+        "event": 0,
+        "gate": 0,
+        "gate_heights": [
+          0,
+          200
+        ],
+        "palette": [
+          0,
+          0,
+          0
+        ],
+        "offset": 0,
+        "bonus_index": -1,
+        "impact": [
+          -1,
+          85,
+          102
+        ],
+        "sound_pitch": 8738,
+        "sound_pan": 4369,
+        "moving": [
+          127,
+          127,
+          0,
+          77
+        ]
+      },
+      "passed": true
+    },
+    "implicit_collision_recovery_timer": {
+      "expected": {
+        "flags": 8388608
+      },
+      "actual": {
+        "distance": 70,
+        "speed": 163840,
+        "rate": 458752,
+        "lateral": 0,
+        "steering": 3,
+        "height": 0,
+        "object_slope": 0,
+        "lap": 1,
+        "contact_ticks": 16,
+        "flags": 8388608,
+        "previous": 0,
+        "object_height": 2147483647,
+        "bonus_timer": 7,
+        "last_bonus": -1,
+        "bonus": -1,
+        "reverse_ticks": 0,
+        "protected_ticks": 0,
+        "effect": 44,
+        "pitch": 360,
+        "pan": 0,
+        "level": 32,
+        "surface_state": 0,
+        "event": 0,
+        "gate": 0,
+        "gate_heights": [
+          0,
+          200
+        ],
+        "palette": [
+          0,
+          0,
+          0
+        ],
+        "offset": 0,
+        "bonus_index": -1,
+        "impact": [
+          -1,
+          85,
+          102
+        ],
+        "sound_pitch": 360,
+        "sound_pan": 0,
+        "moving": [
+          127,
+          127,
+          0,
+          77
+        ]
+      },
+      "passed": true
+    },
+    "surface_state_suppresses_ordinary_object": {
+      "expected": {
+        "flags": 0,
+        "effect": 48879,
+        "pitch": 48879,
+        "pan": 48879,
+        "level": 48879
+      },
+      "actual": {
+        "distance": 70,
+        "speed": 163840,
+        "rate": 458752,
+        "lateral": 0,
+        "steering": 3,
+        "height": 0,
+        "object_slope": 0,
+        "lap": 1,
+        "contact_ticks": 0,
+        "flags": 0,
+        "previous": 0,
+        "object_height": 2147483647,
+        "bonus_timer": 7,
+        "last_bonus": -1,
+        "bonus": -1,
+        "reverse_ticks": 0,
+        "protected_ticks": 0,
+        "effect": 48879,
+        "pitch": 48879,
+        "pan": 48879,
+        "level": 48879,
+        "surface_state": 1,
+        "event": 0,
+        "gate": 0,
+        "gate_heights": [
+          0,
+          200
+        ],
+        "palette": [
+          0,
+          0,
+          0
+        ],
+        "offset": 0,
+        "bonus_index": -1,
+        "impact": [
+          -1,
+          85,
+          102
+        ],
+        "sound_pitch": 360,
+        "sound_pan": 0,
+        "moving": [
+          127,
+          127,
+          0,
+          77
+        ]
+      },
+      "passed": true
+    },
+    "special_descriptor_uses_different_audio": {
+      "expected": {
+        "flags": 2097152,
+        "effect": 37,
+        "pitch": 360,
+        "pan": 0,
+        "level": 32
+      },
+      "actual": {
+        "distance": 70,
+        "speed": 163840,
+        "rate": 458752,
+        "lateral": 0,
+        "steering": 3,
+        "height": 0,
+        "object_slope": 0,
+        "lap": 1,
+        "contact_ticks": 0,
+        "flags": 2097152,
+        "previous": 0,
+        "object_height": 2147483647,
+        "bonus_timer": 7,
+        "last_bonus": -1,
+        "bonus": -1,
+        "reverse_ticks": 0,
+        "protected_ticks": 0,
+        "effect": 37,
+        "pitch": 360,
+        "pan": 0,
+        "level": 32,
+        "surface_state": 1,
+        "event": 0,
+        "gate": 0,
+        "gate_heights": [
+          0,
+          200
+        ],
+        "palette": [
+          0,
+          0,
+          0
+        ],
+        "offset": 0,
+        "bonus_index": -1,
+        "impact": [
+          -1,
+          85,
+          102
+        ],
+        "sound_pitch": 360,
+        "sound_pan": 0,
+        "moving": [
+          127,
+          127,
+          0,
+          77
+        ]
+      },
+      "passed": true
+    },
+    "frontal_type_zero_goes_to_recovery": {
+      "expected": {
+        "flags": 8388608,
+        "effect": 44,
+        "pitch": 360,
+        "pan": 0,
+        "level": 32
+      },
+      "actual": {
+        "distance": 70,
+        "speed": 163840,
+        "rate": 196608,
+        "lateral": 0,
+        "steering": 3,
+        "height": 0,
+        "object_slope": 0,
+        "lap": 1,
+        "contact_ticks": 0,
+        "flags": 8388608,
+        "previous": 0,
+        "object_height": 2147483647,
+        "bonus_timer": 7,
+        "last_bonus": -1,
+        "bonus": -1,
+        "reverse_ticks": 0,
+        "protected_ticks": 0,
+        "effect": 44,
+        "pitch": 360,
+        "pan": 0,
+        "level": 32,
+        "surface_state": 0,
+        "event": 0,
+        "gate": 0,
+        "gate_heights": [
+          0,
+          200
+        ],
+        "palette": [
+          0,
+          0,
+          0
+        ],
+        "offset": 0,
+        "bonus_index": -1,
+        "impact": [
+          -1,
+          85,
+          102
+        ],
+        "sound_pitch": 360,
+        "sound_pan": 0,
+        "moving": [
+          127,
+          127,
+          0,
+          77
+        ]
+      },
+      "passed": true
+    },
+    "side_type_zero_sets_soft_contact_pan": {
+      "expected": {
+        "flags": 4325376,
+        "effect": 44,
+        "pitch": 360,
+        "pan": 3104,
+        "level": 32
+      },
+      "actual": {
+        "distance": 70,
+        "speed": 163840,
+        "rate": 458752,
+        "lateral": 30,
+        "steering": 3,
+        "height": 0,
+        "object_slope": 0,
+        "lap": 1,
+        "contact_ticks": 0,
+        "flags": 4325376,
+        "previous": 0,
+        "object_height": 2147483647,
+        "bonus_timer": 7,
+        "last_bonus": -1,
+        "bonus": -1,
+        "reverse_ticks": 0,
+        "protected_ticks": 0,
+        "effect": 44,
+        "pitch": 360,
+        "pan": 3104,
+        "level": 32,
+        "surface_state": 0,
+        "event": 0,
+        "gate": 0,
+        "gate_heights": [
+          0,
+          200
+        ],
+        "palette": [
+          0,
+          0,
+          0
+        ],
+        "offset": 0,
+        "bonus_index": -1,
+        "impact": [
+          -1,
+          85,
+          102
+        ],
+        "sound_pitch": 360,
+        "sound_pan": 3104,
+        "moving": [
+          127,
+          127,
+          0,
+          77
+        ]
+      },
+      "passed": true
+    },
+    "player_impact_coordinates": {
+      "expected": {
+        "flags": 2097154,
+        "impact": [
+          0,
+          110,
+          187
+        ]
+      },
+      "actual": {
+        "distance": 70,
+        "speed": 163840,
+        "rate": 458752,
+        "lateral": 0,
+        "steering": 3,
+        "height": 0,
+        "object_slope": 0,
+        "lap": 1,
+        "contact_ticks": 0,
+        "flags": 2097154,
+        "previous": 0,
+        "object_height": 2147483647,
+        "bonus_timer": 7,
+        "last_bonus": -1,
+        "bonus": -1,
+        "reverse_ticks": 0,
+        "protected_ticks": 0,
+        "effect": 44,
+        "pitch": 360,
+        "pan": 0,
+        "level": 32,
+        "surface_state": 0,
+        "event": 0,
+        "gate": 0,
+        "gate_heights": [
+          0,
+          200
+        ],
+        "palette": [
+          0,
+          0,
+          0
+        ],
+        "offset": 0,
+        "bonus_index": -1,
+        "impact": [
+          0,
+          110,
+          187
+        ],
+        "sound_pitch": 360,
+        "sound_pan": 0,
+        "moving": [
+          127,
+          127,
+          0,
+          77
+        ]
+      },
+      "passed": true
+    },
+    "fixed_height_uses_interpolated_row": {
+      "expected": {
+        "flags": 2097152
+      },
+      "actual": {
+        "distance": 70,
+        "speed": 163840,
+        "rate": 458752,
+        "lateral": 0,
+        "steering": 3,
+        "height": 0,
+        "object_slope": 0,
+        "lap": 1,
+        "contact_ticks": 0,
+        "flags": 2097152,
+        "previous": 0,
+        "object_height": 2147483647,
+        "bonus_timer": 7,
+        "last_bonus": -1,
+        "bonus": -1,
+        "reverse_ticks": 0,
+        "protected_ticks": 0,
+        "effect": 44,
+        "pitch": 360,
+        "pan": 0,
+        "level": 32,
+        "surface_state": 0,
+        "event": 0,
+        "gate": 0,
+        "gate_heights": [
+          0,
+          200
+        ],
+        "palette": [
+          0,
+          0,
+          0
+        ],
+        "offset": 0,
+        "bonus_index": -1,
+        "impact": [
+          -1,
+          85,
+          102
+        ],
+        "sound_pitch": 360,
+        "sound_pan": 0,
+        "moving": [
+          127,
+          127,
+          0,
+          77
+        ]
+      },
+      "passed": true
+    },
+    "stationary_type_two_suppresses_audio": {
+      "expected": {
+        "flags": 0,
+        "effect": 48879,
+        "pitch": 48879,
+        "pan": 48879,
+        "level": 48879
+      },
+      "actual": {
+        "distance": 70,
+        "speed": 0,
+        "rate": 458752,
+        "lateral": 0,
+        "steering": 3,
+        "height": 0,
+        "object_slope": 0,
+        "lap": 1,
+        "contact_ticks": 0,
+        "flags": 0,
+        "previous": 0,
+        "object_height": 2147483647,
+        "bonus_timer": 7,
+        "last_bonus": -1,
+        "bonus": -1,
+        "reverse_ticks": 0,
+        "protected_ticks": 0,
+        "effect": 48879,
+        "pitch": 48879,
+        "pan": 48879,
+        "level": 48879,
+        "surface_state": 0,
+        "event": 0,
+        "gate": 0,
+        "gate_heights": [
+          0,
+          200
+        ],
+        "palette": [
+          0,
+          0,
+          0
+        ],
+        "offset": 0,
+        "bonus_index": -1,
+        "impact": [
+          -1,
+          85,
+          102
+        ],
+        "sound_pitch": 360,
+        "sound_pan": 0,
+        "moving": [
+          127,
+          127,
+          0,
+          77
+        ]
+      },
+      "passed": true
+    },
+    "fast_type_two_queues_bump": {
+      "expected": {
+        "flags": 524288,
+        "effect": 44,
+        "pitch": 360,
+        "pan": 0,
+        "level": 32
+      },
+      "actual": {
+        "distance": 70,
+        "speed": 163840,
+        "rate": 458752,
+        "lateral": 0,
+        "steering": 3,
+        "height": 0,
+        "object_slope": 0,
+        "lap": 1,
+        "contact_ticks": 0,
+        "flags": 524288,
+        "previous": 0,
+        "object_height": 2147483647,
+        "bonus_timer": 7,
+        "last_bonus": -1,
+        "bonus": -1,
+        "reverse_ticks": 0,
+        "protected_ticks": 0,
+        "effect": 44,
+        "pitch": 360,
+        "pan": 0,
+        "level": 32,
+        "surface_state": 0,
+        "event": 0,
+        "gate": 0,
+        "gate_heights": [
+          0,
+          200
+        ],
+        "palette": [
+          0,
+          0,
+          0
+        ],
+        "offset": 0,
+        "bonus_index": -1,
+        "impact": [
+          -1,
+          85,
+          102
+        ],
+        "sound_pitch": 360,
+        "sound_pan": 0,
+        "moving": [
+          127,
+          127,
+          0,
+          77
+        ]
+      },
+      "passed": true
+    },
+    "fast_type_nine_queues_its_flag": {
+      "expected": {
+        "flags": 32768,
+        "effect": 44,
+        "pitch": 360,
+        "pan": 0,
+        "level": 32
+      },
+      "actual": {
+        "distance": 70,
+        "speed": 163840,
+        "rate": 458752,
+        "lateral": 0,
+        "steering": 3,
+        "height": 0,
+        "object_slope": 0,
+        "lap": 1,
+        "contact_ticks": 0,
+        "flags": 32768,
+        "previous": 0,
+        "object_height": 2147483647,
+        "bonus_timer": 7,
+        "last_bonus": -1,
+        "bonus": -1,
+        "reverse_ticks": 0,
+        "protected_ticks": 0,
+        "effect": 44,
+        "pitch": 360,
+        "pan": 0,
+        "level": 32,
+        "surface_state": 0,
+        "event": 0,
+        "gate": 0,
+        "gate_heights": [
+          0,
+          200
+        ],
+        "palette": [
+          0,
+          0,
+          0
+        ],
+        "offset": 0,
+        "bonus_index": -1,
+        "impact": [
+          -1,
+          85,
+          102
+        ],
+        "sound_pitch": 360,
+        "sound_pan": 0,
+        "moving": [
+          127,
+          127,
+          0,
+          77
+        ]
+      },
+      "passed": true
+    },
+    "grounded_only_type_nine": {
+      "expected": {
+        "flags": 33554432,
+        "effect": 44,
+        "pitch": 360,
+        "pan": 0,
+        "level": 32
+      },
+      "actual": {
+        "distance": 70,
+        "speed": 163840,
+        "rate": 458752,
+        "lateral": 0,
+        "steering": 3,
+        "height": 0,
+        "object_slope": 0,
+        "lap": 1,
+        "contact_ticks": 0,
+        "flags": 33554432,
+        "previous": 0,
+        "object_height": 2147483647,
+        "bonus_timer": 7,
+        "last_bonus": -1,
+        "bonus": -1,
+        "reverse_ticks": 0,
+        "protected_ticks": 0,
+        "effect": 44,
+        "pitch": 360,
+        "pan": 0,
+        "level": 32,
+        "surface_state": 0,
+        "event": 0,
+        "gate": 0,
+        "gate_heights": [
+          0,
+          200
+        ],
+        "palette": [
+          0,
+          0,
+          0
+        ],
+        "offset": 0,
+        "bonus_index": -1,
+        "impact": [
+          -1,
+          85,
+          102
+        ],
+        "sound_pitch": 360,
+        "sound_pan": 0,
+        "moving": [
+          127,
+          127,
+          0,
+          77
+        ]
+      },
+      "passed": true
+    },
+    "gate_advances_matching_lap": {
+      "expected": {
+        "gate": 8,
+        "gate_heights": [
+          16384,
+          49352
+        ]
+      },
+      "actual": {
+        "distance": 70,
+        "speed": 163840,
+        "rate": 458752,
+        "lateral": 0,
+        "steering": 3,
+        "height": 0,
+        "object_slope": 0,
+        "lap": 1,
+        "contact_ticks": 0,
+        "flags": 2,
+        "previous": 0,
+        "object_height": 2147483647,
+        "bonus_timer": 7,
+        "last_bonus": -1,
+        "bonus": -1,
+        "reverse_ticks": 0,
+        "protected_ticks": 0,
+        "effect": 44,
+        "pitch": 360,
+        "pan": 0,
+        "level": 32,
+        "surface_state": 0,
+        "event": 0,
+        "gate": 8,
+        "gate_heights": [
+          16384,
+          49352
+        ],
+        "palette": [
+          0,
+          0,
+          0
+        ],
+        "offset": 0,
+        "bonus_index": -1,
+        "impact": [
+          -1,
+          85,
+          102
+        ],
+        "sound_pitch": 360,
+        "sound_pan": 0,
+        "moving": [
+          127,
+          127,
+          0,
+          77
+        ]
+      },
+      "passed": true
+    },
+    "gate_ignores_wrong_lap": {
+      "expected": {
+        "gate": 0,
+        "gate_heights": [
+          0,
+          200
+        ]
+      },
+      "actual": {
+        "distance": 70,
+        "speed": 163840,
+        "rate": 458752,
+        "lateral": 0,
+        "steering": 3,
+        "height": 0,
+        "object_slope": 0,
+        "lap": 2,
+        "contact_ticks": 0,
+        "flags": 2,
+        "previous": 0,
+        "object_height": 2147483647,
+        "bonus_timer": 7,
+        "last_bonus": -1,
+        "bonus": -1,
+        "reverse_ticks": 0,
+        "protected_ticks": 0,
+        "effect": 44,
+        "pitch": 360,
+        "pan": 0,
+        "level": 32,
+        "surface_state": 0,
+        "event": 0,
+        "gate": 0,
+        "gate_heights": [
+          0,
+          200
+        ],
+        "palette": [
+          0,
+          0,
+          0
+        ],
+        "offset": 0,
+        "bonus_index": -1,
+        "impact": [
+          -1,
+          85,
+          102
+        ],
+        "sound_pitch": 360,
+        "sound_pan": 0,
+        "moving": [
+          127,
+          127,
+          0,
+          77
+        ]
+      },
+      "passed": true
+    },
+    "primary_bonus_sets_selector_and_flashes": {
+      "expected": {
+        "bonus": 2,
+        "bonus_timer": 0,
+        "bonus_index": 1,
+        "palette": [
+          63,
+          0,
+          0
+        ],
+        "last_bonus": 40
+      },
+      "actual": {
+        "distance": 70,
+        "speed": 163840,
+        "rate": 458752,
+        "lateral": 0,
+        "steering": 3,
+        "height": 0,
+        "object_slope": 0,
+        "lap": 1,
+        "contact_ticks": 0,
+        "flags": 1,
+        "previous": 0,
+        "object_height": 2147483647,
+        "bonus_timer": 0,
+        "last_bonus": 40,
+        "bonus": 2,
+        "reverse_ticks": 0,
+        "protected_ticks": 0,
+        "effect": 44,
+        "pitch": 360,
+        "pan": 0,
+        "level": 32,
+        "surface_state": 0,
+        "event": 0,
+        "gate": 0,
+        "gate_heights": [
+          0,
+          200
+        ],
+        "palette": [
+          63,
+          0,
+          0
+        ],
+        "offset": 0,
+        "bonus_index": 1,
+        "impact": [
+          -1,
+          85,
+          102
+        ],
+        "sound_pitch": 360,
+        "sound_pan": 0,
+        "moving": [
+          127,
+          127,
+          0,
+          77
+        ]
+      },
+      "passed": true
+    },
+    "bonus_mode_skips_disallowed_choice": {
+      "expected": {
+        "bonus": 5,
+        "bonus_index": 2,
+        "palette": [
+          0,
+          0,
+          0
+        ]
+      },
+      "actual": {
+        "distance": 70,
+        "speed": 163840,
+        "rate": 458752,
+        "lateral": 0,
+        "steering": 3,
+        "height": 0,
+        "object_slope": 0,
+        "lap": 1,
+        "contact_ticks": 0,
+        "flags": 1,
+        "previous": 0,
+        "object_height": 2147483647,
+        "bonus_timer": 0,
+        "last_bonus": 40,
+        "bonus": 5,
+        "reverse_ticks": 0,
+        "protected_ticks": 0,
+        "effect": 44,
+        "pitch": 360,
+        "pan": 0,
+        "level": 32,
+        "surface_state": 0,
+        "event": 0,
+        "gate": 0,
+        "gate_heights": [
+          0,
+          200
+        ],
+        "palette": [
+          0,
+          0,
+          0
+        ],
+        "offset": 0,
+        "bonus_index": 2,
+        "impact": [
+          -1,
+          85,
+          102
+        ],
+        "sound_pitch": 360,
+        "sound_pan": 0,
+        "moving": [
+          127,
+          127,
+          0,
+          77
+        ]
+      },
+      "passed": true
+    },
+    "bonus_index_wraps": {
+      "expected": {
+        "bonus": 1,
+        "bonus_index": 0
+      },
+      "actual": {
+        "distance": 70,
+        "speed": 163840,
+        "rate": 458752,
+        "lateral": 0,
+        "steering": 3,
+        "height": 0,
+        "object_slope": 0,
+        "lap": 1,
+        "contact_ticks": 0,
+        "flags": 1,
+        "previous": 0,
+        "object_height": 2147483647,
+        "bonus_timer": 0,
+        "last_bonus": 40,
+        "bonus": 1,
+        "reverse_ticks": 0,
+        "protected_ticks": 0,
+        "effect": 44,
+        "pitch": 360,
+        "pan": 0,
+        "level": 32,
+        "surface_state": 0,
+        "event": 0,
+        "gate": 0,
+        "gate_heights": [
+          0,
+          200
+        ],
+        "palette": [
+          63,
+          0,
+          0
+        ],
+        "offset": 0,
+        "bonus_index": 0,
+        "impact": [
+          -1,
+          85,
+          102
+        ],
+        "sound_pitch": 360,
+        "sound_pan": 0,
+        "moving": [
+          127,
+          127,
+          0,
+          77
+        ]
+      },
+      "passed": true
+    },
+    "repeat_bonus_is_ignored": {
+      "expected": {
+        "bonus": -1,
+        "bonus_timer": 7,
+        "effect": 48879,
+        "pitch": 48879,
+        "pan": 48879,
+        "level": 48879
+      },
+      "actual": {
+        "distance": 70,
+        "speed": 163840,
+        "rate": 458752,
+        "lateral": 0,
+        "steering": 3,
+        "height": 0,
+        "object_slope": 0,
+        "lap": 1,
+        "contact_ticks": 0,
+        "flags": 1,
+        "previous": 0,
+        "object_height": 2147483647,
+        "bonus_timer": 7,
+        "last_bonus": 40,
+        "bonus": -1,
+        "reverse_ticks": 0,
+        "protected_ticks": 0,
+        "effect": 48879,
+        "pitch": 48879,
+        "pan": 48879,
+        "level": 48879,
+        "surface_state": 0,
+        "event": 0,
+        "gate": 0,
+        "gate_heights": [
+          0,
+          200
+        ],
+        "palette": [
+          0,
+          0,
+          0
+        ],
+        "offset": 0,
+        "bonus_index": -1,
+        "impact": [
+          -1,
+          85,
+          102
+        ],
+        "sound_pitch": 360,
+        "sound_pan": 0,
+        "moving": [
+          127,
+          127,
+          0,
+          77
+        ]
+      },
+      "passed": true
+    },
+    "secondary_car_cannot_take_bonus": {
+      "expected": {
+        "bonus": -1,
+        "effect": 48879,
+        "pitch": 48879,
+        "pan": 48879,
+        "level": 48879
+      },
+      "actual": {
+        "distance": 70,
+        "speed": 163840,
+        "rate": 458752,
+        "lateral": 0,
+        "steering": 3,
+        "height": 0,
+        "object_slope": 0,
+        "lap": 1,
+        "contact_ticks": 0,
+        "flags": 2,
+        "previous": 0,
+        "object_height": 2147483647,
+        "bonus_timer": 7,
+        "last_bonus": -1,
+        "bonus": -1,
+        "reverse_ticks": 0,
+        "protected_ticks": 0,
+        "effect": 48879,
+        "pitch": 48879,
+        "pan": 48879,
+        "level": 48879,
+        "surface_state": 0,
+        "event": 0,
+        "gate": 0,
+        "gate_heights": [
+          0,
+          200
+        ],
+        "palette": [
+          0,
+          0,
+          0
+        ],
+        "offset": 0,
+        "bonus_index": -1,
+        "impact": [
+          -1,
+          85,
+          102
+        ],
+        "sound_pitch": 360,
+        "sound_pan": 0,
+        "moving": [
+          127,
+          127,
+          0,
+          77
+        ]
+      },
+      "passed": true
+    },
+    "pending_bonus_is_not_replaced": {
+      "expected": {
+        "bonus": 6,
+        "bonus_timer": 7,
+        "effect": 48879,
+        "pitch": 48879,
+        "pan": 48879,
+        "level": 48879
+      },
+      "actual": {
+        "distance": 70,
+        "speed": 163840,
+        "rate": 458752,
+        "lateral": 0,
+        "steering": 3,
+        "height": 0,
+        "object_slope": 0,
+        "lap": 1,
+        "contact_ticks": 0,
+        "flags": 1,
+        "previous": 0,
+        "object_height": 2147483647,
+        "bonus_timer": 7,
+        "last_bonus": -1,
+        "bonus": 6,
+        "reverse_ticks": 0,
+        "protected_ticks": 0,
+        "effect": 48879,
+        "pitch": 48879,
+        "pan": 48879,
+        "level": 48879,
+        "surface_state": 0,
+        "event": 0,
+        "gate": 0,
+        "gate_heights": [
+          0,
+          200
+        ],
+        "palette": [
+          0,
+          0,
+          0
+        ],
+        "offset": 0,
+        "bonus_index": -1,
+        "impact": [
+          -1,
+          85,
+          102
+        ],
+        "sound_pitch": 360,
+        "sound_pan": 0,
+        "moving": [
+          127,
+          127,
+          0,
+          77
+        ]
+      },
+      "passed": true
+    },
+    "object_pair_interpolates_surface": {
+      "expected": {
+        "object_slope": 32768,
+        "object_height": -458752
+      },
+      "actual": {
+        "distance": 70,
+        "speed": 163840,
+        "rate": 458752,
+        "lateral": 0,
+        "steering": 3,
+        "height": 0,
+        "object_slope": 32768,
+        "lap": 1,
+        "contact_ticks": 0,
+        "flags": 0,
+        "previous": 0,
+        "object_height": -458752,
+        "bonus_timer": 7,
+        "last_bonus": -1,
+        "bonus": -1,
+        "reverse_ticks": 0,
+        "protected_ticks": 0,
+        "effect": 48879,
+        "pitch": 48879,
+        "pan": 48879,
+        "level": 48879,
+        "surface_state": 0,
+        "event": 0,
+        "gate": 0,
+        "gate_heights": [
+          0,
+          200
+        ],
+        "palette": [
+          0,
+          0,
+          0
+        ],
+        "offset": 64,
+        "bonus_index": -1,
+        "impact": [
+          -1,
+          85,
+          102
+        ],
+        "sound_pitch": 8738,
+        "sound_pan": 4369,
+        "moving": [
+          127,
+          127,
+          0,
+          77
+        ]
+      },
+      "passed": true
+    },
+    "object_pair_rejects_gap_32": {
+      "expected": {
+        "object_slope": 0,
+        "object_height": 2147483647
+      },
+      "actual": {
+        "distance": 70,
+        "speed": 163840,
+        "rate": 458752,
+        "lateral": 0,
+        "steering": 3,
+        "height": 0,
+        "object_slope": 0,
+        "lap": 1,
+        "contact_ticks": 0,
+        "flags": 0,
+        "previous": 0,
+        "object_height": 2147483647,
+        "bonus_timer": 7,
+        "last_bonus": -1,
+        "bonus": -1,
+        "reverse_ticks": 0,
+        "protected_ticks": 0,
+        "effect": 48879,
+        "pitch": 48879,
+        "pan": 48879,
+        "level": 48879,
+        "surface_state": 0,
+        "event": 0,
+        "gate": 0,
+        "gate_heights": [
+          0,
+          200
+        ],
+        "palette": [
+          0,
+          0,
+          0
+        ],
+        "offset": 64,
+        "bonus_index": -1,
+        "impact": [
+          -1,
+          85,
+          102
+        ],
+        "sound_pitch": 8738,
+        "sound_pan": 4369,
+        "moving": [
+          127,
+          127,
+          0,
+          77
+        ]
+      },
+      "passed": true
+    },
+    "object_pair_checks_lateral_bounds": {
+      "expected": {
+        "object_slope": 0,
+        "object_height": 2147483647
+      },
+      "actual": {
+        "distance": 70,
+        "speed": 163840,
+        "rate": 458752,
+        "lateral": 62,
+        "steering": 3,
+        "height": 0,
+        "object_slope": 0,
+        "lap": 1,
+        "contact_ticks": 0,
+        "flags": 0,
+        "previous": 0,
+        "object_height": 2147483647,
+        "bonus_timer": 7,
+        "last_bonus": -1,
+        "bonus": -1,
+        "reverse_ticks": 0,
+        "protected_ticks": 0,
+        "effect": 48879,
+        "pitch": 48879,
+        "pan": 48879,
+        "level": 48879,
+        "surface_state": 0,
+        "event": 0,
+        "gate": 0,
+        "gate_heights": [
+          0,
+          200
+        ],
+        "palette": [
+          0,
+          0,
+          0
+        ],
+        "offset": 64,
+        "bonus_index": -1,
+        "impact": [
+          -1,
+          85,
+          102
+        ],
+        "sound_pitch": 8738,
+        "sound_pan": 4369,
+        "moving": [
+          127,
+          127,
+          0,
+          77
+        ]
+      },
+      "passed": true
+    },
+    "object_pair_across_track_wrap": {
+      "expected": {
+        "object_slope": 32768,
+        "object_height": -524288
+      },
+      "actual": {
+        "distance": 252,
+        "speed": 163840,
+        "rate": 458752,
+        "lateral": 0,
+        "steering": 3,
+        "height": 0,
+        "object_slope": 32768,
+        "lap": 1,
+        "contact_ticks": 0,
+        "flags": 0,
+        "previous": 0,
+        "object_height": -524288,
+        "bonus_timer": 7,
+        "last_bonus": -1,
+        "bonus": -1,
+        "reverse_ticks": 0,
+        "protected_ticks": 0,
+        "effect": 48879,
+        "pitch": 48879,
+        "pan": 48879,
+        "level": 48879,
+        "surface_state": 0,
+        "event": 0,
+        "gate": 0,
+        "gate_heights": [
+          10,
+          0
+        ],
+        "palette": [
+          0,
+          0,
+          0
+        ],
+        "offset": 64,
+        "bonus_index": -1,
+        "impact": [
+          -1,
+          85,
+          102
+        ],
+        "sound_pitch": 8738,
+        "sound_pan": 4369,
+        "moving": [
+          127,
+          127,
+          0,
+          77
+        ]
+      },
+      "passed": true
+    },
+    "moving_four_writes_impulse": {
+      "expected": {
+        "flags": 262146,
+        "event": 427244,
+        "moving": [
+          0,
+          127,
+          1920,
+          11468800
+        ]
+      },
+      "actual": {
+        "distance": 70,
+        "speed": 163840,
+        "rate": 458752,
+        "lateral": 0,
+        "steering": 3,
+        "height": 0,
+        "object_slope": 0,
+        "lap": 1,
+        "contact_ticks": 0,
+        "flags": 262146,
+        "previous": 0,
+        "object_height": 2147483647,
+        "bonus_timer": 7,
+        "last_bonus": -1,
+        "bonus": -1,
+        "reverse_ticks": 0,
+        "protected_ticks": 0,
+        "effect": 44,
+        "pitch": 360,
+        "pan": 0,
+        "level": 32,
+        "surface_state": 0,
+        "event": 427244,
+        "gate": 0,
+        "gate_heights": [
+          0,
+          200
+        ],
+        "palette": [
+          0,
+          0,
+          0
+        ],
+        "offset": 64,
+        "bonus_index": -1,
+        "impact": [
+          0,
+          110,
+          187
+        ],
+        "sound_pitch": 360,
+        "sound_pan": 0,
+        "moving": [
+          0,
+          127,
+          1920,
+          11468800
+        ]
+      },
+      "passed": true
+    },
+    "moving_four_primary_multiplier": {
+      "expected": {
+        "flags": 262145,
+        "moving": [
+          0,
+          127,
+          120,
+          11468800
+        ]
+      },
+      "actual": {
+        "distance": 70,
+        "speed": 163840,
+        "rate": 458752,
+        "lateral": 0,
+        "steering": 3,
+        "height": 0,
+        "object_slope": 0,
+        "lap": 1,
+        "contact_ticks": 0,
+        "flags": 262145,
+        "previous": 0,
+        "object_height": 2147483647,
+        "bonus_timer": 7,
+        "last_bonus": -1,
+        "bonus": -1,
+        "reverse_ticks": 0,
+        "protected_ticks": 0,
+        "effect": 44,
+        "pitch": 360,
+        "pan": 0,
+        "level": 32,
+        "surface_state": 0,
+        "event": 0,
+        "gate": 0,
+        "gate_heights": [
+          0,
+          200
+        ],
+        "palette": [
+          0,
+          0,
+          0
+        ],
+        "offset": 64,
+        "bonus_index": -1,
+        "impact": [
+          -1,
+          85,
+          102
+        ],
+        "sound_pitch": 360,
+        "sound_pan": 0,
+        "moving": [
+          0,
+          127,
+          120,
+          11468800
+        ]
+      },
+      "passed": true
+    },
+    "moving_five_changes_state_and_parameter": {
+      "expected": {
+        "flags": 262146,
+        "moving": [
+          1,
+          6,
+          163840,
+          77
+        ],
+        "event": 427238
+      },
+      "actual": {
+        "distance": 70,
+        "speed": 163840,
+        "rate": 458752,
+        "lateral": 0,
+        "steering": 3,
+        "height": 0,
+        "object_slope": 0,
+        "lap": 1,
+        "contact_ticks": 0,
+        "flags": 262146,
+        "previous": 0,
+        "object_height": 2147483647,
+        "bonus_timer": 7,
+        "last_bonus": -1,
+        "bonus": -1,
+        "reverse_ticks": 0,
+        "protected_ticks": 0,
+        "effect": 44,
+        "pitch": 360,
+        "pan": 0,
+        "level": 32,
+        "surface_state": 0,
+        "event": 427238,
+        "gate": 0,
+        "gate_heights": [
+          0,
+          200
+        ],
+        "palette": [
+          0,
+          0,
+          0
+        ],
+        "offset": 64,
+        "bonus_index": -1,
+        "impact": [
+          0,
+          110,
+          187
+        ],
+        "sound_pitch": 360,
+        "sound_pan": 0,
+        "moving": [
+          1,
+          6,
+          163840,
+          77
+        ]
+      },
+      "passed": true
+    },
+    "moving_seven_zero_queues_recovery": {
+      "expected": {
+        "flags": 8388608,
+        "moving": [
+          1,
+          0,
+          81920,
+          77
+        ]
+      },
+      "actual": {
+        "distance": 70,
+        "speed": 163840,
+        "rate": 458752,
+        "lateral": 0,
+        "steering": 3,
+        "height": 0,
+        "object_slope": 0,
+        "lap": 1,
+        "contact_ticks": 0,
+        "flags": 8388608,
+        "previous": 0,
+        "object_height": 2147483647,
+        "bonus_timer": 7,
+        "last_bonus": -1,
+        "bonus": -1,
+        "reverse_ticks": 0,
+        "protected_ticks": 0,
+        "effect": 44,
+        "pitch": 360,
+        "pan": 0,
+        "level": 32,
+        "surface_state": 0,
+        "event": 0,
+        "gate": 0,
+        "gate_heights": [
+          0,
+          200
+        ],
+        "palette": [
+          0,
+          0,
+          0
+        ],
+        "offset": 64,
+        "bonus_index": -1,
+        "impact": [
+          -1,
+          85,
+          102
+        ],
+        "sound_pitch": 360,
+        "sound_pan": 0,
+        "moving": [
+          1,
+          0,
+          81920,
+          77
+        ]
+      },
+      "passed": true
+    },
+    "moving_seven_one_checks_progress": {
+      "expected": {
+        "flags": 8388608
+      },
+      "actual": {
+        "distance": 70,
+        "speed": 163840,
+        "rate": 458752,
+        "lateral": 0,
+        "steering": 3,
+        "height": 0,
+        "object_slope": 0,
+        "lap": 1,
+        "contact_ticks": 0,
+        "flags": 8388608,
+        "previous": 0,
+        "object_height": 2147483647,
+        "bonus_timer": 7,
+        "last_bonus": -1,
+        "bonus": -1,
+        "reverse_ticks": 0,
+        "protected_ticks": 0,
+        "effect": 44,
+        "pitch": 360,
+        "pan": 0,
+        "level": 32,
+        "surface_state": 0,
+        "event": 0,
+        "gate": 0,
+        "gate_heights": [
+          0,
+          200
+        ],
+        "palette": [
+          0,
+          0,
+          0
+        ],
+        "offset": 64,
+        "bonus_index": -1,
+        "impact": [
+          -1,
+          85,
+          102
+        ],
+        "sound_pitch": 360,
+        "sound_pan": 0,
+        "moving": [
+          127,
+          127,
+          12,
+          77
+        ]
+      },
+      "passed": true
+    },
+    "moving_seven_one_threshold_can_trigger_three": {
+      "expected": {
+        "flags": 0,
+        "reverse_ticks": 315
+      },
+      "actual": {
+        "distance": 70,
+        "speed": 163840,
+        "rate": 458752,
+        "lateral": 0,
+        "steering": 3,
+        "height": 0,
+        "object_slope": 0,
+        "lap": 1,
+        "contact_ticks": 0,
+        "flags": 0,
+        "previous": 0,
+        "object_height": 2147483647,
+        "bonus_timer": 7,
+        "last_bonus": -1,
+        "bonus": -1,
+        "reverse_ticks": 315,
+        "protected_ticks": 0,
+        "effect": 44,
+        "pitch": 360,
+        "pan": 0,
+        "level": 32,
+        "surface_state": 0,
+        "event": 0,
+        "gate": 0,
+        "gate_heights": [
+          0,
+          200
+        ],
+        "palette": [
+          0,
+          0,
+          0
+        ],
+        "offset": 64,
+        "bonus_index": -1,
+        "impact": [
+          -1,
+          85,
+          102
+        ],
+        "sound_pitch": 360,
+        "sound_pan": 0,
+        "moving": [
+          127,
+          1,
+          6,
+          77
+        ]
+      },
+      "passed": true
+    },
+    "moving_seven_three_reverses_controls": {
+      "expected": {
+        "flags": 0,
+        "reverse_ticks": 315
+      },
+      "actual": {
+        "distance": 70,
+        "speed": 163840,
+        "rate": 458752,
+        "lateral": 0,
+        "steering": 3,
+        "height": 0,
+        "object_slope": 0,
+        "lap": 1,
+        "contact_ticks": 0,
+        "flags": 0,
+        "previous": 0,
+        "object_height": 2147483647,
+        "bonus_timer": 7,
+        "last_bonus": -1,
+        "bonus": -1,
+        "reverse_ticks": 315,
+        "protected_ticks": 0,
+        "effect": 44,
+        "pitch": 360,
+        "pan": 0,
+        "level": 32,
+        "surface_state": 0,
+        "event": 0,
+        "gate": 0,
+        "gate_heights": [
+          0,
+          200
+        ],
+        "palette": [
+          0,
+          0,
+          0
+        ],
+        "offset": 64,
+        "bonus_index": -1,
+        "impact": [
+          -1,
+          85,
+          102
+        ],
+        "sound_pitch": 360,
+        "sound_pan": 0,
+        "moving": [
+          127,
+          1,
+          0,
+          77
+        ]
+      },
+      "passed": true
+    },
+    "moving_seven_three_protection_changes_pitch": {
+      "expected": {
+        "flags": 0,
+        "pitch": 170,
+        "reverse_ticks": 0
+      },
+      "actual": {
+        "distance": 70,
+        "speed": 163840,
+        "rate": 458752,
+        "lateral": 0,
+        "steering": 3,
+        "height": 0,
+        "object_slope": 0,
+        "lap": 1,
+        "contact_ticks": 0,
+        "flags": 0,
+        "previous": 0,
+        "object_height": 2147483647,
+        "bonus_timer": 7,
+        "last_bonus": -1,
+        "bonus": -1,
+        "reverse_ticks": 0,
+        "protected_ticks": 1,
+        "effect": 44,
+        "pitch": 170,
+        "pan": 0,
+        "level": 32,
+        "surface_state": 0,
+        "event": 0,
+        "gate": 0,
+        "gate_heights": [
+          0,
+          200
+        ],
+        "palette": [
+          0,
+          0,
+          0
+        ],
+        "offset": 64,
+        "bonus_index": -1,
+        "impact": [
+          -1,
+          85,
+          102
+        ],
+        "sound_pitch": 170,
+        "sound_pan": 0,
+        "moving": [
+          127,
+          1,
+          0,
+          77
+        ]
+      },
+      "passed": true
+    },
+    "moving_contact_checks_wrap_pass": {
+      "expected": {
+        "flags": 262144
+      },
+      "actual": {
+        "distance": 252,
+        "speed": 163840,
+        "rate": 458752,
+        "lateral": 0,
+        "steering": 3,
+        "height": 0,
+        "object_slope": 0,
+        "lap": 1,
+        "contact_ticks": 0,
+        "flags": 262144,
+        "previous": 0,
+        "object_height": 2147483647,
+        "bonus_timer": 7,
+        "last_bonus": -1,
+        "bonus": -1,
+        "reverse_ticks": 0,
+        "protected_ticks": 0,
+        "effect": 44,
+        "pitch": 360,
+        "pan": 0,
+        "level": 32,
+        "surface_state": 0,
+        "event": 0,
+        "gate": 0,
+        "gate_heights": [
+          0,
+          200
+        ],
+        "palette": [
+          0,
+          0,
+          0
+        ],
+        "offset": 64,
+        "bonus_index": -1,
+        "impact": [
+          -1,
+          85,
+          102
+        ],
+        "sound_pitch": 360,
+        "sound_pan": 0,
+        "moving": [
+          127,
+          127,
+          0,
+          77
+        ]
+      },
+      "passed": true
+    },
+    "moving_height_outside_box": {
+      "expected": {
+        "flags": 0,
+        "effect": 48879,
+        "pitch": 48879,
+        "pan": 48879,
+        "level": 48879
+      },
+      "actual": {
+        "distance": 70,
+        "speed": 163840,
+        "rate": 458752,
+        "lateral": 0,
+        "steering": 3,
+        "height": 0,
+        "object_slope": 0,
+        "lap": 1,
+        "contact_ticks": 0,
+        "flags": 0,
+        "previous": 0,
+        "object_height": 2147483647,
+        "bonus_timer": 7,
+        "last_bonus": -1,
+        "bonus": -1,
+        "reverse_ticks": 0,
+        "protected_ticks": 0,
+        "effect": 48879,
+        "pitch": 48879,
+        "pan": 48879,
+        "level": 48879,
+        "surface_state": 0,
+        "event": 0,
+        "gate": 0,
+        "gate_heights": [
+          0,
+          200
+        ],
+        "palette": [
+          0,
+          0,
+          0
+        ],
+        "offset": 64,
+        "bonus_index": -1,
+        "impact": [
+          -1,
+          85,
+          102
+        ],
+        "sound_pitch": 8738,
+        "sound_pan": 4369,
+        "moving": [
+          127,
+          127,
+          0,
+          77
+        ]
+      },
+      "passed": true
+    },
+    "moving_height_uses_interpolated_row": {
+      "expected": {
+        "flags": 262144,
+        "effect": 44,
+        "pitch": 360,
+        "pan": 0,
+        "level": 32
+      },
+      "actual": {
+        "distance": 70,
+        "speed": 163840,
+        "rate": 458752,
+        "lateral": 0,
+        "steering": 3,
+        "height": 0,
+        "object_slope": 0,
+        "lap": 1,
+        "contact_ticks": 0,
+        "flags": 262144,
+        "previous": 0,
+        "object_height": 2147483647,
+        "bonus_timer": 7,
+        "last_bonus": -1,
+        "bonus": -1,
+        "reverse_ticks": 0,
+        "protected_ticks": 0,
+        "effect": 44,
+        "pitch": 360,
+        "pan": 0,
+        "level": 32,
+        "surface_state": 0,
+        "event": 0,
+        "gate": 0,
+        "gate_heights": [
+          0,
+          200
+        ],
+        "palette": [
+          0,
+          0,
+          0
+        ],
+        "offset": 64,
+        "bonus_index": -1,
+        "impact": [
+          -1,
+          85,
+          102
+        ],
+        "sound_pitch": 360,
+        "sound_pan": 0,
+        "moving": [
+          1,
+          0,
+          163840,
+          77
+        ]
+      },
+      "passed": true
+    },
+    "moving_four_protected_car_keeps_flags": {
+      "expected": {
+        "flags": 0,
+        "moving": [
+          0,
+          127,
+          1920,
+          11468800
+        ]
+      },
+      "actual": {
+        "distance": 70,
+        "speed": 163840,
+        "rate": 458752,
+        "lateral": 0,
+        "steering": 3,
+        "height": 0,
+        "object_slope": 0,
+        "lap": 1,
+        "contact_ticks": 0,
+        "flags": 0,
+        "previous": 0,
+        "object_height": 2147483647,
+        "bonus_timer": 7,
+        "last_bonus": -1,
+        "bonus": -1,
+        "reverse_ticks": 0,
+        "protected_ticks": 1,
+        "effect": 44,
+        "pitch": 360,
+        "pan": 0,
+        "level": 32,
+        "surface_state": 0,
+        "event": 0,
+        "gate": 0,
+        "gate_heights": [
+          0,
+          200
+        ],
+        "palette": [
+          0,
+          0,
+          0
+        ],
+        "offset": 64,
+        "bonus_index": -1,
+        "impact": [
+          -1,
+          85,
+          102
+        ],
+        "sound_pitch": 360,
+        "sound_pan": 0,
+        "moving": [
+          0,
+          127,
+          1920,
+          11468800
+        ]
+      },
+      "passed": true
+    },
+    "stationary_moving_three_skips_audio": {
+      "expected": {
+        "flags": 0,
+        "effect": 48879,
+        "pitch": 48879,
+        "pan": 48879,
+        "level": 48879
+      },
+      "actual": {
+        "distance": 70,
+        "speed": 0,
+        "rate": 458752,
+        "lateral": 0,
+        "steering": 3,
+        "height": 0,
+        "object_slope": 0,
+        "lap": 1,
+        "contact_ticks": 0,
+        "flags": 0,
+        "previous": 0,
+        "object_height": 2147483647,
+        "bonus_timer": 7,
+        "last_bonus": -1,
+        "bonus": -1,
+        "reverse_ticks": 0,
+        "protected_ticks": 0,
+        "effect": 48879,
+        "pitch": 48879,
+        "pan": 48879,
+        "level": 48879,
+        "surface_state": 0,
+        "event": 0,
+        "gate": 0,
+        "gate_heights": [
+          0,
+          200
+        ],
+        "palette": [
+          0,
+          0,
+          0
+        ],
+        "offset": 64,
+        "bonus_index": -1,
+        "impact": [
+          -1,
+          85,
+          102
+        ],
+        "sound_pitch": 8738,
+        "sound_pan": 4369,
+        "moving": [
+          127,
+          127,
+          0,
+          77
+        ]
+      },
+      "passed": true
+    }
+  },
+  "passed": true
+}

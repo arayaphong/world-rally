@@ -1,0 +1,44 @@
+{
+  "reference_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+  "base_sha256": "4e10c621a8b6281f1846da4f44d3779edc4ff49522b3aad264090345a11fbd83",
+  "road_sha256": "7e0dff3a2ff3ad56ed5c26dfb16e5d17a8d782520e37e6da95f7e9e6a110e4c0",
+  "integrated": true,
+  "observer": false,
+  "payload": {
+    "object_offset": "0x19b2b9",
+    "file_offset": "0x1a94b9",
+    "length": 2880,
+    "sha256": "0070c72fbec7af6fff78105ddbf49f5d04f95c54a7bcee9d7d2f0ffda2e8daa1",
+    "header_edits": [
+      {
+        "field": "last_page_bytes",
+        "file_offset": "0x2d24",
+        "before": "b9020000",
+        "after": "f90d0000"
+      },
+      {
+        "field": "object_1_bytes",
+        "file_offset": "0x2dbc",
+        "before": "b9b21900",
+        "after": "f9bd1900"
+      }
+    ],
+    "added_pages": 0
+  },
+  "symbols": {
+    "road_le_object_contact_sound": "0x23a94",
+    "road_object_contact_abi": "0x19b2bc",
+    "road_object_contact_detect": "0x19b3ac",
+    "road_object_contact_flash": "0x19b2f1",
+    "road_object_contact_sound": "0x19b2df"
+  },
+  "edits": [
+    {
+      "object_offset": "0x4c273",
+      "file_offset": "0x5a473",
+      "before": "b908000000",
+      "after": "e944f01400",
+      "output_file_offset": "0x5a473"
+    }
+  ]
+}

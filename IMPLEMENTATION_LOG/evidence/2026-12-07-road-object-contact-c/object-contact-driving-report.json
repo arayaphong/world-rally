@@ -1,0 +1,385 @@
+{
+  "dosbox": "dosbox-staging, version 0.83.1 (8888e)",
+  "cases": {
+    "road-c": {
+      "build": {
+        "reference_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+        "base_sha256": "4e10c621a8b6281f1846da4f44d3779edc4ff49522b3aad264090345a11fbd83",
+        "road_sha256": "7e0dff3a2ff3ad56ed5c26dfb16e5d17a8d782520e37e6da95f7e9e6a110e4c0",
+        "integrated": true,
+        "observer": false,
+        "payload": {
+          "object_offset": "0x19b2b9",
+          "file_offset": "0x1a94b9",
+          "length": 2880,
+          "sha256": "0070c72fbec7af6fff78105ddbf49f5d04f95c54a7bcee9d7d2f0ffda2e8daa1",
+          "header_edits": [
+            {
+              "field": "last_page_bytes",
+              "file_offset": "0x2d24",
+              "before": "b9020000",
+              "after": "f90d0000"
+            },
+            {
+              "field": "object_1_bytes",
+              "file_offset": "0x2dbc",
+              "before": "b9b21900",
+              "after": "f9bd1900"
+            }
+          ],
+          "added_pages": 0
+        },
+        "symbols": {
+          "road_le_object_contact_sound": "0x23a94",
+          "road_object_contact_abi": "0x19b2bc",
+          "road_object_contact_detect": "0x19b3ac",
+          "road_object_contact_flash": "0x19b2f1",
+          "road_object_contact_sound": "0x19b2df"
+        },
+        "edits": [
+          {
+            "object_offset": "0x4c273",
+            "file_offset": "0x5a473",
+            "before": "b908000000",
+            "after": "e944f01400",
+            "output_file_offset": "0x5a473"
+          }
+        ]
+      },
+      "capture": {
+        "directory": "dosbox",
+        "dosbox_avi": [
+          "capture/video0001.avi"
+        ],
+        "files_read_at_seconds_after_launch": {
+          "WorldRal/ROAD.EXE": 0.2748383099678904,
+          "wrf/MAP/LEVEL00.MAP": 0.4167091849958524,
+          "wrf/SPL/ENGLAND.MOD": 1.8368804599740542,
+          "wrf/MUSIC/TRACK05.WAV": 1.937645646976307
+        },
+        "keys": [
+          {
+            "key": "KP_Up",
+            "down": true,
+            "seconds_after_launch": 9.938067729002796
+          },
+          {
+            "key": "KP_Left",
+            "down": true,
+            "seconds_after_launch": 12.338040295988321
+          },
+          {
+            "key": "KP_Left",
+            "down": false,
+            "seconds_after_launch": 12.657913349976297
+          },
+          {
+            "key": "KP_Right",
+            "down": true,
+            "seconds_after_launch": 13.63791783497436
+          },
+          {
+            "key": "KP_Right",
+            "down": false,
+            "seconds_after_launch": 14.178026309993584
+          },
+          {
+            "key": "KP_Up",
+            "down": false,
+            "seconds_after_launch": 16.73789723200025
+          },
+          {
+            "key": "KP_Down",
+            "down": true,
+            "seconds_after_launch": 16.73797649500193
+          },
+          {
+            "key": "KP_Down",
+            "down": false,
+            "seconds_after_launch": 18.637962403008714
+          }
+        ],
+        "entry_sha256": "7e0dff3a2ff3ad56ed5c26dfb16e5d17a8d782520e37e6da95f7e9e6a110e4c0",
+        "engine_sha256": "7e0dff3a2ff3ad56ed5c26dfb16e5d17a8d782520e37e6da95f7e9e6a110e4c0",
+        "music_sha256": "85fc7900f43a440e935a6850519eb7dfb1b6e56d1eb78e8b8afd2ac8957cf5a9",
+        "effects_sha256": "3bddb20155749f2ae6be0a9a8ac5e700bd4bf4e43b06a0aa2a2e16a47164ca3d"
+      },
+      "hud": {
+        "lap_one_video_seconds": 14.1254416840129,
+        "frame_rate": 70.086304,
+        "checkpoints": {
+          "idle": {
+            "median_kmh": 0,
+            "sample_kmh": 0,
+            "frame": 644,
+            "video_seconds": 9.188671156064958
+          },
+          "accelerate": {
+            "median_kmh": 132,
+            "sample_kmh": 132,
+            "frame": 1135,
+            "video_seconds": 16.19431950641883
+          },
+          "brake": {
+            "median_kmh": 0.0,
+            "sample_kmh": 0,
+            "frame": 1278,
+            "video_seconds": 18.23466108299847
+          },
+          "left": {
+            "frame": 884,
+            "video_seconds": 12.6130206552196
+          },
+          "right": {
+            "frame": 985,
+            "video_seconds": 14.054101069447178
+          }
+        }
+      }
+    },
+    "road-c-observed": {
+      "build": {
+        "reference_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+        "base_sha256": "8a569afb1c14faae3416f2a8913fae0ccff60ac911a0da8933747f96e200ac2c",
+        "road_sha256": "dd948a9bda4f57cba864cce7e644fc9398da2080c6cb8a704df4b0c166f9c781",
+        "integrated": true,
+        "observer": true,
+        "payload": {
+          "object_offset": "0x19b3c7",
+          "file_offset": "0x1a95c7",
+          "length": 2878,
+          "sha256": "82c92bffd301ff05152e94f2a4a4ffafb7b7eef8c92de5e1cb41ec156281a4f6",
+          "header_edits": [
+            {
+              "field": "last_page_bytes",
+              "file_offset": "0x2d24",
+              "before": "c7030000",
+              "after": "050f0000"
+            },
+            {
+              "field": "object_1_bytes",
+              "file_offset": "0x2dbc",
+              "before": "c7b31900",
+              "after": "05bf1900"
+            }
+          ],
+          "added_pages": 0
+        },
+        "symbols": {
+          "road_le_object_contact_sound": "0x23a94",
+          "road_object_contact_abi": "0x19b3c8",
+          "road_object_contact_detect": "0x19b4b8",
+          "road_object_contact_flash": "0x19b3fd",
+          "road_object_contact_sound": "0x19b3eb"
+        },
+        "edits": [
+          {
+            "object_offset": "0x4c273",
+            "file_offset": "0x5a473",
+            "before": "b908000000",
+            "after": "e950f11400",
+            "output_file_offset": "0x5a473"
+          }
+        ]
+      },
+      "capture": {
+        "directory": "dosbox",
+        "dosbox_avi": [
+          "capture/video0001.avi"
+        ],
+        "files_read_at_seconds_after_launch": {
+          "WorldRal/ROAD.EXE": 0.2844075009925291,
+          "wrf/MAP/LEVEL00.MAP": 0.4364619409898296,
+          "wrf/SPL/ENGLAND.MOD": 1.846229624003172,
+          "wrf/MUSIC/TRACK05.WAV": 1.9476515100104734
+        },
+        "keys": [
+          {
+            "key": "KP_Up",
+            "down": true,
+            "seconds_after_launch": 9.948083051014692
+          },
+          {
+            "key": "KP_Left",
+            "down": true,
+            "seconds_after_launch": 12.348094214044977
+          },
+          {
+            "key": "KP_Left",
+            "down": false,
+            "seconds_after_launch": 12.668034620990511
+          },
+          {
+            "key": "KP_Right",
+            "down": true,
+            "seconds_after_launch": 13.648054766003042
+          },
+          {
+            "key": "KP_Right",
+            "down": false,
+            "seconds_after_launch": 14.188044672016986
+          },
+          {
+            "key": "KP_Up",
+            "down": false,
+            "seconds_after_launch": 16.748146072030067
+          },
+          {
+            "key": "KP_Down",
+            "down": true,
+            "seconds_after_launch": 16.748283932043705
+          },
+          {
+            "key": "KP_Down",
+            "down": false,
+            "seconds_after_launch": 18.648081051011104
+          }
+        ],
+        "entry_sha256": "dd948a9bda4f57cba864cce7e644fc9398da2080c6cb8a704df4b0c166f9c781",
+        "engine_sha256": "dd948a9bda4f57cba864cce7e644fc9398da2080c6cb8a704df4b0c166f9c781",
+        "music_sha256": "85fc7900f43a440e935a6850519eb7dfb1b6e56d1eb78e8b8afd2ac8957cf5a9",
+        "effects_sha256": "3bddb20155749f2ae6be0a9a8ac5e700bd4bf4e43b06a0aa2a2e16a47164ca3d"
+      },
+      "motion": {
+        "samples": 103,
+        "events": [
+          {
+            "mask": "0x00000000",
+            "first_tick": 0,
+            "last_tick": 272,
+            "samples": 35,
+            "first_speed_raw": 0,
+            "last_speed_raw": 0,
+            "lateral_delta_track_units": 0.0,
+            "first_lap": 0,
+            "last_lap": 0
+          },
+          {
+            "mask": "0x20000000",
+            "first_tick": 276,
+            "last_tick": 352,
+            "samples": 11,
+            "first_speed_raw": 3072,
+            "last_speed_raw": 236544,
+            "lateral_delta_track_units": -32.625,
+            "first_lap": 0,
+            "last_lap": 0
+          },
+          {
+            "mask": "0xa0000000",
+            "first_tick": 360,
+            "last_tick": 368,
+            "samples": 2,
+            "first_speed_raw": 261120,
+            "last_speed_raw": 285696,
+            "lateral_delta_track_units": -21.1844482421875,
+            "first_lap": 0,
+            "last_lap": 0,
+            "settled_lateral_delta_track_units": -60.21978759765625,
+            "settled_tick": 376
+          },
+          {
+            "mask": "0x20000000",
+            "first_tick": 371,
+            "last_tick": 400,
+            "samples": 5,
+            "first_speed_raw": 294912,
+            "last_speed_raw": 384000,
+            "lateral_delta_track_units": -139.61029052734375,
+            "first_lap": 0,
+            "last_lap": 0
+          },
+          {
+            "mask": "0x60000000",
+            "first_tick": 405,
+            "last_tick": 416,
+            "samples": 3,
+            "first_speed_raw": 399360,
+            "last_speed_raw": 433152,
+            "lateral_delta_track_units": 10.7957763671875,
+            "first_lap": 0,
+            "last_lap": 0,
+            "settled_lateral_delta_track_units": 49.1424560546875,
+            "settled_tick": 424
+          },
+          {
+            "mask": "0x20000000",
+            "first_tick": 424,
+            "last_tick": 584,
+            "samples": 21,
+            "first_speed_raw": 457728,
+            "last_speed_raw": 471416,
+            "lateral_delta_track_units": 527.3323669433594,
+            "first_lap": 1,
+            "last_lap": 1
+          },
+          {
+            "mask": "0x00000000",
+            "first_tick": 588,
+            "last_tick": 588,
+            "samples": 1,
+            "first_speed_raw": 470254,
+            "last_speed_raw": 470254,
+            "lateral_delta_track_units": 0.0,
+            "first_lap": 1,
+            "last_lap": 1
+          },
+          {
+            "mask": "0x10000000",
+            "first_tick": 589,
+            "last_tick": 680,
+            "samples": 13,
+            "first_speed_raw": 458782,
+            "last_speed_raw": 0,
+            "lateral_delta_track_units": 100.55474853515625,
+            "first_lap": 1,
+            "last_lap": 1
+          },
+          {
+            "mask": "0x00000000",
+            "first_tick": 687,
+            "last_tick": 768,
+            "samples": 12,
+            "first_speed_raw": 0,
+            "last_speed_raw": 0,
+            "lateral_delta_track_units": 0.0,
+            "first_lap": 1,
+            "last_lap": 1
+          }
+        ]
+      },
+      "hud": {
+        "lap_one_video_seconds": 13.854347348663158,
+        "frame_rate": 70.086304,
+        "checkpoints": {
+          "idle": {
+            "median_kmh": 0,
+            "sample_kmh": 0,
+            "frame": 645,
+            "video_seconds": 9.202939278978102
+          },
+          "accelerate": {
+            "median_kmh": 133,
+            "sample_kmh": 133,
+            "frame": 1135,
+            "video_seconds": 16.19431950641883
+          },
+          "brake": {
+            "median_kmh": 0.0,
+            "sample_kmh": 0,
+            "frame": 1279,
+            "video_seconds": 18.248929205911615
+          },
+          "left": {
+            "frame": 884,
+            "video_seconds": 12.6130206552196
+          },
+          "right": {
+            "frame": 986,
+            "video_seconds": 14.068369192360322
+          }
+        }
+      }
+    }
+  }
+}

@@ -14,6 +14,7 @@ from build_road_car_contact import build as build_car_contact
 from build_road_ground import build as build_ground
 from build_road_height import build as build_height
 from build_road_keyboard import build
+from build_road_object_contact import build as build_object_contact
 from build_road_speed import build as build_speed
 from build_road_steering import build as build_steering
 from build_road_surface import build as build_surface
@@ -115,6 +116,7 @@ def main():
     implementation.add_argument("--steering", action="store_true", help="drive with C steering enabled")
     implementation.add_argument("--height", action="store_true", help="drive with C height and recovery enabled")
     implementation.add_argument("--car-contact", action="store_true", help="drive with the C car-pair detector")
+    implementation.add_argument("--object-contact", action="store_true", help="drive with the C track-object detector")
     args = parser.parse_args()
     game, dosbox, handoff, output = map(Path.resolve, (args.game, args.dosbox, args.handoff, args.output))
     state = bytes.fromhex(json.loads(handoff.read_text())["rebuilt"]["road_in_hex"])
@@ -124,7 +126,9 @@ def main():
     probe, _ = build_probe([TESTS / "road_replay_probe.c"])
     report = {"dosbox": subprocess.check_output([dosbox, "--version"], text=True).splitlines()[0],
               "cases": {}}
-    if args.car_contact:
+    if args.object_contact:
+        build_road, report_name = build_object_contact, "object-contact-driving-report.json"
+    elif args.car_contact:
         build_road, report_name = build_car_contact, "car-contact-driving-report.json"
     elif args.height:
         build_road, report_name = build_height, "height-driving-report.json"
@@ -149,7 +153,8 @@ def main():
             if case["capture"]["engine_sha256"] != case["build"]["road_sha256"]:
                 raise ValueError("DOSBox did not load the newly built ROAD.EXE")
             if observe:
-                settle_ticks = 12 if any((args.surface, args.ground, args.steering, args.height, args.car_contact)) else 0
+                settle_ticks = 12 if any((args.surface, args.ground, args.steering, args.height,
+                                          args.car_contact, args.object_contact)) else 0
                 case["motion"] = motion(work, steering_settle_ticks=settle_ticks)
             case["hud"] = hud(work, case["capture"])
         except (ValueError, OSError, RuntimeError, subprocess.SubprocessError) as error:
