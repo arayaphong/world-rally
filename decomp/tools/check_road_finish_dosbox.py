@@ -25,6 +25,7 @@ ASSETS = (BOINK, ROAD, LEVEL, ROAD_MUSIC, HISORT, GOV)
 ACCELERATE_AFTER = 8
 STATE_SIZE = 219
 TRANSITION = 0xcb
+RESULT_CALL = 0x59583
 FINISH_RECORD = struct.Struct("<6I")
 
 
@@ -42,12 +43,23 @@ def assemble(source, name, output, address, linker_symbols, *, defines=()):
     return binary.read_bytes(), symbols
 
 
+def result_writer_call(layout):
+    call = layout.image[RESULT_CALL:RESULT_CALL + 5]
+    if len(call) != 5 or call[0] != 0xe8:
+        raise ValueError("Expected a direct CALL to the ROAD result writer")
+    target = RESULT_CALL + len(call) + int.from_bytes(call[1:], "little", signed=True)
+    if not 0 <= target < layout.file_backed_bytes:
+        raise ValueError("The ROAD result writer lies outside the LE code image")
+    return target, call.hex()
+
+
 def road_probe(road, output, *, at_resume=False):
     original = road.read_bytes()
     layout = load_le(original)
     pad = -layout.file_backed_bytes % 4
     defines = ()
-    linker_symbols = {"original_result_writer": 0x2471d}
+    result_writer, result_call_bytes = result_writer_call(layout)
+    linker_symbols = {"original_result_writer": result_writer}
     finish_hook = (0x51bc3, "8986e4000000")
     observation = "original-rank-store"
     if at_resume:
@@ -70,7 +82,7 @@ def road_probe(road, output, *, at_resume=False):
     hooks = (
         (0x59c32, "e990000000", b"\xe9", "seed_final_lap"),
         (*finish_hook, b"\xe8", "observe_car_finish"),
-        (0x59583, "e895b1fcff", b"\xe8", "observe_result_write"),
+        (RESULT_CALL, result_call_bytes, b"\xe8", "observe_result_write"),
     )
     edits = []
     for offset, before, opcode, symbol in hooks:
@@ -83,7 +95,7 @@ def road_probe(road, output, *, at_resume=False):
     for edit in before_after:
         edit["output_file_offset"] = hex(int(edit["file_offset"], 16) + shift)
     return binary, {"original_sha256": sha256(original).hexdigest(), "patched_sha256": sha256(binary).hexdigest(),
-                    "observation": observation,
+                    "observation": observation, "result_writer": hex(result_writer),
                     "append": append_report, "hooks": before_after}
 
 
