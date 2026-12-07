@@ -1,0 +1,46 @@
+{
+  "reference_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+  "base_sha256": "0c02893b7a81a57ea9ba88da688a835de582902a39c25039fd45567cfae74d49",
+  "road_sha256": "c00d7855adc16561f4f0b52c67abcf578e419bc60e5af6d3894888898e588127",
+  "integrated": true,
+  "observer": false,
+  "payload": {
+    "object_offset": "0x19c789",
+    "file_offset": "0x1aab89",
+    "length": 1207,
+    "sha256": "00033a77c51e92c857be4fe581b88b320c1357e58cfa9fec3f038c37e6c888a0",
+    "header_edits": [
+      {
+        "field": "last_page_bytes",
+        "file_offset": "0x2d24",
+        "before": "89070000",
+        "after": "400c0000"
+      },
+      {
+        "field": "object_1_bytes",
+        "file_offset": "0x2dbc",
+        "before": "89c71900",
+        "after": "40cc1900"
+      }
+    ],
+    "added_pages": 0
+  },
+  "symbols": {
+    "road_le_place_object": "0x56b6f",
+    "road_le_reserve_object": "0x56b1c",
+    "road_powerup_abi": "0x19c78c",
+    "road_powerup_dispatch": "0x19c8ea",
+    "road_powerup_place": "0x19c7bf",
+    "road_powerup_reserve": "0x19c7a7",
+    "road_powerup_resume": "0x52f23"
+  },
+  "edits": [
+    {
+      "object_offset": "0x52a4d",
+      "file_offset": "0x60e4d",
+      "before": "83be0c01000000",
+      "after": "e93a9d14009090",
+      "output_file_offset": "0x60e4d"
+    }
+  ]
+}

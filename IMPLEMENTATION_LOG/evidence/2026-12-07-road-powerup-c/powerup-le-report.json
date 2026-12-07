@@ -1,0 +1,2184 @@
+{
+  "dosbox": "dosbox-staging, version 0.83.1 (8888e)",
+  "implementation": "le",
+  "limits": false,
+  "reference_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+  "powerup_build": null,
+  "patch": {
+    "append": {
+      "object_offset": "0x199d20",
+      "file_offset": "0x1a7d20",
+      "length": 11640,
+      "sha256": "7d6200fe512ff7777284ea426d9f7405f2292e87cb7437f8ec6eaef4e3a993a2",
+      "header_edits": [
+        {
+          "field": "module_pages",
+          "file_offset": "0x2d0c",
+          "before": "9a010000",
+          "after": "9d010000"
+        },
+        {
+          "field": "last_page_bytes",
+          "file_offset": "0x2d24",
+          "before": "200d0000",
+          "after": "980a0000"
+        },
+        {
+          "field": "fixup_bytes",
+          "file_offset": "0x2d28",
+          "before": "cea60000",
+          "after": "daa60000"
+        },
+        {
+          "field": "loader_bytes",
+          "file_offset": "0x2d30",
+          "before": "6fad0000",
+          "after": "87ad0000"
+        },
+        {
+          "field": "resource_table",
+          "file_offset": "0x2d48",
+          "before": "5c070000",
+          "after": "68070000"
+        },
+        {
+          "field": "resident_names",
+          "file_offset": "0x2d50",
+          "before": "5c070000",
+          "after": "68070000"
+        },
+        {
+          "field": "entry_table",
+          "file_offset": "0x2d54",
+          "before": "64070000",
+          "after": "70070000"
+        },
+        {
+          "field": "fixup_pages",
+          "file_offset": "0x2d60",
+          "before": "65070000",
+          "after": "71070000"
+        },
+        {
+          "field": "fixup_records",
+          "file_offset": "0x2d64",
+          "before": "d10d0000",
+          "after": "e90d0000"
+        },
+        {
+          "field": "import_modules",
+          "file_offset": "0x2d68",
+          "before": "32ae0000",
+          "after": "4aae0000"
+        },
+        {
+          "field": "import_procedures",
+          "file_offset": "0x2d70",
+          "before": "32ae0000",
+          "after": "4aae0000"
+        },
+        {
+          "field": "file_data",
+          "file_offset": "0x2d78",
+          "before": "00de0000",
+          "after": "00e00000"
+        },
+        {
+          "field": "object_1_bytes",
+          "file_offset": "0x2dbc",
+          "before": "209d1900",
+          "after": "98ca1900"
+        },
+        {
+          "field": "object_1_pages",
+          "file_offset": "0x2dcc",
+          "before": "9a010000",
+          "after": "9d010000"
+        },
+        {
+          "field": "object_2_page_index",
+          "file_offset": "0x2de0",
+          "before": "9b010000",
+          "after": "9e010000"
+        }
+      ],
+      "added_pages": 3
+    },
+    "hooks": [
+      {
+        "object_offset": "0x646c3",
+        "file_offset": "0x724c3",
+        "before": "e8a67bfeff",
+        "after": "e858561300",
+        "output_file_offset": "0x726c3"
+      },
+      {
+        "object_offset": "0x52f24",
+        "file_offset": "0x60d24",
+        "before": "66",
+        "after": "c3",
+        "output_file_offset": "0x60f24"
+      }
+    ]
+  },
+  "run": {
+    "road_sha256": "499eaf74ab1501410858f061d4fb415869d78ad43a14f11e923f04d9a558a229",
+    "dosbox_exit": 0,
+    "dos_child_exit": 0,
+    "illegal_access": false,
+    "console": ""
+  },
+  "trace_bytes": 281944,
+  "cases": {
+    "request_bit_absent_keeps_selector": {
+      "header": [
+        2,
+        0,
+        128,
+        0,
+        65535,
+        0,
+        0
+      ],
+      "car": {
+        "distance": 500,
+        "speed": 393216,
+        "lateral": 20,
+        "height": 327680,
+        "ground": 1048576,
+        "offset": 65536,
+        "correction": 131072,
+        "flags": 0,
+        "sound": 48879,
+        "pitch": 48879,
+        "pan": 48879,
+        "level": 48879,
+        "selector": 2
+      },
+      "expected": {
+        "selector": 2,
+        "canary": 3490578157,
+        "boost": 0,
+        "sound": 48879,
+        "pitch": 48879,
+        "pan": 48879,
+        "level": 48879
+      },
+      "actual": {
+        "scheduled": 65535,
+        "timer": 0,
+        "burst_count": 0,
+        "cursor": 0,
+        "nearest": 48879,
+        "target": -1,
+        "canary": 3490578157,
+        "distance": 500,
+        "speed": 393216,
+        "lateral": 20,
+        "height": 327680,
+        "ground": 1048576,
+        "offset": 65536,
+        "correction": 131072,
+        "flags": 0,
+        "cooldown": 0,
+        "selector": 2,
+        "boost": 0,
+        "protection": 0,
+        "sound": 48879,
+        "pitch": 48879,
+        "pan": 48879,
+        "level": 48879,
+        "spawned": [],
+        "aims": [],
+        "unchanged": true,
+        "terminators": [
+          0,
+          1
+        ],
+        "active_distances": []
+      },
+      "passed": true
+    },
+    "positive_cooldown_clears_request_and_keeps_selector": {
+      "header": [
+        2,
+        0,
+        128,
+        0,
+        65535,
+        0,
+        0
+      ],
+      "car": {
+        "distance": 500,
+        "speed": 393216,
+        "lateral": 20,
+        "height": 327680,
+        "ground": 1048576,
+        "offset": 65536,
+        "correction": 131072,
+        "flags": 66048,
+        "sound": 48879,
+        "pitch": 48879,
+        "pan": 48879,
+        "level": 48879,
+        "selector": 5,
+        "cooldown": 1
+      },
+      "expected": {
+        "selector": 5,
+        "canary": 3490578157,
+        "flags": 512,
+        "protection": 0,
+        "sound": 48879,
+        "pitch": 48879,
+        "pan": 48879,
+        "level": 48879
+      },
+      "actual": {
+        "scheduled": 65535,
+        "timer": 0,
+        "burst_count": 0,
+        "cursor": 0,
+        "nearest": 48879,
+        "target": -1,
+        "canary": 3490578157,
+        "distance": 500,
+        "speed": 393216,
+        "lateral": 20,
+        "height": 327680,
+        "ground": 1048576,
+        "offset": 65536,
+        "correction": 131072,
+        "flags": 512,
+        "cooldown": 1,
+        "selector": 5,
+        "boost": 0,
+        "protection": 0,
+        "sound": 48879,
+        "pitch": 48879,
+        "pan": 48879,
+        "level": 48879,
+        "spawned": [],
+        "aims": [],
+        "unchanged": true,
+        "terminators": [
+          0,
+          1
+        ],
+        "active_distances": []
+      },
+      "passed": true
+    },
+    "negative_cooldown_allows_use": {
+      "header": [
+        2,
+        0,
+        128,
+        0,
+        65535,
+        0,
+        0
+      ],
+      "car": {
+        "distance": 500,
+        "speed": 393216,
+        "lateral": 20,
+        "height": 327680,
+        "ground": 1048576,
+        "offset": 65536,
+        "correction": 131072,
+        "flags": 65536,
+        "sound": 48879,
+        "pitch": 48879,
+        "pan": 48879,
+        "level": 48879,
+        "selector": 2,
+        "cooldown": -1
+      },
+      "expected": {
+        "selector": -1,
+        "canary": 3490578157,
+        "boost": 450,
+        "sound": 51,
+        "pitch": 278,
+        "pan": 0,
+        "level": 55
+      },
+      "actual": {
+        "scheduled": 65535,
+        "timer": 0,
+        "burst_count": 0,
+        "cursor": 0,
+        "nearest": 48879,
+        "target": -1,
+        "canary": 3490578157,
+        "distance": 500,
+        "speed": 393216,
+        "lateral": 20,
+        "height": 327680,
+        "ground": 1048576,
+        "offset": 65536,
+        "correction": 131072,
+        "flags": 65536,
+        "cooldown": -1,
+        "selector": -1,
+        "boost": 450,
+        "protection": 0,
+        "sound": 51,
+        "pitch": 278,
+        "pan": 0,
+        "level": 55,
+        "spawned": [],
+        "aims": [],
+        "unchanged": true,
+        "terminators": [
+          0,
+          1
+        ],
+        "active_distances": []
+      },
+      "passed": true
+    },
+    "empty_selector_silent": {
+      "header": [
+        2,
+        0,
+        128,
+        0,
+        65535,
+        0,
+        0
+      ],
+      "car": {
+        "distance": 500,
+        "speed": 393216,
+        "lateral": 20,
+        "height": 327680,
+        "ground": 1048576,
+        "offset": 65536,
+        "correction": 131072,
+        "flags": 65536,
+        "sound": 48879,
+        "pitch": 48879,
+        "pan": 48879,
+        "level": 48879,
+        "selector": -1
+      },
+      "expected": {
+        "selector": -1,
+        "canary": 3490578157,
+        "spawned": [],
+        "flags": 65536,
+        "sound": 48879,
+        "pitch": 48879,
+        "pan": 48879,
+        "level": 48879
+      },
+      "actual": {
+        "scheduled": 65535,
+        "timer": 0,
+        "burst_count": 0,
+        "cursor": 0,
+        "nearest": 48879,
+        "target": -1,
+        "canary": 3490578157,
+        "distance": 500,
+        "speed": 393216,
+        "lateral": 20,
+        "height": 327680,
+        "ground": 1048576,
+        "offset": 65536,
+        "correction": 131072,
+        "flags": 65536,
+        "cooldown": 0,
+        "selector": -1,
+        "boost": 0,
+        "protection": 0,
+        "sound": 48879,
+        "pitch": 48879,
+        "pan": 48879,
+        "level": 48879,
+        "spawned": [],
+        "aims": [],
+        "unchanged": true,
+        "terminators": [
+          0,
+          1
+        ],
+        "active_distances": []
+      },
+      "passed": true
+    },
+    "selector_7_has_cue_but_no_effect": {
+      "header": [
+        2,
+        0,
+        128,
+        0,
+        65535,
+        0,
+        0
+      ],
+      "car": {
+        "distance": 500,
+        "speed": 393216,
+        "lateral": 20,
+        "height": 327680,
+        "ground": 1048576,
+        "offset": 65536,
+        "correction": 131072,
+        "flags": 65536,
+        "sound": 48879,
+        "pitch": 48879,
+        "pan": 48879,
+        "level": 48879,
+        "selector": 7
+      },
+      "expected": {
+        "selector": -1,
+        "canary": 3490578157,
+        "spawned": [],
+        "boost": 0,
+        "protection": 0,
+        "sound": 51,
+        "pitch": 278,
+        "pan": 0,
+        "level": 55
+      },
+      "actual": {
+        "scheduled": 65535,
+        "timer": 0,
+        "burst_count": 0,
+        "cursor": 0,
+        "nearest": 48879,
+        "target": -1,
+        "canary": 3490578157,
+        "distance": 500,
+        "speed": 393216,
+        "lateral": 20,
+        "height": 327680,
+        "ground": 1048576,
+        "offset": 65536,
+        "correction": 131072,
+        "flags": 65536,
+        "cooldown": 0,
+        "selector": -1,
+        "boost": 0,
+        "protection": 0,
+        "sound": 51,
+        "pitch": 278,
+        "pan": 0,
+        "level": 55,
+        "spawned": [],
+        "aims": [],
+        "unchanged": true,
+        "terminators": [
+          0,
+          1
+        ],
+        "active_distances": []
+      },
+      "passed": true
+    },
+    "selector_2_adds_to_boost": {
+      "header": [
+        2,
+        0,
+        128,
+        0,
+        65535,
+        0,
+        0
+      ],
+      "car": {
+        "distance": 500,
+        "speed": 393216,
+        "lateral": 20,
+        "height": 327680,
+        "ground": 1048576,
+        "offset": 65536,
+        "correction": 131072,
+        "flags": 65536,
+        "sound": 48879,
+        "pitch": 48879,
+        "pan": 48879,
+        "level": 48879,
+        "selector": 2,
+        "boost": 3
+      },
+      "expected": {
+        "selector": -1,
+        "canary": 3490578157,
+        "boost": 453,
+        "sound": 51,
+        "pitch": 278,
+        "pan": 0,
+        "level": 55
+      },
+      "actual": {
+        "scheduled": 65535,
+        "timer": 0,
+        "burst_count": 0,
+        "cursor": 0,
+        "nearest": 48879,
+        "target": -1,
+        "canary": 3490578157,
+        "distance": 500,
+        "speed": 393216,
+        "lateral": 20,
+        "height": 327680,
+        "ground": 1048576,
+        "offset": 65536,
+        "correction": 131072,
+        "flags": 65536,
+        "cooldown": 0,
+        "selector": -1,
+        "boost": 453,
+        "protection": 0,
+        "sound": 51,
+        "pitch": 278,
+        "pan": 0,
+        "level": 55,
+        "spawned": [],
+        "aims": [],
+        "unchanged": true,
+        "terminators": [
+          0,
+          1
+        ],
+        "active_distances": []
+      },
+      "passed": true
+    },
+    "selector_2_wraps_boost_at_word_width": {
+      "header": [
+        2,
+        0,
+        128,
+        0,
+        65535,
+        0,
+        0
+      ],
+      "car": {
+        "distance": 500,
+        "speed": 393216,
+        "lateral": 20,
+        "height": 327680,
+        "ground": 1048576,
+        "offset": 65536,
+        "correction": 131072,
+        "flags": 65536,
+        "sound": 48879,
+        "pitch": 48879,
+        "pan": 48879,
+        "level": 48879,
+        "selector": 2,
+        "boost": 65535
+      },
+      "expected": {
+        "selector": -1,
+        "canary": 3490578157,
+        "boost": 449
+      },
+      "actual": {
+        "scheduled": 65535,
+        "timer": 0,
+        "burst_count": 0,
+        "cursor": 0,
+        "nearest": 48879,
+        "target": -1,
+        "canary": 3490578157,
+        "distance": 500,
+        "speed": 393216,
+        "lateral": 20,
+        "height": 327680,
+        "ground": 1048576,
+        "offset": 65536,
+        "correction": 131072,
+        "flags": 65536,
+        "cooldown": 0,
+        "selector": -1,
+        "boost": 449,
+        "protection": 0,
+        "sound": 51,
+        "pitch": 278,
+        "pan": 0,
+        "level": 55,
+        "spawned": [],
+        "aims": [],
+        "unchanged": true,
+        "terminators": [
+          0,
+          1
+        ],
+        "active_distances": []
+      },
+      "passed": true
+    },
+    "selector_5_adds_to_protection": {
+      "header": [
+        2,
+        0,
+        128,
+        0,
+        65535,
+        0,
+        0
+      ],
+      "car": {
+        "distance": 500,
+        "speed": 393216,
+        "lateral": 20,
+        "height": 327680,
+        "ground": 1048576,
+        "offset": 65536,
+        "correction": 131072,
+        "flags": 65536,
+        "sound": 48879,
+        "pitch": 48879,
+        "pan": 48879,
+        "level": 48879,
+        "selector": 5,
+        "protection": 4
+      },
+      "expected": {
+        "selector": -1,
+        "canary": 3490578157,
+        "protection": 704,
+        "sound": 51,
+        "pitch": 278,
+        "pan": 0,
+        "level": 55
+      },
+      "actual": {
+        "scheduled": 65535,
+        "timer": 0,
+        "burst_count": 0,
+        "cursor": 0,
+        "nearest": 48879,
+        "target": -1,
+        "canary": 3490578157,
+        "distance": 500,
+        "speed": 393216,
+        "lateral": 20,
+        "height": 327680,
+        "ground": 1048576,
+        "offset": 65536,
+        "correction": 131072,
+        "flags": 65536,
+        "cooldown": 0,
+        "selector": -1,
+        "boost": 0,
+        "protection": 704,
+        "sound": 51,
+        "pitch": 278,
+        "pan": 0,
+        "level": 55,
+        "spawned": [],
+        "aims": [],
+        "unchanged": true,
+        "terminators": [
+          0,
+          1
+        ],
+        "active_distances": []
+      },
+      "passed": true
+    },
+    "selector_5_wraps_protection_at_word_width": {
+      "header": [
+        2,
+        0,
+        128,
+        0,
+        65535,
+        0,
+        0
+      ],
+      "car": {
+        "distance": 500,
+        "speed": 393216,
+        "lateral": 20,
+        "height": 327680,
+        "ground": 1048576,
+        "offset": 65536,
+        "correction": 131072,
+        "flags": 65536,
+        "sound": 48879,
+        "pitch": 48879,
+        "pan": 48879,
+        "level": 48879,
+        "selector": 5,
+        "protection": 65535
+      },
+      "expected": {
+        "selector": -1,
+        "canary": 3490578157,
+        "protection": 699
+      },
+      "actual": {
+        "scheduled": 65535,
+        "timer": 0,
+        "burst_count": 0,
+        "cursor": 0,
+        "nearest": 48879,
+        "target": -1,
+        "canary": 3490578157,
+        "distance": 500,
+        "speed": 393216,
+        "lateral": 20,
+        "height": 327680,
+        "ground": 1048576,
+        "offset": 65536,
+        "correction": 131072,
+        "flags": 65536,
+        "cooldown": 0,
+        "selector": -1,
+        "boost": 0,
+        "protection": 699,
+        "sound": 51,
+        "pitch": 278,
+        "pan": 0,
+        "level": 55,
+        "spawned": [],
+        "aims": [],
+        "unchanged": true,
+        "terminators": [
+          0,
+          1
+        ],
+        "active_distances": []
+      },
+      "passed": true
+    },
+    "opponent_uses_powerup_without_player_cue": {
+      "header": [
+        0,
+        0,
+        128,
+        0,
+        65535,
+        0,
+        0
+      ],
+      "car": {
+        "distance": 500,
+        "speed": 393216,
+        "lateral": 20,
+        "height": 327680,
+        "ground": 1048576,
+        "offset": 65536,
+        "correction": 131072,
+        "flags": 65536,
+        "sound": 48879,
+        "pitch": 48879,
+        "pan": 48879,
+        "level": 48879,
+        "selector": 2
+      },
+      "expected": {
+        "selector": -1,
+        "canary": 3490578157,
+        "boost": 450,
+        "sound": 48879,
+        "pitch": 48879,
+        "pan": 48879,
+        "level": 48879
+      },
+      "actual": {
+        "scheduled": 65535,
+        "timer": 0,
+        "burst_count": 0,
+        "cursor": 0,
+        "nearest": 48879,
+        "target": -1,
+        "canary": 3490578157,
+        "distance": 500,
+        "speed": 393216,
+        "lateral": 20,
+        "height": 327680,
+        "ground": 1048576,
+        "offset": 65536,
+        "correction": 131072,
+        "flags": 65536,
+        "cooldown": 0,
+        "selector": -1,
+        "boost": 450,
+        "protection": 0,
+        "sound": 48879,
+        "pitch": 48879,
+        "pan": 48879,
+        "level": 48879,
+        "spawned": [],
+        "aims": [],
+        "unchanged": true,
+        "terminators": [
+          0,
+          1
+        ],
+        "active_distances": []
+      },
+      "passed": true
+    },
+    "selector_4_waits_while_airborne": {
+      "header": [
+        2,
+        0,
+        128,
+        0,
+        65535,
+        0,
+        0
+      ],
+      "car": {
+        "distance": 500,
+        "speed": 393216,
+        "lateral": 20,
+        "height": 327680,
+        "ground": 1048576,
+        "offset": 65536,
+        "correction": 131072,
+        "flags": 33619968,
+        "sound": 48879,
+        "pitch": 48879,
+        "pan": 48879,
+        "level": 48879,
+        "selector": 4
+      },
+      "expected": {
+        "selector": 4,
+        "canary": 3490578157,
+        "scheduled": 65535,
+        "timer": 0,
+        "sound": 51,
+        "pitch": 278,
+        "pan": 0,
+        "level": 55
+      },
+      "actual": {
+        "scheduled": 65535,
+        "timer": 0,
+        "burst_count": 0,
+        "cursor": 0,
+        "nearest": 48879,
+        "target": -1,
+        "canary": 3490578157,
+        "distance": 500,
+        "speed": 393216,
+        "lateral": 20,
+        "height": 327680,
+        "ground": 1048576,
+        "offset": 65536,
+        "correction": 131072,
+        "flags": 33619968,
+        "cooldown": 0,
+        "selector": 4,
+        "boost": 0,
+        "protection": 0,
+        "sound": 51,
+        "pitch": 278,
+        "pan": 0,
+        "level": 55,
+        "spawned": [],
+        "aims": [],
+        "unchanged": true,
+        "terminators": [
+          0,
+          1
+        ],
+        "active_distances": []
+      },
+      "passed": true
+    },
+    "selector_4_waits_while_another_car_owns_slot": {
+      "header": [
+        2,
+        0,
+        128,
+        0,
+        2,
+        17,
+        0
+      ],
+      "car": {
+        "distance": 500,
+        "speed": 393216,
+        "lateral": 20,
+        "height": 327680,
+        "ground": 1048576,
+        "offset": 65536,
+        "correction": 131072,
+        "flags": 65536,
+        "sound": 48879,
+        "pitch": 48879,
+        "pan": 48879,
+        "level": 48879,
+        "selector": 4
+      },
+      "expected": {
+        "selector": 4,
+        "canary": 3490578157,
+        "scheduled": 2,
+        "timer": 17
+      },
+      "actual": {
+        "scheduled": 2,
+        "timer": 17,
+        "burst_count": 0,
+        "cursor": 0,
+        "nearest": 48879,
+        "target": -1,
+        "canary": 3490578157,
+        "distance": 500,
+        "speed": 393216,
+        "lateral": 20,
+        "height": 327680,
+        "ground": 1048576,
+        "offset": 65536,
+        "correction": 131072,
+        "flags": 65536,
+        "cooldown": 0,
+        "selector": 4,
+        "boost": 0,
+        "protection": 0,
+        "sound": 51,
+        "pitch": 278,
+        "pan": 0,
+        "level": 55,
+        "spawned": [],
+        "aims": [],
+        "unchanged": true,
+        "terminators": [
+          0,
+          1
+        ],
+        "active_distances": []
+      },
+      "passed": true
+    },
+    "selector_4_schedules_the_correct_car_slot": {
+      "header": [
+        2,
+        3,
+        128,
+        0,
+        65535,
+        0,
+        0
+      ],
+      "car": {
+        "distance": 500,
+        "speed": 393216,
+        "lateral": 20,
+        "height": 327680,
+        "ground": 1048576,
+        "offset": 65536,
+        "correction": 131072,
+        "flags": 65536,
+        "sound": 48879,
+        "pitch": 48879,
+        "pan": 48879,
+        "level": 48879,
+        "selector": 4
+      },
+      "expected": {
+        "selector": -1,
+        "canary": 3490578157,
+        "scheduled": 3,
+        "timer": 120
+      },
+      "actual": {
+        "scheduled": 3,
+        "timer": 120,
+        "burst_count": 0,
+        "cursor": 0,
+        "nearest": 48879,
+        "target": -1,
+        "canary": 3490578157,
+        "distance": 500,
+        "speed": 393216,
+        "lateral": 20,
+        "height": 327680,
+        "ground": 1048576,
+        "offset": 65536,
+        "correction": 131072,
+        "flags": 65536,
+        "cooldown": 0,
+        "selector": -1,
+        "boost": 0,
+        "protection": 0,
+        "sound": 51,
+        "pitch": 278,
+        "pan": 0,
+        "level": 55,
+        "spawned": [],
+        "aims": [],
+        "unchanged": true,
+        "terminators": [
+          0,
+          1
+        ],
+        "active_distances": []
+      },
+      "passed": true
+    },
+    "selector_0_builds_projectile_behind_car": {
+      "header": [
+        2,
+        0,
+        128,
+        0,
+        65535,
+        0,
+        0
+      ],
+      "car": {
+        "distance": 500,
+        "speed": 393216,
+        "lateral": 20,
+        "height": 327680,
+        "ground": 1048576,
+        "offset": 65536,
+        "correction": 131072,
+        "flags": 65536,
+        "sound": 48879,
+        "pitch": 48879,
+        "pan": 48879,
+        "level": 48879,
+        "selector": 0
+      },
+      "expected": {
+        "selector": -1,
+        "canary": 3490578157,
+        "spawned": [
+          3
+        ],
+        "object_distance": 499,
+        "id": 0,
+        "object_lateral": 420,
+        "object_height": -58,
+        "aim": 420,
+        "motion": 655360,
+        "half": 30,
+        "sound": 51,
+        "pitch": 278,
+        "pan": 0,
+        "level": 55
+      },
+      "actual": {
+        "scheduled": 65535,
+        "timer": 0,
+        "burst_count": 0,
+        "cursor": 0,
+        "nearest": 48879,
+        "target": -1,
+        "canary": 3490578157,
+        "distance": 500,
+        "speed": 393216,
+        "lateral": 20,
+        "height": 327680,
+        "ground": 1048576,
+        "offset": 65536,
+        "correction": 131072,
+        "flags": 65536,
+        "cooldown": 0,
+        "selector": -1,
+        "boost": 0,
+        "protection": 0,
+        "sound": 51,
+        "pitch": 278,
+        "pan": 0,
+        "level": 55,
+        "spawned": [
+          3
+        ],
+        "aims": [
+          420
+        ],
+        "unchanged": false,
+        "terminators": [
+          1,
+          2
+        ],
+        "active_distances": [
+          499
+        ],
+        "id": 0,
+        "aim": 420,
+        "motion": 655360,
+        "half": 30,
+        "parameter": 0,
+        "object_distance": 499,
+        "object_lateral": 420,
+        "object_height": -58
+      },
+      "passed": true
+    },
+    "selector_0_places_and_sorts_between_existing_objects": {
+      "header": [
+        2,
+        0,
+        128,
+        0,
+        65535,
+        0,
+        0
+      ],
+      "car": {
+        "distance": 500,
+        "speed": 393216,
+        "lateral": 20,
+        "height": 327680,
+        "ground": 1048576,
+        "offset": 65536,
+        "correction": 131072,
+        "flags": 65536,
+        "sound": 48879,
+        "pitch": 48879,
+        "pan": 48879,
+        "level": 48879,
+        "selector": 0
+      },
+      "expected": {
+        "selector": -1,
+        "canary": 3490578157,
+        "spawned": [
+          3
+        ],
+        "active_distances": [
+          100,
+          499,
+          800
+        ],
+        "object_distance": 499
+      },
+      "actual": {
+        "scheduled": 65535,
+        "timer": 0,
+        "burst_count": 0,
+        "cursor": 0,
+        "nearest": 48879,
+        "target": -1,
+        "canary": 3490578157,
+        "distance": 500,
+        "speed": 393216,
+        "lateral": 20,
+        "height": 327680,
+        "ground": 1048576,
+        "offset": 65536,
+        "correction": 131072,
+        "flags": 65536,
+        "cooldown": 0,
+        "selector": -1,
+        "boost": 0,
+        "protection": 0,
+        "sound": 51,
+        "pitch": 278,
+        "pan": 0,
+        "level": 55,
+        "spawned": [
+          3
+        ],
+        "aims": [
+          420
+        ],
+        "unchanged": false,
+        "terminators": [
+          3,
+          5
+        ],
+        "active_distances": [
+          100,
+          499,
+          800
+        ],
+        "id": 0,
+        "aim": 420,
+        "motion": 655360,
+        "half": 30,
+        "parameter": 0,
+        "object_distance": 499,
+        "object_lateral": 420,
+        "object_height": -58
+      },
+      "passed": true
+    },
+    "selector_0_wraps_when_car_is_at_start": {
+      "header": [
+        2,
+        0,
+        128,
+        0,
+        65535,
+        0,
+        0
+      ],
+      "car": {
+        "distance": 0,
+        "speed": 393216,
+        "lateral": 20,
+        "height": 327680,
+        "ground": 1048576,
+        "offset": 65536,
+        "correction": 131072,
+        "flags": 65536,
+        "sound": 48879,
+        "pitch": 48879,
+        "pan": 48879,
+        "level": 48879,
+        "selector": 0
+      },
+      "expected": {
+        "selector": -1,
+        "canary": 3490578157,
+        "spawned": [
+          3
+        ],
+        "object_distance": 8191
+      },
+      "actual": {
+        "scheduled": 65535,
+        "timer": 0,
+        "burst_count": 0,
+        "cursor": 0,
+        "nearest": 48879,
+        "target": -1,
+        "canary": 3490578157,
+        "distance": 0,
+        "speed": 393216,
+        "lateral": 20,
+        "height": 327680,
+        "ground": 1048576,
+        "offset": 65536,
+        "correction": 131072,
+        "flags": 65536,
+        "cooldown": 0,
+        "selector": -1,
+        "boost": 0,
+        "protection": 0,
+        "sound": 51,
+        "pitch": 278,
+        "pan": 0,
+        "level": 55,
+        "spawned": [
+          3
+        ],
+        "aims": [
+          420
+        ],
+        "unchanged": false,
+        "terminators": [
+          1,
+          2
+        ],
+        "active_distances": [
+          8191
+        ],
+        "id": 0,
+        "aim": 420,
+        "motion": 655360,
+        "half": 30,
+        "parameter": 0,
+        "object_distance": 8191,
+        "object_lateral": 420,
+        "object_height": -58
+      },
+      "passed": true
+    },
+    "selector_0_negative_position_uses_original_recovery_offset": {
+      "header": [
+        2,
+        0,
+        128,
+        0,
+        65535,
+        0,
+        0
+      ],
+      "car": {
+        "distance": 4294967295,
+        "speed": 393216,
+        "lateral": 20,
+        "height": 327680,
+        "ground": 1048576,
+        "offset": 65536,
+        "correction": 131072,
+        "flags": 65536,
+        "sound": 48879,
+        "pitch": 48879,
+        "pan": 48879,
+        "level": 48879,
+        "selector": 0
+      },
+      "expected": {
+        "selector": -1,
+        "canary": 3490578157,
+        "spawned": [
+          3
+        ],
+        "object_distance": 63
+      },
+      "actual": {
+        "scheduled": 65535,
+        "timer": 0,
+        "burst_count": 0,
+        "cursor": 0,
+        "nearest": 48879,
+        "target": -1,
+        "canary": 3490578157,
+        "distance": 4294967295,
+        "speed": 393216,
+        "lateral": 20,
+        "height": 327680,
+        "ground": 1048576,
+        "offset": 65536,
+        "correction": 131072,
+        "flags": 65536,
+        "cooldown": 0,
+        "selector": -1,
+        "boost": 0,
+        "protection": 0,
+        "sound": 51,
+        "pitch": 278,
+        "pan": 0,
+        "level": 55,
+        "spawned": [
+          3
+        ],
+        "aims": [
+          420
+        ],
+        "unchanged": false,
+        "terminators": [
+          1,
+          2
+        ],
+        "active_distances": [
+          63
+        ],
+        "id": 0,
+        "aim": 420,
+        "motion": 655360,
+        "half": 30,
+        "parameter": 0,
+        "object_distance": 63,
+        "object_lateral": 420,
+        "object_height": -58
+      },
+      "passed": true
+    },
+    "selector_3_places_stationary_object": {
+      "header": [
+        2,
+        0,
+        128,
+        0,
+        65535,
+        0,
+        0
+      ],
+      "car": {
+        "distance": 500,
+        "speed": 393216,
+        "lateral": 20,
+        "height": 327680,
+        "ground": 1048576,
+        "offset": 65536,
+        "correction": 131072,
+        "flags": 65536,
+        "sound": 48879,
+        "pitch": 48879,
+        "pan": 48879,
+        "level": 48879,
+        "selector": 3
+      },
+      "expected": {
+        "selector": -1,
+        "canary": 3490578157,
+        "spawned": [
+          5
+        ],
+        "id": 9,
+        "object_distance": 499,
+        "object_height": -18,
+        "motion": 65518,
+        "parameter": 0,
+        "sound": 51,
+        "pitch": 278,
+        "pan": 0,
+        "level": 55
+      },
+      "actual": {
+        "scheduled": 65535,
+        "timer": 0,
+        "burst_count": 0,
+        "cursor": 0,
+        "nearest": 48879,
+        "target": -1,
+        "canary": 3490578157,
+        "distance": 500,
+        "speed": 393216,
+        "lateral": 20,
+        "height": 327680,
+        "ground": 1048576,
+        "offset": 65536,
+        "correction": 131072,
+        "flags": 65536,
+        "cooldown": 0,
+        "selector": -1,
+        "boost": 0,
+        "protection": 0,
+        "sound": 51,
+        "pitch": 278,
+        "pan": 0,
+        "level": 55,
+        "spawned": [
+          5
+        ],
+        "aims": [
+          0
+        ],
+        "unchanged": false,
+        "terminators": [
+          1,
+          2
+        ],
+        "active_distances": [
+          499
+        ],
+        "id": 9,
+        "aim": 0,
+        "motion": 65518,
+        "half": 0,
+        "parameter": 0,
+        "object_distance": 499,
+        "object_lateral": 420,
+        "object_height": -18
+      },
+      "passed": true
+    },
+    "selector_1_launches_without_target": {
+      "header": [
+        2,
+        0,
+        128,
+        0,
+        65535,
+        0,
+        0
+      ],
+      "car": {
+        "distance": 500,
+        "speed": 393216,
+        "lateral": 20,
+        "height": 327680,
+        "ground": 1048576,
+        "offset": 65536,
+        "correction": 131072,
+        "flags": 65536,
+        "sound": 48879,
+        "pitch": 48879,
+        "pan": 48879,
+        "level": 48879,
+        "selector": 1
+      },
+      "expected": {
+        "selector": -1,
+        "canary": 3490578157,
+        "spawned": [
+          4
+        ],
+        "target": -1,
+        "nearest": 800,
+        "id": 4,
+        "object_distance": 500,
+        "object_lateral": 420,
+        "object_height": -23,
+        "motion": 800,
+        "aim": 420
+      },
+      "actual": {
+        "scheduled": 65535,
+        "timer": 0,
+        "burst_count": 0,
+        "cursor": 0,
+        "nearest": 800,
+        "target": -1,
+        "canary": 3490578157,
+        "distance": 500,
+        "speed": 393216,
+        "lateral": 20,
+        "height": 327680,
+        "ground": 1048576,
+        "offset": 65536,
+        "correction": 131072,
+        "flags": 65536,
+        "cooldown": 0,
+        "selector": -1,
+        "boost": 0,
+        "protection": 0,
+        "sound": 51,
+        "pitch": 278,
+        "pan": 0,
+        "level": 55,
+        "spawned": [
+          4
+        ],
+        "aims": [
+          420
+        ],
+        "unchanged": false,
+        "terminators": [
+          1,
+          2
+        ],
+        "active_distances": [
+          500
+        ],
+        "id": 4,
+        "aim": 420,
+        "motion": 800,
+        "half": 20,
+        "parameter": 0,
+        "object_distance": 500,
+        "object_lateral": 420,
+        "object_height": -23
+      },
+      "passed": true
+    },
+    "selector_1_filters_close_target_and_uses_newer_slot_on_tie": {
+      "header": [
+        2,
+        0,
+        128,
+        0,
+        65535,
+        0,
+        0
+      ],
+      "car": {
+        "distance": 500,
+        "speed": 393216,
+        "lateral": 20,
+        "height": 327680,
+        "ground": 1048576,
+        "offset": 65536,
+        "correction": 131072,
+        "flags": 65536,
+        "sound": 48879,
+        "pitch": 48879,
+        "pan": 48879,
+        "level": 48879,
+        "selector": 1
+      },
+      "expected": {
+        "selector": -1,
+        "canary": 3490578157,
+        "spawned": [
+          4
+        ],
+        "target": 326256,
+        "nearest": 65,
+        "aim": 370,
+        "object_height": -28,
+        "motion": 64
+      },
+      "actual": {
+        "scheduled": 65535,
+        "timer": 0,
+        "burst_count": 0,
+        "cursor": 0,
+        "nearest": 65,
+        "target": 326256,
+        "canary": 3490578157,
+        "distance": 500,
+        "speed": 393216,
+        "lateral": 20,
+        "height": 327680,
+        "ground": 1048576,
+        "offset": 65536,
+        "correction": 131072,
+        "flags": 65536,
+        "cooldown": 0,
+        "selector": -1,
+        "boost": 0,
+        "protection": 0,
+        "sound": 51,
+        "pitch": 278,
+        "pan": 0,
+        "level": 55,
+        "spawned": [
+          4
+        ],
+        "aims": [
+          370
+        ],
+        "unchanged": false,
+        "terminators": [
+          1,
+          2
+        ],
+        "active_distances": [
+          500
+        ],
+        "id": 4,
+        "aim": 370,
+        "motion": 64,
+        "half": 20,
+        "parameter": 0,
+        "object_distance": 500,
+        "object_lateral": 420,
+        "object_height": -28
+      },
+      "passed": true
+    },
+    "selector_1_includes_near_boundary": {
+      "header": [
+        2,
+        0,
+        128,
+        0,
+        65535,
+        0,
+        0
+      ],
+      "car": {
+        "distance": 500,
+        "speed": 393216,
+        "lateral": 20,
+        "height": 327680,
+        "ground": 1048576,
+        "offset": 65536,
+        "correction": 131072,
+        "flags": 65536,
+        "sound": 48879,
+        "pitch": 48879,
+        "pan": 48879,
+        "level": 48879,
+        "selector": 1
+      },
+      "expected": {
+        "selector": -1,
+        "canary": 3490578157,
+        "spawned": [
+          4
+        ],
+        "target": 325600,
+        "nearest": 48,
+        "motion": 48
+      },
+      "actual": {
+        "scheduled": 65535,
+        "timer": 0,
+        "burst_count": 0,
+        "cursor": 0,
+        "nearest": 48,
+        "target": 325600,
+        "canary": 3490578157,
+        "distance": 500,
+        "speed": 393216,
+        "lateral": 20,
+        "height": 327680,
+        "ground": 1048576,
+        "offset": 65536,
+        "correction": 131072,
+        "flags": 65536,
+        "cooldown": 0,
+        "selector": -1,
+        "boost": 0,
+        "protection": 0,
+        "sound": 51,
+        "pitch": 278,
+        "pan": 0,
+        "level": 55,
+        "spawned": [
+          4
+        ],
+        "aims": [
+          400
+        ],
+        "unchanged": false,
+        "terminators": [
+          1,
+          2
+        ],
+        "active_distances": [
+          500
+        ],
+        "id": 4,
+        "aim": 400,
+        "motion": 48,
+        "half": 20,
+        "parameter": 0,
+        "object_distance": 500,
+        "object_lateral": 420,
+        "object_height": -35
+      },
+      "passed": true
+    },
+    "selector_1_targets_across_track_wrap": {
+      "header": [
+        2,
+        0,
+        128,
+        0,
+        65535,
+        0,
+        0
+      ],
+      "car": {
+        "distance": 8150,
+        "speed": 393216,
+        "lateral": 20,
+        "height": 327680,
+        "ground": 1048576,
+        "offset": 65536,
+        "correction": 131072,
+        "flags": 65536,
+        "sound": 48879,
+        "pitch": 48879,
+        "pan": 48879,
+        "level": 48879,
+        "selector": 1
+      },
+      "expected": {
+        "selector": -1,
+        "canary": 3490578157,
+        "spawned": [
+          4
+        ],
+        "target": 325600,
+        "nearest": 81,
+        "motion": 80
+      },
+      "actual": {
+        "scheduled": 65535,
+        "timer": 0,
+        "burst_count": 0,
+        "cursor": 0,
+        "nearest": 81,
+        "target": 325600,
+        "canary": 3490578157,
+        "distance": 8150,
+        "speed": 393216,
+        "lateral": 20,
+        "height": 327680,
+        "ground": 1048576,
+        "offset": 65536,
+        "correction": 131072,
+        "flags": 65536,
+        "cooldown": 0,
+        "selector": -1,
+        "boost": 0,
+        "protection": 0,
+        "sound": 51,
+        "pitch": 278,
+        "pan": 0,
+        "level": 55,
+        "spawned": [
+          4
+        ],
+        "aims": [
+          400
+        ],
+        "unchanged": false,
+        "terminators": [
+          1,
+          2
+        ],
+        "active_distances": [
+          8150
+        ],
+        "id": 4,
+        "aim": 400,
+        "motion": 80,
+        "half": 20,
+        "parameter": 0,
+        "object_distance": 8150,
+        "object_lateral": 420,
+        "object_height": -35
+      },
+      "passed": true
+    },
+    "selector_1_includes_far_boundary": {
+      "header": [
+        2,
+        0,
+        128,
+        0,
+        65535,
+        0,
+        0
+      ],
+      "car": {
+        "distance": 500,
+        "speed": 393216,
+        "lateral": 20,
+        "height": 327680,
+        "ground": 1048576,
+        "offset": 65536,
+        "correction": 131072,
+        "flags": 65536,
+        "sound": 48879,
+        "pitch": 48879,
+        "pan": 48879,
+        "level": 48879,
+        "selector": 1
+      },
+      "expected": {
+        "selector": -1,
+        "canary": 3490578157,
+        "spawned": [
+          4
+        ],
+        "target": 325600,
+        "nearest": 800
+      },
+      "actual": {
+        "scheduled": 65535,
+        "timer": 0,
+        "burst_count": 0,
+        "cursor": 0,
+        "nearest": 800,
+        "target": 325600,
+        "canary": 3490578157,
+        "distance": 500,
+        "speed": 393216,
+        "lateral": 20,
+        "height": 327680,
+        "ground": 1048576,
+        "offset": 65536,
+        "correction": 131072,
+        "flags": 65536,
+        "cooldown": 0,
+        "selector": -1,
+        "boost": 0,
+        "protection": 0,
+        "sound": 51,
+        "pitch": 278,
+        "pan": 0,
+        "level": 55,
+        "spawned": [
+          4
+        ],
+        "aims": [
+          400
+        ],
+        "unchanged": false,
+        "terminators": [
+          1,
+          2
+        ],
+        "active_distances": [
+          500
+        ],
+        "id": 4,
+        "aim": 400,
+        "motion": 800,
+        "half": 20,
+        "parameter": 0,
+        "object_distance": 500,
+        "object_lateral": 420,
+        "object_height": -35
+      },
+      "passed": true
+    },
+    "selector_6_spawns_all_seven_in_list_order": {
+      "header": [
+        2,
+        0,
+        128,
+        0,
+        65535,
+        0,
+        0
+      ],
+      "car": {
+        "distance": 500,
+        "speed": 393216,
+        "lateral": 20,
+        "height": 327680,
+        "ground": 1048576,
+        "offset": 65536,
+        "correction": 131072,
+        "flags": 65536,
+        "sound": 48879,
+        "pitch": 48879,
+        "pan": 48879,
+        "level": 48879,
+        "selector": 6
+      },
+      "expected": {
+        "selector": -1,
+        "canary": 3490578157,
+        "burst_count": 1,
+        "cursor": 339745,
+        "spawned": [
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
+        "aims": [
+          420,
+          313,
+          526,
+          207,
+          632,
+          101,
+          738
+        ]
+      },
+      "actual": {
+        "scheduled": 65535,
+        "timer": 0,
+        "burst_count": 1,
+        "cursor": 339745,
+        "nearest": 48879,
+        "target": -1,
+        "canary": 3490578157,
+        "distance": 500,
+        "speed": 393216,
+        "lateral": 20,
+        "height": 327680,
+        "ground": 1048576,
+        "offset": 65536,
+        "correction": 131072,
+        "flags": 65536,
+        "cooldown": 0,
+        "selector": -1,
+        "boost": 0,
+        "protection": 0,
+        "sound": 51,
+        "pitch": 278,
+        "pan": 0,
+        "level": 55,
+        "spawned": [
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
+        "aims": [
+          420,
+          313,
+          526,
+          207,
+          632,
+          101,
+          738
+        ],
+        "unchanged": false,
+        "terminators": [
+          7,
+          8
+        ],
+        "active_distances": [
+          499,
+          499,
+          499,
+          499,
+          499,
+          499,
+          499
+        ],
+        "id": 0,
+        "aim": 420,
+        "motion": 655360,
+        "half": 30,
+        "parameter": 0,
+        "object_distance": 499,
+        "object_lateral": 420,
+        "object_height": -58
+      },
+      "passed": true
+    },
+    "selector_6_allows_fourth_burst": {
+      "header": [
+        2,
+        0,
+        128,
+        0,
+        65535,
+        0,
+        3
+      ],
+      "car": {
+        "distance": 500,
+        "speed": 393216,
+        "lateral": 20,
+        "height": 327680,
+        "ground": 1048576,
+        "offset": 65536,
+        "correction": 131072,
+        "flags": 65536,
+        "sound": 48879,
+        "pitch": 48879,
+        "pan": 48879,
+        "level": 48879,
+        "selector": 6
+      },
+      "expected": {
+        "selector": -1,
+        "canary": 3490578157,
+        "burst_count": 4,
+        "cursor": 339745,
+        "spawned": [
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3
+        ]
+      },
+      "actual": {
+        "scheduled": 65535,
+        "timer": 0,
+        "burst_count": 4,
+        "cursor": 339745,
+        "nearest": 48879,
+        "target": -1,
+        "canary": 3490578157,
+        "distance": 500,
+        "speed": 393216,
+        "lateral": 20,
+        "height": 327680,
+        "ground": 1048576,
+        "offset": 65536,
+        "correction": 131072,
+        "flags": 65536,
+        "cooldown": 0,
+        "selector": -1,
+        "boost": 0,
+        "protection": 0,
+        "sound": 51,
+        "pitch": 278,
+        "pan": 0,
+        "level": 55,
+        "spawned": [
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
+        "aims": [
+          420,
+          313,
+          526,
+          207,
+          632,
+          101,
+          738
+        ],
+        "unchanged": false,
+        "terminators": [
+          7,
+          8
+        ],
+        "active_distances": [
+          499,
+          499,
+          499,
+          499,
+          499,
+          499,
+          499
+        ],
+        "id": 0,
+        "aim": 420,
+        "motion": 655360,
+        "half": 30,
+        "parameter": 0,
+        "object_distance": 499,
+        "object_lateral": 420,
+        "object_height": -58
+      },
+      "passed": true
+    },
+    "selector_6_refuses_fifth_burst": {
+      "header": [
+        2,
+        0,
+        128,
+        0,
+        65535,
+        0,
+        4
+      ],
+      "car": {
+        "distance": 500,
+        "speed": 393216,
+        "lateral": 20,
+        "height": 327680,
+        "ground": 1048576,
+        "offset": 65536,
+        "correction": 131072,
+        "flags": 65536,
+        "sound": 48879,
+        "pitch": 48879,
+        "pan": 48879,
+        "level": 48879,
+        "selector": 6
+      },
+      "expected": {
+        "selector": -1,
+        "canary": 3490578157,
+        "burst_count": 4,
+        "cursor": 0,
+        "spawned": [],
+        "sound": 51,
+        "pitch": 278,
+        "pan": 0,
+        "level": 55
+      },
+      "actual": {
+        "scheduled": 65535,
+        "timer": 0,
+        "burst_count": 4,
+        "cursor": 0,
+        "nearest": 48879,
+        "target": -1,
+        "canary": 3490578157,
+        "distance": 500,
+        "speed": 393216,
+        "lateral": 20,
+        "height": 327680,
+        "ground": 1048576,
+        "offset": 65536,
+        "correction": 131072,
+        "flags": 65536,
+        "cooldown": 0,
+        "selector": -1,
+        "boost": 0,
+        "protection": 0,
+        "sound": 51,
+        "pitch": 278,
+        "pan": 0,
+        "level": 55,
+        "spawned": [],
+        "aims": [],
+        "unchanged": true,
+        "terminators": [
+          0,
+          1
+        ],
+        "active_distances": []
+      },
+      "passed": true
+    }
+  },
+  "passed": true
+}
