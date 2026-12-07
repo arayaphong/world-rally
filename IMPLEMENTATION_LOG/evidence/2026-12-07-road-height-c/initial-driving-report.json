@@ -1,0 +1,289 @@
+{
+  "dosbox": "dosbox-staging, version 0.83.1 (8888e)",
+  "cases": {
+    "road-c": {
+      "build": {
+        "reference_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+        "base_sha256": "c29e8457b6e731143eb04d83e1adb217664768b4f61c19d2c2278aaf4785d1a7",
+        "road_sha256": "1f07182a250a327e2df98d92a0f30fca64f891c567da06d39e879e7e1aa42d4a",
+        "integrated": true,
+        "observer": false,
+        "payload": {
+          "object_offset": "0x19a490",
+          "file_offset": "0x1a8490",
+          "length": 2873,
+          "sha256": "1138ef1f14acd268e6246d7f20ee6904c9077f10b518036aa6aa67a977fff9b9",
+          "header_edits": [
+            {
+              "field": "last_page_bytes",
+              "file_offset": "0x2d24",
+              "before": "90040000",
+              "after": "c90f0000"
+            },
+            {
+              "field": "object_1_bytes",
+              "file_offset": "0x2dbc",
+              "before": "90a41900",
+              "after": "c9af1900"
+            }
+          ],
+          "added_pages": 0
+        },
+        "symbols": {
+          "road_height_after_steering_resume": "0x514e5",
+          "road_height_air": "0x19ab9c",
+          "road_height_air_abi": "0x19a4de",
+          "road_height_contact": "0x19a570",
+          "road_height_contact_abi": "0x19a490",
+          "road_height_contact_resume": "0x50579",
+          "road_height_integrate": "0x19afab",
+          "road_height_integrate_abi": "0x19a52b",
+          "road_height_integrate_resume": "0x51dd8",
+          "road_height_landing_effect": "0x19a558",
+          "road_height_prepare": "0x19ab78",
+          "road_height_prepare_abi": "0x19a4cd",
+          "road_height_prepare_resume": "0x50d73",
+          "road_height_recover": "0x19a818",
+          "road_height_recover_abi": "0x19a4ab",
+          "road_height_recover_resume": "0x50c32",
+          "road_height_recovery_effect": "0x19a54c",
+          "road_height_speed_resume": "0x510d6",
+          "road_height_steering_resume": "0x5124f",
+          "road_height_surface_ticks": "0x19af7c",
+          "road_height_surface_ticks_abi": "0x19a516",
+          "road_height_surface_ticks_resume": "0x5156e",
+          "road_height_takeoff_effect": "0x19a564",
+          "road_le_landing_effect": "0x23afe",
+          "road_le_recovery_effect": "0x23b54",
+          "road_le_takeoff_effect": "0x23b84"
+        },
+        "edits": [
+          {
+            "object_offset": "0x502b7",
+            "file_offset": "0x5e2b7",
+            "before": "0fbaa6d000000014",
+            "after": "e9d4a11400909090",
+            "output_file_offset": "0x5e2b7"
+          },
+          {
+            "object_offset": "0x508f7",
+            "file_offset": "0x5e8f7",
+            "before": "66837f1200",
+            "after": "e9af9b1400",
+            "output_file_offset": "0x5e8f7"
+          },
+          {
+            "object_offset": "0x50d58",
+            "file_offset": "0x5ed58",
+            "before": "f7c50000900f",
+            "after": "e97097140090",
+            "output_file_offset": "0x5ed58"
+          },
+          {
+            "object_offset": "0x50d93",
+            "file_offset": "0x5ed93",
+            "before": "0fbae51a0f83d2000000",
+            "after": "e9469714009090909090",
+            "output_file_offset": "0x5ed93"
+          },
+          {
+            "object_offset": "0x51541",
+            "file_offset": "0x5f541",
+            "before": "668b86a6000000",
+            "after": "e9d08f14009090",
+            "output_file_offset": "0x5f541"
+          },
+          {
+            "object_offset": "0x51dbd",
+            "file_offset": "0x5fdbd",
+            "before": "8b46648b1d",
+            "after": "e969871400",
+            "output_file_offset": "0x5fdbd"
+          }
+        ]
+      },
+      "failure": "Illegal access during ROAD replay: /home/arme/Projects/world-rally/build/road/phase-1-3-9/height-c/driving/road-c/dosbox"
+    },
+    "road-c-observed": {
+      "build": {
+        "reference_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+        "base_sha256": "c6838ca61ec4a7138a2755d406dbd35ff5081f2c626cb3843d16b00539f60310",
+        "road_sha256": "cce96c5e81cfeaad1b96d32ef0d6800fef92b361050fb9e2083b49197365b073",
+        "integrated": true,
+        "observer": true,
+        "payload": {
+          "object_offset": "0x19a59e",
+          "file_offset": "0x1a879e",
+          "length": 2873,
+          "sha256": "df44bd19aacc84995074cbc6893e12b1852e7ab1a2658417d612c41df50f1d27",
+          "header_edits": [
+            {
+              "field": "module_pages",
+              "file_offset": "0x2d0c",
+              "before": "9b010000",
+              "after": "9c010000"
+            },
+            {
+              "field": "last_page_bytes",
+              "file_offset": "0x2d24",
+              "before": "9e050000",
+              "after": "d7000000"
+            },
+            {
+              "field": "fixup_bytes",
+              "file_offset": "0x2d28",
+              "before": "d2a60000",
+              "after": "d6a60000"
+            },
+            {
+              "field": "loader_bytes",
+              "file_offset": "0x2d30",
+              "before": "77ad0000",
+              "after": "7fad0000"
+            },
+            {
+              "field": "resource_table",
+              "file_offset": "0x2d48",
+              "before": "60070000",
+              "after": "64070000"
+            },
+            {
+              "field": "resident_names",
+              "file_offset": "0x2d50",
+              "before": "60070000",
+              "after": "64070000"
+            },
+            {
+              "field": "entry_table",
+              "file_offset": "0x2d54",
+              "before": "68070000",
+              "after": "6c070000"
+            },
+            {
+              "field": "fixup_pages",
+              "file_offset": "0x2d60",
+              "before": "69070000",
+              "after": "6d070000"
+            },
+            {
+              "field": "fixup_records",
+              "file_offset": "0x2d64",
+              "before": "d90d0000",
+              "after": "e10d0000"
+            },
+            {
+              "field": "import_modules",
+              "file_offset": "0x2d68",
+              "before": "3aae0000",
+              "after": "42ae0000"
+            },
+            {
+              "field": "import_procedures",
+              "file_offset": "0x2d70",
+              "before": "3aae0000",
+              "after": "42ae0000"
+            },
+            {
+              "field": "file_data",
+              "file_offset": "0x2d78",
+              "before": "00e00000",
+              "after": "00e20000"
+            },
+            {
+              "field": "object_1_bytes",
+              "file_offset": "0x2dbc",
+              "before": "9ea51900",
+              "after": "d7b01900"
+            },
+            {
+              "field": "object_1_pages",
+              "file_offset": "0x2dcc",
+              "before": "9b010000",
+              "after": "9c010000"
+            },
+            {
+              "field": "object_2_page_index",
+              "file_offset": "0x2de0",
+              "before": "9c010000",
+              "after": "9d010000"
+            }
+          ],
+          "added_pages": 1
+        },
+        "symbols": {
+          "road_height_after_steering_resume": "0x514e5",
+          "road_height_air": "0x19acaa",
+          "road_height_air_abi": "0x19a5ec",
+          "road_height_contact": "0x19a67e",
+          "road_height_contact_abi": "0x19a59e",
+          "road_height_contact_resume": "0x50579",
+          "road_height_integrate": "0x19b0b9",
+          "road_height_integrate_abi": "0x19a639",
+          "road_height_integrate_resume": "0x51dd8",
+          "road_height_landing_effect": "0x19a666",
+          "road_height_prepare": "0x19ac86",
+          "road_height_prepare_abi": "0x19a5db",
+          "road_height_prepare_resume": "0x50d73",
+          "road_height_recover": "0x19a926",
+          "road_height_recover_abi": "0x19a5b9",
+          "road_height_recover_resume": "0x50c32",
+          "road_height_recovery_effect": "0x19a65a",
+          "road_height_speed_resume": "0x510d6",
+          "road_height_steering_resume": "0x5124f",
+          "road_height_surface_ticks": "0x19b08a",
+          "road_height_surface_ticks_abi": "0x19a624",
+          "road_height_surface_ticks_resume": "0x5156e",
+          "road_height_takeoff_effect": "0x19a672",
+          "road_le_landing_effect": "0x23afe",
+          "road_le_recovery_effect": "0x23b54",
+          "road_le_takeoff_effect": "0x23b84"
+        },
+        "edits": [
+          {
+            "object_offset": "0x502b7",
+            "file_offset": "0x5e2b7",
+            "before": "0fbaa6d000000014",
+            "after": "e9e2a21400909090",
+            "output_file_offset": "0x5e4b7"
+          },
+          {
+            "object_offset": "0x508f7",
+            "file_offset": "0x5e8f7",
+            "before": "66837f1200",
+            "after": "e9bd9c1400",
+            "output_file_offset": "0x5eaf7"
+          },
+          {
+            "object_offset": "0x50d58",
+            "file_offset": "0x5ed58",
+            "before": "f7c50000900f",
+            "after": "e97e98140090",
+            "output_file_offset": "0x5ef58"
+          },
+          {
+            "object_offset": "0x50d93",
+            "file_offset": "0x5ed93",
+            "before": "0fbae51a0f83d2000000",
+            "after": "e9549814009090909090",
+            "output_file_offset": "0x5ef93"
+          },
+          {
+            "object_offset": "0x51541",
+            "file_offset": "0x5f541",
+            "before": "668b86a6000000",
+            "after": "e9de9014009090",
+            "output_file_offset": "0x5f741"
+          },
+          {
+            "object_offset": "0x51dbd",
+            "file_offset": "0x5fdbd",
+            "before": "8b46648b1d",
+            "after": "e977881400",
+            "output_file_offset": "0x5ffbd"
+          }
+        ]
+      },
+      "failure": "Illegal access during ROAD replay: /home/arme/Projects/world-rally/build/road/phase-1-3-9/height-c/driving/road-c-observed/dosbox"
+    }
+  }
+}

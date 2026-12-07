@@ -1,0 +1,100 @@
+{
+  "reference_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+  "base_sha256": "c29e8457b6e731143eb04d83e1adb217664768b4f61c19d2c2278aaf4785d1a7",
+  "road_sha256": "d2cc11d008745182d3587f49633e9e2e56a552e37a383ca9706d17ce34e28fda",
+  "integrated": true,
+  "observer": false,
+  "payload": {
+    "object_offset": "0x19a490",
+    "file_offset": "0x1a8490",
+    "length": 2873,
+    "sha256": "d5ef8ea45537c4b22aae4de532a99156d6bc520ec02ca8274c448e448740e73d",
+    "header_edits": [
+      {
+        "field": "last_page_bytes",
+        "file_offset": "0x2d24",
+        "before": "90040000",
+        "after": "c90f0000"
+      },
+      {
+        "field": "object_1_bytes",
+        "file_offset": "0x2dbc",
+        "before": "90a41900",
+        "after": "c9af1900"
+      }
+    ],
+    "added_pages": 0
+  },
+  "symbols": {
+    "road_height_after_steering_resume": "0x514e5",
+    "road_height_air": "0x19ab9c",
+    "road_height_air_abi": "0x19a4de",
+    "road_height_contact": "0x19a570",
+    "road_height_contact_abi": "0x19a490",
+    "road_height_contact_resume": "0x50579",
+    "road_height_integrate": "0x19afab",
+    "road_height_integrate_abi": "0x19a52b",
+    "road_height_integrate_resume": "0x51dd8",
+    "road_height_landing_effect": "0x19a558",
+    "road_height_prepare": "0x19ab78",
+    "road_height_prepare_abi": "0x19a4cd",
+    "road_height_prepare_resume": "0x50d73",
+    "road_height_recover": "0x19a818",
+    "road_height_recover_abi": "0x19a4ab",
+    "road_height_recover_resume": "0x50c32",
+    "road_height_recovery_effect": "0x19a54c",
+    "road_height_speed_resume": "0x510d6",
+    "road_height_steering_resume": "0x5124f",
+    "road_height_surface_ticks": "0x19af7c",
+    "road_height_surface_ticks_abi": "0x19a516",
+    "road_height_surface_ticks_resume": "0x5156e",
+    "road_height_takeoff_effect": "0x19a564",
+    "road_le_landing_effect": "0x23afe",
+    "road_le_recovery_effect": "0x23b54",
+    "road_le_takeoff_effect": "0x23b84"
+  },
+  "edits": [
+    {
+      "object_offset": "0x502b7",
+      "file_offset": "0x5e2b7",
+      "before": "0fbaa6d000000014",
+      "after": "e9d4a11400909090",
+      "output_file_offset": "0x5e2b7"
+    },
+    {
+      "object_offset": "0x508f7",
+      "file_offset": "0x5e8f7",
+      "before": "66837f1200",
+      "after": "e9af9b1400",
+      "output_file_offset": "0x5e8f7"
+    },
+    {
+      "object_offset": "0x50d58",
+      "file_offset": "0x5ed58",
+      "before": "f7c50000900f",
+      "after": "e97097140090",
+      "output_file_offset": "0x5ed58"
+    },
+    {
+      "object_offset": "0x50d93",
+      "file_offset": "0x5ed93",
+      "before": "0fbae51a0f83d2000000",
+      "after": "e9469714009090909090",
+      "output_file_offset": "0x5ed93"
+    },
+    {
+      "object_offset": "0x51541",
+      "file_offset": "0x5f541",
+      "before": "668b86a6000000",
+      "after": "e9d08f14009090",
+      "output_file_offset": "0x5f541"
+    },
+    {
+      "object_offset": "0x51dbd",
+      "file_offset": "0x5fdbd",
+      "before": "8b46648b1d",
+      "after": "e969871400",
+      "output_file_offset": "0x5fdbd"
+    }
+  ]
+}
