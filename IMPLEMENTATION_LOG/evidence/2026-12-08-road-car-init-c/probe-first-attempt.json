@@ -1,0 +1,41 @@
+{
+  "initial_rea_request": "open_binary(format=raw-binary, architecture=x86) rejected without entry_point; retried with 0x0",
+  "analysis": "The finish and quit paths had already passed the release build. The first focused probes used a payload-relative symbol as an object-relative address. The call landed in ROAD startup at LE 0xa00 instead of the appended checkpoint and encountered its RAM flag error. Retried with the assembled offsets relative to the start of the appended payload and an explicit C:\\CARS.OUT path.",
+  "failed": {
+    "c": {
+      "cases": 39,
+      "exit_counts": {
+        "12": 36,
+        "null": 1,
+        "32": 2
+      },
+      "guest_output": "RAM not allocated",
+      "observe_hook": {
+        "object_offset": "0x645d3",
+        "file_offset": "0x72dd3",
+        "before": "e8dc78ffff",
+        "after": "e828baf9ff",
+        "output_file_offset": "0x72dd3"
+      },
+      "read_wrong_call_target_file_offset": "0xe800",
+      "executable_sha256": "60bb3e0f8a4eadc0f785ea83bb84ce0fc58a9c03b6c6a92f15c4a336cd1ccd46"
+    },
+    "le": {
+      "cases": 36,
+      "exit_counts": {
+        "12": 35,
+        "null": 1
+      },
+      "guest_output": "RAM not allocated",
+      "observe_hook": {
+        "object_offset": "0x645d3",
+        "file_offset": "0x72dd3",
+        "before": "e8dc78ffff",
+        "after": "e828baf9ff",
+        "output_file_offset": "0x72dd3"
+      },
+      "read_wrong_call_target_file_offset": "0xe800",
+      "executable_sha256": "c09647f0a0a6719cb38c9164160aaad349d630dd7cadce4409ea2882aa6d9260"
+    }
+  }
+}

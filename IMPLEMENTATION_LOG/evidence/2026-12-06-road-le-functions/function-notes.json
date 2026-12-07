@@ -60,10 +60,25 @@
       "entry_bytes": "60e8aaffffff",
       "evidence": "../2026-12-07-road-track-input-c/track-input-sites.asm"
     },
+    "0x245ca": {
+      "label": "Read the RALLY starting grid and car state from VGA",
+      "entry_bytes": "b80800000083f8080f854e030000",
+      "evidence": "../2026-12-08-road-car-init-c/car-init-sites.asm"
+    },
     "0x4cda4": {
       "label": "Raise type 9 stationary objects during track setup",
       "entry_bytes": "bea47a060033c9",
       "evidence": "../2026-12-07-road-track-tables-c/track-tables-sites.asm"
+    },
+    "0x5266e": {
+      "label": "Copy and validate eight car templates",
+      "entry_bytes": "c7056a26050000000000",
+      "evidence": "../2026-12-08-road-car-init-c/car-init-sites.asm"
+    },
+    "0x52779": {
+      "label": "Place cars at starting distances relative to the end of the course",
+      "entry_bytes": "a1f68406002dfe84060099",
+      "evidence": "../2026-12-08-road-car-init-c/car-init-sites.asm"
     },
     "0x52954": {
       "label": "Build the list of oscillating type 8 objects",
@@ -83,6 +98,11 @@
         {"case": "valid_cfg", "marker_file_offset": "0x671f8", "exit": 93}
       ]
     },
+    "0x59496": {
+      "label": "Select the course lap limit using the RALLY option byte",
+      "entry_bytes": "a1da930500f7d00fb6dc6bdb05",
+      "evidence": "../2026-12-08-road-car-init-c/car-init-sites.asm"
+    },
     "0x5a112": {
       "label": "Prepare course resource digits and table entries",
       "entry_bytes": "a1da930500f7d00fb6dc",
@@ -92,6 +112,11 @@
       "label": "Index type 6 triggers by track distance",
       "entry_bytes": "66c7058bbb05000000",
       "evidence": "../2026-12-07-road-track-tables-c/track-tables-sites.asm"
+    },
+    "0x5beb4": {
+      "label": "Opponent setup dispatcher after starting grid initialization",
+      "entry_bytes": "a1da930500f7d00fb6dc6bdb0502d8",
+      "evidence": "../2026-12-08-road-car-init-c/car-init-sites.asm"
     },
     "0x67a23": {
       "label": "Index the sentinel-delimited OBJ groups",
