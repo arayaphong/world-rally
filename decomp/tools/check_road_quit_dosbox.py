@@ -104,6 +104,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("game", "dosbox", "boink", "output"):
         parser.add_argument(name, type=Path)
+    parser.add_argument("--road", type=Path, help="verify QUIT with a rebuilt ROAD.EXE")
     args = parser.parse_args()
     game, dosbox, boink, output = map(Path.resolve, (args.game, args.dosbox, args.boink, args.output))
     if digest(game / ROAD) != ROAD_SHA256:
@@ -114,6 +115,9 @@ def main():
     for name, data in ((BOINK, boink.read_bytes()), (RALLY, patched_rally)):
         (output / name).unlink()
         (output / name).write_bytes(data)
+    if args.road is not None:
+        (output / ROAD).unlink()
+        (output / ROAD).write_bytes(args.road.read_bytes())
     run = capture(dosbox, output)
     report = {"dosbox": subprocess.check_output([dosbox, "--version"], text=True).splitlines()[0],
               "road_sha256": digest(output / ROAD), "boink_sha256": digest(boink),

@@ -12,6 +12,7 @@ import subprocess
 from build_rally import build as build_probe
 from build_road_keyboard import build
 from build_road_speed import build as build_speed
+from build_road_surface import build as build_surface
 from capture_road_dosbox_replay import ROAD, ROAD_MUSIC, TESTS, capture
 from measure_road_dosbox_replay import LAP_ONE, READY, capture_clock, frame_bytes, lap_digit, read_video
 
@@ -27,7 +28,7 @@ SAMPLE = struct.Struct("<IIiiIIHh")
 WINDOWS = (("idle", 6.9, 7.6), ("accelerate", 13.9, 14.6), ("brake", 16.0, 16.6))
 
 
-def motion(work):
+def motion(work, *, steering_settle_ticks=0):
     source = work / "ROADKEY.BIN"
     data = source.read_bytes()
     samples = list(SAMPLE.iter_unpack(data))
@@ -41,16 +42,25 @@ def motion(work):
         raise ValueError("Missing idle, key release, or first lap")
 
     events = []
-    for mask, rows in stretches:
+    for index, (mask, rows) in enumerate(stretches):
         first, last = rows[0], rows[-1]
         lateral_delta = (last[3] - first[3]) + (last[4] - first[4]) / 2**32
         events.append({"mask": f"{mask:#010x}", "first_tick": first[0], "last_tick": last[0],
                        "samples": len(rows), "first_speed_raw": first[2], "last_speed_raw": last[2],
                        "lateral_delta_track_units": lateral_delta, "first_lap": first[6], "last_lap": last[6]})
-        if mask == ACCELERATE | LEFT and lateral_delta >= -1:
-            raise ValueError("Left input did not move the car left")
-        if mask == ACCELERATE | RIGHT and lateral_delta <= 1:
-            raise ValueError("Right input did not move the car right")
+        if mask in (ACCELERATE | LEFT, ACCELERATE | RIGHT):
+            steering_delta = lateral_delta
+            if steering_settle_ticks:
+                # The car can still carry lateral momentum at key release.
+                following = stretches[index + 1][1]
+                end = max((row for row in following if row[0] <= last[0] + steering_settle_ticks),
+                          key=lambda row: row[0], default=last)
+                steering_delta = (end[3] - first[3]) + (end[4] - first[4]) / 2**32
+                events[-1].update(settled_lateral_delta_track_units=steering_delta, settled_tick=end[0])
+            if mask == ACCELERATE | LEFT and steering_delta >= -1:
+                raise ValueError("Left input did not move the car left")
+            if mask == ACCELERATE | RIGHT and steering_delta <= 1:
+                raise ValueError("Right input did not move the car right")
         if mask == BRAKE and not 0 <= last[2] < first[2]:
             raise ValueError("Brake input did not slow the car")
     if stretches[0][1][-1][2] != 0 or stretches[1][1][-1][2] <= 0:
@@ -96,6 +106,7 @@ def main():
         parser.add_argument(name, type=Path)
     implementation = parser.add_mutually_exclusive_group()
     implementation.add_argument("--speed", action="store_true", help="drive with the C speed block enabled")
+    implementation.add_argument("--surface", action="store_true", help="drive with the C surface and speed blocks")
     args = parser.parse_args()
     game, dosbox, handoff, output = map(Path.resolve, (args.game, args.dosbox, args.handoff, args.output))
     state = bytes.fromhex(json.loads(handoff.read_text())["rebuilt"]["road_in_hex"])
@@ -105,7 +116,9 @@ def main():
     probe, _ = build_probe([TESTS / "road_replay_probe.c"])
     report = {"dosbox": subprocess.check_output([dosbox, "--version"], text=True).splitlines()[0],
               "cases": {}}
-    if args.speed:
+    if args.surface:
+        build_road, report_name = build_surface, "surface-driving-report.json"
+    elif args.speed:
         build_road, report_name = build_speed, "speed-driving-report.json"
     else:
         build_road, report_name = build, "keyboard-report.json"
@@ -120,7 +133,8 @@ def main():
             if case["capture"]["engine_sha256"] != case["build"]["road_sha256"]:
                 raise ValueError("DOSBox did not load the newly built ROAD.EXE")
             if observe:
-                case["motion"] = motion(work)
+                settle_ticks = 12 if args.surface else 0
+                case["motion"] = motion(work, steering_settle_ticks=settle_ticks)
             case["hud"] = hud(work, case["capture"])
         except (ValueError, OSError, RuntimeError, subprocess.SubprocessError) as error:
             case["failure"] = str(error)
