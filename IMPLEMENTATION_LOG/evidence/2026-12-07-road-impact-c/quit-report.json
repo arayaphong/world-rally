@@ -1,0 +1,94 @@
+{
+  "dosbox": "dosbox-staging, version 0.83.1 (8888e)",
+  "road_sha256": "625fc57b8d1e61651ec608349848f70735d3b9c192bc27276d3d05d3c083e8ef",
+  "boink_sha256": "cf06358fbf91310badfb076e69e43a399a45e5a792e288a7d463293c97c539d7",
+  "rally_probe": {
+    "original_sha256": "e6614aa36cd89bed24987dfe447ebcea744e5c6d7fa2463d992797cc16795b8b",
+    "patched_sha256": "15fd2e0fcb0a7b21a74f5d288686115173a4a805d5729dbabc7ce97923269d58",
+    "hook_file_offset": "0xe99",
+    "before": "e861fc",
+    "after": "e8c405"
+  },
+  "capture": {
+    "asset_reads": [
+      {
+        "path": "WorldRal/START/START.EXE",
+        "seconds_after_launch": 14.554406859038863
+      },
+      {
+        "path": "WorldRal/GO/BOINK.EXE",
+        "seconds_after_launch": 30.295008892018814
+      },
+      {
+        "path": "WorldRal/ROAD.EXE",
+        "seconds_after_launch": 32.57297356700292
+      },
+      {
+        "path": "wrf/MAP/LEVEL00.MAP",
+        "seconds_after_launch": 32.73433770600241
+      },
+      {
+        "path": "wrf/MUSIC/TRACK05.WAV",
+        "seconds_after_launch": 34.261954248999245
+      },
+      {
+        "path": "WorldRal/START/START.EXE",
+        "seconds_after_launch": 53.910792663984466
+      }
+    ],
+    "keys": [
+      {
+        "key": "KP_Up",
+        "down": true,
+        "seconds_after_launch": 42.26233495800989
+      },
+      {
+        "key": "KP_Up",
+        "down": false,
+        "seconds_after_launch": 49.26220734103117
+      },
+      {
+        "key": "Escape",
+        "down": true,
+        "seconds_after_launch": 49.76216986402869
+      },
+      {
+        "key": "Escape",
+        "down": false,
+        "seconds_after_launch": 49.982135456986725
+      },
+      {
+        "key": "KP_Up",
+        "down": true,
+        "seconds_after_launch": 51.26220304099843
+      },
+      {
+        "key": "KP_Up",
+        "down": false,
+        "seconds_after_launch": 51.482133019017056
+      },
+      {
+        "key": "Return",
+        "down": true,
+        "seconds_after_launch": 52.66217264602892
+      },
+      {
+        "key": "Return",
+        "down": false,
+        "seconds_after_launch": 52.88215834600851
+      }
+    ],
+    "failure": null,
+    "illegal_access": false,
+    "captures": [
+      "capture/video0001.avi"
+    ]
+  },
+  "quit": {
+    "transition": 1,
+    "magic": "0x12345678",
+    "state_bytes": 219,
+    "state_sha256": "2510ee7c42bebd171027313a566369dc4ad6b73b33d806c55d88b80e0e5571f0",
+    "road_equals_rally": true
+  }
+}

@@ -1,0 +1,134 @@
+{
+  "le": {
+    "run": {
+      "road_sha256": "8212447ff40cf9b5dc43c2df9d5ae830da87b2928f1851664a50d0ae2a11e750",
+      "dosbox_exit": 0,
+      "dos_child_exit": 0,
+      "illegal_access": false,
+      "console": ""
+    },
+    "trace_bytes": 10880,
+    "errors": {
+      "steering_ratio_keeps_fractional_quotient": {
+        "header": [
+          4194304,
+          1,
+          0
+        ],
+        "car": {
+          "speed": 100,
+          "drag": 9,
+          "lateral": 100,
+          "turn_limit": 30,
+          "force": 9,
+          "adjustment": 7,
+          "turn_ticks": 5,
+          "special_timer": 11,
+          "pending_contact": -1,
+          "pending_speed": -1,
+          "flags": 1,
+          "steering": 1
+        },
+        "expected": {
+          "live": 4194304,
+          "cue": 0,
+          "eax": -1,
+          "pending_contact": -1,
+          "pending_speed": -1,
+          "target": 4456440,
+          "progress": 445644,
+          "lateral": 106,
+          "fraction": 3435921408
+        },
+        "actual": {
+          "speed": 50,
+          "drag": 5,
+          "lateral": 106,
+          "fraction": 3435134976,
+          "steering": 1,
+          "turn_limit": 30,
+          "force": 0,
+          "adjustment": 0,
+          "turn_ticks": 0,
+          "target": 4456320,
+          "progress": 445632,
+          "flags": 1,
+          "pending_contact": -1,
+          "pending_speed": -1,
+          "special_timer": 0,
+          "protected_ticks": 0,
+          "eax": -1,
+          "live": 4194304,
+          "cue": 0
+        },
+        "passed": false
+      }
+    }
+  },
+  "c": {
+    "run": {
+      "road_sha256": "0f7e3a50bf040e963f9a87f82803b0f07863f1aac07649157e20b7e0188f22fd",
+      "dosbox_exit": 0,
+      "dos_child_exit": 0,
+      "illegal_access": false,
+      "console": ""
+    },
+    "trace_bytes": 10880,
+    "errors": {
+      "steering_ratio_keeps_fractional_quotient": {
+        "header": [
+          4194304,
+          1,
+          0
+        ],
+        "car": {
+          "speed": 100,
+          "drag": 9,
+          "lateral": 100,
+          "turn_limit": 30,
+          "force": 9,
+          "adjustment": 7,
+          "turn_ticks": 5,
+          "special_timer": 11,
+          "pending_contact": -1,
+          "pending_speed": -1,
+          "flags": 1,
+          "steering": 1
+        },
+        "expected": {
+          "live": 4194304,
+          "cue": 0,
+          "eax": -1,
+          "pending_contact": -1,
+          "pending_speed": -1,
+          "target": 4456440,
+          "progress": 445644,
+          "lateral": 106,
+          "fraction": 3435921408
+        },
+        "actual": {
+          "speed": 50,
+          "drag": 5,
+          "lateral": 106,
+          "fraction": 3435134976,
+          "steering": 1,
+          "turn_limit": 30,
+          "force": 0,
+          "adjustment": 0,
+          "turn_ticks": 0,
+          "target": 4456320,
+          "progress": 445632,
+          "flags": 1,
+          "pending_contact": -1,
+          "pending_speed": -1,
+          "special_timer": 0,
+          "protected_ticks": 0,
+          "eax": -1,
+          "live": 4194304,
+          "cue": 0
+        },
+        "passed": false
+      }
+    }
+  }
+}

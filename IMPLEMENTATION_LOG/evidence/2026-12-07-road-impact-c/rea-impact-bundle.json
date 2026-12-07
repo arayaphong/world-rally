@@ -1,0 +1,116 @@
+{
+  "artifacts": [
+    {
+      "architecture": "x86",
+      "digest": {
+        "sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a"
+      },
+      "format": "raw-binary"
+    }
+  ],
+  "captures": [],
+  "environments": [],
+  "evidence_format": 2,
+  "providers": [
+    {
+      "id": "ghidra",
+      "name": "Ghidra",
+      "version": "12.2"
+    }
+  ],
+  "records": [
+    {
+      "analysis_profile": {
+        "digest": "d37415af6b42e50c8c6635718a48831d823e9195c9789dff3b30b7195eb18eeb",
+        "parameters": {
+          "analyzer_preset": "ghidra-default",
+          "annotation_policy": "atomic-function-entry-metadata",
+          "architecture": "x86",
+          "available_architectures": [
+            "x86"
+          ],
+          "compiler_spec_id": "gcc",
+          "decompiler_jump_loads": true,
+          "entry_point": "0x0",
+          "function_coordinate_context": {
+            "kind": "native-function-coordinate-context-v1",
+            "mapping_sha256": "2b0143ff6e5ff0eb83d113c63d6a573904fcada842ef24120b34c7640d454630",
+            "selected_image": null
+          },
+          "import_mode": "ephemeral-source-immutable",
+          "language_id": "x86:LE:32:default",
+          "language_selection": "caller-supplied",
+          "loader": "BinaryLoader",
+          "no_return_repair": "returning-imports-decoded-return",
+          "process_launch": "inspected-jvm-launch-support",
+          "producer": {
+            "rea_version": "6.10.1",
+            "sources_sha256": "2acc01df6e538ba5171b72dc8d8b1752a57b3dacd670979ea84a07661bd7ef1f"
+          },
+          "target_format": "raw-binary",
+          "target_kind": "executable"
+        },
+        "provider": {
+          "id": "ghidra",
+          "name": "Ghidra",
+          "version": "12.2"
+        }
+      },
+      "authority": "shipped-artifact",
+      "confidence": "observed",
+      "environment": null,
+      "evidence_format": 2,
+      "evidence_id": "ev_e99ee47c183bff59d89d0a54de3752eccd12fb17a9c6972e1f985dc4eef70097",
+      "evidence_links": [],
+      "limitations": [
+        "The session serves operations only after Ghidra reports default auto-analysis complete; incomplete analysis does not expose partial results.",
+        "Ghidra Program checkpoint mode is disabled: closing discards metadata edits; original executable bytes are unchanged. For stock ELF/PE/Mach-O on Linux/macOS, set REA_GHIDRA_CHECKPOINT_DIR to a private absolute directory before starting REA (restart MCP after changing its startup environment).",
+        "Cancelling an active Ghidra request terminates its ephemeral database and discards session annotations. The selected target remains open; the next provider query imports the original artifact again.",
+        "Default-space addresses use lowercase 0x-prefixed hexadecimal; other address spaces use <percent-encoded-space>:0x<hex>.",
+        "Bytes reflect Ghidra's initialized memory, including loader fixups. Reads stop at an unmapped or uninitialized byte and report completeness explicitly.",
+        "Headerless raw-binary analysis uses the caller-supplied architecture and entry address; file offset 0 is mapped at that address. Headers are not discovered from file bytes.",
+        "Little-endian generic Ghidra languages are used for x86, x86_64, arm, arm64, and NMOS 6502; m68k uses the big-endian 68000 default language, which decodes the 68040 superset. Big-endian ARM, Thumb-only, Cortex-M, 65C02, 65816, separate 68020/68030/CPU32/ColdFire variants, and other processor variants are unsupported in this increment.",
+        "Static analysis does not emulate reset vectors, memory-mapped I/O, or firmware boot sequences.",
+        "Known provider defect ghidra-9996 (jump-table-flow-references-omitted): Ghidra 12.2 can omit jump-table flow references and emit incorrect decompiler output for clang -O0 x86-64 switches whose case labels start above zero. Upstream issue https://github.com/NationalSecurityAgency/ghidra/issues/9996 is closed by c93917a622211349998f641de54cfdbe0e0e5bee, milestone 12.2.1, which is not yet released. This limitation is recorded for parsed 12.2 releases whose patch is below 12.2.1, including a zero patch and a suffix, and clears on 12.2.1. REA's verified switch lane compiles with -O2 and does not cover this shape.",
+        "Known provider defect ghidra-10154 (jump-table-unrecovered-function-truncated): Ghidra 12.2 leaves an aarch64 switch unrecovered when it is a byte-offset bounded by and-0xff. The function body stops at the indirect branch. Upstream issue https://github.com/NationalSecurityAgency/ghidra/issues/10154 is open and names a Swift -O swift-enum switch; it has no fix commit and no milestone. REA reproduced the unrecovered jump table on the exact 12.2 build with an AArch64 ELF object of that instruction shape. A compare-bounded byte table still recovers. This record stays on every admitted build until a release is known to clear it."
+      ],
+      "locations": [],
+      "normalized_result": {
+        "address": "0x5f36e",
+        "bytes_hex": "0fbae5160f83a70000000fbae511730d837e4c007d07c7464c0000010033c00fbae51172188b464c83f8007d02f7d8c1c0100fb7d06633c08b5e54f7fb83be00010000ff7405053383000005004000003d008001007e05b800800100bbf0000000f7eb8986bc000000c786c00000000000000081a6cc000000ffffbfff6683be1c010000007e060fbae50e72108b462cd1f829462c8b4640d1f82946400fbaa6cc00000001730ac705d8840600ea84060083bebc00000000747a909090907c74c786080100000000000066c786980000000000c7467400000000c7868c000000000000008b0d004201008b86bc0000002b86c000000099bb0a000000f7fb0186c0000000c1c8100fbfd06633c00146481156448b86bc0000002d000002003986c00000007c0cc786bc00000000000000eb02e2b60fbae5150f83a70000000fbae511730d837e4c007e07c7464c0000ffff33c00fbae51172188b464c83f8007d02f7d8c1c0100fb7d06633c08b5e54f7fb83be00010000ff7405053383000005004000003d008001007e05b800800100bb10fffffff7eb8986bc000000c786c00000000000000081a6cc000000ffffdfff6683be1c010000007e060fbae50e72108b462cd1f829462c8b4640d1f82946400fbaa6cc00000001730ac705d8840600ea84060083bebc00000000747a909090907f74c786080100000000000066c786980000000000c7467400000000c7868c000000000000008b0d004201008b86bc0000002b86c000000099bb0a000000f7fb0186c0000000c1c8100fbfd06633c00146481156448b86bc00000005000002003986c00000007f0cc786bc00000000000000eb02e2b681a6cc000000ffff9fff81a6cc000000ffbffdff8b860001000083f8ff740ac78600010000ffffffff8b860401000083f8ff7e203d00000a007c05b800000a0089462cc7464000000000c78604010000ffffffff",
+        "complete": true,
+        "requested_bytes": 700,
+        "returned_bytes": 700
+      },
+      "operation": "read_bytes",
+      "parameters": {
+        "address": "0x5f36e",
+        "length": 700
+      },
+      "predicate_type": "rea.analysis",
+      "provider": {
+        "id": "ghidra",
+        "name": "Ghidra",
+        "version": "12.2"
+      },
+      "raw_result": null,
+      "relationship_coverage": null,
+      "subject": {
+        "identity": {
+          "architecture": "x86",
+          "format": "raw-binary",
+          "kind": "file",
+          "selection": {
+            "entry_point": "0x0",
+            "kind": "entry-point"
+          },
+          "sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a"
+        },
+        "local_path": "/home/arme/Projects/world-rally/build/boink/rebuild/verified-c/game/WorldRal/ROAD.EXE",
+        "name": "ROAD.EXE"
+      }
+    }
+  ],
+  "scenarios": [],
+  "unknowns": []
+}
