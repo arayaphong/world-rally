@@ -1,0 +1,318 @@
+{
+  "dosbox": "dosbox-staging, version 0.83.1 (8888e)",
+  "implementation": "c",
+  "ground_build": {
+    "reference_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+    "base_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+    "road_sha256": "a8e8722ece015d9e105edb1f0c01cb3dfe60c223c4a1f28d9d6f87d51145105b",
+    "integrated": false,
+    "observer": false,
+    "payload": {
+      "object_offset": "0x199d20",
+      "file_offset": "0x1a7b20",
+      "length": 202,
+      "sha256": "542db4fc226dea6e503bb4800c57aecebe7bd1831c007eda67cfe1ff1a9f8ab5",
+      "header_edits": [
+        {
+          "field": "last_page_bytes",
+          "file_offset": "0x2d24",
+          "before": "200d0000",
+          "after": "ea0d0000"
+        },
+        {
+          "field": "object_1_bytes",
+          "file_offset": "0x2dbc",
+          "before": "209d1900",
+          "after": "ea9d1900"
+        }
+      ],
+      "added_pages": 0
+    },
+    "symbols": {
+      "road_ground_abi": "0x199d20",
+      "road_ground_resume": "0x502b7",
+      "road_ground_update": "0x199d3d"
+    },
+    "edits": [
+      {
+        "object_offset": "0x501e7",
+        "file_offset": "0x5dfe7",
+        "before": "608b462499",
+        "after": "e9349b1400",
+        "output_file_offset": "0x5dfe7"
+      }
+    ]
+  },
+  "reference_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+  "patch": {
+    "append": {
+      "object_offset": "0x199dea",
+      "file_offset": "0x1a7bea",
+      "length": 450,
+      "sha256": "f2e47417e6cedb7bcccbb79eecda74b004a95b7d528444b02fc93f98af32bce8",
+      "header_edits": [
+        {
+          "field": "last_page_bytes",
+          "file_offset": "0x2d24",
+          "before": "ea0d0000",
+          "after": "ac0f0000"
+        },
+        {
+          "field": "object_1_bytes",
+          "file_offset": "0x2dbc",
+          "before": "ea9d1900",
+          "after": "ac9f1900"
+        }
+      ],
+      "added_pages": 0
+    },
+    "hooks": [
+      {
+        "object_offset": "0x501cc",
+        "file_offset": "0x5dfcc",
+        "before": "e816000000",
+        "after": "e8199c1400",
+        "output_file_offset": "0x5dfcc"
+      }
+    ]
+  },
+  "run": {
+    "road_sha256": "02bc1f9fde9d5af4e01001a6447f025d60c545761253bf16257ad79c926b38b3",
+    "dosbox_exit": 0,
+    "dos_child_exit": 0,
+    "illegal_access": false,
+    "console": ""
+  },
+  "trace_bytes": 144,
+  "cases": {
+    "flat": {
+      "distance": 0,
+      "row_heights": [
+        7,
+        7,
+        7
+      ],
+      "expected": {
+        "slope": 0,
+        "ground_height": 458752,
+        "contact_height": 458752
+      },
+      "actual": {
+        "slope": 0,
+        "ground_height": 458752,
+        "contact_height": 458752
+      },
+      "passed": true
+    },
+    "ascending_midpoint": {
+      "distance": 96,
+      "row_heights": [
+        -8,
+        0,
+        8
+      ],
+      "expected": {
+        "slope": 8192,
+        "ground_height": 262144,
+        "contact_height": 262144
+      },
+      "actual": {
+        "slope": 8192,
+        "ground_height": 262144,
+        "contact_height": 262144
+      },
+      "passed": true
+    },
+    "ascending_at_row_start": {
+      "distance": 64,
+      "row_heights": [
+        -8,
+        0,
+        8
+      ],
+      "expected": {
+        "slope": 8192,
+        "ground_height": 0,
+        "contact_height": 0
+      },
+      "actual": {
+        "slope": 8192,
+        "ground_height": 0,
+        "contact_height": 0
+      },
+      "passed": true
+    },
+    "ascending_just_before_next_row": {
+      "distance": 127,
+      "row_heights": [
+        -8,
+        0,
+        8
+      ],
+      "expected": {
+        "slope": 8192,
+        "ground_height": 516096,
+        "contact_height": 516096
+      },
+      "actual": {
+        "slope": 8192,
+        "ground_height": 516096,
+        "contact_height": 516096
+      },
+      "passed": true
+    },
+    "descending_midpoint": {
+      "distance": 96,
+      "row_heights": [
+        8,
+        0,
+        -8
+      ],
+      "expected": {
+        "slope": -8192,
+        "ground_height": -262144,
+        "contact_height": -262144
+      },
+      "actual": {
+        "slope": -8192,
+        "ground_height": -262144,
+        "contact_height": -262144
+      },
+      "passed": true
+    },
+    "slope_changes_sign": {
+      "distance": 96,
+      "row_heights": [
+        -8,
+        0,
+        -8
+      ],
+      "expected": {
+        "slope": 0,
+        "ground_height": -262144,
+        "contact_height": -262144
+      },
+      "actual": {
+        "slope": 0,
+        "ground_height": -262144,
+        "contact_height": -262144
+      },
+      "passed": true
+    },
+    "first_row_uses_last_as_previous": {
+      "distance": 0,
+      "row_heights": [
+        -4,
+        0,
+        8
+      ],
+      "expected": {
+        "slope": -12288,
+        "ground_height": -262144,
+        "contact_height": -262144
+      },
+      "actual": {
+        "slope": -12288,
+        "ground_height": -262144,
+        "contact_height": -262144
+      },
+      "passed": true
+    },
+    "last_row_uses_first_as_next": {
+      "distance": 160,
+      "row_heights": [
+        0,
+        8,
+        4
+      ],
+      "expected": {
+        "slope": -4096,
+        "ground_height": 131072,
+        "contact_height": 131072
+      },
+      "actual": {
+        "slope": -4096,
+        "ground_height": 131072,
+        "contact_height": 131072
+      },
+      "passed": true
+    },
+    "signed_negative_position_remainder": {
+      "distance": -1,
+      "row_heights": [
+        4,
+        0,
+        8
+      ],
+      "expected": {
+        "slope": -4096,
+        "ground_height": 266240,
+        "contact_height": 266240
+      },
+      "actual": {
+        "slope": -4096,
+        "ground_height": 266240,
+        "contact_height": 266240
+      },
+      "passed": true
+    },
+    "slope_interpolation_product_wrap": {
+      "distance": 127,
+      "row_heights": [
+        -128,
+        0,
+        127
+      ],
+      "expected": {
+        "slope": -136176,
+        "ground_height": 8193024,
+        "contact_height": 8193024
+      },
+      "actual": {
+        "slope": -136176,
+        "ground_height": 8193024,
+        "contact_height": 8193024
+      },
+      "passed": true
+    },
+    "height_difference_wrap_down": {
+      "distance": 96,
+      "row_heights": [
+        0,
+        -32768,
+        32767
+      ],
+      "expected": {
+        "slope": -512,
+        "ground_height": 2147450880,
+        "contact_height": 2147450880
+      },
+      "actual": {
+        "slope": -512,
+        "ground_height": 2147450880,
+        "contact_height": 2147450880
+      },
+      "passed": true
+    },
+    "height_difference_wrap_up": {
+      "distance": 96,
+      "row_heights": [
+        0,
+        32767,
+        -32768
+      ],
+      "expected": {
+        "slope": 0,
+        "ground_height": 2147450880,
+        "contact_height": 2147450880
+      },
+      "actual": {
+        "slope": 0,
+        "ground_height": 2147450880,
+        "contact_height": 2147450880
+      },
+      "passed": true
+    }
+  },
+  "passed": true
+}

@@ -1,0 +1,42 @@
+{
+  "reference_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+  "base_sha256": "04e68f7a0427e6581dc69cd2d71760bd9a7dc1d021afc5a295eca3d4842bac51",
+  "road_sha256": "314cc0636851e6d7d91ff7fa4c68b9e457a565d30b7619409d936a064e1a63b2",
+  "integrated": true,
+  "observer": false,
+  "payload": {
+    "object_offset": "0x19a0b6",
+    "file_offset": "0x1a80b6",
+    "length": 202,
+    "sha256": "6d2bef7490f5234a1a14ed8459e2faace988c3d1084c5be31bc3d6ffcc1c2aac",
+    "header_edits": [
+      {
+        "field": "last_page_bytes",
+        "file_offset": "0x2d24",
+        "before": "b6000000",
+        "after": "80010000"
+      },
+      {
+        "field": "object_1_bytes",
+        "file_offset": "0x2dbc",
+        "before": "b6a01900",
+        "after": "80a11900"
+      }
+    ],
+    "added_pages": 0
+  },
+  "symbols": {
+    "road_ground_abi": "0x19a0b6",
+    "road_ground_resume": "0x502b7",
+    "road_ground_update": "0x19a0d3"
+  },
+  "edits": [
+    {
+      "object_offset": "0x501e7",
+      "file_offset": "0x5e1e7",
+      "before": "608b462499",
+      "after": "e9ca9e1400",
+      "output_file_offset": "0x5e1e7"
+    }
+  ]
+}

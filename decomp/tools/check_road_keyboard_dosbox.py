@@ -10,6 +10,7 @@ import struct
 import subprocess
 
 from build_rally import build as build_probe
+from build_road_ground import build as build_ground
 from build_road_keyboard import build
 from build_road_speed import build as build_speed
 from build_road_surface import build as build_surface
@@ -107,6 +108,7 @@ def main():
     implementation = parser.add_mutually_exclusive_group()
     implementation.add_argument("--speed", action="store_true", help="drive with the C speed block enabled")
     implementation.add_argument("--surface", action="store_true", help="drive with the C surface and speed blocks")
+    implementation.add_argument("--ground", action="store_true", help="drive with C ground sampling enabled")
     args = parser.parse_args()
     game, dosbox, handoff, output = map(Path.resolve, (args.game, args.dosbox, args.handoff, args.output))
     state = bytes.fromhex(json.loads(handoff.read_text())["rebuilt"]["road_in_hex"])
@@ -116,7 +118,9 @@ def main():
     probe, _ = build_probe([TESTS / "road_replay_probe.c"])
     report = {"dosbox": subprocess.check_output([dosbox, "--version"], text=True).splitlines()[0],
               "cases": {}}
-    if args.surface:
+    if args.ground:
+        build_road, report_name = build_ground, "ground-driving-report.json"
+    elif args.surface:
         build_road, report_name = build_surface, "surface-driving-report.json"
     elif args.speed:
         build_road, report_name = build_speed, "speed-driving-report.json"
@@ -133,7 +137,7 @@ def main():
             if case["capture"]["engine_sha256"] != case["build"]["road_sha256"]:
                 raise ValueError("DOSBox did not load the newly built ROAD.EXE")
             if observe:
-                settle_ticks = 12 if args.surface else 0
+                settle_ticks = 12 if any((args.surface, args.ground)) else 0
                 case["motion"] = motion(work, steering_settle_ticks=settle_ticks)
             case["hud"] = hud(work, case["capture"])
         except (ValueError, OSError, RuntimeError, subprocess.SubprocessError) as error:
