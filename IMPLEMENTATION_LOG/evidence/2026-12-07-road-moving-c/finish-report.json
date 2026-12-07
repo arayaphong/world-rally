@@ -1,0 +1,221 @@
+{
+  "dosbox": "dosbox-staging, version 0.83.1 (8888e)",
+  "boink_sha256": "cf06358fbf91310badfb076e69e43a399a45e5a792e288a7d463293c97c539d7",
+  "road_probe": {
+    "original_sha256": "b15409bc5806de1e91cd24ed99decdb7670514718f5219c79802a11c928166b9",
+    "patched_sha256": "bcfb4640efa9669cd91db85d32111da6ae1ce8ea692e57bc6add8bb63501a1d9",
+    "observation": "car-update-return",
+    "append": {
+      "object_offset": "0x19d659",
+      "file_offset": "0x1abc59",
+      "length": 623,
+      "sha256": "49502d178862f6481f4ae0fa430d533045d11e82a6bc440cdf8875f624ae9f2c",
+      "header_edits": [
+        {
+          "field": "last_page_bytes",
+          "file_offset": "0x2d24",
+          "before": "59060000",
+          "after": "c8080000"
+        },
+        {
+          "field": "object_1_bytes",
+          "file_offset": "0x2dbc",
+          "before": "59d61900",
+          "after": "c8d81900"
+        }
+      ],
+      "added_pages": 0
+    },
+    "hooks": [
+      {
+        "object_offset": "0x59c32",
+        "file_offset": "0x68232",
+        "before": "e990000000",
+        "after": "e9253a1400",
+        "output_file_offset": "0x68232"
+      },
+      {
+        "object_offset": "0x501c7",
+        "file_offset": "0x5e7c7",
+        "before": "e8af030000",
+        "after": "e8fbd41400",
+        "output_file_offset": "0x5e7c7"
+      },
+      {
+        "object_offset": "0x59583",
+        "file_offset": "0x67b83",
+        "before": "e895b1fcff",
+        "after": "e8ec411400",
+        "output_file_offset": "0x67b83"
+      }
+    ]
+  },
+  "rally_probe": {
+    "original_sha256": "e6614aa36cd89bed24987dfe447ebcea744e5c6d7fa2463d992797cc16795b8b",
+    "patched_sha256": "15fd2e0fcb0a7b21a74f5d288686115173a4a805d5729dbabc7ce97923269d58",
+    "hook_file_offset": "0xe99",
+    "before": "e861fc",
+    "after": "e8c405"
+  },
+  "capture": {
+    "asset_read_order": [
+      "WorldRal/GO/BOINK.EXE",
+      "WorldRal/ROAD.EXE",
+      "wrf/MAP/LEVEL00.MAP",
+      "wrf/MUSIC/TRACK05.WAV",
+      "WorldRal/HISCORE/HISORT.EXE"
+    ],
+    "reads_seconds": {
+      "WorldRal/GO/BOINK.EXE": 30.322715057001915,
+      "WorldRal/ROAD.EXE": 32.59959571802756,
+      "wrf/MAP/LEVEL00.MAP": 32.76154585502809,
+      "wrf/MUSIC/TRACK05.WAV": 34.27091497601941,
+      "WorldRal/HISCORE/HISORT.EXE": 51.79189752502134
+    },
+    "checkpoint": "WorldRal/HISCORE/HISORT.EXE",
+    "accelerate_seconds": 42.28966222901363,
+    "failure": null,
+    "illegal_access": false,
+    "captures": [
+      "capture/video0001.avi"
+    ]
+  },
+  "finish": {
+    "skipped_to_lap": 4,
+    "finish_events": [
+      {
+        "car_slot": 1,
+        "lap": 5,
+        "rank_at_finish": 0,
+        "flags": 553648128,
+        "total_ticks": 204,
+        "best_lap_ticks": 204
+      },
+      {
+        "car_slot": 2,
+        "lap": 5,
+        "rank_at_finish": 1,
+        "flags": 553648128,
+        "total_ticks": 230,
+        "best_lap_ticks": 230
+      },
+      {
+        "car_slot": 3,
+        "lap": 5,
+        "rank_at_finish": 2,
+        "flags": 553648128,
+        "total_ticks": 256,
+        "best_lap_ticks": 256
+      },
+      {
+        "car_slot": 4,
+        "lap": 5,
+        "rank_at_finish": 3,
+        "flags": 553648128,
+        "total_ticks": 286,
+        "best_lap_ticks": 286
+      },
+      {
+        "car_slot": 5,
+        "lap": 5,
+        "rank_at_finish": 4,
+        "flags": 553648128,
+        "total_ticks": 306,
+        "best_lap_ticks": 306
+      },
+      {
+        "car_slot": 6,
+        "lap": 5,
+        "rank_at_finish": 5,
+        "flags": 553648128,
+        "total_ticks": 328,
+        "best_lap_ticks": 328
+      },
+      {
+        "car_slot": 7,
+        "lap": 5,
+        "rank_at_finish": 6,
+        "flags": 553648128,
+        "total_ticks": 350,
+        "best_lap_ticks": 350
+      },
+      {
+        "car_slot": 0,
+        "lap": 5,
+        "rank_at_finish": 7,
+        "flags": 603979779,
+        "total_ticks": 566,
+        "best_lap_ticks": 566
+      }
+    ],
+    "results_received_by_rally": [
+      {
+        "place": 1,
+        "car_type": 1,
+        "flags": 553648128,
+        "total_ticks": 204,
+        "best_lap_ticks": 204
+      },
+      {
+        "place": 2,
+        "car_type": 2,
+        "flags": 553648128,
+        "total_ticks": 230,
+        "best_lap_ticks": 230
+      },
+      {
+        "place": 3,
+        "car_type": 3,
+        "flags": 553648128,
+        "total_ticks": 256,
+        "best_lap_ticks": 256
+      },
+      {
+        "place": 4,
+        "car_type": 4,
+        "flags": 553648128,
+        "total_ticks": 286,
+        "best_lap_ticks": 286
+      },
+      {
+        "place": 5,
+        "car_type": 5,
+        "flags": 553648128,
+        "total_ticks": 306,
+        "best_lap_ticks": 306
+      },
+      {
+        "place": 6,
+        "car_type": 6,
+        "flags": 553648128,
+        "total_ticks": 328,
+        "best_lap_ticks": 328
+      },
+      {
+        "place": 7,
+        "car_type": 7,
+        "flags": 553648128,
+        "total_ticks": 350,
+        "best_lap_ticks": 350
+      },
+      {
+        "place": 8,
+        "car_type": 0,
+        "flags": 16777219,
+        "total_ticks": 566,
+        "best_lap_ticks": 566
+      }
+    ],
+    "player": {
+      "place": 8,
+      "car_type": 0,
+      "flags": 16777219,
+      "total_ticks": 566,
+      "best_lap_ticks": 566
+    },
+    "transition": 6,
+    "state_sha256": "9d2b30e99b828e204c7b836435401cb7aaf66a1ba9a4ba8c5a61321b819aabd3",
+    "state_bytes": 219,
+    "state_hex": "01000000000000210000000000000000cc000000cc00000002000000000000210000000000000000e6000000e6000000030000000000002100000000000000000001000000010000040000000000002100000000000000001e0100001e010000050000000000002100000000000000003201000032010000060000000000002100000000000000004801000048010000070000000000002100000000000000005e0100005e010000000000000300000100000000000000003602000036020000616161feffffffffffffff06000000feffffff7856341200000000"
+  }
+}

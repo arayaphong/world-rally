@@ -19,6 +19,7 @@ from build_road_impact import build as build_impact
 from build_road_keyboard import build
 from build_road_lap import build as build_lap
 from build_road_lateral import build as build_lateral
+from build_road_moving import build as build_moving
 from build_road_powerup import build as build_powerup
 from build_road_object_contact import build as build_object_contact
 from build_road_speed import build as build_speed
@@ -131,6 +132,7 @@ def main():
     implementation.add_argument("--powerup", action="store_true", help="drive with C car power-up dispatch")
     implementation.add_argument("--timers", action="store_true", help="drive with the C race timers")
     implementation.add_argument("--hud", action="store_true", help="drive with the C player HUD publisher")
+    implementation.add_argument("--moving", action="store_true", help="drive with the C moving-object update")
     args = parser.parse_args()
     game, dosbox, handoff, output = map(Path.resolve, (args.game, args.dosbox, args.handoff, args.output))
     state = bytes.fromhex(json.loads(handoff.read_text())["rebuilt"]["road_in_hex"])
@@ -140,7 +142,9 @@ def main():
     probe, _ = build_probe([TESTS / "road_replay_probe.c"])
     report = {"dosbox": subprocess.check_output([dosbox, "--version"], text=True).splitlines()[0],
               "cases": {}}
-    if args.hud:
+    if args.moving:
+        build_road, report_name = build_moving, "moving-driving-report.json"
+    elif args.hud:
         build_road, report_name = build_hud, "hud-driving-report.json"
     elif args.timers:
         build_road, report_name = build_timers, "timers-driving-report.json"
@@ -183,7 +187,8 @@ def main():
             if observe:
                 settle_ticks = 12 if any((args.surface, args.ground, args.steering, args.height,
                                           args.car_contact, args.object_contact, args.impact, args.distance,
-                                          args.lap, args.lateral, args.powerup, args.timers, args.hud)) else 0
+                                          args.lap, args.lateral, args.powerup, args.timers, args.hud,
+                                          args.moving)) else 0
                 case["motion"] = motion(work, steering_settle_ticks=settle_ticks)
             case["hud"] = hud(work, case["capture"])
         except (ValueError, OSError, RuntimeError, subprocess.SubprocessError) as error:

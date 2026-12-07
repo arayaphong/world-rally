@@ -1,0 +1,1810 @@
+{
+  "dosbox": "dosbox-staging, version 0.83.1 (8888e)",
+  "implementation": "c",
+  "limits": false,
+  "reference_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+  "moving_build": {
+    "reference_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+    "base_sha256": "ebab98911b8466f2dc089a56b526117d0f93efd4b0b686c7115732e7a18e32f3",
+    "road_sha256": "b15409bc5806de1e91cd24ed99decdb7670514718f5219c79802a11c928166b9",
+    "integrated": true,
+    "observer": false,
+    "payload": {
+      "object_offset": "0x19cff2",
+      "file_offset": "0x1ab5f2",
+      "length": 1639,
+      "sha256": "b949fb9048a1b44e8f06814589c23b5045cf11fb779c8244e045ba82c82560b7",
+      "header_edits": [
+        {
+          "field": "module_pages",
+          "file_offset": "0x2d0c",
+          "before": "9d010000",
+          "after": "9e010000"
+        },
+        {
+          "field": "last_page_bytes",
+          "file_offset": "0x2d24",
+          "before": "f20f0000",
+          "after": "59060000"
+        },
+        {
+          "field": "fixup_bytes",
+          "file_offset": "0x2d28",
+          "before": "daa60000",
+          "after": "dea60000"
+        },
+        {
+          "field": "loader_bytes",
+          "file_offset": "0x2d30",
+          "before": "87ad0000",
+          "after": "8fad0000"
+        },
+        {
+          "field": "resource_table",
+          "file_offset": "0x2d48",
+          "before": "68070000",
+          "after": "6c070000"
+        },
+        {
+          "field": "resident_names",
+          "file_offset": "0x2d50",
+          "before": "68070000",
+          "after": "6c070000"
+        },
+        {
+          "field": "entry_table",
+          "file_offset": "0x2d54",
+          "before": "70070000",
+          "after": "74070000"
+        },
+        {
+          "field": "fixup_pages",
+          "file_offset": "0x2d60",
+          "before": "71070000",
+          "after": "75070000"
+        },
+        {
+          "field": "fixup_records",
+          "file_offset": "0x2d64",
+          "before": "e90d0000",
+          "after": "f10d0000"
+        },
+        {
+          "field": "import_modules",
+          "file_offset": "0x2d68",
+          "before": "4aae0000",
+          "after": "52ae0000"
+        },
+        {
+          "field": "import_procedures",
+          "file_offset": "0x2d70",
+          "before": "4aae0000",
+          "after": "52ae0000"
+        },
+        {
+          "field": "file_data",
+          "file_offset": "0x2d78",
+          "before": "00e40000",
+          "after": "00e60000"
+        },
+        {
+          "field": "object_1_bytes",
+          "file_offset": "0x2dbc",
+          "before": "f2cf1900",
+          "after": "59d61900"
+        },
+        {
+          "field": "object_1_pages",
+          "file_offset": "0x2dcc",
+          "before": "9d010000",
+          "after": "9e010000"
+        },
+        {
+          "field": "object_2_page_index",
+          "file_offset": "0x2de0",
+          "before": "9e010000",
+          "after": "9f010000"
+        }
+      ],
+      "added_pages": 1
+    },
+    "symbols": {
+      "road_le_place_object": "0x56b6f",
+      "road_le_remove_object": "0x56b4a",
+      "road_le_reserve_object": "0x56b1c",
+      "road_moving_abi": "0x19cff4",
+      "road_moving_place": "0x19d033",
+      "road_moving_remove": "0x19d023",
+      "road_moving_reserve": "0x19d00c",
+      "road_moving_update": "0x19d0cf"
+    },
+    "edits": [
+      {
+        "object_offset": "0x646b4",
+        "file_offset": "0x72ab4",
+        "before": "e8db1effff",
+        "after": "e83b891300",
+        "output_file_offset": "0x72cb4"
+      }
+    ]
+  },
+  "patch": {
+    "moving_target": "0x19cff4",
+    "append": {
+      "object_offset": "0x19d659",
+      "file_offset": "0x1abe59",
+      "length": 8815,
+      "sha256": "adcf94af03d660721a3768409ba44603785ed8da3f3e31a46819a4afce7faed5",
+      "header_edits": [
+        {
+          "field": "module_pages",
+          "file_offset": "0x2d0c",
+          "before": "9e010000",
+          "after": "a0010000"
+        },
+        {
+          "field": "last_page_bytes",
+          "file_offset": "0x2d24",
+          "before": "59060000",
+          "after": "c8080000"
+        },
+        {
+          "field": "fixup_bytes",
+          "file_offset": "0x2d28",
+          "before": "dea60000",
+          "after": "e6a60000"
+        },
+        {
+          "field": "loader_bytes",
+          "file_offset": "0x2d30",
+          "before": "8fad0000",
+          "after": "9fad0000"
+        },
+        {
+          "field": "resource_table",
+          "file_offset": "0x2d48",
+          "before": "6c070000",
+          "after": "74070000"
+        },
+        {
+          "field": "resident_names",
+          "file_offset": "0x2d50",
+          "before": "6c070000",
+          "after": "74070000"
+        },
+        {
+          "field": "entry_table",
+          "file_offset": "0x2d54",
+          "before": "74070000",
+          "after": "7c070000"
+        },
+        {
+          "field": "fixup_pages",
+          "file_offset": "0x2d60",
+          "before": "75070000",
+          "after": "7d070000"
+        },
+        {
+          "field": "fixup_records",
+          "file_offset": "0x2d64",
+          "before": "f10d0000",
+          "after": "010e0000"
+        },
+        {
+          "field": "import_modules",
+          "file_offset": "0x2d68",
+          "before": "52ae0000",
+          "after": "62ae0000"
+        },
+        {
+          "field": "import_procedures",
+          "file_offset": "0x2d70",
+          "before": "52ae0000",
+          "after": "62ae0000"
+        },
+        {
+          "field": "file_data",
+          "file_offset": "0x2d78",
+          "before": "00e60000",
+          "after": "00e80000"
+        },
+        {
+          "field": "object_1_bytes",
+          "file_offset": "0x2dbc",
+          "before": "59d61900",
+          "after": "c8f81900"
+        },
+        {
+          "field": "object_1_pages",
+          "file_offset": "0x2dcc",
+          "before": "9e010000",
+          "after": "a0010000"
+        },
+        {
+          "field": "object_2_page_index",
+          "file_offset": "0x2de0",
+          "before": "9f010000",
+          "after": "a1010000"
+        }
+      ],
+      "added_pages": 2
+    },
+    "hooks": [
+      {
+        "object_offset": "0x646c3",
+        "file_offset": "0x72cc3",
+        "before": "e8a67bfeff",
+        "after": "e8948f1300",
+        "output_file_offset": "0x72ec3"
+      }
+    ]
+  },
+  "run": {
+    "road_sha256": "b2368f7b1d74925f53cb3d1a87b7bff21627698128cd0e1b1648c35e44d81fb7",
+    "dosbox_exit": 0,
+    "dos_child_exit": 0,
+    "illegal_access": false,
+    "console": ""
+  },
+  "trace_bytes": 246840,
+  "cases": {
+    "empty_pool": {
+      "header": [
+        1,
+        64,
+        80,
+        40,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "seed_count": 0,
+      "seed_slots": [],
+      "expected": {
+        "slots": {},
+        "active": 0,
+        "cursor": 0
+      },
+      "actual": {
+        "active": 0,
+        "cursor": 0,
+        "slots": {}
+      },
+      "terminators_intact": true,
+      "passed": true
+    },
+    "drag_one_tick": {
+      "header": [
+        1,
+        64,
+        80,
+        40,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "seed_count": 1,
+      "seed_slots": [
+        {
+          "type": 0,
+          "id": 9,
+          "distance": 500,
+          "lateral": 100,
+          "lateral_motion": 2097152,
+          "forward_motion": 4194304
+        }
+      ],
+      "expected": {
+        "slots": {
+          "0": {
+            "lateral": 101,
+            "distance": 502,
+            "lateral_motion": 2031616,
+            "forward_motion": 4063232,
+            "lateral_fraction": 0,
+            "forward_fraction": 0
+          }
+        },
+        "active": 1,
+        "cursor": 0
+      },
+      "actual": {
+        "active": 1,
+        "cursor": 0,
+        "slots": {
+          "0": {
+            "lateral": 101,
+            "distance": 502,
+            "lateral_motion": 2031616,
+            "forward_motion": 4063232,
+            "lateral_fraction": 0,
+            "forward_fraction": 0
+          }
+        }
+      },
+      "terminators_intact": true,
+      "passed": true
+    },
+    "fraction_carry_and_two_ticks": {
+      "header": [
+        2,
+        64,
+        80,
+        40,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "seed_count": 1,
+      "seed_slots": [
+        {
+          "type": 0,
+          "id": 9,
+          "distance": 100,
+          "lateral": 100,
+          "lateral_motion": 4096,
+          "lateral_fraction": 65500,
+          "forward_motion": 4194304
+        }
+      ],
+      "expected": {
+        "slots": {
+          "0": {
+            "lateral": 101,
+            "lateral_fraction": 216,
+            "distance": 103,
+            "forward_fraction": 61440,
+            "forward_motion": 3936256
+          }
+        },
+        "active": 1,
+        "cursor": 0
+      },
+      "actual": {
+        "active": 1,
+        "cursor": 0,
+        "slots": {
+          "0": {
+            "lateral": 101,
+            "lateral_fraction": 216,
+            "distance": 103,
+            "forward_fraction": 61440,
+            "forward_motion": 3936256
+          }
+        }
+      },
+      "terminators_intact": true,
+      "passed": true
+    },
+    "slow_object_is_marked_and_still_moves": {
+      "header": [
+        1,
+        64,
+        80,
+        40,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "seed_count": 1,
+      "seed_slots": [
+        {
+          "type": 0,
+          "id": 9,
+          "distance": 100,
+          "forward_motion": 32767
+        }
+      ],
+      "expected": {
+        "slots": {
+          "0": {
+            "type": 255,
+            "parameter": 255,
+            "forward_motion": 31744,
+            "forward_fraction": 1023
+          }
+        },
+        "active": 1,
+        "cursor": 0
+      },
+      "actual": {
+        "active": 1,
+        "cursor": 0,
+        "slots": {
+          "0": {
+            "type": 255,
+            "parameter": 255,
+            "forward_motion": 31744,
+            "forward_fraction": 1023
+          }
+        }
+      },
+      "terminators_intact": true,
+      "passed": true
+    },
+    "forward_track_wrap": {
+      "header": [
+        1,
+        64,
+        80,
+        40,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "seed_count": 1,
+      "seed_slots": [
+        {
+          "type": 0,
+          "id": 9,
+          "distance": 4095,
+          "forward_motion": 4194304
+        }
+      ],
+      "expected": {
+        "slots": {
+          "0": {
+            "distance": 1
+          }
+        },
+        "active": 1,
+        "cursor": 0
+      },
+      "actual": {
+        "active": 1,
+        "cursor": 0,
+        "slots": {
+          "0": {
+            "distance": 1
+          }
+        }
+      },
+      "terminators_intact": true,
+      "passed": true
+    },
+    "negative_track_wrap_and_signed_drag": {
+      "header": [
+        1,
+        64,
+        80,
+        40,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "seed_count": 1,
+      "seed_slots": [
+        {
+          "type": 0,
+          "id": 9,
+          "distance": 0,
+          "forward_motion": -2097152,
+          "lateral_motion": -2097153,
+          "lateral_fraction": 1
+        }
+      ],
+      "expected": {
+        "slots": {
+          "0": {
+            "distance": 4095,
+            "lateral": -1,
+            "lateral_fraction": 0,
+            "type": 255
+          }
+        },
+        "active": 1,
+        "cursor": 0
+      },
+      "actual": {
+        "active": 1,
+        "cursor": 0,
+        "slots": {
+          "0": {
+            "distance": 4095,
+            "lateral": -1,
+            "lateral_fraction": 0,
+            "type": 255
+          }
+        }
+      },
+      "terminators_intact": true,
+      "passed": true
+    },
+    "forward_reorder_keeps_original_iteration_slot": {
+      "header": [
+        1,
+        64,
+        80,
+        40,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "seed_count": 2,
+      "seed_slots": [
+        {
+          "type": 0,
+          "id": 9,
+          "distance": 100,
+          "forward_motion": 4194304
+        },
+        {
+          "type": 255,
+          "id": 10,
+          "distance": 101
+        }
+      ],
+      "expected": {
+        "slots": {
+          "0": {
+            "type": 255,
+            "distance": 101
+          },
+          "1": {
+            "type": 0,
+            "distance": 103,
+            "forward_fraction": 61440
+          }
+        },
+        "active": 2,
+        "cursor": 0
+      },
+      "actual": {
+        "active": 2,
+        "cursor": 0,
+        "slots": {
+          "0": {
+            "type": 255,
+            "distance": 101
+          },
+          "1": {
+            "type": 0,
+            "distance": 103,
+            "forward_fraction": 61440
+          }
+        }
+      },
+      "terminators_intact": true,
+      "passed": true
+    },
+    "backward_reorder_after_wrapping": {
+      "header": [
+        1,
+        64,
+        80,
+        40,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "seed_count": 2,
+      "seed_slots": [
+        {
+          "type": 255,
+          "id": 10,
+          "distance": 100
+        },
+        {
+          "type": 0,
+          "id": 9,
+          "distance": 4095,
+          "forward_motion": 4194304
+        }
+      ],
+      "expected": {
+        "slots": {
+          "0": {
+            "type": 0,
+            "distance": 1
+          },
+          "1": {
+            "type": 255,
+            "distance": 100
+          }
+        },
+        "active": 2,
+        "cursor": 0
+      },
+      "actual": {
+        "active": 2,
+        "cursor": 0,
+        "slots": {
+          "0": {
+            "type": 0,
+            "distance": 1
+          },
+          "1": {
+            "type": 255,
+            "distance": 100
+          }
+        }
+      },
+      "terminators_intact": true,
+      "passed": true
+    },
+    "single_fragment": {
+      "header": [
+        1,
+        64,
+        80,
+        40,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "seed_count": 1,
+      "seed_slots": [
+        {
+          "type": 1,
+          "id": 0,
+          "distance": 100,
+          "lateral": 100,
+          "height": -60,
+          "parameter": 2
+        }
+      ],
+      "expected": {
+        "slots": {
+          "0": {
+            "type": 2,
+            "id": 1,
+            "parameter": 4,
+            "lateral": 98,
+            "height": -65,
+            "visible_ticks": 8
+          }
+        },
+        "active": 1,
+        "cursor": 0
+      },
+      "actual": {
+        "active": 1,
+        "cursor": 0,
+        "slots": {
+          "0": {
+            "type": 2,
+            "id": 1,
+            "parameter": 4,
+            "lateral": 98,
+            "height": -65,
+            "visible_ticks": 8
+          }
+        }
+      },
+      "terminators_intact": true,
+      "passed": true
+    },
+    "split_into_eight_fragments": {
+      "header": [
+        1,
+        64,
+        80,
+        40,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "seed_count": 1,
+      "seed_slots": [
+        {
+          "type": 1,
+          "id": 0,
+          "distance": 100,
+          "height": -60
+        }
+      ],
+      "expected": {
+        "slots": {
+          "0": {
+            "type": 2
+          }
+        },
+        "active": 8,
+        "cursor": 0,
+        "ids_sorted": [
+          1,
+          1,
+          1,
+          2,
+          2,
+          2,
+          3,
+          3
+        ]
+      },
+      "actual": {
+        "active": 8,
+        "cursor": 0,
+        "slots": {
+          "0": {
+            "type": 2
+          }
+        },
+        "ids_sorted": [
+          1,
+          1,
+          1,
+          2,
+          2,
+          2,
+          3,
+          3
+        ]
+      },
+      "terminators_intact": true,
+      "passed": true
+    },
+    "fragment_expiry_compacts_list_and_skips_shifted_slot": {
+      "header": [
+        1,
+        64,
+        80,
+        40,
+        2,
+        1,
+        0,
+        0,
+        0
+      ],
+      "seed_count": 2,
+      "seed_slots": [
+        {
+          "type": 2,
+          "id": 9,
+          "distance": 100,
+          "parameter": 0,
+          "visible_ticks": 3,
+          "arc_span": 8,
+          "origin_height": -8,
+          "height_limit": 8
+        },
+        {
+          "type": 5,
+          "id": 10,
+          "distance": 200,
+          "base_height": -5,
+          "wave_phase": 2032
+        }
+      ],
+      "expected": {
+        "slots": {
+          "0": {
+            "id": 10,
+            "type": 5,
+            "wave_phase": 2032
+          }
+        },
+        "active": 1,
+        "cursor": 1
+      },
+      "actual": {
+        "active": 1,
+        "cursor": 1,
+        "slots": {
+          "0": {
+            "id": 10,
+            "type": 5,
+            "wave_phase": 2032
+          }
+        }
+      },
+      "terminators_intact": true,
+      "passed": true
+    },
+    "fragment_bounce_and_forward_cap": {
+      "header": [
+        1,
+        64,
+        80,
+        40,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "seed_count": 1,
+      "seed_slots": [
+        {
+          "type": 2,
+          "id": 9,
+          "distance": 100,
+          "parameter": 3,
+          "visible_ticks": 3,
+          "arc_span": 8,
+          "origin_height": -8,
+          "height_limit": 8,
+          "forward_motion": 33554432
+        }
+      ],
+      "expected": {
+        "slots": {
+          "0": {
+            "height": -8,
+            "gap": 262152,
+            "parameter": 2,
+            "arc_span": 4,
+            "arc_frame": 0,
+            "origin_height": -9,
+            "distance": 108,
+            "forward_motion": 33030144,
+            "visible_ticks": 2
+          }
+        },
+        "active": 1,
+        "cursor": 0
+      },
+      "actual": {
+        "active": 1,
+        "cursor": 0,
+        "slots": {
+          "0": {
+            "height": -8,
+            "gap": 262152,
+            "parameter": 2,
+            "arc_span": 4,
+            "arc_frame": 0,
+            "origin_height": -9,
+            "distance": 108,
+            "forward_motion": 33030144,
+            "visible_ticks": 2
+          }
+        }
+      },
+      "terminators_intact": true,
+      "passed": true
+    },
+    "fragment_becomes_hidden": {
+      "header": [
+        1,
+        64,
+        80,
+        40,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "seed_count": 1,
+      "seed_slots": [
+        {
+          "type": 2,
+          "id": 9,
+          "distance": 100,
+          "parameter": 3,
+          "visible_ticks": 1,
+          "arc_span": 8,
+          "origin_height": -8,
+          "height_limit": 8,
+          "hidden_ticks": 2
+        }
+      ],
+      "expected": {
+        "slots": {
+          "0": {
+            "height": 16384,
+            "visible_ticks": 16,
+            "hidden_ticks": 3
+          }
+        },
+        "active": 1,
+        "cursor": 0
+      },
+      "actual": {
+        "active": 1,
+        "cursor": 0,
+        "slots": {
+          "0": {
+            "height": 16384,
+            "visible_ticks": 16,
+            "hidden_ticks": 3
+          }
+        }
+      },
+      "terminators_intact": true,
+      "passed": true
+    },
+    "fragment_hidden_counter_rejects_over_limit": {
+      "header": [
+        1,
+        64,
+        80,
+        40,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "seed_count": 1,
+      "seed_slots": [
+        {
+          "type": 2,
+          "id": 9,
+          "distance": 100,
+          "parameter": 3,
+          "visible_ticks": 1,
+          "arc_span": 8,
+          "origin_height": -8,
+          "height_limit": 8,
+          "hidden_ticks": 15
+        }
+      ],
+      "expected": {
+        "slots": {
+          "0": {
+            "height": 16384,
+            "visible_ticks": 16,
+            "hidden_ticks": 15
+          }
+        },
+        "active": 1,
+        "cursor": 0
+      },
+      "actual": {
+        "active": 1,
+        "cursor": 0,
+        "slots": {
+          "0": {
+            "height": 16384,
+            "visible_ticks": 16,
+            "hidden_ticks": 15
+          }
+        }
+      },
+      "terminators_intact": true,
+      "passed": true
+    },
+    "sliding_seeks_lateral_and_clamps_clear_floor": {
+      "header": [
+        1,
+        64,
+        80,
+        40,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "seed_count": 1,
+      "seed_slots": [
+        {
+          "type": 3,
+          "id": 9,
+          "distance": 16,
+          "height": -11,
+          "half_height": 10,
+          "target_lateral": 160,
+          "lateral_motion": 114688
+        }
+      ],
+      "expected": {
+        "slots": {
+          "0": {
+            "lateral": 10,
+            "height": -10,
+            "lateral_motion": 131072,
+            "type": 3
+          }
+        },
+        "active": 1,
+        "cursor": 0
+      },
+      "actual": {
+        "active": 1,
+        "cursor": 0,
+        "slots": {
+          "0": {
+            "lateral": 10,
+            "height": -10,
+            "lateral_motion": 131072,
+            "type": 3
+          }
+        }
+      },
+      "terminators_intact": true,
+      "passed": true
+    },
+    "sliding_uses_center_lane_and_starts_split": {
+      "header": [
+        1,
+        64,
+        80,
+        40,
+        0,
+        1,
+        0,
+        24,
+        0
+      ],
+      "seed_count": 1,
+      "seed_slots": [
+        {
+          "type": 3,
+          "id": 9,
+          "distance": 16,
+          "height": 48,
+          "half_height": 10,
+          "lateral_motion": 114688
+        }
+      ],
+      "expected": {
+        "slots": {
+          "0": {
+            "type": 1,
+            "height": 50,
+            "lateral_motion": 0,
+            "parameter": 0
+          }
+        },
+        "active": 1,
+        "cursor": 0
+      },
+      "actual": {
+        "active": 1,
+        "cursor": 0,
+        "slots": {
+          "0": {
+            "type": 1,
+            "height": 50,
+            "lateral_motion": 0,
+            "parameter": 0
+          }
+        }
+      },
+      "terminators_intact": true,
+      "passed": true
+    },
+    "sliding_uses_left_lane": {
+      "header": [
+        1,
+        64,
+        80,
+        40,
+        0,
+        1,
+        24,
+        0,
+        0
+      ],
+      "seed_count": 1,
+      "seed_slots": [
+        {
+          "type": 3,
+          "id": 9,
+          "distance": 16,
+          "lateral": -100,
+          "height": 48,
+          "lateral_motion": 114688,
+          "target_lateral": -100
+        }
+      ],
+      "expected": {
+        "slots": {
+          "0": {
+            "type": 1,
+            "lateral": -100,
+            "height": 50
+          }
+        },
+        "active": 1,
+        "cursor": 0
+      },
+      "actual": {
+        "active": 1,
+        "cursor": 0,
+        "slots": {
+          "0": {
+            "type": 1,
+            "lateral": -100,
+            "height": 50
+          }
+        }
+      },
+      "terminators_intact": true,
+      "passed": true
+    },
+    "sliding_uses_right_lane": {
+      "header": [
+        1,
+        64,
+        80,
+        40,
+        0,
+        1,
+        0,
+        0,
+        24
+      ],
+      "seed_count": 1,
+      "seed_slots": [
+        {
+          "type": 3,
+          "id": 9,
+          "distance": 16,
+          "lateral": 801,
+          "height": 48,
+          "lateral_motion": 114688,
+          "target_lateral": 801
+        }
+      ],
+      "expected": {
+        "slots": {
+          "0": {
+            "type": 1,
+            "lateral": 801,
+            "height": 50
+          }
+        },
+        "active": 1,
+        "cursor": 0
+      },
+      "actual": {
+        "active": 1,
+        "cursor": 0,
+        "slots": {
+          "0": {
+            "type": 1,
+            "lateral": 801,
+            "height": 50
+          }
+        }
+      },
+      "terminators_intact": true,
+      "passed": true
+    },
+    "unlinked_homing_advances_and_wraps": {
+      "header": [
+        2,
+        64,
+        80,
+        40,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "seed_count": 1,
+      "seed_slots": [
+        {
+          "type": 4,
+          "id": 9,
+          "distance": 4089,
+          "gap": 20,
+          "lateral_motion": 20,
+          "origin_height": -10,
+          "link": 4294967295
+        }
+      ],
+      "expected": {
+        "slots": {
+          "0": {
+            "distance": 1,
+            "gap": 12,
+            "height": -10
+          }
+        },
+        "active": 1,
+        "cursor": 0
+      },
+      "actual": {
+        "active": 1,
+        "cursor": 0,
+        "slots": {
+          "0": {
+            "distance": 1,
+            "gap": 12,
+            "height": -10
+          }
+        }
+      },
+      "terminators_intact": true,
+      "passed": true
+    },
+    "linked_homing_trails_target": {
+      "header": [
+        1,
+        64,
+        80,
+        40,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "seed_count": 1,
+      "seed_slots": [
+        {
+          "type": 4,
+          "id": 9,
+          "distance": 100,
+          "gap": 20,
+          "lateral_motion": 20,
+          "origin_height": -10,
+          "link": 325272
+        }
+      ],
+      "expected": {
+        "slots": {
+          "0": {
+            "distance": 64,
+            "link": 325272,
+            "gap": 16
+          }
+        },
+        "active": 1,
+        "cursor": 0
+      },
+      "actual": {
+        "active": 1,
+        "cursor": 0,
+        "slots": {
+          "0": {
+            "distance": 64,
+            "link": 325272,
+            "gap": 16
+          }
+        }
+      },
+      "terminators_intact": true,
+      "passed": true
+    },
+    "linked_homing_keeps_its_negative_distance_rule": {
+      "header": [
+        1,
+        64,
+        14,
+        40,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "seed_count": 1,
+      "seed_slots": [
+        {
+          "type": 4,
+          "id": 9,
+          "distance": 100,
+          "gap": 20,
+          "lateral_motion": 20,
+          "origin_height": -10,
+          "link": 325272
+        }
+      ],
+      "expected": {
+        "slots": {
+          "0": {
+            "distance": 4095,
+            "link": 325272,
+            "gap": 16
+          }
+        },
+        "active": 1,
+        "cursor": 0
+      },
+      "actual": {
+        "active": 1,
+        "cursor": 0,
+        "slots": {
+          "0": {
+            "distance": 4095,
+            "link": 325272,
+            "gap": 16
+          }
+        }
+      },
+      "terminators_intact": true,
+      "passed": true
+    },
+    "expired_homing_emits_six_effects": {
+      "header": [
+        1,
+        64,
+        80,
+        40,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "seed_count": 1,
+      "seed_slots": [
+        {
+          "type": 4,
+          "id": 9,
+          "distance": 100,
+          "gap": 0,
+          "lateral_motion": 20,
+          "origin_height": -10,
+          "link": 4294967295,
+          "lateral": 100,
+          "height": -20
+        }
+      ],
+      "expected": {
+        "slots": {
+          "0": {
+            "type": 6,
+            "id": 46,
+            "parameter": 6,
+            "lateral": 67,
+            "height": 12,
+            "next_frame": 355006,
+            "link": 4293656676,
+            "frame_ticks": 6
+          },
+          "1": {
+            "type": 6,
+            "lateral": 100,
+            "height": -13,
+            "frame_ticks": 3
+          }
+        },
+        "active": 6,
+        "cursor": 0,
+        "ids_sorted": [
+          46,
+          46,
+          46,
+          46,
+          46,
+          46
+        ]
+      },
+      "actual": {
+        "active": 6,
+        "cursor": 0,
+        "slots": {
+          "0": {
+            "type": 6,
+            "id": 46,
+            "parameter": 6,
+            "lateral": 67,
+            "height": 12,
+            "next_frame": 355006,
+            "link": 4293656676,
+            "frame_ticks": 6
+          },
+          "1": {
+            "type": 6,
+            "lateral": 100,
+            "height": -13,
+            "frame_ticks": 3
+          }
+        },
+        "ids_sorted": [
+          46,
+          46,
+          46,
+          46,
+          46,
+          46
+        ]
+      },
+      "terminators_intact": true,
+      "passed": true
+    },
+    "wave_height_and_phase_wrap": {
+      "header": [
+        1,
+        64,
+        80,
+        40,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "seed_count": 1,
+      "seed_slots": [
+        {
+          "type": 5,
+          "id": 9,
+          "distance": 100,
+          "base_height": -5,
+          "wave_phase": 2032
+        }
+      ],
+      "expected": {
+        "slots": {
+          "0": {
+            "height": 4,
+            "wave_phase": 48
+          }
+        },
+        "active": 1,
+        "cursor": 0
+      },
+      "actual": {
+        "active": 1,
+        "cursor": 0,
+        "slots": {
+          "0": {
+            "height": 4,
+            "wave_phase": 48
+          }
+        }
+      },
+      "terminators_intact": true,
+      "passed": true
+    },
+    "wave_on_first_half": {
+      "header": [
+        1,
+        64,
+        80,
+        40,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "seed_count": 1,
+      "seed_slots": [
+        {
+          "type": 5,
+          "id": 9,
+          "distance": 100,
+          "base_height": -5,
+          "wave_phase": 0
+        }
+      ],
+      "expected": {
+        "slots": {
+          "0": {
+            "height": 3,
+            "wave_phase": 64
+          }
+        },
+        "active": 1,
+        "cursor": 0
+      },
+      "actual": {
+        "active": 1,
+        "cursor": 0,
+        "slots": {
+          "0": {
+            "height": 3,
+            "wave_phase": 64
+          }
+        }
+      },
+      "terminators_intact": true,
+      "passed": true
+    },
+    "wave_removal_preserves_remaining_order": {
+      "header": [
+        1,
+        64,
+        80,
+        40,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "seed_count": 2,
+      "seed_slots": [
+        {
+          "type": 5,
+          "id": 9,
+          "distance": 100,
+          "base_height": -5,
+          "wave_phase": 2032,
+          "parameter": 1
+        },
+        {
+          "type": 255,
+          "id": 12,
+          "distance": 110
+        }
+      ],
+      "expected": {
+        "slots": {
+          "0": {
+            "id": 12,
+            "distance": 110
+          }
+        },
+        "active": 1,
+        "cursor": 0
+      },
+      "actual": {
+        "active": 1,
+        "cursor": 0,
+        "slots": {
+          "0": {
+            "id": 12,
+            "distance": 110
+          }
+        }
+      },
+      "terminators_intact": true,
+      "passed": true
+    },
+    "effect_timer_can_reach_exact_zero": {
+      "header": [
+        1,
+        64,
+        80,
+        40,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "seed_count": 1,
+      "seed_slots": [
+        {
+          "type": 6,
+          "id": 9,
+          "distance": 100,
+          "parameter": 6,
+          "frames_left": 4,
+          "next_frame": 355006,
+          "link": 4293656676,
+          "frame_ticks": 1
+        }
+      ],
+      "expected": {
+        "slots": {
+          "0": {
+            "id": 46,
+            "frame_ticks": 0,
+            "animation_half": 0,
+            "next_frame": 355006
+          }
+        },
+        "active": 1,
+        "cursor": 0
+      },
+      "actual": {
+        "active": 1,
+        "cursor": 0,
+        "slots": {
+          "0": {
+            "id": 46,
+            "frame_ticks": 0,
+            "animation_half": 0,
+            "next_frame": 355006
+          }
+        }
+      },
+      "terminators_intact": true,
+      "passed": true
+    },
+    "effect_first_half_changes_sprite_only": {
+      "header": [
+        1,
+        64,
+        80,
+        40,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "seed_count": 1,
+      "seed_slots": [
+        {
+          "type": 6,
+          "id": 9,
+          "distance": 100,
+          "parameter": 6,
+          "frames_left": 4,
+          "next_frame": 355006,
+          "link": 4293656676,
+          "frame_ticks": 0
+        }
+      ],
+      "expected": {
+        "slots": {
+          "0": {
+            "id": 47,
+            "frame_ticks": 6,
+            "animation_half": 1,
+            "next_frame": 355006,
+            "frames_left": 4
+          }
+        },
+        "active": 1,
+        "cursor": 0
+      },
+      "actual": {
+        "active": 1,
+        "cursor": 0,
+        "slots": {
+          "0": {
+            "id": 47,
+            "frame_ticks": 6,
+            "animation_half": 1,
+            "next_frame": 355006,
+            "frames_left": 4
+          }
+        }
+      },
+      "terminators_intact": true,
+      "passed": true
+    },
+    "effect_second_half_uses_next_coordinate_pair": {
+      "header": [
+        1,
+        64,
+        80,
+        40,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "seed_count": 1,
+      "seed_slots": [
+        {
+          "type": 6,
+          "id": 9,
+          "distance": 100,
+          "parameter": 6,
+          "frames_left": 4,
+          "next_frame": 355006,
+          "link": 4293656676,
+          "frame_ticks": 0,
+          "animation_half": 1
+        }
+      ],
+      "expected": {
+        "slots": {
+          "0": {
+            "id": 46,
+            "frame_ticks": 6,
+            "animation_half": 0,
+            "next_frame": 355008,
+            "lateral": 140,
+            "height": -42,
+            "frames_left": 3
+          }
+        },
+        "active": 1,
+        "cursor": 0
+      },
+      "actual": {
+        "active": 1,
+        "cursor": 0,
+        "slots": {
+          "0": {
+            "id": 46,
+            "frame_ticks": 6,
+            "animation_half": 0,
+            "next_frame": 355008,
+            "lateral": 140,
+            "height": -42,
+            "frames_left": 3
+          }
+        }
+      },
+      "terminators_intact": true,
+      "passed": true
+    },
+    "last_effect_frame_removes_object": {
+      "header": [
+        1,
+        64,
+        80,
+        40,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "seed_count": 1,
+      "seed_slots": [
+        {
+          "type": 6,
+          "id": 9,
+          "distance": 100,
+          "parameter": 6,
+          "frames_left": 1,
+          "next_frame": 355006,
+          "link": 4293656676,
+          "frame_ticks": 0,
+          "animation_half": 1
+        }
+      ],
+      "expected": {
+        "slots": {},
+        "active": 0,
+        "cursor": 0
+      },
+      "actual": {
+        "active": 0,
+        "cursor": 0,
+        "slots": {}
+      },
+      "terminators_intact": true,
+      "passed": true
+    },
+    "unknown_type_is_unchanged": {
+      "header": [
+        1,
+        64,
+        80,
+        40,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "seed_count": 1,
+      "seed_slots": [
+        {
+          "type": 7,
+          "id": 9,
+          "distance": 15,
+          "lateral": 345,
+          "height": -123
+        }
+      ],
+      "expected": {
+        "slots": {
+          "0": {
+            "type": 7,
+            "lateral": 345,
+            "height": -123,
+            "distance": 15
+          }
+        },
+        "active": 1,
+        "cursor": 0
+      },
+      "actual": {
+        "active": 1,
+        "cursor": 0,
+        "slots": {
+          "0": {
+            "type": 7,
+            "lateral": 345,
+            "height": -123,
+            "distance": 15
+          }
+        }
+      },
+      "terminators_intact": true,
+      "passed": true
+    }
+  },
+  "passed": true
+}

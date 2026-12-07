@@ -1,0 +1,457 @@
+{
+  "dosbox": "dosbox-staging, version 0.83.1 (8888e)",
+  "implementation": "c",
+  "limits": true,
+  "reference_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+  "moving_build": {
+    "reference_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+    "base_sha256": "ebab98911b8466f2dc089a56b526117d0f93efd4b0b686c7115732e7a18e32f3",
+    "road_sha256": "b15409bc5806de1e91cd24ed99decdb7670514718f5219c79802a11c928166b9",
+    "integrated": true,
+    "observer": false,
+    "payload": {
+      "object_offset": "0x19cff2",
+      "file_offset": "0x1ab5f2",
+      "length": 1639,
+      "sha256": "b949fb9048a1b44e8f06814589c23b5045cf11fb779c8244e045ba82c82560b7",
+      "header_edits": [
+        {
+          "field": "module_pages",
+          "file_offset": "0x2d0c",
+          "before": "9d010000",
+          "after": "9e010000"
+        },
+        {
+          "field": "last_page_bytes",
+          "file_offset": "0x2d24",
+          "before": "f20f0000",
+          "after": "59060000"
+        },
+        {
+          "field": "fixup_bytes",
+          "file_offset": "0x2d28",
+          "before": "daa60000",
+          "after": "dea60000"
+        },
+        {
+          "field": "loader_bytes",
+          "file_offset": "0x2d30",
+          "before": "87ad0000",
+          "after": "8fad0000"
+        },
+        {
+          "field": "resource_table",
+          "file_offset": "0x2d48",
+          "before": "68070000",
+          "after": "6c070000"
+        },
+        {
+          "field": "resident_names",
+          "file_offset": "0x2d50",
+          "before": "68070000",
+          "after": "6c070000"
+        },
+        {
+          "field": "entry_table",
+          "file_offset": "0x2d54",
+          "before": "70070000",
+          "after": "74070000"
+        },
+        {
+          "field": "fixup_pages",
+          "file_offset": "0x2d60",
+          "before": "71070000",
+          "after": "75070000"
+        },
+        {
+          "field": "fixup_records",
+          "file_offset": "0x2d64",
+          "before": "e90d0000",
+          "after": "f10d0000"
+        },
+        {
+          "field": "import_modules",
+          "file_offset": "0x2d68",
+          "before": "4aae0000",
+          "after": "52ae0000"
+        },
+        {
+          "field": "import_procedures",
+          "file_offset": "0x2d70",
+          "before": "4aae0000",
+          "after": "52ae0000"
+        },
+        {
+          "field": "file_data",
+          "file_offset": "0x2d78",
+          "before": "00e40000",
+          "after": "00e60000"
+        },
+        {
+          "field": "object_1_bytes",
+          "file_offset": "0x2dbc",
+          "before": "f2cf1900",
+          "after": "59d61900"
+        },
+        {
+          "field": "object_1_pages",
+          "file_offset": "0x2dcc",
+          "before": "9d010000",
+          "after": "9e010000"
+        },
+        {
+          "field": "object_2_page_index",
+          "file_offset": "0x2de0",
+          "before": "9e010000",
+          "after": "9f010000"
+        }
+      ],
+      "added_pages": 1
+    },
+    "symbols": {
+      "road_le_place_object": "0x56b6f",
+      "road_le_remove_object": "0x56b4a",
+      "road_le_reserve_object": "0x56b1c",
+      "road_moving_abi": "0x19cff4",
+      "road_moving_place": "0x19d033",
+      "road_moving_remove": "0x19d023",
+      "road_moving_reserve": "0x19d00c",
+      "road_moving_update": "0x19d0cf"
+    },
+    "edits": [
+      {
+        "object_offset": "0x646b4",
+        "file_offset": "0x72ab4",
+        "before": "e8db1effff",
+        "after": "e83b891300",
+        "output_file_offset": "0x72cb4"
+      }
+    ]
+  },
+  "patch": {
+    "moving_target": "0x19cff4",
+    "append": {
+      "object_offset": "0x19d659",
+      "file_offset": "0x1abe59",
+      "length": 8815,
+      "sha256": "adcf94af03d660721a3768409ba44603785ed8da3f3e31a46819a4afce7faed5",
+      "header_edits": [
+        {
+          "field": "module_pages",
+          "file_offset": "0x2d0c",
+          "before": "9e010000",
+          "after": "a0010000"
+        },
+        {
+          "field": "last_page_bytes",
+          "file_offset": "0x2d24",
+          "before": "59060000",
+          "after": "c8080000"
+        },
+        {
+          "field": "fixup_bytes",
+          "file_offset": "0x2d28",
+          "before": "dea60000",
+          "after": "e6a60000"
+        },
+        {
+          "field": "loader_bytes",
+          "file_offset": "0x2d30",
+          "before": "8fad0000",
+          "after": "9fad0000"
+        },
+        {
+          "field": "resource_table",
+          "file_offset": "0x2d48",
+          "before": "6c070000",
+          "after": "74070000"
+        },
+        {
+          "field": "resident_names",
+          "file_offset": "0x2d50",
+          "before": "6c070000",
+          "after": "74070000"
+        },
+        {
+          "field": "entry_table",
+          "file_offset": "0x2d54",
+          "before": "74070000",
+          "after": "7c070000"
+        },
+        {
+          "field": "fixup_pages",
+          "file_offset": "0x2d60",
+          "before": "75070000",
+          "after": "7d070000"
+        },
+        {
+          "field": "fixup_records",
+          "file_offset": "0x2d64",
+          "before": "f10d0000",
+          "after": "010e0000"
+        },
+        {
+          "field": "import_modules",
+          "file_offset": "0x2d68",
+          "before": "52ae0000",
+          "after": "62ae0000"
+        },
+        {
+          "field": "import_procedures",
+          "file_offset": "0x2d70",
+          "before": "52ae0000",
+          "after": "62ae0000"
+        },
+        {
+          "field": "file_data",
+          "file_offset": "0x2d78",
+          "before": "00e60000",
+          "after": "00e80000"
+        },
+        {
+          "field": "object_1_bytes",
+          "file_offset": "0x2dbc",
+          "before": "59d61900",
+          "after": "c8f81900"
+        },
+        {
+          "field": "object_1_pages",
+          "file_offset": "0x2dcc",
+          "before": "9e010000",
+          "after": "a0010000"
+        },
+        {
+          "field": "object_2_page_index",
+          "file_offset": "0x2de0",
+          "before": "9f010000",
+          "after": "a1010000"
+        }
+      ],
+      "added_pages": 2
+    },
+    "hooks": [
+      {
+        "object_offset": "0x646c3",
+        "file_offset": "0x72cc3",
+        "before": "e8a67bfeff",
+        "after": "e8948f1300",
+        "output_file_offset": "0x72ec3"
+      }
+    ]
+  },
+  "run": {
+    "road_sha256": "b2368f7b1d74925f53cb3d1a87b7bff21627698128cd0e1b1648c35e44d81fb7",
+    "dosbox_exit": 0,
+    "dos_child_exit": 0,
+    "illegal_access": false,
+    "console": ""
+  },
+  "trace_bytes": 24684,
+  "cases": {
+    "full_pool_refuses_split": {
+      "header": [
+        1,
+        64,
+        80,
+        40,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "seed_count": 254,
+      "seed_slots": [
+        {
+          "type": 1,
+          "id": 0,
+          "distance": 100
+        },
+        {
+          "type": 255,
+          "id": 12,
+          "distance": 201
+        },
+        {
+          "type": 255,
+          "id": 12,
+          "distance": 202
+        },
+        {
+          "type": 255,
+          "id": 12,
+          "distance": 203
+        },
+        {
+          "type": 255,
+          "id": 12,
+          "distance": 204
+        },
+        {
+          "type": 255,
+          "id": 12,
+          "distance": 205
+        },
+        {
+          "type": 255,
+          "id": 12,
+          "distance": 206
+        },
+        {
+          "type": 255,
+          "id": 12,
+          "distance": 207
+        }
+      ],
+      "expected": {
+        "slots": {
+          "0": {
+            "id": 0,
+            "type": 1
+          }
+        },
+        "active": 254,
+        "cursor": 0
+      },
+      "actual": {
+        "active": 254,
+        "cursor": 0,
+        "slots": {
+          "0": {
+            "id": 0,
+            "type": 1
+          }
+        }
+      },
+      "terminators_intact": true,
+      "passed": true
+    },
+    "full_pool_refuses_effect_spawn": {
+      "header": [
+        1,
+        64,
+        80,
+        40,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "seed_count": 254,
+      "seed_slots": [
+        {
+          "type": 4,
+          "id": 9,
+          "distance": 100,
+          "gap": 0,
+          "lateral_motion": 20,
+          "origin_height": -10,
+          "link": 4294967295
+        },
+        {
+          "type": 255,
+          "id": 12,
+          "distance": 201
+        },
+        {
+          "type": 255,
+          "id": 12,
+          "distance": 202
+        },
+        {
+          "type": 255,
+          "id": 12,
+          "distance": 203
+        },
+        {
+          "type": 255,
+          "id": 12,
+          "distance": 204
+        },
+        {
+          "type": 255,
+          "id": 12,
+          "distance": 205
+        },
+        {
+          "type": 255,
+          "id": 12,
+          "distance": 206
+        },
+        {
+          "type": 255,
+          "id": 12,
+          "distance": 207
+        }
+      ],
+      "expected": {
+        "slots": {
+          "0": {
+            "type": 4,
+            "gap": 0
+          }
+        },
+        "active": 254,
+        "cursor": 0
+      },
+      "actual": {
+        "active": 254,
+        "cursor": 0,
+        "slots": {
+          "0": {
+            "type": 4,
+            "gap": 0
+          }
+        }
+      },
+      "terminators_intact": true,
+      "passed": true
+    },
+    "zero_ticks_do_not_underflow_drift_iteration": {
+      "header": [
+        0,
+        64,
+        80,
+        40,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "seed_count": 1,
+      "seed_slots": [
+        {
+          "type": 0,
+          "id": 9,
+          "distance": 100,
+          "forward_motion": 4194304
+        }
+      ],
+      "expected": {
+        "slots": {
+          "0": {
+            "distance": 100,
+            "forward_motion": 4194304
+          }
+        },
+        "active": 1,
+        "cursor": 0
+      },
+      "actual": {
+        "active": 1,
+        "cursor": 0,
+        "slots": {
+          "0": {
+            "distance": 100,
+            "forward_motion": 4194304
+          }
+        }
+      },
+      "terminators_intact": true,
+      "passed": true
+    }
+  },
+  "passed": true
+}

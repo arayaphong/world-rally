@@ -1,0 +1,125 @@
+{
+  "reference_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+  "base_sha256": "ebab98911b8466f2dc089a56b526117d0f93efd4b0b686c7115732e7a18e32f3",
+  "road_sha256": "b15409bc5806de1e91cd24ed99decdb7670514718f5219c79802a11c928166b9",
+  "integrated": true,
+  "observer": false,
+  "payload": {
+    "object_offset": "0x19cff2",
+    "file_offset": "0x1ab5f2",
+    "length": 1639,
+    "sha256": "b949fb9048a1b44e8f06814589c23b5045cf11fb779c8244e045ba82c82560b7",
+    "header_edits": [
+      {
+        "field": "module_pages",
+        "file_offset": "0x2d0c",
+        "before": "9d010000",
+        "after": "9e010000"
+      },
+      {
+        "field": "last_page_bytes",
+        "file_offset": "0x2d24",
+        "before": "f20f0000",
+        "after": "59060000"
+      },
+      {
+        "field": "fixup_bytes",
+        "file_offset": "0x2d28",
+        "before": "daa60000",
+        "after": "dea60000"
+      },
+      {
+        "field": "loader_bytes",
+        "file_offset": "0x2d30",
+        "before": "87ad0000",
+        "after": "8fad0000"
+      },
+      {
+        "field": "resource_table",
+        "file_offset": "0x2d48",
+        "before": "68070000",
+        "after": "6c070000"
+      },
+      {
+        "field": "resident_names",
+        "file_offset": "0x2d50",
+        "before": "68070000",
+        "after": "6c070000"
+      },
+      {
+        "field": "entry_table",
+        "file_offset": "0x2d54",
+        "before": "70070000",
+        "after": "74070000"
+      },
+      {
+        "field": "fixup_pages",
+        "file_offset": "0x2d60",
+        "before": "71070000",
+        "after": "75070000"
+      },
+      {
+        "field": "fixup_records",
+        "file_offset": "0x2d64",
+        "before": "e90d0000",
+        "after": "f10d0000"
+      },
+      {
+        "field": "import_modules",
+        "file_offset": "0x2d68",
+        "before": "4aae0000",
+        "after": "52ae0000"
+      },
+      {
+        "field": "import_procedures",
+        "file_offset": "0x2d70",
+        "before": "4aae0000",
+        "after": "52ae0000"
+      },
+      {
+        "field": "file_data",
+        "file_offset": "0x2d78",
+        "before": "00e40000",
+        "after": "00e60000"
+      },
+      {
+        "field": "object_1_bytes",
+        "file_offset": "0x2dbc",
+        "before": "f2cf1900",
+        "after": "59d61900"
+      },
+      {
+        "field": "object_1_pages",
+        "file_offset": "0x2dcc",
+        "before": "9d010000",
+        "after": "9e010000"
+      },
+      {
+        "field": "object_2_page_index",
+        "file_offset": "0x2de0",
+        "before": "9e010000",
+        "after": "9f010000"
+      }
+    ],
+    "added_pages": 1
+  },
+  "symbols": {
+    "road_le_place_object": "0x56b6f",
+    "road_le_remove_object": "0x56b4a",
+    "road_le_reserve_object": "0x56b1c",
+    "road_moving_abi": "0x19cff4",
+    "road_moving_place": "0x19d033",
+    "road_moving_remove": "0x19d023",
+    "road_moving_reserve": "0x19d00c",
+    "road_moving_update": "0x19d0cf"
+  },
+  "edits": [
+    {
+      "object_offset": "0x646b4",
+      "file_offset": "0x72ab4",
+      "before": "e8db1effff",
+      "after": "e83b891300",
+      "output_file_offset": "0x72cb4"
+    }
+  ]
+}
