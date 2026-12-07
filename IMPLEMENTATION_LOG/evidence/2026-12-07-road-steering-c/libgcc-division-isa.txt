@@ -1,0 +1,10 @@
+   0:	f3 0f 1e fb          	endbr32
+  92:	f3 0f bd eb          	lzcnt  ebp,ebx
+  a9:	c4 e2 51 f7 d2       	shlx   edx,edx,ebp
+  b2:	c4 e2 7b f7 c1       	shrx   eax,ecx,eax
+  b9:	c4 e2 51 f7 d1       	shlx   edx,ecx,ebp
+  c2:	c4 e2 51 f7 c3       	shlx   eax,ebx,ebp
+  cb:	c4 e2 4b f7 d3       	shrx   edx,ebx,esi
+  d0:	c4 e2 4b f7 5c 24 08 	shrx   ebx,DWORD PTR [esp+0x8],esi
+  eb:	c4 e2 51 f7 74 24 08 	shlx   esi,DWORD PTR [esp+0x8],ebp
+ 170:	f3 0f bd ed          	lzcnt  ebp,ebp

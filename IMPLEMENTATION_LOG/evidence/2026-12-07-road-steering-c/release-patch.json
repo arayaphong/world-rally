@@ -1,0 +1,81 @@
+{
+  "reference_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+  "base_sha256": "314cc0636851e6d7d91ff7fa4c68b9e457a565d30b7619409d936a064e1a63b2",
+  "road_sha256": "c29e8457b6e731143eb04d83e1adb217664768b4f61c19d2c2278aaf4785d1a7",
+  "integrated": true,
+  "observer": false,
+  "payload": {
+    "object_offset": "0x19a180",
+    "file_offset": "0x1a8180",
+    "length": 784,
+    "sha256": "394e3f3d46fbb9075f9404d111308ef07dcae2707b2cb58fca4a96c4269fe6b9",
+    "header_edits": [
+      {
+        "field": "last_page_bytes",
+        "file_offset": "0x2d24",
+        "before": "80010000",
+        "after": "90040000"
+      },
+      {
+        "field": "object_1_bytes",
+        "file_offset": "0x2dbc",
+        "before": "80a11900",
+        "after": "90a41900"
+      }
+    ],
+    "added_pages": 0
+  },
+  "symbols": {
+    "road_steering_abi": "0x19a1c6",
+    "road_steering_bypass_abi": "0x19a1cb",
+    "road_steering_clamp_abi": "0x19a191",
+    "road_steering_clamp_drag": "0x19a25a",
+    "road_steering_clamp_resume": "0x508f7",
+    "road_steering_coefficients": "0x19a201",
+    "road_steering_coefficients_abi": "0x19a180",
+    "road_steering_coefficients_resume": "0x5077b",
+    "road_steering_decay": "0x19a26d",
+    "road_steering_decay_abi": "0x19a1a4",
+    "road_steering_decay_resume": "0x50d58",
+    "road_steering_idiv": "0x19a1f4",
+    "road_steering_resume": "0x514e5",
+    "road_steering_update": "0x19a2fd"
+  },
+  "edits": [
+    {
+      "object_offset": "0x50739",
+      "file_offset": "0x5e739",
+      "before": "8b462cc1c810",
+      "after": "e9429a140090",
+      "output_file_offset": "0x5e739"
+    },
+    {
+      "object_offset": "0x508ec",
+      "file_offset": "0x5e8ec",
+      "before": "8b462c3b4640",
+      "after": "e9a098140090",
+      "output_file_offset": "0x5e8ec"
+    },
+    {
+      "object_offset": "0x50c5f",
+      "file_offset": "0x5ec5f",
+      "before": "397e14741e",
+      "after": "e940951400",
+      "output_file_offset": "0x5ec5f"
+    },
+    {
+      "object_offset": "0x5123d",
+      "file_offset": "0x5f23d",
+      "before": "837e2c00750c",
+      "after": "e9848f140090",
+      "output_file_offset": "0x5f23d"
+    },
+    {
+      "object_offset": "0x5124f",
+      "file_offset": "0x5f24f",
+      "before": "8bc525000000c0",
+      "after": "e9778f14009090",
+      "output_file_offset": "0x5f24f"
+    }
+  ]
+}
