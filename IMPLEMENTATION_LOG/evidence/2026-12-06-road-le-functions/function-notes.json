@@ -125,15 +125,25 @@
       "entry_bytes": "c7051c6e040000000000",
       "evidence": "../2026-12-08-road-render-inventory/render-sites.asm"
     },
+    "0x4873b": {
+      "label": "Derive fixed-point rotation steps from SIN512 and generate a row sampler",
+      "entry_bytes": "8b0dd8910400d1e1",
+      "evidence": "../2026-12-08-road-present-c/present-sites.asm"
+    },
     "0x48816": {
       "label": "Present resampled rows to VGA and interleave the HUD draws",
       "entry_bytes": "8b35c4910400a1c89104",
-      "evidence": "../2026-12-08-road-render-inventory/render-sites.asm"
+      "evidence": "../2026-12-08-road-present-c/present-sites.asm"
+    },
+    "0x489b4": {
+      "label": "Advance the fixed-point source position and sample successive VGA rows",
+      "entry_bytes": "50515256c1f808",
+      "evidence": "../2026-12-08-road-present-c/present-sites.asm"
     },
     "0x49729": {
       "label": "Prepare queued notices and present the previous composed frame",
       "entry_bytes": "833d6a26050000",
-      "evidence": "../2026-12-08-road-render-inventory/render-sites.asm"
+      "evidence": "../2026-12-08-road-present-c/present-sites.asm"
     },
     "0x49881": {
       "label": "Draw rank, time readouts and the current command icon",

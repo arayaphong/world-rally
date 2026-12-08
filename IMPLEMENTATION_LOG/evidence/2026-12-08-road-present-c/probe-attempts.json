@@ -1,0 +1,82 @@
+{
+  "disassembly": {
+    "misaligned_start_file": "0x55fe0",
+    "aligned_start_file": "0x55fe8",
+    "initial_outer_aligned_start_le": "0x64664"
+  },
+  "initial": {
+    "road_sha256": "8c1f14b5aa4fef0c3bc5dcf6e8803d012c38a2deb9ade45f2ff5300411376cdc",
+    "parse_error": "unpack_from requires a buffer of at least 962180 bytes for unpacking 24 bytes at offset 962156 (actual buffer size is 962156)",
+    "mode1_frame64_countdown_single_pixel_store": 177,
+    "mode1_frame64_countdown_le": 210,
+    "mode1_frame64_countdown_paired_stores": 210,
+    "concurrent_source_edit": "The running comparison loaded the updated assembly while retaining old linker definitions. Its mode2_left probe reported unresolved warmup_presenter. The probe was rebuilt from the same revision on the next run."
+  },
+  "shared_warmup_before_final_tick_fixture": {
+    "pixel_indices_equal": {
+      "copy_all": true,
+      "copy_partial_row": true,
+      "copy_max_shake": true,
+      "mode1_left_limit": true,
+      "mode1_right_limit": true,
+      "mode2_left": true,
+      "mode2_right": true,
+      "mode3_left": true,
+      "mode3_right": true,
+      "mode3_inside_dead_zone": true
+    },
+    "failed_checks": {
+      "copy_partial_row": {
+        "le": [],
+        "c": []
+      },
+      "mode1_left_limit": {
+        "le": [],
+        "c": [
+          "copy_or_sample_frame"
+        ]
+      },
+      "mode1_right_limit": {
+        "le": [],
+        "c": [
+          "copy_or_sample_frame"
+        ]
+      },
+      "mode2_left": {
+        "le": [],
+        "c": [
+          "copy_or_sample_frame"
+        ]
+      },
+      "mode2_right": {
+        "le": [],
+        "c": [
+          "copy_or_sample_frame"
+        ]
+      },
+      "mode3_left": {
+        "le": [],
+        "c": [
+          "copy_or_sample_frame"
+        ]
+      },
+      "mode3_right": {
+        "le": [],
+        "c": [
+          "copy_or_sample_frame"
+        ]
+      },
+      "mode3_inside_dead_zone": {
+        "le": [],
+        "c": [
+          "copy_or_sample_frame"
+        ]
+      }
+    },
+    "partial_copy_shift_ticks": {
+      "le": 2,
+      "c": 3
+    },
+    "resolution": "Seed the timer input and the shift/notice counters at the comparison point. Capture the sampler before and after presentation to distinguish LE warmup from C writing executable bytes."
+  }
+}

@@ -75,10 +75,39 @@ render_present:
     pushfd
     pushad
     image_base
+.ifdef TRACE_PRESENT
+    check_frame .Lwarmup_present, 1
+.else
     check_frame .Lpresent_call, 1
+.endif
     mov ecx, 8
     mov edx, [ebx + BACK_BUFFER]
     call .Lcapture
+.ifdef TRACE_PRESENT
+    lea esi, [ebx + 0x48a10]
+    lea edi, [ebx + sampler_before]
+    mov ecx, 32
+    rep movsd
+    mov dword ptr [ebx + 0x14200], 1
+    mov dword ptr [ebx + 0x684d4], 3
+    mov dword ptr [ebx + 0x5266a], 2
+.endif
+.ifdef PRESENT_ANGLE
+    mov dword ptr [ebx + 0x491d8], PRESENT_ANGLE
+.endif
+.ifdef PRESENT_BLANK
+    lea eax, [ebx + 0x684f0]
+    mov [ebx + 0x684d8], eax
+    mov word ptr [eax - 2], PRESENT_BLANK
+    mov edi, 0xa0000
+    sub edi, [ebx + DATA_BASE]
+    mov eax, 0x5a5a5a5a
+    mov ecx, 80
+    rep stosd
+    add edi, 198*320
+    mov ecx, 80
+    rep stosd
+.endif
 .Lpresent_call:
     popad
     popfd
@@ -98,6 +127,13 @@ render_present:
     jc .Lerror
     mov ax, 0x4c00
     jmp .Lexit
+.ifdef TRACE_PRESENT
+.extern warmup_presenter
+.Lwarmup_present:
+    popad
+    popfd
+    jmp warmup_presenter
+.endif
 
 .Lram_layer:
     check_frame .Lrestore
@@ -530,6 +566,25 @@ sprite_calls: .space MAX_DRAW_TRACE * 12
     lea edx, [ebx + 0x48a10]
     mov ecx, 128
     call .Lwrite
+.ifdef TRACE_PRESENT
+    lea edi, [ebx + presentation]
+    emit 0x491d8
+    emit 0x684d4
+    emit 0x5266a
+    mov eax, [ebx + BACK_BUFFER]
+    add eax, [ebx + DATA_BASE]
+    stosd
+    emit 0x4825f
+    mov eax, [ebx + 0x684d8]
+    sub eax, ebx
+    stosd
+    lea edx, [ebx + presentation]
+    mov ecx, 24
+    call .Lwrite
+    lea edx, [ebx + sampler_before]
+    mov ecx, 128
+    call .Lwrite
+.endif
 .Lcapture_done:
     ret
 
@@ -553,6 +608,10 @@ sprite_calls: .space MAX_DRAW_TRACE * 12
 sprite_counts: .space 32
 header: .space 84
 palette: .space 768
+.ifdef TRACE_PRESENT
+presentation: .space 24
+sampler_before: .space 128
+.endif
 handle: .word 0xffff
 name: .asciz "C:\\RENDER.OUT"
 

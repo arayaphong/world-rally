@@ -1,0 +1,55 @@
+{
+  "reference_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+  "base_sha256": "c7e7695f97533b85cf5082ec89df9f5af3e2bf4cee06532621b7c67816ab8b6d",
+  "road_sha256": "d5dc1d5393417086a03f8ef9aa0013cb45315541812850f2d3673ca0e0a8ec85",
+  "integrated": true,
+  "observer": false,
+  "payload": {
+    "object_offset": "0x1a051a",
+    "file_offset": "0x1af11a",
+    "length": 1853,
+    "sha256": "25c69d79487f339d5a3232833f95560c5fb8a89690d568a8d9c4e14d4da8e7cb",
+    "header_edits": [
+      {
+        "field": "last_page_bytes",
+        "file_offset": "0x2d24",
+        "before": "1a050000",
+        "after": "570c0000"
+      },
+      {
+        "field": "object_1_bytes",
+        "file_offset": "0x2dbc",
+        "before": "1a051a00",
+        "after": "570c1a00"
+      }
+    ],
+    "added_pages": 0
+  },
+  "symbols": {
+    "road_lap_renderer": "0x19e90c",
+    "road_present_abi": "0x1a051c",
+    "road_present_frame": "0x1a0aea",
+    "road_present_lap": "0x1a053c",
+    "road_present_lap_call": "0x1a053d",
+    "road_present_rank": "0x1a0534",
+    "road_present_rank_call": "0x1a0535",
+    "road_present_speed": "0x1a0544",
+    "road_present_speed_call": "0x1a0545",
+    "road_rank_renderer": "0x19ea38",
+    "road_speed_renderer": "0x19ea53"
+  },
+  "hud_calls": {
+    "rank": "0x1a0535",
+    "lap": "0x1a053d",
+    "speed": "0x1a0545"
+  },
+  "edits": [
+    {
+      "object_offset": "0x64683",
+      "file_offset": "0x73283",
+      "before": "e8a150feff",
+      "after": "e894be1300",
+      "output_file_offset": "0x73283"
+    }
+  ]
+}

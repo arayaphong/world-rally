@@ -11,7 +11,7 @@ import subprocess
 from PIL import Image
 
 from build_rally import build
-from build_road_conditional_render import build as build_road
+from build_road_present import HUD_SITES, LE_PRESENTER, PRESENT_CALL, build as build_road, direct_call
 from build_road_surface import append_payload
 from check_boink_dosbox_handoff import digest
 from check_road_finish_dosbox import assemble
@@ -57,21 +57,35 @@ HEADER = struct.Struct("<4Ii8I8I")
 DRAW_CLASSES = ("object", "wall", "car", "hero_or_effect")
 PALETTE_BYTES = 768
 SAMPLER_BYTES = 128
+PRESENT_STATE = struct.Struct("<iIIIII")
 VGA = 0xa0000
 
 
-def build_probe(road, output, frame, *, trace_sprites=False, sprite_fixture=False, moving_fixture=False):
+def build_probe(road, output, frame, *, trace_sprites=False, sprite_fixture=False, moving_fixture=False,
+                angle=None, blank=None):
     source = road.read_bytes()
     layout = load_le(source)
     padding = -layout.file_backed_bytes % 4
     targets = {}
     routes = []
     hooks = dict(HOOKS)
+    _, presenter = direct_call(layout, PRESENT_CALL)
+    sampled_in_c = presenter != LE_PRESENTER
+    if sampled_in_c:
+        info = json.loads((road.parent / "patch.json").read_text())
+        if info["road_sha256"] != sha256(source).hexdigest() or int(info["symbols"]["road_present_abi"], 16) != presenter:
+            raise ValueError("The C presenter requires the patch.json from the same ROAD build")
+        for name, sites in HUD_SITES.items():
+            if angle is None and blank is None:
+                for site in sites:
+                    del hooks[site]
+            hooks[int(info["hud_calls"][name], 16)] = (None, f"render_{name}", f"scene_{name}")
     if trace_sprites:
         hooks.update((site, (None, label, routine)) for site, (label, routine) in SPRITE_PREPARATION.items())
     for site, (before, label, routine) in hooks.items():
-        if before is None or routine in ("scene_sky", "scene_road", "scene_sprites", "scene_silhouette",
-                                         "scene_impact", "scene_driver", "scene_rank", "scene_lap", "scene_speed"):
+        if before is None or routine in ("scene_present", "scene_sky", "scene_road", "scene_sprites",
+                                         "scene_silhouette", "scene_impact", "scene_driver", "scene_rank",
+                                         "scene_lap", "scene_speed"):
             # Follow the renderer calls in the selected ROAD build.
             before = layout.image[site:site + 5].hex()
         call = bytes.fromhex(before)
@@ -90,6 +104,13 @@ def build_probe(road, output, frame, *, trace_sprites=False, sprite_fixture=Fals
         defines.append("SPRITE_FIXTURE=1")
     if moving_fixture:
         defines.append("MOVING_FIXTURE=1")
+    if angle is not None or blank is not None:
+        defines.append("TRACE_PRESENT=1")
+        targets["warmup_presenter"] = LE_PRESENTER
+    if angle is not None:
+        defines.append(f"PRESENT_ANGLE={angle * 32768}")
+    if blank is not None:
+        defines.append(f"PRESENT_BLANK={blank}")
     payload, symbols = assemble("road_render_probe.S", f"render-probe-{frame}", output,
                                 layout.file_backed_bytes + padding, targets, defines=defines)
     entries = []
@@ -107,7 +128,7 @@ def build_probe(road, output, frame, *, trace_sprites=False, sprite_fixture=Fals
     shift = load_le(binary).data_file_offset - layout.data_file_offset
     for edit in edits:
         edit["output_file_offset"] = hex(int(edit["file_offset"], 16) + shift)
-    return binary, {"append": report, "edits": edits,
+    return binary, {"append": report, "edits": edits, "sampled_in_c": sampled_in_c,
                     "targets": {name: hex(address) for name, address in targets.items()}}
 
 
@@ -132,12 +153,12 @@ def image_file(pixels, palette, path):
     return sha256(image.convert("RGB").tobytes()).hexdigest()
 
 
-def parse(raw, mode, frame, frame_dir, original_sampler):
+def parse(raw, mode, frame, frame_dir, original_sampler, *, sampled_in_c=False, angle=None, blank=None):
     offset = 0
     images, metadata = {}, {}
     for stage, name in enumerate(STAGES, start=1):
         values = HEADER.unpack_from(raw, offset)
-        stage_id, tick, option, address, countdown, lap, speed, rank, blank, sprites, text, impact, driver = values[:13]
+        stage_id, tick, option, address, countdown, lap, speed, rank, stage_blank, sprites, text, impact, driver = values[:13]
         if (stage_id, tick, option) != (stage, frame + (stage >= 8), mode):
             raise ValueError(f"Unexpected render record at {offset}: {values[:4]}")
         first = offset + HEADER.size
@@ -147,7 +168,7 @@ def parse(raw, mode, frame, frame_dir, original_sampler):
         offset = first + PIXELS
         images[name] = pixels
         metadata[name] = {"scene_frame": tick, "physical_address": hex(address), "countdown": countdown,
-                          "lap": lap, "speed": speed, "rank": rank, "blank_dwords": blank,
+                          "lap": lap, "speed": speed, "rank": rank, "blank_dwords": stage_blank,
                           "sprite_entries": sprites, "queued_text": text, "impact_frame": hex(impact),
                           "driver_frame": hex(driver), "pixel_sha256": sha256(pixels).hexdigest()}
         if name in ("first_sprites", "second_sprites"):
@@ -167,10 +188,11 @@ def parse(raw, mode, frame, frame_dir, original_sampler):
     hud = [metadata[name]["physical_address"] for name in STAGES[8:-1]]
     vga = images["vga"]
     hud_final = images["speed_credits_hud"]
-    blank = 4 * metadata["vga"]["blank_dwords"]
-    if blank > 198 * WIDTH:
+    blank_bytes = 4 * metadata["vga"]["blank_dwords"]
+    if blank_bytes > 198 * WIDTH:
         raise ValueError(f"Invalid VGA blanking count for frame {frame}")
-    copy_rows = hud_final[WIDTH + blank:199 * WIDTH] + bytes(blank)
+    copy_rows = hud_final[WIDTH + blank_bytes:199 * WIDTH] + bytes(blank_bytes)
+    generated_sampler = sampler != original_sampler
     checks = {
         "same_back_buffer_before_present": (images["before_present"] == images["driver"]
                                             and all(metadata[name]["physical_address"] == back for name in STAGES[:7])),
@@ -181,10 +203,27 @@ def parse(raw, mode, frame, frame_dir, original_sampler):
                                    and metadata["second_sprites"]["calls"]["car"] > 0),
         "hud_draws_change_pixels": all(metadata[name]["previous_stage"]["pixels_changed"] > 0
                                       for name in HUD_DRAWS),
-        "copy_rows_or_generated_sampler": (vga[WIDTH:199 * WIDTH] == copy_rows if mode == 0
-                                           else sampler != original_sampler and vga != images["before_present"]),
         "usable_palette": len(set(palette)) > 4 and max(palette) > 0,
     }
+    presentation = {}
+    sampler_before = original_sampler
+    if angle is not None or blank is not None:
+        values = PRESENT_STATE.unpack_from(raw, offset)
+        names = ("angle", "shift_ticks", "signal_ticks", "restored_buffer", "present_count", "shift_cursor")
+        presentation.update(zip(names, values))
+        offset += PRESENT_STATE.size
+        sampler_before = raw[offset:offset + SAMPLER_BYTES]
+        offset += SAMPLER_BYTES
+        checks["back_buffer_restored"] = hex(presentation["restored_buffer"]) == back
+        checks["presentation_ticks"] = presentation["shift_ticks"] == 0 and presentation["signal_ticks"] == 1
+    sampled_frame = sampler == sampler_before if sampled_in_c else generated_sampler
+    checks["copy_or_sample_frame"] = (vga[WIDTH:199 * WIDTH] == copy_rows if mode == 0
+                                     else sampled_frame and vga != images["before_present"])
+    if angle is not None:
+        checks["angle"] = presentation["angle"] == min(max(angle, -3 * mode), 3 * mode)
+    if blank is not None:
+        checks["blank_dwords"] = blank_bytes == 4 * blank
+        checks["copy_borders_preserved"] = vga[:WIDTH] == vga[-WIDTH:] == b"\x5a" * WIDTH
     if offset != len(raw):
         raise ValueError(f"Unexpected {len(raw) - offset} trailing bytes")
     (frame_dir / "palette.bin").write_bytes(palette)
@@ -193,7 +232,32 @@ def parse(raw, mode, frame, frame_dir, original_sampler):
         metadata[stage]["rgb_sha256"] = image_file(images[stage], palette, frame_dir / f"{stage}.png")
     return {"scene_frame": frame, "shown_at_scene_frame": frame + 1,
             "palette_sha256": sha256(palette).hexdigest(), "sampler_sha256": sha256(sampler).hexdigest(),
-            "sampler_differs_from_disk": sampler != original_sampler, "checks": checks, "stages": metadata}
+            "sampler_differs_from_disk": generated_sampler, "sampler_same_as_before": sampler == sampler_before,
+            "presentation": presentation,
+            "checks": checks, "stages": metadata}
+
+
+def check_frame(game, dosbox, work, probe, launcher, state, cfg, mode, frame, original_sampler,
+                *, angle=None, blank=None):
+    binary, patch = probe
+    config = cfg[:59] + bytes([mode]) + cfg[60:]
+    run = run_case(game, dosbox, work, binary, launcher, state, False,
+                   fixture_files=((str(SETUP_CFG), config),))
+    capture = work / "RENDER.OUT"
+    details = {}
+    if capture.is_file():
+        raw = capture.read_bytes()
+        details = {"capture_bytes": len(raw), "capture_sha256": sha256(raw).hexdigest()}
+        try:
+            details.update(parse(raw, mode, frame, work, original_sampler, sampled_in_c=patch["sampled_in_c"],
+                                 angle=angle, blank=blank))
+        except (ValueError, struct.error) as error:
+            details["capture_error"] = str(error)
+    checks = {"exit": run["dosbox_exit"] == run["dos_child_exit"] == 0,
+              "expected_binary": run["road_sha256"] == sha256(binary).hexdigest(),
+              "no_illegal_memory_access": not run["illegal_access"],
+              "render_stages": all(details.get("checks", {}).values()) and "stages" in details}
+    return {**run, **details, "execution_checks": checks, "passed": all(checks.values())}
 
 
 def main():
@@ -224,27 +288,11 @@ def main():
         work.mkdir()
         config = cfg[:59] + bytes([mode]) + cfg[60:]
         groups = {}
-        for frame, (binary, _) in probes.items():
+        for frame, probe in probes.items():
             name = f"frame-{frame}"
-            frame_dir = work / name
-            run = run_case(game, dosbox, frame_dir, binary, launcher, state, False,
-                           fixture_files=((str(SETUP_CFG), config),))
-            capture = frame_dir / "RENDER.OUT"
-            details = {}
-            if capture.is_file():
-                raw = capture.read_bytes()
-                details = {"capture_bytes": len(raw), "capture_sha256": sha256(raw).hexdigest()}
-                try:
-                    details.update(parse(raw, mode, frame, frame_dir, sampler))
-                except (ValueError, struct.error) as error:
-                    details["capture_error"] = str(error)
-            checks = {"exit": run["dosbox_exit"] == run["dos_child_exit"] == 0,
-                      "expected_binary": run["road_sha256"] == sha256(binary).hexdigest(),
-                      "no_illegal_memory_access": not run["illegal_access"],
-                      "render_stages": all(details.get("checks", {}).values()) and "stages" in details}
-            passed = all(checks.values())
-            print(f"mode {mode}, frame {frame}: {'pass' if passed else 'fail'}", flush=True)
-            groups[name] = {**run, **details, "execution_checks": checks, "passed": passed}
+            record = check_frame(game, dosbox, work / name, probe, launcher, state, cfg, mode, frame, sampler)
+            print(f"mode {mode}, frame {frame}: {'pass' if record['passed'] else 'fail'}", flush=True)
+            groups[name] = record
         results[mode] = {"setup_cfg_sha256": sha256(config).hexdigest(), "frames": groups,
                          "passed": all(group["passed"] for group in groups.values())}
     report = {"dosbox": subprocess.check_output([dosbox, "--version"], text=True).splitlines()[0],

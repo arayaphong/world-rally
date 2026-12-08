@@ -1,0 +1,177 @@
+{
+  "reference_evidence": "IMPLEMENTATION_LOG/evidence/2026-12-08-road-conditional-render-c/render-regression.json",
+  "reference_sha256": "c7e7695f97533b85cf5082ec89df9f5af3e2bf4cee06532621b7c67816ab8b6d",
+  "candidate_sha256": "d5dc1d5393417086a03f8ef9aa0013cb45315541812850f2d3673ca0e0a8ec85",
+  "compared_pixel_buffers": 120,
+  "frames": {
+    "0/frame-64": {
+      "pixel_indices_equal": {
+        "sky": true,
+        "first_sprites": true,
+        "road": true,
+        "silhouette": true,
+        "second_sprites": true,
+        "impact": true,
+        "driver": true,
+        "before_present": true,
+        "before_rank_hud": true,
+        "rank_time_hud": true,
+        "before_lap_hud": true,
+        "lap_map_hud": true,
+        "before_speed_hud": true,
+        "speed_credits_hud": true,
+        "vga": true
+      },
+      "palette_equal": true,
+      "countdown_equal": true
+    },
+    "0/frame-292": {
+      "pixel_indices_equal": {
+        "sky": true,
+        "first_sprites": true,
+        "road": true,
+        "silhouette": true,
+        "second_sprites": true,
+        "impact": true,
+        "driver": true,
+        "before_present": true,
+        "before_rank_hud": true,
+        "rank_time_hud": true,
+        "before_lap_hud": true,
+        "lap_map_hud": true,
+        "before_speed_hud": true,
+        "speed_credits_hud": true,
+        "vga": true
+      },
+      "palette_equal": true,
+      "countdown_equal": true
+    },
+    "1/frame-64": {
+      "pixel_indices_equal": {
+        "sky": true,
+        "first_sprites": true,
+        "road": true,
+        "silhouette": true,
+        "second_sprites": true,
+        "impact": true,
+        "driver": true,
+        "before_present": true,
+        "before_rank_hud": true,
+        "rank_time_hud": true,
+        "before_lap_hud": true,
+        "lap_map_hud": true,
+        "before_speed_hud": true,
+        "speed_credits_hud": true,
+        "vga": true
+      },
+      "palette_equal": true,
+      "countdown_equal": true
+    },
+    "1/frame-292": {
+      "pixel_indices_equal": {
+        "sky": true,
+        "first_sprites": true,
+        "road": true,
+        "silhouette": true,
+        "second_sprites": true,
+        "impact": true,
+        "driver": true,
+        "before_present": true,
+        "before_rank_hud": true,
+        "rank_time_hud": true,
+        "before_lap_hud": true,
+        "lap_map_hud": true,
+        "before_speed_hud": true,
+        "speed_credits_hud": true,
+        "vga": true
+      },
+      "palette_equal": true,
+      "countdown_equal": true
+    },
+    "2/frame-64": {
+      "pixel_indices_equal": {
+        "sky": true,
+        "first_sprites": true,
+        "road": true,
+        "silhouette": true,
+        "second_sprites": true,
+        "impact": true,
+        "driver": true,
+        "before_present": true,
+        "before_rank_hud": true,
+        "rank_time_hud": true,
+        "before_lap_hud": true,
+        "lap_map_hud": true,
+        "before_speed_hud": true,
+        "speed_credits_hud": true,
+        "vga": true
+      },
+      "palette_equal": true,
+      "countdown_equal": true
+    },
+    "2/frame-292": {
+      "pixel_indices_equal": {
+        "sky": true,
+        "first_sprites": true,
+        "road": true,
+        "silhouette": true,
+        "second_sprites": true,
+        "impact": true,
+        "driver": true,
+        "before_present": true,
+        "before_rank_hud": true,
+        "rank_time_hud": true,
+        "before_lap_hud": true,
+        "lap_map_hud": true,
+        "before_speed_hud": true,
+        "speed_credits_hud": true,
+        "vga": true
+      },
+      "palette_equal": true,
+      "countdown_equal": true
+    },
+    "3/frame-64": {
+      "pixel_indices_equal": {
+        "sky": true,
+        "first_sprites": true,
+        "road": true,
+        "silhouette": true,
+        "second_sprites": true,
+        "impact": true,
+        "driver": true,
+        "before_present": true,
+        "before_rank_hud": true,
+        "rank_time_hud": true,
+        "before_lap_hud": true,
+        "lap_map_hud": true,
+        "before_speed_hud": true,
+        "speed_credits_hud": true,
+        "vga": true
+      },
+      "palette_equal": true,
+      "countdown_equal": true
+    },
+    "3/frame-292": {
+      "pixel_indices_equal": {
+        "sky": true,
+        "first_sprites": true,
+        "road": true,
+        "silhouette": true,
+        "second_sprites": true,
+        "impact": true,
+        "driver": true,
+        "before_present": true,
+        "before_rank_hud": true,
+        "rank_time_hud": true,
+        "before_lap_hud": true,
+        "lap_map_hud": true,
+        "before_speed_hud": true,
+        "speed_credits_hud": true,
+        "vga": true
+      },
+      "palette_equal": true,
+      "countdown_equal": true
+    }
+  },
+  "passed": true
+}
