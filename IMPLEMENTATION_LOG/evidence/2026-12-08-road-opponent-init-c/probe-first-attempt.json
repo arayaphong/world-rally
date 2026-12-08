@@ -1,0 +1,15 @@
+{
+  "stage": "preparing the live DOSBox observer",
+  "variants": ["c", "le"],
+  "observed_error": "ValueError: Unexpected original bytes at 0x72eb4",
+  "dosbox_launched": false,
+  "original_hook_le": "0x646b4",
+  "expected_stock_bytes": "e8db1effff",
+  "actual_integrated_bytes": "e83b891300",
+  "actual_integrated_call_le": "0x19cff4",
+  "existing_owner": "C moving-object update",
+  "replacement_hook_le": "0x6471c",
+  "replacement_expected_bytes": "e827000000",
+  "replacement_continuation_le": "0x64748",
+  "result_after_change": "37 DOSBox cases passed per build"
+}

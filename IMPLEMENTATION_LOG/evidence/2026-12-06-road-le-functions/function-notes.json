@@ -114,9 +114,44 @@
       "evidence": "../2026-12-07-road-track-tables-c/track-tables-sites.asm"
     },
     "0x5beb4": {
-      "label": "Opponent setup dispatcher after starting grid initialization",
+      "label": "Initialize opponent pace, event state and starting order",
       "entry_bytes": "a1da930500f7d00fb6dc6bdb0502d8",
-      "evidence": "../2026-12-08-road-car-init-c/car-init-sites.asm"
+      "evidence": "../2026-12-08-road-opponent-init-c/opponent-init-sites.asm"
+    },
+    "0x5c285": {
+      "label": "Update race ranking and the player's place display",
+      "entry_bytes": "66833d52950500000f85d0000000",
+      "evidence": "../2026-12-08-road-opponent-init-c/opponent-init-sites.asm"
+    },
+    "0x5c469": {
+      "label": "Load the course opponent event delay",
+      "entry_bytes": "a1da930500f7d00fb6dc6bdb0502d8",
+      "evidence": "../2026-12-08-road-opponent-init-c/opponent-init-sites.asm"
+    },
+    "0x5c844": {
+      "label": "Set initial pace adjustment and opponent-only car fields",
+      "entry_bytes": "c7053cc8050000000000",
+      "evidence": "../2026-12-08-road-opponent-init-c/opponent-init-sites.asm"
+    },
+    "0x5c88a": {
+      "label": "Reset the opponent order for the first leg or sort by incoming result value",
+      "entry_bytes": "a1da930500f7d03c007440",
+      "evidence": "../2026-12-08-road-opponent-init-c/opponent-init-sites.asm"
+    },
+    "0x5c8f9": {
+      "label": "Copy each car's ranked progress into the opponent table",
+      "entry_bytes": "bfa4c30500b908000000",
+      "evidence": "../2026-12-08-road-opponent-init-c/opponent-init-sites.asm"
+    },
+    "0x5c926": {
+      "label": "Break equal opponent values using ranked progress",
+      "entry_bytes": "bea4c30500b908000000",
+      "evidence": "../2026-12-08-road-opponent-init-c/opponent-init-sites.asm"
+    },
+    "0x5c974": {
+      "label": "Initialize course pace factor and initial pace by opponent rank",
+      "entry_bytes": "a1da930500f7d00fb6dc6bdb05",
+      "evidence": "../2026-12-08-road-opponent-init-c/opponent-init-sites.asm"
     },
     "0x67a23": {
       "label": "Index the sentinel-delimited OBJ groups",

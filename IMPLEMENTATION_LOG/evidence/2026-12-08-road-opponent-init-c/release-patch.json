@@ -1,0 +1,43 @@
+{
+  "reference_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+  "base_sha256": "13d5c5e881b99d55ed3a8d63a70b6eed6d20abc8fa69a534d6df5f81eecc4028",
+  "road_sha256": "1d17a56ec2a89d3dafcb1d94cdbff15d15ecdc4975634eea89f846e7c23e8897",
+  "integrated": true,
+  "observer": false,
+  "payload": {
+    "object_offset": "0x19e3d5",
+    "file_offset": "0x1acbd5",
+    "length": 672,
+    "sha256": "fe69649389df33b14cf7ec563863f83e834787101b454fbafbe0faadfb443bf6",
+    "header_edits": [
+      {
+        "field": "last_page_bytes",
+        "file_offset": "0x2d24",
+        "before": "d5030000",
+        "after": "75060000"
+      },
+      {
+        "field": "object_1_bytes",
+        "file_offset": "0x2dbc",
+        "before": "d5e31900",
+        "after": "75e61900"
+      }
+    ],
+    "added_pages": 0
+  },
+  "symbols": {
+    "road_opponents_finish_init": "0x19e496",
+    "road_opponents_init_abi": "0x19e3d8",
+    "road_opponents_prepare": "0x19e3fa",
+    "road_opponents_rank_entry": "0x5c285"
+  },
+  "edits": [
+    {
+      "object_offset": "0x645d3",
+      "file_offset": "0x72dd3",
+      "before": "e8dc78ffff",
+      "after": "e8009e1300",
+      "output_file_offset": "0x72dd3"
+    }
+  ]
+}
