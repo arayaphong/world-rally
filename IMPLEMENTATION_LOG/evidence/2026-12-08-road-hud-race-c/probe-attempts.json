@@ -1,0 +1,44 @@
+{
+  "rea_open": [
+    "The first raw open used entry_point 0 and the schema rejected it.",
+    "The accepted hexadecimal entry point 0x0 returned the expected WAV SHA-256."
+  ],
+  "initial_dosbox_probe": {
+    "cases": 6,
+    "compared_byte_exact": 5,
+    "mismatch": {
+      "metadata": {
+        "rank_before": {
+          "eax": [
+            2,
+            1
+          ]
+        },
+        "rank_after": {},
+        "speed_before": {},
+        "speed_after": {}
+      },
+      "pixels": {
+        "rank_before": {
+          "pixels_changed": 0,
+          "bounds_xyxy": null
+        },
+        "rank_after": {
+          "pixels_changed": 0,
+          "bounds_xyxy": null
+        },
+        "speed_before": {
+          "pixels_changed": 0,
+          "bounds_xyxy": null
+        },
+        "speed_after": {
+          "pixels_changed": 0,
+          "bounds_xyxy": null
+        }
+      },
+      "palette_matches": true
+    }
+  },
+  "correction": "Initialize incoming EAX to zero at both controlled draw boundaries; both draw routines immediately replace it.",
+  "frame_selection": "Comparing the whole lap and speed crops with the previous run also compared moving scene pixels. Selected the readable frames directly from the 320x200 captures."
+}

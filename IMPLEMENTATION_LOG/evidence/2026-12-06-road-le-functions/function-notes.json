@@ -138,7 +138,7 @@
     "0x49881": {
       "label": "Draw rank, time readouts and the current command icon",
       "entry_bytes": "8b3dd8840600",
-      "evidence": "../2026-12-08-road-render-inventory/render-sites.asm"
+      "evidence": "../2026-12-08-road-hud-race-c/hud-race-sites.asm"
     },
     "0x49dc9": {
       "label": "Draw lap numbers, minimap and queued notices",
@@ -146,9 +146,9 @@
       "evidence": "../2026-12-08-road-render-inventory/render-sites.asm"
     },
     "0x49ed2": {
-      "label": "Draw the speed, credits and proximity indicator",
+      "label": "Draw speed, credits and nearby-driver banners",
       "entry_bytes": "60c7058943010074aa0100",
-      "evidence": "../2026-12-08-road-render-inventory/render-sites.asm"
+      "evidence": "../2026-12-08-road-hud-race-c/hud-race-sites.asm"
     },
     "0x4a0c2": {
       "label": "Draw and consume the queued text and icon records",

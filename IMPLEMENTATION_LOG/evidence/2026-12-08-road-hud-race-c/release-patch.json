@@ -1,0 +1,68 @@
+{
+  "reference_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+  "base_sha256": "c5088d7bb330f030671aa1b88e464346bcadbd3a4503a581d11fb0576e06ce18",
+  "road_sha256": "5c90ad4d22436d97a7fa4d658452486759b5345576d93a8958c131c8559ebad7",
+  "integrated": true,
+  "observer": false,
+  "payload": {
+    "object_offset": "0x19ea38",
+    "file_offset": "0x1ad238",
+    "length": 1135,
+    "sha256": "431ed35f78835b4be0eb7bde5354305cf83b3ed7aec7788589d759e6e0e57838",
+    "header_edits": [
+      {
+        "field": "last_page_bytes",
+        "file_offset": "0x2d24",
+        "before": "380a0000",
+        "after": "a70e0000"
+      },
+      {
+        "field": "object_1_bytes",
+        "file_offset": "0x2dbc",
+        "before": "38ea1900",
+        "after": "a7ee1900"
+      }
+    ],
+    "added_pages": 0
+  },
+  "symbols": {
+    "road_hud_draw_rank": "0x19eb4a",
+    "road_hud_draw_speed": "0x19ecc4",
+    "road_hud_glyph": "0x19ea82",
+    "road_hud_number": "0x19ea6e",
+    "road_hud_rank_abi": "0x19ea38",
+    "road_hud_speed_abi": "0x19ea53",
+    "road_hud_text": "0x19e92b",
+    "road_le_hud_number": "0x142a5"
+  },
+  "edits": [
+    {
+      "object_offset": "0x4981e",
+      "file_offset": "0x5801e",
+      "before": "e85e000000",
+      "after": "e815521500",
+      "output_file_offset": "0x5801e"
+    },
+    {
+      "object_offset": "0x4892d",
+      "file_offset": "0x5712d",
+      "before": "e84f0f0000",
+      "after": "e806611500",
+      "output_file_offset": "0x5712d"
+    },
+    {
+      "object_offset": "0x49828",
+      "file_offset": "0x58028",
+      "before": "e8a5060000",
+      "after": "e826521500",
+      "output_file_offset": "0x58028"
+    },
+    {
+      "object_offset": "0x4899d",
+      "file_offset": "0x5719d",
+      "before": "e830150000",
+      "after": "e8b1601500",
+      "output_file_offset": "0x5719d"
+    }
+  ]
+}
