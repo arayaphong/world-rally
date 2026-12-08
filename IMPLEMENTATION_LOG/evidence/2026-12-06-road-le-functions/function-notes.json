@@ -65,10 +65,90 @@
       "entry_bytes": "5366bbac0166899d36010000",
       "evidence": "../2026-12-08-road-opponent-update-c/opponent-update-sites.asm"
     },
+    "0x24207": {
+      "label": "Draw the optional driver sprite at its composed car position",
+      "entry_bytes": "813dfd41020060ffffff",
+      "evidence": "../2026-12-08-road-render-inventory/render-sites.asm"
+    },
     "0x245ca": {
       "label": "Read the RALLY starting grid and car state from VGA",
       "entry_bytes": "b80800000083f8080f854e030000",
       "evidence": "../2026-12-08-road-car-init-c/car-init-sites.asm"
+    },
+    "0x28bf9": {
+      "label": "Project and draw wall entries with sprite IDs at least 0x1000",
+      "entry_bytes": "66ad982d001000006bc0220305",
+      "evidence": "../2026-12-08-road-render-inventory/render-sites.asm"
+    },
+    "0x2fec4": {
+      "label": "Set sky parallax parameters and draw the background into RAM",
+      "entry_bytes": "bb000a0000",
+      "evidence": "../2026-12-08-road-render-inventory/render-sites.asm"
+    },
+    "0x3007c": {
+      "label": "Draw sky layers using the selected source rows and horizontal offsets",
+      "entry_bytes": "8b35480603008b1d60060300",
+      "evidence": "../2026-12-08-road-render-inventory/render-sites.asm"
+    },
+    "0x344dc": {
+      "label": "Project and draw track object sprite IDs below 0x20",
+      "entry_bytes": "8b3d65060000",
+      "evidence": "../2026-12-08-road-render-inventory/render-sites.asm"
+    },
+    "0x43234": {
+      "label": "Merge the depth-sorted car records into the scene drawing list",
+      "entry_bytes": "a100420100",
+      "evidence": "../2026-12-08-road-render-inventory/render-sites.asm"
+    },
+    "0x435e0": {
+      "label": "Project and draw CARS.MAW body sprites",
+      "entry_bytes": "66c705283904000000",
+      "evidence": "../2026-12-08-road-render-inventory/render-sites.asm"
+    },
+    "0x45a90": {
+      "label": "Draw the conditional color-index 0x3f car silhouette",
+      "entry_bytes": "66833dbd5b0400ff",
+      "evidence": "../2026-12-08-road-render-inventory/render-sites.asm"
+    },
+    "0x46e20": {
+      "label": "Select the HERO sprite or effect table entry and project it",
+      "entry_bytes": "c7051c6e040000000000",
+      "evidence": "../2026-12-08-road-render-inventory/render-sites.asm"
+    },
+    "0x48816": {
+      "label": "Present resampled rows to VGA and interleave the HUD draws",
+      "entry_bytes": "8b35c4910400a1c89104",
+      "evidence": "../2026-12-08-road-render-inventory/render-sites.asm"
+    },
+    "0x49729": {
+      "label": "Prepare queued notices and present the previous composed frame",
+      "entry_bytes": "833d6a26050000",
+      "evidence": "../2026-12-08-road-render-inventory/render-sites.asm"
+    },
+    "0x49881": {
+      "label": "Draw rank, time readouts and the current command icon",
+      "entry_bytes": "8b3dd8840600",
+      "evidence": "../2026-12-08-road-render-inventory/render-sites.asm"
+    },
+    "0x49dc9": {
+      "label": "Draw lap numbers, minimap and queued notices",
+      "entry_bytes": "5057c7058943010028460100",
+      "evidence": "../2026-12-08-road-render-inventory/render-sites.asm"
+    },
+    "0x49ed2": {
+      "label": "Draw the speed, credits and proximity indicator",
+      "entry_bytes": "60c7058943010074aa0100",
+      "evidence": "../2026-12-08-road-render-inventory/render-sites.asm"
+    },
+    "0x4a0c2": {
+      "label": "Draw and consume the queued text and icon records",
+      "entry_bytes": "be8da104008b0d89a10400",
+      "evidence": "../2026-12-08-road-render-inventory/render-sites.asm"
+    },
+    "0x4a20d": {
+      "label": "Draw the COD minimap and mark cars from the POS table",
+      "entry_bytes": "8b3dd8840600",
+      "evidence": "../2026-12-08-road-render-inventory/render-sites.asm"
     },
     "0x4cda4": {
       "label": "Raise type 9 stationary objects during track setup",
@@ -89,6 +169,16 @@
       "label": "Build the list of oscillating type 8 objects",
       "entry_bytes": "66c705ca2905000000",
       "evidence": "../2026-12-07-road-track-tables-c/track-tables-sites.asm"
+    },
+    "0x531ff": {
+      "label": "Build projected road scanline records from the track",
+      "entry_bytes": "c7051843050038430500",
+      "evidence": "../2026-12-08-road-render-inventory/render-sites.asm"
+    },
+    "0x53544": {
+      "label": "Draw projected road scanlines using loaded textures",
+      "entry_bytes": "bb384f05008b3d65060000",
+      "evidence": "../2026-12-08-road-render-inventory/render-sites.asm"
     },
     "0x59295": {
       "label": "Populate moving objects from track rows and compact stationary groups",
@@ -172,6 +262,21 @@
       "label": "Initialize course pace factor and initial pace by opponent rank",
       "entry_bytes": "a1da930500f7d00fb6dc6bdb05",
       "evidence": "../2026-12-08-road-opponent-init-c/opponent-init-sites.asm"
+    },
+    "0x64748": {
+      "label": "Draw an active IMPACT1.COD frame over the composed scene",
+      "entry_bytes": "833d14480600ff",
+      "evidence": "../2026-12-08-road-render-inventory/render-sites.asm"
+    },
+    "0x64c16": {
+      "label": "Dispatch drawing by sprite ID in the two scene passes",
+      "entry_bytes": "a11843050083e804",
+      "evidence": "../2026-12-08-road-render-inventory/render-sites.asm"
+    },
+    "0x67924": {
+      "label": "Collect stationary track objects into the visible drawing list",
+      "entry_bytes": "c705984c0600a44c0600",
+      "evidence": "../2026-12-08-road-render-inventory/render-sites.asm"
     },
     "0x67a23": {
       "label": "Index the sentinel-delimited OBJ groups",

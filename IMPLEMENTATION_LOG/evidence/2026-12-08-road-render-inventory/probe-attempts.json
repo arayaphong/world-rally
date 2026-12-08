@@ -1,0 +1,27 @@
+{
+  "first_pass": {
+    "purpose": "Capture after each HUD call and verify RAM/VGA routing",
+    "passed": true,
+    "limitation": "This captured resampler writes between successive HUD observations as well."
+  },
+  "second_pass": {
+    "purpose": "Bracket each HUD draw and capture two scenes in one DOSBox run",
+    "mode1_capture_bytes": 962156,
+    "mode1_dos_exit": 32,
+    "mode1_dosbox_faults": [
+      "Illegal read from 87838a86, CS:IP      868:87838a86",
+      "Illegal read from 87838a87, CS:IP      868:87838a86"
+    ],
+    "mode1_capture_error": "unpack_from requires a buffer of at least 962240 bytes for unpacking 84 bytes at offset 962156 (actual buffer size is 962156)",
+    "passed_modes": [
+      "0",
+      "2",
+      "3"
+    ]
+  },
+  "accepted": {
+    "change": "Capture one selected scene per DOSBox run and exit after its DAC readback.",
+    "passed": true,
+    "mode_frame_runs": 8
+  }
+}

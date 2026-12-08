@@ -1,0 +1,86 @@
+{
+  "bytes": 7697248,
+  "sha256": "695574b0d4d88b051d1a0a4d03f1682279f03a0bac2254e1b49f3d603578b13b",
+  "frames": [
+    {
+      "mode": 0,
+      "scene_frame": 64,
+      "offset": 0,
+      "bytes": 962156,
+      "sha256": "cf6da1877fecb61cf36c352fc0a9556ae8d77bd09e4b396f67c50662b1b8629f"
+    },
+    {
+      "mode": 0,
+      "scene_frame": 292,
+      "offset": 962156,
+      "bytes": 962156,
+      "sha256": "3d1d42c2bfc0ff5075d1f531b2caad252584ed2b4a583bac3fd1d17285aee9dd"
+    },
+    {
+      "mode": 1,
+      "scene_frame": 64,
+      "offset": 1924312,
+      "bytes": 962156,
+      "sha256": "707885632ba01af0a3fd2f498c979e6bccb4aba35f41707627ccc4d3db495a91"
+    },
+    {
+      "mode": 1,
+      "scene_frame": 292,
+      "offset": 2886468,
+      "bytes": 962156,
+      "sha256": "36a459fe75f446af4561d9436fb4d47646aed87092d72bf2803e03ab7ead5336"
+    },
+    {
+      "mode": 2,
+      "scene_frame": 64,
+      "offset": 3848624,
+      "bytes": 962156,
+      "sha256": "dced87e267438b44330e5c1bafd431f978bc3e0fcc510c5ad5ba6dbc75acec11"
+    },
+    {
+      "mode": 2,
+      "scene_frame": 292,
+      "offset": 4810780,
+      "bytes": 962156,
+      "sha256": "90d1efda4a5419ab005eb370b582395f0d73982c315243433070b856c4459c67"
+    },
+    {
+      "mode": 3,
+      "scene_frame": 64,
+      "offset": 5772936,
+      "bytes": 962156,
+      "sha256": "5b5ecfcb3b66194ea73a2e68f4ee25576d6962b03c198172f61da144d6bbe910"
+    },
+    {
+      "mode": 3,
+      "scene_frame": 292,
+      "offset": 6735092,
+      "bytes": 962156,
+      "sha256": "7e452154c8d1ce3ad75d955261dd0ea8dd63be2894fdb58fea5e2da0a6d13556"
+    }
+  ],
+  "stages_per_frame": 15,
+  "stage_names": [
+    "sky",
+    "first_sprites",
+    "road",
+    "silhouette",
+    "second_sprites",
+    "impact",
+    "driver",
+    "before_present",
+    "before_rank_hud",
+    "rank_time_hud",
+    "before_lap_hud",
+    "lap_map_hud",
+    "before_speed_hud",
+    "speed_credits_hud",
+    "vga"
+  ],
+  "header_bytes": 84,
+  "pixel_bytes": 64000,
+  "tail": {
+    "palette_bytes": 768,
+    "sampler_prefix_bytes": 128
+  }
+}

@@ -1,0 +1,230 @@
+#!/usr/bin/env python3
+"""Trace ROAD's RAM layers, HUD passes, and final VGA image in DOSBox."""
+
+import argparse
+from hashlib import sha256
+import json
+from pathlib import Path
+import struct
+import subprocess
+
+from PIL import Image
+
+from build_rally import build
+from build_road_opponent_update import build as build_road
+from build_road_surface import append_payload
+from check_boink_dosbox_handoff import digest
+from check_road_finish_dosbox import assemble
+from check_road_le_c_call import branch
+from check_road_le_checkpoints import ROAD_SHA256, SETUP_CFG, TESTS, patch_road, run_case
+from le_image import load_le
+
+HOOKS = {
+    0x64683: ("e8a150feff", "render_present", "scene_present"),
+    0x646f5: ("e8cab7fcff", "render_sky", "scene_sky"),
+    0x64701: ("e810050000", "render_far_sprites", "scene_sprites"),
+    0x64706: ("e839eefeff", "render_road", "scene_road"),
+    0x6470b: ("e88013feff", "render_silhouette", "scene_silhouette"),
+    0x64717: ("e8fa040000", "render_near_sprites", "scene_sprites"),
+    0x6471c: ("e827000000", "render_impact", "scene_impact"),
+    0x64721: ("e8e1fafbff", "render_driver", "scene_driver"),
+    0x4981e: ("e85e000000", "render_rank", "scene_rank"),
+    0x49823: ("e8a1050000", "render_lap", "scene_lap"),
+    0x49828: ("e8a5060000", "render_speed", "scene_speed"),
+    0x4892d: ("e84f0f0000", "render_rank", "scene_rank"),
+    0x48964: ("e860140000", "render_lap", "scene_lap"),
+    0x4899d: ("e830150000", "render_speed", "scene_speed"),
+    0x64c67: ("e870f8fcff", "count_object", "draw_object"),
+    0x64c75: ("e87f3ffcff", "count_wall", "draw_wall"),
+    0x64c83: ("e858e9fdff", "count_car", "draw_car"),
+    0x64c8a: ("e89121feff", "count_hero", "draw_hero_or_effect"),
+}
+STAGES = ("sky", "first_sprites", "road", "silhouette", "second_sprites", "impact", "driver",
+          "before_present", "before_rank_hud", "rank_time_hud", "before_lap_hud", "lap_map_hud",
+          "before_speed_hud", "speed_credits_hud", "vga")
+HUD_DRAWS = ("rank_time_hud", "lap_map_hud", "speed_credits_hud")
+FRAMES = (64, 292)
+WIDTH, HEIGHT = 320, 200
+PIXELS = WIDTH * HEIGHT
+HEADER = struct.Struct("<4Ii8I8I")
+DRAW_CLASSES = ("object", "wall", "car", "hero_or_effect")
+PALETTE_BYTES = 768
+SAMPLER_BYTES = 128
+VGA = 0xa0000
+
+
+def build_probe(road, output, frame):
+    source = road.read_bytes()
+    layout = load_le(source)
+    padding = -layout.file_backed_bytes % 4
+    targets = {}
+    for site, (before, _, routine) in HOOKS.items():
+        call = bytes.fromhex(before)
+        target = site + len(call) + int.from_bytes(call[1:], "little", signed=True)
+        if targets.setdefault(routine, target) != target:
+            raise ValueError(f"Conflicting original targets for {routine}")
+    payload, symbols = assemble("road_render_probe.S", f"render-probe-{frame}", output,
+                                layout.file_backed_bytes + padding, targets, defines=(f"CAPTURE_FRAME={frame}",))
+    entries = []
+    for site, (before, label, _) in HOOKS.items():
+        address = layout.data_file_offset + site
+        dest = len(source) + padding + symbols[label]
+        entries.append((address, before, branch(b"\xe8", address, dest)))
+    patched, edits = patch_road(source, layout, entries)
+    binary, report = append_payload(patched, bytes(padding) + payload)
+    shift = load_le(binary).data_file_offset - layout.data_file_offset
+    for edit in edits:
+        edit["output_file_offset"] = hex(int(edit["file_offset"], 16) + shift)
+    return binary, {"append": report, "edits": edits,
+                    "targets": {name: hex(address) for name, address in targets.items()}}
+
+
+def difference(before, after):
+    count = 0
+    left, top, right, bottom = WIDTH, HEIGHT, -1, -1
+    for i, (a, b) in enumerate(zip(before, after)):
+        if a == b:
+            continue
+        count += 1
+        y, x = divmod(i, WIDTH)
+        left, top = min(left, x), min(top, y)
+        right, bottom = max(right, x), max(bottom, y)
+    return {"pixels_changed": count, "bounds_xyxy": [left, top, right, bottom] if count else None}
+
+
+def image_file(pixels, palette, path):
+    rgb = bytes((value << 2) | (value >> 4) for value in palette)
+    image = Image.frombytes("P", (WIDTH, HEIGHT), pixels)
+    image.putpalette(rgb)
+    image.save(path)
+    return sha256(image.convert("RGB").tobytes()).hexdigest()
+
+
+def parse(raw, mode, frame, frame_dir, original_sampler):
+    offset = 0
+    images, metadata = {}, {}
+    for stage, name in enumerate(STAGES, start=1):
+        values = HEADER.unpack_from(raw, offset)
+        stage_id, tick, option, address, countdown, lap, speed, rank, blank, sprites, text, impact, driver = values[:13]
+        if (stage_id, tick, option) != (stage, frame + (stage >= 8), mode):
+            raise ValueError(f"Unexpected render record at {offset}: {values[:4]}")
+        first = offset + HEADER.size
+        pixels = raw[first:first + PIXELS]
+        if len(pixels) != PIXELS:
+            raise ValueError(f"Truncated render pixels at {offset}")
+        offset = first + PIXELS
+        images[name] = pixels
+        metadata[name] = {"scene_frame": tick, "physical_address": hex(address), "countdown": countdown,
+                          "lap": lap, "speed": speed, "rank": rank, "blank_dwords": blank,
+                          "sprite_entries": sprites, "queued_text": text, "impact_frame": hex(impact),
+                          "driver_frame": hex(driver), "pixel_sha256": sha256(pixels).hexdigest()}
+        if name in ("first_sprites", "second_sprites"):
+            count_offset = 13 if name == "first_sprites" else 17
+            metadata[name]["calls"] = dict(zip(DRAW_CLASSES, values[count_offset:count_offset + 4]))
+
+    palette = raw[offset:offset + PALETTE_BYTES]
+    offset += PALETTE_BYTES
+    sampler = raw[offset:offset + SAMPLER_BYTES]
+    offset += SAMPLER_BYTES
+    if len(sampler) != SAMPLER_BYTES or len(palette) != PALETTE_BYTES or max(palette) > 63:
+        raise ValueError(f"Invalid palette or sampler for frame {frame}")
+    for name, before in zip(STAGES[1:], STAGES):
+        metadata[name]["previous_stage"] = difference(images[before], images[name])
+
+    back = metadata["before_present"]["physical_address"]
+    hud = [metadata[name]["physical_address"] for name in STAGES[8:-1]]
+    vga = images["vga"]
+    hud_final = images["speed_credits_hud"]
+    blank = 4 * metadata["vga"]["blank_dwords"]
+    if blank > 198 * WIDTH:
+        raise ValueError(f"Invalid VGA blanking count for frame {frame}")
+    copy_rows = hud_final[WIDTH + blank:199 * WIDTH] + bytes(blank)
+    checks = {
+        "same_back_buffer_before_present": (images["before_present"] == images["driver"]
+                                            and all(metadata[name]["physical_address"] == back for name in STAGES[:7])),
+        "hud_draws_to_expected_buffer": set(hud) == {hex(VGA) if mode else back},
+        "vga_destination": metadata["vga"]["physical_address"] == hex(VGA),
+        "drawn_road_and_sprites": (metadata["road"]["previous_stage"]["pixels_changed"] > 1000
+                                   and metadata["second_sprites"]["previous_stage"]["pixels_changed"] > 0
+                                   and metadata["second_sprites"]["calls"]["car"] > 0),
+        "hud_draws_change_pixels": all(metadata[name]["previous_stage"]["pixels_changed"] > 0
+                                      for name in HUD_DRAWS),
+        "copy_rows_or_generated_sampler": (vga[WIDTH:199 * WIDTH] == copy_rows if mode == 0
+                                           else sampler != original_sampler and vga != images["before_present"]),
+        "usable_palette": len(set(palette)) > 4 and max(palette) > 0,
+    }
+    if offset != len(raw):
+        raise ValueError(f"Unexpected {len(raw) - offset} trailing bytes")
+    (frame_dir / "palette.bin").write_bytes(palette)
+    (frame_dir / "sampler.bin").write_bytes(sampler)
+    for stage in STAGES:
+        metadata[stage]["rgb_sha256"] = image_file(images[stage], palette, frame_dir / f"{stage}.png")
+    return {"scene_frame": frame, "shown_at_scene_frame": frame + 1,
+            "palette_sha256": sha256(palette).hexdigest(), "sampler_sha256": sha256(sampler).hexdigest(),
+            "sampler_differs_from_disk": sampler != original_sampler, "checks": checks, "stages": metadata}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    for name in ("game", "dosbox", "handoff", "output"):
+        parser.add_argument(name, type=Path)
+    parser.add_argument("--road", type=Path, help="use a specified integrated ROAD build")
+    args = parser.parse_args()
+    game, dosbox, handoff, output = map(Path.resolve, (args.game, args.dosbox, args.handoff, args.output))
+    original = game / "WorldRal/ROAD.EXE"
+    if digest(original) != ROAD_SHA256:
+        raise ValueError("Expected the prepared WAV build of ROAD.EXE")
+    state = bytes.fromhex(json.loads(handoff.read_text())["rebuilt"]["road_in_hex"])
+    if len(state) != 219 or state[0xc7:0xcb] != b"\xff" * 4 or state[0xd3:0xd7] != bytes.fromhex("78563412"):
+        raise ValueError("Expected a valid Scotland state captured from RALLY")
+    cfg = (game / SETUP_CFG).read_bytes()
+    if len(cfg) != 68 or cfg[0] != 0x0b:
+        raise ValueError("Expected prepared 68-byte SETUP.CFG")
+    output.mkdir(parents=True)
+    road = args.road.resolve() if args.road else build_road(original, output / "build")
+    launcher, _ = build([TESTS / "road_replay_probe.c"])
+    probes = {frame: build_probe(road, output, frame) for frame in FRAMES}
+    image = load_le(original.read_bytes()).image
+    sampler = image[0x48a10:0x48a10 + SAMPLER_BYTES]
+    results = {}
+    for mode in range(4):
+        work = output / f"mode-{mode}"
+        work.mkdir()
+        config = cfg[:59] + bytes([mode]) + cfg[60:]
+        groups = {}
+        for frame, (binary, _) in probes.items():
+            name = f"frame-{frame}"
+            frame_dir = work / name
+            run = run_case(game, dosbox, frame_dir, binary, launcher, state, False,
+                           fixture_files=((str(SETUP_CFG), config),))
+            capture = frame_dir / "RENDER.OUT"
+            details = {}
+            if capture.is_file():
+                raw = capture.read_bytes()
+                details = {"capture_bytes": len(raw), "capture_sha256": sha256(raw).hexdigest()}
+                try:
+                    details.update(parse(raw, mode, frame, frame_dir, sampler))
+                except (ValueError, struct.error) as error:
+                    details["capture_error"] = str(error)
+            checks = {"exit": run["dosbox_exit"] == run["dos_child_exit"] == 0,
+                      "expected_binary": run["road_sha256"] == sha256(binary).hexdigest(),
+                      "no_illegal_memory_access": not run["illegal_access"],
+                      "render_stages": all(details.get("checks", {}).values()) and "stages" in details}
+            passed = all(checks.values())
+            print(f"mode {mode}, frame {frame}: {'pass' if passed else 'fail'}", flush=True)
+            groups[name] = {**run, **details, "execution_checks": checks, "passed": passed}
+        results[mode] = {"setup_cfg_sha256": sha256(config).hexdigest(), "frames": groups,
+                         "passed": all(group["passed"] for group in groups.values())}
+    report = {"dosbox": subprocess.check_output([dosbox, "--version"], text=True).splitlines()[0],
+              "reference_sha256": ROAD_SHA256, "road_sha256": digest(road), "default_graphics_byte": cfg[59],
+              "fixtures": {frame: patch for frame, (_, patch) in probes.items()},
+              "modes": results, "passed": all(result["passed"] for result in results.values())}
+    path = output / "render-report.json"
+    path.write_text(json.dumps(report, indent=2) + "\n")
+    if not report["passed"]:
+        raise SystemExit(f"ROAD render DOSBox check failed; see {path}")
+    print(path)
+
+
+if __name__ == "__main__":
+    main()
