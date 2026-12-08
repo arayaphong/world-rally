@@ -34,6 +34,7 @@ DAC = 3 * 256
 COPY_RECORD = struct.Struct("<IIBB")
 PALETTE_HEADER = struct.Struct("<BBBBI")
 PALETTE_RECORD = PALETTE_HEADER.size + DAC
+KEY_RECORD = struct.Struct("<IIIIii")
 ASSETS = (START, HISCORE, *HISCORE_FILES)
 PROBE_CALLS = {
     0x45a6a: ("observe_pages", "original_compose"),
@@ -51,7 +52,7 @@ def varied_scores():
                     for i in range(64))
 
 
-def guest_probe(source, work, force_pages):
+def guest_probe(source, work, force_pages, keyboard):
     layout = load_le(source)
     targets = {"text_entry": 0x14649, "number_entry": 0x145c1, "rgb8_writer": 0x6b9, "dac_writer": 0x23b48}
     for site, (_, original) in PROBE_CALLS.items():
@@ -59,8 +60,9 @@ def guest_probe(source, work, force_pages):
         if opcode != 0xe8:
             raise ValueError(f"Expected CALL at {site:#x}")
         targets[original] = site + 5 + relative
+    defines = ("FORCE_PAGES=1",) if force_pages else ("KEY_TRACE=1",) if keyboard else ()
     payload, symbols = assemble("hiscore_probe.S", "hiscore-probe", work, layout.file_backed_bytes,
-                                targets, defines=("FORCE_PAGES=1",) if force_pages else ())
+                                targets, defines=defines)
     edits = [(layout.data_file_offset + site, layout.image[site:site + 5].hex(),
               branch(b"\xe8", site, layout.file_backed_bytes + symbols[hook]))
              for site, (hook, _) in PROBE_CALLS.items()]
@@ -130,13 +132,15 @@ def palette_trace(path):
             "dac_components_per_write": DAC, "partial_rgb8_range": [11, 12], "partial_dac_range": [250, 251]}
 
 
-def play(dosbox, work, watched, wait, start_at_menu, natural):
-    if start_at_menu:
-        keyboard = "-w 3 -p 0.5 down down enter " + ", " * (16 if natural else 8) + "esc"
+def play(dosbox, work, watched, wait, start_at_menu, natural, keyboard):
+    if keyboard:
+        keys = "-w 3 -p 0.5 down down enter , , right , , , , , , esc"
+    elif start_at_menu:
+        keys = "-w 3 -p 0.5 down down enter " + ", " * (16 if natural else 8) + "esc"
     else:
         # Skip the opening animations before making a selection in START.
-        keyboard = "-w 10 -p 0.5 enter , enter " + ", " * 5 + "down down enter " + ", " * 8 + "esc"
-    lines = (r"cd \WorldRal", f"autotype {keyboard}", "rally.exe")
+        keys = "-w 10 -p 0.5 enter , enter " + ", " * 5 + "down down enter " + ", " * 8 + "esc"
+    lines = (r"cd \WorldRal", f"autotype {keys}", "rally.exe")
     (work / "PLAY.BAT").write_bytes(("\r\n".join(lines) + "\r\n").encode("ascii"))
     command = [dosbox, "--noprimaryconf", "--nolocalconf"]
     for setting in SOUND_CONFIG:
@@ -181,7 +185,21 @@ def play(dosbox, work, watched, wait, start_at_menu, natural):
     return {"asset_opens": opened, "child_status_hex": status.hex(), "next_stage": 1}
 
 
-def run(game, dosbox, work, source, fixture, *, instrumented, natural, timeout):
+def read_keyboard(work, second_page_frame, escape_frame):
+    fields = ("guest_frame", "scan", "key_state", "top_row", "delay_before", "delay_after")
+    events = [dict(zip(fields, record)) for record in KEY_RECORD.iter_unpack((work / "KEYS.OUT").read_bytes())]
+    if len(events) != 3 or [(event["scan"], event["key_state"]) for event in events] != [
+            (0x4d, 0x80), (0xcd, 0), (0x01, 0x80)]:
+        raise ValueError(f"{work}: unexpected Right make, Right break or Escape state: {events}")
+    make, release, escape = events
+    if not (make["top_row"] == 0 and make["delay_before"] > 0 and make["delay_after"] == 0 and
+            make["guest_frame"] < second_page_frame < 350 < escape_frame and
+            make["guest_frame"] < release["guest_frame"] < escape_frame == escape["guest_frame"]):
+        raise ValueError(f"{work}: Right did not advance the page before the timer expired: {events}")
+    return events
+
+
+def run(game, dosbox, work, source, fixture, *, instrumented, natural, keyboard, timeout):
     work.mkdir(parents=True)
     start_fixture(game, work)
     for name in HISCORE_FILES[1:]:
@@ -190,12 +208,12 @@ def run(game, dosbox, work, source, fixture, *, instrumented, natural, timeout):
         copyfile(game / name, target)
     target = work / HISCORE
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_bytes(guest_probe(source, work, not natural) if instrumented else source)
+    target.write_bytes(guest_probe(source, work, not (natural or keyboard), keyboard) if instrumented else source)
     (work / RALLY).write_bytes(rally_probe((work / RALLY).read_bytes(), work, instrumented))
     if fixture is not None:
         (work / SCORE).write_bytes(fixture)
     watched = ASSETS if fixture is not None else tuple(p for p in ASSETS if p != SCORE)
-    report = play(dosbox, work, watched, timeout, instrumented, natural)
+    report = play(dosbox, work, watched, timeout, instrumented, natural, keyboard)
     scores = next(path for path in (work / SCORE).parent.iterdir()
                   if path.name.upper() == "HISCORE.DAT").read_bytes()
     if len(scores) != 512 or (fixture is not None and scores != fixture):
@@ -209,9 +227,12 @@ def run(game, dosbox, work, source, fixture, *, instrumented, natural, timeout):
         if readback != scores or len(pages) != 4 * PAGE:
             raise ValueError(f"{work}: guest score data or composed sheet is incomplete")
         report["escape_guest_frame"], = struct.unpack("<I", (work / "ESCAPE.OUT").read_bytes())
-        if natural:
+        if natural or keyboard:
             report["second_page_guest_frame"], = struct.unpack("<I", (work / "SCROLL.OUT").read_bytes())
-            if not 350 < report["second_page_guest_frame"] < report["escape_guest_frame"]:
+            if keyboard:
+                report["keyboard_events"] = read_keyboard(work, report["second_page_guest_frame"],
+                                                         report["escape_guest_frame"])
+            elif not 350 < report["second_page_guest_frame"] < report["escape_guest_frame"]:
                 raise ValueError(f"{work}: expected the timer-driven second page before Escape")
         report["pages_sha256"] = [sha256(pages[i:i + PAGE]).hexdigest() for i in range(0, len(pages), PAGE)]
         if len(set(report["pages_sha256"])) != 4:
@@ -224,7 +245,7 @@ def run(game, dosbox, work, source, fixture, *, instrumented, natural, timeout):
     return report
 
 
-def compare(output, dosbox, reference, candidate, *, instrumented, natural):
+def compare(output, dosbox, reference, candidate, *, instrumented, natural, keyboard):
     result = {"reference": reference, "candidate": candidate}
     if reference["score_sha256"] != candidate["score_sha256"]:
         raise ValueError(f"{output}: score files differ between builds")
@@ -234,7 +255,7 @@ def compare(output, dosbox, reference, candidate, *, instrumented, natural):
         a, b = ((output / variant / "GLYPHS.OUT").read_bytes() for variant in ("reference", "candidate"))
         result["glyph_fixture_pixel_diff"] = sum(left != right for left, right in zip(a, b))
         frames = []
-        samples = {0: 0, 5: 0} if natural else dict(enumerate((0, 200, 400, 600, 4, 0)))
+        samples = {0: 0, 5: 200 if keyboard else 0} if natural or keyboard else dict(enumerate((0, 200, 400, 600, 4, 0)))
         for frame, y in samples.items():
             name = f"PAGE{frame}.VGA"
             a, b = ((output / variant / name).read_bytes() for variant in ("reference", "candidate"))
@@ -285,7 +306,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("game", "dosbox", "candidate", "output"):
         parser.add_argument(name, type=Path)
-    parser.add_argument("--case", choices=("existing", "varied", "missing", "natural", "release"))
+    parser.add_argument("--case", choices=("existing", "varied", "missing", "natural", "keyboard", "release"))
     parser.add_argument("--timeout", type=float, default=45)
     args = parser.parse_args()
     game, dosbox, candidate, output = map(Path.resolve, (args.game, args.dosbox, args.candidate, args.output))
@@ -295,17 +316,18 @@ def main():
     sources = {"reference": reference, "candidate": candidate.read_bytes()}
     saved = (game / SCORE).read_bytes() if (game / SCORE).is_file() else None
     fixtures = {"existing": saved if saved is not None else varied_scores(), "varied": varied_scores(),
-                "missing": None, "natural": saved, "release": saved}
+                "missing": None, "natural": saved, "keyboard": saved, "release": saved}
     for label in (args.case,) if args.case else fixtures:
         work = output / label
         instrumented = label != "release"
         natural = label == "natural"
+        keyboard = label == "keyboard"
         with ThreadPoolExecutor(2) as pool:
             jobs = {name: pool.submit(run, game, dosbox, work / name, source, fixtures[label],
-                                      instrumented=instrumented, natural=natural, timeout=args.timeout)
+                                      instrumented=instrumented, natural=natural, keyboard=keyboard, timeout=args.timeout)
                     for name, source in sources.items()}
             pair = {name: job.result() for name, job in jobs.items()}
-        compare(work, dosbox, **pair, instrumented=instrumented, natural=natural)
+        compare(work, dosbox, **pair, instrumented=instrumented, natural=natural, keyboard=keyboard)
         print(f"PASS {label}: {work / 'report.json'}", flush=True)
 
 

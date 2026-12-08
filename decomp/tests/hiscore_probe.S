@@ -161,6 +161,9 @@ observe_update:
     mov al, '6'
     call capture_vga
 .no_escape:
+.ifdef KEY_TRACE
+    call record_key_before
+.endif
     popad
     popfd
 .ifdef FORCE_PAGES
@@ -170,6 +173,9 @@ observe_update:
     pushfd
     pushad
     image_base
+.ifdef KEY_TRACE
+    call record_key_after
+.endif
     mov eax, [ebp + 0x448e6]
     cmp eax, 200
     jne .scroll_done
@@ -184,6 +190,55 @@ observe_update:
 .scroll_done:
     popad
     popfd
+    ret
+.endif
+
+.ifdef KEY_TRACE
+/* Sample the real IRQ1 state before and after the scene consumes a key. */
+record_key_before:
+    mov dword ptr [ebp + key_pending], 0
+    movzx eax, byte ptr [ebp + 0x14518]
+    xor edx, edx
+    cmp eax, 0x4d
+    je .key_slot
+    inc edx
+    cmp eax, 0xcd
+    je .key_slot
+    inc edx
+    cmp eax, 0x01
+    jne .key_before_done
+.key_slot:
+    imul edi, edx, 24
+    lea edi, [ebp + edi + key_records]
+    cmp dword ptr [edi], 0
+    jne .key_before_done
+    mov [edi + 4], eax
+    and eax, 0x7f
+    movzx edx, byte ptr [ebp + eax + 0x902]
+    mov [edi + 8], edx
+    mov eax, [ebp + frame]
+    mov [edi], eax
+    mov eax, [ebp + 0x448e6]
+    mov [edi + 12], eax
+    mov eax, [ebp + 0x459d3]
+    mov [edi + 16], eax
+    mov [ebp + key_pending], edi
+.key_before_done:
+    ret
+
+record_key_after:
+    mov edi, [ebp + key_pending]
+    test edi, edi
+    jz .key_after_done
+    mov eax, [ebp + 0x459d3]
+    mov [edi + 20], eax
+    cmp dword ptr [edi + 4], 1
+    jne .key_after_done
+    lea edx, [ebp + key_trace_path]
+    lea esi, [ebp + key_records]
+    mov ecx, 3 * 24
+    call write_file
+.key_after_done:
     ret
 .endif
 
@@ -450,5 +505,10 @@ palette_test_rgb8: .byte 0, 7, 255, 128, 33, 1
 palette_test_dac: .byte 63, 17, 3, 4, 2, 1
 palette_trace_count: .long 0
 palette_trace: .space palette_records * palette_record_size
+.ifdef KEY_TRACE
+key_pending: .long 0
+key_trace_path: .asciz "C:\\KEYS.OUT"
+key_records: .space 3 * 24
+.endif
 
 .section .note.GNU-stack,"",@progbits

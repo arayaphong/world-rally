@@ -9,6 +9,7 @@ enum {
     FADE_SPEED = 0x23831, FADE_SHADE = 0x23832, PALETTE_POINTER = 0x2383c,
     FADE_PALETTE = 0x23848, SCORE_PALETTE = 0x24566, SCENE_TICKS = 0x1451c,
 };
+enum { KEY_PREFIX = 0x824, LAST_SCAN = 0x14518, KEY_DOWN = 0x902, SCAN_RELEASE = 0x80 };
 
 typedef uint32_t Unaligned32 __attribute__((aligned(1), may_alias));
 
@@ -372,6 +373,20 @@ void hiscore_palette_tick(uint8_t *image)
     hiscore_palette_write(faded, 0, DAC_COLORS, 0);
 }
 
+void hiscore_key_event(volatile uint8_t *image, unsigned scan)
+{
+    const unsigned prefix = image[KEY_PREFIX];
+    /* Suppress the extended prefix and the fake Shift in E0 2A E0 xx. */
+    if (((prefix == 0 || prefix == 2) && scan == 0xe0) || (prefix == 1 && scan == 0x2a)) {
+        image[KEY_PREFIX] = prefix + 1;
+        return;
+    }
+
+    image[KEY_PREFIX] = 0;
+    image[LAST_SCAN] = scan;
+    image[KEY_DOWN + (scan & 0x7f)] = (scan & SCAN_RELEASE) ? 0 : SCAN_RELEASE;
+}
+
 int hiscore_update(uint8_t *image)
 {
     hiscore_overlay(image);
@@ -392,10 +407,11 @@ int hiscore_update(uint8_t *image)
     }
     *word(image, 0x448e6) = top;
 
-    const unsigned key_released = image[0x14518] & 0x80;
-    if (image[0x903])
+    const volatile uint8_t *input = image;
+    if (input[KEY_DOWN + 1])
         *word(image, 0x2455e) = 1;
-    else if (top % HEIGHT == 0 && (!key_released || image[0x21cd4] || (image[0x2137d] & 0xf0)))
+    else if (top % HEIGHT == 0 && (!(input[LAST_SCAN] & SCAN_RELEASE) ||
+                                  input[0x21cd4] || (input[0x2137d] & 0xf0)))
         *remaining = 0;
 
     if (*word(image, 0x2455e) == 0)

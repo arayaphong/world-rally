@@ -29,8 +29,9 @@ CALLS = {
 }
 # The text entry's opening CMP has a loader relocation. Redirect the first
 # instructions after it rather than overlapping the relocated operand.
-DRAW_ENTRIES = {
+ENTRY_JUMPS = {
     0x6b9: ("665266bac803", "hiscore_write_rgb8_abi"),
+    0x7b0: ("60e460803d", "hiscore_keyboard_irq"),
     0x145c1: ("b930303030", "hiscore_number_abi"),
     0x14653: ("6057500fb600", "hiscore_text_abi"),
     0x23b48: ("665266bac803", "hiscore_write_dac_abi"),
@@ -49,14 +50,14 @@ def build(reference, output):
     subprocess.run(["gcc", "-m32", *CC_FLAGS[1:], "-c", SOURCE / "hiscore.c", "-o", code], check=True)
     subprocess.run(["as", "--32", "-o", abi, SOURCE / "hiscore_abi.S"], check=True)
     offset = layout.file_backed_bytes
-    routines = {"hiscore_le_directory": 0x2352d, "hiscore_le_writable": 0x8ea,
+    routines = {"hiscore_le_keyboard_ack": 0x81e, "hiscore_le_directory": 0x2352d, "hiscore_le_writable": 0x8ea,
                 "hiscore_le_open": 0x502, "hiscore_le_size": 0x573}
     payload, symbols = link_payload(output, [abi, code], offset, "hiscore_compose_abi", routines)
     edits = [(layout.data_file_offset + site, before, branch(b"\xe8", site, symbols[name]))
              for site, (before, name) in CALLS.items()]
     edits.extend((layout.data_file_offset + site, before,
                   branch(b"\xe9", site, symbols[name]) + "90" * (len(before) // 2 - 5))
-                 for site, (before, name) in DRAW_ENTRIES.items())
+                 for site, (before, name) in ENTRY_JUMPS.items())
     # Skip the old raw palette copy. The C seed reads and scales the RAW directly.
     edits.append((layout.data_file_offset + 0x45a55, "8b35", "eb13"))
     patched, hooks = patch_road(source, layout, edits)

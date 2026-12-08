@@ -6,6 +6,7 @@
 .global hiscore_directory, hiscore_writable, hiscore_open_score, hiscore_file_size
 .global hiscore_palette_seed_abi, hiscore_palette_start_abi, hiscore_palette_tick_abi
 .global hiscore_write_rgb8_abi, hiscore_write_dac_abi
+.global hiscore_keyboard_irq
 
 .macro scene_entry symbol, routine, returns_carry=0
 \symbol:
@@ -114,5 +115,22 @@ drawing_entry hiscore_number_abi, hiscore_draw_number, 1
 
 palette_writer hiscore_write_rgb8_abi, 2
 palette_writer hiscore_write_dac_abi, 0
+
+/* The game installs this entry as IRQ1. The original epilogue owns the PIC
+   acknowledgement, POPAD, and IRET, including the interrupted flag state. */
+hiscore_keyboard_irq:
+    pushad
+    in al, 0x60
+    movzx eax, al
+    push eax
+    call 1f
+1:
+    pop eax
+    sub eax, offset 1b
+    push eax
+    cld
+    call hiscore_key_event
+    add esp, 8
+    jmp hiscore_le_keyboard_ack
 
 .section .note.GNU-stack,"",@progbits
