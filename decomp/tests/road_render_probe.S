@@ -91,6 +91,7 @@ render_present:
     mov edx, 0xa0000
     sub edx, [ebx + DATA_BASE]
     call .Lcapture
+.Lclose_capture:
     movzx ebx, word ptr [ebx + handle]
     mov ax, 0x3e00
     int 0x21
@@ -100,6 +101,28 @@ render_present:
 
 .Lram_layer:
     check_frame .Lrestore
+.ifdef SPRITE_FIXTURE
+    /* At stages 1 and 4 we are immediately before each sprite pass. */
+    cmp ecx, 1
+    jne 1f
+    push ecx
+    call .Lsprite_fixture
+    pop ecx
+1:
+    cmp ecx, 1
+    je 2f
+    cmp ecx, 4
+    jne 3f
+2:
+    push ecx
+    cld
+    mov edi, [ebx + BACK_BUFFER]
+    mov ecx, 16000
+    mov eax, 0x5aa53cc3
+    rep stosd
+    pop ecx
+3:
+.endif
     cmp ecx, 1
     jne .Lram_pixels
     push ecx
@@ -112,6 +135,12 @@ render_present:
 .Lram_pixels:
     mov edx, [ebx + BACK_BUFFER]
     call .Lcapture
+.ifdef TRACE_SPRITES
+    cmp dword ptr [ebx + header], 5
+    jne .Lrestore
+    call .Lfinish_sprites
+    jmp .Lclose_capture
+.endif
     jmp .Lrestore
 .Lhud_layer:
     check_frame .Lrestore, 1
@@ -128,9 +157,8 @@ render_present:
 .Lhud_pixels:
     jmp .Lcapture
 
-.macro count_drawing name, routine, slot
+.macro count_drawing name, slot
     .global \name
-    .extern \routine
 \name:
     pushfd
     pushad
@@ -142,16 +170,290 @@ render_present:
     add eax, 16
 4:
     inc dword ptr [eax]
+.ifdef TRACE_SPRITES
+    mov ecx, \slot
+    call .Llog_sprite
+.endif
 3:
     popad
     popfd
-    jmp \routine
 .endm
 
-count_drawing count_object, draw_object, 0
-count_drawing count_wall, draw_wall, 1
-count_drawing count_car, draw_car, 2
-count_drawing count_hero, draw_hero_or_effect, 3
+/* Count calls from either dispatcher at leaf instructions with no LE fixups. */
+.extern resume_object, resume_wall, resume_car, resume_hero
+count_drawing count_object, 0
+    lodsw
+    cwde
+    imul eax, eax, 0x520
+    jmp resume_object
+count_drawing count_wall, 1
+    lodsw
+    cwde
+    sub eax, 0x1000
+    jmp resume_wall
+count_drawing count_car, 2
+    movzx eax, word ptr [esi]
+    sub eax, 0x20
+    cmp eax, 0x35
+    jmp resume_car
+count_drawing count_hero, 3
+    movzx eax, word ptr [esi]
+    cmp eax, 0x2a6
+    jmp resume_hero
+
+.ifdef TRACE_SPRITES
+.equ LIST_START, 0x64ca4
+.equ LIST_CURSOR, 0x64c98
+.equ MAX_DRAW_TRACE, 3072
+
+.macro sprite_preparer name, routine, stage
+    .global \name
+    .extern \routine
+\name:
+.ifdef MOVING_FIXTURE
+    .if \stage == 3
+        pushfd
+        pushad
+        image_base
+        check_frame 2f
+        call .Lprepare_moving
+2:
+        popad
+        popfd
+    .endif
+.endif
+    call \routine
+    pushfd
+    pushad
+    image_base
+    check_frame 1f
+    mov ecx, \stage
+    call .Lwrite_sprite_list
+.ifdef MOVING_FIXTURE
+    .if \stage == 3
+        call .Lrestore_moving
+    .endif
+.endif
+1:
+    popad
+    popfd
+    ret
+.endm
+
+sprite_preparer observe_stationary, scene_stationary, 1
+sprite_preparer observe_cars, scene_cars, 2
+sprite_preparer observe_moving, scene_moving, 3
+
+.ifdef MOVING_FIXTURE
+.equ MOVING_CURSOR, 0x56c80
+.equ MOVING_POOL, 0x570b4
+.Lprepare_moving:
+    cld
+    emit_saved = 96 / 4
+    lea esi, [ebx + MOVING_POOL]
+    lea edi, [ebx + saved_moving]
+    mov ecx, emit_saved
+    rep movsd
+    mov eax, [ebx + MOVING_CURSOR]
+    mov [ebx + saved_moving_cursor], eax
+    lea edi, [ebx + MOVING_POOL]
+    mov [ebx + MOVING_CURSOR], edi
+    lea esi, [ebx + LIST_START]
+1:
+    cmp esi, [ebx + LIST_CURSOR]
+    jae .Lerror
+    movzx eax, word ptr [esi]
+    sub eax, 0x20
+    cmp eax, 0xa0
+    jb 2f
+    add esi, 8
+    jmp 1b
+2:
+    mov eax, [ebx + 0x684f2]
+    sub eax, ebx
+    sub eax, 0x684fe
+    cdq
+    mov ecx, 14
+    idiv ecx
+    imul eax, eax, 64
+    add eax, [ebx + 0x30fce]
+    sub eax, 10
+    movsx edx, word ptr [esi + 6]
+    add eax, edx
+    sub eax, 54
+    mov word ptr [edi], 1
+    mov word ptr [edi + 2], 400
+    mov edx, [ebx + 0x30ff8]
+    neg edx
+    mov [edi + 4], dx
+    lea ecx, [eax - 1]
+    mov [edi + 6], ecx
+    mov word ptr [edi + 32], 1
+    mov word ptr [edi + 34], 408
+    mov [edi + 36], dx
+    mov [edi + 38], eax
+    mov word ptr [edi + 64], 0xffff
+    mov dword ptr [edi + 70], -1
+    ret
+.Lrestore_moving:
+    cld
+    lea esi, [ebx + saved_moving]
+    lea edi, [ebx + MOVING_POOL]
+    mov ecx, emit_saved
+    rep movsd
+    mov eax, [ebx + saved_moving_cursor]
+    mov [ebx + MOVING_CURSOR], eax
+    ret
+.balign 4
+saved_moving: .space 96
+saved_moving_cursor: .long 0
+.endif
+
+.Lwrite_sprite_list:
+    mov [ebx + sprite_header], ecx
+    mov eax, [ebx + 0x30ff8]
+    mov [ebx + sprite_header + 8], eax
+    cmp word ptr [ebx + sprite_handle], 0xffff
+    jne .Lsprite_list_open
+    lea edx, [ebx + sprite_name]
+    xor ecx, ecx
+    mov ax, 0x3c00
+    int 0x21
+    jc .Lerror
+    mov [ebx + sprite_handle], ax
+.Lsprite_list_open:
+    lea edx, [ebx + LIST_START]
+    mov ecx, [ebx + LIST_CURSOR]
+    sub ecx, edx
+    test ecx, 7
+    jnz .Lerror
+    cmp ecx, 12288
+    ja .Lerror
+    mov eax, ecx
+    shr eax, 3
+    mov [ebx + sprite_header + 4], eax
+    push ecx
+    lea edx, [ebx + sprite_header]
+    mov ecx, 12
+    call .Lsprite_write
+    pop ecx
+    test ecx, ecx
+    jz .Lsprite_list_done
+    lea edx, [ebx + LIST_START]
+    call .Lsprite_write
+.Lsprite_list_done:
+    ret
+
+.Llog_sprite:
+    mov eax, [ebx + sprite_count]
+    cmp eax, MAX_DRAW_TRACE
+    jae .Lerror
+    imul eax, eax, 12
+    lea edi, [ebx + sprite_calls + eax]
+    movzx eax, byte ptr [ebx + 0x64c5f]
+    shl eax, 16
+    or eax, ecx
+    mov [edi], eax
+    mov eax, [esi]
+    mov [edi + 4], eax
+    mov eax, [esi + 4]
+    mov [edi + 8], eax
+    inc dword ptr [ebx + sprite_count]
+    ret
+
+.Lfinish_sprites:
+    cmp word ptr [ebx + sprite_handle], 0xffff
+    je .Lerror
+    mov dword ptr [ebx + sprite_header], 4
+    mov eax, [ebx + sprite_count]
+    mov [ebx + sprite_header + 4], eax
+    lea edx, [ebx + sprite_header]
+    mov ecx, 12
+    call .Lsprite_write
+    mov ecx, [ebx + sprite_count]
+    imul ecx, ecx, 12
+    lea edx, [ebx + sprite_calls]
+    call .Lsprite_write
+    push ebx
+    movzx ebx, word ptr [ebx + sprite_handle]
+    mov ax, 0x3e00
+    int 0x21
+    pop ebx
+    jc .Lerror
+    ret
+
+.Lsprite_write:
+    push ebx
+    movzx ebx, word ptr [ebx + sprite_handle]
+    mov ax, 0x4000
+    int 0x21
+    pop ebx
+    jc .Lerror
+    cmp ax, cx
+    jne .Lerror
+    ret
+
+.ifdef SPRITE_FIXTURE
+.Lsprite_fixture:
+    lea edx, [ebx + sprite_input]
+    mov ax, 0x3d00
+    int 0x21
+    jc .Lerror
+    lea edx, [ebx + fixture_kind]
+    push ebx
+    movzx ebx, ax
+    mov ecx, 1
+    mov ax, 0x3f00
+    int 0x21
+    jc .Lerror
+    cmp ax, 1
+    jne .Lerror
+    mov ax, 0x3e00
+    int 0x21
+    pop ebx
+    jc .Lerror
+    lea esi, [ebx + LIST_START]
+    mov edi, esi
+    mov ecx, [ebx + LIST_CURSOR]
+    movzx edx, byte ptr [ebx + fixture_kind]
+    cld
+1:
+    cmp esi, ecx
+    jae 5f
+    cmp edx, 1
+    jb 4f
+    movzx eax, word ptr [esi]
+    sub eax, 0x20
+    cmp eax, 0xfe0
+    jae 3f
+    cmp edx, 1
+    je 4f
+    jmp 6f
+3:
+    cmp edx, 2
+    je 4f
+    jmp 6f
+4:
+    movsd
+    movsd
+    jmp 1b
+5:
+    mov [ebx + LIST_CURSOR], edi
+    ret
+6:
+    add esi, 8
+    jmp 1b
+sprite_input: .asciz "C:\\SPRLIST.IN"
+fixture_kind: .byte 0
+.endif
+
+.balign 4
+sprite_header: .space 12
+sprite_count: .long 0
+sprite_handle: .word 0xffff
+sprite_name: .asciz "C:\\SPRITES.OUT"
+sprite_calls: .space MAX_DRAW_TRACE * 12
+.endif
 
 /* ECX is the stage and EDX points to the full 320x200 image for that stage. */
 .Lcapture:
@@ -208,7 +510,11 @@ count_drawing count_hero, draw_hero_or_effect, 3
     lea edx, [ebp + 32000]
     mov ecx, 32000
     call .Lwrite
+.ifdef TRACE_SPRITES
+    cmp dword ptr [ebx + header], 5
+.else
     cmp dword ptr [ebx + header], 15
+.endif
     jne .Lcapture_done
 
     mov dx, 0x3c7

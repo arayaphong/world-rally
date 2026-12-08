@@ -1,0 +1,78 @@
+{
+  "initial_dispatcher": {
+    "observation": "The first C walker used y <= camera_y in both passes. LE writes JL (0x7c) for the first pass and JG (0x7f) for the second into the same byte that selects the edge table.",
+    "le_calls": {
+      "0x7c": {
+        "hero_or_effect": 1
+      },
+      "0x7f": {
+        "object": 437,
+        "wall": 92,
+        "car": 8,
+        "hero_or_effect": 15
+      }
+    },
+    "c_calls": {
+      "0x7c": {
+        "object": 437,
+        "wall": 92,
+        "car": 8,
+        "hero_or_effect": 15
+      },
+      "0x7f": {
+        "object": 437,
+        "wall": 92,
+        "car": 8,
+        "hero_or_effect": 15
+      }
+    },
+    "correction": "Observe leaf entry and compare eligibility independently for each pass."
+  },
+  "first_frame_capture": "The startup probe wrote the preparation and seven scene stages but did not reach the next-frame presentation hook. The focused probe now closes the files immediately after the second sprite pass.",
+  "synthetic_screen_entries": {
+    "le": {
+      "road_sha256": "64866a08621d72aa7dd5b44570f60bc8fe2ea06dc20bfe8e24e7acadce87621a",
+      "dosbox_exit": -6,
+      "dos_child_exit": null,
+      "illegal_access": true,
+      "console": "",
+      "capture_error": "unpack_from requires a buffer of at least 13128 bytes for unpacking 12 bytes at offset 13116 (actual buffer size is 13116)",
+      "checks": {
+        "exit": false,
+        "no_illegal_access": false,
+        "capture": true,
+        "expected_binary": true,
+        "decode": false
+      },
+      "passed": false
+    },
+    "c": {
+      "road_sha256": "39104f5fbd4c383e4de0091db4f204aec4e2f374f54edcad2f1401834d93236b",
+      "dosbox_exit": -6,
+      "dos_child_exit": null,
+      "illegal_access": true,
+      "console": "",
+      "capture_error": "unpack_from requires a buffer of at least 13128 bytes for unpacking 12 bytes at offset 13116 (actual buffer size is 13116)",
+      "checks": {
+        "exit": false,
+        "no_illegal_access": false,
+        "capture": true,
+        "expected_binary": true,
+        "decode": false
+      },
+      "passed": false
+    },
+    "dosbox_message": "Illegal read from b7b7b7b7, CS:IP      868:  1b4820",
+    "correction": "Use the actual ready-scene records and keep the live projection and edge state."
+  },
+  "first_frame_masks": {
+    "observed_cars_pixels": 0,
+    "correction": "Bit-for-bit list and merge checks use scene frame 0. The clipping and occlusion masks use scene frame 64 after cars are visible."
+  },
+  "initial_aggregate": {
+    "exit": false,
+    "expected_binary": true,
+    "no_illegal_memory_access": true,
+    "render_stages": false
+  }
+}

@@ -1,0 +1,2296 @@
+{
+  "dosbox": "dosbox-staging, version 0.83.1 (8888e)",
+  "mode": 0,
+  "frames": {
+    "scotland": 0,
+    "moving_merge": 0,
+    "both": 64,
+    "cars_only": 64,
+    "objects_only": 64
+  },
+  "road_sha256": {
+    "le": "fd0f2b3fc6ffd57126b0ce8f9cd0671c0d9ca73a445ef33f4b959a0e021d52de",
+    "c": "20749f0fa5d003abc5f7b61a690cf7526e50fd13544ce2962b5efc6951e58245"
+  },
+  "fixtures": {
+    "scotland": null,
+    "moving_merge": null,
+    "both": 0,
+    "cars_only": 1,
+    "objects_only": 2
+  },
+  "instrumentation": {
+    "le": {
+      "fixture": {
+        "append": {
+          "object_offset": "0x19fca2",
+          "file_offset": "0x1ae8a2",
+          "length": 39698,
+          "sha256": "511772fa575373e805032a84ae17fe1f649f05a5780a3a71d38ba803bb62ac20",
+          "header_edits": [
+            {
+              "field": "module_pages",
+              "file_offset": "0x2d0c",
+              "before": "a0010000",
+              "after": "aa010000"
+            },
+            {
+              "field": "last_page_bytes",
+              "file_offset": "0x2d24",
+              "before": "a20c0000",
+              "after": "b4070000"
+            },
+            {
+              "field": "fixup_bytes",
+              "file_offset": "0x2d28",
+              "before": "e6a60000",
+              "after": "0ea70000"
+            },
+            {
+              "field": "loader_bytes",
+              "file_offset": "0x2d30",
+              "before": "9fad0000",
+              "after": "efad0000"
+            },
+            {
+              "field": "resource_table",
+              "file_offset": "0x2d48",
+              "before": "74070000",
+              "after": "9c070000"
+            },
+            {
+              "field": "resident_names",
+              "file_offset": "0x2d50",
+              "before": "74070000",
+              "after": "9c070000"
+            },
+            {
+              "field": "entry_table",
+              "file_offset": "0x2d54",
+              "before": "7c070000",
+              "after": "a4070000"
+            },
+            {
+              "field": "fixup_pages",
+              "file_offset": "0x2d60",
+              "before": "7d070000",
+              "after": "a5070000"
+            },
+            {
+              "field": "fixup_records",
+              "file_offset": "0x2d64",
+              "before": "010e0000",
+              "after": "510e0000"
+            },
+            {
+              "field": "import_modules",
+              "file_offset": "0x2d68",
+              "before": "62ae0000",
+              "after": "b2ae0000"
+            },
+            {
+              "field": "import_procedures",
+              "file_offset": "0x2d70",
+              "before": "62ae0000",
+              "after": "b2ae0000"
+            },
+            {
+              "field": "file_data",
+              "file_offset": "0x2d78",
+              "before": "00ea0000",
+              "after": "00ec0000"
+            },
+            {
+              "field": "object_1_bytes",
+              "file_offset": "0x2dbc",
+              "before": "a2fc1900",
+              "after": "b4971a00"
+            },
+            {
+              "field": "object_1_pages",
+              "file_offset": "0x2dcc",
+              "before": "a0010000",
+              "after": "aa010000"
+            },
+            {
+              "field": "object_2_base",
+              "file_offset": "0x2dd8",
+              "before": "00001b00",
+              "after": "00001c00"
+            },
+            {
+              "field": "object_2_page_index",
+              "file_offset": "0x2de0",
+              "before": "a1010000",
+              "after": "ab010000"
+            }
+          ],
+          "added_pages": 10
+        },
+        "edits": [
+          {
+            "object_offset": "0x64683",
+            "file_offset": "0x73083",
+            "before": "e8a150feff",
+            "after": "e8a7b71300",
+            "output_file_offset": "0x73283"
+          },
+          {
+            "object_offset": "0x646f5",
+            "file_offset": "0x730f5",
+            "before": "e84daa1300",
+            "after": "e8aab51300",
+            "output_file_offset": "0x732f5"
+          },
+          {
+            "object_offset": "0x64701",
+            "file_offset": "0x73101",
+            "before": "e810050000",
+            "after": "e8bbb51300",
+            "output_file_offset": "0x73301"
+          },
+          {
+            "object_offset": "0x64706",
+            "file_offset": "0x73106",
+            "before": "e857aa1300",
+            "after": "e8d3b51300",
+            "output_file_offset": "0x73306"
+          },
+          {
+            "object_offset": "0x6470b",
+            "file_offset": "0x7310b",
+            "before": "e88013feff",
+            "after": "e8ebb51300",
+            "output_file_offset": "0x7330b"
+          },
+          {
+            "object_offset": "0x64717",
+            "file_offset": "0x73117",
+            "before": "e8fa040000",
+            "after": "e8fcb51300",
+            "output_file_offset": "0x73317"
+          },
+          {
+            "object_offset": "0x6471c",
+            "file_offset": "0x7311c",
+            "before": "e827000000",
+            "after": "e814b61300",
+            "output_file_offset": "0x7331c"
+          },
+          {
+            "object_offset": "0x64721",
+            "file_offset": "0x73121",
+            "before": "e8e1fafbff",
+            "after": "e82cb61300",
+            "output_file_offset": "0x73321"
+          },
+          {
+            "object_offset": "0x4981e",
+            "file_offset": "0x5821e",
+            "before": "e815521500",
+            "after": "e84c651500",
+            "output_file_offset": "0x5841e"
+          },
+          {
+            "object_offset": "0x49823",
+            "file_offset": "0x58223",
+            "before": "e8e4501500",
+            "after": "e887651500",
+            "output_file_offset": "0x58423"
+          },
+          {
+            "object_offset": "0x49828",
+            "file_offset": "0x58228",
+            "before": "e826521500",
+            "after": "e8c2651500",
+            "output_file_offset": "0x58428"
+          },
+          {
+            "object_offset": "0x4892d",
+            "file_offset": "0x5732d",
+            "before": "e806611500",
+            "after": "e83d741500",
+            "output_file_offset": "0x5752d"
+          },
+          {
+            "object_offset": "0x48964",
+            "file_offset": "0x57364",
+            "before": "e8a35f1500",
+            "after": "e846741500",
+            "output_file_offset": "0x57564"
+          },
+          {
+            "object_offset": "0x4899d",
+            "file_offset": "0x5739d",
+            "before": "e8b1601500",
+            "after": "e84d741500",
+            "output_file_offset": "0x5759d"
+          },
+          {
+            "object_offset": "0x646d2",
+            "file_offset": "0x730d2",
+            "before": "e84d320000",
+            "after": "e87ab91300",
+            "output_file_offset": "0x732d2"
+          },
+          {
+            "object_offset": "0x646d7",
+            "file_offset": "0x730d7",
+            "before": "e858ebfdff",
+            "after": "e89eb91300",
+            "output_file_offset": "0x732d7"
+          },
+          {
+            "object_offset": "0x646dc",
+            "file_offset": "0x730dc",
+            "before": "e8f349ffff",
+            "after": "e8c2b91300",
+            "output_file_offset": "0x732dc"
+          },
+          {
+            "object_offset": "0x344e2",
+            "file_offset": "0x42ee2",
+            "before": "66ad9869c020050000",
+            "after": "e958ba160090909090",
+            "output_file_offset": "0x430e2"
+          },
+          {
+            "object_offset": "0x28bf9",
+            "file_offset": "0x375f9",
+            "before": "66ad982d00100000",
+            "after": "e986731700909090",
+            "output_file_offset": "0x377f9"
+          },
+          {
+            "object_offset": "0x435f2",
+            "file_offset": "0x51ff2",
+            "before": "0fb70683e82083f835",
+            "after": "e9d1c9150090909090",
+            "output_file_offset": "0x521f2"
+          },
+          {
+            "object_offset": "0x46e2a",
+            "file_offset": "0x5582a",
+            "before": "0fb7063da6020000",
+            "after": "e9de911500909090",
+            "output_file_offset": "0x55a2a"
+          }
+        ],
+        "targets": {
+          "scene_present": "0x49729",
+          "scene_sky": "0x19f147",
+          "scene_sprites": "0x64c16",
+          "scene_road": "0x19f162",
+          "scene_silhouette": "0x45a90",
+          "scene_impact": "0x64748",
+          "scene_driver": "0x24207",
+          "scene_rank": "0x19ea38",
+          "scene_lap": "0x19e90c",
+          "scene_speed": "0x19ea53",
+          "scene_stationary": "0x67924",
+          "scene_cars": "0x43234",
+          "scene_moving": "0x590d4",
+          "resume_object": "0x344eb",
+          "resume_wall": "0x28c01",
+          "resume_car": "0x435fb",
+          "resume_hero": "0x46e32"
+        }
+      },
+      "moving": {
+        "append": {
+          "object_offset": "0x19fca2",
+          "file_offset": "0x1ae8a2",
+          "length": 39846,
+          "sha256": "fffbebf5dbc622a47e913a997c10df7eec59bba871f0eea58c493b8a7bc5c233",
+          "header_edits": [
+            {
+              "field": "module_pages",
+              "file_offset": "0x2d0c",
+              "before": "a0010000",
+              "after": "aa010000"
+            },
+            {
+              "field": "last_page_bytes",
+              "file_offset": "0x2d24",
+              "before": "a20c0000",
+              "after": "48080000"
+            },
+            {
+              "field": "fixup_bytes",
+              "file_offset": "0x2d28",
+              "before": "e6a60000",
+              "after": "0ea70000"
+            },
+            {
+              "field": "loader_bytes",
+              "file_offset": "0x2d30",
+              "before": "9fad0000",
+              "after": "efad0000"
+            },
+            {
+              "field": "resource_table",
+              "file_offset": "0x2d48",
+              "before": "74070000",
+              "after": "9c070000"
+            },
+            {
+              "field": "resident_names",
+              "file_offset": "0x2d50",
+              "before": "74070000",
+              "after": "9c070000"
+            },
+            {
+              "field": "entry_table",
+              "file_offset": "0x2d54",
+              "before": "7c070000",
+              "after": "a4070000"
+            },
+            {
+              "field": "fixup_pages",
+              "file_offset": "0x2d60",
+              "before": "7d070000",
+              "after": "a5070000"
+            },
+            {
+              "field": "fixup_records",
+              "file_offset": "0x2d64",
+              "before": "010e0000",
+              "after": "510e0000"
+            },
+            {
+              "field": "import_modules",
+              "file_offset": "0x2d68",
+              "before": "62ae0000",
+              "after": "b2ae0000"
+            },
+            {
+              "field": "import_procedures",
+              "file_offset": "0x2d70",
+              "before": "62ae0000",
+              "after": "b2ae0000"
+            },
+            {
+              "field": "file_data",
+              "file_offset": "0x2d78",
+              "before": "00ea0000",
+              "after": "00ec0000"
+            },
+            {
+              "field": "object_1_bytes",
+              "file_offset": "0x2dbc",
+              "before": "a2fc1900",
+              "after": "48981a00"
+            },
+            {
+              "field": "object_1_pages",
+              "file_offset": "0x2dcc",
+              "before": "a0010000",
+              "after": "aa010000"
+            },
+            {
+              "field": "object_2_base",
+              "file_offset": "0x2dd8",
+              "before": "00001b00",
+              "after": "00001c00"
+            },
+            {
+              "field": "object_2_page_index",
+              "file_offset": "0x2de0",
+              "before": "a1010000",
+              "after": "ab010000"
+            }
+          ],
+          "added_pages": 10
+        },
+        "edits": [
+          {
+            "object_offset": "0x64683",
+            "file_offset": "0x73083",
+            "before": "e8a150feff",
+            "after": "e8a7b71300",
+            "output_file_offset": "0x73283"
+          },
+          {
+            "object_offset": "0x646f5",
+            "file_offset": "0x730f5",
+            "before": "e84daa1300",
+            "after": "e8aab51300",
+            "output_file_offset": "0x732f5"
+          },
+          {
+            "object_offset": "0x64701",
+            "file_offset": "0x73101",
+            "before": "e810050000",
+            "after": "e8bbb51300",
+            "output_file_offset": "0x73301"
+          },
+          {
+            "object_offset": "0x64706",
+            "file_offset": "0x73106",
+            "before": "e857aa1300",
+            "after": "e8d3b51300",
+            "output_file_offset": "0x73306"
+          },
+          {
+            "object_offset": "0x6470b",
+            "file_offset": "0x7310b",
+            "before": "e88013feff",
+            "after": "e8ebb51300",
+            "output_file_offset": "0x7330b"
+          },
+          {
+            "object_offset": "0x64717",
+            "file_offset": "0x73117",
+            "before": "e8fa040000",
+            "after": "e8fcb51300",
+            "output_file_offset": "0x73317"
+          },
+          {
+            "object_offset": "0x6471c",
+            "file_offset": "0x7311c",
+            "before": "e827000000",
+            "after": "e814b61300",
+            "output_file_offset": "0x7331c"
+          },
+          {
+            "object_offset": "0x64721",
+            "file_offset": "0x73121",
+            "before": "e8e1fafbff",
+            "after": "e82cb61300",
+            "output_file_offset": "0x73321"
+          },
+          {
+            "object_offset": "0x4981e",
+            "file_offset": "0x5821e",
+            "before": "e815521500",
+            "after": "e84c651500",
+            "output_file_offset": "0x5841e"
+          },
+          {
+            "object_offset": "0x49823",
+            "file_offset": "0x58223",
+            "before": "e8e4501500",
+            "after": "e887651500",
+            "output_file_offset": "0x58423"
+          },
+          {
+            "object_offset": "0x49828",
+            "file_offset": "0x58228",
+            "before": "e826521500",
+            "after": "e8c2651500",
+            "output_file_offset": "0x58428"
+          },
+          {
+            "object_offset": "0x4892d",
+            "file_offset": "0x5732d",
+            "before": "e806611500",
+            "after": "e83d741500",
+            "output_file_offset": "0x5752d"
+          },
+          {
+            "object_offset": "0x48964",
+            "file_offset": "0x57364",
+            "before": "e8a35f1500",
+            "after": "e846741500",
+            "output_file_offset": "0x57564"
+          },
+          {
+            "object_offset": "0x4899d",
+            "file_offset": "0x5739d",
+            "before": "e8b1601500",
+            "after": "e84d741500",
+            "output_file_offset": "0x5759d"
+          },
+          {
+            "object_offset": "0x646d2",
+            "file_offset": "0x730d2",
+            "before": "e84d320000",
+            "after": "e848b91300",
+            "output_file_offset": "0x732d2"
+          },
+          {
+            "object_offset": "0x646d7",
+            "file_offset": "0x730d7",
+            "before": "e858ebfdff",
+            "after": "e86cb91300",
+            "output_file_offset": "0x732d7"
+          },
+          {
+            "object_offset": "0x646dc",
+            "file_offset": "0x730dc",
+            "before": "e8f349ffff",
+            "after": "e890b91300",
+            "output_file_offset": "0x732dc"
+          },
+          {
+            "object_offset": "0x344e2",
+            "file_offset": "0x42ee2",
+            "before": "66ad9869c020050000",
+            "after": "e926ba160090909090",
+            "output_file_offset": "0x430e2"
+          },
+          {
+            "object_offset": "0x28bf9",
+            "file_offset": "0x375f9",
+            "before": "66ad982d00100000",
+            "after": "e954731700909090",
+            "output_file_offset": "0x377f9"
+          },
+          {
+            "object_offset": "0x435f2",
+            "file_offset": "0x51ff2",
+            "before": "0fb70683e82083f835",
+            "after": "e99fc9150090909090",
+            "output_file_offset": "0x521f2"
+          },
+          {
+            "object_offset": "0x46e2a",
+            "file_offset": "0x5582a",
+            "before": "0fb7063da6020000",
+            "after": "e9ac911500909090",
+            "output_file_offset": "0x55a2a"
+          }
+        ],
+        "targets": {
+          "scene_present": "0x49729",
+          "scene_sky": "0x19f147",
+          "scene_sprites": "0x64c16",
+          "scene_road": "0x19f162",
+          "scene_silhouette": "0x45a90",
+          "scene_impact": "0x64748",
+          "scene_driver": "0x24207",
+          "scene_rank": "0x19ea38",
+          "scene_lap": "0x19e90c",
+          "scene_speed": "0x19ea53",
+          "scene_stationary": "0x67924",
+          "scene_cars": "0x43234",
+          "scene_moving": "0x590d4",
+          "resume_object": "0x344eb",
+          "resume_wall": "0x28c01",
+          "resume_car": "0x435fb",
+          "resume_hero": "0x46e32"
+        }
+      },
+      "normal": {
+        "append": {
+          "object_offset": "0x19fca2",
+          "file_offset": "0x1ae8a2",
+          "length": 39490,
+          "sha256": "d4b7f4f1662bb24ddcfed41b0b7b17c3f2b081c120dd91952de1196e01816a51",
+          "header_edits": [
+            {
+              "field": "module_pages",
+              "file_offset": "0x2d0c",
+              "before": "a0010000",
+              "after": "aa010000"
+            },
+            {
+              "field": "last_page_bytes",
+              "file_offset": "0x2d24",
+              "before": "a20c0000",
+              "after": "e4060000"
+            },
+            {
+              "field": "fixup_bytes",
+              "file_offset": "0x2d28",
+              "before": "e6a60000",
+              "after": "0ea70000"
+            },
+            {
+              "field": "loader_bytes",
+              "file_offset": "0x2d30",
+              "before": "9fad0000",
+              "after": "efad0000"
+            },
+            {
+              "field": "resource_table",
+              "file_offset": "0x2d48",
+              "before": "74070000",
+              "after": "9c070000"
+            },
+            {
+              "field": "resident_names",
+              "file_offset": "0x2d50",
+              "before": "74070000",
+              "after": "9c070000"
+            },
+            {
+              "field": "entry_table",
+              "file_offset": "0x2d54",
+              "before": "7c070000",
+              "after": "a4070000"
+            },
+            {
+              "field": "fixup_pages",
+              "file_offset": "0x2d60",
+              "before": "7d070000",
+              "after": "a5070000"
+            },
+            {
+              "field": "fixup_records",
+              "file_offset": "0x2d64",
+              "before": "010e0000",
+              "after": "510e0000"
+            },
+            {
+              "field": "import_modules",
+              "file_offset": "0x2d68",
+              "before": "62ae0000",
+              "after": "b2ae0000"
+            },
+            {
+              "field": "import_procedures",
+              "file_offset": "0x2d70",
+              "before": "62ae0000",
+              "after": "b2ae0000"
+            },
+            {
+              "field": "file_data",
+              "file_offset": "0x2d78",
+              "before": "00ea0000",
+              "after": "00ec0000"
+            },
+            {
+              "field": "object_1_bytes",
+              "file_offset": "0x2dbc",
+              "before": "a2fc1900",
+              "after": "e4961a00"
+            },
+            {
+              "field": "object_1_pages",
+              "file_offset": "0x2dcc",
+              "before": "a0010000",
+              "after": "aa010000"
+            },
+            {
+              "field": "object_2_base",
+              "file_offset": "0x2dd8",
+              "before": "00001b00",
+              "after": "00001c00"
+            },
+            {
+              "field": "object_2_page_index",
+              "file_offset": "0x2de0",
+              "before": "a1010000",
+              "after": "ab010000"
+            }
+          ],
+          "added_pages": 10
+        },
+        "edits": [
+          {
+            "object_offset": "0x64683",
+            "file_offset": "0x73083",
+            "before": "e8a150feff",
+            "after": "e8a7b71300",
+            "output_file_offset": "0x73283"
+          },
+          {
+            "object_offset": "0x646f5",
+            "file_offset": "0x730f5",
+            "before": "e84daa1300",
+            "after": "e8aab51300",
+            "output_file_offset": "0x732f5"
+          },
+          {
+            "object_offset": "0x64701",
+            "file_offset": "0x73101",
+            "before": "e810050000",
+            "after": "e8bbb51300",
+            "output_file_offset": "0x73301"
+          },
+          {
+            "object_offset": "0x64706",
+            "file_offset": "0x73106",
+            "before": "e857aa1300",
+            "after": "e8d3b51300",
+            "output_file_offset": "0x73306"
+          },
+          {
+            "object_offset": "0x6470b",
+            "file_offset": "0x7310b",
+            "before": "e88013feff",
+            "after": "e8ebb51300",
+            "output_file_offset": "0x7330b"
+          },
+          {
+            "object_offset": "0x64717",
+            "file_offset": "0x73117",
+            "before": "e8fa040000",
+            "after": "e8fcb51300",
+            "output_file_offset": "0x73317"
+          },
+          {
+            "object_offset": "0x6471c",
+            "file_offset": "0x7311c",
+            "before": "e827000000",
+            "after": "e814b61300",
+            "output_file_offset": "0x7331c"
+          },
+          {
+            "object_offset": "0x64721",
+            "file_offset": "0x73121",
+            "before": "e8e1fafbff",
+            "after": "e82cb61300",
+            "output_file_offset": "0x73321"
+          },
+          {
+            "object_offset": "0x4981e",
+            "file_offset": "0x5821e",
+            "before": "e815521500",
+            "after": "e84c651500",
+            "output_file_offset": "0x5841e"
+          },
+          {
+            "object_offset": "0x49823",
+            "file_offset": "0x58223",
+            "before": "e8e4501500",
+            "after": "e887651500",
+            "output_file_offset": "0x58423"
+          },
+          {
+            "object_offset": "0x49828",
+            "file_offset": "0x58228",
+            "before": "e826521500",
+            "after": "e8c2651500",
+            "output_file_offset": "0x58428"
+          },
+          {
+            "object_offset": "0x4892d",
+            "file_offset": "0x5732d",
+            "before": "e806611500",
+            "after": "e83d741500",
+            "output_file_offset": "0x5752d"
+          },
+          {
+            "object_offset": "0x48964",
+            "file_offset": "0x57364",
+            "before": "e8a35f1500",
+            "after": "e846741500",
+            "output_file_offset": "0x57564"
+          },
+          {
+            "object_offset": "0x4899d",
+            "file_offset": "0x5739d",
+            "before": "e8b1601500",
+            "after": "e84d741500",
+            "output_file_offset": "0x5759d"
+          },
+          {
+            "object_offset": "0x646d2",
+            "file_offset": "0x730d2",
+            "before": "e84d320000",
+            "after": "e848b91300",
+            "output_file_offset": "0x732d2"
+          },
+          {
+            "object_offset": "0x646d7",
+            "file_offset": "0x730d7",
+            "before": "e858ebfdff",
+            "after": "e86cb91300",
+            "output_file_offset": "0x732d7"
+          },
+          {
+            "object_offset": "0x646dc",
+            "file_offset": "0x730dc",
+            "before": "e8f349ffff",
+            "after": "e890b91300",
+            "output_file_offset": "0x732dc"
+          },
+          {
+            "object_offset": "0x344e2",
+            "file_offset": "0x42ee2",
+            "before": "66ad9869c020050000",
+            "after": "e926ba160090909090",
+            "output_file_offset": "0x430e2"
+          },
+          {
+            "object_offset": "0x28bf9",
+            "file_offset": "0x375f9",
+            "before": "66ad982d00100000",
+            "after": "e954731700909090",
+            "output_file_offset": "0x377f9"
+          },
+          {
+            "object_offset": "0x435f2",
+            "file_offset": "0x51ff2",
+            "before": "0fb70683e82083f835",
+            "after": "e99fc9150090909090",
+            "output_file_offset": "0x521f2"
+          },
+          {
+            "object_offset": "0x46e2a",
+            "file_offset": "0x5582a",
+            "before": "0fb7063da6020000",
+            "after": "e9ac911500909090",
+            "output_file_offset": "0x55a2a"
+          }
+        ],
+        "targets": {
+          "scene_present": "0x49729",
+          "scene_sky": "0x19f147",
+          "scene_sprites": "0x64c16",
+          "scene_road": "0x19f162",
+          "scene_silhouette": "0x45a90",
+          "scene_impact": "0x64748",
+          "scene_driver": "0x24207",
+          "scene_rank": "0x19ea38",
+          "scene_lap": "0x19e90c",
+          "scene_speed": "0x19ea53",
+          "scene_stationary": "0x67924",
+          "scene_cars": "0x43234",
+          "scene_moving": "0x590d4",
+          "resume_object": "0x344eb",
+          "resume_wall": "0x28c01",
+          "resume_car": "0x435fb",
+          "resume_hero": "0x46e32"
+        }
+      }
+    },
+    "c": {
+      "fixture": {
+        "append": {
+          "object_offset": "0x1a01e5",
+          "file_offset": "0x1aefe5",
+          "length": 39699,
+          "sha256": "6c1bf982b3956918e6b5dac4d835c6d538e04ef5d807756e93bcb7b7b971b831",
+          "header_edits": [
+            {
+              "field": "module_pages",
+              "file_offset": "0x2d0c",
+              "before": "a1010000",
+              "after": "aa010000"
+            },
+            {
+              "field": "last_page_bytes",
+              "file_offset": "0x2d24",
+              "before": "e5010000",
+              "after": "f80c0000"
+            },
+            {
+              "field": "fixup_bytes",
+              "file_offset": "0x2d28",
+              "before": "eaa60000",
+              "after": "0ea70000"
+            },
+            {
+              "field": "loader_bytes",
+              "file_offset": "0x2d30",
+              "before": "a7ad0000",
+              "after": "efad0000"
+            },
+            {
+              "field": "resource_table",
+              "file_offset": "0x2d48",
+              "before": "78070000",
+              "after": "9c070000"
+            },
+            {
+              "field": "resident_names",
+              "file_offset": "0x2d50",
+              "before": "78070000",
+              "after": "9c070000"
+            },
+            {
+              "field": "entry_table",
+              "file_offset": "0x2d54",
+              "before": "80070000",
+              "after": "a4070000"
+            },
+            {
+              "field": "fixup_pages",
+              "file_offset": "0x2d60",
+              "before": "81070000",
+              "after": "a5070000"
+            },
+            {
+              "field": "fixup_records",
+              "file_offset": "0x2d64",
+              "before": "090e0000",
+              "after": "510e0000"
+            },
+            {
+              "field": "import_modules",
+              "file_offset": "0x2d68",
+              "before": "6aae0000",
+              "after": "b2ae0000"
+            },
+            {
+              "field": "import_procedures",
+              "file_offset": "0x2d70",
+              "before": "6aae0000",
+              "after": "b2ae0000"
+            },
+            {
+              "field": "file_data",
+              "file_offset": "0x2d78",
+              "before": "00ec0000",
+              "after": "00ee0000"
+            },
+            {
+              "field": "object_1_bytes",
+              "file_offset": "0x2dbc",
+              "before": "e5011a00",
+              "after": "f89c1a00"
+            },
+            {
+              "field": "object_1_pages",
+              "file_offset": "0x2dcc",
+              "before": "a1010000",
+              "after": "aa010000"
+            },
+            {
+              "field": "object_2_page_index",
+              "file_offset": "0x2de0",
+              "before": "a2010000",
+              "after": "ab010000"
+            }
+          ],
+          "added_pages": 9
+        },
+        "edits": [
+          {
+            "object_offset": "0x64683",
+            "file_offset": "0x73283",
+            "before": "e8a150feff",
+            "after": "e8ebbc1300",
+            "output_file_offset": "0x73483"
+          },
+          {
+            "object_offset": "0x646f5",
+            "file_offset": "0x732f5",
+            "before": "e84daa1300",
+            "after": "e8eeba1300",
+            "output_file_offset": "0x734f5"
+          },
+          {
+            "object_offset": "0x64701",
+            "file_offset": "0x73301",
+            "before": "e8efb51300",
+            "after": "e8ffba1300",
+            "output_file_offset": "0x73501"
+          },
+          {
+            "object_offset": "0x64706",
+            "file_offset": "0x73306",
+            "before": "e857aa1300",
+            "after": "e817bb1300",
+            "output_file_offset": "0x73506"
+          },
+          {
+            "object_offset": "0x6470b",
+            "file_offset": "0x7330b",
+            "before": "e88013feff",
+            "after": "e82fbb1300",
+            "output_file_offset": "0x7350b"
+          },
+          {
+            "object_offset": "0x64717",
+            "file_offset": "0x73317",
+            "before": "e8d9b51300",
+            "after": "e840bb1300",
+            "output_file_offset": "0x73517"
+          },
+          {
+            "object_offset": "0x6471c",
+            "file_offset": "0x7331c",
+            "before": "e827000000",
+            "after": "e858bb1300",
+            "output_file_offset": "0x7351c"
+          },
+          {
+            "object_offset": "0x64721",
+            "file_offset": "0x73321",
+            "before": "e8e1fafbff",
+            "after": "e870bb1300",
+            "output_file_offset": "0x73521"
+          },
+          {
+            "object_offset": "0x4981e",
+            "file_offset": "0x5841e",
+            "before": "e815521500",
+            "after": "e8906a1500",
+            "output_file_offset": "0x5861e"
+          },
+          {
+            "object_offset": "0x49823",
+            "file_offset": "0x58423",
+            "before": "e8e4501500",
+            "after": "e8cb6a1500",
+            "output_file_offset": "0x58623"
+          },
+          {
+            "object_offset": "0x49828",
+            "file_offset": "0x58428",
+            "before": "e826521500",
+            "after": "e8066b1500",
+            "output_file_offset": "0x58628"
+          },
+          {
+            "object_offset": "0x4892d",
+            "file_offset": "0x5752d",
+            "before": "e806611500",
+            "after": "e881791500",
+            "output_file_offset": "0x5772d"
+          },
+          {
+            "object_offset": "0x48964",
+            "file_offset": "0x57564",
+            "before": "e8a35f1500",
+            "after": "e88a791500",
+            "output_file_offset": "0x57764"
+          },
+          {
+            "object_offset": "0x4899d",
+            "file_offset": "0x5759d",
+            "before": "e8b1601500",
+            "after": "e891791500",
+            "output_file_offset": "0x5779d"
+          },
+          {
+            "object_offset": "0x646d2",
+            "file_offset": "0x732d2",
+            "before": "e8cdb51300",
+            "after": "e8bebe1300",
+            "output_file_offset": "0x734d2"
+          },
+          {
+            "object_offset": "0x646d7",
+            "file_offset": "0x732d7",
+            "before": "e8e3b51300",
+            "after": "e8e2be1300",
+            "output_file_offset": "0x734d7"
+          },
+          {
+            "object_offset": "0x646dc",
+            "file_offset": "0x732dc",
+            "before": "e8f9b51300",
+            "after": "e806bf1300",
+            "output_file_offset": "0x734dc"
+          },
+          {
+            "object_offset": "0x344e2",
+            "file_offset": "0x430e2",
+            "before": "66ad9869c020050000",
+            "after": "e99cbf160090909090",
+            "output_file_offset": "0x432e2"
+          },
+          {
+            "object_offset": "0x28bf9",
+            "file_offset": "0x377f9",
+            "before": "66ad982d00100000",
+            "after": "e9ca781700909090",
+            "output_file_offset": "0x379f9"
+          },
+          {
+            "object_offset": "0x435f2",
+            "file_offset": "0x521f2",
+            "before": "0fb70683e82083f835",
+            "after": "e915cf150090909090",
+            "output_file_offset": "0x523f2"
+          },
+          {
+            "object_offset": "0x46e2a",
+            "file_offset": "0x55a2a",
+            "before": "0fb7063da6020000",
+            "after": "e922971500909090",
+            "output_file_offset": "0x55c2a"
+          }
+        ],
+        "targets": {
+          "scene_present": "0x49729",
+          "scene_sky": "0x19f147",
+          "scene_sprites": "0x19fcf5",
+          "scene_road": "0x19f162",
+          "scene_silhouette": "0x45a90",
+          "scene_impact": "0x64748",
+          "scene_driver": "0x24207",
+          "scene_rank": "0x19ea38",
+          "scene_lap": "0x19e90c",
+          "scene_speed": "0x19ea53",
+          "scene_stationary": "0x19fca4",
+          "scene_cars": "0x19fcbf",
+          "scene_moving": "0x19fcda",
+          "resume_object": "0x344eb",
+          "resume_wall": "0x28c01",
+          "resume_car": "0x435fb",
+          "resume_hero": "0x46e32"
+        }
+      },
+      "moving": {
+        "append": {
+          "object_offset": "0x1a01e5",
+          "file_offset": "0x1aefe5",
+          "length": 39847,
+          "sha256": "eeab681f113c19dcad40fc09cea742806dd66ba5bc3447e1bb375fc58763c51d",
+          "header_edits": [
+            {
+              "field": "module_pages",
+              "file_offset": "0x2d0c",
+              "before": "a1010000",
+              "after": "aa010000"
+            },
+            {
+              "field": "last_page_bytes",
+              "file_offset": "0x2d24",
+              "before": "e5010000",
+              "after": "8c0d0000"
+            },
+            {
+              "field": "fixup_bytes",
+              "file_offset": "0x2d28",
+              "before": "eaa60000",
+              "after": "0ea70000"
+            },
+            {
+              "field": "loader_bytes",
+              "file_offset": "0x2d30",
+              "before": "a7ad0000",
+              "after": "efad0000"
+            },
+            {
+              "field": "resource_table",
+              "file_offset": "0x2d48",
+              "before": "78070000",
+              "after": "9c070000"
+            },
+            {
+              "field": "resident_names",
+              "file_offset": "0x2d50",
+              "before": "78070000",
+              "after": "9c070000"
+            },
+            {
+              "field": "entry_table",
+              "file_offset": "0x2d54",
+              "before": "80070000",
+              "after": "a4070000"
+            },
+            {
+              "field": "fixup_pages",
+              "file_offset": "0x2d60",
+              "before": "81070000",
+              "after": "a5070000"
+            },
+            {
+              "field": "fixup_records",
+              "file_offset": "0x2d64",
+              "before": "090e0000",
+              "after": "510e0000"
+            },
+            {
+              "field": "import_modules",
+              "file_offset": "0x2d68",
+              "before": "6aae0000",
+              "after": "b2ae0000"
+            },
+            {
+              "field": "import_procedures",
+              "file_offset": "0x2d70",
+              "before": "6aae0000",
+              "after": "b2ae0000"
+            },
+            {
+              "field": "file_data",
+              "file_offset": "0x2d78",
+              "before": "00ec0000",
+              "after": "00ee0000"
+            },
+            {
+              "field": "object_1_bytes",
+              "file_offset": "0x2dbc",
+              "before": "e5011a00",
+              "after": "8c9d1a00"
+            },
+            {
+              "field": "object_1_pages",
+              "file_offset": "0x2dcc",
+              "before": "a1010000",
+              "after": "aa010000"
+            },
+            {
+              "field": "object_2_page_index",
+              "file_offset": "0x2de0",
+              "before": "a2010000",
+              "after": "ab010000"
+            }
+          ],
+          "added_pages": 9
+        },
+        "edits": [
+          {
+            "object_offset": "0x64683",
+            "file_offset": "0x73283",
+            "before": "e8a150feff",
+            "after": "e8ebbc1300",
+            "output_file_offset": "0x73483"
+          },
+          {
+            "object_offset": "0x646f5",
+            "file_offset": "0x732f5",
+            "before": "e84daa1300",
+            "after": "e8eeba1300",
+            "output_file_offset": "0x734f5"
+          },
+          {
+            "object_offset": "0x64701",
+            "file_offset": "0x73301",
+            "before": "e8efb51300",
+            "after": "e8ffba1300",
+            "output_file_offset": "0x73501"
+          },
+          {
+            "object_offset": "0x64706",
+            "file_offset": "0x73306",
+            "before": "e857aa1300",
+            "after": "e817bb1300",
+            "output_file_offset": "0x73506"
+          },
+          {
+            "object_offset": "0x6470b",
+            "file_offset": "0x7330b",
+            "before": "e88013feff",
+            "after": "e82fbb1300",
+            "output_file_offset": "0x7350b"
+          },
+          {
+            "object_offset": "0x64717",
+            "file_offset": "0x73317",
+            "before": "e8d9b51300",
+            "after": "e840bb1300",
+            "output_file_offset": "0x73517"
+          },
+          {
+            "object_offset": "0x6471c",
+            "file_offset": "0x7331c",
+            "before": "e827000000",
+            "after": "e858bb1300",
+            "output_file_offset": "0x7351c"
+          },
+          {
+            "object_offset": "0x64721",
+            "file_offset": "0x73321",
+            "before": "e8e1fafbff",
+            "after": "e870bb1300",
+            "output_file_offset": "0x73521"
+          },
+          {
+            "object_offset": "0x4981e",
+            "file_offset": "0x5841e",
+            "before": "e815521500",
+            "after": "e8906a1500",
+            "output_file_offset": "0x5861e"
+          },
+          {
+            "object_offset": "0x49823",
+            "file_offset": "0x58423",
+            "before": "e8e4501500",
+            "after": "e8cb6a1500",
+            "output_file_offset": "0x58623"
+          },
+          {
+            "object_offset": "0x49828",
+            "file_offset": "0x58428",
+            "before": "e826521500",
+            "after": "e8066b1500",
+            "output_file_offset": "0x58628"
+          },
+          {
+            "object_offset": "0x4892d",
+            "file_offset": "0x5752d",
+            "before": "e806611500",
+            "after": "e881791500",
+            "output_file_offset": "0x5772d"
+          },
+          {
+            "object_offset": "0x48964",
+            "file_offset": "0x57564",
+            "before": "e8a35f1500",
+            "after": "e88a791500",
+            "output_file_offset": "0x57764"
+          },
+          {
+            "object_offset": "0x4899d",
+            "file_offset": "0x5759d",
+            "before": "e8b1601500",
+            "after": "e891791500",
+            "output_file_offset": "0x5779d"
+          },
+          {
+            "object_offset": "0x646d2",
+            "file_offset": "0x732d2",
+            "before": "e8cdb51300",
+            "after": "e88cbe1300",
+            "output_file_offset": "0x734d2"
+          },
+          {
+            "object_offset": "0x646d7",
+            "file_offset": "0x732d7",
+            "before": "e8e3b51300",
+            "after": "e8b0be1300",
+            "output_file_offset": "0x734d7"
+          },
+          {
+            "object_offset": "0x646dc",
+            "file_offset": "0x732dc",
+            "before": "e8f9b51300",
+            "after": "e8d4be1300",
+            "output_file_offset": "0x734dc"
+          },
+          {
+            "object_offset": "0x344e2",
+            "file_offset": "0x430e2",
+            "before": "66ad9869c020050000",
+            "after": "e96abf160090909090",
+            "output_file_offset": "0x432e2"
+          },
+          {
+            "object_offset": "0x28bf9",
+            "file_offset": "0x377f9",
+            "before": "66ad982d00100000",
+            "after": "e998781700909090",
+            "output_file_offset": "0x379f9"
+          },
+          {
+            "object_offset": "0x435f2",
+            "file_offset": "0x521f2",
+            "before": "0fb70683e82083f835",
+            "after": "e9e3ce150090909090",
+            "output_file_offset": "0x523f2"
+          },
+          {
+            "object_offset": "0x46e2a",
+            "file_offset": "0x55a2a",
+            "before": "0fb7063da6020000",
+            "after": "e9f0961500909090",
+            "output_file_offset": "0x55c2a"
+          }
+        ],
+        "targets": {
+          "scene_present": "0x49729",
+          "scene_sky": "0x19f147",
+          "scene_sprites": "0x19fcf5",
+          "scene_road": "0x19f162",
+          "scene_silhouette": "0x45a90",
+          "scene_impact": "0x64748",
+          "scene_driver": "0x24207",
+          "scene_rank": "0x19ea38",
+          "scene_lap": "0x19e90c",
+          "scene_speed": "0x19ea53",
+          "scene_stationary": "0x19fca4",
+          "scene_cars": "0x19fcbf",
+          "scene_moving": "0x19fcda",
+          "resume_object": "0x344eb",
+          "resume_wall": "0x28c01",
+          "resume_car": "0x435fb",
+          "resume_hero": "0x46e32"
+        }
+      },
+      "normal": {
+        "append": {
+          "object_offset": "0x1a01e5",
+          "file_offset": "0x1aefe5",
+          "length": 39491,
+          "sha256": "ad2b8748ef4f5e716c7a7ac0752568159f33d2e2914496949c817baa2050241e",
+          "header_edits": [
+            {
+              "field": "module_pages",
+              "file_offset": "0x2d0c",
+              "before": "a1010000",
+              "after": "aa010000"
+            },
+            {
+              "field": "last_page_bytes",
+              "file_offset": "0x2d24",
+              "before": "e5010000",
+              "after": "280c0000"
+            },
+            {
+              "field": "fixup_bytes",
+              "file_offset": "0x2d28",
+              "before": "eaa60000",
+              "after": "0ea70000"
+            },
+            {
+              "field": "loader_bytes",
+              "file_offset": "0x2d30",
+              "before": "a7ad0000",
+              "after": "efad0000"
+            },
+            {
+              "field": "resource_table",
+              "file_offset": "0x2d48",
+              "before": "78070000",
+              "after": "9c070000"
+            },
+            {
+              "field": "resident_names",
+              "file_offset": "0x2d50",
+              "before": "78070000",
+              "after": "9c070000"
+            },
+            {
+              "field": "entry_table",
+              "file_offset": "0x2d54",
+              "before": "80070000",
+              "after": "a4070000"
+            },
+            {
+              "field": "fixup_pages",
+              "file_offset": "0x2d60",
+              "before": "81070000",
+              "after": "a5070000"
+            },
+            {
+              "field": "fixup_records",
+              "file_offset": "0x2d64",
+              "before": "090e0000",
+              "after": "510e0000"
+            },
+            {
+              "field": "import_modules",
+              "file_offset": "0x2d68",
+              "before": "6aae0000",
+              "after": "b2ae0000"
+            },
+            {
+              "field": "import_procedures",
+              "file_offset": "0x2d70",
+              "before": "6aae0000",
+              "after": "b2ae0000"
+            },
+            {
+              "field": "file_data",
+              "file_offset": "0x2d78",
+              "before": "00ec0000",
+              "after": "00ee0000"
+            },
+            {
+              "field": "object_1_bytes",
+              "file_offset": "0x2dbc",
+              "before": "e5011a00",
+              "after": "289c1a00"
+            },
+            {
+              "field": "object_1_pages",
+              "file_offset": "0x2dcc",
+              "before": "a1010000",
+              "after": "aa010000"
+            },
+            {
+              "field": "object_2_page_index",
+              "file_offset": "0x2de0",
+              "before": "a2010000",
+              "after": "ab010000"
+            }
+          ],
+          "added_pages": 9
+        },
+        "edits": [
+          {
+            "object_offset": "0x64683",
+            "file_offset": "0x73283",
+            "before": "e8a150feff",
+            "after": "e8ebbc1300",
+            "output_file_offset": "0x73483"
+          },
+          {
+            "object_offset": "0x646f5",
+            "file_offset": "0x732f5",
+            "before": "e84daa1300",
+            "after": "e8eeba1300",
+            "output_file_offset": "0x734f5"
+          },
+          {
+            "object_offset": "0x64701",
+            "file_offset": "0x73301",
+            "before": "e8efb51300",
+            "after": "e8ffba1300",
+            "output_file_offset": "0x73501"
+          },
+          {
+            "object_offset": "0x64706",
+            "file_offset": "0x73306",
+            "before": "e857aa1300",
+            "after": "e817bb1300",
+            "output_file_offset": "0x73506"
+          },
+          {
+            "object_offset": "0x6470b",
+            "file_offset": "0x7330b",
+            "before": "e88013feff",
+            "after": "e82fbb1300",
+            "output_file_offset": "0x7350b"
+          },
+          {
+            "object_offset": "0x64717",
+            "file_offset": "0x73317",
+            "before": "e8d9b51300",
+            "after": "e840bb1300",
+            "output_file_offset": "0x73517"
+          },
+          {
+            "object_offset": "0x6471c",
+            "file_offset": "0x7331c",
+            "before": "e827000000",
+            "after": "e858bb1300",
+            "output_file_offset": "0x7351c"
+          },
+          {
+            "object_offset": "0x64721",
+            "file_offset": "0x73321",
+            "before": "e8e1fafbff",
+            "after": "e870bb1300",
+            "output_file_offset": "0x73521"
+          },
+          {
+            "object_offset": "0x4981e",
+            "file_offset": "0x5841e",
+            "before": "e815521500",
+            "after": "e8906a1500",
+            "output_file_offset": "0x5861e"
+          },
+          {
+            "object_offset": "0x49823",
+            "file_offset": "0x58423",
+            "before": "e8e4501500",
+            "after": "e8cb6a1500",
+            "output_file_offset": "0x58623"
+          },
+          {
+            "object_offset": "0x49828",
+            "file_offset": "0x58428",
+            "before": "e826521500",
+            "after": "e8066b1500",
+            "output_file_offset": "0x58628"
+          },
+          {
+            "object_offset": "0x4892d",
+            "file_offset": "0x5752d",
+            "before": "e806611500",
+            "after": "e881791500",
+            "output_file_offset": "0x5772d"
+          },
+          {
+            "object_offset": "0x48964",
+            "file_offset": "0x57564",
+            "before": "e8a35f1500",
+            "after": "e88a791500",
+            "output_file_offset": "0x57764"
+          },
+          {
+            "object_offset": "0x4899d",
+            "file_offset": "0x5759d",
+            "before": "e8b1601500",
+            "after": "e891791500",
+            "output_file_offset": "0x5779d"
+          },
+          {
+            "object_offset": "0x646d2",
+            "file_offset": "0x732d2",
+            "before": "e8cdb51300",
+            "after": "e88cbe1300",
+            "output_file_offset": "0x734d2"
+          },
+          {
+            "object_offset": "0x646d7",
+            "file_offset": "0x732d7",
+            "before": "e8e3b51300",
+            "after": "e8b0be1300",
+            "output_file_offset": "0x734d7"
+          },
+          {
+            "object_offset": "0x646dc",
+            "file_offset": "0x732dc",
+            "before": "e8f9b51300",
+            "after": "e8d4be1300",
+            "output_file_offset": "0x734dc"
+          },
+          {
+            "object_offset": "0x344e2",
+            "file_offset": "0x430e2",
+            "before": "66ad9869c020050000",
+            "after": "e96abf160090909090",
+            "output_file_offset": "0x432e2"
+          },
+          {
+            "object_offset": "0x28bf9",
+            "file_offset": "0x377f9",
+            "before": "66ad982d00100000",
+            "after": "e998781700909090",
+            "output_file_offset": "0x379f9"
+          },
+          {
+            "object_offset": "0x435f2",
+            "file_offset": "0x521f2",
+            "before": "0fb70683e82083f835",
+            "after": "e9e3ce150090909090",
+            "output_file_offset": "0x523f2"
+          },
+          {
+            "object_offset": "0x46e2a",
+            "file_offset": "0x55a2a",
+            "before": "0fb7063da6020000",
+            "after": "e9f0961500909090",
+            "output_file_offset": "0x55c2a"
+          }
+        ],
+        "targets": {
+          "scene_present": "0x49729",
+          "scene_sky": "0x19f147",
+          "scene_sprites": "0x19fcf5",
+          "scene_road": "0x19f162",
+          "scene_silhouette": "0x45a90",
+          "scene_impact": "0x64748",
+          "scene_driver": "0x24207",
+          "scene_rank": "0x19ea38",
+          "scene_lap": "0x19e90c",
+          "scene_speed": "0x19ea53",
+          "scene_stationary": "0x19fca4",
+          "scene_cars": "0x19fcbf",
+          "scene_moving": "0x19fcda",
+          "resume_object": "0x344eb",
+          "resume_wall": "0x28c01",
+          "resume_car": "0x435fb",
+          "resume_hero": "0x46e32"
+        }
+      }
+    }
+  },
+  "cases": {
+    "scotland": {
+      "equal": true,
+      "passes": {
+        "le": {
+          "road_sha256": "71a86feba72668a82c015ed2b4ff4ec29518cae4030afa664980001c02ea0d3d",
+          "dosbox_exit": 0,
+          "dos_child_exit": 0,
+          "illegal_access": false,
+          "console": "",
+          "list_counts": {
+            "stationary": 529,
+            "with_cars": 553,
+            "with_moving": 553
+          },
+          "camera_height": 1507,
+          "trace_sha256": "f3ecf3a00e4c4d12dfa3e0b5a36f7e3bd2085d83df35ce9463a12831e31128e4",
+          "passes": {
+            "far": {
+              "pixels_changed": 0,
+              "bounds_xyxy": null
+            },
+            "near": {
+              "pixels_changed": 34740,
+              "bounds_xyxy": [
+                0,
+                0,
+                232,
+                198
+              ]
+            }
+          },
+          "calls": {
+            "0x7c": {},
+            "0x7f": {
+              "object": 437,
+              "wall": 92,
+              "car": 8,
+              "hero_or_effect": 16
+            }
+          },
+          "frame_sha256": {
+            "sky": "b8cdf6ad8cf6136ed870883356905cc030fdd00982713f335d774aca1060776e",
+            "first_sprites": "b8cdf6ad8cf6136ed870883356905cc030fdd00982713f335d774aca1060776e",
+            "silhouette": "4074a7d4b67c39b5cd87eea08df830e75e5abae4297466eac11427fa7f095151",
+            "second_sprites": "0be97ff3c452b4fe400296fd5ae769fadc025b7169665fc25e3e883eb9e9f326"
+          },
+          "palette_sha256": "3b12ada63f886c1f026a2df0da50b5a0cc937fd981bbade61b241d2f64193ff7",
+          "checks": {
+            "exit": true,
+            "no_illegal_access": true,
+            "capture": true,
+            "expected_binary": true,
+            "stationary_records": true,
+            "producer_counts": true,
+            "leaf_order": true,
+            "natural_draws_objects_and_cars": true
+          },
+          "passed": true
+        },
+        "c": {
+          "road_sha256": "144dd3c24bdb6c174edb07f605f4d1f1a30d0de65b8ca46ffea919adaa08cf2f",
+          "dosbox_exit": 0,
+          "dos_child_exit": 0,
+          "illegal_access": false,
+          "console": "",
+          "list_counts": {
+            "stationary": 529,
+            "with_cars": 553,
+            "with_moving": 553
+          },
+          "camera_height": 1507,
+          "trace_sha256": "f3ecf3a00e4c4d12dfa3e0b5a36f7e3bd2085d83df35ce9463a12831e31128e4",
+          "passes": {
+            "far": {
+              "pixels_changed": 0,
+              "bounds_xyxy": null
+            },
+            "near": {
+              "pixels_changed": 34740,
+              "bounds_xyxy": [
+                0,
+                0,
+                232,
+                198
+              ]
+            }
+          },
+          "calls": {
+            "0x7c": {},
+            "0x7f": {
+              "object": 437,
+              "wall": 92,
+              "car": 8,
+              "hero_or_effect": 16
+            }
+          },
+          "frame_sha256": {
+            "sky": "b8cdf6ad8cf6136ed870883356905cc030fdd00982713f335d774aca1060776e",
+            "first_sprites": "b8cdf6ad8cf6136ed870883356905cc030fdd00982713f335d774aca1060776e",
+            "silhouette": "4074a7d4b67c39b5cd87eea08df830e75e5abae4297466eac11427fa7f095151",
+            "second_sprites": "0be97ff3c452b4fe400296fd5ae769fadc025b7169665fc25e3e883eb9e9f326"
+          },
+          "palette_sha256": "3b12ada63f886c1f026a2df0da50b5a0cc937fd981bbade61b241d2f64193ff7",
+          "checks": {
+            "exit": true,
+            "no_illegal_access": true,
+            "capture": true,
+            "expected_binary": true,
+            "stationary_records": true,
+            "producer_counts": true,
+            "leaf_order": true,
+            "natural_draws_objects_and_cars": true
+          },
+          "passed": true
+        }
+      },
+      "comparison": {},
+      "passed": true
+    },
+    "moving_merge": {
+      "equal": true,
+      "passes": {
+        "le": {
+          "road_sha256": "4f65cbaa3327ab6c6ffafca6244cc18db5351ca5baec8c07d77fb0907b5d39aa",
+          "dosbox_exit": 0,
+          "dos_child_exit": 0,
+          "illegal_access": false,
+          "console": "",
+          "list_counts": {
+            "stationary": 529,
+            "with_cars": 553,
+            "with_moving": 555
+          },
+          "camera_height": 1507,
+          "trace_sha256": "28b16a16c93ff0551c4b69e79dd3cb44cc3cf7ab4b22a13be88f79110a364fd3",
+          "passes": {
+            "far": {
+              "pixels_changed": 0,
+              "bounds_xyxy": null
+            },
+            "near": {
+              "pixels_changed": 34740,
+              "bounds_xyxy": [
+                0,
+                0,
+                232,
+                198
+              ]
+            }
+          },
+          "calls": {
+            "0x7c": {},
+            "0x7f": {
+              "object": 439,
+              "wall": 92,
+              "car": 8,
+              "hero_or_effect": 16
+            }
+          },
+          "frame_sha256": {
+            "sky": "b8cdf6ad8cf6136ed870883356905cc030fdd00982713f335d774aca1060776e",
+            "first_sprites": "b8cdf6ad8cf6136ed870883356905cc030fdd00982713f335d774aca1060776e",
+            "silhouette": "4074a7d4b67c39b5cd87eea08df830e75e5abae4297466eac11427fa7f095151",
+            "second_sprites": "0be97ff3c452b4fe400296fd5ae769fadc025b7169665fc25e3e883eb9e9f326"
+          },
+          "palette_sha256": "3b12ada63f886c1f026a2df0da50b5a0cc937fd981bbade61b241d2f64193ff7",
+          "checks": {
+            "exit": true,
+            "no_illegal_access": true,
+            "capture": true,
+            "expected_binary": true,
+            "stationary_records": true,
+            "producer_counts": true,
+            "leaf_order": true,
+            "natural_draws_objects_and_cars": true,
+            "moving_merge_matches_car_depth": true,
+            "moving_entry_follows_equal_depth": true
+          },
+          "passed": true
+        },
+        "c": {
+          "road_sha256": "e8696f3ea5fd5197db8bd6c09f289ceb9772a3b43f29d1807f94a317314c4ddd",
+          "dosbox_exit": 0,
+          "dos_child_exit": 0,
+          "illegal_access": false,
+          "console": "",
+          "list_counts": {
+            "stationary": 529,
+            "with_cars": 553,
+            "with_moving": 555
+          },
+          "camera_height": 1507,
+          "trace_sha256": "28b16a16c93ff0551c4b69e79dd3cb44cc3cf7ab4b22a13be88f79110a364fd3",
+          "passes": {
+            "far": {
+              "pixels_changed": 0,
+              "bounds_xyxy": null
+            },
+            "near": {
+              "pixels_changed": 34740,
+              "bounds_xyxy": [
+                0,
+                0,
+                232,
+                198
+              ]
+            }
+          },
+          "calls": {
+            "0x7c": {},
+            "0x7f": {
+              "object": 439,
+              "wall": 92,
+              "car": 8,
+              "hero_or_effect": 16
+            }
+          },
+          "frame_sha256": {
+            "sky": "b8cdf6ad8cf6136ed870883356905cc030fdd00982713f335d774aca1060776e",
+            "first_sprites": "b8cdf6ad8cf6136ed870883356905cc030fdd00982713f335d774aca1060776e",
+            "silhouette": "4074a7d4b67c39b5cd87eea08df830e75e5abae4297466eac11427fa7f095151",
+            "second_sprites": "0be97ff3c452b4fe400296fd5ae769fadc025b7169665fc25e3e883eb9e9f326"
+          },
+          "palette_sha256": "3b12ada63f886c1f026a2df0da50b5a0cc937fd981bbade61b241d2f64193ff7",
+          "checks": {
+            "exit": true,
+            "no_illegal_access": true,
+            "capture": true,
+            "expected_binary": true,
+            "stationary_records": true,
+            "producer_counts": true,
+            "leaf_order": true,
+            "natural_draws_objects_and_cars": true,
+            "moving_merge_matches_car_depth": true,
+            "moving_entry_follows_equal_depth": true
+          },
+          "passed": true
+        }
+      },
+      "comparison": {},
+      "passed": true
+    },
+    "both": {
+      "equal": true,
+      "passes": {
+        "le": {
+          "road_sha256": "fd209d82c984d1df34a8ce42b2fae3b520074d0de28d5b39cf5b863abebbd89c",
+          "dosbox_exit": 0,
+          "dos_child_exit": 0,
+          "illegal_access": false,
+          "console": "",
+          "list_counts": {
+            "stationary": 529,
+            "with_cars": 553,
+            "with_moving": 553
+          },
+          "camera_height": 1317,
+          "trace_sha256": "26ea50aab7439067a1b46742aa7d325fb99c0af4b7f94fc75e7ce078389c292c",
+          "passes": {
+            "far": {
+              "pixels_changed": 0,
+              "bounds_xyxy": null
+            },
+            "near": {
+              "pixels_changed": 37766,
+              "bounds_xyxy": [
+                0,
+                0,
+                319,
+                198
+              ]
+            }
+          },
+          "calls": {
+            "0x7c": {
+              "hero_or_effect": 8
+            },
+            "0x7f": {
+              "object": 437,
+              "wall": 92,
+              "car": 8,
+              "hero_or_effect": 8
+            }
+          },
+          "frame_sha256": {
+            "sky": "685e322fa83db8429f55a2eae45caed8d00f4fdc51bedb6b5b0c18784c5ee8a8",
+            "first_sprites": "685e322fa83db8429f55a2eae45caed8d00f4fdc51bedb6b5b0c18784c5ee8a8",
+            "silhouette": "685e322fa83db8429f55a2eae45caed8d00f4fdc51bedb6b5b0c18784c5ee8a8",
+            "second_sprites": "26f54001c46dc3be775df3841db7511dbd1b73b017c718d13b6eb5a035d586fd"
+          },
+          "palette_sha256": "3b12ada63f886c1f026a2df0da50b5a0cc937fd981bbade61b241d2f64193ff7",
+          "checks": {
+            "exit": true,
+            "no_illegal_access": true,
+            "capture": true,
+            "expected_binary": true,
+            "stationary_records": true,
+            "producer_counts": true,
+            "leaf_order": true,
+            "controlled_pixels": true,
+            "near_pass_draws": true,
+            "horizontal_clipping": true
+          },
+          "passed": true
+        },
+        "c": {
+          "road_sha256": "2acd75f2a1c76884e934e9d6ee58c0f73332b1fc433d57e7debfee8f7f50918a",
+          "dosbox_exit": 0,
+          "dos_child_exit": 0,
+          "illegal_access": false,
+          "console": "",
+          "list_counts": {
+            "stationary": 529,
+            "with_cars": 553,
+            "with_moving": 553
+          },
+          "camera_height": 1317,
+          "trace_sha256": "26ea50aab7439067a1b46742aa7d325fb99c0af4b7f94fc75e7ce078389c292c",
+          "passes": {
+            "far": {
+              "pixels_changed": 0,
+              "bounds_xyxy": null
+            },
+            "near": {
+              "pixels_changed": 37766,
+              "bounds_xyxy": [
+                0,
+                0,
+                319,
+                198
+              ]
+            }
+          },
+          "calls": {
+            "0x7c": {
+              "hero_or_effect": 8
+            },
+            "0x7f": {
+              "object": 437,
+              "wall": 92,
+              "car": 8,
+              "hero_or_effect": 8
+            }
+          },
+          "frame_sha256": {
+            "sky": "685e322fa83db8429f55a2eae45caed8d00f4fdc51bedb6b5b0c18784c5ee8a8",
+            "first_sprites": "685e322fa83db8429f55a2eae45caed8d00f4fdc51bedb6b5b0c18784c5ee8a8",
+            "silhouette": "685e322fa83db8429f55a2eae45caed8d00f4fdc51bedb6b5b0c18784c5ee8a8",
+            "second_sprites": "26f54001c46dc3be775df3841db7511dbd1b73b017c718d13b6eb5a035d586fd"
+          },
+          "palette_sha256": "3b12ada63f886c1f026a2df0da50b5a0cc937fd981bbade61b241d2f64193ff7",
+          "checks": {
+            "exit": true,
+            "no_illegal_access": true,
+            "capture": true,
+            "expected_binary": true,
+            "stationary_records": true,
+            "producer_counts": true,
+            "leaf_order": true,
+            "controlled_pixels": true,
+            "near_pass_draws": true,
+            "horizontal_clipping": true
+          },
+          "passed": true
+        }
+      },
+      "comparison": {},
+      "passed": true
+    },
+    "cars_only": {
+      "equal": true,
+      "passes": {
+        "le": {
+          "road_sha256": "fd209d82c984d1df34a8ce42b2fae3b520074d0de28d5b39cf5b863abebbd89c",
+          "dosbox_exit": 0,
+          "dos_child_exit": 0,
+          "illegal_access": false,
+          "console": "",
+          "list_counts": {
+            "stationary": 529,
+            "with_cars": 553,
+            "with_moving": 553
+          },
+          "camera_height": 1317,
+          "trace_sha256": "3724122ac61e6d892abef1ce2816330d05ee7abfea39281a413f913c8c2a2314",
+          "passes": {
+            "far": {
+              "pixels_changed": 0,
+              "bounds_xyxy": null
+            },
+            "near": {
+              "pixels_changed": 8896,
+              "bounds_xyxy": [
+                99,
+                101,
+                319,
+                198
+              ]
+            }
+          },
+          "calls": {
+            "0x7c": {
+              "hero_or_effect": 8
+            },
+            "0x7f": {
+              "car": 8,
+              "hero_or_effect": 8
+            }
+          },
+          "frame_sha256": {
+            "sky": "685e322fa83db8429f55a2eae45caed8d00f4fdc51bedb6b5b0c18784c5ee8a8",
+            "first_sprites": "685e322fa83db8429f55a2eae45caed8d00f4fdc51bedb6b5b0c18784c5ee8a8",
+            "silhouette": "685e322fa83db8429f55a2eae45caed8d00f4fdc51bedb6b5b0c18784c5ee8a8",
+            "second_sprites": "9b53fa3f958cf92ac959ca25a1a06dff205961d0a3ca4404797db4e0019107e0"
+          },
+          "palette_sha256": "3b12ada63f886c1f026a2df0da50b5a0cc937fd981bbade61b241d2f64193ff7",
+          "checks": {
+            "exit": true,
+            "no_illegal_access": true,
+            "capture": true,
+            "expected_binary": true,
+            "stationary_records": true,
+            "producer_counts": true,
+            "leaf_order": true,
+            "controlled_pixels": true,
+            "near_pass_draws": true
+          },
+          "passed": true
+        },
+        "c": {
+          "road_sha256": "2acd75f2a1c76884e934e9d6ee58c0f73332b1fc433d57e7debfee8f7f50918a",
+          "dosbox_exit": 0,
+          "dos_child_exit": 0,
+          "illegal_access": false,
+          "console": "",
+          "list_counts": {
+            "stationary": 529,
+            "with_cars": 553,
+            "with_moving": 553
+          },
+          "camera_height": 1317,
+          "trace_sha256": "3724122ac61e6d892abef1ce2816330d05ee7abfea39281a413f913c8c2a2314",
+          "passes": {
+            "far": {
+              "pixels_changed": 0,
+              "bounds_xyxy": null
+            },
+            "near": {
+              "pixels_changed": 8896,
+              "bounds_xyxy": [
+                99,
+                101,
+                319,
+                198
+              ]
+            }
+          },
+          "calls": {
+            "0x7c": {
+              "hero_or_effect": 8
+            },
+            "0x7f": {
+              "car": 8,
+              "hero_or_effect": 8
+            }
+          },
+          "frame_sha256": {
+            "sky": "685e322fa83db8429f55a2eae45caed8d00f4fdc51bedb6b5b0c18784c5ee8a8",
+            "first_sprites": "685e322fa83db8429f55a2eae45caed8d00f4fdc51bedb6b5b0c18784c5ee8a8",
+            "silhouette": "685e322fa83db8429f55a2eae45caed8d00f4fdc51bedb6b5b0c18784c5ee8a8",
+            "second_sprites": "9b53fa3f958cf92ac959ca25a1a06dff205961d0a3ca4404797db4e0019107e0"
+          },
+          "palette_sha256": "3b12ada63f886c1f026a2df0da50b5a0cc937fd981bbade61b241d2f64193ff7",
+          "checks": {
+            "exit": true,
+            "no_illegal_access": true,
+            "capture": true,
+            "expected_binary": true,
+            "stationary_records": true,
+            "producer_counts": true,
+            "leaf_order": true,
+            "controlled_pixels": true,
+            "near_pass_draws": true
+          },
+          "passed": true
+        }
+      },
+      "comparison": {},
+      "passed": true
+    },
+    "objects_only": {
+      "equal": true,
+      "passes": {
+        "le": {
+          "road_sha256": "fd209d82c984d1df34a8ce42b2fae3b520074d0de28d5b39cf5b863abebbd89c",
+          "dosbox_exit": 0,
+          "dos_child_exit": 0,
+          "illegal_access": false,
+          "console": "",
+          "list_counts": {
+            "stationary": 529,
+            "with_cars": 553,
+            "with_moving": 553
+          },
+          "camera_height": 1317,
+          "trace_sha256": "9f1e5e1c604e02ec8ece8abe63bedfb759aed5aaf50252f3ef331eb90c20de4f",
+          "passes": {
+            "far": {
+              "pixels_changed": 0,
+              "bounds_xyxy": null
+            },
+            "near": {
+              "pixels_changed": 29499,
+              "bounds_xyxy": [
+                0,
+                0,
+                319,
+                141
+              ]
+            }
+          },
+          "calls": {
+            "0x7c": {},
+            "0x7f": {
+              "object": 437,
+              "wall": 92
+            }
+          },
+          "frame_sha256": {
+            "sky": "685e322fa83db8429f55a2eae45caed8d00f4fdc51bedb6b5b0c18784c5ee8a8",
+            "first_sprites": "685e322fa83db8429f55a2eae45caed8d00f4fdc51bedb6b5b0c18784c5ee8a8",
+            "silhouette": "685e322fa83db8429f55a2eae45caed8d00f4fdc51bedb6b5b0c18784c5ee8a8",
+            "second_sprites": "3f98666cf3171672f0fe9877b8b2e8e0823aa1209eb73e7e3843fc7b07e6d817"
+          },
+          "palette_sha256": "3b12ada63f886c1f026a2df0da50b5a0cc937fd981bbade61b241d2f64193ff7",
+          "checks": {
+            "exit": true,
+            "no_illegal_access": true,
+            "capture": true,
+            "expected_binary": true,
+            "stationary_records": true,
+            "producer_counts": true,
+            "leaf_order": true,
+            "controlled_pixels": true,
+            "near_pass_draws": true
+          },
+          "passed": true
+        },
+        "c": {
+          "road_sha256": "2acd75f2a1c76884e934e9d6ee58c0f73332b1fc433d57e7debfee8f7f50918a",
+          "dosbox_exit": 0,
+          "dos_child_exit": 0,
+          "illegal_access": false,
+          "console": "",
+          "list_counts": {
+            "stationary": 529,
+            "with_cars": 553,
+            "with_moving": 553
+          },
+          "camera_height": 1317,
+          "trace_sha256": "9f1e5e1c604e02ec8ece8abe63bedfb759aed5aaf50252f3ef331eb90c20de4f",
+          "passes": {
+            "far": {
+              "pixels_changed": 0,
+              "bounds_xyxy": null
+            },
+            "near": {
+              "pixels_changed": 29499,
+              "bounds_xyxy": [
+                0,
+                0,
+                319,
+                141
+              ]
+            }
+          },
+          "calls": {
+            "0x7c": {},
+            "0x7f": {
+              "object": 437,
+              "wall": 92
+            }
+          },
+          "frame_sha256": {
+            "sky": "685e322fa83db8429f55a2eae45caed8d00f4fdc51bedb6b5b0c18784c5ee8a8",
+            "first_sprites": "685e322fa83db8429f55a2eae45caed8d00f4fdc51bedb6b5b0c18784c5ee8a8",
+            "silhouette": "685e322fa83db8429f55a2eae45caed8d00f4fdc51bedb6b5b0c18784c5ee8a8",
+            "second_sprites": "3f98666cf3171672f0fe9877b8b2e8e0823aa1209eb73e7e3843fc7b07e6d817"
+          },
+          "palette_sha256": "3b12ada63f886c1f026a2df0da50b5a0cc937fd981bbade61b241d2f64193ff7",
+          "checks": {
+            "exit": true,
+            "no_illegal_access": true,
+            "capture": true,
+            "expected_binary": true,
+            "stationary_records": true,
+            "producer_counts": true,
+            "leaf_order": true,
+            "controlled_pixels": true,
+            "near_pass_draws": true
+          },
+          "passed": true
+        }
+      },
+      "comparison": {},
+      "passed": true
+    }
+  },
+  "overlap": {
+    "le": {
+      "first_sprites": {
+        "competing_pixels": 0,
+        "cars_cover_scenery": 0,
+        "scenery_covers_cars": 0
+      },
+      "second_sprites": {
+        "competing_pixels": 629,
+        "cars_cover_scenery": 629,
+        "scenery_covers_cars": 0
+      }
+    },
+    "c": {
+      "first_sprites": {
+        "competing_pixels": 0,
+        "cars_cover_scenery": 0,
+        "scenery_covers_cars": 0
+      },
+      "second_sprites": {
+        "competing_pixels": 629,
+        "cars_cover_scenery": 629,
+        "scenery_covers_cars": 0
+      }
+    }
+  },
+  "passed": true
+}

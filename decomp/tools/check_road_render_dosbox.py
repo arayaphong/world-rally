@@ -11,7 +11,7 @@ import subprocess
 from PIL import Image
 
 from build_rally import build
-from build_road_ground_render import build as build_road
+from build_road_sprite_render import build as build_road
 from build_road_surface import append_payload
 from check_boink_dosbox_handoff import digest
 from check_road_finish_dosbox import assemble
@@ -34,10 +34,17 @@ HOOKS = {
     0x4892d: ("e84f0f0000", "render_rank", "scene_rank"),
     0x48964: ("e860140000", "render_lap", "scene_lap"),
     0x4899d: ("e830150000", "render_speed", "scene_speed"),
-    0x64c67: ("e870f8fcff", "count_object", "draw_object"),
-    0x64c75: ("e87f3ffcff", "count_wall", "draw_wall"),
-    0x64c83: ("e858e9fdff", "count_car", "draw_car"),
-    0x64c8a: ("e89121feff", "count_hero", "draw_hero_or_effect"),
+}
+SPRITE_LEAVES = {
+    0x344e2: ("66ad9869c020050000", "count_object", "resume_object"),
+    0x28bf9: ("66ad982d00100000", "count_wall", "resume_wall"),
+    0x435f2: ("0fb70683e82083f835", "count_car", "resume_car"),
+    0x46e2a: ("0fb7063da6020000", "count_hero", "resume_hero"),
+}
+SPRITE_PREPARATION = {
+    0x646d2: ("observe_stationary", "scene_stationary"),
+    0x646d7: ("observe_cars", "scene_cars"),
+    0x646dc: ("observe_moving", "scene_moving"),
 }
 STAGES = ("sky", "first_sprites", "road", "silhouette", "second_sprites", "impact", "driver",
           "before_present", "before_rank_hud", "rank_time_hud", "before_lap_hud", "lap_map_hud",
@@ -53,14 +60,18 @@ SAMPLER_BYTES = 128
 VGA = 0xa0000
 
 
-def build_probe(road, output, frame):
+def build_probe(road, output, frame, *, trace_sprites=False, sprite_fixture=False, moving_fixture=False):
     source = road.read_bytes()
     layout = load_le(source)
     padding = -layout.file_backed_bytes % 4
     targets = {}
     routes = []
-    for site, (before, label, routine) in HOOKS.items():
-        if routine in ("scene_sky", "scene_road", "scene_rank", "scene_lap", "scene_speed"):
+    hooks = dict(HOOKS)
+    if trace_sprites:
+        hooks.update((site, (None, label, routine)) for site, (label, routine) in SPRITE_PREPARATION.items())
+    for site, (before, label, routine) in hooks.items():
+        if before is None or routine in ("scene_sky", "scene_road", "scene_sprites",
+                                         "scene_rank", "scene_lap", "scene_speed"):
             # Follow the renderer calls in the selected ROAD build.
             before = layout.image[site:site + 5].hex()
         call = bytes.fromhex(before)
@@ -70,13 +81,27 @@ def build_probe(road, output, frame):
         if targets.setdefault(routine, target) != target:
             raise ValueError(f"Conflicting original targets for {routine}")
         routes.append((site, before, label))
+    for site, (before, _, resume) in SPRITE_LEAVES.items():
+        targets[resume] = site + len(bytes.fromhex(before))
+    defines = [f"CAPTURE_FRAME={frame}"]
+    if trace_sprites:
+        defines.append("TRACE_SPRITES=1")
+    if sprite_fixture:
+        defines.append("SPRITE_FIXTURE=1")
+    if moving_fixture:
+        defines.append("MOVING_FIXTURE=1")
     payload, symbols = assemble("road_render_probe.S", f"render-probe-{frame}", output,
-                                layout.file_backed_bytes + padding, targets, defines=(f"CAPTURE_FRAME={frame}",))
+                                layout.file_backed_bytes + padding, targets, defines=defines)
     entries = []
     for site, before, label in routes:
         address = layout.data_file_offset + site
         dest = len(source) + padding + symbols[label]
         entries.append((address, before, branch(b"\xe8", address, dest)))
+    for site, (before, label, _) in SPRITE_LEAVES.items():
+        address = layout.data_file_offset + site
+        dest = len(source) + padding + symbols[label]
+        jump = branch(b"\xe9", address, dest) + "90" * (len(bytes.fromhex(before)) - 5)
+        entries.append((address, before, jump))
     patched, edits = patch_road(source, layout, entries)
     binary, report = append_payload(patched, bytes(padding) + payload)
     shift = load_le(binary).data_file_offset - layout.data_file_offset

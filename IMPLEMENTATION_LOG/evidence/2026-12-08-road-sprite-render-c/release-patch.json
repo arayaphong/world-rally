@@ -1,0 +1,160 @@
+{
+  "reference_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+  "base_sha256": "fd0f2b3fc6ffd57126b0ce8f9cd0671c0d9ca73a445ef33f4b959a0e021d52de",
+  "road_sha256": "20749f0fa5d003abc5f7b61a690cf7526e50fd13544ce2962b5efc6951e58245",
+  "integrated": true,
+  "observer": false,
+  "payload": {
+    "object_offset": "0x19fca2",
+    "file_offset": "0x1ae8a2",
+    "length": 1347,
+    "sha256": "010232d6623252532e21c8d6a24b58e694aba3a851c692c9b77f043b6f375e92",
+    "header_edits": [
+      {
+        "field": "module_pages",
+        "file_offset": "0x2d0c",
+        "before": "a0010000",
+        "after": "a1010000"
+      },
+      {
+        "field": "last_page_bytes",
+        "file_offset": "0x2d24",
+        "before": "a20c0000",
+        "after": "e5010000"
+      },
+      {
+        "field": "fixup_bytes",
+        "file_offset": "0x2d28",
+        "before": "e6a60000",
+        "after": "eaa60000"
+      },
+      {
+        "field": "loader_bytes",
+        "file_offset": "0x2d30",
+        "before": "9fad0000",
+        "after": "a7ad0000"
+      },
+      {
+        "field": "resource_table",
+        "file_offset": "0x2d48",
+        "before": "74070000",
+        "after": "78070000"
+      },
+      {
+        "field": "resident_names",
+        "file_offset": "0x2d50",
+        "before": "74070000",
+        "after": "78070000"
+      },
+      {
+        "field": "entry_table",
+        "file_offset": "0x2d54",
+        "before": "7c070000",
+        "after": "80070000"
+      },
+      {
+        "field": "fixup_pages",
+        "file_offset": "0x2d60",
+        "before": "7d070000",
+        "after": "81070000"
+      },
+      {
+        "field": "fixup_records",
+        "file_offset": "0x2d64",
+        "before": "010e0000",
+        "after": "090e0000"
+      },
+      {
+        "field": "import_modules",
+        "file_offset": "0x2d68",
+        "before": "62ae0000",
+        "after": "6aae0000"
+      },
+      {
+        "field": "import_procedures",
+        "file_offset": "0x2d70",
+        "before": "62ae0000",
+        "after": "6aae0000"
+      },
+      {
+        "field": "file_data",
+        "file_offset": "0x2d78",
+        "before": "00ea0000",
+        "after": "00ec0000"
+      },
+      {
+        "field": "object_1_bytes",
+        "file_offset": "0x2dbc",
+        "before": "a2fc1900",
+        "after": "e5011a00"
+      },
+      {
+        "field": "object_1_pages",
+        "file_offset": "0x2dcc",
+        "before": "a0010000",
+        "after": "a1010000"
+      },
+      {
+        "field": "object_2_base",
+        "file_offset": "0x2dd8",
+        "before": "00001b00",
+        "after": "00001c00"
+      },
+      {
+        "field": "object_2_page_index",
+        "file_offset": "0x2de0",
+        "before": "a1010000",
+        "after": "a2010000"
+      }
+    ],
+    "added_pages": 1
+  },
+  "symbols": {
+    "road_car_sprites_abi": "0x19fcbf",
+    "road_draw_sprite_pass": "0x1a0118",
+    "road_moving_sprites_abi": "0x19fcda",
+    "road_prepare_car_sprites": "0x19ff1f",
+    "road_prepare_moving_sprites": "0x19ff86",
+    "road_prepare_stationary_sprites": "0x19fde1",
+    "road_sprite_call_leaf": "0x19fd10",
+    "road_sprite_pass_abi": "0x19fcf5",
+    "road_stationary_sprites_abi": "0x19fca4"
+  },
+  "edits": [
+    {
+      "object_offset": "0x646d2",
+      "file_offset": "0x730d2",
+      "before": "e84d320000",
+      "after": "e8cdb51300",
+      "output_file_offset": "0x732d2"
+    },
+    {
+      "object_offset": "0x646d7",
+      "file_offset": "0x730d7",
+      "before": "e858ebfdff",
+      "after": "e8e3b51300",
+      "output_file_offset": "0x732d7"
+    },
+    {
+      "object_offset": "0x646dc",
+      "file_offset": "0x730dc",
+      "before": "e8f349ffff",
+      "after": "e8f9b51300",
+      "output_file_offset": "0x732dc"
+    },
+    {
+      "object_offset": "0x64701",
+      "file_offset": "0x73101",
+      "before": "e810050000",
+      "after": "e8efb51300",
+      "output_file_offset": "0x73301"
+    },
+    {
+      "object_offset": "0x64717",
+      "file_offset": "0x73117",
+      "before": "e8fa040000",
+      "after": "e8d9b51300",
+      "output_file_offset": "0x73317"
+    }
+  ]
+}
