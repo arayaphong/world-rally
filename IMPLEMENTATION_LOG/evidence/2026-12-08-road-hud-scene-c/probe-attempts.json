@@ -1,0 +1,28 @@
+{
+  "disassembly": "The initial objdump address-adjustment command returned only section headers. Read the raw file offsets instead and related them to LE via the 0xde00 data offset.",
+  "smoke": {
+    "comparisons": 8,
+    "passing": 7,
+    "case": "mode-1/empty/le",
+    "failure": {
+      "road_sha256": "9cb5701943b9992caa304c20eaab6aa9f0d7f8ab7892d59f76a5a39a89adf82e",
+      "dosbox_exit": 0,
+      "dos_child_exit": 32,
+      "illegal_access": true,
+      "console": "",
+      "checks": {
+        "exit": false,
+        "no_illegal_memory_access": false,
+        "expected_binary": true,
+        "capture": false
+      },
+      "passed": false
+    },
+    "dosbox_messages": [
+      "Illegal read from 878388ca, CS:IP      868:878388ca",
+      "Illegal read from 878388cb, CS:IP      868:878388ca"
+    ]
+  },
+  "acceptance": "The same mode-1/empty LE case passed on the complete rerun with the same probe and input; both captures matched. The single failure did not reach the snapshot hook. Its underlying cause was not isolated.",
+  "asset_scan": "Sixteen COD/POS headers matched the expected offsets. Ten CODs use inc edi in addition to the add/movs/ret sequence seen in Scotland."
+}
