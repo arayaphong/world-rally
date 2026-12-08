@@ -21,14 +21,19 @@ CALLS = {
     0x45a4b: ("e873efffff", "hiscore_load_abi"),
     0x45a6a: ("e86df1ffff", "hiscore_compose_abi"),
     0x45a6f: ("e876feffff", "hiscore_index_abi"),
+    0x45a7f: ("e8e2e0fdff", "hiscore_palette_seed_abi"),
+    0x4e6fb: ("e88673ffff", "hiscore_palette_start_abi"),
+    0x4e701: ("e8b754fdff", "hiscore_palette_tick_abi"),
     0x4e710: ("e81d75ffff", "hiscore_background_abi"),
     0x4e715: ("e8f573ffff", "hiscore_update_abi"),
 }
 # The text entry's opening CMP has a loader relocation. Redirect the first
 # instructions after it rather than overlapping the relocated operand.
 DRAW_ENTRIES = {
+    0x6b9: ("665266bac803", "hiscore_write_rgb8_abi"),
     0x145c1: ("b930303030", "hiscore_number_abi"),
     0x14653: ("6057500fb600", "hiscore_text_abi"),
+    0x23b48: ("665266bac803", "hiscore_write_dac_abi"),
     0x4e5bc: ("5156578b35", "hiscore_present_abi"),
 }
 
@@ -52,6 +57,8 @@ def build(reference, output):
     edits.extend((layout.data_file_offset + site, before,
                   branch(b"\xe9", site, symbols[name]) + "90" * (len(before) // 2 - 5))
                  for site, (before, name) in DRAW_ENTRIES.items())
+    # Skip the old raw palette copy. The C seed reads and scales the RAW directly.
+    edits.append((layout.data_file_offset + 0x45a55, "8b35", "eb13"))
     patched, hooks = patch_road(source, layout, edits)
     binary, append = append_payload(patched, payload)
     shift = load_le(binary).data_file_offset - layout.data_file_offset

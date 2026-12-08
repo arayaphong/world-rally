@@ -3,6 +3,12 @@
 #include "dos_le.h"
 
 enum { WIDTH = 320, HEIGHT = 200, PAGE_COUNT = 4, PAGE_BYTES = WIDTH * HEIGHT, VGA_BASE = 0xa0000 };
+enum {
+    DAC_INDEX = 0x3c8, DAC_DATA = 0x3c9, DAC_COLORS = 256, DAC_MAX = 63,
+    PALETTE_BYTES = DAC_COLORS * 3, FADE_MODE = 0x2381d, FADE_LATCH = 0x2382d,
+    FADE_SPEED = 0x23831, FADE_SHADE = 0x23832, PALETTE_POINTER = 0x2383c,
+    FADE_PALETTE = 0x23848, SCORE_PALETTE = 0x24566, SCENE_TICKS = 0x1451c,
+};
 
 typedef uint32_t Unaligned32 __attribute__((aligned(1), may_alias));
 
@@ -293,6 +299,79 @@ void hiscore_present(uint8_t *image)
         vga[i] = frame[i];
 }
 
+static void out8(uint16_t port, uint8_t value)
+{
+    __asm__ volatile ("outb %b0, %w1" : : "a"(value), "Nd"(port) : "memory");
+}
+
+void hiscore_palette_write(const uint8_t *colors, unsigned first, unsigned count, unsigned shift)
+{
+    out8(DAC_INDEX, first);
+    for (unsigned i = 0; i < count * 3; ++i)
+        out8(DAC_DATA, colors[i] >> shift);
+}
+
+void hiscore_palette_seed(uint8_t *image)
+{
+    const uint8_t *raw = buffer(image, 0x24556) + 32;
+    uint8_t *palette = image + SCORE_PALETTE;
+    for (unsigned i = 0; i < PALETTE_BYTES; ++i)
+        palette[i] = raw[i] >> 2;
+    *word(image, PALETTE_POINTER) = (uintptr_t)palette;
+}
+
+void hiscore_palette_start(uint8_t *image)
+{
+    uint8_t *palette = image + SCORE_PALETTE;
+    *word(image, PALETTE_POINTER) = (uintptr_t)palette;
+    hiscore_palette_write(palette, 0, DAC_COLORS, 0);
+
+    for (unsigned offset = FADE_MODE; offset <= FADE_LATCH; offset += 4)
+        *word(image, offset) = 0;
+    *word(image, FADE_MODE) = 1;
+    image[FADE_SPEED] = 4;
+
+    const unsigned hold = *word(image, 0x242d9) ? 700 : 210;
+    *word(image, 0x448e6) = 0;
+    *word(image, 0x459cf) = hold;
+    *word(image, 0x459d3) = hold;
+    *word(image, 0x2455e) = 0;
+    *word(image, 0x24562) = 0;
+}
+
+void hiscore_palette_tick(uint8_t *image)
+{
+    const unsigned mode = *word(image, FADE_MODE);
+    if (!mode)
+        return;
+
+    const int darkening = mode == 2;
+    uint8_t shade = image[FADE_SHADE];
+    if (*word(image, FADE_LATCH) != 1) {
+        *word(image, FADE_LATCH) = 1;
+        shade = darkening ? 0 : DAC_MAX;
+    }
+
+    /* The LE multiplies in 32 bits, then uses only the low byte and signed
+       comparisons. The endpoint stays active until the following overshoot. */
+    const uint8_t step = image[FADE_SPEED] * *word(image, SCENE_TICKS);
+    shade = darkening ? shade + step : shade - step;
+    if (darkening ? (int8_t)shade > DAC_MAX : (int8_t)shade < 0) {
+        shade = darkening ? DAC_MAX : 0;
+        *word(image, FADE_MODE) = 0;
+        *word(image, FADE_LATCH) = 0;
+    }
+    image[FADE_SHADE] = shade;
+
+    const uint8_t *palette = buffer(image, PALETTE_POINTER);
+    uint8_t *faded = image + FADE_PALETTE;
+    for (unsigned i = 0; i < PALETTE_BYTES; ++i) {
+        const uint8_t component = palette[i] - shade;
+        faded[i] = (int8_t)component >= 0 ? component : 0;
+    }
+    hiscore_palette_write(faded, 0, DAC_COLORS, 0);
+}
+
 int hiscore_update(uint8_t *image)
 {
     hiscore_overlay(image);
@@ -301,7 +380,7 @@ int hiscore_update(uint8_t *image)
     if (top % HEIGHT)
         top += 4;
     else {
-        *remaining -= *word(image, 0x1451c);
+        *remaining -= *word(image, SCENE_TICKS);
         if ((int32_t)*remaining <= 0) {
             *remaining = *word(image, 0x459cf);
             top += 4;
@@ -322,9 +401,9 @@ int hiscore_update(uint8_t *image)
     if (*word(image, 0x2455e) == 0)
         return 0;
     if (*word(image, 0x24562))
-        return *word(image, 0x2381d) == 0;
+        return *word(image, FADE_MODE) == 0;
     *word(image, 0x24562) = 1;
-    *word(image, 0x2381d) = 2;
+    *word(image, FADE_MODE) = 2;
     return 0;
 }
 

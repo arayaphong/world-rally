@@ -32,9 +32,14 @@ SCORE = HISCORE_FILES[0]
 PAGE = 320 * 200
 DAC = 3 * 256
 COPY_RECORD = struct.Struct("<IIBB")
+PALETTE_HEADER = struct.Struct("<BBBBI")
+PALETTE_RECORD = PALETTE_HEADER.size + DAC
 ASSETS = (START, HISCORE, *HISCORE_FILES)
 PROBE_CALLS = {
     0x45a6a: ("observe_pages", "original_compose"),
+    0x4e6ce: ("observe_initial_palette", "original_initial_palette"),
+    0x4e6fb: ("observe_palette_start", "original_palette_start"),
+    0x4e701: ("observe_palette_tick", "original_palette_tick"),
     0x4e706: ("observe_vga", "original_vga"),
     0x4e715: ("observe_update", "original_update"),
 }
@@ -48,7 +53,7 @@ def varied_scores():
 
 def guest_probe(source, work, force_pages):
     layout = load_le(source)
-    targets = {"text_entry": 0x14649, "number_entry": 0x145c1}
+    targets = {"text_entry": 0x14649, "number_entry": 0x145c1, "rgb8_writer": 0x6b9, "dac_writer": 0x23b48}
     for site, (_, original) in PROBE_CALLS.items():
         opcode, relative = struct.unpack_from("<Bi", layout.image, site)
         if opcode != 0xe8:
@@ -92,6 +97,37 @@ def png(raw, output):
     image = Image.frombytes("P", (320, 200), raw[DAC:])
     image.putpalette(bytes(channel << 2 | channel >> 4 for channel in raw[:DAC]))
     image.save(output)
+
+
+def palette_trace(path):
+    trace = path.read_bytes()
+    if len(trace) != 36 * PALETTE_RECORD:
+        raise ValueError(f"{path}: expected two setup writes and 17 updates per fade")
+    records = [trace[i:i + PALETTE_RECORD] for i in range(0, len(trace), PALETTE_RECORD)]
+    first, setup, *fades = records
+    full = setup[PALETTE_HEADER.size:]
+    if (PALETTE_HEADER.unpack_from(first) != (255, 0, 0, 0, 0) or
+            first[PALETTE_HEADER.size:] != bytes(DAC) or
+            PALETTE_HEADER.unpack_from(setup) != (0, 1, 0, 0, 0) or max(full) != 63):
+        raise ValueError(f"{path}: unexpected initial black or score palette")
+    changed = bytearray(full)
+    changed[11 * 3:13 * 3] = bytes((0, 1, 63, 32, 8, 0))
+    changed[250 * 3:252 * 3] = bytes((63, 17, 3, 4, 2, 1))
+    if path.with_name("PALTEST.OUT").read_bytes() != changed:
+        raise ValueError(f"{path}: partial palette writes changed the wrong colors")
+    incoming = [63, *range(59, 0, -4), 0]
+    outgoing = [0, *range(4, 64, 4), 63]
+    for mode, shades in ((1, incoming), (2, outgoing)):
+        for index, shade in enumerate(shades):
+            row = fades[(mode - 1) * 17 + index]
+            active = int(index != len(shades) - 1)
+            expected_header = (mode, mode * active, shade, active, int(index != 0))
+            expected_dac = bytes(max(0, component - shade) for component in full)
+            if PALETTE_HEADER.unpack_from(row) != expected_header or row[PALETTE_HEADER.size:] != expected_dac:
+                raise ValueError(f"{path}: incorrect DAC or state in phase {mode}, update {index}")
+    return {"sha256": sha256(trace).hexdigest(), "initial_writes": 2,
+            "fade_in_shades": incoming, "fade_out_shades": outgoing,
+            "dac_components_per_write": DAC, "partial_rgb8_range": [11, 12], "partial_dac_range": [250, 251]}
 
 
 def play(dosbox, work, watched, wait, start_at_menu, natural):
@@ -184,6 +220,7 @@ def run(game, dosbox, work, source, fixture, *, instrumented, natural, timeout):
         if len(glyphs) != PAGE or glyphs.count(0x7d) == PAGE:
             raise ValueError(f"{work}: glyph probe did not render into a complete RAM canvas")
         report["glyph_fixture_sha256"] = sha256(glyphs).hexdigest()
+        report["palette_trace"] = palette_trace(work / "PALTRACE.OUT")
     return report
 
 
@@ -192,6 +229,8 @@ def compare(output, dosbox, reference, candidate, *, instrumented, natural):
     if reference["score_sha256"] != candidate["score_sha256"]:
         raise ValueError(f"{output}: score files differ between builds")
     if instrumented:
+        if reference["palette_trace"]["sha256"] != candidate["palette_trace"]["sha256"]:
+            raise ValueError(f"{output}: DAC and fade state traces differ between builds")
         a, b = ((output / variant / "GLYPHS.OUT").read_bytes() for variant in ("reference", "candidate"))
         result["glyph_fixture_pixel_diff"] = sum(left != right for left, right in zip(a, b))
         frames = []
@@ -223,6 +262,10 @@ def compare(output, dosbox, reference, candidate, *, instrumented, natural):
             raise ValueError(f"{output}: incomplete VGA capture at Escape")
         png(escape, output / "escape.png")
         result["candidate_escape_vga_sha256"] = sha256(escape).hexdigest()
+        fading = (output / "candidate/PAGE7.VGA").read_bytes()
+        if len(fading) != DAC + PAGE:
+            raise ValueError(f"{output}: incomplete VGA capture during fade-out")
+        png(fading, output / "fade-out.png")
     else:
         times = [run["asset_opens"][-1]["seconds"] - next(
             asset["seconds"] for asset in run["asset_opens"] if asset["path"] == HISCORE)

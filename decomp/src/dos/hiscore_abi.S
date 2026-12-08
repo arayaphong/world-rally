@@ -4,6 +4,8 @@
 .global hiscore_load_abi, hiscore_compose_abi, hiscore_index_abi, hiscore_update_abi, hiscore_background_abi
 .global hiscore_text_abi, hiscore_number_abi, hiscore_present_abi
 .global hiscore_directory, hiscore_writable, hiscore_open_score, hiscore_file_size
+.global hiscore_palette_seed_abi, hiscore_palette_start_abi, hiscore_palette_tick_abi
+.global hiscore_write_rgb8_abi, hiscore_write_dac_abi
 
 .macro scene_entry symbol, routine, returns_carry=0
 \symbol:
@@ -30,6 +32,9 @@ scene_entry hiscore_index_abi, hiscore_index_rows
 scene_entry hiscore_update_abi, hiscore_update, 1
 scene_entry hiscore_background_abi, hiscore_background
 scene_entry hiscore_present_abi, hiscore_present
+scene_entry hiscore_palette_seed_abi, hiscore_palette_seed
+scene_entry hiscore_palette_start_abi, hiscore_palette_start
+scene_entry hiscore_palette_tick_abi, hiscore_palette_tick
 
 hiscore_directory:
     pushad
@@ -88,5 +93,26 @@ hiscore_file_size:
 
 drawing_entry hiscore_text_abi, hiscore_draw_text
 drawing_entry hiscore_number_abi, hiscore_draw_number, 1
+
+/* Legacy callers pass the first DAC index in AL, count in ECX, and RGB in ESI. */
+.macro palette_writer symbol, shift
+\symbol:
+    pushfd
+    pushad
+    cld
+    push \shift
+    push ecx
+    movzx eax, al
+    push eax
+    push esi
+    call hiscore_palette_write
+    add esp, 16
+    popad
+    popfd
+    ret
+.endm
+
+palette_writer hiscore_write_rgb8_abi, 2
+palette_writer hiscore_write_dac_abi, 0
 
 .section .note.GNU-stack,"",@progbits

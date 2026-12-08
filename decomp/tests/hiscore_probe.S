@@ -3,12 +3,21 @@
 .code32
 .text
 .global observe_pages, observe_update, observe_vga
+.global observe_initial_palette, observe_palette_start, observe_palette_tick
 .extern original_compose, original_update, original_vga
+.extern original_initial_palette, original_palette_start, original_palette_tick
 .extern text_entry, number_entry
+.extern rgb8_writer, dac_writer
 
 .equ vga_base, 0xa0000
 .equ vga_frame_size, 320 * 200
 .equ shared_size, 219
+.equ fade_mode, 0x2381d
+.equ fade_latch, 0x2382d
+.equ fade_shade, 0x23832
+.equ scene_ticks, 0x1451c
+.equ palette_record_size, 8 + 768
+.equ palette_records, 36
 
 .macro image_base
     call 1f
@@ -178,6 +187,113 @@ observe_update:
     ret
 .endif
 
+observe_initial_palette:
+    call original_initial_palette
+    pushfd
+    pushad
+    image_base
+    mov eax, 255
+    xor edx, edx
+    call record_palette
+    popad
+    popfd
+    ret
+
+observe_palette_start:
+    call original_palette_start
+    pushfd
+    pushad
+    image_base
+    xor eax, eax
+    xor edx, edx
+    call record_palette
+    call test_palette_range
+    popad
+    popfd
+    ret
+
+test_palette_range:
+    mov eax, 11
+    mov ecx, 2
+    lea esi, [ebp + palette_test_rgb8]
+    call rgb8_writer
+    mov eax, 250
+    mov ecx, 2
+    lea esi, [ebp + palette_test_dac]
+    call dac_writer
+    lea edi, [ebp + palette]
+    call read_dac
+    lea edx, [ebp + palette_test_path]
+    lea esi, [ebp + palette]
+    mov ecx, 768
+    call write_file
+    xor eax, eax
+    mov ecx, 256
+    mov esi, [ebp + 0x2383c]
+    jmp dac_writer
+
+observe_palette_tick:
+    pushfd
+    pushad
+    image_base
+    mov eax, [ebp + fade_mode]
+    test eax, eax
+    jz .palette_idle
+    /* Try a zero-tick first update, then advance by one tick at a time.
+       Restore scene time before the rest of the game frame. */
+    xor edx, edx
+    cmp dword ptr [ebp + fade_latch], 0
+    setne dl
+    push dword ptr [ebp + scene_ticks]
+    mov [ebp + scene_ticks], edx
+    call original_palette_tick
+    pop dword ptr [ebp + scene_ticks]
+    call record_palette
+    cmp eax, 2
+    jne .palette_done
+    cmp byte ptr [ebp + fade_shade], 32
+    jne .check_fade_end
+    mov al, '7'
+    call capture_vga
+.check_fade_end:
+    cmp dword ptr [ebp + fade_mode], 0
+    jne .palette_done
+    lea edx, [ebp + palette_trace_path]
+    lea esi, [ebp + palette_trace]
+    imul ecx, [ebp + palette_trace_count], palette_record_size
+    call write_file
+.palette_done:
+    popad
+    popfd
+    ret
+.palette_idle:
+    popad
+    popfd
+    jmp original_palette_tick
+
+/* Header: input mode, output mode, shade, latch (bytes), ticks (dword). */
+record_palette:
+    pushad
+    mov ecx, [ebp + palette_trace_count]
+    cmp ecx, palette_records
+    jae .palette_full
+    imul edi, ecx, palette_record_size
+    lea edi, [ebp + edi + palette_trace]
+    mov [edi], al
+    mov al, [ebp + fade_mode]
+    mov [edi + 1], al
+    mov al, [ebp + fade_shade]
+    mov [edi + 2], al
+    mov al, [ebp + fade_latch]
+    mov [edi + 3], al
+    mov [edi + 4], edx
+    add edi, 8
+    call read_dac
+    inc dword ptr [ebp + palette_trace_count]
+.palette_full:
+    popad
+    ret
+
 observe_vga:
     pushfd
     pushad
@@ -245,12 +361,7 @@ capture_vga:
     lea edi, [ebp + capture_name]
     mov [edi + 7], al
     lea edi, [ebp + palette]
-    mov dx, 0x3c7
-    xor eax, eax
-    out dx, al
-    add dx, 2
-    mov ecx, 768
-    rep insb
+    call read_dac
     lea edx, [ebp + capture_name]
     lea esi, [ebp + palette]
     mov ecx, 768
@@ -263,6 +374,16 @@ capture_vga:
     call write_block
     call close_file
 .capture_done:
+    ret
+
+read_dac:
+    cld
+    mov dx, 0x3c7
+    xor eax, eax
+    out dx, al
+    add dx, 2
+    mov ecx, 768
+    rep insb
     ret
 
 write_file:
@@ -323,5 +444,11 @@ number_cases:
     .long -1, 2, -99, 2, 2147483647, 10, -2147483648, 10
 numbers_end:
 glyph_canvas: .space 64000
+palette_trace_path: .asciz "C:\\PALTRACE.OUT"
+palette_test_path: .asciz "C:\\PALTEST.OUT"
+palette_test_rgb8: .byte 0, 7, 255, 128, 33, 1
+palette_test_dac: .byte 63, 17, 3, 4, 2, 1
+palette_trace_count: .long 0
+palette_trace: .space palette_records * palette_record_size
 
 .section .note.GNU-stack,"",@progbits
