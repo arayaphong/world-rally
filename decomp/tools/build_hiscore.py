@@ -18,6 +18,8 @@ from le_image import load_le
 HISCORE = "WorldRal/HISCORE/HISCORE.EXE"
 REFERENCE_SHA256 = "514f8130eb7bf63ee49fe9c77ada787f1989d23b5e4b9a6fe0f93beaf535175d"
 CALLS = {
+    0x22cd6: ("e8bbba0200", "hiscore_music_frame_abi"),
+    0x22d09: ("e879000000", "hiscore_music_fade_abi"),
     0x45a4b: ("e873efffff", "hiscore_load_abi"),
     0x45a6a: ("e86df1ffff", "hiscore_compose_abi"),
     0x45a6f: ("e876feffff", "hiscore_index_abi"),
@@ -34,6 +36,9 @@ ENTRY_JUMPS = {
     0x7b0: ("60e460803d", "hiscore_keyboard_irq"),
     0x145c1: ("b930303030", "hiscore_number_abi"),
     0x14653: ("6057500fb600", "hiscore_text_abi"),
+    0x22075: ("e9c6c60200", "hiscore_music_start_abi"),
+    0x22092: ("e912c70200", "hiscore_music_stop_abi"),
+    0x222f9: ("e972c40200", "hiscore_music_volume_abi"),
     0x23b48: ("665266bac803", "hiscore_write_dac_abi"),
     0x4e5bc: ("5156578b35", "hiscore_present_abi"),
 }
@@ -50,8 +55,12 @@ def build(reference, output):
     subprocess.run(["gcc", "-m32", *CC_FLAGS[1:], "-c", SOURCE / "hiscore.c", "-o", code], check=True)
     subprocess.run(["as", "--32", "-o", abi, SOURCE / "hiscore_abi.S"], check=True)
     offset = layout.file_backed_bytes
+    # The hash-validated reference already contains the shared freestanding
+    # WAV engine. Call its cdecl entry points without adding another DMA ring.
     routines = {"hiscore_le_keyboard_ack": 0x81e, "hiscore_le_directory": 0x2352d, "hiscore_le_writable": 0x8ea,
-                "hiscore_le_open": 0x502, "hiscore_le_size": 0x573}
+                "hiscore_le_open": 0x502, "hiscore_le_size": 0x573, "hiscore_le_frame": 0x4e701,
+                "hiscore_wait_retrace": 0x697, "wav_start": 0x4eb50, "wav_poll": 0x4edcc,
+                "wav_volume": 0x4ee22, "wav_stop": 0x4eafb}
     payload, symbols = link_payload(output, [abi, code], offset, "hiscore_compose_abi", routines)
     edits = [(layout.data_file_offset + site, before, branch(b"\xe8", site, symbols[name]))
              for site, (before, name) in CALLS.items()]

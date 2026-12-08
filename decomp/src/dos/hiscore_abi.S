@@ -7,6 +7,8 @@
 .global hiscore_palette_seed_abi, hiscore_palette_start_abi, hiscore_palette_tick_abi
 .global hiscore_write_rgb8_abi, hiscore_write_dac_abi
 .global hiscore_keyboard_irq
+.global hiscore_music_start_abi, hiscore_music_stop_abi, hiscore_music_volume_abi
+.global hiscore_music_fade_abi, hiscore_music_frame_abi
 
 .macro scene_entry symbol, routine, returns_carry=0
 \symbol:
@@ -132,5 +134,42 @@ hiscore_keyboard_irq:
     call hiscore_key_event
     add esp, 8
     jmp hiscore_le_keyboard_ack
+
+/* The embedded WAV engine uses flat DS and ES. Preserve the game's registers
+   and flags around its cdecl calls, including when chaining the frame loop. */
+.macro music_entry symbol, routine, image=0, next=0
+\symbol:
+    pushfd
+    pushad
+    push es
+    push ds
+    pop es
+    cld
+.if \image
+    call 1f
+1:
+    pop eax
+    sub eax, offset 1b
+    push eax
+.endif
+    call \routine
+.if \image
+    add esp, 4
+.endif
+    pop es
+    popad
+    popfd
+.if \next
+    jmp hiscore_le_frame
+.else
+    ret
+.endif
+.endm
+
+music_entry hiscore_music_start_abi, hiscore_music_start, 1
+music_entry hiscore_music_stop_abi, wav_stop
+music_entry hiscore_music_volume_abi, hiscore_music_volume, 1
+music_entry hiscore_music_fade_abi, hiscore_music_fade, 1
+music_entry hiscore_music_frame_abi, wav_poll, 0, 1
 
 .section .note.GNU-stack,"",@progbits

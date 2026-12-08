@@ -1,0 +1,91 @@
+{
+  "settings": {
+    "core": "normal",
+    "protected_cycles": 60000,
+    "audio_driver": "dummy"
+  },
+  "reference_repeat_comparison": {
+    "signal_present_in_both": true,
+    "sample_rate": 48000,
+    "reference_timing": {
+      "onset_from_first_video_ms": 220.24983966434675,
+      "end_from_last_video_ms": 151.1218569227637,
+      "span_ms": 2327.9375
+    },
+    "rebuilt_timing": {
+      "onset_from_first_video_ms": 306.5623396643468,
+      "end_from_last_video_ms": 1006.306646502575,
+      "span_ms": 3082.5416666666665
+    },
+    "timing_delta_ms": {
+      "onset_from_first_video_ms": 86.31250000000003,
+      "end_from_last_video_ms": 855.1847895798112,
+      "span_ms": 754.6041666666665
+    },
+    "exact_pcm_after_audio_onset": false,
+    "waveform_windows": [
+      {
+        "offset_ms": 200,
+        "correlation": 0.9999999969792343,
+        "lag_ms": -11.645833333333334
+      },
+      {
+        "offset_ms": 600,
+        "correlation": 1,
+        "lag_ms": -11.645833333333334
+      },
+      {
+        "offset_ms": 1000,
+        "correlation": 1,
+        "lag_ms": -11.645833333333334
+      },
+      {
+        "offset_ms": 1400,
+        "correlation": 1,
+        "lag_ms": -11.645833333333334
+      }
+    ]
+  },
+  "candidate_comparison": {
+    "signal_present_in_both": true,
+    "sample_rate": 48000,
+    "reference_timing": {
+      "onset_from_first_video_ms": 220.24983966434675,
+      "end_from_last_video_ms": 151.1218569227637,
+      "span_ms": 2327.9375
+    },
+    "rebuilt_timing": {
+      "onset_from_first_video_ms": 170.9300584319584,
+      "end_from_last_video_ms": 654.9868652701863,
+      "span_ms": 2866.8541666666665
+    },
+    "timing_delta_ms": {
+      "onset_from_first_video_ms": -49.31978123238835,
+      "end_from_last_video_ms": 503.8650083474226,
+      "span_ms": 538.9166666666665
+    },
+    "exact_pcm_after_audio_onset": false,
+    "waveform_windows": [
+      {
+        "offset_ms": 200,
+        "correlation": 1,
+        "lag_ms": -2.6875
+      },
+      {
+        "offset_ms": 600,
+        "correlation": 0.8106193396263018,
+        "lag_ms": 15.791666666666666
+      },
+      {
+        "offset_ms": 1000,
+        "correlation": 0.9718432192013247,
+        "lag_ms": -5.604166666666667
+      },
+      {
+        "offset_ms": 1400,
+        "correlation": 0.7036982458917554,
+        "lag_ms": -5.479166666666667
+      }
+    ]
+  }
+}

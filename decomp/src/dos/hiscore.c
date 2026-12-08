@@ -1,6 +1,7 @@
 #include <stdint.h>
 
 #include "dos_le.h"
+#include "wav_playback.h"
 
 enum { WIDTH = 320, HEIGHT = 200, PAGE_COUNT = 4, PAGE_BYTES = WIDTH * HEIGHT, VGA_BASE = 0xa0000 };
 enum {
@@ -10,6 +11,7 @@ enum {
     FADE_PALETTE = 0x23848, SCORE_PALETTE = 0x24566, SCENE_TICKS = 0x1451c,
 };
 enum { KEY_PREFIX = 0x824, LAST_SCAN = 0x14518, KEY_DOWN = 0x902, SCAN_RELEASE = 0x80 };
+enum { MUSIC_VOLUME = 0x223b6, MUSIC_TRACK = 16, MUSIC_FADE_STEP = 3 };
 
 typedef uint32_t Unaligned32 __attribute__((aligned(1), may_alias));
 
@@ -27,6 +29,28 @@ extern void hiscore_directory(const uint8_t *path);
 extern int hiscore_writable(const uint8_t *path);
 extern unsigned hiscore_open_score(const uint8_t *path);
 extern unsigned hiscore_file_size(void);
+extern void hiscore_wait_retrace(void);
+
+void hiscore_music_start(uint8_t *image)
+{
+    wav_start(MUSIC_TRACK, 0, 0, image[MUSIC_VOLUME]);
+}
+
+void hiscore_music_volume(uint8_t *image)
+{
+    wav_volume(image[MUSIC_VOLUME]);
+}
+
+void hiscore_music_fade(uint8_t *image)
+{
+    const int saved = image[MUSIC_VOLUME];
+    for (int level = saved; level >= 0; level -= MUSIC_FADE_STEP) {
+        hiscore_wait_retrace();
+        image[MUSIC_VOLUME] = (uint8_t)level;
+        hiscore_music_volume(image);
+    }
+    image[MUSIC_VOLUME] = (uint8_t)saved;
+}
 
 void hiscore_load_scores(uint8_t *image)
 {

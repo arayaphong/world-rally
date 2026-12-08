@@ -70,14 +70,15 @@ def guest_probe(source, work, force_pages, keyboard):
     return append_payload(patched, payload)[0]
 
 
-def rally_probe(source, work, start_at_menu):
+def rally_probe(source, work, start_at_menu, *, capture_hiscore_audio=False):
     if sha256(source).hexdigest() != RALLY_SHA256:
         raise ValueError("Expected the prepared RALLY.EXE")
     binary = bytearray(source)
     header = struct.unpack_from("<H", source, 8)[0] * 16
     payload_at = len(binary) - header
+    defines = ("EXIT_AFTER_HISCORE=1",) if capture_hiscore_audio else ()
     payload, symbols = assemble("rally_hiscore_probe.S", "rally-probe", work, payload_at,
-                                {"rally_status": 0xaa2})
+                                {"rally_status": 0xaa2}, defines=defines)
     site = 0x1009
     if binary[header + site:header + site + 3] != bytes.fromhex("e896fa"):
         raise ValueError("Unexpected RALLY Get Child Exit Code call")
@@ -85,11 +86,11 @@ def rally_probe(source, work, start_at_menu):
         raise ValueError("RALLY observer exceeds retained DOS memory")
     binary[header + site:header + site + 3] = b"\xe8" + struct.pack(
         "<h", payload_at + symbols["observe_hiscore_status"] - site - 3)
-    if start_at_menu:
+    if start_at_menu or capture_hiscore_audio:
         menu = header + 0xfe2
         if binary[menu:menu + 5] != bytes.fromhex("c606f10402"):
             raise ValueError("Unexpected RALLY initial stage")
-        binary[menu + 4] = 1
+        binary[menu + 4] = 12 if capture_hiscore_audio else 1
     binary.extend(payload)
     struct.pack_into("<HH", binary, 2, len(binary) % 512, (len(binary) + 511) // 512)
     return bytes(binary)
