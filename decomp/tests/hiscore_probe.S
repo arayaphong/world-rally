@@ -6,6 +6,10 @@
 .extern original_compose, original_update, original_vga
 .extern text_entry, number_entry
 
+.equ vga_base, 0xa0000
+.equ vga_frame_size, 320 * 200
+.equ shared_size, 219
+
 .macro image_base
     call 1f
 1:
@@ -175,7 +179,6 @@ observe_update:
 .endif
 
 observe_vga:
-    call original_vga
     pushfd
     pushad
     image_base
@@ -189,17 +192,54 @@ observe_vga:
 .else
     cmp eax, 0
 .endif
-    ja .done
+    ja .unobserved
     add al, '0'
-    call capture_vga
-    jmp .done
+    jmp .sample
 .late_frame:
     mov al, '5'
+.sample:
+    push eax
+    cld
+    mov esi, vga_base + vga_frame_size
+    sub esi, [ebp + 0x49d]
+    lea edi, [ebp + shared_before]
+    mov ecx, shared_size
+    rep movsb
+    call original_vga
+    pop eax
+    push eax
+    call compare_presentation
+    pop eax
     call capture_vga
-.done:
     popad
     popfd
     ret
+.unobserved:
+    popad
+    popfd
+    jmp original_vga
+
+compare_presentation:
+    lea edx, [ebp + copy_name]
+    mov [edx + 7], al
+    mov eax, [ebp + frame]
+    mov [ebp + copy_frame], eax
+    mov edi, vga_base
+    sub edi, [ebp + 0x49d]
+    mov [ebp + copy_address], edi
+    mov esi, [ebp + 0x984]
+    mov ecx, vga_frame_size / 4
+    repe cmpsd
+    sete byte ptr [ebp + copy_equal]
+    mov edi, vga_base + vga_frame_size
+    sub edi, [ebp + 0x49d]
+    lea esi, [ebp + shared_before]
+    mov ecx, shared_size
+    repe cmpsb
+    sete byte ptr [ebp + shared_equal]
+    lea esi, [ebp + copy_frame]
+    mov ecx, copy_record_end - copy_frame
+    jmp write_file
 
 capture_vga:
     lea edi, [ebp + capture_name]
@@ -264,6 +304,13 @@ pages_path: .asciz "C:\\PAGES.OUT"
 escape_path: .asciz "C:\\ESCAPE.OUT"
 scroll_path: .asciz "C:\\SCROLL.OUT"
 capture_name: .asciz "C:\\PAGE0.VGA"
+copy_name: .asciz "C:\\COPY0.OUT"
+copy_frame: .long 0
+copy_address: .long 0
+copy_equal: .byte 0
+shared_equal: .byte 0
+copy_record_end:
+shared_before: .space shared_size
 sample_rows: .long 0, 200, 400, 600, 4
 frame: .long 0
 escape_seen: .long 0

@@ -2,7 +2,7 @@
 
 #include "dos_le.h"
 
-enum { WIDTH = 320, HEIGHT = 200, PAGE_COUNT = 4, PAGE_BYTES = WIDTH * HEIGHT };
+enum { WIDTH = 320, HEIGHT = 200, PAGE_COUNT = 4, PAGE_BYTES = WIDTH * HEIGHT, VGA_BASE = 0xa0000 };
 
 typedef uint32_t Unaligned32 __attribute__((aligned(1), may_alias));
 
@@ -281,6 +281,16 @@ void hiscore_overlay(uint8_t *image)
         sheet += WIDTH;
         frame += WIDTH;
     }
+}
+
+void hiscore_present(uint8_t *image)
+{
+    const Unaligned32 *frame = (const Unaligned32 *)buffer(image, 0x984);
+    /* PMODE/W supplies the DOS segment base adjustment used by the scene. */
+    const uintptr_t aperture = VGA_BASE - *word(image, 0x49d);
+    volatile Unaligned32 *vga = (volatile Unaligned32 *)aperture;
+    for (unsigned i = 0; i < PAGE_BYTES / sizeof(*vga); ++i)
+        vga[i] = frame[i];
 }
 
 int hiscore_update(uint8_t *image)

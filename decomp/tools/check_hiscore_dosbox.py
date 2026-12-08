@@ -31,6 +31,7 @@ START = "WorldRal/START/START.EXE"
 SCORE = HISCORE_FILES[0]
 PAGE = 320 * 200
 DAC = 3 * 256
+COPY_RECORD = struct.Struct("<IIBB")
 ASSETS = (START, HISCORE, *HISCORE_FILES)
 PROBE_CALLS = {
     0x45a6a: ("observe_pages", "original_compose"),
@@ -200,8 +201,18 @@ def compare(output, dosbox, reference, candidate, *, instrumented, natural):
             a, b = ((output / variant / name).read_bytes() for variant in ("reference", "candidate"))
             if len(a) != len(b) or len(a) != DAC + PAGE:
                 raise ValueError(f"{output}: incomplete VGA or DAC data at row {y}")
+            guest_frame = 350 if frame == 5 else 40 + frame
+            transfer = {}
+            for variant in ("reference", "candidate"):
+                record = (output / variant / f"COPY{frame}.OUT").read_bytes()
+                observed_frame, address, pixels, shared = COPY_RECORD.unpack(record)
+                if observed_frame != guest_frame or pixels != 1 or shared != 1:
+                    raise ValueError(f"{output}: {variant} did not copy the full frame while preserving scene state"
+                                     f" at guest frame {guest_frame}")
+                transfer[variant] = {"vga_pointer": hex(address), "ram_equals_vga": bool(pixels),
+                                     "shared_state_bytes_unchanged": 219}
             png(b, output / f"page-{frame}.png")
-            frames.append({"top_row": y, "guest_frame": 350 if frame == 5 else 40 + frame,
+            frames.append({"top_row": y, "guest_frame": guest_frame, "presentation": transfer,
                            "index_sha256": sha256(b[DAC:]).hexdigest(),
                            "dac_sha256": sha256(b[:DAC]).hexdigest(),
                            "index_diff": sum(left != right for left, right in zip(a[DAC:], b[DAC:])),

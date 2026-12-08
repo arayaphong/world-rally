@@ -29,6 +29,7 @@ CALLS = {
 DRAW_ENTRIES = {
     0x145c1: ("b930303030", "hiscore_number_abi"),
     0x14653: ("6057500fb600", "hiscore_text_abi"),
+    0x4e5bc: ("5156578b35", "hiscore_present_abi"),
 }
 
 
