@@ -1,0 +1,3319 @@
+{
+  "dosbox": "dosbox-staging, version 0.83.1 (8888e)",
+  "reference": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+  "variants": {
+    "le": "943517ac840e89e2e1ba18d638eaaaca5d965540aad0623626f228ca5b80af59",
+    "c": "c7e7695f97533b85cf5082ec89df9f5af3e2bf4cee06532621b7c67816ab8b6d"
+  },
+  "reference_call_restorations": [
+    {
+      "object_offset": "0x6470b",
+      "file_offset": "0x7330b",
+      "before": "e8d8ba1300",
+      "after": "e88013feff"
+    },
+    {
+      "object_offset": "0x6471c",
+      "file_offset": "0x7331c",
+      "before": "e8dfba1300",
+      "after": "e827000000"
+    },
+    {
+      "object_offset": "0x64721",
+      "file_offset": "0x73321",
+      "before": "e8f2ba1300",
+      "after": "e8e1fafbff"
+    }
+  ],
+  "frame": 64,
+  "mode": 1,
+  "cases": {
+    "shadow_disabled": {
+      "layer": "shadow",
+      "fixture": {
+        "PERIOD": -1,
+        "Y": 0
+      },
+      "equal": true,
+      "runs": {
+        "le": {
+          "road_sha256": "28676648191bbc690d27c2d72b7b7e499aa76328c384f66b00934af4474d6285",
+          "dosbox_exit": 0,
+          "dos_child_exit": 0,
+          "illegal_access": false,
+          "console": "",
+          "before_state": [
+            64,
+            1,
+            65535,
+            0,
+            7
+          ],
+          "after_state": [
+            64,
+            1,
+            65535,
+            0,
+            7
+          ],
+          "difference": {
+            "pixels_changed": 0,
+            "bounds_xyxy": null
+          },
+          "before_sha256": "3e9c6ea8ad363cb20fb6babec9701de68b640212cd51fa16cc16bddd753ffda5",
+          "after_sha256": "3e9c6ea8ad363cb20fb6babec9701de68b640212cd51fa16cc16bddd753ffda5",
+          "palette_sha256": "3b12ada63f886c1f026a2df0da50b5a0cc937fd981bbade61b241d2f64193ff7",
+          "capture_sha256": "2b1a5da5cf5ccdb53e659b1acfd646e6abb288c5d636785a6d9574d4cef9f821",
+          "instrumentation": {
+            "site": "0x6470b",
+            "renderer": "0x45a90",
+            "edits": [
+              {
+                "object_offset": "0x6470b",
+                "file_offset": "0x7330b",
+                "before": "e88013feff",
+                "after": "e80cbe1300",
+                "output_file_offset": "0x7330b"
+              }
+            ],
+            "append": {
+              "object_offset": "0x1a051a",
+              "file_offset": "0x1af11a",
+              "length": 1198,
+              "sha256": "57a35cc6d6ab7ddea79c5d6b2bb8cd8577007b2f188f63047941b6db937dee2a",
+              "header_edits": [
+                {
+                  "field": "last_page_bytes",
+                  "file_offset": "0x2d24",
+                  "before": "1a050000",
+                  "after": "c8090000"
+                },
+                {
+                  "field": "object_1_bytes",
+                  "file_offset": "0x2dbc",
+                  "before": "1a051a00",
+                  "after": "c8091a00"
+                }
+              ],
+              "added_pages": 0
+            }
+          },
+          "checks": {
+            "exit": true,
+            "no_illegal_access": true,
+            "expected_binary": true,
+            "frame_and_mode": true,
+            "before_state": true,
+            "after_state": true,
+            "expected_draw": true
+          },
+          "passed": true
+        },
+        "c": {
+          "road_sha256": "f22a7c131b65f16b211618013cf15469b4ecc8da335d21f1bb70935efc8ee63d",
+          "dosbox_exit": 0,
+          "dos_child_exit": 0,
+          "illegal_access": false,
+          "console": "",
+          "before_state": [
+            64,
+            1,
+            65535,
+            0,
+            7
+          ],
+          "after_state": [
+            64,
+            1,
+            65535,
+            0,
+            7
+          ],
+          "difference": {
+            "pixels_changed": 0,
+            "bounds_xyxy": null
+          },
+          "before_sha256": "3e9c6ea8ad363cb20fb6babec9701de68b640212cd51fa16cc16bddd753ffda5",
+          "after_sha256": "3e9c6ea8ad363cb20fb6babec9701de68b640212cd51fa16cc16bddd753ffda5",
+          "palette_sha256": "3b12ada63f886c1f026a2df0da50b5a0cc937fd981bbade61b241d2f64193ff7",
+          "capture_sha256": "2b1a5da5cf5ccdb53e659b1acfd646e6abb288c5d636785a6d9574d4cef9f821",
+          "instrumentation": {
+            "site": "0x6470b",
+            "renderer": "0x1a01e8",
+            "edits": [
+              {
+                "object_offset": "0x6470b",
+                "file_offset": "0x7330b",
+                "before": "e8d8ba1300",
+                "after": "e80cbe1300",
+                "output_file_offset": "0x7330b"
+              }
+            ],
+            "append": {
+              "object_offset": "0x1a051a",
+              "file_offset": "0x1af11a",
+              "length": 1198,
+              "sha256": "ef1e19cdfc8ef423dfde8ab9ac7f3471a6518a3c30bf6b92d6e52072b964f9ed",
+              "header_edits": [
+                {
+                  "field": "last_page_bytes",
+                  "file_offset": "0x2d24",
+                  "before": "1a050000",
+                  "after": "c8090000"
+                },
+                {
+                  "field": "object_1_bytes",
+                  "file_offset": "0x2dbc",
+                  "before": "1a051a00",
+                  "after": "c8091a00"
+                }
+              ],
+              "added_pages": 0
+            }
+          },
+          "checks": {
+            "exit": true,
+            "no_illegal_access": true,
+            "expected_binary": true,
+            "frame_and_mode": true,
+            "before_state": true,
+            "after_state": true,
+            "expected_draw": true
+          },
+          "passed": true
+        }
+      },
+      "passed": true
+    },
+    "shadow_wait": {
+      "layer": "shadow",
+      "fixture": {
+        "PERIOD": 2,
+        "Y": 0
+      },
+      "equal": true,
+      "runs": {
+        "le": {
+          "road_sha256": "903259077379d58b899c8d0966501473af8ce10cb9a18e2d3f77c038891a3c13",
+          "dosbox_exit": 0,
+          "dos_child_exit": 0,
+          "illegal_access": false,
+          "console": "",
+          "before_state": [
+            64,
+            1,
+            2,
+            0,
+            7
+          ],
+          "after_state": [
+            64,
+            1,
+            2,
+            1,
+            7
+          ],
+          "difference": {
+            "pixels_changed": 0,
+            "bounds_xyxy": null
+          },
+          "before_sha256": "3e9c6ea8ad363cb20fb6babec9701de68b640212cd51fa16cc16bddd753ffda5",
+          "after_sha256": "3e9c6ea8ad363cb20fb6babec9701de68b640212cd51fa16cc16bddd753ffda5",
+          "palette_sha256": "3b12ada63f886c1f026a2df0da50b5a0cc937fd981bbade61b241d2f64193ff7",
+          "capture_sha256": "ac3da0875977d8a02015b1d4c55d52b5b7557f122d2bf464428bdbfe4a7966b0",
+          "instrumentation": {
+            "site": "0x6470b",
+            "renderer": "0x45a90",
+            "edits": [
+              {
+                "object_offset": "0x6470b",
+                "file_offset": "0x7330b",
+                "before": "e88013feff",
+                "after": "e80cbe1300",
+                "output_file_offset": "0x7330b"
+              }
+            ],
+            "append": {
+              "object_offset": "0x1a051a",
+              "file_offset": "0x1af11a",
+              "length": 1198,
+              "sha256": "7dddb47b6b4919f58d056b28635e88ed4968c67affcb1549bec18797393f00c3",
+              "header_edits": [
+                {
+                  "field": "last_page_bytes",
+                  "file_offset": "0x2d24",
+                  "before": "1a050000",
+                  "after": "c8090000"
+                },
+                {
+                  "field": "object_1_bytes",
+                  "file_offset": "0x2dbc",
+                  "before": "1a051a00",
+                  "after": "c8091a00"
+                }
+              ],
+              "added_pages": 0
+            }
+          },
+          "checks": {
+            "exit": true,
+            "no_illegal_access": true,
+            "expected_binary": true,
+            "frame_and_mode": true,
+            "before_state": true,
+            "after_state": true,
+            "expected_draw": true
+          },
+          "passed": true
+        },
+        "c": {
+          "road_sha256": "328f027ebd77684aa639ac9262a729eed4a811089f15c37fdc5ff4b85a6910a0",
+          "dosbox_exit": 0,
+          "dos_child_exit": 0,
+          "illegal_access": false,
+          "console": "",
+          "before_state": [
+            64,
+            1,
+            2,
+            0,
+            7
+          ],
+          "after_state": [
+            64,
+            1,
+            2,
+            1,
+            7
+          ],
+          "difference": {
+            "pixels_changed": 0,
+            "bounds_xyxy": null
+          },
+          "before_sha256": "3e9c6ea8ad363cb20fb6babec9701de68b640212cd51fa16cc16bddd753ffda5",
+          "after_sha256": "3e9c6ea8ad363cb20fb6babec9701de68b640212cd51fa16cc16bddd753ffda5",
+          "palette_sha256": "3b12ada63f886c1f026a2df0da50b5a0cc937fd981bbade61b241d2f64193ff7",
+          "capture_sha256": "ac3da0875977d8a02015b1d4c55d52b5b7557f122d2bf464428bdbfe4a7966b0",
+          "instrumentation": {
+            "site": "0x6470b",
+            "renderer": "0x1a01e8",
+            "edits": [
+              {
+                "object_offset": "0x6470b",
+                "file_offset": "0x7330b",
+                "before": "e8d8ba1300",
+                "after": "e80cbe1300",
+                "output_file_offset": "0x7330b"
+              }
+            ],
+            "append": {
+              "object_offset": "0x1a051a",
+              "file_offset": "0x1af11a",
+              "length": 1198,
+              "sha256": "6e18a8fd9a6b367734beae2d722b3a2e9c9f2e911501899cab7be100cf90afa2",
+              "header_edits": [
+                {
+                  "field": "last_page_bytes",
+                  "file_offset": "0x2d24",
+                  "before": "1a050000",
+                  "after": "c8090000"
+                },
+                {
+                  "field": "object_1_bytes",
+                  "file_offset": "0x2dbc",
+                  "before": "1a051a00",
+                  "after": "c8091a00"
+                }
+              ],
+              "added_pages": 0
+            }
+          },
+          "checks": {
+            "exit": true,
+            "no_illegal_access": true,
+            "expected_binary": true,
+            "frame_and_mode": true,
+            "before_state": true,
+            "after_state": true,
+            "expected_draw": true
+          },
+          "passed": true
+        }
+      },
+      "passed": true
+    },
+    "shadow_draw": {
+      "layer": "shadow",
+      "fixture": {
+        "PERIOD": 0,
+        "Y": 0
+      },
+      "equal": true,
+      "runs": {
+        "le": {
+          "road_sha256": "1fbd00d671acae2234bf72dc7a0bd11ef13784af9bc2f5dada5629c45fec4c69",
+          "dosbox_exit": 0,
+          "dos_child_exit": 0,
+          "illegal_access": false,
+          "console": "",
+          "before_state": [
+            64,
+            1,
+            0,
+            0,
+            7
+          ],
+          "after_state": [
+            64,
+            1,
+            65535,
+            0,
+            65529
+          ],
+          "difference": {
+            "pixels_changed": 1707,
+            "bounds_xyxy": [
+              90,
+              80,
+              222,
+              103
+            ]
+          },
+          "before_sha256": "3e9c6ea8ad363cb20fb6babec9701de68b640212cd51fa16cc16bddd753ffda5",
+          "after_sha256": "43e45c6b8ffeb652e7f01928802a93891e05440e2243df73140c4b7091831c7d",
+          "palette_sha256": "3b12ada63f886c1f026a2df0da50b5a0cc937fd981bbade61b241d2f64193ff7",
+          "capture_sha256": "fae7690104e6708b2e53b1c4120b40fe9863fef44cabaebb1953fd8d40ef05b0",
+          "instrumentation": {
+            "site": "0x6470b",
+            "renderer": "0x45a90",
+            "edits": [
+              {
+                "object_offset": "0x6470b",
+                "file_offset": "0x7330b",
+                "before": "e88013feff",
+                "after": "e80cbe1300",
+                "output_file_offset": "0x7330b"
+              }
+            ],
+            "append": {
+              "object_offset": "0x1a051a",
+              "file_offset": "0x1af11a",
+              "length": 1198,
+              "sha256": "3795c5da04a28b7d0f838963f31d75e1711d8755d5b7b28b20d8078a21c71234",
+              "header_edits": [
+                {
+                  "field": "last_page_bytes",
+                  "file_offset": "0x2d24",
+                  "before": "1a050000",
+                  "after": "c8090000"
+                },
+                {
+                  "field": "object_1_bytes",
+                  "file_offset": "0x2dbc",
+                  "before": "1a051a00",
+                  "after": "c8091a00"
+                }
+              ],
+              "added_pages": 0
+            }
+          },
+          "checks": {
+            "exit": true,
+            "no_illegal_access": true,
+            "expected_binary": true,
+            "frame_and_mode": true,
+            "before_state": true,
+            "after_state": true,
+            "expected_draw": true,
+            "row_bounds": true,
+            "shadow_color": true
+          },
+          "passed": true
+        },
+        "c": {
+          "road_sha256": "c7676401800f3312410419bafdbdeb7151d9869976faceffcabef9a8c3f21407",
+          "dosbox_exit": 0,
+          "dos_child_exit": 0,
+          "illegal_access": false,
+          "console": "",
+          "before_state": [
+            64,
+            1,
+            0,
+            0,
+            7
+          ],
+          "after_state": [
+            64,
+            1,
+            65535,
+            0,
+            65529
+          ],
+          "difference": {
+            "pixels_changed": 1707,
+            "bounds_xyxy": [
+              90,
+              80,
+              222,
+              103
+            ]
+          },
+          "before_sha256": "3e9c6ea8ad363cb20fb6babec9701de68b640212cd51fa16cc16bddd753ffda5",
+          "after_sha256": "43e45c6b8ffeb652e7f01928802a93891e05440e2243df73140c4b7091831c7d",
+          "palette_sha256": "3b12ada63f886c1f026a2df0da50b5a0cc937fd981bbade61b241d2f64193ff7",
+          "capture_sha256": "fae7690104e6708b2e53b1c4120b40fe9863fef44cabaebb1953fd8d40ef05b0",
+          "instrumentation": {
+            "site": "0x6470b",
+            "renderer": "0x1a01e8",
+            "edits": [
+              {
+                "object_offset": "0x6470b",
+                "file_offset": "0x7330b",
+                "before": "e8d8ba1300",
+                "after": "e80cbe1300",
+                "output_file_offset": "0x7330b"
+              }
+            ],
+            "append": {
+              "object_offset": "0x1a051a",
+              "file_offset": "0x1af11a",
+              "length": 1198,
+              "sha256": "7a8d8033501dbe291e74429182638eb9b7bf2d23f75147c3ec93a636376134f1",
+              "header_edits": [
+                {
+                  "field": "last_page_bytes",
+                  "file_offset": "0x2d24",
+                  "before": "1a050000",
+                  "after": "c8090000"
+                },
+                {
+                  "field": "object_1_bytes",
+                  "file_offset": "0x2dbc",
+                  "before": "1a051a00",
+                  "after": "c8091a00"
+                }
+              ],
+              "added_pages": 0
+            }
+          },
+          "checks": {
+            "exit": true,
+            "no_illegal_access": true,
+            "expected_binary": true,
+            "frame_and_mode": true,
+            "before_state": true,
+            "after_state": true,
+            "expected_draw": true,
+            "row_bounds": true,
+            "shadow_color": true
+          },
+          "passed": true
+        }
+      },
+      "passed": true
+    },
+    "shadow_bottom": {
+      "layer": "shadow",
+      "fixture": {
+        "PERIOD": 0,
+        "Y": -118
+      },
+      "equal": true,
+      "runs": {
+        "le": {
+          "road_sha256": "f8cf4f83458a3f4bca33cd5c107379b71f28edbb9b4d99a71d0dead88d5546f1",
+          "dosbox_exit": 0,
+          "dos_child_exit": 0,
+          "illegal_access": false,
+          "console": "",
+          "before_state": [
+            64,
+            1,
+            0,
+            0,
+            7
+          ],
+          "after_state": [
+            64,
+            1,
+            65535,
+            0,
+            65529
+          ],
+          "difference": {
+            "pixels_changed": 8,
+            "bounds_xyxy": [
+              161,
+              198,
+              168,
+              198
+            ]
+          },
+          "before_sha256": "3e9c6ea8ad363cb20fb6babec9701de68b640212cd51fa16cc16bddd753ffda5",
+          "after_sha256": "c43fc664e0797ea68290a8473151f9064a67cfd2e7e288cf47010c7d7816c495",
+          "palette_sha256": "3b12ada63f886c1f026a2df0da50b5a0cc937fd981bbade61b241d2f64193ff7",
+          "capture_sha256": "3468be5eb4b963afa6659d0e0f82939da1bd19ca40533de66ee54107bcd402d7",
+          "instrumentation": {
+            "site": "0x6470b",
+            "renderer": "0x45a90",
+            "edits": [
+              {
+                "object_offset": "0x6470b",
+                "file_offset": "0x7330b",
+                "before": "e88013feff",
+                "after": "e80cbe1300",
+                "output_file_offset": "0x7330b"
+              }
+            ],
+            "append": {
+              "object_offset": "0x1a051a",
+              "file_offset": "0x1af11a",
+              "length": 1198,
+              "sha256": "2f5a7bca25d73f4d2cd9bff0b90f7f44d8d8dffc3949b4dee7ee045c01067287",
+              "header_edits": [
+                {
+                  "field": "last_page_bytes",
+                  "file_offset": "0x2d24",
+                  "before": "1a050000",
+                  "after": "c8090000"
+                },
+                {
+                  "field": "object_1_bytes",
+                  "file_offset": "0x2dbc",
+                  "before": "1a051a00",
+                  "after": "c8091a00"
+                }
+              ],
+              "added_pages": 0
+            }
+          },
+          "checks": {
+            "exit": true,
+            "no_illegal_access": true,
+            "expected_binary": true,
+            "frame_and_mode": true,
+            "before_state": true,
+            "after_state": true,
+            "expected_draw": true,
+            "row_bounds": true,
+            "shadow_color": true
+          },
+          "passed": true
+        },
+        "c": {
+          "road_sha256": "09d788daaa0c5be2fe649d9f51c94522d53a4aa10c8ce6df11d5e5c731e49091",
+          "dosbox_exit": 0,
+          "dos_child_exit": 0,
+          "illegal_access": false,
+          "console": "",
+          "before_state": [
+            64,
+            1,
+            0,
+            0,
+            7
+          ],
+          "after_state": [
+            64,
+            1,
+            65535,
+            0,
+            65529
+          ],
+          "difference": {
+            "pixels_changed": 8,
+            "bounds_xyxy": [
+              161,
+              198,
+              168,
+              198
+            ]
+          },
+          "before_sha256": "3e9c6ea8ad363cb20fb6babec9701de68b640212cd51fa16cc16bddd753ffda5",
+          "after_sha256": "c43fc664e0797ea68290a8473151f9064a67cfd2e7e288cf47010c7d7816c495",
+          "palette_sha256": "3b12ada63f886c1f026a2df0da50b5a0cc937fd981bbade61b241d2f64193ff7",
+          "capture_sha256": "3468be5eb4b963afa6659d0e0f82939da1bd19ca40533de66ee54107bcd402d7",
+          "instrumentation": {
+            "site": "0x6470b",
+            "renderer": "0x1a01e8",
+            "edits": [
+              {
+                "object_offset": "0x6470b",
+                "file_offset": "0x7330b",
+                "before": "e8d8ba1300",
+                "after": "e80cbe1300",
+                "output_file_offset": "0x7330b"
+              }
+            ],
+            "append": {
+              "object_offset": "0x1a051a",
+              "file_offset": "0x1af11a",
+              "length": 1198,
+              "sha256": "0b35b345cce181c231c9f8538d3a48f7b3af5ba3945ce2b8c877ca1092ae843c",
+              "header_edits": [
+                {
+                  "field": "last_page_bytes",
+                  "file_offset": "0x2d24",
+                  "before": "1a050000",
+                  "after": "c8090000"
+                },
+                {
+                  "field": "object_1_bytes",
+                  "file_offset": "0x2dbc",
+                  "before": "1a051a00",
+                  "after": "c8091a00"
+                }
+              ],
+              "added_pages": 0
+            }
+          },
+          "checks": {
+            "exit": true,
+            "no_illegal_access": true,
+            "expected_binary": true,
+            "frame_and_mode": true,
+            "before_state": true,
+            "after_state": true,
+            "expected_draw": true,
+            "row_bounds": true,
+            "shadow_color": true
+          },
+          "passed": true
+        }
+      },
+      "passed": true
+    },
+    "shadow_above": {
+      "layer": "shadow",
+      "fixture": {
+        "PERIOD": 0,
+        "Y": 81
+      },
+      "equal": true,
+      "runs": {
+        "le": {
+          "road_sha256": "8c06cc45f6398300f65ea20d015e75cb4a09aba530a8424fbbdee2ab5058354c",
+          "dosbox_exit": 0,
+          "dos_child_exit": 0,
+          "illegal_access": false,
+          "console": "",
+          "before_state": [
+            64,
+            1,
+            0,
+            0,
+            7
+          ],
+          "after_state": [
+            64,
+            1,
+            65535,
+            0,
+            65529
+          ],
+          "difference": {
+            "pixels_changed": 0,
+            "bounds_xyxy": null
+          },
+          "before_sha256": "3e9c6ea8ad363cb20fb6babec9701de68b640212cd51fa16cc16bddd753ffda5",
+          "after_sha256": "3e9c6ea8ad363cb20fb6babec9701de68b640212cd51fa16cc16bddd753ffda5",
+          "palette_sha256": "3b12ada63f886c1f026a2df0da50b5a0cc937fd981bbade61b241d2f64193ff7",
+          "capture_sha256": "404d111628e554acffb42c3ef1c10301d858870509dec5b9732d0372daf450aa",
+          "instrumentation": {
+            "site": "0x6470b",
+            "renderer": "0x45a90",
+            "edits": [
+              {
+                "object_offset": "0x6470b",
+                "file_offset": "0x7330b",
+                "before": "e88013feff",
+                "after": "e80cbe1300",
+                "output_file_offset": "0x7330b"
+              }
+            ],
+            "append": {
+              "object_offset": "0x1a051a",
+              "file_offset": "0x1af11a",
+              "length": 1198,
+              "sha256": "0dc00a75ea148c3511f498ea1b1f6abe9bff36ae5a56d636d61d49394948016c",
+              "header_edits": [
+                {
+                  "field": "last_page_bytes",
+                  "file_offset": "0x2d24",
+                  "before": "1a050000",
+                  "after": "c8090000"
+                },
+                {
+                  "field": "object_1_bytes",
+                  "file_offset": "0x2dbc",
+                  "before": "1a051a00",
+                  "after": "c8091a00"
+                }
+              ],
+              "added_pages": 0
+            }
+          },
+          "checks": {
+            "exit": true,
+            "no_illegal_access": true,
+            "expected_binary": true,
+            "frame_and_mode": true,
+            "before_state": true,
+            "after_state": true,
+            "expected_draw": true
+          },
+          "passed": true
+        },
+        "c": {
+          "road_sha256": "c63d71cda5b4f2e17ba9070bfbf55332c231d05f38a5d81c08354440dfcf24df",
+          "dosbox_exit": 0,
+          "dos_child_exit": 0,
+          "illegal_access": false,
+          "console": "",
+          "before_state": [
+            64,
+            1,
+            0,
+            0,
+            7
+          ],
+          "after_state": [
+            64,
+            1,
+            65535,
+            0,
+            65529
+          ],
+          "difference": {
+            "pixels_changed": 0,
+            "bounds_xyxy": null
+          },
+          "before_sha256": "3e9c6ea8ad363cb20fb6babec9701de68b640212cd51fa16cc16bddd753ffda5",
+          "after_sha256": "3e9c6ea8ad363cb20fb6babec9701de68b640212cd51fa16cc16bddd753ffda5",
+          "palette_sha256": "3b12ada63f886c1f026a2df0da50b5a0cc937fd981bbade61b241d2f64193ff7",
+          "capture_sha256": "404d111628e554acffb42c3ef1c10301d858870509dec5b9732d0372daf450aa",
+          "instrumentation": {
+            "site": "0x6470b",
+            "renderer": "0x1a01e8",
+            "edits": [
+              {
+                "object_offset": "0x6470b",
+                "file_offset": "0x7330b",
+                "before": "e8d8ba1300",
+                "after": "e80cbe1300",
+                "output_file_offset": "0x7330b"
+              }
+            ],
+            "append": {
+              "object_offset": "0x1a051a",
+              "file_offset": "0x1af11a",
+              "length": 1198,
+              "sha256": "45452364eb98af359ef0cf582a2747baeb200439a9d5696d734bdeb255d1f24d",
+              "header_edits": [
+                {
+                  "field": "last_page_bytes",
+                  "file_offset": "0x2d24",
+                  "before": "1a050000",
+                  "after": "c8090000"
+                },
+                {
+                  "field": "object_1_bytes",
+                  "file_offset": "0x2dbc",
+                  "before": "1a051a00",
+                  "after": "c8091a00"
+                }
+              ],
+              "added_pages": 0
+            }
+          },
+          "checks": {
+            "exit": true,
+            "no_illegal_access": true,
+            "expected_binary": true,
+            "frame_and_mode": true,
+            "before_state": true,
+            "after_state": true,
+            "expected_draw": true
+          },
+          "passed": true
+        }
+      },
+      "passed": true
+    },
+    "impact_disabled": {
+      "layer": "impact",
+      "fixture": {
+        "FRAME": -1,
+        "X": 0,
+        "Y": 0,
+        "STEP": 2
+      },
+      "equal": true,
+      "runs": {
+        "le": {
+          "road_sha256": "ba0f53ac9053ad4adbef1fc64010daee44a0afd7b2dc6b0c9b8ff58708ee4c69",
+          "dosbox_exit": 0,
+          "dos_child_exit": 0,
+          "illegal_access": false,
+          "console": "",
+          "before_state": [
+            64,
+            1,
+            4294967295,
+            0,
+            2
+          ],
+          "after_state": [
+            64,
+            1,
+            4294967295,
+            0,
+            2
+          ],
+          "difference": {
+            "pixels_changed": 0,
+            "bounds_xyxy": null
+          },
+          "before_sha256": "0a288a7e81796346f581a88e1c0a379353b39c74669964eb246ebf3362c59219",
+          "after_sha256": "0a288a7e81796346f581a88e1c0a379353b39c74669964eb246ebf3362c59219",
+          "palette_sha256": "3b12ada63f886c1f026a2df0da50b5a0cc937fd981bbade61b241d2f64193ff7",
+          "capture_sha256": "34b779141a21040d3011513a8172aac7a7acde297c8f00b1444d320919e3b57e",
+          "instrumentation": {
+            "site": "0x6471c",
+            "renderer": "0x64748",
+            "edits": [
+              {
+                "object_offset": "0x6471c",
+                "file_offset": "0x7331c",
+                "before": "e827000000",
+                "after": "e8fbbd1300",
+                "output_file_offset": "0x7331c"
+              }
+            ],
+            "append": {
+              "object_offset": "0x1a051a",
+              "file_offset": "0x1af11a",
+              "length": 1178,
+              "sha256": "f6b37cc1554c4e300707490fede7f8af4e6eec934b5e57463b8a167aa6450432",
+              "header_edits": [
+                {
+                  "field": "last_page_bytes",
+                  "file_offset": "0x2d24",
+                  "before": "1a050000",
+                  "after": "b4090000"
+                },
+                {
+                  "field": "object_1_bytes",
+                  "file_offset": "0x2dbc",
+                  "before": "1a051a00",
+                  "after": "b4091a00"
+                }
+              ],
+              "added_pages": 0
+            }
+          },
+          "checks": {
+            "exit": true,
+            "no_illegal_access": true,
+            "expected_binary": true,
+            "frame_and_mode": true,
+            "before_state": true,
+            "after_state": true,
+            "expected_draw": true
+          },
+          "passed": true
+        },
+        "c": {
+          "road_sha256": "ed57ab96ef2d9cceac2629b357de6c810cac3cc5efc310968cd366c4df7ddb8f",
+          "dosbox_exit": 0,
+          "dos_child_exit": 0,
+          "illegal_access": false,
+          "console": "",
+          "before_state": [
+            64,
+            1,
+            4294967295,
+            0,
+            2
+          ],
+          "after_state": [
+            64,
+            1,
+            4294967295,
+            0,
+            2
+          ],
+          "difference": {
+            "pixels_changed": 0,
+            "bounds_xyxy": null
+          },
+          "before_sha256": "0a288a7e81796346f581a88e1c0a379353b39c74669964eb246ebf3362c59219",
+          "after_sha256": "0a288a7e81796346f581a88e1c0a379353b39c74669964eb246ebf3362c59219",
+          "palette_sha256": "3b12ada63f886c1f026a2df0da50b5a0cc937fd981bbade61b241d2f64193ff7",
+          "capture_sha256": "34b779141a21040d3011513a8172aac7a7acde297c8f00b1444d320919e3b57e",
+          "instrumentation": {
+            "site": "0x6471c",
+            "renderer": "0x1a0200",
+            "edits": [
+              {
+                "object_offset": "0x6471c",
+                "file_offset": "0x7331c",
+                "before": "e8dfba1300",
+                "after": "e8fbbd1300",
+                "output_file_offset": "0x7331c"
+              }
+            ],
+            "append": {
+              "object_offset": "0x1a051a",
+              "file_offset": "0x1af11a",
+              "length": 1178,
+              "sha256": "07d4184497b95355a8c29532e6f2aee039a4e08f1b32730222627f30ca22a4c9",
+              "header_edits": [
+                {
+                  "field": "last_page_bytes",
+                  "file_offset": "0x2d24",
+                  "before": "1a050000",
+                  "after": "b4090000"
+                },
+                {
+                  "field": "object_1_bytes",
+                  "file_offset": "0x2dbc",
+                  "before": "1a051a00",
+                  "after": "b4091a00"
+                }
+              ],
+              "added_pages": 0
+            }
+          },
+          "checks": {
+            "exit": true,
+            "no_illegal_access": true,
+            "expected_binary": true,
+            "frame_and_mode": true,
+            "before_state": true,
+            "after_state": true,
+            "expected_draw": true
+          },
+          "passed": true
+        }
+      },
+      "passed": true
+    },
+    "impact_frame0": {
+      "layer": "impact",
+      "fixture": {
+        "FRAME": 0,
+        "X": 0,
+        "Y": 0,
+        "STEP": 2
+      },
+      "equal": true,
+      "runs": {
+        "le": {
+          "road_sha256": "dd807d4bd7686e69a49da919ea30054592dc6edd9b127682cda538733157845b",
+          "dosbox_exit": 0,
+          "dos_child_exit": 0,
+          "illegal_access": false,
+          "console": "",
+          "before_state": [
+            64,
+            1,
+            0,
+            0,
+            2
+          ],
+          "after_state": [
+            64,
+            1,
+            0,
+            2,
+            2
+          ],
+          "difference": {
+            "pixels_changed": 103,
+            "bounds_xyxy": [
+              152,
+              91,
+              168,
+              105
+            ]
+          },
+          "before_sha256": "0a288a7e81796346f581a88e1c0a379353b39c74669964eb246ebf3362c59219",
+          "after_sha256": "8590480b3de388eeb9fcca439d565c2bf21407c78d38ccc1f0e82acf9f15ef78",
+          "palette_sha256": "3b12ada63f886c1f026a2df0da50b5a0cc937fd981bbade61b241d2f64193ff7",
+          "capture_sha256": "65875206800b34cf6055d267718a8230a84bfb965342724f1dbbb1bd713126c1",
+          "instrumentation": {
+            "site": "0x6471c",
+            "renderer": "0x64748",
+            "edits": [
+              {
+                "object_offset": "0x6471c",
+                "file_offset": "0x7331c",
+                "before": "e827000000",
+                "after": "e8fbbd1300",
+                "output_file_offset": "0x7331c"
+              }
+            ],
+            "append": {
+              "object_offset": "0x1a051a",
+              "file_offset": "0x1af11a",
+              "length": 1178,
+              "sha256": "b729eb7506f881d2e0eb29978c3b65967ec75e85895e8ebf9267d728332e1626",
+              "header_edits": [
+                {
+                  "field": "last_page_bytes",
+                  "file_offset": "0x2d24",
+                  "before": "1a050000",
+                  "after": "b4090000"
+                },
+                {
+                  "field": "object_1_bytes",
+                  "file_offset": "0x2dbc",
+                  "before": "1a051a00",
+                  "after": "b4091a00"
+                }
+              ],
+              "added_pages": 0
+            }
+          },
+          "checks": {
+            "exit": true,
+            "no_illegal_access": true,
+            "expected_binary": true,
+            "frame_and_mode": true,
+            "before_state": true,
+            "after_state": true,
+            "expected_draw": true
+          },
+          "passed": true
+        },
+        "c": {
+          "road_sha256": "581b541ebee6328f6d2d1441cf634c3157d084fdee51aef88de96962dd458cbb",
+          "dosbox_exit": 0,
+          "dos_child_exit": 0,
+          "illegal_access": false,
+          "console": "",
+          "before_state": [
+            64,
+            1,
+            0,
+            0,
+            2
+          ],
+          "after_state": [
+            64,
+            1,
+            0,
+            2,
+            2
+          ],
+          "difference": {
+            "pixels_changed": 103,
+            "bounds_xyxy": [
+              152,
+              91,
+              168,
+              105
+            ]
+          },
+          "before_sha256": "0a288a7e81796346f581a88e1c0a379353b39c74669964eb246ebf3362c59219",
+          "after_sha256": "8590480b3de388eeb9fcca439d565c2bf21407c78d38ccc1f0e82acf9f15ef78",
+          "palette_sha256": "3b12ada63f886c1f026a2df0da50b5a0cc937fd981bbade61b241d2f64193ff7",
+          "capture_sha256": "65875206800b34cf6055d267718a8230a84bfb965342724f1dbbb1bd713126c1",
+          "instrumentation": {
+            "site": "0x6471c",
+            "renderer": "0x1a0200",
+            "edits": [
+              {
+                "object_offset": "0x6471c",
+                "file_offset": "0x7331c",
+                "before": "e8dfba1300",
+                "after": "e8fbbd1300",
+                "output_file_offset": "0x7331c"
+              }
+            ],
+            "append": {
+              "object_offset": "0x1a051a",
+              "file_offset": "0x1af11a",
+              "length": 1178,
+              "sha256": "c3da8cbbe255a20496164c8e25e117c7bd54885ed9d442b03a287143319ff559",
+              "header_edits": [
+                {
+                  "field": "last_page_bytes",
+                  "file_offset": "0x2d24",
+                  "before": "1a050000",
+                  "after": "b4090000"
+                },
+                {
+                  "field": "object_1_bytes",
+                  "file_offset": "0x2dbc",
+                  "before": "1a051a00",
+                  "after": "b4091a00"
+                }
+              ],
+              "added_pages": 0
+            }
+          },
+          "checks": {
+            "exit": true,
+            "no_illegal_access": true,
+            "expected_binary": true,
+            "frame_and_mode": true,
+            "before_state": true,
+            "after_state": true,
+            "expected_draw": true
+          },
+          "passed": true
+        }
+      },
+      "passed": true
+    },
+    "impact_frame1": {
+      "layer": "impact",
+      "fixture": {
+        "FRAME": 1,
+        "X": -24,
+        "Y": -5,
+        "STEP": 4
+      },
+      "equal": true,
+      "runs": {
+        "le": {
+          "road_sha256": "3a7409bb29fc7248c728d4bb1328ae5055271c23978a0294c30a16bcff1f574f",
+          "dosbox_exit": 0,
+          "dos_child_exit": 0,
+          "illegal_access": false,
+          "console": "",
+          "before_state": [
+            64,
+            1,
+            1,
+            0,
+            4
+          ],
+          "after_state": [
+            64,
+            1,
+            2,
+            0,
+            4
+          ],
+          "difference": {
+            "pixels_changed": 103,
+            "bounds_xyxy": [
+              128,
+              86,
+              144,
+              100
+            ]
+          },
+          "before_sha256": "0a288a7e81796346f581a88e1c0a379353b39c74669964eb246ebf3362c59219",
+          "after_sha256": "55b0c642a1f0c1388ea80dde187e9484ff3ce99e4e68491e2a20930477257f1f",
+          "palette_sha256": "3b12ada63f886c1f026a2df0da50b5a0cc937fd981bbade61b241d2f64193ff7",
+          "capture_sha256": "4b35224d440c0cae3bb76a2bb23bced898e317986370951b609bf222fe3189d7",
+          "instrumentation": {
+            "site": "0x6471c",
+            "renderer": "0x64748",
+            "edits": [
+              {
+                "object_offset": "0x6471c",
+                "file_offset": "0x7331c",
+                "before": "e827000000",
+                "after": "e8fbbd1300",
+                "output_file_offset": "0x7331c"
+              }
+            ],
+            "append": {
+              "object_offset": "0x1a051a",
+              "file_offset": "0x1af11a",
+              "length": 1178,
+              "sha256": "b6ab04990bdb03868a77480dc74ab06b9887b924907da4231eb2e9244c96b555",
+              "header_edits": [
+                {
+                  "field": "last_page_bytes",
+                  "file_offset": "0x2d24",
+                  "before": "1a050000",
+                  "after": "b4090000"
+                },
+                {
+                  "field": "object_1_bytes",
+                  "file_offset": "0x2dbc",
+                  "before": "1a051a00",
+                  "after": "b4091a00"
+                }
+              ],
+              "added_pages": 0
+            }
+          },
+          "checks": {
+            "exit": true,
+            "no_illegal_access": true,
+            "expected_binary": true,
+            "frame_and_mode": true,
+            "before_state": true,
+            "after_state": true,
+            "expected_draw": true
+          },
+          "passed": true
+        },
+        "c": {
+          "road_sha256": "f2819b15240c44674332fc9c4b7b081d1375981afc72e642a64b39d721bf8b05",
+          "dosbox_exit": 0,
+          "dos_child_exit": 0,
+          "illegal_access": false,
+          "console": "",
+          "before_state": [
+            64,
+            1,
+            1,
+            0,
+            4
+          ],
+          "after_state": [
+            64,
+            1,
+            2,
+            0,
+            4
+          ],
+          "difference": {
+            "pixels_changed": 103,
+            "bounds_xyxy": [
+              128,
+              86,
+              144,
+              100
+            ]
+          },
+          "before_sha256": "0a288a7e81796346f581a88e1c0a379353b39c74669964eb246ebf3362c59219",
+          "after_sha256": "55b0c642a1f0c1388ea80dde187e9484ff3ce99e4e68491e2a20930477257f1f",
+          "palette_sha256": "3b12ada63f886c1f026a2df0da50b5a0cc937fd981bbade61b241d2f64193ff7",
+          "capture_sha256": "4b35224d440c0cae3bb76a2bb23bced898e317986370951b609bf222fe3189d7",
+          "instrumentation": {
+            "site": "0x6471c",
+            "renderer": "0x1a0200",
+            "edits": [
+              {
+                "object_offset": "0x6471c",
+                "file_offset": "0x7331c",
+                "before": "e8dfba1300",
+                "after": "e8fbbd1300",
+                "output_file_offset": "0x7331c"
+              }
+            ],
+            "append": {
+              "object_offset": "0x1a051a",
+              "file_offset": "0x1af11a",
+              "length": 1178,
+              "sha256": "7962329f1cd72eb79e64e7eac799531c76ec9fb5cb2d1f561756f4d226dd9d44",
+              "header_edits": [
+                {
+                  "field": "last_page_bytes",
+                  "file_offset": "0x2d24",
+                  "before": "1a050000",
+                  "after": "b4090000"
+                },
+                {
+                  "field": "object_1_bytes",
+                  "file_offset": "0x2dbc",
+                  "before": "1a051a00",
+                  "after": "b4091a00"
+                }
+              ],
+              "added_pages": 0
+            }
+          },
+          "checks": {
+            "exit": true,
+            "no_illegal_access": true,
+            "expected_binary": true,
+            "frame_and_mode": true,
+            "before_state": true,
+            "after_state": true,
+            "expected_draw": true
+          },
+          "passed": true
+        }
+      },
+      "passed": true
+    },
+    "impact_frame2": {
+      "layer": "impact",
+      "fixture": {
+        "FRAME": 2,
+        "X": 24,
+        "Y": 5,
+        "STEP": 4
+      },
+      "equal": true,
+      "runs": {
+        "le": {
+          "road_sha256": "e11e66368bffa7fa5b96bf5539793f435d8044dd4fd9ca479614c05957af1acb",
+          "dosbox_exit": 0,
+          "dos_child_exit": 0,
+          "illegal_access": false,
+          "console": "",
+          "before_state": [
+            64,
+            1,
+            2,
+            0,
+            4
+          ],
+          "after_state": [
+            64,
+            1,
+            3,
+            0,
+            4
+          ],
+          "difference": {
+            "pixels_changed": 204,
+            "bounds_xyxy": [
+              172,
+              92,
+              195,
+              115
+            ]
+          },
+          "before_sha256": "0a288a7e81796346f581a88e1c0a379353b39c74669964eb246ebf3362c59219",
+          "after_sha256": "04a76569b42f3cfc16b5e3bb97cbe8a2ea9ded4844f748bb0d0a17d4d90b59dc",
+          "palette_sha256": "3b12ada63f886c1f026a2df0da50b5a0cc937fd981bbade61b241d2f64193ff7",
+          "capture_sha256": "261939e0de3c719bc7d2db56c1f230bc785078935969da0080f8108486d0ba83",
+          "instrumentation": {
+            "site": "0x6471c",
+            "renderer": "0x64748",
+            "edits": [
+              {
+                "object_offset": "0x6471c",
+                "file_offset": "0x7331c",
+                "before": "e827000000",
+                "after": "e8fbbd1300",
+                "output_file_offset": "0x7331c"
+              }
+            ],
+            "append": {
+              "object_offset": "0x1a051a",
+              "file_offset": "0x1af11a",
+              "length": 1178,
+              "sha256": "568314a335a7647f041a7da8b929b2d7e2a9d221d9b575287a5afa9edd44b95e",
+              "header_edits": [
+                {
+                  "field": "last_page_bytes",
+                  "file_offset": "0x2d24",
+                  "before": "1a050000",
+                  "after": "b4090000"
+                },
+                {
+                  "field": "object_1_bytes",
+                  "file_offset": "0x2dbc",
+                  "before": "1a051a00",
+                  "after": "b4091a00"
+                }
+              ],
+              "added_pages": 0
+            }
+          },
+          "checks": {
+            "exit": true,
+            "no_illegal_access": true,
+            "expected_binary": true,
+            "frame_and_mode": true,
+            "before_state": true,
+            "after_state": true,
+            "expected_draw": true
+          },
+          "passed": true
+        },
+        "c": {
+          "road_sha256": "f6a1a475a5a8e434357ce30c103ebd0c4c2ee0cb04fc5bade90f8b67d7d16060",
+          "dosbox_exit": 0,
+          "dos_child_exit": 0,
+          "illegal_access": false,
+          "console": "",
+          "before_state": [
+            64,
+            1,
+            2,
+            0,
+            4
+          ],
+          "after_state": [
+            64,
+            1,
+            3,
+            0,
+            4
+          ],
+          "difference": {
+            "pixels_changed": 204,
+            "bounds_xyxy": [
+              172,
+              92,
+              195,
+              115
+            ]
+          },
+          "before_sha256": "0a288a7e81796346f581a88e1c0a379353b39c74669964eb246ebf3362c59219",
+          "after_sha256": "04a76569b42f3cfc16b5e3bb97cbe8a2ea9ded4844f748bb0d0a17d4d90b59dc",
+          "palette_sha256": "3b12ada63f886c1f026a2df0da50b5a0cc937fd981bbade61b241d2f64193ff7",
+          "capture_sha256": "261939e0de3c719bc7d2db56c1f230bc785078935969da0080f8108486d0ba83",
+          "instrumentation": {
+            "site": "0x6471c",
+            "renderer": "0x1a0200",
+            "edits": [
+              {
+                "object_offset": "0x6471c",
+                "file_offset": "0x7331c",
+                "before": "e8dfba1300",
+                "after": "e8fbbd1300",
+                "output_file_offset": "0x7331c"
+              }
+            ],
+            "append": {
+              "object_offset": "0x1a051a",
+              "file_offset": "0x1af11a",
+              "length": 1178,
+              "sha256": "b3f7f4550a0a4bf27057cb340914c7d68c29d295453b47171eff288ecf9e2bf3",
+              "header_edits": [
+                {
+                  "field": "last_page_bytes",
+                  "file_offset": "0x2d24",
+                  "before": "1a050000",
+                  "after": "b4090000"
+                },
+                {
+                  "field": "object_1_bytes",
+                  "file_offset": "0x2dbc",
+                  "before": "1a051a00",
+                  "after": "b4091a00"
+                }
+              ],
+              "added_pages": 0
+            }
+          },
+          "checks": {
+            "exit": true,
+            "no_illegal_access": true,
+            "expected_binary": true,
+            "frame_and_mode": true,
+            "before_state": true,
+            "after_state": true,
+            "expected_draw": true
+          },
+          "passed": true
+        }
+      },
+      "passed": true
+    },
+    "impact_frame3": {
+      "layer": "impact",
+      "fixture": {
+        "FRAME": 3,
+        "X": 0,
+        "Y": 0,
+        "STEP": 4
+      },
+      "equal": true,
+      "runs": {
+        "le": {
+          "road_sha256": "fefe96f4b650d0e9486491d265cb023e749f0669941bcc99299dc204f32b7e9b",
+          "dosbox_exit": 0,
+          "dos_child_exit": 0,
+          "illegal_access": false,
+          "console": "",
+          "before_state": [
+            64,
+            1,
+            3,
+            0,
+            4
+          ],
+          "after_state": [
+            64,
+            1,
+            4294967295,
+            0,
+            4
+          ],
+          "difference": {
+            "pixels_changed": 205,
+            "bounds_xyxy": [
+              148,
+              87,
+              171,
+              110
+            ]
+          },
+          "before_sha256": "0a288a7e81796346f581a88e1c0a379353b39c74669964eb246ebf3362c59219",
+          "after_sha256": "e345c57702da0806ba37a1397bc4e1248e9e136fa322e1673fe0431c98803c21",
+          "palette_sha256": "3b12ada63f886c1f026a2df0da50b5a0cc937fd981bbade61b241d2f64193ff7",
+          "capture_sha256": "9f415d5aa24e4174d252c4cae73996f2beb0b84c232d29d921e882f877414d76",
+          "instrumentation": {
+            "site": "0x6471c",
+            "renderer": "0x64748",
+            "edits": [
+              {
+                "object_offset": "0x6471c",
+                "file_offset": "0x7331c",
+                "before": "e827000000",
+                "after": "e8fbbd1300",
+                "output_file_offset": "0x7331c"
+              }
+            ],
+            "append": {
+              "object_offset": "0x1a051a",
+              "file_offset": "0x1af11a",
+              "length": 1178,
+              "sha256": "09eb4823345c908ff85f0e713534c0b51f501a12f41b6ef714f2672eecc33138",
+              "header_edits": [
+                {
+                  "field": "last_page_bytes",
+                  "file_offset": "0x2d24",
+                  "before": "1a050000",
+                  "after": "b4090000"
+                },
+                {
+                  "field": "object_1_bytes",
+                  "file_offset": "0x2dbc",
+                  "before": "1a051a00",
+                  "after": "b4091a00"
+                }
+              ],
+              "added_pages": 0
+            }
+          },
+          "checks": {
+            "exit": true,
+            "no_illegal_access": true,
+            "expected_binary": true,
+            "frame_and_mode": true,
+            "before_state": true,
+            "after_state": true,
+            "expected_draw": true
+          },
+          "passed": true
+        },
+        "c": {
+          "road_sha256": "823bbfef202a84f6f565cb68267dedb2a50c9c2d8dc9f025daba46d424b6adf0",
+          "dosbox_exit": 0,
+          "dos_child_exit": 0,
+          "illegal_access": false,
+          "console": "",
+          "before_state": [
+            64,
+            1,
+            3,
+            0,
+            4
+          ],
+          "after_state": [
+            64,
+            1,
+            4294967295,
+            0,
+            4
+          ],
+          "difference": {
+            "pixels_changed": 205,
+            "bounds_xyxy": [
+              148,
+              87,
+              171,
+              110
+            ]
+          },
+          "before_sha256": "0a288a7e81796346f581a88e1c0a379353b39c74669964eb246ebf3362c59219",
+          "after_sha256": "e345c57702da0806ba37a1397bc4e1248e9e136fa322e1673fe0431c98803c21",
+          "palette_sha256": "3b12ada63f886c1f026a2df0da50b5a0cc937fd981bbade61b241d2f64193ff7",
+          "capture_sha256": "9f415d5aa24e4174d252c4cae73996f2beb0b84c232d29d921e882f877414d76",
+          "instrumentation": {
+            "site": "0x6471c",
+            "renderer": "0x1a0200",
+            "edits": [
+              {
+                "object_offset": "0x6471c",
+                "file_offset": "0x7331c",
+                "before": "e8dfba1300",
+                "after": "e8fbbd1300",
+                "output_file_offset": "0x7331c"
+              }
+            ],
+            "append": {
+              "object_offset": "0x1a051a",
+              "file_offset": "0x1af11a",
+              "length": 1178,
+              "sha256": "77d0a2970018a144ef7c5963f0c966f13b9e4aa1cba3908d3ba058880607b7b9",
+              "header_edits": [
+                {
+                  "field": "last_page_bytes",
+                  "file_offset": "0x2d24",
+                  "before": "1a050000",
+                  "after": "b4090000"
+                },
+                {
+                  "field": "object_1_bytes",
+                  "file_offset": "0x2dbc",
+                  "before": "1a051a00",
+                  "after": "b4091a00"
+                }
+              ],
+              "added_pages": 0
+            }
+          },
+          "checks": {
+            "exit": true,
+            "no_illegal_access": true,
+            "expected_binary": true,
+            "frame_and_mode": true,
+            "before_state": true,
+            "after_state": true,
+            "expected_draw": true
+          },
+          "passed": true
+        }
+      },
+      "passed": true
+    },
+    "impact_x_out": {
+      "layer": "impact",
+      "fixture": {
+        "FRAME": 0,
+        "X": 161,
+        "Y": 0,
+        "STEP": 2
+      },
+      "equal": true,
+      "runs": {
+        "le": {
+          "road_sha256": "6a7a682f661f33af23d77119247b4e5ad107f31319b69aa4f17157eb71f26777",
+          "dosbox_exit": 0,
+          "dos_child_exit": 0,
+          "illegal_access": false,
+          "console": "",
+          "before_state": [
+            64,
+            1,
+            0,
+            0,
+            2
+          ],
+          "after_state": [
+            64,
+            1,
+            0,
+            0,
+            2
+          ],
+          "difference": {
+            "pixels_changed": 0,
+            "bounds_xyxy": null
+          },
+          "before_sha256": "0a288a7e81796346f581a88e1c0a379353b39c74669964eb246ebf3362c59219",
+          "after_sha256": "0a288a7e81796346f581a88e1c0a379353b39c74669964eb246ebf3362c59219",
+          "palette_sha256": "3b12ada63f886c1f026a2df0da50b5a0cc937fd981bbade61b241d2f64193ff7",
+          "capture_sha256": "67210150411ff832f048fee780480fe82f537dbc873201c9a7297bddb7988927",
+          "instrumentation": {
+            "site": "0x6471c",
+            "renderer": "0x64748",
+            "edits": [
+              {
+                "object_offset": "0x6471c",
+                "file_offset": "0x7331c",
+                "before": "e827000000",
+                "after": "e8fbbd1300",
+                "output_file_offset": "0x7331c"
+              }
+            ],
+            "append": {
+              "object_offset": "0x1a051a",
+              "file_offset": "0x1af11a",
+              "length": 1178,
+              "sha256": "6c7d5b085a0332f3853825a9ff2eadad8bd4ceff1e1d7e05b32b2a9bd7b753c7",
+              "header_edits": [
+                {
+                  "field": "last_page_bytes",
+                  "file_offset": "0x2d24",
+                  "before": "1a050000",
+                  "after": "b4090000"
+                },
+                {
+                  "field": "object_1_bytes",
+                  "file_offset": "0x2dbc",
+                  "before": "1a051a00",
+                  "after": "b4091a00"
+                }
+              ],
+              "added_pages": 0
+            }
+          },
+          "checks": {
+            "exit": true,
+            "no_illegal_access": true,
+            "expected_binary": true,
+            "frame_and_mode": true,
+            "before_state": true,
+            "after_state": true,
+            "expected_draw": true
+          },
+          "passed": true
+        },
+        "c": {
+          "road_sha256": "a06d202e3a63a013a112f850ef15e64920d3bf58f101ebda913707a4d89ded98",
+          "dosbox_exit": 0,
+          "dos_child_exit": 0,
+          "illegal_access": false,
+          "console": "",
+          "before_state": [
+            64,
+            1,
+            0,
+            0,
+            2
+          ],
+          "after_state": [
+            64,
+            1,
+            0,
+            0,
+            2
+          ],
+          "difference": {
+            "pixels_changed": 0,
+            "bounds_xyxy": null
+          },
+          "before_sha256": "0a288a7e81796346f581a88e1c0a379353b39c74669964eb246ebf3362c59219",
+          "after_sha256": "0a288a7e81796346f581a88e1c0a379353b39c74669964eb246ebf3362c59219",
+          "palette_sha256": "3b12ada63f886c1f026a2df0da50b5a0cc937fd981bbade61b241d2f64193ff7",
+          "capture_sha256": "67210150411ff832f048fee780480fe82f537dbc873201c9a7297bddb7988927",
+          "instrumentation": {
+            "site": "0x6471c",
+            "renderer": "0x1a0200",
+            "edits": [
+              {
+                "object_offset": "0x6471c",
+                "file_offset": "0x7331c",
+                "before": "e8dfba1300",
+                "after": "e8fbbd1300",
+                "output_file_offset": "0x7331c"
+              }
+            ],
+            "append": {
+              "object_offset": "0x1a051a",
+              "file_offset": "0x1af11a",
+              "length": 1178,
+              "sha256": "04c1e215d5a550bafc6df6565385e0d84e5052b5b1bfad0ae46d6c92923953ec",
+              "header_edits": [
+                {
+                  "field": "last_page_bytes",
+                  "file_offset": "0x2d24",
+                  "before": "1a050000",
+                  "after": "b4090000"
+                },
+                {
+                  "field": "object_1_bytes",
+                  "file_offset": "0x2dbc",
+                  "before": "1a051a00",
+                  "after": "b4091a00"
+                }
+              ],
+              "added_pages": 0
+            }
+          },
+          "checks": {
+            "exit": true,
+            "no_illegal_access": true,
+            "expected_binary": true,
+            "frame_and_mode": true,
+            "before_state": true,
+            "after_state": true,
+            "expected_draw": true
+          },
+          "passed": true
+        }
+      },
+      "passed": true
+    },
+    "impact_y_out": {
+      "layer": "impact",
+      "fixture": {
+        "FRAME": 0,
+        "X": 0,
+        "Y": -86,
+        "STEP": 2
+      },
+      "equal": true,
+      "runs": {
+        "le": {
+          "road_sha256": "a9fd2fe8ab66bb12c4b801084d7c08e8649e6ae456ba9271a5352bdcf13b3fcf",
+          "dosbox_exit": 0,
+          "dos_child_exit": 0,
+          "illegal_access": false,
+          "console": "",
+          "before_state": [
+            64,
+            1,
+            0,
+            0,
+            2
+          ],
+          "after_state": [
+            64,
+            1,
+            0,
+            0,
+            2
+          ],
+          "difference": {
+            "pixels_changed": 0,
+            "bounds_xyxy": null
+          },
+          "before_sha256": "0a288a7e81796346f581a88e1c0a379353b39c74669964eb246ebf3362c59219",
+          "after_sha256": "0a288a7e81796346f581a88e1c0a379353b39c74669964eb246ebf3362c59219",
+          "palette_sha256": "3b12ada63f886c1f026a2df0da50b5a0cc937fd981bbade61b241d2f64193ff7",
+          "capture_sha256": "67210150411ff832f048fee780480fe82f537dbc873201c9a7297bddb7988927",
+          "instrumentation": {
+            "site": "0x6471c",
+            "renderer": "0x64748",
+            "edits": [
+              {
+                "object_offset": "0x6471c",
+                "file_offset": "0x7331c",
+                "before": "e827000000",
+                "after": "e8fbbd1300",
+                "output_file_offset": "0x7331c"
+              }
+            ],
+            "append": {
+              "object_offset": "0x1a051a",
+              "file_offset": "0x1af11a",
+              "length": 1178,
+              "sha256": "4e646d38be4e4dbc9c3c5161f973504911c4d310f63276b6d60a4011b794d5f9",
+              "header_edits": [
+                {
+                  "field": "last_page_bytes",
+                  "file_offset": "0x2d24",
+                  "before": "1a050000",
+                  "after": "b4090000"
+                },
+                {
+                  "field": "object_1_bytes",
+                  "file_offset": "0x2dbc",
+                  "before": "1a051a00",
+                  "after": "b4091a00"
+                }
+              ],
+              "added_pages": 0
+            }
+          },
+          "checks": {
+            "exit": true,
+            "no_illegal_access": true,
+            "expected_binary": true,
+            "frame_and_mode": true,
+            "before_state": true,
+            "after_state": true,
+            "expected_draw": true
+          },
+          "passed": true
+        },
+        "c": {
+          "road_sha256": "6b9b810849c6ab2f6e22e6f5bc96451eb04368eef205798779fc6dece239dceb",
+          "dosbox_exit": 0,
+          "dos_child_exit": 0,
+          "illegal_access": false,
+          "console": "",
+          "before_state": [
+            64,
+            1,
+            0,
+            0,
+            2
+          ],
+          "after_state": [
+            64,
+            1,
+            0,
+            0,
+            2
+          ],
+          "difference": {
+            "pixels_changed": 0,
+            "bounds_xyxy": null
+          },
+          "before_sha256": "0a288a7e81796346f581a88e1c0a379353b39c74669964eb246ebf3362c59219",
+          "after_sha256": "0a288a7e81796346f581a88e1c0a379353b39c74669964eb246ebf3362c59219",
+          "palette_sha256": "3b12ada63f886c1f026a2df0da50b5a0cc937fd981bbade61b241d2f64193ff7",
+          "capture_sha256": "67210150411ff832f048fee780480fe82f537dbc873201c9a7297bddb7988927",
+          "instrumentation": {
+            "site": "0x6471c",
+            "renderer": "0x1a0200",
+            "edits": [
+              {
+                "object_offset": "0x6471c",
+                "file_offset": "0x7331c",
+                "before": "e8dfba1300",
+                "after": "e8fbbd1300",
+                "output_file_offset": "0x7331c"
+              }
+            ],
+            "append": {
+              "object_offset": "0x1a051a",
+              "file_offset": "0x1af11a",
+              "length": 1178,
+              "sha256": "82b0a9258b114624ea4297ee0e9ded517d98fb1c7cc4cf1d65d03386fb6181d8",
+              "header_edits": [
+                {
+                  "field": "last_page_bytes",
+                  "file_offset": "0x2d24",
+                  "before": "1a050000",
+                  "after": "b4090000"
+                },
+                {
+                  "field": "object_1_bytes",
+                  "file_offset": "0x2dbc",
+                  "before": "1a051a00",
+                  "after": "b4091a00"
+                }
+              ],
+              "added_pages": 0
+            }
+          },
+          "checks": {
+            "exit": true,
+            "no_illegal_access": true,
+            "expected_binary": true,
+            "frame_and_mode": true,
+            "before_state": true,
+            "after_state": true,
+            "expected_draw": true
+          },
+          "passed": true
+        }
+      },
+      "passed": true
+    },
+    "driver_kind_disabled": {
+      "layer": "driver",
+      "fixture": {
+        "KIND": -1,
+        "FRAME": 0,
+        "SIDE": 0,
+        "X": 0,
+        "Y": 0
+      },
+      "equal": true,
+      "runs": {
+        "le": {
+          "road_sha256": "c43cb8f97efe70fcfa19f89bc4a54b10589e75132ee7052e0d32ee86861d0c88",
+          "dosbox_exit": 0,
+          "dos_child_exit": 0,
+          "illegal_access": false,
+          "console": "",
+          "before_state": [
+            64,
+            1,
+            4294967295,
+            0,
+            0
+          ],
+          "after_state": [
+            64,
+            1,
+            4294967295,
+            0,
+            0
+          ],
+          "difference": {
+            "pixels_changed": 0,
+            "bounds_xyxy": null
+          },
+          "before_sha256": "0a288a7e81796346f581a88e1c0a379353b39c74669964eb246ebf3362c59219",
+          "after_sha256": "0a288a7e81796346f581a88e1c0a379353b39c74669964eb246ebf3362c59219",
+          "palette_sha256": "3b12ada63f886c1f026a2df0da50b5a0cc937fd981bbade61b241d2f64193ff7",
+          "capture_sha256": "130a86620b73976d896623b97cfdd7f1f0a8549c431049b711505f89eb52fd8d",
+          "instrumentation": {
+            "site": "0x64721",
+            "renderer": "0x24207",
+            "edits": [
+              {
+                "object_offset": "0x64721",
+                "file_offset": "0x73321",
+                "before": "e8e1fafbff",
+                "after": "e8f6bd1300",
+                "output_file_offset": "0x73321"
+              }
+            ],
+            "append": {
+              "object_offset": "0x1a051a",
+              "file_offset": "0x1af11a",
+              "length": 1190,
+              "sha256": "1321150dc231c8504692e92a53d5649e8bb46f1c59875ba12c4648cd34094a1e",
+              "header_edits": [
+                {
+                  "field": "last_page_bytes",
+                  "file_offset": "0x2d24",
+                  "before": "1a050000",
+                  "after": "c0090000"
+                },
+                {
+                  "field": "object_1_bytes",
+                  "file_offset": "0x2dbc",
+                  "before": "1a051a00",
+                  "after": "c0091a00"
+                }
+              ],
+              "added_pages": 0
+            }
+          },
+          "checks": {
+            "exit": true,
+            "no_illegal_access": true,
+            "expected_binary": true,
+            "frame_and_mode": true,
+            "before_state": true,
+            "after_state": true,
+            "expected_draw": true
+          },
+          "passed": true
+        },
+        "c": {
+          "road_sha256": "cb39171649983aec1496dbd2122edcec05a9b7169bd6accd58f55aa1e7aa7fea",
+          "dosbox_exit": 0,
+          "dos_child_exit": 0,
+          "illegal_access": false,
+          "console": "",
+          "before_state": [
+            64,
+            1,
+            4294967295,
+            0,
+            0
+          ],
+          "after_state": [
+            64,
+            1,
+            4294967295,
+            0,
+            0
+          ],
+          "difference": {
+            "pixels_changed": 0,
+            "bounds_xyxy": null
+          },
+          "before_sha256": "0a288a7e81796346f581a88e1c0a379353b39c74669964eb246ebf3362c59219",
+          "after_sha256": "0a288a7e81796346f581a88e1c0a379353b39c74669964eb246ebf3362c59219",
+          "palette_sha256": "3b12ada63f886c1f026a2df0da50b5a0cc937fd981bbade61b241d2f64193ff7",
+          "capture_sha256": "130a86620b73976d896623b97cfdd7f1f0a8549c431049b711505f89eb52fd8d",
+          "instrumentation": {
+            "site": "0x64721",
+            "renderer": "0x1a0218",
+            "edits": [
+              {
+                "object_offset": "0x64721",
+                "file_offset": "0x73321",
+                "before": "e8f2ba1300",
+                "after": "e8f6bd1300",
+                "output_file_offset": "0x73321"
+              }
+            ],
+            "append": {
+              "object_offset": "0x1a051a",
+              "file_offset": "0x1af11a",
+              "length": 1190,
+              "sha256": "601039d2dfafc3eedf8060bd8109ca71027f024d5e9e9c9f8583a3de3a05a45d",
+              "header_edits": [
+                {
+                  "field": "last_page_bytes",
+                  "file_offset": "0x2d24",
+                  "before": "1a050000",
+                  "after": "c0090000"
+                },
+                {
+                  "field": "object_1_bytes",
+                  "file_offset": "0x2dbc",
+                  "before": "1a051a00",
+                  "after": "c0091a00"
+                }
+              ],
+              "added_pages": 0
+            }
+          },
+          "checks": {
+            "exit": true,
+            "no_illegal_access": true,
+            "expected_binary": true,
+            "frame_and_mode": true,
+            "before_state": true,
+            "after_state": true,
+            "expected_draw": true
+          },
+          "passed": true
+        }
+      },
+      "passed": true
+    },
+    "driver_frame_disabled": {
+      "layer": "driver",
+      "fixture": {
+        "KIND": 0,
+        "FRAME": -1,
+        "SIDE": 0,
+        "X": 0,
+        "Y": 0
+      },
+      "equal": true,
+      "runs": {
+        "le": {
+          "road_sha256": "f51ab165402b1bc0cc8c985377a28c28e6e2b9f5ce93af0aedb7fe58e4515afe",
+          "dosbox_exit": 0,
+          "dos_child_exit": 0,
+          "illegal_access": false,
+          "console": "",
+          "before_state": [
+            64,
+            1,
+            0,
+            65535,
+            0
+          ],
+          "after_state": [
+            64,
+            1,
+            0,
+            65535,
+            0
+          ],
+          "difference": {
+            "pixels_changed": 0,
+            "bounds_xyxy": null
+          },
+          "before_sha256": "0a288a7e81796346f581a88e1c0a379353b39c74669964eb246ebf3362c59219",
+          "after_sha256": "0a288a7e81796346f581a88e1c0a379353b39c74669964eb246ebf3362c59219",
+          "palette_sha256": "3b12ada63f886c1f026a2df0da50b5a0cc937fd981bbade61b241d2f64193ff7",
+          "capture_sha256": "ca167b9c3f4eaf65f6719a6f89288f1089c48be5853a6adea613a8703c21f8c8",
+          "instrumentation": {
+            "site": "0x64721",
+            "renderer": "0x24207",
+            "edits": [
+              {
+                "object_offset": "0x64721",
+                "file_offset": "0x73321",
+                "before": "e8e1fafbff",
+                "after": "e8f6bd1300",
+                "output_file_offset": "0x73321"
+              }
+            ],
+            "append": {
+              "object_offset": "0x1a051a",
+              "file_offset": "0x1af11a",
+              "length": 1190,
+              "sha256": "483644d0a2a882046429c549dda00a844a22fda07fdb98ce89ef55cc4a3da09e",
+              "header_edits": [
+                {
+                  "field": "last_page_bytes",
+                  "file_offset": "0x2d24",
+                  "before": "1a050000",
+                  "after": "c0090000"
+                },
+                {
+                  "field": "object_1_bytes",
+                  "file_offset": "0x2dbc",
+                  "before": "1a051a00",
+                  "after": "c0091a00"
+                }
+              ],
+              "added_pages": 0
+            }
+          },
+          "checks": {
+            "exit": true,
+            "no_illegal_access": true,
+            "expected_binary": true,
+            "frame_and_mode": true,
+            "before_state": true,
+            "after_state": true,
+            "expected_draw": true
+          },
+          "passed": true
+        },
+        "c": {
+          "road_sha256": "b8a427efa1f96a1144cf511162bc0f0c0cdb360cfbb44b1189fc212ff6299b9a",
+          "dosbox_exit": 0,
+          "dos_child_exit": 0,
+          "illegal_access": false,
+          "console": "",
+          "before_state": [
+            64,
+            1,
+            0,
+            65535,
+            0
+          ],
+          "after_state": [
+            64,
+            1,
+            0,
+            65535,
+            0
+          ],
+          "difference": {
+            "pixels_changed": 0,
+            "bounds_xyxy": null
+          },
+          "before_sha256": "0a288a7e81796346f581a88e1c0a379353b39c74669964eb246ebf3362c59219",
+          "after_sha256": "0a288a7e81796346f581a88e1c0a379353b39c74669964eb246ebf3362c59219",
+          "palette_sha256": "3b12ada63f886c1f026a2df0da50b5a0cc937fd981bbade61b241d2f64193ff7",
+          "capture_sha256": "ca167b9c3f4eaf65f6719a6f89288f1089c48be5853a6adea613a8703c21f8c8",
+          "instrumentation": {
+            "site": "0x64721",
+            "renderer": "0x1a0218",
+            "edits": [
+              {
+                "object_offset": "0x64721",
+                "file_offset": "0x73321",
+                "before": "e8f2ba1300",
+                "after": "e8f6bd1300",
+                "output_file_offset": "0x73321"
+              }
+            ],
+            "append": {
+              "object_offset": "0x1a051a",
+              "file_offset": "0x1af11a",
+              "length": 1190,
+              "sha256": "3da9413605a0245e1829f06abb4f03e1476d23ea9ab9d3a5199ade300b4c95d2",
+              "header_edits": [
+                {
+                  "field": "last_page_bytes",
+                  "file_offset": "0x2d24",
+                  "before": "1a050000",
+                  "after": "c0090000"
+                },
+                {
+                  "field": "object_1_bytes",
+                  "file_offset": "0x2dbc",
+                  "before": "1a051a00",
+                  "after": "c0091a00"
+                }
+              ],
+              "added_pages": 0
+            }
+          },
+          "checks": {
+            "exit": true,
+            "no_illegal_access": true,
+            "expected_binary": true,
+            "frame_and_mode": true,
+            "before_state": true,
+            "after_state": true,
+            "expected_draw": true
+          },
+          "passed": true
+        }
+      },
+      "passed": true
+    },
+    "driver_x_out": {
+      "layer": "driver",
+      "fixture": {
+        "KIND": 0,
+        "FRAME": 0,
+        "SIDE": 0,
+        "X": -161,
+        "Y": 0
+      },
+      "equal": true,
+      "runs": {
+        "le": {
+          "road_sha256": "f29b45a700ffa8a4c5c6d50b13b8f63b5192fea74782bc0095873916e3dc6954",
+          "dosbox_exit": 0,
+          "dos_child_exit": 0,
+          "illegal_access": false,
+          "console": "",
+          "before_state": [
+            64,
+            1,
+            0,
+            0,
+            0
+          ],
+          "after_state": [
+            64,
+            1,
+            0,
+            0,
+            0
+          ],
+          "difference": {
+            "pixels_changed": 0,
+            "bounds_xyxy": null
+          },
+          "before_sha256": "0a288a7e81796346f581a88e1c0a379353b39c74669964eb246ebf3362c59219",
+          "after_sha256": "0a288a7e81796346f581a88e1c0a379353b39c74669964eb246ebf3362c59219",
+          "palette_sha256": "3b12ada63f886c1f026a2df0da50b5a0cc937fd981bbade61b241d2f64193ff7",
+          "capture_sha256": "2fda24fa5f28ffbb83a888106202c484b076b31c763feb2cd2affd6cb71735b2",
+          "instrumentation": {
+            "site": "0x64721",
+            "renderer": "0x24207",
+            "edits": [
+              {
+                "object_offset": "0x64721",
+                "file_offset": "0x73321",
+                "before": "e8e1fafbff",
+                "after": "e8f6bd1300",
+                "output_file_offset": "0x73321"
+              }
+            ],
+            "append": {
+              "object_offset": "0x1a051a",
+              "file_offset": "0x1af11a",
+              "length": 1190,
+              "sha256": "94555688c7879d280e1b8aeb2188b1df0d1e3ae3411f3f82558dcede539035a5",
+              "header_edits": [
+                {
+                  "field": "last_page_bytes",
+                  "file_offset": "0x2d24",
+                  "before": "1a050000",
+                  "after": "c0090000"
+                },
+                {
+                  "field": "object_1_bytes",
+                  "file_offset": "0x2dbc",
+                  "before": "1a051a00",
+                  "after": "c0091a00"
+                }
+              ],
+              "added_pages": 0
+            }
+          },
+          "checks": {
+            "exit": true,
+            "no_illegal_access": true,
+            "expected_binary": true,
+            "frame_and_mode": true,
+            "before_state": true,
+            "after_state": true,
+            "expected_draw": true
+          },
+          "passed": true
+        },
+        "c": {
+          "road_sha256": "b808f5f843b840b6540505beb77317d66041fbe0e15ec6a9891ea1b23b37222c",
+          "dosbox_exit": 0,
+          "dos_child_exit": 0,
+          "illegal_access": false,
+          "console": "",
+          "before_state": [
+            64,
+            1,
+            0,
+            0,
+            0
+          ],
+          "after_state": [
+            64,
+            1,
+            0,
+            0,
+            0
+          ],
+          "difference": {
+            "pixels_changed": 0,
+            "bounds_xyxy": null
+          },
+          "before_sha256": "0a288a7e81796346f581a88e1c0a379353b39c74669964eb246ebf3362c59219",
+          "after_sha256": "0a288a7e81796346f581a88e1c0a379353b39c74669964eb246ebf3362c59219",
+          "palette_sha256": "3b12ada63f886c1f026a2df0da50b5a0cc937fd981bbade61b241d2f64193ff7",
+          "capture_sha256": "2fda24fa5f28ffbb83a888106202c484b076b31c763feb2cd2affd6cb71735b2",
+          "instrumentation": {
+            "site": "0x64721",
+            "renderer": "0x1a0218",
+            "edits": [
+              {
+                "object_offset": "0x64721",
+                "file_offset": "0x73321",
+                "before": "e8f2ba1300",
+                "after": "e8f6bd1300",
+                "output_file_offset": "0x73321"
+              }
+            ],
+            "append": {
+              "object_offset": "0x1a051a",
+              "file_offset": "0x1af11a",
+              "length": 1190,
+              "sha256": "612d8db8d7916eeed53cf4b3736226c0a7435a777e9fe8db1da95f571338c0da",
+              "header_edits": [
+                {
+                  "field": "last_page_bytes",
+                  "file_offset": "0x2d24",
+                  "before": "1a050000",
+                  "after": "c0090000"
+                },
+                {
+                  "field": "object_1_bytes",
+                  "file_offset": "0x2dbc",
+                  "before": "1a051a00",
+                  "after": "c0091a00"
+                }
+              ],
+              "added_pages": 0
+            }
+          },
+          "checks": {
+            "exit": true,
+            "no_illegal_access": true,
+            "expected_binary": true,
+            "frame_and_mode": true,
+            "before_state": true,
+            "after_state": true,
+            "expected_draw": true
+          },
+          "passed": true
+        }
+      },
+      "passed": true
+    },
+    "driver_bottom": {
+      "layer": "driver",
+      "fixture": {
+        "KIND": 0,
+        "FRAME": 0,
+        "SIDE": 0,
+        "X": 0,
+        "Y": 120
+      },
+      "equal": true,
+      "runs": {
+        "le": {
+          "road_sha256": "66869b29ad78d61f36dc4bf290a933895ce068650ebb9a3fe76e897db77d42cf",
+          "dosbox_exit": 0,
+          "dos_child_exit": 0,
+          "illegal_access": false,
+          "console": "",
+          "before_state": [
+            64,
+            1,
+            0,
+            0,
+            0
+          ],
+          "after_state": [
+            64,
+            1,
+            0,
+            0,
+            0
+          ],
+          "difference": {
+            "pixels_changed": 0,
+            "bounds_xyxy": null
+          },
+          "before_sha256": "0a288a7e81796346f581a88e1c0a379353b39c74669964eb246ebf3362c59219",
+          "after_sha256": "0a288a7e81796346f581a88e1c0a379353b39c74669964eb246ebf3362c59219",
+          "palette_sha256": "3b12ada63f886c1f026a2df0da50b5a0cc937fd981bbade61b241d2f64193ff7",
+          "capture_sha256": "2fda24fa5f28ffbb83a888106202c484b076b31c763feb2cd2affd6cb71735b2",
+          "instrumentation": {
+            "site": "0x64721",
+            "renderer": "0x24207",
+            "edits": [
+              {
+                "object_offset": "0x64721",
+                "file_offset": "0x73321",
+                "before": "e8e1fafbff",
+                "after": "e8f6bd1300",
+                "output_file_offset": "0x73321"
+              }
+            ],
+            "append": {
+              "object_offset": "0x1a051a",
+              "file_offset": "0x1af11a",
+              "length": 1190,
+              "sha256": "acbe04c154cb0a11f0c7983c59df3bcc901c84126b1fcbfad6151c1783f04697",
+              "header_edits": [
+                {
+                  "field": "last_page_bytes",
+                  "file_offset": "0x2d24",
+                  "before": "1a050000",
+                  "after": "c0090000"
+                },
+                {
+                  "field": "object_1_bytes",
+                  "file_offset": "0x2dbc",
+                  "before": "1a051a00",
+                  "after": "c0091a00"
+                }
+              ],
+              "added_pages": 0
+            }
+          },
+          "checks": {
+            "exit": true,
+            "no_illegal_access": true,
+            "expected_binary": true,
+            "frame_and_mode": true,
+            "before_state": true,
+            "after_state": true,
+            "expected_draw": true
+          },
+          "passed": true
+        },
+        "c": {
+          "road_sha256": "4e5557b523f27617c406993a299cb03d8422517aa6976d077633cfd07c8f15a3",
+          "dosbox_exit": 0,
+          "dos_child_exit": 0,
+          "illegal_access": false,
+          "console": "",
+          "before_state": [
+            64,
+            1,
+            0,
+            0,
+            0
+          ],
+          "after_state": [
+            64,
+            1,
+            0,
+            0,
+            0
+          ],
+          "difference": {
+            "pixels_changed": 0,
+            "bounds_xyxy": null
+          },
+          "before_sha256": "0a288a7e81796346f581a88e1c0a379353b39c74669964eb246ebf3362c59219",
+          "after_sha256": "0a288a7e81796346f581a88e1c0a379353b39c74669964eb246ebf3362c59219",
+          "palette_sha256": "3b12ada63f886c1f026a2df0da50b5a0cc937fd981bbade61b241d2f64193ff7",
+          "capture_sha256": "2fda24fa5f28ffbb83a888106202c484b076b31c763feb2cd2affd6cb71735b2",
+          "instrumentation": {
+            "site": "0x64721",
+            "renderer": "0x1a0218",
+            "edits": [
+              {
+                "object_offset": "0x64721",
+                "file_offset": "0x73321",
+                "before": "e8f2ba1300",
+                "after": "e8f6bd1300",
+                "output_file_offset": "0x73321"
+              }
+            ],
+            "append": {
+              "object_offset": "0x1a051a",
+              "file_offset": "0x1af11a",
+              "length": 1190,
+              "sha256": "c7b3acf10b8e1e90ae86a6e642b9c28d4de8a47da2886d2fd337fc44b86154df",
+              "header_edits": [
+                {
+                  "field": "last_page_bytes",
+                  "file_offset": "0x2d24",
+                  "before": "1a050000",
+                  "after": "c0090000"
+                },
+                {
+                  "field": "object_1_bytes",
+                  "file_offset": "0x2dbc",
+                  "before": "1a051a00",
+                  "after": "c0091a00"
+                }
+              ],
+              "added_pages": 0
+            }
+          },
+          "checks": {
+            "exit": true,
+            "no_illegal_access": true,
+            "expected_binary": true,
+            "frame_and_mode": true,
+            "before_state": true,
+            "after_state": true,
+            "expected_draw": true
+          },
+          "passed": true
+        }
+      },
+      "passed": true
+    },
+    "driver_primary": {
+      "layer": "driver",
+      "fixture": {
+        "KIND": 0,
+        "FRAME": 0,
+        "SIDE": 0,
+        "X": 0,
+        "Y": 0
+      },
+      "equal": true,
+      "runs": {
+        "le": {
+          "road_sha256": "8f0a173a625e1c6ac7d5e9b55debaa47ed909a7ffd6ef05547030893e42bfeac",
+          "dosbox_exit": 0,
+          "dos_child_exit": 0,
+          "illegal_access": false,
+          "console": "",
+          "before_state": [
+            64,
+            1,
+            0,
+            0,
+            0
+          ],
+          "after_state": [
+            64,
+            1,
+            0,
+            0,
+            0
+          ],
+          "difference": {
+            "pixels_changed": 1390,
+            "bounds_xyxy": [
+              85,
+              81,
+              256,
+              131
+            ]
+          },
+          "before_sha256": "0a288a7e81796346f581a88e1c0a379353b39c74669964eb246ebf3362c59219",
+          "after_sha256": "e6ea5ecf3a01b75e82c17df4d10b2737304422abda1b66804ca70c946e7d1390",
+          "palette_sha256": "3b12ada63f886c1f026a2df0da50b5a0cc937fd981bbade61b241d2f64193ff7",
+          "capture_sha256": "40896c5a0c3311fc47a62e4d62155e6b2f91c8f708edfa6ae358ab4d53becbb2",
+          "instrumentation": {
+            "site": "0x64721",
+            "renderer": "0x24207",
+            "edits": [
+              {
+                "object_offset": "0x64721",
+                "file_offset": "0x73321",
+                "before": "e8e1fafbff",
+                "after": "e8f6bd1300",
+                "output_file_offset": "0x73321"
+              }
+            ],
+            "append": {
+              "object_offset": "0x1a051a",
+              "file_offset": "0x1af11a",
+              "length": 1190,
+              "sha256": "ca45f45d1ea7a9c7f7fbd289998e16a255d8327dca28c5648dd61ea885f1c750",
+              "header_edits": [
+                {
+                  "field": "last_page_bytes",
+                  "file_offset": "0x2d24",
+                  "before": "1a050000",
+                  "after": "c0090000"
+                },
+                {
+                  "field": "object_1_bytes",
+                  "file_offset": "0x2dbc",
+                  "before": "1a051a00",
+                  "after": "c0091a00"
+                }
+              ],
+              "added_pages": 0
+            }
+          },
+          "checks": {
+            "exit": true,
+            "no_illegal_access": true,
+            "expected_binary": true,
+            "frame_and_mode": true,
+            "before_state": true,
+            "after_state": true,
+            "expected_draw": true
+          },
+          "passed": true
+        },
+        "c": {
+          "road_sha256": "c1c53d35ce12cbef2ee1be3e793714e69ad9ef6196eaa16f430f4ef275a67bf0",
+          "dosbox_exit": 0,
+          "dos_child_exit": 0,
+          "illegal_access": false,
+          "console": "",
+          "before_state": [
+            64,
+            1,
+            0,
+            0,
+            0
+          ],
+          "after_state": [
+            64,
+            1,
+            0,
+            0,
+            0
+          ],
+          "difference": {
+            "pixels_changed": 1390,
+            "bounds_xyxy": [
+              85,
+              81,
+              256,
+              131
+            ]
+          },
+          "before_sha256": "0a288a7e81796346f581a88e1c0a379353b39c74669964eb246ebf3362c59219",
+          "after_sha256": "e6ea5ecf3a01b75e82c17df4d10b2737304422abda1b66804ca70c946e7d1390",
+          "palette_sha256": "3b12ada63f886c1f026a2df0da50b5a0cc937fd981bbade61b241d2f64193ff7",
+          "capture_sha256": "40896c5a0c3311fc47a62e4d62155e6b2f91c8f708edfa6ae358ab4d53becbb2",
+          "instrumentation": {
+            "site": "0x64721",
+            "renderer": "0x1a0218",
+            "edits": [
+              {
+                "object_offset": "0x64721",
+                "file_offset": "0x73321",
+                "before": "e8f2ba1300",
+                "after": "e8f6bd1300",
+                "output_file_offset": "0x73321"
+              }
+            ],
+            "append": {
+              "object_offset": "0x1a051a",
+              "file_offset": "0x1af11a",
+              "length": 1190,
+              "sha256": "771f3cadfc66357c48344c5e1ec3316eb0b74608cf32f1cadae1ceaa8e3c8f73",
+              "header_edits": [
+                {
+                  "field": "last_page_bytes",
+                  "file_offset": "0x2d24",
+                  "before": "1a050000",
+                  "after": "c0090000"
+                },
+                {
+                  "field": "object_1_bytes",
+                  "file_offset": "0x2dbc",
+                  "before": "1a051a00",
+                  "after": "c0091a00"
+                }
+              ],
+              "added_pages": 0
+            }
+          },
+          "checks": {
+            "exit": true,
+            "no_illegal_access": true,
+            "expected_binary": true,
+            "frame_and_mode": true,
+            "before_state": true,
+            "after_state": true,
+            "expected_draw": true
+          },
+          "passed": true
+        }
+      },
+      "passed": true
+    },
+    "driver_alternate": {
+      "layer": "driver",
+      "fixture": {
+        "KIND": 0,
+        "FRAME": 10,
+        "SIDE": 1,
+        "X": 0,
+        "Y": 0
+      },
+      "equal": true,
+      "runs": {
+        "le": {
+          "road_sha256": "5184741c75cd8c509f41192670ae231d0ae8047a2c8c0c6ba63c59d15eea8206",
+          "dosbox_exit": 0,
+          "dos_child_exit": 0,
+          "illegal_access": false,
+          "console": "",
+          "before_state": [
+            64,
+            1,
+            0,
+            10,
+            1
+          ],
+          "after_state": [
+            64,
+            1,
+            0,
+            10,
+            1
+          ],
+          "difference": {
+            "pixels_changed": 790,
+            "bounds_xyxy": [
+              88,
+              90,
+              260,
+              134
+            ]
+          },
+          "before_sha256": "0a288a7e81796346f581a88e1c0a379353b39c74669964eb246ebf3362c59219",
+          "after_sha256": "c6238bb74e8be87a0458fa7663ec8542a8f0a3024767a43125b27aec181b1a28",
+          "palette_sha256": "3b12ada63f886c1f026a2df0da50b5a0cc937fd981bbade61b241d2f64193ff7",
+          "capture_sha256": "a6dba1ba3fc21aeaf8492a7e35a87f2d4d1084a993dd4af7b6815974b0019483",
+          "instrumentation": {
+            "site": "0x64721",
+            "renderer": "0x24207",
+            "edits": [
+              {
+                "object_offset": "0x64721",
+                "file_offset": "0x73321",
+                "before": "e8e1fafbff",
+                "after": "e8f6bd1300",
+                "output_file_offset": "0x73321"
+              }
+            ],
+            "append": {
+              "object_offset": "0x1a051a",
+              "file_offset": "0x1af11a",
+              "length": 1190,
+              "sha256": "6ba8da391a2bd79da82ae407796f3f3cef78ba39faf07e261551dcc033cba551",
+              "header_edits": [
+                {
+                  "field": "last_page_bytes",
+                  "file_offset": "0x2d24",
+                  "before": "1a050000",
+                  "after": "c0090000"
+                },
+                {
+                  "field": "object_1_bytes",
+                  "file_offset": "0x2dbc",
+                  "before": "1a051a00",
+                  "after": "c0091a00"
+                }
+              ],
+              "added_pages": 0
+            }
+          },
+          "checks": {
+            "exit": true,
+            "no_illegal_access": true,
+            "expected_binary": true,
+            "frame_and_mode": true,
+            "before_state": true,
+            "after_state": true,
+            "expected_draw": true
+          },
+          "passed": true
+        },
+        "c": {
+          "road_sha256": "0404d131ca163c709498cdf5779534ae877130f60501bf801d1fe21a07cf9e5f",
+          "dosbox_exit": 0,
+          "dos_child_exit": 0,
+          "illegal_access": false,
+          "console": "",
+          "before_state": [
+            64,
+            1,
+            0,
+            10,
+            1
+          ],
+          "after_state": [
+            64,
+            1,
+            0,
+            10,
+            1
+          ],
+          "difference": {
+            "pixels_changed": 790,
+            "bounds_xyxy": [
+              88,
+              90,
+              260,
+              134
+            ]
+          },
+          "before_sha256": "0a288a7e81796346f581a88e1c0a379353b39c74669964eb246ebf3362c59219",
+          "after_sha256": "c6238bb74e8be87a0458fa7663ec8542a8f0a3024767a43125b27aec181b1a28",
+          "palette_sha256": "3b12ada63f886c1f026a2df0da50b5a0cc937fd981bbade61b241d2f64193ff7",
+          "capture_sha256": "a6dba1ba3fc21aeaf8492a7e35a87f2d4d1084a993dd4af7b6815974b0019483",
+          "instrumentation": {
+            "site": "0x64721",
+            "renderer": "0x1a0218",
+            "edits": [
+              {
+                "object_offset": "0x64721",
+                "file_offset": "0x73321",
+                "before": "e8f2ba1300",
+                "after": "e8f6bd1300",
+                "output_file_offset": "0x73321"
+              }
+            ],
+            "append": {
+              "object_offset": "0x1a051a",
+              "file_offset": "0x1af11a",
+              "length": 1190,
+              "sha256": "88fdaf441b7379519bc8a428ba7bf52f184293e2229366b5c8b154014d811ff8",
+              "header_edits": [
+                {
+                  "field": "last_page_bytes",
+                  "file_offset": "0x2d24",
+                  "before": "1a050000",
+                  "after": "c0090000"
+                },
+                {
+                  "field": "object_1_bytes",
+                  "file_offset": "0x2dbc",
+                  "before": "1a051a00",
+                  "after": "c0091a00"
+                }
+              ],
+              "added_pages": 0
+            }
+          },
+          "checks": {
+            "exit": true,
+            "no_illegal_access": true,
+            "expected_binary": true,
+            "frame_and_mode": true,
+            "before_state": true,
+            "after_state": true,
+            "expected_draw": true
+          },
+          "passed": true
+        }
+      },
+      "passed": true
+    },
+    "driver_dust2": {
+      "layer": "driver",
+      "fixture": {
+        "KIND": 1,
+        "FRAME": 4,
+        "SIDE": 0,
+        "X": 0,
+        "Y": 0
+      },
+      "equal": true,
+      "runs": {
+        "le": {
+          "road_sha256": "e02cff057b3b234a45a0755ed58fb6e8ddc937e558fb99225d6ee49a88882cab",
+          "dosbox_exit": 0,
+          "dos_child_exit": 0,
+          "illegal_access": false,
+          "console": "",
+          "before_state": [
+            64,
+            1,
+            1,
+            4,
+            0
+          ],
+          "after_state": [
+            64,
+            1,
+            1,
+            4,
+            0
+          ],
+          "difference": {
+            "pixels_changed": 1322,
+            "bounds_xyxy": [
+              88,
+              95,
+              231,
+              124
+            ]
+          },
+          "before_sha256": "0a288a7e81796346f581a88e1c0a379353b39c74669964eb246ebf3362c59219",
+          "after_sha256": "436c0b8c9892e746c04307e4710174d6c2004954bfb9e2efb8dc28649538a007",
+          "palette_sha256": "3b12ada63f886c1f026a2df0da50b5a0cc937fd981bbade61b241d2f64193ff7",
+          "capture_sha256": "49b297fa244075a760af4da1d93e7a727e2912923b663d76054502bb440ad4c3",
+          "instrumentation": {
+            "site": "0x64721",
+            "renderer": "0x24207",
+            "edits": [
+              {
+                "object_offset": "0x64721",
+                "file_offset": "0x73321",
+                "before": "e8e1fafbff",
+                "after": "e8f6bd1300",
+                "output_file_offset": "0x73321"
+              }
+            ],
+            "append": {
+              "object_offset": "0x1a051a",
+              "file_offset": "0x1af11a",
+              "length": 1190,
+              "sha256": "b63e528d7704d40363fffbfbd2a75eb1de2203e7f0db698cefb3d7647af469cd",
+              "header_edits": [
+                {
+                  "field": "last_page_bytes",
+                  "file_offset": "0x2d24",
+                  "before": "1a050000",
+                  "after": "c0090000"
+                },
+                {
+                  "field": "object_1_bytes",
+                  "file_offset": "0x2dbc",
+                  "before": "1a051a00",
+                  "after": "c0091a00"
+                }
+              ],
+              "added_pages": 0
+            }
+          },
+          "checks": {
+            "exit": true,
+            "no_illegal_access": true,
+            "expected_binary": true,
+            "frame_and_mode": true,
+            "before_state": true,
+            "after_state": true,
+            "expected_draw": true
+          },
+          "passed": true
+        },
+        "c": {
+          "road_sha256": "8655ed9702a1cbba3962da12cacebfc2e4d0590df6898119edc43c7479ee6f96",
+          "dosbox_exit": 0,
+          "dos_child_exit": 0,
+          "illegal_access": false,
+          "console": "",
+          "before_state": [
+            64,
+            1,
+            1,
+            4,
+            0
+          ],
+          "after_state": [
+            64,
+            1,
+            1,
+            4,
+            0
+          ],
+          "difference": {
+            "pixels_changed": 1322,
+            "bounds_xyxy": [
+              88,
+              95,
+              231,
+              124
+            ]
+          },
+          "before_sha256": "0a288a7e81796346f581a88e1c0a379353b39c74669964eb246ebf3362c59219",
+          "after_sha256": "436c0b8c9892e746c04307e4710174d6c2004954bfb9e2efb8dc28649538a007",
+          "palette_sha256": "3b12ada63f886c1f026a2df0da50b5a0cc937fd981bbade61b241d2f64193ff7",
+          "capture_sha256": "49b297fa244075a760af4da1d93e7a727e2912923b663d76054502bb440ad4c3",
+          "instrumentation": {
+            "site": "0x64721",
+            "renderer": "0x1a0218",
+            "edits": [
+              {
+                "object_offset": "0x64721",
+                "file_offset": "0x73321",
+                "before": "e8f2ba1300",
+                "after": "e8f6bd1300",
+                "output_file_offset": "0x73321"
+              }
+            ],
+            "append": {
+              "object_offset": "0x1a051a",
+              "file_offset": "0x1af11a",
+              "length": 1190,
+              "sha256": "77d4916f2af7035fc171416a5dbedad4b536217ff4e3f9c33e277c3d24f8ab0c",
+              "header_edits": [
+                {
+                  "field": "last_page_bytes",
+                  "file_offset": "0x2d24",
+                  "before": "1a050000",
+                  "after": "c0090000"
+                },
+                {
+                  "field": "object_1_bytes",
+                  "file_offset": "0x2dbc",
+                  "before": "1a051a00",
+                  "after": "c0091a00"
+                }
+              ],
+              "added_pages": 0
+            }
+          },
+          "checks": {
+            "exit": true,
+            "no_illegal_access": true,
+            "expected_binary": true,
+            "frame_and_mode": true,
+            "before_state": true,
+            "after_state": true,
+            "expected_draw": true
+          },
+          "passed": true
+        }
+      },
+      "passed": true
+    },
+    "driver_dust3": {
+      "layer": "driver",
+      "fixture": {
+        "KIND": 2,
+        "FRAME": 8,
+        "SIDE": 1,
+        "X": 0,
+        "Y": 0
+      },
+      "equal": true,
+      "runs": {
+        "le": {
+          "road_sha256": "5ec4a11ab05fbf460e590485664c0688960e7978ff59c1d51f1c0c19ce9c3feb",
+          "dosbox_exit": 0,
+          "dos_child_exit": 0,
+          "illegal_access": false,
+          "console": "",
+          "before_state": [
+            64,
+            1,
+            2,
+            8,
+            1
+          ],
+          "after_state": [
+            64,
+            1,
+            2,
+            8,
+            1
+          ],
+          "difference": {
+            "pixels_changed": 260,
+            "bounds_xyxy": [
+              85,
+              99,
+              219,
+              124
+            ]
+          },
+          "before_sha256": "0a288a7e81796346f581a88e1c0a379353b39c74669964eb246ebf3362c59219",
+          "after_sha256": "e9e57080c8ef61cb92d23ea06f0269e21cb34fcb7dd47f8451b6445d78c1125f",
+          "palette_sha256": "3b12ada63f886c1f026a2df0da50b5a0cc937fd981bbade61b241d2f64193ff7",
+          "capture_sha256": "2c293af989dee6db179f8258a979c77aef5d296935a3c53d3cc06c0c72449dcc",
+          "instrumentation": {
+            "site": "0x64721",
+            "renderer": "0x24207",
+            "edits": [
+              {
+                "object_offset": "0x64721",
+                "file_offset": "0x73321",
+                "before": "e8e1fafbff",
+                "after": "e8f6bd1300",
+                "output_file_offset": "0x73321"
+              }
+            ],
+            "append": {
+              "object_offset": "0x1a051a",
+              "file_offset": "0x1af11a",
+              "length": 1190,
+              "sha256": "47f37ab20df2416a401403c34fd78bc6c5a34a833f578628fb79bae8012780f8",
+              "header_edits": [
+                {
+                  "field": "last_page_bytes",
+                  "file_offset": "0x2d24",
+                  "before": "1a050000",
+                  "after": "c0090000"
+                },
+                {
+                  "field": "object_1_bytes",
+                  "file_offset": "0x2dbc",
+                  "before": "1a051a00",
+                  "after": "c0091a00"
+                }
+              ],
+              "added_pages": 0
+            }
+          },
+          "checks": {
+            "exit": true,
+            "no_illegal_access": true,
+            "expected_binary": true,
+            "frame_and_mode": true,
+            "before_state": true,
+            "after_state": true,
+            "expected_draw": true
+          },
+          "passed": true
+        },
+        "c": {
+          "road_sha256": "26f9cc3f9172490ee8276bad3429f543d8fabd805cde92bc099010d411234fe9",
+          "dosbox_exit": 0,
+          "dos_child_exit": 0,
+          "illegal_access": false,
+          "console": "",
+          "before_state": [
+            64,
+            1,
+            2,
+            8,
+            1
+          ],
+          "after_state": [
+            64,
+            1,
+            2,
+            8,
+            1
+          ],
+          "difference": {
+            "pixels_changed": 260,
+            "bounds_xyxy": [
+              85,
+              99,
+              219,
+              124
+            ]
+          },
+          "before_sha256": "0a288a7e81796346f581a88e1c0a379353b39c74669964eb246ebf3362c59219",
+          "after_sha256": "e9e57080c8ef61cb92d23ea06f0269e21cb34fcb7dd47f8451b6445d78c1125f",
+          "palette_sha256": "3b12ada63f886c1f026a2df0da50b5a0cc937fd981bbade61b241d2f64193ff7",
+          "capture_sha256": "2c293af989dee6db179f8258a979c77aef5d296935a3c53d3cc06c0c72449dcc",
+          "instrumentation": {
+            "site": "0x64721",
+            "renderer": "0x1a0218",
+            "edits": [
+              {
+                "object_offset": "0x64721",
+                "file_offset": "0x73321",
+                "before": "e8f2ba1300",
+                "after": "e8f6bd1300",
+                "output_file_offset": "0x73321"
+              }
+            ],
+            "append": {
+              "object_offset": "0x1a051a",
+              "file_offset": "0x1af11a",
+              "length": 1190,
+              "sha256": "3c0a896251f684b539aec7ac48eff90da890168dd19bf3c05afc3133544f4d4d",
+              "header_edits": [
+                {
+                  "field": "last_page_bytes",
+                  "file_offset": "0x2d24",
+                  "before": "1a050000",
+                  "after": "c0090000"
+                },
+                {
+                  "field": "object_1_bytes",
+                  "file_offset": "0x2dbc",
+                  "before": "1a051a00",
+                  "after": "c0091a00"
+                }
+              ],
+              "added_pages": 0
+            }
+          },
+          "checks": {
+            "exit": true,
+            "no_illegal_access": true,
+            "expected_binary": true,
+            "frame_and_mode": true,
+            "before_state": true,
+            "after_state": true,
+            "expected_draw": true
+          },
+          "passed": true
+        }
+      },
+      "passed": true
+    }
+  },
+  "passed": true
+}

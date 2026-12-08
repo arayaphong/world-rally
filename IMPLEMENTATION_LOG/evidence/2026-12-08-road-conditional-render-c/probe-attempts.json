@@ -1,0 +1,103 @@
+{
+  "experiment": "Shadow bounding box expected rows 80\u2013111 for the 32 input records.",
+  "observed": "Both LE and C draw 1707 pixels across rows 80\u2013103. The last eight span lengths of SHADOWS.DAT frame 0 are zero.",
+  "resolution": "Set the expected changed rows to 80\u2013103 and rerun both graphics modes.",
+  "runs": {
+    "0": {
+      "le": {
+        "difference": {
+          "pixels_changed": 1707,
+          "bounds_xyxy": [
+            90,
+            80,
+            222,
+            103
+          ]
+        },
+        "capture_sha256": "a629a760b8949db199a2a7bb32caa4cc3a662cba5c38082e864ec7b42b8413a4",
+        "checks": {
+          "exit": true,
+          "no_illegal_access": true,
+          "expected_binary": true,
+          "frame_and_mode": true,
+          "before_state": true,
+          "after_state": true,
+          "expected_draw": true,
+          "row_bounds": false,
+          "shadow_color": true
+        }
+      },
+      "c": {
+        "difference": {
+          "pixels_changed": 1707,
+          "bounds_xyxy": [
+            90,
+            80,
+            222,
+            103
+          ]
+        },
+        "capture_sha256": "a629a760b8949db199a2a7bb32caa4cc3a662cba5c38082e864ec7b42b8413a4",
+        "checks": {
+          "exit": true,
+          "no_illegal_access": true,
+          "expected_binary": true,
+          "frame_and_mode": true,
+          "before_state": true,
+          "after_state": true,
+          "expected_draw": true,
+          "row_bounds": false,
+          "shadow_color": true
+        }
+      }
+    },
+    "1": {
+      "le": {
+        "difference": {
+          "pixels_changed": 1707,
+          "bounds_xyxy": [
+            90,
+            80,
+            222,
+            103
+          ]
+        },
+        "capture_sha256": "fae7690104e6708b2e53b1c4120b40fe9863fef44cabaebb1953fd8d40ef05b0",
+        "checks": {
+          "exit": true,
+          "no_illegal_access": true,
+          "expected_binary": true,
+          "frame_and_mode": true,
+          "before_state": true,
+          "after_state": true,
+          "expected_draw": true,
+          "row_bounds": false,
+          "shadow_color": true
+        }
+      },
+      "c": {
+        "difference": {
+          "pixels_changed": 1707,
+          "bounds_xyxy": [
+            90,
+            80,
+            222,
+            103
+          ]
+        },
+        "capture_sha256": "fae7690104e6708b2e53b1c4120b40fe9863fef44cabaebb1953fd8d40ef05b0",
+        "checks": {
+          "exit": true,
+          "no_illegal_access": true,
+          "expected_binary": true,
+          "frame_and_mode": true,
+          "before_state": true,
+          "after_state": true,
+          "expected_draw": true,
+          "row_bounds": false,
+          "shadow_color": true
+        }
+      }
+    }
+  }
+}

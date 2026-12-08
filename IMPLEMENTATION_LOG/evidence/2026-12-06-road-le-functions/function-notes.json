@@ -76,9 +76,9 @@
       "evidence": "../2026-12-08-road-opponent-update-c/opponent-update-sites.asm"
     },
     "0x24207": {
-      "label": "Draw the optional driver sprite at its composed car position",
+      "label": "Position and draw the optional player-car dust effect",
       "entry_bytes": "813dfd41020060ffffff",
-      "evidence": "../2026-12-08-road-render-inventory/render-sites.asm"
+      "evidence": "../2026-12-08-road-conditional-render-c/conditional-render-sites.asm"
     },
     "0x245ca": {
       "label": "Read the RALLY starting grid and car state from VGA",
@@ -118,7 +118,7 @@
     "0x45a90": {
       "label": "Draw the conditional color-index 0x3f car silhouette",
       "entry_bytes": "66833dbd5b0400ff",
-      "evidence": "../2026-12-08-road-render-inventory/render-sites.asm"
+      "evidence": "../2026-12-08-road-conditional-render-c/conditional-render-sites.asm"
     },
     "0x46e20": {
       "label": "Select the HERO sprite or effect table entry and project it",
@@ -281,7 +281,7 @@
     "0x64748": {
       "label": "Draw an active IMPACT1.COD frame over the composed scene",
       "entry_bytes": "833d14480600ff",
-      "evidence": "../2026-12-08-road-render-inventory/render-sites.asm"
+      "evidence": "../2026-12-08-road-conditional-render-c/conditional-render-sites.asm"
     },
     "0x64c16": {
       "label": "Select clipping edges and dispatch height-filtered sprites by ID in each pass",

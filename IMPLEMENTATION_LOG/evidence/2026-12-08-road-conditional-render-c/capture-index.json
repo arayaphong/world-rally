@@ -1,0 +1,37 @@
+{
+  "graphics_mode": 1,
+  "frame": 64,
+  "stage_call_captures": {
+    "shadow_draw": {
+      "member": "shadow_draw.out",
+      "sha256": "fae7690104e6708b2e53b1c4120b40fe9863fef44cabaebb1953fd8d40ef05b0"
+    },
+    "impact_frame3": {
+      "member": "impact_frame3.out",
+      "sha256": "9f415d5aa24e4174d252c4cae73996f2beb0b84c232d29d921e882f877414d76"
+    },
+    "driver_dust3": {
+      "member": "driver_dust3.out",
+      "sha256": "2c293af989dee6db179f8258a979c77aef5d296935a3c53d3cc06c0c72449dcc"
+    },
+    "shadow_wait": {
+      "member": "shadow_wait.out",
+      "sha256": "ac3da0875977d8a02015b1d4c55d52b5b7557f122d2bf464428bdbfe4a7966b0"
+    },
+    "impact_disabled": {
+      "member": "impact_disabled.out",
+      "sha256": "34b779141a21040d3011513a8172aac7a7acde297c8f00b1444d320919e3b57e"
+    },
+    "driver_frame_disabled": {
+      "member": "driver_frame_disabled.out",
+      "sha256": "ca167b9c3f4eaf65f6719a6f89288f1089c48be5853a6adea613a8703c21f8c8"
+    }
+  },
+  "loaded_assets": {
+    "SHADOWS.DAT": "e71ba076c10671536708797ea170dc5693b29a0ee34aa51ce031b46a6acf6372",
+    "IMPACT1.COD": "8723c3c35e94c18a91883041bb204fb7f11aa4dc0372fabe534f29b9c5538a95",
+    "DUST.COD": "6740bad188efe8f980d67e9bd52f20cc5698b98ba26ff0e1f159ab5d819b1e93",
+    "DUST2.COD": "11b5747bc93dfae1f4baba3d61e3e52c9ec9ec8acae665ee0054f927dd6a99a7",
+    "DUST3.COD": "9daf04b2ff027d3187486616db32022a887339eb1e6d2edd2d48c5bdd5b5ee06"
+  }
+}

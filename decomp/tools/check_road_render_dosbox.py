@@ -11,7 +11,7 @@ import subprocess
 from PIL import Image
 
 from build_rally import build
-from build_road_sprite_render import build as build_road
+from build_road_conditional_render import build as build_road
 from build_road_surface import append_payload
 from check_boink_dosbox_handoff import digest
 from check_road_finish_dosbox import assemble
@@ -70,8 +70,8 @@ def build_probe(road, output, frame, *, trace_sprites=False, sprite_fixture=Fals
     if trace_sprites:
         hooks.update((site, (None, label, routine)) for site, (label, routine) in SPRITE_PREPARATION.items())
     for site, (before, label, routine) in hooks.items():
-        if before is None or routine in ("scene_sky", "scene_road", "scene_sprites",
-                                         "scene_rank", "scene_lap", "scene_speed"):
+        if before is None or routine in ("scene_sky", "scene_road", "scene_sprites", "scene_silhouette",
+                                         "scene_impact", "scene_driver", "scene_rank", "scene_lap", "scene_speed"):
             # Follow the renderer calls in the selected ROAD build.
             before = layout.image[site:site + 5].hex()
         call = bytes.fromhex(before)

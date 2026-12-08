@@ -1,0 +1,60 @@
+{
+  "reference_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+  "base_sha256": "20749f0fa5d003abc5f7b61a690cf7526e50fd13544ce2962b5efc6951e58245",
+  "road_sha256": "c7e7695f97533b85cf5082ec89df9f5af3e2bf4cee06532621b7c67816ab8b6d",
+  "integrated": true,
+  "observer": false,
+  "payload": {
+    "object_offset": "0x1a01e5",
+    "file_offset": "0x1aede5",
+    "length": 821,
+    "sha256": "2614843bc9ed22a56d39a61fee031aa4a9192a1fb5a1084d3e3c810d256e825e",
+    "header_edits": [
+      {
+        "field": "last_page_bytes",
+        "file_offset": "0x2d24",
+        "before": "e5010000",
+        "after": "1a050000"
+      },
+      {
+        "field": "object_1_bytes",
+        "file_offset": "0x2dbc",
+        "before": "e5011a00",
+        "after": "1a051a00"
+      }
+    ],
+    "added_pages": 0
+  },
+  "symbols": {
+    "road_conditional_blit": "0x1a0230",
+    "road_draw_driver": "0x1a0427",
+    "road_draw_impact": "0x1a036f",
+    "road_draw_shadow": "0x1a0246",
+    "road_driver_draw_abi": "0x1a0218",
+    "road_impact_draw_abi": "0x1a0200",
+    "road_shadow_abi": "0x1a01e8"
+  },
+  "edits": [
+    {
+      "object_offset": "0x6470b",
+      "file_offset": "0x7330b",
+      "before": "e88013feff",
+      "after": "e8d8ba1300",
+      "output_file_offset": "0x7330b"
+    },
+    {
+      "object_offset": "0x6471c",
+      "file_offset": "0x7331c",
+      "before": "e827000000",
+      "after": "e8dfba1300",
+      "output_file_offset": "0x7331c"
+    },
+    {
+      "object_offset": "0x64721",
+      "file_offset": "0x73321",
+      "before": "e8e1fafbff",
+      "after": "e8f2ba1300",
+      "output_file_offset": "0x73321"
+    }
+  ]
+}
