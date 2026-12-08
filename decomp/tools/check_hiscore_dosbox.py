@@ -1,0 +1,252 @@
+#!/usr/bin/env python3
+"""Compare HISCORE score data, VGA frames and the RALLY menu route in DOSBox."""
+
+import argparse
+from concurrent.futures import ThreadPoolExecutor
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
+from shutil import copyfile
+import struct
+import subprocess
+import sys
+from time import monotonic, sleep
+
+from PIL import Image
+
+from build_hiscore import HISCORE, REFERENCE_SHA256
+from build_road_surface import append_payload
+from check_boink_dosbox_handoff import RALLY, RALLY_SHA256, SOUND_CONFIG, digest, watch_assets
+from check_road_finish_dosbox import assemble
+from check_road_le_c_call import branch
+from check_road_le_checkpoints import patch_road
+from le_image import load_le
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
+from verify_runner import HISCORE_FILES, start_fixture
+
+
+START = "WorldRal/START/START.EXE"
+SCORE = HISCORE_FILES[0]
+PAGE = 320 * 200
+DAC = 3 * 256
+ASSETS = (START, HISCORE, *HISCORE_FILES)
+PROBE_CALLS = {
+    0x45a6a: ("observe_pages", "original_compose"),
+    0x4e706: ("observe_vga", "original_vga"),
+    0x4e715: ("observe_update", "original_update"),
+}
+TIMES = (0, 1, 69, 70, 71, 4199, 4200, 4201, 420000, 0xffffffff)
+
+
+def varied_scores():
+    return b"".join(struct.pack("<B3sI", i % 8, f"{i:03}".encode(), TIMES[i % len(TIMES)])
+                    for i in range(64))
+
+
+def guest_probe(source, work, force_pages):
+    layout = load_le(source)
+    targets = {}
+    for site, (_, original) in PROBE_CALLS.items():
+        opcode, relative = struct.unpack_from("<Bi", layout.image, site)
+        if opcode != 0xe8:
+            raise ValueError(f"Expected CALL at {site:#x}")
+        targets[original] = site + 5 + relative
+    payload, symbols = assemble("hiscore_probe.S", "hiscore-probe", work, layout.file_backed_bytes,
+                                targets, defines=("FORCE_PAGES=1",) if force_pages else ())
+    edits = [(layout.data_file_offset + site, layout.image[site:site + 5].hex(),
+              branch(b"\xe8", site, layout.file_backed_bytes + symbols[hook]))
+             for site, (hook, _) in PROBE_CALLS.items()]
+    patched, _ = patch_road(source, layout, edits)
+    return append_payload(patched, payload)[0]
+
+
+def rally_probe(source, work, start_at_menu):
+    if sha256(source).hexdigest() != RALLY_SHA256:
+        raise ValueError("Expected the prepared RALLY.EXE")
+    binary = bytearray(source)
+    header = struct.unpack_from("<H", source, 8)[0] * 16
+    payload_at = len(binary) - header
+    payload, symbols = assemble("rally_hiscore_probe.S", "rally-probe", work, payload_at,
+                                {"rally_status": 0xaa2})
+    site = 0x1009
+    if binary[header + site:header + site + 3] != bytes.fromhex("e896fa"):
+        raise ValueError("Unexpected RALLY Get Child Exit Code call")
+    if payload_at + len(payload) + 0x100 > 0x282 * 16:
+        raise ValueError("RALLY observer exceeds retained DOS memory")
+    binary[header + site:header + site + 3] = b"\xe8" + struct.pack(
+        "<h", payload_at + symbols["observe_hiscore_status"] - site - 3)
+    if start_at_menu:
+        menu = header + 0xfe2
+        if binary[menu:menu + 5] != bytes.fromhex("c606f10402"):
+            raise ValueError("Unexpected RALLY initial stage")
+        binary[menu + 4] = 1
+    binary.extend(payload)
+    struct.pack_into("<HH", binary, 2, len(binary) % 512, (len(binary) + 511) // 512)
+    return bytes(binary)
+
+
+def png(raw, output):
+    image = Image.frombytes("P", (320, 200), raw[DAC:])
+    image.putpalette(bytes(channel << 2 | channel >> 4 for channel in raw[:DAC]))
+    image.save(output)
+
+
+def play(dosbox, work, watched, wait, start_at_menu, natural):
+    if start_at_menu:
+        keyboard = "-w 3 -p 0.5 down down enter " + ", " * (16 if natural else 8) + "esc"
+    else:
+        # Skip the opening animations before making a selection in START.
+        keyboard = "-w 10 -p 0.5 enter , enter " + ", " * 5 + "down down enter " + ", " * 8 + "esc"
+    lines = (r"cd \WorldRal", f"autotype {keyboard}", "rally.exe")
+    (work / "PLAY.BAT").write_bytes(("\r\n".join(lines) + "\r\n").encode("ascii"))
+    command = [dosbox, "--noprimaryconf", "--nolocalconf"]
+    for setting in SOUND_CONFIG:
+        command.extend(("--set", setting))
+    command.extend(("-c", "mount c .", "-c", "c:", "-c", "call play.bat", "-c", "exit"))
+    environment = dict(os.environ, SDL_VIDEODRIVER="offscreen", SDL_AUDIODRIVER="dummy")
+    opened = []
+    status = None
+    with watch_assets(work, watched) as pending, (work / "dosbox.log").open("w") as log:
+        process = subprocess.Popen(command, cwd=work, env=environment, stdout=log, stderr=subprocess.STDOUT)
+        start = monotonic()
+        try:
+            while process.poll() is None and monotonic() - start < wait:
+                for path, event in pending():
+                    if event != "open":
+                        continue
+                    if path == START and any(row["path"] == HISCORE for row in opened):
+                        status = (work / "CHILD.OUT").read_bytes()
+                        opened.append({"path": path, "seconds": round(monotonic() - start, 3)})
+                        break
+                    if not any(row["path"] == path for row in opened):
+                        opened.append({"path": path, "seconds": round(monotonic() - start, 3)})
+                if status is not None:
+                    break
+                sleep(.02)
+        finally:
+            if process.poll() is None:
+                process.terminate()
+                try:
+                    process.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    process.kill()
+                    process.wait()
+    (work / "opens.json").write_text(json.dumps(opened, indent=2) + "\n")
+    if status is None or len(status) < 6 or status[-3:] != b"\0\0\1":
+        raise ValueError(f"{work}: HISCORE did not return DOS 0 followed by START. Opens: {opened}")
+    if not {HISCORE, *HISCORE_FILES[1:]}.issubset(row["path"] for row in opened):
+        raise ValueError(f"{work}: missing score scene resource reads")
+    log = (work / "dosbox.log").read_text()
+    if "Illegal read" in log or "Illegal write" in log:
+        raise ValueError(f"{work}: DOSBox reported an illegal memory access")
+    return {"asset_opens": opened, "child_status_hex": status.hex(), "next_stage": 1}
+
+
+def run(game, dosbox, work, source, fixture, *, instrumented, natural, timeout):
+    work.mkdir(parents=True)
+    start_fixture(game, work)
+    for name in HISCORE_FILES[1:]:
+        target = work / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        copyfile(game / name, target)
+    target = work / HISCORE
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_bytes(guest_probe(source, work, not natural) if instrumented else source)
+    (work / RALLY).write_bytes(rally_probe((work / RALLY).read_bytes(), work, instrumented))
+    if fixture is not None:
+        (work / SCORE).write_bytes(fixture)
+    watched = ASSETS if fixture is not None else tuple(p for p in ASSETS if p != SCORE)
+    report = play(dosbox, work, watched, timeout, instrumented, natural)
+    scores = next(path for path in (work / SCORE).parent.iterdir()
+                  if path.name.upper() == "HISCORE.DAT").read_bytes()
+    if len(scores) != 512 or (fixture is not None and scores != fixture):
+        raise ValueError(f"{work}: score table missing or changed")
+    report.update({"hiscore_sha256": sha256(source).hexdigest(), "mounted_sha256": digest(target),
+                   "rally_sha256": digest(work / RALLY), "starts_at_menu": instrumented,
+                   "score_sha256": sha256(scores).hexdigest(), "score_bytes": len(scores)})
+    if instrumented:
+        readback = (work / "SCORE.IN").read_bytes()
+        pages = (work / "PAGES.OUT").read_bytes()
+        if readback != scores or len(pages) != 4 * PAGE:
+            raise ValueError(f"{work}: guest score data or composed sheet is incomplete")
+        report["escape_guest_frame"], = struct.unpack("<I", (work / "ESCAPE.OUT").read_bytes())
+        if natural:
+            report["second_page_guest_frame"], = struct.unpack("<I", (work / "SCROLL.OUT").read_bytes())
+            if not 350 < report["second_page_guest_frame"] < report["escape_guest_frame"]:
+                raise ValueError(f"{work}: expected the timer-driven second page before Escape")
+        report["pages_sha256"] = [sha256(pages[i:i + PAGE]).hexdigest() for i in range(0, len(pages), PAGE)]
+        if len(set(report["pages_sha256"])) != 4:
+            raise ValueError(f"{work}: expected four distinct score pages")
+    return report
+
+
+def compare(output, dosbox, reference, candidate, *, instrumented, natural):
+    result = {"reference": reference, "candidate": candidate}
+    if reference["score_sha256"] != candidate["score_sha256"]:
+        raise ValueError(f"{output}: score files differ between builds")
+    if instrumented:
+        frames = []
+        samples = {0: 0, 5: 0} if natural else dict(enumerate((0, 200, 400, 600, 4, 0)))
+        for frame, y in samples.items():
+            name = f"PAGE{frame}.VGA"
+            a, b = ((output / variant / name).read_bytes() for variant in ("reference", "candidate"))
+            if len(a) != len(b) or len(a) != DAC + PAGE:
+                raise ValueError(f"{output}: incomplete VGA or DAC data at row {y}")
+            png(b, output / f"page-{frame}.png")
+            frames.append({"top_row": y, "guest_frame": 350 if frame == 5 else 40 + frame,
+                           "index_sha256": sha256(b[DAC:]).hexdigest(),
+                           "dac_sha256": sha256(b[:DAC]).hexdigest(),
+                           "index_diff": sum(left != right for left, right in zip(a[DAC:], b[DAC:])),
+                           "dac_diff": sum(left != right for left, right in zip(a[:DAC], b[:DAC]))})
+        result["frames"] = frames
+        escape = (output / "candidate/PAGE6.VGA").read_bytes()
+        if len(escape) != DAC + PAGE:
+            raise ValueError(f"{output}: incomplete VGA capture at Escape")
+        png(escape, output / "escape.png")
+        result["candidate_escape_vga_sha256"] = sha256(escape).hexdigest()
+    else:
+        times = [run["asset_opens"][-1]["seconds"] - next(
+            asset["seconds"] for asset in run["asset_opens"] if asset["path"] == HISCORE)
+                 for run in (reference, candidate)]
+        if min(times) < 7 or abs(times[0] - times[1]) > 1.5:
+            raise ValueError(f"{output}: a score scene exited ahead of the scripted Escape: {times}")
+    result["dosbox"] = subprocess.check_output([dosbox, "--version"], text=True).splitlines()[0]
+    report = output / "report.json"
+    report.write_text(json.dumps(result, indent=2) + "\n")
+    if instrumented and (reference["pages_sha256"] != candidate["pages_sha256"] or
+                         any(frame["index_diff"] or frame["dac_diff"] for frame in frames)):
+        raise ValueError(f"{output}: composed pages, indexed VGA or DAC differ. See {report}")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    for name in ("game", "dosbox", "candidate", "output"):
+        parser.add_argument(name, type=Path)
+    parser.add_argument("--case", choices=("existing", "varied", "missing", "natural", "release"))
+    parser.add_argument("--timeout", type=float, default=45)
+    args = parser.parse_args()
+    game, dosbox, candidate, output = map(Path.resolve, (args.game, args.dosbox, args.candidate, args.output))
+    reference = (game / HISCORE).read_bytes()
+    if sha256(reference).hexdigest() != REFERENCE_SHA256:
+        parser.error("Expected the prepared reference HISCORE.EXE")
+    sources = {"reference": reference, "candidate": candidate.read_bytes()}
+    saved = (game / SCORE).read_bytes() if (game / SCORE).is_file() else None
+    fixtures = {"existing": saved if saved is not None else varied_scores(), "varied": varied_scores(),
+                "missing": None, "natural": saved, "release": saved}
+    for label in (args.case,) if args.case else fixtures:
+        work = output / label
+        instrumented = label != "release"
+        natural = label == "natural"
+        with ThreadPoolExecutor(2) as pool:
+            jobs = {name: pool.submit(run, game, dosbox, work / name, source, fixtures[label],
+                                      instrumented=instrumented, natural=natural, timeout=args.timeout)
+                    for name, source in sources.items()}
+            pair = {name: job.result() for name, job in jobs.items()}
+        compare(work, dosbox, **pair, instrumented=instrumented, natural=natural)
+        print(f"PASS {label}: {work / 'report.json'}", flush=True)
+
+
+if __name__ == "__main__":
+    main()

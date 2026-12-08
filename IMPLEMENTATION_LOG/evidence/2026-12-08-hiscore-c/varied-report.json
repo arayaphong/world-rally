@@ -1,0 +1,148 @@
+{
+  "reference": {
+    "asset_opens": [
+      {
+        "path": "WorldRal/START/START.EXE",
+        "seconds": 0.161
+      },
+      {
+        "path": "WorldRal/HISCORE/HISCORE.EXE",
+        "seconds": 4.782
+      },
+      {
+        "path": "wrf/HISCORE/FLG_TILE.RAW",
+        "seconds": 4.904
+      },
+      {
+        "path": "WorldRal/HISCORE/HISCORE.DAT",
+        "seconds": 4.904
+      },
+      {
+        "path": "wrf/HISCORE/PORT16.RAW",
+        "seconds": 4.904
+      },
+      {
+        "path": "wrf/MUSIC/TRACK16.WAV",
+        "seconds": 4.944
+      },
+      {
+        "path": "WorldRal/START/START.EXE",
+        "seconds": 13.35
+      }
+    ],
+    "child_status_hex": "00000c000001",
+    "next_stage": 1,
+    "hiscore_sha256": "514f8130eb7bf63ee49fe9c77ada787f1989d23b5e4b9a6fe0f93beaf535175d",
+    "mounted_sha256": "095db0895783199bfdef16559a204bd4d396d27bc30781a8377af43bda20bd6e",
+    "rally_sha256": "5392a417c46cb65540c070b55920a88ac1a6b89288cff72b52af72463d117645",
+    "starts_at_menu": true,
+    "score_sha256": "31b3508515226ba2d22a8cc3ce87c085bc84808e6615797461c42dd1c2fa1073",
+    "score_bytes": 512,
+    "escape_guest_frame": 524,
+    "pages_sha256": [
+      "ced01f66bd2089cb84048b649baa30f7dfafbf5978baff3efe8fc099c08ab44f",
+      "4dbe90a9ad6436d1746154e347fa48f62db7c8b9c946802a7434804c85023dac",
+      "3bd8221ac4f8d3a47b5182729f543a20fcb0a1e248892601f10cfb3a1c800c58",
+      "f2c4f30550ecec0ad64465b67199b61af33962bad23eac54c3de6d993268c125"
+    ]
+  },
+  "candidate": {
+    "asset_opens": [
+      {
+        "path": "WorldRal/START/START.EXE",
+        "seconds": 0.161
+      },
+      {
+        "path": "WorldRal/HISCORE/HISCORE.EXE",
+        "seconds": 4.791
+      },
+      {
+        "path": "wrf/HISCORE/FLG_TILE.RAW",
+        "seconds": 4.913
+      },
+      {
+        "path": "WorldRal/HISCORE/HISCORE.DAT",
+        "seconds": 4.913
+      },
+      {
+        "path": "wrf/HISCORE/PORT16.RAW",
+        "seconds": 4.913
+      },
+      {
+        "path": "wrf/MUSIC/TRACK16.WAV",
+        "seconds": 4.993
+      },
+      {
+        "path": "WorldRal/START/START.EXE",
+        "seconds": 13.351
+      }
+    ],
+    "child_status_hex": "00000c000001",
+    "next_stage": 1,
+    "hiscore_sha256": "b7957ea9669bd6bad94e2e5b679c3fa61c9d52e021567e2ab32f3dfd3d52e718",
+    "mounted_sha256": "a29e5ec62ad7ae0efe6b59fcbd704a15af3ad837c89cb0324a777fab35f325d3",
+    "rally_sha256": "5392a417c46cb65540c070b55920a88ac1a6b89288cff72b52af72463d117645",
+    "starts_at_menu": true,
+    "score_sha256": "31b3508515226ba2d22a8cc3ce87c085bc84808e6615797461c42dd1c2fa1073",
+    "score_bytes": 512,
+    "escape_guest_frame": 524,
+    "pages_sha256": [
+      "ced01f66bd2089cb84048b649baa30f7dfafbf5978baff3efe8fc099c08ab44f",
+      "4dbe90a9ad6436d1746154e347fa48f62db7c8b9c946802a7434804c85023dac",
+      "3bd8221ac4f8d3a47b5182729f543a20fcb0a1e248892601f10cfb3a1c800c58",
+      "f2c4f30550ecec0ad64465b67199b61af33962bad23eac54c3de6d993268c125"
+    ]
+  },
+  "frames": [
+    {
+      "top_row": 0,
+      "guest_frame": 40,
+      "index_sha256": "698c8092f72bc9e5e0f72470e9e8d1162381729f07a68312d3827fcde1881610",
+      "dac_sha256": "b266b821cb29892630710be2a9b05eb347cbf76f9db8b5077acb687180ec96fb",
+      "index_diff": 0,
+      "dac_diff": 0
+    },
+    {
+      "top_row": 200,
+      "guest_frame": 41,
+      "index_sha256": "8d58ce63d6a17725caf599a0d5108610771601e60a2e33a8c59e066f5a32d15c",
+      "dac_sha256": "b266b821cb29892630710be2a9b05eb347cbf76f9db8b5077acb687180ec96fb",
+      "index_diff": 0,
+      "dac_diff": 0
+    },
+    {
+      "top_row": 400,
+      "guest_frame": 42,
+      "index_sha256": "43e2653798a3fe3fde94b3a0246b542645df8de6bd672ad0110a9a9bf7e41ee5",
+      "dac_sha256": "b266b821cb29892630710be2a9b05eb347cbf76f9db8b5077acb687180ec96fb",
+      "index_diff": 0,
+      "dac_diff": 0
+    },
+    {
+      "top_row": 600,
+      "guest_frame": 43,
+      "index_sha256": "fdbb9822f6ea5e2c6ec7c0673629cd9ff18dd6367bb22dc53c7dc7983d647764",
+      "dac_sha256": "b266b821cb29892630710be2a9b05eb347cbf76f9db8b5077acb687180ec96fb",
+      "index_diff": 0,
+      "dac_diff": 0
+    },
+    {
+      "top_row": 4,
+      "guest_frame": 44,
+      "index_sha256": "aeb1d78e3a1d2ca086efe64e48b2f1b913cc5f38a9bfb76b2234c2dcdd2e1456",
+      "dac_sha256": "b266b821cb29892630710be2a9b05eb347cbf76f9db8b5077acb687180ec96fb",
+      "index_diff": 0,
+      "dac_diff": 0
+    },
+    {
+      "top_row": 0,
+      "guest_frame": 350,
+      "index_sha256": "16a24e5b1fc03937c87ca5f94217501a35be21bc594468806da26a01c1f4e3ec",
+      "dac_sha256": "b266b821cb29892630710be2a9b05eb347cbf76f9db8b5077acb687180ec96fb",
+      "index_diff": 0,
+      "dac_diff": 0
+    }
+  ],
+  "candidate_escape_vga_sha256": "3681104d7c4bd23aabe6f406bee143d27f154fd424a48986cdca67b4acc48285",
+  "dosbox": "dosbox-staging, version 0.83.1 (8888e)"
+}

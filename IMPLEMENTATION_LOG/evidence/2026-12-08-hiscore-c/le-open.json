@@ -1,0 +1,21 @@
+{
+  "error": {
+    "code": "target_unavailable",
+    "category": "unsupported_target",
+    "message": "Cannot open artifact: unsupported LE executable in MZ image.",
+    "retryable": false,
+    "remediation": {
+      "action": "Review the reported file-format reason and select a supported, well-formed target."
+    },
+    "details": {
+      "path": "/home/arme/Projects/world-rally/WorldRal/HISCORE/HISCORE.EXE",
+      "reason": "unsupported LE executable in MZ image",
+      "constraint": "file_format_rejected",
+      "selection_at_failure": {
+        "kind": "none"
+      },
+      "target_at_open_completion": null,
+      "provider_id_at_open_completion": null
+    }
+  }
+}

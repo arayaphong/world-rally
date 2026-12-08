@@ -1,0 +1,95 @@
+[
+  {
+    "attempt": "full launch timing",
+    "result": "START opened after scheduled menu input",
+    "reference_opens": [
+      {
+        "path": "WorldRal/START/START.EXE",
+        "seconds": 32.435
+      }
+    ],
+    "recovery": "Drive only the menu for focused comparisons. Use two early Enter keys to skip the opening in the full launch."
+  },
+  {
+    "attempt": "first C composition",
+    "result": "C used the draw cursor before reserving the sheet from the game heap",
+    "dosbox": [
+      "2026-12-08 22:18:47.129 | Illegal read from f4fbfbf4, CS:IP      860:f4fbfbf4",
+      "2026-12-08 22:18:47.129 | Illegal read from f4fbfbf5, CS:IP      860:f4fbfbf4",
+      "2026-12-08 22:18:47.129 | ABORT: Illegal descriptor type 0x0 for int 6"
+    ],
+    "recovery": "Read the arena pointer at object 1 + 0x44, publish +0x2455a, and reserve 256000 bytes in C."
+  },
+  {
+    "attempt": "initial row layout",
+    "result": "Fourth result row used the same vertical gap as the first three",
+    "changed_pixels": 19536,
+    "first_pixel": 27978,
+    "recovery": "Use the four-pixel extra gap encoded at LE offsets 0x44b43, 0x44b5f, 0x44b90, and 0x44bb4."
+  },
+  {
+    "attempt": "full launch before timer correction",
+    "result": "Candidate returned before Escape with the same DOS status as the reference",
+    "reference_opens": [
+      {
+        "path": "WorldRal/START/START.EXE",
+        "seconds": 11.988
+      },
+      {
+        "path": "WorldRal/HISCORE/HISCORE.EXE",
+        "seconds": 18.89
+      },
+      {
+        "path": "wrf/HISCORE/FLG_TILE.RAW",
+        "seconds": 19.013
+      },
+      {
+        "path": "WorldRal/HISCORE/HISCORE.DAT",
+        "seconds": 19.013
+      },
+      {
+        "path": "wrf/HISCORE/PORT16.RAW",
+        "seconds": 19.013
+      },
+      {
+        "path": "wrf/MUSIC/TRACK16.WAV",
+        "seconds": 19.033
+      },
+      {
+        "path": "WorldRal/START/START.EXE",
+        "seconds": 27.487
+      }
+    ],
+    "candidate_opens": [
+      {
+        "path": "WorldRal/START/START.EXE",
+        "seconds": 11.992
+      },
+      {
+        "path": "WorldRal/HISCORE/HISCORE.EXE",
+        "seconds": 18.89
+      },
+      {
+        "path": "wrf/HISCORE/FLG_TILE.RAW",
+        "seconds": 19.014
+      },
+      {
+        "path": "WorldRal/HISCORE/HISCORE.DAT",
+        "seconds": 19.014
+      },
+      {
+        "path": "wrf/HISCORE/PORT16.RAW",
+        "seconds": 19.014
+      },
+      {
+        "path": "wrf/MUSIC/TRACK16.WAV",
+        "seconds": 19.075
+      },
+      {
+        "path": "WorldRal/START/START.EXE",
+        "seconds": 21.814
+      }
+    ],
+    "recovery": "Use active-low bit 7 at object 1 + 0x14518. Require a timer-driven page transition and observe guest Escape in a separate unforced test."
+  }
+]

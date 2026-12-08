@@ -12,6 +12,7 @@ REA ไม่รับ MZ ที่มี LE ต่อท้าย จึงอ�
 
 ## ผลตรวจและข้อจำกัด
 
+- ตรวจ `HISCORE.EXE` ต่อจนย้ายทางอ่านคะแนน วาดตารางและฉากหลัง และควบคุมเลื่อนหน้ากับ Escape เป็น C พร้อมผล DOSBox จากเมนู START และแฮชผลบิลด์ [ดัชนีและผลตรวจ HISCORE](2026-12-08-hiscore-c.md)
 - เทียบกับ trace เปิดเกมถึง Scotland ได้ตรงทั้ง 7 โมดูลที่ผ่าน protected-mode entry โดยตรวจ entry offset, EIP หลังโหลด, เป้าหมาย JMP แรก และค่า fixup แรกเมื่อคำนวณจาก runtime base ตัวอย่าง ROAD แฮช `3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a` ข้อมูล object เริ่มที่ file offset `0xDE00` จุดเข้า object offset `0` กระโดดไป `0x2289D` และ fixup ที่ `+0x1F` ชี้ไป `+0x159` หรือ `0x101159` ใน trace [trace อ้างอิง](evidence/2026-12-05-modern-os-port-1-1/race/boot-to-scotland.trace) · [รายงาน ROAD](evidence/2026-12-05-modern-os-port-1-3-le/ROAD-procedures.csv)
 - ทดสอบ ROAD ฉบับในหน่วยความจำที่แก้ข้อมูล 9 แบบ ตัวอ่านปฏิเสธทั้งลายเซ็นผิด ขนาดเพจผิด ขอบเขตผิด และ fixup ที่ไม่รองรับ ไฟล์เกมจริงใช้เพื่ออ่านและตรวจแฮช [สคริปต์ทดสอบ](../decomp/tests/check_le_image.py) · [ผลทดสอบ](evidence/2026-12-05-modern-os-port-1-3-le/parser-checks.txt)
 - รันซ้ำจากชุดที่เตรียมใหม่และจากโฟลเดอร์งาน ได้พิกัดจุดเข้าและคำสั่ง indirect ตรงกันทั้ง 13 ไฟล์ แต่ Ghidra กำหนดช่วงคำสั่งของบางฟังก์ชันต่างกัน รอบ 4 CPU พบที่ GOV `0x31D13` และรอบ 1 CPU ที่ CREDITS `0x32567` กับ START `0x320AF` ใช้คำสั่งแบบ CPU เดียวและส่งไฟล์เข้า Ghidra ตามลำดับชื่อสำหรับรอบที่เก็บใน repo ช่วงคำสั่งที่ต่างกันยังต้องอาศัยการตรวจ control flow เพิ่ม [ผลเทียบการรันซ้ำ](evidence/2026-12-05-modern-os-port-1-3-le/repeatability.json)

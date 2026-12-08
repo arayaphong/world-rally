@@ -1,0 +1,69 @@
+#!/usr/bin/env python3
+"""Build the C High Scores page renderer and scene update into the prepared DOS LE."""
+
+import argparse
+from hashlib import sha256
+import json
+from pathlib import Path
+import subprocess
+
+from build_rally import CC_FLAGS, SOURCE
+from build_road_keyboard import link_payload
+from build_road_surface import append_payload
+from check_road_le_c_call import branch
+from check_road_le_checkpoints import patch_road
+from le_image import load_le
+
+
+HISCORE = "WorldRal/HISCORE/HISCORE.EXE"
+REFERENCE_SHA256 = "514f8130eb7bf63ee49fe9c77ada787f1989d23b5e4b9a6fe0f93beaf535175d"
+CALLS = {
+    0x45a4b: ("e873efffff", "hiscore_load_abi"),
+    0x45a6a: ("e86df1ffff", "hiscore_compose_abi"),
+    0x45a6f: ("e876feffff", "hiscore_index_abi"),
+    0x4e710: ("e81d75ffff", "hiscore_background_abi"),
+    0x4e715: ("e8f573ffff", "hiscore_update_abi"),
+}
+
+
+def build(reference, output):
+    source = reference.read_bytes()
+    if sha256(source).hexdigest() != REFERENCE_SHA256:
+        raise ValueError("Expected the prepared WAV HISCORE.EXE")
+    layout = load_le(source)
+    output.mkdir(parents=True)
+    code = output / "hiscore.o"
+    abi = output / "hiscore-abi.o"
+    subprocess.run(["gcc", "-m32", *CC_FLAGS[1:], "-c", SOURCE / "hiscore.c", "-o", code], check=True)
+    subprocess.run(["as", "--32", "-o", abi, SOURCE / "hiscore_abi.S"], check=True)
+    offset = layout.file_backed_bytes
+    routines = {"hiscore_le_text": 0x14649, "hiscore_le_number": 0x145c1,
+                "hiscore_le_directory": 0x2352d, "hiscore_le_writable": 0x8ea,
+                "hiscore_le_open": 0x502, "hiscore_le_size": 0x573}
+    payload, symbols = link_payload(output, [abi, code], offset, "hiscore_compose_abi", routines)
+    edits = [(layout.data_file_offset + site, before, branch(b"\xe8", site, symbols[name]))
+             for site, (before, name) in CALLS.items()]
+    patched, hooks = patch_road(source, layout, edits)
+    binary, append = append_payload(patched, payload)
+    shift = load_le(binary).data_file_offset - layout.data_file_offset
+    for hook in hooks:
+        hook["output_file_offset"] = hex(int(hook["file_offset"], 16) + shift)
+    result = output / "HISCORE.EXE"
+    result.write_bytes(binary)
+    report = {"reference_sha256": REFERENCE_SHA256, "hiscore_sha256": sha256(binary).hexdigest(),
+              "edits": hooks, "payload": append, "symbols": {name: hex(address)
+              for name, address in symbols.items() if name.startswith("hiscore_")}}
+    (output / "patch.json").write_text(json.dumps(report, indent=2) + "\n")
+    return result
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("reference", type=Path)
+    parser.add_argument("output", type=Path)
+    args = parser.parse_args()
+    print(build(args.reference, args.output))
+
+
+if __name__ == "__main__":
+    main()
