@@ -93,12 +93,12 @@
     "0x2fec4": {
       "label": "Set sky parallax parameters and draw the background into RAM",
       "entry_bytes": "bb000a0000",
-      "evidence": "../2026-12-08-road-render-inventory/render-sites.asm"
+      "evidence": "../2026-12-08-road-ground-render-c/ground-render-sites.asm"
     },
     "0x3007c": {
       "label": "Draw sky layers using the selected source rows and horizontal offsets",
       "entry_bytes": "8b35480603008b1d60060300",
-      "evidence": "../2026-12-08-road-render-inventory/render-sites.asm"
+      "evidence": "../2026-12-08-road-ground-render-c/ground-render-sites.asm"
     },
     "0x344dc": {
       "label": "Project and draw track object sprite IDs below 0x20",
@@ -183,12 +183,12 @@
     "0x531ff": {
       "label": "Build projected road scanline records from the track",
       "entry_bytes": "c7051843050038430500",
-      "evidence": "../2026-12-08-road-render-inventory/render-sites.asm"
+      "evidence": "../2026-12-08-road-ground-render-c/ground-render-sites.asm"
     },
     "0x53544": {
-      "label": "Draw projected road scanlines using loaded textures",
+      "label": "Draw projected road scanlines with textures or flat shading",
       "entry_bytes": "bb384f05008b3d65060000",
-      "evidence": "../2026-12-08-road-render-inventory/render-sites.asm"
+      "evidence": "../2026-12-08-road-ground-render-c/ground-render-sites.asm"
     },
     "0x59295": {
       "label": "Populate moving objects from track rows and compact stationary groups",

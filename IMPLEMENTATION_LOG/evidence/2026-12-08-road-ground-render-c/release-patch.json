@@ -1,0 +1,59 @@
+{
+  "reference_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+  "base_sha256": "1f7e0e943a75e2bb93ecac256b411244ef5dd43b47804cddcc9941e771d37e4c",
+  "road_sha256": "fd0f2b3fc6ffd57126b0ce8f9cd0671c0d9ca73a445ef33f4b959a0e021d52de",
+  "integrated": true,
+  "observer": false,
+  "payload": {
+    "object_offset": "0x19f129",
+    "file_offset": "0x1adb29",
+    "length": 2937,
+    "sha256": "cbe2d093479716bc4b1990ec23d322ad402a56edc4cfebf4dd21309f53648b19",
+    "header_edits": [
+      {
+        "field": "last_page_bytes",
+        "file_offset": "0x2d24",
+        "before": "29010000",
+        "after": "a20c0000"
+      },
+      {
+        "field": "object_1_bytes",
+        "file_offset": "0x2dbc",
+        "before": "29f11900",
+        "after": "a2fc1900"
+      }
+    ],
+    "added_pages": 0
+  },
+  "symbols": {
+    "road_draw_sky": "0x19f8f2",
+    "road_draw_sky_abi": "0x19f147",
+    "road_draw_surface": "0x19f5b1",
+    "road_draw_surface_abi": "0x19f162",
+    "road_prepare_rows": "0x19f247",
+    "road_prepare_rows_abi": "0x19f12c"
+  },
+  "edits": [
+    {
+      "object_offset": "0x646cd",
+      "file_offset": "0x730cd",
+      "before": "e82debfeff",
+      "after": "e85aaa1300",
+      "output_file_offset": "0x730cd"
+    },
+    {
+      "object_offset": "0x646f5",
+      "file_offset": "0x730f5",
+      "before": "e8cab7fcff",
+      "after": "e84daa1300",
+      "output_file_offset": "0x730f5"
+    },
+    {
+      "object_offset": "0x64706",
+      "file_offset": "0x73106",
+      "before": "e839eefeff",
+      "after": "e857aa1300",
+      "output_file_offset": "0x73106"
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "initial_build": "The new filenames collided with the previously migrated driving ground-state module. The render module was renamed and the unmodified driving files were restored before retesting.",
+  "initial_probe_assembly": "The composed test image crossed the original stack object base. The LE extender already aligned the separate stack object to the next 64 KiB boundary; the builder now checks the expected base and unchanged size.",
+  "early_probe": {
+    "frame0_bit_exact": true,
+    "frame1_ready_c_bytes": 67074,
+    "frame1_debug": {
+      "road_sha256": "2c5308ab4948f45d58d2e5a8102d0dc4ea69a771baf527204d56cd241e7484c0",
+      "dosbox_exit": -6,
+      "dos_child_exit": null,
+      "illegal_access": true,
+      "console": "",
+      "capture_error": "unpack_from requires a buffer of at least 67138 bytes for unpacking 64 bytes at offset 67074 (actual buffer size is 67074)",
+      "checks": {
+        "exit": false,
+        "expected_binary": true,
+        "no_illegal_access": false,
+        "capture": true,
+        "valid_capture": false
+      },
+      "passed": false
+    },
+    "memory_messages": [
+      "Illegal read from fffdb980, CS:IP      868:  193c01",
+      "Illegal read from fffdb981, CS:IP      868:  193c01",
+      "Illegal read from fffdb982, CS:IP      868:  193c01",
+      "Illegal read from fffdb983, CS:IP      868:  193c01"
+    ]
+  },
+  "one_c_hook_at_a_time": {
+    "rows": {
+      "road_sha256": "fa5e79a04913dddcf63c73ff25bb0d7600e08b85465e680609bd134a18019c1d",
+      "dosbox_exit": 0,
+      "dos_child_exit": 0,
+      "illegal_access": false,
+      "console": "",
+      "capture_bytes": 962156
+    },
+    "sky": {
+      "road_sha256": "36daade992b5ad13a03f793435e9397e56db1720e39bf925ca7cc2b6a1627cfd",
+      "dosbox_exit": 0,
+      "dos_child_exit": 32,
+      "illegal_access": true,
+      "console": "",
+      "capture_bytes": null
+    },
+    "road": {
+      "road_sha256": "a5bb1abcdc08792c4c3bdfc02a6e601bcd7ce7af110e1c98cd752d2b4e4a6450",
+      "dosbox_exit": 0,
+      "dos_child_exit": 0,
+      "illegal_access": false,
+      "console": "",
+      "capture_bytes": 962156
+    }
+  },
+  "fix": "Use signed backdrop spans during horizontal wrap and preserve the original low two bits of the clipped copy width. The complete render and focused comparisons passed afterward.",
+  "partially_drawn_vga_frames": {
+    "observation": "Both DOSBox menu-to-finish videos include individual frames with some HUD rows only partly visible. Cause was not established by the capture comparison.",
+    "reference": {
+      "frame_index": 3355,
+      "rgb_sha256": "e54a31c1bb2a6aac3446d2a650a75a979552139babc1d4e5a0fc3de8da07c6e8",
+      "image": "reference-partial-vga.png"
+    },
+    "candidate": {
+      "frame_index": 3500,
+      "rgb_sha256": "ff8a8f273a94f48c768161de75d42467ed3029b79101da7a97a6a52ad6435e5e",
+      "image": "candidate-partial-vga.png"
+    }
+  }
+}

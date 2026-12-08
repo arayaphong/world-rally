@@ -1,0 +1,1780 @@
+{
+  "dosbox": "dosbox-staging, version 0.83.1 (8888e)",
+  "road_sha256": {
+    "le": "1f7e0e943a75e2bb93ecac256b411244ef5dd43b47804cddcc9941e771d37e4c",
+    "c": "fd0f2b3fc6ffd57126b0ce8f9cd0671c0d9ca73a445ef33f4b959a0e021d52de"
+  },
+  "input": {
+    "ready": [
+      1,
+      [
+        -1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    ],
+    "curve": [
+      1,
+      [
+        24,
+        29,
+        1000,
+        60,
+        -1280,
+        -117,
+        -93
+      ]
+    ],
+    "curve_flat_color": [
+      0,
+      [
+        24,
+        29,
+        1000,
+        60,
+        -1280,
+        -117,
+        -93
+      ]
+    ],
+    "bridge_surfaces": [
+      1,
+      [
+        188,
+        7,
+        100,
+        -48,
+        512,
+        -419,
+        -318
+      ]
+    ],
+    "finish_wrap": [
+      1,
+      [
+        292,
+        49,
+        1310,
+        47,
+        0,
+        -37,
+        -5
+      ]
+    ]
+  },
+  "frame": 1,
+  "graphics": 0,
+  "course": "00",
+  "map_sha256": "5b666cf200dc4b2c89fc1e16f39d25059db59ea920de02aeb7a0bae9ec398857",
+  "patches": {
+    "le": {
+      "append": {
+        "object_offset": "0x19f129",
+        "file_offset": "0x1adb29",
+        "length": 1783,
+        "sha256": "9ae90846f7e362d4fc60c2357d833225cdf701caba6a8a93a1b64b9c6858b8d6",
+        "header_edits": [
+          {
+            "field": "last_page_bytes",
+            "file_offset": "0x2d24",
+            "before": "29010000",
+            "after": "20080000"
+          },
+          {
+            "field": "object_1_bytes",
+            "file_offset": "0x2dbc",
+            "before": "29f11900",
+            "after": "20f81900"
+          }
+        ],
+        "added_pages": 0
+      },
+      "edits": [
+        {
+          "object_offset": "0x646aa",
+          "file_offset": "0x730aa",
+          "before": "e801c3fcff",
+          "after": "e87daa1300",
+          "output_file_offset": "0x730aa"
+        },
+        {
+          "object_offset": "0x646cd",
+          "file_offset": "0x730cd",
+          "before": "e82debfeff",
+          "after": "e87daa1300",
+          "output_file_offset": "0x730cd"
+        },
+        {
+          "object_offset": "0x646f5",
+          "file_offset": "0x730f5",
+          "before": "e8cab7fcff",
+          "after": "e8a2aa1300",
+          "output_file_offset": "0x730f5"
+        },
+        {
+          "object_offset": "0x64706",
+          "file_offset": "0x73106",
+          "before": "e839eefeff",
+          "after": "e8e4aa1300",
+          "output_file_offset": "0x73106"
+        }
+      ],
+      "targets": {
+        "camera_entry": "0x309b0",
+        "rows_entry": "0x531ff",
+        "sky_entry": "0x2fec4",
+        "road_entry": "0x53544"
+      }
+    },
+    "c": {
+      "append": {
+        "object_offset": "0x19fca2",
+        "file_offset": "0x1ae8a2",
+        "length": 1782,
+        "sha256": "4c933b8adcb6f1fbf6877adac9003ee03b5f5fd9a4c0014ad306e552b3680fb4",
+        "header_edits": [
+          {
+            "field": "module_pages",
+            "file_offset": "0x2d0c",
+            "before": "a0010000",
+            "after": "a1010000"
+          },
+          {
+            "field": "last_page_bytes",
+            "file_offset": "0x2d24",
+            "before": "a20c0000",
+            "after": "98030000"
+          },
+          {
+            "field": "fixup_bytes",
+            "file_offset": "0x2d28",
+            "before": "e6a60000",
+            "after": "eaa60000"
+          },
+          {
+            "field": "loader_bytes",
+            "file_offset": "0x2d30",
+            "before": "9fad0000",
+            "after": "a7ad0000"
+          },
+          {
+            "field": "resource_table",
+            "file_offset": "0x2d48",
+            "before": "74070000",
+            "after": "78070000"
+          },
+          {
+            "field": "resident_names",
+            "file_offset": "0x2d50",
+            "before": "74070000",
+            "after": "78070000"
+          },
+          {
+            "field": "entry_table",
+            "file_offset": "0x2d54",
+            "before": "7c070000",
+            "after": "80070000"
+          },
+          {
+            "field": "fixup_pages",
+            "file_offset": "0x2d60",
+            "before": "7d070000",
+            "after": "81070000"
+          },
+          {
+            "field": "fixup_records",
+            "file_offset": "0x2d64",
+            "before": "010e0000",
+            "after": "090e0000"
+          },
+          {
+            "field": "import_modules",
+            "file_offset": "0x2d68",
+            "before": "62ae0000",
+            "after": "6aae0000"
+          },
+          {
+            "field": "import_procedures",
+            "file_offset": "0x2d70",
+            "before": "62ae0000",
+            "after": "6aae0000"
+          },
+          {
+            "field": "file_data",
+            "file_offset": "0x2d78",
+            "before": "00ea0000",
+            "after": "00ec0000"
+          },
+          {
+            "field": "object_1_bytes",
+            "file_offset": "0x2dbc",
+            "before": "a2fc1900",
+            "after": "98031a00"
+          },
+          {
+            "field": "object_1_pages",
+            "file_offset": "0x2dcc",
+            "before": "a0010000",
+            "after": "a1010000"
+          },
+          {
+            "field": "object_2_base",
+            "file_offset": "0x2dd8",
+            "before": "00001b00",
+            "after": "00001c00"
+          },
+          {
+            "field": "object_2_page_index",
+            "file_offset": "0x2de0",
+            "before": "a1010000",
+            "after": "a2010000"
+          }
+        ],
+        "added_pages": 1
+      },
+      "edits": [
+        {
+          "object_offset": "0x646aa",
+          "file_offset": "0x730aa",
+          "before": "e801c3fcff",
+          "after": "e8f5b51300",
+          "output_file_offset": "0x732aa"
+        },
+        {
+          "object_offset": "0x646cd",
+          "file_offset": "0x730cd",
+          "before": "e85aaa1300",
+          "after": "e8f5b51300",
+          "output_file_offset": "0x732cd"
+        },
+        {
+          "object_offset": "0x646f5",
+          "file_offset": "0x730f5",
+          "before": "e84daa1300",
+          "after": "e81ab61300",
+          "output_file_offset": "0x732f5"
+        },
+        {
+          "object_offset": "0x64706",
+          "file_offset": "0x73106",
+          "before": "e857aa1300",
+          "after": "e85cb61300",
+          "output_file_offset": "0x73306"
+        }
+      ],
+      "targets": {
+        "camera_entry": "0x309b0",
+        "rows_entry": "0x19f12c",
+        "sky_entry": "0x19f147",
+        "road_entry": "0x19f162"
+      }
+    }
+  },
+  "cases": {
+    "ready": {
+      "runs": {
+        "le": {
+          "road_sha256": "1539e2133458681f6d459af542bdeafe05a98053df8449ad97c8dd7ff711a7de",
+          "dosbox_exit": 0,
+          "dos_child_exit": 0,
+          "illegal_access": false,
+          "console": "",
+          "metadata": {
+            "rows": {
+              "stage": 1,
+              "frame": 1,
+              "graphics": 0,
+              "textured": 1,
+              "map_offset": 3920,
+              "subrow": 24,
+              "camera_y": 1501,
+              "camera_x": 96,
+              "slope": 0,
+              "overlay_x": 0,
+              "overlay_y": 40,
+              "background_x": 0,
+              "background_y": 47,
+              "edge_bytes": 160,
+              "texture_step": 156503,
+              "pixel_step": 1666646019
+            },
+            "sky_before": {
+              "stage": 2,
+              "frame": 1,
+              "graphics": 0,
+              "textured": 1,
+              "map_offset": 3920,
+              "subrow": 24,
+              "camera_y": 1501,
+              "camera_x": 96,
+              "slope": 0,
+              "overlay_x": 0,
+              "overlay_y": 40,
+              "background_x": 0,
+              "background_y": 47,
+              "edge_bytes": 160,
+              "texture_step": 156503,
+              "pixel_step": 1666646019
+            },
+            "sky_after": {
+              "stage": 3,
+              "frame": 1,
+              "graphics": 0,
+              "textured": 1,
+              "map_offset": 3920,
+              "subrow": 24,
+              "camera_y": 1501,
+              "camera_x": 96,
+              "slope": 0,
+              "overlay_x": 71,
+              "overlay_y": 40,
+              "background_x": 267,
+              "background_y": 46,
+              "edge_bytes": 160,
+              "texture_step": 156503,
+              "pixel_step": 1666646019
+            },
+            "road_before": {
+              "stage": 4,
+              "frame": 1,
+              "graphics": 0,
+              "textured": 1,
+              "map_offset": 3920,
+              "subrow": 24,
+              "camera_y": 1501,
+              "camera_x": 96,
+              "slope": 0,
+              "overlay_x": 71,
+              "overlay_y": 40,
+              "background_x": 267,
+              "background_y": 46,
+              "edge_bytes": 160,
+              "texture_step": 156503,
+              "pixel_step": 1666646019
+            },
+            "road_after": {
+              "stage": 5,
+              "frame": 1,
+              "graphics": 0,
+              "textured": 1,
+              "map_offset": 3920,
+              "subrow": 24,
+              "camera_y": 1501,
+              "camera_x": 96,
+              "slope": 0,
+              "overlay_x": 71,
+              "overlay_y": 40,
+              "background_x": 267,
+              "background_y": 46,
+              "edge_bytes": 160,
+              "texture_step": 151967,
+              "pixel_step": 1369374723
+            }
+          },
+          "visible_rows": 87,
+          "surfaces": {
+            "5": 117,
+            "4": 144
+          },
+          "sky_change": {
+            "pixels_changed": 36108,
+            "bounds_xyxy": [
+              0,
+              0,
+              319,
+              112
+            ]
+          },
+          "road_change": {
+            "pixels_changed": 27840,
+            "bounds_xyxy": [
+              0,
+              112,
+              319,
+              198
+            ]
+          },
+          "sha256": "2376adcd0d397fe2b24279caf8041eb9169fa0d889a49f4e2e547a475792a91a",
+          "rows_sha256": "3ed9eb1258d72d329b795772dbf6ae2db050f9cb422674dad45185fa0b61e0d3",
+          "edges_sha256": "a3b9b197f4aef1bfb9bf4c743e242b48963baea217af259dd6c32315c4cdc867",
+          "pixel_sha256": {
+            "sky_before": "685e322fa83db8429f55a2eae45caed8d00f4fdc51bedb6b5b0c18784c5ee8a8",
+            "sky_after": "3854d0a5b9e35b2d8750c95f7eeb8e4be68db59f79a6f6eb9f74d7cea20f9bd4",
+            "road_before": "685e322fa83db8429f55a2eae45caed8d00f4fdc51bedb6b5b0c18784c5ee8a8",
+            "road_after": "d9b7002fdb4e0d2893b5e1573625bb73b341d787324bc91b931b13e8557a286c"
+          },
+          "palette_sha256": "3b12ada63f886c1f026a2df0da50b5a0cc937fd981bbade61b241d2f64193ff7",
+          "checks": {
+            "exit": true,
+            "expected_binary": true,
+            "no_illegal_access": true,
+            "capture": true,
+            "stages": true,
+            "camera_position": true,
+            "projection_table": true,
+            "clipping_edges": true,
+            "controlled_background": true,
+            "both_stages_draw": true,
+            "palette_is_visible": true
+          },
+          "passed": true
+        },
+        "c": {
+          "road_sha256": "a8183b8494a88fdb797d773097427fcd8239cf60871feb6fcd7fc83f2c08cca2",
+          "dosbox_exit": 0,
+          "dos_child_exit": 0,
+          "illegal_access": false,
+          "console": "",
+          "metadata": {
+            "rows": {
+              "stage": 1,
+              "frame": 1,
+              "graphics": 0,
+              "textured": 1,
+              "map_offset": 3920,
+              "subrow": 24,
+              "camera_y": 1501,
+              "camera_x": 96,
+              "slope": 0,
+              "overlay_x": 0,
+              "overlay_y": 40,
+              "background_x": 0,
+              "background_y": 47,
+              "edge_bytes": 160,
+              "texture_step": 156503,
+              "pixel_step": 1666646019
+            },
+            "sky_before": {
+              "stage": 2,
+              "frame": 1,
+              "graphics": 0,
+              "textured": 1,
+              "map_offset": 3920,
+              "subrow": 24,
+              "camera_y": 1501,
+              "camera_x": 96,
+              "slope": 0,
+              "overlay_x": 0,
+              "overlay_y": 40,
+              "background_x": 0,
+              "background_y": 47,
+              "edge_bytes": 160,
+              "texture_step": 156503,
+              "pixel_step": 1666646019
+            },
+            "sky_after": {
+              "stage": 3,
+              "frame": 1,
+              "graphics": 0,
+              "textured": 1,
+              "map_offset": 3920,
+              "subrow": 24,
+              "camera_y": 1501,
+              "camera_x": 96,
+              "slope": 0,
+              "overlay_x": 71,
+              "overlay_y": 40,
+              "background_x": 267,
+              "background_y": 46,
+              "edge_bytes": 160,
+              "texture_step": 156503,
+              "pixel_step": 1666646019
+            },
+            "road_before": {
+              "stage": 4,
+              "frame": 1,
+              "graphics": 0,
+              "textured": 1,
+              "map_offset": 3920,
+              "subrow": 24,
+              "camera_y": 1501,
+              "camera_x": 96,
+              "slope": 0,
+              "overlay_x": 71,
+              "overlay_y": 40,
+              "background_x": 267,
+              "background_y": 46,
+              "edge_bytes": 160,
+              "texture_step": 156503,
+              "pixel_step": 1666646019
+            },
+            "road_after": {
+              "stage": 5,
+              "frame": 1,
+              "graphics": 0,
+              "textured": 1,
+              "map_offset": 3920,
+              "subrow": 24,
+              "camera_y": 1501,
+              "camera_x": 96,
+              "slope": 0,
+              "overlay_x": 71,
+              "overlay_y": 40,
+              "background_x": 267,
+              "background_y": 46,
+              "edge_bytes": 160,
+              "texture_step": 151967,
+              "pixel_step": 1369374723
+            }
+          },
+          "visible_rows": 87,
+          "surfaces": {
+            "5": 117,
+            "4": 144
+          },
+          "sky_change": {
+            "pixels_changed": 36108,
+            "bounds_xyxy": [
+              0,
+              0,
+              319,
+              112
+            ]
+          },
+          "road_change": {
+            "pixels_changed": 27840,
+            "bounds_xyxy": [
+              0,
+              112,
+              319,
+              198
+            ]
+          },
+          "sha256": "2376adcd0d397fe2b24279caf8041eb9169fa0d889a49f4e2e547a475792a91a",
+          "rows_sha256": "3ed9eb1258d72d329b795772dbf6ae2db050f9cb422674dad45185fa0b61e0d3",
+          "edges_sha256": "a3b9b197f4aef1bfb9bf4c743e242b48963baea217af259dd6c32315c4cdc867",
+          "pixel_sha256": {
+            "sky_before": "685e322fa83db8429f55a2eae45caed8d00f4fdc51bedb6b5b0c18784c5ee8a8",
+            "sky_after": "3854d0a5b9e35b2d8750c95f7eeb8e4be68db59f79a6f6eb9f74d7cea20f9bd4",
+            "road_before": "685e322fa83db8429f55a2eae45caed8d00f4fdc51bedb6b5b0c18784c5ee8a8",
+            "road_after": "d9b7002fdb4e0d2893b5e1573625bb73b341d787324bc91b931b13e8557a286c"
+          },
+          "palette_sha256": "3b12ada63f886c1f026a2df0da50b5a0cc937fd981bbade61b241d2f64193ff7",
+          "checks": {
+            "exit": true,
+            "expected_binary": true,
+            "no_illegal_access": true,
+            "capture": true,
+            "stages": true,
+            "camera_position": true,
+            "projection_table": true,
+            "clipping_edges": true,
+            "controlled_background": true,
+            "both_stages_draw": true,
+            "palette_is_visible": true
+          },
+          "passed": true
+        }
+      },
+      "equal": true,
+      "passed": true
+    },
+    "curve": {
+      "runs": {
+        "le": {
+          "road_sha256": "1539e2133458681f6d459af542bdeafe05a98053df8449ad97c8dd7ff711a7de",
+          "dosbox_exit": 0,
+          "dos_child_exit": 0,
+          "illegal_access": false,
+          "console": "",
+          "metadata": {
+            "rows": {
+              "stage": 1,
+              "frame": 1,
+              "graphics": 0,
+              "textured": 1,
+              "map_offset": 336,
+              "subrow": 29,
+              "camera_y": 1000,
+              "camera_x": 60,
+              "slope": -1280,
+              "overlay_x": -117,
+              "overlay_y": 40,
+              "background_x": -93,
+              "background_y": 47,
+              "edge_bytes": 160,
+              "texture_step": 156503,
+              "pixel_step": 1666646019
+            },
+            "sky_before": {
+              "stage": 2,
+              "frame": 1,
+              "graphics": 0,
+              "textured": 1,
+              "map_offset": 336,
+              "subrow": 29,
+              "camera_y": 1000,
+              "camera_x": 60,
+              "slope": -1280,
+              "overlay_x": -117,
+              "overlay_y": 40,
+              "background_x": -93,
+              "background_y": 47,
+              "edge_bytes": 160,
+              "texture_step": 156503,
+              "pixel_step": 1666646019
+            },
+            "sky_after": {
+              "stage": 3,
+              "frame": 1,
+              "graphics": 0,
+              "textured": 1,
+              "map_offset": 336,
+              "subrow": 29,
+              "camera_y": 1000,
+              "camera_x": 60,
+              "slope": -1280,
+              "overlay_x": -117,
+              "overlay_y": 25,
+              "background_x": -93,
+              "background_y": 29,
+              "edge_bytes": 160,
+              "texture_step": 156503,
+              "pixel_step": 1666646019
+            },
+            "road_before": {
+              "stage": 4,
+              "frame": 1,
+              "graphics": 0,
+              "textured": 1,
+              "map_offset": 336,
+              "subrow": 29,
+              "camera_y": 1000,
+              "camera_x": 60,
+              "slope": -1280,
+              "overlay_x": -117,
+              "overlay_y": 25,
+              "background_x": -93,
+              "background_y": 29,
+              "edge_bytes": 160,
+              "texture_step": 156503,
+              "pixel_step": 1666646019
+            },
+            "road_after": {
+              "stage": 5,
+              "frame": 1,
+              "graphics": 0,
+              "textured": 1,
+              "map_offset": 336,
+              "subrow": 29,
+              "camera_y": 1000,
+              "camera_x": 60,
+              "slope": -1280,
+              "overlay_x": -117,
+              "overlay_y": 25,
+              "background_x": -93,
+              "background_y": 29,
+              "edge_bytes": 160,
+              "texture_step": 66260,
+              "pixel_step": 47448067
+            }
+          },
+          "visible_rows": 82,
+          "surfaces": {
+            "0": 164,
+            "2": 82
+          },
+          "sky_change": {
+            "pixels_changed": 37366,
+            "bounds_xyxy": [
+              0,
+              0,
+              319,
+              116
+            ]
+          },
+          "road_change": {
+            "pixels_changed": 26240,
+            "bounds_xyxy": [
+              0,
+              117,
+              319,
+              198
+            ]
+          },
+          "sha256": "3a2104863c20d0398f96e68d93e206c3cdcac0ad8c23faf4a2748bbf35f97f4b",
+          "rows_sha256": "a061ba3473c6102ba23aa815ce62bf8d8e7385535625963572c7cfb154b45733",
+          "edges_sha256": "204ea6668b70f9db3611f7324265085d25d033dce38d819c9c229b270153c81c",
+          "pixel_sha256": {
+            "sky_before": "685e322fa83db8429f55a2eae45caed8d00f4fdc51bedb6b5b0c18784c5ee8a8",
+            "sky_after": "62b894cb92af011f599112fd0976caa8f05cee683c499d707fd9077e59600fde",
+            "road_before": "685e322fa83db8429f55a2eae45caed8d00f4fdc51bedb6b5b0c18784c5ee8a8",
+            "road_after": "f6d0c530f464023fa53bfd37e803857c18774f8c1efa65f1630131e3b50f4ea9"
+          },
+          "palette_sha256": "3b12ada63f886c1f026a2df0da50b5a0cc937fd981bbade61b241d2f64193ff7",
+          "checks": {
+            "exit": true,
+            "expected_binary": true,
+            "no_illegal_access": true,
+            "capture": true,
+            "stages": true,
+            "camera_position": true,
+            "projection_table": true,
+            "clipping_edges": true,
+            "controlled_background": true,
+            "both_stages_draw": true,
+            "palette_is_visible": true
+          },
+          "passed": true
+        },
+        "c": {
+          "road_sha256": "a8183b8494a88fdb797d773097427fcd8239cf60871feb6fcd7fc83f2c08cca2",
+          "dosbox_exit": 0,
+          "dos_child_exit": 0,
+          "illegal_access": false,
+          "console": "",
+          "metadata": {
+            "rows": {
+              "stage": 1,
+              "frame": 1,
+              "graphics": 0,
+              "textured": 1,
+              "map_offset": 336,
+              "subrow": 29,
+              "camera_y": 1000,
+              "camera_x": 60,
+              "slope": -1280,
+              "overlay_x": -117,
+              "overlay_y": 40,
+              "background_x": -93,
+              "background_y": 47,
+              "edge_bytes": 160,
+              "texture_step": 156503,
+              "pixel_step": 1666646019
+            },
+            "sky_before": {
+              "stage": 2,
+              "frame": 1,
+              "graphics": 0,
+              "textured": 1,
+              "map_offset": 336,
+              "subrow": 29,
+              "camera_y": 1000,
+              "camera_x": 60,
+              "slope": -1280,
+              "overlay_x": -117,
+              "overlay_y": 40,
+              "background_x": -93,
+              "background_y": 47,
+              "edge_bytes": 160,
+              "texture_step": 156503,
+              "pixel_step": 1666646019
+            },
+            "sky_after": {
+              "stage": 3,
+              "frame": 1,
+              "graphics": 0,
+              "textured": 1,
+              "map_offset": 336,
+              "subrow": 29,
+              "camera_y": 1000,
+              "camera_x": 60,
+              "slope": -1280,
+              "overlay_x": -117,
+              "overlay_y": 25,
+              "background_x": -93,
+              "background_y": 29,
+              "edge_bytes": 160,
+              "texture_step": 156503,
+              "pixel_step": 1666646019
+            },
+            "road_before": {
+              "stage": 4,
+              "frame": 1,
+              "graphics": 0,
+              "textured": 1,
+              "map_offset": 336,
+              "subrow": 29,
+              "camera_y": 1000,
+              "camera_x": 60,
+              "slope": -1280,
+              "overlay_x": -117,
+              "overlay_y": 25,
+              "background_x": -93,
+              "background_y": 29,
+              "edge_bytes": 160,
+              "texture_step": 156503,
+              "pixel_step": 1666646019
+            },
+            "road_after": {
+              "stage": 5,
+              "frame": 1,
+              "graphics": 0,
+              "textured": 1,
+              "map_offset": 336,
+              "subrow": 29,
+              "camera_y": 1000,
+              "camera_x": 60,
+              "slope": -1280,
+              "overlay_x": -117,
+              "overlay_y": 25,
+              "background_x": -93,
+              "background_y": 29,
+              "edge_bytes": 160,
+              "texture_step": 66260,
+              "pixel_step": 47448067
+            }
+          },
+          "visible_rows": 82,
+          "surfaces": {
+            "0": 164,
+            "2": 82
+          },
+          "sky_change": {
+            "pixels_changed": 37366,
+            "bounds_xyxy": [
+              0,
+              0,
+              319,
+              116
+            ]
+          },
+          "road_change": {
+            "pixels_changed": 26240,
+            "bounds_xyxy": [
+              0,
+              117,
+              319,
+              198
+            ]
+          },
+          "sha256": "3a2104863c20d0398f96e68d93e206c3cdcac0ad8c23faf4a2748bbf35f97f4b",
+          "rows_sha256": "a061ba3473c6102ba23aa815ce62bf8d8e7385535625963572c7cfb154b45733",
+          "edges_sha256": "204ea6668b70f9db3611f7324265085d25d033dce38d819c9c229b270153c81c",
+          "pixel_sha256": {
+            "sky_before": "685e322fa83db8429f55a2eae45caed8d00f4fdc51bedb6b5b0c18784c5ee8a8",
+            "sky_after": "62b894cb92af011f599112fd0976caa8f05cee683c499d707fd9077e59600fde",
+            "road_before": "685e322fa83db8429f55a2eae45caed8d00f4fdc51bedb6b5b0c18784c5ee8a8",
+            "road_after": "f6d0c530f464023fa53bfd37e803857c18774f8c1efa65f1630131e3b50f4ea9"
+          },
+          "palette_sha256": "3b12ada63f886c1f026a2df0da50b5a0cc937fd981bbade61b241d2f64193ff7",
+          "checks": {
+            "exit": true,
+            "expected_binary": true,
+            "no_illegal_access": true,
+            "capture": true,
+            "stages": true,
+            "camera_position": true,
+            "projection_table": true,
+            "clipping_edges": true,
+            "controlled_background": true,
+            "both_stages_draw": true,
+            "palette_is_visible": true
+          },
+          "passed": true
+        }
+      },
+      "equal": true,
+      "passed": true
+    },
+    "curve_flat_color": {
+      "runs": {
+        "le": {
+          "road_sha256": "1539e2133458681f6d459af542bdeafe05a98053df8449ad97c8dd7ff711a7de",
+          "dosbox_exit": 0,
+          "dos_child_exit": 0,
+          "illegal_access": false,
+          "console": "",
+          "metadata": {
+            "rows": {
+              "stage": 1,
+              "frame": 1,
+              "graphics": 0,
+              "textured": 0,
+              "map_offset": 336,
+              "subrow": 29,
+              "camera_y": 1000,
+              "camera_x": 60,
+              "slope": -1280,
+              "overlay_x": -117,
+              "overlay_y": 40,
+              "background_x": -93,
+              "background_y": 47,
+              "edge_bytes": 160,
+              "texture_step": 156503,
+              "pixel_step": 1666646019
+            },
+            "sky_before": {
+              "stage": 2,
+              "frame": 1,
+              "graphics": 0,
+              "textured": 0,
+              "map_offset": 336,
+              "subrow": 29,
+              "camera_y": 1000,
+              "camera_x": 60,
+              "slope": -1280,
+              "overlay_x": -117,
+              "overlay_y": 40,
+              "background_x": -93,
+              "background_y": 47,
+              "edge_bytes": 160,
+              "texture_step": 156503,
+              "pixel_step": 1666646019
+            },
+            "sky_after": {
+              "stage": 3,
+              "frame": 1,
+              "graphics": 0,
+              "textured": 0,
+              "map_offset": 336,
+              "subrow": 29,
+              "camera_y": 1000,
+              "camera_x": 60,
+              "slope": -1280,
+              "overlay_x": -117,
+              "overlay_y": 25,
+              "background_x": -93,
+              "background_y": 29,
+              "edge_bytes": 160,
+              "texture_step": 156503,
+              "pixel_step": 1666646019
+            },
+            "road_before": {
+              "stage": 4,
+              "frame": 1,
+              "graphics": 0,
+              "textured": 0,
+              "map_offset": 336,
+              "subrow": 29,
+              "camera_y": 1000,
+              "camera_x": 60,
+              "slope": -1280,
+              "overlay_x": -117,
+              "overlay_y": 25,
+              "background_x": -93,
+              "background_y": 29,
+              "edge_bytes": 160,
+              "texture_step": 156503,
+              "pixel_step": 1666646019
+            },
+            "road_after": {
+              "stage": 5,
+              "frame": 1,
+              "graphics": 0,
+              "textured": 0,
+              "map_offset": 336,
+              "subrow": 29,
+              "camera_y": 1000,
+              "camera_x": 60,
+              "slope": -1280,
+              "overlay_x": -117,
+              "overlay_y": 25,
+              "background_x": -93,
+              "background_y": 29,
+              "edge_bytes": 160,
+              "texture_step": 66260,
+              "pixel_step": 47448067
+            }
+          },
+          "visible_rows": 82,
+          "surfaces": {
+            "0": 164,
+            "2": 82
+          },
+          "sky_change": {
+            "pixels_changed": 37366,
+            "bounds_xyxy": [
+              0,
+              0,
+              319,
+              116
+            ]
+          },
+          "road_change": {
+            "pixels_changed": 26240,
+            "bounds_xyxy": [
+              0,
+              117,
+              319,
+              198
+            ]
+          },
+          "sha256": "744a293c64c41c93e47864e14b8b55fdbfb4ffe87f7bf06077395d4dfa1365ee",
+          "rows_sha256": "a061ba3473c6102ba23aa815ce62bf8d8e7385535625963572c7cfb154b45733",
+          "edges_sha256": "204ea6668b70f9db3611f7324265085d25d033dce38d819c9c229b270153c81c",
+          "pixel_sha256": {
+            "sky_before": "685e322fa83db8429f55a2eae45caed8d00f4fdc51bedb6b5b0c18784c5ee8a8",
+            "sky_after": "62b894cb92af011f599112fd0976caa8f05cee683c499d707fd9077e59600fde",
+            "road_before": "685e322fa83db8429f55a2eae45caed8d00f4fdc51bedb6b5b0c18784c5ee8a8",
+            "road_after": "83cbefec9b4a47fb48f3f2fa70da7fe93c4ab5abaaa34b261521e3f67908a669"
+          },
+          "palette_sha256": "3b12ada63f886c1f026a2df0da50b5a0cc937fd981bbade61b241d2f64193ff7",
+          "checks": {
+            "exit": true,
+            "expected_binary": true,
+            "no_illegal_access": true,
+            "capture": true,
+            "stages": true,
+            "camera_position": true,
+            "projection_table": true,
+            "clipping_edges": true,
+            "controlled_background": true,
+            "both_stages_draw": true,
+            "palette_is_visible": true
+          },
+          "passed": true
+        },
+        "c": {
+          "road_sha256": "a8183b8494a88fdb797d773097427fcd8239cf60871feb6fcd7fc83f2c08cca2",
+          "dosbox_exit": 0,
+          "dos_child_exit": 0,
+          "illegal_access": false,
+          "console": "",
+          "metadata": {
+            "rows": {
+              "stage": 1,
+              "frame": 1,
+              "graphics": 0,
+              "textured": 0,
+              "map_offset": 336,
+              "subrow": 29,
+              "camera_y": 1000,
+              "camera_x": 60,
+              "slope": -1280,
+              "overlay_x": -117,
+              "overlay_y": 40,
+              "background_x": -93,
+              "background_y": 47,
+              "edge_bytes": 160,
+              "texture_step": 156503,
+              "pixel_step": 1666646019
+            },
+            "sky_before": {
+              "stage": 2,
+              "frame": 1,
+              "graphics": 0,
+              "textured": 0,
+              "map_offset": 336,
+              "subrow": 29,
+              "camera_y": 1000,
+              "camera_x": 60,
+              "slope": -1280,
+              "overlay_x": -117,
+              "overlay_y": 40,
+              "background_x": -93,
+              "background_y": 47,
+              "edge_bytes": 160,
+              "texture_step": 156503,
+              "pixel_step": 1666646019
+            },
+            "sky_after": {
+              "stage": 3,
+              "frame": 1,
+              "graphics": 0,
+              "textured": 0,
+              "map_offset": 336,
+              "subrow": 29,
+              "camera_y": 1000,
+              "camera_x": 60,
+              "slope": -1280,
+              "overlay_x": -117,
+              "overlay_y": 25,
+              "background_x": -93,
+              "background_y": 29,
+              "edge_bytes": 160,
+              "texture_step": 156503,
+              "pixel_step": 1666646019
+            },
+            "road_before": {
+              "stage": 4,
+              "frame": 1,
+              "graphics": 0,
+              "textured": 0,
+              "map_offset": 336,
+              "subrow": 29,
+              "camera_y": 1000,
+              "camera_x": 60,
+              "slope": -1280,
+              "overlay_x": -117,
+              "overlay_y": 25,
+              "background_x": -93,
+              "background_y": 29,
+              "edge_bytes": 160,
+              "texture_step": 156503,
+              "pixel_step": 1666646019
+            },
+            "road_after": {
+              "stage": 5,
+              "frame": 1,
+              "graphics": 0,
+              "textured": 0,
+              "map_offset": 336,
+              "subrow": 29,
+              "camera_y": 1000,
+              "camera_x": 60,
+              "slope": -1280,
+              "overlay_x": -117,
+              "overlay_y": 25,
+              "background_x": -93,
+              "background_y": 29,
+              "edge_bytes": 160,
+              "texture_step": 66260,
+              "pixel_step": 47448067
+            }
+          },
+          "visible_rows": 82,
+          "surfaces": {
+            "0": 164,
+            "2": 82
+          },
+          "sky_change": {
+            "pixels_changed": 37366,
+            "bounds_xyxy": [
+              0,
+              0,
+              319,
+              116
+            ]
+          },
+          "road_change": {
+            "pixels_changed": 26240,
+            "bounds_xyxy": [
+              0,
+              117,
+              319,
+              198
+            ]
+          },
+          "sha256": "744a293c64c41c93e47864e14b8b55fdbfb4ffe87f7bf06077395d4dfa1365ee",
+          "rows_sha256": "a061ba3473c6102ba23aa815ce62bf8d8e7385535625963572c7cfb154b45733",
+          "edges_sha256": "204ea6668b70f9db3611f7324265085d25d033dce38d819c9c229b270153c81c",
+          "pixel_sha256": {
+            "sky_before": "685e322fa83db8429f55a2eae45caed8d00f4fdc51bedb6b5b0c18784c5ee8a8",
+            "sky_after": "62b894cb92af011f599112fd0976caa8f05cee683c499d707fd9077e59600fde",
+            "road_before": "685e322fa83db8429f55a2eae45caed8d00f4fdc51bedb6b5b0c18784c5ee8a8",
+            "road_after": "83cbefec9b4a47fb48f3f2fa70da7fe93c4ab5abaaa34b261521e3f67908a669"
+          },
+          "palette_sha256": "3b12ada63f886c1f026a2df0da50b5a0cc937fd981bbade61b241d2f64193ff7",
+          "checks": {
+            "exit": true,
+            "expected_binary": true,
+            "no_illegal_access": true,
+            "capture": true,
+            "stages": true,
+            "camera_position": true,
+            "projection_table": true,
+            "clipping_edges": true,
+            "controlled_background": true,
+            "both_stages_draw": true,
+            "palette_is_visible": true
+          },
+          "passed": true
+        }
+      },
+      "equal": true,
+      "passed": true
+    },
+    "bridge_surfaces": {
+      "runs": {
+        "le": {
+          "road_sha256": "1539e2133458681f6d459af542bdeafe05a98053df8449ad97c8dd7ff711a7de",
+          "dosbox_exit": 0,
+          "dos_child_exit": 0,
+          "illegal_access": false,
+          "console": "",
+          "metadata": {
+            "rows": {
+              "stage": 1,
+              "frame": 1,
+              "graphics": 0,
+              "textured": 1,
+              "map_offset": 2632,
+              "subrow": 7,
+              "camera_y": 100,
+              "camera_x": -48,
+              "slope": 512,
+              "overlay_x": -419,
+              "overlay_y": 40,
+              "background_x": -318,
+              "background_y": 47,
+              "edge_bytes": 160,
+              "texture_step": 156503,
+              "pixel_step": 1666646019
+            },
+            "sky_before": {
+              "stage": 2,
+              "frame": 1,
+              "graphics": 0,
+              "textured": 1,
+              "map_offset": 2632,
+              "subrow": 7,
+              "camera_y": 100,
+              "camera_x": -48,
+              "slope": 512,
+              "overlay_x": -419,
+              "overlay_y": 40,
+              "background_x": -318,
+              "background_y": 47,
+              "edge_bytes": 160,
+              "texture_step": 156503,
+              "pixel_step": 1666646019
+            },
+            "sky_after": {
+              "stage": 3,
+              "frame": 1,
+              "graphics": 0,
+              "textured": 1,
+              "map_offset": 2632,
+              "subrow": 7,
+              "camera_y": 100,
+              "camera_x": -48,
+              "slope": 512,
+              "overlay_x": -99,
+              "overlay_y": 3,
+              "background_x": -318,
+              "background_y": 3,
+              "edge_bytes": 160,
+              "texture_step": 156503,
+              "pixel_step": 1666646019
+            },
+            "road_before": {
+              "stage": 4,
+              "frame": 1,
+              "graphics": 0,
+              "textured": 1,
+              "map_offset": 2632,
+              "subrow": 7,
+              "camera_y": 100,
+              "camera_x": -48,
+              "slope": 512,
+              "overlay_x": -99,
+              "overlay_y": 3,
+              "background_x": -318,
+              "background_y": 3,
+              "edge_bytes": 160,
+              "texture_step": 156503,
+              "pixel_step": 1666646019
+            },
+            "road_after": {
+              "stage": 5,
+              "frame": 1,
+              "graphics": 0,
+              "textured": 1,
+              "map_offset": 2632,
+              "subrow": 7,
+              "camera_y": 100,
+              "camera_x": -48,
+              "slope": 512,
+              "overlay_x": -99,
+              "overlay_y": 3,
+              "background_x": -318,
+              "background_y": 3,
+              "edge_bytes": 160,
+              "texture_step": 52428,
+              "pixel_step": 3435921411
+            }
+          },
+          "visible_rows": 113,
+          "surfaces": {
+            "0": 54,
+            "2": 29,
+            "1": 4,
+            "15": 9,
+            "14": 9,
+            "13": 69,
+            "12": 165
+          },
+          "sky_change": {
+            "pixels_changed": 27515,
+            "bounds_xyxy": [
+              0,
+              0,
+              319,
+              85
+            ]
+          },
+          "road_change": {
+            "pixels_changed": 36160,
+            "bounds_xyxy": [
+              0,
+              86,
+              319,
+              198
+            ]
+          },
+          "sha256": "98e063e62aee639d02bf65390a047b8eb8d2079a9e00c3452d13695f91a206af",
+          "rows_sha256": "c24901751f04bb05759c4248893202752e2ad6716a8dbf8834bc61d005f5990e",
+          "edges_sha256": "858405782cdc9543e577befd32f5c770b07b98de670ddfae9bd5d27754bc3ac3",
+          "pixel_sha256": {
+            "sky_before": "685e322fa83db8429f55a2eae45caed8d00f4fdc51bedb6b5b0c18784c5ee8a8",
+            "sky_after": "6b390767ad25412b6b455c5e249a6aef2a88c986517e28c1a60536d5ac9d1c90",
+            "road_before": "685e322fa83db8429f55a2eae45caed8d00f4fdc51bedb6b5b0c18784c5ee8a8",
+            "road_after": "0d1c73196473fa192d663f1ce0c8f258d0ea906908df10d9a3aa056f70564f24"
+          },
+          "palette_sha256": "3b12ada63f886c1f026a2df0da50b5a0cc937fd981bbade61b241d2f64193ff7",
+          "checks": {
+            "exit": true,
+            "expected_binary": true,
+            "no_illegal_access": true,
+            "capture": true,
+            "stages": true,
+            "camera_position": true,
+            "projection_table": true,
+            "clipping_edges": true,
+            "controlled_background": true,
+            "both_stages_draw": true,
+            "palette_is_visible": true
+          },
+          "passed": true
+        },
+        "c": {
+          "road_sha256": "a8183b8494a88fdb797d773097427fcd8239cf60871feb6fcd7fc83f2c08cca2",
+          "dosbox_exit": 0,
+          "dos_child_exit": 0,
+          "illegal_access": false,
+          "console": "",
+          "metadata": {
+            "rows": {
+              "stage": 1,
+              "frame": 1,
+              "graphics": 0,
+              "textured": 1,
+              "map_offset": 2632,
+              "subrow": 7,
+              "camera_y": 100,
+              "camera_x": -48,
+              "slope": 512,
+              "overlay_x": -419,
+              "overlay_y": 40,
+              "background_x": -318,
+              "background_y": 47,
+              "edge_bytes": 160,
+              "texture_step": 156503,
+              "pixel_step": 1666646019
+            },
+            "sky_before": {
+              "stage": 2,
+              "frame": 1,
+              "graphics": 0,
+              "textured": 1,
+              "map_offset": 2632,
+              "subrow": 7,
+              "camera_y": 100,
+              "camera_x": -48,
+              "slope": 512,
+              "overlay_x": -419,
+              "overlay_y": 40,
+              "background_x": -318,
+              "background_y": 47,
+              "edge_bytes": 160,
+              "texture_step": 156503,
+              "pixel_step": 1666646019
+            },
+            "sky_after": {
+              "stage": 3,
+              "frame": 1,
+              "graphics": 0,
+              "textured": 1,
+              "map_offset": 2632,
+              "subrow": 7,
+              "camera_y": 100,
+              "camera_x": -48,
+              "slope": 512,
+              "overlay_x": -99,
+              "overlay_y": 3,
+              "background_x": -318,
+              "background_y": 3,
+              "edge_bytes": 160,
+              "texture_step": 156503,
+              "pixel_step": 1666646019
+            },
+            "road_before": {
+              "stage": 4,
+              "frame": 1,
+              "graphics": 0,
+              "textured": 1,
+              "map_offset": 2632,
+              "subrow": 7,
+              "camera_y": 100,
+              "camera_x": -48,
+              "slope": 512,
+              "overlay_x": -99,
+              "overlay_y": 3,
+              "background_x": -318,
+              "background_y": 3,
+              "edge_bytes": 160,
+              "texture_step": 156503,
+              "pixel_step": 1666646019
+            },
+            "road_after": {
+              "stage": 5,
+              "frame": 1,
+              "graphics": 0,
+              "textured": 1,
+              "map_offset": 2632,
+              "subrow": 7,
+              "camera_y": 100,
+              "camera_x": -48,
+              "slope": 512,
+              "overlay_x": -99,
+              "overlay_y": 3,
+              "background_x": -318,
+              "background_y": 3,
+              "edge_bytes": 160,
+              "texture_step": 52428,
+              "pixel_step": 3435921411
+            }
+          },
+          "visible_rows": 113,
+          "surfaces": {
+            "0": 54,
+            "2": 29,
+            "1": 4,
+            "15": 9,
+            "14": 9,
+            "13": 69,
+            "12": 165
+          },
+          "sky_change": {
+            "pixels_changed": 27515,
+            "bounds_xyxy": [
+              0,
+              0,
+              319,
+              85
+            ]
+          },
+          "road_change": {
+            "pixels_changed": 36160,
+            "bounds_xyxy": [
+              0,
+              86,
+              319,
+              198
+            ]
+          },
+          "sha256": "98e063e62aee639d02bf65390a047b8eb8d2079a9e00c3452d13695f91a206af",
+          "rows_sha256": "c24901751f04bb05759c4248893202752e2ad6716a8dbf8834bc61d005f5990e",
+          "edges_sha256": "858405782cdc9543e577befd32f5c770b07b98de670ddfae9bd5d27754bc3ac3",
+          "pixel_sha256": {
+            "sky_before": "685e322fa83db8429f55a2eae45caed8d00f4fdc51bedb6b5b0c18784c5ee8a8",
+            "sky_after": "6b390767ad25412b6b455c5e249a6aef2a88c986517e28c1a60536d5ac9d1c90",
+            "road_before": "685e322fa83db8429f55a2eae45caed8d00f4fdc51bedb6b5b0c18784c5ee8a8",
+            "road_after": "0d1c73196473fa192d663f1ce0c8f258d0ea906908df10d9a3aa056f70564f24"
+          },
+          "palette_sha256": "3b12ada63f886c1f026a2df0da50b5a0cc937fd981bbade61b241d2f64193ff7",
+          "checks": {
+            "exit": true,
+            "expected_binary": true,
+            "no_illegal_access": true,
+            "capture": true,
+            "stages": true,
+            "camera_position": true,
+            "projection_table": true,
+            "clipping_edges": true,
+            "controlled_background": true,
+            "both_stages_draw": true,
+            "palette_is_visible": true
+          },
+          "passed": true
+        }
+      },
+      "equal": true,
+      "passed": true
+    },
+    "finish_wrap": {
+      "runs": {
+        "le": {
+          "road_sha256": "1539e2133458681f6d459af542bdeafe05a98053df8449ad97c8dd7ff711a7de",
+          "dosbox_exit": 0,
+          "dos_child_exit": 0,
+          "illegal_access": false,
+          "console": "",
+          "metadata": {
+            "rows": {
+              "stage": 1,
+              "frame": 1,
+              "graphics": 0,
+              "textured": 1,
+              "map_offset": 4088,
+              "subrow": 49,
+              "camera_y": 1310,
+              "camera_x": 47,
+              "slope": 0,
+              "overlay_x": -37,
+              "overlay_y": 40,
+              "background_x": -5,
+              "background_y": 47,
+              "edge_bytes": 160,
+              "texture_step": 156503,
+              "pixel_step": 1666646019
+            },
+            "sky_before": {
+              "stage": 2,
+              "frame": 1,
+              "graphics": 0,
+              "textured": 1,
+              "map_offset": 4088,
+              "subrow": 49,
+              "camera_y": 1310,
+              "camera_x": 47,
+              "slope": 0,
+              "overlay_x": -37,
+              "overlay_y": 40,
+              "background_x": -5,
+              "background_y": 47,
+              "edge_bytes": 160,
+              "texture_step": 156503,
+              "pixel_step": 1666646019
+            },
+            "sky_after": {
+              "stage": 3,
+              "frame": 1,
+              "graphics": 0,
+              "textured": 1,
+              "map_offset": 4088,
+              "subrow": 49,
+              "camera_y": 1310,
+              "camera_x": 47,
+              "slope": 0,
+              "overlay_x": -37,
+              "overlay_y": 35,
+              "background_x": -5,
+              "background_y": 40,
+              "edge_bytes": 160,
+              "texture_step": 156503,
+              "pixel_step": 1666646019
+            },
+            "road_before": {
+              "stage": 4,
+              "frame": 1,
+              "graphics": 0,
+              "textured": 1,
+              "map_offset": 4088,
+              "subrow": 49,
+              "camera_y": 1310,
+              "camera_x": 47,
+              "slope": 0,
+              "overlay_x": -37,
+              "overlay_y": 35,
+              "background_x": -5,
+              "background_y": 40,
+              "edge_bytes": 160,
+              "texture_step": 156503,
+              "pixel_step": 1666646019
+            },
+            "road_after": {
+              "stage": 5,
+              "frame": 1,
+              "graphics": 0,
+              "textured": 1,
+              "map_offset": 4088,
+              "subrow": 49,
+              "camera_y": 1310,
+              "camera_x": 47,
+              "slope": 0,
+              "overlay_x": -37,
+              "overlay_y": 35,
+              "background_x": -5,
+              "background_y": 40,
+              "edge_bytes": 160,
+              "texture_step": 52428,
+              "pixel_step": 3435921411
+            }
+          },
+          "visible_rows": 87,
+          "surfaces": {
+            "4": 120,
+            "5": 141
+          },
+          "sky_change": {
+            "pixels_changed": 35840,
+            "bounds_xyxy": [
+              0,
+              0,
+              319,
+              198
+            ]
+          },
+          "road_change": {
+            "pixels_changed": 27840,
+            "bounds_xyxy": [
+              0,
+              109,
+              319,
+              195
+            ]
+          },
+          "sha256": "3745a45872c13f5ed72697ccccacad40f7c6c8bca0f646815753bda5812a4b4a",
+          "rows_sha256": "0a30b7b733712df1c2db446739fa8c2625a247907190d47eddb7b63a5c100ea3",
+          "edges_sha256": "bb68609306b3f41a1d3af5e79f6fc048c559f94d31189dc152815efba92beed1",
+          "pixel_sha256": {
+            "sky_before": "685e322fa83db8429f55a2eae45caed8d00f4fdc51bedb6b5b0c18784c5ee8a8",
+            "sky_after": "9c8af18f85b03bf99a146aa12a21082bea33146e3425f47cd25f33f00a160c3c",
+            "road_before": "685e322fa83db8429f55a2eae45caed8d00f4fdc51bedb6b5b0c18784c5ee8a8",
+            "road_after": "c5a4aa4e1528dae53cd428f6831b1594b3d5a0e14eb16ac77c825ff2960081e5"
+          },
+          "palette_sha256": "3b12ada63f886c1f026a2df0da50b5a0cc937fd981bbade61b241d2f64193ff7",
+          "checks": {
+            "exit": true,
+            "expected_binary": true,
+            "no_illegal_access": true,
+            "capture": true,
+            "stages": true,
+            "camera_position": true,
+            "projection_table": true,
+            "clipping_edges": true,
+            "controlled_background": true,
+            "both_stages_draw": true,
+            "palette_is_visible": true
+          },
+          "passed": true
+        },
+        "c": {
+          "road_sha256": "a8183b8494a88fdb797d773097427fcd8239cf60871feb6fcd7fc83f2c08cca2",
+          "dosbox_exit": 0,
+          "dos_child_exit": 0,
+          "illegal_access": false,
+          "console": "",
+          "metadata": {
+            "rows": {
+              "stage": 1,
+              "frame": 1,
+              "graphics": 0,
+              "textured": 1,
+              "map_offset": 4088,
+              "subrow": 49,
+              "camera_y": 1310,
+              "camera_x": 47,
+              "slope": 0,
+              "overlay_x": -37,
+              "overlay_y": 40,
+              "background_x": -5,
+              "background_y": 47,
+              "edge_bytes": 160,
+              "texture_step": 156503,
+              "pixel_step": 1666646019
+            },
+            "sky_before": {
+              "stage": 2,
+              "frame": 1,
+              "graphics": 0,
+              "textured": 1,
+              "map_offset": 4088,
+              "subrow": 49,
+              "camera_y": 1310,
+              "camera_x": 47,
+              "slope": 0,
+              "overlay_x": -37,
+              "overlay_y": 40,
+              "background_x": -5,
+              "background_y": 47,
+              "edge_bytes": 160,
+              "texture_step": 156503,
+              "pixel_step": 1666646019
+            },
+            "sky_after": {
+              "stage": 3,
+              "frame": 1,
+              "graphics": 0,
+              "textured": 1,
+              "map_offset": 4088,
+              "subrow": 49,
+              "camera_y": 1310,
+              "camera_x": 47,
+              "slope": 0,
+              "overlay_x": -37,
+              "overlay_y": 35,
+              "background_x": -5,
+              "background_y": 40,
+              "edge_bytes": 160,
+              "texture_step": 156503,
+              "pixel_step": 1666646019
+            },
+            "road_before": {
+              "stage": 4,
+              "frame": 1,
+              "graphics": 0,
+              "textured": 1,
+              "map_offset": 4088,
+              "subrow": 49,
+              "camera_y": 1310,
+              "camera_x": 47,
+              "slope": 0,
+              "overlay_x": -37,
+              "overlay_y": 35,
+              "background_x": -5,
+              "background_y": 40,
+              "edge_bytes": 160,
+              "texture_step": 156503,
+              "pixel_step": 1666646019
+            },
+            "road_after": {
+              "stage": 5,
+              "frame": 1,
+              "graphics": 0,
+              "textured": 1,
+              "map_offset": 4088,
+              "subrow": 49,
+              "camera_y": 1310,
+              "camera_x": 47,
+              "slope": 0,
+              "overlay_x": -37,
+              "overlay_y": 35,
+              "background_x": -5,
+              "background_y": 40,
+              "edge_bytes": 160,
+              "texture_step": 52428,
+              "pixel_step": 3435921411
+            }
+          },
+          "visible_rows": 87,
+          "surfaces": {
+            "4": 120,
+            "5": 141
+          },
+          "sky_change": {
+            "pixels_changed": 35840,
+            "bounds_xyxy": [
+              0,
+              0,
+              319,
+              198
+            ]
+          },
+          "road_change": {
+            "pixels_changed": 27840,
+            "bounds_xyxy": [
+              0,
+              109,
+              319,
+              195
+            ]
+          },
+          "sha256": "3745a45872c13f5ed72697ccccacad40f7c6c8bca0f646815753bda5812a4b4a",
+          "rows_sha256": "0a30b7b733712df1c2db446739fa8c2625a247907190d47eddb7b63a5c100ea3",
+          "edges_sha256": "bb68609306b3f41a1d3af5e79f6fc048c559f94d31189dc152815efba92beed1",
+          "pixel_sha256": {
+            "sky_before": "685e322fa83db8429f55a2eae45caed8d00f4fdc51bedb6b5b0c18784c5ee8a8",
+            "sky_after": "9c8af18f85b03bf99a146aa12a21082bea33146e3425f47cd25f33f00a160c3c",
+            "road_before": "685e322fa83db8429f55a2eae45caed8d00f4fdc51bedb6b5b0c18784c5ee8a8",
+            "road_after": "c5a4aa4e1528dae53cd428f6831b1594b3d5a0e14eb16ac77c825ff2960081e5"
+          },
+          "palette_sha256": "3b12ada63f886c1f026a2df0da50b5a0cc937fd981bbade61b241d2f64193ff7",
+          "checks": {
+            "exit": true,
+            "expected_binary": true,
+            "no_illegal_access": true,
+            "capture": true,
+            "stages": true,
+            "camera_position": true,
+            "projection_table": true,
+            "clipping_edges": true,
+            "controlled_background": true,
+            "both_stages_draw": true,
+            "palette_is_visible": true
+          },
+          "passed": true
+        }
+      },
+      "equal": true,
+      "passed": true
+    }
+  },
+  "passed": true
+}

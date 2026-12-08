@@ -11,7 +11,7 @@ import subprocess
 from PIL import Image
 
 from build_rally import build
-from build_road_hud_scene import build as build_road
+from build_road_ground_render import build as build_road
 from build_road_surface import append_payload
 from check_boink_dosbox_handoff import digest
 from check_road_finish_dosbox import assemble
@@ -60,8 +60,8 @@ def build_probe(road, output, frame):
     targets = {}
     routes = []
     for site, (before, label, routine) in HOOKS.items():
-        if routine in ("scene_rank", "scene_lap", "scene_speed"):
-            # Follow the HUD calls in the selected ROAD build.
+        if routine in ("scene_sky", "scene_road", "scene_rank", "scene_lap", "scene_speed"):
+            # Follow the renderer calls in the selected ROAD build.
             before = layout.image[site:site + 5].hex()
         call = bytes.fromhex(before)
         target = site + len(call) + int.from_bytes(call[1:], "little", signed=True)

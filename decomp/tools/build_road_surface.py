@@ -36,13 +36,16 @@ def append_payload(reference, payload):
     original_data = reference[old.data_file_offset:]
     binary = extend_le(reference, original_data + payload)
     new = load_le(binary)
+    image_end = old.image_base + len(original_data) + len(payload)
+    # The LE extender moves the separate stack object if code reaches its base.
+    stack_base = max(old.stack_base, (image_end + 0xffff) & ~0xffff)
     if (new.fixups != old.fixups or new.duplicate_fixups != old.duplicate_fixups
-            or new.stack_base != old.stack_base or new.image_base != old.image_base
+            or new.stack_base != stack_base or new.stack_size != old.stack_size or new.image_base != old.image_base
             or binary[new.data_file_offset:] != original_data + payload):
         raise ValueError("Appending code changed the existing ROAD LE image or stack")
     header, = struct.unpack_from("<I", reference, 0x3c)
     obj, = struct.unpack_from("<I", reference, header + 0x40)
-    fields = {**HEADER_FIELDS, obj: "object_1_bytes", obj + 16: "object_1_pages",
+    fields = {**HEADER_FIELDS, obj: "object_1_bytes", obj + 16: "object_1_pages", obj + 28: "object_2_base",
               obj + 36: "object_2_page_index"}
     edits = []
     for at, name in fields.items():
