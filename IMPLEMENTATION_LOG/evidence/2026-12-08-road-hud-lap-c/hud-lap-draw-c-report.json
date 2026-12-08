@@ -1,0 +1,1258 @@
+{
+  "dosbox": "dosbox-staging, version 0.83.1 (8888e)",
+  "implementation": "c",
+  "reference_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+  "build": {
+    "reference_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+    "base_sha256": "05f1c7007794b994e91394caa3837acb37efe828d39866a95403c6e090b3cb24",
+    "road_sha256": "c5088d7bb330f030671aa1b88e464346bcadbd3a4503a581d11fb0576e06ce18",
+    "integrated": true,
+    "observer": false,
+    "payload": {
+      "object_offset": "0x19e90b",
+      "file_offset": "0x1ad10b",
+      "length": 301,
+      "sha256": "bbce2a6738f619933b8706940fcd3697e8eda733a4ae7fb1543f0ec0421dbe7f",
+      "header_edits": [
+        {
+          "field": "last_page_bytes",
+          "file_offset": "0x2d24",
+          "before": "0b090000",
+          "after": "380a0000"
+        },
+        {
+          "field": "object_1_bytes",
+          "file_offset": "0x2dbc",
+          "before": "0be91900",
+          "after": "38ea1900"
+        }
+      ],
+      "added_pages": 0
+    },
+    "symbols": {
+      "road_hud_draw_lap": "0x19e956",
+      "road_hud_lap_abi": "0x19e90c",
+      "road_hud_lap_continue": "0x49ec1",
+      "road_lap_draw_digit": "0x19e93b",
+      "road_lap_draw_text": "0x19e92b",
+      "road_le_lap_number": "0x142a5",
+      "road_le_lap_text": "0x1432d"
+    },
+    "edits": [
+      {
+        "object_offset": "0x49823",
+        "file_offset": "0x58023",
+        "before": "e8a1050000",
+        "after": "e8e4501500",
+        "output_file_offset": "0x58023"
+      },
+      {
+        "object_offset": "0x48964",
+        "file_offset": "0x57164",
+        "before": "e860140000",
+        "after": "e8a35f1500",
+        "output_file_offset": "0x57164"
+      }
+    ]
+  },
+  "fixture": {
+    "append": {
+      "object_offset": "0x19ea38",
+      "file_offset": "0x1ad238",
+      "length": 1408,
+      "sha256": "c2c033be071543c5383423d91651a555c3198b7f1cea09dc69f2a1c0e442895d",
+      "header_edits": [
+        {
+          "field": "last_page_bytes",
+          "file_offset": "0x2d24",
+          "before": "380a0000",
+          "after": "b80f0000"
+        },
+        {
+          "field": "object_1_bytes",
+          "file_offset": "0x2dbc",
+          "before": "38ea1900",
+          "after": "b8ef1900"
+        }
+      ],
+      "added_pages": 0
+    },
+    "edits": [
+      {
+        "object_offset": "0x49823",
+        "file_offset": "0x58023",
+        "before": "e8e4501500",
+        "after": "e810521500",
+        "output_file_offset": "0x58023"
+      },
+      {
+        "object_offset": "0x48964",
+        "file_offset": "0x57164",
+        "before": "e8a35f1500",
+        "after": "e8cf601500",
+        "output_file_offset": "0x57164"
+      },
+      {
+        "object_offset": "0x49ec7",
+        "file_offset": "0x586c7",
+        "before": "e841030000",
+        "after": "e9324c1500",
+        "output_file_offset": "0x586c7"
+      }
+    ],
+    "targets": {
+      "lap_entry": "0x19e90c",
+      "lap_minimap": "0x4a20d",
+      "lap_resume": "0x49ecc"
+    }
+  },
+  "modes": {
+    "0": {
+      "cases": {
+        "ready": {
+          "road_sha256": "9f9fd35188ade50035dae94f5f79aa31e086c37650d022b93856726069e5abc5",
+          "dosbox_exit": 0,
+          "dos_child_exit": 0,
+          "illegal_access": false,
+          "console": "",
+          "before": {
+            "edi": 1528252,
+            "esi": 1634350,
+            "ebp": 24,
+            "esp": 73712,
+            "ebx": 60,
+            "edx": 0,
+            "ecx": 0,
+            "eax": 0,
+            "frame": 65,
+            "mode": 0,
+            "data_base": 0,
+            "destination": 1516908,
+            "font": 83496,
+            "font_width": 8,
+            "glyph_variant": 99,
+            "lap": 0,
+            "limit": 4,
+            "minimap_argument": 5120
+          },
+          "after": {
+            "edi": 1543500,
+            "esi": 1634350,
+            "ebp": 24,
+            "esp": 73712,
+            "ebx": 60,
+            "edx": 5120,
+            "ecx": 0,
+            "eax": 4,
+            "frame": 65,
+            "mode": 0,
+            "data_base": 0,
+            "destination": 1516908,
+            "font": 93208,
+            "font_width": 8,
+            "glyph_variant": 11,
+            "lap": 0,
+            "limit": 4,
+            "minimap_argument": 5120
+          },
+          "pixel_difference": {
+            "pixels_changed": 544,
+            "bounds_xyxy": [
+              24,
+              76,
+              47,
+              100
+            ]
+          },
+          "capture_sha256": "991673c8090a12eafda5802744d19def3d5f886bf3681a4f18316b6043375837",
+          "before_pixel_sha256": "685e322fa83db8429f55a2eae45caed8d00f4fdc51bedb6b5b0c18784c5ee8a8",
+          "after_pixel_sha256": "19f6540352bd7ea3d4be26e7721a11274c2af01770f7bd8d993e1f5a04fb1f46",
+          "palette_sha256": "3b12ada63f886c1f026a2df0da50b5a0cc937fd981bbade61b241d2f64193ff7",
+          "before_rgb_sha256": "2bce19b680efd69e6d72ea0dba7b1e46fa5775a0db504a2b966d37cc5b777352",
+          "after_rgb_sha256": "f1fbe0317967c22fdd185d557c934203cc40b2fc33656388fb97275826ac63df",
+          "values": [
+            0,
+            4
+          ],
+          "checks": {
+            "exit": true,
+            "no_illegal_memory_access": true,
+            "expected_binary": true,
+            "snapshot": true,
+            "actual_hud_route": true,
+            "input_values_preserved": true,
+            "controlled_input_pixels": true,
+            "lap_label_and_digits_drawn": true,
+            "continuation_contract": true,
+            "number_font_remains_selected": true,
+            "usable_palette": true
+          },
+          "passed": true
+        },
+        "first": {
+          "road_sha256": "9f9fd35188ade50035dae94f5f79aa31e086c37650d022b93856726069e5abc5",
+          "dosbox_exit": 0,
+          "dos_child_exit": 0,
+          "illegal_access": false,
+          "console": "",
+          "before": {
+            "edi": 1528252,
+            "esi": 1634350,
+            "ebp": 24,
+            "esp": 73712,
+            "ebx": 60,
+            "edx": 0,
+            "ecx": 0,
+            "eax": 0,
+            "frame": 65,
+            "mode": 0,
+            "data_base": 0,
+            "destination": 1516908,
+            "font": 83496,
+            "font_width": 8,
+            "glyph_variant": 99,
+            "lap": 1,
+            "limit": 4,
+            "minimap_argument": 5120
+          },
+          "after": {
+            "edi": 1543500,
+            "esi": 1634350,
+            "ebp": 24,
+            "esp": 73712,
+            "ebx": 60,
+            "edx": 5120,
+            "ecx": 0,
+            "eax": 4,
+            "frame": 65,
+            "mode": 0,
+            "data_base": 0,
+            "destination": 1516908,
+            "font": 93208,
+            "font_width": 8,
+            "glyph_variant": 11,
+            "lap": 1,
+            "limit": 4,
+            "minimap_argument": 5120
+          },
+          "pixel_difference": {
+            "pixels_changed": 544,
+            "bounds_xyxy": [
+              24,
+              76,
+              47,
+              100
+            ]
+          },
+          "capture_sha256": "09334ecab29522bb3e1c643b5749328009a081825a3df7ec2acac6982f926f46",
+          "before_pixel_sha256": "685e322fa83db8429f55a2eae45caed8d00f4fdc51bedb6b5b0c18784c5ee8a8",
+          "after_pixel_sha256": "8f920058024303d8820c8304a63868bfbbd40850df945df1085c665ecc15c7ab",
+          "palette_sha256": "3b12ada63f886c1f026a2df0da50b5a0cc937fd981bbade61b241d2f64193ff7",
+          "before_rgb_sha256": "2bce19b680efd69e6d72ea0dba7b1e46fa5775a0db504a2b966d37cc5b777352",
+          "after_rgb_sha256": "4ad0a11371e963519ce2a3bc2452a3cdd3702e30b092bf793f92cb0cea4c87a1",
+          "values": [
+            1,
+            4
+          ],
+          "checks": {
+            "exit": true,
+            "no_illegal_memory_access": true,
+            "expected_binary": true,
+            "snapshot": true,
+            "actual_hud_route": true,
+            "input_values_preserved": true,
+            "controlled_input_pixels": true,
+            "lap_label_and_digits_drawn": true,
+            "continuation_contract": true,
+            "number_font_remains_selected": true,
+            "usable_palette": true
+          },
+          "passed": true
+        },
+        "last": {
+          "road_sha256": "9f9fd35188ade50035dae94f5f79aa31e086c37650d022b93856726069e5abc5",
+          "dosbox_exit": 0,
+          "dos_child_exit": 0,
+          "illegal_access": false,
+          "console": "",
+          "before": {
+            "edi": 1528252,
+            "esi": 1634350,
+            "ebp": 24,
+            "esp": 73712,
+            "ebx": 60,
+            "edx": 0,
+            "ecx": 0,
+            "eax": 0,
+            "frame": 65,
+            "mode": 0,
+            "data_base": 0,
+            "destination": 1516908,
+            "font": 83496,
+            "font_width": 8,
+            "glyph_variant": 99,
+            "lap": 4,
+            "limit": 4,
+            "minimap_argument": 5120
+          },
+          "after": {
+            "edi": 1543500,
+            "esi": 1634350,
+            "ebp": 24,
+            "esp": 73712,
+            "ebx": 60,
+            "edx": 5120,
+            "ecx": 0,
+            "eax": 4,
+            "frame": 65,
+            "mode": 0,
+            "data_base": 0,
+            "destination": 1516908,
+            "font": 93208,
+            "font_width": 8,
+            "glyph_variant": 11,
+            "lap": 4,
+            "limit": 4,
+            "minimap_argument": 5120
+          },
+          "pixel_difference": {
+            "pixels_changed": 544,
+            "bounds_xyxy": [
+              24,
+              76,
+              47,
+              100
+            ]
+          },
+          "capture_sha256": "30880a07e279165bd57d6ee7d19dac2d5b82ef86fce2326b2aa83f8e1f887052",
+          "before_pixel_sha256": "685e322fa83db8429f55a2eae45caed8d00f4fdc51bedb6b5b0c18784c5ee8a8",
+          "after_pixel_sha256": "4ce05205af051f7f03a5d52158a8df77de0d385c028cd1f070e738c55bd02c5f",
+          "palette_sha256": "3b12ada63f886c1f026a2df0da50b5a0cc937fd981bbade61b241d2f64193ff7",
+          "before_rgb_sha256": "2bce19b680efd69e6d72ea0dba7b1e46fa5775a0db504a2b966d37cc5b777352",
+          "after_rgb_sha256": "d6e992d0bbda3e70f8a26fe0a317b05a45435571b71212816331811c86cb88d6",
+          "values": [
+            4,
+            4
+          ],
+          "checks": {
+            "exit": true,
+            "no_illegal_memory_access": true,
+            "expected_binary": true,
+            "snapshot": true,
+            "actual_hud_route": true,
+            "input_values_preserved": true,
+            "controlled_input_pixels": true,
+            "lap_label_and_digits_drawn": true,
+            "continuation_contract": true,
+            "number_font_remains_selected": true,
+            "usable_palette": true
+          },
+          "passed": true
+        },
+        "clamp": {
+          "road_sha256": "9f9fd35188ade50035dae94f5f79aa31e086c37650d022b93856726069e5abc5",
+          "dosbox_exit": 0,
+          "dos_child_exit": 0,
+          "illegal_access": false,
+          "console": "",
+          "before": {
+            "edi": 1528252,
+            "esi": 1634350,
+            "ebp": 24,
+            "esp": 73712,
+            "ebx": 60,
+            "edx": 0,
+            "ecx": 0,
+            "eax": 0,
+            "frame": 65,
+            "mode": 0,
+            "data_base": 0,
+            "destination": 1516908,
+            "font": 83496,
+            "font_width": 8,
+            "glyph_variant": 99,
+            "lap": 5,
+            "limit": 4,
+            "minimap_argument": 5120
+          },
+          "after": {
+            "edi": 1543500,
+            "esi": 1634350,
+            "ebp": 24,
+            "esp": 73712,
+            "ebx": 60,
+            "edx": 5120,
+            "ecx": 0,
+            "eax": 4,
+            "frame": 65,
+            "mode": 0,
+            "data_base": 0,
+            "destination": 1516908,
+            "font": 93208,
+            "font_width": 8,
+            "glyph_variant": 11,
+            "lap": 5,
+            "limit": 4,
+            "minimap_argument": 5120
+          },
+          "pixel_difference": {
+            "pixels_changed": 544,
+            "bounds_xyxy": [
+              24,
+              76,
+              47,
+              100
+            ]
+          },
+          "capture_sha256": "0cec9ba879c54825e1504bdfd6aca79a6465ad57db294283c1f38bc890530969",
+          "before_pixel_sha256": "685e322fa83db8429f55a2eae45caed8d00f4fdc51bedb6b5b0c18784c5ee8a8",
+          "after_pixel_sha256": "4ce05205af051f7f03a5d52158a8df77de0d385c028cd1f070e738c55bd02c5f",
+          "palette_sha256": "3b12ada63f886c1f026a2df0da50b5a0cc937fd981bbade61b241d2f64193ff7",
+          "before_rgb_sha256": "2bce19b680efd69e6d72ea0dba7b1e46fa5775a0db504a2b966d37cc5b777352",
+          "after_rgb_sha256": "d6e992d0bbda3e70f8a26fe0a317b05a45435571b71212816331811c86cb88d6",
+          "values": [
+            5,
+            4
+          ],
+          "checks": {
+            "exit": true,
+            "no_illegal_memory_access": true,
+            "expected_binary": true,
+            "snapshot": true,
+            "actual_hud_route": true,
+            "input_values_preserved": true,
+            "controlled_input_pixels": true,
+            "lap_label_and_digits_drawn": true,
+            "continuation_contract": true,
+            "number_font_remains_selected": true,
+            "usable_palette": true
+          },
+          "passed": true
+        },
+        "signed_word": {
+          "road_sha256": "9f9fd35188ade50035dae94f5f79aa31e086c37650d022b93856726069e5abc5",
+          "dosbox_exit": 0,
+          "dos_child_exit": 0,
+          "illegal_access": false,
+          "console": "",
+          "before": {
+            "edi": 1528252,
+            "esi": 1634350,
+            "ebp": 24,
+            "esp": 73712,
+            "ebx": 60,
+            "edx": 0,
+            "ecx": 0,
+            "eax": 0,
+            "frame": 65,
+            "mode": 0,
+            "data_base": 0,
+            "destination": 1516908,
+            "font": 83496,
+            "font_width": 8,
+            "glyph_variant": 99,
+            "lap": 65535,
+            "limit": 4,
+            "minimap_argument": 5120
+          },
+          "after": {
+            "edi": 1543500,
+            "esi": 1634350,
+            "ebp": 24,
+            "esp": 73712,
+            "ebx": 60,
+            "edx": 5120,
+            "ecx": 0,
+            "eax": 4,
+            "frame": 65,
+            "mode": 0,
+            "data_base": 0,
+            "destination": 1516908,
+            "font": 93208,
+            "font_width": 8,
+            "glyph_variant": 11,
+            "lap": 65535,
+            "limit": 4,
+            "minimap_argument": 5120
+          },
+          "pixel_difference": {
+            "pixels_changed": 544,
+            "bounds_xyxy": [
+              24,
+              76,
+              47,
+              100
+            ]
+          },
+          "capture_sha256": "d08f2667f3fcbef463219a3e28a4990d50c4565af221eec035c59a869ea89b8b",
+          "before_pixel_sha256": "685e322fa83db8429f55a2eae45caed8d00f4fdc51bedb6b5b0c18784c5ee8a8",
+          "after_pixel_sha256": "935dd82cb47a2b5d104a882d4f3e5def16fafb633f40edeccae6456c353ab489",
+          "palette_sha256": "3b12ada63f886c1f026a2df0da50b5a0cc937fd981bbade61b241d2f64193ff7",
+          "before_rgb_sha256": "2bce19b680efd69e6d72ea0dba7b1e46fa5775a0db504a2b966d37cc5b777352",
+          "after_rgb_sha256": "b6c4f0c33226fbc76ab4c98aa6d0bf4e823f9365e0bbd3349f1661a1fcc21096",
+          "values": [
+            65535,
+            4
+          ],
+          "checks": {
+            "exit": true,
+            "no_illegal_memory_access": true,
+            "expected_binary": true,
+            "snapshot": true,
+            "actual_hud_route": true,
+            "input_values_preserved": true,
+            "controlled_input_pixels": true,
+            "lap_label_and_digits_drawn": true,
+            "continuation_contract": true,
+            "number_font_remains_selected": true,
+            "usable_palette": true
+          },
+          "passed": true
+        },
+        "single_digit_zero": {
+          "road_sha256": "9f9fd35188ade50035dae94f5f79aa31e086c37650d022b93856726069e5abc5",
+          "dosbox_exit": 0,
+          "dos_child_exit": 0,
+          "illegal_access": false,
+          "console": "",
+          "before": {
+            "edi": 1528252,
+            "esi": 1634350,
+            "ebp": 24,
+            "esp": 73712,
+            "ebx": 60,
+            "edx": 0,
+            "ecx": 0,
+            "eax": 0,
+            "frame": 65,
+            "mode": 0,
+            "data_base": 0,
+            "destination": 1516908,
+            "font": 83496,
+            "font_width": 8,
+            "glyph_variant": 99,
+            "lap": 10,
+            "limit": 14,
+            "minimap_argument": 5120
+          },
+          "after": {
+            "edi": 1543500,
+            "esi": 1634350,
+            "ebp": 24,
+            "esp": 73712,
+            "ebx": 60,
+            "edx": 5120,
+            "ecx": 0,
+            "eax": 14,
+            "frame": 65,
+            "mode": 0,
+            "data_base": 0,
+            "destination": 1516908,
+            "font": 93208,
+            "font_width": 8,
+            "glyph_variant": 11,
+            "lap": 10,
+            "limit": 14,
+            "minimap_argument": 5120
+          },
+          "pixel_difference": {
+            "pixels_changed": 544,
+            "bounds_xyxy": [
+              24,
+              76,
+              47,
+              100
+            ]
+          },
+          "capture_sha256": "4188336229f1949ce62def97b7d75825e0049949e45766818bd137f5a7556fd2",
+          "before_pixel_sha256": "685e322fa83db8429f55a2eae45caed8d00f4fdc51bedb6b5b0c18784c5ee8a8",
+          "after_pixel_sha256": "19f6540352bd7ea3d4be26e7721a11274c2af01770f7bd8d993e1f5a04fb1f46",
+          "palette_sha256": "3b12ada63f886c1f026a2df0da50b5a0cc937fd981bbade61b241d2f64193ff7",
+          "before_rgb_sha256": "2bce19b680efd69e6d72ea0dba7b1e46fa5775a0db504a2b966d37cc5b777352",
+          "after_rgb_sha256": "f1fbe0317967c22fdd185d557c934203cc40b2fc33656388fb97275826ac63df",
+          "values": [
+            10,
+            14
+          ],
+          "checks": {
+            "exit": true,
+            "no_illegal_memory_access": true,
+            "expected_binary": true,
+            "snapshot": true,
+            "actual_hud_route": true,
+            "input_values_preserved": true,
+            "controlled_input_pixels": true,
+            "lap_label_and_digits_drawn": true,
+            "continuation_contract": true,
+            "number_font_remains_selected": true,
+            "usable_palette": true
+          },
+          "passed": true
+        },
+        "single_digit_five": {
+          "road_sha256": "9f9fd35188ade50035dae94f5f79aa31e086c37650d022b93856726069e5abc5",
+          "dosbox_exit": 0,
+          "dos_child_exit": 0,
+          "illegal_access": false,
+          "console": "",
+          "before": {
+            "edi": 1528252,
+            "esi": 1634350,
+            "ebp": 24,
+            "esp": 73712,
+            "ebx": 60,
+            "edx": 0,
+            "ecx": 0,
+            "eax": 0,
+            "frame": 65,
+            "mode": 0,
+            "data_base": 0,
+            "destination": 1516908,
+            "font": 83496,
+            "font_width": 8,
+            "glyph_variant": 99,
+            "lap": 5,
+            "limit": 14,
+            "minimap_argument": 5120
+          },
+          "after": {
+            "edi": 1543500,
+            "esi": 1634350,
+            "ebp": 24,
+            "esp": 73712,
+            "ebx": 60,
+            "edx": 5120,
+            "ecx": 0,
+            "eax": 14,
+            "frame": 65,
+            "mode": 0,
+            "data_base": 0,
+            "destination": 1516908,
+            "font": 93208,
+            "font_width": 8,
+            "glyph_variant": 11,
+            "lap": 5,
+            "limit": 14,
+            "minimap_argument": 5120
+          },
+          "pixel_difference": {
+            "pixels_changed": 544,
+            "bounds_xyxy": [
+              24,
+              76,
+              47,
+              100
+            ]
+          },
+          "capture_sha256": "4839a9df549418eb1fe2d0a0b13bf266db901b03f3d0ee830ad9f4ac4a35932e",
+          "before_pixel_sha256": "685e322fa83db8429f55a2eae45caed8d00f4fdc51bedb6b5b0c18784c5ee8a8",
+          "after_pixel_sha256": "935dd82cb47a2b5d104a882d4f3e5def16fafb633f40edeccae6456c353ab489",
+          "palette_sha256": "3b12ada63f886c1f026a2df0da50b5a0cc937fd981bbade61b241d2f64193ff7",
+          "before_rgb_sha256": "2bce19b680efd69e6d72ea0dba7b1e46fa5775a0db504a2b966d37cc5b777352",
+          "after_rgb_sha256": "b6c4f0c33226fbc76ab4c98aa6d0bf4e823f9365e0bbd3349f1661a1fcc21096",
+          "values": [
+            5,
+            14
+          ],
+          "checks": {
+            "exit": true,
+            "no_illegal_memory_access": true,
+            "expected_binary": true,
+            "snapshot": true,
+            "actual_hud_route": true,
+            "input_values_preserved": true,
+            "controlled_input_pixels": true,
+            "lap_label_and_digits_drawn": true,
+            "continuation_contract": true,
+            "number_font_remains_selected": true,
+            "usable_palette": true
+          },
+          "passed": true
+        }
+      },
+      "checks_across_cases": {
+        "same_input_background": true,
+        "clamp_to_limit": true,
+        "number_helper_uses_units_digit": true,
+        "signed_word_comparison": true,
+        "normal_laps_display_different_digits": true
+      },
+      "setup_cfg_sha256": "d743bedf5be01a875f68e8958e739fbca92b120c04d6aad6358fe36c9a298f37",
+      "passed": true
+    },
+    "1": {
+      "cases": {
+        "ready": {
+          "road_sha256": "9f9fd35188ade50035dae94f5f79aa31e086c37650d022b93856726069e5abc5",
+          "dosbox_exit": 0,
+          "dos_child_exit": 0,
+          "illegal_access": false,
+          "console": "",
+          "before": {
+            "edi": 655360,
+            "esi": 1518188,
+            "ebp": 0,
+            "esp": 73668,
+            "ebx": 1,
+            "edx": 39100,
+            "ecx": 0,
+            "eax": 960,
+            "frame": 65,
+            "mode": 1,
+            "data_base": 0,
+            "destination": 655360,
+            "font": 83496,
+            "font_width": 8,
+            "glyph_variant": 99,
+            "lap": 0,
+            "limit": 4,
+            "minimap_argument": 5120
+          },
+          "after": {
+            "edi": 681952,
+            "esi": 1518188,
+            "ebp": 0,
+            "esp": 73668,
+            "ebx": 1,
+            "edx": 5120,
+            "ecx": 0,
+            "eax": 4,
+            "frame": 65,
+            "mode": 1,
+            "data_base": 0,
+            "destination": 655360,
+            "font": 93208,
+            "font_width": 8,
+            "glyph_variant": 11,
+            "lap": 0,
+            "limit": 4,
+            "minimap_argument": 5120
+          },
+          "pixel_difference": {
+            "pixels_changed": 544,
+            "bounds_xyxy": [
+              24,
+              74,
+              47,
+              98
+            ]
+          },
+          "capture_sha256": "22d886f1bcc5ba88101cee8da6406eae84f562ff86a9ee6d675b96dc36f462cb",
+          "before_pixel_sha256": "685e322fa83db8429f55a2eae45caed8d00f4fdc51bedb6b5b0c18784c5ee8a8",
+          "after_pixel_sha256": "48ea96807b88a1a7b1eeccd1f6f04639a3534d823872df78089d62eb4a7a73df",
+          "palette_sha256": "3b12ada63f886c1f026a2df0da50b5a0cc937fd981bbade61b241d2f64193ff7",
+          "before_rgb_sha256": "2bce19b680efd69e6d72ea0dba7b1e46fa5775a0db504a2b966d37cc5b777352",
+          "after_rgb_sha256": "3882740ab3e5e57d0c80585b3983a1b6402c99c35b2570af7b6525024b37f73f",
+          "values": [
+            0,
+            4
+          ],
+          "checks": {
+            "exit": true,
+            "no_illegal_memory_access": true,
+            "expected_binary": true,
+            "snapshot": true,
+            "actual_hud_route": true,
+            "input_values_preserved": true,
+            "controlled_input_pixels": true,
+            "lap_label_and_digits_drawn": true,
+            "continuation_contract": true,
+            "number_font_remains_selected": true,
+            "usable_palette": true
+          },
+          "passed": true
+        },
+        "first": {
+          "road_sha256": "9f9fd35188ade50035dae94f5f79aa31e086c37650d022b93856726069e5abc5",
+          "dosbox_exit": 0,
+          "dos_child_exit": 0,
+          "illegal_access": false,
+          "console": "",
+          "before": {
+            "edi": 655360,
+            "esi": 1518188,
+            "ebp": 0,
+            "esp": 73668,
+            "ebx": 1,
+            "edx": 39100,
+            "ecx": 0,
+            "eax": 960,
+            "frame": 65,
+            "mode": 1,
+            "data_base": 0,
+            "destination": 655360,
+            "font": 83496,
+            "font_width": 8,
+            "glyph_variant": 99,
+            "lap": 1,
+            "limit": 4,
+            "minimap_argument": 5120
+          },
+          "after": {
+            "edi": 681952,
+            "esi": 1518188,
+            "ebp": 0,
+            "esp": 73668,
+            "ebx": 1,
+            "edx": 5120,
+            "ecx": 0,
+            "eax": 4,
+            "frame": 65,
+            "mode": 1,
+            "data_base": 0,
+            "destination": 655360,
+            "font": 93208,
+            "font_width": 8,
+            "glyph_variant": 11,
+            "lap": 1,
+            "limit": 4,
+            "minimap_argument": 5120
+          },
+          "pixel_difference": {
+            "pixels_changed": 544,
+            "bounds_xyxy": [
+              24,
+              74,
+              47,
+              98
+            ]
+          },
+          "capture_sha256": "aa1bb2406c332a5ca2fee939dcbdd57195d84fd70b73a379b2c90fb2551bdf56",
+          "before_pixel_sha256": "685e322fa83db8429f55a2eae45caed8d00f4fdc51bedb6b5b0c18784c5ee8a8",
+          "after_pixel_sha256": "73e7c0244b6db9e15e3bd736c24f8045a25d7feae91e4480c122db109ba478f6",
+          "palette_sha256": "3b12ada63f886c1f026a2df0da50b5a0cc937fd981bbade61b241d2f64193ff7",
+          "before_rgb_sha256": "2bce19b680efd69e6d72ea0dba7b1e46fa5775a0db504a2b966d37cc5b777352",
+          "after_rgb_sha256": "ef118a7293574af576d8129d6b8ab85ec4741b729a3d2b8df3cb2a7a4b739ee9",
+          "values": [
+            1,
+            4
+          ],
+          "checks": {
+            "exit": true,
+            "no_illegal_memory_access": true,
+            "expected_binary": true,
+            "snapshot": true,
+            "actual_hud_route": true,
+            "input_values_preserved": true,
+            "controlled_input_pixels": true,
+            "lap_label_and_digits_drawn": true,
+            "continuation_contract": true,
+            "number_font_remains_selected": true,
+            "usable_palette": true
+          },
+          "passed": true
+        },
+        "last": {
+          "road_sha256": "9f9fd35188ade50035dae94f5f79aa31e086c37650d022b93856726069e5abc5",
+          "dosbox_exit": 0,
+          "dos_child_exit": 0,
+          "illegal_access": false,
+          "console": "",
+          "before": {
+            "edi": 655360,
+            "esi": 1518188,
+            "ebp": 0,
+            "esp": 73668,
+            "ebx": 1,
+            "edx": 39100,
+            "ecx": 0,
+            "eax": 960,
+            "frame": 65,
+            "mode": 1,
+            "data_base": 0,
+            "destination": 655360,
+            "font": 83496,
+            "font_width": 8,
+            "glyph_variant": 99,
+            "lap": 4,
+            "limit": 4,
+            "minimap_argument": 5120
+          },
+          "after": {
+            "edi": 681952,
+            "esi": 1518188,
+            "ebp": 0,
+            "esp": 73668,
+            "ebx": 1,
+            "edx": 5120,
+            "ecx": 0,
+            "eax": 4,
+            "frame": 65,
+            "mode": 1,
+            "data_base": 0,
+            "destination": 655360,
+            "font": 93208,
+            "font_width": 8,
+            "glyph_variant": 11,
+            "lap": 4,
+            "limit": 4,
+            "minimap_argument": 5120
+          },
+          "pixel_difference": {
+            "pixels_changed": 544,
+            "bounds_xyxy": [
+              24,
+              74,
+              47,
+              98
+            ]
+          },
+          "capture_sha256": "c8499b718cdb2d3930bb6a8d3047e3e4b95b3db93a6bcc053ab2cbd419c92e35",
+          "before_pixel_sha256": "685e322fa83db8429f55a2eae45caed8d00f4fdc51bedb6b5b0c18784c5ee8a8",
+          "after_pixel_sha256": "05f8db9a2ecdbadd32246e9ac4f2b3a1447d32a7f6b0a89ce9edd1dbed932314",
+          "palette_sha256": "3b12ada63f886c1f026a2df0da50b5a0cc937fd981bbade61b241d2f64193ff7",
+          "before_rgb_sha256": "2bce19b680efd69e6d72ea0dba7b1e46fa5775a0db504a2b966d37cc5b777352",
+          "after_rgb_sha256": "1743e8cf9385ed25f5e66a3626e700e59aabc5fc48c4167ea7700288a063a433",
+          "values": [
+            4,
+            4
+          ],
+          "checks": {
+            "exit": true,
+            "no_illegal_memory_access": true,
+            "expected_binary": true,
+            "snapshot": true,
+            "actual_hud_route": true,
+            "input_values_preserved": true,
+            "controlled_input_pixels": true,
+            "lap_label_and_digits_drawn": true,
+            "continuation_contract": true,
+            "number_font_remains_selected": true,
+            "usable_palette": true
+          },
+          "passed": true
+        },
+        "clamp": {
+          "road_sha256": "9f9fd35188ade50035dae94f5f79aa31e086c37650d022b93856726069e5abc5",
+          "dosbox_exit": 0,
+          "dos_child_exit": 0,
+          "illegal_access": false,
+          "console": "",
+          "before": {
+            "edi": 655360,
+            "esi": 1518188,
+            "ebp": 0,
+            "esp": 73668,
+            "ebx": 1,
+            "edx": 39100,
+            "ecx": 0,
+            "eax": 960,
+            "frame": 65,
+            "mode": 1,
+            "data_base": 0,
+            "destination": 655360,
+            "font": 83496,
+            "font_width": 8,
+            "glyph_variant": 99,
+            "lap": 5,
+            "limit": 4,
+            "minimap_argument": 5120
+          },
+          "after": {
+            "edi": 681952,
+            "esi": 1518188,
+            "ebp": 0,
+            "esp": 73668,
+            "ebx": 1,
+            "edx": 5120,
+            "ecx": 0,
+            "eax": 4,
+            "frame": 65,
+            "mode": 1,
+            "data_base": 0,
+            "destination": 655360,
+            "font": 93208,
+            "font_width": 8,
+            "glyph_variant": 11,
+            "lap": 5,
+            "limit": 4,
+            "minimap_argument": 5120
+          },
+          "pixel_difference": {
+            "pixels_changed": 544,
+            "bounds_xyxy": [
+              24,
+              74,
+              47,
+              98
+            ]
+          },
+          "capture_sha256": "6e275980bdfd83d3e1e77fb000e9085499bb195c6f6476f7982e501235cff728",
+          "before_pixel_sha256": "685e322fa83db8429f55a2eae45caed8d00f4fdc51bedb6b5b0c18784c5ee8a8",
+          "after_pixel_sha256": "05f8db9a2ecdbadd32246e9ac4f2b3a1447d32a7f6b0a89ce9edd1dbed932314",
+          "palette_sha256": "3b12ada63f886c1f026a2df0da50b5a0cc937fd981bbade61b241d2f64193ff7",
+          "before_rgb_sha256": "2bce19b680efd69e6d72ea0dba7b1e46fa5775a0db504a2b966d37cc5b777352",
+          "after_rgb_sha256": "1743e8cf9385ed25f5e66a3626e700e59aabc5fc48c4167ea7700288a063a433",
+          "values": [
+            5,
+            4
+          ],
+          "checks": {
+            "exit": true,
+            "no_illegal_memory_access": true,
+            "expected_binary": true,
+            "snapshot": true,
+            "actual_hud_route": true,
+            "input_values_preserved": true,
+            "controlled_input_pixels": true,
+            "lap_label_and_digits_drawn": true,
+            "continuation_contract": true,
+            "number_font_remains_selected": true,
+            "usable_palette": true
+          },
+          "passed": true
+        },
+        "signed_word": {
+          "road_sha256": "9f9fd35188ade50035dae94f5f79aa31e086c37650d022b93856726069e5abc5",
+          "dosbox_exit": 0,
+          "dos_child_exit": 0,
+          "illegal_access": false,
+          "console": "",
+          "before": {
+            "edi": 655360,
+            "esi": 1518188,
+            "ebp": 0,
+            "esp": 73668,
+            "ebx": 1,
+            "edx": 39100,
+            "ecx": 0,
+            "eax": 960,
+            "frame": 65,
+            "mode": 1,
+            "data_base": 0,
+            "destination": 655360,
+            "font": 83496,
+            "font_width": 8,
+            "glyph_variant": 99,
+            "lap": 65535,
+            "limit": 4,
+            "minimap_argument": 5120
+          },
+          "after": {
+            "edi": 681952,
+            "esi": 1518188,
+            "ebp": 0,
+            "esp": 73668,
+            "ebx": 1,
+            "edx": 5120,
+            "ecx": 0,
+            "eax": 4,
+            "frame": 65,
+            "mode": 1,
+            "data_base": 0,
+            "destination": 655360,
+            "font": 93208,
+            "font_width": 8,
+            "glyph_variant": 11,
+            "lap": 65535,
+            "limit": 4,
+            "minimap_argument": 5120
+          },
+          "pixel_difference": {
+            "pixels_changed": 544,
+            "bounds_xyxy": [
+              24,
+              74,
+              47,
+              98
+            ]
+          },
+          "capture_sha256": "8b75fdee4264eb97b623e32a05628814f1d8ce184946d72ead4ee6508c725840",
+          "before_pixel_sha256": "685e322fa83db8429f55a2eae45caed8d00f4fdc51bedb6b5b0c18784c5ee8a8",
+          "after_pixel_sha256": "0cec85ef6d58dd3b0273bf81d95bbde21035b592445918ca6dedc97f78011c8e",
+          "palette_sha256": "3b12ada63f886c1f026a2df0da50b5a0cc937fd981bbade61b241d2f64193ff7",
+          "before_rgb_sha256": "2bce19b680efd69e6d72ea0dba7b1e46fa5775a0db504a2b966d37cc5b777352",
+          "after_rgb_sha256": "e5aa4897cdc5c80593626b85bd571721a65da367d96e7cff601e7024b6db809b",
+          "values": [
+            65535,
+            4
+          ],
+          "checks": {
+            "exit": true,
+            "no_illegal_memory_access": true,
+            "expected_binary": true,
+            "snapshot": true,
+            "actual_hud_route": true,
+            "input_values_preserved": true,
+            "controlled_input_pixels": true,
+            "lap_label_and_digits_drawn": true,
+            "continuation_contract": true,
+            "number_font_remains_selected": true,
+            "usable_palette": true
+          },
+          "passed": true
+        },
+        "single_digit_zero": {
+          "road_sha256": "9f9fd35188ade50035dae94f5f79aa31e086c37650d022b93856726069e5abc5",
+          "dosbox_exit": 0,
+          "dos_child_exit": 0,
+          "illegal_access": false,
+          "console": "",
+          "before": {
+            "edi": 655360,
+            "esi": 1518188,
+            "ebp": 0,
+            "esp": 73668,
+            "ebx": 1,
+            "edx": 39100,
+            "ecx": 0,
+            "eax": 960,
+            "frame": 65,
+            "mode": 1,
+            "data_base": 0,
+            "destination": 655360,
+            "font": 83496,
+            "font_width": 8,
+            "glyph_variant": 99,
+            "lap": 10,
+            "limit": 14,
+            "minimap_argument": 5120
+          },
+          "after": {
+            "edi": 681952,
+            "esi": 1518188,
+            "ebp": 0,
+            "esp": 73668,
+            "ebx": 1,
+            "edx": 5120,
+            "ecx": 0,
+            "eax": 14,
+            "frame": 65,
+            "mode": 1,
+            "data_base": 0,
+            "destination": 655360,
+            "font": 93208,
+            "font_width": 8,
+            "glyph_variant": 11,
+            "lap": 10,
+            "limit": 14,
+            "minimap_argument": 5120
+          },
+          "pixel_difference": {
+            "pixels_changed": 544,
+            "bounds_xyxy": [
+              24,
+              74,
+              47,
+              98
+            ]
+          },
+          "capture_sha256": "294d0c41a7de62eda60d0188821b9e05e258eff9beba23e9100e36a26ff02001",
+          "before_pixel_sha256": "685e322fa83db8429f55a2eae45caed8d00f4fdc51bedb6b5b0c18784c5ee8a8",
+          "after_pixel_sha256": "48ea96807b88a1a7b1eeccd1f6f04639a3534d823872df78089d62eb4a7a73df",
+          "palette_sha256": "3b12ada63f886c1f026a2df0da50b5a0cc937fd981bbade61b241d2f64193ff7",
+          "before_rgb_sha256": "2bce19b680efd69e6d72ea0dba7b1e46fa5775a0db504a2b966d37cc5b777352",
+          "after_rgb_sha256": "3882740ab3e5e57d0c80585b3983a1b6402c99c35b2570af7b6525024b37f73f",
+          "values": [
+            10,
+            14
+          ],
+          "checks": {
+            "exit": true,
+            "no_illegal_memory_access": true,
+            "expected_binary": true,
+            "snapshot": true,
+            "actual_hud_route": true,
+            "input_values_preserved": true,
+            "controlled_input_pixels": true,
+            "lap_label_and_digits_drawn": true,
+            "continuation_contract": true,
+            "number_font_remains_selected": true,
+            "usable_palette": true
+          },
+          "passed": true
+        },
+        "single_digit_five": {
+          "road_sha256": "9f9fd35188ade50035dae94f5f79aa31e086c37650d022b93856726069e5abc5",
+          "dosbox_exit": 0,
+          "dos_child_exit": 0,
+          "illegal_access": false,
+          "console": "",
+          "before": {
+            "edi": 655360,
+            "esi": 1518188,
+            "ebp": 0,
+            "esp": 73668,
+            "ebx": 1,
+            "edx": 39100,
+            "ecx": 0,
+            "eax": 960,
+            "frame": 65,
+            "mode": 1,
+            "data_base": 0,
+            "destination": 655360,
+            "font": 83496,
+            "font_width": 8,
+            "glyph_variant": 99,
+            "lap": 5,
+            "limit": 14,
+            "minimap_argument": 5120
+          },
+          "after": {
+            "edi": 681952,
+            "esi": 1518188,
+            "ebp": 0,
+            "esp": 73668,
+            "ebx": 1,
+            "edx": 5120,
+            "ecx": 0,
+            "eax": 14,
+            "frame": 65,
+            "mode": 1,
+            "data_base": 0,
+            "destination": 655360,
+            "font": 93208,
+            "font_width": 8,
+            "glyph_variant": 11,
+            "lap": 5,
+            "limit": 14,
+            "minimap_argument": 5120
+          },
+          "pixel_difference": {
+            "pixels_changed": 544,
+            "bounds_xyxy": [
+              24,
+              74,
+              47,
+              98
+            ]
+          },
+          "capture_sha256": "a9d7dc07ef39308fa615e6e63fcfefe9f6d9912f026617d5633714dd2dbe67ee",
+          "before_pixel_sha256": "685e322fa83db8429f55a2eae45caed8d00f4fdc51bedb6b5b0c18784c5ee8a8",
+          "after_pixel_sha256": "0cec85ef6d58dd3b0273bf81d95bbde21035b592445918ca6dedc97f78011c8e",
+          "palette_sha256": "3b12ada63f886c1f026a2df0da50b5a0cc937fd981bbade61b241d2f64193ff7",
+          "before_rgb_sha256": "2bce19b680efd69e6d72ea0dba7b1e46fa5775a0db504a2b966d37cc5b777352",
+          "after_rgb_sha256": "e5aa4897cdc5c80593626b85bd571721a65da367d96e7cff601e7024b6db809b",
+          "values": [
+            5,
+            14
+          ],
+          "checks": {
+            "exit": true,
+            "no_illegal_memory_access": true,
+            "expected_binary": true,
+            "snapshot": true,
+            "actual_hud_route": true,
+            "input_values_preserved": true,
+            "controlled_input_pixels": true,
+            "lap_label_and_digits_drawn": true,
+            "continuation_contract": true,
+            "number_font_remains_selected": true,
+            "usable_palette": true
+          },
+          "passed": true
+        }
+      },
+      "checks_across_cases": {
+        "same_input_background": true,
+        "clamp_to_limit": true,
+        "number_helper_uses_units_digit": true,
+        "signed_word_comparison": true,
+        "normal_laps_display_different_digits": true
+      },
+      "setup_cfg_sha256": "a4bed94be4759af62bb37078b74b90e6ace8c5b58961d48009daee80a8df5076",
+      "passed": true
+    }
+  },
+  "passed": true
+}

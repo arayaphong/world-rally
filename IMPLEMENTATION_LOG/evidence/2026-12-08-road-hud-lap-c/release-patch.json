@@ -1,0 +1,53 @@
+{
+  "reference_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+  "base_sha256": "05f1c7007794b994e91394caa3837acb37efe828d39866a95403c6e090b3cb24",
+  "road_sha256": "c5088d7bb330f030671aa1b88e464346bcadbd3a4503a581d11fb0576e06ce18",
+  "integrated": true,
+  "observer": false,
+  "payload": {
+    "object_offset": "0x19e90b",
+    "file_offset": "0x1ad10b",
+    "length": 301,
+    "sha256": "bbce2a6738f619933b8706940fcd3697e8eda733a4ae7fb1543f0ec0421dbe7f",
+    "header_edits": [
+      {
+        "field": "last_page_bytes",
+        "file_offset": "0x2d24",
+        "before": "0b090000",
+        "after": "380a0000"
+      },
+      {
+        "field": "object_1_bytes",
+        "file_offset": "0x2dbc",
+        "before": "0be91900",
+        "after": "38ea1900"
+      }
+    ],
+    "added_pages": 0
+  },
+  "symbols": {
+    "road_hud_draw_lap": "0x19e956",
+    "road_hud_lap_abi": "0x19e90c",
+    "road_hud_lap_continue": "0x49ec1",
+    "road_lap_draw_digit": "0x19e93b",
+    "road_lap_draw_text": "0x19e92b",
+    "road_le_lap_number": "0x142a5",
+    "road_le_lap_text": "0x1432d"
+  },
+  "edits": [
+    {
+      "object_offset": "0x49823",
+      "file_offset": "0x58023",
+      "before": "e8a1050000",
+      "after": "e8e4501500",
+      "output_file_offset": "0x58023"
+    },
+    {
+      "object_offset": "0x48964",
+      "file_offset": "0x57164",
+      "before": "e860140000",
+      "after": "e8a35f1500",
+      "output_file_offset": "0x57164"
+    }
+  ]
+}

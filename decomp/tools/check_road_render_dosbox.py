@@ -11,7 +11,7 @@ import subprocess
 from PIL import Image
 
 from build_rally import build
-from build_road_opponent_update import build as build_road
+from build_road_hud_lap import build as build_road
 from build_road_surface import append_payload
 from check_boink_dosbox_handoff import digest
 from check_road_finish_dosbox import assemble
@@ -58,15 +58,22 @@ def build_probe(road, output, frame):
     layout = load_le(source)
     padding = -layout.file_backed_bytes % 4
     targets = {}
-    for site, (before, _, routine) in HOOKS.items():
+    routes = []
+    for site, (before, label, routine) in HOOKS.items():
+        if routine == "scene_lap":
+            # Observe whichever implementation this build calls for the lap HUD.
+            before = layout.image[site:site + 5].hex()
         call = bytes.fromhex(before)
         target = site + len(call) + int.from_bytes(call[1:], "little", signed=True)
+        if call[0] != 0xe8 or not 0 <= target < layout.file_backed_bytes:
+            raise ValueError(f"Unexpected renderer CALL for {routine} at {site:#x}")
         if targets.setdefault(routine, target) != target:
             raise ValueError(f"Conflicting original targets for {routine}")
+        routes.append((site, before, label))
     payload, symbols = assemble("road_render_probe.S", f"render-probe-{frame}", output,
                                 layout.file_backed_bytes + padding, targets, defines=(f"CAPTURE_FRAME={frame}",))
     entries = []
-    for site, (before, label, _) in HOOKS.items():
+    for site, before, label in routes:
         address = layout.data_file_offset + site
         dest = len(source) + padding + symbols[label]
         entries.append((address, before, branch(b"\xe8", address, dest)))

@@ -1,0 +1,514 @@
+{
+  "first": "The rectangle check initially underestimated the final glyph row: VGA ends at 98 and RAM at 100.",
+  "second": "The road image could vary between separate startups at the same scene frame before the drawing hook.",
+  "accepted": "Seed the identical 320x200 input in the real drawing destination after entering each graphics path.",
+  "attempts": {
+    "acceptance-c": {
+      "passed": false,
+      "modes": {
+        "0": {
+          "cross_case_checks": {
+            "complete_snapshots": false
+          },
+          "failed_cases": {
+            "ready": {
+              "failed_checks": [
+                "lap_label_and_digits_drawn"
+              ],
+              "pixel_difference": {
+                "pixels_changed": 544,
+                "bounds_xyxy": [
+                  24,
+                  76,
+                  47,
+                  100
+                ]
+              }
+            },
+            "first": {
+              "failed_checks": [
+                "lap_label_and_digits_drawn"
+              ],
+              "pixel_difference": {
+                "pixels_changed": 544,
+                "bounds_xyxy": [
+                  24,
+                  76,
+                  47,
+                  100
+                ]
+              }
+            },
+            "last": {
+              "failed_checks": [
+                "lap_label_and_digits_drawn"
+              ],
+              "pixel_difference": {
+                "pixels_changed": 544,
+                "bounds_xyxy": [
+                  24,
+                  76,
+                  47,
+                  100
+                ]
+              }
+            },
+            "clamp": {
+              "failed_checks": [
+                "lap_label_and_digits_drawn"
+              ],
+              "pixel_difference": {
+                "pixels_changed": 544,
+                "bounds_xyxy": [
+                  24,
+                  76,
+                  47,
+                  100
+                ]
+              }
+            },
+            "signed_word": {
+              "failed_checks": [
+                "lap_label_and_digits_drawn"
+              ],
+              "pixel_difference": {
+                "pixels_changed": 544,
+                "bounds_xyxy": [
+                  24,
+                  76,
+                  47,
+                  100
+                ]
+              }
+            },
+            "single_digit_zero": {
+              "failed_checks": [
+                "lap_label_and_digits_drawn"
+              ],
+              "pixel_difference": {
+                "pixels_changed": 544,
+                "bounds_xyxy": [
+                  24,
+                  76,
+                  47,
+                  100
+                ]
+              }
+            },
+            "single_digit_five": {
+              "failed_checks": [
+                "lap_label_and_digits_drawn"
+              ],
+              "pixel_difference": {
+                "pixels_changed": 544,
+                "bounds_xyxy": [
+                  24,
+                  76,
+                  47,
+                  100
+                ]
+              }
+            }
+          },
+          "unique_before_frames": [
+            "9010ae32d6c03384f998c61a290b660091e0240595c7e626311840b4770464db",
+            "a8fe8b2d99d8232f70f6c8473adf6332fb25252f038a468ae76962c01d4b16e6"
+          ]
+        },
+        "1": {
+          "cross_case_checks": {
+            "complete_snapshots": false
+          },
+          "failed_cases": {
+            "ready": {
+              "failed_checks": [
+                "lap_label_and_digits_drawn"
+              ],
+              "pixel_difference": {
+                "pixels_changed": 544,
+                "bounds_xyxy": [
+                  24,
+                  74,
+                  47,
+                  98
+                ]
+              }
+            },
+            "first": {
+              "failed_checks": [
+                "lap_label_and_digits_drawn"
+              ],
+              "pixel_difference": {
+                "pixels_changed": 544,
+                "bounds_xyxy": [
+                  24,
+                  74,
+                  47,
+                  98
+                ]
+              }
+            },
+            "last": {
+              "failed_checks": [
+                "lap_label_and_digits_drawn"
+              ],
+              "pixel_difference": {
+                "pixels_changed": 544,
+                "bounds_xyxy": [
+                  24,
+                  74,
+                  47,
+                  98
+                ]
+              }
+            },
+            "clamp": {
+              "failed_checks": [
+                "lap_label_and_digits_drawn"
+              ],
+              "pixel_difference": {
+                "pixels_changed": 544,
+                "bounds_xyxy": [
+                  24,
+                  74,
+                  47,
+                  98
+                ]
+              }
+            },
+            "signed_word": {
+              "failed_checks": [
+                "lap_label_and_digits_drawn"
+              ],
+              "pixel_difference": {
+                "pixels_changed": 544,
+                "bounds_xyxy": [
+                  24,
+                  74,
+                  47,
+                  98
+                ]
+              }
+            },
+            "single_digit_zero": {
+              "failed_checks": [
+                "lap_label_and_digits_drawn"
+              ],
+              "pixel_difference": {
+                "pixels_changed": 544,
+                "bounds_xyxy": [
+                  24,
+                  74,
+                  47,
+                  98
+                ]
+              }
+            },
+            "single_digit_five": {
+              "failed_checks": [
+                "lap_label_and_digits_drawn"
+              ],
+              "pixel_difference": {
+                "pixels_changed": 544,
+                "bounds_xyxy": [
+                  24,
+                  74,
+                  47,
+                  98
+                ]
+              }
+            }
+          },
+          "unique_before_frames": [
+            "acda83b26082b3870727cbb479793f3fd48a577977787573905aa8f6c60bf3cd"
+          ]
+        }
+      }
+    },
+    "acceptance-le": {
+      "passed": false,
+      "modes": {
+        "0": {
+          "cross_case_checks": {
+            "complete_snapshots": false
+          },
+          "failed_cases": {
+            "ready": {
+              "failed_checks": [
+                "lap_label_and_digits_drawn"
+              ],
+              "pixel_difference": {
+                "pixels_changed": 544,
+                "bounds_xyxy": [
+                  24,
+                  76,
+                  47,
+                  100
+                ]
+              }
+            },
+            "first": {
+              "failed_checks": [
+                "lap_label_and_digits_drawn"
+              ],
+              "pixel_difference": {
+                "pixels_changed": 544,
+                "bounds_xyxy": [
+                  24,
+                  76,
+                  47,
+                  100
+                ]
+              }
+            },
+            "last": {
+              "failed_checks": [
+                "lap_label_and_digits_drawn"
+              ],
+              "pixel_difference": {
+                "pixels_changed": 544,
+                "bounds_xyxy": [
+                  24,
+                  76,
+                  47,
+                  100
+                ]
+              }
+            },
+            "clamp": {
+              "failed_checks": [
+                "lap_label_and_digits_drawn"
+              ],
+              "pixel_difference": {
+                "pixels_changed": 544,
+                "bounds_xyxy": [
+                  24,
+                  76,
+                  47,
+                  100
+                ]
+              }
+            },
+            "signed_word": {
+              "failed_checks": [
+                "lap_label_and_digits_drawn"
+              ],
+              "pixel_difference": {
+                "pixels_changed": 544,
+                "bounds_xyxy": [
+                  24,
+                  76,
+                  47,
+                  100
+                ]
+              }
+            },
+            "single_digit_zero": {
+              "failed_checks": [
+                "lap_label_and_digits_drawn"
+              ],
+              "pixel_difference": {
+                "pixels_changed": 544,
+                "bounds_xyxy": [
+                  24,
+                  76,
+                  47,
+                  100
+                ]
+              }
+            },
+            "single_digit_five": {
+              "failed_checks": [
+                "lap_label_and_digits_drawn"
+              ],
+              "pixel_difference": {
+                "pixels_changed": 544,
+                "bounds_xyxy": [
+                  24,
+                  76,
+                  47,
+                  100
+                ]
+              }
+            }
+          },
+          "unique_before_frames": [
+            "9010ae32d6c03384f998c61a290b660091e0240595c7e626311840b4770464db",
+            "a8fe8b2d99d8232f70f6c8473adf6332fb25252f038a468ae76962c01d4b16e6"
+          ]
+        },
+        "1": {
+          "cross_case_checks": {
+            "complete_snapshots": false
+          },
+          "failed_cases": {
+            "ready": {
+              "failed_checks": [
+                "lap_label_and_digits_drawn"
+              ],
+              "pixel_difference": {
+                "pixels_changed": 544,
+                "bounds_xyxy": [
+                  24,
+                  74,
+                  47,
+                  98
+                ]
+              }
+            },
+            "first": {
+              "failed_checks": [
+                "lap_label_and_digits_drawn"
+              ],
+              "pixel_difference": {
+                "pixels_changed": 544,
+                "bounds_xyxy": [
+                  24,
+                  74,
+                  47,
+                  98
+                ]
+              }
+            },
+            "last": {
+              "failed_checks": [
+                "lap_label_and_digits_drawn"
+              ],
+              "pixel_difference": {
+                "pixels_changed": 544,
+                "bounds_xyxy": [
+                  24,
+                  74,
+                  47,
+                  98
+                ]
+              }
+            },
+            "clamp": {
+              "failed_checks": [
+                "lap_label_and_digits_drawn"
+              ],
+              "pixel_difference": {
+                "pixels_changed": 544,
+                "bounds_xyxy": [
+                  24,
+                  74,
+                  47,
+                  98
+                ]
+              }
+            },
+            "signed_word": {
+              "failed_checks": [
+                "lap_label_and_digits_drawn"
+              ],
+              "pixel_difference": {
+                "pixels_changed": 544,
+                "bounds_xyxy": [
+                  24,
+                  74,
+                  47,
+                  98
+                ]
+              }
+            },
+            "single_digit_zero": {
+              "failed_checks": [
+                "lap_label_and_digits_drawn"
+              ],
+              "pixel_difference": {
+                "pixels_changed": 544,
+                "bounds_xyxy": [
+                  24,
+                  74,
+                  47,
+                  98
+                ]
+              }
+            },
+            "single_digit_five": {
+              "failed_checks": [
+                "lap_label_and_digits_drawn"
+              ],
+              "pixel_difference": {
+                "pixels_changed": 544,
+                "bounds_xyxy": [
+                  24,
+                  74,
+                  47,
+                  98
+                ]
+              }
+            }
+          },
+          "unique_before_frames": [
+            "acda83b26082b3870727cbb479793f3fd48a577977787573905aa8f6c60bf3cd"
+          ]
+        }
+      }
+    },
+    "verified-c": {
+      "passed": true,
+      "modes": {
+        "0": {
+          "cross_case_checks": {
+            "same_input_background": true,
+            "clamp_to_limit": true,
+            "number_helper_uses_units_digit": true,
+            "signed_word_comparison": true,
+            "normal_laps_display_different_digits": true
+          },
+          "failed_cases": {},
+          "unique_before_frames": [
+            "9010ae32d6c03384f998c61a290b660091e0240595c7e626311840b4770464db"
+          ]
+        },
+        "1": {
+          "cross_case_checks": {
+            "same_input_background": true,
+            "clamp_to_limit": true,
+            "number_helper_uses_units_digit": true,
+            "signed_word_comparison": true,
+            "normal_laps_display_different_digits": true
+          },
+          "failed_cases": {},
+          "unique_before_frames": [
+            "acda83b26082b3870727cbb479793f3fd48a577977787573905aa8f6c60bf3cd"
+          ]
+        }
+      }
+    },
+    "verified-le": {
+      "passed": false,
+      "modes": {
+        "0": {
+          "cross_case_checks": {
+            "same_input_background": false,
+            "clamp_to_limit": false,
+            "number_helper_uses_units_digit": true,
+            "signed_word_comparison": true,
+            "normal_laps_display_different_digits": true
+          },
+          "failed_cases": {},
+          "unique_before_frames": [
+            "9010ae32d6c03384f998c61a290b660091e0240595c7e626311840b4770464db",
+            "a8fe8b2d99d8232f70f6c8473adf6332fb25252f038a468ae76962c01d4b16e6"
+          ]
+        },
+        "1": {
+          "cross_case_checks": {
+            "same_input_background": true,
+            "clamp_to_limit": true,
+            "number_helper_uses_units_digit": true,
+            "signed_word_comparison": true,
+            "normal_laps_display_different_digits": true
+          },
+          "failed_cases": {},
+          "unique_before_frames": [
+            "acda83b26082b3870727cbb479793f3fd48a577977787573905aa8f6c60bf3cd"
+          ]
+        }
+      }
+    }
+  }
+}
