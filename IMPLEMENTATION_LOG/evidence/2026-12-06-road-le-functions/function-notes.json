@@ -223,6 +223,31 @@
       "entry_bytes": "a1da930500f7d00fb6dc6bdb05",
       "evidence": "../2026-12-08-road-car-init-c/car-init-sites.asm"
     },
+    "0x594c4": {
+      "label": "Read the current VGA DAC colors and run the 64-step entry fade",
+      "entry_bytes": "bfcc950500b900010000",
+      "evidence": "../2026-12-08-road-palette-c/palette-sites.asm"
+    },
+    "0x59504": {
+      "label": "Clear both frame buffers and send the race palette to the VGA DAC",
+      "entry_bytes": "e86f6efaffbf00000a00",
+      "evidence": "../2026-12-08-road-palette-c/palette-sites.asm"
+    },
+    "0x59554": {
+      "label": "Schedule the exit fade and publish the race result at tick 280",
+      "entry_bytes": "66833d52950500007501",
+      "evidence": "../2026-12-08-road-palette-c/palette-sites.asm"
+    },
+    "0x5958e": {
+      "label": "Send the fade palette and decrement the RGB components for the next frame",
+      "entry_bytes": "2bedb900010000bac803",
+      "evidence": "../2026-12-08-road-palette-c/palette-sites.asm"
+    },
+    "0x59bcc": {
+      "label": "Copy the installed race palette into the exit fade buffer",
+      "entry_bytes": "becc980500bfcc950500",
+      "evidence": "../2026-12-08-road-palette-c/palette-sites.asm"
+    },
     "0x5a112": {
       "label": "Prepare course resource digits and table entries",
       "entry_bytes": "a1da930500f7d00fb6dc",

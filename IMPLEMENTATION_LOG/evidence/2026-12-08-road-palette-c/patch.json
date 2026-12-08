@@ -1,0 +1,105 @@
+{
+  "reference_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+  "base_sha256": "d5dc1d5393417086a03f8ef9aa0013cb45315541812850f2d3673ca0e0a8ec85",
+  "road_sha256": "f7cbbcf47965947cdd2658f1f19d6d9596b9631ec5d8ee53231cc679aba8d888",
+  "integrated": true,
+  "observer": false,
+  "payload": {
+    "object_offset": "0x1a0c57",
+    "file_offset": "0x1af857",
+    "length": 665,
+    "sha256": "c421f46ce84a6cc5bf095105b1525b85711d1b957d2ae08bcb9a409e164d692c",
+    "header_edits": [
+      {
+        "field": "last_page_bytes",
+        "file_offset": "0x2d24",
+        "before": "570c0000",
+        "after": "f00e0000"
+      },
+      {
+        "field": "object_1_bytes",
+        "file_offset": "0x2dbc",
+        "before": "570c1a00",
+        "after": "f00e1a00"
+      }
+    ],
+    "added_pages": 0
+  },
+  "hud_calls": {
+    "rank": "0x1a0535",
+    "lap": "0x1a053d",
+    "speed": "0x1a0545"
+  },
+  "symbols": {
+    "road_lap_renderer": "0x19e90c",
+    "road_present_abi": "0x1a051c",
+    "road_present_frame": "0x1a0aea",
+    "road_present_lap": "0x1a053c",
+    "road_present_lap_call": "0x1a053d",
+    "road_present_rank": "0x1a0534",
+    "road_present_rank_call": "0x1a0535",
+    "road_present_speed": "0x1a0544",
+    "road_present_speed_call": "0x1a0545",
+    "road_rank_renderer": "0x19ea38",
+    "road_speed_renderer": "0x19ea53",
+    "road_enter_palette_abi": "0x1a0c58",
+    "road_exit_palette_abi": "0x1a0cd4",
+    "road_palette_enter": "0x1a0d4b",
+    "road_palette_exit_tick": "0x1a0e39",
+    "road_palette_fade_step": "0x1a0d10",
+    "road_palette_seed": "0x1a0e0c",
+    "road_palette_setup": "0x1a0da1",
+    "road_palette_track": "0x1a0e91",
+    "road_palette_wait_retrace": "0x1a0cf6",
+    "road_publish_result": "0x59583",
+    "road_resume_track_palette": "0x53143",
+    "road_seed_palette_abi": "0x1a0ca0",
+    "road_setup_palette_abi": "0x1a0c70",
+    "road_track_palette_abi": "0x1a0cb8",
+    "road_wait_palette_abi": "0x1a0c88"
+  },
+  "edits": [
+    {
+      "object_offset": "0x64628",
+      "file_offset": "0x73228",
+      "before": "e8974effff",
+      "after": "e82bc61300",
+      "output_file_offset": "0x73228"
+    },
+    {
+      "object_offset": "0x6462d",
+      "file_offset": "0x7322d",
+      "before": "e8d24effff",
+      "after": "e83ec61300",
+      "output_file_offset": "0x7322d"
+    },
+    {
+      "object_offset": "0x64632",
+      "file_offset": "0x73232",
+      "before": "e841bdf9ff",
+      "after": "e851c61300",
+      "output_file_offset": "0x73232"
+    },
+    {
+      "object_offset": "0x64637",
+      "file_offset": "0x73237",
+      "before": "e89055ffff",
+      "after": "e864c61300",
+      "output_file_offset": "0x73237"
+    },
+    {
+      "object_offset": "0x64664",
+      "file_offset": "0x73264",
+      "before": "e8eb4effff",
+      "after": "e86bc61300",
+      "output_file_offset": "0x73264"
+    },
+    {
+      "object_offset": "0x530fd",
+      "file_offset": "0x61cfd",
+      "before": "66bac803b0c0ee",
+      "after": "e9b6db14009090",
+      "output_file_offset": "0x61cfd"
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "build_attempt": {
+    "location": "file 0x7329b / LE 0x6469b",
+    "expected": "e81ceafeff",
+    "actual": "e806861300",
+    "cause": "The call already enters the C target timer from the timers item.",
+    "resolution": "Patch only the VGA palette block at 0x530fd and return at 0x53143. Rebuild before launching dependent checks."
+  },
+  "focused_track_attempt": {
+    "observed": {
+      "track_red": {
+        "exact_capture": true,
+        "failed_checks": {
+          "le": [
+            "track_color_range"
+          ],
+          "c": [
+            "track_color_range"
+          ]
+        }
+      },
+      "track_full_after_timer": {
+        "exact_capture": true,
+        "failed_checks": {
+          "le": [
+            "track_color_range"
+          ],
+          "c": [
+            "track_color_range"
+          ]
+        }
+      },
+      "track_full_by_option": {
+        "exact_capture": true,
+        "failed_checks": {
+          "le": [
+            "track_color_range"
+          ],
+          "c": [
+            "track_color_range"
+          ]
+        }
+      }
+    },
+    "resolution": "The DAC exposes the low six bits of each source byte. Mask each expected track component with 0x3f when checking hardware readback."
+  },
+  "live_capture_attempt": {
+    "observed": "The selection state had advanced to QUIT while VGA still displayed CONTINUE.",
+    "resolution": "Observe the second presentation with a stable QUIT selection."
+  },
+  "live_dosbox_attempt": {
+    "road_probe_sha256": "6b4cd14e55f3ffdc602d4ec50bb203b1e06c31fa7cff7b51f1317b57f92e315f",
+    "result": {
+      "transition": 1,
+      "magic": "0x12345678",
+      "state_bytes": 219,
+      "state_sha256": "2510ee7c42bebd171027313a566369dc4ad6b73b33d806c55d88b80e0e5571f0",
+      "road_equals_rally": true
+    },
+    "illegal_count": 174,
+    "first_reads": [
+      "2026-12-08 18:01:39.510 | Illegal read from 10048e3, CS:IP      868:  203a9c",
+      "2026-12-08 18:01:39.510 | Illegal read from 101686b, CS:IP      868:  203aaa",
+      "2026-12-08 18:01:39.510 | Illegal read from 10287f3, CS:IP      868:  203ab8"
+    ],
+    "last_read": "2026-12-08 18:01:39.510 | Illegal read from 1c297cb, CS:IP      868:  204412",
+    "observation": "The reads occurred during driving, before the QUIT key sequence. The trace reached the exit and RALLY received all 219 bytes.",
+    "remaining_unknown": "The triggering branch and cause of these reads were not identified in this run.",
+    "repeat": {
+      "same_instrumented_build_passed": true,
+      "release_quit_passed": true,
+      "release_sha256": "f7cbbcf47965947cdd2658f1f19d6d9596b9631ec5d8ee53231cc679aba8d888"
+    }
+  }
+}

@@ -11,7 +11,8 @@ import subprocess
 from PIL import Image
 
 from build_rally import build
-from build_road_present import HUD_SITES, LE_PRESENTER, PRESENT_CALL, build as build_road, direct_call
+from build_road_palette import build as build_road
+from build_road_present import HUD_SITES, LE_PRESENTER, PRESENT_CALL, direct_call
 from build_road_surface import append_payload
 from check_boink_dosbox_handoff import digest
 from check_road_finish_dosbox import assemble

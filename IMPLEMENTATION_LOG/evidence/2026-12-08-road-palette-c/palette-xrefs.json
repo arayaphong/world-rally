@@ -1,0 +1,106 @@
+{
+  "reference_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+  "literal_scan": "LE object 1, near E8/E9 and explicit MOV DX/EDX, immediate; includes possible data matches",
+  "near_references": {
+    "0x378": {
+      "relative_calls_or_jumps": [
+        "0x22bda",
+        "0x594f0",
+        "0x59504",
+        "0x5952c",
+        "0x64632"
+      ]
+    },
+    "0x39a": {
+      "relative_calls_or_jumps": []
+    },
+    "0x594c4": {
+      "relative_calls_or_jumps": [
+        "0x64628"
+      ]
+    },
+    "0x59504": {
+      "relative_calls_or_jumps": [
+        "0x6462d"
+      ]
+    },
+    "0x5952c": {
+      "relative_calls_or_jumps": []
+    },
+    "0x59554": {
+      "relative_calls_or_jumps": [
+        "0x64664"
+      ]
+    },
+    "0x5958e": {
+      "relative_calls_or_jumps": [
+        "0x594fb"
+      ]
+    },
+    "0x59bcc": {
+      "relative_calls_or_jumps": [
+        "0x64637"
+      ]
+    },
+    "0x530bc": {
+      "relative_calls_or_jumps": [
+        "0x6469b"
+      ]
+    },
+    "0x53143": {
+      "relative_calls_or_jumps": []
+    },
+    "0x6deb9": {
+      "relative_calls_or_jumps": []
+    },
+    "0x2471d": {
+      "relative_calls_or_jumps": [
+        "0x59583"
+      ]
+    }
+  },
+  "dac_port_immediates": {
+    "0x3c7": {
+      "66bac703": [
+        "0x594d0"
+      ],
+      "bac7030000": []
+    },
+    "0x3c8": {
+      "66bac803": [
+        "0x39c",
+        "0x14530",
+        "0x14555",
+        "0x1457a",
+        "0x24983",
+        "0x4ccca",
+        "0x530fd",
+        "0x56c4a",
+        "0x56c66",
+        "0x6debb"
+      ],
+      "bac8030000": [
+        "0x59536",
+        "0x59595"
+      ]
+    },
+    "0x3c9": {
+      "66bac903": [
+        "0x3a1",
+        "0x14537",
+        "0x1455c",
+        "0x14581",
+        "0x2498a",
+        "0x4ccd1",
+        "0x53104",
+        "0x56c51",
+        "0x56c6d",
+        "0x594d9",
+        "0x5953e",
+        "0x5959d",
+        "0x6dec0"
+      ],
+      "bac9030000": []
+    }
+  }
+}
