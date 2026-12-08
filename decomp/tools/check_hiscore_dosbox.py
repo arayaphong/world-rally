@@ -47,7 +47,7 @@ def varied_scores():
 
 def guest_probe(source, work, force_pages):
     layout = load_le(source)
-    targets = {}
+    targets = {"text_entry": 0x14649, "number_entry": 0x145c1}
     for site, (_, original) in PROBE_CALLS.items():
         opcode, relative = struct.unpack_from("<Bi", layout.image, site)
         if opcode != 0xe8:
@@ -179,6 +179,10 @@ def run(game, dosbox, work, source, fixture, *, instrumented, natural, timeout):
         report["pages_sha256"] = [sha256(pages[i:i + PAGE]).hexdigest() for i in range(0, len(pages), PAGE)]
         if len(set(report["pages_sha256"])) != 4:
             raise ValueError(f"{work}: expected four distinct score pages")
+        glyphs = (work / "GLYPHS.OUT").read_bytes()
+        if len(glyphs) != PAGE or glyphs.count(0x7d) == PAGE:
+            raise ValueError(f"{work}: glyph probe did not render into a complete RAM canvas")
+        report["glyph_fixture_sha256"] = sha256(glyphs).hexdigest()
     return report
 
 
@@ -187,6 +191,8 @@ def compare(output, dosbox, reference, candidate, *, instrumented, natural):
     if reference["score_sha256"] != candidate["score_sha256"]:
         raise ValueError(f"{output}: score files differ between builds")
     if instrumented:
+        a, b = ((output / variant / "GLYPHS.OUT").read_bytes() for variant in ("reference", "candidate"))
+        result["glyph_fixture_pixel_diff"] = sum(left != right for left, right in zip(a, b))
         frames = []
         samples = {0: 0, 5: 0} if natural else dict(enumerate((0, 200, 400, 600, 4, 0)))
         for frame, y in samples.items():
@@ -216,8 +222,9 @@ def compare(output, dosbox, reference, candidate, *, instrumented, natural):
     report = output / "report.json"
     report.write_text(json.dumps(result, indent=2) + "\n")
     if instrumented and (reference["pages_sha256"] != candidate["pages_sha256"] or
+                         result["glyph_fixture_pixel_diff"] or
                          any(frame["index_diff"] or frame["dac_diff"] for frame in frames)):
-        raise ValueError(f"{output}: composed pages, indexed VGA or DAC differ. See {report}")
+        raise ValueError(f"{output}: glyphs, composed pages, indexed VGA or DAC differ. See {report}")
 
 
 def main():

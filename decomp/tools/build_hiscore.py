@@ -24,6 +24,12 @@ CALLS = {
     0x4e710: ("e81d75ffff", "hiscore_background_abi"),
     0x4e715: ("e8f573ffff", "hiscore_update_abi"),
 }
+# The text entry's opening CMP has a loader relocation. Redirect the first
+# instructions after it rather than overlapping the relocated operand.
+DRAW_ENTRIES = {
+    0x145c1: ("b930303030", "hiscore_number_abi"),
+    0x14653: ("6057500fb600", "hiscore_text_abi"),
+}
 
 
 def build(reference, output):
@@ -37,12 +43,14 @@ def build(reference, output):
     subprocess.run(["gcc", "-m32", *CC_FLAGS[1:], "-c", SOURCE / "hiscore.c", "-o", code], check=True)
     subprocess.run(["as", "--32", "-o", abi, SOURCE / "hiscore_abi.S"], check=True)
     offset = layout.file_backed_bytes
-    routines = {"hiscore_le_text": 0x14649, "hiscore_le_number": 0x145c1,
-                "hiscore_le_directory": 0x2352d, "hiscore_le_writable": 0x8ea,
+    routines = {"hiscore_le_directory": 0x2352d, "hiscore_le_writable": 0x8ea,
                 "hiscore_le_open": 0x502, "hiscore_le_size": 0x573}
     payload, symbols = link_payload(output, [abi, code], offset, "hiscore_compose_abi", routines)
     edits = [(layout.data_file_offset + site, before, branch(b"\xe8", site, symbols[name]))
              for site, (before, name) in CALLS.items()]
+    edits.extend((layout.data_file_offset + site, before,
+                  branch(b"\xe9", site, symbols[name]) + "90" * (len(before) // 2 - 5))
+                 for site, (before, name) in DRAW_ENTRIES.items())
     patched, hooks = patch_road(source, layout, edits)
     binary, append = append_payload(patched, payload)
     shift = load_le(binary).data_file_offset - layout.data_file_offset

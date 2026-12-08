@@ -1,0 +1,121 @@
+{
+  "reference": {
+    "asset_opens": [
+      {
+        "path": "WorldRal/START/START.EXE",
+        "seconds": 0.161
+      },
+      {
+        "path": "WorldRal/HISCORE/HISCORE.EXE",
+        "seconds": 5.331
+      },
+      {
+        "path": "wrf/HISCORE/FLG_TILE.RAW",
+        "seconds": 5.473
+      },
+      {
+        "path": "WorldRal/HISCORE/HISCORE.DAT",
+        "seconds": 5.473
+      },
+      {
+        "path": "wrf/HISCORE/PORT16.RAW",
+        "seconds": 5.473
+      },
+      {
+        "path": "wrf/MUSIC/TRACK16.WAV",
+        "seconds": 5.494
+      },
+      {
+        "path": "WorldRal/START/START.EXE",
+        "seconds": 22.832
+      }
+    ],
+    "child_status_hex": "00000c000001",
+    "next_stage": 1,
+    "hiscore_sha256": "514f8130eb7bf63ee49fe9c77ada787f1989d23b5e4b9a6fe0f93beaf535175d",
+    "mounted_sha256": "1ed169720816d2f9cac26da01abc3ea57fb9b10f59b762311996e814b566e9c3",
+    "rally_sha256": "5392a417c46cb65540c070b55920a88ac1a6b89288cff72b52af72463d117645",
+    "starts_at_menu": true,
+    "score_sha256": "148a39fc3d7f9b71ea61280a5f325d2e141cac0f89ff7994e6d23b5ccb153630",
+    "score_bytes": 512,
+    "escape_guest_frame": 1057,
+    "second_page_guest_frame": 749,
+    "pages_sha256": [
+      "f16d41d959269a2024439629dff92aeaad274b5978463823bab9c469dc6d9235",
+      "096633c24dd02c9a3a61224279c783cb2407c24dd9114f063c7e374fb1033826",
+      "76f5507a8ebf3dff5910646841ed60e8a5869cb8081641fe63f05cbdf7abb121",
+      "73a57f127db1446ad14d6a4105858d976d7925cbc47ec9e29f8350952e38ed08"
+    ],
+    "glyph_fixture_sha256": "ae7faa460ce7488c309e198c1dd5b3cb99074b156a005c40c6958cd09a3fcd17"
+  },
+  "candidate": {
+    "asset_opens": [
+      {
+        "path": "WorldRal/START/START.EXE",
+        "seconds": 0.182
+      },
+      {
+        "path": "WorldRal/HISCORE/HISCORE.EXE",
+        "seconds": 5.823
+      },
+      {
+        "path": "wrf/HISCORE/FLG_TILE.RAW",
+        "seconds": 5.945
+      },
+      {
+        "path": "WorldRal/HISCORE/HISCORE.DAT",
+        "seconds": 5.945
+      },
+      {
+        "path": "wrf/HISCORE/PORT16.RAW",
+        "seconds": 5.945
+      },
+      {
+        "path": "wrf/MUSIC/TRACK16.WAV",
+        "seconds": 6.066
+      },
+      {
+        "path": "WorldRal/START/START.EXE",
+        "seconds": 23.143
+      }
+    ],
+    "child_status_hex": "00000c000001",
+    "next_stage": 1,
+    "hiscore_sha256": "59d078e6cbb1a83d1157ae12204f469b0327ece8d7aff13c41b1ce232403f8de",
+    "mounted_sha256": "8b1fec2a7301a6e14cf189321eac0239719032bf01794de23a7b31261dec626c",
+    "rally_sha256": "5392a417c46cb65540c070b55920a88ac1a6b89288cff72b52af72463d117645",
+    "starts_at_menu": true,
+    "score_sha256": "148a39fc3d7f9b71ea61280a5f325d2e141cac0f89ff7994e6d23b5ccb153630",
+    "score_bytes": 512,
+    "escape_guest_frame": 1051,
+    "second_page_guest_frame": 748,
+    "pages_sha256": [
+      "f16d41d959269a2024439629dff92aeaad274b5978463823bab9c469dc6d9235",
+      "096633c24dd02c9a3a61224279c783cb2407c24dd9114f063c7e374fb1033826",
+      "76f5507a8ebf3dff5910646841ed60e8a5869cb8081641fe63f05cbdf7abb121",
+      "73a57f127db1446ad14d6a4105858d976d7925cbc47ec9e29f8350952e38ed08"
+    ],
+    "glyph_fixture_sha256": "ae7faa460ce7488c309e198c1dd5b3cb99074b156a005c40c6958cd09a3fcd17"
+  },
+  "glyph_fixture_pixel_diff": 0,
+  "frames": [
+    {
+      "top_row": 0,
+      "guest_frame": 40,
+      "index_sha256": "27532cba9558d535d1b693047b170a6c90ab354bfcdba596b5f51575cd079eaf",
+      "dac_sha256": "b266b821cb29892630710be2a9b05eb347cbf76f9db8b5077acb687180ec96fb",
+      "index_diff": 0,
+      "dac_diff": 0
+    },
+    {
+      "top_row": 0,
+      "guest_frame": 350,
+      "index_sha256": "270a9b8b9d3363f8b131f840854d886e9ba0f9017b7470444a0b19823e58b9ef",
+      "dac_sha256": "b266b821cb29892630710be2a9b05eb347cbf76f9db8b5077acb687180ec96fb",
+      "index_diff": 0,
+      "dac_diff": 0
+    }
+  ],
+  "candidate_escape_vga_sha256": "1bcd616908dcc082d09700f2172f0d81e4003acc1513bc27f494d4143b328822",
+  "dosbox": "dosbox-staging, version 0.83.1 (8888e)"
+}

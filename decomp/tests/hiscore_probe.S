@@ -4,6 +4,7 @@
 .text
 .global observe_pages, observe_update, observe_vga
 .extern original_compose, original_update, original_vga
+.extern text_entry, number_entry
 
 .macro image_base
     call 1f
@@ -26,8 +27,93 @@ observe_pages:
     mov ecx, 64000
     mov edi, 4
     call write_blocks
+    call observe_glyphs
     popad
     popfd
+    ret
+
+/* Use the original register entry points on a nonzero, private background. */
+observe_glyphs:
+    cld
+    push dword ptr [ebp + 0x146a5]
+    push dword ptr [ebp + 0x146a9]
+    push dword ptr [ebp + 0x146ad]
+    lea edi, [ebp + glyph_canvas]
+    mov eax, 0x7d7d7d7d
+    mov ecx, 16000
+    rep stosd
+
+    lea eax, [ebp + 0x14944]
+    mov [ebp + 0x146a5], eax
+    mov dword ptr [ebp + 0x146a9], 8
+    mov dword ptr [ebp + 0x146ad], 99
+    lea edi, [ebp + glyph_canvas + 4 * 320 + 4]
+    mov ecx, 99
+    mov edx, 10
+    call glyph_grid
+
+    lea esi, [ebp + number_cases]
+    lea edi, [ebp + glyph_canvas + 4 * 320 + 172]
+    mov ecx, (numbers_end - number_cases) / 8
+.number:
+    mov eax, [esi]
+    mov ebx, [esi + 4]
+    pushad
+    call number_entry
+    popad
+    add edi, 10 * 320
+    add esi, 8
+    loop .number
+
+    lea eax, [ebp + 0x177d8]
+    mov [ebp + 0x146a5], eax
+    mov dword ptr [ebp + 0x146a9], 16
+    mov dword ptr [ebp + 0x146ad], 43
+    lea edi, [ebp + glyph_canvas + 102 * 320 + 4]
+    mov ecx, 43
+    mov edx, 18
+    call glyph_grid
+
+    lea eax, [ebp + 0x16f34]
+    mov [ebp + 0x146a5], eax
+    mov dword ptr [ebp + 0x146a9], 8
+    mov dword ptr [ebp + 0x146ad], 11
+    lea edi, [ebp + glyph_canvas + 158 * 320 + 4]
+    mov ecx, 11
+    mov edx, 18
+    call glyph_grid
+
+    lea edx, [ebp + glyph_path]
+    lea esi, [ebp + glyph_canvas]
+    mov ecx, 64000
+    call write_file
+    pop dword ptr [ebp + 0x146ad]
+    pop dword ptr [ebp + 0x146a9]
+    pop dword ptr [ebp + 0x146a5]
+    ret
+
+/* Sixteen columns. Plot each table entry by the byte that selects it. */
+glyph_grid:
+    lea esi, [ebp + 0x147b1]
+    mov ebx, 16
+.glyph:
+    mov al, [esi]
+    mov [ebp + glyph_string], al
+    lea eax, [ebp + glyph_string]
+    call text_entry
+    inc esi
+    mov eax, [ebp + 0x146a9]
+    add eax, 2
+    add edi, eax
+    dec ebx
+    jne .next_glyph
+    shl eax, 4
+    sub edi, eax
+    imul eax, edx, 320
+    add edi, eax
+    mov ebx, 16
+.next_glyph:
+    loop .glyph
     ret
 
 observe_update:
@@ -183,5 +269,12 @@ frame: .long 0
 escape_seen: .long 0
 first_scroll: .long 0
 palette: .space 768
+glyph_path: .asciz "C:\\GLYPHS.OUT"
+glyph_string: .byte 0, 0
+number_cases:
+    .long 0, 2, 9, 2, 10, 2, 99, 2, 100, 2
+    .long -1, 2, -99, 2, 2147483647, 10, -2147483648, 10
+numbers_end:
+glyph_canvas: .space 64000
 
 .section .note.GNU-stack,"",@progbits

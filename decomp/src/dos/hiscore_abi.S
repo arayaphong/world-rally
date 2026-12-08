@@ -2,7 +2,7 @@
 .code32
 .text
 .global hiscore_load_abi, hiscore_compose_abi, hiscore_index_abi, hiscore_update_abi, hiscore_background_abi
-.global hiscore_text, hiscore_two_digits
+.global hiscore_text_abi, hiscore_number_abi
 .global hiscore_directory, hiscore_writable, hiscore_open_score, hiscore_file_size
 
 .macro scene_entry symbol, routine, returns_carry=0
@@ -63,21 +63,29 @@ hiscore_open_score:
 hiscore_file_size:
     jmp hiscore_le_size
 
-hiscore_text:
+.macro drawing_entry symbol, routine, number=0
+\symbol:
+    pushfd
     pushad
-    mov eax, [esp + 36]
-    mov edi, [esp + 40]
-    call hiscore_le_text
+    cld
+    push edi
+.if \number
+    push ebx
+.endif
+    push eax
+    call 1f
+1:
+    pop ecx
+    sub ecx, offset 1b
+    push ecx
+    call \routine
+    add esp, 12 + 4 * \number
     popad
+    popfd
     ret
+.endm
 
-hiscore_two_digits:
-    pushad
-    mov eax, [esp + 36]
-    mov edi, [esp + 40]
-    mov ebx, 2
-    call hiscore_le_number
-    popad
-    ret
+drawing_entry hiscore_text_abi, hiscore_draw_text
+drawing_entry hiscore_number_abi, hiscore_draw_number, 1
 
 .section .note.GNU-stack,"",@progbits

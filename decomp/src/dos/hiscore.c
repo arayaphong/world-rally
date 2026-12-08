@@ -16,8 +16,6 @@ static inline uint8_t *buffer(uint8_t *image, unsigned offset)
     return (uint8_t *)(uintptr_t)*word(image, offset);
 }
 
-extern void hiscore_text(const uint8_t *text, uint8_t *out);
-extern void hiscore_two_digits(unsigned value, uint8_t *out);
 extern void hiscore_directory(const uint8_t *path);
 extern int hiscore_writable(const uint8_t *path);
 extern unsigned hiscore_open_score(const uint8_t *path);
@@ -52,6 +50,113 @@ static void font(uint8_t *image, unsigned glyphs, unsigned width, unsigned count
     *word(image, 0x146ad) = count;
 }
 
+static void draw_glyph(const uint8_t *body, unsigned body_size, const Unaligned32 *entry,
+                       unsigned width, unsigned height, uint8_t *out)
+{
+    unsigned pixels = entry[0];
+    unsigned command = entry[1];
+    const unsigned pixels_end = command;
+    unsigned x = 0;
+    unsigned y = 0;
+    if (pixels > command)
+        return;
+
+    /* The COD assets alternate literal pixel data with commands for drawing
+       or skipping pixels, then advance to the next 320-pixel scanline. */
+    while (command < body_size && y < height) {
+        const unsigned opcode = body[command++];
+        unsigned run;
+        switch (opcode) {
+        case 0x47:  /* inc edi */
+            ++x;
+            break;
+        case 0x83:  /* add edi, imm8 */
+            if (body_size - command < 2 || body[command++] != 0xc7)
+                return;
+            x += body[command++];
+            break;
+        case 0xa4:  /* movsb */
+        case 0xa5:  /* movsd */
+            run = opcode == 0xa4 ? 1 : 4;
+            if (run > width - x || run > pixels_end - pixels)
+                return;
+            for (unsigned i = 0; i < run; ++i)
+                out[x++] = body[pixels++];
+            break;
+        case 0x03:  /* add edi, edx */
+            if (x != width || command == body_size || body[command++] != 0xfa)
+                return;
+            out += WIDTH;
+            x = 0;
+            ++y;
+            break;
+        case 0xc3:  /* ret */
+        default:
+            return;
+        }
+        if (x > width)
+            return;
+    }
+}
+
+void hiscore_draw_text(uint8_t *image, const uint8_t *text, uint8_t *out)
+{
+    const uint8_t *table = buffer(image, 0x146a5);
+    const unsigned width = *word(image, 0x146a9);
+    const unsigned count = *word(image, 0x146ad);
+    unsigned size;
+    unsigned height;
+    switch (table - image) {
+    case 0x14944:
+        size = 0x26f34 - 0x24944;
+        height = 8;
+        break;
+    case 0x16f34:
+        size = 0x277d8 - 0x26f34;
+        height = 16;
+        break;
+    case 0x177d8:
+        size = 0x2ad90 - 0x277d8;
+        height = 16;
+        break;
+    default:
+        return;
+    }
+    if (!count || count > size / 8 || (width != 8 && width != 16))
+        return;
+
+    const uint8_t *body = table + 8 * count;
+    const uint8_t *map = image + 0x146b1;
+    /* The LE routine always draws the first byte, then stops when the next
+       byte is zero or has its high bit set. The decimal buffer uses FFh. */
+    do {
+        const unsigned glyph = map[*text++];
+        if (glyph < count) {
+            const Unaligned32 *entry = (const Unaligned32 *)(table + 8 * glyph);
+            draw_glyph(body, size - 8 * count, entry, width, height, out);
+        }
+        out += width;
+    } while ((int8_t)*text > 0);
+}
+
+void hiscore_draw_number(uint8_t *image, int32_t value, unsigned digits, uint8_t *out)
+{
+    uint8_t text[22];
+    uint8_t *number = text;
+    if (!digits || digits > 20)
+        return;
+    if (value < 0) {
+        *number++ = '-';
+        value = (int32_t)(0u - (uint32_t)value);
+    }
+    number[digits] = 0xff;
+    while (digits) {
+        number[--digits] = '0' + value % 10;
+        value /= 10;
+    }
+    hiscore_draw_text(image, text, out);
+}
+
 static void tile(uint8_t *out, const uint8_t *in)
 {
     for (unsigned y = 0; y < 16; ++y) {
@@ -61,12 +166,12 @@ static void tile(uint8_t *out, const uint8_t *in)
     }
 }
 
-static void time_text(unsigned ticks, uint8_t *out, const uint8_t *punctuation)
+static void time_text(uint8_t *image, unsigned ticks, uint8_t *out)
 {
-    hiscore_text(punctuation, out);
-    hiscore_two_digits(ticks / 4200, out);
-    hiscore_two_digits(ticks / 70 % 60, out + 24);
-    hiscore_two_digits(ticks % 70 * 100 / 70, out + 48);
+    hiscore_draw_text(image, image + 0x44b6f, out);
+    hiscore_draw_number(image, ticks / 4200, 2, out);
+    hiscore_draw_number(image, ticks / 70 % 60, 2, out + 24);
+    hiscore_draw_number(image, ticks % 70 * 100 / 70, 2, out + 48);
 }
 
 void hiscore_compose(uint8_t *image)
@@ -84,7 +189,7 @@ void hiscore_compose(uint8_t *image)
         while (title[title_length])
             ++title_length;
         font(image, 0x177d8, 16, 43);
-        hiscore_text(title, page + 4 * WIDTH + 160 - 8 * title_length);
+        hiscore_draw_text(image, title, page + 4 * WIDTH + 160 - 8 * title_length);
 
         tile(page + 4 * WIDTH + 8, buffer(image, 0x4491d));
         tile(page + 4 * WIDTH + 28, buffer(image, 0x44bd4));
@@ -96,7 +201,7 @@ void hiscore_compose(uint8_t *image)
         font(image, 0x14944, 8, 99);
         for (unsigned panel = 0; panel < 4; ++panel) {
             uint8_t *out = page + (28 + (panel / 2) * 88) * WIDTH + 8 + (panel % 2) * 160;
-            hiscore_text(buffer(image, 0x44a4b + 4 * (4 * screen + panel)), out + 30);
+            hiscore_draw_text(image, buffer(image, 0x44a4b + 4 * (4 * screen + panel)), out + 30);
             for (unsigned rank = 0; rank < 4; ++rank) {
                 /* The fourth row has an extra four-pixel gap. */
                 const unsigned y = 16 + 16 * rank + (rank == 3 ? 4 : 0);
@@ -104,11 +209,11 @@ void hiscore_compose(uint8_t *image)
                 uint8_t *name = image + 0x44b23;
                 for (unsigned i = 0; i < 3; ++i)
                     name[i] = scores[i + 1];
-                hiscore_text(name, line);
+                hiscore_draw_text(image, name, line);
                 tile(line - 5 * WIDTH + 32,
                      buffer(image, 0x448fd + 4 * scores[0]));
                 const unsigned ticks = *(const Unaligned32 *)(scores + 4);
-                time_text(ticks, line + 56, image + 0x44b6f);
+                time_text(image, ticks, line + 56);
                 tile(line - 5 * WIDTH + 124,
                      buffer(image, 0x4491d + 4 * rank));
                 for (unsigned dy = 0; dy < 8; ++dy) {
