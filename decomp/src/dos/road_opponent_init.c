@@ -1,47 +1,11 @@
-#include <stdint.h>
-
-typedef uint32_t LeDword __attribute__((aligned(1)));
+#include "road_opponent_state.h"
 
 enum {
-    CARS = 8, CAR_BYTES = 0x148, CAR_TABLE = 0x4f698, CAR_FLAGS = 0xcc,
-    HUMAN_CONTROL = 1, CAR_PACE = 0x34, RANKING = 0x5c364, OPPONENTS = 0x5c3a4,
-    COURSE = 0x593da, TRACK_ROWS = 0x684fa, OPTIONS = 0x5cac0,
+    OPTIONS = 0x5cac0,
     COURSE_TACTICS = 0x5c9e8, TACTICS = 0x5c9e7,
-    COURSE_DELAY = 0x5ca70, EVENT_DELAY = 0x5ca6c,
-    EVENT_INDEX = 0x5c570, EVENT_TIMER = 0x5c45d, EVENT_PENDING = 0x5c56c,
-    PACE_ADJUSTMENT = 0x5c83c, COURSE_PACE = 0x5ca00, START_PACE = 0x5c9fc,
-    PACE_DROPS = 0x5ca50, COURSE_PACE_FACTOR = 0x5cac5, PACE_FACTOR = 0x5cac1,
+    COURSE_PACE = 0x5ca00, START_PACE = 0x5c9fc,
+    PACE_DROPS = 0x5ca50, COURSE_PACE_FACTOR = 0x5cac5,
 };
-
-struct Rank {
-    const uint8_t *car;
-    int32_t progress;
-};
-
-struct Seed {
-    uint8_t *car;
-    int32_t value;
-};
-
-struct Opponent {
-    struct Seed seed;
-    int32_t progress;
-    uint32_t pace;
-};
-
-_Static_assert(sizeof(struct Rank) == 8, "LE ranking stride");
-_Static_assert(sizeof(struct Opponent) == 16, "LE opponent metadata stride");
-
-static unsigned course_index(uint32_t selector)
-{
-    /* The preceding lap setup validates both components. */
-    return (selector >> 8 & 0xff) * 5 + (selector & 0xff);
-}
-
-static unsigned is_human(const uint8_t *car)
-{
-    return *(const LeDword *)(car + CAR_FLAGS) & HUMAN_CONTROL;
-}
 
 void road_opponents_prepare(uint8_t *base)
 {
@@ -107,12 +71,8 @@ void road_opponents_finish_init(uint8_t *base)
     }
 
     const struct Rank *rank = (const void *)(base + RANKING);
-    for (unsigned i = 0; i < CARS; ++i) {
-        unsigned place = 0;
-        while (place < CARS - 1 && rank[place].car != opponents[i].seed.car)
-            ++place;
-        opponents[i].progress = rank[place].progress;
-    }
+    for (unsigned i = 0; i < CARS; ++i)
+        opponents[i].progress = ranked_progress(rank, opponents[i].seed.car);
     order_ties_by_progress(opponents);
 
     *(LeDword *)(base + PACE_FACTOR) = *(const LeDword *)(base + COURSE_PACE_FACTOR + 4 * course);

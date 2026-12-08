@@ -60,6 +60,11 @@
       "entry_bytes": "60e8aaffffff",
       "evidence": "../2026-12-07-road-track-input-c/track-input-sites.asm"
     },
+    "0x23cad": {
+      "label": "Publish the player's cue when an opponent command is queued",
+      "entry_bytes": "5366bbac0166899d36010000",
+      "evidence": "../2026-12-08-road-opponent-update-c/opponent-update-sites.asm"
+    },
     "0x245ca": {
       "label": "Read the RALLY starting grid and car state from VGA",
       "entry_bytes": "b80800000083f8080f854e030000",
@@ -123,10 +128,25 @@
       "entry_bytes": "66833d52950500000f85d0000000",
       "evidence": "../2026-12-08-road-opponent-init-c/opponent-init-sites.asm"
     },
+    "0x5c424": {
+      "label": "Dispatch a queued opponent command after its frame timer becomes negative",
+      "entry_bytes": "833d5dc4050000",
+      "evidence": "../2026-12-08-road-opponent-update-c/opponent-update-sites.asm"
+    },
     "0x5c469": {
       "label": "Load the course opponent event delay",
       "entry_bytes": "a1da930500f7d00fb6dc6bdb0502d8",
       "evidence": "../2026-12-08-road-opponent-init-c/opponent-init-sites.asm"
+    },
+    "0x5c486": {
+      "label": "Schedule a command for the opponent immediately ahead of the first human car",
+      "entry_bytes": "833d6cca0500007f0a",
+      "evidence": "../2026-12-08-road-opponent-update-c/opponent-update-sites.asm"
+    },
+    "0x5c59a": {
+      "label": "Run the opponent command queue and adjust pace from ranked progress",
+      "entry_bytes": "e885feffffe8e2feffffe850030000",
+      "evidence": "../2026-12-08-road-opponent-update-c/opponent-update-sites.asm"
     },
     "0x5c844": {
       "label": "Set initial pace adjustment and opponent-only car fields",

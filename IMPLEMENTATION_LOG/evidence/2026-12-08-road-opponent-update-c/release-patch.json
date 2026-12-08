@@ -1,0 +1,41 @@
+{
+  "reference_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+  "base_sha256": "889b91e7845203e0e466e03d56165d72e3773dd05144ffe399bd70f168cfe4ff",
+  "road_sha256": "05f1c7007794b994e91394caa3837acb37efe828d39866a95403c6e090b3cb24",
+  "integrated": true,
+  "observer": false,
+  "payload": {
+    "object_offset": "0x19e675",
+    "file_offset": "0x1ace75",
+    "length": 662,
+    "sha256": "396bb9ef9b06ee484ed1a5c87dffdc55f73f9e1293134d6d9b4b76f38aa3922a",
+    "header_edits": [
+      {
+        "field": "last_page_bytes",
+        "file_offset": "0x2d24",
+        "before": "75060000",
+        "after": "0b090000"
+      },
+      {
+        "field": "object_1_bytes",
+        "file_offset": "0x2dbc",
+        "before": "75e61900",
+        "after": "0be91900"
+      }
+    ],
+    "added_pages": 0
+  },
+  "symbols": {
+    "road_opponents_update": "0x19e68f",
+    "road_opponents_update_abi": "0x19e678"
+  },
+  "edits": [
+    {
+      "object_offset": "0x646af",
+      "file_offset": "0x72eaf",
+      "before": "e8e67effff",
+      "after": "e8c49f1300",
+      "output_file_offset": "0x72eaf"
+    }
+  ]
+}

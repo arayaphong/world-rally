@@ -1,0 +1,32 @@
+{
+  "reference_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+  "scope": "Linear scan of E8/E9 rel32 candidates and object 1 fixup targets in the WAV executable. Indirect computed targets are not classified.",
+  "addresses": {
+    "0x5c424": {
+      "rel32_candidates": [
+        "0x5c59a"
+      ],
+      "relocated_pointers": []
+    },
+    "0x5c486": {
+      "rel32_candidates": [
+        "0x5c59f"
+      ],
+      "relocated_pointers": []
+    },
+    "0x5c59a": {
+      "rel32_candidates": [
+        "0x646af"
+      ],
+      "relocated_pointers": []
+    },
+    "0x5c69a": {
+      "rel32_candidates": [],
+      "relocated_pointers": []
+    },
+    "0x5c794": {
+      "rel32_candidates": [],
+      "relocated_pointers": []
+    }
+  }
+}
