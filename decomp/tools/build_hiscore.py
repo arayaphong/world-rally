@@ -57,8 +57,7 @@ def build(reference, output):
     offset = layout.file_backed_bytes
     # The hash-validated reference already contains the shared freestanding
     # WAV engine. Call its cdecl entry points without adding another DMA ring.
-    routines = {"hiscore_le_keyboard_ack": 0x81e, "hiscore_le_directory": 0x2352d, "hiscore_le_writable": 0x8ea,
-                "hiscore_le_open": 0x502, "hiscore_le_size": 0x573, "hiscore_le_frame": 0x4e701,
+    routines = {"hiscore_le_keyboard_ack": 0x81e, "hiscore_le_directory": 0x2352d, "hiscore_le_frame": 0x4e701,
                 "hiscore_wait_retrace": 0x697, "wav_start": 0x4eb50, "wav_poll": 0x4edcc,
                 "wav_volume": 0x4ee22, "wav_stop": 0x4eafb}
     payload, symbols = link_payload(output, [abi, code], offset, "hiscore_compose_abi", routines)

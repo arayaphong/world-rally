@@ -52,20 +52,45 @@ def varied_scores():
                     for i in range(64))
 
 
-def guest_probe(source, work, force_pages, keyboard):
+def malformed_scores():
+    scores = varied_scores()
+    # A fixed-width name can include an early terminator or a control byte.
+    odd_names = b"\x00A\x00B" + scores[4:8] + b"\x01\x00??" + scores[12:]
+    return {"empty": b"", "partial-record": scores[:19], "short-table": scores[:-1],
+            "odd-names": odd_names, "invalid-country": b"\xff" + scores[1:],
+            "trailing-bytes": scores + b"TRAILER"}
+
+
+def complete_scores(fixture, defaults):
+    records = bytearray(defaults)
+    for offset in range(0, min(len(fixture), len(defaults)) // 8 * 8, 8):
+        record = fixture[offset:offset + 8]
+        if record[0] < 8:
+            records[offset:offset + 8] = record
+    return bytes(records)
+
+
+def guest_probe(source, work, force_pages, keyboard, *, score_audit=False):
     layout = load_le(source)
     targets = {"text_entry": 0x14649, "number_entry": 0x145c1, "rgb8_writer": 0x6b9, "dac_writer": 0x23b48}
-    for site, (_, original) in PROBE_CALLS.items():
+    calls = dict(PROBE_CALLS)
+    if score_audit:
+        calls.update({0x45a4b: ("observe_score_load", "original_score_load"),
+                      0x4e69c: ("observe_shared_in", "original_shared_in"),
+                      0x4e71f: ("observe_shared_out", "original_shared_out")})
+    for site, (_, original) in calls.items():
         opcode, relative = struct.unpack_from("<Bi", layout.image, site)
         if opcode != 0xe8:
             raise ValueError(f"Expected CALL at {site:#x}")
         targets[original] = site + 5 + relative
     defines = ("FORCE_PAGES=1",) if force_pages else ("KEY_TRACE=1",) if keyboard else ()
+    if score_audit:
+        defines += ("SCORE_AUDIT=1",)
     payload, symbols = assemble("hiscore_probe.S", "hiscore-probe", work, layout.file_backed_bytes,
                                 targets, defines=defines)
     edits = [(layout.data_file_offset + site, layout.image[site:site + 5].hex(),
               branch(b"\xe8", site, layout.file_backed_bytes + symbols[hook]))
-             for site, (hook, _) in PROBE_CALLS.items()]
+             for site, (hook, _) in calls.items()]
     patched, _ = patch_road(source, layout, edits)
     return append_payload(patched, payload)[0]
 
@@ -200,7 +225,7 @@ def read_keyboard(work, second_page_frame, escape_frame):
     return events
 
 
-def run(game, dosbox, work, source, fixture, *, instrumented, natural, keyboard, timeout):
+def run(game, dosbox, work, source, fixture, *, instrumented, natural, keyboard, timeout, expected_scores=None):
     work.mkdir(parents=True)
     start_fixture(game, work)
     for name in HISCORE_FILES[1:]:
@@ -209,7 +234,9 @@ def run(game, dosbox, work, source, fixture, *, instrumented, natural, keyboard,
         copyfile(game / name, target)
     target = work / HISCORE
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_bytes(guest_probe(source, work, not (natural or keyboard), keyboard) if instrumented else source)
+    target.write_bytes(guest_probe(source, work, not (natural or keyboard), keyboard,
+                                   score_audit=expected_scores is not None)
+                       if instrumented else source)
     (work / RALLY).write_bytes(rally_probe((work / RALLY).read_bytes(), work, instrumented))
     if fixture is not None:
         (work / SCORE).write_bytes(fixture)
@@ -217,7 +244,8 @@ def run(game, dosbox, work, source, fixture, *, instrumented, natural, keyboard,
     report = play(dosbox, work, watched, timeout, instrumented, natural, keyboard)
     scores = next(path for path in (work / SCORE).parent.iterdir()
                   if path.name.upper() == "HISCORE.DAT").read_bytes()
-    if len(scores) != 512 or (fixture is not None and scores != fixture):
+    expected_size = 512 if expected_scores is None else len(fixture)
+    if len(scores) != expected_size or (fixture is not None and scores != fixture):
         raise ValueError(f"{work}: score table missing or changed")
     report.update({"hiscore_sha256": sha256(source).hexdigest(), "mounted_sha256": digest(target),
                    "rally_sha256": digest(work / RALLY), "starts_at_menu": instrumented,
@@ -225,7 +253,20 @@ def run(game, dosbox, work, source, fixture, *, instrumented, natural, keyboard,
     if instrumented:
         readback = (work / "SCORE.IN").read_bytes()
         pages = (work / "PAGES.OUT").read_bytes()
-        if readback != scores or len(pages) != 4 * PAGE:
+        if expected_scores is not None:
+            loaded = (work / "LOAD.IN").read_bytes()
+            span, = struct.unpack("<I", (work / "LOAD.OUT").read_bytes())
+            if (span != len(expected_scores) or loaded != expected_scores or
+                    not any(item["path"] == SCORE for item in report["asset_opens"])):
+                raise ValueError(f"{work}: score load did not produce the expected table and arena span")
+            report["score_load"] = {"arena_bytes": span, "before_compose_sha256": sha256(loaded).hexdigest(),
+                                    "after_compose_sha256": sha256(readback).hexdigest()}
+            shared = (work / "SHARED.IN").read_bytes()
+            if len(shared) != 219 or shared != (work / "SHARED.OUT").read_bytes():
+                raise ValueError(f"{work}: High Scores did not restore the RALLY shared state")
+            report["restored_shared_state"] = {"bytes": len(shared), "sha256": sha256(shared).hexdigest()}
+        expected_score_memory = scores if expected_scores is None else expected_scores
+        if readback != expected_score_memory or len(pages) != 4 * PAGE:
             raise ValueError(f"{work}: guest score data or composed sheet is incomplete")
         report["escape_guest_frame"], = struct.unpack("<I", (work / "ESCAPE.OUT").read_bytes())
         if natural or keyboard:
@@ -248,8 +289,10 @@ def run(game, dosbox, work, source, fixture, *, instrumented, natural, keyboard,
 
 def compare(output, dosbox, reference, candidate, *, instrumented, natural, keyboard):
     result = {"reference": reference, "candidate": candidate}
-    if reference["score_sha256"] != candidate["score_sha256"]:
+    if "score_load" not in reference and reference["score_sha256"] != candidate["score_sha256"]:
         raise ValueError(f"{output}: score files differ between builds")
+    if reference.get("score_load") != candidate.get("score_load"):
+        raise ValueError(f"{output}: guest score data or arena span differs between builds")
     if instrumented:
         if reference["palette_trace"]["sha256"] != candidate["palette_trace"]["sha256"]:
             raise ValueError(f"{output}: DAC and fade state traces differ between builds")
@@ -307,7 +350,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("game", "dosbox", "candidate", "output"):
         parser.add_argument(name, type=Path)
-    parser.add_argument("--case", choices=("existing", "varied", "missing", "natural", "keyboard", "release"))
+    malformed = malformed_scores()
+    cases = parser.add_mutually_exclusive_group()
+    cases.add_argument("--case", choices=("existing", "varied", "missing", "natural", "keyboard", "release", *malformed))
+    cases.add_argument("--malformed", action="store_true", help="compare only malformed score-file fixtures")
     parser.add_argument("--timeout", type=float, default=45)
     args = parser.parse_args()
     game, dosbox, candidate, output = map(Path.resolve, (args.game, args.dosbox, args.candidate, args.output))
@@ -315,17 +361,24 @@ def main():
     if sha256(reference).hexdigest() != REFERENCE_SHA256:
         parser.error("Expected the prepared reference HISCORE.EXE")
     sources = {"reference": reference, "candidate": candidate.read_bytes()}
+    defaults = load_le(reference).image[0x24335:0x24535]
     saved = (game / SCORE).read_bytes() if (game / SCORE).is_file() else None
     fixtures = {"existing": saved if saved is not None else varied_scores(), "varied": varied_scores(),
                 "missing": None, "natural": saved, "keyboard": saved, "release": saved}
-    for label in (args.case,) if args.case else fixtures:
+    selected = (args.case,) if args.case else malformed if args.malformed else fixtures
+    fixtures.update(malformed)
+    for label in selected:
         work = output / label
         instrumented = label != "release"
         natural = label == "natural"
         keyboard = label == "keyboard"
+        fixture = fixtures[label]
+        expected_scores = complete_scores(fixture, defaults) if label in malformed else None
         with ThreadPoolExecutor(2) as pool:
-            jobs = {name: pool.submit(run, game, dosbox, work / name, source, fixtures[label],
-                                      instrumented=instrumented, natural=natural, keyboard=keyboard, timeout=args.timeout)
+            jobs = {name: pool.submit(run, game, dosbox, work / name, source,
+                                      expected_scores if name == "reference" and expected_scores is not None else fixture,
+                                      instrumented=instrumented, natural=natural, keyboard=keyboard, timeout=args.timeout,
+                                      expected_scores=expected_scores)
                     for name, source in sources.items()}
             pair = {name: job.result() for name, job in jobs.items()}
         compare(work, dosbox, **pair, instrumented=instrumented, natural=natural, keyboard=keyboard)

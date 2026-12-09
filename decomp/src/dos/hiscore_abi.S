@@ -3,7 +3,7 @@
 .text
 .global hiscore_load_abi, hiscore_compose_abi, hiscore_index_abi, hiscore_update_abi, hiscore_background_abi
 .global hiscore_text_abi, hiscore_number_abi, hiscore_present_abi
-.global hiscore_directory, hiscore_writable, hiscore_open_score, hiscore_file_size
+.global hiscore_directory
 .global hiscore_palette_seed_abi, hiscore_palette_start_abi, hiscore_palette_tick_abi
 .global hiscore_write_rgb8_abi, hiscore_write_dac_abi
 .global hiscore_keyboard_irq
@@ -45,32 +45,6 @@ hiscore_directory:
     call hiscore_le_directory
     popad
     ret
-
-hiscore_writable:
-    pushad
-    mov edx, [esp + 36]
-    call hiscore_le_writable
-    setnc al
-    movzx eax, al
-    mov [esp + 28], eax
-    popad
-    ret
-
-hiscore_open_score:
-    pushad
-    call 1f
-1:
-    pop ebx
-    sub ebx, offset 1b
-    mov edx, [esp + 36]
-    call hiscore_le_open
-    mov eax, [ebx + 0x4e8]
-    mov [esp + 28], eax
-    popad
-    ret
-
-hiscore_file_size:
-    jmp hiscore_le_size
 
 .macro drawing_entry symbol, routine, number=0
 \symbol:

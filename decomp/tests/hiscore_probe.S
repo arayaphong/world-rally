@@ -26,6 +26,63 @@
     sub ebp, offset 1b
 .endm
 
+.ifdef SCORE_AUDIT
+.global observe_score_load, observe_shared_in, observe_shared_out
+.extern original_score_load, original_shared_in, original_shared_out
+observe_score_load:
+    call original_score_load
+    pushfd
+    pushad
+    image_base
+    mov esi, [ebp + 0x449bf]
+    mov eax, [ebp + 0x44]
+    sub eax, esi
+    mov [ebp + score_span], eax
+    lea edx, [ebp + score_load_path]
+    mov ecx, 512
+    call write_file
+    lea edx, [ebp + score_span_path]
+    lea esi, [ebp + score_span]
+    mov ecx, 4
+    call write_file
+    popad
+    popfd
+    ret
+
+observe_shared_in:
+    call original_shared_in
+    pushfd
+    pushad
+    image_base
+    lea edx, [ebp + shared_in_path]
+    lea esi, [ebp + 0x2420e]
+    mov ecx, shared_size
+    call write_file
+    popad
+    popfd
+    ret
+
+observe_shared_out:
+    call original_shared_out
+    pushfd
+    pushad
+    image_base
+    lea edx, [ebp + shared_out_path]
+    mov esi, vga_base + vga_frame_size
+    sub esi, [ebp + 0x49d]
+    mov ecx, shared_size
+    call write_file
+    popad
+    popfd
+    ret
+
+score_load_path: .asciz "C:\\LOAD.IN"
+score_span_path: .asciz "C:\\LOAD.OUT"
+score_span: .long 0
+shared_in_path: .asciz "C:\\SHARED.IN"
+shared_out_path: .asciz "C:\\SHARED.OUT"
+.endif
+
 observe_pages:
     call original_compose
     pushfd

@@ -12,6 +12,8 @@ enum {
 };
 enum { KEY_PREFIX = 0x824, LAST_SCAN = 0x14518, KEY_DOWN = 0x902, SCAN_RELEASE = 0x80 };
 enum { MUSIC_VOLUME = 0x223b6, MUSIC_TRACK = 16, MUSIC_FADE_STEP = 3 };
+enum { SCORE_RECORDS = 64, SCORE_RECORD_BYTES = 8, SCORE_BYTES = SCORE_RECORDS * SCORE_RECORD_BYTES,
+       SCORE_DEFAULTS = 0x24335, SCORE_ARENA = 0x44, SCORE_BUFFER = 0x449bf, COUNTRY_COUNT = 8 };
 
 typedef uint32_t Unaligned32 __attribute__((aligned(1), may_alias));
 
@@ -26,9 +28,6 @@ static inline uint8_t *buffer(uint8_t *image, unsigned offset)
 }
 
 extern void hiscore_directory(const uint8_t *path);
-extern int hiscore_writable(const uint8_t *path);
-extern unsigned hiscore_open_score(const uint8_t *path);
-extern unsigned hiscore_file_size(void);
 extern void hiscore_wait_retrace(void);
 
 void hiscore_music_start(uint8_t *image)
@@ -55,22 +54,36 @@ void hiscore_music_fade(uint8_t *image)
 void hiscore_load_scores(uint8_t *image)
 {
     const uint8_t *path = image + 0x449ab;
+    const uint8_t *defaults = image + SCORE_DEFAULTS;
+    uint8_t *scores = buffer(image, SCORE_ARENA);
     hiscore_directory(buffer(image, 0x23337));
-    if (!hiscore_writable(path)) {
-        const int handle = dos_call(0x3c00, 0, 0x20, path);
-        if (handle >= 0) {
-            dos_call(0x4000, handle, 512, image + 0x24335);
-            dos_call(0x3e00, handle, 0, 0);
+    int handle = dos_call(0x3d00, 0, 0, path);
+    if (handle == -2) {
+        /* Create only a missing file. A damaged save stays on disk. */
+        const int created = dos_call(0x5b00, 0, 0x20, path);
+        if (created >= 0) {
+            dos_call(0x4000, created, SCORE_BYTES, defaults);
+            dos_call(0x3e00, created, 0, 0);
+        } else {
+            handle = dos_call(0x3d00, 0, 0, path);
         }
     }
 
-    const unsigned handle = hiscore_open_score(path);
-    const unsigned size = hiscore_file_size();
-    uint8_t *scores = buffer(image, 0x44);
-    *word(image, 0x449bf) = (uintptr_t)scores;
-    dos_call(0x3f00, handle, size, scores);
-    *word(image, 0x44) += size;
-    dos_call(0x3e00, handle, 0, 0);
+    int count = 0;
+    if (handle >= 0) {
+        count = dos_call(0x3f00, handle, SCORE_BYTES, scores);
+        dos_call(0x3e00, handle, 0, 0);
+    }
+    const unsigned complete_records = count > 0 ? (unsigned)count / SCORE_RECORD_BYTES : 0;
+    for (unsigned i = 0; i < SCORE_RECORDS; ++i) {
+        const unsigned offset = i * SCORE_RECORD_BYTES;
+        if (i >= complete_records || scores[offset] >= COUNTRY_COUNT) {
+            for (unsigned j = 0; j < SCORE_RECORD_BYTES; ++j)
+                scores[offset + j] = defaults[offset + j];
+        }
+    }
+    *word(image, SCORE_BUFFER) = (uintptr_t)scores;
+    *word(image, SCORE_ARENA) += SCORE_BYTES;
     hiscore_directory(buffer(image, 0x2333b));
 }
 
