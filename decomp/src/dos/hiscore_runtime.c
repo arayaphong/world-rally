@@ -8,8 +8,83 @@ enum {
     NO_ARENA_MESSAGE = 0x4bc, EXIT_MESSAGES = 0x227bc,
     ARENA_FALLBACK_SIZE = 0x380000, ARENA_MINIMUM_SIZE = 0x2e3800,
 };
+enum {
+    LEGACY_FILE_HANDLE = 0x4e8,
+    SETUP_BUFFER = 0x230d9, SETUP_SIZE = 0x44, SETUP_PATH = 0x2311d,
+    ASSET_ROOT = 0x2333b, EXTERNAL_INPUT_SETTINGS = 0x21cfc,
+    SOUND_SETTINGS = 0x3d, JOYSTICK_CALIBRATION = 0x21397,
+};
 
 extern void hiscore_le_close_input_driver(void);
+extern void hiscore_le_read_roots(void);
+extern void hiscore_enable_input_driver(void);
+extern int hiscore_enter_asset_root(const uint8_t *path);
+
+static void read_setup_file(uint8_t *image, uint8_t *setup)
+{
+    const uint8_t *path = image + SETUP_PATH;
+    const int writable = dos_call(0x3d02, 0, 0, path);
+    if (writable < 0)
+        return;
+    *word(image, LEGACY_FILE_HANDLE) = writable;
+    if (dos_call(0x3e00, writable, 0, 0) < 0)
+        return;
+
+    const int handle = dos_call(0x3d00, 0, 0, path);
+    if (handle < 0)
+        hiscore_asset_error(image, path);
+    *word(image, LEGACY_FILE_HANDLE) = handle;
+    /* Short files replace only the prefix of the built-in setup buffer. */
+    dos_call(0x3f00, handle, SETUP_SIZE, setup);
+    dos_call(0x3e00, handle, 0, 0);
+}
+
+int hiscore_read_setup(uint8_t *image)
+{
+    hiscore_le_read_roots();
+    uint8_t *setup = image + SETUP_BUFFER;
+    read_setup_file(image, setup);
+
+    *word(image, INPUT_DRIVER) = 0;
+    if (setup[0x13] == 1) {
+        const uint8_t mask = in8(PIC_MASK);
+        hiscore_enable_input_driver();
+        out8(PIC_MASK, mask);
+    }
+    if (!hiscore_enter_asset_root((const uint8_t *)(uintptr_t)*word(image, ASSET_ROOT)))
+        return 0;
+
+    image[MUSIC_VOLUME] = setup[0x0a];
+    for (unsigned i = 0; i < 6; ++i)
+        image[SOUND_SETTINGS + i] = setup[0x0d + i];
+
+    if (*word(image, INPUT_DRIVER) == 1) {
+        image[JOYSTICK_ENABLED] = 0;
+        for (unsigned i = 0; i < 12; ++i)
+            image[EXTERNAL_INPUT_SETTINGS + i] = setup[0x15 + i];
+    } else {
+        for (unsigned i = 0; i < 9; ++i)
+            image[JOYSTICK_ENABLED + 2 * i] = setup[0x14 + i];
+        /* The file interleaves the two joystick axes. The LE groups them. */
+        for (unsigned axis = 0; axis < 2; ++axis) {
+            for (unsigned i = 0; i < 3; ++i) {
+                const unsigned field = 0x21 + 4 * i + 2 * axis;
+                const unsigned slot = JOYSTICK_CALIBRATION + 6 * axis + 2 * i;
+                image[slot] = setup[field];
+                image[slot + 1] = setup[field + 1];
+            }
+        }
+    }
+
+    image[0x22] = setup[0x3b];
+    image[0x23] = setup[0x3c];
+    *word(image, 0x24) = setup[0x3d];
+    image[0x28] = setup[0x3e];
+    *word(image, 0x29) = setup[0x3f];
+    *word(image, 0x2d) = setup[0x40];
+    *word(image, 0x14520) = setup[0x41];
+    return 1;
+}
 
 static uint32_t registers_to_dword(uint16_t high, uint16_t low)
 {

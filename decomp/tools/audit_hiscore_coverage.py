@@ -18,8 +18,7 @@ from le_image import load_le
 INVENTORY = (Path(__file__).resolve().parents[2] / "IMPLEMENTATION_LOG/evidence/2026-12-05-modern-os-port-1-3-le")
 DIRECT_CALL = re.compile(r"^[ \t]*([0-9a-f]+):[^\n]*\tcall[ \t]+0x([0-9a-f]+)(?:[ \t]+[^\n]*)?$", re.MULTILINE)
 SCENE = {
-    0x22b79: "LE entry register setup and SETUP check surrounding the C startup and scene calls",
-    0x2359b: "setup, configuration and asset directory selection",
+    0x22b79: "LE entry register setup and setup version check surrounding the C calls",
     0x237c6: "configure timing against retrace and device state",
 }
 SCENE_REPLACED = {
@@ -72,13 +71,17 @@ RUNTIME = {
     0x826: "IRQ1 installation helper",
     0x86a: "IRQ1 restoration helper",
     0x8cb: "DOS text on error exit",
-    0x8ea: "DOS read/write open check for retained setup",
+    0x8ea: "DOS read/write open check retained for optional input driver",
+    0x21d08: "optional input driver initialization called by hiscore_read_setup",
     0x22db1: "IRQ0 fallback for split retrace and optional input devices",
     0x233fe: "display calibration for split retrace",
     0x2352d: "DOS drive and directory change, called by the C score loader",
+    0x234fc: "DOS drive and asset directory selection, called by hiscore_read_setup",
+    0x2354b: "ROOTS.DIR loader, called before reading SETUP.CFG",
 }
 RUNTIME_REPLACED = {0x365: "hiscore_start_runtime", 0x4d3: "hiscore_exit_runtime",
-                    0x5fc: "DOS termination in hiscore_exit_runtime", 0x600: "DOS service in hiscore_exit_runtime"}
+                    0x5fc: "DOS termination in hiscore_exit_runtime", 0x600: "DOS service in hiscore_exit_runtime",
+                    0x2359b: "hiscore_read_setup"}
 EXTRA_RANGES = {0x5fc: 0x5ff, 0x7b0: 0x823, 0x81e: 0x823, 0x826: 0x869,
                 0x86a: 0x88c, 0x22d45: 0x22d86, 0x22db1: 0x22f42}
 VECTORS = {0x10: "BIOS video", 0x21: "DOS", 0x31: "DPMI"}

@@ -16,11 +16,11 @@ enum {
     FADE_PALETTE = 0x23848, SCORE_PALETTE = 0x24566, SCENE_TICKS = 0x1451c,
 };
 enum { KEY_PREFIX = 0x824, LAST_SCAN = 0x14518, SCAN_RELEASE = 0x80 };
-enum { MUSIC_VOLUME = 0x223b6, MUSIC_TRACK = 16, MUSIC_FADE_STEP = 3 };
+enum { MUSIC_TRACK = 16, MUSIC_FADE_STEP = 3 };
 enum {
     BIOS_PIT_ACCUMULATOR = 0x14508, PREVIOUS_IRQ0_OFFSET = 0x1450a, PREVIOUS_IRQ0_SELECTOR = 0x1450e,
     PIT_PERIOD = 0x14510, IRQ_TICKS = 0x1451a, MINIMUM_TICKS = 0x14520, IRQ_TICK_MODE = 0x22dd4,
-    INPUT_DRIVER = 0x21ccc, INPUT_DEVICE = 0x21cf8,
+    INPUT_DEVICE = 0x21cf8,
     PIC_COMMAND = 0x20, PIT_COUNT = 0x40, PIT_CONTROL = 0x43,
     KEYBOARD_DATA = 0x60, VGA_STATUS = 0x3da, VGA_RETRACE = 8, IRQ0_VECTOR = 8,
     TIMER_ACKNOWLEDGED = 0, TIMER_CHAIN = 1, TIMER_LEGACY = 2,
@@ -103,7 +103,7 @@ void hiscore_load_scores(uint8_t *image)
     hiscore_directory(buffer(image, 0x2333b));
 }
 
-static __attribute__((noreturn)) void asset_error(uint8_t *image, const uint8_t *path)
+void hiscore_asset_error(uint8_t *image, const uint8_t *path)
 {
     unsigned mode = 3;
     __asm__ volatile ("int $0x10" : "+a"(mode) : : "cc", "memory");
@@ -122,13 +122,13 @@ static void load_asset(uint8_t *image, const uint8_t *path, uint8_t *destination
 {
     const int handle = dos_call(0x3d00, 0, 0, path);
     if (handle < 0)
-        asset_error(image, path);
+        hiscore_asset_error(image, path);
     const int count = dos_call(0x3f00, handle, size, destination);
     uint8_t extra;
     const int tail = count == (int)size ? dos_call(0x3f00, handle, 1, &extra) : 0;
     dos_call(0x3e00, handle, 0, 0);
     if (count != (int)size || tail != 0)
-        asset_error(image, path);
+        hiscore_asset_error(image, path);
 }
 
 static void load_cod(uint8_t *image, unsigned index, unsigned size)

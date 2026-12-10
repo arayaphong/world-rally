@@ -8,6 +8,7 @@
 .global hiscore_write_rgb8_abi, hiscore_write_dac_abi
 .global hiscore_keyboard_irq
 .global hiscore_start_runtime_abi, hiscore_exit_runtime_abi
+.global hiscore_read_setup_abi, hiscore_enable_input_driver, hiscore_enter_asset_root
 
 /* The LE loader enters with a flat data selector. The C scene returns its
    DOS result in the existing status slot for the shared exit path. */
@@ -43,6 +44,36 @@ hiscore_exit_runtime_abi:
     sub eax, offset 1b
     push eax
     call hiscore_exit_runtime
+
+/* The startup tests carry before checking the setup version byte. */
+hiscore_read_setup_abi:
+    pushad
+    call 1f
+1:
+    pop eax
+    sub eax, offset 1b
+    push eax
+    call hiscore_read_setup
+    add esp, 4
+    cmp eax, 1
+    popad
+    ret
+
+hiscore_enable_input_driver:
+    pushad
+    call hiscore_le_enable_input_driver
+    popad
+    ret
+
+hiscore_enter_asset_root:
+    pushad
+    mov edx, [esp + 36]
+    call hiscore_le_enter_asset_root
+    setnc al
+    movzx eax, al
+    mov [esp + 28], eax
+    popad
+    ret
 
 hiscore_check_video_mode:
     push ebx

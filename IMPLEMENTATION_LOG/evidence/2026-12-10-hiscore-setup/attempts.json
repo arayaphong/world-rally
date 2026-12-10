@@ -1,0 +1,37 @@
+{
+  "setup-c-tests-first": {
+    "fixture": "Unix file mode 0444",
+    "expected_dos_exit": 1,
+    "actual": {
+      "reference": {
+        "dos_exit": 7,
+        "console": "init32_r error #7 : run \"rally.exe\" to execute this program."
+      },
+      "candidate": {
+        "dos_exit": 7,
+        "console": "init32_r error #7 : run \"rally.exe\" to execute this program."
+      }
+    },
+    "dosbox_file_messages": [
+      "2026-12-10 13:46:39.735 | FILESYSTEM: protected from modification: SETUP.CFG"
+    ]
+  },
+  "setup-c-tests-second": {
+    "fixture": "DOSBox C: mounted with -ro",
+    "expected_dos_exit": 1,
+    "actual": {
+      "reference": {
+        "dos_exit": 7,
+        "console": "init32_r error #7 : run \"rally.exe\" to execute this program."
+      },
+      "candidate": {
+        "dos_exit": 7,
+        "console": "init32_r error #7 : run \"rally.exe\" to execute this program."
+      }
+    },
+    "dosbox_file_messages": [
+      "2026-12-10 13:47:15.921 | FILESYSTEM: protected from modification: SETUP.CFG"
+    ]
+  },
+  "fix": "Test a read-only DOSBox mount as a successful read and simulate a DOS open denial independently."
+}

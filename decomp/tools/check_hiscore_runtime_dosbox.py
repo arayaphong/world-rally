@@ -8,9 +8,11 @@ import os
 from pathlib import Path
 import re
 from shutil import copyfile
+import struct
 import subprocess
 
 from build_hiscore import HISCORE, REFERENCE_SHA256
+from build_road_keyboard import link_payload
 from build_road_surface import append_payload
 from check_boink_dosbox_handoff import SOUND_CONFIG
 from check_hiscore_dosbox import COD_ASSETS
@@ -20,13 +22,30 @@ from le_image import load_le
 
 
 REFERENCE_ALLOCATIONS = (0x3ab, 0x3be, 0x3d1)
+SETUP_PROBE = Path(__file__).resolve().parents[1] / "tests/hiscore_setup_probe.S"
+SETUP_CALL = 0x22b99
+DRIVER_PROBE_CALL = 0x21d0e
 CASES = {
     "valid-config-text-mode": (0, None, 7, 'run "rally.exe"'),
     "bad-config-version": (0, "version", 1, "bad setup version"),
     "missing-config": (0, "missing", 1, "bad setup version"),
+    "empty-config": (0, "empty", 1, "bad setup version"),
+    "read-only-mount": (0, "readonly", 7, 'run "rally.exe"'),
+    "config-open-denied": (0, "denied", 1, "bad setup version"),
+    "version-only-config": (0, "version-only", 7, 'run "rally.exe"'),
+    "extra-config-bytes": (0, "extra", 7, 'run "rally.exe"'),
+    "changed-config": (0, "changed", 7, 'run "rally.exe"'),
+    "optional-driver-missing": (0, "driver", 7, 'run "rally.exe"'),
+    "optional-driver-simulated": (0, "mock-driver", 7, 'run "rally.exe"'),
+    "missing-asset-directory": (0, "asset-dir", 0, ""),
     "fallback": (1, None, 7, 'run "rally.exe"'),
     "minimum-fallback": (2, None, 7, 'run "rally.exe"'),
     "no-arena": (3, None, 12, "RAM not allocated"),
+}
+SETUP_FIELDS = {
+    "carry": 1, "pic_changes": 1, "file_buffer": 0x44, "music": 1,
+    "sound": 6, "driver_active": 4, "driver_settings": 12, "joystick_keys": 17,
+    "joystick_calibration": 12, "display": 15, "minimum_ticks": 4,
 }
 
 
@@ -48,36 +67,78 @@ def candidate_allocations(candidate, source):
     return sites[1:4]
 
 
-def run_case(game, dosbox, work, source, rejected, config, free_site):
+def configure_setup(path, config):
+    prepared = path.read_bytes()
+    if len(prepared) != 0x44 or prepared[0] != 0x0b:
+        raise ValueError("Expected the prepared 44h-byte SETUP.CFG version 0Bh")
+    data = bytearray(prepared)
+    if config == "version":
+        data[0] = 0
+    elif config == "empty":
+        data.clear()
+    elif config == "version-only":
+        data = data[:1]
+    elif config == "extra":
+        data.extend(b"extra bytes after the fixed record")
+    elif config in ("changed", "driver", "mock-driver"):
+        for first, stop in ((0x0d, 0x13), (0x14, 0x2d), (0x3b, 0x42)):
+            data[first:stop] = bytes(0x80 + offset for offset in range(first, stop))
+        data[0x0a] = 0x71
+        if config != "changed":
+            data[0x13] = 1
+    path.write_bytes(data)
+
+
+def run_case(game, dosbox, work, source, rejected, config, free_site, setup_open):
     layout = load_le(source)
+    work.mkdir(parents=True)
     # STC/NOP gives the allocation caller the usual DPMI failure flag.
     edits = [(layout.data_file_offset + at, "cd31", "f990") for at in rejected]
+    if config == "denied":
+        edits.append((layout.data_file_offset + setup_open, "cd21", "f990"))
+    setup_call = layout.image[SETUP_CALL:SETUP_CALL + 5]
+    if setup_call[0] != 0xe8:
+        raise ValueError("Expected the setup invocation to be a near CALL")
+    reader = SETUP_CALL + 5 + struct.unpack_from("<i", setup_call, 1)[0]
+    if len(rejected) < 3:
+        probe = work / "setup-probe.o"
+        subprocess.run(["as", "--32", "-o", probe, SETUP_PROBE], check=True)
+        payload, symbols = link_payload(work, [probe], layout.file_backed_bytes, "observe_setup",
+                                        {"setup_reader": reader})
+        edits.append((layout.data_file_offset + SETUP_CALL, setup_call.hex(),
+                      branch(b"\xe8", SETUP_CALL, symbols["observe_setup"])))
+        if config == "mock-driver":
+            edits.append((layout.data_file_offset + DRIVER_PROBE_CALL, "e8d7ebfdff",
+                          branch(b"\xe8", DRIVER_PROBE_CALL, symbols["simulate_input_driver"])))
+    else:
+        payload = b""
     if free_site is not None:
-        free_call = branch(b"\xe8", free_site, layout.file_backed_bytes)
+        free_call = branch(b"\xe8", free_site, layout.file_backed_bytes + len(payload))
         edits.append((layout.data_file_offset + free_site, "b802050000cd31", free_call + "9090"))
-    binary, patches = patch_road(source, layout, edits)
-    if free_site is not None:
         # INT 31h/0502h, return on success, otherwise exit to DOS with marker 100.
-        binary, _ = append_payload(binary, bytes.fromhex("b8 02 05 00 00 cd 31 73 07 b8 64 4c 00 00 cd 21 c3"))
+        payload += bytes.fromhex("b8 02 05 00 00 cd 31 73 07 b8 64 4c 00 00 cd 21 c3")
+    binary, patches = patch_road(source, layout, edits)
+    if payload:
+        binary, _ = append_payload(binary, payload)
     files = [Path("WorldRal/ROOTS.DIR"), *(Path("wrf/DATA") / asset for asset in COD_ASSETS)]
     if config != "missing":
         files.append(SETUP_CFG)
     for path in files:
         (work / path).parent.mkdir(parents=True, exist_ok=True)
         copyfile(game / path, work / path)
-    if config == "version":
-        path = work / SETUP_CFG
-        prepared = path.read_bytes()
-        if not prepared.startswith(b"\x0b"):
-            raise ValueError("Expected the prepared SETUP.CFG version byte 0Bh")
-        path.write_bytes(b"\0" + prepared[1:])
+    if config == "asset-dir":
+        (work / "WorldRal/ROOTS.DIR").write_bytes(b"C:\\WorldRal\r\nC:\\MISSING\r\n")
+    elif config not in (None, "missing", "readonly", "denied"):
+        configure_setup(work / SETUP_CFG, config)
     (work / HISCORE).parent.mkdir()
     (work / HISCORE).write_bytes(binary)
-    (work / "CHECK.BAT").write_bytes(status_batch(r"hiscore\hiscore.exe"))
+    (work / "CHECK.BAT").write_bytes(status_batch(r"hiscore\hiscore.exe").replace(b"C:\\", b"D:\\"))
     command = [dosbox, "--noprimaryconf", "--nolocalconf"]
     for setting in SOUND_CONFIG:
         command.extend(("--set", setting))
-    command.extend(("-c", "mount c .", "-c", "c:", "-c", r"cd \WorldRal", "-c", r"call C:\CHECK.BAT", "-c", "exit"))
+    mount = "mount c . -ro" if config == "readonly" else "mount c ."
+    command.extend(("-c", mount, "-c", "mount d .", "-c", "c:", "-c", r"cd \WorldRal",
+                    "-c", r"call D:\CHECK.BAT", "-c", "exit"))
     env = dict(os.environ, SDL_VIDEODRIVER="offscreen", SDL_AUDIODRIVER="dummy")
     with (work / "dosbox.log").open("w") as log:
         subprocess.run(command, cwd=work, env=env, stdout=log, stderr=subprocess.STDOUT, timeout=20, check=True)
@@ -86,7 +147,17 @@ def run_case(game, dosbox, work, source, rejected, config, free_site):
         raise ValueError(f"Illegal memory access in {work}")
     status = int((work / "STATUS.TXT").read_bytes().strip())
     console = (work / "GUEST.LOG").read_bytes().decode("cp437").strip()
-    return {"dos_exit": status, "console": console, "patches": patches}
+    settings = None
+    if len(rejected) < 3:
+        data = (work / "SETUP.OUT").read_bytes()
+        if len(data) != sum(SETUP_FIELDS.values()):
+            raise ValueError(f"Incomplete setup snapshot in {work}")
+        settings = {}
+        position = 0
+        for field, size in SETUP_FIELDS.items():
+            settings[field] = data[position:position + size].hex()
+            position += size
+    return {"dos_exit": status, "console": console, "setup": settings, "patches": patches}
 
 
 def main():
@@ -106,21 +177,38 @@ def main():
     free_site = layout.image.find(free_instruction, exit_entry, layout.file_backed_bytes)
     if free_site == -1 or layout.image.find(free_instruction, free_site + 1, layout.file_backed_bytes) != -1:
         raise ValueError("Cannot locate a unique DPMI 0502h instruction in the C exit")
-    builds = {"reference": (reference, REFERENCE_ALLOCATIONS, None), "candidate": (rebuilt, allocations, free_site)}
+    reader = subprocess.check_output(
+        ["objdump", "-d", "-Mintel", "--disassemble=hiscore_read_setup", candidate.with_name("payload.elf")], text=True)
+    writable_open = re.search(r"\bmov\s+eax,0x3d02[^\n]*\n(?:[^\n]*\n){0,6}?\s*([0-9a-f]+):[^\n]*\bint\s+0x21\s*$",
+                              reader, re.MULTILINE)
+    if writable_open is None:
+        raise ValueError("Cannot locate the C setup file write-access check")
+    builds = {"reference": (reference, REFERENCE_ALLOCATIONS, None, 0x8f1),
+              "candidate": (rebuilt, allocations, free_site, int(writable_open[1], 16))}
     report = {"dosbox": subprocess.check_output([dosbox, "--version"], text=True).splitlines()[0],
-              "builds": {name: sha256(source).hexdigest() for name, (source, _, _) in builds.items()}, "cases": {}}
+              "builds": {name: sha256(source).hexdigest() for name, (source, *_) in builds.items()}, "cases": {}}
     output.mkdir(parents=True)
     report_path = output / "report.json"
     for name, (failures, config, status, diagnostic) in CASES.items():
-        results = {build: run_case(game, dosbox, output / name / build, source, sites[:failures], config, free)
-                   for build, (source, sites, free) in builds.items()}
+        results = {build: run_case(game, dosbox, output / name / build, source, sites[:failures], config, free, open_site)
+                   for build, (source, sites, free, open_site) in builds.items()}
         report["cases"][name] = results
         report_path.write_text(json.dumps(report, indent=2) + "\n")
         reference_result, candidate_result = results["reference"], results["candidate"]
         if (reference_result["dos_exit"] != status or candidate_result["dos_exit"] != status
                 or reference_result["console"] != candidate_result["console"]
+                or reference_result["setup"] != candidate_result["setup"]
                 or diagnostic not in reference_result["console"]):
             raise ValueError(f"{name}: expected DOS {status} and {diagnostic!r}; see {report_path}")
+        settings = reference_result["setup"]
+        if settings:
+            expected_driver = "01000000" if config == "mock-driver" else "00000000"
+            expected_carry = "01" if config == "asset-dir" else "00"
+            if (settings["carry"] != expected_carry or settings["pic_changes"] != "00"
+                    or settings["driver_active"] != expected_driver):
+                raise ValueError(f"{name}: unexpected setup or driver status; see {report_path}")
+            if config == "mock-driver" and settings["driver_settings"] != bytes(range(0x95, 0xa1)).hex():
+                raise ValueError(f"{name}: driver's configuration was not copied; see {report_path}")
         print(f"PASS {name}: DOS {status}", flush=True)
 
 
