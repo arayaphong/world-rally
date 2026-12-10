@@ -83,6 +83,77 @@ shared_in_path: .asciz "C:\\SHARED.IN"
 shared_out_path: .asciz "C:\\SHARED.OUT"
 .endif
 
+.ifdef ASSET_AUDIT
+.global observe_assets
+.extern original_portrait_load
+observe_assets:
+    call original_portrait_load
+    pushfd
+    pushad
+    cld
+    image_base
+    lea edx, [ebp + cod_path]
+    lea esi, [ebp + 0x14944]
+    mov ecx, 0x20f92 - 0x14944
+    call write_file
+    lea edx, [ebp + flags_path]
+    lea esi, [ebp + 0x46278]
+    mov ecx, 8992
+    call write_file
+    lea edx, [ebp + portraits_path]
+    mov esi, [ebp + 0x24556]
+    mov ecx, 4384
+    call write_file
+    lea edx, [ebp + glyph_map_path]
+    lea esi, [ebp + 0x146b1]
+    mov ecx, 256
+    call write_file
+
+    /* Normalize pointers against their bases before comparing loaded layouts. */
+    lea edi, [ebp + asset_layout]
+    mov ebx, [ebp + 0x24556]
+    lea esi, [ebp + 0x448fd]
+    mov ecx, 12
+.tiles:
+    lodsd
+    sub eax, ebx
+    stosd
+    loop .tiles
+    mov eax, [ebp + 0x44bd4]
+    sub eax, ebx
+    stosd
+    mov eax, [ebp + 0x44bd8]
+    sub eax, ebx
+    stosd
+    mov eax, [ebp + 0x44]
+    sub eax, ebx
+    stosd
+    mov eax, [ebp + 0x48598]
+    sub eax, ebp
+    stosd
+    lea esi, [ebp + 0x45d7c]
+    mov ecx, 4
+.waves:
+    lodsd
+    sub eax, ebp
+    stosd
+    loop .waves
+    lea edx, [ebp + asset_layout_path]
+    lea esi, [ebp + asset_layout]
+    mov ecx, 20 * 4
+    call write_file
+    popad
+    popfd
+    ret
+
+cod_path: .asciz "C:\\CODS.OUT"
+flags_path: .asciz "C:\\FLAGS.OUT"
+portraits_path: .asciz "C:\\PORT.OUT"
+glyph_map_path: .asciz "C:\\GLYPHMAP.OUT"
+asset_layout_path: .asciz "C:\\LAYOUT.OUT"
+asset_layout: .space 20 * 4
+.endif
+
 observe_pages:
     call original_compose
     pushfd

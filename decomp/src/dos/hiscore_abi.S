@@ -2,6 +2,7 @@
 .code32
 .text
 .global hiscore_load_abi, hiscore_compose_abi, hiscore_index_abi, hiscore_update_abi, hiscore_background_abi
+.global hiscore_load_fonts_abi, hiscore_load_background_abi, hiscore_load_portraits_abi
 .global hiscore_text_abi, hiscore_number_abi, hiscore_present_abi
 .global hiscore_directory
 .global hiscore_palette_seed_abi, hiscore_palette_start_abi, hiscore_palette_tick_abi
@@ -30,6 +31,9 @@
 .endm
 
 scene_entry hiscore_load_abi, hiscore_load_scores
+scene_entry hiscore_load_fonts_abi, hiscore_load_fonts
+scene_entry hiscore_load_background_abi, hiscore_load_background
+scene_entry hiscore_load_portraits_abi, hiscore_load_portraits
 scene_entry hiscore_compose_abi, hiscore_compose
 scene_entry hiscore_index_abi, hiscore_index_rows
 scene_entry hiscore_update_abi, hiscore_update, 1

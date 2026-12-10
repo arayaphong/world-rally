@@ -1,0 +1,154 @@
+{
+  "reference_sha256": "514f8130eb7bf63ee49fe9c77ada787f1989d23b5e4b9a6fe0f93beaf535175d",
+  "candidate_sha256": "832fcb2a64263e62208c43151b14532e746f098514ba3e10434b22ec2a7d0096",
+  "original_inventory_entries": 107,
+  "original_fixups": 1327,
+  "extra_entries": 6,
+  "redirects": {
+    "0x6b9": {
+      "site": "0x6b9",
+      "c_entry": "hiscore_write_rgb8_abi",
+      "c_offset": "0x14f989",
+      "kind": "entry"
+    },
+    "0x7b0": {
+      "site": "0x7b0",
+      "c_entry": "hiscore_keyboard_irq",
+      "c_offset": "0x14f9b5",
+      "kind": "entry"
+    },
+    "0x145c1": {
+      "site": "0x145c1",
+      "c_entry": "hiscore_number_abi",
+      "c_offset": "0x14f96b",
+      "kind": "entry"
+    },
+    "0x14649": {
+      "site": "0x14653",
+      "c_entry": "hiscore_text_abi",
+      "c_offset": "0x14f94e",
+      "kind": "entry"
+    },
+    "0x14818": {
+      "site": "0x22bc2",
+      "c_entry": "hiscore_load_fonts_abi",
+      "c_offset": "0x14f838",
+      "kind": "call-site"
+    },
+    "0x22075": {
+      "site": "0x22075",
+      "c_entry": "hiscore_music_start_abi",
+      "c_offset": "0x14f9d6",
+      "kind": "entry"
+    },
+    "0x22092": {
+      "site": "0x22092",
+      "c_entry": "hiscore_music_stop_abi",
+      "c_offset": "0x14f9f4",
+      "kind": "entry"
+    },
+    "0x222f9": {
+      "site": "0x222f9",
+      "c_entry": "hiscore_music_volume_abi",
+      "c_offset": "0x14fa03",
+      "kind": "entry"
+    },
+    "0x22d87": {
+      "site": "0x22d09",
+      "c_entry": "hiscore_music_fade_abi",
+      "c_offset": "0x14fa21",
+      "kind": "call-site"
+    },
+    "0x23b48": {
+      "site": "0x23b48",
+      "c_entry": "hiscore_write_dac_abi",
+      "c_offset": "0x14f99f",
+      "kind": "entry"
+    },
+    "0x23b66": {
+      "site": "0x45a7f",
+      "c_entry": "hiscore_palette_seed_abi",
+      "c_offset": "0x14f8fa",
+      "kind": "call-site"
+    },
+    "0x23bbd": {
+      "site": "0x4e701",
+      "c_entry": "hiscore_palette_tick_abi",
+      "c_offset": "0x14f92a",
+      "kind": "call-site"
+    },
+    "0x4492d": {
+      "site": "0x45a50",
+      "c_entry": "hiscore_load_portraits_abi",
+      "c_offset": "0x14f868",
+      "kind": "call-site"
+    },
+    "0x449c3": {
+      "site": "0x45a4b",
+      "c_entry": "hiscore_load_abi",
+      "c_offset": "0x14f820",
+      "kind": "call-site"
+    },
+    "0x44bdc": {
+      "site": "0x45a6a",
+      "c_entry": "hiscore_compose_abi",
+      "c_offset": "0x14f880",
+      "kind": "call-site"
+    },
+    "0x458ea": {
+      "site": "0x45a6f",
+      "c_entry": "hiscore_index_abi",
+      "c_offset": "0x14f898",
+      "kind": "call-site"
+    },
+    "0x45a86": {
+      "site": "0x4e6fb",
+      "c_entry": "hiscore_palette_start_abi",
+      "c_offset": "0x14f912",
+      "kind": "call-site"
+    },
+    "0x45b0f": {
+      "site": "0x4e715",
+      "c_entry": "hiscore_update_abi",
+      "c_offset": "0x14f8b0",
+      "kind": "call-site"
+    },
+    "0x45bca": {
+      "site": "0x4e6f1",
+      "c_entry": "hiscore_load_background_abi",
+      "c_offset": "0x14f850",
+      "kind": "call-site"
+    },
+    "0x45c32": {
+      "site": "0x4e710",
+      "c_entry": "hiscore_background_abi",
+      "c_offset": "0x14f8ca",
+      "kind": "call-site"
+    },
+    "0x4e5bc": {
+      "site": "0x4e5bc",
+      "c_entry": "hiscore_present_abi",
+      "c_offset": "0x14f8e2",
+      "kind": "entry"
+    },
+    "0x4e796": {
+      "site": "0x22cd6",
+      "c_entry": "hiscore_music_frame_abi",
+      "c_offset": "0x14fa3f",
+      "kind": "call-site"
+    }
+  },
+  "entry_status_counts": {
+    "ret-stub": 5,
+    "retained-runtime-LE": 25,
+    "retained-scene-LE": 11,
+    "redirected-entry": 9,
+    "redirected-with-caller": 1,
+    "redirected-call-site": 13,
+    "open": 22,
+    "bypassed-WAV-adapter": 3,
+    "embedded-WAV-C": 24
+  },
+  "indirect_targets": 68,
+  "unresolved_indirect_operands": 0
+}

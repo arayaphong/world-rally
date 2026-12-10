@@ -14,6 +14,10 @@ enum { KEY_PREFIX = 0x824, LAST_SCAN = 0x14518, KEY_DOWN = 0x902, SCAN_RELEASE =
 enum { MUSIC_VOLUME = 0x223b6, MUSIC_TRACK = 16, MUSIC_FADE_STEP = 3 };
 enum { SCORE_RECORDS = 64, SCORE_RECORD_BYTES = 8, SCORE_BYTES = SCORE_RECORDS * SCORE_RECORD_BYTES,
        SCORE_DEFAULTS = 0x24335, SCORE_ARENA = 0x44, SCORE_BUFFER = 0x449bf, COUNTRY_COUNT = 8 };
+enum { COD_TABLE = 0x148cf, COD_ENTRY_BYTES = 22, GLYPH_MAP = 0x146b1,
+       GLYPH_ORDER = 0x147b1, GLYPH_COUNT = 99, FLAG_RAW = 0x46278,
+       FLAG_RAW_BYTES = 32 + 768 + 8192, PORT_RAW = 0x24556, PORT_RAW_BYTES = 4384,
+       PORT_TILE_BYTES = 16 * 16, PORT_TILES = 32 + 768 };
 
 typedef uint32_t Unaligned32 __attribute__((aligned(1), may_alias));
 
@@ -85,6 +89,77 @@ void hiscore_load_scores(uint8_t *image)
     *word(image, SCORE_BUFFER) = (uintptr_t)scores;
     *word(image, SCORE_ARENA) += SCORE_BYTES;
     hiscore_directory(buffer(image, 0x2333b));
+}
+
+static __attribute__((noreturn)) void asset_error(uint8_t *image, const uint8_t *path)
+{
+    unsigned mode = 3;
+    __asm__ volatile ("int $0x10" : "+a"(mode) : : "cc", "memory");
+    unsigned length = 0;
+    while (path[length])
+        ++length;
+    dos_call(0x0900, 0, 0, image + 0x53f);
+    dos_call(0x4000, 1, length, path);
+    dos_call(0x0900, 0, 0, image + 0x555);
+    dos_call(0x4c02, 0, 0, 0);
+    __builtin_unreachable();
+}
+
+static void load_asset(uint8_t *image, const uint8_t *path, uint8_t *destination,
+                       unsigned size)
+{
+    const int handle = dos_call(0x3d00, 0, 0, path);
+    if (handle < 0)
+        asset_error(image, path);
+    const int count = dos_call(0x3f00, handle, size, destination);
+    uint8_t extra;
+    const int tail = count == (int)size ? dos_call(0x3f00, handle, 1, &extra) : 0;
+    dos_call(0x3e00, handle, 0, 0);
+    if (count != (int)size || tail != 0)
+        asset_error(image, path);
+}
+
+static void load_cod(uint8_t *image, unsigned index, unsigned size)
+{
+    const unsigned entry = COD_TABLE + index * COD_ENTRY_BYTES;
+    load_asset(image, image + entry + 4, buffer(image, entry), size);
+}
+
+void hiscore_load_fonts(uint8_t *image)
+{
+    *word(image, 0x14814) = 0x006c656d;
+    for (unsigned i = 0; i < GLYPH_COUNT; ++i)
+        image[GLYPH_MAP + image[GLYPH_ORDER + i]] = i;
+
+    load_cod(image, 0, 9711);
+    load_cod(image, 1, 2211);
+    load_cod(image, 2, 13748);
+    load_cod(image, 3, 3779);
+    load_cod(image, 4, 21310);
+}
+
+void hiscore_load_background(uint8_t *image)
+{
+    load_asset(image, image + 0x45c1d, image + FLAG_RAW, FLAG_RAW_BYTES);
+    *word(image, 0x48598) = (uintptr_t)(image + 0x485bc);
+    for (unsigned offset = 0x45d7c; offset <= 0x45d88; offset += 4)
+        *word(image, offset) = (uintptr_t)(image + 0x45d8c);
+}
+
+void hiscore_load_portraits(uint8_t *image)
+{
+    uint8_t *raw = buffer(image, SCORE_ARENA);
+    load_asset(image, image + 0x448ea, raw, PORT_RAW_BYTES);
+    *word(image, PORT_RAW) = (uintptr_t)raw;
+    *word(image, SCORE_ARENA) += PORT_RAW_BYTES;
+
+    uint8_t *tile = raw + PORT_TILES;
+    for (unsigned i = 0; i < COUNTRY_COUNT; ++i, tile += PORT_TILE_BYTES)
+        *word(image, 0x448fd + 4 * i) = (uintptr_t)tile;
+    for (unsigned rank = 0; rank < 4; ++rank)
+        *word(image, 0x4491d + 4 * rank) = (uintptr_t)(tile + (rank == 3 ? PORT_TILE_BYTES : 0));
+    *word(image, 0x44bd4) = (uintptr_t)(tile + 2 * PORT_TILE_BYTES);
+    *word(image, 0x44bd8) = (uintptr_t)(tile + 4 * PORT_TILE_BYTES);
 }
 
 static void font(uint8_t *image, unsigned glyphs, unsigned width, unsigned count)
@@ -170,7 +245,7 @@ void hiscore_draw_text(uint8_t *image, const uint8_t *text, uint8_t *out)
         return;
 
     const uint8_t *body = table + 8 * count;
-    const uint8_t *map = image + 0x146b1;
+    const uint8_t *map = image + GLYPH_MAP;
     /* The LE routine always draws the first byte, then stops when the next
        byte is zero or has its high bit set. The decimal buffer uses FFh. */
     do {
@@ -351,7 +426,7 @@ void hiscore_palette_write(const uint8_t *colors, unsigned first, unsigned count
 
 void hiscore_palette_seed(uint8_t *image)
 {
-    const uint8_t *raw = buffer(image, 0x24556) + 32;
+    const uint8_t *raw = buffer(image, PORT_RAW) + 32;
     uint8_t *palette = image + SCORE_PALETTE;
     for (unsigned i = 0; i < PALETTE_BYTES; ++i)
         palette[i] = raw[i] >> 2;

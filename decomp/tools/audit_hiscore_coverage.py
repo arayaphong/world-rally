@@ -20,16 +20,12 @@ DIRECT_CALL = re.compile(r"^[ \t]*([0-9a-f]+):[^\n]*\tcall[ \t]+0x([0-9a-f]+)(?:
 SCENE = {
     0x607: "reset the keyboard state array",
     0x88d: "measure elapsed PIT ticks for the scene",
-    0x1461c: "initialize the character-to-glyph lookup",
-    0x14818: "load the five COD resources named by the table at 0x148cf",
     0x22b79: "main dispatch, setup, frame loop and exit status",
     0x2359b: "setup, configuration and asset directory selection",
     0x237c6: "configure timing against retrace and device state",
     0x242e9: "save the incoming 219-byte VGA shared state",
     0x2430f: "restore the outgoing 219-byte VGA shared state",
-    0x4492d: "load PORT16.RAW and derive its tile pointers",
     0x45a4a: "coordinate score load, resource setup, composition and palette",
-    0x45bca: "initialize background state and load FLG_TILE.RAW",
     0x4e5db: "clear the 64,000-byte offscreen frame",
     0x4e69c: "scene entry and VGA initialization",
     0x4e701: "frame order and carry-to-scene-exit dispatch",
@@ -125,6 +121,8 @@ def audit(reference, candidate, patch, output):
         if entry in redirected:
             status = "redirected-" + redirected[entry]["kind"]
             note = redirected[entry]["c_entry"]
+        elif entry == 0x1461c and 0x14818 in redirected and incoming[entry] == {0x14818}:
+            status, note = "redirected-with-caller", "hiscore_load_fonts initializes the character-to-glyph lookup"
         elif entry in SCENE:
             status, note = "retained-scene-LE", SCENE[entry]
         elif entry in RUNTIME:

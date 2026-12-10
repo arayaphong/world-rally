@@ -18,12 +18,15 @@ from le_image import load_le
 HISCORE = "WorldRal/HISCORE/HISCORE.EXE"
 REFERENCE_SHA256 = "514f8130eb7bf63ee49fe9c77ada787f1989d23b5e4b9a6fe0f93beaf535175d"
 CALLS = {
+    0x22bc2: ("e8511cffff", "hiscore_load_fonts_abi"),
     0x22cd6: ("e8bbba0200", "hiscore_music_frame_abi"),
     0x22d09: ("e879000000", "hiscore_music_fade_abi"),
     0x45a4b: ("e873efffff", "hiscore_load_abi"),
+    0x45a50: ("e8d8eeffff", "hiscore_load_portraits_abi"),
     0x45a6a: ("e86df1ffff", "hiscore_compose_abi"),
     0x45a6f: ("e876feffff", "hiscore_index_abi"),
     0x45a7f: ("e8e2e0fdff", "hiscore_palette_seed_abi"),
+    0x4e6f1: ("e8d474ffff", "hiscore_load_background_abi"),
     0x4e6fb: ("e88673ffff", "hiscore_palette_start_abi"),
     0x4e701: ("e8b754fdff", "hiscore_palette_tick_abi"),
     0x4e710: ("e81d75ffff", "hiscore_background_abi"),

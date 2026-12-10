@@ -36,6 +36,11 @@ PALETTE_HEADER = struct.Struct("<BBBBI")
 PALETTE_RECORD = PALETTE_HEADER.size + DAC
 KEY_RECORD = struct.Struct("<IIIIii")
 ASSETS = (START, HISCORE, *HISCORE_FILES)
+COD_ASSETS = {
+    "FONT8X82.COD": (0x14944, 9711), "FONT8X16.COD": (0x16f34, 2211),
+    "FON16X16.COD": (0x177d8, 13748), "SPD16X16.COD": (0x1ad90, 3779),
+    "FNT32X32.COD": (0x1bc54, 21310),
+}
 PROBE_CALLS = {
     0x45a6a: ("observe_pages", "original_compose"),
     0x4e6ce: ("observe_initial_palette", "original_initial_palette"),
@@ -70,7 +75,7 @@ def complete_scores(fixture, defaults):
     return bytes(records)
 
 
-def guest_probe(source, work, force_pages, keyboard, *, score_audit=False):
+def guest_probe(source, work, force_pages, keyboard, *, score_audit=False, asset_audit=False):
     layout = load_le(source)
     targets = {"text_entry": 0x14649, "number_entry": 0x145c1, "rgb8_writer": 0x6b9, "dac_writer": 0x23b48}
     calls = dict(PROBE_CALLS)
@@ -78,6 +83,8 @@ def guest_probe(source, work, force_pages, keyboard, *, score_audit=False):
         calls.update({0x45a4b: ("observe_score_load", "original_score_load"),
                       0x4e69c: ("observe_shared_in", "original_shared_in"),
                       0x4e71f: ("observe_shared_out", "original_shared_out")})
+    if asset_audit:
+        calls[0x45a50] = ("observe_assets", "original_portrait_load")
     for site, (_, original) in calls.items():
         opcode, relative = struct.unpack_from("<Bi", layout.image, site)
         if opcode != 0xe8:
@@ -86,6 +93,8 @@ def guest_probe(source, work, force_pages, keyboard, *, score_audit=False):
     defines = ("FORCE_PAGES=1",) if force_pages else ("KEY_TRACE=1",) if keyboard else ()
     if score_audit:
         defines += ("SCORE_AUDIT=1",)
+    if asset_audit:
+        defines += ("ASSET_AUDIT=1",)
     payload, symbols = assemble("hiscore_probe.S", "hiscore-probe", work, layout.file_backed_bytes,
                                 targets, defines=defines)
     edits = [(layout.data_file_offset + site, layout.image[site:site + 5].hex(),
@@ -225,17 +234,93 @@ def read_keyboard(work, second_page_frame, escape_frame):
     return events
 
 
-def run(game, dosbox, work, source, fixture, *, instrumented, natural, keyboard, timeout, expected_scores=None):
+def read_assets(game, work, source):
+    cod = (work / "CODS.OUT").read_bytes()
+    assets = {name: (game / "wrf" / "DATA" / name, cod[offset - 0x14944:offset - 0x14944 + size])
+              for name, (offset, size) in COD_ASSETS.items()}
+    assets["FLG_TILE.RAW"] = game / HISCORE_FILES[1], (work / "FLAGS.OUT").read_bytes()
+    assets["PORT16.RAW"] = game / HISCORE_FILES[2], (work / "PORT.OUT").read_bytes()
+    for name, (path, loaded) in assets.items():
+        if loaded != path.read_bytes():
+            raise ValueError(f"{work}: {name} differs from its on-disk resource")
+
+    image = load_le(source).image
+    expected_map = bytearray(image[0x146b1:0x147b1])
+    for index, character in enumerate(image[0x147b1:0x14814]):
+        expected_map[character] = index
+    if (work / "GLYPHMAP.OUT").read_bytes() != expected_map:
+        raise ValueError(f"{work}: incorrect character-to-glyph table")
+    fields = struct.unpack("<20I", (work / "LAYOUT.OUT").read_bytes())
+    tile_offsets = (800, 1056, 1312, 1568, 1824, 2080, 2336, 2592, 2848, 2848, 2848, 3104, 3360, 3872)
+    if fields != (*tile_offsets, 4384, 0x485bc, *([0x45d8c] * 4)):
+        raise ValueError(f"{work}: incorrect portrait or background layout: {fields}")
+    return {"files": {name: {"bytes": len(data), "sha256": sha256(data).hexdigest()}
+                      for name, (_, data) in assets.items()},
+            "glyph_map_sha256": sha256(expected_map).hexdigest(), "port_tile_offsets": tile_offsets,
+            "port_arena_bytes": fields[14], "background_buffer_offset": fields[15], "wave_offsets": fields[16:]}
+
+
+def mount_fixture(game, work):
     work.mkdir(parents=True)
     start_fixture(game, work)
     for name in HISCORE_FILES[1:]:
         target = work / name
         target.parent.mkdir(parents=True, exist_ok=True)
         copyfile(game / name, target)
+    (work / HISCORE).parent.mkdir(parents=True, exist_ok=True)
+
+
+def asset_failure(game, dosbox, work, source, name, defect, timeout):
+    mount_fixture(game, work)
+    (work / HISCORE).write_bytes(source)
+    rally = work / RALLY
+    rally.write_bytes(rally_probe(rally.read_bytes(), work, False, capture_hiscore_audio=True))
+    asset = work / name
+    if defect == "missing":
+        asset.unlink()
+    elif defect == "short":
+        with asset.open("r+b") as stream:
+            stream.truncate(asset.stat().st_size - 1)
+    else:
+        with asset.open("ab") as stream:
+            stream.write(bytes(2))
+
+    command = [dosbox, "--noprimaryconf", "--nolocalconf"]
+    for setting in SOUND_CONFIG:
+        command.extend(("--set", setting))
+    command.extend(("-c", "mount c .", "-c", "c:", "-c", r"cd \WorldRal", "-c", r"rally.exe > C:\CONSOLE.OUT"))
+    environment = dict(os.environ, SDL_VIDEODRIVER="offscreen", SDL_AUDIODRIVER="dummy")
+    with (work / "dosbox.log").open("w") as log:
+        process = subprocess.Popen(command, cwd=work, env=environment, stdout=log, stderr=subprocess.STDOUT)
+        start = monotonic()
+        child = work / "CHILD.OUT"
+        try:
+            while process.poll() is None and monotonic() - start < timeout:
+                if child.exists() and child.stat().st_size >= 3:
+                    break
+                sleep(.02)
+        finally:
+            if process.poll() is None:
+                process.terminate()
+                process.wait(timeout=5)
+
+    status = child.read_bytes()[:3] if child.is_file() else b""
+    console_file = work / "CONSOLE.OUT"
+    console = console_file.read_text(encoding="ascii", errors="replace") if console_file.is_file() else ""
+    message = "Could not open file"
+    log = (work / "dosbox.log").read_text()
+    if (status[:2] != bytes((2, 0)) or message not in console or asset.name.lower() not in console.lower()
+            or "Illegal read" in log or "Illegal write" in log):
+        raise ValueError(f"{work}: expected DOS exit 2 and a diagnostic naming {asset.name}, got {status.hex()}")
+    return {"asset": name, "defect": defect, "child_status_hex": status.hex(), "console": console.strip()}
+
+
+def run(game, dosbox, work, source, fixture, *, instrumented, natural, keyboard, timeout,
+        expected_scores=None, asset_audit=False):
+    mount_fixture(game, work)
     target = work / HISCORE
-    target.parent.mkdir(parents=True, exist_ok=True)
     target.write_bytes(guest_probe(source, work, not (natural or keyboard), keyboard,
-                                   score_audit=expected_scores is not None)
+                                   score_audit=expected_scores is not None, asset_audit=asset_audit)
                        if instrumented else source)
     (work / RALLY).write_bytes(rally_probe((work / RALLY).read_bytes(), work, instrumented))
     if fixture is not None:
@@ -251,6 +336,8 @@ def run(game, dosbox, work, source, fixture, *, instrumented, natural, keyboard,
                    "rally_sha256": digest(work / RALLY), "starts_at_menu": instrumented,
                    "score_sha256": sha256(scores).hexdigest(), "score_bytes": len(scores)})
     if instrumented:
+        if asset_audit:
+            report["resources"] = read_assets(game, work, source)
         readback = (work / "SCORE.IN").read_bytes()
         pages = (work / "PAGES.OUT").read_bytes()
         if expected_scores is not None:
@@ -293,6 +380,8 @@ def compare(output, dosbox, reference, candidate, *, instrumented, natural, keyb
         raise ValueError(f"{output}: score files differ between builds")
     if reference.get("score_load") != candidate.get("score_load"):
         raise ValueError(f"{output}: guest score data or arena span differs between builds")
+    if reference.get("resources") != candidate.get("resources"):
+        raise ValueError(f"{output}: resource data or memory layout differs between builds")
     if instrumented:
         if reference["palette_trace"]["sha256"] != candidate["palette_trace"]["sha256"]:
             raise ValueError(f"{output}: DAC and fade state traces differ between builds")
@@ -352,8 +441,10 @@ def main():
         parser.add_argument(name, type=Path)
     malformed = malformed_scores()
     cases = parser.add_mutually_exclusive_group()
-    cases.add_argument("--case", choices=("existing", "varied", "missing", "natural", "keyboard", "release", *malformed))
+    cases.add_argument("--case", choices=("existing", "varied", "missing", "natural", "keyboard", "release",
+                                         "assets", *malformed))
     cases.add_argument("--malformed", action="store_true", help="compare only malformed score-file fixtures")
+    cases.add_argument("--asset-errors", action="store_true", help="exercise missing and wrong-sized HISCORE assets")
     parser.add_argument("--timeout", type=float, default=45)
     args = parser.parse_args()
     game, dosbox, candidate, output = map(Path.resolve, (args.game, args.dosbox, args.candidate, args.output))
@@ -361,12 +452,24 @@ def main():
     if sha256(reference).hexdigest() != REFERENCE_SHA256:
         parser.error("Expected the prepared reference HISCORE.EXE")
     sources = {"reference": reference, "candidate": candidate.read_bytes()}
+    if args.asset_errors:
+        checks = {"missing-reference": ("reference", HISCORE_FILES[2], "missing"),
+                  "missing-candidate": ("candidate", HISCORE_FILES[2], "missing"),
+                  "short-background": ("candidate", HISCORE_FILES[1], "short"),
+                  "oversize-font": ("candidate", "wrf/DATA/FONT8X82.COD", "long")}
+        report = {label: asset_failure(game, dosbox, output / label, sources[build], name, defect, args.timeout)
+                  for label, (build, name, defect) in checks.items()}
+        if report["missing-reference"] != report["missing-candidate"]:
+            raise ValueError("missing-file behavior differs between builds")
+        (output / "report.json").write_text(json.dumps(report, indent=2) + "\n")
+        print(f"PASS asset-errors: {output / 'report.json'}", flush=True)
+        return
     defaults = load_le(reference).image[0x24335:0x24535]
     saved = (game / SCORE).read_bytes() if (game / SCORE).is_file() else None
     fixtures = {"existing": saved if saved is not None else varied_scores(), "varied": varied_scores(),
                 "missing": None, "natural": saved, "keyboard": saved, "release": saved}
-    selected = (args.case,) if args.case else malformed if args.malformed else fixtures
-    fixtures.update(malformed)
+    selected = (args.case,) if args.case else malformed if args.malformed else tuple(fixtures)
+    fixtures.update(assets=varied_scores(), **malformed)
     for label in selected:
         work = output / label
         instrumented = label != "release"
@@ -378,7 +481,7 @@ def main():
             jobs = {name: pool.submit(run, game, dosbox, work / name, source,
                                       expected_scores if name == "reference" and expected_scores is not None else fixture,
                                       instrumented=instrumented, natural=natural, keyboard=keyboard, timeout=args.timeout,
-                                      expected_scores=expected_scores)
+                                      expected_scores=expected_scores, asset_audit=label == "assets")
                     for name, source in sources.items()}
             pair = {name: job.result() for name, job in jobs.items()}
         compare(work, dosbox, **pair, instrumented=instrumented, natural=natural, keyboard=keyboard)
