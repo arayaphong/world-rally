@@ -285,6 +285,84 @@ frame_guards: .word 0
 real_shared: .space shared_size + 2
 .endif
 
+.ifdef TIMER_AUDIT
+.global observe_timer_start, observe_timer_stop
+.extern original_timer_start, original_timer_stop
+.equ timer_sample_bytes, 24
+
+observe_timer_start:
+    pushfd
+    pushad
+    image_base
+    lea edi, [ebp + timer_trace]
+    call sample_timer
+    popad
+    popfd
+    call original_timer_start
+    pushfd
+    pushad
+    image_base
+    lea edi, [ebp + timer_trace + timer_sample_bytes]
+    call sample_timer
+    popad
+    popfd
+    ret
+
+observe_timer_stop:
+    call original_timer_stop
+    pushfd
+    pushad
+    image_base
+    lea edi, [ebp + timer_trace + 2 * timer_sample_bytes]
+    call sample_timer
+    lea edx, [ebp + timer_trace_path]
+    lea esi, [ebp + timer_trace]
+    mov ecx, 3 * timer_sample_bytes
+    call write_file
+    popad
+    popfd
+    ret
+
+/* Snapshot the IRQ0 vector and latch PIT status with interrupts disabled.
+   This read-back command leaves the running counter untouched. */
+sample_timer:
+    mov ax, 0x900
+    int 0x31
+    push ax
+    mov ax, 0x204
+    mov bx, 8
+    int 0x31
+    jc .timer_done
+    mov [edi], edx
+    mov [edi + 4], cx
+    mov al, 0xe2
+    out 0x43, al
+    in al, 0x40
+    and al, 0x3f
+    mov [edi + 6], al
+    in al, 0x21
+    and al, 1
+    mov [edi + 7], al
+    mov eax, 0x46c
+    sub eax, [ebp + 0x49d]
+    mov eax, [eax]
+    mov [edi + 8], eax
+    mov ax, [ebp + 0x14510]
+    mov [edi + 12], ax
+    mov ax, [ebp + 0x1451a]
+    mov [edi + 14], ax
+    mov eax, [ebp + 0x1451c]
+    mov [edi + 16], eax
+    mov [edi + 20], ebp
+.timer_done:
+    pop ax
+    int 0x31
+    ret
+
+timer_trace_path: .asciz "C:\\TIMER.OUT"
+timer_trace: .space 3 * timer_sample_bytes
+.endif
+
 observe_pages:
     call original_compose
     pushfd

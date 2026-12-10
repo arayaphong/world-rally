@@ -19,7 +19,11 @@ HISCORE = "WorldRal/HISCORE/HISCORE.EXE"
 REFERENCE_SHA256 = "514f8130eb7bf63ee49fe9c77ada787f1989d23b5e4b9a6fe0f93beaf535175d"
 CALLS = {
     0x22bc2: ("e8511cffff", "hiscore_load_fonts_abi"),
+    0x22c6f: ("e86cdafdff", "hiscore_timer_start_abi"),
+    0x22c7d: ("e80bdcfdff", "hiscore_timer_wait_abi"),
+    0x22cd1: ("e8b7dbfdff", "hiscore_timer_wait_abi"),
     0x22cd6: ("e8bbba0200", "hiscore_music_frame_abi"),
+    0x22cf2: ("e835dafdff", "hiscore_timer_stop_abi"),
     0x22d09: ("e879000000", "hiscore_music_fade_abi"),
     0x45a4b: ("e873efffff", "hiscore_load_abi"),
     0x45a50: ("e8d8eeffff", "hiscore_load_portraits_abi"),
@@ -72,6 +76,7 @@ def build(reference, output):
     # The hash-validated reference already contains the shared freestanding
     # WAV engine. Call its cdecl entry points without adding another DMA ring.
     routines = {"hiscore_le_keyboard_ack": 0x81e, "hiscore_le_directory": 0x2352d, "hiscore_le_frame": 0x4e701,
+                "hiscore_le_timer_start": 0x6e0, "hiscore_le_timer_irq": 0x22db1, "hiscore_le_timer_chain": 0x22f06,
                 "hiscore_wait_retrace": 0x697, "wav_start": 0x4eb50, "wav_poll": 0x4edcc,
                 "wav_volume": 0x4ee22, "wav_stop": 0x4eafb}
     payload, symbols = link_payload(output, [abi, code], offset, "hiscore_compose_abi", routines)

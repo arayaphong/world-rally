@@ -75,7 +75,8 @@ def complete_scores(fixture, defaults):
     return bytes(records)
 
 
-def guest_probe(source, work, force_pages, keyboard, *, score_audit=False, asset_audit=False, lifecycle=False):
+def guest_probe(source, work, force_pages, keyboard, *,
+                score_audit=False, asset_audit=False, lifecycle=False, timer_audit=False):
     layout = load_le(source)
     targets = {"text_entry": 0x14649, "number_entry": 0x145c1, "rgb8_writer": 0x6b9, "dac_writer": 0x23b48}
     calls = dict(PROBE_CALLS)
@@ -89,6 +90,9 @@ def guest_probe(source, work, force_pages, keyboard, *, score_audit=False, asset
         calls.update({0x22bf0: ("observe_scene_begin", "original_scene_begin"),
                       0x4e70b: ("observe_scene_clear", "original_scene_clear"),
                       0x4e71f: ("observe_scene_end", "original_scene_end")})
+    if timer_audit:
+        calls.update({0x22c6f: ("observe_timer_start", "original_timer_start"),
+                      0x22cf2: ("observe_timer_stop", "original_timer_stop")})
     for site, (_, original) in calls.items():
         opcode, relative = struct.unpack_from("<Bi", layout.image, site)
         if opcode != 0xe8:
@@ -101,6 +105,8 @@ def guest_probe(source, work, force_pages, keyboard, *, score_audit=False, asset
         defines += ("ASSET_AUDIT=1",)
     if lifecycle:
         defines += ("LIFECYCLE_AUDIT=1",)
+    if timer_audit:
+        defines += ("TIMER_AUDIT=1",)
     payload, symbols = assemble("hiscore_probe.S", "hiscore-probe", work, layout.file_backed_bytes,
                                 targets, defines=defines)
     edits = [(layout.data_file_offset + site, layout.image[site:site + 5].hex(),
@@ -338,13 +344,35 @@ def read_lifecycle(work):
     return results
 
 
+def read_timer(work, source):
+    fields = ("vector_offset", "vector_selector", "pit_status", "irq0_masked",
+              "bios_ticks", "period", "pending_ticks", "frame_ticks", "le_base")
+    before, active, restored = [dict(zip(fields, values)) for values in
+                                struct.iter_unpack("<IHBBIHHII", (work / "TIMER.OUT").read_bytes())]
+    vector = "vector_offset", "vector_selector"
+    active_entry = active["vector_offset"] - active["le_base"]
+    if (any(before[k] != restored[k] for k in vector) or active["vector_selector"] == 0 or
+            not any(active[k] != before[k] for k in vector) or active["pit_status"] != 0x30 or
+            restored["pit_status"] != 0x36 or active["irq0_masked"] != 0 or
+            not 15000 <= active["period"] <= 18000 or not 1 <= restored["frame_ticks"] <= 4 or
+            not 1 <= (restored["bios_ticks"] - active["bios_ticks"]) % 0x1800b0 < 1500):
+        raise ValueError(f"{work}: IRQ0 failed to advance or restore: {before}, {active}, {restored}")
+    layout = load_le(source)
+    if sha256(source).hexdigest() == REFERENCE_SHA256:
+        if active_entry != 0x22db1:
+            raise ValueError(f"{work}: unexpected reference IRQ0 entry {active_entry:#x}")
+    elif not 0x14f820 <= active_entry < layout.file_backed_bytes:
+        raise ValueError(f"{work}: C IRQ0 entry is outside the appended payload: {active_entry:#x}")
+    return {"before": before, "active": active, "restored": restored, "active_entry": hex(active_entry)}
+
+
 def run(game, dosbox, work, source, fixture, *, instrumented, natural, keyboard, timeout,
-        expected_scores=None, asset_audit=False, lifecycle=False):
+        expected_scores=None, asset_audit=False, lifecycle=False, timer_audit=False):
     mount_fixture(game, work)
     target = work / HISCORE
     target.write_bytes(guest_probe(source, work, not (natural or keyboard), keyboard,
                                    score_audit=expected_scores is not None, asset_audit=asset_audit,
-                                   lifecycle=lifecycle)
+                                   lifecycle=lifecycle, timer_audit=timer_audit)
                        if instrumented else source)
     (work / RALLY).write_bytes(rally_probe((work / RALLY).read_bytes(), work, instrumented))
     if fixture is not None:
@@ -364,6 +392,8 @@ def run(game, dosbox, work, source, fixture, *, instrumented, natural, keyboard,
             report["resources"] = read_assets(game, work, source)
         if lifecycle:
             report["lifecycle"] = read_lifecycle(work)
+        if timer_audit:
+            report["timer"] = read_timer(work, source)
         readback = (work / "SCORE.IN").read_bytes()
         pages = (work / "PAGES.OUT").read_bytes()
         if expected_scores is not None:
@@ -410,6 +440,11 @@ def compare(output, dosbox, reference, candidate, *, instrumented, natural, keyb
         raise ValueError(f"{output}: resource data or memory layout differs between builds")
     if reference.get("lifecycle") != candidate.get("lifecycle"):
         raise ValueError(f"{output}: scene start, frame clear or handoff differs between builds")
+    if "timer" in reference:
+        delta = candidate["second_page_guest_frame"] - reference["second_page_guest_frame"]
+        if abs(delta) > 2:
+            raise ValueError(f"{output}: timed page transition differed by {delta} VGA frames")
+        result["second_page_delta_frames"] = delta
     if instrumented:
         if reference["palette_trace"]["sha256"] != candidate["palette_trace"]["sha256"]:
             raise ValueError(f"{output}: DAC and fade state traces differ between builds")
@@ -470,7 +505,7 @@ def main():
     malformed = malformed_scores()
     cases = parser.add_mutually_exclusive_group()
     cases.add_argument("--case", choices=("existing", "varied", "missing", "natural", "keyboard", "release",
-                                         "assets", "lifecycle", *malformed))
+                                         "assets", "lifecycle", "timer", *malformed))
     cases.add_argument("--malformed", action="store_true", help="compare only malformed score-file fixtures")
     cases.add_argument("--asset-errors", action="store_true", help="exercise missing and wrong-sized HISCORE assets")
     parser.add_argument("--timeout", type=float, default=45)
@@ -497,11 +532,11 @@ def main():
     fixtures = {"existing": saved if saved is not None else varied_scores(), "varied": varied_scores(),
                 "missing": None, "natural": saved, "keyboard": saved, "release": saved}
     selected = (args.case,) if args.case else malformed if args.malformed else tuple(fixtures)
-    fixtures.update(assets=varied_scores(), lifecycle=varied_scores(), **malformed)
+    fixtures.update(assets=varied_scores(), lifecycle=varied_scores(), timer=saved, **malformed)
     for label in selected:
         work = output / label
         instrumented = label != "release"
-        natural = label == "natural"
+        natural = label in ("natural", "timer")
         keyboard = label == "keyboard"
         fixture = fixtures[label]
         expected_scores = complete_scores(fixture, defaults) if label in malformed else None
@@ -510,7 +545,7 @@ def main():
                                       expected_scores if name == "reference" and expected_scores is not None else fixture,
                                       instrumented=instrumented, natural=natural, keyboard=keyboard, timeout=args.timeout,
                                       expected_scores=expected_scores, asset_audit=label == "assets",
-                                      lifecycle=label == "lifecycle")
+                                      lifecycle=label == "lifecycle", timer_audit=label == "timer")
                     for name, source in sources.items()}
             pair = {name: job.result() for name, job in jobs.items()}
         compare(work, dosbox, **pair, instrumented=instrumented, natural=natural, keyboard=keyboard)

@@ -1,0 +1,83 @@
+{
+  "existing": {
+    "candidate_sha256": "b4800c3cec9ef7050178f847dffe7998e07c5c74a13c9431551a57ed11b54791",
+    "candidate_child_status_hex": "00000c000001",
+    "vga_checkpoints": 6,
+    "vga_pixel_differences": 0,
+    "dac_byte_differences": 0,
+    "dosbox": "dosbox-staging, version 0.83.1 (8888e)",
+    "escape_guest_frame": 520
+  },
+  "keyboard": {
+    "candidate_sha256": "b4800c3cec9ef7050178f847dffe7998e07c5c74a13c9431551a57ed11b54791",
+    "candidate_child_status_hex": "00000c000001",
+    "vga_checkpoints": 2,
+    "vga_pixel_differences": 0,
+    "dac_byte_differences": 0,
+    "dosbox": "dosbox-staging, version 0.83.1 (8888e)",
+    "second_page_guest_frame": 174,
+    "escape_guest_frame": 559,
+    "keyboard_events": [
+      {
+        "guest_frame": 124,
+        "scan": 77,
+        "key_state": 128,
+        "top_row": 0,
+        "delay_before": 576,
+        "delay_after": 0
+      },
+      {
+        "guest_frame": 126,
+        "scan": 205,
+        "key_state": 0,
+        "top_row": 4,
+        "delay_before": 700,
+        "delay_after": 700
+      },
+      {
+        "guest_frame": 559,
+        "scan": 1,
+        "key_state": 128,
+        "top_row": 200,
+        "delay_before": 315,
+        "delay_after": 314
+      }
+    ]
+  },
+  "missing": {
+    "candidate_sha256": "b4800c3cec9ef7050178f847dffe7998e07c5c74a13c9431551a57ed11b54791",
+    "candidate_child_status_hex": "00000c000001",
+    "vga_checkpoints": 6,
+    "vga_pixel_differences": 0,
+    "dac_byte_differences": 0,
+    "dosbox": "dosbox-staging, version 0.83.1 (8888e)",
+    "escape_guest_frame": 518
+  },
+  "natural": {
+    "candidate_sha256": "b4800c3cec9ef7050178f847dffe7998e07c5c74a13c9431551a57ed11b54791",
+    "candidate_child_status_hex": "00000c000001",
+    "vga_checkpoints": 2,
+    "vga_pixel_differences": 0,
+    "dac_byte_differences": 0,
+    "dosbox": "dosbox-staging, version 0.83.1 (8888e)",
+    "second_page_guest_frame": 748,
+    "escape_guest_frame": 1050
+  },
+  "varied": {
+    "candidate_sha256": "b4800c3cec9ef7050178f847dffe7998e07c5c74a13c9431551a57ed11b54791",
+    "candidate_child_status_hex": "00000c000001",
+    "vga_checkpoints": 6,
+    "vga_pixel_differences": 0,
+    "dac_byte_differences": 0,
+    "dosbox": "dosbox-staging, version 0.83.1 (8888e)",
+    "escape_guest_frame": 518
+  },
+  "release": {
+    "candidate_sha256": "b4800c3cec9ef7050178f847dffe7998e07c5c74a13c9431551a57ed11b54791",
+    "candidate_child_status_hex": "00000a00000800000500000100000c000001",
+    "vga_checkpoints": 0,
+    "vga_pixel_differences": 0,
+    "dac_byte_differences": 0,
+    "dosbox": "dosbox-staging, version 0.83.1 (8888e)"
+  }
+}

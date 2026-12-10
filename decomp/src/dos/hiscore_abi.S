@@ -11,6 +11,7 @@
 .global hiscore_keyboard_irq
 .global hiscore_music_start_abi, hiscore_music_stop_abi, hiscore_music_volume_abi
 .global hiscore_music_fade_abi, hiscore_music_frame_abi
+.global hiscore_timer_start_abi, hiscore_timer_stop_abi, hiscore_timer_wait_abi, hiscore_timer_irq_abi
 
 .macro scene_entry symbol, routine, returns_carry=0
 \symbol:
@@ -46,6 +47,54 @@ scene_entry hiscore_end_scene_abi, hiscore_end_scene
 scene_entry hiscore_palette_seed_abi, hiscore_palette_seed
 scene_entry hiscore_palette_start_abi, hiscore_palette_start
 scene_entry hiscore_palette_tick_abi, hiscore_palette_tick
+scene_entry hiscore_timer_stop_abi, hiscore_timer_stop
+scene_entry hiscore_timer_wait_abi, hiscore_timer_wait
+
+hiscore_timer_start_abi:
+    pushad
+    cld
+    call 1f
+1:
+    pop eax
+    lea ecx, [eax + hiscore_timer_irq_abi - 1b]
+    sub eax, offset 1b
+    push ecx
+    push eax
+    call hiscore_timer_start
+    add esp, 8
+    test eax, eax
+    popad
+    jz hiscore_le_timer_start
+    ret
+
+/* Return through IRET, the saved BIOS vector, or the original device path.
+   Restore the interrupted registers and flags before every transfer. */
+hiscore_timer_irq_abi:
+    pushfd
+    pushad
+    cld
+    call 1f
+1:
+    pop eax
+    sub eax, offset 1b
+    push eax
+    call hiscore_timer_irq
+    add esp, 4
+    cmp eax, 2
+    je .legacy_timer_irq
+    test eax, eax
+    jnz .chain_timer_irq
+    popad
+    popfd
+    iret
+.chain_timer_irq:
+    popad
+    popfd
+    jmp hiscore_le_timer_chain
+.legacy_timer_irq:
+    popad
+    popfd
+    jmp hiscore_le_timer_irq
 
 hiscore_directory:
     pushad

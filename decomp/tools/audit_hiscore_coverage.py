@@ -19,7 +19,6 @@ INVENTORY = (Path(__file__).resolve().parents[2] / "IMPLEMENTATION_LOG/evidence/
 DIRECT_CALL = re.compile(r"^[ \t]*([0-9a-f]+):[^\n]*\tcall[ \t]+0x([0-9a-f]+)(?:[ \t]+[^\n]*)?$", re.MULTILINE)
 SCENE = {
     0x607: "reset the keyboard state array",
-    0x88d: "measure elapsed PIT ticks for the scene",
     0x22b79: "main dispatch, setup, frame loop and exit status",
     0x2359b: "setup, configuration and asset directory selection",
     0x237c6: "configure timing against retrace and device state",
@@ -43,15 +42,13 @@ RUNTIME = {
     0x600: "PMODE/W service before child exit",
     0x659: "VGA mode set",
     0x697: "VGA retrace wait, called by the C music fade",
-    0x6e0: "IRQ0 installation and PIT programming",
-    0x72c: "IRQ0 and PIT restoration",
-    0x757: "calibrate PIT against VGA retrace",
+    0x757: "calibrate PIT in the original installation fallback",
     0x81e: "IRQ1 PIC acknowledgement and IRET, called by the C entry adapter",
     0x826: "IRQ1 installation helper",
     0x86a: "IRQ1 restoration helper",
     0x8cb: "DOS text on error exit",
     0x8ea: "DOS read/write open check for retained setup",
-    0x22db1: "IRQ0 entry with optional device dispatch",
+    0x22db1: "IRQ0 fallback for split retrace and optional input devices",
     0x2352d: "DOS drive and directory change, called by the C score loader",
 }
 EXTRA_RANGES = {0x5fc: 0x5ff, 0x7b0: 0x823, 0x81e: 0x823, 0x826: 0x869,
@@ -102,8 +99,13 @@ def audit(reference, candidate, patch, output):
                     not original.file_backed_bytes <= symbols[name] < rebuilt.file_backed_bytes):
                 raise ValueError(f"redirect at {site:#x} differs from the build contract")
             entry = branch_target(original.image, site) if opcode == 0xe8 else 0x14649 if site == 0x14653 else site
-            redirected[entry] = {"site": hex(site), "c_entry": name, "c_offset": hex(symbols[name]),
-                                 "kind": "call-site" if opcode == 0xe8 else "entry"}
+            if entry in redirected:
+                if redirected[entry]["c_entry"] != name:
+                    raise ValueError(f"redirects for {entry:#x} disagree on the entry point")
+                redirected[entry].setdefault("additional_sites", []).append(hex(site))
+            else:
+                redirected[entry] = {"site": hex(site), "c_entry": name, "c_offset": hex(symbols[name]),
+                                     "kind": "call-site" if opcode == 0xe8 else "entry"}
 
     declared = csv_rows(INVENTORY / "HISCORE-procedures.csv")
     ranges = {int(row["object_offset"], 16): [tuple(int(value, 16) for value in part.split("-"))
@@ -123,7 +125,9 @@ def audit(reference, candidate, patch, output):
     for entry in sorted(ranges):
         note = "coverage of this entry is still open"
         status = "open"
-        if entry in redirected:
+        if entry == 0x6e0 and entry in redirected:
+            status, note = "redirected-with-fallback", "C installs IRQ0, with original installation on DPMI error"
+        elif entry in redirected:
             status = "redirected-" + redirected[entry]["kind"]
             note = redirected[entry]["c_entry"]
         elif entry == 0x1461c and 0x14818 in redirected and incoming[entry] == {0x14818}:
@@ -172,6 +176,7 @@ def audit(reference, candidate, patch, output):
                "original_inventory_entries": len(declared), "original_fixups": len(original.fixups),
                "extra_entries": len(EXTRA_RANGES), "redirects": {hex(k): v for k, v in sorted(redirected.items())},
                "short_skips": skips,
+               "timer_vector_entry": hex(symbols["hiscore_timer_irq_abi"]),
                "entry_status_counts": dict(Counter(row["status"] for row in entries)),
                "indirect_targets": len(indirect), "unresolved_indirect_operands": sum(row["target"] == "open" for row in indirect)}
     (output / "coverage.json").write_text(json.dumps(summary, indent=2) + "\n")

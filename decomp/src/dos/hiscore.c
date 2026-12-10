@@ -17,6 +17,14 @@ enum {
 };
 enum { KEY_PREFIX = 0x824, LAST_SCAN = 0x14518, KEY_DOWN = 0x902, SCAN_RELEASE = 0x80 };
 enum { MUSIC_VOLUME = 0x223b6, MUSIC_TRACK = 16, MUSIC_FADE_STEP = 3 };
+enum {
+    BIOS_PIT_ACCUMULATOR = 0x14508, PREVIOUS_IRQ0_OFFSET = 0x1450a, PREVIOUS_IRQ0_SELECTOR = 0x1450e,
+    PIT_PERIOD = 0x14510, IRQ_TICKS = 0x1451a, MINIMUM_TICKS = 0x14520, IRQ_TICK_MODE = 0x22dd4,
+    JOYSTICK_ENABLED = 0x21361, INPUT_DRIVER = 0x21ccc, INPUT_DEVICE = 0x21cf8,
+    PIC_COMMAND = 0x20, PIC_MASK = 0x21, PIT_COUNT = 0x40, PIT_CONTROL = 0x43,
+    KEYBOARD_DATA = 0x60, VGA_STATUS = 0x3da, VGA_RETRACE = 8, IRQ0_VECTOR = 8,
+    TIMER_ACKNOWLEDGED = 0, TIMER_CHAIN = 1, TIMER_LEGACY = 2,
+};
 enum { SCORE_RECORDS = 64, SCORE_RECORD_BYTES = 8, SCORE_BYTES = SCORE_RECORDS * SCORE_RECORD_BYTES,
        SCORE_DEFAULTS = 0x24335, SCORE_ARENA = 0x44, SCORE_BUFFER = 0x449bf, COUNTRY_COUNT = 8 };
 enum { COD_TABLE = 0x148cf, COD_ENTRY_BYTES = 22, GLYPH_MAP = 0x146b1,
@@ -459,6 +467,149 @@ void hiscore_present(uint8_t *image)
 static void out8(uint16_t port, uint8_t value)
 {
     __asm__ volatile ("outb %b0, %w1" : : "a"(value), "Nd"(port) : "memory");
+}
+
+static uint8_t in8(uint16_t port)
+{
+    uint8_t value;
+    __asm__ volatile ("inb %w1, %b0" : "=a"(value) : "Nd"(port) : "memory");
+    return value;
+}
+
+static inline volatile uint16_t *timer_word(uint8_t *image, unsigned offset)
+{
+    return (volatile uint16_t *)(image + offset);
+}
+
+static void pit_count(uint16_t count)
+{
+    out8(PIT_COUNT, count);
+    out8(PIT_COUNT, count >> 8);
+}
+
+static void wait_retrace_start(void)
+{
+    while (in8(VGA_STATUS) & VGA_RETRACE)
+        ;
+    while (!(in8(VGA_STATUS) & VGA_RETRACE))
+        ;
+}
+
+static unsigned disable_virtual_irqs(void)
+{
+    unsigned ax = 0x900;
+    __asm__ volatile ("int $0x31" : "+a"(ax) : : "cc", "memory");
+    return 0x900 | (ax & 1);
+}
+
+static void restore_virtual_irqs(unsigned state)
+{
+    __asm__ volatile ("int $0x31" : "+a"(state) : : "cc", "memory");
+}
+
+static int irq0_vector(unsigned function, unsigned *selector, uint32_t *offset)
+{
+    unsigned vector = IRQ0_VECTOR;
+    unsigned success;
+    __asm__ volatile ("int $0x31" : "+a"(function), "+b"(vector), "+c"(*selector),
+                      "+d"(*offset), "=@ccnc"(success) : : "memory");
+    return success;
+}
+
+int hiscore_timer_start(uint8_t *image, uint32_t entry)
+{
+    const unsigned interrupts = disable_virtual_irqs();
+    unsigned selector = 0;
+    uint32_t offset = 0;
+    if (!irq0_vector(0x204, &selector, &offset)) {
+        restore_virtual_irqs(interrupts);
+        return 0;
+    }
+    *word(image, PREVIOUS_IRQ0_OFFSET) = offset;
+    *timer_word(image, PREVIOUS_IRQ0_SELECTOR) = selector;
+    __asm__ volatile ("mov %%cs, %w0" : "=r"(selector));
+    if (!irq0_vector(0x205, &selector, &entry)) {
+        restore_virtual_irqs(interrupts);
+        return 0;
+    }
+
+    out8(PIT_CONTROL, 0x30);
+    pit_count(0x4100);
+    out8(PIT_CONTROL, 0x30);
+    wait_retrace_start();
+    pit_count(0);
+    wait_retrace_start();
+    const unsigned low = in8(PIT_COUNT);
+    const unsigned high = in8(PIT_COUNT);
+    const uint16_t period = 0u - (low | high << 8) - 0xc0;
+    *timer_word(image, PIT_PERIOD) = period;
+    while (!(in8(VGA_STATUS) & VGA_RETRACE))
+        ;
+    while (in8(VGA_STATUS) & VGA_RETRACE)
+        ;
+    pit_count(period);
+    out8(PIC_MASK, in8(PIC_MASK) & ~1u);
+    restore_virtual_irqs(interrupts);
+    return 1;
+}
+
+void hiscore_timer_stop(uint8_t *image)
+{
+    const unsigned interrupts = disable_virtual_irqs();
+    unsigned selector = *timer_word(image, PREVIOUS_IRQ0_SELECTOR);
+    uint32_t offset = *word(image, PREVIOUS_IRQ0_OFFSET);
+    irq0_vector(0x205, &selector, &offset);
+    out8(PIT_CONTROL, 0x36);
+    pit_count(0);
+    restore_virtual_irqs(interrupts);
+}
+
+void hiscore_timer_wait(uint8_t *image)
+{
+    volatile uint16_t *ticks = timer_word(image, IRQ_TICKS);
+    const uint16_t previous = *ticks;
+    while (*ticks == previous)
+        ;
+
+    uint32_t elapsed = *ticks;
+    const uint32_t minimum = *word(image, MINIMUM_TICKS);
+    if ((int32_t)elapsed < (int32_t)minimum) {
+        while ((int16_t)*ticks < (int16_t)minimum)
+            ;
+        elapsed = minimum;
+    }
+    *word(image, SCENE_TICKS) = elapsed;
+    *ticks = 0;
+}
+
+void hiscore_key_event(volatile uint8_t *image, unsigned scan);
+
+int hiscore_timer_irq(uint8_t *image)
+{
+    /* Keep the original dispatch for split retrace or optional DOS input devices. */
+    if (image[RETRACE_SPLIT] || image[JOYSTICK_ENABLED] ||
+        (*word(image, INPUT_DRIVER) && image[INPUT_DEVICE] != 0xff))
+        return TIMER_LEGACY;
+
+    uint16_t period = *timer_word(image, PIT_PERIOD);
+    if (*word(image, IRQ_TICK_MODE) == 0) {
+        period += 1 - (in8(VGA_STATUS) & VGA_RETRACE);
+        *timer_word(image, PIT_PERIOD) = period;
+        while (!(in8(VGA_STATUS) & VGA_RETRACE))
+            ;
+    }
+    pit_count(period);
+    hiscore_key_event(image, in8(KEYBOARD_DATA));
+    if (*word(image, IRQ_TICK_MODE) != 1)
+        ++*timer_word(image, IRQ_TICKS);
+
+    volatile uint16_t *accumulator = timer_word(image, BIOS_PIT_ACCUMULATOR);
+    const unsigned sum = *accumulator + period;
+    *accumulator = sum;
+    if (sum > UINT16_MAX)
+        return TIMER_CHAIN;
+    out8(PIC_COMMAND, 0x20);
+    return TIMER_ACKNOWLEDGED;
 }
 
 void hiscore_palette_write(const uint8_t *colors, unsigned first, unsigned count, unsigned shift)
