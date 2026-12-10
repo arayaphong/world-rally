@@ -26,11 +26,26 @@
     sub ebp, offset 1b
 .endm
 
+/* New builds call the scene steps with cdecl. The reference steps use their
+   original register ABI and take no stack arguments. */
+.macro scene_call routine, arguments=1
+.ifdef C_DISPATCH
+    .if \arguments == 2
+        push dword ptr [esp + 8]
+    .endif
+    push dword ptr [esp + 4 * \arguments]
+.endif
+    call \routine
+.ifdef C_DISPATCH
+    lea esp, [esp + 4 * \arguments]
+.endif
+.endm
+
 .ifdef SCORE_AUDIT
 .global observe_score_load, observe_shared_in, observe_shared_out
 .extern original_score_load, original_shared_in, original_shared_out
 observe_score_load:
-    call original_score_load
+    scene_call original_score_load
     pushfd
     pushad
     image_base
@@ -50,7 +65,7 @@ observe_score_load:
     ret
 
 observe_shared_in:
-    call original_shared_in
+    scene_call original_shared_in
     pushfd
     pushad
     image_base
@@ -63,7 +78,7 @@ observe_shared_in:
     ret
 
 observe_shared_out:
-    call original_shared_out
+    scene_call original_shared_out
     pushfd
     pushad
     image_base
@@ -87,7 +102,7 @@ shared_out_path: .asciz "C:\\SHARED.OUT"
 .global observe_assets
 .extern original_portrait_load
 observe_assets:
-    call original_portrait_load
+    scene_call original_portrait_load
     pushfd
     pushad
     cld
@@ -184,7 +199,7 @@ observe_scene_begin:
     mov word ptr [edi], 0x3d7a
     popad
     popfd
-    call original_scene_begin
+    scene_call original_scene_begin
 
     pushfd
     pushad
@@ -221,7 +236,7 @@ observe_scene_clear:
     rep stosd
     popad
     popfd
-    call original_scene_clear
+    scene_call original_scene_clear
 
     pushfd
     pushad
@@ -256,7 +271,7 @@ observe_scene_end:
     mov word ptr [edi], 0x4ba2
     popad
     popfd
-    call original_scene_end
+    scene_call original_scene_end
 
     pushfd
     pushad
@@ -298,7 +313,7 @@ observe_timer_start:
     call sample_timer
     popad
     popfd
-    call original_timer_start
+    scene_call original_timer_start, 2
     pushfd
     pushad
     image_base
@@ -309,7 +324,7 @@ observe_timer_start:
     ret
 
 observe_timer_stop:
-    call original_timer_stop
+    scene_call original_timer_stop
     pushfd
     pushad
     image_base
@@ -364,7 +379,7 @@ timer_trace: .space 3 * timer_sample_bytes
 .endif
 
 observe_pages:
-    call original_compose
+    scene_call original_compose
     pushfd
     pushad
     image_base
@@ -506,7 +521,7 @@ observe_update:
 .ifdef FORCE_PAGES
     jmp original_update
 .else
-    call original_update
+    scene_call original_update
     pushfd
     pushad
     image_base
@@ -580,7 +595,7 @@ record_key_after:
 .endif
 
 observe_initial_palette:
-    call original_initial_palette
+    scene_call original_initial_palette
     pushfd
     pushad
     image_base
@@ -592,7 +607,7 @@ observe_initial_palette:
     ret
 
 observe_palette_start:
-    call original_palette_start
+    scene_call original_palette_start
     pushfd
     pushad
     image_base
@@ -638,7 +653,17 @@ observe_palette_tick:
     setne dl
     push dword ptr [ebp + scene_ticks]
     mov [ebp + scene_ticks], edx
+.ifdef C_DISPATCH
+    push eax
+    push edx
+    push ebp
     call original_palette_tick
+    lea esp, [esp + 4]
+    pop edx
+    pop eax
+.else
+    call original_palette_tick
+.endif
     pop dword ptr [ebp + scene_ticks]
     call record_palette
     cmp eax, 2
@@ -713,7 +738,13 @@ observe_vga:
     lea edi, [ebp + shared_before]
     mov ecx, shared_size
     rep movsb
+.ifdef C_DISPATCH
+    push ebp
     call original_vga
+    lea esp, [esp + 4]
+.else
+    call original_vga
+.endif
     pop eax
     push eax
     call compare_presentation

@@ -1,0 +1,26 @@
+{
+  "missing-reference": {
+    "asset": "wrf/HISCORE/PORT16.RAW",
+    "defect": "missing",
+    "child_status_hex": "020001",
+    "console": "Could not open file \"hiscore\\port16.raw\""
+  },
+  "missing-candidate": {
+    "asset": "wrf/HISCORE/PORT16.RAW",
+    "defect": "missing",
+    "child_status_hex": "020001",
+    "console": "Could not open file \"hiscore\\port16.raw\""
+  },
+  "short-background": {
+    "asset": "wrf/HISCORE/FLG_TILE.RAW",
+    "defect": "short",
+    "child_status_hex": "020001",
+    "console": "Could not open file \"hiscore\\flg_tile.raw\""
+  },
+  "oversize-font": {
+    "asset": "wrf/DATA/FONT8X82.COD",
+    "defect": "long",
+    "child_status_hex": "020001",
+    "console": "Could not open file \"data\\font8x82.cod\""
+  }
+}

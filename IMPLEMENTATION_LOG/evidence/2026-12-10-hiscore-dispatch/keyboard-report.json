@@ -1,0 +1,299 @@
+{
+  "reference": {
+    "asset_opens": [
+      {
+        "path": "WorldRal/START/START.EXE",
+        "seconds": 1.836
+      },
+      {
+        "path": "WorldRal/HISCORE/HISCORE.EXE",
+        "seconds": 6.287
+      },
+      {
+        "path": "wrf/HISCORE/FLG_TILE.RAW",
+        "seconds": 6.449
+      },
+      {
+        "path": "WorldRal/HISCORE/HISCORE.DAT",
+        "seconds": 6.449
+      },
+      {
+        "path": "wrf/HISCORE/PORT16.RAW",
+        "seconds": 6.449
+      },
+      {
+        "path": "wrf/MUSIC/TRACK16.WAV",
+        "seconds": 6.489
+      },
+      {
+        "path": "WorldRal/START/START.EXE",
+        "seconds": 15.417
+      }
+    ],
+    "child_status_hex": "00000c000001",
+    "next_stage": 1,
+    "hiscore_sha256": "514f8130eb7bf63ee49fe9c77ada787f1989d23b5e4b9a6fe0f93beaf535175d",
+    "mounted_sha256": "2c9f3b8b2f26d7cd24743b19dc4a9627076e265e0d0266ac8be8ae1f69eda7da",
+    "rally_sha256": "5392a417c46cb65540c070b55920a88ac1a6b89288cff72b52af72463d117645",
+    "starts_at_menu": true,
+    "score_sha256": "148a39fc3d7f9b71ea61280a5f325d2e141cac0f89ff7994e6d23b5ccb153630",
+    "score_bytes": 512,
+    "escape_guest_frame": 566,
+    "second_page_guest_frame": 180,
+    "keyboard_events": [
+      {
+        "guest_frame": 130,
+        "scan": 77,
+        "key_state": 128,
+        "top_row": 0,
+        "delay_before": 571,
+        "delay_after": 0
+      },
+      {
+        "guest_frame": 132,
+        "scan": 205,
+        "key_state": 0,
+        "top_row": 4,
+        "delay_before": 700,
+        "delay_after": 700
+      },
+      {
+        "guest_frame": 566,
+        "scan": 1,
+        "key_state": 128,
+        "top_row": 200,
+        "delay_before": 315,
+        "delay_after": 314
+      }
+    ],
+    "pages_sha256": [
+      "f16d41d959269a2024439629dff92aeaad274b5978463823bab9c469dc6d9235",
+      "096633c24dd02c9a3a61224279c783cb2407c24dd9114f063c7e374fb1033826",
+      "76f5507a8ebf3dff5910646841ed60e8a5869cb8081641fe63f05cbdf7abb121",
+      "73a57f127db1446ad14d6a4105858d976d7925cbc47ec9e29f8350952e38ed08"
+    ],
+    "glyph_fixture_sha256": "ae7faa460ce7488c309e198c1dd5b3cb99074b156a005c40c6958cd09a3fcd17",
+    "palette_trace": {
+      "sha256": "f8b72a9ffd3497c9b9fa0e94385dfb3f8f80db5118e6821b3fae6d72117df881",
+      "initial_writes": 2,
+      "fade_in_shades": [
+        63,
+        59,
+        55,
+        51,
+        47,
+        43,
+        39,
+        35,
+        31,
+        27,
+        23,
+        19,
+        15,
+        11,
+        7,
+        3,
+        0
+      ],
+      "fade_out_shades": [
+        0,
+        4,
+        8,
+        12,
+        16,
+        20,
+        24,
+        28,
+        32,
+        36,
+        40,
+        44,
+        48,
+        52,
+        56,
+        60,
+        63
+      ],
+      "dac_components_per_write": 768,
+      "partial_rgb8_range": [
+        11,
+        12
+      ],
+      "partial_dac_range": [
+        250,
+        251
+      ]
+    }
+  },
+  "candidate": {
+    "asset_opens": [
+      {
+        "path": "WorldRal/START/START.EXE",
+        "seconds": 1.794
+      },
+      {
+        "path": "WorldRal/HISCORE/HISCORE.EXE",
+        "seconds": 6.248
+      },
+      {
+        "path": "wrf/HISCORE/FLG_TILE.RAW",
+        "seconds": 6.39
+      },
+      {
+        "path": "WorldRal/HISCORE/HISCORE.DAT",
+        "seconds": 6.411
+      },
+      {
+        "path": "wrf/HISCORE/PORT16.RAW",
+        "seconds": 6.411
+      },
+      {
+        "path": "wrf/MUSIC/TRACK16.WAV",
+        "seconds": 6.512
+      },
+      {
+        "path": "WorldRal/START/START.EXE",
+        "seconds": 15.386
+      }
+    ],
+    "child_status_hex": "00000c000001",
+    "next_stage": 1,
+    "hiscore_sha256": "204f069d9ed0b92385c6e95af6fe3abc29da4ccb46967003573ba2475602839d",
+    "mounted_sha256": "f7d5d498521dd86b8c9d4343abe6f8d4753eed22befea0ac572ad3bd16f2d320",
+    "rally_sha256": "5392a417c46cb65540c070b55920a88ac1a6b89288cff72b52af72463d117645",
+    "starts_at_menu": true,
+    "score_sha256": "148a39fc3d7f9b71ea61280a5f325d2e141cac0f89ff7994e6d23b5ccb153630",
+    "score_bytes": 512,
+    "escape_guest_frame": 557,
+    "second_page_guest_frame": 174,
+    "keyboard_events": [
+      {
+        "guest_frame": 124,
+        "scan": 77,
+        "key_state": 128,
+        "top_row": 0,
+        "delay_before": 576,
+        "delay_after": 0
+      },
+      {
+        "guest_frame": 127,
+        "scan": 205,
+        "key_state": 0,
+        "top_row": 8,
+        "delay_before": 700,
+        "delay_after": 700
+      },
+      {
+        "guest_frame": 557,
+        "scan": 1,
+        "key_state": 128,
+        "top_row": 200,
+        "delay_before": 317,
+        "delay_after": 316
+      }
+    ],
+    "pages_sha256": [
+      "f16d41d959269a2024439629dff92aeaad274b5978463823bab9c469dc6d9235",
+      "096633c24dd02c9a3a61224279c783cb2407c24dd9114f063c7e374fb1033826",
+      "76f5507a8ebf3dff5910646841ed60e8a5869cb8081641fe63f05cbdf7abb121",
+      "73a57f127db1446ad14d6a4105858d976d7925cbc47ec9e29f8350952e38ed08"
+    ],
+    "glyph_fixture_sha256": "ae7faa460ce7488c309e198c1dd5b3cb99074b156a005c40c6958cd09a3fcd17",
+    "palette_trace": {
+      "sha256": "f8b72a9ffd3497c9b9fa0e94385dfb3f8f80db5118e6821b3fae6d72117df881",
+      "initial_writes": 2,
+      "fade_in_shades": [
+        63,
+        59,
+        55,
+        51,
+        47,
+        43,
+        39,
+        35,
+        31,
+        27,
+        23,
+        19,
+        15,
+        11,
+        7,
+        3,
+        0
+      ],
+      "fade_out_shades": [
+        0,
+        4,
+        8,
+        12,
+        16,
+        20,
+        24,
+        28,
+        32,
+        36,
+        40,
+        44,
+        48,
+        52,
+        56,
+        60,
+        63
+      ],
+      "dac_components_per_write": 768,
+      "partial_rgb8_range": [
+        11,
+        12
+      ],
+      "partial_dac_range": [
+        250,
+        251
+      ]
+    }
+  },
+  "glyph_fixture_pixel_diff": 0,
+  "frames": [
+    {
+      "top_row": 0,
+      "guest_frame": 40,
+      "presentation": {
+        "reference": {
+          "vga_pointer": "0xa0000",
+          "ram_equals_vga": true,
+          "shared_state_bytes_unchanged": 219
+        },
+        "candidate": {
+          "vga_pointer": "0xa0000",
+          "ram_equals_vga": true,
+          "shared_state_bytes_unchanged": 219
+        }
+      },
+      "index_sha256": "27532cba9558d535d1b693047b170a6c90ab354bfcdba596b5f51575cd079eaf",
+      "dac_sha256": "b266b821cb29892630710be2a9b05eb347cbf76f9db8b5077acb687180ec96fb",
+      "index_diff": 0,
+      "dac_diff": 0
+    },
+    {
+      "top_row": 200,
+      "guest_frame": 350,
+      "presentation": {
+        "reference": {
+          "vga_pointer": "0xa0000",
+          "ram_equals_vga": true,
+          "shared_state_bytes_unchanged": 219
+        },
+        "candidate": {
+          "vga_pointer": "0xa0000",
+          "ram_equals_vga": true,
+          "shared_state_bytes_unchanged": 219
+        }
+      },
+      "index_sha256": "c19dd17ae532d0baaf4f31dd7c2fae35bb42984217dedf8be04a923ddd31a1c8",
+      "dac_sha256": "b266b821cb29892630710be2a9b05eb347cbf76f9db8b5077acb687180ec96fb",
+      "index_diff": 0,
+      "dac_diff": 0
+    }
+  ],
+  "candidate_escape_vga_sha256": "f6e45f079737d1adb14aadbd6bc9a187dd45ee0f433caad09ead208019a8e715",
+  "dosbox": "dosbox-staging, version 0.83.1 (8888e)"
+}

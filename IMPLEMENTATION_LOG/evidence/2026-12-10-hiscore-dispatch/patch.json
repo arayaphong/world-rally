@@ -1,0 +1,207 @@
+{
+  "reference_sha256": "514f8130eb7bf63ee49fe9c77ada787f1989d23b5e4b9a6fe0f93beaf535175d",
+  "hiscore_sha256": "204f069d9ed0b92385c6e95af6fe3abc29da4ccb46967003573ba2475602839d",
+  "edits": [
+    {
+      "object_offset": "0x6b9",
+      "file_offset": "0x6ab9",
+      "before": "665266bac803",
+      "after": "e911f2140090",
+      "output_file_offset": "0x6cb9"
+    },
+    {
+      "object_offset": "0x7b0",
+      "file_offset": "0x6bb0",
+      "before": "60e460803d",
+      "after": "e946f11400",
+      "output_file_offset": "0x6db0"
+    },
+    {
+      "object_offset": "0x145c1",
+      "file_offset": "0x1a9c1",
+      "before": "b930303030",
+      "after": "e9ebb21300",
+      "output_file_offset": "0x1abc1"
+    },
+    {
+      "object_offset": "0x14653",
+      "file_offset": "0x1aa53",
+      "before": "6057500fb600",
+      "after": "e93cb2130090",
+      "output_file_offset": "0x1ac53"
+    },
+    {
+      "object_offset": "0x22bc2",
+      "file_offset": "0x28fc2",
+      "before": "e8511cffff",
+      "after": "e959cc1200",
+      "output_file_offset": "0x291c2"
+    },
+    {
+      "object_offset": "0x23b48",
+      "file_offset": "0x29f48",
+      "before": "665266bac803",
+      "after": "e998bd120090",
+      "output_file_offset": "0x2a148"
+    }
+  ],
+  "payload": {
+    "object_offset": "0x14f820",
+    "file_offset": "0x155e20",
+    "length": 5528,
+    "sha256": "6e1d5a4002107e3d88806d05794730919b5cb4bf4b118707786a32b6445391fc",
+    "header_edits": [
+      {
+        "field": "module_pages",
+        "file_offset": "0x273c",
+        "before": "50010000",
+        "after": "51010000"
+      },
+      {
+        "field": "last_page_bytes",
+        "file_offset": "0x2754",
+        "before": "20080000",
+        "after": "b80d0000"
+      },
+      {
+        "field": "fixup_bytes",
+        "file_offset": "0x2758",
+        "before": "e0320000",
+        "after": "e4320000"
+      },
+      {
+        "field": "loader_bytes",
+        "file_offset": "0x2760",
+        "before": "5c380000",
+        "after": "64380000"
+      },
+      {
+        "field": "resource_table",
+        "file_offset": "0x2778",
+        "before": "34060000",
+        "after": "38060000"
+      },
+      {
+        "field": "resident_names",
+        "file_offset": "0x2780",
+        "before": "34060000",
+        "after": "38060000"
+      },
+      {
+        "field": "entry_table",
+        "file_offset": "0x2784",
+        "before": "3f060000",
+        "after": "43060000"
+      },
+      {
+        "field": "fixup_pages",
+        "file_offset": "0x2790",
+        "before": "40060000",
+        "after": "44060000"
+      },
+      {
+        "field": "fixup_records",
+        "file_offset": "0x2794",
+        "before": "840b0000",
+        "after": "8c0b0000"
+      },
+      {
+        "field": "import_modules",
+        "file_offset": "0x2798",
+        "before": "1f390000",
+        "after": "27390000"
+      },
+      {
+        "field": "import_procedures",
+        "file_offset": "0x27a0",
+        "before": "1f390000",
+        "after": "27390000"
+      },
+      {
+        "field": "file_data",
+        "file_offset": "0x27a8",
+        "before": "00640000",
+        "after": "00660000"
+      },
+      {
+        "field": "object_1_bytes",
+        "file_offset": "0x27ec",
+        "before": "20f81400",
+        "after": "b80d1500"
+      },
+      {
+        "field": "object_1_pages",
+        "file_offset": "0x27fc",
+        "before": "50010000",
+        "after": "51010000"
+      },
+      {
+        "field": "object_2_base",
+        "file_offset": "0x2808",
+        "before": "00001600",
+        "after": "00001700"
+      },
+      {
+        "field": "object_2_page_index",
+        "file_offset": "0x2810",
+        "before": "51010000",
+        "after": "52010000"
+      }
+    ],
+    "added_pages": 1
+  },
+  "symbols": {
+    "hiscore_background": "0x150acb",
+    "hiscore_begin_scene": "0x15049b",
+    "hiscore_check_video_mode": "0x14f841",
+    "hiscore_clear_frame": "0x1504fb",
+    "hiscore_compose": "0x15003f",
+    "hiscore_directory": "0x14f888",
+    "hiscore_draw_number": "0x15001a",
+    "hiscore_draw_text": "0x14fdd7",
+    "hiscore_end_scene": "0x150514",
+    "hiscore_index_rows": "0x15036f",
+    "hiscore_initial_palette": "0x150733",
+    "hiscore_key_event": "0x1508d6",
+    "hiscore_keyboard_irq": "0x14f8fb",
+    "hiscore_le_calibrate_joystick": "0x21615",
+    "hiscore_le_check_video_mode": "0x659",
+    "hiscore_le_configure_split": "0x237c6",
+    "hiscore_le_directory": "0x2352d",
+    "hiscore_le_exit": "0x22d45",
+    "hiscore_le_keyboard_ack": "0x81e",
+    "hiscore_le_measure_display": "0x233fe",
+    "hiscore_le_timer_chain": "0x22f06",
+    "hiscore_le_timer_irq": "0x22db1",
+    "hiscore_le_timer_start": "0x6e0",
+    "hiscore_load_background": "0x14fcfd",
+    "hiscore_load_fonts": "0x14fc81",
+    "hiscore_load_portraits": "0x14fd4c",
+    "hiscore_load_scores": "0x14fb38",
+    "hiscore_music_fade": "0x14fadf",
+    "hiscore_music_start": "0x14fac1",
+    "hiscore_music_stop": "0x14fb1b",
+    "hiscore_number_abi": "0x14f8b1",
+    "hiscore_overlay": "0x1503ec",
+    "hiscore_palette_seed": "0x150750",
+    "hiscore_palette_start": "0x150786",
+    "hiscore_palette_tick": "0x150810",
+    "hiscore_palette_write": "0x150702",
+    "hiscore_prepare_scene": "0x150bd9",
+    "hiscore_present": "0x15054b",
+    "hiscore_run_scene": "0x150c1f",
+    "hiscore_run_scene_abi": "0x14f820",
+    "hiscore_start_legacy_timer": "0x14f84f",
+    "hiscore_text_abi": "0x14f894",
+    "hiscore_timer_irq": "0x150925",
+    "hiscore_timer_irq_abi": "0x14f857",
+    "hiscore_timer_prime": "0x150681",
+    "hiscore_timer_start": "0x150578",
+    "hiscore_timer_stop": "0x15063f",
+    "hiscore_timer_wait": "0x1506bb",
+    "hiscore_update": "0x1509db",
+    "hiscore_wait_retrace": "0x697",
+    "hiscore_write_dac_abi": "0x14f8e5",
+    "hiscore_write_rgb8_abi": "0x14f8cf"
+  }
+}

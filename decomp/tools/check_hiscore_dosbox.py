@@ -7,6 +7,7 @@ from hashlib import sha256
 import json
 import os
 from pathlib import Path
+import re
 from shutil import copyfile
 import struct
 import subprocess
@@ -49,6 +50,25 @@ PROBE_CALLS = {
     0x4e706: ("observe_vga", "original_vga"),
     0x4e715: ("observe_update", "original_update"),
 }
+SCENE_PROBE_ENTRIES = {
+    0x22bf0: "hiscore_prepare_scene",
+    0x22c2d: "hiscore_music_start",
+    0x22c6f: "hiscore_timer_start",
+    0x22cf2: "hiscore_timer_stop",
+    0x22d09: "hiscore_music_fade",
+    0x22d0e: "hiscore_music_stop",
+    0x45a4b: "hiscore_load_scores",
+    0x45a50: "hiscore_load_portraits",
+    0x45a6a: "hiscore_compose",
+    0x4e69c: "hiscore_begin_scene",
+    0x4e6ce: "hiscore_initial_palette",
+    0x4e6fb: "hiscore_palette_start",
+    0x4e701: "hiscore_palette_tick",
+    0x4e706: "hiscore_present",
+    0x4e70b: "hiscore_clear_frame",
+    0x4e715: "hiscore_update",
+    0x4e71f: "hiscore_end_scene",
+}
 TIMES = (0, 1, 69, 70, 71, 4199, 4200, 4201, 420000, 0xffffffff)
 
 
@@ -75,8 +95,43 @@ def complete_scores(fixture, defaults):
     return bytes(records)
 
 
-def guest_probe(source, work, force_pages, keyboard, *,
-                score_audit=False, asset_audit=False, lifecycle=False, timer_audit=False):
+def read_scene_symbols(executable, source):
+    if load_le(source).image[0x22bc2] != 0xe9:
+        return None
+    patch = json.loads(executable.with_name("patch.json").read_text())
+    if patch["hiscore_sha256"] != sha256(source).hexdigest():
+        raise ValueError("HISCORE.EXE does not match the build's patch.json")
+    return {name: int(value, 16) for name, value in patch["symbols"].items()}
+
+
+def scene_probe_sites(layout, work, legacy_sites, scene_symbols):
+    if scene_symbols is None:
+        return dict(zip(legacy_sites, legacy_sites))
+    # Resolve only decoded CALL and tail JMP instructions in the C dispatcher.
+    image = work / "scene-code.bin"
+    image.write_bytes(layout.image)
+    start = scene_symbols["hiscore_run_scene_abi"]
+    disassembly = subprocess.check_output(
+        ["objdump", "-D", "-Mintel", "-b", "binary", "-m", "i386", "--insn-width=16",
+         f"--start-address={start}", f"--stop-address={layout.file_backed_bytes}", image], text=True)
+    targets = {}
+    for site, target in re.findall(r"^[ \t]*([0-9a-f]+):[^\n]*\t(?:call|jmp)[ \t]+0x([0-9a-f]+)[ \t]*$",
+                                  disassembly, re.MULTILINE):
+        address = int(site, 16)
+        if layout.image[address] in (0xe8, 0xe9):
+            targets.setdefault(int(target, 16), []).append(address)
+    sites = {}
+    for legacy in legacy_sites:
+        symbol = SCENE_PROBE_ENTRIES[legacy]
+        matches = targets.get(scene_symbols[symbol], [])
+        if len(matches) != 1:
+            raise ValueError(f"Expected one direct transfer to {symbol}, found {matches}")
+        sites[legacy] = matches[0]
+    return sites
+
+
+def guest_probe(source, work, force_pages, keyboard, *, score_audit=False, asset_audit=False,
+                lifecycle=False, timer_audit=False, scene_symbols=None):
     layout = load_le(source)
     targets = {"text_entry": 0x14649, "number_entry": 0x145c1, "rgb8_writer": 0x6b9, "dac_writer": 0x23b48}
     calls = dict(PROBE_CALLS)
@@ -93,10 +148,12 @@ def guest_probe(source, work, force_pages, keyboard, *,
     if timer_audit:
         calls.update({0x22c6f: ("observe_timer_start", "original_timer_start"),
                       0x22cf2: ("observe_timer_stop", "original_timer_stop")})
-    for site, (_, original) in calls.items():
+    sites = scene_probe_sites(layout, work, calls, scene_symbols)
+    for legacy, (_, original) in calls.items():
+        site = sites[legacy]
         opcode, relative = struct.unpack_from("<Bi", layout.image, site)
-        if opcode != 0xe8:
-            raise ValueError(f"Expected CALL at {site:#x}")
+        if opcode not in (0xe8, 0xe9):
+            raise ValueError(f"Expected CALL or JMP at {site:#x}")
         targets[original] = site + 5 + relative
     defines = ("FORCE_PAGES=1",) if force_pages else ("KEY_TRACE=1",) if keyboard else ()
     if score_audit:
@@ -107,11 +164,13 @@ def guest_probe(source, work, force_pages, keyboard, *,
         defines += ("LIFECYCLE_AUDIT=1",)
     if timer_audit:
         defines += ("TIMER_AUDIT=1",)
+    if scene_symbols is not None:
+        defines += ("C_DISPATCH=1",)
     payload, symbols = assemble("hiscore_probe.S", "hiscore-probe", work, layout.file_backed_bytes,
                                 targets, defines=defines)
     edits = [(layout.data_file_offset + site, layout.image[site:site + 5].hex(),
-              branch(b"\xe8", site, layout.file_backed_bytes + symbols[hook]))
-             for site, (hook, _) in calls.items()]
+              branch(layout.image[site:site + 1], site, layout.file_backed_bytes + symbols[calls[legacy][0]]))
+             for legacy, site in sites.items()]
     patched, _ = patch_road(source, layout, edits)
     return append_payload(patched, payload)[0]
 
@@ -367,12 +426,12 @@ def read_timer(work, source):
 
 
 def run(game, dosbox, work, source, fixture, *, instrumented, natural, keyboard, timeout,
-        expected_scores=None, asset_audit=False, lifecycle=False, timer_audit=False):
+        expected_scores=None, asset_audit=False, lifecycle=False, timer_audit=False, scene_symbols=None):
     mount_fixture(game, work)
     target = work / HISCORE
     target.write_bytes(guest_probe(source, work, not (natural or keyboard), keyboard,
                                    score_audit=expected_scores is not None, asset_audit=asset_audit,
-                                   lifecycle=lifecycle, timer_audit=timer_audit)
+                                   lifecycle=lifecycle, timer_audit=timer_audit, scene_symbols=scene_symbols)
                        if instrumented else source)
     (work / RALLY).write_bytes(rally_probe((work / RALLY).read_bytes(), work, instrumented))
     if fixture is not None:
@@ -532,6 +591,8 @@ def main():
     fixtures = {"existing": saved if saved is not None else varied_scores(), "varied": varied_scores(),
                 "missing": None, "natural": saved, "keyboard": saved, "release": saved}
     selected = (args.case,) if args.case else malformed if args.malformed else tuple(fixtures)
+    scene_symbols = (read_scene_symbols(candidate, sources["candidate"])
+                     if any(label != "release" for label in selected) else None)
     fixtures.update(assets=varied_scores(), lifecycle=varied_scores(), timer=saved, **malformed)
     for label in selected:
         work = output / label
@@ -545,7 +606,8 @@ def main():
                                       expected_scores if name == "reference" and expected_scores is not None else fixture,
                                       instrumented=instrumented, natural=natural, keyboard=keyboard, timeout=args.timeout,
                                       expected_scores=expected_scores, asset_audit=label == "assets",
-                                      lifecycle=label == "lifecycle", timer_audit=label == "timer")
+                                      lifecycle=label == "lifecycle", timer_audit=label == "timer",
+                                      scene_symbols=scene_symbols if name == "candidate" else None)
                     for name, source in sources.items()}
             pair = {name: job.result() for name, job in jobs.items()}
         compare(work, dosbox, **pair, instrumented=instrumented, natural=natural, keyboard=keyboard)

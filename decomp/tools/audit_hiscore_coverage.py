@@ -11,20 +11,48 @@ import re
 import struct
 import subprocess
 
-from build_hiscore import CALLS, ENTRY_JUMPS, REFERENCE_SHA256, SHORT_JUMPS
+from build_hiscore import ENTRY_JUMPS, REFERENCE_SHA256
 from le_image import load_le
 
 
 INVENTORY = (Path(__file__).resolve().parents[2] / "IMPLEMENTATION_LOG/evidence/2026-12-05-modern-os-port-1-3-le")
 DIRECT_CALL = re.compile(r"^[ \t]*([0-9a-f]+):[^\n]*\tcall[ \t]+0x([0-9a-f]+)(?:[ \t]+[^\n]*)?$", re.MULTILINE)
 SCENE = {
-    0x607: "reset the keyboard state array",
-    0x22b79: "main dispatch, setup, frame loop and exit status",
+    0x22b79: "LE boot, SETUP check and DOS exit surrounding the C scene dispatcher",
     0x2359b: "setup, configuration and asset directory selection",
     0x237c6: "configure timing against retrace and device state",
-    0x45a4a: "coordinate score load, resource setup, composition and palette",
-    0x4e69c: "dispatch C scene initialization, initial palette and resource preparation",
-    0x4e701: "dispatch C frame steps and use carry to select the C scene exit",
+}
+SCENE_REPLACED = {
+    0x607: "keyboard state reset in hiscore_run_scene",
+    0x72c: "hiscore_timer_stop",
+    0x88d: "hiscore_timer_wait",
+    0x1461c: "glyph map in hiscore_load_fonts",
+    0x14818: "hiscore_load_fonts",
+    0x22075: "hiscore_music_start",
+    0x22092: "hiscore_music_stop",
+    0x222f9: "gain reset in hiscore_music_fade and hiscore_music_stop",
+    0x22d87: "hiscore_music_fade",
+    0x23b66: "hiscore_palette_seed",
+    0x23bbd: "hiscore_palette_tick",
+    0x242e9: "hiscore_begin_scene",
+    0x2430f: "hiscore_end_scene",
+    0x4492d: "hiscore_load_portraits",
+    0x449c3: "hiscore_load_scores",
+    0x44bdc: "hiscore_compose",
+    0x458ea: "hiscore_index_rows",
+    0x45a4a: "hiscore_prepare_scene",
+    0x45a86: "hiscore_palette_start",
+    0x45b0f: "hiscore_update",
+    0x45bca: "hiscore_load_background",
+    0x45c32: "hiscore_background",
+    0x4e5bc: "hiscore_present",
+    0x4e5db: "hiscore_clear_frame",
+    0x4e69c: "hiscore_prepare_scene",
+    0x4e701: "frame sequence in hiscore_run_scene",
+    0x4e740: "WAV start in hiscore_music_start",
+    0x4e770: "WAV gain in hiscore_music_fade and hiscore_music_stop",
+    0x4e796: "WAV polling in hiscore_run_scene",
+    0x4e7a9: "WAV stop in hiscore_music_stop",
 }
 RUNTIME = {
     0x348: "PMODE/W LE entry",
@@ -40,8 +68,9 @@ RUNTIME = {
     0x5ea: "DPMI vector installation",
     0x5fc: "DOS child exit",
     0x600: "PMODE/W service before child exit",
-    0x659: "VGA mode set",
+    0x659: "verify inherited VGA mode 13h through BIOS",
     0x697: "VGA retrace wait, called by the C music fade",
+    0x6e0: "original IRQ0 installation fallback if DPMI rejects the C installation",
     0x757: "calibrate PIT in the original installation fallback",
     0x81e: "IRQ1 PIC acknowledgement and IRET, called by the C entry adapter",
     0x826: "IRQ1 installation helper",
@@ -49,6 +78,7 @@ RUNTIME = {
     0x8cb: "DOS text on error exit",
     0x8ea: "DOS read/write open check for retained setup",
     0x22db1: "IRQ0 fallback for split retrace and optional input devices",
+    0x233fe: "display calibration for split retrace",
     0x2352d: "DOS drive and directory change, called by the C score loader",
 }
 EXTRA_RANGES = {0x5fc: 0x5ff, 0x7b0: 0x823, 0x81e: 0x823, 0x826: 0x869,
@@ -82,30 +112,15 @@ def audit(reference, candidate, patch, output):
     image = output / "reference-image.bin"
     image.write_bytes(original.image)
     symbols = {name: int(value, 16) for name, value in patch["symbols"].items()}
-    skips = {}
-    for site, (before, target) in SHORT_JUMPS.items():
-        start = original.data_file_offset + site
-        displacement, = struct.unpack_from("<b", rebuilt.image, site + 1)
-        if (reference[start:start + 2].hex() != before or rebuilt.image[site] != 0xeb or
-                site + 2 + displacement != target):
-            raise ValueError(f"short jump at {site:#x} differs from the build contract")
-        skips[hex(site)] = hex(target)
     redirected = {}
-    for opcode, patches in ((0xe8, CALLS), (0xe9, ENTRY_JUMPS)):
-        for site, (before, name) in patches.items():
-            file_offset = original.data_file_offset + site
-            if (reference[file_offset:file_offset + len(before) // 2].hex() != before or
-                    rebuilt.image[site] != opcode or branch_target(rebuilt.image, site) != symbols[name] or
-                    not original.file_backed_bytes <= symbols[name] < rebuilt.file_backed_bytes):
-                raise ValueError(f"redirect at {site:#x} differs from the build contract")
-            entry = branch_target(original.image, site) if opcode == 0xe8 else 0x14649 if site == 0x14653 else site
-            if entry in redirected:
-                if redirected[entry]["c_entry"] != name:
-                    raise ValueError(f"redirects for {entry:#x} disagree on the entry point")
-                redirected[entry].setdefault("additional_sites", []).append(hex(site))
-            else:
-                redirected[entry] = {"site": hex(site), "c_entry": name, "c_offset": hex(symbols[name]),
-                                     "kind": "call-site" if opcode == 0xe8 else "entry"}
+    for site, (before, name) in ENTRY_JUMPS.items():
+        file_offset = original.data_file_offset + site
+        if (reference[file_offset:file_offset + len(before) // 2].hex() != before or
+                rebuilt.image[site] != 0xe9 or branch_target(rebuilt.image, site) != symbols[name] or
+                not original.file_backed_bytes <= symbols[name] < rebuilt.file_backed_bytes):
+            raise ValueError(f"redirect at {site:#x} differs from the build contract")
+        entry = 0x14649 if site == 0x14653 else site
+        redirected[entry] = {"site": hex(site), "c_entry": name, "c_offset": hex(symbols[name])}
 
     declared = csv_rows(INVENTORY / "HISCORE-procedures.csv")
     ranges = {int(row["object_offset"], 16): [tuple(int(value, 16) for value in part.split("-"))
@@ -125,19 +140,15 @@ def audit(reference, candidate, patch, output):
     for entry in sorted(ranges):
         note = "coverage of this entry is still open"
         status = "open"
-        if entry == 0x6e0 and entry in redirected:
-            status, note = "redirected-with-fallback", "C installs IRQ0, with original installation on DPMI error"
-        elif entry in redirected:
-            status = "redirected-" + redirected[entry]["kind"]
+        if entry in redirected:
+            status = "redirected-entry"
             note = redirected[entry]["c_entry"]
-        elif entry == 0x1461c and 0x14818 in redirected and incoming[entry] == {0x14818}:
-            status, note = "redirected-with-caller", "hiscore_load_fonts initializes the character-to-glyph lookup"
+        elif entry in SCENE_REPLACED:
+            status, note = "replaced-on-scene-path", SCENE_REPLACED[entry]
         elif entry in SCENE:
             status, note = "retained-scene-LE", SCENE[entry]
         elif entry in RUNTIME:
             status, note = "retained-runtime-LE", RUNTIME[entry]
-        elif entry in (0x4e740, 0x4e770, 0x4e7a9):
-            status, note = "bypassed-WAV-adapter", "the known original thunk now enters the new C adapter"
         elif 0x4e7d6 <= entry <= 0x4f303:
             status, note = "embedded-WAV-C", "shared wav.c and solo.c payload"
         elif original.image[entry] == rebuilt.image[entry] == 0xc3:
@@ -175,7 +186,7 @@ def audit(reference, candidate, patch, output):
     summary = {"reference_sha256": REFERENCE_SHA256, "candidate_sha256": patch["hiscore_sha256"],
                "original_inventory_entries": len(declared), "original_fixups": len(original.fixups),
                "extra_entries": len(EXTRA_RANGES), "redirects": {hex(k): v for k, v in sorted(redirected.items())},
-               "short_skips": skips,
+               "scene_dispatch": redirected[0x22bc2],
                "timer_vector_entry": hex(symbols["hiscore_timer_irq_abi"]),
                "entry_status_counts": dict(Counter(row["status"] for row in entries)),
                "indirect_targets": len(indirect), "unresolved_indirect_operands": sum(row["target"] == "open" for row in indirect)}

@@ -1,13 +1,13 @@
 #include <stdint.h>
 
 #include "dos_le.h"
+#include "hiscore_scene.h"
 #include "wav_playback.h"
 
 enum { WIDTH = 320, HEIGHT = 200, PAGE_COUNT = 4, PAGE_BYTES = WIDTH * HEIGHT, VGA_BASE = 0xa0000 };
 enum {
     VGA_BASE_ADJUSTMENT = 0x49d, ARENA_START = 0x491, FRAME_POINTER = 0x984, FRAME_STORAGE = 0x1608,
-    SHARED_STORAGE = 0x2420e, SHARED_BYTES = 8 * 24 + 27, RETRACE_SPLIT = 0x22,
-    SCENE_REPEAT = 0x22cef, SCENE_DONE = 0x22cf1, SCENE_MUSIC_TRACK = 0x22103,
+    SHARED_STORAGE = 0x2420e, SHARED_BYTES = 8 * 24 + 27,
 };
 enum {
     DAC_INDEX = 0x3c8, DAC_DATA = 0x3c9, DAC_COLORS = 256, DAC_MAX = 63,
@@ -15,13 +15,13 @@ enum {
     FADE_SPEED = 0x23831, FADE_SHADE = 0x23832, PALETTE_POINTER = 0x2383c,
     FADE_PALETTE = 0x23848, SCORE_PALETTE = 0x24566, SCENE_TICKS = 0x1451c,
 };
-enum { KEY_PREFIX = 0x824, LAST_SCAN = 0x14518, KEY_DOWN = 0x902, SCAN_RELEASE = 0x80 };
+enum { KEY_PREFIX = 0x824, LAST_SCAN = 0x14518, SCAN_RELEASE = 0x80 };
 enum { MUSIC_VOLUME = 0x223b6, MUSIC_TRACK = 16, MUSIC_FADE_STEP = 3 };
 enum {
     BIOS_PIT_ACCUMULATOR = 0x14508, PREVIOUS_IRQ0_OFFSET = 0x1450a, PREVIOUS_IRQ0_SELECTOR = 0x1450e,
     PIT_PERIOD = 0x14510, IRQ_TICKS = 0x1451a, MINIMUM_TICKS = 0x14520, IRQ_TICK_MODE = 0x22dd4,
-    JOYSTICK_ENABLED = 0x21361, INPUT_DRIVER = 0x21ccc, INPUT_DEVICE = 0x21cf8,
-    PIC_COMMAND = 0x20, PIC_MASK = 0x21, PIT_COUNT = 0x40, PIT_CONTROL = 0x43,
+    INPUT_DRIVER = 0x21ccc, INPUT_DEVICE = 0x21cf8,
+    PIC_COMMAND = 0x20, PIT_COUNT = 0x40, PIT_CONTROL = 0x43,
     KEYBOARD_DATA = 0x60, VGA_STATUS = 0x3da, VGA_RETRACE = 8, IRQ0_VECTOR = 8,
     TIMER_ACKNOWLEDGED = 0, TIMER_CHAIN = 1, TIMER_LEGACY = 2,
 };
@@ -31,13 +31,6 @@ enum { COD_TABLE = 0x148cf, COD_ENTRY_BYTES = 22, GLYPH_MAP = 0x146b1,
        GLYPH_ORDER = 0x147b1, GLYPH_COUNT = 99, FLAG_RAW = 0x46278,
        FLAG_RAW_BYTES = 32 + 768 + 8192, PORT_RAW = 0x24556, PORT_RAW_BYTES = 4384,
        PORT_TILE_BYTES = 16 * 16, PORT_TILES = 32 + 768 };
-
-typedef uint32_t Unaligned32 __attribute__((aligned(1), may_alias));
-
-static inline Unaligned32 *word(uint8_t *image, unsigned offset)
-{
-    return (Unaligned32 *)(image + offset);
-}
 
 static inline uint8_t *buffer(uint8_t *image, unsigned offset)
 {
@@ -52,7 +45,7 @@ void hiscore_music_start(uint8_t *image)
     wav_start(MUSIC_TRACK, 0, 0, image[MUSIC_VOLUME]);
 }
 
-void hiscore_music_volume(uint8_t *image)
+static void music_volume(uint8_t *image)
 {
     wav_volume(image[MUSIC_VOLUME]);
 }
@@ -63,9 +56,15 @@ void hiscore_music_fade(uint8_t *image)
     for (int level = saved; level >= 0; level -= MUSIC_FADE_STEP) {
         hiscore_wait_retrace();
         image[MUSIC_VOLUME] = (uint8_t)level;
-        hiscore_music_volume(image);
+        music_volume(image);
     }
     image[MUSIC_VOLUME] = (uint8_t)saved;
+}
+
+void hiscore_music_stop(uint8_t *image)
+{
+    wav_stop();
+    music_volume(image);
 }
 
 void hiscore_load_scores(uint8_t *image)
@@ -464,18 +463,6 @@ void hiscore_present(uint8_t *image)
         vga[i] = frame[i];
 }
 
-static void out8(uint16_t port, uint8_t value)
-{
-    __asm__ volatile ("outb %b0, %w1" : : "a"(value), "Nd"(port) : "memory");
-}
-
-static uint8_t in8(uint16_t port)
-{
-    uint8_t value;
-    __asm__ volatile ("inb %w1, %b0" : "=a"(value) : "Nd"(port) : "memory");
-    return value;
-}
-
 static inline volatile uint16_t *timer_word(uint8_t *image, unsigned offset)
 {
     return (volatile uint16_t *)(image + offset);
@@ -564,13 +551,26 @@ void hiscore_timer_stop(uint8_t *image)
     restore_virtual_irqs(interrupts);
 }
 
-void hiscore_timer_wait(uint8_t *image)
+static void wait_irq_tick(const volatile uint16_t *ticks)
 {
-    volatile uint16_t *ticks = timer_word(image, IRQ_TICKS);
     const uint16_t previous = *ticks;
     while (*ticks == previous)
         ;
+}
 
+void hiscore_timer_prime(uint8_t *image)
+{
+    volatile uint16_t *ticks = timer_word(image, IRQ_TICKS);
+    for (unsigned i = 0; i < 2; ++i) {
+        wait_irq_tick(ticks);
+        *ticks = 0;
+    }
+}
+
+void hiscore_timer_wait(uint8_t *image)
+{
+    volatile uint16_t *ticks = timer_word(image, IRQ_TICKS);
+    wait_irq_tick(ticks);
     uint32_t elapsed = *ticks;
     const uint32_t minimum = *word(image, MINIMUM_TICKS);
     if ((int32_t)elapsed < (int32_t)minimum) {
@@ -617,6 +617,11 @@ void hiscore_palette_write(const uint8_t *colors, unsigned first, unsigned count
     out8(DAC_INDEX, first);
     for (unsigned i = 0; i < count * 3; ++i)
         out8(DAC_DATA, colors[i] >> shift);
+}
+
+void hiscore_initial_palette(uint8_t *image)
+{
+    hiscore_palette_write(image + 0x48, 0, DAC_COLORS, 2);
 }
 
 void hiscore_palette_seed(uint8_t *image)

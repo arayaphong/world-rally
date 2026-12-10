@@ -52,8 +52,18 @@ scene_frame: .long 0
     popfd
 .endm
 
+.macro play_call routine
+.ifdef C_DISPATCH
+    push dword ptr [esp + 4]
+.endif
+    call \routine
+.ifdef C_DISPATCH
+    lea esp, [esp + 4]
+.endif
+.endm
+
 music_probe_start:
-    call original_start
+    play_call original_start
     mark_music 63, 0, 63
     ret
 
@@ -62,7 +72,7 @@ music_probe_fade:
     jmp original_fade
 
 music_probe_stop:
-    call original_stop
+    play_call original_stop
     mark_music 63, 63, 0
     ret
 

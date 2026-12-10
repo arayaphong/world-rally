@@ -18,7 +18,8 @@ from PIL import Image
 
 from check_boink_dosbox_timeline import AUDIO_THRESHOLD, RGB_FRAME_BYTES, Timeline, compare_audio, ffmpeg
 from check_hiscore_dosbox import (HISCORE, HISCORE_FILES, RALLY, REFERENCE_SHA256, SCORE, SOUND_CONFIG,
-                                 assemble, rally_probe, start_fixture, varied_scores)
+                                 assemble, rally_probe, read_scene_symbols, scene_probe_sites, start_fixture,
+                                 varied_scores)
 from build_road_surface import append_payload
 from check_road_le_c_call import branch
 from check_road_le_checkpoints import patch_road
@@ -31,23 +32,26 @@ MARKERS = {"start": b"\xff\x00\xff", "fade": b"\x00\xff\xff", "stop": b"\xff\xff
 MARKER_BYTES = 8 * 3
 
 
-def guest_music_probe(source, work):
+def guest_music_probe(source, work, scene_symbols):
     layout = load_le(source)
+    sites = scene_probe_sites(layout, work, CALLS, scene_symbols)
     targets = {}
-    for site, name in CALLS.items():
+    for legacy, site in sites.items():
         opcode, displacement = struct.unpack_from("<Bi", layout.image, site)
-        if opcode != 0xe8:
-            raise ValueError(f"Expected a CALL at {site:#x}")
-        targets[f"original_{name}"] = site + 5 + displacement
+        if opcode not in (0xe8, 0xe9):
+            raise ValueError(f"Expected a CALL or JMP at {site:#x}")
+        targets[f"original_{CALLS[legacy]}"] = site + 5 + displacement
     offset = layout.file_backed_bytes
-    payload, symbols = assemble("hiscore_music_probe.S", "music-probe", work, offset, targets)
+    defines = ("C_DISPATCH=1",) if scene_symbols is not None else ()
+    payload, symbols = assemble("hiscore_music_probe.S", "music-probe", work, offset, targets, defines=defines)
     edits = [(layout.data_file_offset + site, layout.image[site:site + 5].hex(),
-              branch(b"\xe8", site, offset + symbols[f"music_probe_{name}"])) for site, name in CALLS.items()]
+              branch(layout.image[site:site + 1], site, offset + symbols[f"music_probe_{CALLS[legacy]}"]))
+             for legacy, site in sites.items()]
     patched, _ = patch_road(source, layout, edits)
     return append_payload(patched, payload)[0]
 
 
-def capture(game, dosbox, work, source, *, missing=False):
+def capture(game, dosbox, work, source, *, missing=False, scene_symbols=None):
     work.mkdir(parents=True)
     start_fixture(game, work)
     for name in HISCORE_FILES[1:]:
@@ -57,7 +61,7 @@ def capture(game, dosbox, work, source, *, missing=False):
         dst.parent.mkdir(parents=True, exist_ok=True)
         copyfile(game / name, dst)
     (work / HISCORE).parent.mkdir(exist_ok=True)
-    (work / HISCORE).write_bytes(guest_music_probe(source, work))
+    (work / HISCORE).write_bytes(guest_music_probe(source, work, scene_symbols))
     (work / SCORE).write_bytes(varied_scores())
     rally = work / RALLY
     rally.write_bytes(rally_probe(rally.read_bytes(), work, False, capture_hiscore_audio=True))
@@ -149,13 +153,15 @@ def main():
     if sha256(reference).hexdigest() != REFERENCE_SHA256:
         parser.error("Expected the prepared WAV HISCORE.EXE")
     rebuilt = candidate.read_bytes()
+    scene_symbols = read_scene_symbols(candidate, rebuilt)
     report = {"dosbox": subprocess.check_output([dosbox, "--version"], text=True).splitlines()[0],
               "track16_sha256": sha256((game / TRACK).read_bytes()).hexdigest(), "pcm_threshold": AUDIO_THRESHOLD,
               "pcm_timing_landmarks": {"start": "first visible VGA frame", "end": "guest stop return marker"},
               "runs": {}}
     timelines = {}
     for label, source in (("reference", reference), ("repeat", reference), ("candidate", rebuilt), ("missing", rebuilt)):
-        clip = capture(game, dosbox, output / label, source, missing=label == "missing")
+        clip = capture(game, dosbox, output / label, source, missing=label == "missing",
+                       scene_symbols=scene_symbols if label in ("candidate", "missing") else None)
         timelines[label], metrics = analyze(clip)
         report["runs"][label] = {"hiscore_sha256": sha256(source).hexdigest(), **metrics}
     for label in ("repeat", "candidate"):

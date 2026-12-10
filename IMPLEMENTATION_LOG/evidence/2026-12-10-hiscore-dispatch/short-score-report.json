@@ -1,0 +1,343 @@
+{
+  "reference": {
+    "asset_opens": [
+      {
+        "path": "WorldRal/START/START.EXE",
+        "seconds": 0.383
+      },
+      {
+        "path": "WorldRal/HISCORE/HISCORE.EXE",
+        "seconds": 4.842
+      },
+      {
+        "path": "wrf/HISCORE/FLG_TILE.RAW",
+        "seconds": 4.984
+      },
+      {
+        "path": "WorldRal/HISCORE/HISCORE.DAT",
+        "seconds": 4.984
+      },
+      {
+        "path": "wrf/HISCORE/PORT16.RAW",
+        "seconds": 4.984
+      },
+      {
+        "path": "wrf/MUSIC/TRACK16.WAV",
+        "seconds": 5.044
+      },
+      {
+        "path": "WorldRal/START/START.EXE",
+        "seconds": 13.406
+      }
+    ],
+    "child_status_hex": "00000c000001",
+    "next_stage": 1,
+    "hiscore_sha256": "514f8130eb7bf63ee49fe9c77ada787f1989d23b5e4b9a6fe0f93beaf535175d",
+    "mounted_sha256": "1e9731a5488e2dffb576974e937df28cac990ae3080f1e64c22781fc51af1ffa",
+    "rally_sha256": "5392a417c46cb65540c070b55920a88ac1a6b89288cff72b52af72463d117645",
+    "starts_at_menu": true,
+    "score_sha256": "e58272470ae02ea8a34a89bb9973f2b8ec92f683703fe011c74ac987c1ee603e",
+    "score_bytes": 512,
+    "score_load": {
+      "arena_bytes": 512,
+      "before_compose_sha256": "e58272470ae02ea8a34a89bb9973f2b8ec92f683703fe011c74ac987c1ee603e",
+      "after_compose_sha256": "e58272470ae02ea8a34a89bb9973f2b8ec92f683703fe011c74ac987c1ee603e"
+    },
+    "restored_shared_state": {
+      "bytes": 219,
+      "sha256": "a21c39b4f57f274c9dfe5b13e1050d01d14342aeef2b7b818c9e1826372a43a1"
+    },
+    "escape_guest_frame": 527,
+    "pages_sha256": [
+      "523cee232b303e2b2ca4d71d82e26703031a6510d08d4e41625b9be234db195a",
+      "096633c24dd02c9a3a61224279c783cb2407c24dd9114f063c7e374fb1033826",
+      "76f5507a8ebf3dff5910646841ed60e8a5869cb8081641fe63f05cbdf7abb121",
+      "73a57f127db1446ad14d6a4105858d976d7925cbc47ec9e29f8350952e38ed08"
+    ],
+    "glyph_fixture_sha256": "ae7faa460ce7488c309e198c1dd5b3cb99074b156a005c40c6958cd09a3fcd17",
+    "palette_trace": {
+      "sha256": "f8b72a9ffd3497c9b9fa0e94385dfb3f8f80db5118e6821b3fae6d72117df881",
+      "initial_writes": 2,
+      "fade_in_shades": [
+        63,
+        59,
+        55,
+        51,
+        47,
+        43,
+        39,
+        35,
+        31,
+        27,
+        23,
+        19,
+        15,
+        11,
+        7,
+        3,
+        0
+      ],
+      "fade_out_shades": [
+        0,
+        4,
+        8,
+        12,
+        16,
+        20,
+        24,
+        28,
+        32,
+        36,
+        40,
+        44,
+        48,
+        52,
+        56,
+        60,
+        63
+      ],
+      "dac_components_per_write": 768,
+      "partial_rgb8_range": [
+        11,
+        12
+      ],
+      "partial_dac_range": [
+        250,
+        251
+      ]
+    }
+  },
+  "candidate": {
+    "asset_opens": [
+      {
+        "path": "WorldRal/START/START.EXE",
+        "seconds": 0.362
+      },
+      {
+        "path": "WorldRal/HISCORE/HISCORE.EXE",
+        "seconds": 4.841
+      },
+      {
+        "path": "wrf/HISCORE/FLG_TILE.RAW",
+        "seconds": 4.982
+      },
+      {
+        "path": "WorldRal/HISCORE/HISCORE.DAT",
+        "seconds": 4.982
+      },
+      {
+        "path": "wrf/HISCORE/PORT16.RAW",
+        "seconds": 4.982
+      },
+      {
+        "path": "wrf/MUSIC/TRACK16.WAV",
+        "seconds": 5.102
+      },
+      {
+        "path": "WorldRal/START/START.EXE",
+        "seconds": 13.435
+      }
+    ],
+    "child_status_hex": "00000c000001",
+    "next_stage": 1,
+    "hiscore_sha256": "204f069d9ed0b92385c6e95af6fe3abc29da4ccb46967003573ba2475602839d",
+    "mounted_sha256": "13077c3a8c327ec7f5dea41e1d2195985878d20bfc126a5d69ac3f3166073f0c",
+    "rally_sha256": "5392a417c46cb65540c070b55920a88ac1a6b89288cff72b52af72463d117645",
+    "starts_at_menu": true,
+    "score_sha256": "0ad05d97fb1b22f2a279ce9de20e7a9968606d961f0ce99306def9316cf5db3b",
+    "score_bytes": 19,
+    "score_load": {
+      "arena_bytes": 512,
+      "before_compose_sha256": "e58272470ae02ea8a34a89bb9973f2b8ec92f683703fe011c74ac987c1ee603e",
+      "after_compose_sha256": "e58272470ae02ea8a34a89bb9973f2b8ec92f683703fe011c74ac987c1ee603e"
+    },
+    "restored_shared_state": {
+      "bytes": 219,
+      "sha256": "a21c39b4f57f274c9dfe5b13e1050d01d14342aeef2b7b818c9e1826372a43a1"
+    },
+    "escape_guest_frame": 520,
+    "pages_sha256": [
+      "523cee232b303e2b2ca4d71d82e26703031a6510d08d4e41625b9be234db195a",
+      "096633c24dd02c9a3a61224279c783cb2407c24dd9114f063c7e374fb1033826",
+      "76f5507a8ebf3dff5910646841ed60e8a5869cb8081641fe63f05cbdf7abb121",
+      "73a57f127db1446ad14d6a4105858d976d7925cbc47ec9e29f8350952e38ed08"
+    ],
+    "glyph_fixture_sha256": "ae7faa460ce7488c309e198c1dd5b3cb99074b156a005c40c6958cd09a3fcd17",
+    "palette_trace": {
+      "sha256": "f8b72a9ffd3497c9b9fa0e94385dfb3f8f80db5118e6821b3fae6d72117df881",
+      "initial_writes": 2,
+      "fade_in_shades": [
+        63,
+        59,
+        55,
+        51,
+        47,
+        43,
+        39,
+        35,
+        31,
+        27,
+        23,
+        19,
+        15,
+        11,
+        7,
+        3,
+        0
+      ],
+      "fade_out_shades": [
+        0,
+        4,
+        8,
+        12,
+        16,
+        20,
+        24,
+        28,
+        32,
+        36,
+        40,
+        44,
+        48,
+        52,
+        56,
+        60,
+        63
+      ],
+      "dac_components_per_write": 768,
+      "partial_rgb8_range": [
+        11,
+        12
+      ],
+      "partial_dac_range": [
+        250,
+        251
+      ]
+    }
+  },
+  "glyph_fixture_pixel_diff": 0,
+  "frames": [
+    {
+      "top_row": 0,
+      "guest_frame": 40,
+      "presentation": {
+        "reference": {
+          "vga_pointer": "0xa0000",
+          "ram_equals_vga": true,
+          "shared_state_bytes_unchanged": 219
+        },
+        "candidate": {
+          "vga_pointer": "0xa0000",
+          "ram_equals_vga": true,
+          "shared_state_bytes_unchanged": 219
+        }
+      },
+      "index_sha256": "ccb0c67690d493ad74e41a34d4f20d197d607699534b7e6a3079fa56bfc4942c",
+      "dac_sha256": "b266b821cb29892630710be2a9b05eb347cbf76f9db8b5077acb687180ec96fb",
+      "index_diff": 0,
+      "dac_diff": 0
+    },
+    {
+      "top_row": 200,
+      "guest_frame": 41,
+      "presentation": {
+        "reference": {
+          "vga_pointer": "0xa0000",
+          "ram_equals_vga": true,
+          "shared_state_bytes_unchanged": 219
+        },
+        "candidate": {
+          "vga_pointer": "0xa0000",
+          "ram_equals_vga": true,
+          "shared_state_bytes_unchanged": 219
+        }
+      },
+      "index_sha256": "9b2051816f0607ee3a8806dfacc7517b8443c764ecfa59b32905b20d912ed5b3",
+      "dac_sha256": "b266b821cb29892630710be2a9b05eb347cbf76f9db8b5077acb687180ec96fb",
+      "index_diff": 0,
+      "dac_diff": 0
+    },
+    {
+      "top_row": 400,
+      "guest_frame": 42,
+      "presentation": {
+        "reference": {
+          "vga_pointer": "0xa0000",
+          "ram_equals_vga": true,
+          "shared_state_bytes_unchanged": 219
+        },
+        "candidate": {
+          "vga_pointer": "0xa0000",
+          "ram_equals_vga": true,
+          "shared_state_bytes_unchanged": 219
+        }
+      },
+      "index_sha256": "94d929ac366921ce5494e84134135a0a551b196879b80721532c3f071b66423b",
+      "dac_sha256": "b266b821cb29892630710be2a9b05eb347cbf76f9db8b5077acb687180ec96fb",
+      "index_diff": 0,
+      "dac_diff": 0
+    },
+    {
+      "top_row": 600,
+      "guest_frame": 43,
+      "presentation": {
+        "reference": {
+          "vga_pointer": "0xa0000",
+          "ram_equals_vga": true,
+          "shared_state_bytes_unchanged": 219
+        },
+        "candidate": {
+          "vga_pointer": "0xa0000",
+          "ram_equals_vga": true,
+          "shared_state_bytes_unchanged": 219
+        }
+      },
+      "index_sha256": "cc87aa465e531ad374efdf3af51eb13c29370eb34b593c92c00e1204a15a8124",
+      "dac_sha256": "b266b821cb29892630710be2a9b05eb347cbf76f9db8b5077acb687180ec96fb",
+      "index_diff": 0,
+      "dac_diff": 0
+    },
+    {
+      "top_row": 4,
+      "guest_frame": 44,
+      "presentation": {
+        "reference": {
+          "vga_pointer": "0xa0000",
+          "ram_equals_vga": true,
+          "shared_state_bytes_unchanged": 219
+        },
+        "candidate": {
+          "vga_pointer": "0xa0000",
+          "ram_equals_vga": true,
+          "shared_state_bytes_unchanged": 219
+        }
+      },
+      "index_sha256": "c7fb5dbd5c05be659a6d579c8d1cd49c58ae27f97410521c59ae8310e05a2d64",
+      "dac_sha256": "b266b821cb29892630710be2a9b05eb347cbf76f9db8b5077acb687180ec96fb",
+      "index_diff": 0,
+      "dac_diff": 0
+    },
+    {
+      "top_row": 0,
+      "guest_frame": 350,
+      "presentation": {
+        "reference": {
+          "vga_pointer": "0xa0000",
+          "ram_equals_vga": true,
+          "shared_state_bytes_unchanged": 219
+        },
+        "candidate": {
+          "vga_pointer": "0xa0000",
+          "ram_equals_vga": true,
+          "shared_state_bytes_unchanged": 219
+        }
+      },
+      "index_sha256": "48f5075367bff6feb10bc741af8668d6409c4c8bd794486a2a2bf7afe9339ce9",
+      "dac_sha256": "b266b821cb29892630710be2a9b05eb347cbf76f9db8b5077acb687180ec96fb",
+      "index_diff": 0,
+      "dac_diff": 0
+    }
+  ],
+  "candidate_escape_vga_sha256": "0faed327e0913d573772dc25a6e037d8a5d3d4f86374b7ce8aecd85c2a6c7c33",
+  "dosbox": "dosbox-staging, version 0.83.1 (8888e)"
+}
