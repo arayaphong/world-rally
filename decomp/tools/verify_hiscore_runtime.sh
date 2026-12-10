@@ -15,10 +15,12 @@ tools=decomp/tools
 python3 -B "$tools/build_hiscore.py" "$reference" "$output/bin"
 python3 -B "$tools/build_hiscore.py" "$reference" "$output/repeat"
 cmp "$candidate" "$output/repeat/HISCORE.EXE"
-python3 -B "$tools/audit_hiscore_coverage.py" "$reference" "$candidate" "$output/bin/patch.json" "$output/coverage"
+python3 -B "$tools/audit_hiscore_coverage.py" "$reference" "$candidate" "$output/bin/patch.json" "$output/coverage" --require-closed
 python3 -B "$tools/check_hiscore_runtime_dosbox.py" . "$dosbox" "$candidate" "$output/runtime"
-for check in release lifecycle missing retrace timer; do
+for check in menu-release varied lifecycle missing keyboard assets retrace timer; do
     python3 -B "$tools/check_hiscore_dosbox.py" . "$dosbox" "$candidate" "$output" --case "$check"
 done
+python3 -B "$tools/check_hiscore_dosbox.py" . "$dosbox" "$candidate" "$output/malformed" --malformed
+python3 -B "$tools/check_hiscore_dosbox.py" . "$dosbox" "$candidate" "$output/asset-errors" --asset-errors
 python3 -B "$tools/check_hiscore_dosbox.py" . "$dosbox" "$candidate" "$output/irq0-faults" --irq0-faults
 python3 -B "$tools/check_hiscore_dosbox_audio.py" . "$dosbox" "$candidate" "$output/audio"

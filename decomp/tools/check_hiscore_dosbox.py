@@ -486,26 +486,27 @@ def read_retrace(work):
 
 def run(game, dosbox, work, source, fixture, *, instrumented, natural, keyboard, timeout,
         expected_scores=None, asset_audit=False, lifecycle=False, timer_audit=False,
-        retrace_audit=False, irq0_fault=None, scene_symbols=None):
+        retrace_audit=False, irq0_fault=None, scene_symbols=None, start_at_menu=False):
     mount_fixture(game, work)
+    start_at_menu = start_at_menu or instrumented
     target = work / HISCORE
     target.write_bytes(guest_probe(source, work, not (natural or keyboard), keyboard,
                                    score_audit=expected_scores is not None, asset_audit=asset_audit,
                                    lifecycle=lifecycle, timer_audit=timer_audit,
                                    retrace_audit=retrace_audit, irq0_fault=irq0_fault, scene_symbols=scene_symbols)
                        if instrumented else source)
-    (work / RALLY).write_bytes(rally_probe((work / RALLY).read_bytes(), work, instrumented))
+    (work / RALLY).write_bytes(rally_probe((work / RALLY).read_bytes(), work, start_at_menu))
     if fixture is not None:
         (work / SCORE).write_bytes(fixture)
     watched = ASSETS if fixture is not None else tuple(p for p in ASSETS if p != SCORE)
-    report = play(dosbox, work, watched, timeout, instrumented, natural, keyboard)
+    report = play(dosbox, work, watched, timeout, start_at_menu, natural, keyboard)
     scores = next(path for path in (work / SCORE).parent.iterdir()
                   if path.name.upper() == "HISCORE.DAT").read_bytes()
     expected_size = 512 if expected_scores is None else len(fixture)
     if len(scores) != expected_size or (fixture is not None and scores != fixture):
         raise ValueError(f"{work}: score table missing or changed")
     report.update({"hiscore_sha256": sha256(source).hexdigest(), "mounted_sha256": digest(target),
-                   "rally_sha256": digest(work / RALLY), "starts_at_menu": instrumented,
+                   "rally_sha256": digest(work / RALLY), "starts_at_menu": start_at_menu,
                    "score_sha256": sha256(scores).hexdigest(), "score_bytes": len(scores)})
     if instrumented:
         if asset_audit:
@@ -657,7 +658,7 @@ def main():
         parser.add_argument(name, type=Path)
     malformed = malformed_scores()
     cases = parser.add_mutually_exclusive_group()
-    cases.add_argument("--case", choices=("existing", "varied", "missing", "natural", "keyboard", "release",
+    cases.add_argument("--case", choices=("existing", "varied", "missing", "natural", "keyboard", "release", "menu-release",
                                          "assets", "lifecycle", "timer", "retrace", *malformed))
     cases.add_argument("--malformed", action="store_true", help="compare only malformed score-file fixtures")
     cases.add_argument("--asset-errors", action="store_true", help="exercise missing and wrong-sized HISCORE assets")
@@ -690,12 +691,14 @@ def main():
     fixtures = {"existing": saved if saved is not None else varied_scores(), "varied": varied_scores(),
                 "missing": None, "natural": saved, "keyboard": saved, "release": saved}
     selected = (args.case,) if args.case else malformed if args.malformed else tuple(fixtures)
+    release_cases = {"release", "menu-release"}
     scene_symbols = (read_scene_symbols(candidate, sources["candidate"])
-                     if any(label != "release" for label in selected) else None)
-    fixtures.update(assets=varied_scores(), lifecycle=varied_scores(), timer=saved, retrace=varied_scores(), **malformed)
+                     if any(label not in release_cases for label in selected) else None)
+    fixtures.update(assets=varied_scores(), lifecycle=varied_scores(), timer=saved,
+                    retrace=varied_scores(), **{"menu-release": saved}, **malformed)
     for label in selected:
         work = output / label
-        instrumented = label != "release"
+        instrumented = label not in release_cases
         natural = label in ("natural", "timer")
         keyboard = label == "keyboard"
         fixture = fixtures[label]
@@ -707,6 +710,7 @@ def main():
                                       expected_scores=expected_scores, asset_audit=label == "assets",
                                       lifecycle=label == "lifecycle", timer_audit=label == "timer",
                                       retrace_audit=label == "retrace",
+                                      start_at_menu=label == "menu-release",
                                       scene_symbols=scene_symbols if name == "candidate" else None)
                     for name, source in sources.items()}
             pair = {name: job.result() for name, job in jobs.items()}

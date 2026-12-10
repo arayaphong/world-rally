@@ -1,0 +1,95 @@
+{
+  "first_closure_audit": {
+    "status": "rejected",
+    "candidate_payload_LE_transfers": {
+      "0x697": [
+        "0x14faf4"
+      ],
+      "0x81e": [
+        "0x14f98b"
+      ],
+      "0x21615": [
+        "0x150f95"
+      ],
+      "0x21a0a": [
+        "0x14f88c"
+      ],
+      "0x21c37": [
+        "0x14f898"
+      ],
+      "0x22d45": [
+        "0x14f83c"
+      ],
+      "0x22db1": [
+        "0x14f903"
+      ],
+      "0x22f06": [
+        "0x14f8fc"
+      ],
+      "0x4eafb": [
+        "0x14fb22",
+        "0x150f7c"
+      ],
+      "0x4eb50": [
+        "0x14fad5"
+      ],
+      "0x4edcc": [
+        "0x150fba"
+      ],
+      "0x4ee22": [
+        "0x14fb00",
+        "0x14fb33"
+      ]
+    },
+    "cause": "The expected transfer list omitted the four pre-existing embedded WAV entry points.",
+    "correction": "List and verify the four shared WAV entry targets separately."
+  },
+  "first_release_run": {
+    "reference": {
+      "watched_opens": [
+        {
+          "path": "WorldRal/START/START.EXE",
+          "seconds": 17.486
+        }
+      ],
+      "child_status_hex": "00000a000008000005000001000002020001"
+    },
+    "candidate": {
+      "watched_opens": [
+        {
+          "path": "WorldRal/START/START.EXE",
+          "seconds": 17.515
+        }
+      ],
+      "child_status_hex": "00000a000008000005000001000002020001"
+    },
+    "correction": "Leave four more seconds between the intro skip keys and the scripted menu selection."
+  },
+  "second_release_run": {
+    "reference": {
+      "watched_opens": [
+        {
+          "path": "WorldRal/START/START.EXE",
+          "seconds": 12.003
+        }
+      ],
+      "child_status_hex": "00000a00000800000500000100000d"
+    },
+    "candidate": {
+      "watched_opens": [
+        {
+          "path": "WorldRal/START/START.EXE",
+          "seconds": 12.005
+        }
+      ],
+      "child_status_hex": "00000a00000800000500000100000d"
+    },
+    "correction": "Add menu-release, which begins RALLY at normal START dispatch and leaves HISCORE uninstrumented. Use the real menu selection and Escape without a dependency on the intro skip window."
+  },
+  "closure_suite_interruption": {
+    "process_exit": 143,
+    "last_completed_check": "malformed/odd-names",
+    "interrupted_check": "malformed/invalid-country",
+    "correction": "Keep the completed reports and continue the remaining checks against the same HISCORE build."
+  }
+}
