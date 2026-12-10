@@ -1,0 +1,198 @@
+{
+  "dosbox": "dosbox-staging, version 0.83.1 (8888e)",
+  "builds": {
+    "reference": "514f8130eb7bf63ee49fe9c77ada787f1989d23b5e4b9a6fe0f93beaf535175d",
+    "candidate": "dd70d703334686171347a19b5c933cfe32ea63282b813a34a274429a23c243b9"
+  },
+  "cases": {
+    "valid-config-text-mode": {
+      "reference": {
+        "dos_exit": 7,
+        "console": "init32_r error #7 : run \"rally.exe\" to execute this program.",
+        "patches": []
+      },
+      "candidate": {
+        "dos_exit": 7,
+        "console": "init32_r error #7 : run \"rally.exe\" to execute this program.",
+        "patches": [
+          {
+            "object_offset": "0x150f1a",
+            "file_offset": "0x15751a",
+            "before": "b802050000cd31",
+            "after": "e8480000009090"
+          }
+        ]
+      }
+    },
+    "bad-config-version": {
+      "reference": {
+        "dos_exit": 1,
+        "console": "init32_r error #1 : bad setup version",
+        "patches": []
+      },
+      "candidate": {
+        "dos_exit": 1,
+        "console": "init32_r error #1 : bad setup version",
+        "patches": [
+          {
+            "object_offset": "0x150f1a",
+            "file_offset": "0x15751a",
+            "before": "b802050000cd31",
+            "after": "e8480000009090"
+          }
+        ]
+      }
+    },
+    "missing-config": {
+      "reference": {
+        "dos_exit": 1,
+        "console": "init32_r error #1 : bad setup version",
+        "patches": []
+      },
+      "candidate": {
+        "dos_exit": 1,
+        "console": "init32_r error #1 : bad setup version",
+        "patches": [
+          {
+            "object_offset": "0x150f1a",
+            "file_offset": "0x15751a",
+            "before": "b802050000cd31",
+            "after": "e8480000009090"
+          }
+        ]
+      }
+    },
+    "fallback": {
+      "reference": {
+        "dos_exit": 7,
+        "console": "init32_r error #7 : run \"rally.exe\" to execute this program.",
+        "patches": [
+          {
+            "object_offset": "0x3ab",
+            "file_offset": "0x67ab",
+            "before": "cd31",
+            "after": "f990"
+          }
+        ]
+      },
+      "candidate": {
+        "dos_exit": 7,
+        "console": "init32_r error #7 : run \"rally.exe\" to execute this program.",
+        "patches": [
+          {
+            "object_offset": "0x150e1a",
+            "file_offset": "0x15741a",
+            "before": "cd31",
+            "after": "f990"
+          },
+          {
+            "object_offset": "0x150f1a",
+            "file_offset": "0x15751a",
+            "before": "b802050000cd31",
+            "after": "e8480000009090"
+          }
+        ]
+      }
+    },
+    "minimum-fallback": {
+      "reference": {
+        "dos_exit": 7,
+        "console": "init32_r error #7 : run \"rally.exe\" to execute this program.",
+        "patches": [
+          {
+            "object_offset": "0x3ab",
+            "file_offset": "0x67ab",
+            "before": "cd31",
+            "after": "f990"
+          },
+          {
+            "object_offset": "0x3be",
+            "file_offset": "0x67be",
+            "before": "cd31",
+            "after": "f990"
+          }
+        ]
+      },
+      "candidate": {
+        "dos_exit": 7,
+        "console": "init32_r error #7 : run \"rally.exe\" to execute this program.",
+        "patches": [
+          {
+            "object_offset": "0x150e1a",
+            "file_offset": "0x15741a",
+            "before": "cd31",
+            "after": "f990"
+          },
+          {
+            "object_offset": "0x150e32",
+            "file_offset": "0x157432",
+            "before": "cd31",
+            "after": "f990"
+          },
+          {
+            "object_offset": "0x150f1a",
+            "file_offset": "0x15751a",
+            "before": "b802050000cd31",
+            "after": "e8480000009090"
+          }
+        ]
+      }
+    },
+    "no-arena": {
+      "reference": {
+        "dos_exit": 12,
+        "console": "RAM not allocated",
+        "patches": [
+          {
+            "object_offset": "0x3ab",
+            "file_offset": "0x67ab",
+            "before": "cd31",
+            "after": "f990"
+          },
+          {
+            "object_offset": "0x3be",
+            "file_offset": "0x67be",
+            "before": "cd31",
+            "after": "f990"
+          },
+          {
+            "object_offset": "0x3d1",
+            "file_offset": "0x67d1",
+            "before": "cd31",
+            "after": "f990"
+          }
+        ]
+      },
+      "candidate": {
+        "dos_exit": 12,
+        "console": "RAM not allocated",
+        "patches": [
+          {
+            "object_offset": "0x150e1a",
+            "file_offset": "0x15741a",
+            "before": "cd31",
+            "after": "f990"
+          },
+          {
+            "object_offset": "0x150e32",
+            "file_offset": "0x157432",
+            "before": "cd31",
+            "after": "f990"
+          },
+          {
+            "object_offset": "0x150e5f",
+            "file_offset": "0x15745f",
+            "before": "cd31",
+            "after": "f990"
+          },
+          {
+            "object_offset": "0x150f1a",
+            "file_offset": "0x15751a",
+            "before": "b802050000cd31",
+            "after": "e8480000009090"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -6,7 +6,7 @@
 enum {
     RETRACE_SPLIT = 0x22, KEY_DOWN = 0x902, SCENE_MUSIC_TRACK = 0x22103,
     SCENE_REPEAT = 0x22cef, SCENE_DONE = 0x22cf1, JOYSTICK_ENABLED = 0x21361,
-    PIC_MASK = 0x21,
+    PIC_MASK = 0x21, EXIT_STATUS = 0x22b75, ARENA_START = 0x491, VGA_BASE_ADJUSTMENT = 0x49d,
 };
 
 typedef uint32_t Unaligned32 __attribute__((aligned(1), may_alias));

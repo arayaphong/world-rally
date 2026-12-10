@@ -39,8 +39,8 @@ def patch_road(reference, layout, edits):
     return bytes(binary), records
 
 
-def status_batch():
-    lines = ["@echo off", r"probe.exe > C:\GUEST.LOG"]
+def status_batch(guest=r"probe.exe"):
+    lines = ["@echo off", rf"{guest} > C:\GUEST.LOG"]
     lines.extend(f"if errorlevel {code} goto result{code}" for code in range(255, -1, -1))
     for code in range(256):
         lines.extend((f":result{code}", rf"echo {code} > C:\STATUS.TXT", "goto done"))

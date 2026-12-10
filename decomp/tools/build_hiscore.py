@@ -25,8 +25,10 @@ ENTRY_JUMPS = {
     0x145c1: ("b930303030", "hiscore_number_abi"),
     0x14653: ("6057500fb600", "hiscore_text_abi"),
     0x22bc2: ("e8511cffff", "hiscore_run_scene_abi"),
+    0x22d45: ("fbb000e621", "hiscore_exit_runtime_abi"),
     0x23b48: ("665266bac803", "hiscore_write_dac_abi"),
 }
+CALL_REDIRECTS = {0x22b7d: ("e8e3d7fdff", "hiscore_start_runtime_abi")}
 
 
 def build(reference, output):
@@ -35,25 +37,28 @@ def build(reference, output):
         raise ValueError("Expected the prepared WAV HISCORE.EXE")
     layout = load_le(source)
     output.mkdir(parents=True)
-    code = output / "hiscore.o"
-    scene = output / "hiscore-scene.o"
+    objects = []
     abi = output / "hiscore-abi.o"
-    for name, target in (("hiscore.c", code), ("hiscore_scene.c", scene)):
-        subprocess.run(["gcc", "-m32", *CC_FLAGS[1:], "-c", SOURCE / name, "-o", target], check=True)
+    for module in ("hiscore", "hiscore_scene", "hiscore_runtime"):
+        target = output / f"{module}.o"
+        subprocess.run(["gcc", "-m32", *CC_FLAGS[1:], "-c", SOURCE / f"{module}.c", "-o", target], check=True)
+        objects.append(target)
     subprocess.run(["as", "--32", "-o", abi, SOURCE / "hiscore_abi.S"], check=True)
     offset = layout.file_backed_bytes
     # The hash-validated reference already contains the shared freestanding
     # WAV engine. Call its cdecl entry points without adding another DMA ring.
-    routines = {"hiscore_le_keyboard_ack": 0x81e, "hiscore_le_directory": 0x2352d, "hiscore_le_exit": 0x22d45,
+    routines = {"hiscore_le_keyboard_ack": 0x81e, "hiscore_le_directory": 0x2352d, "hiscore_exit_entry": 0x22d45,
+                "hiscore_le_close_input_driver": 0x21e3d,
                 "hiscore_le_check_video_mode": 0x659, "hiscore_le_measure_display": 0x233fe,
                 "hiscore_le_calibrate_joystick": 0x21615, "hiscore_le_configure_split": 0x237c6,
                 "hiscore_le_timer_start": 0x6e0, "hiscore_le_timer_irq": 0x22db1, "hiscore_le_timer_chain": 0x22f06,
                 "hiscore_wait_retrace": 0x697, "wav_start": 0x4eb50, "wav_poll": 0x4edcc,
                 "wav_volume": 0x4ee22, "wav_stop": 0x4eafb}
-    payload, symbols = link_payload(output, [abi, code, scene], offset, "hiscore_run_scene_abi", routines)
+    payload, symbols = link_payload(output, [abi, *objects], offset, "hiscore_run_scene_abi", routines)
     edits = [(layout.data_file_offset + site, before,
-              branch(b"\xe9", site, symbols[name]) + "90" * (len(before) // 2 - 5))
-             for site, (before, name) in ENTRY_JUMPS.items()]
+              branch(opcode, site, symbols[name]) + "90" * (len(before) // 2 - 5))
+             for opcode, redirects in ((b"\xe9", ENTRY_JUMPS), (b"\xe8", CALL_REDIRECTS))
+             for site, (before, name) in redirects.items()]
     patched, hooks = patch_road(source, layout, edits)
     binary, append = append_payload(patched, payload)
     shift = load_le(binary).data_file_offset - layout.data_file_offset

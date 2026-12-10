@@ -11,14 +11,14 @@ import re
 import struct
 import subprocess
 
-from build_hiscore import ENTRY_JUMPS, REFERENCE_SHA256
+from build_hiscore import CALL_REDIRECTS, ENTRY_JUMPS, REFERENCE_SHA256
 from le_image import load_le
 
 
 INVENTORY = (Path(__file__).resolve().parents[2] / "IMPLEMENTATION_LOG/evidence/2026-12-05-modern-os-port-1-3-le")
 DIRECT_CALL = re.compile(r"^[ \t]*([0-9a-f]+):[^\n]*\tcall[ \t]+0x([0-9a-f]+)(?:[ \t]+[^\n]*)?$", re.MULTILINE)
 SCENE = {
-    0x22b79: "LE boot, SETUP check and DOS exit surrounding the C scene dispatcher",
+    0x22b79: "LE entry register setup and SETUP check surrounding the C startup and scene calls",
     0x2359b: "setup, configuration and asset directory selection",
     0x237c6: "configure timing against retrace and device state",
 }
@@ -56,8 +56,6 @@ SCENE_REPLACED = {
 }
 RUNTIME = {
     0x348: "PMODE/W LE entry",
-    0x365: "DPMI and DOS startup",
-    0x4d3: "DPMI shutdown",
     0x4ec: "DOS memory service",
     0x502: "DOS asset open and error exit",
     0x561: "DOS close",
@@ -66,8 +64,6 @@ RUNTIME = {
     0x5c6: "DOS write wrapper",
     0x5d8: "DPMI vector lookup",
     0x5ea: "DPMI vector installation",
-    0x5fc: "DOS child exit",
-    0x600: "PMODE/W service before child exit",
     0x659: "verify inherited VGA mode 13h through BIOS",
     0x697: "VGA retrace wait, called by the C music fade",
     0x6e0: "original IRQ0 installation fallback if DPMI rejects the C installation",
@@ -81,8 +77,10 @@ RUNTIME = {
     0x233fe: "display calibration for split retrace",
     0x2352d: "DOS drive and directory change, called by the C score loader",
 }
+RUNTIME_REPLACED = {0x365: "hiscore_start_runtime", 0x4d3: "hiscore_exit_runtime",
+                    0x5fc: "DOS termination in hiscore_exit_runtime", 0x600: "DOS service in hiscore_exit_runtime"}
 EXTRA_RANGES = {0x5fc: 0x5ff, 0x7b0: 0x823, 0x81e: 0x823, 0x826: 0x869,
-                0x86a: 0x88c, 0x22db1: 0x22f42}
+                0x86a: 0x88c, 0x22d45: 0x22d86, 0x22db1: 0x22f42}
 VECTORS = {0x10: "BIOS video", 0x21: "DOS", 0x31: "DPMI"}
 
 
@@ -113,10 +111,11 @@ def audit(reference, candidate, patch, output):
     image.write_bytes(original.image)
     symbols = {name: int(value, 16) for name, value in patch["symbols"].items()}
     redirected = {}
-    for site, (before, name) in ENTRY_JUMPS.items():
+    for site, (before, name) in (ENTRY_JUMPS | CALL_REDIRECTS).items():
         file_offset = original.data_file_offset + site
+        opcode = 0xe8 if site in CALL_REDIRECTS else 0xe9
         if (reference[file_offset:file_offset + len(before) // 2].hex() != before or
-                rebuilt.image[site] != 0xe9 or branch_target(rebuilt.image, site) != symbols[name] or
+                rebuilt.image[site] != opcode or branch_target(rebuilt.image, site) != symbols[name] or
                 not original.file_backed_bytes <= symbols[name] < rebuilt.file_backed_bytes):
             raise ValueError(f"redirect at {site:#x} differs from the build contract")
         entry = 0x14649 if site == 0x14653 else site
@@ -145,6 +144,8 @@ def audit(reference, candidate, patch, output):
             note = redirected[entry]["c_entry"]
         elif entry in SCENE_REPLACED:
             status, note = "replaced-on-scene-path", SCENE_REPLACED[entry]
+        elif entry in RUNTIME_REPLACED:
+            status, note = "replaced-on-runtime-path", RUNTIME_REPLACED[entry]
         elif entry in SCENE:
             status, note = "retained-scene-LE", SCENE[entry]
         elif entry in RUNTIME:

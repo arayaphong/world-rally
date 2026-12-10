@@ -2,7 +2,7 @@
 #include "wav_playback.h"
 
 enum {
-    EXIT_STATUS = 0x22b75, SCENE_COUNTER = 0x35, SCENE_BUSY = 0x39,
+    SCENE_COUNTER = 0x35, SCENE_BUSY = 0x39,
     JOYSTICK_PHASE = 0x2137b, IRQ_PHASE = 0x22fdb, SLAVE_PIC_MASK = 0xa1,
     BAD_VIDEO_MODE = 7, SOUND_STATUS_LIMIT = 20,
 };

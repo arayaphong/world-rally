@@ -7,9 +7,10 @@
 .global hiscore_directory
 .global hiscore_write_rgb8_abi, hiscore_write_dac_abi
 .global hiscore_keyboard_irq
+.global hiscore_start_runtime_abi, hiscore_exit_runtime_abi
 
 /* The LE loader enters with a flat data selector. The C scene returns its
-   DOS result in the existing status slot before the legacy DPMI teardown. */
+   DOS result in the existing status slot for the shared exit path. */
 hiscore_run_scene_abi:
     cld
     call 1f
@@ -21,7 +22,27 @@ hiscore_run_scene_abi:
     push eax
     call hiscore_run_scene
     add esp, 8
-    jmp hiscore_le_exit
+    jmp hiscore_exit_entry
+
+hiscore_start_runtime_abi:
+    call 1f
+1:
+    pop eax
+    sub eax, offset 1b
+    push eax
+    call hiscore_start_runtime
+    add esp, 4
+    ret
+
+hiscore_exit_runtime_abi:
+    sti
+    cld
+    call 1f
+1:
+    pop eax
+    sub eax, offset 1b
+    push eax
+    call hiscore_exit_runtime
 
 hiscore_check_video_mode:
     push ebx
