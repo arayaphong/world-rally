@@ -1,0 +1,390 @@
+{
+  "cases": {
+    "lookup-retry": {
+      "asset_opens": [
+        {
+          "path": "WorldRal/START/START.EXE",
+          "seconds": 0.221
+        },
+        {
+          "path": "WorldRal/HISCORE/HISCORE.EXE",
+          "seconds": 4.682
+        },
+        {
+          "path": "wrf/HISCORE/FLG_TILE.RAW",
+          "seconds": 4.823
+        },
+        {
+          "path": "WorldRal/HISCORE/HISCORE.DAT",
+          "seconds": 4.843
+        },
+        {
+          "path": "wrf/HISCORE/PORT16.RAW",
+          "seconds": 4.843
+        },
+        {
+          "path": "wrf/MUSIC/TRACK16.WAV",
+          "seconds": 4.944
+        },
+        {
+          "path": "WorldRal/START/START.EXE",
+          "seconds": 21.264
+        }
+      ],
+      "child_status_hex": "00000c000001",
+      "next_stage": 1,
+      "hiscore_sha256": "f324b2cebcadd1a47bd5b8a132d5100cf2d3edaf576a520b784e35d6ae0d35bc",
+      "mounted_sha256": "2492b96c4280fec7a37afeecc37d39402e7984fe7c868859f3dea45a9e428008",
+      "rally_sha256": "5392a417c46cb65540c070b55920a88ac1a6b89288cff72b52af72463d117645",
+      "starts_at_menu": true,
+      "score_sha256": "31b3508515226ba2d22a8cc3ce87c085bc84808e6615797461c42dd1c2fa1073",
+      "score_bytes": 512,
+      "timer": {
+        "before": {
+          "vector_offset": 393,
+          "vector_selector": 8,
+          "pit_status": 54,
+          "irq0_masked": 0,
+          "bios_ticks": 1722,
+          "period": 16640,
+          "pending_ticks": 0,
+          "frame_ticks": 0,
+          "le_base": 1511424,
+          "virtual_irqs": 1
+        },
+        "active": {
+          "vector_offset": 1654193,
+          "vector_selector": 2144,
+          "pit_status": 48,
+          "irq0_masked": 0,
+          "bios_ticks": 1722,
+          "period": 16832,
+          "pending_ticks": 0,
+          "frame_ticks": 0,
+          "le_base": 1511424,
+          "virtual_irqs": 1
+        },
+        "restored": {
+          "vector_offset": 393,
+          "vector_selector": 8,
+          "pit_status": 54,
+          "irq0_masked": 0,
+          "bios_ticks": 1999,
+          "period": 17020,
+          "pending_ticks": 0,
+          "frame_ticks": 1,
+          "le_base": 1511424,
+          "virtual_irqs": 1
+        },
+        "fault": {
+          "dpmi_function": "0x204",
+          "calls": 2,
+          "rejections": 1
+        },
+        "active_entry": "0x22db1"
+      },
+      "escape_guest_frame": 1046,
+      "second_page_guest_frame": 747,
+      "pages_sha256": [
+        "ced01f66bd2089cb84048b649baa30f7dfafbf5978baff3efe8fc099c08ab44f",
+        "4dbe90a9ad6436d1746154e347fa48f62db7c8b9c946802a7434804c85023dac",
+        "3bd8221ac4f8d3a47b5182729f543a20fcb0a1e248892601f10cfb3a1c800c58",
+        "f2c4f30550ecec0ad64465b67199b61af33962bad23eac54c3de6d993268c125"
+      ],
+      "glyph_fixture_sha256": "ae7faa460ce7488c309e198c1dd5b3cb99074b156a005c40c6958cd09a3fcd17",
+      "palette_trace": {
+        "sha256": "f8b72a9ffd3497c9b9fa0e94385dfb3f8f80db5118e6821b3fae6d72117df881",
+        "initial_writes": 2,
+        "fade_in_shades": [
+          63,
+          59,
+          55,
+          51,
+          47,
+          43,
+          39,
+          35,
+          31,
+          27,
+          23,
+          19,
+          15,
+          11,
+          7,
+          3,
+          0
+        ],
+        "fade_out_shades": [
+          0,
+          4,
+          8,
+          12,
+          16,
+          20,
+          24,
+          28,
+          32,
+          36,
+          40,
+          44,
+          48,
+          52,
+          56,
+          60,
+          63
+        ],
+        "dac_components_per_write": 768,
+        "partial_rgb8_range": [
+          11,
+          12
+        ],
+        "partial_dac_range": [
+          250,
+          251
+        ]
+      }
+    },
+    "lookup-exhausted": {
+      "child_status_hex": "0a0001",
+      "console": "HISCORE: unable to install IRQ0 timer.",
+      "mounted_sha256": "f980d96a541773213d16ec4e42958f6d1cc5e3398b586ff1894dee67bf4a718e",
+      "timer": {
+        "before": {
+          "vector_offset": 393,
+          "vector_selector": 8,
+          "pit_status": 54,
+          "irq0_masked": 0,
+          "bios_ticks": 2033,
+          "period": 16640,
+          "pending_ticks": 0,
+          "frame_ticks": 0,
+          "le_base": 1511424,
+          "virtual_irqs": 1
+        },
+        "active": {
+          "vector_offset": 393,
+          "vector_selector": 8,
+          "pit_status": 54,
+          "irq0_masked": 0,
+          "bios_ticks": 2033,
+          "period": 16640,
+          "pending_ticks": 0,
+          "frame_ticks": 0,
+          "le_base": 1511424,
+          "virtual_irqs": 1
+        },
+        "restored": {
+          "vector_offset": 0,
+          "vector_selector": 0,
+          "pit_status": 0,
+          "irq0_masked": 0,
+          "bios_ticks": 0,
+          "period": 0,
+          "pending_ticks": 0,
+          "frame_ticks": 0,
+          "le_base": 0,
+          "virtual_irqs": 0
+        },
+        "fault": {
+          "dpmi_function": "0x204",
+          "calls": 2,
+          "rejections": 2
+        }
+      }
+    },
+    "install-retry": {
+      "asset_opens": [
+        {
+          "path": "WorldRal/START/START.EXE",
+          "seconds": 0.201
+        },
+        {
+          "path": "WorldRal/HISCORE/HISCORE.EXE",
+          "seconds": 4.663
+        },
+        {
+          "path": "wrf/HISCORE/FLG_TILE.RAW",
+          "seconds": 4.805
+        },
+        {
+          "path": "WorldRal/HISCORE/HISCORE.DAT",
+          "seconds": 4.805
+        },
+        {
+          "path": "wrf/HISCORE/PORT16.RAW",
+          "seconds": 4.805
+        },
+        {
+          "path": "wrf/MUSIC/TRACK16.WAV",
+          "seconds": 4.925
+        },
+        {
+          "path": "WorldRal/START/START.EXE",
+          "seconds": 21.256
+        }
+      ],
+      "child_status_hex": "00000c000001",
+      "next_stage": 1,
+      "hiscore_sha256": "f324b2cebcadd1a47bd5b8a132d5100cf2d3edaf576a520b784e35d6ae0d35bc",
+      "mounted_sha256": "941752c67770a113db2b3bb5b04ec740d70526360ae11bcfb7ff33e465cf79ef",
+      "rally_sha256": "5392a417c46cb65540c070b55920a88ac1a6b89288cff72b52af72463d117645",
+      "starts_at_menu": true,
+      "score_sha256": "31b3508515226ba2d22a8cc3ce87c085bc84808e6615797461c42dd1c2fa1073",
+      "score_bytes": 512,
+      "timer": {
+        "before": {
+          "vector_offset": 393,
+          "vector_selector": 8,
+          "pit_status": 54,
+          "irq0_masked": 0,
+          "bios_ticks": 2129,
+          "period": 16640,
+          "pending_ticks": 0,
+          "frame_ticks": 0,
+          "le_base": 1511424,
+          "virtual_irqs": 1
+        },
+        "active": {
+          "vector_offset": 1654193,
+          "vector_selector": 2144,
+          "pit_status": 48,
+          "irq0_masked": 0,
+          "bios_ticks": 2129,
+          "period": 16832,
+          "pending_ticks": 0,
+          "frame_ticks": 0,
+          "le_base": 1511424,
+          "virtual_irqs": 1
+        },
+        "restored": {
+          "vector_offset": 393,
+          "vector_selector": 8,
+          "pit_status": 54,
+          "irq0_masked": 0,
+          "bios_ticks": 2406,
+          "period": 16988,
+          "pending_ticks": 0,
+          "frame_ticks": 1,
+          "le_base": 1511424,
+          "virtual_irqs": 1
+        },
+        "fault": {
+          "dpmi_function": "0x205",
+          "calls": 3,
+          "rejections": 1
+        },
+        "active_entry": "0x22db1"
+      },
+      "escape_guest_frame": 1046,
+      "second_page_guest_frame": 748,
+      "pages_sha256": [
+        "ced01f66bd2089cb84048b649baa30f7dfafbf5978baff3efe8fc099c08ab44f",
+        "4dbe90a9ad6436d1746154e347fa48f62db7c8b9c946802a7434804c85023dac",
+        "3bd8221ac4f8d3a47b5182729f543a20fcb0a1e248892601f10cfb3a1c800c58",
+        "f2c4f30550ecec0ad64465b67199b61af33962bad23eac54c3de6d993268c125"
+      ],
+      "glyph_fixture_sha256": "ae7faa460ce7488c309e198c1dd5b3cb99074b156a005c40c6958cd09a3fcd17",
+      "palette_trace": {
+        "sha256": "f8b72a9ffd3497c9b9fa0e94385dfb3f8f80db5118e6821b3fae6d72117df881",
+        "initial_writes": 2,
+        "fade_in_shades": [
+          63,
+          59,
+          55,
+          51,
+          47,
+          43,
+          39,
+          35,
+          31,
+          27,
+          23,
+          19,
+          15,
+          11,
+          7,
+          3,
+          0
+        ],
+        "fade_out_shades": [
+          0,
+          4,
+          8,
+          12,
+          16,
+          20,
+          24,
+          28,
+          32,
+          36,
+          40,
+          44,
+          48,
+          52,
+          56,
+          60,
+          63
+        ],
+        "dac_components_per_write": 768,
+        "partial_rgb8_range": [
+          11,
+          12
+        ],
+        "partial_dac_range": [
+          250,
+          251
+        ]
+      }
+    },
+    "install-exhausted": {
+      "child_status_hex": "0a0001",
+      "console": "HISCORE: unable to install IRQ0 timer.",
+      "mounted_sha256": "69c1f9be29eaa65912b8f1294f275d8c2fa518d3444293a420dae2e3ee8fa64c",
+      "timer": {
+        "before": {
+          "vector_offset": 393,
+          "vector_selector": 8,
+          "pit_status": 54,
+          "irq0_masked": 0,
+          "bios_ticks": 2440,
+          "period": 16640,
+          "pending_ticks": 0,
+          "frame_ticks": 0,
+          "le_base": 1511424,
+          "virtual_irqs": 1
+        },
+        "active": {
+          "vector_offset": 393,
+          "vector_selector": 8,
+          "pit_status": 54,
+          "irq0_masked": 0,
+          "bios_ticks": 2440,
+          "period": 16640,
+          "pending_ticks": 0,
+          "frame_ticks": 0,
+          "le_base": 1511424,
+          "virtual_irqs": 1
+        },
+        "restored": {
+          "vector_offset": 0,
+          "vector_selector": 0,
+          "pit_status": 0,
+          "irq0_masked": 0,
+          "bios_ticks": 0,
+          "period": 0,
+          "pending_ticks": 0,
+          "frame_ticks": 0,
+          "le_base": 0,
+          "virtual_irqs": 0
+        },
+        "fault": {
+          "dpmi_function": "0x205",
+          "calls": 2,
+          "rejections": 2
+        }
+      }
+    }
+  },
+  "hiscore_sha256": "f324b2cebcadd1a47bd5b8a132d5100cf2d3edaf576a520b784e35d6ae0d35bc",
+  "dosbox": "dosbox-staging, version 0.83.1 (8888e)"
+}

@@ -134,7 +134,8 @@ def scene_probe_sites(layout, work, legacy_sites, scene_symbols):
 
 
 def guest_probe(source, work, force_pages, keyboard, *, score_audit=False, asset_audit=False,
-                lifecycle=False, timer_audit=False, retrace_audit=False, irq0_fault=None, scene_symbols=None):
+                lifecycle=False, timer_audit=False, retrace_audit=False, irq0_fault=None,
+                grip_irq_audit=False, scene_symbols=None):
     layout = load_le(source)
     targets = {"text_entry": 0x14649, "number_entry": 0x145c1, "rgb8_writer": 0x6b9, "dac_writer": 0x23b48}
     calls = dict(PROBE_CALLS)
@@ -173,6 +174,8 @@ def guest_probe(source, work, force_pages, keyboard, *, score_audit=False, asset
         defines += ("TIMER_AUDIT=1",)
     if retrace_audit:
         defines += ("RETRACE_AUDIT=1",)
+    if grip_irq_audit:
+        defines += ("GRIP_IRQ_AUDIT=1",)
     if irq0_fault is not None:
         function, count = irq0_fault
         defines += (f"IRQ0_FAULT_FUNCTION={function:#x}", f"IRQ0_FAULT_COUNT={count}")
@@ -194,7 +197,7 @@ def guest_probe(source, work, force_pages, keyboard, *, score_audit=False, asset
     return append_payload(patched, payload)[0]
 
 
-def rally_probe(source, work, start_at_menu, *, capture_hiscore_audio=False):
+def rally_probe(source, work, start_at_menu, *, capture_hiscore_audio=False, start_at_hiscore=False):
     if sha256(source).hexdigest() != RALLY_SHA256:
         raise ValueError("Expected the prepared RALLY.EXE")
     binary = bytearray(source)
@@ -210,11 +213,11 @@ def rally_probe(source, work, start_at_menu, *, capture_hiscore_audio=False):
         raise ValueError("RALLY observer exceeds retained DOS memory")
     binary[header + site:header + site + 3] = b"\xe8" + struct.pack(
         "<h", payload_at + symbols["observe_hiscore_status"] - site - 3)
-    if start_at_menu or capture_hiscore_audio:
+    if start_at_menu or capture_hiscore_audio or start_at_hiscore:
         menu = header + 0xfe2
         if binary[menu:menu + 5] != bytes.fromhex("c606f10402"):
             raise ValueError("Unexpected RALLY initial stage")
-        binary[menu + 4] = 12 if capture_hiscore_audio else 1
+        binary[menu + 4] = 12 if capture_hiscore_audio or start_at_hiscore else 1
     binary.extend(payload)
     struct.pack_into("<HH", binary, 2, len(binary) % 512, (len(binary) + 511) // 512)
     return bytes(binary)
@@ -257,7 +260,7 @@ def palette_trace(path):
             "dac_components_per_write": DAC, "partial_rgb8_range": [11, 12], "partial_dac_range": [250, 251]}
 
 
-def play(dosbox, work, watched, wait, start_at_menu, natural, keyboard):
+def play(dosbox, work, watched, wait, start_at_menu, natural, keyboard, *, start_at_hiscore=False):
     if keyboard:
         keys = "-w 3 -p 0.5 down down enter , , right , , , , , , esc"
     elif start_at_menu:
@@ -265,7 +268,7 @@ def play(dosbox, work, watched, wait, start_at_menu, natural, keyboard):
     else:
         # Skip the opening animations before making a selection in START.
         keys = "-w 10 -p 0.5 enter , enter " + ", " * 5 + "down down enter " + ", " * 8 + "esc"
-    lines = (r"cd \WorldRal", f"autotype {keys}", "rally.exe")
+    lines = (r"cd \WorldRal", "rally.exe") if start_at_hiscore else (r"cd \WorldRal", f"autotype {keys}", "rally.exe")
     (work / "PLAY.BAT").write_bytes(("\r\n".join(lines) + "\r\n").encode("ascii"))
     command = [dosbox, "--noprimaryconf", "--nolocalconf"]
     for setting in SOUND_CONFIG:
@@ -300,7 +303,7 @@ def play(dosbox, work, watched, wait, start_at_menu, natural, keyboard):
                     process.kill()
                     process.wait()
     (work / "opens.json").write_text(json.dumps(opened, indent=2) + "\n")
-    if status is None or len(status) < 6 or status[-3:] != b"\0\0\1":
+    if status is None or len(status) < (3 if start_at_hiscore else 6) or status[-3:] != b"\0\0\1":
         raise ValueError(f"{work}: HISCORE did not return DOS 0 followed by START. Opens: {opened}")
     if not {HISCORE, *HISCORE_FILES[1:]}.issubset(row["path"] for row in opened):
         raise ValueError(f"{work}: missing score scene resource reads")

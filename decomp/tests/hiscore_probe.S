@@ -678,6 +678,21 @@ observe_update:
     mov ecx, 4
     call write_file
 .scroll_done:
+.ifdef GRIP_IRQ_AUDIT
+    cmp dword ptr [ebp + 0x2455e], 0
+    je .grip_fade_recorded
+    cmp dword ptr [ebp + grip_fade_seen], 0
+    jne .grip_fade_recorded
+    mov eax, [ebp + frame]
+    mov [ebp + grip_fade_seen], eax
+    lea edx, [ebp + grip_fade_path]
+    lea esi, [ebp + grip_fade_seen]
+    mov ecx, 4
+    call write_file
+    mov al, '6'
+    call capture_vga
+.grip_fade_recorded:
+.endif
     popad
     popfd
     ret
@@ -854,6 +869,15 @@ observe_vga:
     pushad
     image_base
     inc dword ptr [ebp + frame]
+.ifdef GRIP_IRQ_AUDIT
+    cmp dword ptr [ebp + frame], 40
+    jne .grip_irq_recorded
+    lea edx, [ebp + grip_irq_path]
+    lea esi, [ebp + 0x21ccc]
+    mov ecx, 20
+    call write_file
+.grip_irq_recorded:
+.endif
     mov eax, [ebp + frame]
     cmp eax, 350
     je .late_frame
@@ -994,6 +1018,11 @@ shared_equal: .byte 0
 copy_record_end:
 shared_before: .space shared_size
 sample_rows: .long 0, 200, 400, 600, 4
+.ifdef GRIP_IRQ_AUDIT
+grip_irq_path: .asciz "C:\\GRIPIRQ.OUT"
+grip_fade_path: .asciz "C:\\GRIPFADE.OUT"
+grip_fade_seen: .long 0
+.endif
 frame: .long 0
 escape_seen: .long 0
 first_scroll: .long 0

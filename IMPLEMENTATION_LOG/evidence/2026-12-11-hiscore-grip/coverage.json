@@ -1,0 +1,77 @@
+{
+  "reference_sha256": "514f8130eb7bf63ee49fe9c77ada787f1989d23b5e4b9a6fe0f93beaf535175d",
+  "candidate_sha256": "f324b2cebcadd1a47bd5b8a132d5100cf2d3edaf576a520b784e35d6ae0d35bc",
+  "original_inventory_entries": 107,
+  "original_fixups": 1327,
+  "extra_entries": 7,
+  "redirects": {
+    "0x6b9": {
+      "site": "0x6b9",
+      "c_entry": "hiscore_write_rgb8_abi",
+      "c_offset": "0x14f943"
+    },
+    "0x7b0": {
+      "site": "0x7b0",
+      "c_entry": "hiscore_keyboard_irq",
+      "c_offset": "0x14f96f"
+    },
+    "0x145c1": {
+      "site": "0x145c1",
+      "c_entry": "hiscore_number_abi",
+      "c_offset": "0x14f925"
+    },
+    "0x14649": {
+      "site": "0x14653",
+      "c_entry": "hiscore_text_abi",
+      "c_offset": "0x14f908"
+    },
+    "0x22b7d": {
+      "site": "0x22b7d",
+      "c_entry": "hiscore_start_runtime_abi",
+      "c_offset": "0x14f841"
+    },
+    "0x22b99": {
+      "site": "0x22b99",
+      "c_entry": "hiscore_read_setup_abi",
+      "c_offset": "0x14f869"
+    },
+    "0x22bc2": {
+      "site": "0x22bc2",
+      "c_entry": "hiscore_run_scene_abi",
+      "c_offset": "0x14f820"
+    },
+    "0x22d45": {
+      "site": "0x22d45",
+      "c_entry": "hiscore_exit_runtime_abi",
+      "c_offset": "0x14f856"
+    },
+    "0x22eac": {
+      "site": "0x22eac",
+      "c_entry": "hiscore_grip_poll_abi",
+      "c_offset": "0x14f8bf"
+    },
+    "0x23b48": {
+      "site": "0x23b48",
+      "c_entry": "hiscore_write_dac_abi",
+      "c_offset": "0x14f959"
+    }
+  },
+  "scene_dispatch": {
+    "site": "0x22bc2",
+    "c_entry": "hiscore_run_scene_abi",
+    "c_offset": "0x14f820"
+  },
+  "timer_vector_entry": "0x14f8d7",
+  "entry_status_counts": {
+    "ret-stub": 5,
+    "retained-runtime-LE": 18,
+    "replaced-on-runtime-path": 17,
+    "replaced-on-scene-path": 30,
+    "redirected-entry": 6,
+    "open": 13,
+    "retained-scene-LE": 1,
+    "embedded-WAV-C": 24
+  },
+  "indirect_targets": 68,
+  "unresolved_indirect_operands": 0
+}

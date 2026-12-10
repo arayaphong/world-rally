@@ -6,7 +6,7 @@
 enum {
     RETRACE_SPLIT = 0x22, KEY_DOWN = 0x902, SCENE_MUSIC_TRACK = 0x22103,
     SCENE_REPEAT = 0x22cef, SCENE_DONE = 0x22cf1, JOYSTICK_ENABLED = 0x21361,
-    INPUT_DRIVER = 0x21ccc, MUSIC_VOLUME = 0x223b6,
+    INPUT_DRIVER = 0x21ccc, INPUT_DEVICE = 0x21cf8, MUSIC_VOLUME = 0x223b6,
     PROGRAM_ROOT = 0x23337, ASSET_ROOT = 0x2333b,
     PIC_MASK = 0x21, EXIT_STATUS = 0x22b75, ARENA_START = 0x491, VGA_BASE_ADJUSTMENT = 0x49d,
     TIMER_START_FAILED = 10,
@@ -34,6 +34,8 @@ static inline uint8_t in8(uint16_t port)
 void hiscore_load_fonts(uint8_t *image);
 void hiscore_asset_error(uint8_t *image, const uint8_t *path) __attribute__((noreturn));
 int hiscore_directory(const uint8_t *path, int32_t setup_status);
+void hiscore_grip_start(uint8_t *image, uint8_t *joystick_setting);
+void hiscore_grip_stop(uint8_t *image);
 void hiscore_begin_scene(uint8_t *image);
 void hiscore_restore_shared(uint8_t *image);
 void hiscore_initial_palette(uint8_t *image);

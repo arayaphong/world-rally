@@ -7,7 +7,8 @@
 .global hiscore_write_rgb8_abi, hiscore_write_dac_abi
 .global hiscore_keyboard_irq
 .global hiscore_start_runtime_abi, hiscore_exit_runtime_abi
-.global hiscore_read_setup_abi, hiscore_enable_input_driver
+.global hiscore_read_setup_abi
+.global hiscore_grip_attach, hiscore_grip_detach, hiscore_grip_call, hiscore_grip_poll_abi
 
 /* The LE loader enters with a flat data selector. The C scene returns its
    DOS result in the existing status slot for the shared exit path. */
@@ -58,9 +59,49 @@ hiscore_read_setup_abi:
     popad
     ret
 
-hiscore_enable_input_driver:
+hiscore_grip_attach:
     pushad
-    call hiscore_le_enable_input_driver
+    mov eax, [esp + 36]
+    mov edx, [esp + 40]
+    call hiscore_le_grip_link
+    mov [esp + 28], eax
+    popad
+    ret
+
+hiscore_grip_detach:
+    pushad
+    call hiscore_le_grip_unlink
+    popad
+    ret
+
+/* GrIP takes a function in AX and device/class and channel in BX and CX. */
+hiscore_grip_call:
+    pushad
+    mov esi, [esp + 36]
+    mov eax, [esp + 40]
+    mov ebx, [esp + 44]
+    mov ecx, [esp + 48]
+    xor edx, edx
+    push ds
+    push es
+    call fword ptr [esi]
+    pop es
+    pop ds
+    cld
+    mov [esp + 28], eax
+    popad
+    ret
+
+hiscore_grip_poll_abi:
+    pushad
+    cld
+    call 1f
+1:
+    pop eax
+    sub eax, offset 1b
+    push eax
+    call hiscore_grip_poll
+    add esp, 4
     popad
     ret
 

@@ -1,0 +1,50 @@
+{
+  "fixture_mode": {
+    "sha256": "4f104297ca37ecf1f4d5f9180b6efbc39624e5c66c48f72417c10d3b34abc97f",
+    "dosbox_log_end": "2026-12-10 23:55:51.151 | ABORT: RET from illegal descriptor type 0x12",
+    "change": "Assemble the fixture for the allocated 16-bit descriptor and use a 32-bit far return."
+  },
+  "fixture_return_syntax": {
+    "failure": "GNU as in Intel syntax rejected lretl",
+    "change": "Use data32 retf (66 CB) in .code16."
+  },
+  "horizontal_thresholds": {
+    "candidate_sha256": "4e6a151d8f77ccee85a7e7cd0a8246c30b89bd4e8b1c9c637ee6167ce6dafb00",
+    "before_correction": {
+      "reference": {
+        "horizontal_low": 25,
+        "horizontal_high": 75,
+        "state": 1189,
+        "set_keys": [
+          1,
+          28,
+          32,
+          48,
+          72
+        ]
+      },
+      "candidate": {
+        "horizontal_low": 4294967271,
+        "horizontal_high": 25,
+        "state": 1701,
+        "set_keys": [
+          1,
+          28,
+          32,
+          48,
+          72,
+          77
+        ]
+      }
+    },
+    "change": "Initialize both horizontal limits from the axis midpoint before subtracting or adding a quarter."
+  },
+  "live_scene_capture": {
+    "return_records": {
+      "reference": "000001",
+      "candidate": "000001"
+    },
+    "irq0_sample": "01000000a5000000a5040000320000005a000000",
+    "change": "Accept a single RALLY child record for a direct High Scores launch and capture the automatic fade."
+  }
+}

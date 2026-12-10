@@ -2,7 +2,7 @@
 .intel_syntax noprefix
 .code32
 .text
-.global observe_setup, simulate_input_driver
+.global observe_setup
 .extern setup_reader
 
 .macro image_base
@@ -71,7 +71,7 @@ observe_setup:
     lea edx, [ebp + result_path]
     mov eax, 0x3c00
     int 0x21
-    jc .restore
+    jc .setup_recorded
     mov ebx, eax
     write_settings observed_carry, 2
     write_settings 0x230d9, 0x44
@@ -96,33 +96,81 @@ observe_setup:
     write_settings observed_video_mode, 1
     mov eax, 0x3e00
     int 0x21
-.restore:
-    cmp byte ptr [ebp + mock_installed], 0
-    je .done
-    mov dword ptr [ebp + 0x21ccc], 0
-.done:
+.setup_recorded:
+.ifdef GRIP_AUDIT
+    call record_grip_poll
+.endif
     popad
     popfd
     ret
 
-/* Replaces the driver's open check in one fixture. Simulate the successful
-   driver's outputs and bypass the rest of its hardware-dependent setup. */
-simulate_input_driver:
-    add esp, 4
+.ifdef GRIP_AUDIT
+.global observe_grip_stop
+.extern original_grip_poll, original_grip_stop
+
+record_grip_poll:
+    mov eax, 0x80808080
+    mov ecx, 32
+    lea edi, [ebp + 0x902]
+    rep stosd
+    call original_grip_poll
+    lea edx, [ebp + grip_poll_path]
+    mov eax, 0x3c00
+    xor ecx, ecx
+    int 0x21
+    jc .poll_done
+    mov ebx, eax
+    write_settings 0x21ca3, 4
+    write_settings 0x21ccc, 0x2d
+    write_settings 0x902, 128
+    mov eax, 0x3e00
+    int 0x21
+.poll_done:
+    ret
+
+observe_grip_stop:
+    pushad
     image_base
-    mov byte ptr [ebp + mock_installed], 1
-    mov dword ptr [ebp + 0x21ccc], 1
-    in al, 0x21
-    xor al, 0x20
-    out 0x21, al
+    mov eax, [ebp + 0x21ccc]
+    mov [ebp + grip_before_active], eax
+    mov eax, [ebp + 0x21ca3]
+    mov [ebp + grip_before_linked], eax
+    popad
+.ifdef C_GRIP
+    push dword ptr [esp + 4]
+.endif
+    call original_grip_stop
+.ifdef C_GRIP
+    add esp, 4
+.endif
+    pushad
+    image_base
+    lea edx, [ebp + grip_close_path]
+    mov eax, 0x3c00
+    xor ecx, ecx
+    int 0x21
+    jc .close_done
+    mov ebx, eax
+    write_settings grip_before_active, 8
+    write_settings 0x21ccc, 4
+    write_settings 0x21ca3, 4
+    mov eax, 0x3e00
+    int 0x21
+.close_done:
     popad
     ret
+.endif
 
 result_path: .asciz "D:\\SETUP.OUT"
 initial_pic: .byte 0
 observed_carry: .byte 0
 pic_changes: .byte 0
-mock_installed: .byte 0
+.ifdef GRIP_AUDIT
+grip_poll_path: .asciz "D:\\GRIP.OUT"
+grip_close_path: .asciz "D:\\GRIPCLOS.OUT"
+grip_before_active: .long 0
+grip_before_linked: .long 0
+.endif
 program_root_offset: .long 0
 asset_root_offset: .long 0
 current_drive: .byte 0

@@ -16,8 +16,6 @@ enum {
     SOUND_SETTINGS = 0x3d, JOYSTICK_CALIBRATION = 0x21397,
 };
 
-extern void hiscore_le_close_input_driver(void);
-extern void hiscore_enable_input_driver(void);
 extern const uint8_t hiscore_timer_error_message[];
 
 int hiscore_directory(const uint8_t *path, int32_t setup_status)
@@ -94,7 +92,7 @@ int hiscore_read_setup(uint8_t *image)
     *word(image, INPUT_DRIVER) = 0;
     if (setup[0x13] == 1) {
         const uint8_t mask = in8(PIC_MASK);
-        hiscore_enable_input_driver();
+        hiscore_grip_start(image, setup + 0x14);
         out8(PIC_MASK, mask);
     }
     if (!hiscore_directory((const uint8_t *)(uintptr_t)*word(image, ASSET_ROOT),
@@ -199,7 +197,7 @@ void __attribute__((noreturn)) hiscore_exit_runtime(uint8_t *image)
 {
     out8(PIC_MASK, 0);
     dos_call(0x0cff, 0, 0, 0);
-    hiscore_le_close_input_driver();
+    hiscore_grip_stop(image);
 
     const uint32_t handle = *word(image, ARENA_HANDLE);
     uint16_t si = handle >> 16, di = handle;

@@ -1,0 +1,351 @@
+{
+  "reference": {
+    "asset_opens": [
+      {
+        "path": "WorldRal/START/START.EXE",
+        "seconds": 0.282
+      },
+      {
+        "path": "WorldRal/HISCORE/HISCORE.EXE",
+        "seconds": 4.739
+      },
+      {
+        "path": "wrf/HISCORE/FLG_TILE.RAW",
+        "seconds": 4.88
+      },
+      {
+        "path": "WorldRal/HISCORE/HISCORE.DAT",
+        "seconds": 4.9
+      },
+      {
+        "path": "wrf/HISCORE/PORT16.RAW",
+        "seconds": 4.9
+      },
+      {
+        "path": "wrf/MUSIC/TRACK16.WAV",
+        "seconds": 5.001
+      },
+      {
+        "path": "WorldRal/START/START.EXE",
+        "seconds": 13.277
+      }
+    ],
+    "child_status_hex": "00000c000001",
+    "next_stage": 1,
+    "hiscore_sha256": "514f8130eb7bf63ee49fe9c77ada787f1989d23b5e4b9a6fe0f93beaf535175d",
+    "mounted_sha256": "c706b250a5b4b5e9e3fd21dec8371ac775c7d56c1c7bf238428fd6ccb13dd425",
+    "rally_sha256": "5392a417c46cb65540c070b55920a88ac1a6b89288cff72b52af72463d117645",
+    "starts_at_menu": true,
+    "score_sha256": "31b3508515226ba2d22a8cc3ce87c085bc84808e6615797461c42dd1c2fa1073",
+    "score_bytes": 512,
+    "retrace": {
+      "frame_ticks": 17024,
+      "copy_ticks": 327,
+      "ratio": 921600,
+      "pit_period": 16832,
+      "split_delay": 100,
+      "ram_zero": 1,
+      "vga_zero": 1,
+      "pic_before": 250,
+      "pic_after": 250,
+      "irq_before": 1,
+      "irq_after": 1
+    },
+    "escape_guest_frame": 520,
+    "pages_sha256": [
+      "ced01f66bd2089cb84048b649baa30f7dfafbf5978baff3efe8fc099c08ab44f",
+      "4dbe90a9ad6436d1746154e347fa48f62db7c8b9c946802a7434804c85023dac",
+      "3bd8221ac4f8d3a47b5182729f543a20fcb0a1e248892601f10cfb3a1c800c58",
+      "f2c4f30550ecec0ad64465b67199b61af33962bad23eac54c3de6d993268c125"
+    ],
+    "glyph_fixture_sha256": "ae7faa460ce7488c309e198c1dd5b3cb99074b156a005c40c6958cd09a3fcd17",
+    "palette_trace": {
+      "sha256": "f8b72a9ffd3497c9b9fa0e94385dfb3f8f80db5118e6821b3fae6d72117df881",
+      "initial_writes": 2,
+      "fade_in_shades": [
+        63,
+        59,
+        55,
+        51,
+        47,
+        43,
+        39,
+        35,
+        31,
+        27,
+        23,
+        19,
+        15,
+        11,
+        7,
+        3,
+        0
+      ],
+      "fade_out_shades": [
+        0,
+        4,
+        8,
+        12,
+        16,
+        20,
+        24,
+        28,
+        32,
+        36,
+        40,
+        44,
+        48,
+        52,
+        56,
+        60,
+        63
+      ],
+      "dac_components_per_write": 768,
+      "partial_rgb8_range": [
+        11,
+        12
+      ],
+      "partial_dac_range": [
+        250,
+        251
+      ]
+    }
+  },
+  "candidate": {
+    "asset_opens": [
+      {
+        "path": "WorldRal/START/START.EXE",
+        "seconds": 0.282
+      },
+      {
+        "path": "WorldRal/HISCORE/HISCORE.EXE",
+        "seconds": 4.735
+      },
+      {
+        "path": "wrf/HISCORE/FLG_TILE.RAW",
+        "seconds": 4.876
+      },
+      {
+        "path": "WorldRal/HISCORE/HISCORE.DAT",
+        "seconds": 4.876
+      },
+      {
+        "path": "wrf/HISCORE/PORT16.RAW",
+        "seconds": 4.876
+      },
+      {
+        "path": "wrf/MUSIC/TRACK16.WAV",
+        "seconds": 5.078
+      },
+      {
+        "path": "WorldRal/START/START.EXE",
+        "seconds": 13.343
+      }
+    ],
+    "child_status_hex": "00000c000001",
+    "next_stage": 1,
+    "hiscore_sha256": "f324b2cebcadd1a47bd5b8a132d5100cf2d3edaf576a520b784e35d6ae0d35bc",
+    "mounted_sha256": "9a7e24aa2b3fb16fb8e94b394452247c935e6cce2c348a3167496ef026bd4991",
+    "rally_sha256": "5392a417c46cb65540c070b55920a88ac1a6b89288cff72b52af72463d117645",
+    "starts_at_menu": true,
+    "score_sha256": "31b3508515226ba2d22a8cc3ce87c085bc84808e6615797461c42dd1c2fa1073",
+    "score_bytes": 512,
+    "retrace": {
+      "frame_ticks": 17024,
+      "copy_ticks": 327,
+      "ratio": 921600,
+      "pit_period": 16832,
+      "split_delay": 100,
+      "ram_zero": 1,
+      "vga_zero": 1,
+      "pic_before": 250,
+      "pic_after": 250,
+      "irq_before": 1,
+      "irq_after": 1
+    },
+    "escape_guest_frame": 513,
+    "pages_sha256": [
+      "ced01f66bd2089cb84048b649baa30f7dfafbf5978baff3efe8fc099c08ab44f",
+      "4dbe90a9ad6436d1746154e347fa48f62db7c8b9c946802a7434804c85023dac",
+      "3bd8221ac4f8d3a47b5182729f543a20fcb0a1e248892601f10cfb3a1c800c58",
+      "f2c4f30550ecec0ad64465b67199b61af33962bad23eac54c3de6d993268c125"
+    ],
+    "glyph_fixture_sha256": "ae7faa460ce7488c309e198c1dd5b3cb99074b156a005c40c6958cd09a3fcd17",
+    "palette_trace": {
+      "sha256": "f8b72a9ffd3497c9b9fa0e94385dfb3f8f80db5118e6821b3fae6d72117df881",
+      "initial_writes": 2,
+      "fade_in_shades": [
+        63,
+        59,
+        55,
+        51,
+        47,
+        43,
+        39,
+        35,
+        31,
+        27,
+        23,
+        19,
+        15,
+        11,
+        7,
+        3,
+        0
+      ],
+      "fade_out_shades": [
+        0,
+        4,
+        8,
+        12,
+        16,
+        20,
+        24,
+        28,
+        32,
+        36,
+        40,
+        44,
+        48,
+        52,
+        56,
+        60,
+        63
+      ],
+      "dac_components_per_write": 768,
+      "partial_rgb8_range": [
+        11,
+        12
+      ],
+      "partial_dac_range": [
+        250,
+        251
+      ]
+    }
+  },
+  "glyph_fixture_pixel_diff": 0,
+  "frames": [
+    {
+      "top_row": 0,
+      "guest_frame": 40,
+      "presentation": {
+        "reference": {
+          "vga_pointer": "0xa0000",
+          "ram_equals_vga": true,
+          "shared_state_bytes_unchanged": 219
+        },
+        "candidate": {
+          "vga_pointer": "0xa0000",
+          "ram_equals_vga": true,
+          "shared_state_bytes_unchanged": 219
+        }
+      },
+      "index_sha256": "698c8092f72bc9e5e0f72470e9e8d1162381729f07a68312d3827fcde1881610",
+      "dac_sha256": "b266b821cb29892630710be2a9b05eb347cbf76f9db8b5077acb687180ec96fb",
+      "index_diff": 0,
+      "dac_diff": 0
+    },
+    {
+      "top_row": 200,
+      "guest_frame": 41,
+      "presentation": {
+        "reference": {
+          "vga_pointer": "0xa0000",
+          "ram_equals_vga": true,
+          "shared_state_bytes_unchanged": 219
+        },
+        "candidate": {
+          "vga_pointer": "0xa0000",
+          "ram_equals_vga": true,
+          "shared_state_bytes_unchanged": 219
+        }
+      },
+      "index_sha256": "8d58ce63d6a17725caf599a0d5108610771601e60a2e33a8c59e066f5a32d15c",
+      "dac_sha256": "b266b821cb29892630710be2a9b05eb347cbf76f9db8b5077acb687180ec96fb",
+      "index_diff": 0,
+      "dac_diff": 0
+    },
+    {
+      "top_row": 400,
+      "guest_frame": 42,
+      "presentation": {
+        "reference": {
+          "vga_pointer": "0xa0000",
+          "ram_equals_vga": true,
+          "shared_state_bytes_unchanged": 219
+        },
+        "candidate": {
+          "vga_pointer": "0xa0000",
+          "ram_equals_vga": true,
+          "shared_state_bytes_unchanged": 219
+        }
+      },
+      "index_sha256": "43e2653798a3fe3fde94b3a0246b542645df8de6bd672ad0110a9a9bf7e41ee5",
+      "dac_sha256": "b266b821cb29892630710be2a9b05eb347cbf76f9db8b5077acb687180ec96fb",
+      "index_diff": 0,
+      "dac_diff": 0
+    },
+    {
+      "top_row": 600,
+      "guest_frame": 43,
+      "presentation": {
+        "reference": {
+          "vga_pointer": "0xa0000",
+          "ram_equals_vga": true,
+          "shared_state_bytes_unchanged": 219
+        },
+        "candidate": {
+          "vga_pointer": "0xa0000",
+          "ram_equals_vga": true,
+          "shared_state_bytes_unchanged": 219
+        }
+      },
+      "index_sha256": "fdbb9822f6ea5e2c6ec7c0673629cd9ff18dd6367bb22dc53c7dc7983d647764",
+      "dac_sha256": "b266b821cb29892630710be2a9b05eb347cbf76f9db8b5077acb687180ec96fb",
+      "index_diff": 0,
+      "dac_diff": 0
+    },
+    {
+      "top_row": 4,
+      "guest_frame": 44,
+      "presentation": {
+        "reference": {
+          "vga_pointer": "0xa0000",
+          "ram_equals_vga": true,
+          "shared_state_bytes_unchanged": 219
+        },
+        "candidate": {
+          "vga_pointer": "0xa0000",
+          "ram_equals_vga": true,
+          "shared_state_bytes_unchanged": 219
+        }
+      },
+      "index_sha256": "aeb1d78e3a1d2ca086efe64e48b2f1b913cc5f38a9bfb76b2234c2dcdd2e1456",
+      "dac_sha256": "b266b821cb29892630710be2a9b05eb347cbf76f9db8b5077acb687180ec96fb",
+      "index_diff": 0,
+      "dac_diff": 0
+    },
+    {
+      "top_row": 0,
+      "guest_frame": 350,
+      "presentation": {
+        "reference": {
+          "vga_pointer": "0xa0000",
+          "ram_equals_vga": true,
+          "shared_state_bytes_unchanged": 219
+        },
+        "candidate": {
+          "vga_pointer": "0xa0000",
+          "ram_equals_vga": true,
+          "shared_state_bytes_unchanged": 219
+        }
+      },
+      "index_sha256": "16a24e5b1fc03937c87ca5f94217501a35be21bc594468806da26a01c1f4e3ec",
+      "dac_sha256": "b266b821cb29892630710be2a9b05eb347cbf76f9db8b5077acb687180ec96fb",
+      "index_diff": 0,
+      "dac_diff": 0
+    }
+  ],
+  "candidate_escape_vga_sha256": "c81f6865e3998ee5539ae6378a4069f5fd9c844b790fe64e1e7a2bd7916fc880",
+  "dosbox": "dosbox-staging, version 0.83.1 (8888e)"
+}

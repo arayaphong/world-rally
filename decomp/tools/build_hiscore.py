@@ -31,6 +31,7 @@ ENTRY_JUMPS = {
 CALL_REDIRECTS = {
     0x22b7d: ("e8e3d7fdff", "hiscore_start_runtime_abi"),
     0x22b99: ("e8fd090000", "hiscore_read_setup_abi"),
+    0x22eac: ("e8a7efffff", "hiscore_grip_poll_abi"),
 }
 
 
@@ -42,7 +43,7 @@ def build(reference, output):
     output.mkdir(parents=True)
     objects = []
     abi = output / "hiscore-abi.o"
-    for module in ("hiscore", "hiscore_scene", "hiscore_runtime"):
+    for module in ("hiscore", "hiscore_scene", "hiscore_runtime", "hiscore_grip"):
         target = output / f"{module}.o"
         subprocess.run(["gcc", "-m32", *CC_FLAGS[1:], "-c", SOURCE / f"{module}.c", "-o", target], check=True)
         objects.append(target)
@@ -51,8 +52,7 @@ def build(reference, output):
     # The hash-validated reference already contains the shared freestanding
     # WAV engine. Call its cdecl entry points without adding another DMA ring.
     routines = {"hiscore_le_keyboard_ack": 0x81e, "hiscore_exit_entry": 0x22d45,
-                "hiscore_le_close_input_driver": 0x21e3d,
-                "hiscore_le_enable_input_driver": 0x21d08,
+                "hiscore_le_grip_link": 0x21a0a, "hiscore_le_grip_unlink": 0x21c37,
                 "hiscore_le_calibrate_joystick": 0x21615,
                 "hiscore_le_timer_irq": 0x22db1, "hiscore_le_timer_chain": 0x22f06,
                 "hiscore_wait_retrace": 0x697, "wav_start": 0x4eb50, "wav_poll": 0x4edcc,

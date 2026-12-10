@@ -2,9 +2,12 @@
 """Check HISCORE startup, DPMI allocation fallback, and DOS exit diagnostics."""
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
+from functools import reduce
 from hashlib import sha256
 import json
 import os
+from operator import xor
 from pathlib import Path
 import re
 from shutil import copyfile
@@ -15,7 +18,8 @@ from build_hiscore import HISCORE, REFERENCE_SHA256
 from build_road_keyboard import link_payload
 from build_road_surface import append_payload
 from check_boink_dosbox_handoff import SOUND_CONFIG
-from check_hiscore_dosbox import COD_ASSETS
+from check_hiscore_dosbox import (ASSETS, COD_ASSETS, RALLY, SCORE, guest_probe, mount_fixture, play,
+                                 png, rally_probe, read_scene_symbols, varied_scores)
 from check_road_le_c_call import branch
 from check_road_le_checkpoints import SETUP_CFG, patch_road, status_batch
 from le_image import load_le
@@ -24,7 +28,12 @@ from le_image import load_le
 REFERENCE_ALLOCATIONS = (0x3ab, 0x3be, 0x3d1)
 SETUP_PROBE = Path(__file__).resolve().parents[1] / "tests/hiscore_setup_probe.S"
 SETUP_CALL = 0x22b99
-DRIVER_PROBE_CALL = 0x21d0e
+GRIP_POLL_CALL = 0x22eac
+REFERENCE_GRIP_STOP = 0x22d54
+GRIP_FIXTURE = SETUP_PROBE.with_name("hiscore_grip_fixture.S")
+GRIP_CONFIGS = {"grip-controller", "grip-no-device", "grip-rejected", "grip-invalid"}
+GRIP_ACTIVE = {"grip-controller", "grip-no-device"}
+GRIP_KEYS = bytes((0x48, 0x50, 0x4b, 0x4d, 0x2d, 0x1e, 0x20, 0x2e, 0x2c, 0x30, 0x39, 0x1c))
 CASES = {
     "valid-config-text-mode": (0, None, 7, 'run "rally.exe"'),
     "valid-config-vga-mode-12h": (0, "vga-mode-12h", 7, 'run "rally.exe"'),
@@ -37,7 +46,10 @@ CASES = {
     "extra-config-bytes": (0, "extra", 7, 'run "rally.exe"'),
     "changed-config": (0, "changed", 7, 'run "rally.exe"'),
     "optional-driver-missing": (0, "driver", 7, 'run "rally.exe"'),
-    "optional-driver-simulated": (0, "mock-driver", 7, 'run "rally.exe"'),
+    "grip-controller": (0, "grip-controller", 7, 'run "rally.exe"'),
+    "grip-no-device": (0, "grip-no-device", 7, 'run "rally.exe"'),
+    "grip-rejected": (0, "grip-rejected", 7, 'run "rally.exe"'),
+    "grip-invalid": (0, "grip-invalid", 7, 'run "rally.exe"'),
     "missing-asset-directory": (0, "asset-dir", 0, ""),
     "alternate-roots": (0, "alternate-roots", 7, 'run "rally.exe"'),
     "alternate-drive": (0, "asset-drive", 7, 'run "rally.exe"'),
@@ -95,13 +107,71 @@ def configure_setup(path, config):
         data = data[:1]
     elif config == "extra":
         data.extend(b"extra bytes after the fixed record")
-    elif config in ("changed", "driver", "mock-driver"):
+    elif config in {"changed", "driver", *GRIP_CONFIGS}:
         for first, stop in ((0x0d, 0x13), (0x14, 0x2d), (0x3b, 0x42)):
             data[first:stop] = bytes(0x80 + offset for offset in range(first, stop))
         data[0x0a] = 0x71
         if config != "changed":
             data[0x13] = 1
+        if config in GRIP_CONFIGS:
+            data[0x15:0x21] = GRIP_KEYS
     path.write_bytes(data)
+
+
+def write_grip_fixture(work, config):
+    build = work / "grip-fixture"
+    build.mkdir()
+    obj = build / "grip.o"
+    conditions = {"grip-no-device": "NO_DEVICE=1", "grip-rejected": "REJECT_INIT=1"}
+    defines = ["--defsym", conditions[config]] if config in conditions else []
+    subprocess.run(["as", "--32", *defines, "-o", obj, GRIP_FIXTURE], check=True)
+    body, _ = link_payload(build, [obj], 0, "dispatch", {})
+    size = (len(body) + 15) // 16
+    body = body.ljust(size * 16, b"\0")
+    checksum = reduce(xor, body, 0) ^ (config == "grip-invalid")
+    nibbles = (f"0001{size:04x}{checksum:02x}")
+    header = b"DB" + bytes(0x30 | int(digit, 16) for digit in nibbles) + bytes(4)
+    (work / "WorldRal/GRIP.GLL").write_bytes(header + body)
+
+
+def read_grip_snapshot(work):
+    values = struct.unpack("<12IB128s", (work / "GRIP.OUT").read_bytes())
+    labels = ("linked", "active", "buttons", "state", "horizontal", "vertical", "axis_max", "vertical_high",
+              "vertical_low", "horizontal_low", "horizontal_high", "devices", "port")
+    poll = dict(zip(labels, values[:-1]))
+    keys = values[-1]
+    poll["keys"] = keys.hex()
+    poll["set_keys"] = [key for key, value in enumerate(keys) if value & 1]
+    close = dict(zip(("active_before", "linked_before", "active_after", "linked_after"),
+                     struct.unpack("<IIII", (work / "GRIPCLOS.OUT").read_bytes())))
+    return {"poll": poll, "close": close}
+
+
+def check_grip(config, reference, candidate):
+    active = config in GRIP_ACTIVE
+    for build, state in (("reference", reference), ("candidate", candidate)):
+        linked = active or (config == "grip-rejected" and build == "reference")
+        close = {"active_before": int(active), "linked_before": int(linked),
+                 "active_after": int(active and build == "reference"), "linked_after": int(linked and not active)}
+        if state["close"] != close or state["poll"]["linked"] != linked:
+            raise ValueError(f"{config}: incorrect GrIP lifecycle for {build}: {state}")
+    expected = reference["poll"] | {"linked": candidate["poll"]["linked"]}
+    if expected != candidate["poll"]:
+        raise ValueError(f"{config}: resulting GrIP state differs")
+    poll = candidate["poll"]
+    if config == "grip-controller":
+        expected_fields = {"port": 1, "devices": 0x12, "axis_max": 100, "horizontal": 50, "vertical": 90,
+                           "buttons": 0xa5, "state": 0x4a5, "vertical_high": 75, "vertical_low": 25,
+                           "horizontal_low": 25, "horizontal_high": 75}
+        if any(poll[field] != value for field, value in expected_fields.items()):
+            raise ValueError(f"{config}: incorrect port, axes, or buttons: {poll}")
+        pressed = {GRIP_KEYS[i] for i in (0, 4, 6, 9, 11)}
+    else:
+        pressed = set()
+        if config == "grip-no-device" and poll["port"] != 0xff:
+            raise ValueError(f"{config}: expected no selected device")
+    if bytes.fromhex(poll["keys"]) != bytes(0x80 | (i in pressed) for i in range(128)):
+        raise ValueError(f"{config}: incorrect keyboard state after GrIP poll")
 
 
 def configure_roots(game, work, config):
@@ -133,7 +203,14 @@ def configure_roots(game, work, config):
         copyfile(game / ROOTS_FILE, path)
 
 
-def run_case(game, dosbox, work, source, rejected, config, free_site, setup_open):
+def call_target(image, site):
+    opcode, relative = struct.unpack_from("<Bi", image, site)
+    if opcode != 0xe8:
+        raise ValueError(f"Expected a near CALL at {site:#x}")
+    return site + 5 + relative
+
+
+def run_case(game, dosbox, work, source, rejected, config, free_site, setup_open, grip_stop):
     layout = load_le(source)
     work.mkdir(parents=True)
     # STC/NOP gives the allocation caller the usual DPMI failure flag.
@@ -141,9 +218,7 @@ def run_case(game, dosbox, work, source, rejected, config, free_site, setup_open
     if config == "denied":
         edits.append((layout.data_file_offset + setup_open, "cd21", "f990"))
     setup_call = layout.image[SETUP_CALL:SETUP_CALL + 5]
-    if setup_call[0] != 0xe8:
-        raise ValueError("Expected the setup invocation to be a near CALL")
-    reader = SETUP_CALL + 5 + struct.unpack_from("<i", setup_call, 1)[0]
+    reader = call_target(layout.image, SETUP_CALL)
     if len(rejected) < 3:
         probe = work / "setup-probe.o"
         defines = []
@@ -151,14 +226,21 @@ def run_case(game, dosbox, work, source, rejected, config, free_site, setup_open
             defines.extend(("--defsym", f"SETUP_TEST_STATUS={SETUP_STATUS_FIXTURES[config]}"))
         if config == "vga-mode-12h":
             defines.extend(("--defsym", "SETUP_TEST_VIDEO_MODE=0x12"))
+        routines = {"setup_reader": reader}
+        if config in GRIP_CONFIGS:
+            defines.extend(("--defsym", "GRIP_AUDIT=1"))
+            if free_site is not None:
+                defines.extend(("--defsym", "C_GRIP=1"))
+            routines.update(original_grip_poll=call_target(layout.image, GRIP_POLL_CALL),
+                            original_grip_stop=call_target(layout.image, grip_stop))
         subprocess.run(["as", "--32", *defines, "-o", probe, SETUP_PROBE], check=True)
         payload, symbols = link_payload(work, [probe], layout.file_backed_bytes, "observe_setup",
-                                        {"setup_reader": reader})
+                                        routines)
         edits.append((layout.data_file_offset + SETUP_CALL, setup_call.hex(),
                       branch(b"\xe8", SETUP_CALL, symbols["observe_setup"])))
-        if config == "mock-driver":
-            edits.append((layout.data_file_offset + DRIVER_PROBE_CALL, "e8d7ebfdff",
-                          branch(b"\xe8", DRIVER_PROBE_CALL, symbols["simulate_input_driver"])))
+        if config in GRIP_CONFIGS:
+            edits.append((layout.data_file_offset + grip_stop, layout.image[grip_stop:grip_stop + 5].hex(),
+                          branch(b"\xe8", grip_stop, symbols["observe_grip_stop"])))
     else:
         payload = b""
     if free_site is not None:
@@ -176,8 +258,10 @@ def run_case(game, dosbox, work, source, rejected, config, free_site, setup_open
         (work / path).parent.mkdir(parents=True, exist_ok=True)
         copyfile(game / path, work / path)
     configure_roots(game, work, config)
-    if config in ("version", "empty", "version-only", "extra", "changed", "driver", "mock-driver"):
+    if config in {"version", "empty", "version-only", "extra", "changed", "driver", *GRIP_CONFIGS}:
         configure_setup(work / SETUP_CFG, config)
+    if config in GRIP_CONFIGS:
+        write_grip_fixture(work, config)
     (work / HISCORE).parent.mkdir()
     (work / HISCORE).write_bytes(binary)
     (work / "CHECK.BAT").write_bytes(status_batch(r"hiscore\hiscore.exe").replace(b"C:\\", b"D:\\"))
@@ -224,7 +308,37 @@ def run_case(game, dosbox, work, source, rejected, config, free_site, setup_open
         settings["current_drive"] = chr(ord("A") + drive)
         settings["current_directory"] = directory.split(b"\0", 1)[0].decode("cp437")
         settings["video_mode"] = f"{data[-1]:02x}"
-    return {"dos_exit": status, "console": console, "setup": settings, "patches": patches}
+    result = {"dos_exit": status, "console": console, "setup": settings, "patches": patches}
+    if config in GRIP_CONFIGS:
+        result["grip"] = read_grip_snapshot(work)
+    return result
+
+
+def run_grip_scene(game, dosbox, work, source, scene_symbols):
+    mount_fixture(game, work)
+    grip = work / SETUP_CFG
+    settings = bytearray(grip.read_bytes())
+    settings[0x13:0x15] = b"\x01\x00"
+    settings[0x15:0x21] = GRIP_KEYS
+    grip.write_bytes(settings)
+    write_grip_fixture(work, "grip-controller")
+    (work / SCORE).write_bytes(varied_scores())
+    (work / HISCORE).write_bytes(guest_probe(source, work, False, False, grip_irq_audit=True,
+                                           scene_symbols=scene_symbols))
+    launcher = work / RALLY
+    launcher.write_bytes(rally_probe(launcher.read_bytes(), work, False, start_at_hiscore=True))
+    report = play(dosbox, work, ASSETS, 45, False, False, False, start_at_hiscore=True)
+    active, buttons, state, horizontal, vertical = struct.unpack("<5I", (work / "GRIPIRQ.OUT").read_bytes())
+    if (active, buttons, state, horizontal, vertical) != (1, 0xa5, 0x4a5, 50, 90):
+        raise ValueError(f"{work}: unexpected IRQ0 GrIP sample")
+    report["irq0_grip"] = {"guest_frame": 40, "buttons": buttons, "state": state,
+                           "horizontal": horizontal, "vertical": vertical}
+    report["frame_40_sha256"] = sha256((work / "PAGE0.VGA").read_bytes()).hexdigest()
+    report["fade_guest_frame"], = struct.unpack("<I", (work / "GRIPFADE.OUT").read_bytes())
+    if report["fade_guest_frame"] <= 40:
+        raise ValueError(f"{work}: GrIP test did not reach the scene fade")
+    png((work / "PAGE6.VGA").read_bytes(), work / "before-fade.png")
+    return report
 
 
 def main():
@@ -250,15 +364,23 @@ def main():
                               reader, re.MULTILINE)
     if writable_open is None:
         raise ValueError("Cannot locate the C setup file write-access check")
-    builds = {"reference": (reference, REFERENCE_ALLOCATIONS, None, 0x8f1),
-              "candidate": (rebuilt, allocations, free_site, int(writable_open[1], 16))}
+    exit_code = subprocess.check_output(
+        ["objdump", "-d", "-Mintel", "--disassemble=hiscore_exit_runtime", candidate.with_name("payload.elf")],
+        text=True)
+    grip_stop = re.search(r"^\s*([0-9a-f]+):[^\n]*\bcall\s+[0-9a-f]+\s+<hiscore_grip_stop>\s*$",
+                          exit_code, re.MULTILINE)
+    if grip_stop is None:
+        raise ValueError("Cannot locate the C GrIP shutdown call")
+    builds = {"reference": (reference, REFERENCE_ALLOCATIONS, None, 0x8f1, REFERENCE_GRIP_STOP),
+              "candidate": (rebuilt, allocations, free_site, int(writable_open[1], 16), int(grip_stop[1], 16))}
     report = {"dosbox": subprocess.check_output([dosbox, "--version"], text=True).splitlines()[0],
               "builds": {name: sha256(source).hexdigest() for name, (source, *_) in builds.items()}, "cases": {}}
     output.mkdir(parents=True)
     report_path = output / "report.json"
     for name, (failures, config, status, diagnostic) in CASES.items():
-        results = {build: run_case(game, dosbox, output / name / build, source, sites[:failures], config, free, open_site)
-                   for build, (source, sites, free, open_site) in builds.items()
+        results = {build: run_case(game, dosbox, output / name / build, source, sites[:failures], config, free,
+                                   open_site, stop_site)
+                   for build, (source, sites, free, open_site, stop_site) in builds.items()
                    if build == "candidate" or config not in CANDIDATE_ROOT_CASES}
         report["cases"][name] = results
         report_path.write_text(json.dumps(report, indent=2) + "\n")
@@ -270,7 +392,7 @@ def main():
             raise ValueError(f"{name}: expected DOS {status} and {diagnostic!r}; see {report_path}")
         settings = candidate_result["setup"]
         if settings:
-            expected_driver = "01000000" if config == "mock-driver" else "00000000"
+            expected_driver = "01000000" if config in GRIP_ACTIVE else "00000000"
             failed_directory = config in ("asset-dir", "missing-drive-dir", "drive-status-20")
             expected_carry = "01" if failed_directory else "00"
             if (settings["carry"] != expected_carry or settings["pic_changes"] != "00"
@@ -279,7 +401,7 @@ def main():
             expected_video_mode = "12" if config == "vga-mode-12h" else "03"
             if settings["video_mode"] != expected_video_mode:
                 raise ValueError(f"{name}: expected BIOS mode {expected_video_mode}h; see {report_path}")
-            if config == "mock-driver" and settings["driver_settings"] != bytes(range(0x95, 0xa1)).hex():
+            if config in GRIP_ACTIVE and settings["driver_settings"] != GRIP_KEYS.hex():
                 raise ValueError(f"{name}: driver's configuration was not copied; see {report_path}")
             if config == "roots-at-eof" and settings["asset_root"] != "C:\\wrf\\":
                 raise ValueError(f"{name}: expected the full asset path; see {report_path}")
@@ -287,7 +409,21 @@ def main():
                 expected_directory = "" if failed_directory else "WRF"
                 if (settings["current_drive"], settings["current_directory"]) != ("E", expected_directory):
                     raise ValueError(f"{name}: did not select E or change directory as expected; see {report_path}")
+        if config in GRIP_CONFIGS:
+            check_grip(config, reference_result["grip"], candidate_result["grip"])
         print(f"PASS {name}: DOS {status}", flush=True)
+
+    with ThreadPoolExecutor(2) as pool:
+        compare = {"reference": pool.submit(run_grip_scene, game, dosbox, output / "grip-scene/reference",
+                                            reference, None),
+                   "candidate": pool.submit(run_grip_scene, game, dosbox, output / "grip-scene/candidate",
+                                            rebuilt, read_scene_symbols(candidate, rebuilt))}
+        report["grip_menu"] = {build: job.result() for build, job in compare.items()}
+    report_path.write_text(json.dumps(report, indent=2) + "\n")
+    menu = report["grip_menu"]
+    if menu["reference"]["frame_40_sha256"] != menu["candidate"]["frame_40_sha256"]:
+        raise ValueError(f"GrIP mode VGA or DAC differs at frame 40; see {report_path}")
+    print("PASS GrIP IRQ0 polling and return to START", flush=True)
 
 
 if __name__ == "__main__":
