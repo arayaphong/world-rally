@@ -53,7 +53,7 @@ def build(reference, output):
     routines = {"hiscore_le_keyboard_ack": 0x81e, "hiscore_exit_entry": 0x22d45,
                 "hiscore_le_close_input_driver": 0x21e3d,
                 "hiscore_le_enable_input_driver": 0x21d08,
-                "hiscore_le_check_video_mode": 0x659, "hiscore_le_measure_display": 0x233fe,
+                "hiscore_le_measure_display": 0x233fe,
                 "hiscore_le_calibrate_joystick": 0x21615, "hiscore_le_configure_split": 0x237c6,
                 "hiscore_le_timer_start": 0x6e0, "hiscore_le_timer_irq": 0x22db1, "hiscore_le_timer_chain": 0x22f06,
                 "hiscore_wait_retrace": 0x697, "wav_start": 0x4eb50, "wav_poll": 0x4edcc,

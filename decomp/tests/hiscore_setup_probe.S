@@ -46,6 +46,17 @@ observe_setup:
     mov eax, [ebp + saved_status]
     mov [ebp + 0x22b75], eax
 .endif
+.ifdef SETUP_TEST_VIDEO_MODE
+    push es
+    mov eax, SETUP_TEST_VIDEO_MODE
+    int 0x10
+    pop es
+.endif
+    push es
+    mov eax, 0x0f00
+    int 0x10
+    pop es
+    mov [ebp + observed_video_mode], al
 
     mov eax, 0x1900
     int 0x21
@@ -82,6 +93,7 @@ observe_setup:
     write_settings program_root_offset, 8
     write_settings 0x2312d, 0x200
     write_settings current_drive, 66
+    write_settings observed_video_mode, 1
     mov eax, 0x3e00
     int 0x21
 .restore:
@@ -116,6 +128,7 @@ asset_root_offset: .long 0
 current_drive: .byte 0
 directory_error: .byte 0
 current_directory: .zero 64
+observed_video_mode: .byte 0
 .ifdef SETUP_TEST_STATUS
 saved_status: .long 0
 .endif

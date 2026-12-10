@@ -1,7 +1,7 @@
 .intel_syntax noprefix
 .code32
 .text
-.global hiscore_run_scene_abi, hiscore_check_video_mode, hiscore_timer_irq_abi
+.global hiscore_run_scene_abi, hiscore_timer_irq_abi
 .global hiscore_start_legacy_timer
 .global hiscore_text_abi, hiscore_number_abi
 .global hiscore_write_rgb8_abi, hiscore_write_dac_abi
@@ -62,14 +62,6 @@ hiscore_enable_input_driver:
     pushad
     call hiscore_le_enable_input_driver
     popad
-    ret
-
-hiscore_check_video_mode:
-    push ebx
-    call hiscore_le_check_video_mode
-    setnc al
-    movzx eax, al
-    pop ebx
     ret
 
 /* The original calibration uses BX for the period, which C callers preserve. */

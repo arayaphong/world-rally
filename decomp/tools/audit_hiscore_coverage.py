@@ -63,7 +63,6 @@ RUNTIME = {
     0x5c6: "DOS write wrapper",
     0x5d8: "DPMI vector lookup",
     0x5ea: "DPMI vector installation",
-    0x659: "verify inherited VGA mode 13h through BIOS",
     0x697: "VGA retrace wait, called by the C music fade",
     0x6e0: "original IRQ0 installation fallback if DPMI rejects the C installation",
     0x757: "calibrate PIT in the original installation fallback",
@@ -78,6 +77,7 @@ RUNTIME = {
 }
 RUNTIME_REPLACED = {0x365: "hiscore_start_runtime", 0x4d3: "hiscore_exit_runtime",
                     0x5fc: "DOS termination in hiscore_exit_runtime", 0x600: "DOS service in hiscore_exit_runtime",
+                    0x659: "BIOS video mode query and comparison in hiscore_run_scene",
                     0x23370: "bounded root_line_end scan before reading SETUP.CFG",
                     0x234fc: "hiscore_directory used by hiscore_read_setup",
                     0x2352d: "hiscore_directory used by hiscore_load_scores",

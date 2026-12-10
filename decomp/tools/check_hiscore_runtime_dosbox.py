@@ -27,6 +27,7 @@ SETUP_CALL = 0x22b99
 DRIVER_PROBE_CALL = 0x21d0e
 CASES = {
     "valid-config-text-mode": (0, None, 7, 'run "rally.exe"'),
+    "valid-config-vga-mode-12h": (0, "vga-mode-12h", 7, 'run "rally.exe"'),
     "bad-config-version": (0, "version", 1, "bad setup version"),
     "missing-config": (0, "missing", 1, "bad setup version"),
     "empty-config": (0, "empty", 1, "bad setup version"),
@@ -145,7 +146,11 @@ def run_case(game, dosbox, work, source, rejected, config, free_site, setup_open
     reader = SETUP_CALL + 5 + struct.unpack_from("<i", setup_call, 1)[0]
     if len(rejected) < 3:
         probe = work / "setup-probe.o"
-        defines = ["--defsym", f"SETUP_TEST_STATUS={SETUP_STATUS_FIXTURES[config]}"] if config in SETUP_STATUS_FIXTURES else []
+        defines = []
+        if config in SETUP_STATUS_FIXTURES:
+            defines.extend(("--defsym", f"SETUP_TEST_STATUS={SETUP_STATUS_FIXTURES[config]}"))
+        if config == "vga-mode-12h":
+            defines.extend(("--defsym", "SETUP_TEST_VIDEO_MODE=0x12"))
         subprocess.run(["as", "--32", *defines, "-o", probe, SETUP_PROBE], check=True)
         payload, symbols = link_payload(work, [probe], layout.file_backed_bytes, "observe_setup",
                                         {"setup_reader": reader})
@@ -200,7 +205,7 @@ def run_case(game, dosbox, work, source, rejected, config, free_site, setup_open
         raise ValueError(f"Unexpected setup snapshot presence in {work}")
     if expect_snapshot:
         data = snapshot.read_bytes()
-        if len(data) != sum(SETUP_FIELDS.values()) + 8 + 0x200 + 66:
+        if len(data) != sum(SETUP_FIELDS.values()) + 8 + 0x200 + 66 + 1:
             raise ValueError(f"Incomplete setup snapshot in {work}")
         settings = {}
         position = 0
@@ -218,6 +223,7 @@ def run_case(game, dosbox, work, source, rejected, config, free_site, setup_open
             raise ValueError(f"Cannot read the current drive and directory in {work}")
         settings["current_drive"] = chr(ord("A") + drive)
         settings["current_directory"] = directory.split(b"\0", 1)[0].decode("cp437")
+        settings["video_mode"] = f"{data[-1]:02x}"
     return {"dos_exit": status, "console": console, "setup": settings, "patches": patches}
 
 
@@ -270,6 +276,9 @@ def main():
             if (settings["carry"] != expected_carry or settings["pic_changes"] != "00"
                     or settings["driver_active"] != expected_driver):
                 raise ValueError(f"{name}: unexpected setup or driver status; see {report_path}")
+            expected_video_mode = "12" if config == "vga-mode-12h" else "03"
+            if settings["video_mode"] != expected_video_mode:
+                raise ValueError(f"{name}: expected BIOS mode {expected_video_mode}h; see {report_path}")
             if config == "mock-driver" and settings["driver_settings"] != bytes(range(0x95, 0xa1)).hex():
                 raise ValueError(f"{name}: driver's configuration was not copied; see {report_path}")
             if config == "roots-at-eof" and settings["asset_root"] != "C:\\wrf\\":

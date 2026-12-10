@@ -7,11 +7,18 @@ enum {
     BAD_VIDEO_MODE = 7, SOUND_STATUS_LIMIT = 20,
 };
 
-extern int hiscore_check_video_mode(void);
 extern void hiscore_start_legacy_timer(void);
 extern void hiscore_le_calibrate_joystick(void);
 extern void hiscore_le_measure_display(void);
 extern void hiscore_le_configure_split(void);
+
+static int vga_mode_13(void)
+{
+    unsigned ax = 0x0f00;
+    __asm__ volatile ("push %%es; int $0x10; pop %%es"
+                      : "+a"(ax) : : "ebx", "cc", "memory");
+    return (uint8_t)ax == 0x13;
+}
 
 void __attribute__((noinline)) hiscore_prepare_scene(uint8_t *image)
 {
@@ -65,7 +72,7 @@ static void run_frames(uint8_t *image, uint32_t irq_entry)
 void hiscore_run_scene(uint8_t *image, uint32_t irq_entry)
 {
     hiscore_load_fonts(image);
-    const int mode_ok = hiscore_check_video_mode();
+    const int mode_ok = vga_mode_13();
     Unaligned32 *status = word(image, EXIT_STATUS);
     *status = BAD_VIDEO_MODE;
     if (!mode_ok)
