@@ -75,7 +75,7 @@ def complete_scores(fixture, defaults):
     return bytes(records)
 
 
-def guest_probe(source, work, force_pages, keyboard, *, score_audit=False, asset_audit=False):
+def guest_probe(source, work, force_pages, keyboard, *, score_audit=False, asset_audit=False, lifecycle=False):
     layout = load_le(source)
     targets = {"text_entry": 0x14649, "number_entry": 0x145c1, "rgb8_writer": 0x6b9, "dac_writer": 0x23b48}
     calls = dict(PROBE_CALLS)
@@ -85,6 +85,10 @@ def guest_probe(source, work, force_pages, keyboard, *, score_audit=False, asset
                       0x4e71f: ("observe_shared_out", "original_shared_out")})
     if asset_audit:
         calls[0x45a50] = ("observe_assets", "original_portrait_load")
+    if lifecycle:
+        calls.update({0x22bf0: ("observe_scene_begin", "original_scene_begin"),
+                      0x4e70b: ("observe_scene_clear", "original_scene_clear"),
+                      0x4e71f: ("observe_scene_end", "original_scene_end")})
     for site, (_, original) in calls.items():
         opcode, relative = struct.unpack_from("<Bi", layout.image, site)
         if opcode != 0xe8:
@@ -95,6 +99,8 @@ def guest_probe(source, work, force_pages, keyboard, *, score_audit=False, asset
         defines += ("SCORE_AUDIT=1",)
     if asset_audit:
         defines += ("ASSET_AUDIT=1",)
+    if lifecycle:
+        defines += ("LIFECYCLE_AUDIT=1",)
     payload, symbols = assemble("hiscore_probe.S", "hiscore-probe", work, layout.file_backed_bytes,
                                 targets, defines=defines)
     edits = [(layout.data_file_offset + site, layout.image[site:site + 5].hex(),
@@ -315,12 +321,30 @@ def asset_failure(game, dosbox, work, source, name, defect, timeout):
     return {"asset": name, "defect": defect, "child_status_hex": status.hex(), "console": console.strip()}
 
 
+def read_lifecycle(work):
+    shared = bytes(range(219, 0, -1))
+    checks = {
+        "initial_vga": ("INITVGA.OUT", bytes(PAGE) + shared + bytes((0x7a, 0x3d))),
+        "saved_shared": ("SAVED.OUT", shared),
+        "cleared_frame": ("CLEAR.OUT", bytes((0x69,)) + bytes(PAGE) + bytes((0x96,))),
+        "restored_shared": ("RESTORE.OUT", shared + bytes((0xa2, 0x4b))),
+    }
+    results = {}
+    for key, (path, expected) in checks.items():
+        actual = (work / path).read_bytes()
+        if actual != expected:
+            raise ValueError(f"{work}: unexpected data in {path}")
+        results[key] = {"bytes": len(actual), "sha256": sha256(actual).hexdigest()}
+    return results
+
+
 def run(game, dosbox, work, source, fixture, *, instrumented, natural, keyboard, timeout,
-        expected_scores=None, asset_audit=False):
+        expected_scores=None, asset_audit=False, lifecycle=False):
     mount_fixture(game, work)
     target = work / HISCORE
     target.write_bytes(guest_probe(source, work, not (natural or keyboard), keyboard,
-                                   score_audit=expected_scores is not None, asset_audit=asset_audit)
+                                   score_audit=expected_scores is not None, asset_audit=asset_audit,
+                                   lifecycle=lifecycle)
                        if instrumented else source)
     (work / RALLY).write_bytes(rally_probe((work / RALLY).read_bytes(), work, instrumented))
     if fixture is not None:
@@ -338,6 +362,8 @@ def run(game, dosbox, work, source, fixture, *, instrumented, natural, keyboard,
     if instrumented:
         if asset_audit:
             report["resources"] = read_assets(game, work, source)
+        if lifecycle:
+            report["lifecycle"] = read_lifecycle(work)
         readback = (work / "SCORE.IN").read_bytes()
         pages = (work / "PAGES.OUT").read_bytes()
         if expected_scores is not None:
@@ -382,6 +408,8 @@ def compare(output, dosbox, reference, candidate, *, instrumented, natural, keyb
         raise ValueError(f"{output}: guest score data or arena span differs between builds")
     if reference.get("resources") != candidate.get("resources"):
         raise ValueError(f"{output}: resource data or memory layout differs between builds")
+    if reference.get("lifecycle") != candidate.get("lifecycle"):
+        raise ValueError(f"{output}: scene start, frame clear or handoff differs between builds")
     if instrumented:
         if reference["palette_trace"]["sha256"] != candidate["palette_trace"]["sha256"]:
             raise ValueError(f"{output}: DAC and fade state traces differ between builds")
@@ -442,7 +470,7 @@ def main():
     malformed = malformed_scores()
     cases = parser.add_mutually_exclusive_group()
     cases.add_argument("--case", choices=("existing", "varied", "missing", "natural", "keyboard", "release",
-                                         "assets", *malformed))
+                                         "assets", "lifecycle", *malformed))
     cases.add_argument("--malformed", action="store_true", help="compare only malformed score-file fixtures")
     cases.add_argument("--asset-errors", action="store_true", help="exercise missing and wrong-sized HISCORE assets")
     parser.add_argument("--timeout", type=float, default=45)
@@ -469,7 +497,7 @@ def main():
     fixtures = {"existing": saved if saved is not None else varied_scores(), "varied": varied_scores(),
                 "missing": None, "natural": saved, "keyboard": saved, "release": saved}
     selected = (args.case,) if args.case else malformed if args.malformed else tuple(fixtures)
-    fixtures.update(assets=varied_scores(), **malformed)
+    fixtures.update(assets=varied_scores(), lifecycle=varied_scores(), **malformed)
     for label in selected:
         work = output / label
         instrumented = label != "release"
@@ -481,7 +509,8 @@ def main():
             jobs = {name: pool.submit(run, game, dosbox, work / name, source,
                                       expected_scores if name == "reference" and expected_scores is not None else fixture,
                                       instrumented=instrumented, natural=natural, keyboard=keyboard, timeout=args.timeout,
-                                      expected_scores=expected_scores, asset_audit=label == "assets")
+                                      expected_scores=expected_scores, asset_audit=label == "assets",
+                                      lifecycle=label == "lifecycle")
                     for name, source in sources.items()}
             pair = {name: job.result() for name, job in jobs.items()}
         compare(work, dosbox, **pair, instrumented=instrumented, natural=natural, keyboard=keyboard)

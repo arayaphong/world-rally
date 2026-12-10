@@ -154,6 +154,137 @@ asset_layout_path: .asciz "C:\\LAYOUT.OUT"
 asset_layout: .space 20 * 4
 .endif
 
+.ifdef LIFECYCLE_AUDIT
+.global observe_scene_begin, observe_scene_clear, observe_scene_end
+.extern original_scene_begin, original_scene_clear, original_scene_end
+
+/* Preserve the actual RALLY settings while using a nonzero test pattern to
+   exercise all 219 bytes and the boundary immediately after the block. */
+observe_scene_begin:
+    pushfd
+    pushad
+    cld
+    image_base
+    mov esi, vga_base + vga_frame_size
+    sub esi, [ebp + 0x49d]
+    lea edi, [ebp + real_shared]
+    mov ecx, shared_size + 2
+    rep movsb
+
+    mov edi, vga_base
+    sub edi, [ebp + 0x49d]
+    mov eax, 0x4a4a4a4a
+    mov ecx, vga_frame_size / 4
+    rep stosd
+    mov ecx, shared_size
+.seed_shared:
+    mov al, cl
+    stosb
+    loop .seed_shared
+    mov word ptr [edi], 0x3d7a
+    popad
+    popfd
+    call original_scene_begin
+
+    pushfd
+    pushad
+    image_base
+    lea edx, [ebp + initial_vga_path]
+    mov esi, vga_base
+    sub esi, [ebp + 0x49d]
+    mov ecx, vga_frame_size + shared_size + 2
+    call write_file
+    lea edx, [ebp + saved_shared_path]
+    lea esi, [ebp + 0x2420e]
+    mov ecx, shared_size
+    call write_file
+    popad
+    popfd
+    ret
+
+observe_scene_clear:
+    pushfd
+    pushad
+    cld
+    image_base
+    cmp byte ptr [ebp + scene_clear_seen], 0
+    jne .unobserved_clear
+    mov byte ptr [ebp + scene_clear_seen], 1
+    mov edi, [ebp + 0x984]
+    mov al, [edi - 1]
+    mov ah, [edi + vga_frame_size]
+    mov [ebp + frame_guards], ax
+    mov byte ptr [edi - 1], 0x69
+    mov byte ptr [edi + vga_frame_size], 0x96
+    mov eax, 0x5e5e5e5e
+    mov ecx, vga_frame_size / 4
+    rep stosd
+    popad
+    popfd
+    call original_scene_clear
+
+    pushfd
+    pushad
+    image_base
+    lea edx, [ebp + clear_frame_path]
+    mov esi, [ebp + 0x984]
+    dec esi
+    mov ecx, vga_frame_size + 2
+    call write_file
+    mov edi, [ebp + 0x984]
+    mov ax, [ebp + frame_guards]
+    mov [edi - 1], al
+    mov [edi + vga_frame_size], ah
+    popad
+    popfd
+    ret
+.unobserved_clear:
+    popad
+    popfd
+    jmp original_scene_clear
+
+observe_scene_end:
+    pushfd
+    pushad
+    cld
+    image_base
+    mov edi, vga_base + vga_frame_size
+    sub edi, [ebp + 0x49d]
+    mov al, 0xa5
+    mov ecx, shared_size
+    rep stosb
+    mov word ptr [edi], 0x4ba2
+    popad
+    popfd
+    call original_scene_end
+
+    pushfd
+    pushad
+    cld
+    image_base
+    lea edx, [ebp + restored_shared_path]
+    mov esi, vga_base + vga_frame_size
+    sub esi, [ebp + 0x49d]
+    mov ecx, shared_size + 2
+    call write_file
+    mov edi, vga_base + vga_frame_size
+    sub edi, [ebp + 0x49d]
+    lea esi, [ebp + real_shared]
+    mov ecx, shared_size + 2
+    rep movsb
+    popad
+    popfd
+    ret
+
+initial_vga_path: .asciz "C:\\INITVGA.OUT"
+saved_shared_path: .asciz "C:\\SAVED.OUT"
+clear_frame_path: .asciz "C:\\CLEAR.OUT"
+restored_shared_path: .asciz "C:\\RESTORE.OUT"
+scene_clear_seen: .byte 0
+frame_guards: .word 0
+real_shared: .space shared_size + 2
+.endif
+
 observe_pages:
     call original_compose
     pushfd

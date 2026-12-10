@@ -4,6 +4,7 @@
 .global hiscore_load_abi, hiscore_compose_abi, hiscore_index_abi, hiscore_update_abi, hiscore_background_abi
 .global hiscore_load_fonts_abi, hiscore_load_background_abi, hiscore_load_portraits_abi
 .global hiscore_text_abi, hiscore_number_abi, hiscore_present_abi
+.global hiscore_begin_scene_abi, hiscore_clear_frame_abi, hiscore_end_scene_abi
 .global hiscore_directory
 .global hiscore_palette_seed_abi, hiscore_palette_start_abi, hiscore_palette_tick_abi
 .global hiscore_write_rgb8_abi, hiscore_write_dac_abi
@@ -39,6 +40,9 @@ scene_entry hiscore_index_abi, hiscore_index_rows
 scene_entry hiscore_update_abi, hiscore_update, 1
 scene_entry hiscore_background_abi, hiscore_background
 scene_entry hiscore_present_abi, hiscore_present
+scene_entry hiscore_begin_scene_abi, hiscore_begin_scene
+scene_entry hiscore_clear_frame_abi, hiscore_clear_frame
+scene_entry hiscore_end_scene_abi, hiscore_end_scene
 scene_entry hiscore_palette_seed_abi, hiscore_palette_seed
 scene_entry hiscore_palette_start_abi, hiscore_palette_start
 scene_entry hiscore_palette_tick_abi, hiscore_palette_tick

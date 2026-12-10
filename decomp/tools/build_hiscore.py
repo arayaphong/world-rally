@@ -26,11 +26,14 @@ CALLS = {
     0x45a6a: ("e86df1ffff", "hiscore_compose_abi"),
     0x45a6f: ("e876feffff", "hiscore_index_abi"),
     0x45a7f: ("e8e2e0fdff", "hiscore_palette_seed_abi"),
+    0x4e69c: ("e8485cfdff", "hiscore_begin_scene_abi"),
     0x4e6f1: ("e8d474ffff", "hiscore_load_background_abi"),
     0x4e6fb: ("e88673ffff", "hiscore_palette_start_abi"),
     0x4e701: ("e8b754fdff", "hiscore_palette_tick_abi"),
+    0x4e70b: ("e8cbfeffff", "hiscore_clear_frame_abi"),
     0x4e710: ("e81d75ffff", "hiscore_background_abi"),
     0x4e715: ("e8f573ffff", "hiscore_update_abi"),
+    0x4e71f: ("e8eb5bfdff", "hiscore_end_scene_abi"),
 }
 # The text entry's opening CMP has a loader relocation. Redirect the first
 # instructions after it rather than overlapping the relocated operand.
@@ -44,6 +47,14 @@ ENTRY_JUMPS = {
     0x222f9: ("e972c40200", "hiscore_music_volume_abi"),
     0x23b48: ("665266bac803", "hiscore_write_dac_abi"),
     0x4e5bc: ("5156578b35", "hiscore_present_abi"),
+}
+# Inline state writes are now done by C. Jump over them without modifying
+# loader-relocated operands or changing the call sites of the adjacent steps.
+SHORT_JUMPS = {
+    0x45a55: ("8b35", 0x45a6a),   # old raw palette copy
+    0x4e6a1: ("c605", 0x4e6bf),   # VGA clear and retrace setup
+    0x4e6d3: ("c705", 0x4e6f1),   # track, frame and arena pointers
+    0x4e724: ("c605", 0x4e732),   # scene completion flags
 }
 
 
@@ -69,8 +80,8 @@ def build(reference, output):
     edits.extend((layout.data_file_offset + site, before,
                   branch(b"\xe9", site, symbols[name]) + "90" * (len(before) // 2 - 5))
                  for site, (before, name) in ENTRY_JUMPS.items())
-    # Skip the old raw palette copy. The C seed reads and scales the RAW directly.
-    edits.append((layout.data_file_offset + 0x45a55, "8b35", "eb13"))
+    edits.extend((layout.data_file_offset + site, before, f"eb{target - site - 2:02x}")
+                 for site, (before, target) in SHORT_JUMPS.items())
     patched, hooks = patch_road(source, layout, edits)
     binary, append = append_payload(patched, payload)
     shift = load_le(binary).data_file_offset - layout.data_file_offset

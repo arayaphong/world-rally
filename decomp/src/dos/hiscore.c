@@ -5,6 +5,11 @@
 
 enum { WIDTH = 320, HEIGHT = 200, PAGE_COUNT = 4, PAGE_BYTES = WIDTH * HEIGHT, VGA_BASE = 0xa0000 };
 enum {
+    VGA_BASE_ADJUSTMENT = 0x49d, ARENA_START = 0x491, FRAME_POINTER = 0x984, FRAME_STORAGE = 0x1608,
+    SHARED_STORAGE = 0x2420e, SHARED_BYTES = 8 * 24 + 27, RETRACE_SPLIT = 0x22,
+    SCENE_REPEAT = 0x22cef, SCENE_DONE = 0x22cf1, SCENE_MUSIC_TRACK = 0x22103,
+};
+enum {
     DAC_INDEX = 0x3c8, DAC_DATA = 0x3c9, DAC_COLORS = 256, DAC_MAX = 63,
     PALETTE_BYTES = DAC_COLORS * 3, FADE_MODE = 0x2381d, FADE_LATCH = 0x2382d,
     FADE_SPEED = 0x23831, FADE_SHADE = 0x23832, PALETTE_POINTER = 0x2383c,
@@ -402,12 +407,51 @@ void hiscore_overlay(uint8_t *image)
     }
 }
 
+static volatile uint8_t *vga_pixels(uint8_t *image)
+{
+    /* PMODE/W supplies the DOS segment base adjustment used by the scene. */
+    return (volatile uint8_t *)(uintptr_t)(VGA_BASE - *word(image, VGA_BASE_ADJUSTMENT));
+}
+
+static inline void clear_frame(volatile uint8_t *frame)
+{
+    /* The LE call gate supplies flat ES and clears DF for string operations. */
+    unsigned words = PAGE_BYTES / sizeof(uint32_t);
+    __asm__ volatile ("rep stosl" : "+D"(frame), "+c"(words) : "a"(0) : "memory");
+}
+
+void hiscore_begin_scene(uint8_t *image)
+{
+    volatile uint8_t *vga = vga_pixels(image);
+    for (unsigned i = 0; i < SHARED_BYTES; ++i)
+        image[SHARED_STORAGE + i] = vga[PAGE_BYTES + i];
+
+    image[RETRACE_SPLIT] = 0;
+    clear_frame(vga);
+    *word(image, SCENE_MUSIC_TRACK) = MUSIC_TRACK;
+    *word(image, FRAME_POINTER) = (uintptr_t)(image + FRAME_STORAGE);
+    *word(image, SCORE_ARENA) = *word(image, ARENA_START);
+}
+
+void hiscore_clear_frame(uint8_t *image)
+{
+    clear_frame(buffer(image, FRAME_POINTER));
+}
+
+void hiscore_end_scene(uint8_t *image)
+{
+    volatile uint8_t *vga = vga_pixels(image);
+    for (unsigned i = 0; i < SHARED_BYTES; ++i)
+        vga[PAGE_BYTES + i] = image[SHARED_STORAGE + i];
+
+    image[SCENE_DONE] = 1;
+    image[SCENE_REPEAT] = 0;
+}
+
 void hiscore_present(uint8_t *image)
 {
-    const Unaligned32 *frame = (const Unaligned32 *)buffer(image, 0x984);
-    /* PMODE/W supplies the DOS segment base adjustment used by the scene. */
-    const uintptr_t aperture = VGA_BASE - *word(image, 0x49d);
-    volatile Unaligned32 *vga = (volatile Unaligned32 *)aperture;
+    const Unaligned32 *frame = (const Unaligned32 *)buffer(image, FRAME_POINTER);
+    volatile Unaligned32 *vga = (volatile Unaligned32 *)vga_pixels(image);
     for (unsigned i = 0; i < PAGE_BYTES / sizeof(*vga); ++i)
         vga[i] = frame[i];
 }

@@ -11,7 +11,7 @@ import re
 import struct
 import subprocess
 
-from build_hiscore import CALLS, ENTRY_JUMPS, REFERENCE_SHA256
+from build_hiscore import CALLS, ENTRY_JUMPS, REFERENCE_SHA256, SHORT_JUMPS
 from le_image import load_le
 
 
@@ -23,12 +23,9 @@ SCENE = {
     0x22b79: "main dispatch, setup, frame loop and exit status",
     0x2359b: "setup, configuration and asset directory selection",
     0x237c6: "configure timing against retrace and device state",
-    0x242e9: "save the incoming 219-byte VGA shared state",
-    0x2430f: "restore the outgoing 219-byte VGA shared state",
     0x45a4a: "coordinate score load, resource setup, composition and palette",
-    0x4e5db: "clear the 64,000-byte offscreen frame",
-    0x4e69c: "scene entry and VGA initialization",
-    0x4e701: "frame order and carry-to-scene-exit dispatch",
+    0x4e69c: "dispatch C scene initialization, initial palette and resource preparation",
+    0x4e701: "dispatch C frame steps and use carry to select the C scene exit",
 }
 RUNTIME = {
     0x348: "PMODE/W LE entry",
@@ -88,6 +85,14 @@ def audit(reference, candidate, patch, output):
     image = output / "reference-image.bin"
     image.write_bytes(original.image)
     symbols = {name: int(value, 16) for name, value in patch["symbols"].items()}
+    skips = {}
+    for site, (before, target) in SHORT_JUMPS.items():
+        start = original.data_file_offset + site
+        displacement, = struct.unpack_from("<b", rebuilt.image, site + 1)
+        if (reference[start:start + 2].hex() != before or rebuilt.image[site] != 0xeb or
+                site + 2 + displacement != target):
+            raise ValueError(f"short jump at {site:#x} differs from the build contract")
+        skips[hex(site)] = hex(target)
     redirected = {}
     for opcode, patches in ((0xe8, CALLS), (0xe9, ENTRY_JUMPS)):
         for site, (before, name) in patches.items():
@@ -166,6 +171,7 @@ def audit(reference, candidate, patch, output):
     summary = {"reference_sha256": REFERENCE_SHA256, "candidate_sha256": patch["hiscore_sha256"],
                "original_inventory_entries": len(declared), "original_fixups": len(original.fixups),
                "extra_entries": len(EXTRA_RANGES), "redirects": {hex(k): v for k, v in sorted(redirected.items())},
+               "short_skips": skips,
                "entry_status_counts": dict(Counter(row["status"] for row in entries)),
                "indirect_targets": len(indirect), "unresolved_indirect_operands": sum(row["target"] == "open" for row in indirect)}
     (output / "coverage.json").write_text(json.dumps(summary, indent=2) + "\n")
