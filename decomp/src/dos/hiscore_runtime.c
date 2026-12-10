@@ -11,14 +11,49 @@ enum {
 enum {
     LEGACY_FILE_HANDLE = 0x4e8,
     SETUP_BUFFER = 0x230d9, SETUP_SIZE = 0x44, SETUP_PATH = 0x2311d,
-    ASSET_ROOT = 0x2333b, EXTERNAL_INPUT_SETTINGS = 0x21cfc,
+    ROOTS_BUFFER = 0x2312d, ROOTS_SIZE = 0x200, ROOTS_PATH = 0x2332d,
+    EXTERNAL_INPUT_SETTINGS = 0x21cfc,
     SOUND_SETTINGS = 0x3d, JOYSTICK_CALIBRATION = 0x21397,
 };
 
 extern void hiscore_le_close_input_driver(void);
-extern void hiscore_le_read_roots(void);
 extern void hiscore_enable_input_driver(void);
 extern int hiscore_enter_asset_root(const uint8_t *path);
+
+static uint8_t *root_line_end(uint8_t *start, const uint8_t *limit)
+{
+    while (start < limit && *start && *start != '\r')
+        ++start;
+    return start;
+}
+
+static void read_roots(uint8_t *image)
+{
+    const uint8_t *path = image + ROOTS_PATH;
+    uint8_t *program = image + ROOTS_BUFFER;
+    const int handle = dos_call(0x3d00, 0, 0, path);
+    if (handle < 0)
+        hiscore_asset_error(image, path);
+    *word(image, LEGACY_FILE_HANDLE) = handle;
+    const int count = dos_call(0x3f00, handle, ROOTS_SIZE, program);
+    dos_call(0x3e00, handle, 0, 0);
+    if (count < 4)
+        hiscore_asset_error(image, path);
+
+    uint8_t *limit = program + count;
+    uint8_t *separator = root_line_end(program, limit);
+    /* As in the other DOS scenes, skip two bytes at the first line break. */
+    if (separator == program || limit - separator < 3 || *separator != '\r')
+        hiscore_asset_error(image, path);
+    uint8_t *assets = separator + 2;
+    uint8_t *end = root_line_end(assets, limit);
+    if (end == assets || end == program + ROOTS_SIZE)
+        hiscore_asset_error(image, path);
+    *separator = 0;
+    *end = 0;
+    *word(image, PROGRAM_ROOT) = (uintptr_t)program;
+    *word(image, ASSET_ROOT) = (uintptr_t)assets;
+}
 
 static void read_setup_file(uint8_t *image, uint8_t *setup)
 {
@@ -41,7 +76,7 @@ static void read_setup_file(uint8_t *image, uint8_t *setup)
 
 int hiscore_read_setup(uint8_t *image)
 {
-    hiscore_le_read_roots();
+    read_roots(image);
     uint8_t *setup = image + SETUP_BUFFER;
     read_setup_file(image, setup);
 

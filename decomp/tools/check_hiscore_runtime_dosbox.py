@@ -38,6 +38,11 @@ CASES = {
     "optional-driver-missing": (0, "driver", 7, 'run "rally.exe"'),
     "optional-driver-simulated": (0, "mock-driver", 7, 'run "rally.exe"'),
     "missing-asset-directory": (0, "asset-dir", 0, ""),
+    "alternate-roots": (0, "alternate-roots", 7, 'run "rally.exe"'),
+    "missing-roots": (0, "missing-roots", 2, 'Could not open file "roots.dir"'),
+    "roots-second-path-at-eof": (0, "roots-at-eof", 7, 'run "rally.exe"'),
+    "roots-incomplete": (0, "incomplete-roots", 2, 'Could not open file "roots.dir"'),
+    "roots-full-without-delimiter": (0, "unterminated-roots", 2, 'Could not open file "roots.dir"'),
     "fallback": (1, None, 7, 'run "rally.exe"'),
     "minimum-fallback": (2, None, 7, 'run "rally.exe"'),
     "no-arena": (3, None, 12, "RAM not allocated"),
@@ -47,6 +52,9 @@ SETUP_FIELDS = {
     "sound": 6, "driver_active": 4, "driver_settings": 12, "joystick_keys": 17,
     "joystick_calibration": 12, "display": 15, "minimum_ticks": 4,
 }
+ROOTS_FILE = Path("WorldRal/ROOTS.DIR")
+CANDIDATE_ROOT_CASES = {"roots-at-eof", "incomplete-roots", "unterminated-roots"}
+NO_SETUP_SNAPSHOT = {"missing-roots", "incomplete-roots", "unterminated-roots"}
 
 
 def candidate_allocations(candidate, source):
@@ -89,6 +97,29 @@ def configure_setup(path, config):
     path.write_bytes(data)
 
 
+def configure_roots(game, work, config):
+    path = work / ROOTS_FILE
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if config == "missing-roots":
+        return
+    if config == "asset-dir":
+        path.write_bytes(b"C:\\WorldRal\r\nC:\\MISSING\r\n")
+    elif config == "alternate-roots":
+        roots = b"c:\\worldral\r\nc:\\other\\\r\n"
+        path.write_bytes(roots.ljust(0x200, b"X"))
+        assets = work / "other/DATA"
+        assets.parent.mkdir()
+        (work / "wrf/DATA").rename(assets)
+    elif config == "roots-at-eof":
+        path.write_bytes(b"C:\\WorldRal\r\nC:\\wrf\\")
+    elif config == "incomplete-roots":
+        path.write_bytes(b"C:\\WorldRal\r\n")
+    elif config == "unterminated-roots":
+        path.write_bytes(b"C:\\WorldRal\r\n" + b"X" * 0x200)
+    else:
+        copyfile(game / ROOTS_FILE, path)
+
+
 def run_case(game, dosbox, work, source, rejected, config, free_site, setup_open):
     layout = load_le(source)
     work.mkdir(parents=True)
@@ -120,15 +151,14 @@ def run_case(game, dosbox, work, source, rejected, config, free_site, setup_open
     binary, patches = patch_road(source, layout, edits)
     if payload:
         binary, _ = append_payload(binary, payload)
-    files = [Path("WorldRal/ROOTS.DIR"), *(Path("wrf/DATA") / asset for asset in COD_ASSETS)]
+    files = [Path("wrf/DATA") / asset for asset in COD_ASSETS]
     if config != "missing":
         files.append(SETUP_CFG)
     for path in files:
         (work / path).parent.mkdir(parents=True, exist_ok=True)
         copyfile(game / path, work / path)
-    if config == "asset-dir":
-        (work / "WorldRal/ROOTS.DIR").write_bytes(b"C:\\WorldRal\r\nC:\\MISSING\r\n")
-    elif config not in (None, "missing", "readonly", "denied"):
+    configure_roots(game, work, config)
+    if config in ("version", "empty", "version-only", "extra", "changed", "driver", "mock-driver"):
         configure_setup(work / SETUP_CFG, config)
     (work / HISCORE).parent.mkdir()
     (work / HISCORE).write_bytes(binary)
@@ -148,15 +178,25 @@ def run_case(game, dosbox, work, source, rejected, config, free_site, setup_open
     status = int((work / "STATUS.TXT").read_bytes().strip())
     console = (work / "GUEST.LOG").read_bytes().decode("cp437").strip()
     settings = None
-    if len(rejected) < 3:
-        data = (work / "SETUP.OUT").read_bytes()
-        if len(data) != sum(SETUP_FIELDS.values()):
+    snapshot = work / "SETUP.OUT"
+    expect_snapshot = len(rejected) < 3 and config not in NO_SETUP_SNAPSHOT
+    if snapshot.is_file() != expect_snapshot:
+        raise ValueError(f"Unexpected setup snapshot presence in {work}")
+    if expect_snapshot:
+        data = snapshot.read_bytes()
+        if len(data) != sum(SETUP_FIELDS.values()) + 8 + 0x200:
             raise ValueError(f"Incomplete setup snapshot in {work}")
         settings = {}
         position = 0
         for field, size in SETUP_FIELDS.items():
             settings[field] = data[position:position + size].hex()
             position += size
+        offsets = struct.unpack_from("<II", data, position)
+        roots = data[position + 8:]
+        for name, offset in zip(("program_root", "asset_root"), offsets):
+            if offset >= len(roots) or b"\0" not in roots[offset:]:
+                raise ValueError(f"Invalid {name} pointer in {work}")
+            settings[name] = roots[offset:].split(b"\0", 1)[0].decode("cp437")
     return {"dos_exit": status, "console": console, "setup": settings, "patches": patches}
 
 
@@ -191,16 +231,17 @@ def main():
     report_path = output / "report.json"
     for name, (failures, config, status, diagnostic) in CASES.items():
         results = {build: run_case(game, dosbox, output / name / build, source, sites[:failures], config, free, open_site)
-                   for build, (source, sites, free, open_site) in builds.items()}
+                   for build, (source, sites, free, open_site) in builds.items()
+                   if build == "candidate" or config not in CANDIDATE_ROOT_CASES}
         report["cases"][name] = results
         report_path.write_text(json.dumps(report, indent=2) + "\n")
-        reference_result, candidate_result = results["reference"], results["candidate"]
-        if (reference_result["dos_exit"] != status or candidate_result["dos_exit"] != status
-                or reference_result["console"] != candidate_result["console"]
-                or reference_result["setup"] != candidate_result["setup"]
-                or diagnostic not in reference_result["console"]):
+        candidate_result = results["candidate"]
+        reference_result = results.get("reference")
+        if (candidate_result["dos_exit"] != status or diagnostic not in candidate_result["console"]
+                or (reference_result and any(reference_result[key] != candidate_result[key]
+                                             for key in ("dos_exit", "console", "setup")))):
             raise ValueError(f"{name}: expected DOS {status} and {diagnostic!r}; see {report_path}")
-        settings = reference_result["setup"]
+        settings = candidate_result["setup"]
         if settings:
             expected_driver = "01000000" if config == "mock-driver" else "00000000"
             expected_carry = "01" if config == "asset-dir" else "00"
@@ -209,6 +250,8 @@ def main():
                 raise ValueError(f"{name}: unexpected setup or driver status; see {report_path}")
             if config == "mock-driver" and settings["driver_settings"] != bytes(range(0x95, 0xa1)).hex():
                 raise ValueError(f"{name}: driver's configuration was not copied; see {report_path}")
+            if config == "roots-at-eof" and settings["asset_root"] != "C:\\wrf\\":
+                raise ValueError(f"{name}: expected the full asset path; see {report_path}")
         print(f"PASS {name}: DOS {status}", flush=True)
 
 

@@ -54,6 +54,15 @@ observe_setup:
     write_settings 0x21397, 12
     write_settings 0x22, 15
     write_settings 0x14520, 4
+    lea ecx, [ebp + 0x2312d]
+    mov eax, [ebp + 0x23337]
+    sub eax, ecx
+    mov [ebp + program_root_offset], eax
+    mov eax, [ebp + 0x2333b]
+    sub eax, ecx
+    mov [ebp + asset_root_offset], eax
+    write_settings program_root_offset, 8
+    write_settings 0x2312d, 0x200
     mov eax, 0x3e00
     int 0x21
 .restore:
@@ -83,5 +92,7 @@ initial_pic: .byte 0
 observed_carry: .byte 0
 pic_changes: .byte 0
 mock_installed: .byte 0
+program_root_offset: .long 0
+asset_root_offset: .long 0
 
 .section .note.GNU-stack,"",@progbits
