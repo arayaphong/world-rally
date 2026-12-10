@@ -37,7 +37,6 @@ static inline uint8_t *buffer(uint8_t *image, unsigned offset)
     return (uint8_t *)(uintptr_t)*word(image, offset);
 }
 
-extern void hiscore_directory(const uint8_t *path);
 extern void hiscore_wait_retrace(void);
 
 void hiscore_music_start(uint8_t *image)
@@ -72,7 +71,7 @@ void hiscore_load_scores(uint8_t *image)
     const uint8_t *path = image + 0x449ab;
     const uint8_t *defaults = image + SCORE_DEFAULTS;
     uint8_t *scores = buffer(image, SCORE_ARENA);
-    hiscore_directory(buffer(image, PROGRAM_ROOT));
+    hiscore_directory(buffer(image, PROGRAM_ROOT), 0);
     int handle = dos_call(0x3d00, 0, 0, path);
     if (handle == -2) {
         /* Create only a missing file. A damaged save stays on disk. */
@@ -100,7 +99,7 @@ void hiscore_load_scores(uint8_t *image)
     }
     *word(image, SCORE_BUFFER) = (uintptr_t)scores;
     *word(image, SCORE_ARENA) += SCORE_BYTES;
-    hiscore_directory(buffer(image, ASSET_ROOT));
+    hiscore_directory(buffer(image, ASSET_ROOT), 0);
 }
 
 void hiscore_asset_error(uint8_t *image, const uint8_t *path)

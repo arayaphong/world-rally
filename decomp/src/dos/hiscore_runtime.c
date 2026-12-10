@@ -18,7 +18,17 @@ enum {
 
 extern void hiscore_le_close_input_driver(void);
 extern void hiscore_enable_input_driver(void);
-extern int hiscore_enter_asset_root(const uint8_t *path);
+
+int hiscore_directory(const uint8_t *path, int32_t setup_status)
+{
+    uint8_t drive = path[0] - 'A';
+    if ((int8_t)drive > 26)
+        drive -= 'a' - 'A';
+    dos_call(0x0e00, 0, 0, (const void *)(uintptr_t)drive);
+
+    /* Errors from the old audio setup skipped CHDIR after selecting the drive. */
+    return setup_status < 20 && dos_call(0x3b00, 0, 0, path) >= 0;
+}
 
 static uint8_t *root_line_end(uint8_t *start, const uint8_t *limit)
 {
@@ -86,7 +96,8 @@ int hiscore_read_setup(uint8_t *image)
         hiscore_enable_input_driver();
         out8(PIC_MASK, mask);
     }
-    if (!hiscore_enter_asset_root((const uint8_t *)(uintptr_t)*word(image, ASSET_ROOT)))
+    if (!hiscore_directory((const uint8_t *)(uintptr_t)*word(image, ASSET_ROOT),
+                           (int32_t)*word(image, EXIT_STATUS)))
         return 0;
 
     image[MUSIC_VOLUME] = setup[0x0a];

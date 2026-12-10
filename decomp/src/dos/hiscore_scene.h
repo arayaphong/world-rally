@@ -32,6 +32,7 @@ static inline uint8_t in8(uint16_t port)
 
 void hiscore_load_fonts(uint8_t *image);
 void hiscore_asset_error(uint8_t *image, const uint8_t *path) __attribute__((noreturn));
+int hiscore_directory(const uint8_t *path, int32_t setup_status);
 void hiscore_begin_scene(uint8_t *image);
 void hiscore_initial_palette(uint8_t *image);
 void hiscore_load_background(uint8_t *image);

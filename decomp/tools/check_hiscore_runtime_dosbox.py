@@ -39,6 +39,10 @@ CASES = {
     "optional-driver-simulated": (0, "mock-driver", 7, 'run "rally.exe"'),
     "missing-asset-directory": (0, "asset-dir", 0, ""),
     "alternate-roots": (0, "alternate-roots", 7, 'run "rally.exe"'),
+    "alternate-drive": (0, "asset-drive", 7, 'run "rally.exe"'),
+    "alternate-drive-missing-directory": (0, "missing-drive-dir", 0, ""),
+    "alternate-drive-status-below-cutoff": (0, "drive-status-19", 7, 'run "rally.exe"'),
+    "alternate-drive-status-cutoff": (0, "drive-status-20", 0, ""),
     "missing-roots": (0, "missing-roots", 2, 'Could not open file "roots.dir"'),
     "roots-second-path-at-eof": (0, "roots-at-eof", 7, 'run "rally.exe"'),
     "roots-incomplete": (0, "incomplete-roots", 2, 'Could not open file "roots.dir"'),
@@ -55,6 +59,8 @@ SETUP_FIELDS = {
 ROOTS_FILE = Path("WorldRal/ROOTS.DIR")
 CANDIDATE_ROOT_CASES = {"roots-at-eof", "incomplete-roots", "unterminated-roots"}
 NO_SETUP_SNAPSHOT = {"missing-roots", "incomplete-roots", "unterminated-roots"}
+SETUP_STATUS_FIXTURES = {"drive-status-19": 19, "drive-status-20": 20}
+OTHER_DRIVE_CASES = {"asset-drive", "missing-drive-dir", *SETUP_STATUS_FIXTURES}
 
 
 def candidate_allocations(candidate, source):
@@ -104,6 +110,12 @@ def configure_roots(game, work, config):
         return
     if config == "asset-dir":
         path.write_bytes(b"C:\\WorldRal\r\nC:\\MISSING\r\n")
+    elif config in OTHER_DRIVE_CASES:
+        resource_root = b"e:\\ABSENT" if config == "missing-drive-dir" else b"e:\\WRF\\"
+        path.write_bytes(b"C:\\WorldRal\r\n" + resource_root + b"\r\n")
+        other_drive = work / "ASSETDRV"
+        other_drive.mkdir()
+        (work / "wrf").rename(other_drive / "WRF")
     elif config == "alternate-roots":
         roots = b"c:\\worldral\r\nc:\\other\\\r\n"
         path.write_bytes(roots.ljust(0x200, b"X"))
@@ -133,7 +145,8 @@ def run_case(game, dosbox, work, source, rejected, config, free_site, setup_open
     reader = SETUP_CALL + 5 + struct.unpack_from("<i", setup_call, 1)[0]
     if len(rejected) < 3:
         probe = work / "setup-probe.o"
-        subprocess.run(["as", "--32", "-o", probe, SETUP_PROBE], check=True)
+        defines = ["--defsym", f"SETUP_TEST_STATUS={SETUP_STATUS_FIXTURES[config]}"] if config in SETUP_STATUS_FIXTURES else []
+        subprocess.run(["as", "--32", *defines, "-o", probe, SETUP_PROBE], check=True)
         payload, symbols = link_payload(work, [probe], layout.file_backed_bytes, "observe_setup",
                                         {"setup_reader": reader})
         edits.append((layout.data_file_offset + SETUP_CALL, setup_call.hex(),
@@ -167,7 +180,10 @@ def run_case(game, dosbox, work, source, rejected, config, free_site, setup_open
     for setting in SOUND_CONFIG:
         command.extend(("--set", setting))
     mount = "mount c . -ro" if config == "readonly" else "mount c ."
-    command.extend(("-c", mount, "-c", "mount d .", "-c", "c:", "-c", r"cd \WorldRal",
+    command.extend(("-c", mount, "-c", "mount d ."))
+    if config in OTHER_DRIVE_CASES:
+        command.extend(("-c", "mount e ./ASSETDRV"))
+    command.extend(("-c", "c:", "-c", r"cd \WorldRal",
                     "-c", r"call D:\CHECK.BAT", "-c", "exit"))
     env = dict(os.environ, SDL_VIDEODRIVER="offscreen", SDL_AUDIODRIVER="dummy")
     with (work / "dosbox.log").open("w") as log:
@@ -184,7 +200,7 @@ def run_case(game, dosbox, work, source, rejected, config, free_site, setup_open
         raise ValueError(f"Unexpected setup snapshot presence in {work}")
     if expect_snapshot:
         data = snapshot.read_bytes()
-        if len(data) != sum(SETUP_FIELDS.values()) + 8 + 0x200:
+        if len(data) != sum(SETUP_FIELDS.values()) + 8 + 0x200 + 66:
             raise ValueError(f"Incomplete setup snapshot in {work}")
         settings = {}
         position = 0
@@ -192,11 +208,16 @@ def run_case(game, dosbox, work, source, rejected, config, free_site, setup_open
             settings[field] = data[position:position + size].hex()
             position += size
         offsets = struct.unpack_from("<II", data, position)
-        roots = data[position + 8:]
+        roots = data[position + 8:position + 8 + 0x200]
         for name, offset in zip(("program_root", "asset_root"), offsets):
             if offset >= len(roots) or b"\0" not in roots[offset:]:
                 raise ValueError(f"Invalid {name} pointer in {work}")
             settings[name] = roots[offset:].split(b"\0", 1)[0].decode("cp437")
+        drive, directory_error, directory = struct.unpack_from("<BB64s", data, position + 8 + 0x200)
+        if drive >= 26 or directory_error or b"\0" not in directory:
+            raise ValueError(f"Cannot read the current drive and directory in {work}")
+        settings["current_drive"] = chr(ord("A") + drive)
+        settings["current_directory"] = directory.split(b"\0", 1)[0].decode("cp437")
     return {"dos_exit": status, "console": console, "setup": settings, "patches": patches}
 
 
@@ -244,7 +265,8 @@ def main():
         settings = candidate_result["setup"]
         if settings:
             expected_driver = "01000000" if config == "mock-driver" else "00000000"
-            expected_carry = "01" if config == "asset-dir" else "00"
+            failed_directory = config in ("asset-dir", "missing-drive-dir", "drive-status-20")
+            expected_carry = "01" if failed_directory else "00"
             if (settings["carry"] != expected_carry or settings["pic_changes"] != "00"
                     or settings["driver_active"] != expected_driver):
                 raise ValueError(f"{name}: unexpected setup or driver status; see {report_path}")
@@ -252,6 +274,10 @@ def main():
                 raise ValueError(f"{name}: driver's configuration was not copied; see {report_path}")
             if config == "roots-at-eof" and settings["asset_root"] != "C:\\wrf\\":
                 raise ValueError(f"{name}: expected the full asset path; see {report_path}")
+            if config in OTHER_DRIVE_CASES:
+                expected_directory = "" if failed_directory else "WRF"
+                if (settings["current_drive"], settings["current_directory"]) != ("E", expected_directory):
+                    raise ValueError(f"{name}: did not select E or change directory as expected; see {report_path}")
         print(f"PASS {name}: DOS {status}", flush=True)
 
 

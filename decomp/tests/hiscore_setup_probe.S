@@ -25,6 +25,11 @@ observe_setup:
     image_base
     in al, 0x21
     mov [ebp + initial_pic], al
+.ifdef SETUP_TEST_STATUS
+    mov eax, [ebp + 0x22b75]
+    mov [ebp + saved_status], eax
+    mov dword ptr [ebp + 0x22b75], SETUP_TEST_STATUS
+.endif
     popad
     popfd
 
@@ -37,6 +42,19 @@ observe_setup:
     in al, 0x21
     xor al, [ebp + initial_pic]
     mov [ebp + pic_changes], al
+.ifdef SETUP_TEST_STATUS
+    mov eax, [ebp + saved_status]
+    mov [ebp + 0x22b75], eax
+.endif
+
+    mov eax, 0x1900
+    int 0x21
+    mov [ebp + current_drive], al
+    xor edx, edx
+    lea esi, [ebp + current_directory]
+    mov eax, 0x4700
+    int 0x21
+    setc byte ptr [ebp + directory_error]
 
     xor ecx, ecx
     lea edx, [ebp + result_path]
@@ -63,6 +81,7 @@ observe_setup:
     mov [ebp + asset_root_offset], eax
     write_settings program_root_offset, 8
     write_settings 0x2312d, 0x200
+    write_settings current_drive, 66
     mov eax, 0x3e00
     int 0x21
 .restore:
@@ -94,5 +113,11 @@ pic_changes: .byte 0
 mock_installed: .byte 0
 program_root_offset: .long 0
 asset_root_offset: .long 0
+current_drive: .byte 0
+directory_error: .byte 0
+current_directory: .zero 64
+.ifdef SETUP_TEST_STATUS
+saved_status: .long 0
+.endif
 
 .section .note.GNU-stack,"",@progbits

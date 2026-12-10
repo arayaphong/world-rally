@@ -50,10 +50,9 @@ def build(reference, output):
     offset = layout.file_backed_bytes
     # The hash-validated reference already contains the shared freestanding
     # WAV engine. Call its cdecl entry points without adding another DMA ring.
-    routines = {"hiscore_le_keyboard_ack": 0x81e, "hiscore_le_directory": 0x2352d, "hiscore_exit_entry": 0x22d45,
+    routines = {"hiscore_le_keyboard_ack": 0x81e, "hiscore_exit_entry": 0x22d45,
                 "hiscore_le_close_input_driver": 0x21e3d,
                 "hiscore_le_enable_input_driver": 0x21d08,
-                "hiscore_le_enter_asset_root": 0x234fc,
                 "hiscore_le_check_video_mode": 0x659, "hiscore_le_measure_display": 0x233fe,
                 "hiscore_le_calibrate_joystick": 0x21615, "hiscore_le_configure_split": 0x237c6,
                 "hiscore_le_timer_start": 0x6e0, "hiscore_le_timer_irq": 0x22db1, "hiscore_le_timer_chain": 0x22f06,

@@ -75,12 +75,12 @@ RUNTIME = {
     0x21d08: "optional input driver initialization called by hiscore_read_setup",
     0x22db1: "IRQ0 fallback for split retrace and optional input devices",
     0x233fe: "display calibration for split retrace",
-    0x2352d: "DOS drive and directory change, called by the C score loader",
-    0x234fc: "DOS drive and asset directory selection, called by hiscore_read_setup",
 }
 RUNTIME_REPLACED = {0x365: "hiscore_start_runtime", 0x4d3: "hiscore_exit_runtime",
                     0x5fc: "DOS termination in hiscore_exit_runtime", 0x600: "DOS service in hiscore_exit_runtime",
                     0x23370: "bounded root_line_end scan before reading SETUP.CFG",
+                    0x234fc: "hiscore_directory used by hiscore_read_setup",
+                    0x2352d: "hiscore_directory used by hiscore_load_scores",
                     0x2354b: "ROOTS.DIR loading in hiscore_read_setup",
                     0x2359b: "hiscore_read_setup"}
 EXTRA_RANGES = {0x5fc: 0x5ff, 0x7b0: 0x823, 0x81e: 0x823, 0x826: 0x869,

@@ -4,11 +4,10 @@
 .global hiscore_run_scene_abi, hiscore_check_video_mode, hiscore_timer_irq_abi
 .global hiscore_start_legacy_timer
 .global hiscore_text_abi, hiscore_number_abi
-.global hiscore_directory
 .global hiscore_write_rgb8_abi, hiscore_write_dac_abi
 .global hiscore_keyboard_irq
 .global hiscore_start_runtime_abi, hiscore_exit_runtime_abi
-.global hiscore_read_setup_abi, hiscore_enable_input_driver, hiscore_enter_asset_root
+.global hiscore_read_setup_abi, hiscore_enable_input_driver
 
 /* The LE loader enters with a flat data selector. The C scene returns its
    DOS result in the existing status slot for the shared exit path. */
@@ -65,16 +64,6 @@ hiscore_enable_input_driver:
     popad
     ret
 
-hiscore_enter_asset_root:
-    pushad
-    mov edx, [esp + 36]
-    call hiscore_le_enter_asset_root
-    setnc al
-    movzx eax, al
-    mov [esp + 28], eax
-    popad
-    ret
-
 hiscore_check_video_mode:
     push ebx
     call hiscore_le_check_video_mode
@@ -118,13 +107,6 @@ hiscore_timer_irq_abi:
     popad
     popfd
     jmp hiscore_le_timer_irq
-
-hiscore_directory:
-    pushad
-    mov edx, [esp + 36]
-    call hiscore_le_directory
-    popad
-    ret
 
 .macro drawing_entry symbol, routine, number=0
 \symbol:
