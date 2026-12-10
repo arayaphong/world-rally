@@ -51,6 +51,8 @@ void hiscore_end_scene(uint8_t *image);
 void hiscore_music_start(uint8_t *image);
 void hiscore_music_fade(uint8_t *image);
 void hiscore_music_stop(uint8_t *image);
+void hiscore_measure_display(uint8_t *image);
+void hiscore_configure_split(uint8_t *image);
 int hiscore_timer_start(uint8_t *image, uint32_t entry);
 void hiscore_timer_wait(uint8_t *image);
 void hiscore_timer_prime(uint8_t *image);

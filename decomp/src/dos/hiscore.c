@@ -25,6 +25,11 @@ enum {
     KEYBOARD_DATA = 0x60, VGA_STATUS = 0x3da, VGA_RETRACE = 8, IRQ0_VECTOR = 8,
     TIMER_ACKNOWLEDGED = 0, TIMER_CHAIN = 1, TIMER_LEGACY = 2,
 };
+enum {
+    SPLIT_FRAME_TICKS = 0x233f2, SPLIT_COPY_TICKS = 0x233f6, SPLIT_RATIO = 0x233fa,
+    SPLIT_DELAY = 0x22f45, JOYSTICK_TICKS = 0x213a9, VGA_WINDOW_BYTES = 65536,
+    SPLIT_MIN_RATIO = 0x10000, SPLIT_MAX_RATIO = 0xe1000, SPLIT_DIVISOR = 0xd3800,
+};
 enum { SCORE_RECORDS = 64, SCORE_RECORD_BYTES = 8, SCORE_BYTES = SCORE_RECORDS * SCORE_RECORD_BYTES,
        SCORE_DEFAULTS = 0x24335, SCORE_ARENA = 0x44, SCORE_BUFFER = 0x449bf, COUNTRY_COUNT = 8 };
 enum { COD_TABLE = 0x148cf, COD_ENTRY_BYTES = 22, GLYPH_MAP = 0x146b1,
@@ -419,10 +424,9 @@ static volatile uint8_t *vga_pixels(uint8_t *image)
     return (volatile uint8_t *)(uintptr_t)(VGA_BASE - *word(image, VGA_BASE_ADJUSTMENT));
 }
 
-static inline void clear_frame(volatile uint8_t *frame)
+static inline void clear_dwords(volatile uint8_t *frame, unsigned words)
 {
     /* The LE call gate supplies flat ES and clears DF for string operations. */
-    unsigned words = PAGE_BYTES / sizeof(uint32_t);
     __asm__ volatile ("rep stosl" : "+D"(frame), "+c"(words) : "a"(0) : "memory");
 }
 
@@ -433,7 +437,7 @@ void hiscore_begin_scene(uint8_t *image)
         image[SHARED_STORAGE + i] = vga[PAGE_BYTES + i];
 
     image[RETRACE_SPLIT] = 0;
-    clear_frame(vga);
+    clear_dwords(vga, PAGE_BYTES / sizeof(uint32_t));
     *word(image, SCENE_MUSIC_TRACK) = MUSIC_TRACK;
     *word(image, FRAME_POINTER) = (uintptr_t)(image + FRAME_STORAGE);
     *word(image, SCORE_ARENA) = *word(image, ARENA_START);
@@ -441,7 +445,7 @@ void hiscore_begin_scene(uint8_t *image)
 
 void hiscore_clear_frame(uint8_t *image)
 {
-    clear_frame(buffer(image, FRAME_POINTER));
+    clear_dwords(buffer(image, FRAME_POINTER), PAGE_BYTES / sizeof(uint32_t));
 }
 
 void hiscore_end_scene(uint8_t *image)
@@ -462,15 +466,24 @@ void hiscore_present(uint8_t *image)
         vga[i] = frame[i];
 }
 
-static inline volatile uint16_t *timer_word(uint8_t *image, unsigned offset)
+typedef uint16_t Unaligned16 __attribute__((aligned(1), may_alias));
+
+static inline volatile Unaligned16 *timer_word(uint8_t *image, unsigned offset)
 {
-    return (volatile uint16_t *)(image + offset);
+    return (volatile Unaligned16 *)(image + offset);
 }
 
 static void pit_count(uint16_t count)
 {
     out8(PIT_COUNT, count);
     out8(PIT_COUNT, count >> 8);
+}
+
+static uint16_t pit_elapsed(void)
+{
+    const unsigned low = in8(PIT_COUNT);
+    const unsigned high = in8(PIT_COUNT);
+    return 0u - (low | high << 8);
 }
 
 static void wait_retrace_start(void)
@@ -491,6 +504,65 @@ static unsigned disable_virtual_irqs(void)
 static void restore_virtual_irqs(unsigned state)
 {
     __asm__ volatile ("int $0x31" : "+a"(state) : : "cc", "memory");
+}
+
+void hiscore_measure_display(uint8_t *image)
+{
+    if (!image[RETRACE_SPLIT])
+        return;
+
+    const unsigned interrupts = disable_virtual_irqs();
+    const uint8_t mask = in8(PIC_MASK);
+    out8(PIC_MASK, 0xfe);
+    uint8_t *frame = buffer(image, FRAME_POINTER);
+    volatile uint8_t *vga = vga_pixels(image);
+    clear_dwords(frame, VGA_WINDOW_BYTES / sizeof(uint32_t));
+
+    for (unsigned sample = 0; sample < 2; ++sample) {
+        out8(PIT_CONTROL, 0x30);
+        wait_retrace_start();
+        pit_count(0);
+        wait_retrace_start();
+        *word(image, SPLIT_FRAME_TICKS) = pit_elapsed();
+
+        const uint8_t *source = frame;
+        volatile uint8_t *destination = vga;
+        unsigned words = VGA_WINDOW_BYTES / sizeof(uint32_t);
+        wait_retrace_start();
+        pit_count(0);
+        __asm__ volatile ("rep movsl" : "+S"(source), "+D"(destination), "+c"(words) : : "memory");
+        *word(image, SPLIT_COPY_TICKS) = pit_elapsed();
+    }
+
+    const uint32_t copy_ticks = *word(image, SPLIT_COPY_TICKS);
+    uint32_t ratio = copy_ticks ? (*word(image, SPLIT_FRAME_TICKS) << 16) / copy_ticks : SPLIT_MAX_RATIO;
+    if (ratio < SPLIT_MIN_RATIO)
+        ratio = SPLIT_MIN_RATIO;
+    if (ratio > SPLIT_MAX_RATIO)
+        ratio = SPLIT_MAX_RATIO;
+    *word(image, SPLIT_RATIO) = ratio;
+    clear_dwords(vga, VGA_WINDOW_BYTES / sizeof(uint32_t));
+    out8(PIC_MASK, mask);
+    restore_virtual_irqs(interrupts);
+}
+
+void hiscore_configure_split(uint8_t *image)
+{
+    if (!image[RETRACE_SPLIT])
+        return;
+
+    const uint16_t period = *timer_word(image, PIT_PERIOD);
+    uint16_t slice = period >> 1;
+    if (image[JOYSTICK_ENABLED] && slice < *timer_word(image, JOYSTICK_TICKS))
+        slice = period - *timer_word(image, JOYSTICK_TICKS);
+
+    const uint32_t factor = *word(image, SPLIT_RATIO) - SPLIT_MIN_RATIO;
+    uint32_t scaled = slice;
+    uint32_t remainder;
+    /* Divide the full 64-bit product without a compiler runtime dependency. */
+    __asm__ ("mull %2; divl %3" : "+&a"(scaled), "=&d"(remainder)
+             : "r"(factor), "r"(SPLIT_DIVISOR) : "cc");
+    *timer_word(image, SPLIT_DELAY) = slice - scaled;
 }
 
 static int irq0_vector(unsigned function, unsigned *selector, uint32_t *offset)
@@ -525,9 +597,7 @@ int hiscore_timer_start(uint8_t *image, uint32_t entry)
     wait_retrace_start();
     pit_count(0);
     wait_retrace_start();
-    const unsigned low = in8(PIT_COUNT);
-    const unsigned high = in8(PIT_COUNT);
-    const uint16_t period = 0u - (low | high << 8) - 0xc0;
+    const uint16_t period = pit_elapsed() - 0xc0;
     *timer_word(image, PIT_PERIOD) = period;
     while (!(in8(VGA_STATUS) & VGA_RETRACE))
         ;

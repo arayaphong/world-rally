@@ -9,8 +9,6 @@ enum {
 
 extern void hiscore_start_legacy_timer(void);
 extern void hiscore_le_calibrate_joystick(void);
-extern void hiscore_le_measure_display(void);
-extern void hiscore_le_configure_split(void);
 
 static int vga_mode_13(void)
 {
@@ -53,8 +51,7 @@ static void run_frames(uint8_t *image, uint32_t irq_entry)
         hiscore_timer_wait(image);
         hiscore_le_calibrate_joystick();
     }
-    if (image[RETRACE_SPLIT])
-        hiscore_le_configure_split();
+    hiscore_configure_split(image);
     hiscore_timer_prime(image);
     *word(image, SCENE_COUNTER) = 0;
 
@@ -90,8 +87,7 @@ void hiscore_run_scene(uint8_t *image, uint32_t irq_entry)
         image[JOYSTICK_PHASE] = 0xff;
         out8(PIC_MASK, in8(PIC_MASK) | 2);
         out8(SLAVE_PIC_MASK, in8(SLAVE_PIC_MASK) | 0x10);
-        if (image[RETRACE_SPLIT])
-            hiscore_le_measure_display();
+        hiscore_measure_display(image);
 
         if (*track && (int32_t)*status < SOUND_STATUS_LIMIT)
             hiscore_music_start(image);

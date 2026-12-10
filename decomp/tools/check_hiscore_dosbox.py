@@ -52,8 +52,10 @@ PROBE_CALLS = {
 }
 SCENE_PROBE_ENTRIES = {
     0x22bf0: "hiscore_prepare_scene",
+    0x22c11: "hiscore_measure_display",
     0x22c2d: "hiscore_music_start",
     0x22c6f: "hiscore_timer_start",
+    0x22c87: "hiscore_configure_split",
     0x22cf2: "hiscore_timer_stop",
     0x22d09: "hiscore_music_fade",
     0x22d0e: "hiscore_music_stop",
@@ -131,7 +133,7 @@ def scene_probe_sites(layout, work, legacy_sites, scene_symbols):
 
 
 def guest_probe(source, work, force_pages, keyboard, *, score_audit=False, asset_audit=False,
-                lifecycle=False, timer_audit=False, scene_symbols=None):
+                lifecycle=False, timer_audit=False, retrace_audit=False, scene_symbols=None):
     layout = load_le(source)
     targets = {"text_entry": 0x14649, "number_entry": 0x145c1, "rgb8_writer": 0x6b9, "dac_writer": 0x23b48}
     calls = dict(PROBE_CALLS)
@@ -148,6 +150,10 @@ def guest_probe(source, work, force_pages, keyboard, *, score_audit=False, asset
     if timer_audit:
         calls.update({0x22c6f: ("observe_timer_start", "original_timer_start"),
                       0x22cf2: ("observe_timer_stop", "original_timer_stop")})
+    if retrace_audit:
+        calls.update({0x22c11: ("observe_display_measurement", "original_measure_display"),
+                      0x22c87: ("observe_split_configuration", "original_configure_split"),
+                      0x22cf2: ("observe_split_stop", "original_timer_stop")})
     sites = scene_probe_sites(layout, work, calls, scene_symbols)
     for legacy, (_, original) in calls.items():
         site = sites[legacy]
@@ -164,6 +170,8 @@ def guest_probe(source, work, force_pages, keyboard, *, score_audit=False, asset
         defines += ("LIFECYCLE_AUDIT=1",)
     if timer_audit:
         defines += ("TIMER_AUDIT=1",)
+    if retrace_audit:
+        defines += ("RETRACE_AUDIT=1",)
     if scene_symbols is not None:
         defines += ("C_DISPATCH=1",)
     payload, symbols = assemble("hiscore_probe.S", "hiscore-probe", work, layout.file_backed_bytes,
@@ -425,13 +433,32 @@ def read_timer(work, source):
     return {"before": before, "active": active, "restored": restored, "active_entry": hex(active_entry)}
 
 
+def read_retrace(work):
+    fields = ("frame_ticks", "copy_ticks", "ratio", "pit_period", "split_delay",
+              "ram_zero", "vga_zero", "pic_before", "pic_after", "irq_before", "irq_after")
+    report = dict(zip(fields, struct.unpack("<IIIHH6B", (work / "RETRACE.OUT").read_bytes())))
+    frame_ticks, copy_ticks = report["frame_ticks"], report["copy_ticks"]
+    if not (15000 <= frame_ticks <= 18000 and 0 < copy_ticks <= frame_ticks):
+        raise ValueError(f"{work}: invalid retrace or copy duration: {report}")
+    ratio = max(0x10000, min(0xe1000, (frame_ticks << 16) // copy_ticks))
+    half_period = report["pit_period"] // 2
+    delay = half_period - half_period * (ratio - 0x10000) // 0xd3800
+    if (report["ratio"] != ratio or report["split_delay"] != delay or not 15000 <= report["pit_period"] <= 18000
+            or report["ram_zero"] != 1 or report["vga_zero"] != 1
+            or report["pic_before"] != report["pic_after"] or report["irq_before"] != report["irq_after"]):
+        raise ValueError(f"{work}: unexpected split calculation or VGA/IRQ state: {report}")
+    return report
+
+
 def run(game, dosbox, work, source, fixture, *, instrumented, natural, keyboard, timeout,
-        expected_scores=None, asset_audit=False, lifecycle=False, timer_audit=False, scene_symbols=None):
+        expected_scores=None, asset_audit=False, lifecycle=False, timer_audit=False,
+        retrace_audit=False, scene_symbols=None):
     mount_fixture(game, work)
     target = work / HISCORE
     target.write_bytes(guest_probe(source, work, not (natural or keyboard), keyboard,
                                    score_audit=expected_scores is not None, asset_audit=asset_audit,
-                                   lifecycle=lifecycle, timer_audit=timer_audit, scene_symbols=scene_symbols)
+                                   lifecycle=lifecycle, timer_audit=timer_audit,
+                                   retrace_audit=retrace_audit, scene_symbols=scene_symbols)
                        if instrumented else source)
     (work / RALLY).write_bytes(rally_probe((work / RALLY).read_bytes(), work, instrumented))
     if fixture is not None:
@@ -453,6 +480,8 @@ def run(game, dosbox, work, source, fixture, *, instrumented, natural, keyboard,
             report["lifecycle"] = read_lifecycle(work)
         if timer_audit:
             report["timer"] = read_timer(work, source)
+        if retrace_audit:
+            report["retrace"] = read_retrace(work)
         readback = (work / "SCORE.IN").read_bytes()
         pages = (work / "PAGES.OUT").read_bytes()
         if expected_scores is not None:
@@ -564,7 +593,7 @@ def main():
     malformed = malformed_scores()
     cases = parser.add_mutually_exclusive_group()
     cases.add_argument("--case", choices=("existing", "varied", "missing", "natural", "keyboard", "release",
-                                         "assets", "lifecycle", "timer", *malformed))
+                                         "assets", "lifecycle", "timer", "retrace", *malformed))
     cases.add_argument("--malformed", action="store_true", help="compare only malformed score-file fixtures")
     cases.add_argument("--asset-errors", action="store_true", help="exercise missing and wrong-sized HISCORE assets")
     parser.add_argument("--timeout", type=float, default=45)
@@ -593,7 +622,7 @@ def main():
     selected = (args.case,) if args.case else malformed if args.malformed else tuple(fixtures)
     scene_symbols = (read_scene_symbols(candidate, sources["candidate"])
                      if any(label != "release" for label in selected) else None)
-    fixtures.update(assets=varied_scores(), lifecycle=varied_scores(), timer=saved, **malformed)
+    fixtures.update(assets=varied_scores(), lifecycle=varied_scores(), timer=saved, retrace=varied_scores(), **malformed)
     for label in selected:
         work = output / label
         instrumented = label != "release"
@@ -607,6 +636,7 @@ def main():
                                       instrumented=instrumented, natural=natural, keyboard=keyboard, timeout=args.timeout,
                                       expected_scores=expected_scores, asset_audit=label == "assets",
                                       lifecycle=label == "lifecycle", timer_audit=label == "timer",
+                                      retrace_audit=label == "retrace",
                                       scene_symbols=scene_symbols if name == "candidate" else None)
                     for name, source in sources.items()}
             pair = {name: job.result() for name, job in jobs.items()}

@@ -19,7 +19,6 @@ INVENTORY = (Path(__file__).resolve().parents[2] / "IMPLEMENTATION_LOG/evidence/
 DIRECT_CALL = re.compile(r"^[ \t]*([0-9a-f]+):[^\n]*\tcall[ \t]+0x([0-9a-f]+)(?:[ \t]+[^\n]*)?$", re.MULTILINE)
 SCENE = {
     0x22b79: "LE entry register setup and setup version check surrounding the C calls",
-    0x237c6: "configure timing against retrace and device state",
 }
 SCENE_REPLACED = {
     0x607: "keyboard state reset in hiscore_run_scene",
@@ -73,16 +72,17 @@ RUNTIME = {
     0x8ea: "DOS read/write open check retained for optional input driver",
     0x21d08: "optional input driver initialization called by hiscore_read_setup",
     0x22db1: "IRQ0 fallback for split retrace and optional input devices",
-    0x233fe: "display calibration for split retrace",
 }
 RUNTIME_REPLACED = {0x365: "hiscore_start_runtime", 0x4d3: "hiscore_exit_runtime",
                     0x5fc: "DOS termination in hiscore_exit_runtime", 0x600: "DOS service in hiscore_exit_runtime",
                     0x659: "BIOS video mode query and comparison in hiscore_run_scene",
                     0x23370: "bounded root_line_end scan before reading SETUP.CFG",
+                    0x233fe: "PIT measurement of VGA retrace and copy duration in hiscore_measure_display",
                     0x234fc: "hiscore_directory used by hiscore_read_setup",
                     0x2352d: "hiscore_directory used by hiscore_load_scores",
                     0x2354b: "ROOTS.DIR loading in hiscore_read_setup",
-                    0x2359b: "hiscore_read_setup"}
+                    0x2359b: "hiscore_read_setup",
+                    0x237c6: "split delay calculation in hiscore_configure_split"}
 EXTRA_RANGES = {0x5fc: 0x5ff, 0x7b0: 0x823, 0x81e: 0x823, 0x826: 0x869,
                 0x86a: 0x88c, 0x22d45: 0x22d86, 0x22db1: 0x22f42}
 VECTORS = {0x10: "BIOS video", 0x21: "DOS", 0x31: "DPMI"}

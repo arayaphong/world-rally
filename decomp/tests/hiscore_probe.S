@@ -378,6 +378,106 @@ timer_trace_path: .asciz "C:\\TIMER.OUT"
 timer_trace: .space 3 * timer_sample_bytes
 .endif
 
+.ifdef RETRACE_AUDIT
+.global observe_display_measurement, observe_split_configuration, observe_split_stop
+.extern original_measure_display, original_configure_split, original_timer_stop
+.equ vga_window_dwords, 65536 / 4
+
+observe_display_measurement:
+    pushad
+    image_base
+    mov byte ptr [ebp + 0x22], 1
+    in al, 0x21
+    mov [ebp + retrace_pic_before], al
+    mov ax, 0x902
+    int 0x31
+    mov [ebp + retrace_irq_before], al
+    mov eax, 0x7d7d7d7d
+    mov edi, [ebp + 0x984]
+    mov ecx, vga_window_dwords
+    rep stosd
+    mov edi, vga_base
+    sub edi, [ebp + 0x49d]
+    mov ecx, vga_window_dwords
+    rep stosd
+    popad
+    scene_call original_measure_display
+
+    pushad
+    image_base
+    mov byte ptr [ebp + 0x22], 0
+    in al, 0x21
+    mov [ebp + retrace_pic_after], al
+    mov ax, 0x902
+    int 0x31
+    mov [ebp + retrace_irq_after], al
+    mov eax, [ebp + 0x233f2]
+    mov [ebp + retrace_frame_ticks], eax
+    mov eax, [ebp + 0x233f6]
+    mov [ebp + retrace_copy_ticks], eax
+    mov eax, [ebp + 0x233fa]
+    mov [ebp + retrace_ratio], eax
+    xor eax, eax
+    mov edi, [ebp + 0x984]
+    mov ecx, vga_window_dwords
+    repe scasd
+    sete byte ptr [ebp + retrace_ram_zero]
+    mov edi, vga_base
+    sub edi, [ebp + 0x49d]
+    mov ecx, vga_window_dwords
+    repe scasd
+    sete byte ptr [ebp + retrace_vga_zero]
+    popad
+    ret
+
+/* Enable the split calculation for this call while the keyboard IRQ path is idle. */
+observe_split_configuration:
+    pushad
+    image_base
+    mov ax, 0x900
+    int 0x31
+    mov [ebp + retrace_saved_irq], ax
+    mov byte ptr [ebp + 0x22], 1
+    mov ax, [ebp + 0x14510]
+    mov [ebp + retrace_period], ax
+    popad
+    scene_call original_configure_split
+    pushad
+    image_base
+    mov ax, [ebp + 0x22f45]
+    mov [ebp + retrace_split_delay], ax
+    mov byte ptr [ebp + 0x22], 0
+    mov ax, [ebp + retrace_saved_irq]
+    int 0x31
+    popad
+    ret
+
+observe_split_stop:
+    scene_call original_timer_stop
+    pushad
+    image_base
+    lea edx, [ebp + retrace_trace_path]
+    lea esi, [ebp + retrace_frame_ticks]
+    mov ecx, retrace_saved_irq - retrace_frame_ticks
+    call write_file
+    popad
+    ret
+
+retrace_trace_path: .asciz "C:\\RETRACE.OUT"
+retrace_frame_ticks: .long 0
+retrace_copy_ticks: .long 0
+retrace_ratio: .long 0
+retrace_period: .word 0
+retrace_split_delay: .word 0
+retrace_ram_zero: .byte 0
+retrace_vga_zero: .byte 0
+retrace_pic_before: .byte 0
+retrace_pic_after: .byte 0
+retrace_irq_before: .byte 0
+retrace_irq_after: .byte 0
+retrace_saved_irq: .word 0
+.endif
+
 observe_pages:
     scene_call original_compose
     pushfd
