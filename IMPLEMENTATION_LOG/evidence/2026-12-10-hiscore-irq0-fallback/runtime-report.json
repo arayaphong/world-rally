@@ -1,0 +1,1601 @@
+{
+  "dosbox": "dosbox-staging, version 0.83.1 (8888e)",
+  "builds": {
+    "reference": "514f8130eb7bf63ee49fe9c77ada787f1989d23b5e4b9a6fe0f93beaf535175d",
+    "candidate": "99e47f51c4ddaa21d1d8f0c2bb075bae924a2a16c73b1ca63e43b02347d0ca41"
+  },
+  "cases": {
+    "valid-config-text-mode": {
+      "reference": {
+        "dos_exit": 7,
+        "console": "init32_r error #7 : run \"rally.exe\" to execute this program.",
+        "setup": {
+          "carry": "00",
+          "pic_changes": "00",
+          "file_buffer": "0b212002070122560040ff086448504b4d1c36000048504b4d1c360000000000000000000000000000000000000400080001000200100020000000010203010101010000",
+          "music": "ff",
+          "sound": "48504b4d1c36",
+          "driver_active": "00000000",
+          "driver_settings": "00004b4d48501c3600000000",
+          "joystick_keys": "0000480050004b004d001c003600000000",
+          "joystick_calibration": "000000000000000000000000",
+          "display": "010203000000010100000001000000",
+          "minimum_ticks": "01000000",
+          "program_root": "C:\\WorldRal",
+          "asset_root": "C:\\wrf\\",
+          "current_drive": "C",
+          "current_directory": "WRF",
+          "video_mode": "03"
+        },
+        "patches": [
+          {
+            "object_offset": "0x22b99",
+            "file_offset": "0x28f99",
+            "before": "e8fd090000",
+            "after": "e882cc1200"
+          }
+        ]
+      },
+      "candidate": {
+        "dos_exit": 7,
+        "console": "init32_r error #7 : run \"rally.exe\" to execute this program.",
+        "setup": {
+          "carry": "00",
+          "pic_changes": "00",
+          "file_buffer": "0b212002070122560040ff086448504b4d1c36000048504b4d1c360000000000000000000000000000000000000400080001000200100020000000010203010101010000",
+          "music": "ff",
+          "sound": "48504b4d1c36",
+          "driver_active": "00000000",
+          "driver_settings": "00004b4d48501c3600000000",
+          "joystick_keys": "0000480050004b004d001c003600000000",
+          "joystick_calibration": "000000000000000000000000",
+          "display": "010203000000010100000001000000",
+          "minimum_ticks": "01000000",
+          "program_root": "C:\\WorldRal",
+          "asset_root": "C:\\wrf\\",
+          "current_drive": "C",
+          "current_directory": "WRF",
+          "video_mode": "03"
+        },
+        "patches": [
+          {
+            "object_offset": "0x22b99",
+            "file_offset": "0x29199",
+            "before": "e8cbcc1200",
+            "after": "e830e91200"
+          },
+          {
+            "object_offset": "0x15145c",
+            "file_offset": "0x157a5c",
+            "before": "b802050000cd31",
+            "after": "e8b10200009090"
+          }
+        ]
+      }
+    },
+    "valid-config-vga-mode-12h": {
+      "reference": {
+        "dos_exit": 7,
+        "console": "init32_r error #7 : run \"rally.exe\" to execute this program.",
+        "setup": {
+          "carry": "00",
+          "pic_changes": "00",
+          "file_buffer": "0b212002070122560040ff086448504b4d1c36000048504b4d1c360000000000000000000000000000000000000400080001000200100020000000010203010101010000",
+          "music": "ff",
+          "sound": "48504b4d1c36",
+          "driver_active": "00000000",
+          "driver_settings": "00004b4d48501c3600000000",
+          "joystick_keys": "0000480050004b004d001c003600000000",
+          "joystick_calibration": "000000000000000000000000",
+          "display": "010203000000010100000001000000",
+          "minimum_ticks": "01000000",
+          "program_root": "C:\\WorldRal",
+          "asset_root": "C:\\wrf\\",
+          "current_drive": "C",
+          "current_directory": "WRF",
+          "video_mode": "12"
+        },
+        "patches": [
+          {
+            "object_offset": "0x22b99",
+            "file_offset": "0x28f99",
+            "before": "e8fd090000",
+            "after": "e882cc1200"
+          }
+        ]
+      },
+      "candidate": {
+        "dos_exit": 7,
+        "console": "init32_r error #7 : run \"rally.exe\" to execute this program.",
+        "setup": {
+          "carry": "00",
+          "pic_changes": "00",
+          "file_buffer": "0b212002070122560040ff086448504b4d1c36000048504b4d1c360000000000000000000000000000000000000400080001000200100020000000010203010101010000",
+          "music": "ff",
+          "sound": "48504b4d1c36",
+          "driver_active": "00000000",
+          "driver_settings": "00004b4d48501c3600000000",
+          "joystick_keys": "0000480050004b004d001c003600000000",
+          "joystick_calibration": "000000000000000000000000",
+          "display": "010203000000010100000001000000",
+          "minimum_ticks": "01000000",
+          "program_root": "C:\\WorldRal",
+          "asset_root": "C:\\wrf\\",
+          "current_drive": "C",
+          "current_directory": "WRF",
+          "video_mode": "12"
+        },
+        "patches": [
+          {
+            "object_offset": "0x22b99",
+            "file_offset": "0x29199",
+            "before": "e8cbcc1200",
+            "after": "e830e91200"
+          },
+          {
+            "object_offset": "0x15145c",
+            "file_offset": "0x157a5c",
+            "before": "b802050000cd31",
+            "after": "e8ba0200009090"
+          }
+        ]
+      }
+    },
+    "bad-config-version": {
+      "reference": {
+        "dos_exit": 1,
+        "console": "init32_r error #1 : bad setup version",
+        "setup": {
+          "carry": "00",
+          "pic_changes": "00",
+          "file_buffer": "00212002070122560040ff086448504b4d1c36000048504b4d1c360000000000000000000000000000000000000400080001000200100020000000010203010101010000",
+          "music": "ff",
+          "sound": "48504b4d1c36",
+          "driver_active": "00000000",
+          "driver_settings": "00004b4d48501c3600000000",
+          "joystick_keys": "0000480050004b004d001c003600000000",
+          "joystick_calibration": "000000000000000000000000",
+          "display": "010203000000010100000001000000",
+          "minimum_ticks": "01000000",
+          "program_root": "C:\\WorldRal",
+          "asset_root": "C:\\wrf\\",
+          "current_drive": "C",
+          "current_directory": "WRF",
+          "video_mode": "03"
+        },
+        "patches": [
+          {
+            "object_offset": "0x22b99",
+            "file_offset": "0x28f99",
+            "before": "e8fd090000",
+            "after": "e882cc1200"
+          }
+        ]
+      },
+      "candidate": {
+        "dos_exit": 1,
+        "console": "init32_r error #1 : bad setup version",
+        "setup": {
+          "carry": "00",
+          "pic_changes": "00",
+          "file_buffer": "00212002070122560040ff086448504b4d1c36000048504b4d1c360000000000000000000000000000000000000400080001000200100020000000010203010101010000",
+          "music": "ff",
+          "sound": "48504b4d1c36",
+          "driver_active": "00000000",
+          "driver_settings": "00004b4d48501c3600000000",
+          "joystick_keys": "0000480050004b004d001c003600000000",
+          "joystick_calibration": "000000000000000000000000",
+          "display": "010203000000010100000001000000",
+          "minimum_ticks": "01000000",
+          "program_root": "C:\\WorldRal",
+          "asset_root": "C:\\wrf\\",
+          "current_drive": "C",
+          "current_directory": "WRF",
+          "video_mode": "03"
+        },
+        "patches": [
+          {
+            "object_offset": "0x22b99",
+            "file_offset": "0x29199",
+            "before": "e8cbcc1200",
+            "after": "e830e91200"
+          },
+          {
+            "object_offset": "0x15145c",
+            "file_offset": "0x157a5c",
+            "before": "b802050000cd31",
+            "after": "e8b10200009090"
+          }
+        ]
+      }
+    },
+    "missing-config": {
+      "reference": {
+        "dos_exit": 1,
+        "console": "init32_r error #1 : bad setup version",
+        "setup": {
+          "carry": "00",
+          "pic_changes": "00",
+          "file_buffer": "00002002070122560040ff046448504b4d1c3600000000000000000000000000000000000000000000000000000400080001000200100020000000000203010101010000",
+          "music": "ff",
+          "sound": "48504b4d1c36",
+          "driver_active": "00000000",
+          "driver_settings": "00004b4d48501c3600000000",
+          "joystick_keys": "0000000000000000000000000000000000",
+          "joystick_calibration": "000000000000000000000000",
+          "display": "000203000000010100000001000000",
+          "minimum_ticks": "01000000",
+          "program_root": "C:\\WorldRal",
+          "asset_root": "C:\\wrf\\",
+          "current_drive": "C",
+          "current_directory": "WRF",
+          "video_mode": "03"
+        },
+        "patches": [
+          {
+            "object_offset": "0x22b99",
+            "file_offset": "0x28f99",
+            "before": "e8fd090000",
+            "after": "e882cc1200"
+          }
+        ]
+      },
+      "candidate": {
+        "dos_exit": 1,
+        "console": "init32_r error #1 : bad setup version",
+        "setup": {
+          "carry": "00",
+          "pic_changes": "00",
+          "file_buffer": "00002002070122560040ff046448504b4d1c3600000000000000000000000000000000000000000000000000000400080001000200100020000000000203010101010000",
+          "music": "ff",
+          "sound": "48504b4d1c36",
+          "driver_active": "00000000",
+          "driver_settings": "00004b4d48501c3600000000",
+          "joystick_keys": "0000000000000000000000000000000000",
+          "joystick_calibration": "000000000000000000000000",
+          "display": "000203000000010100000001000000",
+          "minimum_ticks": "01000000",
+          "program_root": "C:\\WorldRal",
+          "asset_root": "C:\\wrf\\",
+          "current_drive": "C",
+          "current_directory": "WRF",
+          "video_mode": "03"
+        },
+        "patches": [
+          {
+            "object_offset": "0x22b99",
+            "file_offset": "0x29199",
+            "before": "e8cbcc1200",
+            "after": "e830e91200"
+          },
+          {
+            "object_offset": "0x15145c",
+            "file_offset": "0x157a5c",
+            "before": "b802050000cd31",
+            "after": "e8b10200009090"
+          }
+        ]
+      }
+    },
+    "empty-config": {
+      "reference": {
+        "dos_exit": 1,
+        "console": "init32_r error #1 : bad setup version",
+        "setup": {
+          "carry": "00",
+          "pic_changes": "00",
+          "file_buffer": "00002002070122560040ff046448504b4d1c3600000000000000000000000000000000000000000000000000000400080001000200100020000000000203010101010000",
+          "music": "ff",
+          "sound": "48504b4d1c36",
+          "driver_active": "00000000",
+          "driver_settings": "00004b4d48501c3600000000",
+          "joystick_keys": "0000000000000000000000000000000000",
+          "joystick_calibration": "000000000000000000000000",
+          "display": "000203000000010100000001000000",
+          "minimum_ticks": "01000000",
+          "program_root": "C:\\WorldRal",
+          "asset_root": "C:\\wrf\\",
+          "current_drive": "C",
+          "current_directory": "WRF",
+          "video_mode": "03"
+        },
+        "patches": [
+          {
+            "object_offset": "0x22b99",
+            "file_offset": "0x28f99",
+            "before": "e8fd090000",
+            "after": "e882cc1200"
+          }
+        ]
+      },
+      "candidate": {
+        "dos_exit": 1,
+        "console": "init32_r error #1 : bad setup version",
+        "setup": {
+          "carry": "00",
+          "pic_changes": "00",
+          "file_buffer": "00002002070122560040ff046448504b4d1c3600000000000000000000000000000000000000000000000000000400080001000200100020000000000203010101010000",
+          "music": "ff",
+          "sound": "48504b4d1c36",
+          "driver_active": "00000000",
+          "driver_settings": "00004b4d48501c3600000000",
+          "joystick_keys": "0000000000000000000000000000000000",
+          "joystick_calibration": "000000000000000000000000",
+          "display": "000203000000010100000001000000",
+          "minimum_ticks": "01000000",
+          "program_root": "C:\\WorldRal",
+          "asset_root": "C:\\wrf\\",
+          "current_drive": "C",
+          "current_directory": "WRF",
+          "video_mode": "03"
+        },
+        "patches": [
+          {
+            "object_offset": "0x22b99",
+            "file_offset": "0x29199",
+            "before": "e8cbcc1200",
+            "after": "e830e91200"
+          },
+          {
+            "object_offset": "0x15145c",
+            "file_offset": "0x157a5c",
+            "before": "b802050000cd31",
+            "after": "e8b10200009090"
+          }
+        ]
+      }
+    },
+    "read-only-mount": {
+      "reference": {
+        "dos_exit": 7,
+        "console": "init32_r error #7 : run \"rally.exe\" to execute this program.",
+        "setup": {
+          "carry": "00",
+          "pic_changes": "00",
+          "file_buffer": "0b212002070122560040ff086448504b4d1c36000048504b4d1c360000000000000000000000000000000000000400080001000200100020000000010203010101010000",
+          "music": "ff",
+          "sound": "48504b4d1c36",
+          "driver_active": "00000000",
+          "driver_settings": "00004b4d48501c3600000000",
+          "joystick_keys": "0000480050004b004d001c003600000000",
+          "joystick_calibration": "000000000000000000000000",
+          "display": "010203000000010100000001000000",
+          "minimum_ticks": "01000000",
+          "program_root": "C:\\WorldRal",
+          "asset_root": "C:\\wrf\\",
+          "current_drive": "C",
+          "current_directory": "WRF",
+          "video_mode": "03"
+        },
+        "patches": [
+          {
+            "object_offset": "0x22b99",
+            "file_offset": "0x28f99",
+            "before": "e8fd090000",
+            "after": "e882cc1200"
+          }
+        ]
+      },
+      "candidate": {
+        "dos_exit": 7,
+        "console": "init32_r error #7 : run \"rally.exe\" to execute this program.",
+        "setup": {
+          "carry": "00",
+          "pic_changes": "00",
+          "file_buffer": "0b212002070122560040ff086448504b4d1c36000048504b4d1c360000000000000000000000000000000000000400080001000200100020000000010203010101010000",
+          "music": "ff",
+          "sound": "48504b4d1c36",
+          "driver_active": "00000000",
+          "driver_settings": "00004b4d48501c3600000000",
+          "joystick_keys": "0000480050004b004d001c003600000000",
+          "joystick_calibration": "000000000000000000000000",
+          "display": "010203000000010100000001000000",
+          "minimum_ticks": "01000000",
+          "program_root": "C:\\WorldRal",
+          "asset_root": "C:\\wrf\\",
+          "current_drive": "C",
+          "current_directory": "WRF",
+          "video_mode": "03"
+        },
+        "patches": [
+          {
+            "object_offset": "0x22b99",
+            "file_offset": "0x29199",
+            "before": "e8cbcc1200",
+            "after": "e830e91200"
+          },
+          {
+            "object_offset": "0x15145c",
+            "file_offset": "0x157a5c",
+            "before": "b802050000cd31",
+            "after": "e8b10200009090"
+          }
+        ]
+      }
+    },
+    "config-open-denied": {
+      "reference": {
+        "dos_exit": 1,
+        "console": "init32_r error #1 : bad setup version",
+        "setup": {
+          "carry": "00",
+          "pic_changes": "00",
+          "file_buffer": "00002002070122560040ff046448504b4d1c3600000000000000000000000000000000000000000000000000000400080001000200100020000000000203010101010000",
+          "music": "ff",
+          "sound": "48504b4d1c36",
+          "driver_active": "00000000",
+          "driver_settings": "00004b4d48501c3600000000",
+          "joystick_keys": "0000000000000000000000000000000000",
+          "joystick_calibration": "000000000000000000000000",
+          "display": "000203000000010100000001000000",
+          "minimum_ticks": "01000000",
+          "program_root": "C:\\WorldRal",
+          "asset_root": "C:\\wrf\\",
+          "current_drive": "C",
+          "current_directory": "WRF",
+          "video_mode": "03"
+        },
+        "patches": [
+          {
+            "object_offset": "0x8f1",
+            "file_offset": "0x6cf1",
+            "before": "cd21",
+            "after": "f990"
+          },
+          {
+            "object_offset": "0x22b99",
+            "file_offset": "0x28f99",
+            "before": "e8fd090000",
+            "after": "e882cc1200"
+          }
+        ]
+      },
+      "candidate": {
+        "dos_exit": 1,
+        "console": "init32_r error #1 : bad setup version",
+        "setup": {
+          "carry": "00",
+          "pic_changes": "00",
+          "file_buffer": "00002002070122560040ff046448504b4d1c3600000000000000000000000000000000000000000000000000000400080001000200100020000000000203010101010000",
+          "music": "ff",
+          "sound": "48504b4d1c36",
+          "driver_active": "00000000",
+          "driver_settings": "00004b4d48501c3600000000",
+          "joystick_keys": "0000000000000000000000000000000000",
+          "joystick_calibration": "000000000000000000000000",
+          "display": "000203000000010100000001000000",
+          "minimum_ticks": "01000000",
+          "program_root": "C:\\WorldRal",
+          "asset_root": "C:\\wrf\\",
+          "current_drive": "C",
+          "current_directory": "WRF",
+          "video_mode": "03"
+        },
+        "patches": [
+          {
+            "object_offset": "0x151182",
+            "file_offset": "0x157782",
+            "before": "cd21",
+            "after": "f990"
+          },
+          {
+            "object_offset": "0x22b99",
+            "file_offset": "0x29199",
+            "before": "e8cbcc1200",
+            "after": "e830e91200"
+          },
+          {
+            "object_offset": "0x15145c",
+            "file_offset": "0x157a5c",
+            "before": "b802050000cd31",
+            "after": "e8b10200009090"
+          }
+        ]
+      }
+    },
+    "version-only-config": {
+      "reference": {
+        "dos_exit": 7,
+        "console": "init32_r error #7 : run \"rally.exe\" to execute this program.",
+        "setup": {
+          "carry": "00",
+          "pic_changes": "00",
+          "file_buffer": "0b002002070122560040ff046448504b4d1c3600000000000000000000000000000000000000000000000000000400080001000200100020000000000203010101010000",
+          "music": "ff",
+          "sound": "48504b4d1c36",
+          "driver_active": "00000000",
+          "driver_settings": "00004b4d48501c3600000000",
+          "joystick_keys": "0000000000000000000000000000000000",
+          "joystick_calibration": "000000000000000000000000",
+          "display": "000203000000010100000001000000",
+          "minimum_ticks": "01000000",
+          "program_root": "C:\\WorldRal",
+          "asset_root": "C:\\wrf\\",
+          "current_drive": "C",
+          "current_directory": "WRF",
+          "video_mode": "03"
+        },
+        "patches": [
+          {
+            "object_offset": "0x22b99",
+            "file_offset": "0x28f99",
+            "before": "e8fd090000",
+            "after": "e882cc1200"
+          }
+        ]
+      },
+      "candidate": {
+        "dos_exit": 7,
+        "console": "init32_r error #7 : run \"rally.exe\" to execute this program.",
+        "setup": {
+          "carry": "00",
+          "pic_changes": "00",
+          "file_buffer": "0b002002070122560040ff046448504b4d1c3600000000000000000000000000000000000000000000000000000400080001000200100020000000000203010101010000",
+          "music": "ff",
+          "sound": "48504b4d1c36",
+          "driver_active": "00000000",
+          "driver_settings": "00004b4d48501c3600000000",
+          "joystick_keys": "0000000000000000000000000000000000",
+          "joystick_calibration": "000000000000000000000000",
+          "display": "000203000000010100000001000000",
+          "minimum_ticks": "01000000",
+          "program_root": "C:\\WorldRal",
+          "asset_root": "C:\\wrf\\",
+          "current_drive": "C",
+          "current_directory": "WRF",
+          "video_mode": "03"
+        },
+        "patches": [
+          {
+            "object_offset": "0x22b99",
+            "file_offset": "0x29199",
+            "before": "e8cbcc1200",
+            "after": "e830e91200"
+          },
+          {
+            "object_offset": "0x15145c",
+            "file_offset": "0x157a5c",
+            "before": "b802050000cd31",
+            "after": "e8b10200009090"
+          }
+        ]
+      }
+    },
+    "extra-config-bytes": {
+      "reference": {
+        "dos_exit": 7,
+        "console": "init32_r error #7 : run \"rally.exe\" to execute this program.",
+        "setup": {
+          "carry": "00",
+          "pic_changes": "00",
+          "file_buffer": "0b212002070122560040ff086448504b4d1c36000048504b4d1c360000000000000000000000000000000000000400080001000200100020000000010203010101010000",
+          "music": "ff",
+          "sound": "48504b4d1c36",
+          "driver_active": "00000000",
+          "driver_settings": "00004b4d48501c3600000000",
+          "joystick_keys": "0000480050004b004d001c003600000000",
+          "joystick_calibration": "000000000000000000000000",
+          "display": "010203000000010100000001000000",
+          "minimum_ticks": "01000000",
+          "program_root": "C:\\WorldRal",
+          "asset_root": "C:\\wrf\\",
+          "current_drive": "C",
+          "current_directory": "WRF",
+          "video_mode": "03"
+        },
+        "patches": [
+          {
+            "object_offset": "0x22b99",
+            "file_offset": "0x28f99",
+            "before": "e8fd090000",
+            "after": "e882cc1200"
+          }
+        ]
+      },
+      "candidate": {
+        "dos_exit": 7,
+        "console": "init32_r error #7 : run \"rally.exe\" to execute this program.",
+        "setup": {
+          "carry": "00",
+          "pic_changes": "00",
+          "file_buffer": "0b212002070122560040ff086448504b4d1c36000048504b4d1c360000000000000000000000000000000000000400080001000200100020000000010203010101010000",
+          "music": "ff",
+          "sound": "48504b4d1c36",
+          "driver_active": "00000000",
+          "driver_settings": "00004b4d48501c3600000000",
+          "joystick_keys": "0000480050004b004d001c003600000000",
+          "joystick_calibration": "000000000000000000000000",
+          "display": "010203000000010100000001000000",
+          "minimum_ticks": "01000000",
+          "program_root": "C:\\WorldRal",
+          "asset_root": "C:\\wrf\\",
+          "current_drive": "C",
+          "current_directory": "WRF",
+          "video_mode": "03"
+        },
+        "patches": [
+          {
+            "object_offset": "0x22b99",
+            "file_offset": "0x29199",
+            "before": "e8cbcc1200",
+            "after": "e830e91200"
+          },
+          {
+            "object_offset": "0x15145c",
+            "file_offset": "0x157a5c",
+            "before": "b802050000cd31",
+            "after": "e8b10200009090"
+          }
+        ]
+      }
+    },
+    "changed-config": {
+      "reference": {
+        "dos_exit": 7,
+        "console": "init32_r error #7 : run \"rally.exe\" to execute this program.",
+        "setup": {
+          "carry": "00",
+          "pic_changes": "00",
+          "file_buffer": "0b2120020701225600407108648d8e8f909192009495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabac0400080001000200100020000000bbbcbdbebfc0c10000",
+          "music": "71",
+          "sound": "8d8e8f909192",
+          "driver_active": "00000000",
+          "driver_settings": "00004b4d48501c3600000000",
+          "joystick_keys": "9400950096009700980099009a009b009c",
+          "joystick_calibration": "a1a2a5a6a9aaa3a4a7a8abac",
+          "display": "bbbcbd000000bebf000000c0000000",
+          "minimum_ticks": "c1000000",
+          "program_root": "C:\\WorldRal",
+          "asset_root": "C:\\wrf\\",
+          "current_drive": "C",
+          "current_directory": "WRF",
+          "video_mode": "03"
+        },
+        "patches": [
+          {
+            "object_offset": "0x22b99",
+            "file_offset": "0x28f99",
+            "before": "e8fd090000",
+            "after": "e882cc1200"
+          }
+        ]
+      },
+      "candidate": {
+        "dos_exit": 7,
+        "console": "init32_r error #7 : run \"rally.exe\" to execute this program.",
+        "setup": {
+          "carry": "00",
+          "pic_changes": "00",
+          "file_buffer": "0b2120020701225600407108648d8e8f909192009495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabac0400080001000200100020000000bbbcbdbebfc0c10000",
+          "music": "71",
+          "sound": "8d8e8f909192",
+          "driver_active": "00000000",
+          "driver_settings": "00004b4d48501c3600000000",
+          "joystick_keys": "9400950096009700980099009a009b009c",
+          "joystick_calibration": "a1a2a5a6a9aaa3a4a7a8abac",
+          "display": "bbbcbd000000bebf000000c0000000",
+          "minimum_ticks": "c1000000",
+          "program_root": "C:\\WorldRal",
+          "asset_root": "C:\\wrf\\",
+          "current_drive": "C",
+          "current_directory": "WRF",
+          "video_mode": "03"
+        },
+        "patches": [
+          {
+            "object_offset": "0x22b99",
+            "file_offset": "0x29199",
+            "before": "e8cbcc1200",
+            "after": "e830e91200"
+          },
+          {
+            "object_offset": "0x15145c",
+            "file_offset": "0x157a5c",
+            "before": "b802050000cd31",
+            "after": "e8b10200009090"
+          }
+        ]
+      }
+    },
+    "optional-driver-missing": {
+      "reference": {
+        "dos_exit": 7,
+        "console": "init32_r error #7 : run \"rally.exe\" to execute this program.",
+        "setup": {
+          "carry": "00",
+          "pic_changes": "00",
+          "file_buffer": "0b2120020701225600407108648d8e8f909192010095969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabac0400080001000200100020000000bbbcbdbebfc0c10000",
+          "music": "71",
+          "sound": "8d8e8f909192",
+          "driver_active": "00000000",
+          "driver_settings": "00004b4d48501c3600000000",
+          "joystick_keys": "0000950096009700980099009a009b009c",
+          "joystick_calibration": "a1a2a5a6a9aaa3a4a7a8abac",
+          "display": "bbbcbd000000bebf000000c0000000",
+          "minimum_ticks": "c1000000",
+          "program_root": "C:\\WorldRal",
+          "asset_root": "C:\\wrf\\",
+          "current_drive": "C",
+          "current_directory": "WRF",
+          "video_mode": "03"
+        },
+        "patches": [
+          {
+            "object_offset": "0x22b99",
+            "file_offset": "0x28f99",
+            "before": "e8fd090000",
+            "after": "e882cc1200"
+          }
+        ]
+      },
+      "candidate": {
+        "dos_exit": 7,
+        "console": "init32_r error #7 : run \"rally.exe\" to execute this program.",
+        "setup": {
+          "carry": "00",
+          "pic_changes": "00",
+          "file_buffer": "0b2120020701225600407108648d8e8f909192010095969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabac0400080001000200100020000000bbbcbdbebfc0c10000",
+          "music": "71",
+          "sound": "8d8e8f909192",
+          "driver_active": "00000000",
+          "driver_settings": "00004b4d48501c3600000000",
+          "joystick_keys": "0000950096009700980099009a009b009c",
+          "joystick_calibration": "a1a2a5a6a9aaa3a4a7a8abac",
+          "display": "bbbcbd000000bebf000000c0000000",
+          "minimum_ticks": "c1000000",
+          "program_root": "C:\\WorldRal",
+          "asset_root": "C:\\wrf\\",
+          "current_drive": "C",
+          "current_directory": "WRF",
+          "video_mode": "03"
+        },
+        "patches": [
+          {
+            "object_offset": "0x22b99",
+            "file_offset": "0x29199",
+            "before": "e8cbcc1200",
+            "after": "e830e91200"
+          },
+          {
+            "object_offset": "0x15145c",
+            "file_offset": "0x157a5c",
+            "before": "b802050000cd31",
+            "after": "e8b10200009090"
+          }
+        ]
+      }
+    },
+    "optional-driver-simulated": {
+      "reference": {
+        "dos_exit": 7,
+        "console": "init32_r error #7 : run \"rally.exe\" to execute this program.",
+        "setup": {
+          "carry": "00",
+          "pic_changes": "00",
+          "file_buffer": "0b2120020701225600407108648d8e8f909192019495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabac0400080001000200100020000000bbbcbdbebfc0c10000",
+          "music": "71",
+          "sound": "8d8e8f909192",
+          "driver_active": "01000000",
+          "driver_settings": "95969798999a9b9c9d9e9fa0",
+          "joystick_keys": "0000000000000000000000000000000000",
+          "joystick_calibration": "000000000000000000000000",
+          "display": "bbbcbd000000bebf000000c0000000",
+          "minimum_ticks": "c1000000",
+          "program_root": "C:\\WorldRal",
+          "asset_root": "C:\\wrf\\",
+          "current_drive": "C",
+          "current_directory": "WRF",
+          "video_mode": "03"
+        },
+        "patches": [
+          {
+            "object_offset": "0x22b99",
+            "file_offset": "0x28f99",
+            "before": "e8fd090000",
+            "after": "e882cc1200"
+          },
+          {
+            "object_offset": "0x21d0e",
+            "file_offset": "0x2810e",
+            "before": "e8d7ebfdff",
+            "after": "e8cddc1200"
+          }
+        ]
+      },
+      "candidate": {
+        "dos_exit": 7,
+        "console": "init32_r error #7 : run \"rally.exe\" to execute this program.",
+        "setup": {
+          "carry": "00",
+          "pic_changes": "00",
+          "file_buffer": "0b2120020701225600407108648d8e8f909192019495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabac0400080001000200100020000000bbbcbdbebfc0c10000",
+          "music": "71",
+          "sound": "8d8e8f909192",
+          "driver_active": "01000000",
+          "driver_settings": "95969798999a9b9c9d9e9fa0",
+          "joystick_keys": "0000000000000000000000000000000000",
+          "joystick_calibration": "000000000000000000000000",
+          "display": "bbbcbd000000bebf000000c0000000",
+          "minimum_ticks": "c1000000",
+          "program_root": "C:\\WorldRal",
+          "asset_root": "C:\\wrf\\",
+          "current_drive": "C",
+          "current_directory": "WRF",
+          "video_mode": "03"
+        },
+        "patches": [
+          {
+            "object_offset": "0x22b99",
+            "file_offset": "0x29199",
+            "before": "e8cbcc1200",
+            "after": "e830e91200"
+          },
+          {
+            "object_offset": "0x21d0e",
+            "file_offset": "0x2830e",
+            "before": "e8d7ebfdff",
+            "after": "e87bf91200"
+          },
+          {
+            "object_offset": "0x15145c",
+            "file_offset": "0x157a5c",
+            "before": "b802050000cd31",
+            "after": "e8b10200009090"
+          }
+        ]
+      }
+    },
+    "missing-asset-directory": {
+      "reference": {
+        "dos_exit": 0,
+        "console": "",
+        "setup": {
+          "carry": "01",
+          "pic_changes": "00",
+          "file_buffer": "0b212002070122560040ff086448504b4d1c36000048504b4d1c360000000000000000000000000000000000000400080001000200100020000000010203010101010000",
+          "music": "ff",
+          "sound": "000000000000",
+          "driver_active": "00000000",
+          "driver_settings": "00004b4d48501c3600000000",
+          "joystick_keys": "0000000000000000000000000000000000",
+          "joystick_calibration": "000000000000000000000000",
+          "display": "000000000000000000000000000000",
+          "minimum_ticks": "01000000",
+          "program_root": "C:\\WorldRal",
+          "asset_root": "C:\\MISSING",
+          "current_drive": "C",
+          "current_directory": "WORLDRAL",
+          "video_mode": "03"
+        },
+        "patches": [
+          {
+            "object_offset": "0x22b99",
+            "file_offset": "0x28f99",
+            "before": "e8fd090000",
+            "after": "e882cc1200"
+          }
+        ]
+      },
+      "candidate": {
+        "dos_exit": 0,
+        "console": "",
+        "setup": {
+          "carry": "01",
+          "pic_changes": "00",
+          "file_buffer": "0b212002070122560040ff086448504b4d1c36000048504b4d1c360000000000000000000000000000000000000400080001000200100020000000010203010101010000",
+          "music": "ff",
+          "sound": "000000000000",
+          "driver_active": "00000000",
+          "driver_settings": "00004b4d48501c3600000000",
+          "joystick_keys": "0000000000000000000000000000000000",
+          "joystick_calibration": "000000000000000000000000",
+          "display": "000000000000000000000000000000",
+          "minimum_ticks": "01000000",
+          "program_root": "C:\\WorldRal",
+          "asset_root": "C:\\MISSING",
+          "current_drive": "C",
+          "current_directory": "WORLDRAL",
+          "video_mode": "03"
+        },
+        "patches": [
+          {
+            "object_offset": "0x22b99",
+            "file_offset": "0x29199",
+            "before": "e8cbcc1200",
+            "after": "e830e91200"
+          },
+          {
+            "object_offset": "0x15145c",
+            "file_offset": "0x157a5c",
+            "before": "b802050000cd31",
+            "after": "e8b10200009090"
+          }
+        ]
+      }
+    },
+    "alternate-roots": {
+      "reference": {
+        "dos_exit": 7,
+        "console": "init32_r error #7 : run \"rally.exe\" to execute this program.",
+        "setup": {
+          "carry": "00",
+          "pic_changes": "00",
+          "file_buffer": "0b212002070122560040ff086448504b4d1c36000048504b4d1c360000000000000000000000000000000000000400080001000200100020000000010203010101010000",
+          "music": "ff",
+          "sound": "48504b4d1c36",
+          "driver_active": "00000000",
+          "driver_settings": "00004b4d48501c3600000000",
+          "joystick_keys": "0000480050004b004d001c003600000000",
+          "joystick_calibration": "000000000000000000000000",
+          "display": "010203000000010100000001000000",
+          "minimum_ticks": "01000000",
+          "program_root": "c:\\worldral",
+          "asset_root": "c:\\other\\",
+          "current_drive": "C",
+          "current_directory": "OTHER",
+          "video_mode": "03"
+        },
+        "patches": [
+          {
+            "object_offset": "0x22b99",
+            "file_offset": "0x28f99",
+            "before": "e8fd090000",
+            "after": "e882cc1200"
+          }
+        ]
+      },
+      "candidate": {
+        "dos_exit": 7,
+        "console": "init32_r error #7 : run \"rally.exe\" to execute this program.",
+        "setup": {
+          "carry": "00",
+          "pic_changes": "00",
+          "file_buffer": "0b212002070122560040ff086448504b4d1c36000048504b4d1c360000000000000000000000000000000000000400080001000200100020000000010203010101010000",
+          "music": "ff",
+          "sound": "48504b4d1c36",
+          "driver_active": "00000000",
+          "driver_settings": "00004b4d48501c3600000000",
+          "joystick_keys": "0000480050004b004d001c003600000000",
+          "joystick_calibration": "000000000000000000000000",
+          "display": "010203000000010100000001000000",
+          "minimum_ticks": "01000000",
+          "program_root": "c:\\worldral",
+          "asset_root": "c:\\other\\",
+          "current_drive": "C",
+          "current_directory": "OTHER",
+          "video_mode": "03"
+        },
+        "patches": [
+          {
+            "object_offset": "0x22b99",
+            "file_offset": "0x29199",
+            "before": "e8cbcc1200",
+            "after": "e830e91200"
+          },
+          {
+            "object_offset": "0x15145c",
+            "file_offset": "0x157a5c",
+            "before": "b802050000cd31",
+            "after": "e8b10200009090"
+          }
+        ]
+      }
+    },
+    "alternate-drive": {
+      "reference": {
+        "dos_exit": 7,
+        "console": "init32_r error #7 : run \"rally.exe\" to execute this program.",
+        "setup": {
+          "carry": "00",
+          "pic_changes": "00",
+          "file_buffer": "0b212002070122560040ff086448504b4d1c36000048504b4d1c360000000000000000000000000000000000000400080001000200100020000000010203010101010000",
+          "music": "ff",
+          "sound": "48504b4d1c36",
+          "driver_active": "00000000",
+          "driver_settings": "00004b4d48501c3600000000",
+          "joystick_keys": "0000480050004b004d001c003600000000",
+          "joystick_calibration": "000000000000000000000000",
+          "display": "010203000000010100000001000000",
+          "minimum_ticks": "01000000",
+          "program_root": "C:\\WorldRal",
+          "asset_root": "e:\\WRF\\",
+          "current_drive": "E",
+          "current_directory": "WRF",
+          "video_mode": "03"
+        },
+        "patches": [
+          {
+            "object_offset": "0x22b99",
+            "file_offset": "0x28f99",
+            "before": "e8fd090000",
+            "after": "e882cc1200"
+          }
+        ]
+      },
+      "candidate": {
+        "dos_exit": 7,
+        "console": "init32_r error #7 : run \"rally.exe\" to execute this program.",
+        "setup": {
+          "carry": "00",
+          "pic_changes": "00",
+          "file_buffer": "0b212002070122560040ff086448504b4d1c36000048504b4d1c360000000000000000000000000000000000000400080001000200100020000000010203010101010000",
+          "music": "ff",
+          "sound": "48504b4d1c36",
+          "driver_active": "00000000",
+          "driver_settings": "00004b4d48501c3600000000",
+          "joystick_keys": "0000480050004b004d001c003600000000",
+          "joystick_calibration": "000000000000000000000000",
+          "display": "010203000000010100000001000000",
+          "minimum_ticks": "01000000",
+          "program_root": "C:\\WorldRal",
+          "asset_root": "e:\\WRF\\",
+          "current_drive": "E",
+          "current_directory": "WRF",
+          "video_mode": "03"
+        },
+        "patches": [
+          {
+            "object_offset": "0x22b99",
+            "file_offset": "0x29199",
+            "before": "e8cbcc1200",
+            "after": "e830e91200"
+          },
+          {
+            "object_offset": "0x15145c",
+            "file_offset": "0x157a5c",
+            "before": "b802050000cd31",
+            "after": "e8b10200009090"
+          }
+        ]
+      }
+    },
+    "alternate-drive-missing-directory": {
+      "reference": {
+        "dos_exit": 0,
+        "console": "",
+        "setup": {
+          "carry": "01",
+          "pic_changes": "00",
+          "file_buffer": "0b212002070122560040ff086448504b4d1c36000048504b4d1c360000000000000000000000000000000000000400080001000200100020000000010203010101010000",
+          "music": "ff",
+          "sound": "000000000000",
+          "driver_active": "00000000",
+          "driver_settings": "00004b4d48501c3600000000",
+          "joystick_keys": "0000000000000000000000000000000000",
+          "joystick_calibration": "000000000000000000000000",
+          "display": "000000000000000000000000000000",
+          "minimum_ticks": "01000000",
+          "program_root": "C:\\WorldRal",
+          "asset_root": "e:\\ABSENT",
+          "current_drive": "E",
+          "current_directory": "",
+          "video_mode": "03"
+        },
+        "patches": [
+          {
+            "object_offset": "0x22b99",
+            "file_offset": "0x28f99",
+            "before": "e8fd090000",
+            "after": "e882cc1200"
+          }
+        ]
+      },
+      "candidate": {
+        "dos_exit": 0,
+        "console": "",
+        "setup": {
+          "carry": "01",
+          "pic_changes": "00",
+          "file_buffer": "0b212002070122560040ff086448504b4d1c36000048504b4d1c360000000000000000000000000000000000000400080001000200100020000000010203010101010000",
+          "music": "ff",
+          "sound": "000000000000",
+          "driver_active": "00000000",
+          "driver_settings": "00004b4d48501c3600000000",
+          "joystick_keys": "0000000000000000000000000000000000",
+          "joystick_calibration": "000000000000000000000000",
+          "display": "000000000000000000000000000000",
+          "minimum_ticks": "01000000",
+          "program_root": "C:\\WorldRal",
+          "asset_root": "e:\\ABSENT",
+          "current_drive": "E",
+          "current_directory": "",
+          "video_mode": "03"
+        },
+        "patches": [
+          {
+            "object_offset": "0x22b99",
+            "file_offset": "0x29199",
+            "before": "e8cbcc1200",
+            "after": "e830e91200"
+          },
+          {
+            "object_offset": "0x15145c",
+            "file_offset": "0x157a5c",
+            "before": "b802050000cd31",
+            "after": "e8b10200009090"
+          }
+        ]
+      }
+    },
+    "alternate-drive-status-below-cutoff": {
+      "reference": {
+        "dos_exit": 7,
+        "console": "init32_r error #7 : run \"rally.exe\" to execute this program.",
+        "setup": {
+          "carry": "00",
+          "pic_changes": "00",
+          "file_buffer": "0b212002070122560040ff086448504b4d1c36000048504b4d1c360000000000000000000000000000000000000400080001000200100020000000010203010101010000",
+          "music": "ff",
+          "sound": "48504b4d1c36",
+          "driver_active": "00000000",
+          "driver_settings": "00004b4d48501c3600000000",
+          "joystick_keys": "0000480050004b004d001c003600000000",
+          "joystick_calibration": "000000000000000000000000",
+          "display": "010203000000010100000001000000",
+          "minimum_ticks": "01000000",
+          "program_root": "C:\\WorldRal",
+          "asset_root": "e:\\WRF\\",
+          "current_drive": "E",
+          "current_directory": "WRF",
+          "video_mode": "03"
+        },
+        "patches": [
+          {
+            "object_offset": "0x22b99",
+            "file_offset": "0x28f99",
+            "before": "e8fd090000",
+            "after": "e882cc1200"
+          }
+        ]
+      },
+      "candidate": {
+        "dos_exit": 7,
+        "console": "init32_r error #7 : run \"rally.exe\" to execute this program.",
+        "setup": {
+          "carry": "00",
+          "pic_changes": "00",
+          "file_buffer": "0b212002070122560040ff086448504b4d1c36000048504b4d1c360000000000000000000000000000000000000400080001000200100020000000010203010101010000",
+          "music": "ff",
+          "sound": "48504b4d1c36",
+          "driver_active": "00000000",
+          "driver_settings": "00004b4d48501c3600000000",
+          "joystick_keys": "0000480050004b004d001c003600000000",
+          "joystick_calibration": "000000000000000000000000",
+          "display": "010203000000010100000001000000",
+          "minimum_ticks": "01000000",
+          "program_root": "C:\\WorldRal",
+          "asset_root": "e:\\WRF\\",
+          "current_drive": "E",
+          "current_directory": "WRF",
+          "video_mode": "03"
+        },
+        "patches": [
+          {
+            "object_offset": "0x22b99",
+            "file_offset": "0x29199",
+            "before": "e8cbcc1200",
+            "after": "e830e91200"
+          },
+          {
+            "object_offset": "0x15145c",
+            "file_offset": "0x157a5c",
+            "before": "b802050000cd31",
+            "after": "e8d70200009090"
+          }
+        ]
+      }
+    },
+    "alternate-drive-status-cutoff": {
+      "reference": {
+        "dos_exit": 0,
+        "console": "",
+        "setup": {
+          "carry": "01",
+          "pic_changes": "00",
+          "file_buffer": "0b212002070122560040ff086448504b4d1c36000048504b4d1c360000000000000000000000000000000000000400080001000200100020000000010203010101010000",
+          "music": "ff",
+          "sound": "000000000000",
+          "driver_active": "00000000",
+          "driver_settings": "00004b4d48501c3600000000",
+          "joystick_keys": "0000000000000000000000000000000000",
+          "joystick_calibration": "000000000000000000000000",
+          "display": "000000000000000000000000000000",
+          "minimum_ticks": "01000000",
+          "program_root": "C:\\WorldRal",
+          "asset_root": "e:\\WRF\\",
+          "current_drive": "E",
+          "current_directory": "",
+          "video_mode": "03"
+        },
+        "patches": [
+          {
+            "object_offset": "0x22b99",
+            "file_offset": "0x28f99",
+            "before": "e8fd090000",
+            "after": "e882cc1200"
+          }
+        ]
+      },
+      "candidate": {
+        "dos_exit": 0,
+        "console": "",
+        "setup": {
+          "carry": "01",
+          "pic_changes": "00",
+          "file_buffer": "0b212002070122560040ff086448504b4d1c36000048504b4d1c360000000000000000000000000000000000000400080001000200100020000000010203010101010000",
+          "music": "ff",
+          "sound": "000000000000",
+          "driver_active": "00000000",
+          "driver_settings": "00004b4d48501c3600000000",
+          "joystick_keys": "0000000000000000000000000000000000",
+          "joystick_calibration": "000000000000000000000000",
+          "display": "000000000000000000000000000000",
+          "minimum_ticks": "01000000",
+          "program_root": "C:\\WorldRal",
+          "asset_root": "e:\\WRF\\",
+          "current_drive": "E",
+          "current_directory": "",
+          "video_mode": "03"
+        },
+        "patches": [
+          {
+            "object_offset": "0x22b99",
+            "file_offset": "0x29199",
+            "before": "e8cbcc1200",
+            "after": "e830e91200"
+          },
+          {
+            "object_offset": "0x15145c",
+            "file_offset": "0x157a5c",
+            "before": "b802050000cd31",
+            "after": "e8d70200009090"
+          }
+        ]
+      }
+    },
+    "missing-roots": {
+      "reference": {
+        "dos_exit": 2,
+        "console": "Could not open file \"roots.dir\"",
+        "setup": null,
+        "patches": [
+          {
+            "object_offset": "0x22b99",
+            "file_offset": "0x28f99",
+            "before": "e8fd090000",
+            "after": "e882cc1200"
+          }
+        ]
+      },
+      "candidate": {
+        "dos_exit": 2,
+        "console": "Could not open file \"roots.dir\"",
+        "setup": null,
+        "patches": [
+          {
+            "object_offset": "0x22b99",
+            "file_offset": "0x29199",
+            "before": "e8cbcc1200",
+            "after": "e830e91200"
+          },
+          {
+            "object_offset": "0x15145c",
+            "file_offset": "0x157a5c",
+            "before": "b802050000cd31",
+            "after": "e8b10200009090"
+          }
+        ]
+      }
+    },
+    "roots-second-path-at-eof": {
+      "candidate": {
+        "dos_exit": 7,
+        "console": "init32_r error #7 : run \"rally.exe\" to execute this program.",
+        "setup": {
+          "carry": "00",
+          "pic_changes": "00",
+          "file_buffer": "0b212002070122560040ff086448504b4d1c36000048504b4d1c360000000000000000000000000000000000000400080001000200100020000000010203010101010000",
+          "music": "ff",
+          "sound": "48504b4d1c36",
+          "driver_active": "00000000",
+          "driver_settings": "00004b4d48501c3600000000",
+          "joystick_keys": "0000480050004b004d001c003600000000",
+          "joystick_calibration": "000000000000000000000000",
+          "display": "010203000000010100000001000000",
+          "minimum_ticks": "01000000",
+          "program_root": "C:\\WorldRal",
+          "asset_root": "C:\\wrf\\",
+          "current_drive": "C",
+          "current_directory": "WRF",
+          "video_mode": "03"
+        },
+        "patches": [
+          {
+            "object_offset": "0x22b99",
+            "file_offset": "0x29199",
+            "before": "e8cbcc1200",
+            "after": "e830e91200"
+          },
+          {
+            "object_offset": "0x15145c",
+            "file_offset": "0x157a5c",
+            "before": "b802050000cd31",
+            "after": "e8b10200009090"
+          }
+        ]
+      }
+    },
+    "roots-incomplete": {
+      "candidate": {
+        "dos_exit": 2,
+        "console": "Could not open file \"roots.dir\"",
+        "setup": null,
+        "patches": [
+          {
+            "object_offset": "0x22b99",
+            "file_offset": "0x29199",
+            "before": "e8cbcc1200",
+            "after": "e830e91200"
+          },
+          {
+            "object_offset": "0x15145c",
+            "file_offset": "0x157a5c",
+            "before": "b802050000cd31",
+            "after": "e8b10200009090"
+          }
+        ]
+      }
+    },
+    "roots-full-without-delimiter": {
+      "candidate": {
+        "dos_exit": 2,
+        "console": "Could not open file \"roots.dir\"",
+        "setup": null,
+        "patches": [
+          {
+            "object_offset": "0x22b99",
+            "file_offset": "0x29199",
+            "before": "e8cbcc1200",
+            "after": "e830e91200"
+          },
+          {
+            "object_offset": "0x15145c",
+            "file_offset": "0x157a5c",
+            "before": "b802050000cd31",
+            "after": "e8b10200009090"
+          }
+        ]
+      }
+    },
+    "fallback": {
+      "reference": {
+        "dos_exit": 7,
+        "console": "init32_r error #7 : run \"rally.exe\" to execute this program.",
+        "setup": {
+          "carry": "00",
+          "pic_changes": "00",
+          "file_buffer": "0b212002070122560040ff086448504b4d1c36000048504b4d1c360000000000000000000000000000000000000400080001000200100020000000010203010101010000",
+          "music": "ff",
+          "sound": "48504b4d1c36",
+          "driver_active": "00000000",
+          "driver_settings": "00004b4d48501c3600000000",
+          "joystick_keys": "0000480050004b004d001c003600000000",
+          "joystick_calibration": "000000000000000000000000",
+          "display": "010203000000010100000001000000",
+          "minimum_ticks": "01000000",
+          "program_root": "C:\\WorldRal",
+          "asset_root": "C:\\wrf\\",
+          "current_drive": "C",
+          "current_directory": "WRF",
+          "video_mode": "03"
+        },
+        "patches": [
+          {
+            "object_offset": "0x3ab",
+            "file_offset": "0x67ab",
+            "before": "cd31",
+            "after": "f990"
+          },
+          {
+            "object_offset": "0x22b99",
+            "file_offset": "0x28f99",
+            "before": "e8fd090000",
+            "after": "e882cc1200"
+          }
+        ]
+      },
+      "candidate": {
+        "dos_exit": 7,
+        "console": "init32_r error #7 : run \"rally.exe\" to execute this program.",
+        "setup": {
+          "carry": "00",
+          "pic_changes": "00",
+          "file_buffer": "0b212002070122560040ff086448504b4d1c36000048504b4d1c360000000000000000000000000000000000000400080001000200100020000000010203010101010000",
+          "music": "ff",
+          "sound": "48504b4d1c36",
+          "driver_active": "00000000",
+          "driver_settings": "00004b4d48501c3600000000",
+          "joystick_keys": "0000480050004b004d001c003600000000",
+          "joystick_calibration": "000000000000000000000000",
+          "display": "010203000000010100000001000000",
+          "minimum_ticks": "01000000",
+          "program_root": "C:\\WorldRal",
+          "asset_root": "C:\\wrf\\",
+          "current_drive": "C",
+          "current_directory": "WRF",
+          "video_mode": "03"
+        },
+        "patches": [
+          {
+            "object_offset": "0x15135c",
+            "file_offset": "0x15795c",
+            "before": "cd31",
+            "after": "f990"
+          },
+          {
+            "object_offset": "0x22b99",
+            "file_offset": "0x29199",
+            "before": "e8cbcc1200",
+            "after": "e830e91200"
+          },
+          {
+            "object_offset": "0x15145c",
+            "file_offset": "0x157a5c",
+            "before": "b802050000cd31",
+            "after": "e8b10200009090"
+          }
+        ]
+      }
+    },
+    "minimum-fallback": {
+      "reference": {
+        "dos_exit": 7,
+        "console": "init32_r error #7 : run \"rally.exe\" to execute this program.",
+        "setup": {
+          "carry": "00",
+          "pic_changes": "00",
+          "file_buffer": "0b212002070122560040ff086448504b4d1c36000048504b4d1c360000000000000000000000000000000000000400080001000200100020000000010203010101010000",
+          "music": "ff",
+          "sound": "48504b4d1c36",
+          "driver_active": "00000000",
+          "driver_settings": "00004b4d48501c3600000000",
+          "joystick_keys": "0000480050004b004d001c003600000000",
+          "joystick_calibration": "000000000000000000000000",
+          "display": "010203000000010100000001000000",
+          "minimum_ticks": "01000000",
+          "program_root": "C:\\WorldRal",
+          "asset_root": "C:\\wrf\\",
+          "current_drive": "C",
+          "current_directory": "WRF",
+          "video_mode": "03"
+        },
+        "patches": [
+          {
+            "object_offset": "0x3ab",
+            "file_offset": "0x67ab",
+            "before": "cd31",
+            "after": "f990"
+          },
+          {
+            "object_offset": "0x3be",
+            "file_offset": "0x67be",
+            "before": "cd31",
+            "after": "f990"
+          },
+          {
+            "object_offset": "0x22b99",
+            "file_offset": "0x28f99",
+            "before": "e8fd090000",
+            "after": "e882cc1200"
+          }
+        ]
+      },
+      "candidate": {
+        "dos_exit": 7,
+        "console": "init32_r error #7 : run \"rally.exe\" to execute this program.",
+        "setup": {
+          "carry": "00",
+          "pic_changes": "00",
+          "file_buffer": "0b212002070122560040ff086448504b4d1c36000048504b4d1c360000000000000000000000000000000000000400080001000200100020000000010203010101010000",
+          "music": "ff",
+          "sound": "48504b4d1c36",
+          "driver_active": "00000000",
+          "driver_settings": "00004b4d48501c3600000000",
+          "joystick_keys": "0000480050004b004d001c003600000000",
+          "joystick_calibration": "000000000000000000000000",
+          "display": "010203000000010100000001000000",
+          "minimum_ticks": "01000000",
+          "program_root": "C:\\WorldRal",
+          "asset_root": "C:\\wrf\\",
+          "current_drive": "C",
+          "current_directory": "WRF",
+          "video_mode": "03"
+        },
+        "patches": [
+          {
+            "object_offset": "0x15135c",
+            "file_offset": "0x15795c",
+            "before": "cd31",
+            "after": "f990"
+          },
+          {
+            "object_offset": "0x151374",
+            "file_offset": "0x157974",
+            "before": "cd31",
+            "after": "f990"
+          },
+          {
+            "object_offset": "0x22b99",
+            "file_offset": "0x29199",
+            "before": "e8cbcc1200",
+            "after": "e830e91200"
+          },
+          {
+            "object_offset": "0x15145c",
+            "file_offset": "0x157a5c",
+            "before": "b802050000cd31",
+            "after": "e8b10200009090"
+          }
+        ]
+      }
+    },
+    "no-arena": {
+      "reference": {
+        "dos_exit": 12,
+        "console": "RAM not allocated",
+        "setup": null,
+        "patches": [
+          {
+            "object_offset": "0x3ab",
+            "file_offset": "0x67ab",
+            "before": "cd31",
+            "after": "f990"
+          },
+          {
+            "object_offset": "0x3be",
+            "file_offset": "0x67be",
+            "before": "cd31",
+            "after": "f990"
+          },
+          {
+            "object_offset": "0x3d1",
+            "file_offset": "0x67d1",
+            "before": "cd31",
+            "after": "f990"
+          }
+        ]
+      },
+      "candidate": {
+        "dos_exit": 12,
+        "console": "RAM not allocated",
+        "setup": null,
+        "patches": [
+          {
+            "object_offset": "0x15135c",
+            "file_offset": "0x15795c",
+            "before": "cd31",
+            "after": "f990"
+          },
+          {
+            "object_offset": "0x151374",
+            "file_offset": "0x157974",
+            "before": "cd31",
+            "after": "f990"
+          },
+          {
+            "object_offset": "0x1513a1",
+            "file_offset": "0x1579a1",
+            "before": "cd31",
+            "after": "f990"
+          },
+          {
+            "object_offset": "0x15145c",
+            "file_offset": "0x157a5c",
+            "before": "b802050000cd31",
+            "after": "e86d0000009090"
+          }
+        ]
+      }
+    }
+  }
+}

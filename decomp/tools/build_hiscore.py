@@ -54,7 +54,7 @@ def build(reference, output):
                 "hiscore_le_close_input_driver": 0x21e3d,
                 "hiscore_le_enable_input_driver": 0x21d08,
                 "hiscore_le_calibrate_joystick": 0x21615,
-                "hiscore_le_timer_start": 0x6e0, "hiscore_le_timer_irq": 0x22db1, "hiscore_le_timer_chain": 0x22f06,
+                "hiscore_le_timer_irq": 0x22db1, "hiscore_le_timer_chain": 0x22f06,
                 "hiscore_wait_retrace": 0x697, "wav_start": 0x4eb50, "wav_poll": 0x4edcc,
                 "wav_volume": 0x4ee22, "wav_stop": 0x4eafb}
     payload, symbols = link_payload(output, [abi, *objects], offset, "hiscore_run_scene_abi", routines)

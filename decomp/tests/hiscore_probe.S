@@ -303,7 +303,7 @@ real_shared: .space shared_size + 2
 .ifdef TIMER_AUDIT
 .global observe_timer_start, observe_timer_stop
 .extern original_timer_start, original_timer_stop
-.equ timer_sample_bytes, 24
+.equ timer_sample_bytes, 25
 
 observe_timer_start:
     pushfd
@@ -319,6 +319,12 @@ observe_timer_start:
     image_base
     lea edi, [ebp + timer_trace + timer_sample_bytes]
     call sample_timer
+.ifdef IRQ0_FAULT_COUNT
+    cmp dword ptr [esp + 28], 0
+    jne .timer_started
+    call write_timer_trace
+.timer_started:
+.endif
     popad
     popfd
     ret
@@ -330,12 +336,16 @@ observe_timer_stop:
     image_base
     lea edi, [ebp + timer_trace + 2 * timer_sample_bytes]
     call sample_timer
-    lea edx, [ebp + timer_trace_path]
-    lea esi, [ebp + timer_trace]
-    mov ecx, 3 * timer_sample_bytes
-    call write_file
+    call write_timer_trace
     popad
     popfd
+    ret
+
+write_timer_trace:
+    lea edx, [ebp + timer_trace_path]
+    lea esi, [ebp + timer_trace]
+    mov ecx, timer_trace_end - timer_trace
+    call write_file
     ret
 
 /* Snapshot the IRQ0 vector and latch PIT status with interrupts disabled.
@@ -343,6 +353,7 @@ observe_timer_stop:
 sample_timer:
     mov ax, 0x900
     int 0x31
+    mov [edi + 24], al
     push ax
     mov ax, 0x204
     mov bx, 8
@@ -376,6 +387,33 @@ sample_timer:
 
 timer_trace_path: .asciz "C:\\TIMER.OUT"
 timer_trace: .space 3 * timer_sample_bytes
+.ifdef IRQ0_FAULT_COUNT
+irq0_fault_calls: .long 0
+irq0_fault_rejections: .long 0
+.endif
+timer_trace_end:
+
+.ifdef IRQ0_FAULT_COUNT
+.global simulate_irq0_result
+/* Replaces INT 31h and SETNC AL at the C DPMI vector service boundary. */
+simulate_irq0_result:
+    push ebp
+    image_base
+    cmp ax, IRQ0_FAULT_FUNCTION
+    jne .irq0_real_call
+    inc dword ptr [ebp + irq0_fault_calls]
+    cmp dword ptr [ebp + irq0_fault_rejections], IRQ0_FAULT_COUNT
+    jae .irq0_real_call
+    inc dword ptr [ebp + irq0_fault_rejections]
+    stc
+    jmp .irq0_status
+.irq0_real_call:
+    int 0x31
+.irq0_status:
+    setnc al
+    pop ebp
+    ret
+.endif
 .endif
 
 .ifdef RETRACE_AUDIT

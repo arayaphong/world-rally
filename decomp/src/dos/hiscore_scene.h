@@ -9,6 +9,7 @@ enum {
     INPUT_DRIVER = 0x21ccc, MUSIC_VOLUME = 0x223b6,
     PROGRAM_ROOT = 0x23337, ASSET_ROOT = 0x2333b,
     PIC_MASK = 0x21, EXIT_STATUS = 0x22b75, ARENA_START = 0x491, VGA_BASE_ADJUSTMENT = 0x49d,
+    TIMER_START_FAILED = 10,
 };
 
 typedef uint32_t Unaligned32 __attribute__((aligned(1), may_alias));
@@ -34,6 +35,7 @@ void hiscore_load_fonts(uint8_t *image);
 void hiscore_asset_error(uint8_t *image, const uint8_t *path) __attribute__((noreturn));
 int hiscore_directory(const uint8_t *path, int32_t setup_status);
 void hiscore_begin_scene(uint8_t *image);
+void hiscore_restore_shared(uint8_t *image);
 void hiscore_initial_palette(uint8_t *image);
 void hiscore_load_background(uint8_t *image);
 void hiscore_load_scores(uint8_t *image);

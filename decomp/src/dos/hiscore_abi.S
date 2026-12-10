@@ -2,7 +2,7 @@
 .code32
 .text
 .global hiscore_run_scene_abi, hiscore_timer_irq_abi
-.global hiscore_start_legacy_timer
+.global hiscore_timer_error_message
 .global hiscore_text_abi, hiscore_number_abi
 .global hiscore_write_rgb8_abi, hiscore_write_dac_abi
 .global hiscore_keyboard_irq
@@ -61,13 +61,6 @@ hiscore_read_setup_abi:
 hiscore_enable_input_driver:
     pushad
     call hiscore_le_enable_input_driver
-    popad
-    ret
-
-/* The original calibration uses BX for the period, which C callers preserve. */
-hiscore_start_legacy_timer:
-    pushad
-    call hiscore_le_timer_start
     popad
     ret
 
@@ -162,5 +155,8 @@ hiscore_keyboard_irq:
     call hiscore_key_event
     add esp, 8
     jmp hiscore_le_keyboard_ack
+
+hiscore_timer_error_message:
+    .ascii "HISCORE: unable to install IRQ0 timer.\r\n$"
 
 .section .note.GNU-stack,"",@progbits

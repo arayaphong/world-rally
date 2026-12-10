@@ -23,6 +23,7 @@ enum {
     INPUT_DEVICE = 0x21cf8,
     PIC_COMMAND = 0x20, PIT_COUNT = 0x40, PIT_CONTROL = 0x43,
     KEYBOARD_DATA = 0x60, VGA_STATUS = 0x3da, VGA_RETRACE = 8, IRQ0_VECTOR = 8,
+    LEGACY_IRQ0_ENTRY = 0x22db1,
     TIMER_ACKNOWLEDGED = 0, TIMER_CHAIN = 1, TIMER_LEGACY = 2,
 };
 enum {
@@ -448,12 +449,16 @@ void hiscore_clear_frame(uint8_t *image)
     clear_dwords(buffer(image, FRAME_POINTER), PAGE_BYTES / sizeof(uint32_t));
 }
 
-void hiscore_end_scene(uint8_t *image)
+void hiscore_restore_shared(uint8_t *image)
 {
     volatile uint8_t *vga = vga_pixels(image);
     for (unsigned i = 0; i < SHARED_BYTES; ++i)
         vga[PAGE_BYTES + i] = image[SHARED_STORAGE + i];
+}
 
+void hiscore_end_scene(uint8_t *image)
+{
+    hiscore_restore_shared(image);
     image[SCENE_DONE] = 1;
     image[SCENE_REPEAT] = 0;
 }
@@ -565,7 +570,7 @@ void hiscore_configure_split(uint8_t *image)
     *timer_word(image, SPLIT_DELAY) = slice - scaled;
 }
 
-static int irq0_vector(unsigned function, unsigned *selector, uint32_t *offset)
+static int __attribute__((noinline)) irq0_vector(unsigned function, unsigned *selector, uint32_t *offset)
 {
     unsigned vector = IRQ0_VECTOR;
     unsigned success;
@@ -574,19 +579,28 @@ static int irq0_vector(unsigned function, unsigned *selector, uint32_t *offset)
     return success;
 }
 
+static int install_irq0(uint8_t *image, uint32_t entry)
+{
+    unsigned selector = 0;
+    uint32_t offset = 0;
+    if (!irq0_vector(0x204, &selector, &offset))
+        return 0;
+
+    const unsigned old_selector = selector;
+    __asm__ volatile ("mov %%cs, %w0" : "=r"(selector));
+    if (!irq0_vector(0x205, &selector, &entry))
+        return 0;
+
+    *word(image, PREVIOUS_IRQ0_OFFSET) = offset;
+    *timer_word(image, PREVIOUS_IRQ0_SELECTOR) = old_selector;
+    return 1;
+}
+
 int hiscore_timer_start(uint8_t *image, uint32_t entry)
 {
     const unsigned interrupts = disable_virtual_irqs();
-    unsigned selector = 0;
-    uint32_t offset = 0;
-    if (!irq0_vector(0x204, &selector, &offset)) {
-        restore_virtual_irqs(interrupts);
-        return 0;
-    }
-    *word(image, PREVIOUS_IRQ0_OFFSET) = offset;
-    *timer_word(image, PREVIOUS_IRQ0_SELECTOR) = selector;
-    __asm__ volatile ("mov %%cs, %w0" : "=r"(selector));
-    if (!irq0_vector(0x205, &selector, &entry)) {
+    if (!install_irq0(image, entry) &&
+        !install_irq0(image, (uintptr_t)(image + LEGACY_IRQ0_ENTRY))) {
         restore_virtual_irqs(interrupts);
         return 0;
     }

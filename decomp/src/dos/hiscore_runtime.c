@@ -18,6 +18,7 @@ enum {
 
 extern void hiscore_le_close_input_driver(void);
 extern void hiscore_enable_input_driver(void);
+extern const uint8_t hiscore_timer_error_message[];
 
 int hiscore_directory(const uint8_t *path, int32_t setup_status)
 {
@@ -206,7 +207,10 @@ void __attribute__((noreturn)) hiscore_exit_runtime(uint8_t *image)
     __asm__ volatile ("int $0x31" : "+a"(ax), "+S"(si), "+D"(di) : : "cc", "memory");
 
     const uint32_t status = *word(image, EXIT_STATUS);
-    if (status) {
+    if (status == TIMER_START_FAILED) {
+        text_mode();
+        dos_call(0x0900, 0, 0, image + (uintptr_t)hiscore_timer_error_message);
+    } else if (status) {
         uint8_t *message = (uint8_t *)(uintptr_t)*word(image, EXIT_MESSAGES + 4 * status);
         text_mode();
         uint8_t *end = message;

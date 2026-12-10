@@ -36,6 +36,7 @@ COPY_RECORD = struct.Struct("<IIBB")
 PALETTE_HEADER = struct.Struct("<BBBBI")
 PALETTE_RECORD = PALETTE_HEADER.size + DAC
 KEY_RECORD = struct.Struct("<IIIIii")
+TIMER_SAMPLE = struct.Struct("<IHBBIHHIIB")
 ASSETS = (START, HISCORE, *HISCORE_FILES)
 COD_ASSETS = {
     "FONT8X82.COD": (0x14944, 9711), "FONT8X16.COD": (0x16f34, 2211),
@@ -133,7 +134,7 @@ def scene_probe_sites(layout, work, legacy_sites, scene_symbols):
 
 
 def guest_probe(source, work, force_pages, keyboard, *, score_audit=False, asset_audit=False,
-                lifecycle=False, timer_audit=False, retrace_audit=False, scene_symbols=None):
+                lifecycle=False, timer_audit=False, retrace_audit=False, irq0_fault=None, scene_symbols=None):
     layout = load_le(source)
     targets = {"text_entry": 0x14649, "number_entry": 0x145c1, "rgb8_writer": 0x6b9, "dac_writer": 0x23b48}
     calls = dict(PROBE_CALLS)
@@ -172,6 +173,9 @@ def guest_probe(source, work, force_pages, keyboard, *, score_audit=False, asset
         defines += ("TIMER_AUDIT=1",)
     if retrace_audit:
         defines += ("RETRACE_AUDIT=1",)
+    if irq0_fault is not None:
+        function, count = irq0_fault
+        defines += (f"IRQ0_FAULT_FUNCTION={function:#x}", f"IRQ0_FAULT_COUNT={count}")
     if scene_symbols is not None:
         defines += ("C_DISPATCH=1",)
     payload, symbols = assemble("hiscore_probe.S", "hiscore-probe", work, layout.file_backed_bytes,
@@ -179,6 +183,13 @@ def guest_probe(source, work, force_pages, keyboard, *, score_audit=False, asset
     edits = [(layout.data_file_offset + site, layout.image[site:site + 5].hex(),
               branch(layout.image[site:site + 1], site, layout.file_backed_bytes + symbols[calls[legacy][0]]))
              for legacy, site in sites.items()]
+    if irq0_fault is not None:
+        service = bytes.fromhex("cd310f93c0")
+        site = layout.image.find(service, scene_symbols["hiscore_run_scene_abi"], layout.file_backed_bytes)
+        if site == -1 or layout.image.find(service, site + 1, layout.file_backed_bytes) != -1:
+            raise ValueError("Expected a unique C IRQ0 INT 31h/SETNC AL sequence")
+        target = layout.file_backed_bytes + symbols["simulate_irq0_result"]
+        edits.append((layout.data_file_offset + site, service.hex(), branch(b"\xe8", site, target)))
     patched, _ = patch_road(source, layout, edits)
     return append_payload(patched, payload)[0]
 
@@ -349,21 +360,9 @@ def mount_fixture(game, work):
     (work / HISCORE).parent.mkdir(parents=True, exist_ok=True)
 
 
-def asset_failure(game, dosbox, work, source, name, defect, timeout):
-    mount_fixture(game, work)
-    (work / HISCORE).write_bytes(source)
+def observe_early_hiscore_exit(dosbox, work, timeout):
     rally = work / RALLY
     rally.write_bytes(rally_probe(rally.read_bytes(), work, False, capture_hiscore_audio=True))
-    asset = work / name
-    if defect == "missing":
-        asset.unlink()
-    elif defect == "short":
-        with asset.open("r+b") as stream:
-            stream.truncate(asset.stat().st_size - 1)
-    else:
-        with asset.open("ab") as stream:
-            stream.write(bytes(2))
-
     command = [dosbox, "--noprimaryconf", "--nolocalconf"]
     for setting in SOUND_CONFIG:
         command.extend(("--set", setting))
@@ -386,12 +385,28 @@ def asset_failure(game, dosbox, work, source, name, defect, timeout):
     status = child.read_bytes()[:3] if child.is_file() else b""
     console_file = work / "CONSOLE.OUT"
     console = console_file.read_text(encoding="ascii", errors="replace") if console_file.is_file() else ""
-    message = "Could not open file"
     log = (work / "dosbox.log").read_text()
-    if (status[:2] != bytes((2, 0)) or message not in console or asset.name.lower() not in console.lower()
-            or "Illegal read" in log or "Illegal write" in log):
+    if "Illegal read" in log or "Illegal write" in log or len(status) != 3:
+        raise ValueError(f"{work}: expected an early HISCORE return, got {status.hex()}")
+    return status, console.strip()
+
+
+def asset_failure(game, dosbox, work, source, name, defect, timeout):
+    mount_fixture(game, work)
+    (work / HISCORE).write_bytes(source)
+    asset = work / name
+    if defect == "missing":
+        asset.unlink()
+    elif defect == "short":
+        with asset.open("r+b") as stream:
+            stream.truncate(asset.stat().st_size - 1)
+    else:
+        with asset.open("ab") as stream:
+            stream.write(bytes(2))
+    status, console = observe_early_hiscore_exit(dosbox, work, timeout)
+    if status[:2] != bytes((2, 0)) or "Could not open file" not in console or asset.name.lower() not in console.lower():
         raise ValueError(f"{work}: expected DOS exit 2 and a diagnostic naming {asset.name}, got {status.hex()}")
-    return {"asset": name, "defect": defect, "child_status_hex": status.hex(), "console": console.strip()}
+    return {"asset": name, "defect": defect, "child_status_hex": status.hex(), "console": console}
 
 
 def read_lifecycle(work):
@@ -411,11 +426,26 @@ def read_lifecycle(work):
     return results
 
 
-def read_timer(work, source):
+def read_timer(work, source, fault=None):
     fields = ("vector_offset", "vector_selector", "pit_status", "irq0_masked",
-              "bios_ticks", "period", "pending_ticks", "frame_ticks", "le_base")
+              "bios_ticks", "period", "pending_ticks", "frame_ticks", "le_base", "virtual_irqs")
+    data = (work / "TIMER.OUT").read_bytes()
+    sample_bytes = 3 * TIMER_SAMPLE.size
     before, active, restored = [dict(zip(fields, values)) for values in
-                                struct.iter_unpack("<IHBBIHHII", (work / "TIMER.OUT").read_bytes())]
+                                TIMER_SAMPLE.iter_unpack(data[:sample_bytes])]
+    report = {"before": before, "active": active, "restored": restored}
+    if fault is not None:
+        function, count = fault
+        calls, rejections = struct.unpack("<II", data[sample_bytes:])
+        expected_calls = 3 if function == 0x205 and count == 1 else 2
+        if (calls, rejections) != (expected_calls, count):
+            raise ValueError(f"{work}: unexpected IRQ0 attempt counts: {calls}, {rejections}")
+        report["fault"] = {"dpmi_function": hex(function), "calls": calls, "rejections": rejections}
+        if count == 2:
+            state = ("vector_offset", "vector_selector", "pit_status", "irq0_masked", "period", "virtual_irqs")
+            if any(before[k] != active[k] for k in state) or any(restored.values()):
+                raise ValueError(f"{work}: exhausted IRQ0 setup changed vector, PIT, or PIC: {report}")
+            return report
     vector = "vector_offset", "vector_selector"
     active_entry = active["vector_offset"] - active["le_base"]
     if (any(before[k] != restored[k] for k in vector) or active["vector_selector"] == 0 or
@@ -425,12 +455,13 @@ def read_timer(work, source):
             not 1 <= (restored["bios_ticks"] - active["bios_ticks"]) % 0x1800b0 < 1500):
         raise ValueError(f"{work}: IRQ0 failed to advance or restore: {before}, {active}, {restored}")
     layout = load_le(source)
-    if sha256(source).hexdigest() == REFERENCE_SHA256:
+    if sha256(source).hexdigest() == REFERENCE_SHA256 or fault is not None:
         if active_entry != 0x22db1:
-            raise ValueError(f"{work}: unexpected reference IRQ0 entry {active_entry:#x}")
+            raise ValueError(f"{work}: expected the original IRQ0 entry, got {active_entry:#x}")
     elif not 0x14f820 <= active_entry < layout.file_backed_bytes:
         raise ValueError(f"{work}: C IRQ0 entry is outside the appended payload: {active_entry:#x}")
-    return {"before": before, "active": active, "restored": restored, "active_entry": hex(active_entry)}
+    report["active_entry"] = hex(active_entry)
+    return report
 
 
 def read_retrace(work):
@@ -452,13 +483,13 @@ def read_retrace(work):
 
 def run(game, dosbox, work, source, fixture, *, instrumented, natural, keyboard, timeout,
         expected_scores=None, asset_audit=False, lifecycle=False, timer_audit=False,
-        retrace_audit=False, scene_symbols=None):
+        retrace_audit=False, irq0_fault=None, scene_symbols=None):
     mount_fixture(game, work)
     target = work / HISCORE
     target.write_bytes(guest_probe(source, work, not (natural or keyboard), keyboard,
                                    score_audit=expected_scores is not None, asset_audit=asset_audit,
                                    lifecycle=lifecycle, timer_audit=timer_audit,
-                                   retrace_audit=retrace_audit, scene_symbols=scene_symbols)
+                                   retrace_audit=retrace_audit, irq0_fault=irq0_fault, scene_symbols=scene_symbols)
                        if instrumented else source)
     (work / RALLY).write_bytes(rally_probe((work / RALLY).read_bytes(), work, instrumented))
     if fixture is not None:
@@ -479,7 +510,7 @@ def run(game, dosbox, work, source, fixture, *, instrumented, natural, keyboard,
         if lifecycle:
             report["lifecycle"] = read_lifecycle(work)
         if timer_audit:
-            report["timer"] = read_timer(work, source)
+            report["timer"] = read_timer(work, source, irq0_fault)
         if retrace_audit:
             report["retrace"] = read_retrace(work)
         readback = (work / "SCORE.IN").read_bytes()
@@ -586,6 +617,37 @@ def compare(output, dosbox, reference, candidate, *, instrumented, natural, keyb
         raise ValueError(f"{output}: glyphs, composed pages, indexed VGA or DAC differ. See {report}")
 
 
+def irq0_fault_cases(game, dosbox, output, source, scene_symbols, timeout):
+    report = {"cases": {}, "hiscore_sha256": sha256(source).hexdigest(),
+              "dosbox": subprocess.check_output([dosbox, "--version"], text=True).splitlines()[0]}
+    fixture = varied_scores()
+    for label, function in (("lookup", 0x204), ("install", 0x205)):
+        recovered = f"{label}-retry"
+        work = output / recovered
+        report["cases"][recovered] = run(game, dosbox, work, source, fixture, instrumented=True, natural=True,
+                                         keyboard=False, timeout=timeout, timer_audit=True,
+                                         irq0_fault=(function, 1), scene_symbols=scene_symbols)
+        png((work / "PAGE6.VGA").read_bytes(), work / "escape.png")
+        print(f"PASS IRQ0 {recovered}: DOS 0", flush=True)
+
+        exhausted = f"{label}-exhausted"
+        work = output / exhausted
+        mount_fixture(game, work)
+        fault = (function, 2)
+        target = work / HISCORE
+        target.write_bytes(guest_probe(source, work, False, False, timer_audit=True,
+                                       irq0_fault=fault, scene_symbols=scene_symbols))
+        status, console = observe_early_hiscore_exit(dosbox, work, timeout)
+        if status[:2] != bytes((10, 0)) or "HISCORE: unable to install IRQ0 timer." not in console:
+            raise ValueError(f"{work}: expected IRQ0 error 10 and diagnostic, got {status.hex()} {console}")
+        if (work / "PAGE0.VGA").exists():
+            raise ValueError(f"{work}: the scene presented a frame after IRQ0 setup failed")
+        report["cases"][exhausted] = {"child_status_hex": status.hex(), "console": console,
+                                     "mounted_sha256": digest(target), "timer": read_timer(work, source, fault)}
+        print(f"PASS IRQ0 {exhausted}: DOS 10", flush=True)
+    (output / "report.json").write_text(json.dumps(report, indent=2) + "\n")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("game", "dosbox", "candidate", "output"):
@@ -596,6 +658,7 @@ def main():
                                          "assets", "lifecycle", "timer", "retrace", *malformed))
     cases.add_argument("--malformed", action="store_true", help="compare only malformed score-file fixtures")
     cases.add_argument("--asset-errors", action="store_true", help="exercise missing and wrong-sized HISCORE assets")
+    cases.add_argument("--irq0-faults", action="store_true", help="reject the C IRQ0 vector services under DOSBox")
     parser.add_argument("--timeout", type=float, default=45)
     args = parser.parse_args()
     game, dosbox, candidate, output = map(Path.resolve, (args.game, args.dosbox, args.candidate, args.output))
@@ -603,6 +666,10 @@ def main():
     if sha256(reference).hexdigest() != REFERENCE_SHA256:
         parser.error("Expected the prepared reference HISCORE.EXE")
     sources = {"reference": reference, "candidate": candidate.read_bytes()}
+    if args.irq0_faults:
+        irq0_fault_cases(game, dosbox, output, sources["candidate"], read_scene_symbols(candidate, sources["candidate"]),
+                         args.timeout)
+        return
     if args.asset_errors:
         checks = {"missing-reference": ("reference", HISCORE_FILES[2], "missing"),
                   "missing-candidate": ("candidate", HISCORE_FILES[2], "missing"),

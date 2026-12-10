@@ -7,7 +7,6 @@ enum {
     BAD_VIDEO_MODE = 7, SOUND_STATUS_LIMIT = 20,
 };
 
-extern void hiscore_start_legacy_timer(void);
 extern void hiscore_le_calibrate_joystick(void);
 
 static int vga_mode_13(void)
@@ -42,11 +41,11 @@ static void frame(uint8_t *image)
         hiscore_end_scene(image);
 }
 
-static void run_frames(uint8_t *image, uint32_t irq_entry)
+static int run_frames(uint8_t *image, uint32_t irq_entry)
 {
     *word(image, IRQ_PHASE) = 0;
     if (!hiscore_timer_start(image, irq_entry))
-        hiscore_start_legacy_timer();
+        return 0;
     if (image[JOYSTICK_ENABLED]) {
         hiscore_timer_wait(image);
         hiscore_le_calibrate_joystick();
@@ -64,6 +63,7 @@ static void run_frames(uint8_t *image, uint32_t irq_entry)
         }
     } while (state[SCENE_DONE] != 1 && state[SCENE_REPEAT] != 1);
     hiscore_timer_stop(image);
+    return 1;
 }
 
 void hiscore_run_scene(uint8_t *image, uint32_t irq_entry)
@@ -94,8 +94,12 @@ void hiscore_run_scene(uint8_t *image, uint32_t irq_entry)
         if (*track && (int32_t)*status >= SOUND_STATUS_LIMIT) {
             image[SCENE_DONE] = 1;
             image[SCENE_REPEAT] = 0;
-        } else {
-            run_frames(image, irq_entry);
+        } else if (!run_frames(image, irq_entry)) {
+            if (*track)
+                wav_stop();
+            hiscore_restore_shared(image);
+            *status = TIMER_START_FAILED;
+            return;
         }
         if (*track && *status != SOUND_STATUS_LIMIT) {
             hiscore_music_fade(image);
