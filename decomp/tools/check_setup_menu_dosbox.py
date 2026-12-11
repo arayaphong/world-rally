@@ -32,21 +32,66 @@ KEYS = (
     *((("Down", None),) * 6), ("Return", None),
     ("Down", None), ("Down", None), ("Down", "save"), ("Return", None),
 )
+GRAPHICS_EDIT = (
+    ("Return", "rotation-normal"), ("Down", "rotation-huge"), ("Return", None),
+    ("Down", None), ("Return", None), ("Up", "camera-tiny"), ("Return", None),
+    ("Down", None), ("Return", None), ("Up", "depth-medium"), ("Return", None),
+    ("Down", None), ("Return", "objects-off"),
+    ("Down", None), ("Return", "road-off"),
+    ("Down", None), ("Return", "dust-off"),
+)
+GRAPHICS_KEYS = (
+    ("Down", None), ("Down", None), ("Return", "graphics"),
+    *GRAPHICS_EDIT,
+    ("Escape", "cancelled"), ("Return", "restored"),
+    *((key, None) for key, _ in GRAPHICS_EDIT),
+    ("Down", "accept"), ("Return", None),
+    ("Down", None), ("Down", None), ("Down", "save"), ("Return", None),
+)
+AUDIO_KEYS = (
+    ("Return", "audio"), *((("Down", None),) * 7),
+    ("Return", "fx-volume-max"), ("Up", "fx-volume-lower"), ("Return", None),
+    ("Escape", None), ("Return", "audio-restored"), *((("Down", None),) * 6),
+    ("Return", "fx-voices-max"), ("Up", "fx-voices-lower"), ("Return", None),
+    ("Down", None), ("Return", None), ("Up", None), ("Return", None),
+    ("Down", "audio-accept"), ("Return", None),
+    *((("Down", None),) * 4), ("Down", "save"), ("Return", None),
+)
+KEYBOARD_KEYS = (
+    ("Down", None), ("Return", "controls"), ("Return", "keyboard"),
+    ("Return", "waiting-for-key"), ("c", "rebound-key"),
+    ("Escape", None), ("Return", "keyboard-restored"),
+    ("Return", None), ("c", None),
+    *((("Down", None),) * 6), ("Return", None),
+    ("Up", None), ("Up", "controls-accept"), ("Return", None),
+    *((("Down", None),) * 3), ("Down", "save"), ("Return", None),
+)
+SCENARIOS = {
+    "rotation": (KEYS, ((0x3b, 1, 2),)),
+    "graphics": (GRAPHICS_KEYS, ((0x3b, 1, 2), (0x3c, 2, 1), (0x3d, 4, 3),
+                                 (0x3e, 1, 0), (0x3f, 1, 0), (0x40, 1, 0))),
+    "audio": (AUDIO_KEYS, ((0x0b, 8, 4), (0x0c, 100, 80))),
+    "keyboard": (KEYBOARD_KEYS, ((0x0d, 0x48, 0x2e), (0x15, 0x48, 0x2e))),
+}
 
 
 def key_pair(at, key, checkpoint=None):
     return [(at, key, True, None), (at + .16, key, False, checkpoint)]
 
 
-def play(game, executable, dosbox, work, *, observe=False):
+def play(game, executable, dosbox, work, *, observe=False, scenario="rotation"):
+    setup_keys, cfg_changes = SCENARIOS[scenario]
     work.mkdir(parents=True)
     subprocess.run(["cp", "-a", "--reflink=auto", "--", game / "WorldRal", game / "wrf", work], check=True)
     if executable:
         shutil.copyfile(executable, work / SETUP_EXE)
     cfg = work / SETUP
     before = cfg.read_bytes()
-    if before[0x3b] != 1:
-        raise ValueError("SETUP fixture must start with NORMAL rotation")
+    expected = bytearray(before)
+    for offset, initial, saved in cfg_changes:
+        if before[offset] != initial:
+            raise ValueError(f"SETUP fixture must start with {initial:#x} at {offset:#x}")
+        expected[offset] = saved
     (work / "before.cfg").write_bytes(before)
     hashes = {path: digest(work / path) for path in (RALLY, *SCENES)}
     if observe:
@@ -89,7 +134,7 @@ def play(game, executable, dosbox, work, *, observe=False):
                         reads[path].append(now)
                         scenes.append("setup.exe")
                         checkpoints["setup"] = now + 1.40
-                        for index, (key, checkpoint) in enumerate(KEYS):
+                        for index, (key, checkpoint) in enumerate(setup_keys):
                             at = now + 1.8 + .50 * index
                             queue.extend(key_pair(at, key, checkpoint))
                         save_at = at
@@ -110,7 +155,7 @@ def play(game, executable, dosbox, work, *, observe=False):
                         held.discard(key)
                     if checkpoint:
                         checkpoints[checkpoint] = now + .08
-                if (end is not None and now >= end) or now > 40:
+                if (end is not None and now >= end) or now > 35 + .5 * len(setup_keys):
                     break
                 sleep(.01)
         finally:
@@ -126,19 +171,25 @@ def play(game, executable, dosbox, work, *, observe=False):
 
     after = cfg.read_bytes()
     (work / "after.cfg").write_bytes(after)
-    diagnostics = [line for line in (work / "dosbox.log").read_text(errors="replace").splitlines()
-                   if "Illegal read" in line or "Illegal write" in line]
+    diagnostics = []
+    with (work / "dosbox.log").open(errors="replace") as log:
+        for line in log:
+            if any(message in line for message in ("Illegal read", "Illegal write", "BIOS: Reboot requested")):
+                diagnostics.append(line.rstrip())
+                if len(diagnostics) == 32:
+                    break
     changes = [[hex(i), a, b] for i, (a, b) in enumerate(zip(before, after)) if a != b]
     report = {"dosbox": subprocess.check_output([dosbox, "--version"], text=True).splitlines()[0],
-              "dosbox_sha256": digest(dosbox), "config": CONFIG, "executables": hashes, "scenes": scenes,
+              "dosbox_sha256": digest(dosbox), "config": CONFIG, "scenario": scenario,
+              "executables": hashes, "scenes": scenes,
               "rally_in_guest": digest(work / RALLY),
               "reads": reads, "keys": keys, "capture_files": clips, "checkpoints": checkpoints,
               "cfg": {"before": digest(work / "before.cfg"), "after": digest(work / "after.cfg"),
                       "size": [len(before), len(after)], "changes": changes},
               "memory_diagnostics": diagnostics}
     write_json(work / "report.json", report)
-    if tuple(scenes) != EXPECTED or after != before[:0x3b] + b"\x02" + before[0x3c:] or diagnostics:
-        raise ValueError(f"{work}: expected Setup, saved rotation and returned START; scenes={scenes}, CFG changes={changes}")
+    if tuple(scenes) != EXPECTED or after != expected or diagnostics:
+        raise ValueError(f"{work}: expected Setup, saved values and returned START; scenes={scenes}, CFG changes={changes}")
     if observe:
         report["handoff"] = read_handoff(work, EXPECTED)
         write_json(work / "report.json", report)
@@ -158,15 +209,16 @@ def frame_windows(work, report):
         raise ValueError(f"{work}: no native 320x200 DOSBox AVI")
     rate = Fraction(video["r_frame_rate"])
     centers = {label: round((at - opened) * rate) for label, at in report["checkpoints"].items()}
-    first = min(centers.values()) - 14
-    last = max(centers.values()) + 14
-    rgb = subprocess.check_output([*command, "-i", clip, "-vf", f"select=between(n\\,{first}\\,{last})",
+    windows = {label: range(center - 14, center + 15) for label, center in centers.items()}
+    indices = sorted({i for window in windows.values() for i in window})
+    selection = "+".join(f"between(n\\,{window.start}\\,{window.stop - 1})" for window in windows.values())
+    rgb = subprocess.check_output([*command, "-i", clip, "-vf", f"select={selection}",
                                    "-fps_mode", "passthrough", "-pix_fmt", "rgb24", "-f", "rawvideo", "-"])
-    if len(rgb) != (last - first + 1) * RGB_BYTES:
+    if len(rgb) != len(indices) * RGB_BYTES:
         raise ValueError(f"{clip}: incomplete frame capture")
     report["video"] = {"file": file, "sha256": digest(clip), "rate": str(rate), "centers": centers}
-    return {label: {i: rgb[(i - first) * RGB_BYTES:(i - first + 1) * RGB_BYTES]
-                    for i in range(center - 14, center + 15)} for label, center in centers.items()}
+    frames = {index: rgb[i * RGB_BYTES:(i + 1) * RGB_BYTES] for i, index in enumerate(indices)}
+    return {label: {index: frames[index] for index in window} for label, window in windows.items()}
 
 
 def save_frames(work, report, selections):
@@ -189,17 +241,21 @@ def main():
     parser.add_argument("--candidate", type=Path)
     parser.add_argument("--reuse-reference", type=Path)
     parser.add_argument("--observe", action="store_true", help="also record each DOS child status and shared state in RALLY")
+    parser.add_argument("--scenario", choices=SCENARIOS, default="rotation")
     args = parser.parse_args()
     output = args.output.resolve()
     reference = args.reuse_reference or output / "reference"
     if args.reuse_reference:
         original = json.loads((reference / "report.json").read_text())
+        if original.get("scenario", "rotation") != args.scenario:
+            parser.error("the saved run must use the same menu scenario")
         if ("handoff" in original) != args.observe:
             parser.error("the saved run must use the same RALLY observer setting")
         if original["dosbox_sha256"] != digest(args.dosbox) or original["config"] != list(CONFIG):
             parser.error("the saved run used a different DOSBox or configuration")
     else:
-        original = play(args.game.resolve(), None, args.dosbox.resolve(), reference, observe=args.observe)
+        original = play(args.game.resolve(), None, args.dosbox.resolve(), reference, observe=args.observe,
+                        scenario=args.scenario)
     windows = frame_windows(reference, original)
     if not args.candidate:
         save_frames(reference, original, {label: (original["video"]["centers"][label],
@@ -207,7 +263,8 @@ def main():
                                           for label, frames in windows.items()})
         return
     candidate = output / "candidate"
-    result = play(args.game.resolve(), args.candidate, args.dosbox.resolve(), candidate, observe=args.observe)
+    result = play(args.game.resolve(), args.candidate, args.dosbox.resolve(), candidate, observe=args.observe,
+                  scenario=args.scenario)
     if original["executables"][SETUP_EXE] == result["executables"][SETUP_EXE]:
         raise ValueError("Both runs mounted the same SETUP.EXE")
     trial = frame_windows(candidate, result)
@@ -242,7 +299,7 @@ def main():
         raise ValueError(f"SETUP comparison failed. Frame windows without a match: {missing}")
     if args.observe and any(row["differences"] for row in summary["handoff"]):
         raise ValueError("RALLY child statuses or shared state differed")
-    print("PASS DOSBox Setup, native VGA, NORMAL to HUGE, Save and return to START")
+    print(f"PASS DOSBox SETUP {args.scenario}: native VGA, saved values and return to START")
 
 
 if __name__ == "__main__":

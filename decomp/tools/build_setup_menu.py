@@ -21,12 +21,19 @@ from le_image import load_le
 HOOKS = (
     (0x10401, "60e460803d", 0xe9, "setup_irq_abi"),
     (0x242a7, "6057500fb600", 0xe9, "setup_screen_text_abi"),
+    (0x32a9a, "60e811000000", 0xe9, "setup_save_menu_abi"),
     (0x32c59, "602bed0fba2601", 0xe9, "setup_draw_abi"),
     (0x32f7f, "e8cbfdffff", 0xe8, "setup_keys_abi"),
     (0x3309c, "e99b000000", 0xe9, "setup_bg_abi"),
     (0x331e5, "60e80fe8ffff", 0xe9, "setup_present_abi"),
+    (0x367b7, "e8dafbffff", 0xe8, "setup_refresh_graphics_abi"),
     (0x38660, "c1e81003f0", 0xe9, "setup_cursor_resume_abi"),
     (0x38711, "6057500fb600", 0xe9, "setup_cursor_text_abi"),
+)
+
+SUBMENU_SELECTORS = (
+    0x33c09, 0x33cf6, 0x33d47, 0x33d97, 0x33de7, 0x33e38, 0x33e88, 0x33ed8,
+    0x36541, 0x36591, 0x365e1, 0x36772, 0x367c7, 0x37d29,
 )
 
 
@@ -35,14 +42,21 @@ def build(reference, output):
     binary, write_at = build_setup_patch(original)
     layout = load_le(binary)
     output.mkdir(parents=True, exist_ok=False)
-    code, glue = output / "setup-menu.o", output / "setup-menu-abi.o"
-    subprocess.run(["gcc", "-m32", *CC_FLAGS[1:], "-c", SOURCE / "setup_menu.c",
-                    "-o", code], check=True)
+    glue = output / "setup-menu-abi.o"
+    objects = [glue]
+    for name in ("setup_menu", "setup_options"):
+        code = output / f"{name}.o"
+        subprocess.run(["gcc", "-m32", *CC_FLAGS[1:], "-fno-jump-tables", "-c", SOURCE / f"{name}.c",
+                        "-o", code], check=True)
+        objects.append(code)
     subprocess.run(["as", "--32", "-o", glue, SOURCE / "setup_menu_abi.S"], check=True)
-    payload, symbols = link_payload(output, [glue, code], layout.file_backed_bytes, "setup_irq_abi",
-                                    {"setup_legacy_submenu": 0x32f4e})
+    payload, symbols = link_payload(output, objects, layout.file_backed_bytes, "setup_irq_abi",
+                                    {"setup_legacy_submenu": 0x32f4e, "setup_wait_frame": 0x104de,
+                                     "setup_encode_controls": 0x32ab1, "setup_write_settings": 0x32a52,
+                                     "setup_refresh_audio": 0x33315})
     edits = []
-    for offset, before, opcode, symbol in HOOKS:
+    selectors = tuple((offset, "5053528b4608", 0xe9, "setup_choose_option_abi") for offset in SUBMENU_SELECTORS)
+    for offset, before, opcode, symbol in (*HOOKS, *selectors):
         at = layout.data_file_offset + offset
         target = layout.data_file_offset + symbols[symbol]
         edits.append((at, before, branch(bytes([opcode]), at, target) + "90" * (len(before) // 2 - 5)))

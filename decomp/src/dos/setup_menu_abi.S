@@ -37,6 +37,9 @@ entry setup_keys_abi, setup_menu_keys, esi
 entry setup_cursor_abi, setup_draw_cursor
 entry setup_bg_abi, setup_draw_background
 entry setup_present_abi, setup_present_frame
+entry setup_choose_option_abi, setup_choose_option, esi
+entry setup_refresh_graphics_abi, setup_refresh_graphics
+entry setup_save_menu_abi, setup_save_menu
 
 /* The cursor's first absolute operands cannot move. Enter after its
  * original PUSHAD and undo that frame before calling the C wrapper. */

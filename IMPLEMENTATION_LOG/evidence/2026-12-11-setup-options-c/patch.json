@@ -1,0 +1,313 @@
+{
+  "reference_sha256": "58211dad0966c2a8c98db483a39f114a5057c591309867fb4772d0cc46cca3d8",
+  "setup_sha256": "0373c378228fd805e1dc2bf69fcd3f8db51ad30bdfea17017ba4b276fe5d7de6",
+  "symbols": {
+    "setup_activate_row": "0x643fb",
+    "setup_bg_abi": "0x63b57",
+    "setup_choose_option": "0x642e1",
+    "setup_choose_option_abi": "0x63b87",
+    "setup_cursor_abi": "0x63b3f",
+    "setup_cursor_resume_abi": "0x63bd0",
+    "setup_cursor_text_abi": "0x63bf7",
+    "setup_draw_abi": "0x63b0d",
+    "setup_draw_background": "0x640c6",
+    "setup_draw_cursor": "0x64018",
+    "setup_draw_glyph": "0x63c19",
+    "setup_draw_menu": "0x63ef3",
+    "setup_encode_controls": "0x32ab1",
+    "setup_irq_abi": "0x63af5",
+    "setup_keys_abi": "0x63b26",
+    "setup_legacy_submenu": "0x32f4e",
+    "setup_menu_action": "0x63c2e",
+    "setup_menu_keys": "0x63d71",
+    "setup_open_submenu": "0x63c40",
+    "setup_present_abi": "0x63b6f",
+    "setup_present_frame": "0x64153",
+    "setup_read_keyboard": "0x63d24",
+    "setup_refresh_audio": "0x33315",
+    "setup_refresh_graphics": "0x6432a",
+    "setup_refresh_graphics_abi": "0x63ba0",
+    "setup_save_menu": "0x643df",
+    "setup_save_menu_abi": "0x63bb8",
+    "setup_screen_text_abi": "0x63bd6",
+    "setup_text_line": "0x63e84",
+    "setup_wait_frame": "0x104de",
+    "setup_write_settings": "0x32a52"
+  },
+  "payload": {
+    "object_offset": "0x63af5",
+    "file_offset": "0x6c8f5",
+    "length": 3369,
+    "sha256": "0ad333f4fd95b8f47c6786845e870178a8a2ca3f3265ca65645accf985e75f91",
+    "header_edits": [
+      {
+        "field": "module_pages",
+        "file_offset": "0x273c",
+        "before": "64000000",
+        "after": "65000000"
+      },
+      {
+        "field": "last_page_bytes",
+        "file_offset": "0x2754",
+        "before": "f50a0000",
+        "after": "1e080000"
+      },
+      {
+        "field": "fixup_bytes",
+        "file_offset": "0x2758",
+        "before": "67600000",
+        "after": "6b600000"
+      },
+      {
+        "field": "loader_bytes",
+        "file_offset": "0x2760",
+        "before": "31620000",
+        "after": "39620000"
+      },
+      {
+        "field": "resource_table",
+        "file_offset": "0x2778",
+        "before": "84020000",
+        "after": "88020000"
+      },
+      {
+        "field": "resident_names",
+        "file_offset": "0x2780",
+        "before": "84020000",
+        "after": "88020000"
+      },
+      {
+        "field": "entry_table",
+        "file_offset": "0x2784",
+        "before": "8d020000",
+        "after": "91020000"
+      },
+      {
+        "field": "fixup_pages",
+        "file_offset": "0x2790",
+        "before": "8e020000",
+        "after": "92020000"
+      },
+      {
+        "field": "fixup_records",
+        "file_offset": "0x2794",
+        "before": "22040000",
+        "after": "2a040000"
+      },
+      {
+        "field": "import_modules",
+        "file_offset": "0x2798",
+        "before": "f4620000",
+        "after": "fc620000"
+      },
+      {
+        "field": "import_procedures",
+        "file_offset": "0x27a0",
+        "before": "f4620000",
+        "after": "fc620000"
+      },
+      {
+        "field": "file_data",
+        "file_offset": "0x27a8",
+        "before": "008c0000",
+        "after": "008e0000"
+      },
+      {
+        "field": "object_1_bytes",
+        "file_offset": "0x27ec",
+        "before": "f53a0600",
+        "after": "1e480600"
+      },
+      {
+        "field": "object_1_pages",
+        "file_offset": "0x27fc",
+        "before": "64000000",
+        "after": "65000000"
+      },
+      {
+        "field": "object_2_page_index",
+        "file_offset": "0x2810",
+        "before": "65000000",
+        "after": "66000000"
+      }
+    ],
+    "added_pages": 1
+  },
+  "edits": [
+    {
+      "object_offset": "0x10401",
+      "file_offset": "0x19001",
+      "before": "60e460803d",
+      "after": "e9ef360500",
+      "output_file_offset": "0x19201"
+    },
+    {
+      "object_offset": "0x242a7",
+      "file_offset": "0x2cea7",
+      "before": "6057500fb600",
+      "after": "e92af9030090",
+      "output_file_offset": "0x2d0a7"
+    },
+    {
+      "object_offset": "0x32a9a",
+      "file_offset": "0x3b69a",
+      "before": "60e811000000",
+      "after": "e91911030090",
+      "output_file_offset": "0x3b89a"
+    },
+    {
+      "object_offset": "0x32c59",
+      "file_offset": "0x3b859",
+      "before": "602bed0fba2601",
+      "after": "e9af0e03009090",
+      "output_file_offset": "0x3ba59"
+    },
+    {
+      "object_offset": "0x32f7f",
+      "file_offset": "0x3bb7f",
+      "before": "e8cbfdffff",
+      "after": "e8a20b0300",
+      "output_file_offset": "0x3bd7f"
+    },
+    {
+      "object_offset": "0x3309c",
+      "file_offset": "0x3bc9c",
+      "before": "e99b000000",
+      "after": "e9b60a0300",
+      "output_file_offset": "0x3be9c"
+    },
+    {
+      "object_offset": "0x331e5",
+      "file_offset": "0x3bde5",
+      "before": "60e80fe8ffff",
+      "after": "e98509030090",
+      "output_file_offset": "0x3bfe5"
+    },
+    {
+      "object_offset": "0x367b7",
+      "file_offset": "0x3f3b7",
+      "before": "e8dafbffff",
+      "after": "e8e4d30200",
+      "output_file_offset": "0x3f5b7"
+    },
+    {
+      "object_offset": "0x38660",
+      "file_offset": "0x41260",
+      "before": "c1e81003f0",
+      "after": "e96bb50200",
+      "output_file_offset": "0x41460"
+    },
+    {
+      "object_offset": "0x38711",
+      "file_offset": "0x41311",
+      "before": "6057500fb600",
+      "after": "e9e1b4020090",
+      "output_file_offset": "0x41511"
+    },
+    {
+      "object_offset": "0x33c09",
+      "file_offset": "0x3c809",
+      "before": "5053528b4608",
+      "after": "e979ff020090",
+      "output_file_offset": "0x3ca09"
+    },
+    {
+      "object_offset": "0x33cf6",
+      "file_offset": "0x3c8f6",
+      "before": "5053528b4608",
+      "after": "e98cfe020090",
+      "output_file_offset": "0x3caf6"
+    },
+    {
+      "object_offset": "0x33d47",
+      "file_offset": "0x3c947",
+      "before": "5053528b4608",
+      "after": "e93bfe020090",
+      "output_file_offset": "0x3cb47"
+    },
+    {
+      "object_offset": "0x33d97",
+      "file_offset": "0x3c997",
+      "before": "5053528b4608",
+      "after": "e9ebfd020090",
+      "output_file_offset": "0x3cb97"
+    },
+    {
+      "object_offset": "0x33de7",
+      "file_offset": "0x3c9e7",
+      "before": "5053528b4608",
+      "after": "e99bfd020090",
+      "output_file_offset": "0x3cbe7"
+    },
+    {
+      "object_offset": "0x33e38",
+      "file_offset": "0x3ca38",
+      "before": "5053528b4608",
+      "after": "e94afd020090",
+      "output_file_offset": "0x3cc38"
+    },
+    {
+      "object_offset": "0x33e88",
+      "file_offset": "0x3ca88",
+      "before": "5053528b4608",
+      "after": "e9fafc020090",
+      "output_file_offset": "0x3cc88"
+    },
+    {
+      "object_offset": "0x33ed8",
+      "file_offset": "0x3cad8",
+      "before": "5053528b4608",
+      "after": "e9aafc020090",
+      "output_file_offset": "0x3ccd8"
+    },
+    {
+      "object_offset": "0x36541",
+      "file_offset": "0x3f141",
+      "before": "5053528b4608",
+      "after": "e941d6020090",
+      "output_file_offset": "0x3f341"
+    },
+    {
+      "object_offset": "0x36591",
+      "file_offset": "0x3f191",
+      "before": "5053528b4608",
+      "after": "e9f1d5020090",
+      "output_file_offset": "0x3f391"
+    },
+    {
+      "object_offset": "0x365e1",
+      "file_offset": "0x3f1e1",
+      "before": "5053528b4608",
+      "after": "e9a1d5020090",
+      "output_file_offset": "0x3f3e1"
+    },
+    {
+      "object_offset": "0x36772",
+      "file_offset": "0x3f372",
+      "before": "5053528b4608",
+      "after": "e910d4020090",
+      "output_file_offset": "0x3f572"
+    },
+    {
+      "object_offset": "0x367c7",
+      "file_offset": "0x3f3c7",
+      "before": "5053528b4608",
+      "after": "e9bbd3020090",
+      "output_file_offset": "0x3f5c7"
+    },
+    {
+      "object_offset": "0x37d29",
+      "file_offset": "0x40929",
+      "before": "5053528b4608",
+      "after": "e959be020090",
+      "output_file_offset": "0x40b29"
+    },
+    {
+      "object_offset": "0x10217",
+      "file_offset": "0x18e17",
+      "before": "5053b8004000008b1d10010100cd215b58c3",
+      "after": "50b800400000538b1d10010100cd215b58c3",
+      "output_file_offset": "0x19017"
+    }
+  ]
+}

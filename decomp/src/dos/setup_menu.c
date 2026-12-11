@@ -1,13 +1,9 @@
-#include <stdint.h>
-
-typedef uint16_t Word __attribute__((aligned(1)));
-typedef uint32_t Dword __attribute__((aligned(1)));
+#include "setup_menu.h"
 
 enum {
     WIDTH = 320, HEIGHT = 200, DAC_BYTES = 768, VGA = 0xa0000,
     JOYSTICK_ENABLED = 0x13,
     MENU_UP = 0x42ea, MENU_DOWN = 0x42ee, MENU_ENTER = 0x42f2,
-    MENU_SELECTION = 0x42f6, MENU_EXIT = 0x42fa,
     CURSOR_WIDTH = 0x42fe, CURSOR_X = 0x4302, CURSOR_Y = 0x4306,
     CURSOR_SPEED = 0x430a, CURSOR_PHASE = 0x430e, CURSOR_PITCH = 0x4312,
     CURSOR_PIXELS = 0x431a, MENU_REDRAW = 0x431e, MENU_FOOTER = 0x3738,
@@ -15,54 +11,18 @@ enum {
     SCROLL_Y = 0x832e, SCROLL_DY = 0x8332, TILE_HEIGHT = 0x8336,
     TILE_PITCH = 0x833a, TILE_PIXELS = 0x8342,
     DATA_LINEAR = 0x100c5, SCAN_PREFIX = 0x10475, DOWN_KEYS = 0x10553, BUFFER = 0x105d5,
-    LAST_SCAN = 0x2416c, TICKS = 0x24170,
     FONT = 0x242f9, GLYPH_WIDTH = 0x242fd, FONT_GLYPHS = 0x24301,
     CHARACTER_MAP = 0x24305,
     SMALL_FONT = 0x24598, LARGE_FONT = 0x2742c,
     JOYSTICK_BITS = 0x30fcd, FADE_MODE = 0x3165a, FADE_STARTED = 0x3166a,
     FADE_SPEED = 0x3166e, FADE_LEVEL = 0x3166f, PALETTE = 0x31679, FADE_PALETTE = 0x31685,
     GRIP_PRESENT = 0x324d0, GRIP_BITS = 0x324d8,
-    MENU_END = 0x4d456e64, SELECTABLE = 1, VISIBLE = 2, LARGE_TEXT = 4, ESCAPE_ACTION = 8,
 };
 
 enum { SCAN_UP = 0x48, SCAN_DOWN = 0x50, SCAN_ENTER = 0x1c, SCAN_ESCAPE = 1 };
 
-typedef struct {
-    uint32_t flags;
-    const char *label;
-    uint32_t argument;
-    uintptr_t action;
-    uintptr_t submenu;
-    int32_t x;
-    int32_t y;
-    uintptr_t cursor;
-} MenuRow;
-
-_Static_assert(sizeof(MenuRow) == 32, "SETUP menu entries are 32 bytes");
-
 extern void setup_draw_glyph(const uint8_t *code, const uint8_t *source, uint8_t *dest, unsigned row_gap);
-extern void setup_menu_action(const MenuRow *row, const MenuRow *active, uintptr_t eax);
 extern void setup_open_submenu(uintptr_t menu);
-
-static uint32_t read32(const uint8_t *base, unsigned at)
-{
-    return *(const Dword *)(base + at);
-}
-
-static void write32(uint8_t *base, unsigned at, uint32_t value)
-{
-    *(Dword *)(base + at) = value;
-}
-
-static uint8_t scan_code(const uint8_t *base)
-{
-    return *(const volatile uint8_t *)(base + LAST_SCAN);
-}
-
-static uint32_t ticks(const uint8_t *base)
-{
-    return *(const volatile Dword *)(base + TICKS);
-}
 
 static uint8_t *buffer(const uint8_t *base)
 {
@@ -141,7 +101,7 @@ void setup_menu_keys(uint8_t *base, const MenuRow *menu)
     if (press(base, MENU_ENTER, SCAN_ENTER, 0xff, 0xf0)) {
         const MenuRow *row = &menu[selected];
         if (row->flags & SELECTABLE) {
-            setup_menu_action(row, row, selected * sizeof(*row));
+            setup_activate_row(base, row, row, selected * sizeof(*row));
             if (row->submenu) {
                 write32(base, MENU_REDRAW, 2);
                 setup_open_submenu(row->submenu);
@@ -154,7 +114,7 @@ void setup_menu_keys(uint8_t *base, const MenuRow *menu)
     if (scan_code(base) == SCAN_ESCAPE) {
         const MenuRow *last = &menu[menu_count(menu) - 1];
         if (last->flags & ESCAPE_ACTION) {
-            setup_menu_action(last, menu, (uintptr_t)last);
+            setup_activate_row(base, last, menu, (uintptr_t)last);
             write32(base, MENU_SELECTION, selected);
         } else {
             write32(base, MENU_EXIT, 1);

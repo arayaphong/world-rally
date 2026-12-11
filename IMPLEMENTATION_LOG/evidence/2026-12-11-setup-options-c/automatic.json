@@ -1,0 +1,49 @@
+{
+  "reference_sha256": "58211dad0966c2a8c98db483a39f114a5057c591309867fb4772d0cc46cca3d8",
+  "rebuilt_sha256": "0373c378228fd805e1dc2bf69fcd3f8db51ad30bdfea17017ba4b276fe5d7de6",
+  "cases": {
+    "installed": {
+      "rally_exit": 7,
+      "console": [
+        "WRF loader error #7: int 21,4b - undefined error."
+      ],
+      "config_hex": "0b212002070122560040ff086448504b4d1c36000048504b4d1c360000000000000000000000000000000000000400080001000200100020000000010204010101010000"
+    },
+    "oversized": {
+      "rally_exit": 7,
+      "console": [
+        "WRF loader error #7: int 21,4b - undefined error."
+      ],
+      "config_hex": "0b212002070122560040ff086448504b4d1c36000048504b4d1c360000000000000000000000000000000000000400080001000200100020000000010204010101010000"
+    },
+    "short": {
+      "rally_exit": 7,
+      "console": [
+        "WRF loader error #7: int 21,4b - undefined error."
+      ],
+      "config_hex": "0b212002070122560040ff086448504b4d1c3600000000000000000000000000000000000000000000000000000400080001000200100020000000000203010101010000"
+    },
+    "empty": {
+      "rally_exit": 7,
+      "console": [
+        "WRF loader error #7: int 21,4b - undefined error."
+      ],
+      "config_hex": "0b002002070122560040ff046448504b4d1c3600000000000000000000000000000000000000000000000000000400080001000200100020000000000203010101010000"
+    },
+    "missing": {
+      "rally_exit": 7,
+      "console": [
+        "WRF loader error #7: int 21,4b - undefined error."
+      ],
+      "config_hex": "0b002002070122560040ff046448504b4d1c3600000000000000000000000000000000000000000000000000000400080001000200100020000000010203010101010000"
+    },
+    "bad_version": {
+      "rally_exit": 12,
+      "console": [
+        "setup error : bad setup.cfg version",
+        "(child error #1)"
+      ],
+      "config_hex": "0c212002070122560040ff086448504b4d1c36000048504b4d1c360000000000000000000000000000000000000400080001000200100020000000010204010101010000"
+    }
+  }
+}

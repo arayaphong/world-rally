@@ -1,0 +1,172 @@
+{
+  "evidence_id": "ev_37054e9c2125bd3df8ec3aace074168a8940470322f0b7563e98c9cb4bcbefd0",
+  "evidence_format": 2,
+  "subject": {
+    "identity": {
+      "kind": "file",
+      "sha256": "4d790a888a3b8c71c2b8e81c425fce171f19e8413fb081ad3326807d064d7478",
+      "selection": null,
+      "format": "elf",
+      "architecture": "x86"
+    },
+    "name": "symbolized.elf",
+    "local_path": "/home/arme/Projects/world-rally/build/setup-options/symbolized.elf"
+  },
+  "provider": {
+    "id": "ghidra",
+    "name": "Ghidra",
+    "version": "12.2"
+  },
+  "analysis_profile": {
+    "provider": {
+      "id": "ghidra",
+      "name": "Ghidra",
+      "version": "12.2"
+    },
+    "parameters": {
+      "target_kind": "executable",
+      "target_format": "elf",
+      "architecture": "x86",
+      "available_architectures": [
+        "x86"
+      ],
+      "import_mode": "ephemeral-source-immutable",
+      "producer": {
+        "rea_version": "6.10.1",
+        "sources_sha256": "2acc01df6e538ba5171b72dc8d8b1752a57b3dacd670979ea84a07661bd7ef1f"
+      },
+      "annotation_policy": "atomic-function-entry-metadata",
+      "loader_relocation_semantics": "volatile-unapplied-relocation-destinations",
+      "no_return_repair": "returning-imports-decoded-return",
+      "process_launch": "inspected-jvm-launch-support",
+      "decompiler_jump_loads": true,
+      "loader": "auto-from-header",
+      "language_id": "auto-from-header",
+      "compiler_spec_id": "auto-default",
+      "analyzer_preset": "ghidra-default",
+      "function_coordinate_context": {
+        "kind": "native-function-coordinate-context-v1",
+        "selected_image": null,
+        "mapping_sha256": "55a7964dc0bcdf067484a281c658e6ca8457a49405e0ea9dbd080366ee4c3198"
+      }
+    },
+    "digest": "c2c8ccf986c853711f6492e4fb1afd6b61a1e75464a8780100d24d8f9f4ce500"
+  },
+  "predicate_type": "rea.analysis",
+  "operation": "read_function_instructions",
+  "parameters": {
+    "procedure": "0x453b3"
+  },
+  "raw_result": null,
+  "normalized_result": {
+    "procedure": {
+      "address": "0x453b3",
+      "name": "setup_key_bind",
+      "symbol": {
+        "primary": true,
+        "dynamic": false,
+        "external": false,
+        "type": "function",
+        "source": "imported"
+      },
+      "classification": {
+        "external": false,
+        "thunk": false,
+        "thunk_target": null,
+        "provenance": "ghidra-function-manager"
+      },
+      "body": {
+        "available": true,
+        "provenance": "ghidra-function-body-address-set",
+        "ranges": [
+          {
+            "start": "0x453b3",
+            "end": "0x454a6"
+          }
+        ],
+        "total_bytes": 244,
+        "span_bytes": 244,
+        "non_contiguous": false,
+        "contains_entry": true
+      }
+    },
+    "instructions": [
+      "0x453b3: PUSHAD",
+      "0x453b4: MOV dword ptr [0x0004596f], 0xa",
+      "0x453be: MOV dword ptr [0x0004596b], 0x0",
+      "0x453c8: MOV ECX, ESI",
+      "0x453ca: MOV ESI, 0x10ad4",
+      "0x453cf: CALL 0x00048654",
+      "0x453d4: CALL 0x000204de",
+      "0x453d9: CALL 0x000431e5",
+      "0x453de: CALL 0x0004309c",
+      "0x453e3: CALL 0x00042c59",
+      "0x453e8: MOV AL, [0x0003416c]",
+      "0x453ed: BT EAX, 0x7",
+      "0x453f1: JNC 0x000453cf",
+      "0x453f3: CALL 0x00048654",
+      "0x453f8: MOV EBX, dword ptr [ECX + 0x4]",
+      "0x453fb: MOV EDX, 0x12613",
+      "0x45400: CALL 0x000204de",
+      "0x45405: CALL 0x000431e5",
+      "0x4540a: CALL 0x0004309c",
+      "0x4540f: MOV EAX, [0x0004596b]",
+      "0x45414: SUB EAX, dword ptr [0x00034170]",
+      "0x4541a: CMP EAX, 0x0",
+      "0x4541d: JG 0x00045426",
+      "0x4541f: MOV EAX, [0x0004596f]",
+      "0x45424: XCHG EDX, EBX",
+      "0x45426: MOV [0x0004596b], EAX",
+      "0x4542b: MOV dword ptr [ECX + 0x4], EBX",
+      "0x4542e: MOV ESI, 0x10ad4",
+      "0x45433: CALL 0x00042c59",
+      "0x45438: CALL 0x00048654",
+      "0x4543d: MOV AL, [0x0003416c]",
+      "0x45442: BT AX, 0x7",
+      "0x45447: JC 0x00045400",
+      "0x45449: MOV [0x0001000d], AL",
+      "0x4544e: MOV ESI, 0x13ecb",
+      "0x45453: MOVZX EAX, AL",
+      "0x45456: CALL 0x0004320b",
+      "0x4545b: MOV dword ptr [ECX + 0x4], EAX",
+      "0x4545e: CMP byte ptr [EAX], 0x9c",
+      "0x45461: JZ 0x00045400",
+      "0x45463: CALL 0x000204de",
+      "0x45468: CALL 0x000431e5",
+      "0x4546d: CALL 0x0004309c",
+      "0x45472: MOV ESI, 0x10ad4",
+      "0x45477: CALL 0x00042c59",
+      "0x4547c: MOV ESI, 0x10ad4",
+      "0x45481: CALL 0x00048654",
+      "0x45486: CALL 0x000204de",
+      "0x4548b: CALL 0x000431e5",
+      "0x45490: CALL 0x0004309c",
+      "0x45495: CALL 0x00042c59",
+      "0x4549a: MOV AL, [0x0003416c]",
+      "0x4549f: BT EAX, 0x7",
+      "0x454a3: JNC 0x00045481",
+      "0x454a5: POPAD",
+      "0x454a6: RET"
+    ],
+    "limitations": [
+      "Instruction text and ordering are Ghidra-specific representations.",
+      "The fast path does not invoke the decompiler or scan whole-program names and strings."
+    ]
+  },
+  "confidence": "observed",
+  "authority": "shipped-artifact",
+  "environment": null,
+  "limitations": [
+    "The session serves operations only after Ghidra reports default auto-analysis complete; incomplete analysis does not expose partial results.",
+    "Ghidra Program checkpoint mode is disabled: closing discards metadata edits; original executable bytes are unchanged. For stock ELF/PE/Mach-O on Linux/macOS, set REA_GHIDRA_CHECKPOINT_DIR to a private absolute directory before starting REA (restart MCP after changing its startup environment).",
+    "Cancelling an active Ghidra request terminates its ephemeral database and discards session annotations. The selected target remains open; the next provider query imports the original artifact again.",
+    "Default-space addresses use lowercase 0x-prefixed hexadecimal; other address spaces use <percent-encoded-space>:0x<hex>.",
+    "This fast path reads only the requested function and does not invoke the decompiler or whole-program string/name inventories.",
+    "Instruction text is Ghidra-specific and does not claim textual equivalence with Hopper output.",
+    "Known provider defect ghidra-9996 (jump-table-flow-references-omitted): Ghidra 12.2 can omit jump-table flow references and emit incorrect decompiler output for clang -O0 x86-64 switches whose case labels start above zero. Upstream issue https://github.com/NationalSecurityAgency/ghidra/issues/9996 is closed by c93917a622211349998f641de54cfdbe0e0e5bee, milestone 12.2.1, which is not yet released. This limitation is recorded for parsed 12.2 releases whose patch is below 12.2.1, including a zero patch and a suffix, and clears on 12.2.1. REA's verified switch lane compiles with -O2 and does not cover this shape.",
+    "Known provider defect ghidra-10154 (jump-table-unrecovered-function-truncated): Ghidra 12.2 leaves an aarch64 switch unrecovered when it is a byte-offset bounded by and-0xff. The function body stops at the indirect branch. Upstream issue https://github.com/NationalSecurityAgency/ghidra/issues/10154 is open and names a Swift -O swift-enum switch; it has no fix commit and no milestone. REA reproduced the unrecovered jump table on the exact 12.2 build with an AArch64 ELF object of that instruction shape. A compare-bounded byte table still recovers. This record stays on every admitted build until a release is known to clear it."
+  ],
+  "relationship_coverage": null,
+  "locations": [],
+  "evidence_links": []
+}
