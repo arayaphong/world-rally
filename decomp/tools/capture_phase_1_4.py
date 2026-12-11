@@ -170,7 +170,7 @@ def read_handoff(work, expected):
         if (any(event["state_hex"] != state.hex() for event in (intro_return, boink_exec, boink_return))
                 or state[0xc0:0xc3].lower() != b"aaa" or state[0xc7:0xcb] != b"\xff" * 4):
             raise ValueError(f"{work}: INTRO2 and BOINK did not preserve the Scotland handoff")
-    elif events[-3]["state_hex"] != events[-2]["state_hex"]:
+    elif expected[-2] == "hiscore.exe" and events[-3]["state_hex"] != events[-2]["state_hex"]:
         raise ValueError(f"{work}: HISCORE changed the shared VGA state")
     return events
 

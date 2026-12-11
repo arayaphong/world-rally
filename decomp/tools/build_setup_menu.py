@@ -1,0 +1,76 @@
+#!/usr/bin/env python3
+"""Build SETUP's C keyboard, menu drawing and navigation into the prepared LE."""
+
+import argparse
+import json
+from pathlib import Path
+import subprocess
+
+from build_rally import CC_FLAGS, SOURCE
+from build_road_keyboard import link_payload
+from build_road_surface import append_payload
+from build_setup import SETUP_REFERENCE_SHA256, SETUP_ORIGINAL_WRITE, build_setup_patch
+from check_boink_dosbox_handoff import digest
+from check_road_le_c_call import branch
+from check_road_le_checkpoints import patch_road
+from le_image import load_le
+
+
+# Object 1 offsets. A CALL at the menu loop keeps the IRQ-driven event and
+# option callbacks on the original stack. Other hooks replace routine entries.
+HOOKS = (
+    (0x10401, "60e460803d", 0xe9, "setup_irq_abi"),
+    (0x242a7, "6057500fb600", 0xe9, "setup_screen_text_abi"),
+    (0x32c59, "602bed0fba2601", 0xe9, "setup_draw_abi"),
+    (0x32f7f, "e8cbfdffff", 0xe8, "setup_keys_abi"),
+    (0x3309c, "e99b000000", 0xe9, "setup_bg_abi"),
+    (0x331e5, "60e80fe8ffff", 0xe9, "setup_present_abi"),
+    (0x38660, "c1e81003f0", 0xe9, "setup_cursor_resume_abi"),
+    (0x38711, "6057500fb600", 0xe9, "setup_cursor_text_abi"),
+)
+
+
+def build(reference, output):
+    original = reference.read_bytes()
+    binary, write_at = build_setup_patch(original)
+    layout = load_le(binary)
+    output.mkdir(parents=True, exist_ok=False)
+    code, glue = output / "setup-menu.o", output / "setup-menu-abi.o"
+    subprocess.run(["gcc", "-m32", *CC_FLAGS[1:], "-c", SOURCE / "setup_menu.c",
+                    "-o", code], check=True)
+    subprocess.run(["as", "--32", "-o", glue, SOURCE / "setup_menu_abi.S"], check=True)
+    payload, symbols = link_payload(output, [glue, code], layout.file_backed_bytes, "setup_irq_abi",
+                                    {"setup_legacy_submenu": 0x32f4e})
+    edits = []
+    for offset, before, opcode, symbol in HOOKS:
+        at = layout.data_file_offset + offset
+        target = layout.data_file_offset + symbols[symbol]
+        edits.append((at, before, branch(bytes([opcode]), at, target) + "90" * (len(before) // 2 - 5)))
+    binary, records = patch_road(binary, layout, edits)
+    binary, appended = append_payload(binary, payload)
+    shift = load_le(binary).data_file_offset - layout.data_file_offset
+    records.append({"object_offset": hex(write_at - layout.data_file_offset), "file_offset": hex(write_at),
+                    "before": SETUP_ORIGINAL_WRITE.hex(),
+                    "after": binary[write_at + shift:write_at + shift + len(SETUP_ORIGINAL_WRITE)].hex()})
+    for edit in records:
+        edit["output_file_offset"] = hex(int(edit["file_offset"], 16) + shift)
+    target = output / "SETUP.EXE"
+    target.write_bytes(binary)
+    (output / "patch.json").write_text(json.dumps({
+        "reference_sha256": SETUP_REFERENCE_SHA256, "setup_sha256": digest(target),
+        "symbols": {name: hex(address) for name, address in symbols.items() if name.startswith("setup_")},
+        "payload": appended, "edits": records,
+    }, indent=2) + "\n")
+    return target
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("reference", type=Path)
+    parser.add_argument("output", type=Path)
+    args = parser.parse_args()
+    print(build(args.reference, args.output))
+
+
+if __name__ == "__main__":
+    main()

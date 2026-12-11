@@ -1,0 +1,905 @@
+SETUP.EXE loaded LE, analysis base 0x10000. GNU objdump 2.47.
+Input SHA-256 58211dad0966c2a8c98db483a39f114a5057c591309867fb4772d0cc46cca3d8.
+
+build/setup-menu-c/setup.elf:     file format elf32-i386
+
+
+Disassembly of section .text:
+
+00020401 <_binary_image_bin_start+0x10401>:
+   20401:	60                   	pusha
+   20402:	e4 60                	in     al,0x60
+   20404:	80 3d 75 04 02 00 00 	cmp    BYTE PTR ds:0x20475,0x0
+   2040b:	74 1d                	je     2042a <wrf_entry+0x4ba>
+   2040d:	80 3d 75 04 02 00 01 	cmp    BYTE PTR ds:0x20475,0x1
+   20414:	74 21                	je     20437 <wrf_entry+0x4c7>
+   20416:	80 3d 75 04 02 00 02 	cmp    BYTE PTR ds:0x20475,0x2
+   2041d:	74 25                	je     20444 <wrf_entry+0x4d4>
+   2041f:	80 3d 75 04 02 00 03 	cmp    BYTE PTR ds:0x20475,0x3
+   20426:	74 29                	je     20451 <wrf_entry+0x4e1>
+   20428:	eb 27                	jmp    20451 <wrf_entry+0x4e1>
+   2042a:	3c e0                	cmp    al,0xe0
+   2042c:	75 23                	jne    20451 <wrf_entry+0x4e1>
+   2042e:	c6 05 75 04 02 00 01 	mov    BYTE PTR ds:0x20475,0x1
+   20435:	eb 38                	jmp    2046f <wrf_entry+0x4ff>
+   20437:	3c 2a                	cmp    al,0x2a
+   20439:	75 16                	jne    20451 <wrf_entry+0x4e1>
+   2043b:	c6 05 75 04 02 00 02 	mov    BYTE PTR ds:0x20475,0x2
+   20442:	eb 2b                	jmp    2046f <wrf_entry+0x4ff>
+   20444:	3c e0                	cmp    al,0xe0
+   20446:	75 09                	jne    20451 <wrf_entry+0x4e1>
+   20448:	c6 05 75 04 02 00 03 	mov    BYTE PTR ds:0x20475,0x3
+   2044f:	eb 1e                	jmp    2046f <wrf_entry+0x4ff>
+   20451:	c6 05 75 04 02 00 00 	mov    BYTE PTR ds:0x20475,0x0
+   20458:	a2 6c 41 03 00       	mov    ds:0x3416c,al
+   2045d:	0f b6 d8             	movzx  ebx,al
+   20460:	80 e3 7f             	and    bl,0x7f
+   20463:	24 80                	and    al,0x80
+   20465:	b4 80                	mov    ah,0x80
+   20467:	2a e0                	sub    ah,al
+   20469:	88 a3 53 05 02 00    	mov    BYTE PTR [ebx+0x20553],ah
+   2046f:	b0 20                	mov    al,0x20
+   20471:	e6 20                	out    0x20,al
+   20473:	61                   	popa
+   20474:	cf                   	iret
+   20475:	00 00                	add    BYTE PTR [eax],al
+   20477:	60                   	pusha
+   20478:	66 b8 00 09          	mov    ax,0x900
+   2047c:	cd 31                	int    0x31
+   2047e:	66 50                	push   ax
+   20480:	c6 05 75 04 02 00 00 	mov    BYTE PTR ds:0x20475,0x0
+   20487:	b3 01                	mov    bl,0x1
+   20489:	e8 9b fd ff ff       	call   20229 <wrf_entry+0x2b9>
+   2048e:	66 89 0d 6a 41 03 00 	mov    WORD PTR ds:0x3416a,cx
+   20495:	89 15 66 41 03 00    	mov    DWORD PTR ds:0x34166,edx
+   2049b:	b3 01                	mov    bl,0x1
+   2049d:	33 c9                	xor    ecx,ecx
+   2049f:	66 8c c9             	mov    cx,cs
+   204a2:	ba 01 04 02 00       	mov    edx,0x20401
+   204a7:	e8 8f fd ff ff       	call   2023b <wrf_entry+0x2cb>
+   204ac:	e4 21                	in     al,0x21
+   204ae:	66 0f ba f0 01       	btr    ax,0x1
+   204b3:	e6 21                	out    0x21,al
+   204b5:	66 58                	pop    ax
+   204b7:	cd 31                	int    0x31
+   204b9:	61                   	popa
+   204ba:	c3                   	ret
+   204bb:	60                   	pusha
+   204bc:	66 b8 00 09          	mov    ax,0x900
+   204c0:	cd 31                	int    0x31
+   204c2:	66 50                	push   ax
+   204c4:	b3 01                	mov    bl,0x1
+   204c6:	66 8b 0d 6a 41 03 00 	mov    cx,WORD PTR ds:0x3416a
+   204cd:	8b 15 66 41 03 00    	mov    edx,DWORD PTR ds:0x34166
+   204d3:	e8 63 fd ff ff       	call   2023b <wrf_entry+0x2cb>
+   204d8:	66 58                	pop    ax
+   204da:	cd                   	.byte 0xcd
+
+build/setup-menu-c/setup.elf:     file format elf32-i386
+
+
+Disassembly of section .text:
+
+0003429d <_binary_image_bin_start+0x2429d>:
+   3429d:	81 3d 68 44 03 00 6d 	cmp    DWORD PTR ds:0x34468,0x6c656d
+   342a4:	65 6c 00
+   342a7:	60                   	pusha
+   342a8:	57                   	push   edi
+   342a9:	50                   	push   eax
+   342aa:	0f b6 00             	movzx  eax,BYTE PTR [eax]
+   342ad:	05 05 43 03 00       	add    eax,0x34305
+   342b2:	0f b6 18             	movzx  ebx,BYTE PTR [eax]
+   342b5:	c1 e3 03             	shl    ebx,0x3
+   342b8:	03 1d f9 42 03 00    	add    ebx,DWORD PTR ds:0x342f9
+   342be:	8b 15 01 43 03 00    	mov    edx,DWORD PTR ds:0x34301
+   342c4:	c1 e2 03             	shl    edx,0x3
+   342c7:	8b 33                	mov    esi,DWORD PTR [ebx]
+   342c9:	03 f2                	add    esi,edx
+   342cb:	03 35 f9 42 03 00    	add    esi,DWORD PTR ds:0x342f9
+   342d1:	8b 5b 04             	mov    ebx,DWORD PTR [ebx+0x4]
+   342d4:	03 da                	add    ebx,edx
+   342d6:	03 1d f9 42 03 00    	add    ebx,DWORD PTR ds:0x342f9
+   342dc:	ba 40 01 00 00       	mov    edx,0x140
+   342e1:	2b 15 fd 42 03 00    	sub    edx,DWORD PTR ds:0x342fd
+   342e7:	ff d3                	call   ebx
+   342e9:	58                   	pop    eax
+   342ea:	40                   	inc    eax
+   342eb:	5f                   	pop    edi
+   342ec:	03 3d fd 42 03 00    	add    edi,DWORD PTR ds:0x342fd
+   342f2:	80 38 00             	cmp    BYTE PTR [eax],0x0
+   342f5:	7f b1                	jg     342a8 <wrf_entry+0x14338>
+   342f7:	61                   	popa
+   342f8:	c3                   	ret
+
+build/setup-menu-c/setup.elf:     file format elf32-i386
+
+
+Disassembly of section .text:
+
+00041985 <_binary_image_bin_start+0x31985>:
+   41985:	66 52                	push   dx
+   41987:	66 ba c8 03          	mov    dx,0x3c8
+   4198b:	ee                   	out    dx,al
+   4198c:	66 ba c9 03          	mov    dx,0x3c9
+   41990:	8a 06                	mov    al,BYTE PTR [esi]
+   41992:	ee                   	out    dx,al
+   41993:	8a 46 01             	mov    al,BYTE PTR [esi+0x1]
+   41996:	ee                   	out    dx,al
+   41997:	8a 46 02             	mov    al,BYTE PTR [esi+0x2]
+   4199a:	ee                   	out    dx,al
+   4199b:	83 c6 03             	add    esi,0x3
+   4199e:	e2 f0                	loop   41990 <wrf_entry+0x21a20>
+   419a0:	66 5a                	pop    dx
+   419a2:	c3                   	ret
+
+build/setup-menu-c/setup.elf:     file format elf32-i386
+
+
+Disassembly of section .text:
+
+000419fa <_binary_image_bin_start+0x319fa>:
+   419fa:	60                   	pusha
+   419fb:	83 3d 5a 16 04 00 00 	cmp    DWORD PTR ds:0x4165a,0x0
+   41a02:	0f 84 12 01 00 00    	je     41b1a <wrf_entry+0x21baa>
+   41a08:	83 3d 5a 16 04 00 01 	cmp    DWORD PTR ds:0x4165a,0x1
+   41a0f:	74 0d                	je     41a1e <wrf_entry+0x21aae>
+   41a11:	83 3d 5a 16 04 00 02 	cmp    DWORD PTR ds:0x4165a,0x2
+   41a18:	74 79                	je     41a93 <wrf_entry+0x21b23>
+   41a1a:	90                   	nop
+   41a1b:	90                   	nop
+   41a1c:	90                   	nop
+   41a1d:	90                   	nop
+   41a1e:	83 3d 6a 16 04 00 01 	cmp    DWORD PTR ds:0x4166a,0x1
+   41a25:	74 11                	je     41a38 <wrf_entry+0x21ac8>
+   41a27:	c7 05 6a 16 04 00 01 	mov    DWORD PTR ds:0x4166a,0x1
+   41a2e:	00 00 00
+   41a31:	c6 05 6f 16 04 00 3f 	mov    BYTE PTR ds:0x4166f,0x3f
+   41a38:	a0 6f 16 04 00       	mov    al,ds:0x4166f
+   41a3d:	0f b6 15 6e 16 04 00 	movzx  edx,BYTE PTR ds:0x4166e
+   41a44:	0f af 15 70 41 03 00 	imul   edx,DWORD PTR ds:0x34170
+   41a4b:	2a c2                	sub    al,dl
+   41a4d:	3c 00                	cmp    al,0x0
+   41a4f:	7d 16                	jge    41a67 <wrf_entry+0x21af7>
+   41a51:	c7 05 5a 16 04 00 00 	mov    DWORD PTR ds:0x4165a,0x0
+   41a58:	00 00 00
+   41a5b:	c7 05 6a 16 04 00 00 	mov    DWORD PTR ds:0x4166a,0x0
+   41a62:	00 00 00
+   41a65:	b0 00                	mov    al,0x0
+   41a67:	a2 6f 16 04 00       	mov    ds:0x4166f,al
+   41a6c:	8a 25 6f 16 04 00    	mov    ah,BYTE PTR ds:0x4166f
+   41a72:	b9 00 03 00 00       	mov    ecx,0x300
+   41a77:	8b 35 79 16 04 00    	mov    esi,DWORD PTR ds:0x41679
+   41a7d:	bf 85 16 04 00       	mov    edi,0x41685
+   41a82:	ac                   	lods   al,BYTE PTR ds:[esi]
+   41a83:	2a c4                	sub    al,ah
+   41a85:	3c 00                	cmp    al,0x0
+   41a87:	7d 02                	jge    41a8b <wrf_entry+0x21b1b>
+   41a89:	b0 00                	mov    al,0x0
+   41a8b:	aa                   	stos   BYTE PTR es:[edi],al
+   41a8c:	e2 f4                	loop   41a82 <wrf_entry+0x21b12>
+   41a8e:	eb 77                	jmp    41b07 <wrf_entry+0x21b97>
+   41a90:	90                   	nop
+   41a91:	90                   	nop
+   41a92:	90                   	nop
+   41a93:	83 3d 6a 16 04 00 01 	cmp    DWORD PTR ds:0x4166a,0x1
+   41a9a:	74 11                	je     41aad <wrf_entry+0x21b3d>
+   41a9c:	c7 05 6a 16 04 00 01 	mov    DWORD PTR ds:0x4166a,0x1
+   41aa3:	00 00 00
+   41aa6:	c6 05 6f 16 04 00 00 	mov    BYTE PTR ds:0x4166f,0x0
+   41aad:	0f b6 05 6f 16 04 00 	movzx  eax,BYTE PTR ds:0x4166f
+   41ab4:	0f b6 15 6e 16 04 00 	movzx  edx,BYTE PTR ds:0x4166e
+   41abb:	0f af 15 70 41 03 00 	imul   edx,DWORD PTR ds:0x34170
+   41ac2:	02 c2                	add    al,dl
+   41ac4:	3c 3f                	cmp    al,0x3f
+   41ac6:	7e 16                	jle    41ade <wrf_entry+0x21b6e>
+   41ac8:	c7 05 5a 16 04 00 00 	mov    DWORD PTR ds:0x4165a,0x0
+   41acf:	00 00 00
+   41ad2:	c7 05 6a 16 04 00 00 	mov    DWORD PTR ds:0x4166a,0x0
+   41ad9:	00 00 00
+   41adc:	b0 3f                	mov    al,0x3f
+   41ade:	a2 6f 16 04 00       	mov    ds:0x4166f,al
+   41ae3:	8a 25 6f 16 04 00    	mov    ah,BYTE PTR ds:0x4166f
+   41ae9:	b9 00 03 00 00       	mov    ecx,0x300
+   41aee:	8b 35 79 16 04 00    	mov    esi,DWORD PTR ds:0x41679
+   41af4:	bf 85 16 04 00       	mov    edi,0x41685
+   41af9:	ac                   	lods   al,BYTE PTR ds:[esi]
+   41afa:	2a c4                	sub    al,ah
+   41afc:	3c 00                	cmp    al,0x0
+   41afe:	7d 02                	jge    41b02 <wrf_entry+0x21b92>
+   41b00:	b0 00                	mov    al,0x0
+   41b02:	aa                   	stos   BYTE PTR es:[edi],al
+   41b03:	e2 f4                	loop   41af9 <wrf_entry+0x21b89>
+   41b05:	eb 00                	jmp    41b07 <wrf_entry+0x21b97>
+   41b07:	b0 00                	mov    al,0x0
+   41b09:	b9 00 01 00 00       	mov    ecx,0x100
+   41b0e:	be 85 16 04 00       	mov    esi,0x41685
+   41b13:	e8 6d fe ff ff       	call   41985 <wrf_entry+0x21a15>
+   41b18:	eb 00                	jmp    41b1a <wrf_entry+0x21baa>
+   41b1a:	61                   	popa
+   41b1b:	c3                   	ret
+
+build/setup-menu-c/setup.elf:     file format elf32-i386
+
+
+Disassembly of section .text:
+
+00042a9a <_binary_image_bin_start+0x32a9a>:
+   42a9a:	60                   	pusha
+   42a9b:	e8 11 00 00 00       	call   42ab1 <wrf_entry+0x22b41>
+   42aa0:	e8 ad ff ff ff       	call   42a52 <wrf_entry+0x22ae2>
+   42aa5:	61                   	popa
+   42aa6:	c7 05 fa 42 01 00 01 	mov    DWORD PTR ds:0x142fa,0x1
+   42aad:	00 00 00
+   42ab0:	c3                   	ret
+   42ab1:	50                   	push   eax
+   42ab2:	53                   	push   ebx
+   42ab3:	83 3d d0 24 04 00 01 	cmp    DWORD PTR ds:0x424d0,0x1
+   42aba:	0f 85 aa 00 00 00    	jne    42b6a <wrf_entry+0x22bfa>
+   42ac0:	66 b8 01 00          	mov    ax,0x1
+   42ac4:	bb 19 00 01 00       	mov    ebx,0x10019
+   42ac9:	e8 0f 01 00 00       	call   42bdd <wrf_entry+0x22c6d>
+   42ace:	66 b8 02 00          	mov    ax,0x2
+   42ad2:	bb 1a 00 01 00       	mov    ebx,0x1001a
+   42ad7:	e8 01 01 00 00       	call   42bdd <wrf_entry+0x22c6d>
+   42adc:	66 b8 04 00          	mov    ax,0x4
+   42ae0:	bb 1b 00 01 00       	mov    ebx,0x1001b
+   42ae5:	e8 f3 00 00 00       	call   42bdd <wrf_entry+0x22c6d>
+   42aea:	66 b8 08 00          	mov    ax,0x8
+   42aee:	bb 1c 00 01 00       	mov    ebx,0x1001c
+   42af3:	e8 e5 00 00 00       	call   42bdd <wrf_entry+0x22c6d>
+   42af8:	66 b8 10 00          	mov    ax,0x10
+   42afc:	bb 1d 00 01 00       	mov    ebx,0x1001d
+   42b01:	e8 d7 00 00 00       	call   42bdd <wrf_entry+0x22c6d>
+   42b06:	66 b8 20 00          	mov    ax,0x20
+   42b0a:	bb 1e 00 01 00       	mov    ebx,0x1001e
+   42b0f:	e8 c9 00 00 00       	call   42bdd <wrf_entry+0x22c6d>
+   42b14:	66 b8 40 00          	mov    ax,0x40
+   42b18:	bb 1f 00 01 00       	mov    ebx,0x1001f
+   42b1d:	e8 bb 00 00 00       	call   42bdd <wrf_entry+0x22c6d>
+   42b22:	66 b8 80 00          	mov    ax,0x80
+   42b26:	bb 20 00 01 00       	mov    ebx,0x10020
+   42b2b:	e8 ad 00 00 00       	call   42bdd <wrf_entry+0x22c6d>
+   42b30:	66 b8 00 01          	mov    ax,0x100
+   42b34:	bb 17 00 01 00       	mov    ebx,0x10017
+   42b39:	e8 9f 00 00 00       	call   42bdd <wrf_entry+0x22c6d>
+   42b3e:	66 b8 00 02          	mov    ax,0x200
+   42b42:	bb 18 00 01 00       	mov    ebx,0x10018
+   42b47:	e8 91 00 00 00       	call   42bdd <wrf_entry+0x22c6d>
+   42b4c:	66 b8 00 04          	mov    ax,0x400
+   42b50:	bb 15 00 01 00       	mov    ebx,0x10015
+   42b55:	e8 83 00 00 00       	call   42bdd <wrf_entry+0x22c6d>
+   42b5a:	66 b8 00 08          	mov    ax,0x800
+   42b5e:	bb 16 00 01 00       	mov    ebx,0x10016
+   42b63:	e8 75 00 00 00       	call   42bdd <wrf_entry+0x22c6d>
+   42b68:	eb 70                	jmp    42bda <wrf_entry+0x22c6a>
+   42b6a:	66 b8 01 00          	mov    ax,0x1
+   42b6e:	bb 17 00 01 00       	mov    ebx,0x10017
+   42b73:	e8                   	.byte 0xe8
+   42b74:	65 00 00             	add    BYTE PTR gs:[eax],al
+
+build/setup-menu-c/setup.elf:     file format elf32-i386
+
+
+Disassembly of section .text:
+
+00042c59 <_binary_image_bin_start+0x32c59>:
+   42c59:	60                   	pusha
+   42c5a:	2b ed                	sub    ebp,ebp
+   42c5c:	0f ba 26 01          	bt     DWORD PTR [esi],0x1
+   42c60:	0f 83 c1 00 00 00    	jae    42d27 <wrf_entry+0x22db7>
+   42c66:	0f ba 26 02          	bt     DWORD PTR [esi],0x2
+   42c6a:	72 20                	jb     42c8c <wrf_entry+0x22d1c>
+   42c6c:	c7 05 f9 42 03 00 98 	mov    DWORD PTR ds:0x342f9,0x34598
+   42c73:	45 03 00
+   42c76:	c7 05 fd 42 03 00 08 	mov    DWORD PTR ds:0x342fd,0x8
+   42c7d:	00 00 00
+   42c80:	c7 05 01 43 03 00 63 	mov    DWORD PTR ds:0x34301,0x63
+   42c87:	00 00 00
+   42c8a:	eb 1e                	jmp    42caa <wrf_entry+0x22d3a>
+   42c8c:	c7 05 f9 42 03 00 2c 	mov    DWORD PTR ds:0x342f9,0x3742c
+   42c93:	74 03 00
+   42c96:	c7 05 fd 42 03 00 10 	mov    DWORD PTR ds:0x342fd,0x10
+   42c9d:	00 00 00
+   42ca0:	c7 05 01 43 03 00 2b 	mov    DWORD PTR ds:0x34301,0x2b
+   42ca7:	00 00 00
+   42caa:	8b 4e 14             	mov    ecx,DWORD PTR [esi+0x14]
+   42cad:	83 f9 ff             	cmp    ecx,0xffffffff
+   42cb0:	75 28                	jne    42cda <wrf_entry+0x22d6a>
+   42cb2:	8b 7e 04             	mov    edi,DWORD PTR [esi+0x4]
+   42cb5:	b0 00                	mov    al,0x0
+   42cb7:	b9 ff ff 00 00       	mov    ecx,0xffff
+   42cbc:	57                   	push   edi
+   42cbd:	f2 ae                	repnz scas al,BYTE PTR es:[edi]
+   42cbf:	5f                   	pop    edi
+   42cc0:	f7 d9                	neg    ecx
+   42cc2:	81 c1 ff ff 00 00    	add    ecx,0xffff
+   42cc8:	49                   	dec    ecx
+   42cc9:	0f af 0d fd 42 03 00 	imul   ecx,DWORD PTR ds:0x342fd
+   42cd0:	d1 e9                	shr    ecx,1
+   42cd2:	f7 d9                	neg    ecx
+   42cd4:	81 c1 a0 00 00 00    	add    ecx,0xa0
+   42cda:	56                   	push   esi
+   42cdb:	2b ff                	sub    edi,edi
+   42cdd:	83 7e 18 ff          	cmp    DWORD PTR [esi+0x18],0xffffffff
+   42ce1:	75 08                	jne    42ceb <wrf_entry+0x22d7b>
+   42ce3:	83 c7 0a             	add    edi,0xa
+   42ce6:	83 ee 20             	sub    esi,0x20
+   42ce9:	eb f2                	jmp    42cdd <wrf_entry+0x22d6d>
+   42ceb:	03 7e 18             	add    edi,DWORD PTR [esi+0x18]
+   42cee:	5e                   	pop    esi
+   42cef:	69 ff 40 01 00 00    	imul   edi,edi,0x140
+   42cf5:	03 f9                	add    edi,ecx
+   42cf7:	03 3d d5 05 02 00    	add    edi,DWORD PTR ds:0x205d5
+   42cfd:	8b 46 04             	mov    eax,DWORD PTR [esi+0x4]
+   42d00:	e8 98 15 ff ff       	call   3429d <wrf_entry+0x1432d>
+   42d05:	3b 2d f6 42 01 00    	cmp    ebp,DWORD PTR ds:0x142f6
+   42d0b:	75 1a                	jne    42d27 <wrf_entry+0x22db7>
+   42d0d:	8b df                	mov    ebx,edi
+   42d0f:	81 eb 40 01 00 00    	sub    ebx,0x140
+   42d15:	b9 40 0b 00 00       	mov    ecx,0xb40
+   42d1a:	8a 03                	mov    al,BYTE PTR [ebx]
+   42d1c:	3c f0                	cmp    al,0xf0
+   42d1e:	72 04                	jb     42d24 <wrf_entry+0x22db4>
+   42d20:	04 f0                	add    al,0xf0
+   42d22:	88 03                	mov    BYTE PTR [ebx],al
+   42d24:	43                   	inc    ebx
+   42d25:	e2 f3                	loop   42d1a <wrf_entry+0x22daa>
+   42d27:	45                   	inc    ebp
+   42d28:	83 c6 20             	add    esi,0x20
+   42d2b:	81 3e 64 6e 45 4d    	cmp    DWORD PTR [esi],0x4d456e64
+   42d31:	0f 85 25 ff ff ff    	jne    42c5c <wrf_entry+0x22cec>
+   42d37:	b8 38 37 01 00       	mov    eax,0x13738
+   42d3c:	8b 3d d5 05 02 00    	mov    edi,DWORD PTR ds:0x205d5
+   42d42:	81 c7 00 eb 00 00    	add    edi,0xeb00
+   42d48:	e8 50 15 ff ff       	call   3429d <wrf_entry+0x1432d>
+   42d4d:	61                   	popa
+   42d4e:	c3                   	ret
+   42d4f:	60                   	pusha
+   42d50:	80 3d 6c 41 03 00 48 	cmp    BYTE PTR ds:0x3416c,0x48
+   42d57:	74 2b                	je     42d84 <wrf_entry+0x22e14>
+   42d59:	83 3d d0 24 04 00 01 	cmp    DWORD PTR ds:0x424d0,0x1
+   42d60:	75 15                	jne    42d77 <wrf_entry+0x22e07>
+   42d62:	80 3d 13 00 01 00 01 	cmp    BYTE PTR ds:0x10013,0x1
+   42d69:	75 0c                	jne    42d77 <wrf_entry+0x22e07>
+   42d6b:	0f ba 25 d8 24 04 00 	bt     DWORD PTR ds:0x424d8,0xa
+   42d72:	0a
+   42d73:	72 0f                	jb     42d84 <wrf_entry+0x22e14>
+   42d75:	eb 61                	jmp    42dd8 <wrf_entry+0x22e68>
+   42d77:	66 0f ba 25 cd 0f 04 	bt     WORD PTR ds:0x40fcd,0x2
+   42d7e:	00 02
+   42d80:	72 02                	jb     42d84 <wrf_entry+0x22e14>
+   42d82:	eb 54                	jmp    42dd8 <wrf_entry+0x22e68>
+   42d84:	83 3d ea 42 01 00 01 	cmp    DWORD PTR ds:0x142ea,0x1
+   42d8b:	74 55                	je     42de2 <wrf_entry+0x22e72>
+   42d8d:	c7 05 ea 42 01 00 01 	mov    DWORD PTR ds:0x142ea,0x1
+   42d94:	00 00 00
+   42d97:	c7 05 1e 43 01 00 01 	mov    DWORD PTR ds:0x1431e,0x1
+   42d9e:	00 00 00
+   42da1:	ff 0d f6 42 01 00    	dec    DWORD PTR ds:0x142f6
+   42da7:	83 3d f6 42 01 00 00 	cmp    DWORD PTR ds:0x142f6,0x0
+   42dae:	7d 13                	jge    42dc3 <wrf_entry+0x22e53>
+   42db0:	8b de                	mov    ebx,esi
+   42db2:	ff 05 f6 42 01 00    	inc    DWORD PTR ds:0x142f6
+   42db8:	83 c3 20             	add    ebx,0x20
+   42dbb:	81 3b 64 6e 45 4d    	cmp    DWORD PTR [ebx],0x4d456e64
+   42dc1:	75 ef                	jne    42db2 <wrf_entry+0x22e42>
+   42dc3:	a1 f6 42 01 00       	mov    eax,ds:0x142f6
+   42dc8:	6b c0 20             	imul   eax,eax,0x20
+   42dcb:	03 c6                	add    eax,esi
+   42dcd:	0f ba 20 00          	bt     DWORD PTR [eax],0x0
+   42dd1:	73 ce                	jae    42da1 <wrf_entry+0x22e31>
+   42dd3:	e9 74 01 00 00       	jmp    42f4c <wrf_entry+0x22fdc>
+   42dd8:	c7 05 ea 42 01 00 00 	mov    DWORD PTR ds:0x142ea,0x0
+   42ddf:	00 00 00
+   42de2:	80 3d 6c 41 03 00 50 	cmp    BYTE PTR ds:0x3416c,0x50
+   42de9:	74 2b                	je     42e16 <wrf_entry+0x22ea6>
+   42deb:	83 3d d0 24 04 00 01 	cmp    DWORD PTR ds:0x424d0,0x1
+   42df2:	75 15                	jne    42e09 <wrf_entry+0x22e99>
+   42df4:	80 3d 13 00 01 00 01 	cmp    BYTE PTR ds:0x10013,0x1
+   42dfb:	75 0c                	jne    42e09 <wrf_entry+0x22e99>
+   42dfd:	0f ba 25 d8 24 04 00 	bt     DWORD PTR ds:0x424d8,0xb
+   42e04:	0b
+   42e05:	72 0f                	jb     42e16 <wrf_entry+0x22ea6>
+   42e07:	eb 61                	jmp    42e6a <wrf_entry+0x22efa>
+   42e09:	66 0f ba 25 cd 0f 04 	bt     WORD PTR ds:0x40fcd,0x3
+   42e10:	00 03
+   42e12:	72 02                	jb     42e16 <wrf_entry+0x22ea6>
+   42e14:	eb 54                	jmp    42e6a <wrf_entry+0x22efa>
+   42e16:	83 3d ee 42 01 00 01 	cmp    DWORD PTR ds:0x142ee,0x1
+   42e1d:	74 55                	je     42e74 <wrf_entry+0x22f04>
+   42e1f:	c7 05 ee 42 01 00 01 	mov    DWORD PTR ds:0x142ee,0x1
+   42e26:	00 00 00
+   42e29:	c7 05 1e 43 01 00 01 	mov    DWORD PTR ds:0x1431e,0x1
+   42e30:	00 00 00
+   42e33:	ff 05 f6 42 01 00    	inc    DWORD PTR ds:0x142f6
+   42e39:	a1 f6 42 01 00       	mov    eax,ds:0x142f6
+   42e3e:	6b c0 20             	imul   eax,eax,0x20
+   42e41:	03 c6                	add    eax,esi
+   42e43:	81 38 64 6e 45 4d    	cmp    DWORD PTR [eax],0x4d456e64
+   42e49:	75 0a                	jne    42e55 <wrf_entry+0x22ee5>
+   42e4b:	c7 05 f6 42 01 00 00 	mov    DWORD PTR ds:0x142f6,0x0
+   42e52:	00 00 00
+   42e55:	a1 f6 42 01 00       	mov    eax,ds:0x142f6
+   42e5a:	6b c0 20             	imul   eax,eax,0x20
+   42e5d:	03 c6                	add    eax,esi
+   42e5f:	0f ba 20 00          	bt     DWORD PTR [eax],0x0
+   42e63:	73 ce                	jae    42e33 <wrf_entry+0x22ec3>
+   42e65:	e9 e2 00 00 00       	jmp    42f4c <wrf_entry+0x22fdc>
+   42e6a:	c7 05 ee 42 01 00 00 	mov    DWORD PTR ds:0x142ee,0x0
+   42e71:	00 00 00
+   42e74:	80 3d 6c 41 03 00 1c 	cmp    BYTE PTR ds:0x3416c,0x1c
+   42e7b:	74 2d                	je     42eaa <wrf_entry+0x22f3a>
+   42e7d:	83 3d d0 24 04 00 01 	cmp    DWORD PTR ds:0x424d0,0x1
+   42e84:	75 17                	jne    42e9d <wrf_entry+0x22f2d>
+   42e86:	80 3d 13 00 01 00 01 	cmp    BYTE PTR ds:0x10013,0x1
+   42e8d:	75 0e                	jne    42e9d <wrf_entry+0x22f2d>
+   42e8f:	f7 05 d8 24 04 00 ff 	test   DWORD PTR ds:0x424d8,0xff
+   42e96:	00 00 00
+   42e99:	75 0f                	jne    42eaa <wrf_entry+0x22f3a>
+   42e9b:	eb 67                	jmp    42f04 <wrf_entry+0x22f94>
+   42e9d:	66 f7 05 cd 0f 04 00 	test   WORD PTR ds:0x40fcd,0xf0
+   42ea4:	f0 00
+   42ea6:	75 02                	jne    42eaa <wrf_entry+0x22f3a>
+   42ea8:	eb 5a                	jmp    42f04 <wrf_entry+0x22f94>
+   42eaa:	83 3d f2 42 01 00 01 	cmp    DWORD PTR ds:0x142f2,0x1
+   42eb1:	74 5b                	je     42f0e <wrf_entry+0x22f9e>
+   42eb3:	c7 05 f2 42 01 00 01 	mov    DWORD PTR ds:0x142f2,0x1
+   42eba:	00 00 00
+   42ebd:	a1 f6 42 01 00       	mov    eax,ds:0x142f6
+   42ec2:	6b c0 20             	imul   eax,eax,0x20
+   42ec5:	03 f0                	add    esi,eax
+   42ec7:	0f ba 26 00          	bt     DWORD PTR [esi],0x0
+   42ecb:	73 7f                	jae    42f4c <wrf_entry+0x22fdc>
+   42ecd:	90                   	nop
+   42ece:	90                   	nop
+   42ecf:	90                   	nop
+   42ed0:	90                   	nop
+   42ed1:	ff 35 f6 42 01 00    	push   DWORD PTR ds:0x142f6
+   42ed7:	ff 56 0c             	call   DWORD PTR [esi+0xc]
+   42eda:	83 7e 10 00          	cmp    DWORD PTR [esi+0x10],0x0
+   42ede:	74 1c                	je     42efc <wrf_entry+0x22f8c>
+   42ee0:	c7 05 1e 43 01 00 02 	mov    DWORD PTR ds:0x1431e,0x2
+   42ee7:	00 00 00
+   42eea:	8b 76 10             	mov    esi,DWORD PTR [esi+0x10]
+   42eed:	e8 5c 00 00 00       	call   42f4e <wrf_entry+0x22fde>
+   42ef2:	c7 05 1e 43 01 00 01 	mov    DWORD PTR ds:0x1431e,0x1
+   42ef9:	00 00 00
+   42efc:	8f 05 f6 42 01 00    	pop    DWORD PTR ds:0x142f6
+   42f02:	eb 48                	jmp    42f4c <wrf_entry+0x22fdc>
+   42f04:	c7 05 f2 42 01 00 00 	mov    DWORD PTR ds:0x142f2,0x0
+   42f0b:	00 00 00
+   42f0e:	80 3d 6c 41 03 00 01 	cmp    BYTE PTR ds:0x3416c,0x1
+   42f15:	75 35                	jne    42f4c <wrf_entry+0x22fdc>
+   42f17:	8b c6                	mov    eax,esi
+   42f19:	81 38 64 6e 45 4d    	cmp    DWORD PTR [eax],0x4d456e64
+   42f1f:	74 05                	je     42f26 <wrf_entry+0x22fb6>
+   42f21:	83 c0 20             	add    eax,0x20
+   42f24:	eb f3                	jmp    42f19 <wrf_entry+0x22fa9>
+   42f26:	83 e8 20             	sub    eax,0x20
+   42f29:	0f ba 20 03          	bt     DWORD PTR [eax],0x3
+   42f2d:	73 11                	jae    42f40 <wrf_entry+0x22fd0>
+   42f2f:	ff 35 f6 42 01 00    	push   DWORD PTR ds:0x142f6
+   42f35:	ff 50 0c             	call   DWORD PTR [eax+0xc]
+   42f38:	8f 05 f6 42 01 00    	pop    DWORD PTR ds:0x142f6
+   42f3e:	eb 0c                	jmp    42f4c <wrf_entry+0x22fdc>
+   42f40:	c7 05 fa 42 01 00 01 	mov    DWORD PTR ds:0x142fa,0x1
+   42f47:	00 00 00
+   42f4a:	eb 00                	jmp    42f4c <wrf_entry+0x22fdc>
+   42f4c:	61                   	popa
+   42f4d:	c3                   	ret
+   42f4e:	60                   	pusha
+   42f4f:	e8 8a d5 fd ff       	call   204de <wrf_entry+0x56e>
+   42f54:	e8 8c 02 00 00       	call   431e5 <wrf_entry+0x23275>
+   42f59:	e8 3e 01 00 00       	call   4309c <wrf_entry+0x2312c>
+   42f5e:	a0 6c 41 03 00       	mov    al,ds:0x3416c
+   42f63:	0f ba e0 07          	bt     eax,0x7
+   42f67:	72 02                	jb     42f6b <wrf_entry+0x22ffb>
+   42f69:	eb e4                	jmp    42f4f <wrf_entry+0x22fdf>
+   42f6b:	e8 6e d5 fd ff       	call   204de <wrf_entry+0x56e>
+   42f70:	e8 70 02 00 00       	call   431e5 <wrf_entry+0x23275>
+   42f75:	e8 22 01 00 00       	call   4309c <wrf_entry+0x2312c>
+   42f7a:	e8 da fc ff ff       	call   42c59 <wrf_entry+0x22ce9>
+   42f7f:	e8 cb fd ff ff       	call   42d4f <wrf_entry+0x22ddf>
+   42f84:	8b 1d f6 42 01 00    	mov    ebx,DWORD PTR ds:0x142f6
+   42f8a:	6b db 20             	imul   ebx,ebx,0x20
+   42f8d:	03 de                	add    ebx,esi
+   42f8f:	0f ba 23 04          	bt     DWORD PTR [ebx],0x4
+   42f93:	73 0b                	jae    42fa0 <wrf_entry+0x23030>
+   42f95:	83 3d 1e 43 01 00 02 	cmp    DWORD PTR ds:0x1431e,0x2
+   42f9c:	74 0b                	je     42fa9 <wrf_entry+0x23039>
+   42f9e:	eb 34                	jmp    42fd4 <wrf_entry+0x23064>
+   42fa0:	83 3d 1e 43 01 00 00 	cmp    DWORD PTR ds:0x1431e,0x0
+   42fa7:	74 2b                	je     42fd4 <wrf_entry+0x23064>
+   42fa9:	c7 05 1e 43 01 00 00 	mov    DWORD PTR ds:0x1431e,0x0
+   42fb0:	00 00 00
+   42fb3:	0f ba 23 01          	bt     DWORD PTR [ebx],0x1
+   42fb7:	73 1b                	jae    42fd4 <wrf_entry+0x23064>
+   42fb9:	8b 7b 1c             	mov    edi,DWORD PTR [ebx+0x1c]
+   42fbc:	e8 b1 f1 ff ff       	call   42172 <wrf_entry+0x22202>
+   42fc1:	c1 e0 03             	shl    eax,0x3
+   42fc4:	a3 12 43 01 00       	mov    ds:0x14312,eax
+   42fc9:	89 3d 16 43 01 00    	mov    DWORD PTR ds:0x14316,edi
+   42fcf:	e8 51 56 00 00       	call   48625 <wrf_entry+0x286b5>
+   42fd4:	0f ba 23 01          	bt     DWORD PTR [ebx],0x1
+   42fd8:	73 05                	jae    42fdf <wrf_entry+0x2306f>
+   42fda:	e8 75 56 00 00       	call   48654 <wrf_entry+0x286e4>
+   42fdf:	83 3d fa 42 01 00 01 	cmp    DWORD PTR ds:0x142fa,0x1
+   42fe6:	74 02                	je     42fea <wrf_entry+0x2307a>
+   42fe8:	eb 81                	jmp    42f6b <wrf_entry+0x22ffb>
+   42fea:	c7 05 fa 42 01 00 00 	mov    DWORD PTR ds:0x142fa,0x0
+   42ff1:	00 00 00
+   42ff4:	e8 e5 d4 fd ff       	call   204de <wrf_entry+0x56e>
+   42ff9:	e8 e7 01 00 00       	call   431e5 <wrf_entry+0x23275>
+   42ffe:	e8 99 00 00 00       	call   4309c <wrf_entry+0x2312c>
+   43003:	a0 6c 41 03 00       	mov    al,ds:0x3416c
+   43008:	0f ba e0 07          	bt     eax,0x7
+   4300c:	72 02                	jb     43010 <wrf_entry+0x230a0>
+   4300e:	eb e4                	jmp    42ff4 <wrf_entry+0x23084>
+   43010:	61                   	popa
+   43011:	c3                   	ret
+
+build/setup-menu-c/setup.elf:     file format elf32-i386
+
+
+Disassembly of section .text:
+
+0004309c <_binary_image_bin_start+0x3309c>:
+   4309c:	e9 9b 00 00 00       	jmp    4313c <wrf_entry+0x231cc>
+   430a1:	50                   	push   eax
+   430a2:	51                   	push   ecx
+   430a3:	57                   	push   edi
+   430a4:	bf 00 00 0a 00       	mov    edi,0xa0000
+   430a9:	2b 3d c5 00 02 00    	sub    edi,DWORD PTR ds:0x200c5
+   430af:	2b c0                	sub    eax,eax
+   430b1:	b9 80 3e 00 00       	mov    ecx,0x3e80
+   430b6:	f3 ab                	rep stos DWORD PTR es:[edi],eax
+   430b8:	5f                   	pop    edi
+   430b9:	59                   	pop    ecx
+   430ba:	58                   	pop    eax
+   430bb:	c3                   	ret
+   430bc:	90                   	nop
+   430bd:	60                   	pusha
+   430be:	be 58 83 01 00       	mov    esi,0x18358
+   430c3:	81 c6 20 03 00 00    	add    esi,0x320
+   430c9:	8b 3d 42 83 01 00    	mov    edi,DWORD PTR ds:0x18342
+   430cf:	8b 0d 36 83 01 00    	mov    ecx,DWORD PTR ds:0x18336
+   430d5:	51                   	push   ecx
+   430d6:	2b d2                	sub    edx,edx
+   430d8:	2b 15 2a 83 01 00    	sub    edx,DWORD PTR ds:0x1832a
+   430de:	8b 0d 2a 83 01 00    	mov    ecx,DWORD PTR ds:0x1832a
+   430e4:	03 d1                	add    edx,ecx
+   430e6:	56                   	push   esi
+   430e7:	f3 a4                	rep movs BYTE PTR es:[edi],BYTE PTR ds:[esi]
+   430e9:	5e                   	pop    esi
+   430ea:	81 fa 40 01 00 00    	cmp    edx,0x140
+   430f0:	72 ec                	jb     430de <wrf_entry+0x2316e>
+   430f2:	03 35 2a 83 01 00    	add    esi,DWORD PTR ds:0x1832a
+   430f8:	59                   	pop    ecx
+   430f9:	e2 da                	loop   430d5 <wrf_entry+0x23165>
+   430fb:	03 15 2a 83 01 00    	add    edx,DWORD PTR ds:0x1832a
+   43101:	89 15 3a 83 01 00    	mov    DWORD PTR ds:0x1833a,edx
+   43107:	8b 35 42 83 01 00    	mov    esi,DWORD PTR ds:0x18342
+   4310d:	2b d2                	sub    edx,edx
+   4310f:	8b 0d 3a 83 01 00    	mov    ecx,DWORD PTR ds:0x1833a
+   43115:	0f af 0d 36 83 01 00 	imul   ecx,DWORD PTR ds:0x18336
+   4311c:	03 15 36 83 01 00    	add    edx,DWORD PTR ds:0x18336
+   43122:	56                   	push   esi
+   43123:	f3 a4                	rep movs BYTE PTR es:[edi],BYTE PTR ds:[esi]
+   43125:	5e                   	pop    esi
+   43126:	81 fa c8 00 00 00    	cmp    edx,0xc8
+   4312c:	72 e1                	jb     4310f <wrf_entry+0x2319f>
+   4312e:	03 15 36 83 01 00    	add    edx,DWORD PTR ds:0x18336
+   43134:	89 15 3e 83 01 00    	mov    DWORD PTR ds:0x1833e,edx
+   4313a:	61                   	popa
+   4313b:	c3                   	ret
+   4313c:	50                   	push   eax
+   4313d:	51                   	push   ecx
+   4313e:	56                   	push   esi
+   4313f:	57                   	push   edi
+   43140:	8b 35 2e 83 01 00    	mov    esi,DWORD PTR ds:0x1832e
+   43146:	c1 fe 10             	sar    esi,0x10
+   43149:	0f af 35 3a 83 01 00 	imul   esi,DWORD PTR ds:0x1833a
+   43150:	8b 0d 22 83 01 00    	mov    ecx,DWORD PTR ds:0x18322
+   43156:	c1 f9 10             	sar    ecx,0x10
+   43159:	03 f1                	add    esi,ecx
+   4315b:	03 35 42 83 01 00    	add    esi,DWORD PTR ds:0x18342
+   43161:	8b 3d d5 05 02 00    	mov    edi,DWORD PTR ds:0x205d5
+   43167:	b8 c8 00 00 00       	mov    eax,0xc8
+   4316c:	b9 50 00 00 00       	mov    ecx,0x50
+   43171:	56                   	push   esi
+   43172:	f3 a5                	rep movs DWORD PTR es:[edi],DWORD PTR ds:[esi]
+   43174:	5e                   	pop    esi
+   43175:	03 35 3a 83 01 00    	add    esi,DWORD PTR ds:0x1833a
+   4317b:	48                   	dec    eax
+   4317c:	75 ee                	jne    4316c <wrf_entry+0x231fc>
+   4317e:	a1 26 83 01 00       	mov    eax,ds:0x18326
+   43183:	0f af 05 70 41 03 00 	imul   eax,DWORD PTR ds:0x34170
+   4318a:	03 05 22 83 01 00    	add    eax,DWORD PTR ds:0x18322
+   43190:	8b 0d 2a 83 01 00    	mov    ecx,DWORD PTR ds:0x1832a
+   43196:	c1 e1 10             	shl    ecx,0x10
+   43199:	3b c1                	cmp    eax,ecx
+   4319b:	7c 04                	jl     431a1 <wrf_entry+0x23231>
+   4319d:	2b c1                	sub    eax,ecx
+   4319f:	eb f8                	jmp    43199 <wrf_entry+0x23229>
+   431a1:	83 f8 00             	cmp    eax,0x0
+   431a4:	7d 04                	jge    431aa <wrf_entry+0x2323a>
+   431a6:	03 c1                	add    eax,ecx
+   431a8:	eb f7                	jmp    431a1 <wrf_entry+0x23231>
+   431aa:	a3 22 83 01 00       	mov    ds:0x18322,eax
+   431af:	a1 32 83 01 00       	mov    eax,ds:0x18332
+   431b4:	0f af 05 70 41 03 00 	imul   eax,DWORD PTR ds:0x34170
+   431bb:	03 05 2e 83 01 00    	add    eax,DWORD PTR ds:0x1832e
+   431c1:	8b 0d 36 83 01 00    	mov    ecx,DWORD PTR ds:0x18336
+   431c7:	c1 e1 10             	shl    ecx,0x10
+   431ca:	3b c1                	cmp    eax,ecx
+   431cc:	7c 04                	jl     431d2 <wrf_entry+0x23262>
+   431ce:	2b c1                	sub    eax,ecx
+   431d0:	eb f8                	jmp    431ca <wrf_entry+0x2325a>
+   431d2:	83 f8 00             	cmp    eax,0x0
+   431d5:	7d 04                	jge    431db <wrf_entry+0x2326b>
+   431d7:	03 c1                	add    eax,ecx
+   431d9:	eb f7                	jmp    431d2 <wrf_entry+0x23262>
+   431db:	a3 2e 83 01 00       	mov    ds:0x1832e,eax
+   431e0:	5f                   	pop    edi
+   431e1:	5e                   	pop    esi
+   431e2:	59                   	pop    ecx
+   431e3:	58                   	pop    eax
+   431e4:	c3                   	ret
+   431e5:	60                   	pusha
+   431e6:	e8 0f e8 ff ff       	call   419fa <wrf_entry+0x21a8a>
+   431eb:	51                   	push   ecx
+   431ec:	56                   	push   esi
+   431ed:	57                   	push   edi
+   431ee:	8b 35 d5 05 02 00    	mov    esi,DWORD PTR ds:0x205d5
+   431f4:	bf 00 00 0a 00       	mov    edi,0xa0000
+   431f9:	2b 3d c5 00 02 00    	sub    edi,DWORD PTR ds:0x200c5
+   431ff:	b9 80 3e 00 00       	mov    ecx,0x3e80
+   43204:	f3 a5                	rep movs DWORD PTR es:[edi],DWORD PTR ds:[esi]
+   43206:	5f                   	pop    edi
+
+build/setup-menu-c/setup.elf:     file format elf32-i386
+
+
+Disassembly of section .text:
+
+00046358 <_binary_image_bin_start+0x36358>:
+   46358:	50                   	push   eax
+   46359:	a0 3b 00 01 00       	mov    al,ds:0x1003b
+   4635e:	a2 7f 00 01 00       	mov    ds:0x1007f,al
+   46363:	a0 3c 00 01 00       	mov    al,ds:0x1003c
+   46368:	a2 80 00 01 00       	mov    ds:0x10080,al
+   4636d:	a0 3d 00 01 00       	mov    al,ds:0x1003d
+   46372:	a2 81 00 01 00       	mov    ds:0x10081,al
+   46377:	a0 3e 00 01 00       	mov    al,ds:0x1003e
+   4637c:	a2 82 00 01 00       	mov    ds:0x10082,al
+   46381:	a0 3f 00 01 00       	mov    al,ds:0x1003f
+   46386:	a2 83 00 01 00       	mov    ds:0x10083,al
+   4638b:	a0 40 00 01 00       	mov    al,ds:0x10040
+   46390:	a2 84 00 01 00       	mov    ds:0x10084,al
+   46395:	58                   	pop    eax
+
+build/setup-menu-c/setup.elf:     file format elf32-i386
+
+
+Disassembly of section .text:
+
+000464ce <_binary_image_bin_start+0x364ce>:
+   464ce:	c7 05 f6 42 01 00 01 	mov    DWORD PTR ds:0x142f6,0x1
+   464d5:	00 00 00
+   464d8:	b8 9c 0e 01 00       	mov    eax,0x10e9c
+   464dd:	83 c0 20             	add    eax,0x20
+   464e0:	83 38 03             	cmp    DWORD PTR [eax],0x3
+   464e3:	74 07                	je     464ec <wrf_entry+0x2657c>
+   464e5:	83 05 f6 42 01 00 01 	add    DWORD PTR ds:0x142f6,0x1
+   464ec:	61                   	popa
+   464ed:	c3                   	ret
+   464ee:	50                   	push   eax
+   464ef:	a0 7f 00 01 00       	mov    al,ds:0x1007f
+   464f4:	a2 3b 00 01 00       	mov    ds:0x1003b,al
+   464f9:	a0 80 00 01 00       	mov    al,ds:0x10080
+   464fe:	a2 3c 00 01 00       	mov    ds:0x1003c,al
+   46503:	a0 81 00 01 00       	mov    al,ds:0x10081
+   46508:	a2 3d 00 01 00       	mov    ds:0x1003d,al
+   4650d:	a0 82 00 01 00       	mov    al,ds:0x10082
+   46512:	a2 3e 00 01 00       	mov    ds:0x1003e,al
+   46517:	a0 83 00 01 00       	mov    al,ds:0x10083
+   4651c:	a2 3f 00 01 00       	mov    ds:0x1003f,al
+   46521:	a0 84 00 01 00       	mov    al,ds:0x10084
+   46526:	a2 40 00 01 00       	mov    ds:0x10040,al
+   4652b:	58                   	pop    eax
+   4652c:	c7 05 fa 42 01 00 01 	mov    DWORD PTR ds:0x142fa,0x1
+   46533:	00 00 00
+   46536:	c7 05 f6 42 01 00 01 	mov    DWORD PTR ds:0x142f6,0x1
+   4653d:	00 00 00
+   46540:	c3                   	ret
+   46541:	50                   	push   eax
+   46542:	53                   	push   ebx
+   46543:	52                   	push   edx
+   46544:	8b 46 08             	mov    eax,DWORD PTR [esi+0x8]
+   46547:	8b 5e 10             	mov    ebx,DWORD PTR [esi+0x10]
+   4654a:	ba 00 00 00 00       	mov    edx,0x0
+   4654f:	83 c3 20             	add    ebx,0x20
+   46552:	42                   	inc    edx
+   46553:	81 3b 64 6e 45 4d    	cmp    DWORD PTR [ebx],0x4d456e64
+   46559:	74 0d                	je     46568 <wrf_entry+0x265f8>
+   4655b:	0f ba 23 00          	bt     DWORD PTR [ebx],0x0
+   4655f:	73 ee                	jae    4654f <wrf_entry+0x265df>
+   46561:	39 43 08             	cmp    DWORD PTR [ebx+0x8],eax
+   46564:	75 e9                	jne    4654f <wrf_entry+0x265df>
+   46566:	eb 05                	jmp    4656d <wrf_entry+0x265fd>
+   46568:	ba 01 00 00 00       	mov    edx,0x1
+   4656d:	89 15 f6 42 01 00    	mov    DWORD PTR ds:0x142f6,edx
+   46573:	5a                   	pop    edx
+   46574:	5b                   	pop    ebx
+   46575:	58                   	pop    eax
+   46576:	c3                   	ret
+   46577:	50                   	push   eax
+   46578:	8b 46 08             	mov    eax,DWORD PTR [esi+0x8]
+   4657b:	a2 3b 00 01 00       	mov    ds:0x1003b,al
+   46580:	58                   	pop    eax
+   46581:	e8 10 fe ff ff       	call   46396 <wrf_entry+0x26426>
+   46586:	c7 05 fa 42 01 00 01 	mov    DWORD PTR ds:0x142fa,0x1
+   4658d:	00 00 00
+   46590:	c3                   	ret
+   46591:	50                   	push   eax
+   46592:	53                   	push   ebx
+   46593:	52                   	push   edx
+   46594:	8b 46 08             	mov    eax,DWORD PTR [esi+0x8]
+   46597:	8b 5e 10             	mov    ebx,DWORD PTR [esi+0x10]
+   4659a:	ba 00 00 00 00       	mov    edx,0x0
+   4659f:	83 c3 20             	add    ebx,0x20
+   465a2:	42                   	inc    edx
+   465a3:	81 3b 64 6e 45 4d    	cmp    DWORD PTR [ebx],0x4d456e64
+   465a9:	74 0d                	je     465b8 <wrf_entry+0x26648>
+   465ab:	0f ba 23 00          	bt     DWORD PTR [ebx],0x0
+   465af:	73 ee                	jae    4659f <wrf_entry+0x2662f>
+   465b1:	39 43 08             	cmp    DWORD PTR [ebx+0x8],eax
+   465b4:	75 e9                	jne    4659f <wrf_entry+0x2662f>
+   465b6:	eb 05                	jmp    465bd <wrf_entry+0x2664d>
+   465b8:	ba 01 00 00 00       	mov    edx,0x1
+   465bd:	89 15 f6 42 01 00    	mov    DWORD PTR ds:0x142f6,edx
+   465c3:	5a                   	pop    edx
+   465c4:	5b                   	pop    ebx
+   465c5:	58                   	pop    eax
+   465c6:	c3                   	ret
+   465c7:	50                   	push   eax
+   465c8:	8b 46 08             	mov    eax,DWORD PTR [esi+0x8]
+   465cb:	a2 3c 00 01 00       	mov    ds:0x1003c,al
+   465d0:	58                   	pop    eax
+   465d1:	e8 c0 fd ff ff       	call   46396 <wrf_entry+0x26426>
+   465d6:	c7 05 fa 42 01 00 01 	mov    DWORD PTR ds:0x142fa,0x1
+   465dd:	00 00 00
+   465e0:	c3                   	ret
+   465e1:	50                   	push   eax
+   465e2:	53                   	push   ebx
+   465e3:	52                   	push   edx
+   465e4:	8b 46 08             	mov    eax,DWORD PTR [esi+0x8]
+   465e7:	8b 5e 10             	mov    ebx,DWORD PTR [esi+0x10]
+   465ea:	ba 00 00 00 00       	mov    edx,0x0
+   465ef:	83 c3 20             	add    ebx,0x20
+   465f2:	42                   	inc    edx
+   465f3:	81 3b 64 6e 45 4d    	cmp    DWORD PTR [ebx],0x4d456e64
+   465f9:	74 0d                	je     46608 <wrf_entry+0x26698>
+   465fb:	0f ba 23 00          	bt     DWORD PTR [ebx],0x0
+   465ff:	73 ee                	jae    465ef <wrf_entry+0x2667f>
+   46601:	39 43 08             	cmp    DWORD PTR [ebx+0x8],eax
+   46604:	75 e9                	jne    465ef <wrf_entry+0x2667f>
+   46606:	eb 05                	jmp    4660d <wrf_entry+0x2669d>
+   46608:	ba 01 00 00 00       	mov    edx,0x1
+   4660d:	89 15 f6 42 01 00    	mov    DWORD PTR ds:0x142f6,edx
+   46613:	5a                   	pop    edx
+   46614:	5b                   	pop    ebx
+   46615:	58                   	pop    eax
+   46616:	c3                   	ret
+   46617:	50                   	push   eax
+   46618:	8b 46 08             	mov    eax,DWORD PTR [esi+0x8]
+   4661b:	a2 3d 00 01 00       	mov    ds:0x1003d,al
+   46620:	58                   	pop    eax
+   46621:	e8 70 fd ff ff       	call   46396 <wrf_entry+0x26426>
+   46626:	c7 05 fa 42 01 00 01 	mov    DWORD PTR ds:0x142fa,0x1
+   4662d:	00 00 00
+   46630:	c3                   	ret
+
+build/setup-menu-c/setup.elf:     file format elf32-i386
+
+
+Disassembly of section .text:
+
+00048625 <_binary_image_bin_start+0x38625>:
+   48625:	60                   	pusha
+   48626:	8b 3d 1a 43 01 00    	mov    edi,DWORD PTR ds:0x1431a
+   4862c:	8b 0d 12 43 01 00    	mov    ecx,DWORD PTR ds:0x14312
+   48632:	d1 e1                	shl    ecx,1
+   48634:	2b c0                	sub    eax,eax
+   48636:	f3 ab                	rep stos DWORD PTR es:[edi],eax
+   48638:	a1 16 43 01 00       	mov    eax,ds:0x14316
+   4863d:	8b 3d 1a 43 01 00    	mov    edi,DWORD PTR ds:0x1431a
+   48643:	e8 bd 00 00 00       	call   48705 <wrf_entry+0x28795>
+   48648:	c7 05 0e 43 01 00 00 	mov    DWORD PTR ds:0x1430e,0x0
+   4864f:	00 00 00
+   48652:	61                   	popa
+   48653:	c3                   	ret
+   48654:	60                   	pusha
+   48655:	8b 35 1a 43 01 00    	mov    esi,DWORD PTR ds:0x1431a
+   4865b:	a1 0e 43 01 00       	mov    eax,ds:0x1430e
+   48660:	c1 e8 10             	shr    eax,0x10
+   48663:	03 f0                	add    esi,eax
+   48665:	8b 3d d5 05 02 00    	mov    edi,DWORD PTR ds:0x205d5
+   4866b:	a1 06 43 01 00       	mov    eax,ds:0x14306
+   48670:	69 c0 40 01 00 00    	imul   eax,eax,0x140
+   48676:	03 05 02 43 01 00    	add    eax,DWORD PTR ds:0x14302
+   4867c:	03 f8                	add    edi,eax
+   4867e:	ba 08 00 00 00       	mov    edx,0x8
+   48683:	56                   	push   esi
+   48684:	57                   	push   edi
+   48685:	8b 0d fe 42 01 00    	mov    ecx,DWORD PTR ds:0x142fe
+   4868b:	ac                   	lods   al,BYTE PTR ds:[esi]
+   4868c:	3c 00                	cmp    al,0x0
+   4868e:	74 02                	je     48692 <wrf_entry+0x28722>
+   48690:	88 07                	mov    BYTE PTR [edi],al
+   48692:	47                   	inc    edi
+   48693:	e2 f6                	loop   4868b <wrf_entry+0x2871b>
+   48695:	5f                   	pop    edi
+   48696:	81 c7 40 01 00 00    	add    edi,0x140
+   4869c:	5e                   	pop    esi
+   4869d:	03 35 12 43 01 00    	add    esi,DWORD PTR ds:0x14312
+   486a3:	4a                   	dec    edx
+   486a4:	75 dd                	jne    48683 <wrf_entry+0x28713>
+   486a6:	a1 0a 43 01 00       	mov    eax,ds:0x1430a
+   486ab:	0f af 05 70 41 03 00 	imul   eax,DWORD PTR ds:0x34170
+   486b2:	03 05 0e 43 01 00    	add    eax,DWORD PTR ds:0x1430e
+   486b8:	8b 0d 12 43 01 00    	mov    ecx,DWORD PTR ds:0x14312
+   486be:	81 e9 40 01 00 00    	sub    ecx,0x140
+   486c4:	c1 e1 10             	shl    ecx,0x10
+   486c7:	3b c1                	cmp    eax,ecx
+   486c9:	72 05                	jb     486d0 <wrf_entry+0x28760>
+   486cb:	b8 00 00 00 00       	mov    eax,0x0
+   486d0:	a3 0e 43 01 00       	mov    ds:0x1430e,eax
+   486d5:	61                   	popa
+   486d6:	c3                   	ret
+   486d7:	c7 05 68 44 03 00 6d 	mov    DWORD PTR ds:0x34468,0x6c656d
+   486de:	65 6c 00
+   486e1:	60                   	pusha
+   486e2:	be 05 44 03 00       	mov    esi,0x34405
+   486e7:	b9 63 00 00 00       	mov    ecx,0x63
+   486ec:	33 c0                	xor    eax,eax
+   486ee:	ac                   	lods   al,BYTE PTR ds:[esi]
+   486ef:	bf 05 43 03 00       	mov    edi,0x34305
+   486f4:	03 f8                	add    edi,eax
+   486f6:	b8 63 00 00 00       	mov    eax,0x63
+   486fb:	2b c1                	sub    eax,ecx
+   486fd:	88 07                	mov    BYTE PTR [edi],al
+   486ff:	49                   	dec    ecx
+   48700:	75 ec                	jne    486ee <wrf_entry+0x2877e>
+   48702:	61                   	popa
+   48703:	eb 00                	jmp    48705 <wrf_entry+0x28795>
+   48705:	81 3d 68 44 03 00 6d 	cmp    DWORD PTR ds:0x34468,0x6c656d
+   4870c:	65 6c 00
+   4870f:	75 c6                	jne    486d7 <wrf_entry+0x28767>
+   48711:	60                   	pusha
+   48712:	57                   	push   edi
+   48713:	50                   	push   eax
+   48714:	0f b6 00             	movzx  eax,BYTE PTR [eax]
+   48717:	05 05 43 03 00       	add    eax,0x34305
+   4871c:	0f b6 18             	movzx  ebx,BYTE PTR [eax]
+   4871f:	c1 e3 03             	shl    ebx,0x3
+   48722:	03 1d f9 42 03 00    	add    ebx,DWORD PTR ds:0x342f9
+   48728:	8b 15 01 43 03 00    	mov    edx,DWORD PTR ds:0x34301
+   4872e:	c1 e2 03             	shl    edx,0x3
+   48731:	8b 33                	mov    esi,DWORD PTR [ebx]
+   48733:	03 f2                	add    esi,edx
+   48735:	03 35 f9 42 03 00    	add    esi,DWORD PTR ds:0x342f9
+   4873b:	8b 5b 04             	mov    ebx,DWORD PTR [ebx+0x4]
+   4873e:	03 da                	add    ebx,edx
+   48740:	03 1d f9 42 03 00    	add    ebx,DWORD PTR ds:0x342f9
+   48746:	8b 15 12 43 01 00    	mov    edx,DWORD PTR ds:0x14312
+   4874c:	2b 15 fd 42 03 00    	sub    edx,DWORD PTR ds:0x342fd
+   48752:	ff d3                	call   ebx
+   48754:	58                   	pop    eax
+   48755:	40                   	inc    eax
+   48756:	5f                   	pop    edi
+   48757:	03 3d fd 42 03 00    	add    edi,DWORD PTR ds:0x342fd
+   4875d:	80 38 00             	cmp    BYTE PTR [eax],0x0
+   48760:	7f b0                	jg     48712 <wrf_entry+0x287a2>
+   48762:	61                   	popa
+   48763:	c3                   	ret

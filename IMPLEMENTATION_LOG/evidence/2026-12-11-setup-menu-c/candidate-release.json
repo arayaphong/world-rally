@@ -1,0 +1,339 @@
+{
+  "dosbox_sha256": "95b7f058e626afc40f1d71e5d655d0f4a78423d0f0170adff23e90ba280d3f24",
+  "config": [
+    "memsize=16",
+    "core=normal",
+    "cpu_cycles=30000",
+    "cpu_cycles_protected=60000",
+    "sbtype=sbpro2",
+    "sbbase=220",
+    "irq=7",
+    "dma=1",
+    "mididevice=none",
+    "joysticktype=none",
+    "output=surface",
+    "machine=svga_s3",
+    "rate=48000",
+    "blocksize=1024",
+    "prebuffer=40"
+  ],
+  "executables": {
+    "WorldRal/RALLY.EXE": "e6614aa36cd89bed24987dfe447ebcea744e5c6d7fa2463d992797cc16795b8b",
+    "WorldRal/SETUP/SETUP.EXE": "3cfe330d654ed849e5827707423e533fb2a7979ea8785643fb9df4b212a2ab85",
+    "WorldRal/LOGO/FADE.EXE": "716b4e9871d44d2fa617226e52ae45ccd9608c02e4096d68cf0b4987db3efdf4",
+    "WorldRal/LOGO/SPLIT.EXE": "1bbbe4123680306de2f30171a8ff6abffe86783fb08bd6a1a7be73169f3c7fac",
+    "WorldRal/BIGI/BIGI.EXE": "6262fa138990b708cf5516a4b6679a0a4aba26414196025dbc4a049263397bcb",
+    "WorldRal/START/START.EXE": "3b2648f67274d6ae5d551869c3db0b2a5ae24877bf7d4f56e449c4939acea52a"
+  },
+  "scenes": [
+    "setup.exe",
+    "fade.exe",
+    "split.exe",
+    "bigi.exe",
+    "start.exe",
+    "setup.exe",
+    "start.exe"
+  ],
+  "reads": {
+    "WorldRal/SETUP/SETUP.EXE": [
+      0.27845091093331575,
+      14.409096532966942
+    ],
+    "WorldRal/LOGO/FADE.EXE": [
+      0.5884011259768158
+    ],
+    "WorldRal/LOGO/SPLIT.EXE": [
+      9.526518631959334
+    ],
+    "WorldRal/BIGI/BIGI.EXE": [
+      10.900295482948422
+    ],
+    "wrf/MUSIC/TRACK19.WAV": [
+      11.696849516942166
+    ],
+    "WorldRal/START/START.EXE": [
+      12.513691828004085,
+      24.607133670942858
+    ]
+  },
+  "keys": [
+    [
+      12.355033469037153,
+      "Return",
+      true
+    ],
+    [
+      12.534226523013785,
+      "Return",
+      false
+    ],
+    [
+      13.52259124093689,
+      "Down",
+      true
+    ],
+    [
+      13.677065580966882,
+      "Down",
+      false
+    ],
+    [
+      14.021228204015642,
+      "Return",
+      true
+    ],
+    [
+      14.183542778017,
+      "Return",
+      false
+    ],
+    [
+      16.217065574019216,
+      "Down",
+      true
+    ],
+    [
+      16.371857499005273,
+      "Down",
+      false
+    ],
+    [
+      16.709488507010974,
+      "Down",
+      true
+    ],
+    [
+      16.874132910044864,
+      "Down",
+      false
+    ],
+    [
+      17.21297550597228,
+      "Return",
+      true
+    ],
+    [
+      17.376958554028533,
+      "Return",
+      false
+    ],
+    [
+      17.712990719941445,
+      "Return",
+      true
+    ],
+    [
+      17.87778244400397,
+      "Return",
+      false
+    ],
+    [
+      18.218751703039743,
+      "Down",
+      true
+    ],
+    [
+      18.372904462972656,
+      "Down",
+      false
+    ],
+    [
+      18.712290107039735,
+      "Return",
+      true
+    ],
+    [
+      18.875311326934025,
+      "Return",
+      false
+    ],
+    [
+      19.21429282403551,
+      "Down",
+      true
+    ],
+    [
+      19.37847548397258,
+      "Down",
+      false
+    ],
+    [
+      19.71910087694414,
+      "Down",
+      true
+    ],
+    [
+      19.873669093009084,
+      "Down",
+      false
+    ],
+    [
+      20.21189489203971,
+      "Down",
+      true
+    ],
+    [
+      20.37772568501532,
+      "Down",
+      false
+    ],
+    [
+      20.71745351701975,
+      "Down",
+      true
+    ],
+    [
+      20.871810226002708,
+      "Down",
+      false
+    ],
+    [
+      21.211122566019185,
+      "Down",
+      true
+    ],
+    [
+      21.374740038998425,
+      "Down",
+      false
+    ],
+    [
+      21.713183726998977,
+      "Down",
+      true
+    ],
+    [
+      21.876520644989796,
+      "Down",
+      false
+    ],
+    [
+      22.21630979597103,
+      "Return",
+      true
+    ],
+    [
+      22.371266252943315,
+      "Return",
+      false
+    ],
+    [
+      22.71159097494092,
+      "Down",
+      true
+    ],
+    [
+      22.87827283400111,
+      "Down",
+      false
+    ],
+    [
+      23.211521386983804,
+      "Down",
+      true
+    ],
+    [
+      23.37641153903678,
+      "Down",
+      false
+    ],
+    [
+      23.718266331939958,
+      "Down",
+      true
+    ],
+    [
+      23.87303968903143,
+      "Down",
+      false
+    ],
+    [
+      24.21427540795412,
+      "Return",
+      true
+    ],
+    [
+      24.36946709896438,
+      "Return",
+      false
+    ]
+  ],
+  "capture_files": {
+    "capture/video0001.avi": 0.29936100193299353
+  },
+  "checkpoints": {
+    "setup": 15.809096532966942,
+    "graphics": 17.45695855402853,
+    "rotation-normal": 17.957782444003968,
+    "rotation-huge": 18.452904462972654,
+    "save": 23.953039689031428,
+    "returned": 25.807133670942857
+  },
+  "cfg": {
+    "before": "a4bed94be4759af62bb37078b74b90e6ace8c5b58961d48009daee80a8df5076",
+    "after": "bda26474ce7d5ccf6743cf096437dbaa0d28e6968815265a66bc61336ef2511c",
+    "size": [
+      68,
+      68
+    ],
+    "changes": [
+      [
+        "0x3b",
+        1,
+        2
+      ]
+    ]
+  },
+  "memory_diagnostics": [],
+  "video": {
+    "file": "capture/video0001.avi",
+    "sha256": "7a52b0cccf9a87056dfbd10944b5f8493e2427128c7145700ae4bc0ca26e5b07",
+    "rate": "2190197/31250",
+    "centers": {
+      "setup": 1087,
+      "graphics": 1203,
+      "rotation-normal": 1238,
+      "rotation-huge": 1272,
+      "save": 1658,
+      "returned": 1788
+    }
+  },
+  "frames": {
+    "setup": {
+      "file": "setup.png",
+      "frame_index": 1086,
+      "rgb_sha256": "8feafaab2d4c8e7da09825aae6b2fcacbcfca420fd0df2da1d85b3c573b8d53d",
+      "png_sha256": "cb8ca6644e99747f983092d87eef1a3319e76474d12732677869e4de4e0259fa"
+    },
+    "graphics": {
+      "file": "graphics.png",
+      "frame_index": 1202,
+      "rgb_sha256": "93c6e112f1b8504dcc333ad933b00f7d513bf901078d016f2a85c0b85122940e",
+      "png_sha256": "53e53ae53b15d21d70128a04a47e66097c4b1aa669b122cf2bc18261eb7985e6"
+    },
+    "rotation-normal": {
+      "file": "rotation-normal.png",
+      "frame_index": 1237,
+      "rgb_sha256": "3fc95adb3cccbba2b33134042a93e973c0027ab985b6d228b9671e34a93e2df9",
+      "png_sha256": "95e3c62f1d16ad0b9dc5dad26e9ac201aed0446acbd10a348b272fc005e97b65"
+    },
+    "rotation-huge": {
+      "file": "rotation-huge.png",
+      "frame_index": 1272,
+      "rgb_sha256": "687306d4931ac390fa65a6d15bb05574e78c8aaeaa04c4a209a874547f489c05",
+      "png_sha256": "93bdaaa08306354ce75c6b9c8e4b2c1025a876dc85cc0247ed9248460f8d4dc4"
+    },
+    "save": {
+      "file": "save.png",
+      "frame_index": 1657,
+      "rgb_sha256": "69e39e1d29d47422f4102acf5dcabfd7aeca9718b48d0556f12b15804be14248",
+      "png_sha256": "0591577cb181eddae1f0c476ac10ee85074240d80f5bb7489d73d65f8c79bb5b"
+    },
+    "returned": {
+      "file": "returned.png",
+      "frame_index": 1788,
+      "rgb_sha256": "510c4376f59dac6d38dad26a1d551c40d9dfa77d5a3df007d7202b65061ec258",
+      "png_sha256": "842ca8f7dd0e5f7b2f2f4fb53e5196a67b7dfa5c5c404a5458f76618de57b794"
+    }
+  }
+}
