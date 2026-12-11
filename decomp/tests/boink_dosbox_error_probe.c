@@ -1,6 +1,10 @@
 /* DOS parent for checking BOINK return state, including unsuccessful EXEC. */
 #include "rally_runtime.h"
 
+#ifndef PROBE_CHILD
+#define PROBE_CHILD "C:\\WorldRal\\GO\\BOINK.EXE"
+#endif
+
 struct snapshot {
     uint8_t mode;
     uint8_t pic_master;
@@ -63,7 +67,7 @@ int rally_main(void)
     rally_far_write(0xa000, 0xfa00, state, sizeof(state));
     if (!snapshot("C:\\BEFORE.BIN"))
         return 34;
-    if (rally_dos_chdir("C:\\WorldRal") < 0 || rally_dos_exec("C:\\WorldRal\\GO\\BOINK.EXE") < 0)
+    if (rally_dos_chdir("C:\\WorldRal") < 0 || rally_dos_exec(PROBE_CHILD) < 0)
         return 35;
     uint16_t status = rally_dos_child_status();
     if (!save("C:\\RETURN.BIN", &status, sizeof(status)) || !snapshot("C:\\AFTER.BIN"))

@@ -1,0 +1,1090 @@
+{
+  "reference_sha256": "6262fa138990b708cf5516a4b6679a0a4aba26414196025dbc4a049263397bcb",
+  "candidate_sha256": "38bd1c06c5edd8345275e1eebb384f0292e27a54a213c5e8baf6c6545e642aa2",
+  "cases": {
+    "keyboard": {
+      "reference": {
+        "probe_sha256": "f3d67b7cd8512ae67eb09c20c2206d3d988c506e6f6f4ffcde32f3feeb56aa56",
+        "branches": [
+          {
+            "object_offset": "0x22c6b",
+            "file_offset": "0x2b06b",
+            "before": "e86bdafdff",
+            "after": "e890aa1400"
+          },
+          {
+            "object_offset": "0x6c684",
+            "file_offset": "0x74a84",
+            "before": "e917f4ffff",
+            "after": "e9a5101000"
+          },
+          {
+            "object_offset": "0x22d46",
+            "file_offset": "0x2b146",
+            "before": "e8b0d8fdff",
+            "after": "e86caa1400"
+          }
+        ],
+        "payload": {
+          "object_offset": "0x16d700",
+          "file_offset": "0x175b00",
+          "length": 653,
+          "sha256": "66b49e6d8192ce41dfca59a5b54725dd0365dc2e05b0ad42e8f8646dc66a2f90",
+          "header_edits": [
+            {
+              "field": "last_page_bytes",
+              "file_offset": "0x2754",
+              "before": "00070000",
+              "after": "8d090000"
+            },
+            {
+              "field": "object_1_bytes",
+              "file_offset": "0x27ec",
+              "before": "00d71600",
+              "after": "8dd91600"
+            }
+          ],
+          "added_pages": 0
+        },
+        "observations": {
+          "active_offset": 142765,
+          "period": 16835,
+          "elapsed": 1,
+          "frames": 1,
+          "grip_active": 0,
+          "grip_buttons": 0,
+          "grip_state": 0,
+          "attempts": 0,
+          "rejected": 0
+        },
+        "vectors": [
+          "890100000800",
+          "ad3d19006008",
+          "890100000800"
+        ],
+        "handoff_before_text_mode_sha256": "17785608e7a4f4b6b1c9edd4fad70dd3aee96d71b63bb78baf078f231b9927ef",
+        "run": {
+          "result": "returned",
+          "dosbox_exit": 0,
+          "before": {
+            "video_mode": 19,
+            "pic_master": 248,
+            "pic_slave": 236,
+            "timer_vector": "a5fe00f0",
+            "keyboard_vector": "87e900f0",
+            "irq7_vector": "f4007000",
+            "handoff_sha256": "4d81d5b572aab90e742ee463842053fefd4481be39a32cc4fccf69e43a6eca94"
+          },
+          "after": {
+            "video_mode": 19,
+            "pic_master": 248,
+            "pic_slave": 236,
+            "timer_vector": "a5fe00f0",
+            "keyboard_vector": "87e900f0",
+            "irq7_vector": "f4007000",
+            "handoff_sha256": "17785608e7a4f4b6b1c9edd4fad70dd3aee96d71b63bb78baf078f231b9927ef"
+          },
+          "status": 0,
+          "console": "",
+          "illegal_reads": 0,
+          "illegal_writes": 0
+        }
+      },
+      "candidate": {
+        "probe_sha256": "0114a5f0055e7ad8493d18e37a63944d814efc44f6da8cf8459adfaa21ff56ce",
+        "branches": [
+          {
+            "object_offset": "0x16fcb1",
+            "file_offset": "0x1782b1",
+            "before": "e8110e0000",
+            "after": "e88c100000"
+          },
+          {
+            "object_offset": "0x6c684",
+            "file_offset": "0x74c84",
+            "before": "e91b351000",
+            "after": "e9e7461000"
+          },
+          {
+            "object_offset": "0x16fdce",
+            "file_offset": "0x1783ce",
+            "before": "e812050000",
+            "after": "e826100000"
+          }
+        ],
+        "payload": {
+          "object_offset": "0x170d42",
+          "file_offset": "0x179342",
+          "length": 653,
+          "sha256": "681197f5f87d655cad666c868b857d1eacf68806cbbe6ee3fe050c90755f15d1",
+          "header_edits": [
+            {
+              "field": "last_page_bytes",
+              "file_offset": "0x2754",
+              "before": "420d0000",
+              "after": "cf0f0000"
+            },
+            {
+              "field": "object_1_bytes",
+              "file_offset": "0x27ec",
+              "before": "420d1700",
+              "after": "cf0f1700"
+            }
+          ],
+          "added_pages": 0
+        },
+        "observations": {
+          "active_offset": 1506803,
+          "period": 16835,
+          "elapsed": 1,
+          "frames": 1,
+          "grip_active": 0,
+          "grip_buttons": 0,
+          "grip_state": 0,
+          "attempts": 0,
+          "rejected": 0
+        },
+        "vectors": [
+          "890100000800",
+          "f30d2e006008",
+          "890100000800"
+        ],
+        "handoff_before_text_mode_sha256": "17785608e7a4f4b6b1c9edd4fad70dd3aee96d71b63bb78baf078f231b9927ef",
+        "run": {
+          "result": "returned",
+          "dosbox_exit": 0,
+          "before": {
+            "video_mode": 19,
+            "pic_master": 248,
+            "pic_slave": 236,
+            "timer_vector": "a5fe00f0",
+            "keyboard_vector": "87e900f0",
+            "irq7_vector": "f4007000",
+            "handoff_sha256": "4d81d5b572aab90e742ee463842053fefd4481be39a32cc4fccf69e43a6eca94"
+          },
+          "after": {
+            "video_mode": 19,
+            "pic_master": 248,
+            "pic_slave": 236,
+            "timer_vector": "a5fe00f0",
+            "keyboard_vector": "87e900f0",
+            "irq7_vector": "f4007000",
+            "handoff_sha256": "17785608e7a4f4b6b1c9edd4fad70dd3aee96d71b63bb78baf078f231b9927ef"
+          },
+          "status": 0,
+          "console": "",
+          "illegal_reads": 0,
+          "illegal_writes": 0
+        }
+      }
+    },
+    "grip-controller": {
+      "reference": {
+        "probe_sha256": "f3d67b7cd8512ae67eb09c20c2206d3d988c506e6f6f4ffcde32f3feeb56aa56",
+        "branches": [
+          {
+            "object_offset": "0x22c6b",
+            "file_offset": "0x2b06b",
+            "before": "e86bdafdff",
+            "after": "e890aa1400"
+          },
+          {
+            "object_offset": "0x6c684",
+            "file_offset": "0x74a84",
+            "before": "e917f4ffff",
+            "after": "e9a5101000"
+          },
+          {
+            "object_offset": "0x22d46",
+            "file_offset": "0x2b146",
+            "before": "e8b0d8fdff",
+            "after": "e86caa1400"
+          }
+        ],
+        "payload": {
+          "object_offset": "0x16d700",
+          "file_offset": "0x175b00",
+          "length": 653,
+          "sha256": "66b49e6d8192ce41dfca59a5b54725dd0365dc2e05b0ad42e8f8646dc66a2f90",
+          "header_edits": [
+            {
+              "field": "last_page_bytes",
+              "file_offset": "0x2754",
+              "before": "00070000",
+              "after": "8d090000"
+            },
+            {
+              "field": "object_1_bytes",
+              "file_offset": "0x27ec",
+              "before": "00d71600",
+              "after": "8dd91600"
+            }
+          ],
+          "added_pages": 0
+        },
+        "observations": {
+          "active_offset": 142765,
+          "period": 16835,
+          "elapsed": 1,
+          "frames": 1,
+          "grip_active": 1,
+          "grip_buttons": 165,
+          "grip_state": 1189,
+          "attempts": 0,
+          "rejected": 0
+        },
+        "vectors": [
+          "890100000800",
+          "ad3d19006008",
+          "890100000800"
+        ],
+        "handoff_before_text_mode_sha256": "17785608e7a4f4b6b1c9edd4fad70dd3aee96d71b63bb78baf078f231b9927ef",
+        "run": {
+          "result": "returned",
+          "dosbox_exit": 0,
+          "before": {
+            "video_mode": 19,
+            "pic_master": 248,
+            "pic_slave": 236,
+            "timer_vector": "a5fe00f0",
+            "keyboard_vector": "87e900f0",
+            "irq7_vector": "f4007000",
+            "handoff_sha256": "4d81d5b572aab90e742ee463842053fefd4481be39a32cc4fccf69e43a6eca94"
+          },
+          "after": {
+            "video_mode": 19,
+            "pic_master": 248,
+            "pic_slave": 236,
+            "timer_vector": "a5fe00f0",
+            "keyboard_vector": "87e900f0",
+            "irq7_vector": "f4007000",
+            "handoff_sha256": "17785608e7a4f4b6b1c9edd4fad70dd3aee96d71b63bb78baf078f231b9927ef"
+          },
+          "status": 0,
+          "console": "",
+          "illegal_reads": 0,
+          "illegal_writes": 0
+        }
+      },
+      "candidate": {
+        "probe_sha256": "0114a5f0055e7ad8493d18e37a63944d814efc44f6da8cf8459adfaa21ff56ce",
+        "branches": [
+          {
+            "object_offset": "0x16fcb1",
+            "file_offset": "0x1782b1",
+            "before": "e8110e0000",
+            "after": "e88c100000"
+          },
+          {
+            "object_offset": "0x6c684",
+            "file_offset": "0x74c84",
+            "before": "e91b351000",
+            "after": "e9e7461000"
+          },
+          {
+            "object_offset": "0x16fdce",
+            "file_offset": "0x1783ce",
+            "before": "e812050000",
+            "after": "e826100000"
+          }
+        ],
+        "payload": {
+          "object_offset": "0x170d42",
+          "file_offset": "0x179342",
+          "length": 653,
+          "sha256": "681197f5f87d655cad666c868b857d1eacf68806cbbe6ee3fe050c90755f15d1",
+          "header_edits": [
+            {
+              "field": "last_page_bytes",
+              "file_offset": "0x2754",
+              "before": "420d0000",
+              "after": "cf0f0000"
+            },
+            {
+              "field": "object_1_bytes",
+              "file_offset": "0x27ec",
+              "before": "420d1700",
+              "after": "cf0f1700"
+            }
+          ],
+          "added_pages": 0
+        },
+        "observations": {
+          "active_offset": 1506803,
+          "period": 16835,
+          "elapsed": 1,
+          "frames": 1,
+          "grip_active": 1,
+          "grip_buttons": 165,
+          "grip_state": 1189,
+          "attempts": 0,
+          "rejected": 0
+        },
+        "vectors": [
+          "890100000800",
+          "f30d2e006008",
+          "890100000800"
+        ],
+        "handoff_before_text_mode_sha256": "17785608e7a4f4b6b1c9edd4fad70dd3aee96d71b63bb78baf078f231b9927ef",
+        "run": {
+          "result": "returned",
+          "dosbox_exit": 0,
+          "before": {
+            "video_mode": 19,
+            "pic_master": 248,
+            "pic_slave": 236,
+            "timer_vector": "a5fe00f0",
+            "keyboard_vector": "87e900f0",
+            "irq7_vector": "f4007000",
+            "handoff_sha256": "4d81d5b572aab90e742ee463842053fefd4481be39a32cc4fccf69e43a6eca94"
+          },
+          "after": {
+            "video_mode": 19,
+            "pic_master": 248,
+            "pic_slave": 236,
+            "timer_vector": "a5fe00f0",
+            "keyboard_vector": "87e900f0",
+            "irq7_vector": "f4007000",
+            "handoff_sha256": "17785608e7a4f4b6b1c9edd4fad70dd3aee96d71b63bb78baf078f231b9927ef"
+          },
+          "status": 0,
+          "console": "",
+          "illegal_reads": 0,
+          "illegal_writes": 0
+        }
+      }
+    },
+    "grip-no-device": {
+      "reference": {
+        "probe_sha256": "f3d67b7cd8512ae67eb09c20c2206d3d988c506e6f6f4ffcde32f3feeb56aa56",
+        "branches": [
+          {
+            "object_offset": "0x22c6b",
+            "file_offset": "0x2b06b",
+            "before": "e86bdafdff",
+            "after": "e890aa1400"
+          },
+          {
+            "object_offset": "0x6c684",
+            "file_offset": "0x74a84",
+            "before": "e917f4ffff",
+            "after": "e9a5101000"
+          },
+          {
+            "object_offset": "0x22d46",
+            "file_offset": "0x2b146",
+            "before": "e8b0d8fdff",
+            "after": "e86caa1400"
+          }
+        ],
+        "payload": {
+          "object_offset": "0x16d700",
+          "file_offset": "0x175b00",
+          "length": 653,
+          "sha256": "66b49e6d8192ce41dfca59a5b54725dd0365dc2e05b0ad42e8f8646dc66a2f90",
+          "header_edits": [
+            {
+              "field": "last_page_bytes",
+              "file_offset": "0x2754",
+              "before": "00070000",
+              "after": "8d090000"
+            },
+            {
+              "field": "object_1_bytes",
+              "file_offset": "0x27ec",
+              "before": "00d71600",
+              "after": "8dd91600"
+            }
+          ],
+          "added_pages": 0
+        },
+        "observations": {
+          "active_offset": 142765,
+          "period": 16835,
+          "elapsed": 1,
+          "frames": 1,
+          "grip_active": 1,
+          "grip_buttons": 0,
+          "grip_state": 0,
+          "attempts": 0,
+          "rejected": 0
+        },
+        "vectors": [
+          "890100000800",
+          "ad3d19006008",
+          "890100000800"
+        ],
+        "handoff_before_text_mode_sha256": "17785608e7a4f4b6b1c9edd4fad70dd3aee96d71b63bb78baf078f231b9927ef",
+        "run": {
+          "result": "returned",
+          "dosbox_exit": 0,
+          "before": {
+            "video_mode": 19,
+            "pic_master": 248,
+            "pic_slave": 236,
+            "timer_vector": "a5fe00f0",
+            "keyboard_vector": "87e900f0",
+            "irq7_vector": "f4007000",
+            "handoff_sha256": "4d81d5b572aab90e742ee463842053fefd4481be39a32cc4fccf69e43a6eca94"
+          },
+          "after": {
+            "video_mode": 19,
+            "pic_master": 248,
+            "pic_slave": 236,
+            "timer_vector": "a5fe00f0",
+            "keyboard_vector": "87e900f0",
+            "irq7_vector": "f4007000",
+            "handoff_sha256": "17785608e7a4f4b6b1c9edd4fad70dd3aee96d71b63bb78baf078f231b9927ef"
+          },
+          "status": 0,
+          "console": "",
+          "illegal_reads": 0,
+          "illegal_writes": 0
+        }
+      },
+      "candidate": {
+        "probe_sha256": "0114a5f0055e7ad8493d18e37a63944d814efc44f6da8cf8459adfaa21ff56ce",
+        "branches": [
+          {
+            "object_offset": "0x16fcb1",
+            "file_offset": "0x1782b1",
+            "before": "e8110e0000",
+            "after": "e88c100000"
+          },
+          {
+            "object_offset": "0x6c684",
+            "file_offset": "0x74c84",
+            "before": "e91b351000",
+            "after": "e9e7461000"
+          },
+          {
+            "object_offset": "0x16fdce",
+            "file_offset": "0x1783ce",
+            "before": "e812050000",
+            "after": "e826100000"
+          }
+        ],
+        "payload": {
+          "object_offset": "0x170d42",
+          "file_offset": "0x179342",
+          "length": 653,
+          "sha256": "681197f5f87d655cad666c868b857d1eacf68806cbbe6ee3fe050c90755f15d1",
+          "header_edits": [
+            {
+              "field": "last_page_bytes",
+              "file_offset": "0x2754",
+              "before": "420d0000",
+              "after": "cf0f0000"
+            },
+            {
+              "field": "object_1_bytes",
+              "file_offset": "0x27ec",
+              "before": "420d1700",
+              "after": "cf0f1700"
+            }
+          ],
+          "added_pages": 0
+        },
+        "observations": {
+          "active_offset": 1506803,
+          "period": 16835,
+          "elapsed": 1,
+          "frames": 1,
+          "grip_active": 1,
+          "grip_buttons": 0,
+          "grip_state": 0,
+          "attempts": 0,
+          "rejected": 0
+        },
+        "vectors": [
+          "890100000800",
+          "f30d2e006008",
+          "890100000800"
+        ],
+        "handoff_before_text_mode_sha256": "17785608e7a4f4b6b1c9edd4fad70dd3aee96d71b63bb78baf078f231b9927ef",
+        "run": {
+          "result": "returned",
+          "dosbox_exit": 0,
+          "before": {
+            "video_mode": 19,
+            "pic_master": 248,
+            "pic_slave": 236,
+            "timer_vector": "a5fe00f0",
+            "keyboard_vector": "87e900f0",
+            "irq7_vector": "f4007000",
+            "handoff_sha256": "4d81d5b572aab90e742ee463842053fefd4481be39a32cc4fccf69e43a6eca94"
+          },
+          "after": {
+            "video_mode": 19,
+            "pic_master": 248,
+            "pic_slave": 236,
+            "timer_vector": "a5fe00f0",
+            "keyboard_vector": "87e900f0",
+            "irq7_vector": "f4007000",
+            "handoff_sha256": "17785608e7a4f4b6b1c9edd4fad70dd3aee96d71b63bb78baf078f231b9927ef"
+          },
+          "status": 0,
+          "console": "",
+          "illegal_reads": 0,
+          "illegal_writes": 0
+        }
+      }
+    },
+    "fallback-get": {
+      "candidate": {
+        "probe_sha256": "bc34e696b5f8fd631c334c590414169e0388098f9e351a36c46419fffd2cb94c",
+        "branches": [
+          {
+            "object_offset": "0x16fcb1",
+            "file_offset": "0x1782b1",
+            "before": "e8110e0000",
+            "after": "e88c100000"
+          },
+          {
+            "object_offset": "0x6c684",
+            "file_offset": "0x74c84",
+            "before": "e91b351000",
+            "after": "e9e7461000"
+          },
+          {
+            "object_offset": "0x16fdce",
+            "file_offset": "0x1783ce",
+            "before": "e812050000",
+            "after": "e826100000"
+          },
+          {
+            "object_offset": "0x17074e",
+            "file_offset": "0x178d4e",
+            "before": "cd310f93c0",
+            "after": "e82f070000"
+          }
+        ],
+        "payload": {
+          "object_offset": "0x170d42",
+          "file_offset": "0x179342",
+          "length": 653,
+          "sha256": "293c65a9a0c30c6e9ee6cdf3fd5dd54087b5ae231ce50b7e28a7f6f12d49477e",
+          "header_edits": [
+            {
+              "field": "last_page_bytes",
+              "file_offset": "0x2754",
+              "before": "420d0000",
+              "after": "cf0f0000"
+            },
+            {
+              "field": "object_1_bytes",
+              "file_offset": "0x27ec",
+              "before": "420d1700",
+              "after": "cf0f1700"
+            }
+          ],
+          "added_pages": 0
+        },
+        "observations": {
+          "active_offset": 142765,
+          "period": 16835,
+          "elapsed": 1,
+          "frames": 1,
+          "grip_active": 0,
+          "grip_buttons": 0,
+          "grip_state": 0,
+          "attempts": 2,
+          "rejected": 1
+        },
+        "vectors": [
+          "890100000800",
+          "ad3d19006008",
+          "890100000800"
+        ],
+        "handoff_before_text_mode_sha256": "17785608e7a4f4b6b1c9edd4fad70dd3aee96d71b63bb78baf078f231b9927ef",
+        "run": {
+          "result": "returned",
+          "dosbox_exit": 0,
+          "before": {
+            "video_mode": 19,
+            "pic_master": 248,
+            "pic_slave": 236,
+            "timer_vector": "a5fe00f0",
+            "keyboard_vector": "87e900f0",
+            "irq7_vector": "f4007000",
+            "handoff_sha256": "4d81d5b572aab90e742ee463842053fefd4481be39a32cc4fccf69e43a6eca94"
+          },
+          "after": {
+            "video_mode": 19,
+            "pic_master": 248,
+            "pic_slave": 236,
+            "timer_vector": "a5fe00f0",
+            "keyboard_vector": "87e900f0",
+            "irq7_vector": "f4007000",
+            "handoff_sha256": "17785608e7a4f4b6b1c9edd4fad70dd3aee96d71b63bb78baf078f231b9927ef"
+          },
+          "status": 0,
+          "console": "",
+          "illegal_reads": 0,
+          "illegal_writes": 0
+        }
+      }
+    },
+    "fallback-set": {
+      "candidate": {
+        "probe_sha256": "da570e78af2ed9ae91aeee9104d640f23d33052aea174f8b60de65c2e69b5c71",
+        "branches": [
+          {
+            "object_offset": "0x16fcb1",
+            "file_offset": "0x1782b1",
+            "before": "e8110e0000",
+            "after": "e88c100000"
+          },
+          {
+            "object_offset": "0x6c684",
+            "file_offset": "0x74c84",
+            "before": "e91b351000",
+            "after": "e9e7461000"
+          },
+          {
+            "object_offset": "0x16fdce",
+            "file_offset": "0x1783ce",
+            "before": "e812050000",
+            "after": "e826100000"
+          },
+          {
+            "object_offset": "0x17074e",
+            "file_offset": "0x178d4e",
+            "before": "cd310f93c0",
+            "after": "e82f070000"
+          }
+        ],
+        "payload": {
+          "object_offset": "0x170d42",
+          "file_offset": "0x179342",
+          "length": 653,
+          "sha256": "32f7ce7b75020329c292712ce41cf7f058ca727a26ee63002196aa6cbe15c392",
+          "header_edits": [
+            {
+              "field": "last_page_bytes",
+              "file_offset": "0x2754",
+              "before": "420d0000",
+              "after": "cf0f0000"
+            },
+            {
+              "field": "object_1_bytes",
+              "file_offset": "0x27ec",
+              "before": "420d1700",
+              "after": "cf0f1700"
+            }
+          ],
+          "added_pages": 0
+        },
+        "observations": {
+          "active_offset": 142765,
+          "period": 16835,
+          "elapsed": 1,
+          "frames": 1,
+          "grip_active": 0,
+          "grip_buttons": 0,
+          "grip_state": 0,
+          "attempts": 3,
+          "rejected": 1
+        },
+        "vectors": [
+          "890100000800",
+          "ad3d19006008",
+          "890100000800"
+        ],
+        "handoff_before_text_mode_sha256": "17785608e7a4f4b6b1c9edd4fad70dd3aee96d71b63bb78baf078f231b9927ef",
+        "run": {
+          "result": "returned",
+          "dosbox_exit": 0,
+          "before": {
+            "video_mode": 19,
+            "pic_master": 248,
+            "pic_slave": 236,
+            "timer_vector": "a5fe00f0",
+            "keyboard_vector": "87e900f0",
+            "irq7_vector": "f4007000",
+            "handoff_sha256": "4d81d5b572aab90e742ee463842053fefd4481be39a32cc4fccf69e43a6eca94"
+          },
+          "after": {
+            "video_mode": 19,
+            "pic_master": 248,
+            "pic_slave": 236,
+            "timer_vector": "a5fe00f0",
+            "keyboard_vector": "87e900f0",
+            "irq7_vector": "f4007000",
+            "handoff_sha256": "17785608e7a4f4b6b1c9edd4fad70dd3aee96d71b63bb78baf078f231b9927ef"
+          },
+          "status": 0,
+          "console": "",
+          "illegal_reads": 0,
+          "illegal_writes": 0
+        }
+      }
+    },
+    "exhaust-get": {
+      "candidate": {
+        "probe_sha256": "bb2af370c7269af2f494075f8f5c6c5f6e64391d012da863b5e71acd6e73ef54",
+        "branches": [
+          {
+            "object_offset": "0x16fcb1",
+            "file_offset": "0x1782b1",
+            "before": "e8110e0000",
+            "after": "e88c100000"
+          },
+          {
+            "object_offset": "0x6c684",
+            "file_offset": "0x74c84",
+            "before": "e91b351000",
+            "after": "e9e7461000"
+          },
+          {
+            "object_offset": "0x16fdce",
+            "file_offset": "0x1783ce",
+            "before": "e812050000",
+            "after": "e826100000"
+          },
+          {
+            "object_offset": "0x17074e",
+            "file_offset": "0x178d4e",
+            "before": "cd310f93c0",
+            "after": "e82f070000"
+          }
+        ],
+        "payload": {
+          "object_offset": "0x170d42",
+          "file_offset": "0x179342",
+          "length": 653,
+          "sha256": "1cf72588f35cc4a420109a5663aa2e12868afea6af1927fa5ce3fb249b2b6eb3",
+          "header_edits": [
+            {
+              "field": "last_page_bytes",
+              "file_offset": "0x2754",
+              "before": "420d0000",
+              "after": "cf0f0000"
+            },
+            {
+              "field": "object_1_bytes",
+              "file_offset": "0x27ec",
+              "before": "420d1700",
+              "after": "cf0f1700"
+            }
+          ],
+          "added_pages": 0
+        },
+        "observations": {
+          "active_offset": 0,
+          "period": 0,
+          "elapsed": 0,
+          "frames": 0,
+          "grip_active": 0,
+          "grip_buttons": 0,
+          "grip_state": 0,
+          "attempts": 2,
+          "rejected": 2
+        },
+        "vectors": [
+          "890100000800",
+          "000000000000",
+          "890100000800"
+        ],
+        "handoff_before_text_mode_sha256": "4d81d5b572aab90e742ee463842053fefd4481be39a32cc4fccf69e43a6eca94",
+        "run": {
+          "result": "returned",
+          "dosbox_exit": 0,
+          "before": {
+            "video_mode": 19,
+            "pic_master": 248,
+            "pic_slave": 236,
+            "timer_vector": "a5fe00f0",
+            "keyboard_vector": "87e900f0",
+            "irq7_vector": "f4007000",
+            "handoff_sha256": "4d81d5b572aab90e742ee463842053fefd4481be39a32cc4fccf69e43a6eca94"
+          },
+          "after": {
+            "video_mode": 3,
+            "pic_master": 248,
+            "pic_slave": 236,
+            "timer_vector": "a5fe00f0",
+            "keyboard_vector": "87e900f0",
+            "irq7_vector": "f4007000",
+            "handoff_sha256": "9d58138f657b07ebfd9811d7fef7409c3c47339003e6075d53f03ca038fbcd40"
+          },
+          "status": 10,
+          "console": "BIGI: unable to install IRQ0 timer.",
+          "illegal_reads": 0,
+          "illegal_writes": 0
+        }
+      }
+    },
+    "exhaust-set": {
+      "candidate": {
+        "probe_sha256": "63eab14124491f85cd63be54ed6c4de42ccec0b4793780abbd3a69b3fca20c47",
+        "branches": [
+          {
+            "object_offset": "0x16fcb1",
+            "file_offset": "0x1782b1",
+            "before": "e8110e0000",
+            "after": "e88c100000"
+          },
+          {
+            "object_offset": "0x6c684",
+            "file_offset": "0x74c84",
+            "before": "e91b351000",
+            "after": "e9e7461000"
+          },
+          {
+            "object_offset": "0x16fdce",
+            "file_offset": "0x1783ce",
+            "before": "e812050000",
+            "after": "e826100000"
+          },
+          {
+            "object_offset": "0x17074e",
+            "file_offset": "0x178d4e",
+            "before": "cd310f93c0",
+            "after": "e82f070000"
+          }
+        ],
+        "payload": {
+          "object_offset": "0x170d42",
+          "file_offset": "0x179342",
+          "length": 653,
+          "sha256": "a64a205266c5b381fbe95b6108d246fcb9731f0b4c524924c6d06b312594a9e2",
+          "header_edits": [
+            {
+              "field": "last_page_bytes",
+              "file_offset": "0x2754",
+              "before": "420d0000",
+              "after": "cf0f0000"
+            },
+            {
+              "field": "object_1_bytes",
+              "file_offset": "0x27ec",
+              "before": "420d1700",
+              "after": "cf0f1700"
+            }
+          ],
+          "added_pages": 0
+        },
+        "observations": {
+          "active_offset": 0,
+          "period": 0,
+          "elapsed": 0,
+          "frames": 0,
+          "grip_active": 0,
+          "grip_buttons": 0,
+          "grip_state": 0,
+          "attempts": 2,
+          "rejected": 2
+        },
+        "vectors": [
+          "890100000800",
+          "000000000000",
+          "890100000800"
+        ],
+        "handoff_before_text_mode_sha256": "4d81d5b572aab90e742ee463842053fefd4481be39a32cc4fccf69e43a6eca94",
+        "run": {
+          "result": "returned",
+          "dosbox_exit": 0,
+          "before": {
+            "video_mode": 19,
+            "pic_master": 248,
+            "pic_slave": 236,
+            "timer_vector": "a5fe00f0",
+            "keyboard_vector": "87e900f0",
+            "irq7_vector": "f4007000",
+            "handoff_sha256": "4d81d5b572aab90e742ee463842053fefd4481be39a32cc4fccf69e43a6eca94"
+          },
+          "after": {
+            "video_mode": 3,
+            "pic_master": 248,
+            "pic_slave": 236,
+            "timer_vector": "a5fe00f0",
+            "keyboard_vector": "87e900f0",
+            "irq7_vector": "f4007000",
+            "handoff_sha256": "9d58138f657b07ebfd9811d7fef7409c3c47339003e6075d53f03ca038fbcd40"
+          },
+          "status": 10,
+          "console": "BIGI: unable to install IRQ0 timer.",
+          "illegal_reads": 0,
+          "illegal_writes": 0
+        }
+      }
+    },
+    "gameport-no-device": {
+      "reference": {
+        "probe_sha256": "f3d67b7cd8512ae67eb09c20c2206d3d988c506e6f6f4ffcde32f3feeb56aa56",
+        "branches": [
+          {
+            "object_offset": "0x22c6b",
+            "file_offset": "0x2b06b",
+            "before": "e86bdafdff",
+            "after": "e890aa1400"
+          },
+          {
+            "object_offset": "0x6c684",
+            "file_offset": "0x74a84",
+            "before": "e917f4ffff",
+            "after": "e9a5101000"
+          },
+          {
+            "object_offset": "0x22d46",
+            "file_offset": "0x2b146",
+            "before": "e8b0d8fdff",
+            "after": "e86caa1400"
+          }
+        ],
+        "payload": {
+          "object_offset": "0x16d700",
+          "file_offset": "0x175b00",
+          "length": 653,
+          "sha256": "66b49e6d8192ce41dfca59a5b54725dd0365dc2e05b0ad42e8f8646dc66a2f90",
+          "header_edits": [
+            {
+              "field": "last_page_bytes",
+              "file_offset": "0x2754",
+              "before": "00070000",
+              "after": "8d090000"
+            },
+            {
+              "field": "object_1_bytes",
+              "file_offset": "0x27ec",
+              "before": "00d71600",
+              "after": "8dd91600"
+            }
+          ],
+          "added_pages": 0
+        },
+        "observations": {
+          "active_offset": 142765,
+          "period": 16843,
+          "elapsed": 1,
+          "frames": 1,
+          "grip_active": 0,
+          "grip_buttons": 0,
+          "grip_state": 0,
+          "attempts": 0,
+          "rejected": 0
+        },
+        "vectors": [
+          "890100000800",
+          "ad3d19006008",
+          "890100000800"
+        ],
+        "handoff_before_text_mode_sha256": "17785608e7a4f4b6b1c9edd4fad70dd3aee96d71b63bb78baf078f231b9927ef",
+        "run": {
+          "result": "returned",
+          "dosbox_exit": 0,
+          "before": {
+            "video_mode": 19,
+            "pic_master": 248,
+            "pic_slave": 236,
+            "timer_vector": "a5fe00f0",
+            "keyboard_vector": "87e900f0",
+            "irq7_vector": "f4007000",
+            "handoff_sha256": "4d81d5b572aab90e742ee463842053fefd4481be39a32cc4fccf69e43a6eca94"
+          },
+          "after": {
+            "video_mode": 19,
+            "pic_master": 248,
+            "pic_slave": 236,
+            "timer_vector": "a5fe00f0",
+            "keyboard_vector": "87e900f0",
+            "irq7_vector": "f4007000",
+            "handoff_sha256": "17785608e7a4f4b6b1c9edd4fad70dd3aee96d71b63bb78baf078f231b9927ef"
+          },
+          "status": 0,
+          "console": "",
+          "illegal_reads": 0,
+          "illegal_writes": 0
+        }
+      },
+      "candidate": {
+        "probe_sha256": "0114a5f0055e7ad8493d18e37a63944d814efc44f6da8cf8459adfaa21ff56ce",
+        "branches": [
+          {
+            "object_offset": "0x16fcb1",
+            "file_offset": "0x1782b1",
+            "before": "e8110e0000",
+            "after": "e88c100000"
+          },
+          {
+            "object_offset": "0x6c684",
+            "file_offset": "0x74c84",
+            "before": "e91b351000",
+            "after": "e9e7461000"
+          },
+          {
+            "object_offset": "0x16fdce",
+            "file_offset": "0x1783ce",
+            "before": "e812050000",
+            "after": "e826100000"
+          }
+        ],
+        "payload": {
+          "object_offset": "0x170d42",
+          "file_offset": "0x179342",
+          "length": 653,
+          "sha256": "681197f5f87d655cad666c868b857d1eacf68806cbbe6ee3fe050c90755f15d1",
+          "header_edits": [
+            {
+              "field": "last_page_bytes",
+              "file_offset": "0x2754",
+              "before": "420d0000",
+              "after": "cf0f0000"
+            },
+            {
+              "field": "object_1_bytes",
+              "file_offset": "0x27ec",
+              "before": "420d1700",
+              "after": "cf0f1700"
+            }
+          ],
+          "added_pages": 0
+        },
+        "observations": {
+          "active_offset": 1506803,
+          "period": 16843,
+          "elapsed": 1,
+          "frames": 1,
+          "grip_active": 0,
+          "grip_buttons": 0,
+          "grip_state": 0,
+          "attempts": 0,
+          "rejected": 0
+        },
+        "vectors": [
+          "890100000800",
+          "f30d2e006008",
+          "890100000800"
+        ],
+        "handoff_before_text_mode_sha256": "17785608e7a4f4b6b1c9edd4fad70dd3aee96d71b63bb78baf078f231b9927ef",
+        "run": {
+          "result": "returned",
+          "dosbox_exit": 0,
+          "before": {
+            "video_mode": 19,
+            "pic_master": 248,
+            "pic_slave": 236,
+            "timer_vector": "a5fe00f0",
+            "keyboard_vector": "87e900f0",
+            "irq7_vector": "f4007000",
+            "handoff_sha256": "4d81d5b572aab90e742ee463842053fefd4481be39a32cc4fccf69e43a6eca94"
+          },
+          "after": {
+            "video_mode": 19,
+            "pic_master": 248,
+            "pic_slave": 236,
+            "timer_vector": "a5fe00f0",
+            "keyboard_vector": "87e900f0",
+            "irq7_vector": "f4007000",
+            "handoff_sha256": "17785608e7a4f4b6b1c9edd4fad70dd3aee96d71b63bb78baf078f231b9927ef"
+          },
+          "status": 0,
+          "console": "",
+          "illegal_reads": 0,
+          "illegal_writes": 0
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,142 @@
+{
+  "dosbox": "dosbox-staging, version 0.83.1 (8888e)",
+  "builds": {
+    "reference": "514f8130eb7bf63ee49fe9c77ada787f1989d23b5e4b9a6fe0f93beaf535175d",
+    "candidate": "f324b2cebcadd1a47bd5b8a132d5100cf2d3edaf576a520b784e35d6ae0d35bc"
+  },
+  "cases": {
+    "valid-config-text-mode": {
+      "reference": 7,
+      "candidate": 7
+    },
+    "valid-config-vga-mode-12h": {
+      "reference": 7,
+      "candidate": 7
+    },
+    "bad-config-version": {
+      "reference": 1,
+      "candidate": 1
+    },
+    "missing-config": {
+      "reference": 1,
+      "candidate": 1
+    },
+    "empty-config": {
+      "reference": 1,
+      "candidate": 1
+    },
+    "read-only-mount": {
+      "reference": 7,
+      "candidate": 7
+    },
+    "config-open-denied": {
+      "reference": 1,
+      "candidate": 1
+    },
+    "version-only-config": {
+      "reference": 7,
+      "candidate": 7
+    },
+    "extra-config-bytes": {
+      "reference": 7,
+      "candidate": 7
+    },
+    "changed-config": {
+      "reference": 7,
+      "candidate": 7
+    },
+    "optional-driver-missing": {
+      "reference": 7,
+      "candidate": 7
+    },
+    "grip-controller": {
+      "reference": 7,
+      "candidate": 7
+    },
+    "grip-no-device": {
+      "reference": 7,
+      "candidate": 7
+    },
+    "grip-rejected": {
+      "reference": 7,
+      "candidate": 7
+    },
+    "grip-invalid": {
+      "reference": 7,
+      "candidate": 7
+    },
+    "missing-asset-directory": {
+      "reference": 0,
+      "candidate": 0
+    },
+    "alternate-roots": {
+      "reference": 7,
+      "candidate": 7
+    },
+    "alternate-drive": {
+      "reference": 7,
+      "candidate": 7
+    },
+    "alternate-drive-missing-directory": {
+      "reference": 0,
+      "candidate": 0
+    },
+    "alternate-drive-status-below-cutoff": {
+      "reference": 7,
+      "candidate": 7
+    },
+    "alternate-drive-status-cutoff": {
+      "reference": 0,
+      "candidate": 0
+    },
+    "missing-roots": {
+      "reference": 2,
+      "candidate": 2
+    },
+    "roots-second-path-at-eof": {
+      "candidate": 7
+    },
+    "roots-incomplete": {
+      "candidate": 2
+    },
+    "roots-full-without-delimiter": {
+      "candidate": 2
+    },
+    "fallback": {
+      "reference": 7,
+      "candidate": 7
+    },
+    "minimum-fallback": {
+      "reference": 7,
+      "candidate": 7
+    },
+    "no-arena": {
+      "reference": 12,
+      "candidate": 12
+    }
+  },
+  "grip": {
+    "reference": {
+      "frame_40_sha256": "6c6794717de42eaae98221931ad3b1399f8485a6d468697a7c4f25863a2e8051",
+      "irq0_grip": {
+        "guest_frame": 40,
+        "buttons": 165,
+        "state": 1189,
+        "horizontal": 50,
+        "vertical": 90
+      },
+      "fade_guest_frame": 152
+    },
+    "candidate": {
+      "frame_40_sha256": "6c6794717de42eaae98221931ad3b1399f8485a6d468697a7c4f25863a2e8051",
+      "irq0_grip": {
+        "guest_frame": 40,
+        "buttons": 165,
+        "state": 1189,
+        "horizontal": 50,
+        "vertical": 90
+      },
+      "fade_guest_frame": 152
+    }
+  }
+}

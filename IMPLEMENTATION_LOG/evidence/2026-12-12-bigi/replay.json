@@ -1,0 +1,358 @@
+{
+  "command": "decomp/tools/run_bigi_checks.sh World_Rally_Fever_-_Born_on_the_Road_1996.zip runtime/dosbox-staging-linux-x86_64-0.83.1-8888e/dosbox build/bigi-135/release",
+  "exit_status": 0,
+  "output": [
+    "Checking the source ZIP\u2026",
+    "Installing and checking bundled wrf-runner\u2026",
+    "Extracting the installation and disc data\u2026",
+    "Verified 437 data files. Extracting WAV tracks\u2026",
+    "Installing the WAV patch and unpacked FADE.EXE\u2026",
+    "Game ready at /home/arme/Projects/world-rally/build/bigi-135/release/game",
+    "Run: /home/arme/Projects/world-rally/build/bigi-135/release/game/run.sh",
+    "BIGI sha256=38bd1c06c5edd8345275e1eebb384f0292e27a54a213c5e8baf6c6545e642aa2 bytes=1545026",
+    "BIGI sha256=38bd1c06c5edd8345275e1eebb384f0292e27a54a213c5e8baf6c6545e642aa2 bytes=1545026",
+    "Mapped 137 BIGI entries and 74 indirect sites",
+    "PASS: 280 BIGI preparation blocks match",
+    "PASS: 298 complete frames across all seven stages",
+    "PASS: 256 fade levels, 5 paired WAV cases in DOSBox",
+    "PASS valid-config-text-mode: DOS 7",
+    "PASS valid-config-vga-mode-12h: DOS 7",
+    "PASS bad-config-version: DOS 1",
+    "PASS missing-config: DOS 1",
+    "PASS empty-config: DOS 1",
+    "PASS read-only-mount: DOS 7",
+    "PASS config-open-denied: DOS 1",
+    "PASS version-only-config: DOS 7",
+    "PASS extra-config-bytes: DOS 7",
+    "PASS changed-config: DOS 7",
+    "PASS optional-driver-missing: DOS 7",
+    "PASS grip-controller: DOS 7",
+    "PASS grip-no-device: DOS 7",
+    "PASS grip-rejected: DOS 7",
+    "PASS grip-invalid: DOS 7",
+    "PASS missing-asset-directory: DOS 0",
+    "PASS alternate-roots: DOS 7",
+    "PASS alternate-drive: DOS 7",
+    "PASS alternate-drive-missing-directory: DOS 0",
+    "PASS alternate-drive-status-below-cutoff: DOS 7",
+    "PASS alternate-drive-status-cutoff: DOS 0",
+    "PASS missing-roots: DOS 2",
+    "PASS roots-second-path-at-eof: DOS 7",
+    "PASS roots-incomplete: DOS 0",
+    "PASS roots-full-without-delimiter: DOS 0",
+    "PASS fallback: DOS 7",
+    "PASS minimum-fallback: DOS 7",
+    "PASS no-arena: DOS 12",
+    "PASS keyboard",
+    "PASS gameport-no-device",
+    "PASS grip-controller",
+    "PASS grip-no-device",
+    "PASS fallback-get",
+    "PASS fallback-set",
+    "PASS exhaust-get",
+    "PASS exhaust-set",
+    "baseline: 0 / 0",
+    "text-mode: 7 / 7",
+    "missing-config: 1 / 1",
+    "empty-config: 1 / 1",
+    "short-config: 0 / 0",
+    "config-with-trailing-data: 0 / 0",
+    "bad-config-signature: 1 / 1",
+    "missing-music: 0 / 0",
+    "short-wav-header: 0 / 0",
+    "missing-roots: 2 / 2",
+    "empty-roots: 0 / 0",
+    "single-root: 0 / 0",
+    "one-byte-root: 0 / 0",
+    "missing-resource-root-newline: 0 / 0",
+    "missing-fnt32x32: 2 / 2",
+    "missing-fon16x16: 2 / 2",
+    "missing-font8x16: 2 / 2",
+    "missing-font8x82: 2 / 2",
+    "missing-spd16x16: 2 / 2",
+    "missing-media-root: 0 / 0",
+    "missing-asiz1: 2 / 2",
+    "missing-asiz2: 2 / 2",
+    "missing-asiz3: 2 / 2",
+    "missing-asiz4: 2 / 2",
+    "missing-asiz5: 2 / 2",
+    "missing-asiz6: 2 / 2",
+    "missing-asiz7: 2 / 2",
+    "missing-asiz9: 2 / 2",
+    "missing-bi_bg1: 2 / 2",
+    "missing-introbck: 2 / 2",
+    "missing-introp1: 2 / 2",
+    "missing-introp2: 2 / 2",
+    "missing-introp3: 2 / 2",
+    "missing-koshf: 2 / 2",
+    "missing-matf: 2 / 2",
+    "missing-smilsz1: 2 / 2",
+    "missing-smilsz2: 2 / 2",
+    "missing-title: 2 / 2",
+    "PASS: 38 direct DOSBox comparisons",
+    "PASS: 1024 consumed DMA bytes match WAV, SHA-256 b93585cb87623772f425a153750e64840d42a57de6db668a5d9c5a4da291d9a9",
+    "skip reference: BIGI to START in 2.939s",
+    "skip reference-repeat: BIGI to START in 2.952s",
+    "skip candidate: BIGI to START in 3.027s",
+    "complete reference: BIGI to START in 27.391s",
+    "complete reference-repeat: BIGI to START in 27.469s",
+    "complete candidate: BIGI to START in 27.439s",
+    "PASS: complete and skipped BIGI, VGA, mixer PCM, DOS status and START handoff"
+  ],
+  "routes": {
+    "complete": {
+      "failures": [],
+      "bios_ticks": {
+        "reference": 477,
+        "reference-repeat": 477,
+        "candidate": 478
+      },
+      "candidate_exe_sha256": "38bd1c06c5edd8345275e1eebb384f0292e27a54a213c5e8baf6c6545e642aa2",
+      "vga_checkpoints": {
+        "first-car": {
+          "reference_index": 1090,
+          "other_index": 1091,
+          "rgb_sha256": "caa88f132194529126fe293e4036a4bf976e03f9ff20eb126c12e7235c56eb8a",
+          "delta_frames": 1,
+          "common_frames_in_window": 7
+        },
+        "car-detail": {
+          "reference_index": 1436,
+          "other_index": 1434,
+          "rgb_sha256": "7919a294a2375443d967ccd80be42b74a746b651af1b0682305b2833980ddf31",
+          "delta_frames": -2,
+          "common_frames_in_window": 14
+        },
+        "flag": {
+          "reference_index": 1718,
+          "other_index": 1715,
+          "rgb_sha256": "32d4ea95b8751105bfcc70bae4b2325e19135650e716f13a7aa45215537d4038",
+          "delta_frames": -3,
+          "common_frames_in_window": 17
+        },
+        "driver": {
+          "reference_index": 1970,
+          "other_index": 1968,
+          "rgb_sha256": "5dacecac5dd74b351c13a12fe8b3568901dcf7cd591d673fb29eee8ad3e21888",
+          "delta_frames": -2,
+          "common_frames_in_window": 17
+        },
+        "opponents": {
+          "reference_index": 2314,
+          "other_index": 2314,
+          "rgb_sha256": "5baa89d0f6b3aa26970830dc0f2ddec6621c631683c3da08d6d45517bafebedf",
+          "delta_frames": 0,
+          "common_frames_in_window": 17
+        },
+        "opponent-zoom": {
+          "reference_index": 2517,
+          "other_index": 2517,
+          "rgb_sha256": "aea56d4656b0a21fcb3441df6f2e92d17a33fa175e375dd8983513db7293d869",
+          "delta_frames": 0,
+          "common_frames_in_window": 16
+        },
+        "title-zoom": {
+          "reference_index": 2678,
+          "other_index": 2677,
+          "rgb_sha256": "887f7fe241ce08cdcfbf826d3dd0a64329fb1460066003f5c370c0c1a5e3c3bf",
+          "delta_frames": -1,
+          "common_frames_in_window": 17
+        },
+        "title": {
+          "reference_index": 2790,
+          "other_index": 2789,
+          "rgb_sha256": "0365b731c5807b141d57795d8cd11015e4c1c56186f8454e99dcbf072f348f8b",
+          "delta_frames": -1,
+          "common_frames_in_window": 17
+        }
+      },
+      "handoff": [
+        {
+          "event": "exec",
+          "path": "setup/setup.exe",
+          "stage": 2,
+          "dos_status": null,
+          "state_sha256": "6e9dec3e9dcdb3dae244ce973aa7fcc89ddb506944ca79a2efdeff51a503e207",
+          "differences": []
+        },
+        {
+          "event": "return",
+          "path": "setup/setup.exe",
+          "stage": 10,
+          "dos_status": 0,
+          "state_sha256": "6e9dec3e9dcdb3dae244ce973aa7fcc89ddb506944ca79a2efdeff51a503e207",
+          "differences": []
+        },
+        {
+          "event": "exec",
+          "path": "logo/fade.exe",
+          "stage": 10,
+          "dos_status": null,
+          "state_sha256": "6e9dec3e9dcdb3dae244ce973aa7fcc89ddb506944ca79a2efdeff51a503e207",
+          "differences": []
+        },
+        {
+          "event": "return",
+          "path": "logo/fade.exe",
+          "stage": 8,
+          "dos_status": 0,
+          "state_sha256": "cff3a163e0daf664f1df7b1a42c5dedd58a8928698fed83f6596244b0919cd20",
+          "differences": []
+        },
+        {
+          "event": "exec",
+          "path": "logo/split.exe",
+          "stage": 8,
+          "dos_status": null,
+          "state_sha256": "cff3a163e0daf664f1df7b1a42c5dedd58a8928698fed83f6596244b0919cd20",
+          "differences": []
+        },
+        {
+          "event": "return",
+          "path": "logo/split.exe",
+          "stage": 5,
+          "dos_status": 0,
+          "state_sha256": "cff3a163e0daf664f1df7b1a42c5dedd58a8928698fed83f6596244b0919cd20",
+          "differences": []
+        },
+        {
+          "event": "exec",
+          "path": "bigi/bigi.exe",
+          "stage": 5,
+          "dos_status": null,
+          "state_sha256": "4d81d5b572aab90e742ee463842053fefd4481be39a32cc4fccf69e43a6eca94",
+          "differences": []
+        },
+        {
+          "event": "return",
+          "path": "bigi/bigi.exe",
+          "stage": 1,
+          "dos_status": 0,
+          "state_sha256": "4d81d5b572aab90e742ee463842053fefd4481be39a32cc4fccf69e43a6eca94",
+          "differences": []
+        },
+        {
+          "event": "exec",
+          "path": "start/start.exe",
+          "stage": 1,
+          "dos_status": null,
+          "state_sha256": "4d81d5b572aab90e742ee463842053fefd4481be39a32cc4fccf69e43a6eca94",
+          "differences": []
+        }
+      ],
+      "continuous_stereo": {
+        "sample_frames_per_channel": 1144800,
+        "duration_seconds": 23.85,
+        "reference_sha256": "d4603ee6bb33c4b791db773cdc4fcbba4f17d660ac46654c327ad45da29a6e90",
+        "other_sha256": "d4603ee6bb33c4b791db773cdc4fcbba4f17d660ac46654c327ad45da29a6e90",
+        "identical": true
+      }
+    },
+    "skip": {
+      "failures": [],
+      "bios_ticks": {
+        "reference": 53,
+        "reference-repeat": 52,
+        "candidate": 54
+      },
+      "candidate_exe_sha256": "38bd1c06c5edd8345275e1eebb384f0292e27a54a213c5e8baf6c6545e642aa2",
+      "vga_checkpoints": {
+        "first-car": {
+          "reference_index": 1083,
+          "other_index": 1065,
+          "rgb_sha256": "b92ad01d1469e82c6bf5f45df218a65a104f259e662904f75e7bdea19f9eeba1",
+          "delta_frames": 1,
+          "common_frames_in_window": 12
+        },
+        "car-before-skip": {
+          "reference_index": 1156,
+          "other_index": 1138,
+          "rgb_sha256": "56ea58d6ff6a7f40df5a5c6dbd00633bbe27fc27bfc99bee261783c6cfcad77c",
+          "delta_frames": 1,
+          "common_frames_in_window": 10
+        }
+      },
+      "handoff": [
+        {
+          "event": "exec",
+          "path": "setup/setup.exe",
+          "stage": 2,
+          "dos_status": null,
+          "state_sha256": "6e9dec3e9dcdb3dae244ce973aa7fcc89ddb506944ca79a2efdeff51a503e207",
+          "differences": []
+        },
+        {
+          "event": "return",
+          "path": "setup/setup.exe",
+          "stage": 10,
+          "dos_status": 0,
+          "state_sha256": "6e9dec3e9dcdb3dae244ce973aa7fcc89ddb506944ca79a2efdeff51a503e207",
+          "differences": []
+        },
+        {
+          "event": "exec",
+          "path": "logo/fade.exe",
+          "stage": 10,
+          "dos_status": null,
+          "state_sha256": "6e9dec3e9dcdb3dae244ce973aa7fcc89ddb506944ca79a2efdeff51a503e207",
+          "differences": []
+        },
+        {
+          "event": "return",
+          "path": "logo/fade.exe",
+          "stage": 8,
+          "dos_status": 0,
+          "state_sha256": "cff3a163e0daf664f1df7b1a42c5dedd58a8928698fed83f6596244b0919cd20",
+          "differences": []
+        },
+        {
+          "event": "exec",
+          "path": "logo/split.exe",
+          "stage": 8,
+          "dos_status": null,
+          "state_sha256": "cff3a163e0daf664f1df7b1a42c5dedd58a8928698fed83f6596244b0919cd20",
+          "differences": []
+        },
+        {
+          "event": "return",
+          "path": "logo/split.exe",
+          "stage": 5,
+          "dos_status": 0,
+          "state_sha256": "cff3a163e0daf664f1df7b1a42c5dedd58a8928698fed83f6596244b0919cd20",
+          "differences": []
+        },
+        {
+          "event": "exec",
+          "path": "bigi/bigi.exe",
+          "stage": 5,
+          "dos_status": null,
+          "state_sha256": "4d81d5b572aab90e742ee463842053fefd4481be39a32cc4fccf69e43a6eca94",
+          "differences": []
+        },
+        {
+          "event": "return",
+          "path": "bigi/bigi.exe",
+          "stage": 1,
+          "dos_status": 0,
+          "state_sha256": "17785608e7a4f4b6b1c9edd4fad70dd3aee96d71b63bb78baf078f231b9927ef",
+          "differences": []
+        },
+        {
+          "event": "exec",
+          "path": "start/start.exe",
+          "stage": 1,
+          "dos_status": null,
+          "state_sha256": "17785608e7a4f4b6b1c9edd4fad70dd3aee96d71b63bb78baf078f231b9927ef",
+          "differences": []
+        }
+      ],
+      "continuous_stereo": {
+        "sample_frames_per_channel": 52800,
+        "duration_seconds": 1.1,
+        "reference_sha256": "ebefc7ce8a08b05f44a988d6e966ee988fd286ff517d676cfe5df9819e577d68",
+        "other_sha256": "ebefc7ce8a08b05f44a988d6e966ee988fd286ff517d676cfe5df9819e577d68",
+        "identical": true
+      }
+    }
+  }
+}

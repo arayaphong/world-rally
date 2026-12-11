@@ -1,0 +1,300 @@
+{
+  "evidence_id": "ev_dd9d7604968e3ca585a57eb60d30c1af927be512569a0622384ab5a4583c6fc6",
+  "evidence_format": 2,
+  "subject": {
+    "identity": {
+      "kind": "file",
+      "sha256": "7592099ded1f163575a8d3d68d56db498af695cfd6ce77414fa0d55fcdc3e399",
+      "selection": null,
+      "format": "elf",
+      "architecture": "x86"
+    },
+    "name": "BIGI.elf",
+    "local_path": "/home/arme/Projects/world-rally/build/bigi-135/root/BIGI.elf"
+  },
+  "provider": {
+    "id": "rea-workflow",
+    "name": "REA composed investigation workflow",
+    "version": "1"
+  },
+  "analysis_profile": {
+    "provider": {
+      "id": "rea-workflow",
+      "name": "REA composed investigation workflow",
+      "version": "1"
+    },
+    "parameters": {
+      "upstream_analysis_profile": {
+        "provider": {
+          "id": "ghidra",
+          "name": "Ghidra",
+          "version": "12.2"
+        },
+        "parameters": {
+          "target_kind": "executable",
+          "target_format": "elf",
+          "architecture": "x86",
+          "available_architectures": [
+            "x86"
+          ],
+          "import_mode": "ephemeral-source-immutable",
+          "producer": {
+            "rea_version": "6.10.1",
+            "sources_sha256": "2acc01df6e538ba5171b72dc8d8b1752a57b3dacd670979ea84a07661bd7ef1f"
+          },
+          "annotation_policy": "atomic-function-entry-metadata",
+          "loader_relocation_semantics": "volatile-unapplied-relocation-destinations",
+          "no_return_repair": "returning-imports-decoded-return",
+          "process_launch": "inspected-jvm-launch-support",
+          "decompiler_jump_loads": true,
+          "loader": "auto-from-header",
+          "language_id": "auto-from-header",
+          "compiler_spec_id": "auto-default",
+          "analyzer_preset": "ghidra-default",
+          "function_coordinate_context": {
+            "kind": "native-function-coordinate-context-v1",
+            "selected_image": null,
+            "mapping_sha256": "55a7964dc0bcdf067484a281c658e6ca8457a49405e0ea9dbd080366ee4c3198"
+          }
+        },
+        "digest": "c2c8ccf986c853711f6492e4fb1afd6b61a1e75464a8780100d24d8f9f4ce500"
+      },
+      "source_limitations": "provider-operation-caveats-v1",
+      "workflow_revision": 4
+    },
+    "digest": "f0fabde5e62fa5b69494bc0c374a2811ca7dfba78a8dc99bdf04ba689b801c1a"
+  },
+  "predicate_type": "rea.analysis",
+  "operation": "batch_decompile",
+  "parameters": {
+    "addresses": [
+      "0x7916c",
+      "0x797e2",
+      "0x78ac0",
+      "0x7ae9f",
+      "0x7b24c",
+      "0x344e5",
+      "0x34704",
+      "0x36bc0"
+    ]
+  },
+  "raw_result": null,
+  "normalized_result": {
+    "items": [
+      {
+        "address": "0x7916c",
+        "procedure": {
+          "status": "resolved",
+          "address": "0x7916c",
+          "name": "FUN_0007916c"
+        },
+        "status": "ok",
+        "pseudocode": "\n/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\n\nundefined8 FUN_0007916c(void)\n\n{\n  uint uVar1;\n  undefined4 in_EAX;\n  int iVar2;\n  undefined4 extraout_ECX;\n  undefined4 extraout_ECX_00;\n  undefined4 extraout_ECX_01;\n  undefined4 extraout_ECX_02;\n  undefined4 extraout_ECX_03;\n  undefined4 in_EDX;\n  undefined4 extraout_EDX;\n  undefined4 extraout_EDX_00;\n  undefined4 extraout_EDX_01;\n  undefined4 extraout_EDX_02;\n  undefined4 extraout_EDX_03;\n  uint uVar3;\n  uint uVar4;\n  int iVar5;\n  undefined *puVar6;\n  undefined4 *puVar7;\n  undefined4 unaff_EDI;\n  undefined4 *puVar8;\n  byte bVar9;\n  undefined *puVar10;\n  \n  bVar9 = 0;\n  DAT_00033819 = DAT_0001048c + 4;\n  DAT_00033819 = DAT_00033819 & 0xfffffffc;\n  puVar6 = &DAT_00078a24;\n  uVar4 = 0;\n  uVar3 = DAT_00033819;\n  do {\n    FUN_000104fd();\n    FUN_0001056e();\n    (&DAT_00076933)[uVar4] = uVar3;\n    *(uint *)(puVar6 + 4) = uVar3;\n    iVar2 = FUN_000105af();\n    iVar2 = uVar3 + iVar2;\n    FUN_0001055c();\n    *(int *)(puVar6 + 0xc) = iVar2;\n    *(int *)(puVar6 + 0x10) = iVar2 + 0xa50;\n    uVar3 = iVar2 + 0x1d10;\n    DAT_00079150 = *(undefined4 *)(puVar6 + 4);\n    DAT_00079154 = *(undefined4 *)(puVar6 + 0x10);\n    DAT_00079158 = *(undefined4 *)(puVar6 + 0xc);\n    FUN_00078ac0(unaff_EDI,puVar6,uVar4,extraout_ECX,uVar3,DAT_00079158);\n    *(undefined4 *)(puVar6 + 8) = extraout_EDX;\n    uVar1 = DAT_00033819;\n    puVar6 = puVar6 + 0x14;\n    uVar4 = uVar4 + 1;\n  } while (uVar4 < 2);\n  DAT_00033819 = uVar3 + 4;\n  DAT_00033819 = DAT_00033819 & 0xfffffffc;\n  _DAT_0003381d = uVar3 - uVar1;\n  FUN_000104fd();\n  FUN_0001056e();\n  DAT_0007693b = DAT_00033819;\n  iVar2 = FUN_000105af();\n  DAT_00033819 = DAT_00033819 + iVar2;\n  DAT_00033819 = DAT_00033819 + 4;\n  DAT_00033819 = DAT_00033819 & 0xfffffffc;\n  _DAT_0003381d = _DAT_0003381d + iVar2;\n  FUN_0001055c();\n  FUN_000104fd();\n  FUN_0001056e();\n  DAT_00076975 = &DAT_00037d80;\n  FUN_000105af();\n  FUN_0001055c();\n  _DAT_00076979 =\n       (uint)CONCAT11((char)*(undefined2 *)(DAT_00076975 + 8),\n                      (char)((ushort)*(undefined2 *)(DAT_00076975 + 8) >> 8));\n  _DAT_0007697d =\n       (uint)CONCAT11((char)*(undefined2 *)(DAT_00076975 + 10),\n                      (char)((ushort)*(undefined2 *)(DAT_00076975 + 10) >> 8));\n  FUN_000104fd();\n  FUN_0001056e();\n  DAT_000769b9 = DAT_00033819;\n  _DAT_00033821 = FUN_000105af();\n  DAT_00033819 = DAT_00033819 + _DAT_00033821;\n  DAT_00033819 = DAT_00033819 + 4;\n  DAT_00033819 = DAT_00033819 & 0xfffffffc;\n  FUN_0001055c();\n  _DAT_000769bd =\n       (uint)CONCAT11((char)*(undefined2 *)(DAT_000769b9 + 8),\n                      (char)((ushort)*(undefined2 *)(DAT_000769b9 + 8) >> 8));\n  _DAT_000769c1 =\n       (uint)CONCAT11((char)*(undefined2 *)(DAT_000769b9 + 10),\n                      (char)((ushort)*(undefined2 *)(DAT_000769b9 + 10) >> 8));\n  FUN_000104fd();\n  FUN_0001056e();\n  DAT_00076c63 = DAT_00033819;\n  _DAT_0003383d = FUN_000105af();\n  DAT_00033819 = DAT_00033819 + _DAT_0003383d;\n  DAT_00033819 = DAT_00033819 + 4;\n  DAT_00033819 = DAT_00033819 & 0xfffffffc;\n  FUN_0001055c();\n  DAT_00076c67 = (uint)CONCAT11((char)*(undefined2 *)(DAT_00076c63 + 8),\n                                (char)((ushort)*(undefined2 *)(DAT_00076c63 + 8) >> 8));\n  DAT_00076c6b = (uint)CONCAT11((char)*(undefined2 *)(DAT_00076c63 + 10),\n                                (char)((ushort)*(undefined2 *)(DAT_00076c63 + 10) >> 8));\n  puVar6 = &DAT_00078948;\n  uVar4 = 0;\n  uVar3 = DAT_00033819;\n  do {\n    FUN_000104fd();\n    FUN_0001056e();\n    (&DAT_00076a6c)[uVar4] = uVar3;\n    *(uint *)(puVar6 + 4) = uVar3;\n    iVar2 = FUN_000105af();\n    iVar2 = uVar3 + iVar2;\n    FUN_0001055c();\n    *(int *)(puVar6 + 0xc) = iVar2;\n    *(int *)(puVar6 + 0x10) = iVar2 + 0xa50;\n    uVar3 = iVar2 + 0x1d10;\n    DAT_00079150 = *(undefined4 *)(puVar6 + 4);\n    DAT_00079154 = *(undefined4 *)(puVar6 + 0x10);\n    DAT_00079158 = *(undefined4 *)(puVar6 + 0xc);\n    FUN_00078ac0(unaff_EDI,puVar6,uVar4,extraout_ECX_00,uVar3,DAT_00079158);\n    *(undefined4 *)(puVar6 + 8) = extraout_EDX_00;\n    uVar1 = DAT_00033819;\n    puVar6 = puVar6 + 0x14;\n    uVar4 = uVar4 + 1;\n  } while (uVar4 < 7);\n  DAT_00033819 = uVar3 + 4;\n  DAT_00033819 = DAT_00033819 & 0xfffffffc;\n  _DAT_00033825 = uVar3 - uVar1;\n  uVar4 = 7;\n  uVar3 = DAT_00033819;\n  do {\n    FUN_000104fd();\n    FUN_0001056e();\n    (&DAT_00076a6c)[uVar4] = uVar3;\n    iVar2 = FUN_000105af();\n    *(uint *)(&DAT_00076a8c + uVar4 * 4) =\n         (uint)CONCAT11((char)*(undefined2 *)(uVar3 + 8),\n                        (char)((ushort)*(undefined2 *)(uVar3 + 8) >> 8));\n    *(uint *)(&DAT_00076aac + uVar4 * 4) =\n         (uint)CONCAT11((char)*(undefined2 *)(uVar3 + 10),\n                        (char)((ushort)*(undefined2 *)(uVar3 + 10) >> 8));\n    uVar3 = uVar3 + iVar2;\n    FUN_0001055c();\n    uVar1 = DAT_00033819;\n    uVar4 = uVar4 + 1;\n  } while (uVar4 < 8);\n  DAT_00033819 = uVar3 + 4;\n  DAT_00033819 = DAT_00033819 & 0xfffffffc;\n  _DAT_00033829 = uVar3 - uVar1;\n  DAT_00033894 = DAT_00033819;\n  DAT_00033898 = DAT_00033819 + 0x2ee000;\n  DAT_00037770 = &DAT_00076d1c;\n  DAT_00076c95 = &DAT_00076c9c;\n  puVar10 = &DAT_00076d1c;\n  puVar6 = &DAT_00076c9c;\n  DAT_00033890 = DAT_00076a88 + 800;\n  DAT_00033878 = CONCAT11((char)*(undefined2 *)(DAT_00076a88 + 8),\n                          (char)((ushort)*(undefined2 *)(DAT_00076a88 + 8) >> 8));\n  DAT_0003387a = CONCAT11((char)*(undefined2 *)(DAT_00076a88 + 10),\n                          (char)((ushort)*(undefined2 *)(DAT_00076a88 + 10) >> 8));\n  DAT_0007991d = 0x40;\n  DAT_0007991f = 0xfff;\n  DAT_00079921 = 0xfff;\n  DAT_00076c93 = '\\0';\n  do {\n    FUN_000797e2();\n    uVar3 = DAT_00033819;\n  } while (DAT_00076c93 != '\\x01');\n  DAT_00037770 = puVar10 + 0x1c2c;\n  DAT_00076c95 = puVar6 + 0x80;\n  DAT_00033819 = DAT_00033894 + 4;\n  DAT_00033819 = DAT_00033819 & 0xfffffffc;\n  _DAT_0003382d = DAT_00033894 - uVar3;\n  puVar6 = &DAT_000789d4;\n  uVar3 = DAT_00033819;\n  do {\n    iVar5 = 0;\n    FUN_000104fd();\n    FUN_0001056e();\n    DAT_00076b6c = uVar3;\n    *(uint *)(puVar6 + 4) = uVar3;\n    iVar2 = FUN_000105af();\n    iVar2 = uVar3 + iVar2;\n    FUN_0001055c();\n    *(int *)(puVar6 + 0xc) = iVar2;\n    *(int *)(puVar6 + 0x10) = iVar2 + 0xa50;\n    uVar3 = iVar2 + 0x1d10;\n    DAT_00079150 = *(undefined4 *)(puVar6 + 4);\n    DAT_00079154 = *(undefined4 *)(puVar6 + 0x10);\n    DAT_00079158 = *(undefined4 *)(puVar6 + 0xc);\n    FUN_00078ac0(unaff_EDI,puVar6,0,extraout_ECX_01,uVar3,DAT_00079158);\n    *(undefined4 *)(puVar6 + 8) = extraout_EDX_01;\n    uVar4 = DAT_00033819;\n    puVar6 = puVar6 + 0x14;\n  } while (iVar5 == -1);\n  DAT_00033819 = uVar3 + 4;\n  DAT_00033819 = DAT_00033819 & 0xfffffffc;\n  _DAT_00033831 = uVar3 - uVar4;\n  uVar3 = DAT_00033819;\n  do {\n    iVar5 = 0;\n    FUN_000104fd();\n    FUN_0001056e();\n    DAT_00076bb0 = uVar3;\n    *(uint *)(puVar6 + 4) = uVar3;\n    iVar2 = FUN_000105af();\n    iVar2 = uVar3 + iVar2;\n    FUN_0001055c();\n    *(int *)(puVar6 + 0xc) = iVar2;\n    *(int *)(puVar6 + 0x10) = iVar2 + 0xa50;\n    uVar3 = iVar2 + 0x1d10;\n    DAT_00079150 = *(undefined4 *)(puVar6 + 4);\n    DAT_00079154 = *(undefined4 *)(puVar6 + 0x10);\n    DAT_00079158 = *(undefined4 *)(puVar6 + 0xc);\n    FUN_00078ac0(unaff_EDI,puVar6,0,extraout_ECX_02,uVar3,DAT_00079158);\n    *(undefined4 *)(puVar6 + 8) = extraout_EDX_02;\n    uVar4 = DAT_00033819;\n    puVar6 = puVar6 + 0x14;\n  } while (iVar5 == -1);\n  DAT_00033819 = uVar3 + 4;\n  DAT_00033819 = DAT_00033819 & 0xfffffffc;\n  _DAT_00033835 = uVar3 - uVar4;\n  uVar4 = 0;\n  uVar3 = DAT_00033819;\n  do {\n    FUN_000104fd();\n    FUN_0001056e();\n    (&DAT_00076c0c)[uVar4] = uVar3;\n    *(uint *)(puVar6 + 4) = uVar3;\n    iVar2 = FUN_000105af();\n    iVar2 = uVar3 + iVar2;\n    FUN_0001055c();\n    *(int *)(puVar6 + 0xc) = iVar2;\n    *(int *)(puVar6 + 0x10) = iVar2 + 0xa50;\n    uVar3 = iVar2 + 0x1d10;\n    DAT_00079150 = *(undefined4 *)(puVar6 + 4);\n    DAT_00079154 = *(undefined4 *)(puVar6 + 0x10);\n    DAT_00079158 = *(undefined4 *)(puVar6 + 0xc);\n    FUN_00078ac0(unaff_EDI,puVar6,uVar4,extraout_ECX_03,uVar3,DAT_00079158);\n    *(undefined4 *)(puVar6 + 8) = extraout_EDX_03;\n    uVar1 = DAT_00033819;\n    puVar6 = puVar6 + 0x14;\n    uVar4 = uVar4 + 1;\n  } while (uVar4 < 2);\n  DAT_00033819 = uVar3 + 4;\n  DAT_00033819 = DAT_00033819 & 0xfffffffc;\n  _DAT_00033839 = uVar3 - uVar1;\n  FUN_0007ae9f();\n  FUN_0007b24c();\n  puVar7 = (undefined4 *)(DAT_0007693b + 0x20);\n  puVar8 = &DAT_00037774;\n  for (iVar2 = 0xc0; iVar2 != 0; iVar2 = iVar2 + -1) {\n    *puVar8 = *puVar7;\n    puVar7 = puVar7 + (uint)bVar9 * -2 + 1;\n    puVar8 = puVar8 + (uint)bVar9 * -2 + 1;\n  }\n  DAT_00036d97 = &DAT_00037774;\n  FUN_000370c1();\n  puVar7 = (undefined4 *)(DAT_00076975 + 0x20);\n  puVar8 = &DAT_00037a74;\n  for (iVar2 = 0xc0; iVar2 != 0; iVar2 = iVar2 + -1) {\n    *puVar8 = *puVar7;\n    puVar7 = puVar7 + (uint)bVar9 * -2 + 1;\n    puVar8 = puVar8 + (uint)bVar9 * -2 + 1;\n  }\n  DAT_00036d97 = &DAT_00037a74;\n  FUN_000370c1();\n  DAT_00037d50 = 0;\n  DAT_00037d51 = 0;\n  DAT_00037d52 = 0;\n  DAT_00037d53 = 0x3f;\n  DAT_00037d54 = 0x3f;\n  DAT_00037d55 = 0x3f;\n  DAT_00037d65 = 0x3f;\n  DAT_00037d66 = 0x3f;\n  DAT_00037d67 = 0x3f;\n  return CONCAT44(in_EDX,in_EAX);\n}\n\n",
+        "limitations": [
+          "The session serves operations only after Ghidra reports default auto-analysis complete; incomplete analysis does not expose partial results.",
+          "Ghidra Program checkpoint mode is disabled: closing discards metadata edits; original executable bytes are unchanged. For stock ELF/PE/Mach-O on Linux/macOS, set REA_GHIDRA_CHECKPOINT_DIR to a private absolute directory before starting REA (restart MCP after changing its startup environment).",
+          "Cancelling an active Ghidra request terminates its ephemeral database and discards session annotations. The selected target remains open; the next provider query imports the original artifact again.",
+          "Default-space addresses use lowercase 0x-prefixed hexadecimal; other address spaces use <percent-encoded-space>:0x<hex>.",
+          "Pseudocode is Ghidra decompiler output, not original source and not text-equivalent to Hopper output.",
+          "External functions and functions without an analyzable body return null; other decompiler failures remain explicit.",
+          "Known provider defect ghidra-9996 (jump-table-flow-references-omitted): Ghidra 12.2 can omit jump-table flow references and emit incorrect decompiler output for clang -O0 x86-64 switches whose case labels start above zero. Upstream issue https://github.com/NationalSecurityAgency/ghidra/issues/9996 is closed by c93917a622211349998f641de54cfdbe0e0e5bee, milestone 12.2.1, which is not yet released. This limitation is recorded for parsed 12.2 releases whose patch is below 12.2.1, including a zero patch and a suffix, and clears on 12.2.1. REA's verified switch lane compiles with -O2 and does not cover this shape.",
+          "Known provider defect ghidra-10154 (jump-table-unrecovered-function-truncated): Ghidra 12.2 leaves an aarch64 switch unrecovered when it is a byte-offset bounded by and-0xff. The function body stops at the indirect branch. Upstream issue https://github.com/NationalSecurityAgency/ghidra/issues/10154 is open and names a Swift -O swift-enum switch; it has no fix commit and no milestone. REA reproduced the unrecovered jump table on the exact 12.2 build with an AArch64 ELF object of that instruction shape. A compare-bounded byte table still recovers. This record stays on every admitted build until a release is known to clear it."
+        ]
+      },
+      {
+        "address": "0x797e2",
+        "procedure": {
+          "status": "resolved",
+          "address": "0x797e2",
+          "name": "FUN_000797e2"
+        },
+        "status": "ok",
+        "pseudocode": "\nvoid FUN_000797e2(void)\n\n{\n  int iVar1;\n  uint uVar2;\n  short sVar3;\n  \n  while( true ) {\n    iVar1 = (int)DAT_00037770;\n    if (0x800 < (short)DAT_0007991d) {\n      DAT_00076c93 = 1;\n      return;\n    }\n    uVar2 = ((uint)DAT_00033878 << 6) / (uint)DAT_0007991d;\n    if (uVar2 == 0) {\n      uVar2 = 1;\n    }\n    DAT_0003387c = (short)uVar2;\n    uVar2 = ((uint)DAT_0003387a << 6) / (uint)DAT_0007991d;\n    if (uVar2 == 0) {\n      uVar2 = 1;\n    }\n    DAT_0003387e = (ushort)uVar2;\n    if (DAT_0003387c < (short)DAT_0003387e) {\n      sVar3 = DAT_00079921 - DAT_0003387e;\n    }\n    else {\n      sVar3 = DAT_0007991f - DAT_0003387c;\n    }\n    if (0 < sVar3) break;\n    *DAT_00076c95 = DAT_00076c95[-1];\n    DAT_00076c95 = DAT_00076c95 + 1;\n    DAT_0007991d = DAT_0007991d + 0x20;\n  }\n  DAT_00076c93 = 0;\n  *DAT_00076c95 = (short)DAT_00037770 + -0x6d1c;\n  uVar2 = DAT_00033894;\n  DAT_00076c95 = DAT_00076c95 + 1;\n  DAT_0007991f = DAT_0003387c;\n  DAT_00079921 = DAT_0003387e;\n  DAT_00033849 = (100 - (uint)(DAT_0003387e >> 1)) + (uint)(DAT_0003387e >> 3);\n  FUN_000344e5();\n  DAT_00037770 = (undefined *)(iVar1 + 0xc);\n  if (DAT_00033898 <= uVar2) {\n    DAT_00037770 = &DAT_00076d1c;\n    uVar2 = DAT_00033819;\n  }\n  DAT_0007991d = DAT_0007991d + 0x20;\n  DAT_00033894 = uVar2;\n  return;\n}\n\n",
+        "limitations": [
+          "The session serves operations only after Ghidra reports default auto-analysis complete; incomplete analysis does not expose partial results.",
+          "Ghidra Program checkpoint mode is disabled: closing discards metadata edits; original executable bytes are unchanged. For stock ELF/PE/Mach-O on Linux/macOS, set REA_GHIDRA_CHECKPOINT_DIR to a private absolute directory before starting REA (restart MCP after changing its startup environment).",
+          "Cancelling an active Ghidra request terminates its ephemeral database and discards session annotations. The selected target remains open; the next provider query imports the original artifact again.",
+          "Default-space addresses use lowercase 0x-prefixed hexadecimal; other address spaces use <percent-encoded-space>:0x<hex>.",
+          "Pseudocode is Ghidra decompiler output, not original source and not text-equivalent to Hopper output.",
+          "External functions and functions without an analyzable body return null; other decompiler failures remain explicit.",
+          "Known provider defect ghidra-9996 (jump-table-flow-references-omitted): Ghidra 12.2 can omit jump-table flow references and emit incorrect decompiler output for clang -O0 x86-64 switches whose case labels start above zero. Upstream issue https://github.com/NationalSecurityAgency/ghidra/issues/9996 is closed by c93917a622211349998f641de54cfdbe0e0e5bee, milestone 12.2.1, which is not yet released. This limitation is recorded for parsed 12.2 releases whose patch is below 12.2.1, including a zero patch and a suffix, and clears on 12.2.1. REA's verified switch lane compiles with -O2 and does not cover this shape.",
+          "Known provider defect ghidra-10154 (jump-table-unrecovered-function-truncated): Ghidra 12.2 leaves an aarch64 switch unrecovered when it is a byte-offset bounded by and-0xff. The function body stops at the indirect branch. Upstream issue https://github.com/NationalSecurityAgency/ghidra/issues/10154 is open and names a Swift -O swift-enum switch; it has no fix commit and no milestone. REA reproduced the unrecovered jump table on the exact 12.2 build with an AArch64 ELF object of that instruction shape. A compare-bounded byte table still recovers. This record stays on every admitted build until a release is known to clear it."
+        ]
+      },
+      {
+        "address": "0x78ac0",
+        "procedure": {
+          "status": "resolved",
+          "address": "0x78ac0",
+          "name": "FUN_00078ac0"
+        },
+        "status": "ok",
+        "pseudocode": "\n/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\n\nvoid FUN_00078ac0(void)\n\n{\n  int iVar1;\n  int iVar2;\n  int *piVar3;\n  int *piVar4;\n  \n  iVar1 = 200;\n  piVar4 = DAT_00079154;\n  do {\n    piVar3 = piVar4;\n    *piVar3 = (int)piVar3 + (0x18 - DAT_00079150);\n    piVar3[1] = 0;\n    piVar3[2] = 0x1fff;\n    piVar3[3] = 0;\n    piVar3[4] = 0;\n    piVar3[5] = 0x1fff0000;\n    iVar1 = iVar1 + -1;\n    piVar4 = piVar3 + 6;\n  } while (iVar1 != 0);\n  *piVar3 = 0;\n  iVar2 = 0x1cc;\n  iVar1 = 0;\n  piVar4 = DAT_00079158 + 1;\n  *DAT_00079158 = 0;\n  do {\n    piVar3 = (int *)(DAT_00079150 + iVar1);\n    iVar1 = *piVar3;\n    if (iVar1 == -1) {\n      iVar1 = (int)DAT_00079154 - DAT_00079150;\n      *piVar3 = iVar1;\n      iVar2 = 199;\n      *piVar4 = iVar1;\n      do {\n        piVar4 = piVar4 + 1;\n        iVar1 = *(int *)(DAT_00079150 + iVar1);\n        *piVar4 = iVar1;\n        iVar2 = iVar2 + -1;\n      } while (iVar2 != 0);\n      return;\n    }\n    piVar3 = piVar4 + 1;\n    *piVar4 = iVar1;\n    iVar2 = iVar2 + -1;\n    piVar4 = piVar3;\n  } while (iVar2 != 0);\n  do {\n    PTR_DAT_000246a1 = &DAT_00024940;\n    _DAT_000246a5 = 8;\n    DAT_000246a9 = 99;\n    FUN_00024645(piVar3,iVar1);\n  } while( true );\n}\n\n",
+        "limitations": [
+          "The session serves operations only after Ghidra reports default auto-analysis complete; incomplete analysis does not expose partial results.",
+          "Ghidra Program checkpoint mode is disabled: closing discards metadata edits; original executable bytes are unchanged. For stock ELF/PE/Mach-O on Linux/macOS, set REA_GHIDRA_CHECKPOINT_DIR to a private absolute directory before starting REA (restart MCP after changing its startup environment).",
+          "Cancelling an active Ghidra request terminates its ephemeral database and discards session annotations. The selected target remains open; the next provider query imports the original artifact again.",
+          "Default-space addresses use lowercase 0x-prefixed hexadecimal; other address spaces use <percent-encoded-space>:0x<hex>.",
+          "Pseudocode is Ghidra decompiler output, not original source and not text-equivalent to Hopper output.",
+          "External functions and functions without an analyzable body return null; other decompiler failures remain explicit.",
+          "Known provider defect ghidra-9996 (jump-table-flow-references-omitted): Ghidra 12.2 can omit jump-table flow references and emit incorrect decompiler output for clang -O0 x86-64 switches whose case labels start above zero. Upstream issue https://github.com/NationalSecurityAgency/ghidra/issues/9996 is closed by c93917a622211349998f641de54cfdbe0e0e5bee, milestone 12.2.1, which is not yet released. This limitation is recorded for parsed 12.2 releases whose patch is below 12.2.1, including a zero patch and a suffix, and clears on 12.2.1. REA's verified switch lane compiles with -O2 and does not cover this shape.",
+          "Known provider defect ghidra-10154 (jump-table-unrecovered-function-truncated): Ghidra 12.2 leaves an aarch64 switch unrecovered when it is a byte-offset bounded by and-0xff. The function body stops at the indirect branch. Upstream issue https://github.com/NationalSecurityAgency/ghidra/issues/10154 is open and names a Swift -O swift-enum switch; it has no fix commit and no milestone. REA reproduced the unrecovered jump table on the exact 12.2 build with an AArch64 ELF object of that instruction shape. A compare-bounded byte table still recovers. This record stays on every admitted build until a release is known to clear it."
+        ]
+      },
+      {
+        "address": "0x7ae9f",
+        "procedure": {
+          "status": "resolved",
+          "address": "0x7ae9f",
+          "name": "FUN_0007ae9f"
+        },
+        "status": "ok",
+        "pseudocode": "\n/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\n\nundefined8 FUN_0007ae9f(void)\n\n{\n  char cVar1;\n  short sVar2;\n  ushort uVar3;\n  undefined4 in_EAX;\n  uint uVar4;\n  uint uVar5;\n  undefined4 in_EDX;\n  int iVar6;\n  int iVar7;\n  uint uVar8;\n  undefined2 *puVar9;\n  undefined2 *puVar10;\n  char *pcVar11;\n  char *pcVar12;\n  byte bVar13;\n  \n  bVar13 = 0;\n  DAT_00076ad4 = 0xa00000;\n  DAT_00076ae4 = 0x600000;\n  DAT_00076aec = -0x40000;\n  DAT_00076af0 = 0x400000;\n  DAT_00076af4 = 0x70000;\n  iVar7 = 7;\n  do {\n    (&DAT_00076af8)[iVar7] = (&DAT_00076b18)[iVar7];\n    iVar7 = iVar7 + 1;\n  } while (iVar7 < 8);\n  DAT_00076acc = (undefined4)\n                 (((ulonglong)(uint)(*(int *)(&DAT_00076a8c + (DAT_00076af4 >> 0x10) * 4) << 6) <<\n                  0x20) / (ulonglong)DAT_00076ae4);\n  DAT_00076ad0 = (undefined4)\n                 (((ulonglong)(uint)(*(int *)(&DAT_00076aac + (DAT_00076af4 >> 0x10) * 4) << 6) <<\n                  0x20) / (ulonglong)DAT_00076ae4);\n  DAT_000768c4 = 0;\n  DAT_00033841 = (int)DAT_00033819;\n  DAT_0007b21c = (int)DAT_00033819;\n  DAT_0007b220 = &DAT_0007b224;\n  DAT_0007b224 = (int)DAT_00033819;\n  do {\n    FUN_0007b8b3();\n    uVar8 = DAT_00076af4 >> 0x10;\n    uVar3 = (ushort)((uint)DAT_00076acc >> 0x10);\n    sVar2 = (short)((uint)DAT_00076ad4 >> 0x10);\n    DAT_00035b9a = sVar2 - (uVar3 >> 1);\n    DAT_00035b9e = (uVar3 >> 1) + sVar2;\n    uVar3 = (ushort)((uint)DAT_00076ad0 >> 0x10);\n    DAT_00035b9c = (100 - (uVar3 >> 1)) + (uVar3 >> 3);\n    DAT_00035ba4 = uVar3 + DAT_00035b9c;\n    DAT_00035bac = (&DAT_00076a6c)[uVar8] + 800;\n    DAT_00035bb0 = *(undefined4 *)(&DAT_00076a8c + uVar8 * 4);\n    DAT_00035bb4 = *(undefined4 *)(&DAT_00076aac + uVar8 * 4);\n    DAT_00035ba0 = DAT_00035b9c;\n    DAT_00035ba2 = DAT_00035b9e;\n    DAT_00035ba6 = DAT_00035b9a;\n    DAT_00035ba8 = DAT_00035ba4;\n    uVar4 = FUN_00036bc0();\n    uVar4 = uVar4 & 0xffffff00;\n    iVar7 = 200;\n    puVar10 = (undefined2 *)*DAT_0007b220;\n    pcVar11 = PTR_DAT_0001097f;\n    do {\n      puVar9 = puVar10;\n      iVar6 = 0x140;\n      uVar5 = 0x140;\n      if (*pcVar11 == '\\0') goto LAB_0007b0a9;\n      *puVar9 = 0;\n      puVar9 = puVar9 + 1;\n      do {\n        pcVar12 = pcVar11;\n        if (0x140 < uVar5) {\n          do {\n            PTR_DAT_000246a1 = &DAT_00024940;\n            _DAT_000246a5 = 8;\n            DAT_000246a9 = 99;\n            FUN_00024645(pcVar11,uVar4);\n          } while( true );\n        }\n        do {\n          pcVar11 = pcVar12;\n          if (uVar5 == 0) break;\n          uVar5 = uVar5 - 1;\n          pcVar11 = pcVar12 + (uint)bVar13 * -2 + 1;\n          cVar1 = *pcVar12;\n          pcVar12 = pcVar11;\n        } while (cVar1 != '\\0');\n        if (uVar5 != 0) {\n          pcVar11 = pcVar11 + -1;\n          uVar5 = uVar5 + 1;\n        }\n        *puVar9 = (short)(iVar6 - uVar5);\n        puVar9 = puVar9 + 1;\n        iVar6 = iVar6 - (iVar6 - uVar5);\n        if (iVar6 < 1) break;\nLAB_0007b0a9:\n        pcVar12 = pcVar11;\n        if (0x140 < uVar5) {\n          do {\n            PTR_DAT_000246a1 = &DAT_00024940;\n            _DAT_000246a5 = 8;\n            DAT_000246a9 = 99;\n            FUN_00024645(pcVar11,uVar4);\n          } while( true );\n        }\n        do {\n          pcVar11 = pcVar12;\n          if (uVar5 == 0) break;\n          uVar5 = uVar5 - 1;\n          pcVar11 = pcVar12 + (uint)bVar13 * -2 + 1;\n          cVar1 = *pcVar12;\n          pcVar12 = pcVar11;\n        } while (cVar1 == '\\0');\n        if (uVar5 != 0) {\n          pcVar11 = pcVar11 + -1;\n          uVar5 = uVar5 + 1;\n        }\n        *puVar9 = (short)(iVar6 - uVar5);\n        puVar9 = puVar9 + 1;\n        iVar6 = iVar6 - (iVar6 - uVar5);\n      } while (0 < iVar6);\n      *puVar9 = 0xffff;\n      puVar10 = puVar9 + 1;\n      iVar7 = iVar7 + -1;\n    } while (iVar7 != 0);\n    DAT_0007b220 = DAT_0007b220 + 1;\n    *DAT_0007b220 = puVar10;\n    DAT_00076ae4 = DAT_00076aec + DAT_00076ae4;\n    if ((int)DAT_00076ae4 < (int)DAT_00076af0) {\n      DAT_000768c4 = 1;\n      DAT_00076ae4 = DAT_00076af0;\n    }\n    DAT_00076acc = (undefined4)\n                   (((ulonglong)(uint)(*(int *)(&DAT_00076a8c + uVar8 * 4) << 6) << 0x20) /\n                   (ulonglong)DAT_00076ae4);\n    DAT_00076ad0 = (undefined4)\n                   (((ulonglong)(uint)(*(int *)(&DAT_00076aac + uVar8 * 4) << 6) << 0x20) /\n                   (ulonglong)DAT_00076ae4);\n    uVar4 = DAT_00076af4 >> 0x10;\n    (&DAT_00076af8)[uVar4] = (&DAT_00076af8)[uVar4] + -1;\n    if ((int)(&DAT_00076af8)[uVar4] < 1) {\n      (&DAT_00076af8)[uVar4] = 0;\n      DAT_00076af4 = DAT_00076af4 + 0x10000;\n      if (0x6ffff < (int)DAT_00076af4) {\n        DAT_00076af4 = 0x70000;\n      }\n    }\n    if (DAT_000768c4 == 1) {\n      DAT_00033819 = puVar9 + 3;\n      DAT_00033819 = (undefined2 *)((uint)DAT_00033819 & 0xfffffffc);\n      DAT_00033841 = (int)puVar10 - DAT_00033841;\n      return CONCAT44(in_EDX,in_EAX);\n    }\n  } while( true );\n}\n\n",
+        "limitations": [
+          "The session serves operations only after Ghidra reports default auto-analysis complete; incomplete analysis does not expose partial results.",
+          "Ghidra Program checkpoint mode is disabled: closing discards metadata edits; original executable bytes are unchanged. For stock ELF/PE/Mach-O on Linux/macOS, set REA_GHIDRA_CHECKPOINT_DIR to a private absolute directory before starting REA (restart MCP after changing its startup environment).",
+          "Cancelling an active Ghidra request terminates its ephemeral database and discards session annotations. The selected target remains open; the next provider query imports the original artifact again.",
+          "Default-space addresses use lowercase 0x-prefixed hexadecimal; other address spaces use <percent-encoded-space>:0x<hex>.",
+          "Pseudocode is Ghidra decompiler output, not original source and not text-equivalent to Hopper output.",
+          "External functions and functions without an analyzable body return null; other decompiler failures remain explicit.",
+          "Known provider defect ghidra-9996 (jump-table-flow-references-omitted): Ghidra 12.2 can omit jump-table flow references and emit incorrect decompiler output for clang -O0 x86-64 switches whose case labels start above zero. Upstream issue https://github.com/NationalSecurityAgency/ghidra/issues/9996 is closed by c93917a622211349998f641de54cfdbe0e0e5bee, milestone 12.2.1, which is not yet released. This limitation is recorded for parsed 12.2 releases whose patch is below 12.2.1, including a zero patch and a suffix, and clears on 12.2.1. REA's verified switch lane compiles with -O2 and does not cover this shape.",
+          "Known provider defect ghidra-10154 (jump-table-unrecovered-function-truncated): Ghidra 12.2 leaves an aarch64 switch unrecovered when it is a byte-offset bounded by and-0xff. The function body stops at the indirect branch. Upstream issue https://github.com/NationalSecurityAgency/ghidra/issues/10154 is open and names a Swift -O swift-enum switch; it has no fix commit and no milestone. REA reproduced the unrecovered jump table on the exact 12.2 build with an AArch64 ELF object of that instruction shape. A compare-bounded byte table still recovers. This record stays on every admitted build until a release is known to clear it."
+        ]
+      },
+      {
+        "address": "0x7b24c",
+        "procedure": {
+          "status": "resolved",
+          "address": "0x7b24c",
+          "name": "FUN_0007b24c"
+        },
+        "status": "ok",
+        "pseudocode": "\n/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\n\nundefined8 FUN_0007b24c(void)\n\n{\n  char cVar1;\n  short sVar2;\n  ushort uVar3;\n  undefined4 in_EAX;\n  uint uVar4;\n  int iVar5;\n  uint uVar6;\n  undefined4 in_EDX;\n  int iVar7;\n  undefined2 *puVar8;\n  undefined2 *puVar9;\n  char *pcVar10;\n  char *pcVar11;\n  byte bVar12;\n  \n  bVar12 = 0;\n  DAT_00076c6f = 0xa00000;\n  DAT_00076c73 = 0x3c0000;\n  DAT_00076c77 = 0x3c0000;\n  DAT_00076c7b = 0;\n  DAT_00076c7f = DAT_00076c67 << 0x10;\n  DAT_00076c83 = DAT_00076c6b << 0x10;\n  DAT_00076c87 = 0x800000;\n  DAT_00076c8b = -0x10000;\n  DAT_00076c8f = 0x10000;\n  DAT_000768d4 = 0;\n  DAT_00033845 = (int)DAT_00033819;\n  DAT_0007b560 = (int)DAT_00033819;\n  DAT_0007b564 = &DAT_0007b568;\n  DAT_0007b568 = (int)DAT_00033819;\n  do {\n    FUN_0007b8b3();\n    uVar3 = (ushort)((uint)DAT_00076c7f >> 0x10);\n    sVar2 = (short)((uint)DAT_00076c6f >> 0x10);\n    DAT_00035b9a = sVar2 - (uVar3 >> 1);\n    DAT_00035b9e = (uVar3 >> 1) + sVar2;\n    uVar3 = (ushort)((uint)DAT_00076c83 >> 0x10);\n    sVar2 = (short)((uint)DAT_00076c73 >> 0x10);\n    DAT_00035b9c = sVar2 - (uVar3 >> 1);\n    DAT_00035ba4 = (uVar3 >> 1) + sVar2;\n    DAT_00035bac = DAT_00076c63 + 800;\n    DAT_00035bb0 = DAT_00076c67;\n    DAT_00035bb4 = DAT_00076c6b;\n    DAT_00035ba0 = DAT_00035b9c;\n    DAT_00035ba2 = DAT_00035b9e;\n    DAT_00035ba6 = DAT_00035b9a;\n    DAT_00035ba8 = DAT_00035ba4;\n    uVar4 = FUN_00036bc0();\n    uVar4 = uVar4 & 0xffffff00;\n    iVar5 = 200;\n    puVar9 = (undefined2 *)*DAT_0007b564;\n    pcVar10 = PTR_DAT_0001097f;\n    do {\n      puVar8 = puVar9;\n      iVar7 = 0x140;\n      uVar6 = 0x140;\n      if (*pcVar10 == '\\0') goto LAB_0007b41a;\n      *puVar8 = 0;\n      puVar8 = puVar8 + 1;\n      do {\n        pcVar11 = pcVar10;\n        if (0x140 < uVar6) {\n          do {\n            PTR_DAT_000246a1 = &DAT_00024940;\n            _DAT_000246a5 = 8;\n            DAT_000246a9 = 99;\n            FUN_00024645(pcVar10,uVar4);\n          } while( true );\n        }\n        do {\n          pcVar10 = pcVar11;\n          if (uVar6 == 0) break;\n          uVar6 = uVar6 - 1;\n          pcVar10 = pcVar11 + (uint)bVar12 * -2 + 1;\n          cVar1 = *pcVar11;\n          pcVar11 = pcVar10;\n        } while (cVar1 != '\\0');\n        if (uVar6 != 0) {\n          pcVar10 = pcVar10 + -1;\n          uVar6 = uVar6 + 1;\n        }\n        *puVar8 = (short)(iVar7 - uVar6);\n        puVar8 = puVar8 + 1;\n        iVar7 = iVar7 - (iVar7 - uVar6);\n        if (iVar7 < 1) break;\nLAB_0007b41a:\n        pcVar11 = pcVar10;\n        if (0x140 < uVar6) {\n          do {\n            PTR_DAT_000246a1 = &DAT_00024940;\n            _DAT_000246a5 = 8;\n            DAT_000246a9 = 99;\n            FUN_00024645(pcVar10,uVar4);\n          } while( true );\n        }\n        do {\n          pcVar10 = pcVar11;\n          if (uVar6 == 0) break;\n          uVar6 = uVar6 - 1;\n          pcVar10 = pcVar11 + (uint)bVar12 * -2 + 1;\n          cVar1 = *pcVar11;\n          pcVar11 = pcVar10;\n        } while (cVar1 == '\\0');\n        if (uVar6 != 0) {\n          pcVar10 = pcVar10 + -1;\n          uVar6 = uVar6 + 1;\n        }\n        *puVar8 = (short)(iVar7 - uVar6);\n        puVar8 = puVar8 + 1;\n        iVar7 = iVar7 - (iVar7 - uVar6);\n      } while (0 < iVar7);\n      *puVar8 = 0xffff;\n      puVar9 = puVar8 + 1;\n      iVar5 = iVar5 + -1;\n    } while (iVar5 != 0);\n    DAT_0007b564 = DAT_0007b564 + 1;\n    *DAT_0007b564 = puVar9;\n    DAT_00076c87 = DAT_00076c8b + DAT_00076c87;\n    if ((int)DAT_00076c87 < (int)DAT_00076c8f) {\n      DAT_000768d4 = 1;\n      DAT_00076c87 = DAT_00076c8f;\n    }\n    DAT_00076c7f = (int)(((ulonglong)(uint)(DAT_00076c67 << 7) << 0x20) / (ulonglong)DAT_00076c87);\n    DAT_00076c83 = (int)(((ulonglong)(uint)(DAT_00076c6b << 7) << 0x20) / (ulonglong)DAT_00076c87);\n    DAT_00076c73 = DAT_00076c7b + DAT_00076c73;\n    if (DAT_00076c73 < DAT_00076c77) {\n      DAT_00076c73 = DAT_00076c77;\n    }\n    if (DAT_000768d4 == 1) {\n      DAT_00033819 = puVar8 + 3;\n      DAT_00033819 = (undefined2 *)((uint)DAT_00033819 & 0xfffffffc);\n      DAT_00033845 = (int)puVar9 - DAT_00033845;\n      return CONCAT44(in_EDX,in_EAX);\n    }\n  } while( true );\n}\n\n",
+        "limitations": [
+          "The session serves operations only after Ghidra reports default auto-analysis complete; incomplete analysis does not expose partial results.",
+          "Ghidra Program checkpoint mode is disabled: closing discards metadata edits; original executable bytes are unchanged. For stock ELF/PE/Mach-O on Linux/macOS, set REA_GHIDRA_CHECKPOINT_DIR to a private absolute directory before starting REA (restart MCP after changing its startup environment).",
+          "Cancelling an active Ghidra request terminates its ephemeral database and discards session annotations. The selected target remains open; the next provider query imports the original artifact again.",
+          "Default-space addresses use lowercase 0x-prefixed hexadecimal; other address spaces use <percent-encoded-space>:0x<hex>.",
+          "Pseudocode is Ghidra decompiler output, not original source and not text-equivalent to Hopper output.",
+          "External functions and functions without an analyzable body return null; other decompiler failures remain explicit.",
+          "Known provider defect ghidra-9996 (jump-table-flow-references-omitted): Ghidra 12.2 can omit jump-table flow references and emit incorrect decompiler output for clang -O0 x86-64 switches whose case labels start above zero. Upstream issue https://github.com/NationalSecurityAgency/ghidra/issues/9996 is closed by c93917a622211349998f641de54cfdbe0e0e5bee, milestone 12.2.1, which is not yet released. This limitation is recorded for parsed 12.2 releases whose patch is below 12.2.1, including a zero patch and a suffix, and clears on 12.2.1. REA's verified switch lane compiles with -O2 and does not cover this shape.",
+          "Known provider defect ghidra-10154 (jump-table-unrecovered-function-truncated): Ghidra 12.2 leaves an aarch64 switch unrecovered when it is a byte-offset bounded by and-0xff. The function body stops at the indirect branch. Upstream issue https://github.com/NationalSecurityAgency/ghidra/issues/10154 is open and names a Swift -O swift-enum switch; it has no fix commit and no milestone. REA reproduced the unrecovered jump table on the exact 12.2 build with an AArch64 ELF object of that instruction shape. A compare-bounded byte table still recovers. This record stays on every admitted build until a release is known to clear it."
+        ]
+      },
+      {
+        "address": "0x344e5",
+        "procedure": {
+          "status": "resolved",
+          "address": "0x344e5",
+          "name": "FUN_000344e5"
+        },
+        "status": "ok",
+        "pseudocode": "\n/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\n\nundefined8 FUN_000344e5(void)\n\n{\n  ushort uVar1;\n  char cVar2;\n  undefined4 in_EAX;\n  int iVar3;\n  uint uVar4;\n  undefined4 in_EDX;\n  uint uVar5;\n  ushort *unaff_EBX;\n  int unaff_EBP;\n  undefined4 *puVar6;\n  char *pcVar7;\n  char *pcVar8;\n  undefined4 *puVar9;\n  char *pcVar10;\n  char *pcVar11;\n  char *pcVar12;\n  byte bVar13;\n  \n  bVar13 = 0;\n  FUN_00034603();\n  puVar6 = (undefined4 *)PTR_DAT_0001097f;\n  puVar9 = (undefined4 *)(&DAT_000a0140 + -_DAT_00010498);\n  for (iVar3 = 0xa0; iVar3 != 0; iVar3 = iVar3 + -1) {\n    *puVar9 = *puVar6;\n    puVar6 = puVar6 + (uint)bVar13 * -2 + 1;\n    puVar9 = puVar9 + (uint)bVar13 * -2 + 1;\n  }\n  *unaff_EBX = DAT_0003387c;\n  unaff_EBX[1] = DAT_0003387e;\n  *(int *)(unaff_EBX + 2) = unaff_EBP;\n  *(uint *)(unaff_EBX + 4) = unaff_EBP + (DAT_0003387e + 1) * 4;\n  pcVar7 = (char *)&DAT_00011604;\n  uVar4 = (uint)unaff_EBX[1];\n  if (200 < uVar4) {\n    uVar4 = 200;\n  }\n  uVar1 = *unaff_EBX;\n  DAT_00033871 = *(undefined4 **)(unaff_EBX + 2);\n  pcVar11 = *(char **)(unaff_EBX + 4);\nLAB_00034555:\n  *DAT_00033871 = pcVar11;\n  DAT_00033871 = DAT_00033871 + 1;\n  uVar5 = (uint)uVar1;\n  do {\n    cVar2 = '\\0';\n    pcVar10 = pcVar11 + 1;\n    while( true ) {\n      if (*pcVar7 != '\\0') {\n        *pcVar11 = cVar2;\n        goto LAB_0003458e;\n      }\n      if (cVar2 == -1) break;\n      pcVar7 = pcVar7 + 1;\n      cVar2 = cVar2 + '\\x01';\n      uVar5 = uVar5 - 1;\n      if (uVar5 == 0) goto LAB_000345e6;\n    }\n    *pcVar11 = -1;\n    pcVar11 = pcVar11 + 2;\n    *pcVar10 = '\\0';\n  } while( true );\nLAB_0003458e:\n  pcVar11 = pcVar10;\n  cVar2 = '\\0';\n  pcVar8 = pcVar7;\n  pcVar12 = pcVar11 + 1;\n  do {\n    pcVar7 = pcVar8;\n    if (*pcVar8 == '\\0') {\n      if (cVar2 != '\\0') {\n        *pcVar11 = cVar2;\n      }\n      do {\n        pcVar11 = pcVar12;\n        cVar2 = '\\0';\n        pcVar10 = pcVar11 + 1;\n        while( true ) {\n          if (*pcVar7 != '\\0') {\n            if (cVar2 != '\\0') {\n              *pcVar11 = cVar2;\n            }\n            goto LAB_0003458e;\n          }\n          if (cVar2 == -1) break;\n          pcVar7 = pcVar7 + 1;\n          cVar2 = cVar2 + '\\x01';\n          uVar5 = uVar5 - 1;\n          if (uVar5 == 0) goto LAB_000345e6;\n        }\n        *pcVar11 = -1;\n        *pcVar10 = '\\0';\n        pcVar12 = pcVar11 + 2;\n      } while( true );\n    }\n    if (cVar2 == -1) {\n      *pcVar11 = -1;\n      *pcVar12 = '\\0';\n      pcVar10 = pcVar12 + 1;\n      goto LAB_0003458e;\n    }\n    pcVar10 = pcVar12 + (uint)bVar13 * -2 + 1;\n    pcVar7 = pcVar8 + (uint)bVar13 * -2 + 1;\n    *pcVar12 = *pcVar8;\n    cVar2 = cVar2 + '\\x01';\n    uVar5 = uVar5 - 1;\n    pcVar8 = pcVar7;\n    pcVar12 = pcVar10;\n  } while (uVar5 != 0);\nLAB_000345e6:\n  *pcVar11 = cVar2;\n  uVar4 = uVar4 - 1;\n  pcVar11 = pcVar10;\n  if (uVar4 == 0) {\n    *DAT_00033871 = pcVar10;\n    return CONCAT44(in_EDX,in_EAX);\n  }\n  goto LAB_00034555;\n}\n\n",
+        "limitations": [
+          "The session serves operations only after Ghidra reports default auto-analysis complete; incomplete analysis does not expose partial results.",
+          "Ghidra Program checkpoint mode is disabled: closing discards metadata edits; original executable bytes are unchanged. For stock ELF/PE/Mach-O on Linux/macOS, set REA_GHIDRA_CHECKPOINT_DIR to a private absolute directory before starting REA (restart MCP after changing its startup environment).",
+          "Cancelling an active Ghidra request terminates its ephemeral database and discards session annotations. The selected target remains open; the next provider query imports the original artifact again.",
+          "Default-space addresses use lowercase 0x-prefixed hexadecimal; other address spaces use <percent-encoded-space>:0x<hex>.",
+          "Pseudocode is Ghidra decompiler output, not original source and not text-equivalent to Hopper output.",
+          "External functions and functions without an analyzable body return null; other decompiler failures remain explicit.",
+          "Known provider defect ghidra-9996 (jump-table-flow-references-omitted): Ghidra 12.2 can omit jump-table flow references and emit incorrect decompiler output for clang -O0 x86-64 switches whose case labels start above zero. Upstream issue https://github.com/NationalSecurityAgency/ghidra/issues/9996 is closed by c93917a622211349998f641de54cfdbe0e0e5bee, milestone 12.2.1, which is not yet released. This limitation is recorded for parsed 12.2 releases whose patch is below 12.2.1, including a zero patch and a suffix, and clears on 12.2.1. REA's verified switch lane compiles with -O2 and does not cover this shape.",
+          "Known provider defect ghidra-10154 (jump-table-unrecovered-function-truncated): Ghidra 12.2 leaves an aarch64 switch unrecovered when it is a byte-offset bounded by and-0xff. The function body stops at the indirect branch. Upstream issue https://github.com/NationalSecurityAgency/ghidra/issues/10154 is open and names a Swift -O swift-enum switch; it has no fix commit and no milestone. REA reproduced the unrecovered jump table on the exact 12.2 build with an AArch64 ELF object of that instruction shape. A compare-bounded byte table still recovers. This record stays on every admitted build until a release is known to clear it."
+        ]
+      },
+      {
+        "address": "0x34704",
+        "procedure": {
+          "status": "resolved",
+          "address": "0x34704",
+          "name": "FUN_00034704"
+        },
+        "status": "ok",
+        "pseudocode": "\nvoid FUN_00034704(void)\n\n{\n  uint uVar1;\n  int iVar2;\n  uint uVar3;\n  short sVar4;\n  uint uVar5;\n  uint uVar6;\n  ushort uVar7;\n  undefined2 *unaff_EDI;\n  short *psVar8;\n  bool bVar9;\n  \n  uVar7 = DAT_00033880;\n  uVar1 = (uint)DAT_00033880;\n  uVar6 = (uint)DAT_00033882;\n  if (uVar1 != uVar6) {\n    uVar5 = (uint)(DAT_00033880 >> 1);\n    if (uVar6 == uVar5) {\n      *unaff_EDI = 1;\n      do {\n        unaff_EDI = unaff_EDI + 1;\n        *unaff_EDI = 1;\n        uVar1 = uVar1 - 1;\n      } while (uVar1 != 0);\n      return;\n    }\n    if (uVar5 <= uVar6) {\n      uVar5 = (uint)(0x100000000 / (longlong)((int)(uVar1 << 0x10) / (int)uVar6 + -0x10000));\n      uVar1 = (uVar5 >> 1) << 0x10;\n      uVar6 = uVar5 >> 0x11;\n      *unaff_EDI = 1;\n      psVar8 = unaff_EDI + 1;\n      iVar2 = 0;\n      if (uVar6 == 0) goto LAB_0003479e;\n      while( true ) {\n        iVar2 = iVar2 + uVar6 + 1;\n        uVar7 = (ushort)iVar2;\n        sVar4 = (short)uVar6;\n        if ((short)DAT_00033880 <= (short)uVar7) break;\n        *psVar8 = sVar4;\n        psVar8[1] = 1;\n        psVar8 = psVar8 + 2;\nLAB_0003479e:\n        bVar9 = CARRY4(uVar1,uVar5 * 0x10000);\n        uVar1 = uVar1 + uVar5 * 0x10000;\n        uVar6 = (uVar5 >> 0x10) + (uint)bVar9;\n      }\n      if (uVar7 == DAT_00033880) {\n        *psVar8 = sVar4;\n        psVar8[1] = 1;\n        return;\n      }\n      sVar4 = sVar4 - ((uVar7 - DAT_00033880) + -1);\n      if (sVar4 != 0) {\n        *psVar8 = sVar4;\n      }\n      return;\n    }\n    if (uVar6 < uVar5) {\n      iVar2 = (int)(uVar1 << 0x10) / (int)uVar6;\n      uVar3 = iVar2 - 0x10000;\n      uVar1 = iVar2 * 0x10000;\n      uVar6 = (uVar3 >> 1) << 0x10;\n      uVar5 = uVar3 >> 0x11;\n      *unaff_EDI = 0;\n      psVar8 = unaff_EDI + 1;\n      iVar2 = 0;\n      if (uVar5 == 0) goto LAB_00034814;\n      while( true ) {\n        iVar2 = iVar2 + uVar5 + 1;\n        uVar7 = (ushort)iVar2;\n        sVar4 = (short)uVar5;\n        if ((short)DAT_00033880 <= (short)uVar7) break;\n        *psVar8 = sVar4;\n        psVar8[1] = 1;\n        psVar8 = psVar8 + 2;\nLAB_00034814:\n        bVar9 = CARRY4(uVar6,uVar1);\n        uVar6 = uVar6 + uVar1;\n        uVar5 = (uVar3 >> 0x10) + (uint)bVar9;\n      }\n      if (uVar7 == DAT_00033880) {\n        *psVar8 = sVar4;\n        psVar8[1] = 1;\n        return;\n      }\n      sVar4 = sVar4 - ((uVar7 - DAT_00033880) + -1);\n      if (sVar4 != 0) {\n        *psVar8 = sVar4;\n      }\n      return;\n    }\n  }\n  *unaff_EDI = 1;\n  unaff_EDI[1] = uVar7;\n  return;\n}\n\n",
+        "limitations": [
+          "The session serves operations only after Ghidra reports default auto-analysis complete; incomplete analysis does not expose partial results.",
+          "Ghidra Program checkpoint mode is disabled: closing discards metadata edits; original executable bytes are unchanged. For stock ELF/PE/Mach-O on Linux/macOS, set REA_GHIDRA_CHECKPOINT_DIR to a private absolute directory before starting REA (restart MCP after changing its startup environment).",
+          "Cancelling an active Ghidra request terminates its ephemeral database and discards session annotations. The selected target remains open; the next provider query imports the original artifact again.",
+          "Default-space addresses use lowercase 0x-prefixed hexadecimal; other address spaces use <percent-encoded-space>:0x<hex>.",
+          "Pseudocode is Ghidra decompiler output, not original source and not text-equivalent to Hopper output.",
+          "External functions and functions without an analyzable body return null; other decompiler failures remain explicit.",
+          "Known provider defect ghidra-9996 (jump-table-flow-references-omitted): Ghidra 12.2 can omit jump-table flow references and emit incorrect decompiler output for clang -O0 x86-64 switches whose case labels start above zero. Upstream issue https://github.com/NationalSecurityAgency/ghidra/issues/9996 is closed by c93917a622211349998f641de54cfdbe0e0e5bee, milestone 12.2.1, which is not yet released. This limitation is recorded for parsed 12.2 releases whose patch is below 12.2.1, including a zero patch and a suffix, and clears on 12.2.1. REA's verified switch lane compiles with -O2 and does not cover this shape.",
+          "Known provider defect ghidra-10154 (jump-table-unrecovered-function-truncated): Ghidra 12.2 leaves an aarch64 switch unrecovered when it is a byte-offset bounded by and-0xff. The function body stops at the indirect branch. Upstream issue https://github.com/NationalSecurityAgency/ghidra/issues/10154 is open and names a Swift -O swift-enum switch; it has no fix commit and no milestone. REA reproduced the unrecovered jump table on the exact 12.2 build with an AArch64 ELF object of that instruction shape. A compare-bounded byte table still recovers. This record stays on every admitted build until a release is known to clear it."
+        ]
+      },
+      {
+        "address": "0x36bc0",
+        "procedure": {
+          "status": "resolved",
+          "address": "0x36bc0",
+          "name": "FUN_00036bc0"
+        },
+        "status": "ok",
+        "pseudocode": "\n/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\n\nundefined8 FUN_00036bc0(void)\n\n{\n  short sVar1;\n  undefined4 in_EAX;\n  undefined4 uVar2;\n  short sVar3;\n  int extraout_ECX;\n  int iVar4;\n  short sVar5;\n  undefined4 in_EDX;\n  short *unaff_ESI;\n  int iVar6;\n  undefined *puVar7;\n  \n  DAT_00035bce = *(int *)(unaff_ESI + 9);\n  DAT_00035bd2 = *(int *)(unaff_ESI + 0xb);\n  DAT_00035bd6 = *(int *)(unaff_ESI + 0xd);\n  DAT_00035bec = 0;\n  sVar1 = unaff_ESI[1];\n  if (sVar1 <= DAT_00035b98) {\n    if (sVar1 < DAT_00035b96) {\n      DAT_00035bec = DAT_00035b96 - unaff_ESI[1];\n      sVar1 = DAT_00035b96;\n    }\n    sVar3 = unaff_ESI[7];\n    if (DAT_00035b96 <= sVar3) {\n      if (DAT_00035b98 < sVar3) {\n        sVar3 = DAT_00035b98;\n      }\n      if (0 < (short)(sVar3 - sVar1)) {\n        DAT_00035bea = 0;\n        sVar3 = *unaff_ESI;\n        if (sVar3 <= DAT_00035b92) {\n          if (sVar3 < DAT_00035b90) {\n            DAT_00035bea = DAT_00035b90 - *unaff_ESI;\n            sVar3 = DAT_00035b90;\n          }\n          sVar5 = unaff_ESI[2];\n          if (DAT_00035b90 <= sVar5) {\n            if (DAT_00035b92 < sVar5) {\n              sVar5 = DAT_00035b92;\n            }\n            if (0 < (short)(sVar5 - sVar3)) {\n              puVar7 = PTR_DAT_0001097f + (ushort)(sVar1 * 0x140 + sVar3);\n              DAT_00035bf2 = (uint)(ushort)(unaff_ESI[7] - unaff_ESI[1]);\n              DAT_00035bee = (uint)(ushort)(unaff_ESI[2] - *unaff_ESI);\n              _DAT_00035be2 =\n                   (int)((ulonglong)(longlong)(DAT_00035bd6 << 0x10) / (ulonglong)DAT_00035bf2);\n              DAT_00035be6 = (uint)DAT_00035bec * _DAT_00035be2;\n              iVar6 = DAT_00035bce + (DAT_00035be6 >> 0x10) * DAT_00035bd2 +\n                      ((uint)DAT_00035bea *\n                       (int)((ulonglong)(longlong)(DAT_00035bd2 << 0x10) / (ulonglong)DAT_00035bee)\n                      >> 0x10);\n              uVar2 = FUN_00036b31();\n              iVar4 = extraout_ECX;\n              do {\n                FUN_00035c30(iVar4,uVar2,iVar6,puVar7);\n                DAT_00035be6 = (DAT_00035be6 & 0xffff) + _DAT_00035be2;\n                iVar6 = iVar6 + (DAT_00035be6 >> 0x10) * DAT_00035bd2;\n                puVar7 = puVar7 + _DAT_00035b92;\n                iVar4 = iVar4 + -1;\n              } while (iVar4 != 0);\n            }\n          }\n        }\n      }\n    }\n  }\n  return CONCAT44(in_EDX,in_EAX);\n}\n\n",
+        "limitations": [
+          "The session serves operations only after Ghidra reports default auto-analysis complete; incomplete analysis does not expose partial results.",
+          "Ghidra Program checkpoint mode is disabled: closing discards metadata edits; original executable bytes are unchanged. For stock ELF/PE/Mach-O on Linux/macOS, set REA_GHIDRA_CHECKPOINT_DIR to a private absolute directory before starting REA (restart MCP after changing its startup environment).",
+          "Cancelling an active Ghidra request terminates its ephemeral database and discards session annotations. The selected target remains open; the next provider query imports the original artifact again.",
+          "Default-space addresses use lowercase 0x-prefixed hexadecimal; other address spaces use <percent-encoded-space>:0x<hex>.",
+          "Pseudocode is Ghidra decompiler output, not original source and not text-equivalent to Hopper output.",
+          "External functions and functions without an analyzable body return null; other decompiler failures remain explicit.",
+          "Known provider defect ghidra-9996 (jump-table-flow-references-omitted): Ghidra 12.2 can omit jump-table flow references and emit incorrect decompiler output for clang -O0 x86-64 switches whose case labels start above zero. Upstream issue https://github.com/NationalSecurityAgency/ghidra/issues/9996 is closed by c93917a622211349998f641de54cfdbe0e0e5bee, milestone 12.2.1, which is not yet released. This limitation is recorded for parsed 12.2 releases whose patch is below 12.2.1, including a zero patch and a suffix, and clears on 12.2.1. REA's verified switch lane compiles with -O2 and does not cover this shape.",
+          "Known provider defect ghidra-10154 (jump-table-unrecovered-function-truncated): Ghidra 12.2 leaves an aarch64 switch unrecovered when it is a byte-offset bounded by and-0xff. The function body stops at the indirect branch. Upstream issue https://github.com/NationalSecurityAgency/ghidra/issues/10154 is open and names a Swift -O swift-enum switch; it has no fix commit and no milestone. REA reproduced the unrecovered jump table on the exact 12.2 build with an AArch64 ELF object of that instruction shape. A compare-bounded byte table still recovers. This record stays on every admitted build until a release is known to clear it."
+        ]
+      }
+    ],
+    "total": 8,
+    "succeeded": 8,
+    "failed": 0
+  },
+  "confidence": "derived",
+  "authority": "shipped-artifact",
+  "environment": null,
+  "limitations": [
+    "Derived by an REA composed workflow.",
+    "Ghidra (ghidra 12.2) address_name, procedure_address, procedure_pseudo_code: Cancelling an active Ghidra request terminates its ephemeral database and discards session annotations. The selected target remains open; the next provider query imports the original artifact again.",
+    "Ghidra (ghidra 12.2) address_name, procedure_address, procedure_pseudo_code: Default-space addresses use lowercase 0x-prefixed hexadecimal; other address spaces use <percent-encoded-space>:0x<hex>.",
+    "Ghidra (ghidra 12.2) address_name, procedure_address, procedure_pseudo_code: Ghidra Program checkpoint mode is disabled: closing discards metadata edits; original executable bytes are unchanged. For stock ELF/PE/Mach-O on Linux/macOS, set REA_GHIDRA_CHECKPOINT_DIR to a private absolute directory before starting REA (restart MCP after changing its startup environment).",
+    "Ghidra (ghidra 12.2) address_name, procedure_address, procedure_pseudo_code: Known provider defect ghidra-10154 (jump-table-unrecovered-function-truncated): Ghidra 12.2 leaves an aarch64 switch unrecovered when it is a byte-offset bounded by and-0xff. The function body stops at the indirect branch. Upstream issue https://github.com/NationalSecurityAgency/ghidra/issues/10154 is open and names a Swift -O swift-enum switch; it has no fix commit and no milestone. REA reproduced the unrecovered jump table on the exact 12.2 build with an AArch64 ELF object of that instruction shape. A compare-bounded byte table still recovers. This record stays on every admitted build until a release is known to clear it.",
+    "Ghidra (ghidra 12.2) address_name, procedure_address, procedure_pseudo_code: Known provider defect ghidra-9996 (jump-table-flow-references-omitted): Ghidra 12.2 can omit jump-table flow references and emit incorrect decompiler output for clang -O0 x86-64 switches whose case labels start above zero. Upstream issue https://github.com/NationalSecurityAgency/ghidra/issues/9996 is closed by c93917a622211349998f641de54cfdbe0e0e5bee, milestone 12.2.1, which is not yet released. This limitation is recorded for parsed 12.2 releases whose patch is below 12.2.1, including a zero patch and a suffix, and clears on 12.2.1. REA's verified switch lane compiles with -O2 and does not cover this shape.",
+    "Ghidra (ghidra 12.2) address_name, procedure_address, procedure_pseudo_code: The session serves operations only after Ghidra reports default auto-analysis complete; incomplete analysis does not expose partial results.",
+    "Ghidra (ghidra 12.2) procedure_address: External functions and local thunks are distinct; procedure metadata identifies both and preserves a thunk target when Ghidra resolves one.",
+    "Ghidra (ghidra 12.2) procedure_pseudo_code: External functions and functions without an analyzable body return null; other decompiler failures remain explicit.",
+    "Ghidra (ghidra 12.2) procedure_pseudo_code: Pseudocode is Ghidra decompiler output, not original source and not text-equivalent to Hopper output."
+  ],
+  "relationship_coverage": null,
+  "locations": [
+    {
+      "kind": "address",
+      "address": "0x7916c"
+    },
+    {
+      "kind": "address",
+      "address": "0x797e2"
+    },
+    {
+      "kind": "address",
+      "address": "0x78ac0"
+    },
+    {
+      "kind": "address",
+      "address": "0x7ae9f"
+    },
+    {
+      "kind": "address",
+      "address": "0x7b24c"
+    },
+    {
+      "kind": "address",
+      "address": "0x344e5"
+    },
+    {
+      "kind": "address",
+      "address": "0x34704"
+    },
+    {
+      "kind": "address",
+      "address": "0x36bc0"
+    }
+  ],
+  "evidence_links": []
+}

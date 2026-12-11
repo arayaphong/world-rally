@@ -1,0 +1,26 @@
+{
+  "isolated_fade_comparison": {
+    "reference": {
+      "frames": 110,
+      "first_tick": 874430,
+      "last_tick": 62657420,
+      "end_tick": 62913962,
+      "video_sha256": "64180b5bda32ba63bfc02c82e3d0771955b531fac50d5116fd5cc617b1ba0346",
+      "last_frame_rgb_sha256": "ea668e5d44f2c7ff3a7f36337187938ddf98aac785384e6ca7e8165abc660905",
+      "pcm_samples": 694286,
+      "pcm_sha256": "94b2e2ce00f68541e506d9b1b2d59b6176986d96fb0be6b9f710f5407024daaa"
+    },
+    "candidate": {
+      "frames": 110,
+      "first_tick": 874430,
+      "last_tick": 62657420,
+      "end_tick": 62913646,
+      "video_sha256": "64180b5bda32ba63bfc02c82e3d0771955b531fac50d5116fd5cc617b1ba0346",
+      "last_frame_rgb_sha256": "ea668e5d44f2c7ff3a7f36337187938ddf98aac785384e6ca7e8165abc660905",
+      "pcm_samples": 694280,
+      "pcm_sha256": "0f22323287095676959e5c08b98df2de3131596e7a105076012c9056a4695ab7"
+    }
+  },
+  "common_pcm_prefix_equal": true,
+  "reference_trailing_samples_hex": "7e7f7e7f8182"
+}

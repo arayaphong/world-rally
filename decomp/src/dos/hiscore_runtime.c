@@ -3,17 +3,21 @@
 #include "dos_le.h"
 
 enum {
-    FREE_MEMORY_INFO = 0x461, ARENA_LAST_DWORD = 0x495,
-    ARENA_HANDLE = 0x499, MEMORY_ERROR = 0x4a1,
-    NO_ARENA_MESSAGE = 0x4bc, EXIT_MESSAGES = 0x227bc,
+    FREE_MEMORY_INFO = SCENE_OFFSET(0x461, 0x45c), ARENA_LAST_DWORD = SCENE_OFFSET(0x495, 0x490),
+    ARENA_HANDLE = SCENE_OFFSET(0x499, 0x494), MEMORY_ERROR = SCENE_OFFSET(0x4a1, 0x49c),
+    NO_ARENA_MESSAGE = SCENE_OFFSET(0x4bc, 0x4b7), EXIT_MESSAGES = SCENE_OFFSET(0x227bc, 0x227b8),
     ARENA_FALLBACK_SIZE = 0x380000, ARENA_MINIMUM_SIZE = 0x2e3800,
 };
 enum {
-    LEGACY_FILE_HANDLE = 0x4e8,
-    SETUP_BUFFER = 0x230d9, SETUP_SIZE = 0x44, SETUP_PATH = 0x2311d,
-    ROOTS_BUFFER = 0x2312d, ROOTS_SIZE = 0x200, ROOTS_PATH = 0x2332d,
-    EXTERNAL_INPUT_SETTINGS = 0x21cfc,
-    SOUND_SETTINGS = 0x3d, JOYSTICK_CALIBRATION = 0x21397,
+    LEGACY_FILE_HANDLE = SCENE_OFFSET(0x4e8, 0x4e3),
+    SETUP_BUFFER = SCENE_OFFSET(0x230d9, 0x230d5),
+    SETUP_SIZE = 0x44,
+    SETUP_PATH = SCENE_OFFSET(0x2311d, 0x23119),
+    ROOTS_BUFFER = SCENE_OFFSET(0x2312d, 0x23129),
+    ROOTS_SIZE = 0x200,
+    ROOTS_PATH = SCENE_OFFSET(0x2332d, 0x23329),
+    EXTERNAL_INPUT_SETTINGS = SCENE_OFFSET(0x21cfc, 0x21cf8),
+    SOUND_SETTINGS = 0x3d, JOYSTICK_CALIBRATION = SCENE_OFFSET(0x21397, 0x21393),
 };
 
 extern const uint8_t hiscore_timer_error_message[];
@@ -36,7 +40,23 @@ static uint8_t *root_line_end(uint8_t *start, const uint8_t *limit)
     return start;
 }
 
-static void read_roots(uint8_t *image)
+static int invalid_roots(uint8_t *image, const uint8_t *path)
+{
+#ifdef WRF_BIGI_RUNTIME
+    /* An existing file without a usable asset directory takes BIGI's early
+       return path. Keep the root pointers inside the 512-byte DOS buffer. */
+    uint8_t *empty = image + ROOTS_BUFFER + ROOTS_SIZE - 1;
+    *empty = 0;
+    *word(image, PROGRAM_ROOT) = (uintptr_t)(image + ROOTS_BUFFER);
+    *word(image, ASSET_ROOT) = (uintptr_t)empty;
+    (void)path;
+    return 0;
+#else
+    hiscore_asset_error(image, path);
+#endif
+}
+
+static int read_roots(uint8_t *image)
 {
     const uint8_t *path = image + ROOTS_PATH;
     uint8_t *program = image + ROOTS_BUFFER;
@@ -47,21 +67,22 @@ static void read_roots(uint8_t *image)
     const int count = dos_call(0x3f00, handle, ROOTS_SIZE, program);
     dos_call(0x3e00, handle, 0, 0);
     if (count < 4)
-        hiscore_asset_error(image, path);
+        return invalid_roots(image, path);
 
     uint8_t *limit = program + count;
     uint8_t *separator = root_line_end(program, limit);
     /* As in the other DOS scenes, skip two bytes at the first line break. */
     if (separator == program || limit - separator < 3 || *separator != '\r')
-        hiscore_asset_error(image, path);
+        return invalid_roots(image, path);
     uint8_t *assets = separator + 2;
     uint8_t *end = root_line_end(assets, limit);
     if (end == assets || end == program + ROOTS_SIZE)
-        hiscore_asset_error(image, path);
+        return invalid_roots(image, path);
     *separator = 0;
     *end = 0;
     *word(image, PROGRAM_ROOT) = (uintptr_t)program;
     *word(image, ASSET_ROOT) = (uintptr_t)assets;
+    return 1;
 }
 
 static void read_setup_file(uint8_t *image, uint8_t *setup)
@@ -85,7 +106,7 @@ static void read_setup_file(uint8_t *image, uint8_t *setup)
 
 int hiscore_read_setup(uint8_t *image)
 {
-    read_roots(image);
+    int valid_roots = read_roots(image);
     uint8_t *setup = image + SETUP_BUFFER;
     read_setup_file(image, setup);
 
@@ -95,7 +116,7 @@ int hiscore_read_setup(uint8_t *image)
         hiscore_grip_start(image, setup + 0x14);
         out8(PIC_MASK, mask);
     }
-    if (!hiscore_directory((const uint8_t *)(uintptr_t)*word(image, ASSET_ROOT),
+    if (!valid_roots || !hiscore_directory((const uint8_t *)(uintptr_t)*word(image, ASSET_ROOT),
                            (int32_t)*word(image, EXIT_STATUS)))
         return 0;
 
@@ -127,7 +148,7 @@ int hiscore_read_setup(uint8_t *image)
     image[0x28] = setup[0x3e];
     *word(image, 0x29) = setup[0x3f];
     *word(image, 0x2d) = setup[0x40];
-    *word(image, 0x14520) = setup[0x41];
+    *word(image, SCENE_OFFSET(0x14520, 0x1451c)) = setup[0x41];
     return 1;
 }
 

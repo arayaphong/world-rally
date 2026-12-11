@@ -1,0 +1,388 @@
+{
+  "complete": {
+    "failures": [
+      "candidate_vga_first-car",
+      "candidate_vga_car-detail",
+      "candidate_vga_flag",
+      "candidate_vga_driver",
+      "candidate_vga_opponent-zoom",
+      "candidate_vga_title-zoom",
+      "candidate_vga_title"
+    ],
+    "captures": {
+      "reference": {
+        "exe": "6262fa138990b708cf5516a4b6679a0a4aba26414196025dbc4a049263397bcb",
+        "avi": "154b5e8dd2e605cdaf8d0e2fa1fe00e7d4880deb5f7cc47de865e394d538cfbb",
+        "bios_duration": 477,
+        "pcm_onset_seconds": 14.9868,
+        "music_read_from_avi_open_host_seconds": 14.6199
+      },
+      "reference-repeat": {
+        "exe": "6262fa138990b708cf5516a4b6679a0a4aba26414196025dbc4a049263397bcb",
+        "avi": "765944ddf2e74647b17564d76a115b9a7c540fefd5d76763cb251740e45a3ed2",
+        "bios_duration": 477,
+        "pcm_onset_seconds": 15.0521,
+        "music_read_from_avi_open_host_seconds": 14.6764
+      },
+      "candidate": {
+        "exe": "38bd1c06c5edd8345275e1eebb384f0292e27a54a213c5e8baf6c6545e642aa2",
+        "avi": "235b6bf37705a3b4d6b0de62d18f9b15fd64aff503642aadbd6597e14ba03e76",
+        "bios_duration": 478,
+        "pcm_onset_seconds": 14.9925,
+        "music_read_from_avi_open_host_seconds": 14.5939
+      }
+    },
+    "candidate_comparison": {
+      "reference_distinct_events": 1223,
+      "matched_events": 4,
+      "match_fraction": 0.003270645952575634,
+      "checkpoints": {
+        "first-car": {
+          "reference_index": 1089,
+          "other_index": null,
+          "rgb_sha256": "ea4d5ef5aefedf39ffe10629fc0877721277ef687c49c3310d776814685f9b71",
+          "delta_frames": null,
+          "common_frames_in_window": 0
+        },
+        "car-detail": {
+          "reference_index": 1435,
+          "other_index": null,
+          "rgb_sha256": "585c7b92ebaaaccf02f4917a241168a49d9c6a4ad7f184125d113d782c0d9d82",
+          "delta_frames": null,
+          "common_frames_in_window": 0
+        },
+        "flag": {
+          "reference_index": 1716,
+          "other_index": null,
+          "rgb_sha256": "3243e014c3db6a83ba755d925a75f6320df83287cd9d8e9401574c9092012aab",
+          "delta_frames": null,
+          "common_frames_in_window": 0
+        },
+        "driver": {
+          "reference_index": 1968,
+          "other_index": null,
+          "rgb_sha256": "2888ddf496ecf0788c57129a66cb88b8bc728dbf76949f8c6c2a9573d33f156b",
+          "delta_frames": null,
+          "common_frames_in_window": 0
+        },
+        "opponents": {
+          "reference_index": 2312,
+          "other_index": 2313,
+          "rgb_sha256": "5baa89d0f6b3aa26970830dc0f2ddec6621c631683c3da08d6d45517bafebedf",
+          "delta_frames": 0,
+          "common_frames_in_window": 17
+        },
+        "opponent-zoom": {
+          "reference_index": 2515,
+          "other_index": null,
+          "rgb_sha256": "aea56d4656b0a21fcb3441df6f2e92d17a33fa175e375dd8983513db7293d869",
+          "delta_frames": null,
+          "common_frames_in_window": 0
+        },
+        "title-zoom": {
+          "reference_index": 2676,
+          "other_index": null,
+          "rgb_sha256": "34edb6feb4ee0e36968a6c04d1f30f223a3462e1c70b3c43f50ddc00f80ca9c7",
+          "delta_frames": null,
+          "common_frames_in_window": 0
+        },
+        "title": {
+          "reference_index": 2788,
+          "other_index": null,
+          "rgb_sha256": "e892b0dd1769d804d6b1b5fee5d62bd3fb289de46e652bf9b28005e3a76c4318",
+          "delta_frames": null,
+          "common_frames_in_window": 0
+        }
+      },
+      "dos_bigi_duration_delta_ticks": 1,
+      "audio_windows": [
+        {
+          "seconds": 0.3,
+          "normalized_correlation": 1.0,
+          "rms_gain_ratio": 1.0,
+          "lag_samples": -514,
+          "lag_ms": -10.708
+        },
+        {
+          "seconds": 4,
+          "normalized_correlation": 1.0,
+          "rms_gain_ratio": 1.0,
+          "lag_samples": -514,
+          "lag_ms": -10.708
+        },
+        {
+          "seconds": 8,
+          "normalized_correlation": 1.0,
+          "rms_gain_ratio": 1.0,
+          "lag_samples": -514,
+          "lag_ms": -10.708
+        },
+        {
+          "seconds": 12,
+          "normalized_correlation": 1.0,
+          "rms_gain_ratio": 1.0,
+          "lag_samples": -514,
+          "lag_ms": -10.708
+        },
+        {
+          "seconds": 16,
+          "normalized_correlation": 1.0,
+          "rms_gain_ratio": 1.0,
+          "lag_samples": -514,
+          "lag_ms": -10.708
+        },
+        {
+          "seconds": 20,
+          "normalized_correlation": 1.0,
+          "rms_gain_ratio": 1.0,
+          "lag_samples": -514,
+          "lag_ms": -10.708
+        },
+        {
+          "seconds": 24,
+          "normalized_correlation": 1.0,
+          "rms_gain_ratio": 1.0,
+          "lag_samples": -514,
+          "lag_ms": -10.708
+        }
+      ],
+      "continuous_stereo": {
+        "sample_frames_per_channel": 1144800,
+        "duration_seconds": 23.85,
+        "reference_sha256": "07f35739347e6e525a0c49e74fc8e4f248dbac8b7655e0d5acdab150f089ca2a",
+        "other_sha256": "07f35739347e6e525a0c49e74fc8e4f248dbac8b7655e0d5acdab150f089ca2a",
+        "identical": true
+      },
+      "handoff": [
+        {
+          "event": "exec",
+          "path": "setup/setup.exe",
+          "stage": 2,
+          "dos_status": null,
+          "state_sha256": "6e9dec3e9dcdb3dae244ce973aa7fcc89ddb506944ca79a2efdeff51a503e207",
+          "differences": []
+        },
+        {
+          "event": "return",
+          "path": "setup/setup.exe",
+          "stage": 10,
+          "dos_status": 0,
+          "state_sha256": "6e9dec3e9dcdb3dae244ce973aa7fcc89ddb506944ca79a2efdeff51a503e207",
+          "differences": []
+        },
+        {
+          "event": "exec",
+          "path": "logo/fade.exe",
+          "stage": 10,
+          "dos_status": null,
+          "state_sha256": "6e9dec3e9dcdb3dae244ce973aa7fcc89ddb506944ca79a2efdeff51a503e207",
+          "differences": []
+        },
+        {
+          "event": "return",
+          "path": "logo/fade.exe",
+          "stage": 8,
+          "dos_status": 0,
+          "state_sha256": "cff3a163e0daf664f1df7b1a42c5dedd58a8928698fed83f6596244b0919cd20",
+          "differences": []
+        },
+        {
+          "event": "exec",
+          "path": "logo/split.exe",
+          "stage": 8,
+          "dos_status": null,
+          "state_sha256": "cff3a163e0daf664f1df7b1a42c5dedd58a8928698fed83f6596244b0919cd20",
+          "differences": []
+        },
+        {
+          "event": "return",
+          "path": "logo/split.exe",
+          "stage": 5,
+          "dos_status": 0,
+          "state_sha256": "cff3a163e0daf664f1df7b1a42c5dedd58a8928698fed83f6596244b0919cd20",
+          "differences": []
+        },
+        {
+          "event": "exec",
+          "path": "bigi/bigi.exe",
+          "stage": 5,
+          "dos_status": null,
+          "state_sha256": "4d81d5b572aab90e742ee463842053fefd4481be39a32cc4fccf69e43a6eca94",
+          "differences": []
+        },
+        {
+          "event": "return",
+          "path": "bigi/bigi.exe",
+          "stage": 1,
+          "dos_status": 0,
+          "state_sha256": "4d81d5b572aab90e742ee463842053fefd4481be39a32cc4fccf69e43a6eca94",
+          "differences": []
+        },
+        {
+          "event": "exec",
+          "path": "start/start.exe",
+          "stage": 1,
+          "dos_status": null,
+          "state_sha256": "4d81d5b572aab90e742ee463842053fefd4481be39a32cc4fccf69e43a6eca94",
+          "differences": []
+        }
+      ]
+    },
+    "first_second_unique_rgb_matches": 53,
+    "median_image_displacement_frames": -26,
+    "audio_onset_displacement_frames": 0.4,
+    "av_skew_frames": -26.4
+  },
+  "skip": {
+    "failures": [
+      "candidate_vga_first-car",
+      "candidate_vga_car-before-skip"
+    ],
+    "captures": {
+      "reference": {
+        "exe": "6262fa138990b708cf5516a4b6679a0a4aba26414196025dbc4a049263397bcb",
+        "avi": "7b4eb0c3b548abc7d67e625e0f31b66321f23a548f313cdfe900c457e74abc9d",
+        "bios_duration": 53,
+        "pcm_onset_seconds": 14.6248,
+        "music_read_from_avi_open_host_seconds": 14.2302
+      },
+      "reference-repeat": {
+        "exe": "6262fa138990b708cf5516a4b6679a0a4aba26414196025dbc4a049263397bcb",
+        "avi": "ce768bc73f7ebf65062614221126aecb1b27e756426728720cf917c1f70e1674",
+        "bios_duration": 53,
+        "pcm_onset_seconds": 14.6218,
+        "music_read_from_avi_open_host_seconds": 14.2348
+      },
+      "candidate": {
+        "exe": "38bd1c06c5edd8345275e1eebb384f0292e27a54a213c5e8baf6c6545e642aa2",
+        "avi": "4932badfd05a4286b5757ac2b4db4e131e3047620579908e70a73d2015b5a633",
+        "bios_duration": 53,
+        "pcm_onset_seconds": 14.9008,
+        "music_read_from_avi_open_host_seconds": 14.5154
+      }
+    },
+    "candidate_comparison": {
+      "reference_distinct_events": 102,
+      "matched_events": 0,
+      "match_fraction": 0.0,
+      "checkpoints": {
+        "first-car": {
+          "reference_index": 1064,
+          "other_index": null,
+          "rgb_sha256": "12fddfe6940ed46b45b348fde9ab53c673b23f0e0f86aa6ebcd1a858e37eab4c",
+          "delta_frames": null,
+          "common_frames_in_window": 0
+        },
+        "car-before-skip": {
+          "reference_index": 1137,
+          "other_index": null,
+          "rgb_sha256": "5ada2b5232787285086c4ec2ec3be74d44134982cea59af73daa95d699de755d",
+          "delta_frames": null,
+          "common_frames_in_window": 0
+        }
+      },
+      "dos_bigi_duration_delta_ticks": 0,
+      "audio_windows": [
+        {
+          "seconds": 0.3,
+          "normalized_correlation": 1.0,
+          "rms_gain_ratio": 1.0,
+          "lag_samples": -416,
+          "lag_ms": -8.667
+        },
+        {
+          "seconds": 1.25,
+          "normalized_correlation": 1.0,
+          "rms_gain_ratio": 1.0,
+          "lag_samples": -416,
+          "lag_ms": -8.667
+        }
+      ],
+      "continuous_stereo": {
+        "sample_frames_per_channel": 52800,
+        "duration_seconds": 1.1,
+        "reference_sha256": "8a5f4d260f1b52cba270a890c0d1e06a792429f1238e5ad90857220dfb0e5896",
+        "other_sha256": "8a5f4d260f1b52cba270a890c0d1e06a792429f1238e5ad90857220dfb0e5896",
+        "identical": true
+      },
+      "handoff": [
+        {
+          "event": "exec",
+          "path": "setup/setup.exe",
+          "stage": 2,
+          "dos_status": null,
+          "state_sha256": "6e9dec3e9dcdb3dae244ce973aa7fcc89ddb506944ca79a2efdeff51a503e207",
+          "differences": []
+        },
+        {
+          "event": "return",
+          "path": "setup/setup.exe",
+          "stage": 10,
+          "dos_status": 0,
+          "state_sha256": "6e9dec3e9dcdb3dae244ce973aa7fcc89ddb506944ca79a2efdeff51a503e207",
+          "differences": []
+        },
+        {
+          "event": "exec",
+          "path": "logo/fade.exe",
+          "stage": 10,
+          "dos_status": null,
+          "state_sha256": "6e9dec3e9dcdb3dae244ce973aa7fcc89ddb506944ca79a2efdeff51a503e207",
+          "differences": []
+        },
+        {
+          "event": "return",
+          "path": "logo/fade.exe",
+          "stage": 8,
+          "dos_status": 0,
+          "state_sha256": "cff3a163e0daf664f1df7b1a42c5dedd58a8928698fed83f6596244b0919cd20",
+          "differences": []
+        },
+        {
+          "event": "exec",
+          "path": "logo/split.exe",
+          "stage": 8,
+          "dos_status": null,
+          "state_sha256": "cff3a163e0daf664f1df7b1a42c5dedd58a8928698fed83f6596244b0919cd20",
+          "differences": []
+        },
+        {
+          "event": "return",
+          "path": "logo/split.exe",
+          "stage": 5,
+          "dos_status": 0,
+          "state_sha256": "cff3a163e0daf664f1df7b1a42c5dedd58a8928698fed83f6596244b0919cd20",
+          "differences": []
+        },
+        {
+          "event": "exec",
+          "path": "bigi/bigi.exe",
+          "stage": 5,
+          "dos_status": null,
+          "state_sha256": "4d81d5b572aab90e742ee463842053fefd4481be39a32cc4fccf69e43a6eca94",
+          "differences": []
+        },
+        {
+          "event": "return",
+          "path": "bigi/bigi.exe",
+          "stage": 1,
+          "dos_status": 0,
+          "state_sha256": "17785608e7a4f4b6b1c9edd4fad70dd3aee96d71b63bb78baf078f231b9927ef",
+          "differences": []
+        },
+        {
+          "event": "exec",
+          "path": "start/start.exe",
+          "stage": 1,
+          "dos_status": null,
+          "state_sha256": "17785608e7a4f4b6b1c9edd4fad70dd3aee96d71b63bb78baf078f231b9927ef",
+          "differences": []
+        }
+      ]
+    },
+    "first_second_unique_rgb_matches": 49,
+    "median_image_displacement_frames": 1,
+    "audio_onset_displacement_frames": 19.34,
+    "av_skew_frames": -18.34
+  }
+}

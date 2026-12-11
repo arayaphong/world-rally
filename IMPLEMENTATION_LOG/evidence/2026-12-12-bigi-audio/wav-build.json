@@ -1,0 +1,58 @@
+{
+  "exe_sha256": "6262fa138990b708cf5516a4b6679a0a4aba26414196025dbc4a049263397bcb",
+  "source_sha256": {
+    "hooks.S": "6df59272ed859b24d1c15c29bf594b20bc42c0d989bb059e79d7f4cc243f8b79",
+    "wav.c": "4a9febdd6959d1612fb1b6d68de6cfec68125d47bf6691d64099a00e18efe452",
+    "solo.c": "91aef306bfa9738aa2001d48fd685741e685a2a961f2d4430b996f1c1f58b7ee",
+    "apply_wav_patch.py": "f07967a143194e3865e81bf88f7bb8788010f5e3d51051022ae73a278a20ae53"
+  },
+  "payload_object_offset": "0x6c620",
+  "payload_file_offset": "0x74a20",
+  "linked_bytes": 1052883,
+  "linked_sha256": "bd66670a4e2c485dc6a84500cb2bb343a3a35a3d49a4f852768e642a40bca07e",
+  "prepared_bytes_identical": true,
+  "hook_offsets": {
+    "play": {
+      "site": "0x22071",
+      "branch_bytes": "e9aaa50400",
+      "target": "0x6c620"
+    },
+    "stop": {
+      "site": "0x2208e",
+      "branch_bytes": "e9f6a50400",
+      "target": "0x6c689"
+    },
+    "pause": {
+      "site": "0x221cf",
+      "branch_bytes": "e9c4a40400",
+      "target": "0x6c698"
+    },
+    "resume": {
+      "site": "0x22233",
+      "branch_bytes": "e96fa40400",
+      "target": "0x6c6a7"
+    },
+    "volume": {
+      "site": "0x222f5",
+      "branch_bytes": "e956a30400",
+      "target": "0x6c650"
+    },
+    "poll_then_scene": {
+      "site": "0x22cd2",
+      "branch_bytes": "e89f990400",
+      "target": "0x6c676"
+    }
+  },
+  "isolated_fade_patch": {
+    "source": "6262fa138990b708cf5516a4b6679a0a4aba26414196025dbc4a049263397bcb",
+    "candidate": "72c1dac3d6d04b91ce5fe3870320141ec44f6ef788720acd1197d2bd34280e2a",
+    "site": "0x22d05",
+    "input_file_offset": "0x2b105",
+    "output_file_offset": "0x2b105",
+    "before": "e879000000",
+    "after": "e823aa1400",
+    "payload_object_offset": "0x16d700",
+    "payload_bytes": 81,
+    "payload_sha256": "11669895e3ddff808a078f7421355a1f9ea7946e1f94122af2094cead38dd527"
+  }
+}

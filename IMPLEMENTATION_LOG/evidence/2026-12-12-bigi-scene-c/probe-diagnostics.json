@@ -1,0 +1,13 @@
+{
+  "test_only_error": "Eight appended input cases originally loaded DS:[8] in the loop bound, overran the output, and crashed after the whole scene had already been captured.",
+  "failed_instruction": "3b3d08000000 / cmp edi,DWORD PTR ds:0x8",
+  "fixed_instruction": "81ff08000000 / cmp edi,0x8",
+  "run_logs": {
+    "reference": [
+      "2026-12-12 06:11:14.158 | ABORT: IRET:Illegal descriptor type 0x0"
+    ],
+    "candidate": [
+      "2026-12-12 06:11:15.863 | ABORT: IRET:Illegal descriptor type 0x0"
+    ]
+  }
+}

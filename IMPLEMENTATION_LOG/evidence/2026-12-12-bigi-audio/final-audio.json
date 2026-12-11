@@ -1,0 +1,330 @@
+{
+  "starting_volumes": 256,
+  "trace_bytes": 23894,
+  "runs": {
+    "reference": {
+      "input_sha256": "6262fa138990b708cf5516a4b6679a0a4aba26414196025dbc4a049263397bcb",
+      "instrumentation": {
+        "targets": {
+          "fade": "0x22d83",
+          "volume_adapter": "0x6c650",
+          "play": "0x22071",
+          "stop": "0x2208e",
+          "poll": "0x6ccac"
+        },
+        "edits": [
+          {
+            "object_offset": "0x343",
+            "file_offset": "0x8743",
+            "before": "e92d280200",
+            "after": "e9b8d31600"
+          },
+          {
+            "object_offset": "0x692",
+            "file_offset": "0x8a92",
+            "before": "6650665266",
+            "after": "e926d11600"
+          },
+          {
+            "object_offset": "0x222f5",
+            "file_offset": "0x2a6f5",
+            "before": "e956a30400",
+            "after": "e9e3b41400"
+          }
+        ],
+        "appended": {
+          "object_offset": "0x16d700",
+          "file_offset": "0x175d00",
+          "length": 24852,
+          "sha256": "6db3dc85b0854a682062f3454644f5e6d2213cc895b6de85b791ba6323be375b",
+          "header_edits": [
+            {
+              "field": "module_pages",
+              "file_offset": "0x273c",
+              "before": "6e010000",
+              "after": "74010000"
+            },
+            {
+              "field": "last_page_bytes",
+              "file_offset": "0x2754",
+              "before": "00070000",
+              "after": "14080000"
+            },
+            {
+              "field": "fixup_bytes",
+              "file_offset": "0x2758",
+              "before": "c4530000",
+              "after": "dc530000"
+            },
+            {
+              "field": "loader_bytes",
+              "file_offset": "0x2760",
+              "before": "b5590000",
+              "after": "e5590000"
+            },
+            {
+              "field": "resource_table",
+              "file_offset": "0x2778",
+              "before": "ac060000",
+              "after": "c4060000"
+            },
+            {
+              "field": "resident_names",
+              "file_offset": "0x2780",
+              "before": "ac060000",
+              "after": "c4060000"
+            },
+            {
+              "field": "entry_table",
+              "file_offset": "0x2784",
+              "before": "b4060000",
+              "after": "cc060000"
+            },
+            {
+              "field": "fixup_pages",
+              "file_offset": "0x2790",
+              "before": "b5060000",
+              "after": "cd060000"
+            },
+            {
+              "field": "fixup_records",
+              "file_offset": "0x2794",
+              "before": "710c0000",
+              "after": "a10c0000"
+            },
+            {
+              "field": "import_modules",
+              "file_offset": "0x2798",
+              "before": "785a0000",
+              "after": "a85a0000"
+            },
+            {
+              "field": "import_procedures",
+              "file_offset": "0x27a0",
+              "before": "785a0000",
+              "after": "a85a0000"
+            },
+            {
+              "field": "file_data",
+              "file_offset": "0x27a8",
+              "before": "00840000",
+              "after": "00860000"
+            },
+            {
+              "field": "object_1_bytes",
+              "file_offset": "0x27ec",
+              "before": "00d71600",
+              "after": "14381700"
+            },
+            {
+              "field": "object_1_pages",
+              "file_offset": "0x27fc",
+              "before": "6e010000",
+              "after": "74010000"
+            },
+            {
+              "field": "object_2_base",
+              "file_offset": "0x2808",
+              "before": "00001800",
+              "after": "00001900"
+            },
+            {
+              "field": "object_2_page_index",
+              "file_offset": "0x2810",
+              "before": "6f010000",
+              "after": "75010000"
+            }
+          ],
+          "added_pages": 6
+        },
+        "probe_sha256": "e9b82cc995aa5934076e5e8782e2c72af4eb7bd8a6af7994ed606439e0456f2c"
+      },
+      "cases": {
+        "valid": {
+          "dos_exit": 0,
+          "trace_sha256": "d6ae1124795524a69987a99b37059baddc3f20fc6fb8416d7da7a546a692c2c9",
+          "diagnostic": ""
+        },
+        "missing": {
+          "dos_exit": 0,
+          "trace_sha256": "d6ae1124795524a69987a99b37059baddc3f20fc6fb8416d7da7a546a692c2c9",
+          "diagnostic": "Cannot open C:\\wrf\\MUSIC\\TRACK19.WAV"
+        },
+        "invalid-header": {
+          "dos_exit": 0,
+          "trace_sha256": "d6ae1124795524a69987a99b37059baddc3f20fc6fb8416d7da7a546a692c2c9",
+          "diagnostic": "Invalid WAV C:\\wrf\\MUSIC\\TRACK19.WAV"
+        },
+        "short-data": {
+          "dos_exit": 0,
+          "trace_sha256": "d6ae1124795524a69987a99b37059baddc3f20fc6fb8416d7da7a546a692c2c9",
+          "diagnostic": "Error reading C:\\wrf\\MUSIC\\TRACK19.WAV"
+        },
+        "no-card": {
+          "dos_exit": 0,
+          "trace_sha256": "d6ae1124795524a69987a99b37059baddc3f20fc6fb8416d7da7a546a692c2c9",
+          "diagnostic": "Sound output unavailable for C:\\wrf\\MUSIC\\TRACK19.WAV"
+        }
+      }
+    },
+    "candidate": {
+      "input_sha256": "38bd1c06c5edd8345275e1eebb384f0292e27a54a213c5e8baf6c6545e642aa2",
+      "instrumentation": {
+        "targets": {
+          "fade": "0x16fbe9",
+          "volume_adapter": "0x6c650",
+          "play": "0x22071",
+          "stop": "0x2208e",
+          "poll": "0x6ccac"
+        },
+        "edits": [
+          {
+            "object_offset": "0x343",
+            "file_offset": "0x8943",
+            "before": "e92d280200",
+            "after": "e9fa091700"
+          },
+          {
+            "object_offset": "0x692",
+            "file_offset": "0x8c92",
+            "before": "6650665266",
+            "after": "e968071700"
+          },
+          {
+            "object_offset": "0x222f5",
+            "file_offset": "0x2a8f5",
+            "before": "e956a30400",
+            "after": "e925eb1400"
+          }
+        ],
+        "appended": {
+          "object_offset": "0x170d42",
+          "file_offset": "0x179542",
+          "length": 24852,
+          "sha256": "6afb024eb5a54bb5338600b3479cbb0d822f60e8a22a42a1d77f3bd699bced46",
+          "header_edits": [
+            {
+              "field": "module_pages",
+              "file_offset": "0x273c",
+              "before": "71010000",
+              "after": "77010000"
+            },
+            {
+              "field": "last_page_bytes",
+              "file_offset": "0x2754",
+              "before": "420d0000",
+              "after": "560e0000"
+            },
+            {
+              "field": "fixup_bytes",
+              "file_offset": "0x2758",
+              "before": "d0530000",
+              "after": "e8530000"
+            },
+            {
+              "field": "loader_bytes",
+              "file_offset": "0x2760",
+              "before": "cd590000",
+              "after": "fd590000"
+            },
+            {
+              "field": "resource_table",
+              "file_offset": "0x2778",
+              "before": "b8060000",
+              "after": "d0060000"
+            },
+            {
+              "field": "resident_names",
+              "file_offset": "0x2780",
+              "before": "b8060000",
+              "after": "d0060000"
+            },
+            {
+              "field": "entry_table",
+              "file_offset": "0x2784",
+              "before": "c0060000",
+              "after": "d8060000"
+            },
+            {
+              "field": "fixup_pages",
+              "file_offset": "0x2790",
+              "before": "c1060000",
+              "after": "d9060000"
+            },
+            {
+              "field": "fixup_records",
+              "file_offset": "0x2794",
+              "before": "890c0000",
+              "after": "b90c0000"
+            },
+            {
+              "field": "import_modules",
+              "file_offset": "0x2798",
+              "before": "905a0000",
+              "after": "c05a0000"
+            },
+            {
+              "field": "import_procedures",
+              "file_offset": "0x27a0",
+              "before": "905a0000",
+              "after": "c05a0000"
+            },
+            {
+              "field": "file_data",
+              "file_offset": "0x27a8",
+              "before": "00860000",
+              "after": "00880000"
+            },
+            {
+              "field": "object_1_bytes",
+              "file_offset": "0x27ec",
+              "before": "420d1700",
+              "after": "566e1700"
+            },
+            {
+              "field": "object_1_pages",
+              "file_offset": "0x27fc",
+              "before": "71010000",
+              "after": "77010000"
+            },
+            {
+              "field": "object_2_page_index",
+              "file_offset": "0x2810",
+              "before": "72010000",
+              "after": "78010000"
+            }
+          ],
+          "added_pages": 6
+        },
+        "probe_sha256": "fbcd65e8aeecbdb4a872b6183011e425306d23586e8f06a4bdc5d4ac391acb76"
+      },
+      "cases": {
+        "valid": {
+          "dos_exit": 0,
+          "trace_sha256": "d6ae1124795524a69987a99b37059baddc3f20fc6fb8416d7da7a546a692c2c9",
+          "diagnostic": ""
+        },
+        "missing": {
+          "dos_exit": 0,
+          "trace_sha256": "d6ae1124795524a69987a99b37059baddc3f20fc6fb8416d7da7a546a692c2c9",
+          "diagnostic": "Cannot open C:\\wrf\\MUSIC\\TRACK19.WAV"
+        },
+        "invalid-header": {
+          "dos_exit": 0,
+          "trace_sha256": "d6ae1124795524a69987a99b37059baddc3f20fc6fb8416d7da7a546a692c2c9",
+          "diagnostic": "Invalid WAV C:\\wrf\\MUSIC\\TRACK19.WAV"
+        },
+        "short-data": {
+          "dos_exit": 0,
+          "trace_sha256": "d6ae1124795524a69987a99b37059baddc3f20fc6fb8416d7da7a546a692c2c9",
+          "diagnostic": "Error reading C:\\wrf\\MUSIC\\TRACK19.WAV"
+        },
+        "no-card": {
+          "dos_exit": 0,
+          "trace_sha256": "d6ae1124795524a69987a99b37059baddc3f20fc6fb8416d7da7a546a692c2c9",
+          "diagnostic": "Sound output unavailable for C:\\wrf\\MUSIC\\TRACK19.WAV"
+        }
+      }
+    }
+  }
+}

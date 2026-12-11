@@ -1,0 +1,570 @@
+{
+  "scenario": "skip",
+  "capture": {
+    "reference": {
+      "scenario": "skip",
+      "reference_rally_sha256": "e6614aa36cd89bed24987dfe447ebcea744e5c6d7fa2463d992797cc16795b8b",
+      "observed_rally_sha256": "7e052bdf43e02d2fbfc7aedcc7627892c8e8e206b4534534afc320cde47aee5d",
+      "bigi_sha256": "6262fa138990b708cf5516a4b6679a0a4aba26414196025dbc4a049263397bcb",
+      "dosbox_sha256": "95b7f058e626afc40f1d71e5d655d0f4a78423d0f0170adff23e90ba280d3f24",
+      "settings": [
+        "memsize=16",
+        "core=normal",
+        "cpu_cycles=30000",
+        "cpu_cycles_protected=60000",
+        "sbtype=sbpro2",
+        "sbbase=220",
+        "irq=7",
+        "dma=1",
+        "mididevice=none",
+        "joysticktype=none",
+        "output=surface",
+        "machine=svga_s3",
+        "rate=48000",
+        "blocksize=1024",
+        "prebuffer=40"
+      ],
+      "input_sha256": {
+        "WorldRal/ROOTS.DIR": "1641f75281e9f35fe8b6bfe2ec3208283de2b135d00908b3ce5209097bd52327",
+        "WorldRal/SETUP/SETUP.CFG": "a4bed94be4759af62bb37078b74b90e6ace8c5b58961d48009daee80a8df5076",
+        "wrf/MUSIC/TRACK19.WAV": "b150fe04900e26e62fae90550e060bdfe2d2c38b1c14af4db8920a87b618761a"
+      },
+      "reads": {
+        "WorldRal/BIGI/BIGI.EXE": 13.740454812999815,
+        "wrf/BIGI/INTROP1.PAR": 13.884144912939519,
+        "wrf/BIGI/INTROP2.PAR": 13.894369181944057,
+        "wrf/BIGI/INTROP3.RAW": 13.894369181944057,
+        "wrf/BIGI/INTROBCK.RAW": 13.904630342964083,
+        "wrf/BIGI/BI_BG1.RAW": 13.914803132996894,
+        "wrf/BIGI/TITLE.RAW": 13.924935130984522,
+        "wrf/BIGI/ASIZ1.PAR": 13.924935130984522,
+        "wrf/BIGI/ASIZ2.PAR": 13.924935130984522,
+        "wrf/BIGI/ASIZ3.PAR": 13.924935130984522,
+        "wrf/BIGI/ASIZ4.PAR": 13.935068134916946,
+        "wrf/BIGI/ASIZ5.PAR": 13.935068134916946,
+        "wrf/BIGI/ASIZ6.PAR": 13.935068134916946,
+        "wrf/BIGI/ASIZ7.PAR": 13.935068134916946,
+        "wrf/BIGI/ASIZ9.RAW": 13.935068134916946,
+        "wrf/BIGI/KOSHF.PAR": 13.996092694927938,
+        "wrf/BIGI/MATF.PAR": 13.996092694927938,
+        "wrf/BIGI/SMILSZ1.PAR": 13.996092694927938,
+        "wrf/BIGI/SMILSZ2.PAR": 14.006429821951315,
+        "wrf/MUSIC/TRACK19.WAV": 14.538937223958783,
+        "WorldRal/START/START.EXE": 16.68967587593943
+      },
+      "clips": {
+        "video0001.avi": 0.3087136229733005
+      },
+      "keys": [
+        {
+          "key": "Return",
+          "pressed": true,
+          "seconds": 16.547400904935785
+        },
+        {
+          "key": "Return",
+          "pressed": false,
+          "seconds": 16.720394845004193
+        }
+      ],
+      "skip_flag": 1,
+      "batch": [
+        "cd \\WorldRal",
+        "config -avistart",
+        "autotype -w 4 enter",
+        "rally.exe",
+        "config -avistop"
+      ],
+      "mounted_sha256": {
+        "WorldRal/LOGO/FADE.EXE": "716b4e9871d44d2fa617226e52ae45ccd9608c02e4096d68cf0b4987db3efdf4",
+        "WorldRal/LOGO/SPLIT.EXE": "1bbbe4123680306de2f30171a8ff6abffe86783fb08bd6a1a7be73169f3c7fac",
+        "WorldRal/RALLY.EXE": "7e052bdf43e02d2fbfc7aedcc7627892c8e8e206b4534534afc320cde47aee5d",
+        "WorldRal/ROOTS.DIR": "1641f75281e9f35fe8b6bfe2ec3208283de2b135d00908b3ce5209097bd52327",
+        "WorldRal/SETUP/SETUP.CFG": "a4bed94be4759af62bb37078b74b90e6ace8c5b58961d48009daee80a8df5076",
+        "WorldRal/SETUP/SETUP.EXE": "58211dad0966c2a8c98db483a39f114a5057c591309867fb4772d0cc46cca3d8",
+        "WorldRal/START/START.EXE": "3b2648f67274d6ae5d551869c3db0b2a5ae24877bf7d4f56e449c4939acea52a",
+        "wrf/BIGI/ASIZ1.PAR": "8825b8826b76c7c008cc28937817cf3fb561aced3c688a80dd943dae41dd0273",
+        "wrf/BIGI/ASIZ2.PAR": "c32884b4f2e734ca5d2ec3fe4c4de5aa82b7361bc4090d64304f64b17cbe6082",
+        "wrf/BIGI/ASIZ3.PAR": "357f92121d3bef0532b6ed38fd77d6927cb1b483eb090d9ad41133784dfa39d8",
+        "wrf/BIGI/ASIZ4.PAR": "888c5149b61e4b8ad868f58be2e938ac9775e86b228a4f3eee3c8ae7bac6268e",
+        "wrf/BIGI/ASIZ5.PAR": "f97f909eb6e0bec010fee85eb1d4d212354b48f83552c30cb2b7508f8260a142",
+        "wrf/BIGI/ASIZ6.PAR": "48f4cfa34686e8e355a7960db553e114eda92a2d24a46c3fc7df061a62d12184",
+        "wrf/BIGI/ASIZ7.PAR": "a46cf9db92df12c8ea9d5892ad3b57d2a31afbb3c94d329373383947ce4cdf9a",
+        "wrf/BIGI/ASIZ9.RAW": "38e38281f27c95bfd55df77afa43795fa22c8698498a8e7f43f2be9102cb4a19",
+        "wrf/BIGI/BI_BG1.RAW": "4fd7e44d6b29c4a5d4950f752f6ba6fb48d5faacc63a01f492fcf8d766f4fbd2",
+        "wrf/BIGI/INTROBCK.RAW": "bc11135c6fb619f2ac7a8e9ccc3eb62b0496721ba0cbf23af4400279494664f2",
+        "wrf/BIGI/INTROP1.PAR": "518046fd5969ec57cafef252a6d861277e6850b37ee3dd549e593b90c9d88e3b",
+        "wrf/BIGI/INTROP2.PAR": "dbae035887840ab6567f1e190763d63f558e738f5f622b4dcd7c7b638ac8e860",
+        "wrf/BIGI/INTROP3.RAW": "9cce36eddd566dd69b3185d6de5bd341a8ecb283723f5ddb81583e51289809b9",
+        "wrf/BIGI/KOSHF.PAR": "74fd54d584751315ac6322cbdda946157cb2caebb70529c27c39c3bfa6fa933c",
+        "wrf/BIGI/MATF.PAR": "c6d6ad186ae1e102c631333157c134a1c6eb70502bac910c37b2b45cdc867a60",
+        "wrf/BIGI/SMILSZ1.PAR": "e5c87144842d0c831e755422d0021bf13a1a3b54966d30cca7f2511320cc547e",
+        "wrf/BIGI/SMILSZ2.PAR": "614c5f064bc4116e57247c91d913b7e9daa4e748161cdc4b839f67918e5587ae",
+        "wrf/BIGI/TITLE.RAW": "e6a04d3cc870b4ea0d8c59d782393e0109a810b9cc74503604d3f98a598496c2",
+        "wrf/MUSIC/TRACK19.WAV": "b150fe04900e26e62fae90550e060bdfe2d2c38b1c14af4db8920a87b618761a"
+      },
+      "avi_sha256": "7b4eb0c3b548abc7d67e625e0f31b66321f23a548f313cdfe900c457e74abc9d",
+      "frames_sha256": "b16b41d08ac425f939d393d0a5ab8b94586e6d53c07f2cff382f36fa8fee08ed",
+      "bigi_duration_bios_ticks": 53,
+      "audio_onset_sample": 701989,
+      "video_rate_hz": 70.086304
+    },
+    "reference-repeat": {
+      "scenario": "skip",
+      "reference_rally_sha256": "e6614aa36cd89bed24987dfe447ebcea744e5c6d7fa2463d992797cc16795b8b",
+      "observed_rally_sha256": "7e052bdf43e02d2fbfc7aedcc7627892c8e8e206b4534534afc320cde47aee5d",
+      "bigi_sha256": "6262fa138990b708cf5516a4b6679a0a4aba26414196025dbc4a049263397bcb",
+      "dosbox_sha256": "95b7f058e626afc40f1d71e5d655d0f4a78423d0f0170adff23e90ba280d3f24",
+      "settings": [
+        "memsize=16",
+        "core=normal",
+        "cpu_cycles=30000",
+        "cpu_cycles_protected=60000",
+        "sbtype=sbpro2",
+        "sbbase=220",
+        "irq=7",
+        "dma=1",
+        "mididevice=none",
+        "joysticktype=none",
+        "output=surface",
+        "machine=svga_s3",
+        "rate=48000",
+        "blocksize=1024",
+        "prebuffer=40"
+      ],
+      "input_sha256": {
+        "WorldRal/ROOTS.DIR": "1641f75281e9f35fe8b6bfe2ec3208283de2b135d00908b3ce5209097bd52327",
+        "WorldRal/SETUP/SETUP.CFG": "a4bed94be4759af62bb37078b74b90e6ace8c5b58961d48009daee80a8df5076",
+        "wrf/MUSIC/TRACK19.WAV": "b150fe04900e26e62fae90550e060bdfe2d2c38b1c14af4db8920a87b618761a"
+      },
+      "reads": {
+        "WorldRal/BIGI/BIGI.EXE": 13.691998282098211,
+        "wrf/BIGI/INTROP1.PAR": 13.825258704018779,
+        "wrf/BIGI/INTROP2.PAR": 13.835529159056023,
+        "wrf/BIGI/INTROP3.RAW": 13.835529159056023,
+        "wrf/BIGI/INTROBCK.RAW": 13.8457490070723,
+        "wrf/BIGI/BI_BG1.RAW": 13.855967238079756,
+        "wrf/BIGI/TITLE.RAW": 13.866176536073908,
+        "wrf/BIGI/ASIZ1.PAR": 13.866176536073908,
+        "wrf/BIGI/ASIZ2.PAR": 13.866176536073908,
+        "wrf/BIGI/ASIZ3.PAR": 13.866176536073908,
+        "wrf/BIGI/ASIZ4.PAR": 13.866176536073908,
+        "wrf/BIGI/ASIZ5.PAR": 13.866176536073908,
+        "wrf/BIGI/ASIZ6.PAR": 13.876376733998768,
+        "wrf/BIGI/ASIZ7.PAR": 13.876376733998768,
+        "wrf/BIGI/ASIZ9.RAW": 13.876376733998768,
+        "wrf/BIGI/KOSHF.PAR": 13.927566480007954,
+        "wrf/BIGI/MATF.PAR": 13.927566480007954,
+        "wrf/BIGI/SMILSZ1.PAR": 13.937837784993462,
+        "wrf/BIGI/SMILSZ2.PAR": 13.937837784993462,
+        "wrf/MUSIC/TRACK19.WAV": 14.481796370004304,
+        "WorldRal/START/START.EXE": 16.646776305045933
+      },
+      "clips": {
+        "video0001.avi": 0.24697319907136261
+      },
+      "keys": [
+        {
+          "key": "Return",
+          "pressed": true,
+          "seconds": 16.490676460089162
+        },
+        {
+          "key": "Return",
+          "pressed": false,
+          "seconds": 16.667292593047023
+        }
+      ],
+      "skip_flag": 1,
+      "prelude_input": "autotype -w 4 enter (during FADE)",
+      "batch": [
+        "cd \\WorldRal",
+        "config -avistart",
+        "autotype -w 4 enter",
+        "rally.exe",
+        "config -avistop"
+      ],
+      "mounted_sha256": {
+        "WorldRal/LOGO/FADE.EXE": "716b4e9871d44d2fa617226e52ae45ccd9608c02e4096d68cf0b4987db3efdf4",
+        "WorldRal/LOGO/SPLIT.EXE": "1bbbe4123680306de2f30171a8ff6abffe86783fb08bd6a1a7be73169f3c7fac",
+        "WorldRal/RALLY.EXE": "7e052bdf43e02d2fbfc7aedcc7627892c8e8e206b4534534afc320cde47aee5d",
+        "WorldRal/ROOTS.DIR": "1641f75281e9f35fe8b6bfe2ec3208283de2b135d00908b3ce5209097bd52327",
+        "WorldRal/SETUP/SETUP.CFG": "a4bed94be4759af62bb37078b74b90e6ace8c5b58961d48009daee80a8df5076",
+        "WorldRal/SETUP/SETUP.EXE": "58211dad0966c2a8c98db483a39f114a5057c591309867fb4772d0cc46cca3d8",
+        "WorldRal/START/START.EXE": "3b2648f67274d6ae5d551869c3db0b2a5ae24877bf7d4f56e449c4939acea52a",
+        "wrf/BIGI/ASIZ1.PAR": "8825b8826b76c7c008cc28937817cf3fb561aced3c688a80dd943dae41dd0273",
+        "wrf/BIGI/ASIZ2.PAR": "c32884b4f2e734ca5d2ec3fe4c4de5aa82b7361bc4090d64304f64b17cbe6082",
+        "wrf/BIGI/ASIZ3.PAR": "357f92121d3bef0532b6ed38fd77d6927cb1b483eb090d9ad41133784dfa39d8",
+        "wrf/BIGI/ASIZ4.PAR": "888c5149b61e4b8ad868f58be2e938ac9775e86b228a4f3eee3c8ae7bac6268e",
+        "wrf/BIGI/ASIZ5.PAR": "f97f909eb6e0bec010fee85eb1d4d212354b48f83552c30cb2b7508f8260a142",
+        "wrf/BIGI/ASIZ6.PAR": "48f4cfa34686e8e355a7960db553e114eda92a2d24a46c3fc7df061a62d12184",
+        "wrf/BIGI/ASIZ7.PAR": "a46cf9db92df12c8ea9d5892ad3b57d2a31afbb3c94d329373383947ce4cdf9a",
+        "wrf/BIGI/ASIZ9.RAW": "38e38281f27c95bfd55df77afa43795fa22c8698498a8e7f43f2be9102cb4a19",
+        "wrf/BIGI/BI_BG1.RAW": "4fd7e44d6b29c4a5d4950f752f6ba6fb48d5faacc63a01f492fcf8d766f4fbd2",
+        "wrf/BIGI/INTROBCK.RAW": "bc11135c6fb619f2ac7a8e9ccc3eb62b0496721ba0cbf23af4400279494664f2",
+        "wrf/BIGI/INTROP1.PAR": "518046fd5969ec57cafef252a6d861277e6850b37ee3dd549e593b90c9d88e3b",
+        "wrf/BIGI/INTROP2.PAR": "dbae035887840ab6567f1e190763d63f558e738f5f622b4dcd7c7b638ac8e860",
+        "wrf/BIGI/INTROP3.RAW": "9cce36eddd566dd69b3185d6de5bd341a8ecb283723f5ddb81583e51289809b9",
+        "wrf/BIGI/KOSHF.PAR": "74fd54d584751315ac6322cbdda946157cb2caebb70529c27c39c3bfa6fa933c",
+        "wrf/BIGI/MATF.PAR": "c6d6ad186ae1e102c631333157c134a1c6eb70502bac910c37b2b45cdc867a60",
+        "wrf/BIGI/SMILSZ1.PAR": "e5c87144842d0c831e755422d0021bf13a1a3b54966d30cca7f2511320cc547e",
+        "wrf/BIGI/SMILSZ2.PAR": "614c5f064bc4116e57247c91d913b7e9daa4e748161cdc4b839f67918e5587ae",
+        "wrf/BIGI/TITLE.RAW": "e6a04d3cc870b4ea0d8c59d782393e0109a810b9cc74503604d3f98a598496c2",
+        "wrf/MUSIC/TRACK19.WAV": "b150fe04900e26e62fae90550e060bdfe2d2c38b1c14af4db8920a87b618761a"
+      },
+      "avi_sha256": "ce768bc73f7ebf65062614221126aecb1b27e756426728720cf917c1f70e1674",
+      "frames_sha256": "73a50639756e83f074931abe6579a71457d3f5e22eb6b6077c2fe3922188f389",
+      "bigi_duration_bios_ticks": 53,
+      "audio_onset_sample": 701844,
+      "video_rate_hz": 70.086304
+    },
+    "candidate": {
+      "scenario": "skip",
+      "reference_rally_sha256": "e6614aa36cd89bed24987dfe447ebcea744e5c6d7fa2463d992797cc16795b8b",
+      "observed_rally_sha256": "7e052bdf43e02d2fbfc7aedcc7627892c8e8e206b4534534afc320cde47aee5d",
+      "bigi_sha256": "38bd1c06c5edd8345275e1eebb384f0292e27a54a213c5e8baf6c6545e642aa2",
+      "dosbox_sha256": "95b7f058e626afc40f1d71e5d655d0f4a78423d0f0170adff23e90ba280d3f24",
+      "settings": [
+        "memsize=16",
+        "core=normal",
+        "cpu_cycles=30000",
+        "cpu_cycles_protected=60000",
+        "sbtype=sbpro2",
+        "sbbase=220",
+        "irq=7",
+        "dma=1",
+        "mididevice=none",
+        "joysticktype=none",
+        "output=surface",
+        "machine=svga_s3",
+        "rate=48000",
+        "blocksize=1024",
+        "prebuffer=40"
+      ],
+      "input_sha256": {
+        "WorldRal/ROOTS.DIR": "1641f75281e9f35fe8b6bfe2ec3208283de2b135d00908b3ce5209097bd52327",
+        "WorldRal/SETUP/SETUP.CFG": "a4bed94be4759af62bb37078b74b90e6ace8c5b58961d48009daee80a8df5076",
+        "wrf/MUSIC/TRACK19.WAV": "b150fe04900e26e62fae90550e060bdfe2d2c38b1c14af4db8920a87b618761a"
+      },
+      "reads": {
+        "WorldRal/BIGI/BIGI.EXE": 13.78513719199691,
+        "wrf/BIGI/INTROP1.PAR": 13.94006646098569,
+        "wrf/BIGI/INTROP2.PAR": 13.94006646098569,
+        "wrf/BIGI/INTROP3.RAW": 13.9504004890332,
+        "wrf/BIGI/INTROBCK.RAW": 13.96082616399508,
+        "wrf/BIGI/BI_BG1.RAW": 13.971396689070389,
+        "wrf/BIGI/TITLE.RAW": 13.971396689070389,
+        "wrf/BIGI/ASIZ1.PAR": 13.981998363975435,
+        "wrf/BIGI/ASIZ2.PAR": 13.981998363975435,
+        "wrf/BIGI/ASIZ3.PAR": 13.981998363975435,
+        "wrf/BIGI/ASIZ4.PAR": 13.981998363975435,
+        "wrf/BIGI/ASIZ5.PAR": 13.981998363975435,
+        "wrf/BIGI/ASIZ6.PAR": 13.981998363975435,
+        "wrf/BIGI/ASIZ7.PAR": 13.981998363975435,
+        "wrf/BIGI/ASIZ9.RAW": 13.992531310068443,
+        "wrf/BIGI/KOSHF.PAR": 14.076263211085461,
+        "wrf/BIGI/MATF.PAR": 14.076263211085461,
+        "wrf/BIGI/SMILSZ1.PAR": 14.076263211085461,
+        "wrf/BIGI/SMILSZ2.PAR": 14.086646449984983,
+        "wrf/MUSIC/TRACK19.WAV": 14.656898859073408,
+        "WorldRal/START/START.EXE": 16.819713067030534
+      },
+      "clips": {
+        "video0001.avi": 0.31121174804866314
+      },
+      "keys": [
+        {
+          "key": "Return",
+          "pressed": true,
+          "seconds": 16.66643483401276
+        },
+        {
+          "key": "Return",
+          "pressed": false,
+          "seconds": 16.8402630580822
+        }
+      ],
+      "skip_flag": 1,
+      "prelude_input": "autotype -w 4 enter (during FADE)",
+      "batch": [
+        "cd \\WorldRal",
+        "config -avistart",
+        "autotype -w 4 enter",
+        "rally.exe",
+        "config -avistop"
+      ],
+      "mounted_sha256": {
+        "WorldRal/LOGO/FADE.EXE": "716b4e9871d44d2fa617226e52ae45ccd9608c02e4096d68cf0b4987db3efdf4",
+        "WorldRal/LOGO/SPLIT.EXE": "1bbbe4123680306de2f30171a8ff6abffe86783fb08bd6a1a7be73169f3c7fac",
+        "WorldRal/RALLY.EXE": "7e052bdf43e02d2fbfc7aedcc7627892c8e8e206b4534534afc320cde47aee5d",
+        "WorldRal/ROOTS.DIR": "1641f75281e9f35fe8b6bfe2ec3208283de2b135d00908b3ce5209097bd52327",
+        "WorldRal/SETUP/SETUP.CFG": "a4bed94be4759af62bb37078b74b90e6ace8c5b58961d48009daee80a8df5076",
+        "WorldRal/SETUP/SETUP.EXE": "58211dad0966c2a8c98db483a39f114a5057c591309867fb4772d0cc46cca3d8",
+        "WorldRal/START/START.EXE": "3b2648f67274d6ae5d551869c3db0b2a5ae24877bf7d4f56e449c4939acea52a",
+        "wrf/BIGI/ASIZ1.PAR": "8825b8826b76c7c008cc28937817cf3fb561aced3c688a80dd943dae41dd0273",
+        "wrf/BIGI/ASIZ2.PAR": "c32884b4f2e734ca5d2ec3fe4c4de5aa82b7361bc4090d64304f64b17cbe6082",
+        "wrf/BIGI/ASIZ3.PAR": "357f92121d3bef0532b6ed38fd77d6927cb1b483eb090d9ad41133784dfa39d8",
+        "wrf/BIGI/ASIZ4.PAR": "888c5149b61e4b8ad868f58be2e938ac9775e86b228a4f3eee3c8ae7bac6268e",
+        "wrf/BIGI/ASIZ5.PAR": "f97f909eb6e0bec010fee85eb1d4d212354b48f83552c30cb2b7508f8260a142",
+        "wrf/BIGI/ASIZ6.PAR": "48f4cfa34686e8e355a7960db553e114eda92a2d24a46c3fc7df061a62d12184",
+        "wrf/BIGI/ASIZ7.PAR": "a46cf9db92df12c8ea9d5892ad3b57d2a31afbb3c94d329373383947ce4cdf9a",
+        "wrf/BIGI/ASIZ9.RAW": "38e38281f27c95bfd55df77afa43795fa22c8698498a8e7f43f2be9102cb4a19",
+        "wrf/BIGI/BI_BG1.RAW": "4fd7e44d6b29c4a5d4950f752f6ba6fb48d5faacc63a01f492fcf8d766f4fbd2",
+        "wrf/BIGI/INTROBCK.RAW": "bc11135c6fb619f2ac7a8e9ccc3eb62b0496721ba0cbf23af4400279494664f2",
+        "wrf/BIGI/INTROP1.PAR": "518046fd5969ec57cafef252a6d861277e6850b37ee3dd549e593b90c9d88e3b",
+        "wrf/BIGI/INTROP2.PAR": "dbae035887840ab6567f1e190763d63f558e738f5f622b4dcd7c7b638ac8e860",
+        "wrf/BIGI/INTROP3.RAW": "9cce36eddd566dd69b3185d6de5bd341a8ecb283723f5ddb81583e51289809b9",
+        "wrf/BIGI/KOSHF.PAR": "74fd54d584751315ac6322cbdda946157cb2caebb70529c27c39c3bfa6fa933c",
+        "wrf/BIGI/MATF.PAR": "c6d6ad186ae1e102c631333157c134a1c6eb70502bac910c37b2b45cdc867a60",
+        "wrf/BIGI/SMILSZ1.PAR": "e5c87144842d0c831e755422d0021bf13a1a3b54966d30cca7f2511320cc547e",
+        "wrf/BIGI/SMILSZ2.PAR": "614c5f064bc4116e57247c91d913b7e9daa4e748161cdc4b839f67918e5587ae",
+        "wrf/BIGI/TITLE.RAW": "e6a04d3cc870b4ea0d8c59d782393e0109a810b9cc74503604d3f98a598496c2",
+        "wrf/MUSIC/TRACK19.WAV": "b150fe04900e26e62fae90550e060bdfe2d2c38b1c14af4db8920a87b618761a"
+      },
+      "avi_sha256": "06f7f888d9681cd1cce770a76e6abd97f59b62b659751321611feaf66e469f35",
+      "frames_sha256": "e3d48712b7bb4bbc4ea5e694ac6528db7895f2f21f31674263162ffe43074a13",
+      "bigi_duration_bios_ticks": 53,
+      "audio_onset_sample": 707013,
+      "video_rate_hz": 70.086304
+    }
+  },
+  "repeatability": {
+    "reference_distinct_events": 102,
+    "matched_events": 99,
+    "match_fraction": 0.9705882352941176,
+    "checkpoints": {
+      "first-car": {
+        "reference_index": 1065,
+        "other_index": 1065,
+        "rgb_sha256": "af223fcc64911733492d9b7641b38743c9164a81ccfee144e84989e7016c1698",
+        "delta_frames": 0,
+        "common_frames_in_window": 15
+      },
+      "car-before-skip": {
+        "reference_index": 1137,
+        "other_index": 1136,
+        "rgb_sha256": "5ada2b5232787285086c4ec2ec3be74d44134982cea59af73daa95d699de755d",
+        "delta_frames": -1,
+        "common_frames_in_window": 11
+      }
+    },
+    "dos_bigi_duration_delta_ticks": 0,
+    "audio_windows": [
+      {
+        "seconds": 0.3,
+        "normalized_correlation": 1.0,
+        "rms_gain_ratio": 1.0,
+        "lag_samples": -159,
+        "lag_ms": -3.312
+      },
+      {
+        "seconds": 1.25,
+        "normalized_correlation": 1.0,
+        "rms_gain_ratio": 1.0,
+        "lag_samples": -159,
+        "lag_ms": -3.312
+      }
+    ],
+    "continuous_stereo": {
+      "sample_frames_per_channel": 52800,
+      "duration_seconds": 1.1,
+      "reference_sha256": "8a5f4d260f1b52cba270a890c0d1e06a792429f1238e5ad90857220dfb0e5896",
+      "other_sha256": "8a5f4d260f1b52cba270a890c0d1e06a792429f1238e5ad90857220dfb0e5896",
+      "identical": true
+    },
+    "handoff": [
+      {
+        "event": "exec",
+        "path": "setup/setup.exe",
+        "stage": 2,
+        "dos_status": null,
+        "state_sha256": "6e9dec3e9dcdb3dae244ce973aa7fcc89ddb506944ca79a2efdeff51a503e207",
+        "differences": []
+      },
+      {
+        "event": "return",
+        "path": "setup/setup.exe",
+        "stage": 10,
+        "dos_status": 0,
+        "state_sha256": "6e9dec3e9dcdb3dae244ce973aa7fcc89ddb506944ca79a2efdeff51a503e207",
+        "differences": []
+      },
+      {
+        "event": "exec",
+        "path": "logo/fade.exe",
+        "stage": 10,
+        "dos_status": null,
+        "state_sha256": "6e9dec3e9dcdb3dae244ce973aa7fcc89ddb506944ca79a2efdeff51a503e207",
+        "differences": []
+      },
+      {
+        "event": "return",
+        "path": "logo/fade.exe",
+        "stage": 8,
+        "dos_status": 0,
+        "state_sha256": "cff3a163e0daf664f1df7b1a42c5dedd58a8928698fed83f6596244b0919cd20",
+        "differences": []
+      },
+      {
+        "event": "exec",
+        "path": "logo/split.exe",
+        "stage": 8,
+        "dos_status": null,
+        "state_sha256": "cff3a163e0daf664f1df7b1a42c5dedd58a8928698fed83f6596244b0919cd20",
+        "differences": []
+      },
+      {
+        "event": "return",
+        "path": "logo/split.exe",
+        "stage": 5,
+        "dos_status": 0,
+        "state_sha256": "cff3a163e0daf664f1df7b1a42c5dedd58a8928698fed83f6596244b0919cd20",
+        "differences": []
+      },
+      {
+        "event": "exec",
+        "path": "bigi/bigi.exe",
+        "stage": 5,
+        "dos_status": null,
+        "state_sha256": "4d81d5b572aab90e742ee463842053fefd4481be39a32cc4fccf69e43a6eca94",
+        "differences": []
+      },
+      {
+        "event": "return",
+        "path": "bigi/bigi.exe",
+        "stage": 1,
+        "dos_status": 0,
+        "state_sha256": "17785608e7a4f4b6b1c9edd4fad70dd3aee96d71b63bb78baf078f231b9927ef",
+        "differences": []
+      },
+      {
+        "event": "exec",
+        "path": "start/start.exe",
+        "stage": 1,
+        "dos_status": null,
+        "state_sha256": "17785608e7a4f4b6b1c9edd4fad70dd3aee96d71b63bb78baf078f231b9927ef",
+        "differences": []
+      }
+    ]
+  },
+  "candidate_comparison": {
+    "reference_distinct_events": 102,
+    "matched_events": 90,
+    "match_fraction": 0.8823529411764706,
+    "checkpoints": {
+      "first-car": {
+        "reference_index": 1063,
+        "other_index": 1072,
+        "rgb_sha256": "caa88f132194529126fe293e4036a4bf976e03f9ff20eb126c12e7235c56eb8a",
+        "delta_frames": 2,
+        "common_frames_in_window": 8
+      },
+      "car-before-skip": {
+        "reference_index": 1137,
+        "other_index": 1147,
+        "rgb_sha256": "5ada2b5232787285086c4ec2ec3be74d44134982cea59af73daa95d699de755d",
+        "delta_frames": 3,
+        "common_frames_in_window": 10
+      }
+    },
+    "dos_bigi_duration_delta_ticks": 0,
+    "audio_windows": [
+      {
+        "seconds": 0.3,
+        "normalized_correlation": 1.0,
+        "rms_gain_ratio": 1.0,
+        "lag_samples": 128,
+        "lag_ms": 2.667
+      },
+      {
+        "seconds": 1.25,
+        "normalized_correlation": 1.0,
+        "rms_gain_ratio": 1.0,
+        "lag_samples": 128,
+        "lag_ms": 2.667
+      }
+    ],
+    "continuous_stereo": {
+      "sample_frames_per_channel": 52800,
+      "duration_seconds": 1.1,
+      "reference_sha256": "8a5f4d260f1b52cba270a890c0d1e06a792429f1238e5ad90857220dfb0e5896",
+      "other_sha256": "8a5f4d260f1b52cba270a890c0d1e06a792429f1238e5ad90857220dfb0e5896",
+      "identical": true
+    },
+    "handoff": [
+      {
+        "event": "exec",
+        "path": "setup/setup.exe",
+        "stage": 2,
+        "dos_status": null,
+        "state_sha256": "6e9dec3e9dcdb3dae244ce973aa7fcc89ddb506944ca79a2efdeff51a503e207",
+        "differences": []
+      },
+      {
+        "event": "return",
+        "path": "setup/setup.exe",
+        "stage": 10,
+        "dos_status": 0,
+        "state_sha256": "6e9dec3e9dcdb3dae244ce973aa7fcc89ddb506944ca79a2efdeff51a503e207",
+        "differences": []
+      },
+      {
+        "event": "exec",
+        "path": "logo/fade.exe",
+        "stage": 10,
+        "dos_status": null,
+        "state_sha256": "6e9dec3e9dcdb3dae244ce973aa7fcc89ddb506944ca79a2efdeff51a503e207",
+        "differences": []
+      },
+      {
+        "event": "return",
+        "path": "logo/fade.exe",
+        "stage": 8,
+        "dos_status": 0,
+        "state_sha256": "cff3a163e0daf664f1df7b1a42c5dedd58a8928698fed83f6596244b0919cd20",
+        "differences": []
+      },
+      {
+        "event": "exec",
+        "path": "logo/split.exe",
+        "stage": 8,
+        "dos_status": null,
+        "state_sha256": "cff3a163e0daf664f1df7b1a42c5dedd58a8928698fed83f6596244b0919cd20",
+        "differences": []
+      },
+      {
+        "event": "return",
+        "path": "logo/split.exe",
+        "stage": 5,
+        "dos_status": 0,
+        "state_sha256": "cff3a163e0daf664f1df7b1a42c5dedd58a8928698fed83f6596244b0919cd20",
+        "differences": []
+      },
+      {
+        "event": "exec",
+        "path": "bigi/bigi.exe",
+        "stage": 5,
+        "dos_status": null,
+        "state_sha256": "4d81d5b572aab90e742ee463842053fefd4481be39a32cc4fccf69e43a6eca94",
+        "differences": []
+      },
+      {
+        "event": "return",
+        "path": "bigi/bigi.exe",
+        "stage": 1,
+        "dos_status": 0,
+        "state_sha256": "17785608e7a4f4b6b1c9edd4fad70dd3aee96d71b63bb78baf078f231b9927ef",
+        "differences": []
+      },
+      {
+        "event": "exec",
+        "path": "start/start.exe",
+        "stage": 1,
+        "dos_status": null,
+        "state_sha256": "17785608e7a4f4b6b1c9edd4fad70dd3aee96d71b63bb78baf078f231b9927ef",
+        "differences": []
+      }
+    ]
+  },
+  "failures": []
+}

@@ -17,8 +17,8 @@ from time import monotonic, sleep
 
 sys.dont_write_bytecode = True
 from check_fade_game import SETUP_CFG, prepare_game
-from build_bigi import BIGI, build
-from patch_scene_copy import C_COPY, ORIGINAL_COPY
+from build_bigi import BIGI, COPIES
+from patch_scene_copy import C_COPY, ORIGINAL_COPY, patch_copy_sites
 from check_split_game import RUNNER, frame_pixels
 from scene_capture import full_timing
 from runner_x11 import RunnerWindow
@@ -236,7 +236,9 @@ def main():
         setup_config = (game / SETUP_CFG).read_bytes()
         if candidate is not None:
             original = (game / BIGI).read_bytes()
-            expected, offsets = build(original)
+            # The runner comparison is the historical, instruction-timed copy-only build.
+            # The current C scene has its own VGA/PCM and fixed-input DOSBox comparisons.
+            expected, offsets = patch_copy_sites(original, COPIES)
             if candidate != expected:
                 parser.error("candidate must match the locally built BIGI copy patch")
         reference = run_variant(game, output / "reference", setup_config, args.require_captures,

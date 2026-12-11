@@ -76,10 +76,10 @@ SETUP_STATUS_FIXTURES = {"drive-status-19": 19, "drive-status-20": 20}
 OTHER_DRIVE_CASES = {"asset-drive", "missing-drive-dir", *SETUP_STATUS_FIXTURES}
 
 
-def candidate_allocations(candidate, source):
+def candidate_allocations(candidate, source, *, report_key="hiscore_sha256"):
     patch = json.loads(candidate.with_name("patch.json").read_text())
-    if sha256(source).hexdigest() != patch["hiscore_sha256"]:
-        raise ValueError("HISCORE.EXE does not match patch.json")
+    if sha256(source).hexdigest() != patch[report_key]:
+        raise ValueError(f"{candidate.name} does not match patch.json")
     startup = subprocess.check_output(
         ["objdump", "-d", "-Mintel", "--disassemble=hiscore_start_runtime", candidate.with_name("payload.elf")],
         text=True)
@@ -210,18 +210,20 @@ def call_target(image, site):
     return site + 5 + relative
 
 
-def run_case(game, dosbox, work, source, rejected, config, free_site, setup_open, grip_stop):
+def run_case(game, dosbox, work, source, rejected, config, free_site, setup_open, grip_stop, *,
+             module=Path(HISCORE), setup_site=SETUP_CALL, poll_site=GRIP_POLL_CALL, probe_defines=(),
+             no_setup_snapshot=NO_SETUP_SNAPSHOT):
     layout = load_le(source)
     work.mkdir(parents=True)
     # STC/NOP gives the allocation caller the usual DPMI failure flag.
     edits = [(layout.data_file_offset + at, "cd31", "f990") for at in rejected]
     if config == "denied":
         edits.append((layout.data_file_offset + setup_open, "cd21", "f990"))
-    setup_call = layout.image[SETUP_CALL:SETUP_CALL + 5]
-    reader = call_target(layout.image, SETUP_CALL)
+    setup_call = layout.image[setup_site:setup_site + 5]
+    reader = call_target(layout.image, setup_site)
     if len(rejected) < 3:
         probe = work / "setup-probe.o"
-        defines = []
+        defines = list(probe_defines)
         if config in SETUP_STATUS_FIXTURES:
             defines.extend(("--defsym", f"SETUP_TEST_STATUS={SETUP_STATUS_FIXTURES[config]}"))
         if config == "vga-mode-12h":
@@ -231,13 +233,13 @@ def run_case(game, dosbox, work, source, rejected, config, free_site, setup_open
             defines.extend(("--defsym", "GRIP_AUDIT=1"))
             if free_site is not None:
                 defines.extend(("--defsym", "C_GRIP=1"))
-            routines.update(original_grip_poll=call_target(layout.image, GRIP_POLL_CALL),
+            routines.update(original_grip_poll=call_target(layout.image, poll_site),
                             original_grip_stop=call_target(layout.image, grip_stop))
         subprocess.run(["as", "--32", *defines, "-o", probe, SETUP_PROBE], check=True)
         payload, symbols = link_payload(work, [probe], layout.file_backed_bytes, "observe_setup",
                                         routines)
-        edits.append((layout.data_file_offset + SETUP_CALL, setup_call.hex(),
-                      branch(b"\xe8", SETUP_CALL, symbols["observe_setup"])))
+        edits.append((layout.data_file_offset + setup_site, setup_call.hex(),
+                      branch(b"\xe8", setup_site, symbols["observe_setup"])))
         if config in GRIP_CONFIGS:
             edits.append((layout.data_file_offset + grip_stop, layout.image[grip_stop:grip_stop + 5].hex(),
                           branch(b"\xe8", grip_stop, symbols["observe_grip_stop"])))
@@ -262,9 +264,10 @@ def run_case(game, dosbox, work, source, rejected, config, free_site, setup_open
         configure_setup(work / SETUP_CFG, config)
     if config in GRIP_CONFIGS:
         write_grip_fixture(work, config)
-    (work / HISCORE).parent.mkdir()
-    (work / HISCORE).write_bytes(binary)
-    (work / "CHECK.BAT").write_bytes(status_batch(r"hiscore\hiscore.exe").replace(b"C:\\", b"D:\\"))
+    (work / module).parent.mkdir()
+    (work / module).write_bytes(binary)
+    guest_module = str(module.relative_to("WorldRal")).replace("/", "\\")
+    (work / "CHECK.BAT").write_bytes(status_batch(guest_module).replace(b"C:\\", b"D:\\"))
     command = [dosbox, "--noprimaryconf", "--nolocalconf"]
     for setting in SOUND_CONFIG:
         command.extend(("--set", setting))
@@ -284,7 +287,7 @@ def run_case(game, dosbox, work, source, rejected, config, free_site, setup_open
     console = (work / "GUEST.LOG").read_bytes().decode("cp437").strip()
     settings = None
     snapshot = work / "SETUP.OUT"
-    expect_snapshot = len(rejected) < 3 and config not in NO_SETUP_SNAPSHOT
+    expect_snapshot = len(rejected) < 3 and config not in no_setup_snapshot
     if snapshot.is_file() != expect_snapshot:
         raise ValueError(f"Unexpected setup snapshot presence in {work}")
     if expect_snapshot:
@@ -341,16 +344,8 @@ def run_grip_scene(game, dosbox, work, source, scene_symbols):
     return report
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    for name in ("game", "dosbox", "candidate", "output"):
-        parser.add_argument(name, type=Path)
-    args = parser.parse_args()
-    game, dosbox, candidate, output = map(Path.resolve, (args.game, args.dosbox, args.candidate, args.output))
-    reference, rebuilt = (game / HISCORE).read_bytes(), candidate.read_bytes()
-    if sha256(reference).hexdigest() != REFERENCE_SHA256:
-        raise ValueError("Expected the prepared reference HISCORE.EXE")
-    allocations = candidate_allocations(candidate, rebuilt)
+def runtime_probe_sites(candidate, rebuilt, report_key):
+    allocations = candidate_allocations(candidate, rebuilt, report_key=report_key)
     patch = json.loads(candidate.with_name("patch.json").read_text())
     layout = load_le(rebuilt)
     free_instruction = bytes.fromhex("b802050000cd31")
@@ -371,15 +366,17 @@ def main():
                           exit_code, re.MULTILINE)
     if grip_stop is None:
         raise ValueError("Cannot locate the C GrIP shutdown call")
-    builds = {"reference": (reference, REFERENCE_ALLOCATIONS, None, 0x8f1, REFERENCE_GRIP_STOP),
-              "candidate": (rebuilt, allocations, free_site, int(writable_open[1], 16), int(grip_stop[1], 16))}
+    return allocations, free_site, int(writable_open[1], 16), int(grip_stop[1], 16)
+
+
+def startup_matrix(game, dosbox, builds, output, *, cases=CASES, **target):
     report = {"dosbox": subprocess.check_output([dosbox, "--version"], text=True).splitlines()[0],
               "builds": {name: sha256(source).hexdigest() for name, (source, *_) in builds.items()}, "cases": {}}
     output.mkdir(parents=True)
     report_path = output / "report.json"
-    for name, (failures, config, status, diagnostic) in CASES.items():
+    for name, (failures, config, status, diagnostic) in cases.items():
         results = {build: run_case(game, dosbox, output / name / build, source, sites[:failures], config, free,
-                                   open_site, stop_site)
+                                   open_site, stop_site, **target)
                    for build, (source, sites, free, open_site, stop_site) in builds.items()
                    if build == "candidate" or config not in CANDIDATE_ROOT_CASES}
         report["cases"][name] = results
@@ -393,7 +390,7 @@ def main():
         settings = candidate_result["setup"]
         if settings:
             expected_driver = "01000000" if config in GRIP_ACTIVE else "00000000"
-            failed_directory = config in ("asset-dir", "missing-drive-dir", "drive-status-20")
+            failed_directory = status == 0
             expected_carry = "01" if failed_directory else "00"
             if (settings["carry"] != expected_carry or settings["pic_changes"] != "00"
                     or settings["driver_active"] != expected_driver):
@@ -413,6 +410,22 @@ def main():
             check_grip(config, reference_result["grip"], candidate_result["grip"])
         print(f"PASS {name}: DOS {status}", flush=True)
 
+    return report
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    for name in ("game", "dosbox", "candidate", "output"):
+        parser.add_argument(name, type=Path)
+    args = parser.parse_args()
+    game, dosbox, candidate, output = map(Path.resolve, (args.game, args.dosbox, args.candidate, args.output))
+    reference, rebuilt = (game / HISCORE).read_bytes(), candidate.read_bytes()
+    if sha256(reference).hexdigest() != REFERENCE_SHA256:
+        raise ValueError("Expected the prepared reference HISCORE.EXE")
+    builds = {"reference": (reference, REFERENCE_ALLOCATIONS, None, 0x8f1, REFERENCE_GRIP_STOP),
+              "candidate": (rebuilt, *runtime_probe_sites(candidate, rebuilt, "hiscore_sha256"))}
+    report = startup_matrix(game, dosbox, builds, output)
+    report_path = output / "report.json"
     with ThreadPoolExecutor(2) as pool:
         compare = {"reference": pool.submit(run_grip_scene, game, dosbox, output / "grip-scene/reference",
                                             reference, None),
