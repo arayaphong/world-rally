@@ -3,7 +3,12 @@
 .code16
 .text
 .global observe_exec, observe_return
-.extern resume_exec, original_status
+.extern resume_exec
+.ifdef C_STATUS
+.extern resume_status
+.else
+.extern original_status
+.endif
 
 observe_exec:
     pushf
@@ -38,7 +43,12 @@ observe_exec:
     jmp resume_exec
 
 observe_return:
+.ifdef C_STATUS
+    mov ax, 0x4d00
+    int 0x21
+.else
     call original_status
+.endif
     pushf
     pushad
     push ds
@@ -58,7 +68,11 @@ observe_return:
     pop ds
     popad
     popf
+.ifdef C_STATUS
+    jmp resume_status
+.else
     ret
+.endif
 
 write_event:
     mov al, [0x4f1]

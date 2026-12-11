@@ -17,6 +17,7 @@ from time import monotonic, sleep
 
 from PIL import Image
 
+from build_rally import RALLY_SOURCES, compile_image, encode_mz, encode_single_segment_mz
 from capture_road_dosbox_replay import RunnerWindow, dosbox_window
 from check_boink_dosbox_handoff import (
     EXEC_AT, EXEC_CODE, LEVEL, RALLY, RALLY_SHA256, ROAD, ROAD_MUSIC, SOUND_CONFIG, digest, watch_assets,
@@ -77,6 +78,40 @@ def rally_observer(reference, output):
     struct.pack_into("<HH", image, 2, len(image) % 512, (len(image) + 511) // 512)
     result = output / "RALLY-observed.EXE"
     result.write_bytes(image)
+    return result
+
+
+def rebuilt_rally_observer(candidate, output):
+    output.mkdir(parents=True, exist_ok=True)
+    code, symbols = compile_image(output, RALLY_SOURCES)
+    if encode_mz(code, symbols) != candidate.read_bytes() or symbols["rally_stage"] != 0x4f1:
+        raise ValueError("RALLY observer requires the checked build and its stage layout")
+    exec_area = (symbols["rally_dos_exec"], symbols["rally_dos_child_status"])
+    status_area = (exec_area[1], symbols["dos_word_result"])
+    status_code = b"\xb8\x00\x4d\xcd\x21"
+    if code[slice(*exec_area)].count(EXEC_CODE) != 1 or code[slice(*status_area)].count(status_code) != 1:
+        raise ValueError("Expected one DOS EXEC and one status interrupt in the RALLY runtime")
+    exec_site = code.index(EXEC_CODE, *exec_area)
+    status_site = code.index(status_code, *status_area)
+    address = symbols["__bss_end"]
+    payload, labels = assemble("rally_integration_observer.S", "rally-observer", output, address,
+                               {"resume_exec": exec_site + 5, "resume_status": status_site + 5},
+                               defines=("C_STATUS=1",))
+    stack = symbols["__stack_top"]
+    if address + len(payload) + 1024 > stack:
+        raise ValueError("RALLY observer leaves less than the original 1024-byte stack reserve")
+    image = bytearray(code.ljust(address, b"\0"))
+    patches = {}
+    for site, original, label in ((exec_site, EXEC_CODE, "observe_exec"),
+                                  (status_site, status_code, "observe_return")):
+        target = address + labels[label]
+        patch = b"\xe9" + struct.pack("<h", target - site - 3) + b"\x90\x90"
+        image[site:site + len(original)] = patch
+        patches[hex(site)] = {"old": original.hex(), "new": patch.hex(), "target": hex(target)}
+    result = output / "RALLY-observed.EXE"
+    result.write_bytes(encode_single_segment_mz(bytes(image) + payload, stack))
+    write_json(output / "probe.json", {"source_sha256": digest(candidate), "probe_sha256": digest(result),
+                                       "payload_at": hex(address), "patches": patches})
     return result
 
 

@@ -1,0 +1,582 @@
+{
+  "matches_scene_order": true,
+  "matches_all_handoffs": true,
+  "matches_course_assets": true,
+  "handoffs": [
+    {
+      "event": "exec",
+      "path": "setup/setup.exe",
+      "stage": 2,
+      "dos_status": null,
+      "state_sha256": "6e9dec3e9dcdb3dae244ce973aa7fcc89ddb506944ca79a2efdeff51a503e207",
+      "differences": []
+    },
+    {
+      "event": "return",
+      "path": "setup/setup.exe",
+      "stage": 10,
+      "dos_status": 0,
+      "state_sha256": "6e9dec3e9dcdb3dae244ce973aa7fcc89ddb506944ca79a2efdeff51a503e207",
+      "differences": []
+    },
+    {
+      "event": "exec",
+      "path": "logo/fade.exe",
+      "stage": 10,
+      "dos_status": null,
+      "state_sha256": "6e9dec3e9dcdb3dae244ce973aa7fcc89ddb506944ca79a2efdeff51a503e207",
+      "differences": []
+    },
+    {
+      "event": "return",
+      "path": "logo/fade.exe",
+      "stage": 8,
+      "dos_status": 0,
+      "state_sha256": "cff3a163e0daf664f1df7b1a42c5dedd58a8928698fed83f6596244b0919cd20",
+      "differences": []
+    },
+    {
+      "event": "exec",
+      "path": "logo/split.exe",
+      "stage": 8,
+      "dos_status": null,
+      "state_sha256": "cff3a163e0daf664f1df7b1a42c5dedd58a8928698fed83f6596244b0919cd20",
+      "differences": []
+    },
+    {
+      "event": "return",
+      "path": "logo/split.exe",
+      "stage": 5,
+      "dos_status": 0,
+      "state_sha256": "cff3a163e0daf664f1df7b1a42c5dedd58a8928698fed83f6596244b0919cd20",
+      "differences": []
+    },
+    {
+      "event": "exec",
+      "path": "bigi/bigi.exe",
+      "stage": 5,
+      "dos_status": null,
+      "state_sha256": "4d81d5b572aab90e742ee463842053fefd4481be39a32cc4fccf69e43a6eca94",
+      "differences": []
+    },
+    {
+      "event": "return",
+      "path": "bigi/bigi.exe",
+      "stage": 1,
+      "dos_status": 0,
+      "state_sha256": "17785608e7a4f4b6b1c9edd4fad70dd3aee96d71b63bb78baf078f231b9927ef",
+      "differences": []
+    },
+    {
+      "event": "exec",
+      "path": "start/start.exe",
+      "stage": 1,
+      "dos_status": null,
+      "state_sha256": "17785608e7a4f4b6b1c9edd4fad70dd3aee96d71b63bb78baf078f231b9927ef",
+      "differences": []
+    },
+    {
+      "event": "return",
+      "path": "start/start.exe",
+      "stage": 3,
+      "dos_status": 0,
+      "state_sha256": "69ac297c635a4eff56780334229d8cd43010cc389992b112eb41b0d64a6b15d6",
+      "differences": []
+    },
+    {
+      "event": "exec",
+      "path": "go/intro2.exe",
+      "stage": 3,
+      "dos_status": null,
+      "state_sha256": "69ac297c635a4eff56780334229d8cd43010cc389992b112eb41b0d64a6b15d6",
+      "differences": []
+    },
+    {
+      "event": "return",
+      "path": "go/intro2.exe",
+      "stage": 4,
+      "dos_status": 0,
+      "state_sha256": "1b4f9352c2c3dff1e33fd8d5ed23ea5624c89455f36c0d381d65124d63d0fe2a",
+      "differences": []
+    },
+    {
+      "event": "exec",
+      "path": "go/boink.exe",
+      "stage": 4,
+      "dos_status": null,
+      "state_sha256": "1b4f9352c2c3dff1e33fd8d5ed23ea5624c89455f36c0d381d65124d63d0fe2a",
+      "differences": []
+    },
+    {
+      "event": "return",
+      "path": "go/boink.exe",
+      "stage": 0,
+      "dos_status": 0,
+      "state_sha256": "1b4f9352c2c3dff1e33fd8d5ed23ea5624c89455f36c0d381d65124d63d0fe2a",
+      "differences": []
+    },
+    {
+      "event": "exec",
+      "path": "road.exe",
+      "stage": 0,
+      "dos_status": null,
+      "state_sha256": "1b4f9352c2c3dff1e33fd8d5ed23ea5624c89455f36c0d381d65124d63d0fe2a",
+      "differences": []
+    }
+  ],
+  "cases": {
+    "reference": {
+      "avi_sha256": "5f89be8878ff8df5aa4520e55dc3632223626401b258446d676381eb5f53c83e",
+      "ready_hud_distinct_frames": 83,
+      "nearest_ready": {
+        "frame": 2912,
+        "changed_pixels": 0,
+        "bounds": null
+      },
+      "first_lap_one": {
+        "frame": 3326,
+        "seconds_since_track_read": 13.387900152112685,
+        "kmh": 125
+      },
+      "lap_one_at_125_kmh_frame": 3326,
+      "speed_before_releasing_kmh": 130,
+      "seconds_after_music_read_to_first_ready": 2.8294891963858717,
+      "same_ready_rgb_frames": 83,
+      "road_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+      "course_assets_sha256": {
+        "wrf/MAP/LEVEL00.MAP": "5b666cf200dc4b2c89fc1e16f39d25059db59ea920de02aeb7a0bae9ec398857",
+        "wrf/MUSIC/TRACK05.WAV": "85fc7900f43a440e935a6850519eb7dfb1b6e56d1eb78e8b8afd2ac8957cf5a9"
+      },
+      "lap_one_at_125_kmh": {
+        "changed_pixels": 0,
+        "bounds": null
+      },
+      "start_menu_matches": true,
+      "before_road_matches": true,
+      "audio_levels": {
+        "opening_audio": {
+          "samples_per_channel": 46008,
+          "peak_s16": 3038,
+          "rms_s16": 454.93586953301303,
+          "sha256": "29489b29d1968a5323c6cc0de96e4e9207bc340b714a76c72a206f19e1afa159"
+        },
+        "audio": {
+          "samples_per_channel": 96000,
+          "peak_s16": 11921,
+          "rms_s16": 1120.103975921432,
+          "sha256": "7f83e00e7e30c5fb40954ce254af02c3b6ef7b37d1d0a9c72baf78d24fa420cd"
+        }
+      },
+      "memory_diagnostics": []
+    },
+    "reference-repeat": {
+      "avi_sha256": "5e9f8a22ccec5e1cd7e32098b397a274b187b153f7c042404464b9b0379e65ed",
+      "ready_hud_distinct_frames": 104,
+      "nearest_ready": {
+        "frame": 2863,
+        "changed_pixels": 0,
+        "bounds": null
+      },
+      "first_lap_one": {
+        "frame": 3312,
+        "seconds_since_track_read": 13.158669315258905,
+        "kmh": 125
+      },
+      "lap_one_at_125_kmh_frame": 3312,
+      "speed_before_releasing_kmh": 131.0,
+      "seconds_after_music_read_to_first_ready": 2.5717221137058033,
+      "same_ready_rgb_frames": 83,
+      "road_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+      "course_assets_sha256": {
+        "wrf/MAP/LEVEL00.MAP": "5b666cf200dc4b2c89fc1e16f39d25059db59ea920de02aeb7a0bae9ec398857",
+        "wrf/MUSIC/TRACK05.WAV": "85fc7900f43a440e935a6850519eb7dfb1b6e56d1eb78e8b8afd2ac8957cf5a9"
+      },
+      "lap_one_at_125_kmh": {
+        "changed_pixels": 29140,
+        "bounds": [
+          0,
+          1,
+          320,
+          193
+        ]
+      },
+      "start_menu_matches": true,
+      "before_road_matches": true,
+      "audio_levels": {
+        "opening_audio": {
+          "samples_per_channel": 45062,
+          "peak_s16": 3038,
+          "rms_s16": 411.24926883854073,
+          "sha256": "91d83daf338912ba041f1cb2074d3d0ae867d790308e5399bd2fc4fa83efdba2"
+        },
+        "audio": {
+          "samples_per_channel": 96000,
+          "peak_s16": 3563,
+          "rms_s16": 988.3492119069471,
+          "sha256": "62a8b751992da4cbe36b6979642b4cbe51c857fe3487a335506a156f498f6337"
+        }
+      },
+      "memory_diagnostics": [],
+      "road_music_alignment": [
+        {
+          "seconds_after_first_frame": 1,
+          "entry_minus_reference_ms": 253.0,
+          "correlation": 0.7826808994337147
+        },
+        {
+          "seconds_after_first_frame": 3,
+          "entry_minus_reference_ms": -78.5,
+          "correlation": 0.4591378982553493
+        },
+        {
+          "seconds_after_first_frame": 6,
+          "entry_minus_reference_ms": 215.0,
+          "correlation": 0.7226775790634031
+        },
+        {
+          "seconds_after_first_frame": 9,
+          "entry_minus_reference_ms": 16.5,
+          "correlation": 0.3834602120005235
+        },
+        {
+          "seconds_after_first_frame": 12,
+          "entry_minus_reference_ms": -242.5,
+          "correlation": 0.8615605644950939
+        }
+      ]
+    },
+    "candidate": {
+      "avi_sha256": "61f832c4028eb0e873694d12cf8f43a91c451387580cf221154ca00fd65ce280",
+      "ready_hud_distinct_frames": 117,
+      "nearest_ready": {
+        "frame": 2656,
+        "changed_pixels": 49,
+        "bounds": [
+          94,
+          185,
+          223,
+          193
+        ]
+      },
+      "first_lap_one": {
+        "frame": 3127,
+        "seconds_since_track_read": 13.143903545516551,
+        "kmh": 124
+      },
+      "lap_one_at_125_kmh_frame": 3130,
+      "speed_before_releasing_kmh": 131,
+      "seconds_after_music_read_to_first_ready": 2.5997607127028814,
+      "same_ready_rgb_frames": 0,
+      "road_sha256": "f7cbbcf47965947cdd2658f1f19d6d9596b9631ec5d8ee53231cc679aba8d888",
+      "course_assets_sha256": {
+        "wrf/MAP/LEVEL00.MAP": "5b666cf200dc4b2c89fc1e16f39d25059db59ea920de02aeb7a0bae9ec398857",
+        "wrf/MUSIC/TRACK05.WAV": "85fc7900f43a440e935a6850519eb7dfb1b6e56d1eb78e8b8afd2ac8957cf5a9"
+      },
+      "lap_one_at_125_kmh": {
+        "changed_pixels": 36943,
+        "bounds": [
+          0,
+          1,
+          320,
+          193
+        ]
+      },
+      "start_menu_matches": true,
+      "before_road_matches": true,
+      "audio_levels": {
+        "opening_audio": {
+          "samples_per_channel": 46934,
+          "peak_s16": 3038,
+          "rms_s16": 488.02238318191473,
+          "sha256": "6a226ad920439bfe735423f9bd06a28560bac7b0b39e3233dd14fc8a64e1bbf9"
+        },
+        "audio": {
+          "samples_per_channel": 96000,
+          "peak_s16": 3652,
+          "rms_s16": 980.1489018256359,
+          "sha256": "751db270614eb017b4e7449a150d7b66034bab26ef3cfa9363ea5dc2d9e7dbc0"
+        }
+      },
+      "memory_diagnostics": [],
+      "road_music_alignment": [
+        {
+          "seconds_after_first_frame": 1,
+          "entry_minus_reference_ms": 231.5,
+          "correlation": 0.6969111417805952
+        },
+        {
+          "seconds_after_first_frame": 3,
+          "entry_minus_reference_ms": -365.5,
+          "correlation": 0.40117766304820035
+        },
+        {
+          "seconds_after_first_frame": 6,
+          "entry_minus_reference_ms": 117.5,
+          "correlation": 0.4262105918247739
+        },
+        {
+          "seconds_after_first_frame": 9,
+          "entry_minus_reference_ms": 12.0,
+          "correlation": 0.42458003759041996
+        },
+        {
+          "seconds_after_first_frame": 12,
+          "entry_minus_reference_ms": -296.5,
+          "correlation": 0.8798808150368784
+        }
+      ]
+    },
+    "road-swap": {
+      "avi_sha256": "efce540b7e5c7d4c839e3b6066c64926796ad29fd633fb0811019830d7d282c7",
+      "ready_hud_distinct_frames": 80,
+      "nearest_ready": {
+        "frame": 2740,
+        "changed_pixels": 0,
+        "bounds": null
+      },
+      "first_lap_one": {
+        "frame": 3134,
+        "seconds_since_track_read": 13.264941937821654,
+        "kmh": 125
+      },
+      "lap_one_at_125_kmh_frame": 3134,
+      "speed_before_releasing_kmh": 131,
+      "seconds_after_music_read_to_first_ready": 2.96335719453144,
+      "same_ready_rgb_frames": 80,
+      "road_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+      "course_assets_sha256": {
+        "wrf/MAP/LEVEL00.MAP": "5b666cf200dc4b2c89fc1e16f39d25059db59ea920de02aeb7a0bae9ec398857",
+        "wrf/MUSIC/TRACK05.WAV": "85fc7900f43a440e935a6850519eb7dfb1b6e56d1eb78e8b8afd2ac8957cf5a9"
+      },
+      "lap_one_at_125_kmh": {
+        "changed_pixels": 10441,
+        "bounds": [
+          0,
+          1,
+          320,
+          193
+        ]
+      },
+      "start_menu_matches": true,
+      "before_road_matches": true,
+      "audio_levels": {
+        "opening_audio": {
+          "samples_per_channel": 46723,
+          "peak_s16": 3038,
+          "rms_s16": 488.19120855618763,
+          "sha256": "374c1a020fa8fd6ef66c6c4c330a8c8ba35b9432ea27c7ce1444eaccf9f29e32"
+        },
+        "audio": {
+          "samples_per_channel": 96000,
+          "peak_s16": 3363,
+          "rms_s16": 979.1397208721457,
+          "sha256": "2a0ec58df2e74f6984588d0d95150323ebbe175d9a53f3031c7184e9f3405ad6"
+        }
+      },
+      "memory_diagnostics": [],
+      "road_music_alignment": [
+        {
+          "seconds_after_first_frame": 1,
+          "entry_minus_reference_ms": -124.5,
+          "correlation": 0.6761084983421727
+        },
+        {
+          "seconds_after_first_frame": 3,
+          "entry_minus_reference_ms": -124.5,
+          "correlation": 0.7756078968990067
+        },
+        {
+          "seconds_after_first_frame": 6,
+          "entry_minus_reference_ms": -168.5,
+          "correlation": 0.6889432068499077
+        },
+        {
+          "seconds_after_first_frame": 9,
+          "entry_minus_reference_ms": -270.0,
+          "correlation": 0.27679676325528285
+        },
+        {
+          "seconds_after_first_frame": 12,
+          "entry_minus_reference_ms": -158.5,
+          "correlation": 0.8970291146925236
+        }
+      ]
+    }
+  },
+  "candidate_probe_memory_diagnostics": [
+    "2026-12-11 18:34:20.194 | Illegal read from 10042a3, CS:IP      868:  203a9c",
+    "2026-12-11 18:34:20.194 | Illegal read from 101622b, CS:IP      868:  203aaa",
+    "2026-12-11 18:34:20.194 | Illegal read from 10281b3, CS:IP      868:  203ab8",
+    "2026-12-11 18:34:20.194 | Illegal read from 103a13b, CS:IP      868:  203ac6",
+    "2026-12-11 18:34:20.194 | Illegal read from 104c0c3, CS:IP      868:  203ad4",
+    "2026-12-11 18:34:20.194 | Illegal read from 105e04b, CS:IP      868:  203ae2",
+    "2026-12-11 18:34:20.194 | Illegal read from 106ffd3, CS:IP      868:  203af0",
+    "2026-12-11 18:34:20.194 | Illegal read from 1081f5b, CS:IP      868:  203afe",
+    "2026-12-11 18:34:20.194 | Illegal read from 1093ee3, CS:IP      868:  203b0c",
+    "2026-12-11 18:34:20.194 | Illegal read from 10a5e6b, CS:IP      868:  203b1a",
+    "2026-12-11 18:34:20.194 | Illegal read from 10b7df3, CS:IP      868:  203b28",
+    "2026-12-11 18:34:20.194 | Illegal read from 10c9d7b, CS:IP      868:  203b36",
+    "2026-12-11 18:34:20.194 | Illegal read from 10dbd03, CS:IP      868:  203b44",
+    "2026-12-11 18:34:20.194 | Illegal read from 10edc8b, CS:IP      868:  203b52",
+    "2026-12-11 18:34:20.194 | Illegal read from 10ffc13, CS:IP      868:  203b60",
+    "2026-12-11 18:34:20.194 | Illegal read from 1111b9b, CS:IP      868:  203b6e",
+    "2026-12-11 18:34:20.194 | Illegal read from 1123b23, CS:IP      868:  203b7c",
+    "2026-12-11 18:34:20.194 | Illegal read from 1135aab, CS:IP      868:  203b8a",
+    "2026-12-11 18:34:20.194 | Illegal read from 1147a33, CS:IP      868:  203b98",
+    "2026-12-11 18:34:20.194 | Illegal read from 11599bb, CS:IP      868:  203ba6",
+    "2026-12-11 18:34:20.194 | Illegal read from 116b943, CS:IP      868:  203bb4",
+    "2026-12-11 18:34:20.194 | Illegal read from 117d8cb, CS:IP      868:  203bc2",
+    "2026-12-11 18:34:20.194 | Illegal read from 118f853, CS:IP      868:  203bd0",
+    "2026-12-11 18:34:20.194 | Illegal read from 11a17db, CS:IP      868:  203bde",
+    "2026-12-11 18:34:20.194 | Illegal read from 11b3763, CS:IP      868:  203bec",
+    "2026-12-11 18:34:20.194 | Illegal read from 11c56eb, CS:IP      868:  203bfa",
+    "2026-12-11 18:34:20.194 | Illegal read from 11d7673, CS:IP      868:  203c08",
+    "2026-12-11 18:34:20.194 | Illegal read from 11e95fb, CS:IP      868:  203c16",
+    "2026-12-11 18:34:20.194 | Illegal read from 11fb583, CS:IP      868:  203c24",
+    "2026-12-11 18:34:20.194 | Illegal read from 120d50b, CS:IP      868:  203c32",
+    "2026-12-11 18:34:20.194 | Illegal read from 121f493, CS:IP      868:  203c40",
+    "2026-12-11 18:34:20.194 | Illegal read from 123141b, CS:IP      868:  203c4e",
+    "2026-12-11 18:34:20.194 | Illegal read from 12433a3, CS:IP      868:  203c5c",
+    "2026-12-11 18:34:20.194 | Illegal read from 125532b, CS:IP      868:  203c6a",
+    "2026-12-11 18:34:20.194 | Illegal read from 12672b3, CS:IP      868:  203c78",
+    "2026-12-11 18:34:20.194 | Illegal read from 127923b, CS:IP      868:  203c86",
+    "2026-12-11 18:34:20.194 | Illegal read from 128b1c3, CS:IP      868:  203c94",
+    "2026-12-11 18:34:20.194 | Illegal read from 129d14b, CS:IP      868:  203ca2",
+    "2026-12-11 18:34:20.194 | Illegal read from 12af0d3, CS:IP      868:  203cb0",
+    "2026-12-11 18:34:20.194 | Illegal read from 12c105b, CS:IP      868:  203cbe",
+    "2026-12-11 18:34:20.194 | Illegal read from 12d2fe3, CS:IP      868:  203ccc",
+    "2026-12-11 18:34:20.194 | Illegal read from 12e4f6b, CS:IP      868:  203cda",
+    "2026-12-11 18:34:20.194 | Illegal read from 12f6ef3, CS:IP      868:  203ce8",
+    "2026-12-11 18:34:20.194 | Illegal read from 1308e7b, CS:IP      868:  203cf6",
+    "2026-12-11 18:34:20.194 | Illegal read from 131ae03, CS:IP      868:  203d04",
+    "2026-12-11 18:34:20.194 | Illegal read from 132cd8b, CS:IP      868:  203d12",
+    "2026-12-11 18:34:20.194 | Illegal read from 133ed13, CS:IP      868:  203d20",
+    "2026-12-11 18:34:20.194 | Illegal read from 1350c9b, CS:IP      868:  203d2e",
+    "2026-12-11 18:34:20.194 | Illegal read from 1362c23, CS:IP      868:  203d3c",
+    "2026-12-11 18:34:20.194 | Illegal read from 1374bab, CS:IP      868:  203d4a",
+    "2026-12-11 18:34:20.194 | Illegal read from 1386b33, CS:IP      868:  203d58",
+    "2026-12-11 18:34:20.194 | Illegal read from 1398abb, CS:IP      868:  203d66",
+    "2026-12-11 18:34:20.194 | Illegal read from 13aaa43, CS:IP      868:  203d74",
+    "2026-12-11 18:34:20.194 | Illegal read from 13bc9cb, CS:IP      868:  203d82",
+    "2026-12-11 18:34:20.194 | Illegal read from 13ce953, CS:IP      868:  203d90",
+    "2026-12-11 18:34:20.194 | Illegal read from 13e08db, CS:IP      868:  203d9e",
+    "2026-12-11 18:34:20.194 | Illegal read from 13f2863, CS:IP      868:  203dac",
+    "2026-12-11 18:34:20.194 | Illegal read from 14047eb, CS:IP      868:  203dba",
+    "2026-12-11 18:34:20.194 | Illegal read from 1416773, CS:IP      868:  203dc8",
+    "2026-12-11 18:34:20.194 | Illegal read from 14286fb, CS:IP      868:  203dd6",
+    "2026-12-11 18:34:20.194 | Illegal read from 143a683, CS:IP      868:  203de4",
+    "2026-12-11 18:34:20.194 | Illegal read from 144c60b, CS:IP      868:  203df2",
+    "2026-12-11 18:34:20.194 | Illegal read from 145e593, CS:IP      868:  203e00",
+    "2026-12-11 18:34:20.194 | Illegal read from 147051b, CS:IP      868:  203e0e",
+    "2026-12-11 18:34:20.194 | Illegal read from 14824a3, CS:IP      868:  203e1c",
+    "2026-12-11 18:34:20.194 | Illegal read from 149442b, CS:IP      868:  203e2a",
+    "2026-12-11 18:34:20.194 | Illegal read from 14a63b3, CS:IP      868:  203e38",
+    "2026-12-11 18:34:20.194 | Illegal read from 14b833b, CS:IP      868:  203e46",
+    "2026-12-11 18:34:20.194 | Illegal read from 14ca2c3, CS:IP      868:  203e54",
+    "2026-12-11 18:34:20.194 | Illegal read from 14dc24b, CS:IP      868:  203e62",
+    "2026-12-11 18:34:20.194 | Illegal read from 14ee1d3, CS:IP      868:  203e70",
+    "2026-12-11 18:34:20.194 | Illegal read from 150015b, CS:IP      868:  203e7e",
+    "2026-12-11 18:34:20.194 | Illegal read from 15120e3, CS:IP      868:  203e8c",
+    "2026-12-11 18:34:20.194 | Illegal read from 152406b, CS:IP      868:  203e9a",
+    "2026-12-11 18:34:20.194 | Illegal read from 1535ff3, CS:IP      868:  203ea8",
+    "2026-12-11 18:34:20.194 | Illegal read from 1547f7b, CS:IP      868:  203eb6",
+    "2026-12-11 18:34:20.194 | Illegal read from 1559f03, CS:IP      868:  203ec4",
+    "2026-12-11 18:34:20.194 | Illegal read from 156be8b, CS:IP      868:  203ed2",
+    "2026-12-11 18:34:20.194 | Illegal read from 157de13, CS:IP      868:  203ee0",
+    "2026-12-11 18:34:20.194 | Illegal read from 158fd9b, CS:IP      868:  203eee",
+    "2026-12-11 18:34:20.194 | Illegal read from 15a1d23, CS:IP      868:  203efc",
+    "2026-12-11 18:34:20.194 | Illegal read from 15b3cab, CS:IP      868:  203f0a",
+    "2026-12-11 18:34:20.194 | Illegal read from 15c5c33, CS:IP      868:  203f18",
+    "2026-12-11 18:34:20.194 | Illegal read from 15d7bbb, CS:IP      868:  203f26",
+    "2026-12-11 18:34:20.194 | Illegal read from 15e9b43, CS:IP      868:  203f34",
+    "2026-12-11 18:34:20.194 | Illegal read from 15fbacb, CS:IP      868:  203f42",
+    "2026-12-11 18:34:20.194 | Illegal read from 160da53, CS:IP      868:  203f50",
+    "2026-12-11 18:34:20.194 | Illegal read from 161f9db, CS:IP      868:  203f5e",
+    "2026-12-11 18:34:20.194 | Illegal read from 1631963, CS:IP      868:  203f6c",
+    "2026-12-11 18:34:20.194 | Illegal read from 16438eb, CS:IP      868:  203f7a",
+    "2026-12-11 18:34:20.194 | Illegal read from 1655873, CS:IP      868:  203f88",
+    "2026-12-11 18:34:20.194 | Illegal read from 16677fb, CS:IP      868:  203f96",
+    "2026-12-11 18:34:20.194 | Illegal read from 1679783, CS:IP      868:  203fa4",
+    "2026-12-11 18:34:20.194 | Illegal read from 168b70b, CS:IP      868:  203fb2",
+    "2026-12-11 18:34:20.194 | Illegal read from 169d693, CS:IP      868:  203fc0",
+    "2026-12-11 18:34:20.194 | Illegal read from 16af61b, CS:IP      868:  203fce",
+    "2026-12-11 18:34:20.194 | Illegal read from 16c15a3, CS:IP      868:  203fdc",
+    "2026-12-11 18:34:20.194 | Illegal read from 16d352b, CS:IP      868:  203fea",
+    "2026-12-11 18:34:20.194 | Illegal read from 16e54b3, CS:IP      868:  203ff8",
+    "2026-12-11 18:34:20.194 | Illegal read from 16f743b, CS:IP      868:  204006",
+    "2026-12-11 18:34:20.194 | Illegal read from 17093c3, CS:IP      868:  204014",
+    "2026-12-11 18:34:20.194 | Illegal read from 171b34b, CS:IP      868:  204022",
+    "2026-12-11 18:34:20.194 | Illegal read from 172d2d3, CS:IP      868:  204030",
+    "2026-12-11 18:34:20.194 | Illegal read from 173f25b, CS:IP      868:  20403e",
+    "2026-12-11 18:34:20.194 | Illegal read from 17511e3, CS:IP      868:  20404c",
+    "2026-12-11 18:34:20.194 | Illegal read from 176316b, CS:IP      868:  20405a",
+    "2026-12-11 18:34:20.194 | Illegal read from 17750f3, CS:IP      868:  204068",
+    "2026-12-11 18:34:20.194 | Illegal read from 178707b, CS:IP      868:  204076",
+    "2026-12-11 18:34:20.194 | Illegal read from 1799003, CS:IP      868:  204084",
+    "2026-12-11 18:34:20.194 | Illegal read from 17aaf8b, CS:IP      868:  204092",
+    "2026-12-11 18:34:20.194 | Illegal read from 17bcf13, CS:IP      868:  2040a0",
+    "2026-12-11 18:34:20.194 | Illegal read from 17cee9b, CS:IP      868:  2040ae",
+    "2026-12-11 18:34:20.194 | Illegal read from 17e0e23, CS:IP      868:  2040bc",
+    "2026-12-11 18:34:20.194 | Illegal read from 17f2dab, CS:IP      868:  2040ca",
+    "2026-12-11 18:34:20.194 | Illegal read from 1804d33, CS:IP      868:  2040d8",
+    "2026-12-11 18:34:20.194 | Illegal read from 1816cbb, CS:IP      868:  2040e6",
+    "2026-12-11 18:34:20.194 | Illegal read from 1828c43, CS:IP      868:  2040f4",
+    "2026-12-11 18:34:20.194 | Illegal read from 183abcb, CS:IP      868:  204102",
+    "2026-12-11 18:34:20.194 | Illegal read from 184cb53, CS:IP      868:  204110",
+    "2026-12-11 18:34:20.194 | Illegal read from 185eadb, CS:IP      868:  20411e",
+    "2026-12-11 18:34:20.194 | Illegal read from 1870a63, CS:IP      868:  20412c",
+    "2026-12-11 18:34:20.194 | Illegal read from 18829eb, CS:IP      868:  20413a",
+    "2026-12-11 18:34:20.194 | Illegal read from 1894973, CS:IP      868:  204148",
+    "2026-12-11 18:34:20.194 | Illegal read from 18a68fb, CS:IP      868:  204156",
+    "2026-12-11 18:34:20.194 | Illegal read from 18b8883, CS:IP      868:  204164",
+    "2026-12-11 18:34:20.194 | Illegal read from 18ca80b, CS:IP      868:  204172",
+    "2026-12-11 18:34:20.194 | Illegal read from 18dc793, CS:IP      868:  204180",
+    "2026-12-11 18:34:20.194 | Illegal read from 18ee71b, CS:IP      868:  20418e",
+    "2026-12-11 18:34:20.194 | Illegal read from 19006a3, CS:IP      868:  20419c",
+    "2026-12-11 18:34:20.194 | Illegal read from 191262b, CS:IP      868:  2041aa",
+    "2026-12-11 18:34:20.194 | Illegal read from 19245b3, CS:IP      868:  2041b8",
+    "2026-12-11 18:34:20.194 | Illegal read from 193653b, CS:IP      868:  2041c6",
+    "2026-12-11 18:34:20.194 | Illegal read from 19484c3, CS:IP      868:  2041d4",
+    "2026-12-11 18:34:20.194 | Illegal read from 195a44b, CS:IP      868:  2041e2",
+    "2026-12-11 18:34:20.194 | Illegal read from 196c3d3, CS:IP      868:  2041f0",
+    "2026-12-11 18:34:20.194 | Illegal read from 197e35b, CS:IP      868:  2041fe",
+    "2026-12-11 18:34:20.194 | Illegal read from 19902e3, CS:IP      868:  20420c",
+    "2026-12-11 18:34:20.194 | Illegal read from 19a226b, CS:IP      868:  20421a",
+    "2026-12-11 18:34:20.194 | Illegal read from 19b41f3, CS:IP      868:  204228",
+    "2026-12-11 18:34:20.194 | Illegal read from 19c617b, CS:IP      868:  204236",
+    "2026-12-11 18:34:20.194 | Illegal read from 19d8103, CS:IP      868:  204244",
+    "2026-12-11 18:34:20.194 | Illegal read from 19ea08b, CS:IP      868:  204252",
+    "2026-12-11 18:34:20.194 | Illegal read from 19fc013, CS:IP      868:  204260",
+    "2026-12-11 18:34:20.194 | Illegal read from 1a0df9b, CS:IP      868:  20426e",
+    "2026-12-11 18:34:20.194 | Illegal read from 1a1ff23, CS:IP      868:  20427c",
+    "2026-12-11 18:34:20.194 | Illegal read from 1a31eab, CS:IP      868:  20428a",
+    "2026-12-11 18:34:20.194 | Illegal read from 1a43e33, CS:IP      868:  204298",
+    "2026-12-11 18:34:20.194 | Illegal read from 1a55dbb, CS:IP      868:  2042a6",
+    "2026-12-11 18:34:20.194 | Illegal read from 1a67d43, CS:IP      868:  2042b4",
+    "2026-12-11 18:34:20.194 | Illegal read from 1a79ccb, CS:IP      868:  2042c2",
+    "2026-12-11 18:34:20.194 | Illegal read from 1a8bc53, CS:IP      868:  2042d0",
+    "2026-12-11 18:34:20.194 | Illegal read from 1a9dbdb, CS:IP      868:  2042de",
+    "2026-12-11 18:34:20.194 | Illegal read from 1aafb63, CS:IP      868:  2042ec",
+    "2026-12-11 18:34:20.194 | Illegal read from 1ac1aeb, CS:IP      868:  2042fa",
+    "2026-12-11 18:34:20.194 | Illegal read from 1ad3a73, CS:IP      868:  204308",
+    "2026-12-11 18:34:20.194 | Illegal read from 1ae59fb, CS:IP      868:  204316",
+    "2026-12-11 18:34:20.194 | Illegal read from 1af7983, CS:IP      868:  204324",
+    "2026-12-11 18:34:20.194 | Illegal read from 1b0990b, CS:IP      868:  204332",
+    "2026-12-11 18:34:20.194 | Illegal read from 1b1b893, CS:IP      868:  204340",
+    "2026-12-11 18:34:20.194 | Illegal read from 1b2d81b, CS:IP      868:  20434e",
+    "2026-12-11 18:34:20.194 | Illegal read from 1b3f7a3, CS:IP      868:  20435c",
+    "2026-12-11 18:34:20.194 | Illegal read from 1b5172b, CS:IP      868:  20436a",
+    "2026-12-11 18:34:20.194 | Illegal read from 1b636b3, CS:IP      868:  204378",
+    "2026-12-11 18:34:20.194 | Illegal read from 1b7563b, CS:IP      868:  204386",
+    "2026-12-11 18:34:20.194 | Illegal read from 1b875c3, CS:IP      868:  204394",
+    "2026-12-11 18:34:20.194 | Illegal read from 1b9954b, CS:IP      868:  2043a2",
+    "2026-12-11 18:34:20.194 | Illegal read from 1bab4d3, CS:IP      868:  2043b0",
+    "2026-12-11 18:34:20.194 | Illegal read from 1bbd45b, CS:IP      868:  2043be",
+    "2026-12-11 18:34:20.194 | Illegal read from 1bcf3e3, CS:IP      868:  2043cc",
+    "2026-12-11 18:34:20.194 | Illegal read from 1be136b, CS:IP      868:  2043da",
+    "2026-12-11 18:34:20.194 | Illegal read from 1bf32f3, CS:IP      868:  2043e8",
+    "2026-12-11 18:34:20.194 | Illegal read from 1c0527b, CS:IP      868:  2043f6",
+    "2026-12-11 18:34:20.194 | Illegal read from 1c17203, CS:IP      868:  204404",
+    "2026-12-11 18:34:20.194 | Illegal read from 1c2918b, CS:IP      868:  204412"
+  ]
+}

@@ -123,7 +123,7 @@ def cue_bursts(pcm, rate):
     return [{"onset": start / 100, "duration": (end - start + 1) / 100} for start, end in bursts]
 
 
-def music_alignment(root, pair):
+def music_alignment(root, pair, offsets=(1, 3, 6, 9, 12, 15)):
     rate = 2000
     audio = {}
     for name in ("reference", "rebuilt"):
@@ -135,7 +135,7 @@ def music_alignment(root, pair):
             samples.byteswap()
         audio[name] = samples
     alignment = []
-    for offset in (1, 3, 6, 9, 12, 15):
+    for offset in offsets:
         ref_start = round((pair["reference"]["first_road_frame_seconds"] + offset) * rate)
         candidate_start = round((pair["rebuilt"]["first_road_frame_seconds"] + offset) * rate)
         count = rate // 2

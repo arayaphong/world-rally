@@ -1,0 +1,190 @@
+{
+  "candidate-repeat": {
+    "avi_sha256": "3a446a61bed877bd44522996625266911f8c03bef58fa28a22c5e4bed71eb000",
+    "ready_hud_distinct_frames": 95,
+    "nearest_ready": {
+      "frame": 2702,
+      "changed_pixels": 49,
+      "bounds": [
+        94,
+        185,
+        223,
+        193
+      ]
+    },
+    "first_lap_one": {
+      "frame": 3128,
+      "seconds_since_track_read": 13.172624554266058,
+      "kmh": 125
+    },
+    "lap_one_at_125_kmh_frame": 3128,
+    "speed_before_releasing_kmh": 131,
+    "seconds_after_music_read_to_first_ready": 2.6142135985392443,
+    "matches_published_ready": false,
+    "memory_diagnostics": []
+  },
+  "present-revert": {
+    "patches": [
+      {
+        "object_offset": "0x64683",
+        "file_offset": "0x73283",
+        "before": "e894be1300",
+        "after": "e8a150feff"
+      }
+    ],
+    "result": {
+      "boink_sha256": "cf06358fbf91310badfb076e69e43a399a45e5a792e288a7d463293c97c539d7",
+      "rally_sha256": "50f4ceef079c5e9ab770bdb6e37f2746f9ef4461e2f9539745dc59c8d6131f59",
+      "road_sha256": "fe51befb2f3bcf9ae5c9d81b834cdd4582b1be13b823a223417741a39ef8a000",
+      "map_sha256": "5b666cf200dc4b2c89fc1e16f39d25059db59ea920de02aeb7a0bae9ec398857",
+      "asset_events_elapsed_seconds": {
+        "WorldRal/GO/BOINK.EXE": {
+          "open": 29.429,
+          "read": 29.429
+        },
+        "WorldRal/ROAD.EXE": {
+          "open": 31.697,
+          "read": 31.697
+        },
+        "wrf/MAP/LEVEL00.MAP": {
+          "open": 31.873,
+          "read": 31.873
+        },
+        "wrf/MUSIC/TRACK05.WAV": {
+          "open": 33.382,
+          "read": 33.382
+        }
+      },
+      "asset_open_order": [
+        "WorldRal/GO/BOINK.EXE",
+        "WorldRal/ROAD.EXE",
+        "wrf/MAP/LEVEL00.MAP",
+        "wrf/MUSIC/TRACK05.WAV"
+      ],
+      "illegal_reads": 0,
+      "illegal_writes": 0,
+      "dosbox_avi": [
+        "capture/video0001.avi"
+      ],
+      "dosbox_config_overrides": [
+        "memsize=16",
+        "core=normal",
+        "cpu_cycles=30000",
+        "cpu_cycles_protected=60000",
+        "sbtype=sbpro2",
+        "sbbase=220",
+        "irq=7",
+        "dma=1",
+        "mididevice=none",
+        "joysticktype=none",
+        "output=surface"
+      ]
+    },
+    "ready_hud_distinct_frames": 121,
+    "matches_published_ready": false,
+    "nearest_ready": {
+      "frame": 2654,
+      "changed_pixels": 49,
+      "bounds": [
+        94,
+        185,
+        223,
+        193
+      ]
+    }
+  },
+  "sprites-revert": {
+    "patches": [
+      {
+        "object_offset": "0x646d2",
+        "file_offset": "0x732d2",
+        "before": "e8cdb51300",
+        "after": "e84d320000"
+      },
+      {
+        "object_offset": "0x646d7",
+        "file_offset": "0x732d7",
+        "before": "e8e3b51300",
+        "after": "e858ebfdff"
+      },
+      {
+        "object_offset": "0x646dc",
+        "file_offset": "0x732dc",
+        "before": "e8f9b51300",
+        "after": "e8f349ffff"
+      },
+      {
+        "object_offset": "0x64701",
+        "file_offset": "0x73301",
+        "before": "e8efb51300",
+        "after": "e810050000"
+      },
+      {
+        "object_offset": "0x64717",
+        "file_offset": "0x73317",
+        "before": "e8d9b51300",
+        "after": "e8fa040000"
+      }
+    ],
+    "result": {
+      "boink_sha256": "cf06358fbf91310badfb076e69e43a399a45e5a792e288a7d463293c97c539d7",
+      "rally_sha256": "50f4ceef079c5e9ab770bdb6e37f2746f9ef4461e2f9539745dc59c8d6131f59",
+      "road_sha256": "b575688a120da4f1f4f5016ce0a02b87d6311123dbe8043d35641903609f7d9e",
+      "map_sha256": "5b666cf200dc4b2c89fc1e16f39d25059db59ea920de02aeb7a0bae9ec398857",
+      "asset_events_elapsed_seconds": {
+        "WorldRal/GO/BOINK.EXE": {
+          "open": 29.371,
+          "read": 29.371
+        },
+        "WorldRal/ROAD.EXE": {
+          "open": 31.665,
+          "read": 31.665
+        },
+        "wrf/MAP/LEVEL00.MAP": {
+          "open": 31.816,
+          "read": 31.816
+        },
+        "wrf/MUSIC/TRACK05.WAV": {
+          "open": 33.35,
+          "read": 33.35
+        }
+      },
+      "asset_open_order": [
+        "WorldRal/GO/BOINK.EXE",
+        "WorldRal/ROAD.EXE",
+        "wrf/MAP/LEVEL00.MAP",
+        "wrf/MUSIC/TRACK05.WAV"
+      ],
+      "illegal_reads": 0,
+      "illegal_writes": 0,
+      "dosbox_avi": [
+        "capture/video0001.avi"
+      ],
+      "dosbox_config_overrides": [
+        "memsize=16",
+        "core=normal",
+        "cpu_cycles=30000",
+        "cpu_cycles_protected=60000",
+        "sbtype=sbpro2",
+        "sbbase=220",
+        "irq=7",
+        "dma=1",
+        "mididevice=none",
+        "joysticktype=none",
+        "output=surface"
+      ]
+    },
+    "ready_hud_distinct_frames": 119,
+    "matches_published_ready": false,
+    "nearest_ready": {
+      "frame": 2656,
+      "changed_pixels": 191,
+      "bounds": [
+        94,
+        106,
+        223,
+        193
+      ]
+    }
+  }
+}
