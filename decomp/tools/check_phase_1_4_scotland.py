@@ -14,8 +14,8 @@ import subprocess
 from PIL import Image, ImageChops
 
 from capture_phase_1_4 import (
-    CONFIG, RGB_BYTES, ROAD_MUSIC, ROUTES, capture_with_retry, extract_media,
-    read_handoff, rebuilt_rally_observer, write_json,
+    RGB_BYTES, ROAD_MUSIC, ROUTES, capture_with_retry, checked_inputs, extract_media,
+    game_paths, read_handoff, rebuilt_rally_observer, recorded_route, trace_matches, write_json,
 )
 from check_boink_dosbox_handoff import LEVEL, RALLY, ROAD, digest
 from measure_road_dosbox_replay import frame_bytes, lap_digit, music_alignment, read_pcm, speed
@@ -88,17 +88,6 @@ def road_frames(work, report, ready, lap_one, output, label):
              "first_road_frame_seconds": float(first_ready / rate)})
 
 
-def trace_matches(reference, candidate):
-    entries = []
-    fields = ("event", "path", "stage", "dos_status", "state_hex")
-    for left, right in zip(reference, candidate, strict=True):
-        differences = [field for field in fields if left[field] != right[field]]
-        entries.append({"event": left["event"], "path": left["path"], "stage": left["stage"],
-                        "dos_status": left["dos_status"], "state_sha256": left["state_sha256"],
-                        "differences": differences})
-    return entries
-
-
 def audio_levels(work, report):
     levels = {}
     for key in ("opening_audio", "audio"):
@@ -151,11 +140,6 @@ def compare(reference, reference_handoff, repeat, candidate, candidate_handoff, 
     return result
 
 
-def game_paths(assembly, role):
-    manifest = json.loads((assembly / f"{role}.manifest.json").read_text())
-    return {entry["path"]: entry["sha256"] for entry in manifest["executables"]}
-
-
 def play(assembly, role, dosbox, work, inputs, observer=None):
     result, directory = capture_with_retry(assembly / role, dosbox, work, "scotland",
                                            game_paths(assembly, role), inputs, observer)
@@ -181,30 +165,15 @@ def check_with_reference_road(assembly, dosbox, output, inputs):
     return directory
 
 
-def recorded_route(baseline, name, report_key):
-    for directory in (name, name + "-retry"):
-        selected = baseline / "scotland" / directory
-        report = selected / "report.json"
-        if report.is_file() and report_key in json.loads(report.read_text()):
-            return selected
-    raise ValueError(f"No complete Scotland {name} run in {baseline}")
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("assembly", "reference_run", "dosbox", "output"):
         parser.add_argument(name, type=Path)
     args = parser.parse_args()
     assembly, baseline, dosbox, output = map(Path.resolve, (args.assembly, args.reference_run, args.dosbox, args.output))
-    config = json.loads((baseline / "inputs.json").read_text())
-    inputs = baseline / "inputs"
-    if (config["config"] != list(CONFIG) or config["dosbox_sha256"] != digest(dosbox)
-            or config["routes"]["scotland"] != json.loads(json.dumps(ROUTES["scotland"]))):
-        raise ValueError("DOSBox, its configuration and route inputs must match the reference run")
-    if any(digest(inputs / name) != expected for name, expected in config["input_sha256"].items()):
-        raise ValueError("Input files must match the reference run")
-    reference = recorded_route(baseline, "release", "media")
-    reference_handoff = recorded_route(baseline, "observed", "handoff")
+    inputs = checked_inputs(baseline, "scotland", dosbox)
+    reference = recorded_route(baseline, "scotland", "release", "media")
+    reference_handoff = recorded_route(baseline, "scotland", "observed", "handoff")
     output.mkdir(parents=True)
     release = play(assembly, "candidate", dosbox, output / "release", inputs)
     probe = rebuilt_rally_observer(assembly / "candidate" / RALLY, output / "observer")

@@ -1,0 +1,91 @@
+date       time         |
+2026-12-11 19:21:46.624 | arguments: /home/arme/Projects/world-rally/runtime/dosbox-staging-linux-x86_64-0.83.1-8888e/dosbox --noprimaryconf --nolocalconf --set memsize=16 --set core=normal --set cpu_cycles=30000 --set cpu_cycles_protected=60000 --set sbtype=sbpro2 --set sbbase=220 --set irq=7 --set dma=1 --set mididevice=none --set joysticktype=none --set output=surface --set machine=svga_s3 --set rate=48000 --set blocksize=1024 --set prebuffer=40 --set capture_dir=/home/arme/Projects/world-rally/build/phase-1-4-5/release/capture -c mount\ c\ . -c c: -c call\ play.bat -c exit
+2026-12-11 19:21:46.624 | Current dir: /home/arme/Projects/world-rally/build/phase-1-4-5/release
+2026-12-11 19:21:46.624 | stderr verbosity: 0
+2026-12-11 19:21:46.624 | -----------------------------------
+2026-12-11 19:21:46.624 | dosbox-staging version 0.83.1 (8888e)
+2026-12-11 19:21:46.624 | ---
+2026-12-11 19:21:46.624 | Loguru version 2.1.0 initialised
+2026-12-11 19:21:46.626 | LOCALE: Using internal English language messages
+2026-12-11 19:21:46.626 | CONFIG: Deprecated 'output' setting: 'surface'; using 'opengl'
+2026-12-11 19:21:46.659 | SDL: Version 2.32.10 initialised
+2026-12-11 19:21:46.659 | SDL: x11 video initialised
+2026-12-11 19:21:46.659 | VIDEO: Using the DOS video modes' refresh rate
+2026-12-11 19:21:46.659 | DOS: Setting hard disk disk speed to maximum
+2026-12-11 19:21:46.659 | DOS: Setting floppy disk speed to maximum
+2026-12-11 19:21:46.669 | MEMORY: Using 4096 DOS memory pages (16 MB) at address: 0x7f9b415ff010
+2026-12-11 19:21:46.669 | CPU: Setting fixed 30000 cycles. Try setting 'core = dynamic' for increased performance if you need more than 20000 cycles.
+2026-12-11 19:21:46.669 | VIDEO: Initialised S3 Trio64 VESA 2.0 compatible with 4 MB of FP DRAM supporting 89 modes
+2026-12-11 19:21:46.677 | VOODOO: Initialized with 4 MB of RAM, 16 threads, and bilinear filtering
+2026-12-11 19:21:46.677 | CAPTURE: Image capturer started
+2026-12-11 19:21:46.706 | SDL: dummy audio initialised
+2026-12-11 19:21:46.706 | MIXER: Initialised stereo 48000 Hz audio with 1024 sample frame buffer
+2026-12-11 19:21:46.707 | MIXER: Reverb disabled
+2026-12-11 19:21:46.707 | MIXER: Master compressor enabled
+2026-12-11 19:21:46.707 | MPU-401: Running in intelligent mode on ports 330h and 331h
+2026-12-11 19:21:46.707 | MIDI: MIDI device set to 'none'; disabling MIDI output
+2026-12-11 19:21:46.707 | OPL: Operating at 49716 Hz and downsampling to the output rate
+2026-12-11 19:21:46.707 | OPL: Noise gate enabled
+2026-12-11 19:21:46.707 | OPL: Running OPL3 on ports 220h and 388h
+2026-12-11 19:21:46.707 | OPL: Sound Blaster Pro 2 OPL output filter enabled
+2026-12-11 19:21:46.707 | OPL: Low-pass filter enabled (6 dB/oct at 8000 Hz)
+2026-12-11 19:21:46.707 | DMA: Initialised primary controller
+2026-12-11 19:21:46.708 | SB: Operating at 22050 Hz and upsampling to the output rate
+2026-12-11 19:21:46.708 | SBPRO2: Modern DAC output filter enabled
+2026-12-11 19:21:46.708 | SBPRO2: Setting 'BLASTER' environment variable to 'A220 I7 D1 T4'
+2026-12-11 19:21:46.708 | SBPRO2: Running on port 220h, IRQ 7, and DMA 1
+2026-12-11 19:21:46.712 | PCSPEAKER: Operating at 32000 Hz and upsampling to the output rate
+2026-12-11 19:21:46.712 | PCSPEAKER: Initialised impulse model
+2026-12-11 19:21:46.712 | PCSPEAKER: High-pass filter enabled (18 dB/oct at 120 Hz)
+2026-12-11 19:21:46.712 | PCSPEAKER: Low-pass filter enabled (18 dB/oct at 4300 Hz)
+2026-12-11 19:21:46.715 | XMS: Initialised
+2026-12-11 19:21:46.715 | EMS: Initialised
+2026-12-11 19:21:46.715 | DOS: File locking set to auto
+2026-12-11 19:21:46.722 | LOCALE: Loading historic locale for country 1 - 'United States'
+2026-12-11 19:21:46.722 | LOCALE: Loaded keyboard layout 'us' - 'US (standard, QWERTY/national)'
+2026-12-11 19:21:46.722 | CONFIG: Loaded auto-mounted drive config file '/home/arme/Projects/world-rally/runtime/dosbox-staging-linux-x86_64-0.83.1-8888e/resources/drives/y.conf'
+2026-12-11 19:21:46.723 | DISPLAY: Using 1184x888 window size in windowed mode on display-0
+2026-12-11 19:21:46.813 | OPENGL: Version: 4.6, GLSL version: 4.60, vendor: Intel
+2026-12-11 19:21:46.814 | RENDER: Using adaptive CRT shader based on the graphics standard of the video mode
+2026-12-11 19:21:46.814 | RENDER: Auto-switched to shader 'crt/crt-hyllian:hercules'
+2026-12-11 19:21:46.831 | VGA: Double scanning VGA video modes enabled
+2026-12-11 19:21:46.831 | VGA: Pixel doubling enabled
+2026-12-11 19:21:46.836 | MOUSE: Will be captured after the first left or right button click
+2026-12-11 19:21:46.836 | MOUSE: Middle button will capture/release the mouse (clicks not sent to the game/program)
+2026-12-11 19:21:46.836 | RENDER: Deinterlacing disabled
+2026-12-11 19:21:46.836 | RENDER: Dedithering disabled
+2026-12-11 19:21:46.836 | MAPPER: Joystick subsystem disabled
+2026-12-11 19:21:46.836 | MAPPER: Loaded default key bindings
+2026-12-11 19:21:46.840 | RENDER: Auto-switched to P22 CRT color profile
+2026-12-11 19:21:46.840 | RENDER: Auto-switched to 7800K colour temperature
+2026-12-11 19:21:46.840 | RENDER: Auto-switched to shader 'crt/vga-1080p'
+2026-12-11 19:21:46.853 | DISPLAY: VGA 720x400 16-colour text mode 03h at 70.087 Hz, scaled to 1067x800 pixels with 1:1.35 (20:27) pixel aspect ratio
+2026-12-11 19:21:46.853 | DISPLAY: Presenting at DOS rate without vsync
+2026-12-11 19:21:46.854 | MOUSE (DOS): Built-in driver is simulating a 2 buttons model
+2026-12-11 19:21:46.861 | RENDER: Auto-switched to shader 'crt/vga-1080p-fake-double-scan'
+2026-12-11 19:21:46.864 | VGA: Forcing single scanning of double-scanned VGA video modes
+2026-12-11 19:21:46.869 | DISPLAY: VGA 320x200 256-colour graphics mode 13h at 70.086 Hz, scaled to 1067x800 pixels with 1:1.2 (5:6) pixel aspect ratio
+2026-12-11 19:21:46.869 | CPU: Setting fixed 60000 cycles. Try setting 'core = dynamic' for increased performance if you need more than 20000 cycles.
+2026-12-11 19:21:46.870 | CAPTURE: Capturing video output to '/home/arme/Projects/world-rally/build/phase-1-4-5/release/capture/video0001.avi'
+2026-12-11 19:21:47.154 | CPU: Setting fixed 30000 cycles. Try setting 'core = dynamic' for increased performance if you need more than 20000 cycles.
+2026-12-11 19:21:54.846 | CPU: Setting fixed 60000 cycles. Try setting 'core = dynamic' for increased performance if you need more than 20000 cycles.
+2026-12-11 19:21:57.749 | CPU: Setting fixed 30000 cycles. Try setting 'core = dynamic' for increased performance if you need more than 20000 cycles.
+2026-12-11 19:21:57.756 | CPU: Setting fixed 60000 cycles. Try setting 'core = dynamic' for increased performance if you need more than 20000 cycles.
+2026-12-11 19:21:58.636 | SBPRO2: Resetting DSP
+2026-12-11 19:22:04.083 | SBPRO2: Resetting DSP
+2026-12-11 19:22:04.083 | CPU: Setting fixed 30000 cycles. Try setting 'core = dynamic' for increased performance if you need more than 20000 cycles.
+2026-12-11 19:22:04.091 | CPU: Setting fixed 60000 cycles. Try setting 'core = dynamic' for increased performance if you need more than 20000 cycles.
+2026-12-11 19:22:04.223 | SBPRO2: Resetting DSP
+2026-12-11 19:22:05.411 | SBPRO2: Resetting DSP
+2026-12-11 19:22:05.411 | SBPRO2: Resetting DSP
+2026-12-11 19:22:05.412 | CPU: Setting fixed 30000 cycles. Try setting 'core = dynamic' for increased performance if you need more than 20000 cycles.
+2026-12-11 19:22:05.418 | CPU: Setting fixed 60000 cycles. Try setting 'core = dynamic' for increased performance if you need more than 20000 cycles.
+2026-12-11 19:22:51.611 | EMS: Shutting down
+2026-12-11 19:22:51.612 | XMS: Shutting down
+2026-12-11 19:22:51.612 | PCSPEAKER: Shutting down impulse model
+2026-12-11 19:22:51.612 | OPL: Shutting down OPL3
+2026-12-11 19:22:51.612 | SBPRO2: Shutting down
+2026-12-11 19:22:51.612 | MPU-401: Shutting down
+2026-12-11 19:22:51.667 | CAPTURE: Image capturer shutting down
+2026-12-11 19:22:51.667 | DMA: Shutting down primary controller
+2026-12-11 19:22:51.678 | atexit

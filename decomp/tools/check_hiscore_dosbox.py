@@ -135,7 +135,7 @@ def scene_probe_sites(layout, work, legacy_sites, scene_symbols):
 
 def guest_probe(source, work, force_pages, keyboard, *, score_audit=False, asset_audit=False,
                 lifecycle=False, timer_audit=False, retrace_audit=False, irq0_fault=None,
-                grip_irq_audit=False, scene_symbols=None):
+                grip_irq_audit=False, scene_symbols=None, record_patches=False):
     layout = load_le(source)
     targets = {"text_entry": 0x14649, "number_entry": 0x145c1, "rgb8_writer": 0x6b9, "dac_writer": 0x23b48}
     calls = dict(PROBE_CALLS)
@@ -193,8 +193,16 @@ def guest_probe(source, work, force_pages, keyboard, *, score_audit=False, asset
             raise ValueError("Expected a unique C IRQ0 INT 31h/SETNC AL sequence")
         target = layout.file_backed_bytes + symbols["simulate_irq0_result"]
         edits.append((layout.data_file_offset + site, service.hex(), branch(b"\xe8", site, target)))
-    patched, _ = patch_road(source, layout, edits)
-    return append_payload(patched, payload)[0]
+    patched, hooks = patch_road(source, layout, edits)
+    result, append = append_payload(patched, payload)
+    if record_patches:
+        shift = load_le(result).data_file_offset - layout.data_file_offset
+        for hook in hooks:
+            hook["output_file_offset"] = hex(int(hook["file_offset"], 16) + shift)
+        report = {"source_sha256": sha256(source).hexdigest(), "probe_sha256": sha256(result).hexdigest(),
+                  "edits": hooks, "payload": append}
+        (work / "probe.json").write_text(json.dumps(report, indent=2) + "\n")
+    return result
 
 
 def rally_probe(source, work, start_at_menu, *, capture_hiscore_audio=False, start_at_hiscore=False):

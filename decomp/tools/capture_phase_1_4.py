@@ -48,12 +48,41 @@ ROUTES = {
     },
 }
 MENU_KEYS = ((1.8, "Down", True), (2, "Down", False), (2.6, "Up", True), (2.8, "Up", False))
+SKIP_BIGI_KEYS = ((.65, "Return", True), (.83, "Return", False))
+HIGH_SCORE_KEYS = ((1.0, "Down", True), (1.18, "Down", False),
+                   (1.5, "Down", True), (1.68, "Down", False),
+                   (2.0, "Return", True), (2.18, "Return", False))
 CONFIG = (*SOUND_CONFIG, "machine=svga_s3", "rate=48000", "blocksize=1024", "prebuffer=40")
 RGB_BYTES = 320 * 200 * 3
 
 
 def write_json(path, value):
     path.write_text(json.dumps(value, indent=2) + "\n")
+
+
+def game_paths(assembly, role):
+    manifest = json.loads((assembly / f"{role}.manifest.json").read_text())
+    return {entry["path"]: entry["sha256"] for entry in manifest["executables"]}
+
+
+def recorded_route(baseline, route, name, report_key):
+    for directory in (name, name + "-retry"):
+        selected = baseline / route / directory
+        report = selected / "report.json"
+        if report.is_file() and report_key in json.loads(report.read_text()):
+            return selected
+    raise ValueError(f"No complete {route} {name} run in {baseline}")
+
+
+def checked_inputs(baseline, route, dosbox):
+    config = json.loads((baseline / "inputs.json").read_text())
+    inputs = baseline / "inputs"
+    if (config["config"] != list(CONFIG) or config["dosbox_sha256"] != digest(dosbox)
+            or config["routes"][route] != json.loads(json.dumps(ROUTES[route]))):
+        raise ValueError("DOSBox, its configuration and route inputs must match the reference run")
+    if any(digest(inputs / name) != expected for name, expected in config["input_sha256"].items()):
+        raise ValueError("Input files must match the reference run")
+    return inputs
 
 
 def rally_observer(reference, output):
@@ -141,7 +170,21 @@ def read_handoff(work, expected):
     return events
 
 
-def capture(game, dosbox, work, name, paths, inputs, observer=None):
+def trace_matches(reference, candidate):
+    rows = []
+    fields = ("event", "path", "stage", "dos_status", "state_hex")
+    for left, right in zip(reference, candidate, strict=True):
+        differences = [field for field in fields if left[field] != right[field]]
+        rows.append({"event": left["event"], "path": left["path"], "stage": left["stage"],
+                     "dos_status": left["dos_status"], "state_sha256": left["state_sha256"],
+                     "differences": differences})
+    return rows
+
+
+def capture(game, dosbox, work, name, paths, inputs, observer=None, *,
+            anchor_menu_keys=False, hiscore_observer=None):
+    if name != "high-scores" and (anchor_menu_keys or hiscore_observer):
+        raise ValueError("The menu selection and HISCORE observer require the High Scores route")
     scenario = ROUTES[name]
     work.mkdir(parents=True)
     subprocess.run(["cp", "-a", "--reflink=auto", "--", game / "WorldRal", game / "wrf", work], check=True)
@@ -152,10 +195,13 @@ def capture(game, dosbox, work, name, paths, inputs, observer=None):
         raise ValueError(f"{work}: mounted EXEs do not match the manifest")
     if observer:
         shutil.copyfile(observer, work / RALLY)
+    if hiscore_observer:
+        shutil.copyfile(hiscore_observer, work / HISCORE)
 
     capture_dir = work / "capture"
     capture_dir.mkdir()
-    lines = (r"cd \WorldRal", "config -avistart", f"autotype {scenario['autotype']}",
+    autotype = "-w 10 -p 0.5 enter" if anchor_menu_keys else scenario["autotype"]
+    lines = (r"cd \WorldRal", "config -avistart", f"autotype {autotype}",
              "rally.exe", "config -avistop")
     (work / "PLAY.BAT").write_bytes(("\r\n".join(lines) + "\r\n").encode("ascii"))
     command = [dosbox, "--noprimaryconf", "--nolocalconf"]
@@ -167,6 +213,7 @@ def capture(game, dosbox, work, name, paths, inputs, observer=None):
     reads, clips, keys = {}, {}, []
     scheduled, held = [], set()
     returned, end, window, timed_out = None, None, None, False
+    escape_sent = False
     with ExitStack() as windows, watch_assets(work, watched) as pending, (work / "dosbox.log").open("w") as log:
         epoch = monotonic()
         process = subprocess.Popen(command, cwd=work, env=env, stdout=log, stderr=subprocess.STDOUT)
@@ -178,12 +225,16 @@ def capture(game, dosbox, work, name, paths, inputs, observer=None):
                 for path, event in pending():
                     if event != "read":
                         continue
-                    if path == START and name == "high-scores" and returned is None and keys:
+                    if path == START and name == "high-scores" and returned is None and escape_sent:
                         returned = now
                         scheduled.extend((now + delay, key, down) for delay, key, down in MENU_KEYS)
                         end = now + 3.4
                     if path not in reads:
                         reads[path] = now
+                        if path == INTRO_MUSIC and anchor_menu_keys:
+                            scheduled.extend((now + delay, key, down) for delay, key, down in SKIP_BIGI_KEYS)
+                        if path == START and anchor_menu_keys:
+                            scheduled.extend((now + delay, key, down) for delay, key, down in HIGH_SCORE_KEYS)
                         if path == scenario["key_anchor"]:
                             scheduled.extend((now + delay, key, down) for delay, key, down in scenario["keys"])
                             if name == "scotland":
@@ -194,6 +245,8 @@ def capture(game, dosbox, work, name, paths, inputs, observer=None):
                         window = windows.enter_context(RunnerWindow(dosbox_window(process.pid)))
                     window.key(key, down)
                     keys.append({"key": key, "pressed": down, "seconds_after_launch": monotonic() - epoch})
+                    if key == "Escape" and down:
+                        escape_sent = True
                     if down:
                         held.add(key)
                     else:
@@ -227,6 +280,8 @@ def capture(game, dosbox, work, name, paths, inputs, observer=None):
               "host_keys": keys, "capture_files": clips, "scene_order": scenes,
               "memory_diagnostics": [line for line in diagnostic.splitlines()
                                      if "Illegal read" in line or "Illegal write" in line]}
+    if hiscore_observer:
+        report["hiscore_in_guest"] = digest(work / HISCORE)
     write_json(work / "report.json", report)
     if timed_out:
         raise TimeoutError(f"{work}: route timed out; files read: {list(reads)}")
@@ -254,7 +309,7 @@ def frame_report(path, index):
             "png_sha256": digest(path)}
 
 
-def extract_media(work, name, report):
+def extract_media(work, name, report, *, include_opening=True):
     for file, opened in report["capture_files"].items():
         clip = work / file
         streams = json.loads(subprocess.check_output(
@@ -289,6 +344,15 @@ def extract_media(work, name, report):
                         "-frames:v", "1", path], check=True)
         image_checks[label] = frame_report(path, index)
 
+    excerpt = capture_excerpt(ffmpeg, clip, work / f"{name}.wav", audio_at - opened, 2, audio)
+    result = {"avi": file, "avi_sha256": digest(clip), "video_rate": str(rate), "frames": frames,
+              "checkpoints": image_checks, "audio": excerpt}
+    if include_opening:
+        result["opening_audio"] = opening_media(ffmpeg, clip, work, reads, opened, rate, audio, image_checks)
+    return result
+
+
+def opening_media(ffmpeg, clip, work, reads, opened, rate, audio, image_checks):
     intro_at = reads[INTRO_MUSIC] - opened
     intro_end = min(reads[START] - opened, intro_at + 2)
     first, last = round(intro_at * rate), round(intro_end * rate) - 1
@@ -301,10 +365,7 @@ def extract_media(work, name, report):
     path = work / "bigi.png"
     Image.frombytes("RGB", (320, 200), frame).save(path)
     image_checks["bigi"] = frame_report(path, index)
-    opening_audio = capture_excerpt(ffmpeg, clip, work / "bigi.wav", intro_at, intro_end - intro_at, audio)
-    excerpt = capture_excerpt(ffmpeg, clip, work / f"{name}.wav", audio_at - opened, 2, audio)
-    return {"avi": file, "avi_sha256": digest(clip), "video_rate": str(rate), "frames": frames,
-            "checkpoints": image_checks, "opening_audio": opening_audio, "audio": excerpt}
+    return capture_excerpt(ffmpeg, clip, work / "bigi.wav", intro_at, intro_end - intro_at, audio)
 
 
 def record(game, manifest, dosbox, output):

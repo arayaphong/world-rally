@@ -1,0 +1,148 @@
+{
+  "executables_before_probe": {
+    "WorldRal/LOGO/FADE.EXE": "aba3596d00afe38c5edd414bf8cd5ac7b1addfad007c60cbb4eae7cb6e1ed637",
+    "WorldRal/RALLY.EXE": "50f4ceef079c5e9ab770bdb6e37f2746f9ef4461e2f9539745dc59c8d6131f59",
+    "WorldRal/SETUP/SETUP.EXE": "5dfe739c4dd383a404d220730cf4f48d97f77b6c6bbc2b5c7f36a77e1e4d292f",
+    "WorldRal/LOGO/SPLIT.EXE": "9cb9d4e3cc0deca43be277cb29e002652aea34a297f22218f82c78704a90cc05",
+    "WorldRal/BIGI/BIGI.EXE": "1836daff4b1dce02a4ae7efea6927e46f89ca850c4691844ab1bacf037f04c93",
+    "WorldRal/START/START.EXE": "dd75aa9fb75d91d1069a2f97835087526193b3f49854c4f6ea9adf243403fa21",
+    "WorldRal/GO/INTRO2.EXE": "028ddea3f6a04bac736a3a54dee8929da1b84e4d6369ac2f07d9d29d8fab08fc",
+    "WorldRal/GO/BOINK.EXE": "cf06358fbf91310badfb076e69e43a399a45e5a792e288a7d463293c97c539d7",
+    "WorldRal/ROAD.EXE": "f7cbbcf47965947cdd2658f1f19d6d9596b9631ec5d8ee53231cc679aba8d888",
+    "WorldRal/HISCORE/HISCORE.EXE": "f324b2cebcadd1a47bd5b8a132d5100cf2d3edaf576a520b784e35d6ae0d35bc"
+  },
+  "rally_in_guest": "50f4ceef079c5e9ab770bdb6e37f2746f9ef4461e2f9539745dc59c8d6131f59",
+  "reads_seconds_after_launch": {
+    "WorldRal/RALLY.EXE": 0.26531197398435324,
+    "WorldRal/SETUP/SETUP.EXE": 0.26531197398435324,
+    "WorldRal/LOGO/FADE.EXE": 0.5501486819703132,
+    "WorldRal/LOGO/SPLIT.EXE": 8.24126665003132,
+    "WorldRal/BIGI/BIGI.EXE": 11.14870558003895,
+    "wrf/MUSIC/TRACK19.WAV": 11.961169162997976,
+    "WorldRal/START/START.EXE": 12.78183990099933,
+    "WorldRal/HISCORE/HISCORE.EXE": 15.18632953800261,
+    "WorldRal/HISCORE/HISCORE.DAT": 15.330682959058322,
+    "wrf/MUSIC/TRACK16.WAV": 15.411926571046934
+  },
+  "returned_to_menu_seconds": 20.8137125299545,
+  "host_keys": [
+    {
+      "key": "Return",
+      "pressed": true,
+      "seconds_after_launch": 12.639326567063108
+    },
+    {
+      "key": "Return",
+      "pressed": false,
+      "seconds_after_launch": 12.80309964704793
+    },
+    {
+      "key": "Down",
+      "pressed": true,
+      "seconds_after_launch": 13.783361620036885
+    },
+    {
+      "key": "Down",
+      "pressed": false,
+      "seconds_after_launch": 13.966689042048529
+    },
+    {
+      "key": "Down",
+      "pressed": true,
+      "seconds_after_launch": 14.291373132029548
+    },
+    {
+      "key": "Down",
+      "pressed": false,
+      "seconds_after_launch": 14.475229414063506
+    },
+    {
+      "key": "Return",
+      "pressed": true,
+      "seconds_after_launch": 14.800293367006816
+    },
+    {
+      "key": "Return",
+      "pressed": false,
+      "seconds_after_launch": 14.963061091024429
+    },
+    {
+      "key": "Escape",
+      "pressed": true,
+      "seconds_after_launch": 20.426424124045298
+    },
+    {
+      "key": "Escape",
+      "pressed": false,
+      "seconds_after_launch": 20.63085827906616
+    },
+    {
+      "key": "Down",
+      "pressed": true,
+      "seconds_after_launch": 22.619553382042795
+    },
+    {
+      "key": "Down",
+      "pressed": false,
+      "seconds_after_launch": 22.822752926964313
+    },
+    {
+      "key": "Up",
+      "pressed": true,
+      "seconds_after_launch": 23.432227320969105
+    },
+    {
+      "key": "Up",
+      "pressed": false,
+      "seconds_after_launch": 23.614909603027627
+    }
+  ],
+  "capture_files": {
+    "capture/video0001.avi": 0.26531197398435324
+  },
+  "scene_order": [
+    "setup.exe",
+    "fade.exe",
+    "split.exe",
+    "bigi.exe",
+    "start.exe",
+    "hiscore.exe",
+    "start.exe"
+  ],
+  "memory_diagnostics": [],
+  "media": {
+    "avi": "capture/video0001.avi",
+    "avi_sha256": "48eb101dbe1bb2cf55b73edc371bd4cc8c4d6b8d67a53739ef0c1053547714a8",
+    "video_rate": "2190197/31250",
+    "frames": 1680,
+    "checkpoints": {
+      "start-menu": {
+        "file": "start-menu.png",
+        "frame_index": 918,
+        "rgb_sha256": "510c4376f59dac6d38dad26a1d551c40d9dfa77d5a3df007d7202b65061ec258",
+        "png_sha256": "7dbf97e0a811e1c88c20a30a5f4b4d03ecc45121ebdff92972d6b523d3aeffde"
+      },
+      "high-scores": {
+        "file": "high-scores.png",
+        "frame_index": 1342,
+        "rgb_sha256": "21b6a74d241409b78cbb337b024e39dba9b21732bea82f999f1320b22095468a",
+        "png_sha256": "6fb05fd988b0d4ece483b7a831fe8e0b3dda22ac186ca645da11511bbf216dfb"
+      },
+      "returned-menu": {
+        "file": "returned-menu.png",
+        "frame_index": 1594,
+        "rgb_sha256": "747fcf65bb45fa44f1fd268cabf88890c4a3881cfaf376aeb143ed732fc3c719",
+        "png_sha256": "c48e3bcd20d5e7a85652e94adafc48afbedcae86731d9b3d33c0aeccaecabe46"
+      }
+    },
+    "audio": {
+      "file": "high-scores.wav",
+      "start_in_avi_seconds": 16.64661459706258,
+      "channels": 2,
+      "rate_hz": 48000,
+      "samples_per_channel": 96000,
+      "sha256": "0ef8d9ef231124f26a92e0428f8e2ef17e042821e1d45517e9302669b070fea6",
+      "pcm_sha256": "4d10dd3ed5c5f5b919b2d8ad3e051911d3e7993bd277902e6f5b12a7b3f1aa54"
+    }
+  }
+}
