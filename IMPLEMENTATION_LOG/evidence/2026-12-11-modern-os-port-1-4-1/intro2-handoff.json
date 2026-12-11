@@ -1,0 +1,117 @@
+{
+  "dosbox": "dosbox-staging, version 0.83.1 (8888e)",
+  "reference": {
+    "boink_sha256": "7025b024e38280c7ef7a44c66a5098c34e8b65b85ca62455c7ddb75b38a43a25",
+    "rally_sha256": "7f757ad7d6637c7625dc296c667cd7e7fd52ea18c28c86a5476a71965bc1c429",
+    "road_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+    "map_sha256": "5b666cf200dc4b2c89fc1e16f39d25059db59ea920de02aeb7a0bae9ec398857",
+    "asset_events_elapsed_seconds": {
+      "WorldRal/GO/BOINK.EXE": {
+        "open": 31.9,
+        "read": 31.9
+      },
+      "WorldRal/ROAD.EXE": {
+        "open": 34.24,
+        "read": 34.24
+      },
+      "wrf/MAP/LEVEL00.MAP": {
+        "open": 34.416,
+        "read": 34.416
+      },
+      "wrf/MUSIC/TRACK05.WAV": {
+        "open": 35.927,
+        "read": 35.927
+      },
+      "WorldRal/GO/INTRO2.EXE": {
+        "open": 18.976,
+        "read": 18.976
+      }
+    },
+    "asset_open_order": [
+      "WorldRal/GO/INTRO2.EXE",
+      "WorldRal/GO/BOINK.EXE",
+      "WorldRal/ROAD.EXE",
+      "wrf/MAP/LEVEL00.MAP",
+      "wrf/MUSIC/TRACK05.WAV"
+    ],
+    "illegal_reads": 0,
+    "illegal_writes": 0,
+    "dosbox_avi": [],
+    "dosbox_config_overrides": [
+      "memsize=16",
+      "core=normal",
+      "cpu_cycles=30000",
+      "cpu_cycles_protected=60000",
+      "sbtype=sbpro2",
+      "sbbase=220",
+      "irq=7",
+      "dma=1",
+      "mididevice=none",
+      "joysticktype=none",
+      "output=surface"
+    ],
+    "boink_in_hex": "010000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000050000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000070000000000000000000000000000000000000000000000000000000300000000000000000000000000000000000000616161feffffffffffffff00000000feffffff7856341200000000",
+    "road_in_hex": "010000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000050000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000070000000000000000000000000000000000000000000000000000000300000000000000000000000000000000000000616161feffffffffffffff00000000feffffff7856341200000000",
+    "handoff_bytes": 219,
+    "scotland_selector_hex": "ffffffff",
+    "boink_final_rgb_sha256": "940ac9afb543b6fbaf7875e5336675fcd07cd4c8c739250dfbefbb575b11e6ff",
+    "intro2_sha256": "e69f7423bbf3c7fd56b0b49f57318ec12c67985db303c466792afd34cd9e518c"
+  },
+  "candidate": {
+    "boink_sha256": "7025b024e38280c7ef7a44c66a5098c34e8b65b85ca62455c7ddb75b38a43a25",
+    "rally_sha256": "7f757ad7d6637c7625dc296c667cd7e7fd52ea18c28c86a5476a71965bc1c429",
+    "road_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+    "map_sha256": "5b666cf200dc4b2c89fc1e16f39d25059db59ea920de02aeb7a0bae9ec398857",
+    "asset_events_elapsed_seconds": {
+      "WorldRal/GO/BOINK.EXE": {
+        "open": 31.881,
+        "read": 31.881
+      },
+      "WorldRal/ROAD.EXE": {
+        "open": 34.219,
+        "read": 34.244
+      },
+      "wrf/MAP/LEVEL00.MAP": {
+        "open": 34.395,
+        "read": 34.395
+      },
+      "wrf/MUSIC/TRACK05.WAV": {
+        "open": 35.906,
+        "read": 35.906
+      },
+      "WorldRal/GO/INTRO2.EXE": {
+        "open": 18.931,
+        "read": 18.931
+      }
+    },
+    "asset_open_order": [
+      "WorldRal/GO/INTRO2.EXE",
+      "WorldRal/GO/BOINK.EXE",
+      "WorldRal/ROAD.EXE",
+      "wrf/MAP/LEVEL00.MAP",
+      "wrf/MUSIC/TRACK05.WAV"
+    ],
+    "illegal_reads": 0,
+    "illegal_writes": 0,
+    "dosbox_avi": [],
+    "dosbox_config_overrides": [
+      "memsize=16",
+      "core=normal",
+      "cpu_cycles=30000",
+      "cpu_cycles_protected=60000",
+      "sbtype=sbpro2",
+      "sbbase=220",
+      "irq=7",
+      "dma=1",
+      "mididevice=none",
+      "joysticktype=none",
+      "output=surface"
+    ],
+    "boink_in_hex": "010000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000050000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000070000000000000000000000000000000000000000000000000000000300000000000000000000000000000000000000616161feffffffffffffff00000000feffffff7856341200000000",
+    "road_in_hex": "010000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000050000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000070000000000000000000000000000000000000000000000000000000300000000000000000000000000000000000000616161feffffffffffffff00000000feffffff7856341200000000",
+    "handoff_bytes": 219,
+    "scotland_selector_hex": "ffffffff",
+    "boink_final_rgb_sha256": "940ac9afb543b6fbaf7875e5336675fcd07cd4c8c739250dfbefbb575b11e6ff",
+    "intro2_sha256": "028ddea3f6a04bac736a3a54dee8929da1b84e4d6369ac2f07d9d29d8fab08fc"
+  }
+}
