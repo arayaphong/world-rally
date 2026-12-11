@@ -1,0 +1,242 @@
+{
+  "toolchain": {
+    "python": "3.14.10",
+    "gcc": "gcc (GCC) 16.2.1 20261122",
+    "as": "GNU assembler (GNU Binutils) 2.47",
+    "ld": "GNU ld (GNU Binutils) 2.47",
+    "objcopy": "GNU objcopy (GNU Binutils) 2.47",
+    "objdump": "GNU objdump (GNU Binutils) 2.47"
+  },
+  "builds": [
+    {
+      "path": "WorldRal/LOGO/FADE.EXE",
+      "reference_sha256": "716b4e9871d44d2fa617226e52ae45ccd9608c02e4096d68cf0b4987db3efdf4",
+      "builder": "decomp/tools/build_fade.py",
+      "input": null,
+      "input_sha256": null,
+      "evidence_sha256": "aba3596d00afe38c5edd414bf8cd5ac7b1addfad007c60cbb4eae7cb6e1ed637",
+      "evidence": [
+        "2026-12-05-modern-os-port-1-3-1-fade.md",
+        "evidence/2026-12-05-fade-rebuild/dosbox.json"
+      ],
+      "first": {
+        "file": "first/fade/FADE.EXE",
+        "sha256": "aba3596d00afe38c5edd414bf8cd5ac7b1addfad007c60cbb4eae7cb6e1ed637"
+      },
+      "repeat": {
+        "file": "repeat/fade/FADE.EXE",
+        "sha256": "aba3596d00afe38c5edd414bf8cd5ac7b1addfad007c60cbb4eae7cb6e1ed637"
+      },
+      "bytes": 834,
+      "reproducible": true,
+      "matches_evidence": true
+    },
+    {
+      "path": "WorldRal/RALLY.EXE",
+      "reference_sha256": "e6614aa36cd89bed24987dfe447ebcea744e5c6d7fa2463d992797cc16795b8b",
+      "builder": "decomp/tools/build_rally.py",
+      "input": null,
+      "input_sha256": null,
+      "evidence_sha256": "50f4ceef079c5e9ab770bdb6e37f2746f9ef4461e2f9539745dc59c8d6131f59",
+      "evidence": [
+        "2026-12-05-modern-os-port-1-3-rally.md",
+        "evidence/2026-12-05-rally-rebuild/comparison.json"
+      ],
+      "first": {
+        "file": "first/rally/RALLY.EXE",
+        "sha256": "50f4ceef079c5e9ab770bdb6e37f2746f9ef4461e2f9539745dc59c8d6131f59"
+      },
+      "repeat": {
+        "file": "repeat/rally/RALLY.EXE",
+        "sha256": "50f4ceef079c5e9ab770bdb6e37f2746f9ef4461e2f9539745dc59c8d6131f59"
+      },
+      "bytes": 5537,
+      "reproducible": true,
+      "matches_evidence": true
+    },
+    {
+      "path": "WorldRal/SETUP/SETUP.EXE",
+      "reference_sha256": "58211dad0966c2a8c98db483a39f114a5057c591309867fb4772d0cc46cca3d8",
+      "builder": "decomp/tools/build_setup.py",
+      "input": "WorldRal/SETUP/SETUP.EXE",
+      "input_sha256": "58211dad0966c2a8c98db483a39f114a5057c591309867fb4772d0cc46cca3d8",
+      "evidence_sha256": "5dfe739c4dd383a404d220730cf4f48d97f77b6c6bbc2b5c7f36a77e1e4d292f",
+      "evidence": [
+        "2026-12-05-setup-original-menu-parity.md",
+        "evidence/2026-12-05-setup-menu-parity/dosbox.json"
+      ],
+      "first": {
+        "file": "first/setup/SETUP.EXE",
+        "sha256": "5dfe739c4dd383a404d220730cf4f48d97f77b6c6bbc2b5c7f36a77e1e4d292f"
+      },
+      "repeat": {
+        "file": "repeat/setup/SETUP.EXE",
+        "sha256": "5dfe739c4dd383a404d220730cf4f48d97f77b6c6bbc2b5c7f36a77e1e4d292f"
+      },
+      "bytes": 444149,
+      "reproducible": true,
+      "matches_evidence": true
+    },
+    {
+      "path": "WorldRal/LOGO/SPLIT.EXE",
+      "reference_sha256": "1bbbe4123680306de2f30171a8ff6abffe86783fb08bd6a1a7be73169f3c7fac",
+      "builder": "decomp/tools/build_split.py",
+      "input": "WorldRal/SETUP/SETUP.EXE",
+      "input_sha256": "58211dad0966c2a8c98db483a39f114a5057c591309867fb4772d0cc46cca3d8",
+      "evidence_sha256": "9cb9d4e3cc0deca43be277cb29e002652aea34a297f22218f82c78704a90cc05",
+      "evidence": [
+        "2026-12-05-modern-os-port-1-3-4-split.md",
+        "evidence/2026-12-05-split-rebuild/comparison.json"
+      ],
+      "first": {
+        "file": "first/split/SPLIT.EXE",
+        "sha256": "9cb9d4e3cc0deca43be277cb29e002652aea34a297f22218f82c78704a90cc05"
+      },
+      "repeat": {
+        "file": "repeat/split/SPLIT.EXE",
+        "sha256": "9cb9d4e3cc0deca43be277cb29e002652aea34a297f22218f82c78704a90cc05"
+      },
+      "bytes": 76897,
+      "reproducible": true,
+      "matches_evidence": true
+    },
+    {
+      "path": "WorldRal/BIGI/BIGI.EXE",
+      "reference_sha256": "6262fa138990b708cf5516a4b6679a0a4aba26414196025dbc4a049263397bcb",
+      "builder": "decomp/tools/build_bigi.py",
+      "input": "WorldRal/BIGI/BIGI.EXE",
+      "input_sha256": "6262fa138990b708cf5516a4b6679a0a4aba26414196025dbc4a049263397bcb",
+      "evidence_sha256": "1836daff4b1dce02a4ae7efea6927e46f89ca850c4691844ab1bacf037f04c93",
+      "evidence": [
+        "2026-12-05-bigi-original-timing.md",
+        "evidence/2026-12-05-bigi-av-parity/dosbox.json"
+      ],
+      "first": {
+        "file": "first/bigi/BIGI.EXE",
+        "sha256": "1836daff4b1dce02a4ae7efea6927e46f89ca850c4691844ab1bacf037f04c93"
+      },
+      "repeat": {
+        "file": "repeat/bigi/BIGI.EXE",
+        "sha256": "1836daff4b1dce02a4ae7efea6927e46f89ca850c4691844ab1bacf037f04c93"
+      },
+      "bytes": 1530624,
+      "reproducible": true,
+      "matches_evidence": true
+    },
+    {
+      "path": "WorldRal/START/START.EXE",
+      "reference_sha256": "3b2648f67274d6ae5d551869c3db0b2a5ae24877bf7d4f56e449c4939acea52a",
+      "builder": "decomp/tools/build_start.py",
+      "input": "WorldRal/START/START.EXE",
+      "input_sha256": "3b2648f67274d6ae5d551869c3db0b2a5ae24877bf7d4f56e449c4939acea52a",
+      "evidence_sha256": "dd75aa9fb75d91d1069a2f97835087526193b3f49854c4f6ea9adf243403fa21",
+      "evidence": [
+        "2026-12-05-start-original-frame-parity.md",
+        "evidence/2026-12-05-start-frame-parity/dosbox.json"
+      ],
+      "first": {
+        "file": "first/start/START.EXE",
+        "sha256": "dd75aa9fb75d91d1069a2f97835087526193b3f49854c4f6ea9adf243403fa21"
+      },
+      "repeat": {
+        "file": "repeat/start/START.EXE",
+        "sha256": "dd75aa9fb75d91d1069a2f97835087526193b3f49854c4f6ea9adf243403fa21"
+      },
+      "bytes": 1408288,
+      "reproducible": true,
+      "matches_evidence": true
+    },
+    {
+      "path": "WorldRal/GO/INTRO2.EXE",
+      "reference_sha256": "e69f7423bbf3c7fd56b0b49f57318ec12c67985db303c466792afd34cd9e518c",
+      "builder": "decomp/tools/build_intro2.py",
+      "input": "WorldRal/GO/INTRO2.EXE",
+      "input_sha256": "e69f7423bbf3c7fd56b0b49f57318ec12c67985db303c466792afd34cd9e518c",
+      "evidence_sha256": "028ddea3f6a04bac736a3a54dee8929da1b84e4d6369ac2f07d9d29d8fab08fc",
+      "evidence": [
+        "2026-12-05-intro2-original-frame-parity.md",
+        "evidence/2026-12-05-intro2-frame-parity/comparison.json"
+      ],
+      "first": {
+        "file": "first/intro2/INTRO2.EXE",
+        "sha256": "028ddea3f6a04bac736a3a54dee8929da1b84e4d6369ac2f07d9d29d8fab08fc"
+      },
+      "repeat": {
+        "file": "repeat/intro2/INTRO2.EXE",
+        "sha256": "028ddea3f6a04bac736a3a54dee8929da1b84e4d6369ac2f07d9d29d8fab08fc"
+      },
+      "bytes": 1457696,
+      "reproducible": true,
+      "matches_evidence": true
+    },
+    {
+      "path": "WorldRal/GO/BOINK.EXE",
+      "reference_sha256": "7025b024e38280c7ef7a44c66a5098c34e8b65b85ca62455c7ddb75b38a43a25",
+      "builder": "decomp/tools/build_boink_c.py",
+      "input": "WorldRal/SETUP/SETUP.EXE",
+      "input_sha256": "58211dad0966c2a8c98db483a39f114a5057c591309867fb4772d0cc46cca3d8",
+      "evidence_sha256": "cf06358fbf91310badfb076e69e43a399a45e5a792e288a7d463293c97c539d7",
+      "evidence": [
+        "2026-12-05-boink-dosbox-validation.md",
+        "evidence/2026-12-05-boink-dosbox/scotland-stock.json"
+      ],
+      "first": {
+        "file": "first/boink/BOINK.EXE",
+        "sha256": "cf06358fbf91310badfb076e69e43a399a45e5a792e288a7d463293c97c539d7"
+      },
+      "repeat": {
+        "file": "repeat/boink/BOINK.EXE",
+        "sha256": "cf06358fbf91310badfb076e69e43a399a45e5a792e288a7d463293c97c539d7"
+      },
+      "bytes": 1639315,
+      "reproducible": true,
+      "matches_evidence": true
+    },
+    {
+      "path": "WorldRal/ROAD.EXE",
+      "reference_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+      "builder": "decomp/tools/build_road_palette.py",
+      "input": "WorldRal/ROAD.EXE",
+      "input_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+      "evidence_sha256": "f7cbbcf47965947cdd2658f1f19d6d9596b9631ec5d8ee53231cc679aba8d888",
+      "evidence": [
+        "2026-12-08-road-palette-c.md",
+        "evidence/2026-12-08-road-palette-c/quit-release-report.json"
+      ],
+      "first": {
+        "file": "first/road/ROAD.EXE",
+        "sha256": "f7cbbcf47965947cdd2658f1f19d6d9596b9631ec5d8ee53231cc679aba8d888"
+      },
+      "repeat": {
+        "file": "repeat/road/ROAD.EXE",
+        "sha256": "f7cbbcf47965947cdd2658f1f19d6d9596b9631ec5d8ee53231cc679aba8d888"
+      },
+      "bytes": 1768176,
+      "reproducible": true,
+      "matches_evidence": true
+    },
+    {
+      "path": "WorldRal/HISCORE/HISCORE.EXE",
+      "reference_sha256": "514f8130eb7bf63ee49fe9c77ada787f1989d23b5e4b9a6fe0f93beaf535175d",
+      "builder": "decomp/tools/build_hiscore.py",
+      "input": "WorldRal/HISCORE/HISCORE.EXE",
+      "input_sha256": "514f8130eb7bf63ee49fe9c77ada787f1989d23b5e4b9a6fe0f93beaf535175d",
+      "evidence_sha256": "f324b2cebcadd1a47bd5b8a132d5100cf2d3edaf576a520b784e35d6ae0d35bc",
+      "evidence": [
+        "2026-12-11-hiscore-closure.md",
+        "evidence/2026-12-11-hiscore-closure/verification.json"
+      ],
+      "first": {
+        "file": "first/hiscore/HISCORE.EXE",
+        "sha256": "f324b2cebcadd1a47bd5b8a132d5100cf2d3edaf576a520b784e35d6ae0d35bc"
+      },
+      "repeat": {
+        "file": "repeat/hiscore/HISCORE.EXE",
+        "sha256": "f324b2cebcadd1a47bd5b8a132d5100cf2d3edaf576a520b784e35d6ae0d35bc"
+      },
+      "bytes": 1408698,
+      "reproducible": true,
+      "matches_evidence": true
+    }
+  ]
+}

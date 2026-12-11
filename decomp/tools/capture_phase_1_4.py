@@ -52,6 +52,7 @@ SKIP_BIGI_KEYS = ((.65, "Return", True), (.83, "Return", False))
 HIGH_SCORE_KEYS = ((1.0, "Down", True), (1.18, "Down", False),
                    (1.5, "Down", True), (1.68, "Down", False),
                    (2.0, "Return", True), (2.18, "Return", False))
+HIGH_SCORE_ANCHORS = {"autotype": "-w 10 -p 0.5 enter", "keys": {INTRO_MUSIC: SKIP_BIGI_KEYS, START: HIGH_SCORE_KEYS}}
 CONFIG = (*SOUND_CONFIG, "machine=svga_s3", "rate=48000", "blocksize=1024", "prebuffer=40")
 RGB_BYTES = 320 * 200 * 3
 
@@ -80,6 +81,10 @@ def checked_inputs(baseline, route, dosbox):
     if (config["config"] != list(CONFIG) or config["dosbox_sha256"] != digest(dosbox)
             or config["routes"][route] != json.loads(json.dumps(ROUTES[route]))):
         raise ValueError("DOSBox, its configuration and route inputs must match the reference run")
+    if route == "high-scores" and (config["menu_after_return_keys"] != json.loads(json.dumps(MENU_KEYS))
+            or ("high_scores_anchors" in config
+                and config["high_scores_anchors"] != json.loads(json.dumps(HIGH_SCORE_ANCHORS)))):
+        raise ValueError("High Scores key anchors must match the reference run")
     if any(digest(inputs / name) != expected for name, expected in config["input_sha256"].items()):
         raise ValueError("Input files must match the reference run")
     return inputs
@@ -200,7 +205,7 @@ def capture(game, dosbox, work, name, paths, inputs, observer=None, *,
 
     capture_dir = work / "capture"
     capture_dir.mkdir()
-    autotype = "-w 10 -p 0.5 enter" if anchor_menu_keys else scenario["autotype"]
+    autotype = HIGH_SCORE_ANCHORS["autotype"] if anchor_menu_keys else scenario["autotype"]
     lines = (r"cd \WorldRal", "config -avistart", f"autotype {autotype}",
              "rally.exe", "config -avistop")
     (work / "PLAY.BAT").write_bytes(("\r\n".join(lines) + "\r\n").encode("ascii"))
@@ -368,7 +373,7 @@ def opening_media(ffmpeg, clip, work, reads, opened, rate, audio, image_checks):
     return capture_excerpt(ffmpeg, clip, work / "bigi.wav", intro_at, intro_end - intro_at, audio)
 
 
-def record(game, manifest, dosbox, output):
+def record(game, manifest, dosbox, output, *, anchor_high_scores=False):
     paths = {row["path"]: row["sha256"] for row in json.loads(manifest.read_text())["executables"]}
     if len(paths) != 10 or any(digest(game / path) != expected for path, expected in paths.items()):
         raise ValueError("Game root does not match the phase 1.4.2 manifest")
@@ -381,21 +386,24 @@ def record(game, manifest, dosbox, output):
     profiles = {"dosbox": subprocess.check_output([dosbox, "--version"], text=True).splitlines()[0],
                 "dosbox_sha256": digest(dosbox), "config": CONFIG, "routes": ROUTES,
                 "menu_after_return_keys": MENU_KEYS, "input_sha256": {p.name: digest(p) for p in inputs.iterdir()}}
+    if anchor_high_scores:
+        profiles["high_scores_anchors"] = HIGH_SCORE_ANCHORS
     write_json(output / "inputs.json", profiles)
     for name in ("high-scores", "scotland"):
         scenario = ROUTES[name]
         play = output / name / "release"
         observed = output / name / "observed"
-        release, play = capture_with_retry(game, dosbox, play, name, paths, inputs)
-        write_json(play / "report.json", {**release, "media": extract_media(play, name, release)})
-        probe, observed = capture_with_retry(game, dosbox, observed, name, paths, inputs, observer)
+        anchored = anchor_high_scores and name == "high-scores"
+        release, play = capture_with_retry(game, dosbox, play, name, paths, inputs, anchor_menu_keys=anchored)
+        write_json(play / "report.json", {**release, "media": extract_media(play, name, release, include_opening=not anchored)})
+        probe, observed = capture_with_retry(game, dosbox, observed, name, paths, inputs, observer, anchor_menu_keys=anchored)
         write_json(observed / "report.json", {**probe, "handoff": read_handoff(observed, scenario["scenes"])})
         print(f"PASS {name}: native VGA, audio and RALLY handoff", flush=True)
 
 
-def capture_with_retry(game, dosbox, work, name, paths, inputs, observer=None):
+def capture_with_retry(game, dosbox, work, name, paths, inputs, observer=None, *, anchor_menu_keys=False):
     try:
-        return capture(game, dosbox, work, name, paths, inputs, observer), work
+        return capture(game, dosbox, work, name, paths, inputs, observer, anchor_menu_keys=anchor_menu_keys), work
     except TimeoutError as error:
         if name != "scotland":
             raise
@@ -408,8 +416,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("game", "manifest", "dosbox", "output"):
         parser.add_argument(name, type=Path)
+    parser.add_argument("--anchor-high-scores", action="store_true", help="use the score route's event-based input")
     args = parser.parse_args()
-    record(*(path.resolve() for path in (args.game, args.manifest, args.dosbox, args.output)))
+    record(*(path.resolve() for path in (args.game, args.manifest, args.dosbox, args.output)),
+           anchor_high_scores=args.anchor_high_scores)
 
 
 if __name__ == "__main__":

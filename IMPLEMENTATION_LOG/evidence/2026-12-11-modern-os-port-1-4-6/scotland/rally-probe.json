@@ -1,0 +1,17 @@
+{
+  "source_sha256": "50f4ceef079c5e9ab770bdb6e37f2746f9ef4461e2f9539745dc59c8d6131f59",
+  "probe_sha256": "e01e15d63cebaa5e020a9d6d413729300e921b16e89cf6dda82bc7fab4ff3a4b",
+  "payload_at": "0x17e3",
+  "patches": {
+    "0xa33": {
+      "old": "b8004bcd21",
+      "new": "e9ad0d9090",
+      "target": "0x17e3"
+    },
+    "0xa52": {
+      "old": "b8004dcd21",
+      "new": "e9c70d9090",
+      "target": "0x181c"
+    }
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "inputs": {
+    "bundle_sha256": "a57ab9ff777cadb63e8b4316683ed501ab0d4436b28c62488681428601ed369e",
+    "archive_sha256": "8718244dcd81c7bf5233d46d184f38f97e5b8c85cffe2689278dc0b266c5e374",
+    "dosbox_sha256": "95b7f058e626afc40f1d71e5d655d0f4a78423d0f0170adff23e90ba280d3f24"
+  },
+  "stages": {
+    "assembly": {
+      "exit": 0,
+      "log": "assembly.log"
+    },
+    "mounts": {
+      "checks_passed": true,
+      "report": "mounts/report.json"
+    },
+    "baseline": {
+      "exit": 0,
+      "log": "baseline.log"
+    },
+    "scotland": {
+      "exit": 1,
+      "log": "scotland.log",
+      "report": "scotland/comparison.json",
+      "result": "differs"
+    },
+    "high-scores": {
+      "exit": 0,
+      "log": "high-scores.log",
+      "report": "high-scores/comparison.json",
+      "result": "pass"
+    }
+  },
+  "verification_complete": true,
+  "both_routes_pass": false
+}
