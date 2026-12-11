@@ -2,6 +2,7 @@
 .code32
 .text
 .global road_prepare_rows_abi, road_draw_sky_abi, road_draw_surface_abi
+.global road_raster_textured_span
 .extern road_prepare_rows, road_draw_sky, road_draw_surface
 
 .macro entry name, routine
@@ -24,5 +25,26 @@
 entry road_prepare_rows_abi, road_prepare_rows
 entry road_draw_sky_abi, road_draw_sky
 entry road_draw_surface_abi, road_draw_surface
+
+/* The unrolled span enters through EAX, which doubles as the texture
+   accumulator. Its epilogue restores EDI/EBX from the raster stack. */
+road_raster_textured_span:
+    push esi
+    push edi
+    push ebx
+    mov eax, [esp + 16]
+    mov edi, [esp + 20]
+    mov esi, [esp + 24]
+    mov ebx, [esp + 28]
+    mov ecx, [esp + 32]
+    call .Lraster
+    pop ebx
+    pop edi
+    pop esi
+    ret
+.Lraster:
+    push ebx
+    push edi
+    jmp eax
 
 .section .note.GNU-stack,"",@progbits

@@ -94,11 +94,12 @@ static void paint_sky(uint8_t *pixels, const uint8_t *background, unsigned width
             next_span(span);
         unsigned length = span->remaining < width ? span->remaining : width;
         const uint8_t *source = span->opaque ? span->cursor : background;
-        unsigned i = 0;
-        for (; i + 4 <= length; i += 4)
-            ground_write32(pixels, i, ground_read32(source, i));
-        for (; i < length; ++i)
-            pixels[i] = source[i];
+        uint8_t *target = pixels;
+        unsigned dwords = length / 4;
+        /* Keep the raster copy's instruction cost close to the DOS blitter. */
+        __asm__ volatile("rep movsl" : "+D"(target), "+S"(source), "+c"(dwords) : : "memory");
+        for (unsigned i = length & 3; i != 0; --i)
+            *target++ = *source++;
         if (span->opaque)
             span->cursor += length;
         pixels += length;

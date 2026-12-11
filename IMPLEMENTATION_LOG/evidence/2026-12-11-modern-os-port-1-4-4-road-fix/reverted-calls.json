@@ -1,0 +1,109 @@
+{
+  "ground": {
+    "sha256": "f18b9302ea6fcb1a254b280bf30a87da2c31d8c5e927fa06932237fc60422784",
+    "edits": [
+      {
+        "object_offset": "0x646cd",
+        "file_offset": "0x732cd",
+        "before": "e85aaa1300",
+        "after": "e82debfeff"
+      },
+      {
+        "object_offset": "0x646f5",
+        "file_offset": "0x732f5",
+        "before": "e84daa1300",
+        "after": "e8cab7fcff"
+      },
+      {
+        "object_offset": "0x64706",
+        "file_offset": "0x73306",
+        "before": "e857aa1300",
+        "after": "e839eefeff"
+      }
+    ]
+  },
+  "road": {
+    "sha256": "b17e443b5629110835d613fd7ea7a505eab77a699c8050a06b523c21112daa23",
+    "edits": [
+      {
+        "object_offset": "0x64706",
+        "file_offset": "0x73306",
+        "before": "e857aa1300",
+        "after": "e839eefeff"
+      }
+    ]
+  },
+  "rows": {
+    "sha256": "ec60b86ec2d8e86b6ae71dcecdb293238ebaa49cb40b6b1466b6637b1ed24612",
+    "edits": [
+      {
+        "object_offset": "0x646cd",
+        "file_offset": "0x732cd",
+        "before": "e85aaa1300",
+        "after": "e82debfeff"
+      }
+    ]
+  },
+  "rows-road": {
+    "sha256": "c0887b9b7660d0b7a756857df8bc69c34a83a19dbbe929877762dcc6c43df642",
+    "edits": [
+      {
+        "object_offset": "0x646cd",
+        "file_offset": "0x732cd",
+        "before": "e85aaa1300",
+        "after": "e82debfeff"
+      },
+      {
+        "object_offset": "0x64706",
+        "file_offset": "0x73306",
+        "before": "e857aa1300",
+        "after": "e839eefeff"
+      }
+    ]
+  },
+  "rows-sky": {
+    "sha256": "1777dde1ffd8effa783cad2568e0682fc1b06aec61c85c290c0196a7eb7cc254",
+    "edits": [
+      {
+        "object_offset": "0x646cd",
+        "file_offset": "0x732cd",
+        "before": "e85aaa1300",
+        "after": "e82debfeff"
+      },
+      {
+        "object_offset": "0x646f5",
+        "file_offset": "0x732f5",
+        "before": "e84daa1300",
+        "after": "e8cab7fcff"
+      }
+    ]
+  },
+  "sky": {
+    "sha256": "7b6d227da0990f42e5df59dc42a82cdb78090b085afb4bb5a3369cd6b2cfc4aa",
+    "edits": [
+      {
+        "object_offset": "0x646f5",
+        "file_offset": "0x732f5",
+        "before": "e84daa1300",
+        "after": "e8cab7fcff"
+      }
+    ]
+  },
+  "sky-road": {
+    "sha256": "ed40a3b7eaa0e5459da558a136f4846e43bbf1de1443900748f52cff54c054f9",
+    "edits": [
+      {
+        "object_offset": "0x646f5",
+        "file_offset": "0x732f5",
+        "before": "e84daa1300",
+        "after": "e8cab7fcff"
+      },
+      {
+        "object_offset": "0x64706",
+        "file_offset": "0x73306",
+        "before": "e857aa1300",
+        "after": "e839eefeff"
+      }
+    ]
+  }
+}

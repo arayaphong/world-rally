@@ -13,7 +13,7 @@ from capture_phase_1_4 import recorded_route
 
 
 TOOLS = Path(__file__).resolve().parent
-ASSEMBLY_EVIDENCE = CHECKPOINT.parent.with_name("2026-12-11-modern-os-port-1-4-2")
+ASSEMBLY_EVIDENCE = CHECKPOINT.parent
 
 
 def run(output, stage, script, *arguments):

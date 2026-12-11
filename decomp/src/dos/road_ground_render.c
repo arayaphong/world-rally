@@ -10,6 +10,10 @@ enum {
     TEXTURE_BYTES = 0x5000, TEXTURE_STRIDE = 640, LAST_TEXTURE = 23,
 };
 
+extern uint32_t road_raster_textured_span(uintptr_t entry, uint8_t *destination,
+                                         const uint8_t *source, unsigned texture_stride,
+                                         uint32_t pixel_step);
+
 static uint32_t swap_halves(uint32_t value)
 {
     return (value << 16) | (value >> 16);
@@ -161,15 +165,8 @@ static void draw_span(uint8_t *base, uint8_t *pixels, const uint8_t *texture, in
     }
     /* LE enters a 9-byte-per-pixel instruction sequence through EAX. Its
        address supplies the initial fraction for the first ADC on the texture. */
-    uint32_t accumulator = (uintptr_t)(base + LE_PIXEL_LOOP) + 9 * (SCREEN_WIDTH - count);
-    for (int32_t x = left; x < right; ++x) {
-        accumulator = (accumulator & ~255u) | *texture;
-        uint32_t next = accumulator + pixel_step;
-        texture += (step >> 16) + (next < accumulator);
-        pixels[x] = next;
-        accumulator = next;
-    }
-    *last = accumulator;
+    uintptr_t entry = (uintptr_t)(base + LE_PIXEL_LOOP) + 9 * (SCREEN_WIDTH - count);
+    *last = road_raster_textured_span(entry, pixels + left, texture, step >> 16, pixel_step);
 }
 
 void road_draw_surface(uint8_t *base, struct GroundRegisters *regs)

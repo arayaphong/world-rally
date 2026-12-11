@@ -1,0 +1,294 @@
+{
+  "frames": [
+    2,
+    313
+  ],
+  "cfg_sha256": "a4bed94be4759af62bb37078b74b90e6ace8c5b58961d48009daee80a8df5076",
+  "state_sha256": "1b4f9352c2c3dff1e33fd8d5ed23ea5624c89455f36c0d381d65124d63d0fe2a",
+  "reference": {
+    "road_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+    "run": {
+      "road_sha256": "a4767a53c4ea8f9257e09dfddf1d46a1148eba445780a6bd126ddacb3a63d260",
+      "dosbox_exit": 0,
+      "dos_child_exit": 0,
+      "illegal_access": false,
+      "console": ""
+    },
+    "edits": [
+      {
+        "object_offset": "0x64683",
+        "file_offset": "0x72483",
+        "before": "e8a150feff",
+        "after": "e898561300"
+      }
+    ],
+    "extension": {
+      "object_offset": "0x199d20",
+      "file_offset": "0x1a7d20",
+      "length": 10208,
+      "sha256": "c266a432cb71a42afc72d7eff3638dcc4ab5898aa2401d05f88651ca1e3760ee",
+      "header_edits": [
+        {
+          "field": "module_pages",
+          "file_offset": "0x2d0c",
+          "before": "9a010000",
+          "after": "9d010000"
+        },
+        {
+          "field": "last_page_bytes",
+          "file_offset": "0x2d24",
+          "before": "200d0000",
+          "after": "00050000"
+        },
+        {
+          "field": "fixup_bytes",
+          "file_offset": "0x2d28",
+          "before": "cea60000",
+          "after": "daa60000"
+        },
+        {
+          "field": "loader_bytes",
+          "file_offset": "0x2d30",
+          "before": "6fad0000",
+          "after": "87ad0000"
+        },
+        {
+          "field": "resource_table",
+          "file_offset": "0x2d48",
+          "before": "5c070000",
+          "after": "68070000"
+        },
+        {
+          "field": "resident_names",
+          "file_offset": "0x2d50",
+          "before": "5c070000",
+          "after": "68070000"
+        },
+        {
+          "field": "entry_table",
+          "file_offset": "0x2d54",
+          "before": "64070000",
+          "after": "70070000"
+        },
+        {
+          "field": "fixup_pages",
+          "file_offset": "0x2d60",
+          "before": "65070000",
+          "after": "71070000"
+        },
+        {
+          "field": "fixup_records",
+          "file_offset": "0x2d64",
+          "before": "d10d0000",
+          "after": "e90d0000"
+        },
+        {
+          "field": "import_modules",
+          "file_offset": "0x2d68",
+          "before": "32ae0000",
+          "after": "4aae0000"
+        },
+        {
+          "field": "import_procedures",
+          "file_offset": "0x2d70",
+          "before": "32ae0000",
+          "after": "4aae0000"
+        },
+        {
+          "field": "file_data",
+          "file_offset": "0x2d78",
+          "before": "00de0000",
+          "after": "00e00000"
+        },
+        {
+          "field": "object_1_bytes",
+          "file_offset": "0x2dbc",
+          "before": "209d1900",
+          "after": "00c51900"
+        },
+        {
+          "field": "object_1_pages",
+          "file_offset": "0x2dcc",
+          "before": "9a010000",
+          "after": "9d010000"
+        },
+        {
+          "field": "object_2_page_index",
+          "file_offset": "0x2de0",
+          "before": "9b010000",
+          "after": "9e010000"
+        }
+      ],
+      "added_pages": 3
+    },
+    "samples_sha256": "c7f09f0ca9a6dbd54867da5beecbe614f0e0ce842b86fbf8632a99644bdbd79e",
+    "game_ticks": {
+      "1": 1,
+      "2": 311
+    },
+    "tick_total": 623,
+    "first_frame": {
+      "ticks": 1,
+      "countdown": 210,
+      "car_phase": 0,
+      "car_counter": 2,
+      "shadow_phase": -1,
+      "shadow_frame": 4,
+      "shadow_period": -1,
+      "shadow_counter": 0,
+      "car0_distance": 17944,
+      "car1_distance": 18392,
+      "zoom": 250
+    }
+  },
+  "candidate": {
+    "road_sha256": "3944f6fdcbd8cd46d61cd93e9a4113f40f8ab273e4142be0fae4dd5da4c977c7",
+    "run": {
+      "road_sha256": "8bf8d0a89e86385c19a64659b79d5139def6f03fe104bb3f755bb6dbd92c06d9",
+      "dosbox_exit": 0,
+      "dos_child_exit": 0,
+      "illegal_access": false,
+      "console": ""
+    },
+    "edits": [
+      {
+        "object_offset": "0x64683",
+        "file_offset": "0x73283",
+        "before": "e8a8be1300",
+        "after": "e87cc81300"
+      }
+    ],
+    "extension": {
+      "object_offset": "0x1a0f04",
+      "file_offset": "0x1afd04",
+      "length": 10208,
+      "sha256": "b67f1396ad5a71668b3d039124b2c35b22e9d9f3571f783b8a4490a28297a087",
+      "header_edits": [
+        {
+          "field": "module_pages",
+          "file_offset": "0x2d0c",
+          "before": "a1010000",
+          "after": "a4010000"
+        },
+        {
+          "field": "last_page_bytes",
+          "file_offset": "0x2d24",
+          "before": "040f0000",
+          "after": "e4060000"
+        },
+        {
+          "field": "fixup_bytes",
+          "file_offset": "0x2d28",
+          "before": "eaa60000",
+          "after": "f6a60000"
+        },
+        {
+          "field": "loader_bytes",
+          "file_offset": "0x2d30",
+          "before": "a7ad0000",
+          "after": "bfad0000"
+        },
+        {
+          "field": "resource_table",
+          "file_offset": "0x2d48",
+          "before": "78070000",
+          "after": "84070000"
+        },
+        {
+          "field": "resident_names",
+          "file_offset": "0x2d50",
+          "before": "78070000",
+          "after": "84070000"
+        },
+        {
+          "field": "entry_table",
+          "file_offset": "0x2d54",
+          "before": "80070000",
+          "after": "8c070000"
+        },
+        {
+          "field": "fixup_pages",
+          "file_offset": "0x2d60",
+          "before": "81070000",
+          "after": "8d070000"
+        },
+        {
+          "field": "fixup_records",
+          "file_offset": "0x2d64",
+          "before": "090e0000",
+          "after": "210e0000"
+        },
+        {
+          "field": "import_modules",
+          "file_offset": "0x2d68",
+          "before": "6aae0000",
+          "after": "82ae0000"
+        },
+        {
+          "field": "import_procedures",
+          "file_offset": "0x2d70",
+          "before": "6aae0000",
+          "after": "82ae0000"
+        },
+        {
+          "field": "file_data",
+          "file_offset": "0x2d78",
+          "before": "00ec0000",
+          "after": "00ee0000"
+        },
+        {
+          "field": "object_1_bytes",
+          "file_offset": "0x2dbc",
+          "before": "040f1a00",
+          "after": "e4361a00"
+        },
+        {
+          "field": "object_1_pages",
+          "file_offset": "0x2dcc",
+          "before": "a1010000",
+          "after": "a4010000"
+        },
+        {
+          "field": "object_2_page_index",
+          "file_offset": "0x2de0",
+          "before": "a2010000",
+          "after": "a5010000"
+        }
+      ],
+      "added_pages": 3
+    },
+    "samples_sha256": "c7f09f0ca9a6dbd54867da5beecbe614f0e0ce842b86fbf8632a99644bdbd79e",
+    "game_ticks": {
+      "1": 1,
+      "2": 311
+    },
+    "tick_total": 623,
+    "first_frame": {
+      "ticks": 1,
+      "countdown": 210,
+      "car_phase": 0,
+      "car_counter": 2,
+      "shadow_phase": -1,
+      "shadow_frame": 4,
+      "shadow_period": -1,
+      "shadow_counter": 0,
+      "car0_distance": 17944,
+      "car1_distance": 18392,
+      "zoom": 250
+    }
+  },
+  "different_frames_by_field": {
+    "ticks": 0,
+    "countdown": 0,
+    "car_phase": 0,
+    "car_counter": 0,
+    "shadow_phase": 0,
+    "shadow_frame": 0,
+    "shadow_period": 0,
+    "shadow_counter": 0,
+    "car0_distance": 0,
+    "car1_distance": 0,
+    "zoom": 0
+  },
+  "passed": true
+}

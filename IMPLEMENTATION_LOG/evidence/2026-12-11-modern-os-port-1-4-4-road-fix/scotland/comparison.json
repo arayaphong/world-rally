@@ -1,0 +1,326 @@
+{
+  "matches_scene_order": true,
+  "matches_all_handoffs": true,
+  "matches_course_assets": true,
+  "handoffs": [
+    {
+      "event": "exec",
+      "path": "setup/setup.exe",
+      "stage": 2,
+      "dos_status": null,
+      "state_sha256": "6e9dec3e9dcdb3dae244ce973aa7fcc89ddb506944ca79a2efdeff51a503e207",
+      "differences": []
+    },
+    {
+      "event": "return",
+      "path": "setup/setup.exe",
+      "stage": 10,
+      "dos_status": 0,
+      "state_sha256": "6e9dec3e9dcdb3dae244ce973aa7fcc89ddb506944ca79a2efdeff51a503e207",
+      "differences": []
+    },
+    {
+      "event": "exec",
+      "path": "logo/fade.exe",
+      "stage": 10,
+      "dos_status": null,
+      "state_sha256": "6e9dec3e9dcdb3dae244ce973aa7fcc89ddb506944ca79a2efdeff51a503e207",
+      "differences": []
+    },
+    {
+      "event": "return",
+      "path": "logo/fade.exe",
+      "stage": 8,
+      "dos_status": 0,
+      "state_sha256": "cff3a163e0daf664f1df7b1a42c5dedd58a8928698fed83f6596244b0919cd20",
+      "differences": []
+    },
+    {
+      "event": "exec",
+      "path": "logo/split.exe",
+      "stage": 8,
+      "dos_status": null,
+      "state_sha256": "cff3a163e0daf664f1df7b1a42c5dedd58a8928698fed83f6596244b0919cd20",
+      "differences": []
+    },
+    {
+      "event": "return",
+      "path": "logo/split.exe",
+      "stage": 5,
+      "dos_status": 0,
+      "state_sha256": "cff3a163e0daf664f1df7b1a42c5dedd58a8928698fed83f6596244b0919cd20",
+      "differences": []
+    },
+    {
+      "event": "exec",
+      "path": "bigi/bigi.exe",
+      "stage": 5,
+      "dos_status": null,
+      "state_sha256": "4d81d5b572aab90e742ee463842053fefd4481be39a32cc4fccf69e43a6eca94",
+      "differences": []
+    },
+    {
+      "event": "return",
+      "path": "bigi/bigi.exe",
+      "stage": 1,
+      "dos_status": 0,
+      "state_sha256": "17785608e7a4f4b6b1c9edd4fad70dd3aee96d71b63bb78baf078f231b9927ef",
+      "differences": []
+    },
+    {
+      "event": "exec",
+      "path": "start/start.exe",
+      "stage": 1,
+      "dos_status": null,
+      "state_sha256": "17785608e7a4f4b6b1c9edd4fad70dd3aee96d71b63bb78baf078f231b9927ef",
+      "differences": []
+    },
+    {
+      "event": "return",
+      "path": "start/start.exe",
+      "stage": 3,
+      "dos_status": 0,
+      "state_sha256": "69ac297c635a4eff56780334229d8cd43010cc389992b112eb41b0d64a6b15d6",
+      "differences": []
+    },
+    {
+      "event": "exec",
+      "path": "go/intro2.exe",
+      "stage": 3,
+      "dos_status": null,
+      "state_sha256": "69ac297c635a4eff56780334229d8cd43010cc389992b112eb41b0d64a6b15d6",
+      "differences": []
+    },
+    {
+      "event": "return",
+      "path": "go/intro2.exe",
+      "stage": 4,
+      "dos_status": 0,
+      "state_sha256": "1b4f9352c2c3dff1e33fd8d5ed23ea5624c89455f36c0d381d65124d63d0fe2a",
+      "differences": []
+    },
+    {
+      "event": "exec",
+      "path": "go/boink.exe",
+      "stage": 4,
+      "dos_status": null,
+      "state_sha256": "1b4f9352c2c3dff1e33fd8d5ed23ea5624c89455f36c0d381d65124d63d0fe2a",
+      "differences": []
+    },
+    {
+      "event": "return",
+      "path": "go/boink.exe",
+      "stage": 0,
+      "dos_status": 0,
+      "state_sha256": "1b4f9352c2c3dff1e33fd8d5ed23ea5624c89455f36c0d381d65124d63d0fe2a",
+      "differences": []
+    },
+    {
+      "event": "exec",
+      "path": "road.exe",
+      "stage": 0,
+      "dos_status": null,
+      "state_sha256": "1b4f9352c2c3dff1e33fd8d5ed23ea5624c89455f36c0d381d65124d63d0fe2a",
+      "differences": []
+    }
+  ],
+  "cases": {
+    "reference": {
+      "avi_sha256": "51645dc8c4f232f28944ff4df9d4a93d8b2e55fcdf5bf9207a52dbc9f36637e0",
+      "ready_hud_distinct_frames": 105,
+      "nearest_ready": {
+        "frame": 2917,
+        "changed_pixels": 0,
+        "bounds": null
+      },
+      "first_lap_one": {
+        "frame": 3313,
+        "seconds_since_track_read": 13.131361452327802,
+        "kmh": 125
+      },
+      "lap_one_at_125_kmh_frame": 3313,
+      "speed_before_releasing_kmh": 131,
+      "seconds_after_music_read_to_first_ready": 2.5301461278615562,
+      "same_ready_rgb_frames": 105,
+      "road_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+      "course_assets_sha256": {
+        "wrf/MAP/LEVEL00.MAP": "5b666cf200dc4b2c89fc1e16f39d25059db59ea920de02aeb7a0bae9ec398857",
+        "wrf/MUSIC/TRACK05.WAV": "85fc7900f43a440e935a6850519eb7dfb1b6e56d1eb78e8b8afd2ac8957cf5a9"
+      },
+      "lap_one_at_125_kmh": {
+        "changed_pixels": 0,
+        "bounds": null
+      },
+      "start_menu_matches": true,
+      "before_road_matches": true,
+      "audio_levels": {
+        "opening_audio": {
+          "samples_per_channel": 45787,
+          "peak_s16": 3038,
+          "rms_s16": 462.8684556215404,
+          "sha256": "b0073e0608531d27a1913f95ba9e8e7f4b2ce28980419fafb32f0562c4579eb7"
+        },
+        "audio": {
+          "samples_per_channel": 96000,
+          "peak_s16": 4600,
+          "rms_s16": 990.7193027196199,
+          "sha256": "0c6d0d46dded954b94e819ec58f6d21b36f95f541fc7af0d56d3fb054746ac5c"
+        }
+      },
+      "memory_diagnostics": []
+    },
+    "reference-repeat": {
+      "avi_sha256": "cee43354c936a12fc4bd3634a86c6372347f91a20f54f9a7de23e286ad265e26",
+      "ready_hud_distinct_frames": 99,
+      "nearest_ready": {
+        "frame": 2931,
+        "changed_pixels": 0,
+        "bounds": null
+      },
+      "first_lap_one": {
+        "frame": 3321,
+        "seconds_since_track_read": 13.290837620501662,
+        "kmh": 125
+      },
+      "lap_one_at_125_kmh_frame": 3321,
+      "speed_before_releasing_kmh": 131,
+      "seconds_after_music_read_to_first_ready": 2.575477312730257,
+      "same_ready_rgb_frames": 99,
+      "road_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+      "course_assets_sha256": {
+        "wrf/MAP/LEVEL00.MAP": "5b666cf200dc4b2c89fc1e16f39d25059db59ea920de02aeb7a0bae9ec398857",
+        "wrf/MUSIC/TRACK05.WAV": "85fc7900f43a440e935a6850519eb7dfb1b6e56d1eb78e8b8afd2ac8957cf5a9"
+      },
+      "lap_one_at_125_kmh": {
+        "changed_pixels": 15698,
+        "bounds": [
+          0,
+          1,
+          320,
+          193
+        ]
+      },
+      "start_menu_matches": true,
+      "before_road_matches": true,
+      "audio_levels": {
+        "opening_audio": {
+          "samples_per_channel": 45854,
+          "peak_s16": 3038,
+          "rms_s16": 461.0471505963983,
+          "sha256": "6388cf52a5f2d1f9005fca90f931530516fccbc88008bfade96f401d48585e9b"
+        },
+        "audio": {
+          "samples_per_channel": 96000,
+          "peak_s16": 3178,
+          "rms_s16": 971.4013300221233,
+          "sha256": "b54f4a0d1384f3a89bf734975b6d0a4db9950785532813f49a4cf1b4fe565cef"
+        }
+      },
+      "memory_diagnostics": [],
+      "road_music_alignment": [
+        {
+          "seconds_after_first_frame": 1,
+          "entry_minus_reference_ms": -52.5,
+          "correlation": 0.63267603395118
+        },
+        {
+          "seconds_after_first_frame": 3,
+          "entry_minus_reference_ms": -52.5,
+          "correlation": 0.7390254645852625
+        },
+        {
+          "seconds_after_first_frame": 6,
+          "entry_minus_reference_ms": -25.5,
+          "correlation": 0.3667282354112003
+        },
+        {
+          "seconds_after_first_frame": 9,
+          "entry_minus_reference_ms": 95.5,
+          "correlation": 0.3087022974030835
+        },
+        {
+          "seconds_after_first_frame": 12,
+          "entry_minus_reference_ms": -355.5,
+          "correlation": 0.9012460292830348
+        }
+      ]
+    },
+    "candidate": {
+      "avi_sha256": "a119469c2f8d2d5d197d3d4e671442add1dd0e8703b49070b67033d4f7a54f08",
+      "ready_hud_distinct_frames": 116,
+      "nearest_ready": {
+        "frame": 2710,
+        "changed_pixels": 0,
+        "bounds": null
+      },
+      "first_lap_one": {
+        "frame": 3125,
+        "seconds_since_track_read": 13.097256833616996,
+        "kmh": 124
+      },
+      "lap_one_at_125_kmh_frame": 3128,
+      "speed_before_releasing_kmh": 131,
+      "seconds_after_music_read_to_first_ready": 2.5816502466296143,
+      "same_ready_rgb_frames": 105,
+      "road_sha256": "3944f6fdcbd8cd46d61cd93e9a4113f40f8ab273e4142be0fae4dd5da4c977c7",
+      "course_assets_sha256": {
+        "wrf/MAP/LEVEL00.MAP": "5b666cf200dc4b2c89fc1e16f39d25059db59ea920de02aeb7a0bae9ec398857",
+        "wrf/MUSIC/TRACK05.WAV": "85fc7900f43a440e935a6850519eb7dfb1b6e56d1eb78e8b8afd2ac8957cf5a9"
+      },
+      "lap_one_at_125_kmh": {
+        "changed_pixels": 33808,
+        "bounds": [
+          0,
+          1,
+          320,
+          193
+        ]
+      },
+      "start_menu_matches": true,
+      "before_road_matches": true,
+      "audio_levels": {
+        "opening_audio": {
+          "samples_per_channel": 45818,
+          "peak_s16": 3038,
+          "rms_s16": 488.098812408315,
+          "sha256": "bd6c1e89ac670ec6f1aee6c097dcb74dd0636e078abe84072091f4134410cf5c"
+        },
+        "audio": {
+          "samples_per_channel": 96000,
+          "peak_s16": 3878,
+          "rms_s16": 985.4709373410004,
+          "sha256": "9ebc48be1f7f3693b703d54e0b865d44169685fe169215ef4ba58a7f4d18cd2d"
+        }
+      },
+      "memory_diagnostics": [],
+      "road_music_alignment": [
+        {
+          "seconds_after_first_frame": 1,
+          "entry_minus_reference_ms": -76.5,
+          "correlation": 0.8278564234760187
+        },
+        {
+          "seconds_after_first_frame": 3,
+          "entry_minus_reference_ms": -342.5,
+          "correlation": 0.40405325761567307
+        },
+        {
+          "seconds_after_first_frame": 6,
+          "entry_minus_reference_ms": -60.0,
+          "correlation": 0.2586711695522422
+        },
+        {
+          "seconds_after_first_frame": 9,
+          "entry_minus_reference_ms": -107.5,
+          "correlation": 0.4362532632975882
+        },
+        {
+          "seconds_after_first_frame": 12,
+          "entry_minus_reference_ms": -139.5,
+          "correlation": 0.8971433950848148
+        }
+      ]
+    }
+  },
+  "candidate_probe_memory_diagnostics": []
+}

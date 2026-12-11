@@ -1,0 +1,60 @@
+{
+  "reference_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+  "base_sha256": "1f7e0e943a75e2bb93ecac256b411244ef5dd43b47804cddcc9941e771d37e4c",
+  "road_sha256": "4329a4dc705f6cb72a191f2be19d98e76d38b48af71672562d83c6b7f0a98f3f",
+  "integrated": true,
+  "observer": false,
+  "payload": {
+    "object_offset": "0x19f129",
+    "file_offset": "0x1adb29",
+    "length": 2958,
+    "sha256": "0c26c9ac316737bc716c5eb434816e091e8585b2de98e38d8618bc9a9695cf9e",
+    "header_edits": [
+      {
+        "field": "last_page_bytes",
+        "file_offset": "0x2d24",
+        "before": "29010000",
+        "after": "b70c0000"
+      },
+      {
+        "field": "object_1_bytes",
+        "file_offset": "0x2dbc",
+        "before": "29f11900",
+        "after": "b7fc1900"
+      }
+    ],
+    "added_pages": 0
+  },
+  "symbols": {
+    "road_draw_sky": "0x19f907",
+    "road_draw_sky_abi": "0x19f147",
+    "road_draw_surface": "0x19f5c9",
+    "road_draw_surface_abi": "0x19f162",
+    "road_prepare_rows": "0x19f25f",
+    "road_prepare_rows_abi": "0x19f12c",
+    "road_raster_textured_span": "0x19f17d"
+  },
+  "edits": [
+    {
+      "object_offset": "0x646cd",
+      "file_offset": "0x730cd",
+      "before": "e82debfeff",
+      "after": "e85aaa1300",
+      "output_file_offset": "0x730cd"
+    },
+    {
+      "object_offset": "0x646f5",
+      "file_offset": "0x730f5",
+      "before": "e8cab7fcff",
+      "after": "e84daa1300",
+      "output_file_offset": "0x730f5"
+    },
+    {
+      "object_offset": "0x64706",
+      "file_offset": "0x73106",
+      "before": "e839eefeff",
+      "after": "e857aa1300",
+      "output_file_offset": "0x73106"
+    }
+  ]
+}
