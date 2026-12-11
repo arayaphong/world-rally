@@ -1,0 +1,112 @@
+{
+  "executables_before_probe": {
+    "WorldRal/LOGO/FADE.EXE": "716b4e9871d44d2fa617226e52ae45ccd9608c02e4096d68cf0b4987db3efdf4",
+    "WorldRal/RALLY.EXE": "e6614aa36cd89bed24987dfe447ebcea744e5c6d7fa2463d992797cc16795b8b",
+    "WorldRal/SETUP/SETUP.EXE": "58211dad0966c2a8c98db483a39f114a5057c591309867fb4772d0cc46cca3d8",
+    "WorldRal/LOGO/SPLIT.EXE": "1bbbe4123680306de2f30171a8ff6abffe86783fb08bd6a1a7be73169f3c7fac",
+    "WorldRal/BIGI/BIGI.EXE": "6262fa138990b708cf5516a4b6679a0a4aba26414196025dbc4a049263397bcb",
+    "WorldRal/START/START.EXE": "3b2648f67274d6ae5d551869c3db0b2a5ae24877bf7d4f56e449c4939acea52a",
+    "WorldRal/GO/INTRO2.EXE": "e69f7423bbf3c7fd56b0b49f57318ec12c67985db303c466792afd34cd9e518c",
+    "WorldRal/GO/BOINK.EXE": "7025b024e38280c7ef7a44c66a5098c34e8b65b85ca62455c7ddb75b38a43a25",
+    "WorldRal/ROAD.EXE": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+    "WorldRal/HISCORE/HISCORE.EXE": "514f8130eb7bf63ee49fe9c77ada787f1989d23b5e4b9a6fe0f93beaf535175d"
+  },
+  "rally_in_guest": "e6614aa36cd89bed24987dfe447ebcea744e5c6d7fa2463d992797cc16795b8b",
+  "reads_seconds_after_launch": {
+    "WorldRal/RALLY.EXE": 0.2645201380364597,
+    "WorldRal/SETUP/SETUP.EXE": 0.2645201380364597,
+    "WorldRal/LOGO/FADE.EXE": 0.569154225056991,
+    "WorldRal/LOGO/SPLIT.EXE": 9.825505026965402,
+    "WorldRal/BIGI/BIGI.EXE": 12.823634010972455,
+    "wrf/MUSIC/TRACK19.WAV": 13.618935078964569,
+    "WorldRal/START/START.EXE": 14.57744261994958,
+    "WorldRal/GO/INTRO2.EXE": 17.379722925950773,
+    "WorldRal/GO/BOINK.EXE": 30.30903061502613,
+    "WorldRal/ROAD.EXE": 32.65001270500943,
+    "wrf/MAP/LEVEL00.MAP": 32.83347353595309,
+    "wrf/MUSIC/TRACK05.WAV": 34.33239679504186
+  },
+  "returned_to_menu_seconds": null,
+  "host_keys": [
+    {
+      "key": "KP_Up",
+      "pressed": true,
+      "seconds_after_launch": 42.3536308320472
+    },
+    {
+      "key": "KP_Up",
+      "pressed": false,
+      "seconds_after_launch": 49.33981955901254
+    }
+  ],
+  "capture_files": {
+    "capture/video0001.avi": 0.2645201380364597
+  },
+  "scene_order": [
+    "setup.exe",
+    "fade.exe",
+    "split.exe",
+    "bigi.exe",
+    "start.exe",
+    "intro2.exe",
+    "boink.exe",
+    "road.exe"
+  ],
+  "memory_diagnostics": [],
+  "media": {
+    "avi": "capture/video0001.avi",
+    "avi_sha256": "5f89be8878ff8df5aa4520e55dc3632223626401b258446d676381eb5f53c83e",
+    "video_rate": "2190197/31250",
+    "frames": 3616,
+    "checkpoints": {
+      "start-menu": {
+        "file": "start-menu.png",
+        "frame_index": 1044,
+        "rgb_sha256": "510c4376f59dac6d38dad26a1d551c40d9dfa77d5a3df007d7202b65061ec258",
+        "png_sha256": "7dbf97e0a811e1c88c20a30a5f4b4d03ecc45121ebdff92972d6b523d3aeffde"
+      },
+      "before-road": {
+        "file": "before-road.png",
+        "frame_index": 2264,
+        "rgb_sha256": "a9c40603c7ab6e3d824cd2a4febfe4e1031417fa43889e3289c9ee35f8f976fe",
+        "png_sha256": "daef395df074152463ed9f84364ebbf268dd3d67dcfe03bcd7d60a6f099e0488"
+      },
+      "scotland-ready": {
+        "file": "scotland-ready.png",
+        "frame_index": 2913,
+        "rgb_sha256": "d1e6dd054b892836135e34f78b1fd97059579361c6fc9a84bdb076185eba13c9",
+        "png_sha256": "13892c4f7a32fc6b4860715c2f28049d8d7c92511d38fb869451089e9ff95069"
+      },
+      "scotland-driving": {
+        "file": "scotland-driving.png",
+        "frame_index": 3411,
+        "rgb_sha256": "46c6cb60a90174fc15cd9a28f1065585b5851f9173382c7b6021cebd1fecabbd",
+        "png_sha256": "bb7f6614ad4341b904d617c18c7d096441589be76af7864fb65a07747d2b4fa4"
+      },
+      "bigi": {
+        "file": "bigi.png",
+        "frame_index": 994,
+        "rgb_sha256": "af22952c9efb1f5641c905dfd45d5e4818c67fd4796b05ef7933abc7b95438a7",
+        "png_sha256": "824baec6add3f45997e8488c45ff9b32c62df8d69c0a2083759eb192ee9075b7"
+      }
+    },
+    "opening_audio": {
+      "file": "bigi.wav",
+      "start_in_avi_seconds": 13.354414940928109,
+      "channels": 2,
+      "rate_hz": 48000,
+      "samples_per_channel": 46008,
+      "sha256": "29489b29d1968a5323c6cc0de96e4e9207bc340b714a76c72a206f19e1afa159",
+      "pcm_sha256": "356fbde9425bc71229987f7aee808a3cb03631b67bafaea596a61aedb6c9f7ee"
+    },
+    "audio": {
+      "file": "scotland.wav",
+      "start_in_avi_seconds": 46.0678766570054,
+      "channels": 2,
+      "rate_hz": 48000,
+      "samples_per_channel": 96000,
+      "sha256": "7f83e00e7e30c5fb40954ce254af02c3b6ef7b37d1d0a9c72baf78d24fa420cd",
+      "pcm_sha256": "68f1aeecc8eb87a4ae556a3cdd1ecd60adfd9e3d31808dcc49d1e592e26f250c"
+    }
+  }
+}
