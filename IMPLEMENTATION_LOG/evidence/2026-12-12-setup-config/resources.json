@@ -1,0 +1,88 @@
+{
+  "reference_sha256": "58211dad0966c2a8c98db483a39f114a5057c591309867fb4772d0cc46cca3d8",
+  "candidate_sha256": "ff5f45a72bc5ce70effb9a20af34e52e9bbc07e4ea943703dcece96fe914a25c",
+  "cases": {
+    "english": {
+      "path": "ENGLISH.LNG",
+      "dos_exit": 0,
+      "console": "",
+      "carry": 0,
+      "resource_bytes": 4312,
+      "table_sha256": "2a88fcbf00bfd07f4ad9124871fc4ec95deea32d563eb93052c56fca4530a169"
+    },
+    "french": {
+      "path": "FRENCH.LNG",
+      "dos_exit": 0,
+      "console": "",
+      "carry": 0,
+      "resource_bytes": 4443,
+      "table_sha256": "b5765ff09ae612cd7f2e37c0c5588d45affe4fed9c7fe3a3764d1e11f88b0740"
+    },
+    "uk": {
+      "path": "UK.KB",
+      "dos_exit": 0,
+      "console": "",
+      "carry": 0,
+      "resource_bytes": 1412,
+      "table_sha256": "18b6bc22dd5d809da0f7985c7c0b4aa9fcc25ae14720b16a862f3d03c47d5509"
+    },
+    "belgian": {
+      "path": "BE.KB",
+      "dos_exit": 0,
+      "console": "",
+      "carry": 0,
+      "resource_bytes": 1406,
+      "table_sha256": "97ae44045e3a4ab16e34786ca3655173e78ce8bd10fd84c4afae46c337f344bd"
+    },
+    "language-empty": {
+      "path": "ENGLISH.LNG",
+      "dos_exit": 0,
+      "console": "",
+      "carry": 0,
+      "resource_bytes": 0,
+      "table_sha256": "a032705db8ef402ec5f287197c1cdb434cc114c37ecb493260b80fb4cb681230"
+    },
+    "language-truncated": {
+      "path": "FRENCH.LNG",
+      "dos_exit": 0,
+      "console": "",
+      "carry": 0,
+      "resource_bytes": 25,
+      "table_sha256": "22eb566d532dcb0414d0d06ff3bb7061e31e2ae14a9495f63b3be06fb2acccd7"
+    },
+    "keyboard-truncated": {
+      "path": "BE.KB",
+      "dos_exit": 0,
+      "console": "",
+      "carry": 0,
+      "resource_bytes": 15,
+      "table_sha256": "de64a38addc28b37c59be91fb9d59ddd0be77e65284e03ef93e28bde36575a08"
+    },
+    "language-oversize": {
+      "path": "ENGLISH.LNG",
+      "dos_exit": 0,
+      "console": "",
+      "carry": 1,
+      "resource_bytes": 0,
+      "table_sha256": "a032705db8ef402ec5f287197c1cdb434cc114c37ecb493260b80fb4cb681230"
+    },
+    "keyboard-oversize": {
+      "path": "UK.KB",
+      "dos_exit": 0,
+      "console": "",
+      "carry": 1,
+      "resource_bytes": 0,
+      "table_sha256": "a032705db8ef402ec5f287197c1cdb434cc114c37ecb493260b80fb4cb681230"
+    },
+    "language-missing": {
+      "path": "ENGLISH.LNG",
+      "dos_exit": 2,
+      "console": "Could not open file \"setup\\english.lng\""
+    },
+    "keyboard-missing": {
+      "path": "UK.KB",
+      "dos_exit": 2,
+      "console": "Could not open file \"setup\\uk.kb\""
+    }
+  }
+}

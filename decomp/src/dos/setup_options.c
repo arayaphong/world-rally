@@ -22,6 +22,8 @@ enum {
     KEY_OPEN = 0x35304, KEY_CANCEL = 0x35973,
     KEY_BIND_0 = 0x353b3, KEY_BIND_1 = 0x354a7, KEY_BIND_2 = 0x3559b,
     KEY_BIND_3 = 0x3568f, KEY_BIND_4 = 0x35783, KEY_BIND_5 = 0x35877,
+    CONTROLS_OPEN = 0x33f28, CONTROLS_CANCEL = 0x3520d,
+    JOYSTICK_OPEN = 0x359c6, JOYSTICK_CANCEL = 0x362f9, JOYSTICK_ENABLE = 0x3411a,
 };
 
 extern void setup_menu_action(const MenuRow *row, const MenuRow *active, uintptr_t eax);
@@ -29,6 +31,11 @@ extern void setup_wait_frame(void);
 extern void setup_encode_controls(void);
 extern void setup_write_settings(void);
 extern void setup_refresh_audio(void);
+extern void setup_controls_open(uint8_t *base);
+extern void setup_controls_cancel(uint8_t *base);
+extern void setup_joystick_open(uint8_t *base, MenuRow *menu);
+extern void setup_joystick_cancel(uint8_t *base);
+extern void setup_joystick_enable(uint8_t *base);
 
 static unsigned find_option(const MenuRow *options, uint32_t value, unsigned flags)
 {
@@ -319,6 +326,21 @@ void setup_activate_row(uint8_t *base, const MenuRow *row, const MenuRow *active
     case KEY_BIND_4:
     case KEY_BIND_5:
         keyboard_bind(base, (MenuRow *)row, row - (const MenuRow *)(base + KEY_MENU) - KEY_FIRST_ROW);
+        break;
+    case CONTROLS_OPEN:
+        setup_controls_open(base);
+        break;
+    case CONTROLS_CANCEL:
+        setup_controls_cancel(base);
+        break;
+    case JOYSTICK_OPEN:
+        setup_joystick_open(base, (MenuRow *)row->submenu);
+        break;
+    case JOYSTICK_CANCEL:
+        setup_joystick_cancel(base);
+        break;
+    case JOYSTICK_ENABLE:
+        setup_joystick_enable(base);
         break;
     default:
         setup_menu_action(row, active, eax);

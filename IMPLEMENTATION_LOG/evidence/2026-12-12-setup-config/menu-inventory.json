@@ -1,0 +1,1737 @@
+{
+  "reference_sha256": "58211dad0966c2a8c98db483a39f114a5057c591309867fb4772d0cc46cca3d8",
+  "image_base": "0x10000",
+  "root_menu": "0x88",
+  "menu_count": 19,
+  "row_count": 140,
+  "callback_count": 56,
+  "callback_implementations": {
+    "C": 46,
+    "C with LE callback": 10
+  },
+  "common_selectors_outside_root_tables": [
+    "0x36772"
+  ],
+  "menus": {
+    "0x88": [
+      {
+        "row_offset": "0x88",
+        "flags": "0x6",
+        "value": 0,
+        "label_offset": "0x31c6",
+        "callback": null,
+        "submenu": null,
+        "x": -1,
+        "y": 14
+      },
+      {
+        "row_offset": "0xa8",
+        "flags": "0x3",
+        "value": 0,
+        "label_offset": "0x34fa",
+        "callback": "0x332bf",
+        "submenu": "0x18c",
+        "x": -1,
+        "y": 70
+      },
+      {
+        "row_offset": "0xc8",
+        "flags": "0x3",
+        "value": 0,
+        "label_offset": "0x2e17",
+        "callback": "0x33f28",
+        "submenu": "0x9f0",
+        "x": -1,
+        "y": -1
+      },
+      {
+        "row_offset": "0xe8",
+        "flags": "0x3",
+        "value": 0,
+        "label_offset": "0x2f88",
+        "callback": "0x36358",
+        "submenu": "0xe9c",
+        "x": -1,
+        "y": -1
+      },
+      {
+        "row_offset": "0x108",
+        "flags": "0x3",
+        "value": 0,
+        "label_offset": "0x3174",
+        "callback": "0x367c7",
+        "submenu": "0x12b0",
+        "x": -1,
+        "y": -1
+      },
+      {
+        "row_offset": "0x128",
+        "flags": "0x3",
+        "value": 0,
+        "label_offset": "0x39f1",
+        "callback": "0x37d29",
+        "submenu": "0x1314",
+        "x": -1,
+        "y": -1
+      },
+      {
+        "row_offset": "0x148",
+        "flags": "0x3",
+        "value": 0,
+        "label_offset": "0x33b2",
+        "callback": "0x32a9a",
+        "submenu": null,
+        "x": -1,
+        "y": 150
+      },
+      {
+        "row_offset": "0x168",
+        "flags": "0xb",
+        "value": 0,
+        "label_offset": "0x3360",
+        "callback": "0x33012",
+        "submenu": null,
+        "x": -1,
+        "y": -1
+      }
+    ],
+    "0x18c": [
+      {
+        "row_offset": "0x18c",
+        "flags": "0x6",
+        "value": 0,
+        "label_offset": "0x34fa",
+        "callback": null,
+        "submenu": null,
+        "x": -1,
+        "y": 14
+      },
+      {
+        "row_offset": "0x1ac",
+        "flags": "0x3",
+        "value": 0,
+        "label_offset": "0x2dee",
+        "callback": "0x33c09",
+        "submenu": "0x2f0",
+        "x": -1,
+        "y": 50
+      },
+      {
+        "row_offset": "0x1cc",
+        "flags": "0x3",
+        "value": 0,
+        "label_offset": "0x3337",
+        "callback": "0x33cf6",
+        "submenu": "0x3b4",
+        "x": -1,
+        "y": -1
+      },
+      {
+        "row_offset": "0x1ec",
+        "flags": "0x3",
+        "value": 0,
+        "label_offset": "0x30a7",
+        "callback": "0x33d47",
+        "submenu": "0x4d8",
+        "x": -1,
+        "y": -1
+      },
+      {
+        "row_offset": "0x20c",
+        "flags": "0x3",
+        "value": 0,
+        "label_offset": "0x2ebb",
+        "callback": "0x33d97",
+        "submenu": "0x61c",
+        "x": -1,
+        "y": -1
+      },
+      {
+        "row_offset": "0x22c",
+        "flags": "0x3",
+        "value": 0,
+        "label_offset": "0x2f36",
+        "callback": "0x33de7",
+        "submenu": "0x700",
+        "x": -1,
+        "y": -1
+      },
+      {
+        "row_offset": "0x24c",
+        "flags": "0x3",
+        "value": 0,
+        "label_offset": "0x38a9",
+        "callback": "0x33e38",
+        "submenu": "0x784",
+        "x": -1,
+        "y": 105
+      },
+      {
+        "row_offset": "0x26c",
+        "flags": "0x3",
+        "value": 0,
+        "label_offset": "0x366b",
+        "callback": "0x33e88",
+        "submenu": "0x868",
+        "x": -1,
+        "y": -1
+      },
+      {
+        "row_offset": "0x28c",
+        "flags": "0x3",
+        "value": 0,
+        "label_offset": "0x38d2",
+        "callback": "0x33ed8",
+        "submenu": "0x90c",
+        "x": -1,
+        "y": -1
+      },
+      {
+        "row_offset": "0x2ac",
+        "flags": "0x3",
+        "value": 0,
+        "label_offset": "0x2a3f",
+        "callback": "0x3381c",
+        "submenu": null,
+        "x": -1,
+        "y": 160
+      },
+      {
+        "row_offset": "0x2cc",
+        "flags": "0xb",
+        "value": 0,
+        "label_offset": "0x2dc5",
+        "callback": "0x33b9e",
+        "submenu": null,
+        "x": -1,
+        "y": -1
+      }
+    ],
+    "0x2f0": [
+      {
+        "row_offset": "0x2f0",
+        "flags": "0x6",
+        "value": 0,
+        "label_offset": "0x3456",
+        "callback": null,
+        "submenu": null,
+        "x": -1,
+        "y": 14
+      },
+      {
+        "row_offset": "0x310",
+        "flags": "0x3",
+        "value": 0,
+        "label_offset": "0x330e",
+        "callback": "0x33c3f",
+        "submenu": null,
+        "x": -1,
+        "y": 70
+      },
+      {
+        "row_offset": "0x330",
+        "flags": "0x3",
+        "value": 16,
+        "label_offset": "0x3003",
+        "callback": "0x33c3f",
+        "submenu": null,
+        "x": -1,
+        "y": -1
+      },
+      {
+        "row_offset": "0x350",
+        "flags": "0x3",
+        "value": 32,
+        "label_offset": "0x33db",
+        "callback": "0x33c3f",
+        "submenu": null,
+        "x": -1,
+        "y": -1
+      },
+      {
+        "row_offset": "0x370",
+        "flags": "0x3",
+        "value": 33,
+        "label_offset": "0x342d",
+        "callback": "0x33c3f",
+        "submenu": null,
+        "x": -1,
+        "y": -1
+      },
+      {
+        "row_offset": "0x390",
+        "flags": "0x3",
+        "value": 34,
+        "label_offset": "0x3404",
+        "callback": "0x33c3f",
+        "submenu": null,
+        "x": -1,
+        "y": -1
+      }
+    ],
+    "0x3b4": [
+      {
+        "row_offset": "0x3b4",
+        "flags": "0x6",
+        "value": 0,
+        "label_offset": "0x3523",
+        "callback": null,
+        "submenu": null,
+        "x": -1,
+        "y": 14
+      },
+      {
+        "row_offset": "0x3d4",
+        "flags": "0x3",
+        "value": 528,
+        "label_offset": "0x28ce",
+        "callback": "0x33d2c",
+        "submenu": null,
+        "x": -1,
+        "y": 70
+      },
+      {
+        "row_offset": "0x3f4",
+        "flags": "0x3",
+        "value": 544,
+        "label_offset": "0x28f7",
+        "callback": "0x33d2c",
+        "submenu": null,
+        "x": -1,
+        "y": -1
+      },
+      {
+        "row_offset": "0x414",
+        "flags": "0x3",
+        "value": 560,
+        "label_offset": "0x2920",
+        "callback": "0x33d2c",
+        "submenu": null,
+        "x": -1,
+        "y": -1
+      },
+      {
+        "row_offset": "0x434",
+        "flags": "0x3",
+        "value": 576,
+        "label_offset": "0x2949",
+        "callback": "0x33d2c",
+        "submenu": null,
+        "x": -1,
+        "y": -1
+      },
+      {
+        "row_offset": "0x454",
+        "flags": "0x3",
+        "value": 592,
+        "label_offset": "0x2972",
+        "callback": "0x33d2c",
+        "submenu": null,
+        "x": -1,
+        "y": -1
+      },
+      {
+        "row_offset": "0x474",
+        "flags": "0x3",
+        "value": 608,
+        "label_offset": "0x299b",
+        "callback": "0x33d2c",
+        "submenu": null,
+        "x": -1,
+        "y": -1
+      },
+      {
+        "row_offset": "0x494",
+        "flags": "0x3",
+        "value": 624,
+        "label_offset": "0x29c4",
+        "callback": "0x33d2c",
+        "submenu": null,
+        "x": -1,
+        "y": -1
+      },
+      {
+        "row_offset": "0x4b4",
+        "flags": "0x3",
+        "value": 640,
+        "label_offset": "0x29ed",
+        "callback": "0x33d2c",
+        "submenu": null,
+        "x": -1,
+        "y": -1
+      }
+    ],
+    "0x4d8": [
+      {
+        "row_offset": "0x4d8",
+        "flags": "0x6",
+        "value": 0,
+        "label_offset": "0x34d1",
+        "callback": null,
+        "submenu": null,
+        "x": -1,
+        "y": 14
+      },
+      {
+        "row_offset": "0x4f8",
+        "flags": "0x3",
+        "value": 2,
+        "label_offset": "0x2667",
+        "callback": "0x33d7d",
+        "submenu": null,
+        "x": -1,
+        "y": 70
+      },
+      {
+        "row_offset": "0x518",
+        "flags": "0x3",
+        "value": 3,
+        "label_offset": "0x2690",
+        "callback": "0x33d7d",
+        "submenu": null,
+        "x": -1,
+        "y": -1
+      },
+      {
+        "row_offset": "0x538",
+        "flags": "0x3",
+        "value": 5,
+        "label_offset": "0x26e2",
+        "callback": "0x33d7d",
+        "submenu": null,
+        "x": -1,
+        "y": -1
+      },
+      {
+        "row_offset": "0x558",
+        "flags": "0x3",
+        "value": 7,
+        "label_offset": "0x2734",
+        "callback": "0x33d7d",
+        "submenu": null,
+        "x": -1,
+        "y": -1
+      },
+      {
+        "row_offset": "0x578",
+        "flags": "0x3",
+        "value": 9,
+        "label_offset": "0x2786",
+        "callback": "0x33d7d",
+        "submenu": null,
+        "x": -1,
+        "y": -1
+      },
+      {
+        "row_offset": "0x598",
+        "flags": "0x3",
+        "value": 10,
+        "label_offset": "0x27af",
+        "callback": "0x33d7d",
+        "submenu": null,
+        "x": -1,
+        "y": -1
+      },
+      {
+        "row_offset": "0x5b8",
+        "flags": "0x3",
+        "value": 11,
+        "label_offset": "0x27d8",
+        "callback": "0x33d7d",
+        "submenu": null,
+        "x": -1,
+        "y": -1
+      },
+      {
+        "row_offset": "0x5d8",
+        "flags": "0x3",
+        "value": 12,
+        "label_offset": "0x2801",
+        "callback": "0x33d7d",
+        "submenu": null,
+        "x": -1,
+        "y": -1
+      },
+      {
+        "row_offset": "0x5f8",
+        "flags": "0x3",
+        "value": 15,
+        "label_offset": "0x282a",
+        "callback": "0x33d7d",
+        "submenu": null,
+        "x": -1,
+        "y": -1
+      }
+    ],
+    "0x61c": [
+      {
+        "row_offset": "0x61c",
+        "flags": "0x6",
+        "value": 0,
+        "label_offset": "0x347f",
+        "callback": null,
+        "submenu": null,
+        "x": -1,
+        "y": 14
+      },
+      {
+        "row_offset": "0x63c",
+        "flags": "0x3",
+        "value": 1,
+        "label_offset": "0x263e",
+        "callback": "0x33dcd",
+        "submenu": null,
+        "x": -1,
+        "y": 70
+      },
+      {
+        "row_offset": "0x65c",
+        "flags": "0x3",
+        "value": 2,
+        "label_offset": "0x2667",
+        "callback": "0x33dcd",
+        "submenu": null,
+        "x": -1,
+        "y": -1
+      },
+      {
+        "row_offset": "0x67c",
+        "flags": "0x3",
+        "value": 3,
+        "label_offset": "0x2690",
+        "callback": "0x33dcd",
+        "submenu": null,
+        "x": -1,
+        "y": -1
+      },
+      {
+        "row_offset": "0x69c",
+        "flags": "0x3",
+        "value": 5,
+        "label_offset": "0x26e2",
+        "callback": "0x33dcd",
+        "submenu": null,
+        "x": -1,
+        "y": -1
+      },
+      {
+        "row_offset": "0x6bc",
+        "flags": "0x3",
+        "value": 6,
+        "label_offset": "0x270b",
+        "callback": "0x33dcd",
+        "submenu": null,
+        "x": -1,
+        "y": -1
+      },
+      {
+        "row_offset": "0x6dc",
+        "flags": "0x3",
+        "value": 7,
+        "label_offset": "0x2734",
+        "callback": "0x33dcd",
+        "submenu": null,
+        "x": -1,
+        "y": -1
+      }
+    ],
+    "0x700": [
+      {
+        "row_offset": "0x700",
+        "flags": "0x6",
+        "value": 0,
+        "label_offset": "0x34a8",
+        "callback": null,
+        "submenu": null,
+        "x": -1,
+        "y": 14
+      },
+      {
+        "row_offset": "0x720",
+        "flags": "0x3",
+        "value": 11025,
+        "label_offset": "0x2853",
+        "callback": "0x33e1d",
+        "submenu": null,
+        "x": -1,
+        "y": 70
+      },
+      {
+        "row_offset": "0x740",
+        "flags": "0x3",
+        "value": 22050,
+        "label_offset": "0x287c",
+        "callback": "0x33e1d",
+        "submenu": null,
+        "x": -1,
+        "y": -1
+      },
+      {
+        "row_offset": "0x760",
+        "flags": "0x3",
+        "value": 44100,
+        "label_offset": "0x28a5",
+        "callback": "0x33e1d",
+        "submenu": null,
+        "x": -1,
+        "y": -1
+      }
+    ],
+    "0x784": [
+      {
+        "row_offset": "0x784",
+        "flags": "0x6",
+        "value": 0,
+        "label_offset": "0x37dc",
+        "callback": null,
+        "submenu": null,
+        "x": -1,
+        "y": 14
+      },
+      {
+        "row_offset": "0x7a4",
+        "flags": "0x3",
+        "value": 0,
+        "label_offset": "0x38fb",
+        "callback": "0x33e6e",
+        "submenu": null,
+        "x": -1,
+        "y": 70
+      },
+      {
+        "row_offset": "0x7c4",
+        "flags": "0x3",
+        "value": 51,
+        "label_offset": "0x3924",
+        "callback": "0x33e6e",
+        "submenu": null,
+        "x": -1,
+        "y": -1
+      },
+      {
+        "row_offset": "0x7e4",
+        "flags": "0x3",
+        "value": 102,
+        "label_offset": "0x394d",
+        "callback": "0x33e6e",
+        "submenu": null,
+        "x": -1,
+        "y": -1
+      },
+      {
+        "row_offset": "0x804",
+        "flags": "0x3",
+        "value": 153,
+        "label_offset": "0x3976",
+        "callback": "0x33e6e",
+        "submenu": null,
+        "x": -1,
+        "y": -1
+      },
+      {
+        "row_offset": "0x824",
+        "flags": "0x3",
+        "value": 204,
+        "label_offset": "0x399f",
+        "callback": "0x33e6e",
+        "submenu": null,
+        "x": -1,
+        "y": -1
+      },
+      {
+        "row_offset": "0x844",
+        "flags": "0x3",
+        "value": 255,
+        "label_offset": "0x39c8",
+        "callback": "0x33e6e",
+        "submenu": null,
+        "x": -1,
+        "y": -1
+      }
+    ],
+    "0x868": [
+      {
+        "row_offset": "0x868",
+        "flags": "0x6",
+        "value": 0,
+        "label_offset": "0x3694",
+        "callback": null,
+        "submenu": null,
+        "x": -1,
+        "y": 14
+      },
+      {
+        "row_offset": "0x888",
+        "flags": "0x3",
+        "value": 0,
+        "label_offset": "0x330e",
+        "callback": "0x33ebe",
+        "submenu": null,
+        "x": -1,
+        "y": 70
+      },
+      {
+        "row_offset": "0x8a8",
+        "flags": "0x3",
+        "value": 2,
+        "label_offset": "0x2667",
+        "callback": "0x33ebe",
+        "submenu": null,
+        "x": -1,
+        "y": -1
+      },
+      {
+        "row_offset": "0x8c8",
+        "flags": "0x3",
+        "value": 4,
+        "label_offset": "0x26b9",
+        "callback": "0x33ebe",
+        "submenu": null,
+        "x": -1,
+        "y": -1
+      },
+      {
+        "row_offset": "0x8e8",
+        "flags": "0x3",
+        "value": 8,
+        "label_offset": "0x275d",
+        "callback": "0x33ebe",
+        "submenu": null,
+        "x": -1,
+        "y": -1
+      }
+    ],
+    "0x90c": [
+      {
+        "row_offset": "0x90c",
+        "flags": "0x6",
+        "value": 0,
+        "label_offset": "0x3805",
+        "callback": null,
+        "submenu": null,
+        "x": -1,
+        "y": 14
+      },
+      {
+        "row_offset": "0x92c",
+        "flags": "0x3",
+        "value": 0,
+        "label_offset": "0x38fb",
+        "callback": "0x33f0e",
+        "submenu": null,
+        "x": -1,
+        "y": 70
+      },
+      {
+        "row_offset": "0x94c",
+        "flags": "0x3",
+        "value": 20,
+        "label_offset": "0x3924",
+        "callback": "0x33f0e",
+        "submenu": null,
+        "x": -1,
+        "y": -1
+      },
+      {
+        "row_offset": "0x96c",
+        "flags": "0x3",
+        "value": 40,
+        "label_offset": "0x394d",
+        "callback": "0x33f0e",
+        "submenu": null,
+        "x": -1,
+        "y": -1
+      },
+      {
+        "row_offset": "0x98c",
+        "flags": "0x3",
+        "value": 60,
+        "label_offset": "0x3976",
+        "callback": "0x33f0e",
+        "submenu": null,
+        "x": -1,
+        "y": -1
+      },
+      {
+        "row_offset": "0x9ac",
+        "flags": "0x3",
+        "value": 80,
+        "label_offset": "0x399f",
+        "callback": "0x33f0e",
+        "submenu": null,
+        "x": -1,
+        "y": -1
+      },
+      {
+        "row_offset": "0x9cc",
+        "flags": "0x3",
+        "value": 100,
+        "label_offset": "0x39c8",
+        "callback": "0x33f0e",
+        "submenu": null,
+        "x": -1,
+        "y": -1
+      }
+    ],
+    "0x9f0": [
+      {
+        "row_offset": "0x9f0",
+        "flags": "0x6",
+        "value": 0,
+        "label_offset": "0x2e40",
+        "callback": null,
+        "submenu": null,
+        "x": -1,
+        "y": 14
+      },
+      {
+        "row_offset": "0xa10",
+        "flags": "0x3",
+        "value": 0,
+        "label_offset": "0x2e92",
+        "callback": "0x35304",
+        "submenu": "0xad4",
+        "x": -1,
+        "y": 70
+      },
+      {
+        "row_offset": "0xa30",
+        "flags": "0x3",
+        "value": 0,
+        "label_offset": "0x2e69",
+        "callback": "0x359c6",
+        "submenu": "0xcb8",
+        "x": -1,
+        "y": -1
+      },
+      {
+        "row_offset": "0xa50",
+        "flags": "0x3",
+        "value": 0,
+        "label_offset": "0x30d0",
+        "callback": "0x3411a",
+        "submenu": null,
+        "x": -1,
+        "y": -1
+      },
+      {
+        "row_offset": "0xa70",
+        "flags": "0x0",
+        "value": 0,
+        "label_offset": "0x2d73",
+        "callback": "0x3432f",
+        "submenu": null,
+        "x": -1,
+        "y": -1
+      },
+      {
+        "row_offset": "0xa90",
+        "flags": "0x3",
+        "value": 0,
+        "label_offset": "0x2a3f",
+        "callback": "0x33012",
+        "submenu": null,
+        "x": -1,
+        "y": 150
+      },
+      {
+        "row_offset": "0xab0",
+        "flags": "0xb",
+        "value": 0,
+        "label_offset": "0x2dc5",
+        "callback": "0x3520d",
+        "submenu": null,
+        "x": -1,
+        "y": -1
+      }
+    ],
+    "0xad4": [
+      {
+        "row_offset": "0xad4",
+        "flags": "0x6",
+        "value": 0,
+        "label_offset": "0x2e92",
+        "callback": null,
+        "submenu": null,
+        "x": -1,
+        "y": 14
+      },
+      {
+        "row_offset": "0xaf4",
+        "flags": "0x2",
+        "value": 0,
+        "label_offset": "0x2a16",
+        "callback": null,
+        "submenu": null,
+        "x": 64,
+        "y": 70
+      },
+      {
+        "row_offset": "0xb14",
+        "flags": "0x2",
+        "value": 0,
+        "label_offset": "0x2a91",
+        "callback": null,
+        "submenu": null,
+        "x": 64,
+        "y": -1
+      },
+      {
+        "row_offset": "0xb34",
+        "flags": "0x2",
+        "value": 0,
+        "label_offset": "0x3575",
+        "callback": null,
+        "submenu": null,
+        "x": 64,
+        "y": -1
+      },
+      {
+        "row_offset": "0xb54",
+        "flags": "0x2",
+        "value": 0,
+        "label_offset": "0x359e",
+        "callback": null,
+        "submenu": null,
+        "x": 64,
+        "y": -1
+      },
+      {
+        "row_offset": "0xb74",
+        "flags": "0x2",
+        "value": 0,
+        "label_offset": "0x3122",
+        "callback": null,
+        "submenu": null,
+        "x": 64,
+        "y": -1
+      },
+      {
+        "row_offset": "0xb94",
+        "flags": "0x2",
+        "value": 0,
+        "label_offset": "0x2a68",
+        "callback": null,
+        "submenu": null,
+        "x": 64,
+        "y": -1
+      },
+      {
+        "row_offset": "0xbb4",
+        "flags": "0x13",
+        "value": 0,
+        "label_offset": "0x2a16",
+        "callback": "0x353b3",
+        "submenu": null,
+        "x": 176,
+        "y": 70
+      },
+      {
+        "row_offset": "0xbd4",
+        "flags": "0x13",
+        "value": 0,
+        "label_offset": "0x2a91",
+        "callback": "0x354a7",
+        "submenu": null,
+        "x": 176,
+        "y": -1
+      },
+      {
+        "row_offset": "0xbf4",
+        "flags": "0x13",
+        "value": 0,
+        "label_offset": "0x3575",
+        "callback": "0x3559b",
+        "submenu": null,
+        "x": 176,
+        "y": -1
+      },
+      {
+        "row_offset": "0xc14",
+        "flags": "0x13",
+        "value": 0,
+        "label_offset": "0x359e",
+        "callback": "0x3568f",
+        "submenu": null,
+        "x": 176,
+        "y": -1
+      },
+      {
+        "row_offset": "0xc34",
+        "flags": "0x13",
+        "value": 0,
+        "label_offset": "0x3122",
+        "callback": "0x35783",
+        "submenu": null,
+        "x": 176,
+        "y": -1
+      },
+      {
+        "row_offset": "0xc54",
+        "flags": "0x13",
+        "value": 0,
+        "label_offset": "0x2a68",
+        "callback": "0x35877",
+        "submenu": null,
+        "x": 176,
+        "y": -1
+      },
+      {
+        "row_offset": "0xc74",
+        "flags": "0x13",
+        "value": 0,
+        "label_offset": "0x2a3f",
+        "callback": "0x33012",
+        "submenu": null,
+        "x": -1,
+        "y": 150
+      },
+      {
+        "row_offset": "0xc94",
+        "flags": "0x1b",
+        "value": 0,
+        "label_offset": "0x2dc5",
+        "callback": "0x35973",
+        "submenu": null,
+        "x": -1,
+        "y": -1
+      }
+    ],
+    "0xcb8": [
+      {
+        "row_offset": "0xcb8",
+        "flags": "0x6",
+        "value": 0,
+        "label_offset": "0x2e69",
+        "callback": null,
+        "submenu": null,
+        "x": -1,
+        "y": 14
+      },
+      {
+        "row_offset": "0xcd8",
+        "flags": "0x2",
+        "value": 0,
+        "label_offset": "0x2a16",
+        "callback": null,
+        "submenu": null,
+        "x": 64,
+        "y": 70
+      },
+      {
+        "row_offset": "0xcf8",
+        "flags": "0x2",
+        "value": 0,
+        "label_offset": "0x2a91",
+        "callback": null,
+        "submenu": null,
+        "x": 64,
+        "y": -1
+      },
+      {
+        "row_offset": "0xd18",
+        "flags": "0x2",
+        "value": 0,
+        "label_offset": "0x3575",
+        "callback": null,
+        "submenu": null,
+        "x": 64,
+        "y": -1
+      },
+      {
+        "row_offset": "0xd38",
+        "flags": "0x2",
+        "value": 0,
+        "label_offset": "0x359e",
+        "callback": null,
+        "submenu": null,
+        "x": 64,
+        "y": -1
+      },
+      {
+        "row_offset": "0xd58",
+        "flags": "0x2",
+        "value": 0,
+        "label_offset": "0x3122",
+        "callback": null,
+        "submenu": null,
+        "x": 64,
+        "y": -1
+      },
+      {
+        "row_offset": "0xd78",
+        "flags": "0x2",
+        "value": 0,
+        "label_offset": "0x2a68",
+        "callback": null,
+        "submenu": null,
+        "x": 64,
+        "y": -1
+      },
+      {
+        "row_offset": "0xd98",
+        "flags": "0x3",
+        "value": 0,
+        "label_offset": "0x3c85",
+        "callback": "0x35a8f",
+        "submenu": null,
+        "x": 176,
+        "y": 70
+      },
+      {
+        "row_offset": "0xdb8",
+        "flags": "0x3",
+        "value": 0,
+        "label_offset": "0x3c85",
+        "callback": "0x35bf6",
+        "submenu": null,
+        "x": 176,
+        "y": -1
+      },
+      {
+        "row_offset": "0xdd8",
+        "flags": "0x3",
+        "value": 0,
+        "label_offset": "0x3c85",
+        "callback": "0x35d5d",
+        "submenu": null,
+        "x": 176,
+        "y": -1
+      },
+      {
+        "row_offset": "0xdf8",
+        "flags": "0x3",
+        "value": 0,
+        "label_offset": "0x3c85",
+        "callback": "0x35ec4",
+        "submenu": null,
+        "x": 176,
+        "y": -1
+      },
+      {
+        "row_offset": "0xe18",
+        "flags": "0x3",
+        "value": 0,
+        "label_offset": "0x3c85",
+        "callback": "0x3602b",
+        "submenu": null,
+        "x": 176,
+        "y": -1
+      },
+      {
+        "row_offset": "0xe38",
+        "flags": "0x3",
+        "value": 0,
+        "label_offset": "0x3c85",
+        "callback": "0x36192",
+        "submenu": null,
+        "x": 176,
+        "y": -1
+      },
+      {
+        "row_offset": "0xe58",
+        "flags": "0x3",
+        "value": 0,
+        "label_offset": "0x2a3f",
+        "callback": "0x33012",
+        "submenu": null,
+        "x": -1,
+        "y": 150
+      },
+      {
+        "row_offset": "0xe78",
+        "flags": "0xb",
+        "value": 0,
+        "label_offset": "0x2dc5",
+        "callback": "0x362f9",
+        "submenu": null,
+        "x": -1,
+        "y": -1
+      }
+    ],
+    "0xe9c": [
+      {
+        "row_offset": "0xe9c",
+        "flags": "0x6",
+        "value": 0,
+        "label_offset": "0x2fb1",
+        "callback": null,
+        "submenu": null,
+        "x": -1,
+        "y": 14
+      },
+      {
+        "row_offset": "0xebc",
+        "flags": "0x3",
+        "value": 0,
+        "label_offset": "0x3389",
+        "callback": "0x36541",
+        "submenu": "0xfc0",
+        "x": -1,
+        "y": 70
+      },
+      {
+        "row_offset": "0xedc",
+        "flags": "0x3",
+        "value": 0,
+        "label_offset": "0x2d9c",
+        "callback": "0x36591",
+        "submenu": "0x1064",
+        "x": -1,
+        "y": -1
+      },
+      {
+        "row_offset": "0xefc",
+        "flags": "0x3",
+        "value": 0,
+        "label_offset": "0x36e6",
+        "callback": "0x365e1",
+        "submenu": "0x10e8",
+        "x": -1,
+        "y": -1
+      },
+      {
+        "row_offset": "0xf1c",
+        "flags": "0x3",
+        "value": 0,
+        "label_offset": "0x3218",
+        "callback": "0x36631",
+        "submenu": null,
+        "x": -1,
+        "y": -1
+      },
+      {
+        "row_offset": "0xf3c",
+        "flags": "0x3",
+        "value": 0,
+        "label_offset": "0x326a",
+        "callback": "0x3669c",
+        "submenu": null,
+        "x": -1,
+        "y": -1
+      },
+      {
+        "row_offset": "0xf5c",
+        "flags": "0x3",
+        "value": 0,
+        "label_offset": "0x32bc",
+        "callback": "0x36707",
+        "submenu": null,
+        "x": -1,
+        "y": -1
+      },
+      {
+        "row_offset": "0xf7c",
+        "flags": "0x3",
+        "value": 0,
+        "label_offset": "0x2a3f",
+        "callback": "0x33012",
+        "submenu": null,
+        "x": -1,
+        "y": 150
+      },
+      {
+        "row_offset": "0xf9c",
+        "flags": "0xb",
+        "value": 0,
+        "label_offset": "0x2dc5",
+        "callback": "0x364ee",
+        "submenu": null,
+        "x": -1,
+        "y": -1
+      }
+    ],
+    "0xfc0": [
+      {
+        "row_offset": "0xfc0",
+        "flags": "0x6",
+        "value": 0,
+        "label_offset": "0x2fda",
+        "callback": null,
+        "submenu": null,
+        "x": -1,
+        "y": 14
+      },
+      {
+        "row_offset": "0xfe0",
+        "flags": "0x3",
+        "value": 0,
+        "label_offset": "0x330e",
+        "callback": "0x36577",
+        "submenu": null,
+        "x": -1,
+        "y": 70
+      },
+      {
+        "row_offset": "0x1000",
+        "flags": "0x3",
+        "value": 1,
+        "label_offset": "0x3055",
+        "callback": "0x36577",
+        "submenu": null,
+        "x": -1,
+        "y": -1
+      },
+      {
+        "row_offset": "0x1020",
+        "flags": "0x3",
+        "value": 2,
+        "label_offset": "0x302c",
+        "callback": "0x36577",
+        "submenu": null,
+        "x": -1,
+        "y": -1
+      },
+      {
+        "row_offset": "0x1040",
+        "flags": "0x3",
+        "value": 3,
+        "label_offset": "0x307e",
+        "callback": "0x36577",
+        "submenu": null,
+        "x": -1,
+        "y": -1
+      }
+    ],
+    "0x1064": [
+      {
+        "row_offset": "0x1064",
+        "flags": "0x6",
+        "value": 0,
+        "label_offset": "0x2f5f",
+        "callback": null,
+        "submenu": null,
+        "x": -1,
+        "y": 14
+      },
+      {
+        "row_offset": "0x1084",
+        "flags": "0x3",
+        "value": 1,
+        "label_offset": "0x354c",
+        "callback": "0x365c7",
+        "submenu": null,
+        "x": -1,
+        "y": 70
+      },
+      {
+        "row_offset": "0x10a4",
+        "flags": "0x3",
+        "value": 2,
+        "label_offset": "0x32e5",
+        "callback": "0x365c7",
+        "submenu": null,
+        "x": -1,
+        "y": -1
+      },
+      {
+        "row_offset": "0x10c4",
+        "flags": "0x3",
+        "value": 3,
+        "label_offset": "0x302c",
+        "callback": "0x365c7",
+        "submenu": null,
+        "x": -1,
+        "y": -1
+      }
+    ],
+    "0x10e8": [
+      {
+        "row_offset": "0x10e8",
+        "flags": "0x6",
+        "value": 0,
+        "label_offset": "0x36bd",
+        "callback": null,
+        "submenu": null,
+        "x": -1,
+        "y": 14
+      },
+      {
+        "row_offset": "0x1108",
+        "flags": "0x3",
+        "value": 1,
+        "label_offset": "0x354c",
+        "callback": "0x36617",
+        "submenu": null,
+        "x": -1,
+        "y": 70
+      },
+      {
+        "row_offset": "0x1128",
+        "flags": "0x3",
+        "value": 2,
+        "label_offset": "0x370f",
+        "callback": "0x36617",
+        "submenu": null,
+        "x": -1,
+        "y": -1
+      },
+      {
+        "row_offset": "0x1148",
+        "flags": "0x3",
+        "value": 3,
+        "label_offset": "0x32e5",
+        "callback": "0x36617",
+        "submenu": null,
+        "x": -1,
+        "y": -1
+      },
+      {
+        "row_offset": "0x1168",
+        "flags": "0x3",
+        "value": 4,
+        "label_offset": "0x302c",
+        "callback": "0x36617",
+        "submenu": null,
+        "x": -1,
+        "y": -1
+      }
+    ],
+    "0x12b0": [
+      {
+        "row_offset": "0x12b0",
+        "flags": "0x6",
+        "value": 0,
+        "label_offset": "0x319d",
+        "callback": null,
+        "submenu": null,
+        "x": -1,
+        "y": 14
+      },
+      {
+        "row_offset": "0x12d0",
+        "flags": "0x3",
+        "value": 0,
+        "label_offset": "0x2ee4",
+        "callback": "0x367fd",
+        "submenu": null,
+        "x": -1,
+        "y": 70
+      },
+      {
+        "row_offset": "0x12f0",
+        "flags": "0x3",
+        "value": 1,
+        "label_offset": "0x2f0d",
+        "callback": "0x367fd",
+        "submenu": null,
+        "x": -1,
+        "y": -1
+      }
+    ],
+    "0x1314": [
+      {
+        "row_offset": "0x1314",
+        "flags": "0x6",
+        "value": 0,
+        "label_offset": "0x3a1a",
+        "callback": null,
+        "submenu": null,
+        "x": -1,
+        "y": 14
+      },
+      {
+        "row_offset": "0x1334",
+        "flags": "0x3",
+        "value": 0,
+        "label_offset": "0x3a6c",
+        "callback": "0x37d5f",
+        "submenu": null,
+        "x": -1,
+        "y": 70
+      },
+      {
+        "row_offset": "0x1354",
+        "flags": "0x3",
+        "value": 1,
+        "label_offset": "0x3a43",
+        "callback": "0x37d5f",
+        "submenu": null,
+        "x": -1,
+        "y": -1
+      }
+    ]
+  },
+  "callbacks": {
+    "0x32a9a": {
+      "name": "save config and return",
+      "implementation": "C",
+      "menu_entries": 1
+    },
+    "0x33012": {
+      "name": "accept/quit",
+      "implementation": "C",
+      "menu_entries": 5
+    },
+    "0x332bf": {
+      "name": "sound snapshot",
+      "implementation": "C",
+      "menu_entries": 1
+    },
+    "0x3381c": {
+      "name": "C sound device verification, LE error prompts",
+      "implementation": "C with LE callback",
+      "menu_entries": 1
+    },
+    "0x33b9e": {
+      "name": "sound cancel",
+      "implementation": "C",
+      "menu_entries": 1
+    },
+    "0x33c09": {
+      "name": "select current submenu value",
+      "implementation": "C",
+      "menu_entries": 1
+    },
+    "0x33c3f": {
+      "name": "sound card and defaults",
+      "implementation": "C",
+      "menu_entries": 5
+    },
+    "0x33cf6": {
+      "name": "select current submenu value",
+      "implementation": "C",
+      "menu_entries": 1
+    },
+    "0x33d2c": {
+      "name": "sound port",
+      "implementation": "C",
+      "menu_entries": 8
+    },
+    "0x33d47": {
+      "name": "select current submenu value",
+      "implementation": "C",
+      "menu_entries": 1
+    },
+    "0x33d7d": {
+      "name": "sound IRQ",
+      "implementation": "C",
+      "menu_entries": 9
+    },
+    "0x33d97": {
+      "name": "select current submenu value",
+      "implementation": "C",
+      "menu_entries": 1
+    },
+    "0x33dcd": {
+      "name": "sound DMA",
+      "implementation": "C",
+      "menu_entries": 6
+    },
+    "0x33de7": {
+      "name": "select current submenu value",
+      "implementation": "C",
+      "menu_entries": 1
+    },
+    "0x33e1d": {
+      "name": "sound rate",
+      "implementation": "C",
+      "menu_entries": 3
+    },
+    "0x33e38": {
+      "name": "select current submenu value",
+      "implementation": "C",
+      "menu_entries": 1
+    },
+    "0x33e6e": {
+      "name": "CD volume",
+      "implementation": "C",
+      "menu_entries": 6
+    },
+    "0x33e88": {
+      "name": "select current submenu value",
+      "implementation": "C",
+      "menu_entries": 1
+    },
+    "0x33ebe": {
+      "name": "sound FX voices",
+      "implementation": "C",
+      "menu_entries": 4
+    },
+    "0x33ed8": {
+      "name": "select current submenu value",
+      "implementation": "C",
+      "menu_entries": 1
+    },
+    "0x33f0e": {
+      "name": "sound FX volume",
+      "implementation": "C",
+      "menu_entries": 6
+    },
+    "0x33f28": {
+      "name": "controls snapshot and device-dependent menu",
+      "implementation": "C",
+      "menu_entries": 1
+    },
+    "0x3411a": {
+      "name": "joystick enable",
+      "implementation": "C",
+      "menu_entries": 1
+    },
+    "0x3432f": {
+      "name": "C threshold calculation, LE guided joystick calibration",
+      "implementation": "C with LE callback",
+      "menu_entries": 1
+    },
+    "0x3520d": {
+      "name": "controls cancel",
+      "implementation": "C",
+      "menu_entries": 1
+    },
+    "0x35304": {
+      "name": "keyboard snapshot",
+      "implementation": "C",
+      "menu_entries": 1
+    },
+    "0x353b3": {
+      "name": "keyboard binding 1",
+      "implementation": "C",
+      "menu_entries": 1
+    },
+    "0x354a7": {
+      "name": "keyboard binding 2",
+      "implementation": "C",
+      "menu_entries": 1
+    },
+    "0x3559b": {
+      "name": "keyboard binding 3",
+      "implementation": "C",
+      "menu_entries": 1
+    },
+    "0x3568f": {
+      "name": "keyboard binding 4",
+      "implementation": "C",
+      "menu_entries": 1
+    },
+    "0x35783": {
+      "name": "keyboard binding 5",
+      "implementation": "C",
+      "menu_entries": 1
+    },
+    "0x35877": {
+      "name": "keyboard binding 6",
+      "implementation": "C",
+      "menu_entries": 1
+    },
+    "0x35973": {
+      "name": "keyboard cancel",
+      "implementation": "C",
+      "menu_entries": 1
+    },
+    "0x359c6": {
+      "name": "joystick bindings snapshot",
+      "implementation": "C",
+      "menu_entries": 1
+    },
+    "0x35a8f": {
+      "name": "C joystick binding 1, LE input loop and label display",
+      "implementation": "C with LE callback",
+      "menu_entries": 1
+    },
+    "0x35bf6": {
+      "name": "C joystick binding 2, LE input loop and label display",
+      "implementation": "C with LE callback",
+      "menu_entries": 1
+    },
+    "0x35d5d": {
+      "name": "C joystick binding 3, LE input loop and label display",
+      "implementation": "C with LE callback",
+      "menu_entries": 1
+    },
+    "0x35ec4": {
+      "name": "C joystick binding 4, LE input loop and label display",
+      "implementation": "C with LE callback",
+      "menu_entries": 1
+    },
+    "0x3602b": {
+      "name": "C joystick binding 5, LE input loop and label display",
+      "implementation": "C with LE callback",
+      "menu_entries": 1
+    },
+    "0x36192": {
+      "name": "C joystick binding 6, LE input loop and label display",
+      "implementation": "C with LE callback",
+      "menu_entries": 1
+    },
+    "0x362f9": {
+      "name": "joystick bindings cancel",
+      "implementation": "C",
+      "menu_entries": 1
+    },
+    "0x36358": {
+      "name": "graphics snapshot",
+      "implementation": "C",
+      "menu_entries": 1
+    },
+    "0x364ee": {
+      "name": "graphics cancel",
+      "implementation": "C",
+      "menu_entries": 1
+    },
+    "0x36541": {
+      "name": "select current submenu value",
+      "implementation": "C",
+      "menu_entries": 1
+    },
+    "0x36577": {
+      "name": "rotation",
+      "implementation": "C",
+      "menu_entries": 4
+    },
+    "0x36591": {
+      "name": "select current submenu value",
+      "implementation": "C",
+      "menu_entries": 1
+    },
+    "0x365c7": {
+      "name": "camera pan",
+      "implementation": "C",
+      "menu_entries": 3
+    },
+    "0x365e1": {
+      "name": "select current submenu value",
+      "implementation": "C",
+      "menu_entries": 1
+    },
+    "0x36617": {
+      "name": "road depth",
+      "implementation": "C",
+      "menu_entries": 4
+    },
+    "0x36631": {
+      "name": "3D objects mapping",
+      "implementation": "C",
+      "menu_entries": 1
+    },
+    "0x3669c": {
+      "name": "road mapping",
+      "implementation": "C",
+      "menu_entries": 1
+    },
+    "0x36707": {
+      "name": "dust",
+      "implementation": "C",
+      "menu_entries": 1
+    },
+    "0x367c7": {
+      "name": "select current submenu value",
+      "implementation": "C",
+      "menu_entries": 1
+    },
+    "0x367fd": {
+      "name": "C menu language loader, LE resource refresh",
+      "implementation": "C with LE callback",
+      "menu_entries": 2
+    },
+    "0x37d29": {
+      "name": "select current submenu value",
+      "implementation": "C",
+      "menu_entries": 1
+    },
+    "0x37d5f": {
+      "name": "C key-label loader, LE keyboard layout refresh",
+      "implementation": "C with LE callback",
+      "menu_entries": 2
+    }
+  }
+}

@@ -1,0 +1,156 @@
+{
+  "reference_sha256": "58211dad0966c2a8c98db483a39f114a5057c591309867fb4772d0cc46cca3d8",
+  "setup_sha256": "ff5f45a72bc5ce70effb9a20af34e52e9bbc07e4ea943703dcece96fe914a25c",
+  "payload": {
+    "object_offset": "0x63af5",
+    "file_offset": "0x6c8f5",
+    "length": 6715,
+    "sha256": "8a8a59a72aa72786d7743e67301a6426f35ccb2d0538d8b292571f56d6430149",
+    "header_edits": [
+      {
+        "field": "module_pages",
+        "file_offset": "0x273c",
+        "before": "64000000",
+        "after": "66000000"
+      },
+      {
+        "field": "last_page_bytes",
+        "file_offset": "0x2754",
+        "before": "f50a0000",
+        "after": "30050000"
+      },
+      {
+        "field": "fixup_bytes",
+        "file_offset": "0x2758",
+        "before": "67600000",
+        "after": "6f600000"
+      },
+      {
+        "field": "loader_bytes",
+        "file_offset": "0x2760",
+        "before": "31620000",
+        "after": "41620000"
+      },
+      {
+        "field": "resource_table",
+        "file_offset": "0x2778",
+        "before": "84020000",
+        "after": "8c020000"
+      },
+      {
+        "field": "resident_names",
+        "file_offset": "0x2780",
+        "before": "84020000",
+        "after": "8c020000"
+      },
+      {
+        "field": "entry_table",
+        "file_offset": "0x2784",
+        "before": "8d020000",
+        "after": "95020000"
+      },
+      {
+        "field": "fixup_pages",
+        "file_offset": "0x2790",
+        "before": "8e020000",
+        "after": "96020000"
+      },
+      {
+        "field": "fixup_records",
+        "file_offset": "0x2794",
+        "before": "22040000",
+        "after": "32040000"
+      },
+      {
+        "field": "import_modules",
+        "file_offset": "0x2798",
+        "before": "f4620000",
+        "after": "04630000"
+      },
+      {
+        "field": "import_procedures",
+        "file_offset": "0x27a0",
+        "before": "f4620000",
+        "after": "04630000"
+      },
+      {
+        "field": "file_data",
+        "file_offset": "0x27a8",
+        "before": "008c0000",
+        "after": "008e0000"
+      },
+      {
+        "field": "object_1_bytes",
+        "file_offset": "0x27ec",
+        "before": "f53a0600",
+        "after": "30550600"
+      },
+      {
+        "field": "object_1_pages",
+        "file_offset": "0x27fc",
+        "before": "64000000",
+        "after": "66000000"
+      },
+      {
+        "field": "object_2_page_index",
+        "file_offset": "0x2810",
+        "before": "65000000",
+        "after": "67000000"
+      }
+    ],
+    "added_pages": 2
+  },
+  "edits": [
+    {
+      "object_offset": "0x32aba",
+      "file_offset": "0x3b6ba",
+      "before": "0f85aa000000",
+      "after": "e9c221030090",
+      "output_file_offset": "0x3b8ba"
+    },
+    {
+      "object_offset": "0x3408f",
+      "file_offset": "0x3cc8f",
+      "before": "e8d1d1ffff",
+      "after": "e8cd0b0300",
+      "output_file_offset": "0x3ce8f"
+    },
+    {
+      "object_offset": "0x34270",
+      "file_offset": "0x3ce70",
+      "before": "e8f0cfffff",
+      "after": "e8ec090300",
+      "output_file_offset": "0x3d070"
+    },
+    {
+      "object_offset": "0x34df4",
+      "file_offset": "0x3d9f4",
+      "before": "e86cc4ffff",
+      "after": "e868fe0200",
+      "output_file_offset": "0x3dbf4"
+    },
+    {
+      "object_offset": "0x38a71",
+      "file_offset": "0x41671",
+      "before": "e8ef87ffff",
+      "after": "e8ebc10200",
+      "output_file_offset": "0x41871"
+    }
+  ],
+  "symbols": {
+    "setup_controls_cancel": "0x64e57",
+    "setup_controls_open": "0x64d8c",
+    "setup_encode_control_map": "0x650e5",
+    "setup_encode_controls": "0x32ab1",
+    "setup_encode_controls_abi": "0x64c81",
+    "setup_gameport_thresholds": "0x65020",
+    "setup_gameport_thresholds_abi": "0x64c61",
+    "setup_joystick_cancel": "0x64f29",
+    "setup_joystick_enable": "0x64f5d",
+    "setup_joystick_open": "0x64ec6",
+    "setup_legacy_controls_redraw": "0x34304",
+    "setup_legacy_sample_gameport": "0x311d7",
+    "setup_redraw_controls": "0x64c7b",
+    "setup_sample_gameport": "0x64c4a"
+  }
+}

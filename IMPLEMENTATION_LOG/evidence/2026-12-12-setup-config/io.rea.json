@@ -1,0 +1,200 @@
+{
+  "evidence_id": "ev_d5226512187eaf99477be54fb33a8dd0c7df9899ba27e8a0c7a185720855ed7a",
+  "evidence_format": 2,
+  "subject": {
+    "identity": {
+      "kind": "file",
+      "sha256": "317e211f5fb9bbe5da7e9416dd2b009b6cabbf7acbeb5028e6d5e1f9d4ebf7e2",
+      "selection": null,
+      "format": "elf",
+      "architecture": "x86"
+    },
+    "name": "setup.elf",
+    "local_path": "/home/arme/Projects/world-rally/build/setup-133-final/analysis/setup.elf"
+  },
+  "provider": {
+    "id": "rea-workflow",
+    "name": "REA composed investigation workflow",
+    "version": "1"
+  },
+  "analysis_profile": {
+    "provider": {
+      "id": "rea-workflow",
+      "name": "REA composed investigation workflow",
+      "version": "1"
+    },
+    "parameters": {
+      "upstream_analysis_profile": {
+        "provider": {
+          "id": "ghidra",
+          "name": "Ghidra",
+          "version": "12.2"
+        },
+        "parameters": {
+          "target_kind": "executable",
+          "target_format": "elf",
+          "architecture": "x86",
+          "available_architectures": [
+            "x86"
+          ],
+          "import_mode": "ephemeral-source-immutable",
+          "producer": {
+            "rea_version": "6.10.1",
+            "sources_sha256": "2acc01df6e538ba5171b72dc8d8b1752a57b3dacd670979ea84a07661bd7ef1f"
+          },
+          "annotation_policy": "atomic-function-entry-metadata",
+          "loader_relocation_semantics": "volatile-unapplied-relocation-destinations",
+          "no_return_repair": "returning-imports-decoded-return",
+          "process_launch": "inspected-jvm-launch-support",
+          "decompiler_jump_loads": true,
+          "loader": "auto-from-header",
+          "language_id": "auto-from-header",
+          "compiler_spec_id": "auto-default",
+          "analyzer_preset": "ghidra-default",
+          "function_coordinate_context": {
+            "kind": "native-function-coordinate-context-v1",
+            "selected_image": null,
+            "mapping_sha256": "55a7964dc0bcdf067484a281c658e6ca8457a49405e0ea9dbd080366ee4c3198"
+          }
+        },
+        "digest": "c2c8ccf986c853711f6492e4fb1afd6b61a1e75464a8780100d24d8f9f4ce500"
+      },
+      "source_limitations": "provider-operation-caveats-v1",
+      "workflow_revision": 4
+    },
+    "digest": "f0fabde5e62fa5b69494bc0c374a2811ca7dfba78a8dc99bdf04ba689b801c1a"
+  },
+  "predicate_type": "rea.analysis",
+  "operation": "batch_decompile",
+  "parameters": {
+    "addresses": [
+      "0x429ed",
+      "0x42a52",
+      "0x46838",
+      "0x47d9a"
+    ]
+  },
+  "raw_result": null,
+  "normalized_result": {
+    "items": [
+      {
+        "address": "0x429ed",
+        "procedure": {
+          "status": "resolved",
+          "address": "0x429ed",
+          "name": "cfg_load"
+        },
+        "status": "ok",
+        "pseudocode": "\nundefined8 cfg_load(void)\n\n{\n  undefined4 in_EAX;\n  undefined4 in_EDX;\n  undefined1 in_CF;\n  \n  FUN_00042983();\n  DAT_0001ff6c = 0;\n  FUN_0002053b();\n  if ((bool)in_CF) {\n    DAT_0001ff6c = 1;\n  }\n  else {\n    FUN_0002012a();\n    FUN_00020205();\n    FUN_000201b2();\n  }\n  if (DAT_00042116 != 1) {\n    FUN_00042983();\n  }\n  return CONCAT44(in_EDX,in_EAX);\n}\n\n",
+        "limitations": [
+          "The session serves operations only after Ghidra reports default auto-analysis complete; incomplete analysis does not expose partial results.",
+          "Ghidra Program checkpoint mode is disabled: closing discards metadata edits; original executable bytes are unchanged. For stock ELF/PE/Mach-O on Linux/macOS, set REA_GHIDRA_CHECKPOINT_DIR to a private absolute directory before starting REA (restart MCP after changing its startup environment).",
+          "Cancelling an active Ghidra request terminates its ephemeral database and discards session annotations. The selected target remains open; the next provider query imports the original artifact again.",
+          "Default-space addresses use lowercase 0x-prefixed hexadecimal; other address spaces use <percent-encoded-space>:0x<hex>.",
+          "Pseudocode is Ghidra decompiler output, not original source and not text-equivalent to Hopper output.",
+          "External functions and functions without an analyzable body return null; other decompiler failures remain explicit.",
+          "Known provider defect ghidra-9996 (jump-table-flow-references-omitted): Ghidra 12.2 can omit jump-table flow references and emit incorrect decompiler output for clang -O0 x86-64 switches whose case labels start above zero. Upstream issue https://github.com/NationalSecurityAgency/ghidra/issues/9996 is closed by c93917a622211349998f641de54cfdbe0e0e5bee, milestone 12.2.1, which is not yet released. This limitation is recorded for parsed 12.2 releases whose patch is below 12.2.1, including a zero patch and a suffix, and clears on 12.2.1. REA's verified switch lane compiles with -O2 and does not cover this shape.",
+          "Known provider defect ghidra-10154 (jump-table-unrecovered-function-truncated): Ghidra 12.2 leaves an aarch64 switch unrecovered when it is a byte-offset bounded by and-0xff. The function body stops at the indirect branch. Upstream issue https://github.com/NationalSecurityAgency/ghidra/issues/10154 is open and names a Swift -O swift-enum switch; it has no fix commit and no milestone. REA reproduced the unrecovered jump table on the exact 12.2 build with an AArch64 ELF object of that instruction shape. A compare-bounded byte table still recovers. This record stays on every admitted build until a release is known to clear it."
+        ]
+      },
+      {
+        "address": "0x42a52",
+        "procedure": {
+          "status": "resolved",
+          "address": "0x42a52",
+          "name": "cfg_save"
+        },
+        "status": "ok",
+        "pseudocode": "\nundefined8 cfg_save(void)\n\n{\n  undefined4 in_EAX;\n  undefined4 in_EDX;\n  \n  FUN_00042983();\n  FUN_00020114();\n  FUN_00020217();\n  FUN_000201b2();\n  if (DAT_00042116 != 1) {\n    FUN_00042983();\n  }\n  return CONCAT44(in_EDX,in_EAX);\n}\n\n",
+        "limitations": [
+          "The session serves operations only after Ghidra reports default auto-analysis complete; incomplete analysis does not expose partial results.",
+          "Ghidra Program checkpoint mode is disabled: closing discards metadata edits; original executable bytes are unchanged. For stock ELF/PE/Mach-O on Linux/macOS, set REA_GHIDRA_CHECKPOINT_DIR to a private absolute directory before starting REA (restart MCP after changing its startup environment).",
+          "Cancelling an active Ghidra request terminates its ephemeral database and discards session annotations. The selected target remains open; the next provider query imports the original artifact again.",
+          "Default-space addresses use lowercase 0x-prefixed hexadecimal; other address spaces use <percent-encoded-space>:0x<hex>.",
+          "Pseudocode is Ghidra decompiler output, not original source and not text-equivalent to Hopper output.",
+          "External functions and functions without an analyzable body return null; other decompiler failures remain explicit.",
+          "Known provider defect ghidra-9996 (jump-table-flow-references-omitted): Ghidra 12.2 can omit jump-table flow references and emit incorrect decompiler output for clang -O0 x86-64 switches whose case labels start above zero. Upstream issue https://github.com/NationalSecurityAgency/ghidra/issues/9996 is closed by c93917a622211349998f641de54cfdbe0e0e5bee, milestone 12.2.1, which is not yet released. This limitation is recorded for parsed 12.2 releases whose patch is below 12.2.1, including a zero patch and a suffix, and clears on 12.2.1. REA's verified switch lane compiles with -O2 and does not cover this shape.",
+          "Known provider defect ghidra-10154 (jump-table-unrecovered-function-truncated): Ghidra 12.2 leaves an aarch64 switch unrecovered when it is a byte-offset bounded by and-0xff. The function body stops at the indirect branch. Upstream issue https://github.com/NationalSecurityAgency/ghidra/issues/10154 is open and names a Swift -O swift-enum switch; it has no fix commit and no milestone. REA reproduced the unrecovered jump table on the exact 12.2 build with an AArch64 ELF object of that instruction shape. A compare-bounded byte table still recovers. This record stays on every admitted build until a release is known to clear it."
+        ]
+      },
+      {
+        "address": "0x46838",
+        "procedure": {
+          "status": "resolved",
+          "address": "0x46838",
+          "name": "read_language"
+        },
+        "status": "ok",
+        "pseudocode": "\nundefined8 read_language(void)\n\n{\n  char cVar1;\n  undefined4 in_EAX;\n  int iVar2;\n  int iVar3;\n  undefined4 in_EDX;\n  char *pcVar4;\n  int *piVar5;\n  char *pcVar6;\n  int *piVar7;\n  undefined1 in_CF;\n  byte bVar8;\n  \n  bVar8 = 0;\n  FUN_0002012a();\n  if (((bool)in_CF) || (iVar2 = FUN_000201c4(), DAT_00047d21 < iVar2)) {\n    return CONCAT44(in_EDX,in_EAX);\n  }\n  DAT_00047d25 = iVar2;\n  FUN_00020205();\n  FUN_000201b2();\n  pcVar4 = &DAT_00046921;\n  iVar2 = DAT_00047d25;\n  for (piVar5 = &DAT_000113a1; *piVar5 != -1; piVar5 = (int *)((int)piVar5 + 0x151)) {\n    do {\n      pcVar6 = pcVar4;\n      if (iVar2 == 0) break;\n      iVar2 = iVar2 + -1;\n      pcVar6 = pcVar4 + (uint)bVar8 * -2 + 1;\n      cVar1 = *pcVar4;\n      pcVar4 = pcVar6;\n    } while (cVar1 != '\\\"');\n    if (iVar2 == 0) goto LAB_0004691b;\n    piVar7 = piVar5;\n    for (iVar3 = 10; iVar3 != 0; iVar3 = iVar3 + -1) {\n      *piVar7 = 0x20202020;\n      piVar7 = piVar7 + (uint)bVar8 * -2 + 1;\n    }\n    iVar3 = iVar2;\n    pcVar4 = pcVar6;\n    do {\n      if (iVar3 == 0) break;\n      iVar3 = iVar3 + -1;\n      cVar1 = *pcVar4;\n      pcVar4 = pcVar4 + (uint)bVar8 * -2 + 1;\n    } while (cVar1 != '\\\"');\n    if (iVar3 == 0) goto LAB_0004691b;\n    iVar3 = iVar2 - iVar3;\n    iVar2 = iVar2 - iVar3;\n    while (iVar3 = iVar3 + -1, iVar3 != 0) {\n      *(char *)piVar7 = *pcVar6;\n      pcVar6 = pcVar6 + (uint)bVar8 * -2 + 1;\n      piVar7 = (int *)((int)piVar7 + (uint)bVar8 * -2 + 1);\n    }\n    pcVar4 = pcVar6 + 1;\n    for (iVar3 = 10; iVar3 != 0; iVar3 = iVar3 + -1) {\n      *piVar7 = 0x20202020;\n      piVar7 = piVar7 + (uint)bVar8 * -2 + 1;\n    }\n    *(char *)piVar7 = '\\0';\n  }\n  for (piVar5 = (int *)&DAT_00012615; *piVar5 != -1; piVar5 = (int *)((int)piVar5 + 0x29)) {\n    do {\n      pcVar6 = pcVar4;\n      if (iVar2 == 0) break;\n      iVar2 = iVar2 + -1;\n      pcVar6 = pcVar4 + (uint)bVar8 * -2 + 1;\n      cVar1 = *pcVar4;\n      pcVar4 = pcVar6;\n    } while (cVar1 != '\\\"');\n    if (iVar2 == 0) break;\n    iVar3 = iVar2;\n    pcVar4 = pcVar6;\n    do {\n      if (iVar3 == 0) break;\n      iVar3 = iVar3 + -1;\n      cVar1 = *pcVar4;\n      pcVar4 = pcVar4 + (uint)bVar8 * -2 + 1;\n    } while (cVar1 != '\\\"');\n    if (iVar3 == 0) break;\n    iVar3 = iVar2 - iVar3;\n    iVar2 = iVar2 - iVar3;\n    piVar7 = piVar5;\n    while (iVar3 = iVar3 + -1, iVar3 != 0) {\n      *(char *)piVar7 = *pcVar6;\n      pcVar6 = pcVar6 + (uint)bVar8 * -2 + 1;\n      piVar7 = (int *)((int)piVar7 + (uint)bVar8 * -2 + 1);\n    }\n    pcVar4 = pcVar6 + 1;\n    *(char *)piVar7 = '\\0';\n  }\nLAB_0004691b:\n  return CONCAT44(in_EDX,in_EAX);\n}\n\n",
+        "limitations": [
+          "The session serves operations only after Ghidra reports default auto-analysis complete; incomplete analysis does not expose partial results.",
+          "Ghidra Program checkpoint mode is disabled: closing discards metadata edits; original executable bytes are unchanged. For stock ELF/PE/Mach-O on Linux/macOS, set REA_GHIDRA_CHECKPOINT_DIR to a private absolute directory before starting REA (restart MCP after changing its startup environment).",
+          "Cancelling an active Ghidra request terminates its ephemeral database and discards session annotations. The selected target remains open; the next provider query imports the original artifact again.",
+          "Default-space addresses use lowercase 0x-prefixed hexadecimal; other address spaces use <percent-encoded-space>:0x<hex>.",
+          "Pseudocode is Ghidra decompiler output, not original source and not text-equivalent to Hopper output.",
+          "External functions and functions without an analyzable body return null; other decompiler failures remain explicit.",
+          "Known provider defect ghidra-9996 (jump-table-flow-references-omitted): Ghidra 12.2 can omit jump-table flow references and emit incorrect decompiler output for clang -O0 x86-64 switches whose case labels start above zero. Upstream issue https://github.com/NationalSecurityAgency/ghidra/issues/9996 is closed by c93917a622211349998f641de54cfdbe0e0e5bee, milestone 12.2.1, which is not yet released. This limitation is recorded for parsed 12.2 releases whose patch is below 12.2.1, including a zero patch and a suffix, and clears on 12.2.1. REA's verified switch lane compiles with -O2 and does not cover this shape.",
+          "Known provider defect ghidra-10154 (jump-table-unrecovered-function-truncated): Ghidra 12.2 leaves an aarch64 switch unrecovered when it is a byte-offset bounded by and-0xff. The function body stops at the indirect branch. Upstream issue https://github.com/NationalSecurityAgency/ghidra/issues/10154 is open and names a Swift -O swift-enum switch; it has no fix commit and no milestone. REA reproduced the unrecovered jump table on the exact 12.2 build with an AArch64 ELF object of that instruction shape. A compare-bounded byte table still recovers. This record stays on every admitted build until a release is known to clear it."
+        ]
+      },
+      {
+        "address": "0x47d9a",
+        "procedure": {
+          "status": "resolved",
+          "address": "0x47d9a",
+          "name": "read_key_names"
+        },
+        "status": "ok",
+        "pseudocode": "\nundefined8 read_key_names(void)\n\n{\n  char cVar1;\n  undefined4 in_EAX;\n  int iVar2;\n  int iVar3;\n  undefined4 in_EDX;\n  char *pcVar4;\n  int *piVar5;\n  char *pcVar6;\n  int *piVar7;\n  undefined1 in_CF;\n  byte bVar8;\n  \n  bVar8 = 0;\n  FUN_0002012a();\n  if (!(bool)in_CF) {\n    iVar2 = FUN_000201c4();\n    if (iVar2 <= DAT_0004861d) {\n      DAT_00048621 = iVar2;\n      FUN_00020205();\n      FUN_000201b2();\n      pcVar4 = &DAT_00047e1d;\n      iVar2 = DAT_00048621;\n      for (piVar5 = (int *)&DAT_00013c87; *piVar5 != -1; piVar5 = (int *)((int)piVar5 + 6)) {\n        do {\n          pcVar6 = pcVar4;\n          if (iVar2 == 0) break;\n          iVar2 = iVar2 + -1;\n          pcVar6 = pcVar4 + (uint)bVar8 * -2 + 1;\n          cVar1 = *pcVar4;\n          pcVar4 = pcVar6;\n        } while (cVar1 != '\\\"');\n        if (iVar2 == 0) break;\n        iVar3 = iVar2;\n        pcVar4 = pcVar6;\n        do {\n          if (iVar3 == 0) break;\n          iVar3 = iVar3 + -1;\n          cVar1 = *pcVar4;\n          pcVar4 = pcVar4 + (uint)bVar8 * -2 + 1;\n        } while (cVar1 != '\\\"');\n        if (iVar3 == 0) break;\n        iVar3 = iVar2 - iVar3;\n        iVar2 = iVar2 - iVar3;\n        piVar7 = piVar5;\n        while (iVar3 = iVar3 + -1, iVar3 != 0) {\n          *(char *)piVar7 = *pcVar6;\n          pcVar6 = pcVar6 + (uint)bVar8 * -2 + 1;\n          piVar7 = (int *)((int)piVar7 + (uint)bVar8 * -2 + 1);\n        }\n        pcVar4 = pcVar6 + 1;\n        *(char *)piVar7 = '\\0';\n      }\n      return CONCAT44(in_EDX,in_EAX);\n    }\n  }\n  return CONCAT44(in_EDX,in_EAX);\n}\n\n",
+        "limitations": [
+          "The session serves operations only after Ghidra reports default auto-analysis complete; incomplete analysis does not expose partial results.",
+          "Ghidra Program checkpoint mode is disabled: closing discards metadata edits; original executable bytes are unchanged. For stock ELF/PE/Mach-O on Linux/macOS, set REA_GHIDRA_CHECKPOINT_DIR to a private absolute directory before starting REA (restart MCP after changing its startup environment).",
+          "Cancelling an active Ghidra request terminates its ephemeral database and discards session annotations. The selected target remains open; the next provider query imports the original artifact again.",
+          "Default-space addresses use lowercase 0x-prefixed hexadecimal; other address spaces use <percent-encoded-space>:0x<hex>.",
+          "Pseudocode is Ghidra decompiler output, not original source and not text-equivalent to Hopper output.",
+          "External functions and functions without an analyzable body return null; other decompiler failures remain explicit.",
+          "Known provider defect ghidra-9996 (jump-table-flow-references-omitted): Ghidra 12.2 can omit jump-table flow references and emit incorrect decompiler output for clang -O0 x86-64 switches whose case labels start above zero. Upstream issue https://github.com/NationalSecurityAgency/ghidra/issues/9996 is closed by c93917a622211349998f641de54cfdbe0e0e5bee, milestone 12.2.1, which is not yet released. This limitation is recorded for parsed 12.2 releases whose patch is below 12.2.1, including a zero patch and a suffix, and clears on 12.2.1. REA's verified switch lane compiles with -O2 and does not cover this shape.",
+          "Known provider defect ghidra-10154 (jump-table-unrecovered-function-truncated): Ghidra 12.2 leaves an aarch64 switch unrecovered when it is a byte-offset bounded by and-0xff. The function body stops at the indirect branch. Upstream issue https://github.com/NationalSecurityAgency/ghidra/issues/10154 is open and names a Swift -O swift-enum switch; it has no fix commit and no milestone. REA reproduced the unrecovered jump table on the exact 12.2 build with an AArch64 ELF object of that instruction shape. A compare-bounded byte table still recovers. This record stays on every admitted build until a release is known to clear it."
+        ]
+      }
+    ],
+    "total": 4,
+    "succeeded": 4,
+    "failed": 0
+  },
+  "confidence": "derived",
+  "authority": "shipped-artifact",
+  "environment": null,
+  "limitations": [
+    "Derived by an REA composed workflow.",
+    "Ghidra (ghidra 12.2) address_name, procedure_address, procedure_pseudo_code: Cancelling an active Ghidra request terminates its ephemeral database and discards session annotations. The selected target remains open; the next provider query imports the original artifact again.",
+    "Ghidra (ghidra 12.2) address_name, procedure_address, procedure_pseudo_code: Default-space addresses use lowercase 0x-prefixed hexadecimal; other address spaces use <percent-encoded-space>:0x<hex>.",
+    "Ghidra (ghidra 12.2) address_name, procedure_address, procedure_pseudo_code: Ghidra Program checkpoint mode is disabled: closing discards metadata edits; original executable bytes are unchanged. For stock ELF/PE/Mach-O on Linux/macOS, set REA_GHIDRA_CHECKPOINT_DIR to a private absolute directory before starting REA (restart MCP after changing its startup environment).",
+    "Ghidra (ghidra 12.2) address_name, procedure_address, procedure_pseudo_code: Known provider defect ghidra-10154 (jump-table-unrecovered-function-truncated): Ghidra 12.2 leaves an aarch64 switch unrecovered when it is a byte-offset bounded by and-0xff. The function body stops at the indirect branch. Upstream issue https://github.com/NationalSecurityAgency/ghidra/issues/10154 is open and names a Swift -O swift-enum switch; it has no fix commit and no milestone. REA reproduced the unrecovered jump table on the exact 12.2 build with an AArch64 ELF object of that instruction shape. A compare-bounded byte table still recovers. This record stays on every admitted build until a release is known to clear it.",
+    "Ghidra (ghidra 12.2) address_name, procedure_address, procedure_pseudo_code: Known provider defect ghidra-9996 (jump-table-flow-references-omitted): Ghidra 12.2 can omit jump-table flow references and emit incorrect decompiler output for clang -O0 x86-64 switches whose case labels start above zero. Upstream issue https://github.com/NationalSecurityAgency/ghidra/issues/9996 is closed by c93917a622211349998f641de54cfdbe0e0e5bee, milestone 12.2.1, which is not yet released. This limitation is recorded for parsed 12.2 releases whose patch is below 12.2.1, including a zero patch and a suffix, and clears on 12.2.1. REA's verified switch lane compiles with -O2 and does not cover this shape.",
+    "Ghidra (ghidra 12.2) address_name, procedure_address, procedure_pseudo_code: The session serves operations only after Ghidra reports default auto-analysis complete; incomplete analysis does not expose partial results.",
+    "Ghidra (ghidra 12.2) procedure_address: External functions and local thunks are distinct; procedure metadata identifies both and preserves a thunk target when Ghidra resolves one.",
+    "Ghidra (ghidra 12.2) procedure_pseudo_code: External functions and functions without an analyzable body return null; other decompiler failures remain explicit.",
+    "Ghidra (ghidra 12.2) procedure_pseudo_code: Pseudocode is Ghidra decompiler output, not original source and not text-equivalent to Hopper output."
+  ],
+  "relationship_coverage": null,
+  "locations": [
+    {
+      "kind": "address",
+      "address": "0x429ed"
+    },
+    {
+      "kind": "address",
+      "address": "0x42a52"
+    },
+    {
+      "kind": "address",
+      "address": "0x46838"
+    },
+    {
+      "kind": "address",
+      "address": "0x47d9a"
+    }
+  ],
+  "evidence_links": []
+}

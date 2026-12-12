@@ -1,19 +1,21 @@
 #!/usr/bin/env python3
-"""Build SETUP's C keyboard, menu drawing and navigation into the prepared LE."""
+"""Link the C menu and DOS platform adapters into the prepared SETUP LE."""
 
 import argparse
 import json
 from pathlib import Path
-import subprocess
-
-from build_rally import CC_FLAGS, SOURCE
 from build_road_keyboard import link_payload
 from build_road_surface import append_payload
 from build_setup import SETUP_REFERENCE_SHA256, SETUP_ORIGINAL_WRITE, build_setup_patch
 from check_boink_dosbox_handoff import digest
 from check_road_le_c_call import branch
 from check_road_le_checkpoints import patch_road
+from compile_scene_objects import compile_scene_objects
 from le_image import load_le
+import setup_button_binding_patch
+import setup_config_io_patch
+import setup_controls_platform_patch
+import setup_sound_platform_patch
 
 
 # Object 1 offsets. A CALL at the menu loop keeps the IRQ-driven event and
@@ -36,29 +38,33 @@ SUBMENU_SELECTORS = (
     0x36541, 0x36591, 0x365e1, 0x36772, 0x367c7, 0x37d29,
 )
 
+MODULES = (
+    setup_config_io_patch, setup_controls_platform_patch, setup_sound_platform_patch, setup_button_binding_patch,
+)
+
 
 def build(reference, output):
     original = reference.read_bytes()
     binary, write_at = build_setup_patch(original)
     layout = load_le(binary)
     output.mkdir(parents=True, exist_ok=False)
-    glue = output / "setup-menu-abi.o"
-    objects = [glue]
-    for name in ("setup_menu", "setup_options"):
-        code = output / f"{name}.o"
-        subprocess.run(["gcc", "-m32", *CC_FLAGS[1:], "-fno-jump-tables", "-c", SOURCE / f"{name}.c",
-                        "-o", code], check=True)
-        objects.append(code)
-    subprocess.run(["as", "--32", "-o", glue, SOURCE / "setup_menu_abi.S"], check=True)
-    payload, symbols = link_payload(output, objects, layout.file_backed_bytes, "setup_irq_abi",
-                                    {"setup_legacy_submenu": 0x32f4e, "setup_wait_frame": 0x104de,
-                                     "setup_encode_controls": 0x32ab1, "setup_write_settings": 0x32a52,
-                                     "setup_refresh_audio": 0x33315})
-    edits = []
+    sources = ("setup_menu_abi.S", "setup_menu.c", "setup_options.c",
+               *(source for module in MODULES for source in module.SOURCES))
+    definitions = {"setup_legacy_submenu": 0x32f4e, "setup_wait_frame": 0x104de,
+                   "setup_encode_controls": 0x32ab1, "setup_refresh_audio": 0x33315}
+    for module in MODULES:
+        definitions.update(module.DEFINITIONS)
+    objects = compile_scene_objects(output, sources, {}, {})
+    payload, symbols = link_payload(output, objects, layout.file_backed_bytes, "setup_irq_abi", definitions)
+    edits = [(layout.data_file_offset + offset, before, after) for module in MODULES
+             for offset, before, after in getattr(module, "RAW_EDITS", ())]
     selectors = tuple((offset, "5053528b4608", 0xe9, "setup_choose_option_abi") for offset in SUBMENU_SELECTORS)
-    for offset, before, opcode, symbol in (*HOOKS, *selectors):
+    for offset, before, opcode, symbol in (*HOOKS, *selectors, *(hook for module in MODULES for hook in module.HOOKS)):
+        address = symbols[symbol]
+        if not layout.file_backed_bytes <= address < layout.file_backed_bytes + len(payload):
+            raise ValueError(f"Hook {symbol} does not target the linked payload")
         at = layout.data_file_offset + offset
-        target = layout.data_file_offset + symbols[symbol]
+        target = layout.data_file_offset + address
         edits.append((at, before, branch(bytes([opcode]), at, target) + "90" * (len(before) // 2 - 5)))
     binary, records = patch_road(binary, layout, edits)
     binary, appended = append_payload(binary, payload)

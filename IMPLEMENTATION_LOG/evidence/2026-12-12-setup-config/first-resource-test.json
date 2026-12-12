@@ -1,0 +1,18 @@
+{
+  "case": "english",
+  "reference_executable_sha256": "58211dad0966c2a8c98db483a39f114a5057c591309867fb4772d0cc46cca3d8",
+  "candidate_executable_sha256": "2b130e5b55d1c482dbc4dbac7914aa38a88eeb61cae7a999bd304aa879047b02",
+  "snapshot_bytes": 11055,
+  "first_difference_snapshot_offset": 5,
+  "first_difference_object_offset": "0x13a1",
+  "records": {
+    "reference": {
+      "sha256": "c29dd15c8be300dab637f3bdc674fca5486fc7256a24cfc8693541e8f5710392",
+      "first_16_table_bytes_hex": "20202020202020202020202020202020"
+    },
+    "candidate": {
+      "sha256": "f7794e0299e82faf81f96d0ab9574d699c1a4e4c4b87ce70d8e6beb2d6ea2fb9",
+      "first_16_table_bytes_hex": "73657420736f756e6420636172642020"
+    }
+  }
+}

@@ -11,7 +11,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[2]
 LOG = ROOT / "IMPLEMENTATION_LOG"
-TARGETS = LOG / "evidence/2026-12-12-intro2-vga/targets.json"
+TARGETS = LOG / "evidence/2026-12-12-setup-config/targets.json"
 REFERENCE = LOG / "evidence/2026-12-05-modern-os-port-1-1/inventory.json"
 
 

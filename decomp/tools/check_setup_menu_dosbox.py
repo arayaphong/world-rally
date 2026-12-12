@@ -2,13 +2,15 @@
 """Compare reference and C SETUP in DOSBox from START through Save and return."""
 
 import argparse
-from contextlib import ExitStack
+from contextlib import ExitStack, contextmanager
 from fractions import Fraction
 from hashlib import sha256
 import json
 import os
 from pathlib import Path
+from select import select
 import shutil
+import struct
 import subprocess
 from time import monotonic, sleep
 
@@ -66,21 +68,110 @@ KEYBOARD_KEYS = (
     ("Up", None), ("Up", "controls-accept"), ("Return", None),
     *((("Down", None),) * 3), ("Down", "save"), ("Return", None),
 )
+LANGUAGE_KEYS = (
+    *((("Down", None),) * 3), ("Return", "english-selected"),
+    ("Down", "french-selected"), ("Escape", "language-cancelled"),
+    ("Return", "english-restored"), ("Down", None), ("Return", "french-applied"),
+    ("Down", None), ("Down", "save"), ("Return", None),
+)
+LAYOUT_KEYS = (
+    *((("Down", None),) * 4), ("Return", "uk-selected"),
+    ("Down", "be-selected"), ("Escape", "layout-cancelled"),
+    ("Return", "uk-restored"), ("Down", None), ("Return", "be-applied"),
+    ("Down", "save"), ("Return", None),
+)
+NO_JOYSTICK_KEYS = (
+    ("Down", None), ("Return", "controls"),
+    ("Down", "joystick-off"), ("Return", "joystick-unavailable"),
+    ("Escape", "controls-cancelled"), ("Return", "controls-reopened"),
+    ("Up", None), ("Up", "controls-accept"), ("Return", None),
+    *((("Down", None),) * 3), ("Down", "save"), ("Return", None),
+)
+JOYSTICK_EDIT = (
+    ("Down", "joystick-off"), ("Return", "joystick-on"),
+    ("Up", None), ("Return", "joystick-bindings"),
+    ("Return", "waiting-for-button"), ("Joy1", "rebound-button"),
+)
+JOYSTICK_KEYS = (
+    ("Down", None), ("Return", "controls"),
+    *JOYSTICK_EDIT,
+    ("Up", None), ("Up", "joystick-accept"), ("Return", None),
+    ("Up", None), ("Up", None), ("Up", "controls-accept"), ("Return", None),
+    *((("Down", None),) * 3), ("Down", "save"), ("Return", None),
+)
+JOYSTICK_CANCEL_KEYS = (
+    ("Down", None), ("Return", "controls"),
+    *JOYSTICK_EDIT,
+    ("Escape", "joystick-binding-cancelled"), ("Return", "joystick-binding-restored"),
+    ("Escape", None), ("Escape", "controls-cancelled"), ("Return", "joystick-disabled-again"),
+    ("Up", None), ("Up", "controls-accept"), ("Return", None),
+    *((("Down", None),) * 3), ("Down", "save"), ("Return", None),
+)
+GAMEPAD_SCENARIOS = ("joystick", "joystick-cancel")
 SCENARIOS = {
     "rotation": (KEYS, ((0x3b, 1, 2),)),
     "graphics": (GRAPHICS_KEYS, ((0x3b, 1, 2), (0x3c, 2, 1), (0x3d, 4, 3),
                                  (0x3e, 1, 0), (0x3f, 1, 0), (0x40, 1, 0))),
     "audio": (AUDIO_KEYS, ((0x0b, 8, 4), (0x0c, 100, 80))),
     "keyboard": (KEYBOARD_KEYS, ((0x0d, 0x48, 0x2e), (0x15, 0x48, 0x2e))),
+    "language": (LANGUAGE_KEYS, ((0x42, 0, 1),)),
+    "keyboard-layout": (LAYOUT_KEYS, ((0x43, 0, 1),)),
+    "no-joystick": (NO_JOYSTICK_KEYS, ()),
+    "joystick": (JOYSTICK_KEYS, ((0x14, 0, 1), (0x15, 0x48, 0), (0x1a, 0x36, 0x48), (0x2d, 4, 32))),
+    "joystick-cancel": (JOYSTICK_CANCEL_KEYS, ()),
 }
+
+
+def scenario_config(scenario):
+    if scenario in GAMEPAD_SCENARIOS:
+        return (*(value for value in CONFIG if value != "joysticktype=none"), "joysticktype=2axis", "timed=true")
+    return CONFIG
+
+
+@contextmanager
+def test_gamepad(work):
+    source = Path(__file__).resolve().parents[1] / "tests" / "setup_test_gameport.c"
+    executable = work / "test-gamepad"
+    subprocess.run(["cc", "-std=gnu11", "-Wall", "-Wextra", "-Werror", source, "-o", executable], check=True)
+    device = subprocess.Popen([executable], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+    try:
+        if not select([device.stdout], [], [], 5)[0]:
+            raise ValueError("Timed out creating a Linux uinput joystick")
+        name = device.stdout.readline().strip()
+        if not name or not name.startswith("input"):
+            raise ValueError("Could not create a Linux uinput joystick")
+        deadline = monotonic() + 5
+        sysfs = Path("/sys/devices/virtual/input") / name
+        while monotonic() < deadline:
+            for entry in sysfs.glob("event*"):
+                node = Path("/dev/input") / entry.name
+                if os.access(node, os.R_OK):
+                    yield device.stdin, node
+                    return
+            sleep(.05)
+        raise ValueError(f"Linux test joystick {name} has no readable input event device")
+    finally:
+        device.stdin.close()
+        device.stdout.close()
+        try:
+            device.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            device.kill()
+            device.wait()
 
 
 def key_pair(at, key, checkpoint=None):
     return [(at, key, True, None), (at + .16, key, False, checkpoint)]
 
 
+def calibrated_axes(values):
+    minimum_x, minimum_y, x, y, maximum_x, maximum_y = values
+    return x != 0 and y != 0 and (minimum_x, minimum_y, maximum_x, maximum_y) == (0, 0, 2 * x, 2 * y)
+
+
 def play(game, executable, dosbox, work, *, observe=False, scenario="rotation"):
     setup_keys, cfg_changes = SCENARIOS[scenario]
+    config = scenario_config(scenario)
     work.mkdir(parents=True)
     subprocess.run(["cp", "-a", "--reflink=auto", "--", game / "WorldRal", game / "wrf", work], check=True)
     if executable:
@@ -102,7 +193,7 @@ def play(game, executable, dosbox, work, *, observe=False, scenario="rotation"):
     (work / "PLAY.BAT").write_bytes(
         b"cd \\WorldRal\r\nconfig -avistart\r\nautotype -w 10 -p 0.5 enter\r\nrally.exe\r\nconfig -avistop\r\n")
     command = [dosbox, "--noprimaryconf", "--nolocalconf"]
-    for setting in (*CONFIG, f"capture_dir={capture}"):
+    for setting in (*config, f"capture_dir={capture}"):
         command.extend(("--set", setting))
     command.extend(("-c", "mount c .", "-c", "c:", "-c", "call play.bat", "-c", "exit"))
     env = dict(os.environ, SDL_VIDEODRIVER="x11", SDL_AUDIODRIVER="dummy")
@@ -111,6 +202,10 @@ def play(game, executable, dosbox, work, *, observe=False, scenario="rotation"):
     window, end = None, None
     menu_enter_at = save_at = None
     with ExitStack() as windows, watch_assets(work, (*SCENES, INTRO_MUSIC)) as pending, (work / "dosbox.log").open("w") as log:
+        if scenario in GAMEPAD_SCENARIOS:
+            gamepad, input_node = windows.enter_context(test_gamepad(work))
+            env["SDL_JOYSTICK_DEVICE"] = str(input_node)
+            env["SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS"] = "1"
         epoch = monotonic()
         process = subprocess.Popen(command, cwd=work, env=env, stdout=log, stderr=subprocess.STDOUT)
         try:
@@ -145,9 +240,13 @@ def play(game, executable, dosbox, work, *, observe=False, scenario="rotation"):
                         end = now + 1.8
                 while queue and now >= queue[0][0]:
                     _, key, down, checkpoint = queue.pop(0)
-                    if window is None:
-                        window = windows.enter_context(RunnerWindow(dosbox_window(process.pid)))
-                    window.key(key, down)
+                    if key == "Joy1":
+                        gamepad.write(f"1 {int(down)}\n")
+                        gamepad.flush()
+                    else:
+                        if window is None:
+                            window = windows.enter_context(RunnerWindow(dosbox_window(process.pid)))
+                        window.key(key, down)
                     keys.append([now, key, down])
                     if down:
                         held.add(key)
@@ -160,7 +259,8 @@ def play(game, executable, dosbox, work, *, observe=False, scenario="rotation"):
                 sleep(.01)
         finally:
             for key in held:
-                window.key(key, False)
+                if key != "Joy1":
+                    window.key(key, False)
             if process.poll() is None:
                 process.terminate()
                 try:
@@ -171,24 +271,39 @@ def play(game, executable, dosbox, work, *, observe=False, scenario="rotation"):
 
     after = cfg.read_bytes()
     (work / "after.cfg").write_bytes(after)
+    calibration = None
+    calibration_valid = scenario != "joystick"
+    if scenario in GAMEPAD_SCENARIOS and len(after) == len(before):
+        calibration = struct.unpack_from("<6H", after, 0x21)
+        if scenario == "joystick" and calibrated_axes(calibration):
+            struct.pack_into("<6H", expected, 0x21, *calibration)
+            calibration_valid = True
     diagnostics = []
+    gamepad_ready = False
     with (work / "dosbox.log").open(errors="replace") as log:
         for line in log:
+            if "MAPPER: Initialised World Rally DOSBox test gamepad with 2 axes" in line:
+                gamepad_ready = True
             if any(message in line for message in ("Illegal read", "Illegal write", "BIOS: Reboot requested")):
                 diagnostics.append(line.rstrip())
                 if len(diagnostics) == 32:
                     break
     changes = [[hex(i), a, b] for i, (a, b) in enumerate(zip(before, after)) if a != b]
     report = {"dosbox": subprocess.check_output([dosbox, "--version"], text=True).splitlines()[0],
-              "dosbox_sha256": digest(dosbox), "config": CONFIG, "scenario": scenario,
+              "dosbox_sha256": digest(dosbox), "config": config, "scenario": scenario,
               "executables": hashes, "scenes": scenes,
               "rally_in_guest": digest(work / RALLY),
               "reads": reads, "keys": keys, "capture_files": clips, "checkpoints": checkpoints,
               "cfg": {"before": digest(work / "before.cfg"), "after": digest(work / "after.cfg"),
                       "size": [len(before), len(after)], "changes": changes},
               "memory_diagnostics": diagnostics}
+    if calibration is not None:
+        report["gameport_calibration"] = calibration
+        report["gamepad_ready"] = gamepad_ready
     write_json(work / "report.json", report)
-    if tuple(scenes) != EXPECTED or after != expected or diagnostics:
+    if scenario in GAMEPAD_SCENARIOS and not gamepad_ready:
+        raise ValueError(f"{work}: DOSBox did not initialize the Linux test gamepad")
+    if tuple(scenes) != EXPECTED or after != expected or not calibration_valid or diagnostics:
         raise ValueError(f"{work}: expected Setup, saved values and returned START; scenes={scenes}, CFG changes={changes}")
     if observe:
         report["handoff"] = read_handoff(work, EXPECTED)
@@ -234,6 +349,26 @@ def different_pixels(left, right):
     return sum(left[i:i + 3] != right[i:i + 3] for i in range(0, RGB_BYTES, 3))
 
 
+def compare_cfg(reference, candidate, original, result):
+    summary = {"cfg_equal": original["cfg"] == result["cfg"]}
+    if original.get("scenario") == "joystick":
+        reference_cfg = (reference / "after.cfg").read_bytes()
+        candidate_cfg = (candidate / "after.cfg").read_bytes()
+        first, second = (struct.unpack_from("<6H", cfg, 0x21) for cfg in (reference_cfg, candidate_cfg))
+        if not calibrated_axes(first) or not calibrated_axes(second):
+            raise ValueError("Joystick comparison requires valid calibration in both saved CFG files")
+        # Two reference runs differed by one unit in each saved center reading.
+        deltas = [abs(x - y) for x, y in zip(first[2:4], second[2:4], strict=True)]
+        summary["gameport"] = {
+            "reference_calibration": first, "candidate_calibration": second,
+            "center_differences": deltas, "center_tolerance": 1,
+            "other_cfg_bytes_equal": (original["cfg"]["before"] == result["cfg"]["before"]
+                                      and reference_cfg[:0x25] + reference_cfg[0x2d:]
+                                      == candidate_cfg[:0x25] + candidate_cfg[0x2d:]),
+        }
+    return summary
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("game", "dosbox", "output"):
@@ -249,9 +384,13 @@ def main():
         original = json.loads((reference / "report.json").read_text())
         if original.get("scenario", "rotation") != args.scenario:
             parser.error("the saved run must use the same menu scenario")
+        expected_checkpoints = {"setup", "returned",
+                                *(label for _, label in SCENARIOS[args.scenario][0] if label)}
+        if set(original["checkpoints"]) != expected_checkpoints:
+            parser.error("the saved run must use the current scenario's checkpoint names")
         if ("handoff" in original) != args.observe:
             parser.error("the saved run must use the same RALLY observer setting")
-        if original["dosbox_sha256"] != digest(args.dosbox) or original["config"] != list(CONFIG):
+        if original["dosbox_sha256"] != digest(args.dosbox) or original["config"] != list(scenario_config(args.scenario)):
             parser.error("the saved run used a different DOSBox or configuration")
     else:
         original = play(args.game.resolve(), None, args.dosbox.resolve(), reference, observe=args.observe,
@@ -280,10 +419,11 @@ def main():
             missing.append(label)
         a[label] = i, frames[i]
         b[label] = j, trial[label][j]
-    if args.reuse_reference:
-        reference = output / "matched-reference"
-        reference.mkdir()
-    save_frames(reference, original, a)
+    cfg_summary = compare_cfg(reference, candidate, original, result)
+    reference_frames = output / "matched-reference" if args.reuse_reference else reference
+    if reference_frames != reference:
+        reference_frames.mkdir()
+    save_frames(reference_frames, original, a)
     save_frames(candidate, result, b)
     summary = {"frames": {label: {"reference_index": a[label][0], "candidate_index": b[label][0],
                                   "different_pixels": different_pixels(a[label][1], b[label][1]),
@@ -291,11 +431,16 @@ def main():
                                   "candidate_rgb_sha256": sha256(b[label][1]).hexdigest()} for label in a},
                "non_setup_exes_equal": all(result["executables"][path] == original["executables"][path]
                                           for path in (*SCENES[1:], RALLY)),
-               "cfg_equal": original["cfg"] == result["cfg"]}
+               **cfg_summary}
     if args.observe:
         summary["handoff"] = trace_matches(original["handoff"], result["handoff"])
     write_json(output / "comparison.json", summary)
-    if missing or not all((summary["non_setup_exes_equal"], summary["cfg_equal"])):
+    gameport = summary.get("gameport")
+    cfg_matches = summary["cfg_equal"] or (
+        gameport is not None and gameport["other_cfg_bytes_equal"]
+        and max(gameport["center_differences"]) <= gameport["center_tolerance"]
+    )
+    if missing or not all((summary["non_setup_exes_equal"], cfg_matches)):
         raise ValueError(f"SETUP comparison failed. Frame windows without a match: {missing}")
     if args.observe and any(row["differences"] for row in summary["handoff"]):
         raise ValueError("RALLY child statuses or shared state differed")

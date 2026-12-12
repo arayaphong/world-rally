@@ -1,0 +1,62 @@
+{
+  "scenario": "graphics",
+  "variant": "reference",
+  "reference_sha256": "58211dad0966c2a8c98db483a39f114a5057c591309867fb4772d0cc46cca3d8",
+  "native_video_frames": 2686,
+  "frame_rate": "2190197/31250",
+  "returned_frame_window": [
+    2759,
+    2787
+  ],
+  "scenes": [
+    "setup.exe",
+    "fade.exe",
+    "split.exe",
+    "bigi.exe",
+    "start.exe",
+    "setup.exe",
+    "start.exe"
+  ],
+  "saved_config": {
+    "before": "a4bed94be4759af62bb37078b74b90e6ace8c5b58961d48009daee80a8df5076",
+    "after": "af902bd5c79a18f08bd625a2a9af02a8299a6e84347514103ee3ba8e83915989",
+    "size": [
+      68,
+      68
+    ],
+    "changes": [
+      [
+        "0x3b",
+        1,
+        2
+      ],
+      [
+        "0x3c",
+        2,
+        1
+      ],
+      [
+        "0x3d",
+        4,
+        3
+      ],
+      [
+        "0x3e",
+        1,
+        0
+      ],
+      [
+        "0x3f",
+        1,
+        0
+      ],
+      [
+        "0x40",
+        1,
+        0
+      ]
+    ]
+  },
+  "rally_events": 13,
+  "failure": "incomplete frame capture during concurrent DOSBox GUI runs"
+}

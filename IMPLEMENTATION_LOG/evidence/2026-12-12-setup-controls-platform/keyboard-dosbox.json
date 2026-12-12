@@ -1,0 +1,186 @@
+{
+  "reference": {
+    "exe_sha256": "58211dad0966c2a8c98db483a39f114a5057c591309867fb4772d0cc46cca3d8",
+    "probe_sha256": "6c21cd44f8f0e9eb5d0672c01b373cfd9565f21e0d92e28fdd140178a3d4286a",
+    "dos_exit": 0
+  },
+  "candidate": {
+    "exe_sha256": "ff5f45a72bc5ce70effb9a20af34e52e9bbc07e4ea943703dcece96fe914a25c",
+    "probe_sha256": "063bda87135078076c14a8ff8a5bd3a0c64f087128bb365c28ce21d6438b1bff",
+    "dos_exit": 0
+  },
+  "observation_sha256": "7564f6d2cc391bf92bb0cf3a25cdece9ebd10ebc4d0bcb408337d98bd3d1cd36",
+  "records": [
+    {
+      "event": "open",
+      "slot": null,
+      "cfg_scans": "101112131415",
+      "snapshot_scans": "101112131415",
+      "label_offsets": [
+        "0x3ce7",
+        "0x3ced",
+        "0x3cf3",
+        "0x3cf9",
+        "0x3cff",
+        "0x3d05"
+      ],
+      "frame_waits": 0,
+      "rejected_scan": null,
+      "rejected_label_offset": null,
+      "selection": 7,
+      "exit": 0
+    },
+    {
+      "event": "bind",
+      "slot": 1,
+      "cfg_scans": "1e1112131415",
+      "snapshot_scans": "101112131415",
+      "label_offsets": [
+        "0x3d3b",
+        "0x3ced",
+        "0x3cf3",
+        "0x3cf9",
+        "0x3cff",
+        "0x3d05"
+      ],
+      "frame_waits": 7,
+      "rejected_scan": "0x7f",
+      "rejected_label_offset": "0x3c85",
+      "selection": 7,
+      "exit": 0
+    },
+    {
+      "event": "bind",
+      "slot": 2,
+      "cfg_scans": "1e3012131415",
+      "snapshot_scans": "101112131415",
+      "label_offsets": [
+        "0x3d3b",
+        "0x3da7",
+        "0x3cf3",
+        "0x3cf9",
+        "0x3cff",
+        "0x3d05"
+      ],
+      "frame_waits": 7,
+      "rejected_scan": "0x7f",
+      "rejected_label_offset": "0x3c85",
+      "selection": 8,
+      "exit": 0
+    },
+    {
+      "event": "bind",
+      "slot": 3,
+      "cfg_scans": "1e302e131415",
+      "snapshot_scans": "101112131415",
+      "label_offsets": [
+        "0x3d3b",
+        "0x3da7",
+        "0x3d9b",
+        "0x3cf9",
+        "0x3cff",
+        "0x3d05"
+      ],
+      "frame_waits": 7,
+      "rejected_scan": "0x7f",
+      "rejected_label_offset": "0x3c85",
+      "selection": 9,
+      "exit": 0
+    },
+    {
+      "event": "bind",
+      "slot": 4,
+      "cfg_scans": "1e302e201415",
+      "snapshot_scans": "101112131415",
+      "label_offsets": [
+        "0x3d3b",
+        "0x3da7",
+        "0x3d9b",
+        "0x3d47",
+        "0x3cff",
+        "0x3d05"
+      ],
+      "frame_waits": 7,
+      "rejected_scan": "0x7f",
+      "rejected_label_offset": "0x3c85",
+      "selection": 10,
+      "exit": 0
+    },
+    {
+      "event": "bind",
+      "slot": 5,
+      "cfg_scans": "1e302e201215",
+      "snapshot_scans": "101112131415",
+      "label_offsets": [
+        "0x3d3b",
+        "0x3da7",
+        "0x3d9b",
+        "0x3d47",
+        "0x3cf3",
+        "0x3d05"
+      ],
+      "frame_waits": 7,
+      "rejected_scan": "0x7f",
+      "rejected_label_offset": "0x3c85",
+      "selection": 11,
+      "exit": 0
+    },
+    {
+      "event": "bind",
+      "slot": 6,
+      "cfg_scans": "1e302e201221",
+      "snapshot_scans": "101112131415",
+      "label_offsets": [
+        "0x3d3b",
+        "0x3da7",
+        "0x3d9b",
+        "0x3d47",
+        "0x3cf3",
+        "0x3d4d"
+      ],
+      "frame_waits": 7,
+      "rejected_scan": "0x7f",
+      "rejected_label_offset": "0x3c85",
+      "selection": 12,
+      "exit": 0
+    },
+    {
+      "event": "cancel",
+      "slot": null,
+      "cfg_scans": "101112131415",
+      "snapshot_scans": "101112131415",
+      "label_offsets": [
+        "0x3d3b",
+        "0x3da7",
+        "0x3d9b",
+        "0x3d47",
+        "0x3cf3",
+        "0x3d4d"
+      ],
+      "frame_waits": 7,
+      "rejected_scan": null,
+      "rejected_label_offset": null,
+      "selection": 1,
+      "exit": 1
+    },
+    {
+      "event": "reopen",
+      "slot": null,
+      "cfg_scans": "101112131415",
+      "snapshot_scans": "101112131415",
+      "label_offsets": [
+        "0x3ce7",
+        "0x3ced",
+        "0x3cf3",
+        "0x3cf9",
+        "0x3cff",
+        "0x3d05"
+      ],
+      "frame_waits": 7,
+      "rejected_scan": null,
+      "rejected_label_offset": null,
+      "selection": 7,
+      "exit": 0
+    }
+  ]
+}

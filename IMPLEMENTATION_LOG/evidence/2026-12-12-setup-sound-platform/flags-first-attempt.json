@@ -1,0 +1,18 @@
+{
+  "candidate_sha256": "2b130e5b55d1c482dbc4dbac7914aa38a88eeb61cae7a999bd304aa879047b02",
+  "profile": "no-hardware",
+  "case_completed_records": {
+    "reference": 11,
+    "candidate": 0
+  },
+  "dos_status_zero": {
+    "reference": true,
+    "candidate": false
+  },
+  "before_check": "test al,al",
+  "after_check": "cmp al,1",
+  "expected_flags": {
+    "CF": 0,
+    "ZF": 1
+  }
+}

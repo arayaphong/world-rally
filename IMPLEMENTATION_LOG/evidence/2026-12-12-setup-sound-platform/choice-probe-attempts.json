@@ -1,0 +1,27 @@
+[
+  {
+    "attempt": "append fixture rows after the linked binary",
+    "observed": "assembler row symbol 0xe2, linked binary length 267 includes trailing .note.gnu.property",
+    "fix": "reserve and fill the row table in .text"
+  },
+  {
+    "attempt": "call complete refresh from the LE entry without opening Sound",
+    "observed": "DOSBox timeout before the first record; missing localized labels made the legacy refresh use an invalid string address",
+    "dosbox_log": [
+      "2026-12-12 12:34:40.612 | Illegal read from 595a67fb, CS:IP      860:   401d1",
+      "2026-12-12 12:34:40.612 | Illegal write to 595a67fb, CS:IP      860:   401d1"
+    ],
+    "fix": "observe the shared refresh call and emulate its first write to MENU_SELECTION in the instrumented executable only"
+  },
+  {
+    "attempt": "close fixture output with the restored EBX",
+    "observed": "DOS status 22 after 47 records in original build",
+    "records_size": 1128,
+    "fix": "reload the returned DOS handle before AH=3e"
+  },
+  {
+    "attempt": "refresh observation using caller EBP",
+    "observed": "original MENU_SELECTION=1; candidate MENU_SELECTION retained 0x11223344 despite CFG and exit matching",
+    "fix": "derive the executable base in the observer using a call/pop"
+  }
+]

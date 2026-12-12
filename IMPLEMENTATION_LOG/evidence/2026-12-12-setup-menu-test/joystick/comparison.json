@@ -1,0 +1,213 @@
+{
+  "frames": {
+    "setup": {
+      "reference_index": 1067,
+      "candidate_index": 1094,
+      "different_pixels": 0,
+      "reference_rgb_sha256": "8feafaab2d4c8e7da09825aae6b2fcacbcfca420fd0df2da1d85b3c573b8d53d",
+      "candidate_rgb_sha256": "8feafaab2d4c8e7da09825aae6b2fcacbcfca420fd0df2da1d85b3c573b8d53d"
+    },
+    "controls": {
+      "reference_index": 1148,
+      "candidate_index": 1175,
+      "different_pixels": 0,
+      "reference_rgb_sha256": "6549a958b27c2559c01e88e42d9ff9d98ed94dbdc6b8193f24a02aa5525ffa85",
+      "candidate_rgb_sha256": "6549a958b27c2559c01e88e42d9ff9d98ed94dbdc6b8193f24a02aa5525ffa85"
+    },
+    "joystick-off": {
+      "reference_index": 1183,
+      "candidate_index": 1210,
+      "different_pixels": 0,
+      "reference_rgb_sha256": "4e451dd944c0bf39561180fdc4d73dafedfa30067d127d51cb558fe6362c7855",
+      "candidate_rgb_sha256": "4e451dd944c0bf39561180fdc4d73dafedfa30067d127d51cb558fe6362c7855"
+    },
+    "joystick-on": {
+      "reference_index": 1217,
+      "candidate_index": 1244,
+      "different_pixels": 0,
+      "reference_rgb_sha256": "8a7079b9546067b30bef79e6d989fe5a9ff5c9c6cca4fcf1a13669b5c6611780",
+      "candidate_rgb_sha256": "8a7079b9546067b30bef79e6d989fe5a9ff5c9c6cca4fcf1a13669b5c6611780"
+    },
+    "joystick-bindings": {
+      "reference_index": 1288,
+      "candidate_index": 1315,
+      "different_pixels": 0,
+      "reference_rgb_sha256": "82be02f57e42b967e40554637cb3909a32ed74aee02e2c784367cbc79d5336f9",
+      "candidate_rgb_sha256": "82be02f57e42b967e40554637cb3909a32ed74aee02e2c784367cbc79d5336f9"
+    },
+    "waiting-for-button": {
+      "reference_index": 1323,
+      "candidate_index": 1350,
+      "different_pixels": 0,
+      "reference_rgb_sha256": "2f2a546a70095635972678aa335b9a8c1a50e60a4bd347fccf2ecb6a1a3c06e3",
+      "candidate_rgb_sha256": "2f2a546a70095635972678aa335b9a8c1a50e60a4bd347fccf2ecb6a1a3c06e3"
+    },
+    "rebound-button": {
+      "reference_index": 1358,
+      "candidate_index": 1385,
+      "different_pixels": 0,
+      "reference_rgb_sha256": "c6d868111465c6f78f39a9f181814e228accb7ea89bb3f902ae036821d2af09e",
+      "candidate_rgb_sha256": "c6d868111465c6f78f39a9f181814e228accb7ea89bb3f902ae036821d2af09e"
+    },
+    "joystick-accept": {
+      "reference_index": 1428,
+      "candidate_index": 1455,
+      "different_pixels": 0,
+      "reference_rgb_sha256": "54b1c9932ba41d6f1cfcb7d04c69a8c1774183641061a1213ba2b855f98addbe",
+      "candidate_rgb_sha256": "54b1c9932ba41d6f1cfcb7d04c69a8c1774183641061a1213ba2b855f98addbe"
+    },
+    "controls-accept": {
+      "reference_index": 1568,
+      "candidate_index": 1595,
+      "different_pixels": 0,
+      "reference_rgb_sha256": "009d18e375b27030fac40056f526946882b3cdfc9f4f633ef03851a2f1d9d23d",
+      "candidate_rgb_sha256": "009d18e375b27030fac40056f526946882b3cdfc9f4f633ef03851a2f1d9d23d"
+    },
+    "save": {
+      "reference_index": 1743,
+      "candidate_index": 1770,
+      "different_pixels": 0,
+      "reference_rgb_sha256": "b9f8fa0cd287c69dcc3c0a0c7cf3ee57186dda96c856ae18b8dc0563055af2d7",
+      "candidate_rgb_sha256": "b9f8fa0cd287c69dcc3c0a0c7cf3ee57186dda96c856ae18b8dc0563055af2d7"
+    },
+    "returned": {
+      "reference_index": 1874,
+      "candidate_index": 1901,
+      "different_pixels": 0,
+      "reference_rgb_sha256": "510c4376f59dac6d38dad26a1d551c40d9dfa77d5a3df007d7202b65061ec258",
+      "candidate_rgb_sha256": "510c4376f59dac6d38dad26a1d551c40d9dfa77d5a3df007d7202b65061ec258"
+    }
+  },
+  "non_setup_exes_equal": true,
+  "cfg_equal": true,
+  "handoff": [
+    {
+      "event": "exec",
+      "path": "setup/setup.exe",
+      "stage": 2,
+      "dos_status": null,
+      "state_sha256": "6e9dec3e9dcdb3dae244ce973aa7fcc89ddb506944ca79a2efdeff51a503e207",
+      "differences": []
+    },
+    {
+      "event": "return",
+      "path": "setup/setup.exe",
+      "stage": 10,
+      "dos_status": 0,
+      "state_sha256": "6e9dec3e9dcdb3dae244ce973aa7fcc89ddb506944ca79a2efdeff51a503e207",
+      "differences": []
+    },
+    {
+      "event": "exec",
+      "path": "logo/fade.exe",
+      "stage": 10,
+      "dos_status": null,
+      "state_sha256": "6e9dec3e9dcdb3dae244ce973aa7fcc89ddb506944ca79a2efdeff51a503e207",
+      "differences": []
+    },
+    {
+      "event": "return",
+      "path": "logo/fade.exe",
+      "stage": 8,
+      "dos_status": 0,
+      "state_sha256": "cff3a163e0daf664f1df7b1a42c5dedd58a8928698fed83f6596244b0919cd20",
+      "differences": []
+    },
+    {
+      "event": "exec",
+      "path": "logo/split.exe",
+      "stage": 8,
+      "dos_status": null,
+      "state_sha256": "cff3a163e0daf664f1df7b1a42c5dedd58a8928698fed83f6596244b0919cd20",
+      "differences": []
+    },
+    {
+      "event": "return",
+      "path": "logo/split.exe",
+      "stage": 5,
+      "dos_status": 0,
+      "state_sha256": "cff3a163e0daf664f1df7b1a42c5dedd58a8928698fed83f6596244b0919cd20",
+      "differences": []
+    },
+    {
+      "event": "exec",
+      "path": "bigi/bigi.exe",
+      "stage": 5,
+      "dos_status": null,
+      "state_sha256": "4d81d5b572aab90e742ee463842053fefd4481be39a32cc4fccf69e43a6eca94",
+      "differences": []
+    },
+    {
+      "event": "return",
+      "path": "bigi/bigi.exe",
+      "stage": 1,
+      "dos_status": 0,
+      "state_sha256": "17785608e7a4f4b6b1c9edd4fad70dd3aee96d71b63bb78baf078f231b9927ef",
+      "differences": []
+    },
+    {
+      "event": "exec",
+      "path": "start/start.exe",
+      "stage": 1,
+      "dos_status": null,
+      "state_sha256": "17785608e7a4f4b6b1c9edd4fad70dd3aee96d71b63bb78baf078f231b9927ef",
+      "differences": []
+    },
+    {
+      "event": "return",
+      "path": "start/start.exe",
+      "stage": 2,
+      "dos_status": 0,
+      "state_sha256": "bf1e9aaae9753a4767e051b17243ce848f1ad59e2ccdfc0f5d1a3733271b00ff",
+      "differences": []
+    },
+    {
+      "event": "exec",
+      "path": "setup/setup.exe",
+      "stage": 2,
+      "dos_status": null,
+      "state_sha256": "717468aff4f5ce512710e1cdea70e9324122f7a1f0a8d93cf32720ee2697c3f0",
+      "differences": []
+    },
+    {
+      "event": "return",
+      "path": "setup/setup.exe",
+      "stage": 1,
+      "dos_status": 0,
+      "state_sha256": "717468aff4f5ce512710e1cdea70e9324122f7a1f0a8d93cf32720ee2697c3f0",
+      "differences": []
+    },
+    {
+      "event": "exec",
+      "path": "start/start.exe",
+      "stage": 1,
+      "dos_status": null,
+      "state_sha256": "a21c39b4f57f274c9dfe5b13e1050d01d14342aeef2b7b818c9e1826372a43a1",
+      "differences": []
+    }
+  ],
+  "gameport": {
+    "reference_calibration": [
+      0,
+      0,
+      691,
+      687,
+      1382,
+      1374
+    ],
+    "candidate_calibration": [
+      0,
+      0,
+      691,
+      687,
+      1382,
+      1374
+    ],
+    "center_differences": [
+      0,
+      0
+    ],
+    "center_tolerance": 1,
+    "other_cfg_bytes_equal": true
+  }
+}

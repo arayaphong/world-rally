@@ -1,0 +1,916 @@
+{
+  "runs": {
+    "reference": {
+      "exe_sha256": "58211dad0966c2a8c98db483a39f114a5057c591309867fb4772d0cc46cca3d8",
+      "probe_sha256": "3cc2b8a84d433136b8b0bc259b3ceb03fe8da541f9948b68ad1f05888afab8d7",
+      "records_sha256": "e5e085b3602be057550ecb708895c11c6d057c772a61eec5e7970f35d3bc3698"
+    },
+    "candidate": {
+      "exe_sha256": "ff5f45a72bc5ce70effb9a20af34e52e9bbc07e4ea943703dcece96fe914a25c",
+      "probe_sha256": "ed7e8f2f75b6df4de909a3281027ceb8ed786d6805563378f2ed7205516967a4",
+      "records_sha256": "e5e085b3602be057550ecb708895c11c6d057c772a61eec5e7970f35d3bc3698"
+    }
+  },
+  "bindings": [
+    {
+      "sample_offset": "0x35b4c",
+      "field": "0x2d",
+      "cases": [
+        {
+          "case": "disabled",
+          "action": 0,
+          "sample": "0x0",
+          "table": "0x0",
+          "cfg_words": [
+            "0x22aa",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0xaabb"
+          ]
+        },
+        {
+          "case": "analog-idle",
+          "action": 1,
+          "sample": "0xaced1234",
+          "table": "0x0",
+          "cfg_words": [
+            "0x22aa",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0xaabb"
+          ]
+        },
+        {
+          "case": "analog-button",
+          "action": 3,
+          "sample": "0x10",
+          "table": "0x41d3",
+          "cfg_words": [
+            "0x22aa",
+            "0x10",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0xaabb"
+          ]
+        },
+        {
+          "case": "analog-high-bits",
+          "action": 3,
+          "sample": "0x8100",
+          "table": "0x41d3",
+          "cfg_words": [
+            "0x22aa",
+            "0x8100",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0xaabb"
+          ]
+        },
+        {
+          "case": "grip-low-12-idle",
+          "action": 1,
+          "sample": "0xaced1234",
+          "table": "0x0",
+          "cfg_words": [
+            "0x22aa",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0xaabb"
+          ]
+        },
+        {
+          "case": "grip-full-sample",
+          "action": 2,
+          "sample": "0x12340201",
+          "table": "0x421b",
+          "cfg_words": [
+            "0x22aa",
+            "0x201",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0xaabb"
+          ]
+        },
+        {
+          "case": "grip-with-analog-off",
+          "action": 2,
+          "sample": "0xfffff001",
+          "table": "0x421b",
+          "cfg_words": [
+            "0x22aa",
+            "0xf001",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0xaabb"
+          ]
+        },
+        {
+          "case": "fallback-grip-off",
+          "action": 3,
+          "sample": "0x2",
+          "table": "0x41d3",
+          "cfg_words": [
+            "0x22aa",
+            "0x2",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0xaabb"
+          ]
+        },
+        {
+          "case": "fallback-grip-not-one",
+          "action": 3,
+          "sample": "0x80",
+          "table": "0x41d3",
+          "cfg_words": [
+            "0x22aa",
+            "0x80",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0xaabb"
+          ]
+        }
+      ]
+    },
+    {
+      "sample_offset": "0x35cb3",
+      "field": "0x2f",
+      "cases": [
+        {
+          "case": "disabled",
+          "action": 0,
+          "sample": "0x0",
+          "table": "0x0",
+          "cfg_words": [
+            "0x22aa",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0xaabb"
+          ]
+        },
+        {
+          "case": "analog-idle",
+          "action": 1,
+          "sample": "0xaced1234",
+          "table": "0x0",
+          "cfg_words": [
+            "0x22aa",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0xaabb"
+          ]
+        },
+        {
+          "case": "analog-button",
+          "action": 3,
+          "sample": "0x10",
+          "table": "0x41d3",
+          "cfg_words": [
+            "0x22aa",
+            "0x1234",
+            "0x10",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0xaabb"
+          ]
+        },
+        {
+          "case": "analog-high-bits",
+          "action": 3,
+          "sample": "0x8100",
+          "table": "0x41d3",
+          "cfg_words": [
+            "0x22aa",
+            "0x1234",
+            "0x8100",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0xaabb"
+          ]
+        },
+        {
+          "case": "grip-low-12-idle",
+          "action": 1,
+          "sample": "0xaced1234",
+          "table": "0x0",
+          "cfg_words": [
+            "0x22aa",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0xaabb"
+          ]
+        },
+        {
+          "case": "grip-full-sample",
+          "action": 2,
+          "sample": "0x12340201",
+          "table": "0x421b",
+          "cfg_words": [
+            "0x22aa",
+            "0x1234",
+            "0x201",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0xaabb"
+          ]
+        },
+        {
+          "case": "grip-with-analog-off",
+          "action": 2,
+          "sample": "0xfffff001",
+          "table": "0x421b",
+          "cfg_words": [
+            "0x22aa",
+            "0x1234",
+            "0xf001",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0xaabb"
+          ]
+        },
+        {
+          "case": "fallback-grip-off",
+          "action": 3,
+          "sample": "0x2",
+          "table": "0x41d3",
+          "cfg_words": [
+            "0x22aa",
+            "0x1234",
+            "0x2",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0xaabb"
+          ]
+        },
+        {
+          "case": "fallback-grip-not-one",
+          "action": 3,
+          "sample": "0x80",
+          "table": "0x41d3",
+          "cfg_words": [
+            "0x22aa",
+            "0x1234",
+            "0x80",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0xaabb"
+          ]
+        }
+      ]
+    },
+    {
+      "sample_offset": "0x35e1a",
+      "field": "0x31",
+      "cases": [
+        {
+          "case": "disabled",
+          "action": 0,
+          "sample": "0x0",
+          "table": "0x0",
+          "cfg_words": [
+            "0x22aa",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0xaabb"
+          ]
+        },
+        {
+          "case": "analog-idle",
+          "action": 1,
+          "sample": "0xaced1234",
+          "table": "0x0",
+          "cfg_words": [
+            "0x22aa",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0xaabb"
+          ]
+        },
+        {
+          "case": "analog-button",
+          "action": 3,
+          "sample": "0x10",
+          "table": "0x41d3",
+          "cfg_words": [
+            "0x22aa",
+            "0x1234",
+            "0x1234",
+            "0x10",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0xaabb"
+          ]
+        },
+        {
+          "case": "analog-high-bits",
+          "action": 3,
+          "sample": "0x8100",
+          "table": "0x41d3",
+          "cfg_words": [
+            "0x22aa",
+            "0x1234",
+            "0x1234",
+            "0x8100",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0xaabb"
+          ]
+        },
+        {
+          "case": "grip-low-12-idle",
+          "action": 1,
+          "sample": "0xaced1234",
+          "table": "0x0",
+          "cfg_words": [
+            "0x22aa",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0xaabb"
+          ]
+        },
+        {
+          "case": "grip-full-sample",
+          "action": 2,
+          "sample": "0x12340201",
+          "table": "0x421b",
+          "cfg_words": [
+            "0x22aa",
+            "0x1234",
+            "0x1234",
+            "0x201",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0xaabb"
+          ]
+        },
+        {
+          "case": "grip-with-analog-off",
+          "action": 2,
+          "sample": "0xfffff001",
+          "table": "0x421b",
+          "cfg_words": [
+            "0x22aa",
+            "0x1234",
+            "0x1234",
+            "0xf001",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0xaabb"
+          ]
+        },
+        {
+          "case": "fallback-grip-off",
+          "action": 3,
+          "sample": "0x2",
+          "table": "0x41d3",
+          "cfg_words": [
+            "0x22aa",
+            "0x1234",
+            "0x1234",
+            "0x2",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0xaabb"
+          ]
+        },
+        {
+          "case": "fallback-grip-not-one",
+          "action": 3,
+          "sample": "0x80",
+          "table": "0x41d3",
+          "cfg_words": [
+            "0x22aa",
+            "0x1234",
+            "0x1234",
+            "0x80",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0xaabb"
+          ]
+        }
+      ]
+    },
+    {
+      "sample_offset": "0x35f81",
+      "field": "0x33",
+      "cases": [
+        {
+          "case": "disabled",
+          "action": 0,
+          "sample": "0x0",
+          "table": "0x0",
+          "cfg_words": [
+            "0x22aa",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0xaabb"
+          ]
+        },
+        {
+          "case": "analog-idle",
+          "action": 1,
+          "sample": "0xaced1234",
+          "table": "0x0",
+          "cfg_words": [
+            "0x22aa",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0xaabb"
+          ]
+        },
+        {
+          "case": "analog-button",
+          "action": 3,
+          "sample": "0x10",
+          "table": "0x41d3",
+          "cfg_words": [
+            "0x22aa",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x10",
+            "0x1234",
+            "0x1234",
+            "0xaabb"
+          ]
+        },
+        {
+          "case": "analog-high-bits",
+          "action": 3,
+          "sample": "0x8100",
+          "table": "0x41d3",
+          "cfg_words": [
+            "0x22aa",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x8100",
+            "0x1234",
+            "0x1234",
+            "0xaabb"
+          ]
+        },
+        {
+          "case": "grip-low-12-idle",
+          "action": 1,
+          "sample": "0xaced1234",
+          "table": "0x0",
+          "cfg_words": [
+            "0x22aa",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0xaabb"
+          ]
+        },
+        {
+          "case": "grip-full-sample",
+          "action": 2,
+          "sample": "0x12340201",
+          "table": "0x421b",
+          "cfg_words": [
+            "0x22aa",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x201",
+            "0x1234",
+            "0x1234",
+            "0xaabb"
+          ]
+        },
+        {
+          "case": "grip-with-analog-off",
+          "action": 2,
+          "sample": "0xfffff001",
+          "table": "0x421b",
+          "cfg_words": [
+            "0x22aa",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0xf001",
+            "0x1234",
+            "0x1234",
+            "0xaabb"
+          ]
+        },
+        {
+          "case": "fallback-grip-off",
+          "action": 3,
+          "sample": "0x2",
+          "table": "0x41d3",
+          "cfg_words": [
+            "0x22aa",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x2",
+            "0x1234",
+            "0x1234",
+            "0xaabb"
+          ]
+        },
+        {
+          "case": "fallback-grip-not-one",
+          "action": 3,
+          "sample": "0x80",
+          "table": "0x41d3",
+          "cfg_words": [
+            "0x22aa",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x80",
+            "0x1234",
+            "0x1234",
+            "0xaabb"
+          ]
+        }
+      ]
+    },
+    {
+      "sample_offset": "0x360e8",
+      "field": "0x35",
+      "cases": [
+        {
+          "case": "disabled",
+          "action": 0,
+          "sample": "0x0",
+          "table": "0x0",
+          "cfg_words": [
+            "0x22aa",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0xaabb"
+          ]
+        },
+        {
+          "case": "analog-idle",
+          "action": 1,
+          "sample": "0xaced1234",
+          "table": "0x0",
+          "cfg_words": [
+            "0x22aa",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0xaabb"
+          ]
+        },
+        {
+          "case": "analog-button",
+          "action": 3,
+          "sample": "0x10",
+          "table": "0x41d3",
+          "cfg_words": [
+            "0x22aa",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x10",
+            "0x1234",
+            "0xaabb"
+          ]
+        },
+        {
+          "case": "analog-high-bits",
+          "action": 3,
+          "sample": "0x8100",
+          "table": "0x41d3",
+          "cfg_words": [
+            "0x22aa",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x8100",
+            "0x1234",
+            "0xaabb"
+          ]
+        },
+        {
+          "case": "grip-low-12-idle",
+          "action": 1,
+          "sample": "0xaced1234",
+          "table": "0x0",
+          "cfg_words": [
+            "0x22aa",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0xaabb"
+          ]
+        },
+        {
+          "case": "grip-full-sample",
+          "action": 2,
+          "sample": "0x12340201",
+          "table": "0x421b",
+          "cfg_words": [
+            "0x22aa",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x201",
+            "0x1234",
+            "0xaabb"
+          ]
+        },
+        {
+          "case": "grip-with-analog-off",
+          "action": 2,
+          "sample": "0xfffff001",
+          "table": "0x421b",
+          "cfg_words": [
+            "0x22aa",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0xf001",
+            "0x1234",
+            "0xaabb"
+          ]
+        },
+        {
+          "case": "fallback-grip-off",
+          "action": 3,
+          "sample": "0x2",
+          "table": "0x41d3",
+          "cfg_words": [
+            "0x22aa",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x2",
+            "0x1234",
+            "0xaabb"
+          ]
+        },
+        {
+          "case": "fallback-grip-not-one",
+          "action": 3,
+          "sample": "0x80",
+          "table": "0x41d3",
+          "cfg_words": [
+            "0x22aa",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x80",
+            "0x1234",
+            "0xaabb"
+          ]
+        }
+      ]
+    },
+    {
+      "sample_offset": "0x3624f",
+      "field": "0x37",
+      "cases": [
+        {
+          "case": "disabled",
+          "action": 0,
+          "sample": "0x0",
+          "table": "0x0",
+          "cfg_words": [
+            "0x22aa",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0xaabb"
+          ]
+        },
+        {
+          "case": "analog-idle",
+          "action": 1,
+          "sample": "0xaced1234",
+          "table": "0x0",
+          "cfg_words": [
+            "0x22aa",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0xaabb"
+          ]
+        },
+        {
+          "case": "analog-button",
+          "action": 3,
+          "sample": "0x10",
+          "table": "0x41d3",
+          "cfg_words": [
+            "0x22aa",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x10",
+            "0xaabb"
+          ]
+        },
+        {
+          "case": "analog-high-bits",
+          "action": 3,
+          "sample": "0x8100",
+          "table": "0x41d3",
+          "cfg_words": [
+            "0x22aa",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x8100",
+            "0xaabb"
+          ]
+        },
+        {
+          "case": "grip-low-12-idle",
+          "action": 1,
+          "sample": "0xaced1234",
+          "table": "0x0",
+          "cfg_words": [
+            "0x22aa",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0xaabb"
+          ]
+        },
+        {
+          "case": "grip-full-sample",
+          "action": 2,
+          "sample": "0x12340201",
+          "table": "0x421b",
+          "cfg_words": [
+            "0x22aa",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x201",
+            "0xaabb"
+          ]
+        },
+        {
+          "case": "grip-with-analog-off",
+          "action": 2,
+          "sample": "0xfffff001",
+          "table": "0x421b",
+          "cfg_words": [
+            "0x22aa",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0xf001",
+            "0xaabb"
+          ]
+        },
+        {
+          "case": "fallback-grip-off",
+          "action": 3,
+          "sample": "0x2",
+          "table": "0x41d3",
+          "cfg_words": [
+            "0x22aa",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x2",
+            "0xaabb"
+          ]
+        },
+        {
+          "case": "fallback-grip-not-one",
+          "action": 3,
+          "sample": "0x80",
+          "table": "0x41d3",
+          "cfg_words": [
+            "0x22aa",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x80",
+            "0xaabb"
+          ]
+        }
+      ]
+    }
+  ]
+}

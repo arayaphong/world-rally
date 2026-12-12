@@ -22,22 +22,23 @@ C_ACTIONS = {
     0x33c3f: "sound card and defaults", 0x33d2c: "sound port",
     0x33d7d: "sound IRQ", 0x33dcd: "sound DMA", 0x33e1d: "sound rate",
     0x33e6e: "CD volume", 0x33ebe: "sound FX voices", 0x33f0e: "sound FX volume",
+    0x33f28: "controls snapshot and device-dependent menu", 0x3411a: "joystick enable",
+    0x3520d: "controls cancel", 0x359c6: "joystick bindings snapshot", 0x362f9: "joystick bindings cancel",
     0x35304: "keyboard snapshot", 0x35973: "keyboard cancel",
     0x353b3: "keyboard binding 1", 0x354a7: "keyboard binding 2", 0x3559b: "keyboard binding 3",
     0x3568f: "keyboard binding 4", 0x35783: "keyboard binding 5", 0x35877: "keyboard binding 6",
     0x36358: "graphics snapshot", 0x364ee: "graphics cancel",
     0x36577: "rotation", 0x365c7: "camera pan", 0x36617: "road depth",
     0x36631: "3D objects mapping", 0x3669c: "road mapping", 0x36707: "dust",
-    0x32a9a: "save and return through DOS config writer",
+    0x32a9a: "save config and return",
 }
-DOS_ACTIONS = {
-    0x3381c: "sound device verification and error prompts",
-    0x33f28: "controls snapshot and device-dependent menu",
-    0x3411a: "joystick enable", 0x3432f: "joystick calibration", 0x3520d: "controls cancel",
-    0x359c6: "joystick bindings snapshot", 0x362f9: "joystick bindings cancel",
-    0x35a8f: "joystick binding 1", 0x35bf6: "joystick binding 2", 0x35d5d: "joystick binding 3",
-    0x35ec4: "joystick binding 4", 0x3602b: "joystick binding 5", 0x36192: "joystick binding 6",
-    0x367fd: "menu language and resource reload", 0x37d5f: "keyboard language and key names",
+ADAPTER_ACTIONS = {
+    0x3381c: "C sound device verification, LE error prompts",
+    0x3432f: "C threshold calculation, LE guided joystick calibration",
+    0x367fd: "C menu language loader, LE resource refresh",
+    0x37d5f: "C key-label loader, LE keyboard layout refresh",
+    **{0x35a8f + i * 0x167: f"C joystick binding {i + 1}, LE input loop and label display"
+       for i in range(6)},
 }
 
 
@@ -83,8 +84,8 @@ def inventory(reference):
             implementation, name = "C", C_ACTIONS[action]
         elif action in SUBMENU_SELECTORS:
             implementation, name = "C", "select current submenu value"
-        elif action in DOS_ACTIONS:
-            implementation, name = "assembly", DOS_ACTIONS[action]
+        elif action in ADAPTER_ACTIONS:
+            implementation, name = "C with LE callback", ADAPTER_ACTIONS[action]
         else:
             raise ValueError(f"Unclassified menu callback at {action:#x}")
         callbacks[hex(action)] = {"name": name, "implementation": implementation, "menu_entries": count}
