@@ -1,0 +1,46 @@
+{
+  "reference_sha256": "3b2648f67274d6ae5d551869c3db0b2a5ae24877bf7d4f56e449c4939acea52a",
+  "candidate_sha256": "5bc9644c83bbd8d08da037dd1633efba8d53785c54ea43b1bf1c148514d6cc2c",
+  "cases": {
+    "empty": {
+      "new": {
+        "exit": 2,
+        "console": "Could not open file \"data\\font8x82.cod\""
+      },
+      "ref": {
+        "exit": 7,
+        "console": "init32_r error #7 : run \"rally.exe\" to execute this program."
+      }
+    },
+    "missing": {
+      "new": {
+        "exit": 2,
+        "console": "Could not open file \"data\\font8x82.cod\""
+      },
+      "ref": {
+        "exit": 2,
+        "console": "Could not open file \"data\\font8x82.cod\""
+      }
+    },
+    "over": {
+      "new": {
+        "exit": 2,
+        "console": "Could not open file \"data\\font8x82.cod\""
+      },
+      "ref": {
+        "exit": 7,
+        "console": "init32_r error #7 : run \"rally.exe\" to execute this program."
+      }
+    },
+    "short": {
+      "new": {
+        "exit": 2,
+        "console": "Could not open file \"data\\font8x82.cod\""
+      },
+      "ref": {
+        "exit": 7,
+        "console": "init32_r error #7 : run \"rally.exe\" to execute this program."
+      }
+    }
+  }
+}

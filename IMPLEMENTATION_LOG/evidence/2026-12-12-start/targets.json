@@ -1,0 +1,100 @@
+[
+  {
+    "path": "WorldRal/LOGO/FADE.EXE",
+    "builder": "build_fade.py",
+    "evidence_sha256": "aba3596d00afe38c5edd414bf8cd5ac7b1addfad007c60cbb4eae7cb6e1ed637",
+    "evidence": [
+      "2026-12-05-modern-os-port-1-3-1-fade.md",
+      "evidence/2026-12-05-fade-rebuild/dosbox.json"
+    ]
+  },
+  {
+    "path": "WorldRal/RALLY.EXE",
+    "builder": "build_rally.py",
+    "evidence_sha256": "50f4ceef079c5e9ab770bdb6e37f2746f9ef4461e2f9539745dc59c8d6131f59",
+    "evidence": [
+      "2026-12-05-modern-os-port-1-3-rally.md",
+      "evidence/2026-12-05-rally-rebuild/comparison.json"
+    ]
+  },
+  {
+    "path": "WorldRal/SETUP/SETUP.EXE",
+    "builder": "build_setup_menu.py",
+    "input": "WorldRal/SETUP/SETUP.EXE",
+    "evidence_sha256": "0373c378228fd805e1dc2bf69fcd3f8db51ad30bdfea17017ba4b276fe5d7de6",
+    "evidence": [
+      "evidence/2026-12-11-setup-options-c/patch.json"
+    ],
+    "output_directory": true
+  },
+  {
+    "path": "WorldRal/LOGO/SPLIT.EXE",
+    "builder": "build_split.py",
+    "input": "WorldRal/SETUP/SETUP.EXE",
+    "evidence_sha256": "9cb9d4e3cc0deca43be277cb29e002652aea34a297f22218f82c78704a90cc05",
+    "evidence": [
+      "2026-12-05-modern-os-port-1-3-4-split.md",
+      "evidence/2026-12-05-split-rebuild/comparison.json"
+    ]
+  },
+  {
+    "path": "WorldRal/BIGI/BIGI.EXE",
+    "builder": "build_bigi.py",
+    "input": "WorldRal/BIGI/BIGI.EXE",
+    "evidence_sha256": "38bd1c06c5edd8345275e1eebb384f0292e27a54a213c5e8baf6c6545e642aa2",
+    "evidence": [
+      "evidence/2026-12-12-bigi/patch.json"
+    ]
+  },
+  {
+    "path": "WorldRal/START/START.EXE",
+    "builder": "build_start.py",
+    "input": "WorldRal/START/START.EXE",
+    "evidence_sha256": "d63c4069d8c7acb84e08b71f9c2e170365c434af698d90bf917f279df56e9f95",
+    "evidence": [
+      "2026-12-12-start-closure.md",
+      "evidence/2026-12-12-start/patch.json"
+    ]
+  },
+  {
+    "path": "WorldRal/GO/INTRO2.EXE",
+    "builder": "build_intro2.py",
+    "input": "WorldRal/GO/INTRO2.EXE",
+    "evidence_sha256": "028ddea3f6a04bac736a3a54dee8929da1b84e4d6369ac2f07d9d29d8fab08fc",
+    "evidence": [
+      "2026-12-05-intro2-original-frame-parity.md",
+      "evidence/2026-12-05-intro2-frame-parity/comparison.json"
+    ]
+  },
+  {
+    "path": "WorldRal/GO/BOINK.EXE",
+    "builder": "build_boink_c.py",
+    "input": "WorldRal/SETUP/SETUP.EXE",
+    "evidence_sha256": "cf06358fbf91310badfb076e69e43a399a45e5a792e288a7d463293c97c539d7",
+    "evidence": [
+      "2026-12-05-boink-dosbox-validation.md",
+      "evidence/2026-12-05-boink-dosbox/scotland-stock.json"
+    ]
+  },
+  {
+    "path": "WorldRal/ROAD.EXE",
+    "builder": "build_road_palette.py",
+    "input": "WorldRal/ROAD.EXE",
+    "output_directory": true,
+    "evidence_sha256": "3944f6fdcbd8cd46d61cd93e9a4113f40f8ab273e4142be0fae4dd5da4c977c7",
+    "evidence": [
+      "2026-12-11-modern-os-port-1-4-4-road-fix.md"
+    ]
+  },
+  {
+    "path": "WorldRal/HISCORE/HISCORE.EXE",
+    "builder": "build_hiscore.py",
+    "input": "WorldRal/HISCORE/HISCORE.EXE",
+    "output_directory": true,
+    "evidence_sha256": "f324b2cebcadd1a47bd5b8a132d5100cf2d3edaf576a520b784e35d6ae0d35bc",
+    "evidence": [
+      "2026-12-11-hiscore-closure.md",
+      "evidence/2026-12-11-hiscore-closure/verification.json"
+    ]
+  }
+]

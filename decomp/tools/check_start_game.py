@@ -17,7 +17,7 @@ from threading import Thread
 from time import monotonic
 
 sys.dont_write_bytecode = True
-from build_start import ORIGINAL_STORES, REFERENCE_SHA256, build
+from build_start import ORIGINAL_STORES, REFERENCE_SHA256, build_handoff
 from check_split_game import frame_pixels
 from runner_x11 import RunnerWindow
 from verify_runner import (
@@ -193,7 +193,7 @@ def main():
     original = (root / START).read_bytes()
     if sha256(original).hexdigest() != REFERENCE_SHA256:
         parser.error("expected the prepared reference START.EXE")
-    expected, offset = build(original)
+    expected, offset = build_handoff(original)
     if candidate.read_bytes() != expected:
         parser.error("candidate must match the locally built START handoff patch")
     output.mkdir(parents=True)

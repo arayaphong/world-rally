@@ -5,13 +5,12 @@ import argparse
 from hashlib import sha256
 import json
 from pathlib import Path
-import subprocess
 from tempfile import TemporaryDirectory
 
 import bigi_audio_patch
 import bigi_scene_patch
 import bigi_runtime_patch
-from build_rally import CC_FLAGS, SOURCE
+from compile_scene_objects import compile_scene_objects
 from build_road_keyboard import link_payload
 from build_road_surface import append_payload
 from check_road_le_c_call import branch
@@ -40,24 +39,7 @@ def build_image(reference, work):
     binary, copy_offsets = patch_copy_sites(binary, COPIES)
     modules = (bigi_scene_patch, bigi_audio_patch, bigi_runtime_patch)
     sources = (*SOURCES, *(name for module in modules for name in module.SOURCES))
-    objects = []
-    for name in sources:
-        obj = work / (name + ".o")
-        flags = bigi_runtime_patch.CPPFLAGS.get(name, ())
-        roots = bigi_runtime_patch.PRUNE.get(name, ())
-        if name.endswith(".S") and not flags:
-            command = ["as", "--32", "-o", obj, SOURCE / name]
-        else:
-            sections = ("-ffunction-sections", "-fdata-sections") if roots else ()
-            command = ["gcc", "-m32", *CC_FLAGS[1:], "-fno-jump-tables", "-fno-tree-switch-conversion",
-                       *flags, *sections, "-c", SOURCE / name, "-o", obj]
-        subprocess.run(command, check=True)
-        if roots:
-            pruned = work / (name + ".used.o")
-            subprocess.run(["ld", "-m", "elf_i386", "-r", "--gc-sections",
-                            *[f"--undefined={symbol}" for symbol in roots], "-o", pruned, obj], check=True)
-            obj = pruned
-        objects.append(obj)
+    objects = compile_scene_objects(work, sources, bigi_runtime_patch.CPPFLAGS, bigi_runtime_patch.PRUNE)
 
     definitions = dict(DEFINITIONS)
     for module in modules:

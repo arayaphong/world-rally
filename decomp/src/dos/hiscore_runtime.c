@@ -3,21 +3,21 @@
 #include "dos_le.h"
 
 enum {
-    FREE_MEMORY_INFO = SCENE_OFFSET(0x461, 0x45c), ARENA_LAST_DWORD = SCENE_OFFSET(0x495, 0x490),
-    ARENA_HANDLE = SCENE_OFFSET(0x499, 0x494), MEMORY_ERROR = SCENE_OFFSET(0x4a1, 0x49c),
-    NO_ARENA_MESSAGE = SCENE_OFFSET(0x4bc, 0x4b7), EXIT_MESSAGES = SCENE_OFFSET(0x227bc, 0x227b8),
+    FREE_MEMORY_INFO = SCENE_OFFSET(0x461, 0x45c, 0x821), ARENA_LAST_DWORD = SCENE_OFFSET(0x495, 0x490, 0x855),
+    ARENA_HANDLE = SCENE_OFFSET(0x499, 0x494, 0x859), MEMORY_ERROR = SCENE_OFFSET(0x4a1, 0x49c, 0x861),
+    NO_ARENA_MESSAGE = SCENE_OFFSET(0x4bc, 0x4b7, 0x87c), EXIT_MESSAGES = SCENE_OFFSET(0x227bc, 0x227b8, 0x22bbc),
     ARENA_FALLBACK_SIZE = 0x380000, ARENA_MINIMUM_SIZE = 0x2e3800,
 };
 enum {
-    LEGACY_FILE_HANDLE = SCENE_OFFSET(0x4e8, 0x4e3),
-    SETUP_BUFFER = SCENE_OFFSET(0x230d9, 0x230d5),
+    LEGACY_FILE_HANDLE = SCENE_OFFSET(0x4e8, 0x4e3, 0x8a8),
+    SETUP_BUFFER = SCENE_OFFSET(0x230d9, 0x230d5, 0x23631),
     SETUP_SIZE = 0x44,
-    SETUP_PATH = SCENE_OFFSET(0x2311d, 0x23119),
-    ROOTS_BUFFER = SCENE_OFFSET(0x2312d, 0x23129),
+    SETUP_PATH = SCENE_OFFSET(0x2311d, 0x23119, 0x23675),
+    ROOTS_BUFFER = SCENE_OFFSET(0x2312d, 0x23129, 0x23685),
     ROOTS_SIZE = 0x200,
-    ROOTS_PATH = SCENE_OFFSET(0x2332d, 0x23329),
-    EXTERNAL_INPUT_SETTINGS = SCENE_OFFSET(0x21cfc, 0x21cf8),
-    SOUND_SETTINGS = 0x3d, JOYSTICK_CALIBRATION = SCENE_OFFSET(0x21397, 0x21393),
+    ROOTS_PATH = SCENE_OFFSET(0x2332d, 0x23329, 0x23885),
+    EXTERNAL_INPUT_SETTINGS = SCENE_OFFSET(0x21cfc, 0x21cf8, 0x220fc),
+    SOUND_SETTINGS = SCENE_OFFSET(0x3d, 0x3d, 0x3a), JOYSTICK_CALIBRATION = SCENE_OFFSET(0x21397, 0x21393, 0x21757),
 };
 
 extern const uint8_t hiscore_timer_error_message[];
@@ -42,8 +42,8 @@ static uint8_t *root_line_end(uint8_t *start, const uint8_t *limit)
 
 static int invalid_roots(uint8_t *image, const uint8_t *path)
 {
-#ifdef WRF_BIGI_RUNTIME
-    /* An existing file without a usable asset directory takes BIGI's early
+#if defined(WRF_BIGI_RUNTIME) || defined(WRF_START_RUNTIME)
+    /* An existing file without a usable asset directory takes the early
        return path. Keep the root pointers inside the 512-byte DOS buffer. */
     uint8_t *empty = image + ROOTS_BUFFER + ROOTS_SIZE - 1;
     *empty = 0;
@@ -121,6 +121,10 @@ int hiscore_read_setup(uint8_t *image)
         return 0;
 
     image[MUSIC_VOLUME] = setup[0x0a];
+#ifdef WRF_START_RUNTIME
+    extern void start_sound_setup(uint8_t *image, const uint8_t *setup);
+    start_sound_setup(image, setup);
+#endif
     for (unsigned i = 0; i < 6; ++i)
         image[SOUND_SETTINGS + i] = setup[0x0d + i];
 
@@ -142,13 +146,13 @@ int hiscore_read_setup(uint8_t *image)
         }
     }
 
-    image[0x22] = setup[0x3b];
-    image[0x23] = setup[0x3c];
-    *word(image, 0x24) = setup[0x3d];
-    image[0x28] = setup[0x3e];
-    *word(image, 0x29) = setup[0x3f];
-    *word(image, 0x2d) = setup[0x40];
-    *word(image, SCENE_OFFSET(0x14520, 0x1451c)) = setup[0x41];
+    image[RETRACE_SPLIT + 0] = setup[0x3b];
+    image[RETRACE_SPLIT + 1] = setup[0x3c];
+    *word(image, RETRACE_SPLIT + 2) = setup[0x3d];
+    image[RETRACE_SPLIT + 6] = setup[0x3e];
+    *word(image, RETRACE_SPLIT + 7) = setup[0x3f];
+    *word(image, RETRACE_SPLIT + 11) = setup[0x40];
+    *word(image, SCENE_OFFSET(0x14520, 0x1451c, 0x148e0)) = setup[0x41];
     return 1;
 }
 

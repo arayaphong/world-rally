@@ -4,6 +4,36 @@
 .text
 .global before_start, active_frame, before_exit, reject_vector
 
+.ifdef START_RUNTIME
+.set period_word, 0x148d0
+.else
+.set period_word, 0x1450c
+.endif
+.ifdef START_RUNTIME
+.set tick_value, 0x148dc
+.else
+.set tick_value, 0x14518
+.endif
+.ifdef START_RUNTIME
+.set grip_mode, 0x220cc
+.else
+.set grip_mode, 0x21cc8
+.endif
+.ifdef START_RUNTIME
+.set grip_sample, 0x220d0
+.else
+.set grip_sample, 0x21ccc
+.endif
+.ifdef START_RUNTIME
+.set grip_bits, 0x220d4
+.else
+.set grip_bits, 0x21cd0
+.endif
+.ifdef START_RUNTIME
+.set vga_adjust, 0x85d
+.else
+.set vga_adjust, 0x498
+.endif
 .macro image_base
     call 1f
 1:  pop ebp
@@ -37,17 +67,24 @@ active_frame:
     mov eax, [ebp + active]
     sub eax, ebp
     mov [ebp + active_offset], eax
-    mov ax, [ebp + 0x1450c]
+    mov ax, [ebp + period_word]
     mov [ebp + period], ax
-    mov eax, [ebp + 0x14518]
+    mov eax, [ebp + tick_value]
     mov [ebp + elapsed], eax
-    mov eax, [ebp + 0x21cc8]
+    mov eax, [ebp + grip_mode]
     mov [ebp + grip_active], eax
-    mov eax, [ebp + 0x21ccc]
+    mov eax, [ebp + grip_sample]
     mov [ebp + grip_buttons], eax
-    mov eax, [ebp + 0x21cd0]
+    mov eax, [ebp + grip_bits]
     mov [ebp + grip_state], eax
 .resume:
+.ifdef START_RUNTIME
+    mov eax, [ebp + frames]
+    cmp eax, 4
+    sete byte ptr [ebp + 0xcc2 + 0x50]
+    cmp eax, 8
+    sete byte ptr [ebp + 0xcc2 + 0x1c]
+.endif
     popad
     popfd
     jmp original_frame
@@ -59,7 +96,7 @@ before_exit:
     vector restored
     /* Mode 3 diagnostics clear VGA. Snapshot the transfer block before BIOS. */
     mov esi, 0xafa00
-    sub esi, [ebp + 0x498]
+    sub esi, [ebp + vga_adjust]
     lea edi, [ebp + transfer_block]
     mov ecx, 219
     push es
@@ -110,6 +147,10 @@ reject_vector:
     setnc al
     ret
 
+.ifdef START_RUNTIME
+.include "start_effect_probe.inc"
+.endif
+
 path: .asciz "C:\\IRQ.OUT"
 previous: .long 0
           .word 0
@@ -127,5 +168,9 @@ grip_state: .long 0
 attempts: .long 0
 rejected: .long 0
 transfer_block: .space 219
+.ifdef START_RUNTIME
+effect_count: .long 0
+effects: .space 2 * 36
+.endif
 end_data:
 .section .note.GNU-stack,"",@progbits

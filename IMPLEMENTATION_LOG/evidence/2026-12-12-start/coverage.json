@@ -1,0 +1,837 @@
+{
+  "reference_sha256": "3b2648f67274d6ae5d551869c3db0b2a5ae24877bf7d4f56e449c4939acea52a",
+  "candidate_sha256": "d63c4069d8c7acb84e08b71f9c2e170365c434af698d90bf917f279df56e9f95",
+  "indexed_entries": 148,
+  "indexed_indirects": 69,
+  "procedures": {
+    "0x40": "Empty engine callback (RET)",
+    "0x708": "PMODE/W entry and root directory, version or error dispatch",
+    "0x725": "hiscore_start_runtime / hiscore_exit_runtime, DPMI arena and exit",
+    "0x893": "hiscore_start_runtime / hiscore_exit_runtime, DPMI arena and exit",
+    "0x8c2": "start_read_background and DOS open, close, seek, read / console failure shims",
+    "0x921": "start_read_background and DOS open, close, seek, read / console failure shims",
+    "0x933": "start_read_background and DOS open, close, seek, read / console failure shims",
+    "0x974": "start_read_background and DOS open, close, seek, read / console failure shims",
+    "0x998": "DPMI PIT vector access",
+    "0x9aa": "DPMI PIT vector access",
+    "0x9c0": "hiscore_start_runtime / hiscore_exit_runtime, DPMI arena and exit",
+    "0x9c7": "start_run_scene and display mode, IRQ vectors or key clearing",
+    "0xa19": "start_run_scene and display mode, IRQ vectors or key clearing",
+    "0xa2d": "Empty engine callback (RET)",
+    "0xa57": "start_run_scene and display mode, IRQ vectors or key clearing",
+    "0xa79": "DAC component output / hiscore_palette_write",
+    "0xaa0": "start_run_scene and display mode, IRQ vectors or key clearing",
+    "0xaec": "start_run_scene and display mode, IRQ vectors or key clearing",
+    "0xb17": "start_run_scene and display mode, IRQ vectors or key clearing",
+    "0xb70": "IRQ, keyboard and joystick dispatch: C and DPMI chain",
+    "0xbde": "IRQ, keyboard and joystick dispatch: C and DPMI chain",
+    "0xc4d": "start_run_scene and display mode, IRQ vectors or key clearing",
+    "0xc8b": "start_read_background and DOS open, close, seek, read / console failure shims",
+    "0xcaa": "start_read_background and DOS open, close, seek, read / console failure shims",
+    "0x14981": "Small menu font/debug HUD number rendering, optional retrace timing display",
+    "0x149dc": "hiscore_load_fonts, glyph map and five COD resources",
+    "0x14a09": "hiscore_draw_text / bounded COD interpreter (8x8 text)",
+    "0x14bd8": "hiscore_load_fonts, glyph map and five COD resources",
+    "0x21795": "DOS gameport calibration, timed analog sampling / IRQ0",
+    "0x21947": "DOS gameport calibration, timed analog sampling / IRQ0",
+    "0x219d5": "DOS gameport calibration, timed analog sampling / IRQ0",
+    "0x21b4b": "DOS gameport calibration, timed analog sampling / IRQ0",
+    "0x21e0a": "hiscore_grip_start/poll/stop and real-mode GrIP link",
+    "0x22037": "hiscore_grip_start/poll/stop and real-mode GrIP link",
+    "0x220af": "GrIP far pointer storage populated at driver link",
+    "0x22108": "hiscore_grip_start/poll/stop and real-mode GrIP link",
+    "0x2223d": "hiscore_grip_start/poll/stop and real-mode GrIP link",
+    "0x22258": "hiscore_grip_start/poll/stop and real-mode GrIP link",
+    "0x22475": "WAV play/stop/volume adapters or prepared MSCDEX no-op",
+    "0x22492": "WAV play/stop/volume adapters or prepared MSCDEX no-op",
+    "0x22498": "WAV play/stop/volume adapters or prepared MSCDEX no-op",
+    "0x224f8": "WAV play/stop/volume adapters or prepared MSCDEX no-op",
+    "0x226f9": "WAV play/stop/volume adapters or prepared MSCDEX no-op",
+    "0x22f79": "PMODE/W entry and root directory, version or error dispatch",
+    "0x232c1": "bigi_audio_fade with START volume and display retrace adapters",
+    "0x232eb": "IRQ, keyboard and joystick dispatch: C and DPMI chain",
+    "0x2345e": "IRQ, keyboard and joystick dispatch: C and DPMI chain",
+    "0x238c8": "hiscore_read_setup and DOS directory, config and drive services",
+    "0x23956": "hiscore_measure_display and hiscore_configure_split",
+    "0x23a54": "hiscore_read_setup and DOS directory, config and drive services",
+    "0x23aa3": "hiscore_read_setup and DOS directory, config and drive services",
+    "0x23af3": "hiscore_read_setup and DOS directory, config and drive services",
+    "0x23dc5": "hiscore_measure_display and hiscore_configure_split",
+    "0x24147": "DAC component output / hiscore_palette_write",
+    "0x24165": "start_palette_init / hiscore_palette_tick",
+    "0x24180": "start_palette_init / hiscore_palette_tick",
+    "0x241bc": "start_palette_init / hiscore_palette_tick",
+    "0x248e8": "219-byte shared-state copies (C) and VGA 64000-byte transfer",
+    "0x2490e": "219-byte shared-state copies (C) and VGA 64000-byte transfer",
+    "0x24934": "219-byte shared-state copies (C) and VGA 64000-byte transfer",
+    "0x24969": "Small menu font/debug HUD number rendering, optional retrace timing display",
+    "0x24a13": "Empty engine callback (RET)",
+    "0x24a14": "start_scene_open / start_scene_tick",
+    "0x24c38": "start_scene_open / start_scene_tick",
+    "0x3fa61": "Sound Blaster / GF1 hardware backend: open, reset, start, stop",
+    "0x3faaa": "Sound Blaster / GF1 hardware backend: open, reset, start, stop",
+    "0x3faf3": "Sound Blaster / GF1 hardware backend: open, reset, start, stop",
+    "0x3fb8f": "Sound Blaster / GF1 hardware backend: open, reset, start, stop",
+    "0x3fbf6": "C load_module / start_decode_module and sample buffer registration",
+    "0x3fc55": "C load_module / start_decode_module and sample buffer registration",
+    "0x3fd76": "C load_module / start_decode_module and sample buffer registration",
+    "0x3fe71": "Shared card backend: pad SB loops / upload GF1 samples / reset GF1 voices",
+    "0x3ff81": "Shared card backend: pad SB loops / upload GF1 samples / reset GF1 voices",
+    "0x3ffd3": "Shared card backend: pad SB loops / upload GF1 samples / reset GF1 voices",
+    "0x40025": "Card backend: IRQ0/IRQ sample scheduling, DMA completion, module clocks and voice register writes",
+    "0x400c4": "Card backend: IRQ0/IRQ sample scheduling, DMA completion, module clocks and voice register writes",
+    "0x401a8": "Card backend: IRQ0/IRQ sample scheduling, DMA completion, module clocks and voice register writes",
+    "0x401b8": "Card backend: IRQ0/IRQ sample scheduling, DMA completion, module clocks and voice register writes",
+    "0x40201": "Card backend: IRQ0/IRQ sample scheduling, DMA completion, module clocks and voice register writes",
+    "0x40240": "Card backend: IRQ0/IRQ sample scheduling, DMA completion, module clocks and voice register writes",
+    "0x402e2": "Card backend: IRQ0/IRQ sample scheduling, DMA completion, module clocks and voice register writes",
+    "0x40381": "start_play_menu_effect: slot and pitch setup of move/confirm",
+    "0x40517": "Shared MOD sequencer and effect callbacks: START clears song channels; menu requests command zero",
+    "0x4057a": "Shared MOD sequencer and effect callbacks: START clears song channels; menu requests command zero",
+    "0x406b0": "Shared MOD sequencer and effect callbacks: START clears song channels; menu requests command zero",
+    "0x406da": "Shared MOD sequencer and effect callbacks: START clears song channels; menu requests command zero",
+    "0x40715": "Shared MOD sequencer and effect callbacks: START clears song channels; menu requests command zero",
+    "0x40755": "Shared MOD sequencer and effect callbacks: START clears song channels; menu requests command zero",
+    "0x40cc5": "Card backend: IRQ0/IRQ sample scheduling, DMA completion, module clocks and voice register writes",
+    "0x40e08": "Shared SB DMA voice setup; six computed sample loops replaced by C start_mix_*",
+    "0x4f634": "Shared GF1/Sound Blaster DOS hardware services: DSP, DMA, PIC, port, interrupt setup/cleanup",
+    "0x4f6f7": "Shared GF1/Sound Blaster DOS hardware services: DSP, DMA, PIC, port, interrupt setup/cleanup",
+    "0x4f730": "Shared GF1/Sound Blaster DOS hardware services: DSP, DMA, PIC, port, interrupt setup/cleanup",
+    "0x4f762": "Shared GF1/Sound Blaster DOS hardware services: DSP, DMA, PIC, port, interrupt setup/cleanup",
+    "0x4f795": "Shared GF1/Sound Blaster DOS hardware services: DSP, DMA, PIC, port, interrupt setup/cleanup",
+    "0x4f837": "Shared GF1/Sound Blaster DOS hardware services: DSP, DMA, PIC, port, interrupt setup/cleanup",
+    "0x4f852": "Shared GF1/Sound Blaster DOS hardware services: DSP, DMA, PIC, port, interrupt setup/cleanup",
+    "0x4f88d": "Shared GF1/Sound Blaster DOS hardware services: DSP, DMA, PIC, port, interrupt setup/cleanup",
+    "0x4f8db": "Shared GF1/Sound Blaster DOS hardware services: DSP, DMA, PIC, port, interrupt setup/cleanup",
+    "0x4f917": "Shared GF1/Sound Blaster DOS hardware services: DSP, DMA, PIC, port, interrupt setup/cleanup",
+    "0x4f933": "Shared GF1/Sound Blaster DOS hardware services: DSP, DMA, PIC, port, interrupt setup/cleanup",
+    "0x4f94a": "Shared GF1/Sound Blaster DOS hardware services: DSP, DMA, PIC, port, interrupt setup/cleanup",
+    "0x4f978": "Shared GF1/Sound Blaster DOS hardware services: DSP, DMA, PIC, port, interrupt setup/cleanup",
+    "0x4f992": "Shared GF1/Sound Blaster DOS hardware services: DSP, DMA, PIC, port, interrupt setup/cleanup",
+    "0x4f9cf": "Shared GF1/Sound Blaster DOS hardware services: DSP, DMA, PIC, port, interrupt setup/cleanup",
+    "0x4f9e7": "Shared GF1/Sound Blaster DOS hardware services: DSP, DMA, PIC, port, interrupt setup/cleanup",
+    "0x4f9ef": "Shared GF1/Sound Blaster DOS hardware services: DSP, DMA, PIC, port, interrupt setup/cleanup",
+    "0x4f9f7": "Shared GF1/Sound Blaster DOS hardware services: DSP, DMA, PIC, port, interrupt setup/cleanup",
+    "0x4fa13": "Shared GF1/Sound Blaster DOS hardware services: DSP, DMA, PIC, port, interrupt setup/cleanup",
+    "0x4fa2f": "Shared GF1/Sound Blaster DOS hardware services: DSP, DMA, PIC, port, interrupt setup/cleanup",
+    "0x4fa4b": "Shared GF1/Sound Blaster DOS hardware services: DSP, DMA, PIC, port, interrupt setup/cleanup",
+    "0x4fa70": "Shared GF1/Sound Blaster DOS hardware services: DSP, DMA, PIC, port, interrupt setup/cleanup",
+    "0x4fa9f": "Shared GF1/Sound Blaster DOS hardware services: DSP, DMA, PIC, port, interrupt setup/cleanup",
+    "0x4fab2": "Shared GF1/Sound Blaster DOS hardware services: DSP, DMA, PIC, port, interrupt setup/cleanup",
+    "0x4fac6": "Shared GF1/Sound Blaster DOS hardware services: DSP, DMA, PIC, port, interrupt setup/cleanup",
+    "0x4faf5": "Shared GF1/Sound Blaster DOS hardware services: DSP, DMA, PIC, port, interrupt setup/cleanup",
+    "0x4fb28": "Shared GF1/Sound Blaster DOS hardware services: DSP, DMA, PIC, port, interrupt setup/cleanup",
+    "0x4fb99": "Shared GF1/Sound Blaster DOS hardware services: DSP, DMA, PIC, port, interrupt setup/cleanup",
+    "0x4fc26": "Shared GF1/Sound Blaster DOS hardware services: DSP, DMA, PIC, port, interrupt setup/cleanup",
+    "0x4fc33": "Shared GF1/Sound Blaster DOS hardware services: DSP, DMA, PIC, port, interrupt setup/cleanup",
+    "0x4fc56": "Shared GF1/Sound Blaster DOS hardware services: DSP, DMA, PIC, port, interrupt setup/cleanup",
+    "0x4fcb1": "Shared GF1/Sound Blaster DOS hardware services: DSP, DMA, PIC, port, interrupt setup/cleanup",
+    "0x4fd2d": "Shared GF1/Sound Blaster DOS hardware services: DSP, DMA, PIC, port, interrupt setup/cleanup",
+    "0x4fd7e": "Shared GF1/Sound Blaster DOS hardware services: DSP, DMA, PIC, port, interrupt setup/cleanup",
+    "0x4fda3": "Shared GF1/Sound Blaster DOS hardware services: DSP, DMA, PIC, port, interrupt setup/cleanup",
+    "0x4fe00": "Source-rebuilt WAV: hook_play",
+    "0x4fe3c": "Source-rebuilt WAV: hook_volume",
+    "0x4fe62": "Source-rebuilt WAV: hook_scene",
+    "0x4fe75": "Source-rebuilt WAV: hook_mixer",
+    "0x4feb4": "Source-rebuilt WAV: hook_stop",
+    "0x4fec3": "Source-rebuilt WAV: hook_pause",
+    "0x4fed2": "Source-rebuilt WAV: hook_resume",
+    "0x4fee1": "Source-rebuilt WAV: report",
+    "0x4ff5d": "Source-rebuilt WAV: read_bytes",
+    "0x4ff9e": "Source-rebuilt WAV: close_file",
+    "0x4ffd8": "Source-rebuilt WAV: fill_ring",
+    "0x500b6": "Source-rebuilt WAV: mix",
+    "0x50206": "Source-rebuilt WAV: wav_stop",
+    "0x5025b": "Source-rebuilt WAV: wav_start",
+    "0x504d7": "Source-rebuilt WAV: wav_poll",
+    "0x50505": "Source-rebuilt WAV: wav_pause",
+    "0x5051a": "Source-rebuilt WAV: wav_resume",
+    "0x5052d": "Source-rebuilt WAV: wav_volume",
+    "0x50560": "Source-rebuilt WAV: wav_mix8",
+    "0x50577": "Source-rebuilt WAV: wav_mix",
+    "0x505ae": "Source-rebuilt WAV: pc_thunk_ax",
+    "0x505b2": "Source-rebuilt WAV: pc_thunk_cx",
+    "0x505b6": "Source-rebuilt WAV: pc_thunk_bx",
+    "0x505ba": "Source-rebuilt WAV: pc_thunk_si",
+    "0x505be": "Source-rebuilt WAV: pc_thunk_di",
+    "0x505c2": "Source-rebuilt WAV: dsp",
+    "0x505e9": "Source-rebuilt WAV: set_dac_volume",
+    "0x50656": "Source-rebuilt WAV: reset_dsp",
+    "0x5068f": "Source-rebuilt WAV: fill_chunk",
+    "0x506f4": "Source-rebuilt WAV: solo_set_volume",
+    "0x50747": "Source-rebuilt WAV: solo_stop",
+    "0x507e5": "Source-rebuilt WAV: solo_start",
+    "0x5098d": "Source-rebuilt WAV: solo_poll"
+  },
+  "indirects": {
+    "0x738": "INT 31h",
+    "0x76b": "INT 31h",
+    "0x77e": "INT 31h",
+    "0x791": "INT 31h",
+    "0x7cc": "INT 31h",
+    "0x7ee": "INT 10h",
+    "0x806": "INT 21h",
+    "0x81f": "INT 21h",
+    "0x8a5": "INT 31h",
+    "0x8c9": "INT 21h",
+    "0x8d1": "INT 10h",
+    "0x8da": "INT 21h",
+    "0x8ee": "INT 21h",
+    "0x8f7": "INT 21h",
+    "0x8fd": "INT 21h",
+    "0x92e": "INT 21h",
+    "0x948": "INT 21h",
+    "0x95a": "INT 21h",
+    "0x96d": "INT 21h",
+    "0x981": "INT 21h",
+    "0x9a3": "INT 31h",
+    "0x9b5": "INT 31h",
+    "0x9be": "INT 21h",
+    "0x9c4": "INT 21h",
+    "0xa1d": "INT 10h",
+    "0xaa4": "INT 31h",
+    "0xae9": "INT 31h",
+    "0xaf0": "INT 31h",
+    "0xb14": "INT 31h",
+    "0xb1b": "INT 31h",
+    "0xb6d": "INT 31h",
+    "0xbeb": "INT 31h",
+    "0xc26": "INT 31h",
+    "0xc2f": "INT 31h",
+    "0xc49": "INT 31h",
+    "0xca0": "INT 21h",
+    "0xcb1": "INT 21h",
+    "0x14a53": "8x8 COD glyph program; menu uses hiscore_draw_text",
+    "0x21f07": "INT 31h",
+    "0x21f46": "INT 31h",
+    "0x21f68": "INT 31h",
+    "0x21f76": "INT 31h",
+    "0x21f8c": "INT 31h",
+    "0x21f9d": "INT 31h",
+    "0x21fc0": "INT 31h",
+    "0x22011": "GrIP m16:32 at +220af, provided by linked driver",
+    "0x2204b": "GrIP m16:32 at +220af, provided by linked driver",
+    "0x2205d": "INT 31h",
+    "0x22072": "INT 31h",
+    "0x2216d": "GrIP m16:32 at +220af, provided by linked driver",
+    "0x22181": "GrIP m16:32 at +220af, provided by linked driver",
+    "0x221e0": "GrIP m16:32 at +220af, provided by linked driver",
+    "0x2224b": "GrIP m16:32 at +220af, provided by linked driver",
+    "0x2227c": "GrIP m16:32 at +220af, provided by linked driver",
+    "0x22292": "GrIP m16:32 at +220af, provided by linked driver",
+    "0x222b0": "GrIP m16:32 at +220af, provided by linked driver",
+    "0x222ce": "GrIP m16:32 at +220af, provided by linked driver",
+    "0x232b3": "INT 10h",
+    "0x23305": {
+      "joystick_timer_phases": [
+        "0x23310",
+        "0x21bfa",
+        "0x21c4e",
+        "0x21ca2",
+        "0x21d55"
+      ]
+    },
+    "0x2345e": "saved DPMI IRQ0 vector at +148ca",
+    "0x23968": "INT 31h",
+    "0x23a50": "INT 31h",
+    "0x23a64": "INT 21h",
+    "0x23a7c": "INT 21h",
+    "0x400d8": "INT 31h",
+    "0x400f4": "INT 31h",
+    "0x401b4": "INT 31h",
+    "0x4073c": {
+      "tracker_command_table": [
+        "0x40896",
+        "0x40895",
+        "0x40895",
+        "0x40960",
+        "0x409b2",
+        "0x40895",
+        "0x40895",
+        "0x40a16",
+        "0x40895",
+        "0x40a58",
+        "0x40895",
+        "0x40a94",
+        "0x40ab4",
+        "0x40ac1",
+        "0x40afb",
+        "0x40c84",
+        "0x40b1b",
+        "0x40b1c",
+        "0x40b45",
+        "0x40b6f",
+        "0x40b70",
+        "0x40b71",
+        "0x40b7f",
+        "0x40bc9",
+        "0x40895",
+        "0x40895",
+        "0x40bf5",
+        "0x40c08",
+        "0x40895",
+        "0x40c3f",
+        "0x40c77",
+        "0x40c83"
+      ],
+      "menu_command": 0
+    },
+    "0x4077c": {
+      "tracker_command_table": [
+        "0x408f2",
+        "0x40915",
+        "0x4093a",
+        "0x40971",
+        "0x409cd",
+        "0x40a00",
+        "0x40a0b",
+        "0x40a31",
+        "0x40895",
+        "0x40895",
+        "0x40a6b",
+        "0x40895",
+        "0x40895",
+        "0x40895",
+        "0x40b0b",
+        "0x40895",
+        "0x40b1b",
+        "0x40895",
+        "0x40895",
+        "0x40b6f",
+        "0x40895",
+        "0x40b71",
+        "0x40895",
+        "0x40895",
+        "0x40895",
+        "0x40bca",
+        "0x40895",
+        "0x40895",
+        "0x40c1b",
+        "0x40c54",
+        "0x40895",
+        "0x40c83"
+      ],
+      "menu_command": 0
+    },
+    "0x40ef3": "start_mixer.c: full gain row",
+    "0x44179": "start_mixer.c: tail of sample",
+    "0x47453": "start_mixer.c: loop continuation",
+    "0x4a6e8": "start_mixer.c: pad remainder of voice",
+    "0x4bcb9": "start_mixer.c: write unsigned 8-bit PCM",
+    "0x4ced9": "start_mixer.c: write signed 16-bit PCM",
+    "0x4ff0a": "INT 21h",
+    "0x4ff29": "INT 21h",
+    "0x4ff40": "INT 21h",
+    "0x4ff51": "INT 21h",
+    "0x4ff81": "INT 21h",
+    "0x4ffc7": "INT 21h",
+    "0x502c2": "INT 21h",
+    "0x5047b": "INT 21h",
+    "0x507d6": "INT 31h",
+    "0x50808": "INT 31h"
+  },
+  "linked_indirects": {
+    "0x151ec9": "linked GrIP driver m16:32"
+  },
+  "cod": {
+    "asset": "FONT8X82.COD",
+    "sha256": "e839134bac6574dc4580b5c2d64791851750dbb59ecbc6c9fc4eb288be9a2dc7",
+    "entries": [
+      {
+        "glyph": 0,
+        "program": 852,
+        "end": 891
+      },
+      {
+        "glyph": 1,
+        "program": 932,
+        "end": 989
+      },
+      {
+        "glyph": 2,
+        "program": 1049,
+        "end": 1088
+      },
+      {
+        "glyph": 3,
+        "program": 1148,
+        "end": 1187
+      },
+      {
+        "glyph": 4,
+        "program": 1238,
+        "end": 1286
+      },
+      {
+        "glyph": 5,
+        "program": 1345,
+        "end": 1390
+      },
+      {
+        "glyph": 6,
+        "program": 1448,
+        "end": 1493
+      },
+      {
+        "glyph": 7,
+        "program": 1542,
+        "end": 1587
+      },
+      {
+        "glyph": 8,
+        "program": 1647,
+        "end": 1686
+      },
+      {
+        "glyph": 9,
+        "program": 1744,
+        "end": 1789
+      },
+      {
+        "glyph": 10,
+        "program": 1851,
+        "end": 1887
+      },
+      {
+        "glyph": 11,
+        "program": 1949,
+        "end": 1988
+      },
+      {
+        "glyph": 12,
+        "program": 2044,
+        "end": 2089
+      },
+      {
+        "glyph": 13,
+        "program": 2151,
+        "end": 2190
+      },
+      {
+        "glyph": 14,
+        "program": 2250,
+        "end": 2289
+      },
+      {
+        "glyph": 15,
+        "program": 2337,
+        "end": 2382
+      },
+      {
+        "glyph": 16,
+        "program": 2443,
+        "end": 2482
+      },
+      {
+        "glyph": 17,
+        "program": 2546,
+        "end": 2579
+      },
+      {
+        "glyph": 18,
+        "program": 2623,
+        "end": 2680
+      },
+      {
+        "glyph": 19,
+        "program": 2724,
+        "end": 2771
+      },
+      {
+        "glyph": 20,
+        "program": 2833,
+        "end": 2872
+      },
+      {
+        "glyph": 21,
+        "program": 2916,
+        "end": 2959
+      },
+      {
+        "glyph": 22,
+        "program": 3021,
+        "end": 3060
+      },
+      {
+        "glyph": 23,
+        "program": 3122,
+        "end": 3161
+      },
+      {
+        "glyph": 24,
+        "program": 3221,
+        "end": 3260
+      },
+      {
+        "glyph": 25,
+        "program": 3314,
+        "end": 3357
+      },
+      {
+        "glyph": 26,
+        "program": 3418,
+        "end": 3457
+      },
+      {
+        "glyph": 27,
+        "program": 3520,
+        "end": 3556
+      },
+      {
+        "glyph": 28,
+        "program": 3616,
+        "end": 3655
+      },
+      {
+        "glyph": 29,
+        "program": 3699,
+        "end": 3747
+      },
+      {
+        "glyph": 30,
+        "program": 3809,
+        "end": 3845
+      },
+      {
+        "glyph": 31,
+        "program": 3903,
+        "end": 3942
+      },
+      {
+        "glyph": 32,
+        "program": 4004,
+        "end": 4043
+      },
+      {
+        "glyph": 33,
+        "program": 4107,
+        "end": 4140
+      },
+      {
+        "glyph": 34,
+        "program": 4189,
+        "end": 4237
+      },
+      {
+        "glyph": 35,
+        "program": 4297,
+        "end": 4336
+      },
+      {
+        "glyph": 36,
+        "program": 4336,
+        "end": 4377
+      },
+      {
+        "glyph": 37,
+        "program": 4389,
+        "end": 4436
+      },
+      {
+        "glyph": 38,
+        "program": 4454,
+        "end": 4503
+      },
+      {
+        "glyph": 39,
+        "program": 4529,
+        "end": 4582
+      },
+      {
+        "glyph": 40,
+        "program": 4606,
+        "end": 4659
+      },
+      {
+        "glyph": 41,
+        "program": 4695,
+        "end": 4748
+      },
+      {
+        "glyph": 42,
+        "program": 4795,
+        "end": 4843
+      },
+      {
+        "glyph": 43,
+        "program": 4885,
+        "end": 4942
+      },
+      {
+        "glyph": 44,
+        "program": 4984,
+        "end": 5041
+      },
+      {
+        "glyph": 45,
+        "program": 5059,
+        "end": 5106
+      },
+      {
+        "glyph": 46,
+        "program": 5146,
+        "end": 5192
+      },
+      {
+        "glyph": 47,
+        "program": 5207,
+        "end": 5259
+      },
+      {
+        "glyph": 48,
+        "program": 5289,
+        "end": 5332
+      },
+      {
+        "glyph": 49,
+        "program": 5362,
+        "end": 5423
+      },
+      {
+        "glyph": 50,
+        "program": 5475,
+        "end": 5520
+      },
+      {
+        "glyph": 51,
+        "program": 5544,
+        "end": 5603
+      },
+      {
+        "glyph": 52,
+        "program": 5629,
+        "end": 5687
+      },
+      {
+        "glyph": 53,
+        "program": 5713,
+        "end": 5771
+      },
+      {
+        "glyph": 54,
+        "program": 5824,
+        "end": 5867
+      },
+      {
+        "glyph": 55,
+        "program": 5923,
+        "end": 5957
+      },
+      {
+        "glyph": 56,
+        "program": 6013,
+        "end": 6047
+      },
+      {
+        "glyph": 57,
+        "program": 6103,
+        "end": 6137
+      },
+      {
+        "glyph": 58,
+        "program": 6150,
+        "end": 6204
+      },
+      {
+        "glyph": 59,
+        "program": 6260,
+        "end": 6294
+      },
+      {
+        "glyph": 60,
+        "program": 6350,
+        "end": 6384
+      },
+      {
+        "glyph": 61,
+        "program": 6440,
+        "end": 6474
+      },
+      {
+        "glyph": 62,
+        "program": 6530,
+        "end": 6564
+      },
+      {
+        "glyph": 63,
+        "program": 6608,
+        "end": 6666
+      },
+      {
+        "glyph": 64,
+        "program": 6721,
+        "end": 6758
+      },
+      {
+        "glyph": 65,
+        "program": 6813,
+        "end": 6850
+      },
+      {
+        "glyph": 66,
+        "program": 6906,
+        "end": 6940
+      },
+      {
+        "glyph": 67,
+        "program": 6996,
+        "end": 7030
+      },
+      {
+        "glyph": 68,
+        "program": 7070,
+        "end": 7125
+      },
+      {
+        "glyph": 69,
+        "program": 7180,
+        "end": 7217
+      },
+      {
+        "glyph": 70,
+        "program": 7273,
+        "end": 7307
+      },
+      {
+        "glyph": 71,
+        "program": 7363,
+        "end": 7397
+      },
+      {
+        "glyph": 72,
+        "program": 7438,
+        "end": 7493
+      },
+      {
+        "glyph": 73,
+        "program": 7493,
+        "end": 7534
+      },
+      {
+        "glyph": 74,
+        "program": 7587,
+        "end": 7630
+      },
+      {
+        "glyph": 75,
+        "program": 7685,
+        "end": 7722
+      },
+      {
+        "glyph": 76,
+        "program": 7777,
+        "end": 7814
+      },
+      {
+        "glyph": 77,
+        "program": 7861,
+        "end": 7907
+      },
+      {
+        "glyph": 78,
+        "program": 7930,
+        "end": 7992
+      },
+      {
+        "glyph": 79,
+        "program": 8048,
+        "end": 8082
+      },
+      {
+        "glyph": 80,
+        "program": 8137,
+        "end": 8174
+      },
+      {
+        "glyph": 81,
+        "program": 8230,
+        "end": 8264
+      },
+      {
+        "glyph": 82,
+        "program": 8317,
+        "end": 8357
+      },
+      {
+        "glyph": 83,
+        "program": 8357,
+        "end": 8398
+      },
+      {
+        "glyph": 84,
+        "program": 8454,
+        "end": 8488
+      },
+      {
+        "glyph": 85,
+        "program": 8544,
+        "end": 8578
+      },
+      {
+        "glyph": 86,
+        "program": 8634,
+        "end": 8668
+      },
+      {
+        "glyph": 87,
+        "program": 8721,
+        "end": 8758
+      },
+      {
+        "glyph": 88,
+        "program": 8808,
+        "end": 8857
+      },
+      {
+        "glyph": 89,
+        "program": 8913,
+        "end": 8947
+      },
+      {
+        "glyph": 90,
+        "program": 9003,
+        "end": 9037
+      },
+      {
+        "glyph": 91,
+        "program": 9093,
+        "end": 9127
+      },
+      {
+        "glyph": 92,
+        "program": 9174,
+        "end": 9229
+      },
+      {
+        "glyph": 93,
+        "program": 9229,
+        "end": 9270
+      },
+      {
+        "glyph": 94,
+        "program": 9325,
+        "end": 9362
+      },
+      {
+        "glyph": 95,
+        "program": 9418,
+        "end": 9452
+      },
+      {
+        "glyph": 96,
+        "program": 9507,
+        "end": 9544
+      },
+      {
+        "glyph": 97,
+        "program": 9600,
+        "end": 9634
+      },
+      {
+        "glyph": 98,
+        "program": 9661,
+        "end": 9711
+      }
+    ]
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "scope": "synthetic MOD and SB PCM harness entry before game startup",
+  "module_header_bytes": 1652,
+  "sound3": {
+    "test_sets_ds_into_es": false,
+    "tested_exe_sha256": "5bc9644c83bbd8d08da037dd1633efba8d53785c54ea43b1bf1c148514d6cc2c",
+    "size": 6196,
+    "reference_capture_sha256": "7f236b3c55eea88f14b629376cb45b683272fa8af3b149b4ac60c180d5fa3c9e",
+    "candidate_capture_sha256": "5c2c42c6c1f74ea9c0a3a57025727ed13b156616c3cdf8690e402b453c7aa5d8",
+    "first_difference": 1652,
+    "reference_byte": 165,
+    "candidate_byte": 0
+  },
+  "sound3-flat": {
+    "test_sets_ds_into_es": true,
+    "tested_exe_sha256": "5bc9644c83bbd8d08da037dd1633efba8d53785c54ea43b1bf1c148514d6cc2c",
+    "size": 6196,
+    "reference_capture_sha256": "eb861bfe9866adb976ee3615b9c44c5eee4ec767e4a5146c2b05594dc61385ec",
+    "candidate_capture_sha256": "eb861bfe9866adb976ee3615b9c44c5eee4ec767e4a5146c2b05594dc61385ec",
+    "first_difference": null,
+    "reference_byte": null,
+    "candidate_byte": null
+  }
+}

@@ -1,0 +1,360 @@
+{
+  "menu_audio_12khz": [
+    {
+      "key": "Down",
+      "reference_tone": true,
+      "candidate_tone": true,
+      "reference_onset_sample_12khz": 20933,
+      "candidate_onset_sample_12khz": 21160,
+      "aligned_lag_samples": 0,
+      "correlation": 0.9909,
+      "rms_ratio": 1.01446
+    },
+    {
+      "key": "Return",
+      "reference_tone": true,
+      "candidate_tone": true,
+      "reference_onset_sample_12khz": 28486,
+      "candidate_onset_sample_12khz": 28380,
+      "aligned_lag_samples": -9,
+      "correlation": 0.99419,
+      "rms_ratio": 1.00178
+    }
+  ],
+  "scenario": "setup",
+  "failed": [],
+  "mounted_inputs": {
+    "wrf/START/BG_LOGO.RAW": "ffe180b6f66267c674d4a48bf73dbe3cef68e24b2089ab06ea7b1c025fee8cf6",
+    "WorldRal/SETUP/SETUP.CFG": "a4bed94be4759af62bb37078b74b90e6ace8c5b58961d48009daee80a8df5076",
+    "WorldRal/ROOTS.DIR": "1641f75281e9f35fe8b6bfe2ec3208283de2b135d00908b3ce5209097bd52327",
+    "wrf/SPL/EXTRA.MOD": "6233484f25ca545cc27bd1a296d8f5996a1deb02a71d63d5d0704d928746e2d6"
+  },
+  "handoff": [
+    {
+      "event": "exec",
+      "path": "start/start.exe",
+      "stage": 1,
+      "dos_status": null,
+      "state_sha256": "6e9dec3e9dcdb3dae244ce973aa7fcc89ddb506944ca79a2efdeff51a503e207",
+      "differences": []
+    },
+    {
+      "event": "return",
+      "path": "start/start.exe",
+      "stage": 2,
+      "dos_status": 0,
+      "state_sha256": "bf1e9aaae9753a4767e051b17243ce848f1ad59e2ccdfc0f5d1a3733271b00ff",
+      "differences": []
+    },
+    {
+      "event": "exec",
+      "path": "setup/setup.exe",
+      "stage": 2,
+      "dos_status": null,
+      "state_sha256": "717468aff4f5ce512710e1cdea70e9324122f7a1f0a8d93cf32720ee2697c3f0",
+      "differences": []
+    }
+  ],
+  "reference": {
+    "scenario": "setup",
+    "mounted_exes_before_rally_probe": {
+      "WorldRal/RALLY.EXE": "e6614aa36cd89bed24987dfe447ebcea744e5c6d7fa2463d992797cc16795b8b",
+      "WorldRal/SETUP/SETUP.EXE": "58211dad0966c2a8c98db483a39f114a5057c591309867fb4772d0cc46cca3d8",
+      "WorldRal/LOGO/FADE.EXE": "716b4e9871d44d2fa617226e52ae45ccd9608c02e4096d68cf0b4987db3efdf4",
+      "WorldRal/LOGO/SPLIT.EXE": "1bbbe4123680306de2f30171a8ff6abffe86783fb08bd6a1a7be73169f3c7fac",
+      "WorldRal/BIGI/BIGI.EXE": "6262fa138990b708cf5516a4b6679a0a4aba26414196025dbc4a049263397bcb",
+      "WorldRal/START/START.EXE": "3b2648f67274d6ae5d551869c3db0b2a5ae24877bf7d4f56e449c4939acea52a",
+      "WorldRal/GO/INTRO2.EXE": "e69f7423bbf3c7fd56b0b49f57318ec12c67985db303c466792afd34cd9e518c",
+      "WorldRal/HISCORE/HISCORE.EXE": "514f8130eb7bf63ee49fe9c77ada787f1989d23b5e4b9a6fe0f93beaf535175d",
+      "WorldRal/ROLLING.EXE": "dc9641c0929ada856063ff0be34acb9777292b53fca4f941a3c07198a13748c1"
+    },
+    "observed_rally": "9f10e127f527222120b1086da24facc568c13def9e51b5ef3af521a58536f583",
+    "from_opening": false,
+    "ordered_execs": [
+      "start.exe",
+      "setup.exe"
+    ],
+    "start_status_words": [
+      2,
+      4294967294
+    ],
+    "handoff": [
+      {
+        "event": "exec",
+        "path": "start/start.exe",
+        "stage": 1,
+        "bios_tick": 747961,
+        "dos_status": null,
+        "state_hex": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000",
+        "state_sha256": "6e9dec3e9dcdb3dae244ce973aa7fcc89ddb506944ca79a2efdeff51a503e207"
+      },
+      {
+        "event": "return",
+        "path": "start/start.exe",
+        "stage": 2,
+        "bios_tick": 748009,
+        "dos_status": 0,
+        "state_hex": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002000000feffffff0000000000000000",
+        "state_sha256": "bf1e9aaae9753a4767e051b17243ce848f1ad59e2ccdfc0f5d1a3733271b00ff"
+      },
+      {
+        "event": "exec",
+        "path": "setup/setup.exe",
+        "stage": 2,
+        "bios_tick": 748009,
+        "dos_status": null,
+        "state_hex": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000feffffff0000000000000000",
+        "state_sha256": "717468aff4f5ce512710e1cdea70e9324122f7a1f0a8d93cf32720ee2697c3f0"
+      }
+    ],
+    "reads": {
+      "WorldRal/RALLY.EXE": 0.2555596650345251,
+      "WorldRal/START/START.EXE": 0.2555596650345251,
+      "wrf/START/BG_LOGO.RAW": 0.3764753110008314,
+      "WorldRal/SETUP/SETUP.EXE": 2.9364288749638945
+    },
+    "keys": [
+      [
+        1.9074722259538248,
+        "Down",
+        true
+      ],
+      [
+        2.079071494983509,
+        "Down",
+        false
+      ],
+      [
+        2.535207450040616,
+        "Return",
+        true
+      ],
+      [
+        2.69541525200475,
+        "Return",
+        false
+      ]
+    ],
+    "checkpoints": {
+      "initial": 1.405559665034525,
+      "setup-row": 2.2590714949835093,
+      "settings-menu": 4.386428874963895
+    },
+    "clips": {
+      "video0001.avi": 0.2691235590027645
+    },
+    "dosbox": "95b7f058e626afc40f1d71e5d655d0f4a78423d0f0170adff23e90ba280d3f24",
+    "config": [
+      "memsize=16",
+      "core=normal",
+      "cpu_cycles=30000",
+      "cpu_cycles_protected=60000",
+      "sbtype=sbpro2",
+      "sbbase=220",
+      "irq=7",
+      "dma=1",
+      "mididevice=none",
+      "joysticktype=none",
+      "output=surface",
+      "machine=svga_s3",
+      "rate=48000",
+      "blocksize=1024",
+      "prebuffer=40"
+    ],
+    "background_sha256": "ffe180b6f66267c674d4a48bf73dbe3cef68e24b2089ab06ea7b1c025fee8cf6",
+    "video": {
+      "file": "capture/video0001.avi",
+      "sha256": "5262fa32643ae501141e5a23f9473f7a2b3148a136d3c246b0440a51488d497a",
+      "rate": "2190197/31250",
+      "frames": 322
+    },
+    "native_menu_sequence": [
+      {
+        "row": 0,
+        "first": 29,
+        "last": 119
+      },
+      {
+        "row": 1,
+        "first": 120,
+        "last": 171
+      }
+    ]
+  },
+  "candidate": {
+    "scenario": "setup",
+    "mounted_exes_before_rally_probe": {
+      "WorldRal/RALLY.EXE": "e6614aa36cd89bed24987dfe447ebcea744e5c6d7fa2463d992797cc16795b8b",
+      "WorldRal/SETUP/SETUP.EXE": "58211dad0966c2a8c98db483a39f114a5057c591309867fb4772d0cc46cca3d8",
+      "WorldRal/LOGO/FADE.EXE": "716b4e9871d44d2fa617226e52ae45ccd9608c02e4096d68cf0b4987db3efdf4",
+      "WorldRal/LOGO/SPLIT.EXE": "1bbbe4123680306de2f30171a8ff6abffe86783fb08bd6a1a7be73169f3c7fac",
+      "WorldRal/BIGI/BIGI.EXE": "6262fa138990b708cf5516a4b6679a0a4aba26414196025dbc4a049263397bcb",
+      "WorldRal/START/START.EXE": "d63c4069d8c7acb84e08b71f9c2e170365c434af698d90bf917f279df56e9f95",
+      "WorldRal/GO/INTRO2.EXE": "e69f7423bbf3c7fd56b0b49f57318ec12c67985db303c466792afd34cd9e518c",
+      "WorldRal/HISCORE/HISCORE.EXE": "514f8130eb7bf63ee49fe9c77ada787f1989d23b5e4b9a6fe0f93beaf535175d",
+      "WorldRal/ROLLING.EXE": "dc9641c0929ada856063ff0be34acb9777292b53fca4f941a3c07198a13748c1"
+    },
+    "observed_rally": "9f10e127f527222120b1086da24facc568c13def9e51b5ef3af521a58536f583",
+    "from_opening": false,
+    "ordered_execs": [
+      "start.exe",
+      "setup.exe"
+    ],
+    "start_status_words": [
+      2,
+      4294967294
+    ],
+    "handoff": [
+      {
+        "event": "exec",
+        "path": "start/start.exe",
+        "stage": 1,
+        "bios_tick": 763277,
+        "dos_status": null,
+        "state_hex": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000",
+        "state_sha256": "6e9dec3e9dcdb3dae244ce973aa7fcc89ddb506944ca79a2efdeff51a503e207"
+      },
+      {
+        "event": "return",
+        "path": "start/start.exe",
+        "stage": 2,
+        "bios_tick": 763322,
+        "dos_status": 0,
+        "state_hex": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002000000feffffff0000000000000000",
+        "state_sha256": "bf1e9aaae9753a4767e051b17243ce848f1ad59e2ccdfc0f5d1a3733271b00ff"
+      },
+      {
+        "event": "exec",
+        "path": "setup/setup.exe",
+        "stage": 2,
+        "bios_tick": 763322,
+        "dos_status": null,
+        "state_hex": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000feffffff0000000000000000",
+        "state_sha256": "717468aff4f5ce512710e1cdea70e9324122f7a1f0a8d93cf32720ee2697c3f0"
+      }
+    ],
+    "reads": {
+      "WorldRal/RALLY.EXE": 0.21417224197648466,
+      "WorldRal/START/START.EXE": 0.21417224197648466,
+      "wrf/START/BG_LOGO.RAW": 0.3357363899704069,
+      "WorldRal/SETUP/SETUP.EXE": 2.8845918669831008
+    },
+    "keys": [
+      [
+        1.8718443399993703,
+        "Down",
+        true
+      ],
+      [
+        2.0303437899565324,
+        "Down",
+        false
+      ],
+      [
+        2.4883574550040066,
+        "Return",
+        true
+      ],
+      [
+        2.651592632988468,
+        "Return",
+        false
+      ]
+    ],
+    "checkpoints": {
+      "initial": 1.3641722419764846,
+      "setup-row": 2.2103437899565326,
+      "settings-menu": 4.334591866983101
+    },
+    "clips": {
+      "video0001.avi": 0.22761703794822097
+    },
+    "dosbox": "95b7f058e626afc40f1d71e5d655d0f4a78423d0f0170adff23e90ba280d3f24",
+    "config": [
+      "memsize=16",
+      "core=normal",
+      "cpu_cycles=30000",
+      "cpu_cycles_protected=60000",
+      "sbtype=sbpro2",
+      "sbbase=220",
+      "irq=7",
+      "dma=1",
+      "mididevice=none",
+      "joysticktype=none",
+      "output=surface",
+      "machine=svga_s3",
+      "rate=48000",
+      "blocksize=1024",
+      "prebuffer=40"
+    ],
+    "background_sha256": "ffe180b6f66267c674d4a48bf73dbe3cef68e24b2089ab06ea7b1c025fee8cf6",
+    "video": {
+      "file": "capture/video0001.avi",
+      "sha256": "1b570486d30dac4057bb36189115db531657c43f84996ed619a50c6bfbc11e3a",
+      "rate": "2190197/31250",
+      "frames": 309
+    },
+    "native_menu_sequence": [
+      {
+        "row": 0,
+        "first": 29,
+        "last": 107
+      },
+      {
+        "row": 1,
+        "first": 108,
+        "last": 158
+      }
+    ]
+  },
+  "frames": {
+    "initial": {
+      "reference_index": 119,
+      "candidate_index": 107,
+      "rgb_sha256": "510c4376f59dac6d38dad26a1d551c40d9dfa77d5a3df007d7202b65061ec258",
+      "selected_row": 0,
+      "marker_pixel_counts": [
+        104,
+        0,
+        0,
+        0
+      ]
+    },
+    "setup-row": {
+      "reference_index": 171,
+      "candidate_index": 158,
+      "rgb_sha256": "747fcf65bb45fa44f1fd268cabf88890c4a3881cfaf376aeb143ed732fc3c719",
+      "selected_row": 1,
+      "marker_pixel_counts": [
+        0,
+        104,
+        0,
+        0
+      ]
+    },
+    "settings-menu": {
+      "reference_index": 290,
+      "candidate_index": 277,
+      "rgb_sha256": "180d0d2b53d082f6dc5e9c2a433841604d2e4faf6e1a50de5e2ddc00ca634075",
+      "selected_row": null,
+      "marker_pixel_counts": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "before-setup": {
+      "reference_index": 171,
+      "candidate_index": 158,
+      "rgb_sha256": "747fcf65bb45fa44f1fd268cabf88890c4a3881cfaf376aeb143ed732fc3c719",
+      "selected_row": 1,
+      "marker_pixel_counts": [
+        0,
+        104,
+        0,
+        0
+      ]
+    }
+  }
+}

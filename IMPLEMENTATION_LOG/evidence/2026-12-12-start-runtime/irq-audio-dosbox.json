@@ -1,0 +1,932 @@
+{
+  "reference_sha256": "3b2648f67274d6ae5d551869c3db0b2a5ae24877bf7d4f56e449c4939acea52a",
+  "candidate_sha256": "d63c4069d8c7acb84e08b71f9c2e170365c434af698d90bf917f279df56e9f95",
+  "cases": {
+    "keyboard": {
+      "candidate": {
+        "status": 0,
+        "pcm": {
+          "sample_rate": 48000,
+          "peak": 0.1233934611082077,
+          "active_frames": 18946,
+          "span": 19625
+        },
+        "vectors": [
+          "890100000800",
+          "2e2e2c006008",
+          "890100000800"
+        ],
+        "entry": "0x151e2e",
+        "period": 16818,
+        "frames": 34,
+        "elapsed": 1,
+        "grip": [
+          0,
+          0,
+          0
+        ],
+        "attempts": 0,
+        "rejected": 0,
+        "handoff": "e0d181508813f02b493073ca9554bfa22c61ed58e8253d191461f016a4261b5b",
+        "notes": [
+          [
+            2163028,
+            0,
+            1,
+            0,
+            1158,
+            31362,
+            340,
+            64,
+            320
+          ],
+          [
+            2228564,
+            0,
+            1,
+            0,
+            5312,
+            31362,
+            340,
+            64,
+            320
+          ]
+        ],
+        "probe_sha256": "5de8617a4d8ca4b52c7652ecf42da98e446a8d793bddcb85a7784ebaef47c6a8"
+      },
+      "reference": {
+        "status": 0,
+        "pcm": {
+          "sample_rate": 48000,
+          "peak": 0.12203998863697052,
+          "active_frames": 19372,
+          "span": 20604
+        },
+        "vectors": [
+          "890100000800",
+          "eb4219006008",
+          "890100000800"
+        ],
+        "entry": "0x232eb",
+        "period": 16818,
+        "frames": 34,
+        "elapsed": 1,
+        "grip": [
+          0,
+          0,
+          0
+        ],
+        "attempts": 0,
+        "rejected": 0,
+        "handoff": "e0d181508813f02b493073ca9554bfa22c61ed58e8253d191461f016a4261b5b",
+        "notes": [
+          [
+            2163028,
+            0,
+            1,
+            0,
+            1158,
+            31362,
+            340,
+            64,
+            320
+          ],
+          [
+            2228564,
+            0,
+            1,
+            0,
+            5312,
+            31362,
+            340,
+            64,
+            320
+          ]
+        ],
+        "probe_sha256": "0fc2a8e96764221cbd0e634f66703c897fdad764ca47a4fb32b0cbcf70c63532"
+      }
+    },
+    "gameport-no-device": {
+      "candidate": {
+        "status": 0,
+        "pcm": null,
+        "vectors": [
+          "890100000800",
+          "2e2e2c006008",
+          "890100000800"
+        ],
+        "entry": "0x151e2e",
+        "period": 16826,
+        "frames": 34,
+        "elapsed": 1,
+        "grip": [
+          0,
+          0,
+          0
+        ],
+        "attempts": 0,
+        "rejected": 0,
+        "handoff": "e0d181508813f02b493073ca9554bfa22c61ed58e8253d191461f016a4261b5b",
+        "notes": [
+          [
+            2163028,
+            0,
+            1,
+            0,
+            1158,
+            31362,
+            340,
+            64,
+            320
+          ],
+          [
+            2228564,
+            0,
+            1,
+            0,
+            5312,
+            31362,
+            340,
+            64,
+            320
+          ]
+        ],
+        "probe_sha256": "5de8617a4d8ca4b52c7652ecf42da98e446a8d793bddcb85a7784ebaef47c6a8"
+      },
+      "reference": {
+        "status": 0,
+        "pcm": null,
+        "vectors": [
+          "890100000800",
+          "eb4219006008",
+          "890100000800"
+        ],
+        "entry": "0x232eb",
+        "period": 16826,
+        "frames": 34,
+        "elapsed": 1,
+        "grip": [
+          0,
+          0,
+          0
+        ],
+        "attempts": 0,
+        "rejected": 0,
+        "handoff": "e0d181508813f02b493073ca9554bfa22c61ed58e8253d191461f016a4261b5b",
+        "notes": [
+          [
+            2163028,
+            0,
+            1,
+            0,
+            1158,
+            31362,
+            340,
+            64,
+            320
+          ],
+          [
+            2228564,
+            0,
+            1,
+            0,
+            5312,
+            31362,
+            340,
+            64,
+            320
+          ]
+        ],
+        "probe_sha256": "0fc2a8e96764221cbd0e634f66703c897fdad764ca47a4fb32b0cbcf70c63532"
+      }
+    },
+    "grip-controller": {
+      "candidate": {
+        "status": 0,
+        "pcm": null,
+        "vectors": [
+          "890100000800",
+          "2e2e2c006008",
+          "890100000800"
+        ],
+        "entry": "0x151e2e",
+        "period": 16818,
+        "frames": 727,
+        "elapsed": 1,
+        "grip": [
+          1,
+          165,
+          1189
+        ],
+        "attempts": 0,
+        "rejected": 0,
+        "handoff": "88f2eb4e35e008ae10ae983867fe0b5bb38a4c8acf91579188e70aeb4da9b788",
+        "notes": [
+          [
+            2163028,
+            0,
+            1,
+            0,
+            1158,
+            31362,
+            340,
+            64,
+            320
+          ]
+        ],
+        "probe_sha256": "5de8617a4d8ca4b52c7652ecf42da98e446a8d793bddcb85a7784ebaef47c6a8"
+      },
+      "reference": {
+        "status": 0,
+        "pcm": null,
+        "vectors": [
+          "890100000800",
+          "eb4219006008",
+          "890100000800"
+        ],
+        "entry": "0x232eb",
+        "period": 16818,
+        "frames": 727,
+        "elapsed": 1,
+        "grip": [
+          1,
+          165,
+          1189
+        ],
+        "attempts": 0,
+        "rejected": 0,
+        "handoff": "88f2eb4e35e008ae10ae983867fe0b5bb38a4c8acf91579188e70aeb4da9b788",
+        "notes": [
+          [
+            2163028,
+            0,
+            1,
+            0,
+            1158,
+            31362,
+            340,
+            64,
+            320
+          ]
+        ],
+        "probe_sha256": "0fc2a8e96764221cbd0e634f66703c897fdad764ca47a4fb32b0cbcf70c63532"
+      }
+    },
+    "grip-no-device": {
+      "candidate": {
+        "status": 0,
+        "pcm": null,
+        "vectors": [
+          "890100000800",
+          "2e2e2c006008",
+          "890100000800"
+        ],
+        "entry": "0x151e2e",
+        "period": 16818,
+        "frames": 34,
+        "elapsed": 1,
+        "grip": [
+          1,
+          0,
+          0
+        ],
+        "attempts": 0,
+        "rejected": 0,
+        "handoff": "e0d181508813f02b493073ca9554bfa22c61ed58e8253d191461f016a4261b5b",
+        "notes": [
+          [
+            2163028,
+            0,
+            1,
+            0,
+            1158,
+            31362,
+            340,
+            64,
+            320
+          ],
+          [
+            2228564,
+            0,
+            1,
+            0,
+            5312,
+            31362,
+            340,
+            64,
+            320
+          ]
+        ],
+        "probe_sha256": "5de8617a4d8ca4b52c7652ecf42da98e446a8d793bddcb85a7784ebaef47c6a8"
+      },
+      "reference": {
+        "status": 0,
+        "pcm": null,
+        "vectors": [
+          "890100000800",
+          "eb4219006008",
+          "890100000800"
+        ],
+        "entry": "0x232eb",
+        "period": 16818,
+        "frames": 34,
+        "elapsed": 1,
+        "grip": [
+          1,
+          0,
+          0
+        ],
+        "attempts": 0,
+        "rejected": 0,
+        "handoff": "e0d181508813f02b493073ca9554bfa22c61ed58e8253d191461f016a4261b5b",
+        "notes": [
+          [
+            2163028,
+            0,
+            1,
+            0,
+            1158,
+            31362,
+            340,
+            64,
+            320
+          ],
+          [
+            2228564,
+            0,
+            1,
+            0,
+            5312,
+            31362,
+            340,
+            64,
+            320
+          ]
+        ],
+        "probe_sha256": "0fc2a8e96764221cbd0e634f66703c897fdad764ca47a4fb32b0cbcf70c63532"
+      }
+    },
+    "fallback-get": {
+      "candidate": {
+        "status": 0,
+        "pcm": null,
+        "vectors": [
+          "890100000800",
+          "eb4219006008",
+          "890100000800"
+        ],
+        "entry": "0x232eb",
+        "period": 16818,
+        "frames": 34,
+        "elapsed": 1,
+        "grip": [
+          0,
+          0,
+          0
+        ],
+        "attempts": 2,
+        "rejected": 1,
+        "handoff": "e0d181508813f02b493073ca9554bfa22c61ed58e8253d191461f016a4261b5b",
+        "notes": [
+          [
+            2163028,
+            0,
+            1,
+            0,
+            1158,
+            31362,
+            340,
+            64,
+            320
+          ],
+          [
+            2228564,
+            0,
+            1,
+            0,
+            5312,
+            31362,
+            340,
+            64,
+            320
+          ]
+        ],
+        "probe_sha256": "de1397a32128c18d342ab500aa5842abb3b0ac38cb369779a24b90af3de6189f"
+      }
+    },
+    "fallback-set": {
+      "candidate": {
+        "status": 0,
+        "pcm": null,
+        "vectors": [
+          "890100000800",
+          "eb4219006008",
+          "890100000800"
+        ],
+        "entry": "0x232eb",
+        "period": 16818,
+        "frames": 34,
+        "elapsed": 1,
+        "grip": [
+          0,
+          0,
+          0
+        ],
+        "attempts": 3,
+        "rejected": 1,
+        "handoff": "e0d181508813f02b493073ca9554bfa22c61ed58e8253d191461f016a4261b5b",
+        "notes": [
+          [
+            2163028,
+            0,
+            1,
+            0,
+            1158,
+            31362,
+            340,
+            64,
+            320
+          ],
+          [
+            2228564,
+            0,
+            1,
+            0,
+            5312,
+            31362,
+            340,
+            64,
+            320
+          ]
+        ],
+        "probe_sha256": "3976ee381ff4dd9ea7326a02f28e2ce54ce6565385ab0e0bad165ed0e788fa78"
+      }
+    },
+    "exhaust-get": {
+      "candidate": {
+        "status": 10,
+        "pcm": null,
+        "vectors": [
+          "890100000800",
+          "000000000000",
+          "890100000800"
+        ],
+        "entry": "0x0",
+        "period": 0,
+        "frames": 0,
+        "elapsed": 0,
+        "grip": [
+          0,
+          0,
+          0
+        ],
+        "attempts": 2,
+        "rejected": 2,
+        "handoff": "f36b7be90c428f307e742cc7af3b85e3d5cda79927088c493f152c2f2ba31545",
+        "notes": [],
+        "probe_sha256": "e1ab91f6d3e0d458a5455733305a6746265949ad15aef027e01fe25523c7712c"
+      }
+    },
+    "exhaust-set": {
+      "candidate": {
+        "status": 10,
+        "pcm": null,
+        "vectors": [
+          "890100000800",
+          "000000000000",
+          "890100000800"
+        ],
+        "entry": "0x0",
+        "period": 0,
+        "frames": 0,
+        "elapsed": 0,
+        "grip": [
+          0,
+          0,
+          0
+        ],
+        "attempts": 2,
+        "rejected": 2,
+        "handoff": "f36b7be90c428f307e742cc7af3b85e3d5cda79927088c493f152c2f2ba31545",
+        "notes": [],
+        "probe_sha256": "d31a0db0d6ebf3647f07e4a1a950a4b210d022f3d6d71110406bf7126a4c998b"
+      }
+    },
+    "none": {
+      "candidate": {
+        "status": 0,
+        "pcm": {
+          "sample_rate": 48000,
+          "peak": 0.0,
+          "active_frames": 0,
+          "span": 0
+        },
+        "vectors": [
+          "890100000800",
+          "2e2e2c006008",
+          "890100000800"
+        ],
+        "entry": "0x151e2e",
+        "period": 16818,
+        "frames": 34,
+        "elapsed": 1,
+        "grip": [
+          0,
+          0,
+          0
+        ],
+        "attempts": 0,
+        "rejected": 0,
+        "handoff": "e0d181508813f02b493073ca9554bfa22c61ed58e8253d191461f016a4261b5b",
+        "notes": [
+          [
+            2163028,
+            0,
+            1,
+            0,
+            0,
+            0,
+            340,
+            0,
+            256
+          ],
+          [
+            2228564,
+            0,
+            1,
+            0,
+            0,
+            0,
+            340,
+            0,
+            256
+          ]
+        ],
+        "probe_sha256": "5de8617a4d8ca4b52c7652ecf42da98e446a8d793bddcb85a7784ebaef47c6a8"
+      },
+      "reference": {
+        "status": 0,
+        "pcm": {
+          "sample_rate": 48000,
+          "peak": 0.0,
+          "active_frames": 0,
+          "span": 0
+        },
+        "vectors": [
+          "890100000800",
+          "eb4219006008",
+          "890100000800"
+        ],
+        "entry": "0x232eb",
+        "period": 16818,
+        "frames": 34,
+        "elapsed": 1,
+        "grip": [
+          0,
+          0,
+          0
+        ],
+        "attempts": 0,
+        "rejected": 0,
+        "handoff": "e0d181508813f02b493073ca9554bfa22c61ed58e8253d191461f016a4261b5b",
+        "notes": [
+          [
+            2163028,
+            0,
+            1,
+            0,
+            0,
+            0,
+            340,
+            0,
+            256
+          ],
+          [
+            2228564,
+            0,
+            1,
+            0,
+            0,
+            0,
+            340,
+            0,
+            256
+          ]
+        ],
+        "probe_sha256": "0fc2a8e96764221cbd0e634f66703c897fdad764ca47a4fb32b0cbcf70c63532"
+      }
+    },
+    "sb2": {
+      "candidate": {
+        "status": 0,
+        "pcm": {
+          "sample_rate": 48000,
+          "peak": 0.12203993648290634,
+          "active_frames": 18550,
+          "span": 19530
+        },
+        "vectors": [
+          "890100000800",
+          "2e2e2c006008",
+          "890100000800"
+        ],
+        "entry": "0x151e2e",
+        "period": 16818,
+        "frames": 34,
+        "elapsed": 1,
+        "grip": [
+          0,
+          0,
+          0
+        ],
+        "attempts": 0,
+        "rejected": 0,
+        "handoff": "e0d181508813f02b493073ca9554bfa22c61ed58e8253d191461f016a4261b5b",
+        "notes": [
+          [
+            2163028,
+            0,
+            1,
+            0,
+            1158,
+            31362,
+            340,
+            64,
+            320
+          ],
+          [
+            2228564,
+            0,
+            1,
+            0,
+            5312,
+            31362,
+            340,
+            64,
+            320
+          ]
+        ],
+        "probe_sha256": "5de8617a4d8ca4b52c7652ecf42da98e446a8d793bddcb85a7784ebaef47c6a8"
+      },
+      "reference": {
+        "status": 0,
+        "pcm": {
+          "sample_rate": 48000,
+          "peak": 0.1233934611082077,
+          "active_frames": 19413,
+          "span": 20137
+        },
+        "vectors": [
+          "890100000800",
+          "eb4219006008",
+          "890100000800"
+        ],
+        "entry": "0x232eb",
+        "period": 16818,
+        "frames": 34,
+        "elapsed": 1,
+        "grip": [
+          0,
+          0,
+          0
+        ],
+        "attempts": 0,
+        "rejected": 0,
+        "handoff": "e0d181508813f02b493073ca9554bfa22c61ed58e8253d191461f016a4261b5b",
+        "notes": [
+          [
+            2163028,
+            0,
+            1,
+            0,
+            1158,
+            31362,
+            340,
+            64,
+            320
+          ],
+          [
+            2228564,
+            0,
+            1,
+            0,
+            5312,
+            31362,
+            340,
+            64,
+            320
+          ]
+        ],
+        "probe_sha256": "0fc2a8e96764221cbd0e634f66703c897fdad764ca47a4fb32b0cbcf70c63532"
+      }
+    },
+    "sb16": {
+      "candidate": {
+        "status": 0,
+        "pcm": {
+          "sample_rate": 48000,
+          "peak": 0.12109530717134476,
+          "active_frames": 19004,
+          "span": 19899
+        },
+        "vectors": [
+          "890100000800",
+          "2e2e2c006008",
+          "890100000800"
+        ],
+        "entry": "0x151e2e",
+        "period": 16818,
+        "frames": 34,
+        "elapsed": 1,
+        "grip": [
+          0,
+          0,
+          0
+        ],
+        "attempts": 0,
+        "rejected": 0,
+        "handoff": "e0d181508813f02b493073ca9554bfa22c61ed58e8253d191461f016a4261b5b",
+        "notes": [
+          [
+            2163028,
+            0,
+            1,
+            0,
+            1158,
+            31607,
+            340,
+            64,
+            320
+          ],
+          [
+            2228564,
+            0,
+            1,
+            0,
+            5312,
+            31607,
+            340,
+            64,
+            320
+          ]
+        ],
+        "probe_sha256": "5de8617a4d8ca4b52c7652ecf42da98e446a8d793bddcb85a7784ebaef47c6a8"
+      },
+      "reference": {
+        "status": 0,
+        "pcm": {
+          "sample_rate": 48000,
+          "peak": 0.12109539657831192,
+          "active_frames": 18547,
+          "span": 19356
+        },
+        "vectors": [
+          "890100000800",
+          "eb4219006008",
+          "890100000800"
+        ],
+        "entry": "0x232eb",
+        "period": 16818,
+        "frames": 34,
+        "elapsed": 1,
+        "grip": [
+          0,
+          0,
+          0
+        ],
+        "attempts": 0,
+        "rejected": 0,
+        "handoff": "e0d181508813f02b493073ca9554bfa22c61ed58e8253d191461f016a4261b5b",
+        "notes": [
+          [
+            2163028,
+            0,
+            1,
+            0,
+            1158,
+            31607,
+            340,
+            64,
+            320
+          ],
+          [
+            2228564,
+            0,
+            1,
+            0,
+            5312,
+            31607,
+            340,
+            64,
+            320
+          ]
+        ],
+        "probe_sha256": "0fc2a8e96764221cbd0e634f66703c897fdad764ca47a4fb32b0cbcf70c63532"
+      }
+    },
+    "ultrasound": {
+      "candidate": {
+        "status": 0,
+        "pcm": {
+          "sample_rate": 48000,
+          "peak": 0.3215346336364746,
+          "active_frames": 18892,
+          "span": 20744
+        },
+        "vectors": [
+          "890100000800",
+          "2e2e2c006008",
+          "890100000800"
+        ],
+        "entry": "0x151e2e",
+        "period": 16835,
+        "frames": 34,
+        "elapsed": 1,
+        "grip": [
+          0,
+          0,
+          0
+        ],
+        "attempts": 0,
+        "rejected": 0,
+        "handoff": "e0d181508813f02b493073ca9554bfa22c61ed58e8253d191461f016a4261b5b",
+        "notes": [
+          [
+            2163028,
+            0,
+            1,
+            0,
+            1158,
+            247,
+            340,
+            64,
+            320
+          ],
+          [
+            2228564,
+            0,
+            1,
+            0,
+            5312,
+            247,
+            340,
+            64,
+            320
+          ]
+        ],
+        "probe_sha256": "5de8617a4d8ca4b52c7652ecf42da98e446a8d793bddcb85a7784ebaef47c6a8"
+      },
+      "reference": {
+        "status": 0,
+        "pcm": {
+          "sample_rate": 48000,
+          "peak": 0.3219185769557953,
+          "active_frames": 19039,
+          "span": 19845
+        },
+        "vectors": [
+          "890100000800",
+          "eb4219006008",
+          "890100000800"
+        ],
+        "entry": "0x232eb",
+        "period": 16835,
+        "frames": 34,
+        "elapsed": 1,
+        "grip": [
+          0,
+          0,
+          0
+        ],
+        "attempts": 0,
+        "rejected": 0,
+        "handoff": "e0d181508813f02b493073ca9554bfa22c61ed58e8253d191461f016a4261b5b",
+        "notes": [
+          [
+            2163028,
+            0,
+            1,
+            0,
+            1158,
+            247,
+            340,
+            64,
+            320
+          ],
+          [
+            2228564,
+            0,
+            1,
+            0,
+            5312,
+            247,
+            340,
+            64,
+            320
+          ]
+        ],
+        "probe_sha256": "0fc2a8e96764221cbd0e634f66703c897fdad764ca47a4fb32b0cbcf70c63532"
+      }
+    }
+  }
+}

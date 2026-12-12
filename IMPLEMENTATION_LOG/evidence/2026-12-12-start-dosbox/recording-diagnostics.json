@@ -1,0 +1,239 @@
+{
+  "overlapping-load-first-final": {
+    "mounted_start_sha256": "d63c4069d8c7acb84e08b71f9c2e170365c434af698d90bf917f279df56e9f95",
+    "captured_avi_sha256": "6f3853c72f53173fdebf11c4afde7362a8adfdc6744bbdfeb5afa69bdb052155",
+    "native_menu_sequence": [
+      {
+        "row": 0,
+        "first": 866,
+        "last": 938
+      },
+      {
+        "row": 3,
+        "first": 939,
+        "last": 960
+      },
+      {
+        "row": 0,
+        "first": 961,
+        "last": 982
+      },
+      {
+        "row": 1,
+        "first": 983,
+        "last": 1015
+      },
+      {
+        "row": 0,
+        "first": 1016,
+        "last": 1058
+      }
+    ],
+    "audio": [
+      {
+        "key": "Up",
+        "reference_tone": true,
+        "candidate_tone": true,
+        "reference_onset_sample_12khz": 162489,
+        "candidate_onset_sample_12khz": 170617,
+        "aligned_lag_samples": -1,
+        "correlation": 0.57243,
+        "rms_ratio": 0.76578
+      },
+      {
+        "key": "Down",
+        "reference_tone": true,
+        "candidate_tone": true,
+        "reference_onset_sample_12khz": 170023,
+        "candidate_onset_sample_12khz": 177990,
+        "aligned_lag_samples": -11,
+        "correlation": 0.64725,
+        "rms_ratio": 1.22738
+      },
+      {
+        "key": "Down",
+        "reference_tone": true,
+        "candidate_tone": false
+      },
+      {
+        "key": "Up",
+        "reference_tone": true,
+        "candidate_tone": false
+      },
+      {
+        "key": "Return",
+        "reference_tone": true,
+        "candidate_tone": false
+      }
+    ],
+    "all_frames_and_handoffs_equal": true
+  },
+  "isolated-final": {
+    "mounted_start_sha256": "d63c4069d8c7acb84e08b71f9c2e170365c434af698d90bf917f279df56e9f95",
+    "captured_avi_sha256": "5aba34efd9ac560fb5145f7ad806865252160be2a4e62441a5e182957746ed39",
+    "native_menu_sequence": [
+      {
+        "row": 0,
+        "first": 903,
+        "last": 992
+      },
+      {
+        "row": 3,
+        "first": 993,
+        "last": 1035
+      },
+      {
+        "row": 0,
+        "first": 1036,
+        "last": 1078
+      },
+      {
+        "row": 1,
+        "first": 1079,
+        "last": 1121
+      },
+      {
+        "row": 0,
+        "first": 1122,
+        "last": 1174
+      }
+    ],
+    "audio": [
+      {
+        "key": "Up",
+        "reference_tone": true,
+        "candidate_tone": true,
+        "reference_onset_sample_12khz": 162489,
+        "candidate_onset_sample_12khz": 172013,
+        "aligned_lag_samples": 0,
+        "correlation": 1.0,
+        "rms_ratio": 1.0
+      },
+      {
+        "key": "Down",
+        "reference_tone": true,
+        "candidate_tone": true,
+        "reference_onset_sample_12khz": 170023,
+        "candidate_onset_sample_12khz": 179375,
+        "aligned_lag_samples": 1,
+        "correlation": 0.98014,
+        "rms_ratio": 1.03358
+      },
+      {
+        "key": "Down",
+        "reference_tone": true,
+        "candidate_tone": true,
+        "reference_onset_sample_12khz": 177383,
+        "candidate_onset_sample_12khz": 186907,
+        "aligned_lag_samples": 0,
+        "correlation": 1.0,
+        "rms_ratio": 1.0
+      },
+      {
+        "key": "Up",
+        "reference_tone": true,
+        "candidate_tone": true,
+        "reference_onset_sample_12khz": 185087,
+        "candidate_onset_sample_12khz": 194268,
+        "aligned_lag_samples": 1,
+        "correlation": 0.92941,
+        "rms_ratio": 1.0565
+      },
+      {
+        "key": "Return",
+        "reference_tone": true,
+        "candidate_tone": true,
+        "reference_onset_sample_12khz": 192296,
+        "candidate_onset_sample_12khz": 202001,
+        "aligned_lag_samples": -10,
+        "correlation": 0.99384,
+        "rms_ratio": 1.00021
+      }
+    ],
+    "all_frames_and_handoffs_equal": true
+  },
+  "previous-mixer-solo": {
+    "mounted_start_sha256": "5bc9644c83bbd8d08da037dd1633efba8d53785c54ea43b1bf1c148514d6cc2c",
+    "captured_avi_sha256": "ac9d2abe529038ba4873b82381bb58fb7d716ffd82cd930d23e19c6e7a3a71b8",
+    "native_menu_sequence": [
+      {
+        "row": 0,
+        "first": 1128,
+        "last": 1195
+      },
+      {
+        "row": 3,
+        "first": 1196,
+        "last": 1227
+      },
+      {
+        "row": 0,
+        "first": 1228,
+        "last": 1267
+      },
+      {
+        "row": 1,
+        "first": 1268,
+        "last": 1307
+      },
+      {
+        "row": 0,
+        "first": 1308,
+        "last": 1357
+      }
+    ],
+    "audio": [
+      {
+        "key": "Up",
+        "reference_tone": true,
+        "candidate_tone": true,
+        "reference_onset_sample_12khz": 162489,
+        "candidate_onset_sample_12khz": 210193,
+        "aligned_lag_samples": -6,
+        "correlation": 0.53969,
+        "rms_ratio": 0.99826
+      },
+      {
+        "key": "Down",
+        "reference_tone": true,
+        "candidate_tone": true,
+        "reference_onset_sample_12khz": 170023,
+        "candidate_onset_sample_12khz": 218017,
+        "aligned_lag_samples": -3,
+        "correlation": 0.95994,
+        "rms_ratio": 0.98702
+      },
+      {
+        "key": "Down",
+        "reference_tone": true,
+        "candidate_tone": true,
+        "reference_onset_sample_12khz": 177383,
+        "candidate_onset_sample_12khz": 225546,
+        "aligned_lag_samples": -1,
+        "correlation": 0.90983,
+        "rms_ratio": 1.04857
+      },
+      {
+        "key": "Up",
+        "reference_tone": true,
+        "candidate_tone": true,
+        "reference_onset_sample_12khz": 185087,
+        "candidate_onset_sample_12khz": 232913,
+        "aligned_lag_samples": -6,
+        "correlation": 0.98356,
+        "rms_ratio": 1.00699
+      },
+      {
+        "key": "Return",
+        "reference_tone": true,
+        "candidate_tone": true,
+        "reference_onset_sample_12khz": 192296,
+        "candidate_onset_sample_12khz": 240468,
+        "aligned_lag_samples": -10,
+        "correlation": 0.95761,
+        "rms_ratio": 1.00176
+      }
+    ],
+    "all_frames_and_handoffs_equal": true
+  }
+}

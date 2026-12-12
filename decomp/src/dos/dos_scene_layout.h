@@ -1,12 +1,13 @@
 #ifndef WRF_DOS_SCENE_LAYOUT_H
 #define WRF_DOS_SCENE_LAYOUT_H
 
-/* Shared engine code in the prepared HISCORE and BIGI LE files. Offsets are
-   relative to object 1. Keep both values explicit: the shift varies by field. */
-#ifdef WRF_BIGI_RUNTIME
-#define SCENE_OFFSET(hiscore, bigi) (bigi)
+/* Offsets in LE object 1, listed in executable order. */
+#if defined(WRF_START_RUNTIME)
+#define SCENE_OFFSET(hiscore, bigi, start) (start)
+#elif defined(WRF_BIGI_RUNTIME)
+#define SCENE_OFFSET(hiscore, bigi, start) (bigi)
 #else
-#define SCENE_OFFSET(hiscore, bigi) (hiscore)
+#define SCENE_OFFSET(hiscore, bigi, start) (hiscore)
 #endif
 
 #endif

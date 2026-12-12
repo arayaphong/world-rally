@@ -1,0 +1,851 @@
+{
+  "inputs": {
+    "wrf/START/BG_LOGO.RAW": "ffe180b6f66267c674d4a48bf73dbe3cef68e24b2089ab06ea7b1c025fee8cf6",
+    "wrf/SPL/EXTRA.MOD": "6233484f25ca545cc27bd1a296d8f5996a1deb02a71d63d5d0704d928746e2d6",
+    "WorldRal/SETUP/SETUP.CFG": "a4bed94be4759af62bb37078b74b90e6ace8c5b58961d48009daee80a8df5076",
+    "WorldRal/ROOTS.DIR": "1641f75281e9f35fe8b6bfe2ec3208283de2b135d00908b3ce5209097bd52327",
+    "wrf/DATA/FONT8X82.COD": "e839134bac6574dc4580b5c2d64791851750dbb59ecbc6c9fc4eb288be9a2dc7",
+    "wrf/DATA/FONT8X16.COD": "f0b21b9fb652e54a531464f463b491e19cb523a576fb9b57aff18b68c7663564",
+    "wrf/DATA/FON16X16.COD": "bcbec750d4fb75bad21dd359a077e66dd172e409e8f86384020b66c85233f3de",
+    "wrf/DATA/SPD16X16.COD": "32c4869871507288a03df470e11cc024e66dfb369cf072e0c28fdc0db15ed41c",
+    "wrf/DATA/FNT32X32.COD": "cef11d29976e94ce497e7fc646cd780deb2113e3775a33a38ee096e7d74abfbb",
+    "dosbox": "95b7f058e626afc40f1d71e5d655d0f4a78423d0f0170adff23e90ba280d3f24"
+  },
+  "reference_sha256": "3b2648f67274d6ae5d551869c3db0b2a5ae24877bf7d4f56e449c4939acea52a",
+  "candidate_sha256": "d63c4069d8c7acb84e08b71f9c2e170365c434af698d90bf917f279df56e9f95",
+  "cases": {
+    "baseline": {
+      "reference": {
+        "result": "returned",
+        "dosbox_exit": 0,
+        "console": "",
+        "before": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "17785608e7a4f4b6b1c9edd4fad70dd3aee96d71b63bb78baf078f231b9927ef"
+        },
+        "after": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "bf1e9aaae9753a4767e051b17243ce848f1ad59e2ccdfc0f5d1a3733271b00ff"
+        },
+        "dos_status": 0,
+        "media": {
+          "menu_rgb_sha256": "510c4376f59dac6d38dad26a1d551c40d9dfa77d5a3df007d7202b65061ec258",
+          "frames_at_menu": 50,
+          "pcm_peak": 8474,
+          "key_peaks": {
+            "down": 2775,
+            "confirm": 2165
+          },
+          "key_tones": {
+            "down": true,
+            "confirm": true
+          },
+          "signal_over_128": true,
+          "avi_sha256": "7b81de0358055158e01c2b981624223b3d6a409402acd442b042b58d1bac67f9"
+        }
+      },
+      "candidate": {
+        "result": "returned",
+        "dosbox_exit": 0,
+        "console": "",
+        "before": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "17785608e7a4f4b6b1c9edd4fad70dd3aee96d71b63bb78baf078f231b9927ef"
+        },
+        "after": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "bf1e9aaae9753a4767e051b17243ce848f1ad59e2ccdfc0f5d1a3733271b00ff"
+        },
+        "dos_status": 0,
+        "media": {
+          "menu_rgb_sha256": "510c4376f59dac6d38dad26a1d551c40d9dfa77d5a3df007d7202b65061ec258",
+          "frames_at_menu": 50,
+          "pcm_peak": 8572,
+          "key_peaks": {
+            "down": 2501,
+            "confirm": 2187
+          },
+          "key_tones": {
+            "down": true,
+            "confirm": true
+          },
+          "signal_over_128": true,
+          "avi_sha256": "a2d04dab54a8b0ec0c1ce29deb7cee7838dd1fd781f6ce083b865126624740e4"
+        }
+      },
+      "audio_comparison": {
+        "down": {
+          "audible": [
+            true,
+            true
+          ],
+          "onset_samples_12khz": [
+            24895,
+            24728
+          ],
+          "correlation": 0.98932,
+          "rms_ratio": 0.98177,
+          "lag_samples": 0,
+          "native_sample_frames": 3600,
+          "exact_native_pcm": false,
+          "native_pcm_sha256": "21c30ce7fee3fd6f8b1e0b28601a4a241de21e5d7c78500d288530dfa7dba763",
+          "exact_alignment_samples": null
+        },
+        "confirm": {
+          "audible": [
+            true,
+            true
+          ],
+          "onset_samples_12khz": [
+            30061,
+            29893
+          ],
+          "correlation": 0.99383,
+          "rms_ratio": 1.00169,
+          "lag_samples": 1,
+          "native_sample_frames": 3600,
+          "exact_native_pcm": false,
+          "native_pcm_sha256": "3f531f2f05c710bf22919f81f3eb37d45b3670784be32e965c3bdbe19acd08d0",
+          "exact_alignment_samples": null
+        }
+      }
+    },
+    "missing-background": {
+      "reference": {
+        "result": "returned",
+        "dosbox_exit": 0,
+        "console": "Could not open file \"start\\bg_logo.raw\"",
+        "before": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "17785608e7a4f4b6b1c9edd4fad70dd3aee96d71b63bb78baf078f231b9927ef"
+        },
+        "after": {
+          "video_mode": 3,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "9d58138f657b07ebfd9811d7fef7409c3c47339003e6075d53f03ca038fbcd40"
+        },
+        "dos_status": 2
+      },
+      "candidate": {
+        "result": "returned",
+        "dosbox_exit": 0,
+        "console": "Could not open file \"start\\bg_logo.raw\"",
+        "before": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "17785608e7a4f4b6b1c9edd4fad70dd3aee96d71b63bb78baf078f231b9927ef"
+        },
+        "after": {
+          "video_mode": 3,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "9d58138f657b07ebfd9811d7fef7409c3c47339003e6075d53f03ca038fbcd40"
+        },
+        "dos_status": 2
+      }
+    },
+    "short-background-header": {
+      "reference": {
+        "result": "returned",
+        "dosbox_exit": 0,
+        "console": "",
+        "before": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "17785608e7a4f4b6b1c9edd4fad70dd3aee96d71b63bb78baf078f231b9927ef"
+        },
+        "after": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "bf1e9aaae9753a4767e051b17243ce848f1ad59e2ccdfc0f5d1a3733271b00ff"
+        },
+        "dos_status": 0,
+        "media": {
+          "menu_rgb_sha256": "ea0787f65f73b0013d03b359490e3125211b28ad5c1502ffb1544c0ded4192f5",
+          "frames_at_menu": 50,
+          "pcm_peak": 8360,
+          "key_peaks": {
+            "down": 2501,
+            "confirm": 2165
+          },
+          "key_tones": {
+            "down": true,
+            "confirm": true
+          },
+          "signal_over_128": true,
+          "avi_sha256": "fdf436da5c0576b0e0a67f580164ff70fe44f6ae0a986d213831d9bc93977f08"
+        }
+      },
+      "candidate": {
+        "result": "returned",
+        "dosbox_exit": 0,
+        "console": "",
+        "before": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "17785608e7a4f4b6b1c9edd4fad70dd3aee96d71b63bb78baf078f231b9927ef"
+        },
+        "after": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "bf1e9aaae9753a4767e051b17243ce848f1ad59e2ccdfc0f5d1a3733271b00ff"
+        },
+        "dos_status": 0,
+        "media": {
+          "menu_rgb_sha256": "ea0787f65f73b0013d03b359490e3125211b28ad5c1502ffb1544c0ded4192f5",
+          "frames_at_menu": 50,
+          "pcm_peak": 8113,
+          "key_peaks": {
+            "down": 2501,
+            "confirm": 2187
+          },
+          "key_tones": {
+            "down": true,
+            "confirm": true
+          },
+          "signal_over_128": true,
+          "avi_sha256": "5e8cbe132dd19aea83fa0e3c14a5aa46338d760ae9492004ea310d1a0f69ba8e"
+        }
+      },
+      "audio_comparison": {
+        "down": {
+          "audible": [
+            true,
+            true
+          ],
+          "onset_samples_12khz": [
+            24676,
+            24740
+          ],
+          "correlation": 1.0,
+          "rms_ratio": 1.0,
+          "lag_samples": 0,
+          "native_sample_frames": 3600,
+          "exact_native_pcm": true,
+          "native_pcm_sha256": "8fbee67ceecd3928e3104aa947107d8c538806d0a0f02812724191fd1ee8271e",
+          "exact_alignment_samples": 0
+        },
+        "confirm": {
+          "audible": [
+            true,
+            true
+          ],
+          "onset_samples_12khz": [
+            30013,
+            29905
+          ],
+          "correlation": 0.99383,
+          "rms_ratio": 1.00169,
+          "lag_samples": 1,
+          "native_sample_frames": 3600,
+          "exact_native_pcm": false,
+          "native_pcm_sha256": "3f531f2f05c710bf22919f81f3eb37d45b3670784be32e965c3bdbe19acd08d0",
+          "exact_alignment_samples": null
+        }
+      }
+    },
+    "first-logo-row-only": {
+      "reference": {
+        "result": "returned",
+        "dosbox_exit": 0,
+        "console": "",
+        "before": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "17785608e7a4f4b6b1c9edd4fad70dd3aee96d71b63bb78baf078f231b9927ef"
+        },
+        "after": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "bf1e9aaae9753a4767e051b17243ce848f1ad59e2ccdfc0f5d1a3733271b00ff"
+        },
+        "dos_status": 0,
+        "media": {
+          "menu_rgb_sha256": "5df016c095d8d2456b44999360126a5c7868f876877ca4c0886ad1161bca09f6",
+          "frames_at_menu": 50,
+          "pcm_peak": 8770,
+          "key_peaks": {
+            "down": 2881,
+            "confirm": 2133
+          },
+          "key_tones": {
+            "down": true,
+            "confirm": true
+          },
+          "signal_over_128": true,
+          "avi_sha256": "f0da83facd8c3fe0ef74ff9c1cc2de0d43eaf1ee72add46540619ec613d80d8d"
+        }
+      },
+      "candidate": {
+        "result": "returned",
+        "dosbox_exit": 0,
+        "console": "",
+        "before": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "17785608e7a4f4b6b1c9edd4fad70dd3aee96d71b63bb78baf078f231b9927ef"
+        },
+        "after": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "bf1e9aaae9753a4767e051b17243ce848f1ad59e2ccdfc0f5d1a3733271b00ff"
+        },
+        "dos_status": 0,
+        "media": {
+          "menu_rgb_sha256": "5df016c095d8d2456b44999360126a5c7868f876877ca4c0886ad1161bca09f6",
+          "frames_at_menu": 50,
+          "pcm_peak": 8113,
+          "key_peaks": {
+            "down": 2501,
+            "confirm": 2187
+          },
+          "key_tones": {
+            "down": true,
+            "confirm": true
+          },
+          "signal_over_128": true,
+          "avi_sha256": "ebbce78c4029d7d194124426775c14516bda9d2db1ca9e83d0550bcc4ba5af1c"
+        }
+      },
+      "audio_comparison": {
+        "down": {
+          "audible": [
+            true,
+            true
+          ],
+          "onset_samples_12khz": [
+            24910,
+            24716
+          ],
+          "correlation": 0.96207,
+          "rms_ratio": 0.96775,
+          "lag_samples": 0,
+          "native_sample_frames": 3600,
+          "exact_native_pcm": false,
+          "native_pcm_sha256": "ac7345debf9322a7c6d8501d2da0114bad1dfee04ba6e751022857a6cb355750",
+          "exact_alignment_samples": null
+        },
+        "confirm": {
+          "audible": [
+            true,
+            true
+          ],
+          "onset_samples_12khz": [
+            30247,
+            29881
+          ],
+          "correlation": 0.96472,
+          "rms_ratio": 1.00116,
+          "lag_samples": 0,
+          "native_sample_frames": 3600,
+          "exact_native_pcm": false,
+          "native_pcm_sha256": "efdafc90e0ec5c16a6d16a035dfdd8ba9da0e96a05c5c8d04bcce3e33f116de5",
+          "exact_alignment_samples": null
+        }
+      }
+    },
+    "missing-sample-bank": {
+      "reference": {
+        "result": "returned",
+        "dosbox_exit": 0,
+        "console": "Could not open file \"spl\\extra.mod\"",
+        "before": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "17785608e7a4f4b6b1c9edd4fad70dd3aee96d71b63bb78baf078f231b9927ef"
+        },
+        "after": {
+          "video_mode": 3,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "9d58138f657b07ebfd9811d7fef7409c3c47339003e6075d53f03ca038fbcd40"
+        },
+        "dos_status": 2
+      },
+      "candidate": {
+        "result": "returned",
+        "dosbox_exit": 0,
+        "console": "Could not open file \"spl\\extra.mod\"",
+        "before": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "17785608e7a4f4b6b1c9edd4fad70dd3aee96d71b63bb78baf078f231b9927ef"
+        },
+        "after": {
+          "video_mode": 3,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "9d58138f657b07ebfd9811d7fef7409c3c47339003e6075d53f03ca038fbcd40"
+        },
+        "dos_status": 2
+      }
+    },
+    "short-sample-bank": {
+      "reference": {
+        "result": "returned",
+        "dosbox_exit": 0,
+        "console": "",
+        "before": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "17785608e7a4f4b6b1c9edd4fad70dd3aee96d71b63bb78baf078f231b9927ef"
+        },
+        "after": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "bf1e9aaae9753a4767e051b17243ce848f1ad59e2ccdfc0f5d1a3733271b00ff"
+        },
+        "dos_status": 0,
+        "media": {
+          "menu_rgb_sha256": "510c4376f59dac6d38dad26a1d551c40d9dfa77d5a3df007d7202b65061ec258",
+          "frames_at_menu": 50,
+          "pcm_peak": 8756,
+          "key_peaks": {
+            "down": 2018,
+            "confirm": 0
+          },
+          "key_tones": {
+            "down": true,
+            "confirm": false
+          },
+          "signal_over_128": true,
+          "avi_sha256": "a8aa4e686ad299d3280e0bbbe1c57ff04a9698d817dab2cec397969887fc48c5"
+        }
+      },
+      "candidate": {
+        "result": "returned",
+        "dosbox_exit": 0,
+        "console": "",
+        "before": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "17785608e7a4f4b6b1c9edd4fad70dd3aee96d71b63bb78baf078f231b9927ef"
+        },
+        "after": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "bf1e9aaae9753a4767e051b17243ce848f1ad59e2ccdfc0f5d1a3733271b00ff"
+        },
+        "dos_status": 0,
+        "media": {
+          "menu_rgb_sha256": "510c4376f59dac6d38dad26a1d551c40d9dfa77d5a3df007d7202b65061ec258",
+          "frames_at_menu": 50,
+          "pcm_peak": 8567,
+          "key_peaks": {
+            "down": 2130,
+            "confirm": 0
+          },
+          "key_tones": {
+            "down": true,
+            "confirm": false
+          },
+          "signal_over_128": true,
+          "avi_sha256": "5effb7978dbca56e5469656f16b401439417f08e8a49ddf7eecb65eaef279caa"
+        }
+      },
+      "audio_comparison": {
+        "down": {
+          "audible": [
+            true,
+            true
+          ],
+          "onset_samples_12khz": [
+            25010,
+            25241
+          ],
+          "correlation": 0.99852,
+          "rms_ratio": 1.00983,
+          "lag_samples": -1,
+          "native_sample_frames": 3600,
+          "exact_native_pcm": false,
+          "native_pcm_sha256": "9ec3f692d64d0343073717e2209aada2f6a34e13fb2097e0b9c061bf64b11ebb",
+          "exact_alignment_samples": null
+        },
+        "confirm": {
+          "audible": [
+            false,
+            false
+          ],
+          "onset_samples_12khz": [
+            null,
+            null
+          ]
+        }
+      }
+    },
+    "no-device": {
+      "reference": {
+        "result": "returned",
+        "dosbox_exit": 0,
+        "console": "init32_r error #2 : soundcard not found",
+        "before": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "17785608e7a4f4b6b1c9edd4fad70dd3aee96d71b63bb78baf078f231b9927ef"
+        },
+        "after": {
+          "video_mode": 3,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "9d58138f657b07ebfd9811d7fef7409c3c47339003e6075d53f03ca038fbcd40"
+        },
+        "dos_status": 2
+      },
+      "candidate": {
+        "result": "returned",
+        "dosbox_exit": 0,
+        "console": "init32_r error #2 : soundcard not found",
+        "before": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "17785608e7a4f4b6b1c9edd4fad70dd3aee96d71b63bb78baf078f231b9927ef"
+        },
+        "after": {
+          "video_mode": 3,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "9d58138f657b07ebfd9811d7fef7409c3c47339003e6075d53f03ca038fbcd40"
+        },
+        "dos_status": 2
+      }
+    },
+    "fx-muted": {
+      "reference": {
+        "result": "returned",
+        "dosbox_exit": 0,
+        "console": "",
+        "before": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "17785608e7a4f4b6b1c9edd4fad70dd3aee96d71b63bb78baf078f231b9927ef"
+        },
+        "after": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "bf1e9aaae9753a4767e051b17243ce848f1ad59e2ccdfc0f5d1a3733271b00ff"
+        },
+        "dos_status": 0,
+        "media": {
+          "menu_rgb_sha256": "510c4376f59dac6d38dad26a1d551c40d9dfa77d5a3df007d7202b65061ec258",
+          "frames_at_menu": 50,
+          "pcm_peak": 8734,
+          "key_peaks": {
+            "down": 2137,
+            "confirm": 0
+          },
+          "key_tones": {
+            "down": true,
+            "confirm": false
+          },
+          "signal_over_128": true,
+          "avi_sha256": "224db51f21b7c9b0994bb236d4b091c3fb3f860bb4ea45caf657324b3e8bf2e4"
+        }
+      },
+      "candidate": {
+        "result": "returned",
+        "dosbox_exit": 0,
+        "console": "",
+        "before": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "17785608e7a4f4b6b1c9edd4fad70dd3aee96d71b63bb78baf078f231b9927ef"
+        },
+        "after": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "bf1e9aaae9753a4767e051b17243ce848f1ad59e2ccdfc0f5d1a3733271b00ff"
+        },
+        "dos_status": 0,
+        "media": {
+          "menu_rgb_sha256": "510c4376f59dac6d38dad26a1d551c40d9dfa77d5a3df007d7202b65061ec258",
+          "frames_at_menu": 50,
+          "pcm_peak": 8390,
+          "key_peaks": {
+            "down": 2018,
+            "confirm": 0
+          },
+          "key_tones": {
+            "down": true,
+            "confirm": false
+          },
+          "signal_over_128": true,
+          "avi_sha256": "6e7aeef086301696baae322d537c5d7f32d63b11e0fc879e378fabc98de89d9a"
+        }
+      },
+      "audio_comparison": {
+        "down": {
+          "audible": [
+            true,
+            true
+          ],
+          "onset_samples_12khz": [
+            24699,
+            24926
+          ],
+          "correlation": 0.99924,
+          "rms_ratio": 1.00262,
+          "lag_samples": 0,
+          "native_sample_frames": 3600,
+          "exact_native_pcm": false,
+          "native_pcm_sha256": "2480c15cc3c072fb8abd60fe8fae577e276a2ff5f198bded524776c4898e4cef",
+          "exact_alignment_samples": null
+        },
+        "confirm": {
+          "audible": [
+            false,
+            false
+          ],
+          "onset_samples_12khz": [
+            null,
+            null
+          ]
+        }
+      }
+    },
+    "fx-fewer-voices": {
+      "reference": {
+        "result": "returned",
+        "dosbox_exit": 0,
+        "console": "",
+        "before": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "17785608e7a4f4b6b1c9edd4fad70dd3aee96d71b63bb78baf078f231b9927ef"
+        },
+        "after": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "bf1e9aaae9753a4767e051b17243ce848f1ad59e2ccdfc0f5d1a3733271b00ff"
+        },
+        "dos_status": 0,
+        "media": {
+          "menu_rgb_sha256": "510c4376f59dac6d38dad26a1d551c40d9dfa77d5a3df007d7202b65061ec258",
+          "frames_at_menu": 50,
+          "pcm_peak": 8746,
+          "key_peaks": {
+            "down": 5299,
+            "confirm": 4373
+          },
+          "key_tones": {
+            "down": true,
+            "confirm": true
+          },
+          "signal_over_128": true,
+          "avi_sha256": "1e2d9945dfc057ea719ee51869c2b739fcb52c62c9e41b7ee7ef8b40eb2da02a"
+        }
+      },
+      "candidate": {
+        "result": "returned",
+        "dosbox_exit": 0,
+        "console": "",
+        "before": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "17785608e7a4f4b6b1c9edd4fad70dd3aee96d71b63bb78baf078f231b9927ef"
+        },
+        "after": {
+          "video_mode": 19,
+          "pic_master": 248,
+          "pic_slave": 236,
+          "timer_vector": "a5fe00f0",
+          "keyboard_vector": "87e900f0",
+          "irq7_vector": "f4007000",
+          "handoff_sha256": "bf1e9aaae9753a4767e051b17243ce848f1ad59e2ccdfc0f5d1a3733271b00ff"
+        },
+        "dos_status": 0,
+        "media": {
+          "menu_rgb_sha256": "510c4376f59dac6d38dad26a1d551c40d9dfa77d5a3df007d7202b65061ec258",
+          "frames_at_menu": 50,
+          "pcm_peak": 8143,
+          "key_peaks": {
+            "down": 5763,
+            "confirm": 4354
+          },
+          "key_tones": {
+            "down": true,
+            "confirm": true
+          },
+          "signal_over_128": true,
+          "avi_sha256": "ae704d695efcc091652c49b63b542d4947f48a74701d441098338d31f52ba143"
+        }
+      },
+      "audio_comparison": {
+        "down": {
+          "audible": [
+            true,
+            true
+          ],
+          "onset_samples_12khz": [
+            25288,
+            24973
+          ],
+          "correlation": 0.91643,
+          "rms_ratio": 0.93718,
+          "lag_samples": 9,
+          "native_sample_frames": 3600,
+          "exact_native_pcm": false,
+          "native_pcm_sha256": "6baa852371da8d9cdd6badecdf64f6a14f2a91c9ec89c5692bfd82c0f5ebded3",
+          "exact_alignment_samples": null
+        },
+        "confirm": {
+          "audible": [
+            true,
+            true
+          ],
+          "onset_samples_12khz": [
+            30436,
+            30130
+          ],
+          "correlation": 0.9419,
+          "rms_ratio": 1.01351,
+          "lag_samples": 0,
+          "native_sample_frames": 3600,
+          "exact_native_pcm": false,
+          "native_pcm_sha256": "7feb02432cbc7953f1670a36e0540c17e37766fcc8965b1b1c525f28be0fda00",
+          "exact_alignment_samples": null
+        }
+      }
+    }
+  },
+  "differences": []
+}

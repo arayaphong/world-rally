@@ -12,6 +12,40 @@
 .set SCENE_EARLY_SHIFT, 0
 .endif
 
+.ifdef START_RUNTIME
+.set PROBE_STATUS, 0x22f75
+.set PROBE_SETUP, 0x23631
+.set PROBE_MUSIC, 0x227b6
+.set PROBE_DRIVER, 0x220cc
+.set PROBE_MAP, 0x220fc
+.set PROBE_JOYSTICK, 0x21721
+.set PROBE_CALIBRATION, 0x21757
+.set PROBE_MIN_TICKS, 0x148e0
+.set PROBE_ROOTS_BUFFER, 0x23685
+.set PROBE_PROGRAM_ROOT, 0x2388f
+.set PROBE_ASSET_ROOT, 0x23893
+.set PROBE_GRIP_LINKED, 0x220a3
+.set PROBE_KEYS, 0xcc2
+.set PROBE_SOUND, 0x3a
+.set PROBE_DISPLAY, 0x1f
+.else
+.set PROBE_STATUS, (0x22b75 - SCENE_LATE_SHIFT)
+.set PROBE_SETUP, (0x230d9 - SCENE_LATE_SHIFT)
+.set PROBE_MUSIC, (0x223b6 - SCENE_LATE_SHIFT)
+.set PROBE_DRIVER, (0x21ccc - SCENE_LATE_SHIFT)
+.set PROBE_MAP, (0x21cfc - SCENE_LATE_SHIFT)
+.set PROBE_JOYSTICK, (0x21361 - SCENE_LATE_SHIFT)
+.set PROBE_CALIBRATION, (0x21397 - SCENE_LATE_SHIFT)
+.set PROBE_MIN_TICKS, (0x14520 - SCENE_LATE_SHIFT)
+.set PROBE_ROOTS_BUFFER, (0x2312d - SCENE_LATE_SHIFT)
+.set PROBE_PROGRAM_ROOT, (0x23337 - SCENE_LATE_SHIFT)
+.set PROBE_ASSET_ROOT, (0x2333b - SCENE_LATE_SHIFT)
+.set PROBE_GRIP_LINKED, (0x21ca3 - SCENE_LATE_SHIFT)
+.set PROBE_KEYS, (0x902 - SCENE_EARLY_SHIFT)
+.set PROBE_SOUND, 0x3d
+.set PROBE_DISPLAY, 0x22
+.endif
+
 .macro image_base
     call 1f
 1:
@@ -33,9 +67,9 @@ observe_setup:
     in al, 0x21
     mov [ebp + initial_pic], al
 .ifdef SETUP_TEST_STATUS
-    mov eax, [ebp + (0x22b75 - SCENE_LATE_SHIFT)]
+    mov eax, [ebp + PROBE_STATUS]
     mov [ebp + saved_status], eax
-    mov dword ptr [ebp + (0x22b75 - SCENE_LATE_SHIFT)], SETUP_TEST_STATUS
+    mov dword ptr [ebp + PROBE_STATUS], SETUP_TEST_STATUS
 .endif
     popad
     popfd
@@ -51,7 +85,7 @@ observe_setup:
     mov [ebp + pic_changes], al
 .ifdef SETUP_TEST_STATUS
     mov eax, [ebp + saved_status]
-    mov [ebp + (0x22b75 - SCENE_LATE_SHIFT)], eax
+    mov [ebp + PROBE_STATUS], eax
 .endif
 .ifdef SETUP_TEST_VIDEO_MODE
     push es
@@ -81,24 +115,24 @@ observe_setup:
     jc .setup_recorded
     mov ebx, eax
     write_settings observed_carry, 2
-    write_settings (0x230d9 - SCENE_LATE_SHIFT), 0x44
-    write_settings (0x223b6 - SCENE_LATE_SHIFT), 1
-    write_settings 0x3d, 6
-    write_settings (0x21ccc - SCENE_LATE_SHIFT), 4
-    write_settings (0x21cfc - SCENE_LATE_SHIFT), 12
-    write_settings (0x21361 - SCENE_LATE_SHIFT), 17
-    write_settings (0x21397 - SCENE_LATE_SHIFT), 12
-    write_settings 0x22, 15
-    write_settings (0x14520 - SCENE_LATE_SHIFT), 4
-    lea ecx, [ebp + (0x2312d - SCENE_LATE_SHIFT)]
-    mov eax, [ebp + (0x23337 - SCENE_LATE_SHIFT)]
+    write_settings PROBE_SETUP, 0x44
+    write_settings PROBE_MUSIC, 1
+    write_settings PROBE_SOUND, 6
+    write_settings PROBE_DRIVER, 4
+    write_settings PROBE_MAP, 12
+    write_settings PROBE_JOYSTICK, 17
+    write_settings PROBE_CALIBRATION, 12
+    write_settings PROBE_DISPLAY, 15
+    write_settings PROBE_MIN_TICKS, 4
+    lea ecx, [ebp + PROBE_ROOTS_BUFFER]
+    mov eax, [ebp + PROBE_PROGRAM_ROOT]
     sub eax, ecx
     mov [ebp + program_root_offset], eax
-    mov eax, [ebp + (0x2333b - SCENE_LATE_SHIFT)]
+    mov eax, [ebp + PROBE_ASSET_ROOT]
     sub eax, ecx
     mov [ebp + asset_root_offset], eax
     write_settings program_root_offset, 8
-    write_settings (0x2312d - SCENE_LATE_SHIFT), 0x200
+    write_settings PROBE_ROOTS_BUFFER, 0x200
     write_settings current_drive, 66
     write_settings observed_video_mode, 1
     mov eax, 0x3e00
@@ -118,7 +152,7 @@ observe_setup:
 record_grip_poll:
     mov eax, 0x80808080
     mov ecx, 32
-    lea edi, [ebp + (0x902 - SCENE_EARLY_SHIFT)]
+    lea edi, [ebp + PROBE_KEYS]
     rep stosd
     call original_grip_poll
     lea edx, [ebp + grip_poll_path]
@@ -127,9 +161,9 @@ record_grip_poll:
     int 0x21
     jc .poll_done
     mov ebx, eax
-    write_settings (0x21ca3 - SCENE_LATE_SHIFT), 4
-    write_settings (0x21ccc - SCENE_LATE_SHIFT), 0x2d
-    write_settings (0x902 - SCENE_EARLY_SHIFT), 128
+    write_settings PROBE_GRIP_LINKED, 4
+    write_settings PROBE_DRIVER, 0x2d
+    write_settings PROBE_KEYS, 128
     mov eax, 0x3e00
     int 0x21
 .poll_done:
@@ -138,9 +172,9 @@ record_grip_poll:
 observe_grip_stop:
     pushad
     image_base
-    mov eax, [ebp + (0x21ccc - SCENE_LATE_SHIFT)]
+    mov eax, [ebp + PROBE_DRIVER]
     mov [ebp + grip_before_active], eax
-    mov eax, [ebp + (0x21ca3 - SCENE_LATE_SHIFT)]
+    mov eax, [ebp + PROBE_GRIP_LINKED]
     mov [ebp + grip_before_linked], eax
     popad
 .ifdef C_GRIP
@@ -159,8 +193,8 @@ observe_grip_stop:
     jc .close_done
     mov ebx, eax
     write_settings grip_before_active, 8
-    write_settings (0x21ccc - SCENE_LATE_SHIFT), 4
-    write_settings (0x21ca3 - SCENE_LATE_SHIFT), 4
+    write_settings PROBE_DRIVER, 4
+    write_settings PROBE_GRIP_LINKED, 4
     mov eax, 0x3e00
     int 0x21
 .close_done:

@@ -28,20 +28,24 @@ DEFINITIONS = {"bigi_audio_retrace": 0x692, "bigi_audio_set_volume": 0x222f5}
 
 def rebuild_wav(reference):
     """The caller verifies the prepared BIGI hash before applying any changes."""
+    values = dict(GAME_VOLUME=GAME_VOLUME, GAME_TRACK=GAME_TRACK, GAME_SCENE=GAME_SCENE)
+    return rebuild_scene_wav(reference, PAYLOAD, values, WAV_HOOKS)
+
+
+def rebuild_scene_wav(reference, payload_offset, values, hooks):
     le = u32(reference, 0x3c)
     data_start = u32(reference, le + 0x80)
     if not reference.endswith(MAGIC):
-        raise ValueError("BIGI lacks the prepared WAV image")
-    with TemporaryDirectory(prefix="wrf-bigi-wav-") as directory:
+        raise ValueError("EXE lacks the prepared WAV image")
+    with TemporaryDirectory(prefix="wrf-scene-wav-") as directory:
         work = Path(directory)
         compile_c(work)
-        values = dict(GAME_VOLUME=GAME_VOLUME, GAME_TRACK=GAME_TRACK, GAME_SCENE=GAME_SCENE)
-        payload, symbols = link(work, PAYLOAD, 0, values)
+        payload, symbols = link(work, payload_offset, 0, values)
 
-    image = bytearray(reference[data_start:data_start + PAYLOAD])
-    for site, (opcode, symbol) in WAV_HOOKS.items():
+    image = bytearray(reference[data_start:data_start + payload_offset])
+    for site, (opcode, symbol) in hooks.items():
         if image[site] != opcode:
-            raise ValueError(f"unexpected BIGI WAV branch at {site:#x}")
+            raise ValueError(f"unexpected WAV branch at {site:#x}")
         struct.pack_into("<i", image, site + 1, symbols[symbol] - (site + 5))
 
     image.extend(payload)

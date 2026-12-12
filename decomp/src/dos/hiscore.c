@@ -6,45 +6,52 @@
 
 enum { WIDTH = 320, HEIGHT = 200, PAGE_COUNT = 4, PAGE_BYTES = WIDTH * HEIGHT, VGA_BASE = 0xa0000 };
 enum {
-    FRAME_POINTER = SCENE_OFFSET(0x984, 0x97f), FRAME_STORAGE = 0x1608,
+    FRAME_POINTER = SCENE_OFFSET(0x984, 0x97f, 0xd44), FRAME_STORAGE = 0x1608,
     SHARED_STORAGE = 0x2420e, SHARED_BYTES = 8 * 24 + 27,
 };
 enum {
     DAC_INDEX = 0x3c8, DAC_DATA = 0x3c9, DAC_COLORS = 256, DAC_MAX = 63,
-    PALETTE_BYTES = DAC_COLORS * 3, FADE_MODE = 0x2381d, FADE_LATCH = 0x2382d,
+    PALETTE_BYTES = DAC_COLORS * 3,
+#ifdef WRF_START_RUNTIME
+    FADE_MODE = 0x23e1c, FADE_LATCH = 0x23e2c, FADE_SPEED = 0x23e30,
+    FADE_SHADE = 0x23e31, PALETTE_POINTER = 0x23e3b, FADE_PALETTE = 0x23e47,
+#else
+    FADE_MODE = 0x2381d, FADE_LATCH = 0x2382d,
     FADE_SPEED = 0x23831, FADE_SHADE = 0x23832, PALETTE_POINTER = 0x2383c,
-    FADE_PALETTE = 0x23848, SCORE_PALETTE = 0x24566, SCENE_TICKS = SCENE_OFFSET(0x1451c, 0x14518),
+    FADE_PALETTE = 0x23848,
+#endif
+    SCORE_PALETTE = 0x24566, SCENE_TICKS = SCENE_OFFSET(0x1451c, 0x14518, 0x148dc),
 };
-enum { KEY_PREFIX = SCENE_OFFSET(0x824, 0x81f), LAST_SCAN = SCENE_OFFSET(0x14518, 0x14514), SCAN_RELEASE = 0x80 };
+enum { KEY_PREFIX = SCENE_OFFSET(0x824, 0x81f, 0xbe4), LAST_SCAN = SCENE_OFFSET(0x14518, 0x14514, 0x148d8), SCAN_RELEASE = 0x80 };
 enum { MUSIC_TRACK = 16, MUSIC_FADE_STEP = 3 };
 enum {
-    BIOS_PIT_ACCUMULATOR = SCENE_OFFSET(0x14508, 0x14504),
-    PREVIOUS_IRQ0_OFFSET = SCENE_OFFSET(0x1450a, 0x14506),
-    PREVIOUS_IRQ0_SELECTOR = SCENE_OFFSET(0x1450e, 0x1450a),
-    PIT_PERIOD = SCENE_OFFSET(0x14510, 0x1450c),
-    IRQ_TICKS = SCENE_OFFSET(0x1451a, 0x14516),
-    MINIMUM_TICKS = SCENE_OFFSET(0x14520, 0x1451c),
-    IRQ_TICK_MODE = SCENE_OFFSET(0x22dd4, 0x22dd0),
+    BIOS_PIT_ACCUMULATOR = SCENE_OFFSET(0x14508, 0x14504, 0x148c8),
+    PREVIOUS_IRQ0_OFFSET = SCENE_OFFSET(0x1450a, 0x14506, 0x148ca),
+    PREVIOUS_IRQ0_SELECTOR = SCENE_OFFSET(0x1450e, 0x1450a, 0x148ce),
+    PIT_PERIOD = SCENE_OFFSET(0x14510, 0x1450c, 0x148d0),
+    IRQ_TICKS = SCENE_OFFSET(0x1451a, 0x14516, 0x148da),
+    MINIMUM_TICKS = SCENE_OFFSET(0x14520, 0x1451c, 0x148e0),
+    IRQ_TICK_MODE = SCENE_OFFSET(0x22dd4, 0x22dd0, 0x2330c),
     PIC_COMMAND = 0x20, PIT_COUNT = 0x40, PIT_CONTROL = 0x43,
     KEYBOARD_DATA = 0x60, VGA_STATUS = 0x3da, VGA_RETRACE = 8, IRQ0_VECTOR = 8,
-    LEGACY_IRQ0_ENTRY = SCENE_OFFSET(0x22db1, 0x22dad),
+    LEGACY_IRQ0_ENTRY = SCENE_OFFSET(0x22db1, 0x22dad, 0x232eb),
     TIMER_ACKNOWLEDGED = 0, TIMER_CHAIN = 1, TIMER_LEGACY = 2,
 };
 enum {
-    SPLIT_FRAME_TICKS = SCENE_OFFSET(0x233f2, 0x233ee),
-    SPLIT_COPY_TICKS = SCENE_OFFSET(0x233f6, 0x233f2),
-    SPLIT_RATIO = SCENE_OFFSET(0x233fa, 0x233f6),
-    SPLIT_DELAY = SCENE_OFFSET(0x22f45, 0x22f41),
-    JOYSTICK_TICKS = SCENE_OFFSET(0x213a9, 0x213a5),
+    SPLIT_FRAME_TICKS = SCENE_OFFSET(0x233f2, 0x233ee, 0x2394a),
+    SPLIT_COPY_TICKS = SCENE_OFFSET(0x233f6, 0x233f2, 0x2394e),
+    SPLIT_RATIO = SCENE_OFFSET(0x233fa, 0x233f6, 0x23952),
+    SPLIT_DELAY = SCENE_OFFSET(0x22f45, 0x22f41, 0x2349d),
+    JOYSTICK_TICKS = SCENE_OFFSET(0x213a9, 0x213a5, 0x21769),
     VGA_WINDOW_BYTES = 65536,
     SPLIT_MIN_RATIO = 0x10000, SPLIT_MAX_RATIO = 0xe1000, SPLIT_DIVISOR = 0xd3800,
 };
 enum { SCORE_RECORDS = 64, SCORE_RECORD_BYTES = 8, SCORE_BYTES = SCORE_RECORDS * SCORE_RECORD_BYTES,
        SCORE_DEFAULTS = 0x24335, SCORE_ARENA = 0x44, SCORE_BUFFER = 0x449bf, COUNTRY_COUNT = 8 };
-    enum { COD_TABLE = SCENE_OFFSET(0x148cf, 0x148cb),
+    enum { COD_TABLE = SCENE_OFFSET(0x148cf, 0x148cb, 0x14c8f),
     COD_ENTRY_BYTES = 22,
-    GLYPH_MAP = SCENE_OFFSET(0x146b1, 0x146ad),
-       GLYPH_ORDER = SCENE_OFFSET(0x147b1, 0x147ad), GLYPH_COUNT = 99, FLAG_RAW = 0x46278,
+    GLYPH_MAP = SCENE_OFFSET(0x146b1, 0x146ad, 0x14a71),
+       GLYPH_ORDER = SCENE_OFFSET(0x147b1, 0x147ad, 0x14b71), GLYPH_COUNT = 99, FLAG_RAW = 0x46278,
        FLAG_RAW_BYTES = 32 + 768 + 8192, PORT_RAW = 0x24556, PORT_RAW_BYTES = 4384,
        PORT_TILE_BYTES = 16 * 16, PORT_TILES = 32 + 768 };
 
@@ -125,9 +132,9 @@ void hiscore_asset_error(uint8_t *image, const uint8_t *path)
     unsigned length = 0;
     while (path[length])
         ++length;
-    dos_call(0x0900, 0, 0, image + SCENE_OFFSET(0x53f, 0x53a));
+    dos_call(0x0900, 0, 0, image + SCENE_OFFSET(0x53f, 0x53a, 0x8ff));
     dos_call(0x4000, 1, length, path);
-    dos_call(0x0900, 0, 0, image + SCENE_OFFSET(0x555, 0x550));
+    dos_call(0x0900, 0, 0, image + SCENE_OFFSET(0x555, 0x550, 0x915));
     dos_call(0x4c02, 0, 0, 0);
     __builtin_unreachable();
 }
@@ -149,12 +156,34 @@ static void load_asset(uint8_t *image, const uint8_t *path, uint8_t *destination
 static void load_cod(uint8_t *image, unsigned index, unsigned size)
 {
     const unsigned entry = COD_TABLE + index * COD_ENTRY_BYTES;
+#ifdef WRF_START_RUNTIME
+    /* Each COD occupies part of one contiguous font bank. Short files leave
+       the existing tail intact. Long files can reach later fonts, whose own
+       reads overwrite their prefixes. Bound these writes at the bank end. */
+    uint8_t *dest = buffer(image, entry);
+    uint8_t *end = image + 0x21354;
+    const uint8_t *path = image + entry + 4;
+    int handle = dos_call(0x3d00, 0, 0, path);
+    if (handle < 0)
+        hiscore_asset_error(image, path);
+    while (dest < end) {
+        unsigned remaining = end - dest;
+        unsigned block = remaining > 0xff00 ? 0xff00 : remaining;
+        int got = dos_call(0x3f00, handle, block, dest);
+        if (got != (int)block)
+            break;
+        dest += block;
+    }
+    dos_call(0x3e00, handle, 0, 0);
+    (void)size;
+#else
     load_asset(image, image + entry + 4, buffer(image, entry), size);
+#endif
 }
 
 void hiscore_load_fonts(uint8_t *image)
 {
-    *word(image, SCENE_OFFSET(0x14814, 0x14810)) = 0x006c656d;
+    *word(image, SCENE_OFFSET(0x14814, 0x14810, 0x14bd4)) = 0x006c656d;
     for (unsigned i = 0; i < GLYPH_COUNT; ++i)
         image[GLYPH_MAP + image[GLYPH_ORDER + i]] = i;
 
@@ -247,12 +276,19 @@ static void draw_glyph(const uint8_t *body, unsigned body_size, const Unaligned3
 
 void hiscore_draw_text(uint8_t *image, const uint8_t *text, uint8_t *out)
 {
-    const uint8_t *table = buffer(image, 0x146a5);
-    const unsigned width = *word(image, 0x146a9);
-    const unsigned count = *word(image, 0x146ad);
+    /* The five font resources and the three renderer parameters have the
+       same relative layout in START; their containing segment moved. */
+#ifdef WRF_START_RUNTIME
+    enum { FONT_SHIFT = 0x3c0 };
+#else
+    enum { FONT_SHIFT = 0 };
+#endif
+    const uint8_t *table = buffer(image, 0x146a5 + FONT_SHIFT);
+    const unsigned width = *word(image, 0x146a9 + FONT_SHIFT);
+    const unsigned count = *word(image, 0x146ad + FONT_SHIFT);
     unsigned size;
     unsigned height;
-    switch (table - image) {
+    switch (table - image - FONT_SHIFT) {
     case 0x14944:
         size = 0x26f34 - 0x24944;
         height = 8;
@@ -409,7 +445,7 @@ void hiscore_overlay(uint8_t *image)
 {
     const unsigned top = *word(image, 0x448e6);
     const uint8_t *sheet = buffer(image, 0x2455a) + top * WIDTH;
-    uint8_t *frame = buffer(image, SCENE_OFFSET(0x984, 0x97f));
+    uint8_t *frame = buffer(image, SCENE_OFFSET(0x984, 0x97f, 0xd44));
     for (unsigned row = 0; row < HEIGHT; ++row) {
         const Unaligned32 *run = (const Unaligned32 *)buffer(image, 0x24866 + 4 * (top + row));
         unsigned x = 0;
@@ -680,7 +716,11 @@ void hiscore_key_event(volatile uint8_t *image, unsigned scan);
 int hiscore_timer_irq(uint8_t *image)
 {
     /* Keep the original dispatch for split retrace or optional DOS input devices. */
-    if (image[RETRACE_SPLIT] || image[JOYSTICK_ENABLED] ||
+    if (
+#ifdef WRF_START_RUNTIME
+        image[0x39883] == 0x10 || /* The Gravis UltraSound tracker advances on IRQ0. */
+#endif
+        image[RETRACE_SPLIT] || image[JOYSTICK_ENABLED] ||
         (*word(image, INPUT_DRIVER) && image[INPUT_DEVICE] != 0xff))
         return TIMER_LEGACY;
 
@@ -857,7 +897,7 @@ void hiscore_background(uint8_t *image)
             texture[y * TEXTURE_WIDTH + x] = pattern[first + y];
     }
 
-    uint8_t *frame = buffer(image, SCENE_OFFSET(0x984, 0x97f));
+    uint8_t *frame = buffer(image, SCENE_OFFSET(0x984, 0x97f, 0xd44));
     for (unsigned y = 0; y < HEIGHT; ++y) {
         const unsigned offset = (horizontal[y] + row_wave[3 * y]) >> 3;
         const uint8_t *row = texture + (y % BAND_HEIGHT) * TEXTURE_WIDTH + offset;

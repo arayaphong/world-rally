@@ -1,0 +1,308 @@
+{
+  "command": "decomp/tools/run_start_checks.sh World_Rally_Fever_-_Born_on_the_Road_1996.zip runtime/dosbox-staging-linux-x86_64-0.83.1-8888e/dosbox build/start-136/final",
+  "exit_status": 0,
+  "candidate_sha256": "d63c4069d8c7acb84e08b71f9c2e170365c434af698d90bf917f279df56e9f95",
+  "log": [
+    "Checking the source ZIP\u2026",
+    "Installing and checking bundled wrf-runner\u2026",
+    "Extracting the installation and disc data\u2026",
+    "Verified 437 data files. Extracting WAV tracks\u2026",
+    "Installing the WAV patch and unpacked FADE.EXE\u2026",
+    "Game ready at /home/arme/Projects/world-rally/build/start-136/final/game",
+    "Run: /home/arme/Projects/world-rally/build/start-136/final/game/run.sh",
+    "START sha256=d63c4069d8c7acb84e08b71f9c2e170365c434af698d90bf917f279df56e9f95 bytes=1417324",
+    "START sha256=d63c4069d8c7acb84e08b71f9c2e170365c434af698d90bf917f279df56e9f95 bytes=1417324",
+    "PASS MOD headers, loops and finetunes for 62 instruments, 16 paired SB PCM blocks",
+    "PASS 47 identical START frames, all four rows and both fades",
+    "PASS: 54 paired ticks in each startup mode and missing-background error",
+    "PASS valid-config-text-mode: DOS 7",
+    "PASS valid-config-vga-mode-12h: DOS 7",
+    "PASS bad-config-version: DOS 1",
+    "PASS missing-config: DOS 1",
+    "PASS empty-config: DOS 1",
+    "PASS read-only-mount: DOS 7",
+    "PASS config-open-denied: DOS 1",
+    "PASS version-only-config: DOS 7",
+    "PASS extra-config-bytes: DOS 7",
+    "PASS changed-config: DOS 7",
+    "PASS optional-driver-missing: DOS 7",
+    "PASS grip-controller: DOS 7",
+    "PASS grip-no-device: DOS 7",
+    "PASS grip-rejected: DOS 7",
+    "PASS grip-invalid: DOS 7",
+    "PASS missing-asset-directory: DOS 0",
+    "PASS alternate-roots: DOS 7",
+    "PASS alternate-drive: DOS 7",
+    "PASS alternate-drive-missing-directory: DOS 0",
+    "PASS alternate-drive-status-below-cutoff: DOS 7",
+    "PASS alternate-drive-status-cutoff: DOS 0",
+    "PASS missing-roots: DOS 2",
+    "PASS roots-second-path-at-eof: DOS 7",
+    "PASS roots-incomplete: DOS 0",
+    "PASS roots-full-without-delimiter: DOS 0",
+    "PASS fallback: DOS 7",
+    "PASS minimum-fallback: DOS 7",
+    "PASS no-arena: DOS 12",
+    "PASS 12 START IRQ/audio scenarios",
+    "baseline returned 0",
+    "missing-background returned 2",
+    "short-background-header returned 0",
+    "first-logo-row-only returned 0",
+    "missing-sample-bank returned 2",
+    "short-sample-bank returned 0",
+    "no-device returned 2",
+    "fx-muted returned 0",
+    "fx-fewer-voices returned 0",
+    "PASS route race: ['setup.exe', 'fade.exe', 'split.exe', 'bigi.exe', 'start.exe', 'intro2.exe'], selection 3",
+    "PASS route race: ['setup.exe', 'fade.exe', 'split.exe', 'bigi.exe', 'start.exe', 'intro2.exe'], selection 3",
+    "PASS route scores: ['setup.exe', 'fade.exe', 'split.exe', 'bigi.exe', 'start.exe', 'hiscore.exe', 'start.exe'], selection c",
+    "PASS route scores: ['setup.exe', 'fade.exe', 'split.exe', 'bigi.exe', 'start.exe', 'hiscore.exe', 'start.exe'], selection c",
+    "PASS route setup: ['start.exe', 'setup.exe'], selection 2",
+    "PASS route setup: ['start.exe', 'setup.exe'], selection 2",
+    "PASS route quit: ['start.exe'], selection ffffffff",
+    "PASS route quit: ['start.exe'], selection ffffffff",
+    "PASS route escape: ['start.exe'], selection ffffffff",
+    "PASS route escape: ['start.exe'], selection ffffffff",
+    "PASS route idle: ['start.exe', 'rolling.exe'], selection 5",
+    "PASS route idle: ['start.exe', 'rolling.exe'], selection 5",
+    "PASS real START menu routes and native VGA checkpoints",
+    "PASS 158 START entries, 85 original indirects, one linked GrIP call"
+  ],
+  "routes": {
+    "escape": {
+      "handoff_event_count": 2,
+      "native_frame_count": 3,
+      "frames": [
+        "initial",
+        "setup-row",
+        "before-escape"
+      ],
+      "menu_audio_12khz": [
+        {
+          "key": "Down",
+          "reference_tone": true,
+          "candidate_tone": true,
+          "reference_onset_sample_12khz": 21057,
+          "candidate_onset_sample_12khz": 21204,
+          "aligned_lag_samples": 0,
+          "correlation": 0.9909,
+          "rms_ratio": 1.01446
+        },
+        {
+          "key": "Escape",
+          "reference_tone": false,
+          "candidate_tone": false
+        }
+      ],
+      "failures": []
+    },
+    "idle": {
+      "handoff_event_count": 3,
+      "native_frame_count": 2,
+      "frames": [
+        "initial",
+        "before-idle"
+      ],
+      "menu_audio_12khz": [],
+      "failures": []
+    },
+    "quit": {
+      "handoff_event_count": 2,
+      "native_frame_count": 3,
+      "frames": [
+        "initial",
+        "quit-row",
+        "before-quit"
+      ],
+      "menu_audio_12khz": [
+        {
+          "key": "Up",
+          "reference_tone": true,
+          "candidate_tone": true,
+          "reference_onset_sample_12khz": 20993,
+          "candidate_onset_sample_12khz": 20977,
+          "aligned_lag_samples": 1,
+          "correlation": 0.98937,
+          "rms_ratio": 0.98174
+        },
+        {
+          "key": "Return",
+          "reference_tone": true,
+          "candidate_tone": true,
+          "reference_onset_sample_12khz": 28203,
+          "candidate_onset_sample_12khz": 28017,
+          "aligned_lag_samples": 0,
+          "correlation": 0.97529,
+          "rms_ratio": 1.0015
+        }
+      ],
+      "failures": []
+    },
+    "race": {
+      "handoff_event_count": 11,
+      "native_frame_count": 7,
+      "frames": [
+        "initial",
+        "quit-wrap",
+        "back-to-start",
+        "setup-row",
+        "start-row",
+        "cup-menu",
+        "before-race"
+      ],
+      "menu_audio_12khz": [
+        {
+          "key": "Up",
+          "reference_tone": true,
+          "candidate_tone": true,
+          "reference_onset_sample_12khz": 167784,
+          "candidate_onset_sample_12khz": 169759,
+          "aligned_lag_samples": 0,
+          "correlation": 0.97786,
+          "rms_ratio": 1.02518
+        },
+        {
+          "key": "Down",
+          "reference_tone": true,
+          "candidate_tone": true,
+          "reference_onset_sample_12khz": 175145,
+          "candidate_onset_sample_12khz": 177463,
+          "aligned_lag_samples": 0,
+          "correlation": 0.87888,
+          "rms_ratio": 1.00029
+        },
+        {
+          "key": "Down",
+          "reference_tone": true,
+          "candidate_tone": true,
+          "reference_onset_sample_12khz": 182848,
+          "candidate_onset_sample_12khz": 184995,
+          "aligned_lag_samples": -1,
+          "correlation": 0.90023,
+          "rms_ratio": 1.07107
+        },
+        {
+          "key": "Up",
+          "reference_tone": true,
+          "candidate_tone": true,
+          "reference_onset_sample_12khz": 190380,
+          "candidate_onset_sample_12khz": 192356,
+          "aligned_lag_samples": -1,
+          "correlation": 0.96042,
+          "rms_ratio": 1.04799
+        },
+        {
+          "key": "Return",
+          "reference_tone": true,
+          "candidate_tone": true,
+          "reference_onset_sample_12khz": 197590,
+          "candidate_onset_sample_12khz": 199746,
+          "aligned_lag_samples": -10,
+          "correlation": 0.96443,
+          "rms_ratio": 0.99978
+        }
+      ],
+      "failures": []
+    },
+    "scores": {
+      "handoff_event_count": 13,
+      "native_frame_count": 8,
+      "frames": [
+        "initial",
+        "setup-row",
+        "high-scores-row",
+        "score-table",
+        "returned",
+        "returned-down",
+        "returned-up",
+        "before-scores"
+      ],
+      "menu_audio_12khz": [
+        {
+          "key": "Down",
+          "reference_tone": true,
+          "candidate_tone": true,
+          "reference_onset_sample_12khz": 165885,
+          "candidate_onset_sample_12khz": 162616,
+          "aligned_lag_samples": 0,
+          "correlation": 1.0,
+          "rms_ratio": 1.00013
+        },
+        {
+          "key": "Down",
+          "reference_tone": true,
+          "candidate_tone": true,
+          "reference_onset_sample_12khz": 173417,
+          "candidate_onset_sample_12khz": 170148,
+          "aligned_lag_samples": 0,
+          "correlation": 0.99999,
+          "rms_ratio": 1.00034
+        },
+        {
+          "key": "space",
+          "reference_tone": true,
+          "candidate_tone": true,
+          "reference_onset_sample_12khz": 180798,
+          "candidate_onset_sample_12khz": 177529,
+          "aligned_lag_samples": 0,
+          "correlation": 1.0,
+          "rms_ratio": 0.99999
+        },
+        {
+          "key": "Down",
+          "reference_tone": true,
+          "candidate_tone": true,
+          "reference_onset_sample_12khz": 241923,
+          "candidate_onset_sample_12khz": 238888,
+          "aligned_lag_samples": -1,
+          "correlation": 0.98509,
+          "rms_ratio": 1.0183
+        },
+        {
+          "key": "Up",
+          "reference_tone": true,
+          "candidate_tone": true,
+          "reference_onset_sample_12khz": 249628,
+          "candidate_onset_sample_12khz": 246420,
+          "aligned_lag_samples": 1,
+          "correlation": 0.90237,
+          "rms_ratio": 1.07051
+        }
+      ],
+      "failures": []
+    },
+    "setup": {
+      "handoff_event_count": 3,
+      "native_frame_count": 4,
+      "frames": [
+        "initial",
+        "setup-row",
+        "settings-menu",
+        "before-setup"
+      ],
+      "menu_audio_12khz": [
+        {
+          "key": "Down",
+          "reference_tone": true,
+          "candidate_tone": true,
+          "reference_onset_sample_12khz": 20965,
+          "candidate_onset_sample_12khz": 21105,
+          "aligned_lag_samples": 0,
+          "correlation": 1.0,
+          "rms_ratio": 1.0
+        },
+        {
+          "key": "Return",
+          "reference_tone": true,
+          "candidate_tone": true,
+          "reference_onset_sample_12khz": 28175,
+          "candidate_onset_sample_12khz": 28315,
+          "aligned_lag_samples": 0,
+          "correlation": 1.0,
+          "rms_ratio": 1.0
+        }
+      ],
+      "failures": []
+    }
+  }
+}

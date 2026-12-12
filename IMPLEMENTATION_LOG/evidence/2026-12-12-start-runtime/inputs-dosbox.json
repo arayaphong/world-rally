@@ -1,0 +1,112 @@
+{
+  "empty-roots": {
+    "reference": {
+      "exit": 0,
+      "console": ""
+    },
+    "candidate": {
+      "exit": 0,
+      "console": ""
+    }
+  },
+  "font-empty": {
+    "reference": {
+      "exit": 7,
+      "console": "init32_r error #7 : run \"rally.exe\" to execute this program.",
+      "font_bank_sha256": "7d5e0d2661c115ef928f6900c2657a4107ca4b7b3505647582f6ded4ec13162f"
+    },
+    "candidate": {
+      "exit": 7,
+      "console": "init32_r error #7 : run \"rally.exe\" to execute this program.",
+      "font_bank_sha256": "7d5e0d2661c115ef928f6900c2657a4107ca4b7b3505647582f6ded4ec13162f"
+    }
+  },
+  "font-missing": {
+    "reference": {
+      "exit": 2,
+      "console": "Could not open file \"data\\font8x82.cod\""
+    },
+    "candidate": {
+      "exit": 2,
+      "console": "Could not open file \"data\\font8x82.cod\""
+    }
+  },
+  "font-overlap": {
+    "reference": {
+      "exit": 7,
+      "console": "init32_r error #7 : run \"rally.exe\" to execute this program.",
+      "font_bank_sha256": "4e71977fef69f412a4ff045e46b478e20923f56c9b98a84c39480d44df883ee2"
+    },
+    "candidate": {
+      "exit": 7,
+      "console": "init32_r error #7 : run \"rally.exe\" to execute this program.",
+      "font_bank_sha256": "4e71977fef69f412a4ff045e46b478e20923f56c9b98a84c39480d44df883ee2"
+    }
+  },
+  "font-overlong": {
+    "reference": {
+      "exit": 7,
+      "console": "init32_r error #7 : run \"rally.exe\" to execute this program.",
+      "font_bank_sha256": "6b9dc82ce61776dc06b534c94cfc5dfb169fb76fd2389a2b9a6f5f44285a1e0d"
+    },
+    "candidate": {
+      "exit": 7,
+      "console": "init32_r error #7 : run \"rally.exe\" to execute this program.",
+      "font_bank_sha256": "6b9dc82ce61776dc06b534c94cfc5dfb169fb76fd2389a2b9a6f5f44285a1e0d"
+    }
+  },
+  "font-short": {
+    "reference": {
+      "exit": 7,
+      "console": "init32_r error #7 : run \"rally.exe\" to execute this program.",
+      "font_bank_sha256": "90c7c70e91eddde2d9958a66e103d73fbaf4657497fd9d3e0f3a014ff938a992"
+    },
+    "candidate": {
+      "exit": 7,
+      "console": "init32_r error #7 : run \"rally.exe\" to execute this program.",
+      "font_bank_sha256": "90c7c70e91eddde2d9958a66e103d73fbaf4657497fd9d3e0f3a014ff938a992"
+    }
+  },
+  "font-stock": {
+    "reference": {
+      "exit": 7,
+      "console": "init32_r error #7 : run \"rally.exe\" to execute this program.",
+      "font_bank_sha256": "e7bf5c64440a457def1b8928b121528e9c24c4a6c21ca2f9d3e8e07ce6a09016"
+    },
+    "candidate": {
+      "exit": 7,
+      "console": "init32_r error #7 : run \"rally.exe\" to execute this program.",
+      "font_bank_sha256": "e7bf5c64440a457def1b8928b121528e9c24c4a6c21ca2f9d3e8e07ce6a09016"
+    }
+  },
+  "incomplete-roots": {
+    "reference": {
+      "exit": 0,
+      "console": ""
+    },
+    "candidate": {
+      "exit": 0,
+      "console": ""
+    }
+  },
+  "roots-at-eof": {
+    "reference": {
+      "exit": 7,
+      "console": "init32_r error #7 : run \"rally.exe\" to execute this program."
+    },
+    "candidate": {
+      "exit": 7,
+      "console": "init32_r error #7 : run \"rally.exe\" to execute this program."
+    }
+  },
+  "unterminated-roots": {
+    "reference": {
+      "exit": 0,
+      "console": ""
+    },
+    "candidate": {
+      "exit": 0,
+      "console": ""
+    }
+  }
+}
