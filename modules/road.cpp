@@ -176,9 +176,8 @@ void Race::step()
 namespace {
 using Clock = std::chrono::steady_clock;
 std::unique_ptr<Race> active;
-Clock::time_point next_tick, next_frame;
+Clock::time_point next_tick;
 constexpr auto tick_period = std::chrono::nanoseconds(1000000000 / 70);
-constexpr auto frame_period = tick_period * 2;
 
 int32_t enter(const wrf_host_v1* host, wrf_state_v1* state, uint32_t id)
 {
@@ -209,14 +208,16 @@ int32_t enter(const wrf_host_v1* host, wrf_state_v1* state, uint32_t id)
         race->credits = int(~read32(state->bytes+0xc3) & 0xff);
         race->limit = state->bytes[0xcf] == 0xff ? 3 : 4;
         race->camera.advance(race->course, race->field[race->player]);
-        race->draw();
+        race->draw_if_changed();
         int32_t result = host->present_frame(host->context, race->frame.data(), race->course.palette.data());
         if (result) return result;
         if ((result = host->set_track(host->context, 5, race->course.music_volume))) return result;
-        if (race->course.effects_enabled && (result = host->play_effect(host->context, 1))) return result;
+        if (race->course.effects_enabled) {
+            if ((result = host->set_engine(host->context, 0, false))) return result;
+            if ((result = host->play_effect(host->context, 1))) return result;
+        }
         put32(state->bytes+0xd3,0);
         next_tick = Clock::now() + tick_period;
-        next_frame = next_tick;
         active = std::move(race);
         if (trace()) {
             std::fprintf(stderr,"road_ready course=Scotland lap_limit=%d driver=%d name=%.3s\n",
@@ -245,6 +246,13 @@ int32_t update(const wrf_host_v1* host, wrf_state_v1* state, wrf_result_v1* resu
     try {
         Race& race = *active;
         result->action = WRF_CONTINUE;
+        const auto engine_speed = [&] { return race.field[race.player].speed / 0xdbd; };
+        const auto engine_throttle = [&] {
+            return !race.paused && !race.finished && (race.input & accelerate);
+        };
+        const auto old_speed = engine_speed();
+        const bool old_throttle = engine_throttle();
+        const bool was_paused = race.paused;
         uint8_t scan; uint32_t has_key;
         for (;;) {
             if (int32_t status = host->poll_key(host->context,&scan,&has_key)) return status;
@@ -268,8 +276,8 @@ int32_t update(const wrf_host_v1* host, wrf_state_v1* state, wrf_result_v1* resu
             if (race.input != input) { race.input = input; if (trace()) report(race); }
         }
         auto now = Clock::now();
-        if (race.paused || race.finished) next_tick = now + tick_period;
-        while (next_tick <= now) {
+        if (was_paused || race.paused || race.finished) next_tick = now + tick_period;
+        while (!race.paused && !race.finished && next_tick <= now) {
             int before = race.countdown;
             race.step();
             bool first_red = before == 210 && race.countdown == 209;
@@ -283,18 +291,14 @@ int32_t update(const wrf_host_v1* host, wrf_state_v1* state, wrf_result_v1* resu
             }
             if (trace() && !race.countdown && race.ticks && race.ticks%70==0) report(race);
             next_tick += tick_period;
-            if (race.finished) break;
         }
-        if (next_frame <= now) {
-            race.draw();
+        if (race.draw_if_changed()) {
             if (int32_t s = host->present_frame(host->context,race.frame.data(),race.course.palette.data())) return s;
-            if (race.course.effects_enabled) {
-                if (int32_t s = host->set_engine(host->context,race.field[race.player].speed/0xdbd,
-                            !race.paused && !race.finished && (race.input & accelerate))) return s;
-            }
-            next_frame = now + frame_period;
         }
-        std::this_thread::sleep_until(std::min(next_tick,next_frame));
+        if (race.course.effects_enabled && (old_speed != engine_speed() || old_throttle != engine_throttle())) {
+            if (int32_t s = host->set_engine(host->context, engine_speed(), engine_throttle())) return s;
+        }
+        std::this_thread::sleep_until(next_tick);
         return 0;
     } catch (const std::exception& e) {
         std::fprintf(stderr,"road: %s\n",e.what());

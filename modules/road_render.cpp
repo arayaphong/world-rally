@@ -17,13 +17,41 @@ struct Wall { int color, texture; Vertex v[4]; };
 
 using Frame = std::array<uint8_t, width * height>;
 
+int driver_label_phase(const Race& race)
+{
+    // Labels are eligible at depths 96..256. Phases outside this range of
+    // thresholds affect all labels identically.
+    return std::clamp((race.camera.ticks + 16) % 32 - 16, -9, -3);
+}
+
+int engine_phase(const Race& race)
+{
+    return (210 - race.countdown + race.ticks) / 4 & 1;
+}
+
+int lamp_phase(const Race& race)
+{
+    if (!race.camera.at_grid() || (!race.countdown && race.ticks >= 55))
+        return -1;
+    return race.countdown ? std::min(2, (210 - race.countdown) / 70) : 3;
+}
+
+int sky_front_x(const Camera& camera)
+{
+    return std::min(0, int(camera.front_scroll >> 17));
+}
+
+int sky_back_x(const Camera& camera)
+{
+    return int(camera.back_scroll >> 17);
+}
+
 // The names and arrows are five/two pre-drawn glyphs per label in FONT8X82.COD.
 // The original driver draw leaf places them in the world, before the VGA sampler.
 void driver_label(Frame& frame, const Race& race, const Car& car, int x, int y, int depth)
 {
     if (depth < 96 || depth > 256) return;
-    int blink = (race.camera.ticks + 16) % 32 - 16;
-    if (blink + depth / 32 < 0) return;
+    if (driver_label_phase(race) + depth / 32 < 0) return;
     x -= 20;
     y -= 3200 / depth;
     if (x < 0 || x > 280 || y < 0 || y > 183) return;
@@ -60,6 +88,7 @@ struct Canvas {
     Frame& pixels;
     // Reciprocal depth also clips scenery and cars against the crests of hills.
     std::array<float, width*height> depths{};
+    std::vector<int> samples_x, samples_y;
     void dot(int x,int y,uint8_t color,float reciprocal)
     {
         int k=y*width+x;
@@ -77,13 +106,15 @@ void background(Frame& frame,const Projection& p)
     const Image& back = course.sky;
     int vertical = camera.y * 64 + int(int64_t(camera.slope) * 2560 >> 10);
     int front_y = vertical / 2368, back_y = vertical / 2048;
-    int front_x = std::min(0, int(camera.front_scroll >> 17));
-    int back_x = int(camera.back_scroll >> 17);
+    int front_x = sky_front_x(camera);
+    int back_x = sky_back_x(camera);
+    const int first_front = wrap(-front_x, int(front.w));
+    const int first_back = back_x > 0 ? -back_x : wrap(-back_x, int(back.w));
     for (int y = 0; y < height; ++y) {
         int fr = std::clamp(y - front_y, 0, int(front.h)-1) * int(front.w);
         int br = std::clamp(y - back_y, 0, int(back.h)-1) * int(back.w);
-        int fx = wrap(-front_x, int(front.w));
-        int bx = back_x > 0 ? -back_x : wrap(-back_x, int(back.w));
+        int fx = first_front;
+        int bx = first_back;
         for (int x = 0; x < width; ++x) {
             uint8_t color = front.pixels[fr + fx];
             if (!color) {
@@ -105,7 +136,7 @@ void draw_ground(Canvas& canvas, const Projection& p)
     const Course& course = p.race.course;
     for (int y = 0; y < int(p.road.rows.size()); ++y) {
         paint_ground_row(p.road.rows[y], course.ground, course.textured,
-                         canvas.pixels.data() + y * width, canvas.depths.data() + y * width);
+                         canvas.pixels.data() + y * width);
     }
 }
 
@@ -169,14 +200,14 @@ void draw_wall(Canvas& out, const Projection& p, const Object& object, int depth
 
 // ROAD +0x34a9c builds alternating copy/skip runs. Both the roadside sprite
 // cache and scaled car bodies use these source positions.
-std::vector<int> sprite_samples(int source, int target)
+void sprite_samples(std::vector<int>& result, int source, int target)
 {
-    std::vector<int> result;
+    result.clear();
     result.reserve(target);
     if (source==target || target==source/2) {
         int stride=source==target ? 1 : 2;
         for (int i=0; i<target; ++i) result.push_back(i*stride);
-        return result;
+        return;
     }
     bool sparse=target<source/2;
     int64_t spacing=(int64_t(source)<<16)/target-65536;
@@ -198,7 +229,6 @@ std::vector<int> sprite_samples(int source, int target)
         }
         fraction=(fraction&65535)+spacing;
     }
-    return result;
 }
 
 void sprite(Canvas& out, const Image& src, int cx, int cy, int w, int h,
@@ -206,20 +236,20 @@ void sprite(Canvas& out, const Image& src, int cx, int cy, int w, int h,
 {
     int left=cx-w/2, top=cy-h/2;
     if (left>=width || left+w<=0 || top>=clip || top+h<=0) return;
-    std::vector<int> xs, ys;
+    auto& xs = out.samples_x;
+    auto& ys = out.samples_y;
     if (driver) {
         // HERO uses a separate fixed-point scaler (+0x48098, +0x47314).
-        auto sample=[](int source,int target) {
-            std::vector<int> axis(target);
+        auto sample=[](std::vector<int>& axis,int source,int target) {
+            axis.resize(target);
             int step=(source<<16)/target;
             for (int i=0;i<target;++i) axis[i]=((step&65535)/2+i*step)>>16;
-            return axis;
         };
-        xs=sample(src.w,w);
-        ys=sample(src.h,h);
+        sample(xs,src.w,w);
+        sample(ys,src.h,h);
     } else {
-        xs=sprite_samples(src.w,w);
-        ys=sprite_samples(src.h,h);
+        sprite_samples(xs,src.w,w);
+        sprite_samples(ys,src.h,h);
     }
     float reciprocal=1.f/depth;
     for (int y=std::max(0,top); y<std::min(clip,top+h); ++y) {
@@ -304,7 +334,7 @@ void vehicles(Canvas& canvas,const Projection& p)
         int projected=(z-section)*int64_t(race.camera.slope+0xe00)>>10;
         int divisor=z-8;
         int tyre = (int(car.progress) - (race.course.length()-1000+(7-i)*64)) / 8 & 1;
-        int engine=(210-race.countdown+race.ticks)/4 & 1;
+        int engine = engine_phase(race);
         const auto& body=(z<=100 ? race.course.body_with_engine[2*tyre+engine] :
                           z<=300 ? race.course.body_with_tyres[tyre] : race.course.body)[pose];
         const auto& driver=race.course.driver[car.id][pose];
@@ -364,8 +394,8 @@ void hud(Race& r)
     stamp(f,c.speed_digits.data()+10*256,16,16,298,176+hud_y);
     small(8,181+hud_y,"\357`|$;");
     char credit[2]={char('0'+std::clamp(r.credits,0,9)),0};small(44,180+hud_y,credit);
-    if (r.camera.at_grid() && (r.countdown>0 || r.ticks<55)) {
-        int phase=r.countdown ? std::min(2,(210-r.countdown)/70) : 3;
+    const int phase = lamp_phase(r);
+    if (phase >= 0) {
         for(int i=0;i<4;++i) icon(i==phase?17+i:21,96+i*32,84);
     }
     if (r.paused||r.finished) {
@@ -381,14 +411,36 @@ void hud(Race& r)
     std::fill(f.end()-width,f.end(),0);
 }
 }
+
+bool Race::draw_if_changed()
+{
+    const std::array state{ticks, camera.x, camera.y, camera.slope, camera.yaw,
+                           sky_front_x(camera), sky_back_x(camera),
+                           driver_label_phase(*this), engine_phase(*this), lamp_phase(*this),
+                           int(paused), int(quit_selected), int(finished)};
+    if (drawn_state == state)
+        return false;
+    // During the countdown a state change can affect only clipped scenery or
+    // an animation frame with identical pixels. The running clock always
+    // changes the HUD during driving.
+    if (drawn_state && countdown) {
+        const auto previous = frame;
+        draw();
+        drawn_state = state;
+        return frame != previous;
+    }
+    draw();
+    drawn_state = state;
+    return true;
+}
+
 void Race::draw()
 {
     Projection view_of_race(*this);
     RoadFrame world;
-    Canvas canvas{world};
+    Canvas canvas{world, {}, {}, {}};
     background(world,view_of_race);
     scenery(canvas,view_of_race,true);
-    canvas.depths.fill(0);
     draw_ground(canvas,view_of_race);
     canvas.depths.fill(0);
     scenery(canvas,view_of_race);

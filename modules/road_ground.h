@@ -24,5 +24,5 @@ private:
 };
 
 void paint_ground_row(const GroundRow& row, const Image& tiles, bool textured,
-                      uint8_t* pixels, float* depths);
+                      uint8_t* pixels);
 }

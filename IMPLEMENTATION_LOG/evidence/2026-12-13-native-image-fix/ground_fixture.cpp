@@ -39,8 +39,7 @@ int main(int argc, char** argv)
             metadata << y << ' ' << row.track->surface[0] << ' ' << row.track->surface[1] << ' '
                      << row.track->surface[2] << ' ' << row.texture_y << ' ' << row.width << ' '
                      << row.left << ' ' << row.shade << '\n';
-        std::array<float, 320> depths{};
-        scotland::paint_ground_row(row, course.ground, textured, pixels.data()+320*y, depths.data());
+        scotland::paint_ground_row(row, course.ground, textured, pixels.data()+320*y);
     }
     for (int z = 0; z <= scotland::RoadGeometry::view_distance; ++z)
         edges << geometry.clip_y(z) << '\n';

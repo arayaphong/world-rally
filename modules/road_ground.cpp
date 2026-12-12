@@ -110,13 +110,12 @@ int RoadGeometry::clip_y(int depth) const
 }
 
 void paint_ground_row(const GroundRow& row, const Image& tiles, bool textured,
-                      uint8_t* pixels, float* depths)
+                      uint8_t* pixels)
 {
     if (!row.track) return;
     const int stride = int(tiles.w);
     const uint32_t step = (uint32_t(stride) << 16) / row.width;
     const uint32_t increment = (step << 16) | uint32_t(row.shade);
-    const float reciprocal = 1.0f / row.depth;
     int start = row.left % row.width;
     if (start > 0) start -= row.width;
     for (; start < width; start += row.width) {
@@ -142,7 +141,6 @@ void paint_ground_row(const GroundRow& row, const Image& tiles, bool textured,
                 acc = next;
             }
         }
-        std::fill(depths + first, depths + end, reciprocal);
     }
 }
 }

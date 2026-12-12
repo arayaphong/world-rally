@@ -1,0 +1,94 @@
+{
+  "baseline": {
+    "road_sha256": "d881693fc73294dd9f2768f242fa0d6849c5a5d7d3fb4646e048045e9e28dd73",
+    "callbacks": {
+      "grid_and_countdown": {
+        "submissions": 174,
+        "identical_consecutive": 51,
+        "longest_gap_ms": 29.553
+      },
+      "accelerating": {
+        "submissions": 53,
+        "identical_consecutive": 0,
+        "longest_gap_ms": 29.232
+      },
+      "paused": {
+        "submissions": 18,
+        "identical_consecutive": 17,
+        "longest_gap_ms": 28.904
+      },
+      "pause_selection": {
+        "submissions": 8,
+        "identical_consecutive": 7,
+        "longest_gap_ms": 29.017
+      }
+    },
+    "x11": {
+      "pause_key_to_drawable_ms": [
+        12.76,
+        25.24,
+        31.85,
+        27.68,
+        29.51,
+        26.28,
+        35.83,
+        20.87,
+        32.13,
+        25.6,
+        32.31,
+        26.22
+      ],
+      "pause_median_ms": 26.98,
+      "pause_max_ms": 35.83,
+      "driving_clock_changes_in_1_5_s": 52,
+      "driving_median_gap_ms": 28.9,
+      "driving_max_gap_ms": 32.42
+    }
+  },
+  "candidate": {
+    "road_sha256": "5d5037801480ec236ee4a6aa538ccd4f54dfdc4cf3db2591adf85df5f9769710",
+    "callbacks": {
+      "grid_and_countdown": {
+        "submissions": 173,
+        "identical_consecutive": 0,
+        "longest_gap_ms": 156.886
+      },
+      "accelerating": {
+        "submissions": 103,
+        "identical_consecutive": 0,
+        "longest_gap_ms": 28.623
+      },
+      "paused": {
+        "submissions": 0,
+        "identical_consecutive": 0,
+        "longest_gap_ms": 0.0
+      },
+      "pause_selection": {
+        "submissions": 1,
+        "identical_consecutive": 0,
+        "longest_gap_ms": 0.0
+      }
+    },
+    "x11": {
+      "pause_key_to_drawable_ms": [
+        16.46,
+        11.93,
+        17.63,
+        11.62,
+        18.23,
+        10.81,
+        18.18,
+        10.92,
+        18.54,
+        11.93,
+        19.85,
+        8.57
+      ],
+      "pause_median_ms": 14.2,
+      "pause_max_ms": 19.85,
+      "driving_clock_changes_in_1_5_s": 105,
+      "driving_median_gap_ms": 14.71,
+      "driving_max_gap_ms": 23.18
+    }
+  }
+}

@@ -2,6 +2,7 @@
 #include "module_abi.h"
 #include <array>
 #include <cstdint>
+#include <optional>
 #include <vector>
 
 namespace scotland {
@@ -76,5 +77,11 @@ struct Race {
     uint32_t input{};
     void step();
     void draw();
+    bool draw_if_changed();
+
+private:
+    // Values that can affect the displayed frame during the stationary countdown.
+    // During the race, ticks also advance the HUD clock.
+    std::optional<std::array<int, 13>> drawn_state;
 };
 }
