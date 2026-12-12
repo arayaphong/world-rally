@@ -1,0 +1,190 @@
+{
+  "dosbox": "dosbox-staging, version 0.83.1 (8888e)",
+  "reference": {
+    "boink_sha256": "7025b024e38280c7ef7a44c66a5098c34e8b65b85ca62455c7ddb75b38a43a25",
+    "rally_sha256": "7f757ad7d6637c7625dc296c667cd7e7fd52ea18c28c86a5476a71965bc1c429",
+    "road_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+    "map_sha256": "5b666cf200dc4b2c89fc1e16f39d25059db59ea920de02aeb7a0bae9ec398857",
+    "asset_events_elapsed_seconds": {
+      "WorldRal/GO/BOINK.EXE": {
+        "open": 30.393,
+        "read": 30.393
+      },
+      "WorldRal/ROAD.EXE": {
+        "open": 32.761,
+        "read": 32.761
+      },
+      "wrf/MAP/LEVEL00.MAP": {
+        "open": 32.913,
+        "read": 32.913
+      },
+      "wrf/MUSIC/TRACK05.WAV": {
+        "open": 34.423,
+        "read": 34.423
+      },
+      "WorldRal/GO/INTRO2.EXE": {
+        "open": 17.444,
+        "read": 17.469
+      }
+    },
+    "asset_open_order": [
+      "WorldRal/GO/INTRO2.EXE",
+      "WorldRal/GO/BOINK.EXE",
+      "WorldRal/ROAD.EXE",
+      "wrf/MAP/LEVEL00.MAP",
+      "wrf/MUSIC/TRACK05.WAV"
+    ],
+    "illegal_reads": 0,
+    "illegal_writes": 0,
+    "dosbox_avi": [],
+    "dosbox_config_overrides": [
+      "memsize=16",
+      "core=normal",
+      "cpu_cycles=30000",
+      "cpu_cycles_protected=60000",
+      "sbtype=sbpro2",
+      "sbbase=220",
+      "irq=7",
+      "dma=1",
+      "mididevice=none",
+      "joysticktype=none",
+      "output=surface"
+    ],
+    "boink_in_hex": "010000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000050000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000070000000000000000000000000000000000000000000000000000000300000000000000000000000000000000000000616161feffffffffffffff00000000feffffff7856341200000000",
+    "road_in_hex": "010000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000050000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000070000000000000000000000000000000000000000000000000000000300000000000000000000000000000000000000616161feffffffffffffff00000000feffffff7856341200000000",
+    "handoff_bytes": 219,
+    "scotland_selector_hex": "ffffffff",
+    "boink_final_rgb_sha256": "940ac9afb543b6fbaf7875e5336675fcd07cd4c8c739250dfbefbb575b11e6ff",
+    "intro2_sha256": "e69f7423bbf3c7fd56b0b49f57318ec12c67985db303c466792afd34cd9e518c"
+  },
+  "candidate": {
+    "boink_sha256": "7025b024e38280c7ef7a44c66a5098c34e8b65b85ca62455c7ddb75b38a43a25",
+    "rally_sha256": "7f757ad7d6637c7625dc296c667cd7e7fd52ea18c28c86a5476a71965bc1c429",
+    "road_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+    "map_sha256": "5b666cf200dc4b2c89fc1e16f39d25059db59ea920de02aeb7a0bae9ec398857",
+    "asset_events_elapsed_seconds": {
+      "WorldRal/GO/BOINK.EXE": {
+        "open": 30.421,
+        "read": 30.421
+      },
+      "WorldRal/ROAD.EXE": {
+        "open": 32.787,
+        "read": 32.787
+      },
+      "wrf/MAP/LEVEL00.MAP": {
+        "open": 32.939,
+        "read": 32.939
+      },
+      "wrf/MUSIC/TRACK05.WAV": {
+        "open": 34.449,
+        "read": 34.449
+      },
+      "WorldRal/GO/INTRO2.EXE": {
+        "open": 17.469,
+        "read": 17.469
+      }
+    },
+    "asset_open_order": [
+      "WorldRal/GO/INTRO2.EXE",
+      "WorldRal/GO/BOINK.EXE",
+      "WorldRal/ROAD.EXE",
+      "wrf/MAP/LEVEL00.MAP",
+      "wrf/MUSIC/TRACK05.WAV"
+    ],
+    "illegal_reads": 0,
+    "illegal_writes": 0,
+    "dosbox_avi": [],
+    "dosbox_config_overrides": [
+      "memsize=16",
+      "core=normal",
+      "cpu_cycles=30000",
+      "cpu_cycles_protected=60000",
+      "sbtype=sbpro2",
+      "sbbase=220",
+      "irq=7",
+      "dma=1",
+      "mididevice=none",
+      "joysticktype=none",
+      "output=surface"
+    ],
+    "boink_in_hex": "010000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000050000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000070000000000000000000000000000000000000000000000000000000300000000000000000000000000000000000000616161feffffffffffffff00000000feffffff7856341200000000",
+    "road_in_hex": "010000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000050000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000070000000000000000000000000000000000000000000000000000000300000000000000000000000000000000000000616161feffffffffffffff00000000feffffff7856341200000000",
+    "handoff_bytes": 219,
+    "scotland_selector_hex": "ffffffff",
+    "boink_final_rgb_sha256": "940ac9afb543b6fbaf7875e5336675fcd07cd4c8c739250dfbefbb575b11e6ff",
+    "intro2_sha256": "36ce3f342b2a14df388294c324939f6654e56905b153a14e2e2816bb7dfc79af"
+  },
+  "snapshots": {
+    "CUP": {
+      "rgb_sha256": "e51686fbe9623976999173e9c3c153e3e57d9856ba081c5f0926422581844de7",
+      "sampled_frames": {
+        "reference": 16,
+        "candidate": 16
+      },
+      "common_frames": 16,
+      "reference_sample": 15,
+      "candidate_sample": 15,
+      "vga_sha256": "4b7e1d6659d1447f73e41687a4fea1c18fca7c4085fc0b0d1f52677ef7696c07",
+      "dac_sha256": "30beeda6790f11caa2daf078e42c2144271f2556e6ad8893f48fc97c9d2e4210"
+    },
+    "DRIVER": {
+      "rgb_sha256": "228b93caaebb19b1ff25c1ac4d108c7de44a650e31a66e0cb47c256f87a965bf",
+      "sampled_frames": {
+        "reference": 14,
+        "candidate": 12
+      },
+      "common_frames": 12,
+      "reference_sample": 11,
+      "candidate_sample": 11,
+      "vga_sha256": "61f4cc7413347a53bc6261d2c8807ea8f607082b100b8acc7902a1a846865b2d",
+      "dac_sha256": "30beeda6790f11caa2daf078e42c2144271f2556e6ad8893f48fc97c9d2e4210"
+    },
+    "INITIALS": {
+      "rgb_sha256": "0d8e7d063d2d6a2d03e62cf993f53b337001e49db1bcc360e6f50f4ca6a8934d",
+      "sampled_frames": {
+        "reference": 16,
+        "candidate": 16
+      },
+      "common_frames": 11,
+      "reference_sample": 13,
+      "candidate_sample": 15,
+      "vga_sha256": "ad8a9068efdd031e04d51a70accbadf84176d91d9fd5b672a1eb8bccf41068e9",
+      "dac_sha256": "30beeda6790f11caa2daf078e42c2144271f2556e6ad8893f48fc97c9d2e4210"
+    },
+    "CONFIRM": {
+      "rgb_sha256": "7cf925ebce13dfada9f97a48ec3f35cae9505d5c5d25c5b312b5a47837c7dc5f",
+      "sampled_frames": {
+        "reference": 16,
+        "candidate": 16
+      },
+      "common_frames": 8,
+      "reference_sample": 10,
+      "candidate_sample": 15,
+      "vga_sha256": "399f5f0859e95949bcd8bdb3ff7136b8bd1b8a08b144e80f6dd0c10c004d0b0e",
+      "dac_sha256": "30beeda6790f11caa2daf078e42c2144271f2556e6ad8893f48fc97c9d2e4210"
+    }
+  },
+  "replay": {
+    "command": "decomp/tools/run_intro2_checks.sh World_Rally_Fever_-_Born_on_the_Road_1996.zip build/intro2-137/verified runtime/dosbox-staging-linux-x86_64-0.83.1-8888e/dosbox",
+    "status": 0,
+    "log": [
+      "Checking the source ZIP\u2026",
+      "Installing and checking bundled wrf-runner\u2026",
+      "Extracting the installation and disc data\u2026",
+      "Verified 437 data files. Extracting WAV tracks\u2026",
+      "Installing the WAV patch and unpacked FADE.EXE\u2026",
+      "Game ready at /home/arme/Projects/world-rally/build/intro2-137/verified/game",
+      "Run: /home/arme/Projects/world-rally/build/intro2-137/verified/game/run.sh",
+      "INTRO2 sha256=36ce3f342b2a14df388294c324939f6654e56905b153a14e2e2816bb7dfc79af lineup=0x37c68+0x5d transfers=2",
+      "INTRO2 sha256=36ce3f342b2a14df388294c324939f6654e56905b153a14e2e2816bb7dfc79af lineup=0x37c68+0x5d transfers=2",
+      "PASS original and C state transfers in both directions, 219 bytes and adjacent guards",
+      "PASS: 219 handoff bytes and final BOINK frame; Scotland loaded"
+    ]
+  },
+  "visible_final_letter": {
+    "file": "final-letter.png",
+    "candidate_sample": 12,
+    "reference_sample": 7,
+    "rgb_sha256": "e4829114a92d9354c093f49afbe64b39d812a162ede69105843c74f6d7c49c06"
+  }
+}
