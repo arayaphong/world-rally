@@ -12,21 +12,28 @@
 #include <set>
 #include <thread>
 
-RgbFrame vga_rgb(const RealMode& machine, const VideoBios& video)
+namespace {
+
+RgbFrame indexed_rgb(const std::uint8_t* pixels, const std::uint8_t* palette, unsigned mask)
 {
     RgbFrame rgb{};
+    for (unsigned i = 0; i < screen_width * screen_height; ++i) {
+        std::copy_n(palette + (pixels[i] & mask) * 3, 3, rgb.data() + i * 3);
+    }
+    return rgb;
+}
+
+} // namespace
+
+RgbFrame vga_rgb(const RealMode& machine, const VideoBios& video)
+{
     if (video.mode != 0x13) {
-        return rgb;
+        return {};
     }
     std::array<std::uint8_t, 768> colors{};
     std::transform(video.palette.begin(), video.palette.end(), colors.begin(),
                    [](unsigned dac) { return (dac << 2) | (dac >> 4); });
-    constexpr auto vga_start = 0xa0000;
-    const auto* pixels = machine.memory.data() + vga_start;
-    for (unsigned i = 0; i < screen_width * screen_height; ++i) {
-        std::copy_n(colors.data() + (pixels[i] & video.pixel_mask) * 3, 3, rgb.data() + i * 3);
-    }
-    return rgb;
+    return indexed_rgb(machine.memory.data() + 0xa0000, colors.data(), video.pixel_mask);
 }
 
 namespace {
@@ -225,6 +232,20 @@ void Frontend::refresh(const RealMode& machine, const VideoBios& video, bool pac
         std::this_thread::sleep_until(window->next_refresh);
     }
     window->next_refresh = std::max(now, window->next_refresh) + frame_duration;
+}
+
+void Frontend::present_indexed(const std::uint8_t* indices, const std::uint8_t* palette_rgb)
+{
+    window->events(input_enabled);
+    window->present(indexed_rgb(indices, palette_rgb, 0xff));
+}
+
+void Frontend::pump_events()
+{
+    window->events(input_enabled);
+    if (window->redraw && window->painted) {
+        window->present(window->last_frame);
+    }
 }
 
 void Frontend::pause_input()

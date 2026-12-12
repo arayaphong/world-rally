@@ -1,5 +1,6 @@
 #include "dos.h"
 #include "frontend.h"
+#include "module_loader.h"
 #include "mz.h"
 #include "protected_mode.h"
 
@@ -464,6 +465,7 @@ int main(int argc, char** argv)
         return 0;
     }
     const std::string_view step = argc == 4 && std::string_view(argv[1]) == "--step" ? argv[2] : "";
+    const bool native_module = argc > 1 && std::string_view(argv[1]) == "--module";
     const bool play = argc == 3 && std::string_view(argv[1]) == "--play";
     const bool window_test = step == "3.2" || step == "3.3" || step == "3.4" || step == "3.5" ||
                              step == "3.6" || step == "3.7" || step == "3.8" || step == "3.9" ||
@@ -474,11 +476,16 @@ int main(int argc, char** argv)
                          step == "1.9" || step == "2.1" || step == "2.2" || step == "2.3" ||
                          step == "2.4" || step == "2.5" || step == "2.6" || step == "2.7" ||
                          step == "2.8" || step == "2.9" || step == "2.10" || step == "2.11";
-    if (argc != 2 && !startup) {
-        std::cerr << "Usage: wrf-runner [--step 1.2–1.9, 2.1–2.11, 3.1–3.12 or --play] MZ_EXECUTABLE\n";
+    if (native_module ? argc != 4 : (argc != 2 && !startup)) {
+        std::cerr << "Usage: wrf-runner [--step 1.2–1.9, 2.1–2.11, 3.1–3.12 or --play] MZ_EXECUTABLE\n"
+                  << "       wrf-runner --module INSTALL_ROOT MODULE_NAME\n";
         return 2;
     }
     try {
+        if (native_module) {
+            run_native_module(argv[2], argv[3]);
+            return 0;
+        }
         const auto* path = argv[argc - 1];
         RealMode machine;
         const auto executable = load_mz(machine, path, psp_segment, conventional_end_segment, 0);

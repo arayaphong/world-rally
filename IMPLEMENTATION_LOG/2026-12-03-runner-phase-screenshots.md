@@ -7,6 +7,7 @@
 | ไฟล์ภาพ | จุดที่เก็บ |
 | --- | --- |
 | `world-rally-menu-320x200.png` | 3A เมนูหลักหลัง `x11_menu_presented=1` [บันทึกขนาดหน้าต่าง](2026-12-03-runner-native-frame-size.md) |
+| [เฟรมทดสอบ ABI 320×200](evidence/2026-12-13-native-scene-abi/native-frame.png) | ตรวจสีที่โมดูล C ส่งให้ X11 ก่อนรับปุ่ม Down/Esc [ผลข้อ 2.1](2026-12-13-native-scene-abi.md) |
 | [High Scores](evidence/2026-12-13-detach-high-scores/high-scores.png) และ [START หลัง Esc](evidence/2026-12-13-detach-high-scores/returned-menu.png) | เฟส 1 ข้อ 1.3 ของ detach-dos ตารางชุด C และเมนูที่กลับมาหลังแตะ Esc 250 มิลลิวินาที [ผลและสคริปต์ทดสอบ](2026-12-13-detach-high-scores.md) |
 | `world-rally-3b-high-scores.png` | 3B หน้า High Scores ของถ้วย Rookie หลัง `x11_hiscore_presented=1` ประมาณหนึ่งวินาที ก่อนกด Esc กลับเมนู |
 | `world-rally-3c-scotland.png` | 3C ฉากนำของ BOINK หลัง `x11_boink_presented=1` ราว 0.85 วินาที ป้าย `1.1 SCOTLAND` แสดงครบก่อนเกมส่งต่อไป ROAD |

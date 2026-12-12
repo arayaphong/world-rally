@@ -1,0 +1,149 @@
+#include "module_services.h"
+
+#include <cstdlib>
+#include <fstream>
+#include <stdexcept>
+
+namespace fs = std::filesystem;
+
+NativeServices::NativeServices(fs::path installation_root)
+    : root(fs::absolute(installation_root)),
+      callbacks{WRF_SCENE_ABI_V1, sizeof(wrf_host_v1), this, read, present, poll, submit}
+{
+}
+
+template<class Operation>
+std::int32_t NativeServices::invoke(void* context, Operation operation) noexcept
+{
+    if (!context) {
+        return -1;
+    }
+    auto& service = *static_cast<NativeServices*>(context);
+    try {
+        if (service.window_closed) {
+            return 1;
+        }
+        service.last_error = nullptr;
+        operation(service);
+        return 0;
+    } catch (const Frontend::Closed&) {
+        service.window_closed = true;
+        return 1;
+    } catch (...) {
+        // Store the exception without allocating an error string in a C callback.
+        service.last_error = std::current_exception();
+        return -1;
+    }
+}
+
+std::int32_t NativeServices::read(void* context, const char* path, std::uint64_t offset, std::uint8_t* out,
+                                  std::uint32_t capacity, std::uint32_t* bytes_read) noexcept
+{
+    if (bytes_read) {
+        *bytes_read = 0;
+    }
+    return invoke(context, [&](NativeServices& service) {
+        if (!path || !*path || !bytes_read || (!out && capacity)) {
+            throw std::invalid_argument("invalid resource read arguments");
+        }
+        const auto relative = fs::path(path).lexically_normal();
+        if (relative.is_absolute() || *relative.begin() == "..") {
+            throw std::invalid_argument("resource path must be relative to the installation root");
+        }
+        const auto file = service.root / relative;
+        if (!fs::is_regular_file(file)) {
+            throw std::runtime_error("resource is not a regular file: " + file.string());
+        }
+        std::ifstream input(file, std::ios::binary | std::ios::ate);
+        const auto size = input.tellg();
+        if (size < 0) {
+            throw std::runtime_error("cannot open resource: " + file.string());
+        }
+        if (!capacity || offset >= static_cast<std::uint64_t>(size)) {
+            return;
+        }
+        input.seekg(static_cast<std::streamoff>(offset));
+        input.read(reinterpret_cast<char*>(out), capacity);
+        if (input.bad() || (input.fail() && !input.eof())) {
+            throw std::runtime_error("cannot read resource: " + file.string());
+        }
+        *bytes_read = static_cast<std::uint32_t>(input.gcount());
+    });
+}
+
+std::int32_t NativeServices::present(void* context, const std::uint8_t* indices,
+                                     const std::uint8_t* palette_rgb) noexcept
+{
+    return invoke(context, [&](NativeServices& service) {
+        if (!indices || !palette_rgb) {
+            throw std::invalid_argument("frame requires indices and an RGB palette");
+        }
+        if (!service.frontend) {
+            service.frontend = std::make_unique<Frontend>(true, std::getenv("WRF_TRACE") != nullptr);
+            service.frontend->scene_ready({});
+        }
+        service.frontend->present_indexed(indices, palette_rgb);
+    });
+}
+
+std::int32_t NativeServices::poll(void* context, std::uint8_t* scan, std::uint32_t* has_key) noexcept
+{
+    if (has_key) {
+        *has_key = 0;
+    }
+    return invoke(context, [&](NativeServices& service) {
+        if (!scan || !has_key) {
+            throw std::invalid_argument("key poll requires scan and has_key outputs");
+        }
+        *scan = 0;
+        if (service.frontend) {
+            service.frontend->pump_events();
+            if (service.frontend->keyboard_pending()) {
+                *scan = service.frontend->read_keyboard();
+                *has_key = 1;
+            }
+        }
+    });
+}
+
+std::int32_t NativeServices::submit(void* context, std::uint32_t rate, const std::uint8_t* samples,
+                                    std::uint32_t count) noexcept
+{
+    return invoke(context, [&](NativeServices& service) {
+        if (!rate || (!samples && count)) {
+            throw std::invalid_argument("PCM requires a sample rate and sample buffer");
+        }
+        service.audio.submit(rate, samples, count);
+    });
+}
+
+bool NativeServices::closed() const
+{
+    if (frontend && !window_closed) {
+        try {
+            frontend->pump_events();
+        } catch (const Frontend::Closed&) {
+            window_closed = true;
+        }
+    }
+    return window_closed;
+}
+
+void NativeServices::finish()
+{
+    audio.finish();
+}
+
+std::string NativeServices::error() const
+{
+    if (last_error) {
+        try {
+            std::rethrow_exception(last_error);
+        } catch (const std::exception& e) {
+            return e.what();
+        } catch (...) {
+            return "unknown native service failure";
+        }
+    }
+    return {};
+}
