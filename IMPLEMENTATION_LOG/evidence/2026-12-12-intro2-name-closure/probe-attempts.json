@@ -1,0 +1,22 @@
+[
+  {
+    "trial": "check",
+    "first_route_with_missing_inputs": 3,
+    "trace_bytes": 2464,
+    "reference_trace_sha256": "701bcf936329bee050e1022d6e8630602a6e661a2abbb7a70e53c0aeaeebf837",
+    "candidate_trace_sha256": "701bcf936329bee050e1022d6e8630602a6e661a2abbb7a70e53c0aeaeebf837",
+    "completed": false,
+    "route_result": "a--",
+    "input_data_cause": "GCC placed a compiled constant array in .rodata, while link_payload includes only .text"
+  },
+  {
+    "trial": "check2",
+    "first_route_with_missing_inputs": 2,
+    "trace_bytes": 2464,
+    "reference_trace_sha256": "bf2172f1bfdc3aa90b8de6d378761d9123b4133dc34d4e6a2aa3715523f6085b",
+    "candidate_trace_sha256": "bf2172f1bfdc3aa90b8de6d378761d9123b4133dc34d4e6a2aa3715523f6085b",
+    "completed": false,
+    "route_result": "a--",
+    "input_data_cause": "GCC placed a compiled constant array in .rodata, while link_payload includes only .text"
+  }
+]

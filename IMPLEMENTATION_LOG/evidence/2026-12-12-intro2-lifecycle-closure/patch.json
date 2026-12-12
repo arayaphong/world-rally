@@ -1,0 +1,34 @@
+{
+  "input_sha256": "e69f7423bbf3c7fd56b0b49f57318ec12c67985db303c466792afd34cd9e518c",
+  "output_sha256": "383f253434b408cc6647879d14f17352de74183ebbd148ea8c18e369acaafb21",
+  "patches": [
+    {
+      "object_offset": "0x2f08f",
+      "file_offset": "0x37e8f",
+      "before": "833d",
+      "after": "eb12",
+      "output_file_offset": "0x3808f"
+    },
+    {
+      "object_offset": "0x2eec6",
+      "file_offset": "0x37cc6",
+      "before": "b800000000",
+      "after": "e994d21200",
+      "output_file_offset": "0x37ec6"
+    },
+    {
+      "object_offset": "0x2f0a3",
+      "file_offset": "0x37ea3",
+      "before": "e8abedffff",
+      "after": "e9edd01200",
+      "output_file_offset": "0x380a3"
+    },
+    {
+      "object_offset": "0x59f70",
+      "file_offset": "0x62d70",
+      "before": "e9be50fdff",
+      "after": "e901221000",
+      "output_file_offset": "0x62f70"
+    }
+  ]
+}

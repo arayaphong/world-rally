@@ -19,6 +19,7 @@ from le_image import load_le
 
 
 INTRO2 = "WorldRal/GO/INTRO2.EXE"
+INTRO2_MUSIC = "wrf/MUSIC/TRACK12.WAV"
 CHECKPOINTS = ("CUP", "DRIVER", "INITIALS", "CONFIRM")
 FRAME_BYTES = 768 + 64000
 
@@ -86,8 +87,12 @@ def compare(game, dosbox, candidate, output, *, captures=False):
 
     def replay(name, root):
         work = output / name
-        result = run(root, dosbox, game / BOINK, rally, work, 90, 0, 60000, road_assets=(INTRO2,))
+        result = run(root, dosbox, game / BOINK, rally, work, 90, 0, 60000, road_assets=(INTRO2, INTRO2_MUSIC))
         result["intro2_sha256"] = digest(work / INTRO2)
+        result["intro2_music_sha256"] = digest(work / INTRO2_MUSIC)
+        opening = result["asset_open_order"]
+        if not opening.index(INTRO2) < opening.index(INTRO2_MUSIC) < opening.index(BOINK):
+            raise ValueError(f"{work}: INTRO2 music did not open between the two scene launches")
         return result
 
     if captures:
@@ -114,7 +119,7 @@ def compare(game, dosbox, candidate, output, *, captures=False):
     if (reference["intro2_sha256"] != digest(game / INTRO2)
             or selected["intro2_sha256"] != digest(candidate)):
         raise ValueError("Mounted INTRO2 differs from the requested reference or candidate")
-    for field in ("boink_in_hex", "road_in_hex", "boink_final_rgb_sha256", "asset_open_order"):
+    for field in ("boink_in_hex", "road_in_hex", "boink_final_rgb_sha256", "intro2_music_sha256", "asset_open_order"):
         if reference[field] != selected[field]:
             raise ValueError(f"INTRO2 handoff differs in {field}")
     if any(result["illegal_reads"] or result["illegal_writes"] for result in (reference, selected)):

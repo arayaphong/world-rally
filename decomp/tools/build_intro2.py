@@ -97,9 +97,14 @@ def build_image(reference, work, modules):
 
 def modules_for_release():
     import intro2_font_patch
+    import intro2_lifecycle_patch
+    import intro2_name_patch
     import intro2_platform_patch
+    import intro2_selection_patch
+    import intro2_settings_patch
     import intro2_vga_patch
-    return intro2_vga_patch, intro2_font_patch, intro2_platform_patch
+    return (intro2_vga_patch, intro2_font_patch, intro2_platform_patch, intro2_settings_patch,
+            intro2_selection_patch, intro2_name_patch, intro2_lifecycle_patch)
 
 
 def build(reference):

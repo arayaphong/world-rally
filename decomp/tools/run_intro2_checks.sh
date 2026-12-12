@@ -11,6 +11,23 @@ root="$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)"
 source_zip="$(realpath -- "$1")"
 work="$(realpath -m -- "$2")"
 tools="$root/decomp/tools"
+if [ "$#" -eq 3 ]; then
+    dosbox="$(realpath -- "$3")"
+elif [ -x "$root/runtime/dosbox-staging-linux-x86_64-0.83.1-8888e/dosbox" ]; then
+    dosbox="$root/runtime/dosbox-staging-linux-x86_64-0.83.1-8888e/dosbox"
+else
+    dosbox="$(command -v dosbox)" || {
+        echo "DOSBox is required. Supply its executable as the third argument." >&2
+        exit 2
+    }
+fi
+
+if [ ! -x "$dosbox" ]; then
+    echo "Cannot execute DOSBox at $dosbox" >&2
+    exit 2
+fi
+
+mkdir -p -- "$(dirname -- "$work")"
 mkdir -- "$work"
 mkdir -- "$work/inbox"
 cp -- "$root/prepare-world-rally.pyz" "$work/inbox/"
@@ -22,17 +39,13 @@ python3 -B "$tools/build_intro2.py" "$reference" "$work/INTRO2.EXE" \
     --report "$work/patch.json" --link-dir "$work/link"
 python3 -B "$tools/build_intro2.py" "$reference" "$work/repeat.exe"
 cmp "$work/INTRO2.EXE" "$work/repeat.exe"
-if [ "$#" -eq 3 ]; then
-    dosbox="$(realpath -- "$3")"
-    python3 -B "$tools/check_intro2_transfer_dosbox.py" "$reference" "$work/INTRO2.EXE" "$dosbox" "$work/transfer"
-    python3 -B "$tools/check_intro2_vga_dosbox.py" "$reference" "$work/INTRO2.EXE" "$dosbox" "$work/vga"
-    python3 -B "$tools/check_intro2_platform_dosbox.py" "$reference" "$work/INTRO2.EXE" "$dosbox" "$work/keyboard"
-    python3 -B "$tools/check_intro2_font_dosbox.py" "$work/game" "$work/INTRO2.EXE" "$dosbox" "$work/font"
-    python3 -B "$tools/check_intro2_handoff_dosbox.py" \
-        "$work/game" "$dosbox" "$work/INTRO2.EXE" "$work/dosbox" --captures
-    python3 -B "$tools/check_intro2_menu_dosbox.py" "$work/game" "$dosbox" "$work/INTRO2.EXE" "$work/menu"
-    exit
-fi
-"$root/scripts/build_runner.sh" "$work/wrf-runner"
-PYTHONPATH="$root/scripts${PYTHONPATH:+:$PYTHONPATH}" python3 "$tools/check_intro2_game.py" \
-    "$work/game" "$work/wrf-runner" "$work/INTRO2.EXE" "$work/game-check"
+python3 -B "$tools/check_intro2_transfer_dosbox.py" "$reference" "$work/INTRO2.EXE" "$dosbox" "$work/transfer"
+python3 -B "$tools/check_intro2_vga_dosbox.py" "$reference" "$work/INTRO2.EXE" "$dosbox" "$work/vga"
+python3 -B "$tools/check_intro2_platform_dosbox.py" "$reference" "$work/INTRO2.EXE" "$dosbox" "$work/keyboard"
+python3 -B "$tools/check_intro2_font_dosbox.py" "$work/game" "$work/INTRO2.EXE" "$dosbox" "$work/font"
+python3 -B "$tools/check_intro2_settings_dosbox.py" "$work/game" "$work/INTRO2.EXE" "$dosbox" "$work/settings"
+python3 -B "$tools/check_intro2_selection_dosbox.py" "$reference" "$work/INTRO2.EXE" "$dosbox" "$work/selection"
+python3 -B "$tools/check_intro2_name_dosbox.py" "$reference" "$work/INTRO2.EXE" "$dosbox" "$work/name"
+python3 -B "$tools/check_intro2_lifecycle_dosbox.py" "$reference" "$work/INTRO2.EXE" "$dosbox" "$work/lifecycle"
+python3 -B "$tools/check_intro2_handoff_dosbox.py" "$work/game" "$dosbox" "$work/INTRO2.EXE" "$work/dosbox" --captures
+python3 -B "$tools/check_intro2_menu_dosbox.py" "$work/game" "$dosbox" "$work/INTRO2.EXE" "$work/menu"

@@ -1,0 +1,94 @@
+{
+  "reference_sha256": "e69f7423bbf3c7fd56b0b49f57318ec12c67985db303c466792afd34cd9e518c",
+  "candidate_sha256": "383f253434b408cc6647879d14f17352de74183ebbd148ea8c18e369acaafb21",
+  "edits": [
+    {
+      "object_offset": "0x2d5a7",
+      "reference_file_offset": "0x363a7",
+      "candidate_file_offset": "0x365a7",
+      "before": "6083",
+      "after": "eb06",
+      "target": "local trampoline"
+    },
+    {
+      "object_offset": "0x2d722",
+      "reference_file_offset": "0x36522",
+      "candidate_file_offset": "0x36722",
+      "before": "5283",
+      "after": "eb06",
+      "target": "local trampoline"
+    },
+    {
+      "object_offset": "0x2c198",
+      "reference_file_offset": "0x34f98",
+      "candidate_file_offset": "0x35198",
+      "before": "6083",
+      "after": "eb06",
+      "target": "local trampoline"
+    },
+    {
+      "object_offset": "0x2c401",
+      "reference_file_offset": "0x35201",
+      "candidate_file_offset": "0x35401",
+      "before": "5283",
+      "after": "eb06",
+      "target": "local trampoline"
+    },
+    {
+      "object_offset": "0x2d5af",
+      "reference_file_offset": "0x363af",
+      "candidate_file_offset": "0x365af",
+      "before": "0f855f010000",
+      "after": "e9c2e8120090",
+      "target": "intro2_cup_move_abi"
+    },
+    {
+      "object_offset": "0x2d72a",
+      "reference_file_offset": "0x3652a",
+      "candidate_file_offset": "0x3672a",
+      "before": "0f85e4000000",
+      "after": "e95ee7120090",
+      "target": "intro2_cup_accept_abi"
+    },
+    {
+      "object_offset": "0x2c1a0",
+      "reference_file_offset": "0x34fa0",
+      "candidate_file_offset": "0x351a0",
+      "before": "0f8551020000",
+      "after": "e903fd120090",
+      "target": "intro2_driver_move_abi"
+    },
+    {
+      "object_offset": "0x2c409",
+      "reference_file_offset": "0x35209",
+      "candidate_file_offset": "0x35409",
+      "before": "0f85c9000000",
+      "after": "e9b1fa120090",
+      "target": "intro2_driver_accept_abi"
+    },
+    {
+      "object_offset": "0x2df3a",
+      "reference_file_offset": "0x36d3a",
+      "candidate_file_offset": "0x36f3a",
+      "before": "81c3c0000000",
+      "after": "e99bdf120090",
+      "target": "intro2_cup_commit_abi"
+    },
+    {
+      "object_offset": "0x2df66",
+      "reference_file_offset": "0x36d66",
+      "candidate_file_offset": "0x36f66",
+      "before": "60e4600fbae007",
+      "after": "e9d0df12009090",
+      "target": "intro2_track_shortcut_abi"
+    },
+    {
+      "object_offset": "0x2c866",
+      "reference_file_offset": "0x35666",
+      "candidate_file_offset": "0x35866",
+      "before": "83c01c8b00",
+      "after": "e986f61200",
+      "target": "intro2_driver_commit_abi"
+    }
+  ]
+}

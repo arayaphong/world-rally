@@ -1,0 +1,97 @@
+{
+  "dosbox": "dosbox-staging, version 0.83.1 (8888e)",
+  "reference": {
+    "exe_sha256": "e69f7423bbf3c7fd56b0b49f57318ec12c67985db303c466792afd34cd9e518c",
+    "probe_sha256": "9b013e8b1f68b3a17090c944d0d9c225b936632de71c534787110398a148713f",
+    "dos_status": 0
+  },
+  "candidate": {
+    "exe_sha256": "383f253434b408cc6647879d14f17352de74183ebbd148ea8c18e369acaafb21",
+    "probe_sha256": "270eaea552145ee8c70cdc12c4cd3e1c6cfab00da988222d611b6bf58a872f12",
+    "dos_status": 0
+  },
+  "trace_bytes": 3333,
+  "setup": {
+    "call_order": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "music_track": 12,
+    "loaded_state_sha256": "c41bb13b9c985916e3cb836a69104d8a48816f767da9a78d71a184f381704c81"
+  },
+  "cases": {
+    "cup_wait": {
+      "stage": 0,
+      "cup_callbacks": 1,
+      "driver_callbacks": 0,
+      "driver_initializations": 0,
+      "busy": 1,
+      "done": 0,
+      "state_sha256": "c02976da135dba3c115b556dbed5a7baa0946b696686e566d74db380447a7df5",
+      "transfer_sha256": "8b4a1a273497c3f74ea1dddc55b59c5dc47722b7f4d07d8bb937a1d02bc9e4fd"
+    },
+    "cup_to_driver": {
+      "stage": 1,
+      "cup_callbacks": 1,
+      "driver_callbacks": 0,
+      "driver_initializations": 1,
+      "busy": 1,
+      "done": 0,
+      "state_sha256": "c02976da135dba3c115b556dbed5a7baa0946b696686e566d74db380447a7df5",
+      "transfer_sha256": "8b4a1a273497c3f74ea1dddc55b59c5dc47722b7f4d07d8bb937a1d02bc9e4fd"
+    },
+    "driver_wait": {
+      "stage": 1,
+      "cup_callbacks": 0,
+      "driver_callbacks": 1,
+      "driver_initializations": 0,
+      "busy": 1,
+      "done": 0,
+      "state_sha256": "c02976da135dba3c115b556dbed5a7baa0946b696686e566d74db380447a7df5",
+      "transfer_sha256": "8b4a1a273497c3f74ea1dddc55b59c5dc47722b7f4d07d8bb937a1d02bc9e4fd"
+    },
+    "driver_finish": {
+      "stage": 1,
+      "cup_callbacks": 0,
+      "driver_callbacks": 1,
+      "driver_initializations": 0,
+      "busy": 0,
+      "done": 1,
+      "state_sha256": "d2602c4d13945593c1d5032fdab6ad766496285edf413537e093bc46c2c46dcf",
+      "transfer_sha256": "d2602c4d13945593c1d5032fdab6ad766496285edf413537e093bc46c2c46dcf"
+    },
+    "fallback_finish": {
+      "stage": 2,
+      "cup_callbacks": 0,
+      "driver_callbacks": 0,
+      "driver_initializations": 0,
+      "busy": 0,
+      "done": 1,
+      "state_sha256": "878f67f4b924af46ec4dde00e99e26151768e0f7a9d4373ac66739a6b207f9cb",
+      "transfer_sha256": "878f67f4b924af46ec4dde00e99e26151768e0f7a9d4373ac66739a6b207f9cb"
+    },
+    "escape_cup": {
+      "stage": 0,
+      "cup_callbacks": 0,
+      "driver_callbacks": 0,
+      "driver_initializations": 0,
+      "busy": 0,
+      "done": 1,
+      "state_sha256": "7c7cbb21de89846d1d379ec7aad24279cdc8a9e4d82417c450d4a61f42e6281b",
+      "transfer_sha256": "7c7cbb21de89846d1d379ec7aad24279cdc8a9e4d82417c450d4a61f42e6281b"
+    },
+    "escape_driver": {
+      "stage": 1,
+      "cup_callbacks": 0,
+      "driver_callbacks": 0,
+      "driver_initializations": 0,
+      "busy": 0,
+      "done": 1,
+      "state_sha256": "7c7cbb21de89846d1d379ec7aad24279cdc8a9e4d82417c450d4a61f42e6281b",
+      "transfer_sha256": "7c7cbb21de89846d1d379ec7aad24279cdc8a9e4d82417c450d4a61f42e6281b"
+    }
+  }
+}

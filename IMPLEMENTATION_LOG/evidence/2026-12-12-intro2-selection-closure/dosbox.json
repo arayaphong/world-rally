@@ -1,0 +1,551 @@
+{
+  "reference_sha256": "e69f7423bbf3c7fd56b0b49f57318ec12c67985db303c466792afd34cd9e518c",
+  "candidate_sha256": "383f253434b408cc6647879d14f17352de74183ebbd148ea8c18e369acaafb21",
+  "reference_probe_sha256": "e177048b37f62392f62a1a0db0a49d239fd6d09daa9eb491c086c266ae503f8a",
+  "candidate_probe_sha256": "61f8d1477137ea4b810bceb357a6151de8697acce1318d819892644e606e4b73",
+  "dosbox_sha256": "95b7f058e626afc40f1d71e5d655d0f4a78423d0f0170adff23e90ba280d3f24",
+  "compared_bytes": 17204,
+  "cases": {
+    "cup_idle": {
+      "entry": "cup_move",
+      "input_overrides": {},
+      "checked": {
+        "sound_calls": 0
+      },
+      "sha256": "3590d7f61e033b282569902eb286e015a40b3ef68157c00965096b4c95b1f610"
+    },
+    "cup_left_wrap": {
+      "entry": "cup_move",
+      "input_overrides": {
+        "key_left": 128
+      },
+      "checked": {
+        "cup_target": 3,
+        "cup_left": 1,
+        "sound_sample": 37
+      },
+      "sha256": "4d82adbf32cbc413b7127d4da0ae11e07ee3d3872164c7242db1e6200d24b477"
+    },
+    "cup_right_wrap": {
+      "entry": "cup_move",
+      "input_overrides": {
+        "cup": 3,
+        "key_right": 128
+      },
+      "checked": {
+        "cup_target": 0,
+        "cup_right": 1
+      },
+      "sha256": "19a47904b455dd88963b8b9c3ecc52f3cf5846f33e2b23310c244af7076fb111"
+    },
+    "cup_left_priority": {
+      "entry": "cup_move",
+      "input_overrides": {
+        "cup": 1,
+        "key_left": 128,
+        "key_right": 128
+      },
+      "checked": {
+        "cup_target": 0,
+        "cup_left": 1,
+        "cup_right": 0
+      },
+      "sha256": "5b23a57beff2177a60c87e74536e1480f0b12576fa7f46a56ce9a22c1e1e47de"
+    },
+    "cup_grip_right": {
+      "entry": "cup_move",
+      "input_overrides": {
+        "cup": 1,
+        "grip_connected": 1,
+        "grip_buttons": 512
+      },
+      "checked": {
+        "cup_target": 2,
+        "cup_right": 1
+      },
+      "sha256": "70143ed169df755a93168c166f666fba37f02c3f7f4072c10e3279b392505d28"
+    },
+    "cup_joystick_fallback": {
+      "entry": "cup_move",
+      "input_overrides": {
+        "grip_connected": 1,
+        "joystick": 2
+      },
+      "checked": {
+        "cup_target": 1,
+        "cup_right": 1
+      },
+      "sha256": "95426d8cdeac8b36527b8a204937b120fb1177fe681bf5cea729abff0fcaccae"
+    },
+    "cup_moving": {
+      "entry": "cup_move",
+      "input_overrides": {
+        "cup_left": 1,
+        "cup_target": 17,
+        "key_right": 128
+      },
+      "checked": {
+        "cup_target": 17,
+        "sound_calls": 0
+      },
+      "sha256": "3e2aded446d960cc5d1cfa19fd28984ef240ec6e58c5a168fd1dab19228e1538"
+    },
+    "cup_confirmed_stop": {
+      "entry": "cup_move",
+      "input_overrides": {
+        "cup_target": 17,
+        "cup_confirm": 2,
+        "key_right": 128
+      },
+      "checked": {
+        "cup_target": 17,
+        "sound_calls": 0
+      },
+      "sha256": "8e1aae48403f5f2cb82ac7caeabf131798fc978ed54f1611a48805d781f8c2c6"
+    },
+    "cup_locked": {
+      "entry": "cup_accept",
+      "input_overrides": {
+        "cup": 3,
+        "unlocks": 3,
+        "key_enter": 128
+      },
+      "checked": {
+        "result": 3,
+        "cup_confirm": 0
+      },
+      "sha256": "397f7f1bb90f1654a844fc84ca12fa144bf1231f3bf080726d49ddee1910da2c"
+    },
+    "cup_three_unlocks": {
+      "entry": "cup_accept",
+      "input_overrides": {
+        "cup": 3,
+        "unlocks": 7,
+        "key_enter": 128
+      },
+      "checked": {
+        "result": 3,
+        "cup_confirm": 1,
+        "cup_frames": 24
+      },
+      "sha256": "05660e5c33422a9cf71916dc39550c4a18377bae319c4663a63ce6186e08505a"
+    },
+    "cup_pro_unlock": {
+      "entry": "cup_accept",
+      "input_overrides": {
+        "cup": 3,
+        "unlocks": 8,
+        "key_space": 128,
+        "ticks": 5
+      },
+      "checked": {
+        "cup_confirm": 1,
+        "cup_frames": 9,
+        "sound_sample": 38
+      },
+      "sha256": "35c3c22bc82aecdf7dd41c7838ea6f3f46d035ac3a64ec4580b182b13733cfec"
+    },
+    "cup_accept_while_moving": {
+      "entry": "cup_accept",
+      "input_overrides": {
+        "cup_right": 1,
+        "key_enter": 128
+      },
+      "checked": {
+        "cup_confirm": 0,
+        "sound_calls": 0
+      },
+      "sha256": "ce1d648f904602a4b9bc0b3b129ec498314cfbadb629c4cd29e29d4db54ae5b2"
+    },
+    "cup_one_frame_left": {
+      "entry": "cup_accept",
+      "input_overrides": {
+        "cup_confirm": 1,
+        "cup_frames": 1
+      },
+      "checked": {
+        "cup_confirm": 2,
+        "cup_frames": 0,
+        "cup_panel": 2
+      },
+      "sha256": "5e87cd684ce7f6c73ab109a4cc741e62ddddbac225f4b70b3ed07e660db7f65e"
+    },
+    "cup_repeat_ignored": {
+      "entry": "cup_accept",
+      "input_overrides": {
+        "cup_latch": 1,
+        "cup_confirm": 1,
+        "cup_frames": 4,
+        "key_enter": 128
+      },
+      "checked": {
+        "cup_frames": 3,
+        "sound_calls": 0
+      },
+      "sha256": "d3ca86d641638c5af030a4a55b805c437d54a71c082c2fe9c61823c19e174c09"
+    },
+    "cup_grip_accept": {
+      "entry": "cup_accept",
+      "input_overrides": {
+        "grip_connected": 1,
+        "grip_buttons": 1
+      },
+      "checked": {
+        "cup_confirm": 1,
+        "sound_sample": 38
+      },
+      "sha256": "ebe661c32511d1dede077cada139f4d08687512d125b7716f12b5ac5bf39ba56"
+    },
+    "driver_idle": {
+      "entry": "driver_move",
+      "input_overrides": {},
+      "checked": {
+        "angle": 0,
+        "sound_calls": 0
+      },
+      "sha256": "3590d7f61e033b282569902eb286e015a40b3ef68157c00965096b4c95b1f610"
+    },
+    "driver_left_wrap": {
+      "entry": "driver_move",
+      "input_overrides": {
+        "key_left": 128
+      },
+      "checked": {
+        "target_angle": 315,
+        "angle": 356,
+        "driver_left": 1
+      },
+      "sha256": "c182a078678326c0876edf4ab0e907265c4a934832cc5cab4aa66ab62673a46b"
+    },
+    "driver_right_wrap": {
+      "entry": "driver_move",
+      "input_overrides": {
+        "angle": 315,
+        "key_right": 128
+      },
+      "checked": {
+        "target_angle": 0,
+        "angle": 319,
+        "driver_right": 1
+      },
+      "sha256": "632f912ad177fb41522e346bc8fce1afcc327c4bc06a81747c4a7f6ff2261282"
+    },
+    "driver_auto_turn": {
+      "entry": "driver_move",
+      "input_overrides": {
+        "auto_left": 3
+      },
+      "checked": {
+        "target_angle": 315,
+        "angle": 352,
+        "sound_calls": 0
+      },
+      "sha256": "cb2e46ce35bb6fa20ec1202cbb2bbb774bb283f0a7346c85ac109a8bac2c08a3"
+    },
+    "driver_auto_final_step": {
+      "entry": "driver_move",
+      "input_overrides": {
+        "angle": 319,
+        "target_angle": 315,
+        "driver_left": 1,
+        "auto_left": 1
+      },
+      "checked": {
+        "angle": 315,
+        "auto_left": 0,
+        "driver_left": 0
+      },
+      "sha256": "86384b5a1c7be708aa33979dfea87cb300c807ae009ede350f0ed6917ede4fbb"
+    },
+    "driver_auto_zero_target": {
+      "entry": "driver_move",
+      "input_overrides": {
+        "angle": 2,
+        "driver_left": 1,
+        "auto_left": 1
+      },
+      "checked": {
+        "angle": 0,
+        "auto_left": 0,
+        "driver_left": 0
+      },
+      "sha256": "3590d7f61e033b282569902eb286e015a40b3ef68157c00965096b4c95b1f610"
+    },
+    "driver_right_zero_target": {
+      "entry": "driver_move",
+      "input_overrides": {
+        "angle": 359,
+        "driver_right": 1
+      },
+      "checked": {
+        "angle": 0,
+        "driver_right": 0
+      },
+      "sha256": "3590d7f61e033b282569902eb286e015a40b3ef68157c00965096b4c95b1f610"
+    },
+    "driver_right_final_step": {
+      "entry": "driver_move",
+      "input_overrides": {
+        "angle": 43,
+        "target_angle": 45,
+        "driver_right": 1
+      },
+      "checked": {
+        "angle": 45,
+        "driver_right": 0
+      },
+      "sha256": "e1692d5fede370e70bf982295c396262e7a1959784b303f2b6a2bbd051faa868"
+    },
+    "driver_grip_left": {
+      "entry": "driver_move",
+      "input_overrides": {
+        "angle": 180,
+        "grip_connected": 1,
+        "grip_buttons": 256
+      },
+      "checked": {
+        "angle": 176,
+        "target_angle": 135,
+        "sound_sample": 37
+      },
+      "sha256": "42cac7829df387bcc06fa3a641d972cf6eb7b89cc9d62100bb376ad0540b005e"
+    },
+    "driver_joystick_right": {
+      "entry": "driver_move",
+      "input_overrides": {
+        "angle": 180,
+        "joystick": 2
+      },
+      "checked": {
+        "angle": 184,
+        "target_angle": 225
+      },
+      "sha256": "7c8659f311d03fdb6bbcbf429acd1ac0071fa1d5ea81c84245748e462e117076"
+    },
+    "driver_blocked_after_accept": {
+      "entry": "driver_move",
+      "input_overrides": {
+        "angle": 40,
+        "driver_confirm": 1,
+        "key_left": 128
+      },
+      "checked": {
+        "angle": 40,
+        "sound_calls": 0
+      },
+      "sha256": "a509ed26833bbc3e54e0fca9402fa42a6d5c87d1678f01e2482a78d63006d3ea"
+    },
+    "driver_confirm_enter": {
+      "entry": "driver_accept",
+      "input_overrides": {
+        "driver_last": 6,
+        "key_enter": 128
+      },
+      "checked": {
+        "result": 6,
+        "driver_confirm": 1,
+        "driver_ticks": 48,
+        "sound_sample": 38
+      },
+      "sha256": "aecfe39d26f6af0c96553ec07d9396eacb19a82102953f689a54f48ba0b53f94"
+    },
+    "driver_confirm_joystick": {
+      "entry": "driver_accept",
+      "input_overrides": {
+        "grip_connected": 1,
+        "joystick": 128
+      },
+      "checked": {
+        "driver_confirm": 1,
+        "driver_ticks": 48
+      },
+      "sha256": "3d71933815268a8cb99b12ed0ff39e7cd4906ba4b9214d7e89994b1150a34603"
+    },
+    "driver_accept_during_auto": {
+      "entry": "driver_accept",
+      "input_overrides": {
+        "auto_left": 2,
+        "key_enter": 128
+      },
+      "checked": {
+        "driver_confirm": 0,
+        "sound_calls": 0
+      },
+      "sha256": "5bb64db7d33c528e7a5595277c6a45de0ffd5a390755a77f98f95ea1793bc011"
+    },
+    "driver_confirm_last_tick": {
+      "entry": "driver_accept",
+      "input_overrides": {
+        "driver_confirm": 1,
+        "driver_ticks": 1
+      },
+      "checked": {
+        "driver_confirm": 2,
+        "driver_ticks": 0
+      },
+      "sha256": "4efe2d7f6a6416cd67317c7af64974fd79dae5b7eb7dd3e988b9847bace53865"
+    },
+    "driver_accept_after_latch": {
+      "entry": "driver_accept",
+      "input_overrides": {
+        "driver_confirm": 1,
+        "driver_ticks": 19,
+        "driver_latch": 1,
+        "key_enter": 128
+      },
+      "checked": {
+        "driver_ticks": 17,
+        "sound_calls": 0
+      },
+      "sha256": "cf485ee75b378d04f8da66a0b6389efccfef044318e17658bfe1e4940e42a0f9"
+    },
+    "rookie_handoff": {
+      "entry": "cup_write",
+      "input_overrides": {},
+      "checked": {
+        "result": 1,
+        "race_cup": 4294967294,
+        "race_track": 4294967295
+      },
+      "sha256": "2451aa25d629f4151db14e0ed77600bbb75db6568be1f1f4dede33e467163c8e"
+    },
+    "other_track_handoff": {
+      "entry": "cup_write",
+      "input_overrides": {
+        "cup": 1,
+        "track": 3
+      },
+      "checked": {
+        "result": 1,
+        "race_cup": 4294967293,
+        "race_track": 4294967036
+      },
+      "sha256": "8a0cb1ea88935f0b4d490d425b071b09b431d61fbf3456f7f7d8bab9f53a3446"
+    },
+    "pro_handoff": {
+      "entry": "cup_write",
+      "input_overrides": {
+        "cup": 3,
+        "track": 4
+      },
+      "checked": {
+        "result": 1,
+        "race_cup": 4294967292,
+        "race_track": 4294966523
+      },
+      "sha256": "bfc73dca3230785696c64ec28f1e1ed5ab03ec44afd7181da78f2f776e7a806c"
+    },
+    "driver_commit": {
+      "entry": "driver_write",
+      "input_overrides": {
+        "driver_last": 6
+      },
+      "checked": {
+        "result": 2147483654,
+        "chosen_flags": 151
+      },
+      "sha256": "a7b675f0d4f88cc3e8bc29e88afa4bf53653a3b3a0f3b89c65e20c3802bbdd2d"
+    },
+    "shortcut_release": {
+      "entry": "shortcut_input",
+      "input_overrides": {
+        "shortcut_latch": 1
+      },
+      "checked": {
+        "shortcut_latch": 0
+      },
+      "sha256": "3590d7f61e033b282569902eb286e015a40b3ef68157c00965096b4c95b1f610"
+    },
+    "shortcut_make": {
+      "entry": "shortcut_input",
+      "input_overrides": {},
+      "checked": {
+        "shortcut_tail": 1,
+        "shortcut_latch": 1
+      },
+      "sha256": "658386237cff9e5826199c80574db7de9e67c20fa46fc0f741a87acf9759eeea"
+    },
+    "shortcut_repeat": {
+      "entry": "shortcut_input",
+      "input_overrides": {
+        "shortcut_latch": 1
+      },
+      "checked": {
+        "shortcut_tail": 0,
+        "shortcut_latch": 1
+      },
+      "sha256": "a896260b0f782f20444c3a0f3b3797ec6cd75e1a43c2770fa58e4bd7ba6577f8"
+    },
+    "shortcut_match_0": {
+      "entry": "shortcut_input",
+      "input_overrides": {
+        "shortcut_tail": 9
+      },
+      "checked": {
+        "shortcut_flag0": 1,
+        "shortcut_tail": 0,
+        "track": 0
+      },
+      "sha256": "86e9c60895a32958a60d88befd63d418039e974f3070c8df42e4384b816867ea"
+    },
+    "shortcut_wrong_last_key": {
+      "entry": "shortcut_input",
+      "input_overrides": {
+        "shortcut_tail": 9
+      },
+      "checked": {
+        "shortcut_tail": 10,
+        "shortcut_flag0": 0
+      },
+      "sha256": "9c1d38e3fd64912b6dd6472ffc0f03c15d9031f6049b22718e9806706618179e"
+    },
+    "shortcut_match_1": {
+      "entry": "shortcut_input",
+      "input_overrides": {
+        "shortcut_tail": 7
+      },
+      "checked": {
+        "shortcut_flag1": 1,
+        "shortcut_tail": 0,
+        "track": 1
+      },
+      "sha256": "3aedbc9341ee4822fba7590ce76d30e0776b14421f7f533532cfa80072a0ffed"
+    },
+    "shortcut_match_2": {
+      "entry": "shortcut_input",
+      "input_overrides": {
+        "shortcut_tail": 8
+      },
+      "checked": {
+        "shortcut_flag2": 1,
+        "shortcut_tail": 0,
+        "track": 2
+      },
+      "sha256": "41ec8c6bca603c238598eea5c25e9751e55625ea8518c6a0ff9ed47ae16af6b8"
+    },
+    "shortcut_match_3": {
+      "entry": "shortcut_input",
+      "input_overrides": {
+        "shortcut_tail": 8
+      },
+      "checked": {
+        "shortcut_flag3": 1,
+        "shortcut_tail": 0,
+        "track": 3
+      },
+      "sha256": "bcbc4eaffe1d3f3d8ecc1941e91d020a21d372d3ff15f819cebccce938d00960"
+    },
+    "shortcut_match_4": {
+      "entry": "shortcut_input",
+      "input_overrides": {
+        "shortcut_tail": 6
+      },
+      "checked": {
+        "shortcut_flag4": 1,
+        "shortcut_tail": 0,
+        "unlocks": 7
+      },
+      "sha256": "eaf2dad2b991782152cab2a74694e7c217de62dc96ef1449bc4cd571f007c3fe"
+    }
+  }
+}

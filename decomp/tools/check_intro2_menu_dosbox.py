@@ -19,14 +19,21 @@ from check_start_rally_dosbox import events
 
 
 CAPTURE_LIMIT = 48
+SETUP_CONFIG = "WorldRal/SETUP/SETUP.CFG"
 CASES = {
     "cancel-cup": (("CUP", ("Escape",)),),
+    "cancel-driver": (("CUP", ("space",)), ("DRIVER", ("Escape",))),
     "cancel-name": (("CUP", ("space",)), ("DRIVER", ("Return",)),
                     ("INITIALS", ("Escape",))),
+    "cancel-confirm": (("CUP", ("space",)), ("DRIVER", ("Return",)),
+                       ("INITIALS", ("Return", "Return")), ("CONFIRM", ("Escape",))),
     "non-default": (("CUP", ("Right", "space")), ("DRIVER", ("Right", "Return")),
                     ("INITIALS", ("Right", "Return", "Right", "Right", "Return")),
                     ("CONFIRM", ("Right", "Right", "Right", "Return"))),
+    "pro-unlocked": (("CUP", ("Left", "space")), ("DRIVER", ("Return",)),
+                     ("INITIALS", ("Return", "Return")), ("CONFIRM", ("Return",))),
 }
+CONFIRMED = {"non-default": (7, "bcd", -3, -257), "pro-unlocked": (0, "aaa", -4, -769)}
 
 
 def wait_for(process, condition, label, seconds=20):
@@ -55,6 +62,11 @@ def press(window, key, steps):
 
 def capture(game, dosbox, executable, instrumented, observer, work, name):
     fixture(game, work, instrumented)
+    if name == "pro-unlocked":
+        cfg = work / SETUP_CONFIG
+        profile = bytearray(cfg.read_bytes())
+        profile[0x39] |= 8
+        cfg.write_bytes(profile)
     (work / RALLY).write_bytes(observer.read_bytes())
     batch = b"@echo off\r\ncd \\WorldRal\r\nrally.exe\r\n"
     (work / "PLAY.BAT").write_bytes(batch)
@@ -92,7 +104,7 @@ def capture(game, dosbox, executable, instrumented, observer, work, name):
                     process.kill()
                     process.wait()
     diagnostic = (work / "dosbox.log").read_text(errors="replace")
-    next_exe = "boink.exe" if name == "non-default" else "start.exe"
+    next_exe = "boink.exe" if name in CONFIRMED else "start.exe"
     dispatch = [Path(row["path"]).name.lower() for row in trace[:5]]
     if (dispatch != ["start.exe", "start.exe", "intro2.exe", "intro2.exe", next_exe]
             or [r["event"] for r in trace[:5]] != ["exec", "return", "exec", "return", "exec"]
@@ -101,13 +113,12 @@ def capture(game, dosbox, executable, instrumented, observer, work, name):
         raise ValueError(f"{work}: unexpected INTRO2 route {dispatch}")
     shared = bytes.fromhex(trace[3]["state_hex"])
     result = int.from_bytes(shared[0xcb:0xcf], byteorder="little")
-    if name == "non-default":
+    if name in CONFIRMED:
         player = struct.unpack_from("<II", shared, 24 * 7)
         initials = shared[0xc0:0xc3].decode("ascii")
         cup_length, circuit = struct.unpack_from("<ii", shared, 0xc3)
         if (result != 0 or trace[3]["state_hex"] != trace[4]["state_hex"]
-                or player != (7, 3) or initials.lower() != "bcd"
-                or (cup_length, circuit) != (-3, -257)):
+                or player[1] != 3 or (player[0], initials.lower(), cup_length, circuit) != CONFIRMED[name]):
             raise ValueError(f"{work}: alternate input did not reach BOINK: result={result}, "
                              f"driver={player}, initials={initials!r}, cup={cup_length}, circuit={circuit}")
         selection = {"driver": player[0], "initials": initials, "cup_length": cup_length,
