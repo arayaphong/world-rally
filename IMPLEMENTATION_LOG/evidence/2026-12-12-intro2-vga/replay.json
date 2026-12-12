@@ -1,0 +1,23 @@
+{
+  "command": "decomp/tools/run_intro2_checks.sh World_Rally_Fever_-_Born_on_the_Road_1996.zip build/intro2-137-c/release runtime/dosbox-staging-linux-x86_64-0.83.1-8888e/dosbox",
+  "status": 0,
+  "log": [
+    "Checking the source ZIP\u2026",
+    "Installing and checking bundled wrf-runner\u2026",
+    "Extracting the installation and disc data\u2026",
+    "Verified 437 data files. Extracting WAV tracks\u2026",
+    "Installing the WAV patch and unpacked FADE.EXE\u2026",
+    "Game ready at /home/arme/Projects/world-rally/build/intro2-137-c/release/game",
+    "Run: /home/arme/Projects/world-rally/build/intro2-137-c/release/game/run.sh",
+    "INTRO2 sha256=16d72d8ad1832957be3368d677625fae369c9722996e25d1e82827eb5d655204 bytes=1459267 edits=15",
+    "INTRO2 sha256=16d72d8ad1832957be3368d677625fae369c9722996e25d1e82827eb5d655204 bytes=1459267 edits=15",
+    "PASS original and C state transfers in both directions, 219 bytes and adjacent guards",
+    "PASS INTRO2 VGA frame, tiles, DAC and fade: 17 cases and 403018 exact bytes",
+    "PASS INTRO2 IRQ0 and IRQ1 scan decoding, 2560 states per executable",
+    "PASS 148 COD glyph and string cases, 758056 bytes",
+    "PASS: 219 handoff bytes and final BOINK frame; Scotland loaded",
+    "PASS cancel-cup: 1 native checkpoint(s), matching RALLY state",
+    "PASS cancel-name: 3 native checkpoint(s), matching RALLY state",
+    "PASS non-default: 4 native checkpoint(s), matching RALLY state"
+  ]
+}

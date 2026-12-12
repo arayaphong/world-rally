@@ -22,7 +22,15 @@ enum {
 #endif
     SCORE_PALETTE = 0x24566, SCENE_TICKS = SCENE_OFFSET(0x1451c, 0x14518, 0x148dc),
 };
-enum { KEY_PREFIX = SCENE_OFFSET(0x824, 0x81f, 0xbe4), LAST_SCAN = SCENE_OFFSET(0x14518, 0x14514, 0x148d8), SCAN_RELEASE = 0x80 };
+enum {
+#ifdef WRF_INTRO2_KEYBOARD
+    KEY_PREFIX = 0xb25, LAST_SCAN = 0x1481c,
+#else
+    KEY_PREFIX = SCENE_OFFSET(0x824, 0x81f, 0xbe4),
+    LAST_SCAN = SCENE_OFFSET(0x14518, 0x14514, 0x148d8),
+#endif
+    SCAN_RELEASE = 0x80,
+};
 enum { MUSIC_TRACK = 16, MUSIC_FADE_STEP = 3 };
 enum {
     BIOS_PIT_ACCUMULATOR = SCENE_OFFSET(0x14508, 0x14504, 0x148c8),
@@ -274,14 +282,20 @@ static void draw_glyph(const uint8_t *body, unsigned body_size, const Unaligned3
     }
 }
 
+#ifdef WRF_INTRO2_COD
+uint8_t hiscore_draw_text(uint8_t *image, const uint8_t *text, uint8_t *out)
+#else
 void hiscore_draw_text(uint8_t *image, const uint8_t *text, uint8_t *out)
+#endif
 {
     /* The five font resources and the three renderer parameters have the
-       same relative layout in START; their containing segment moved. */
-#ifdef WRF_START_RUNTIME
-    enum { FONT_SHIFT = 0x3c0 };
+       same relative layout in START and INTRO2. */
+#if defined(WRF_INTRO2_COD)
+    enum { FONT_SHIFT = 0x304, DRAW_GLYPH_MAP = 0x149b5 };
+#elif defined(WRF_START_RUNTIME)
+    enum { FONT_SHIFT = 0x3c0, DRAW_GLYPH_MAP = GLYPH_MAP };
 #else
-    enum { FONT_SHIFT = 0 };
+    enum { FONT_SHIFT = 0, DRAW_GLYPH_MAP = GLYPH_MAP };
 #endif
     const uint8_t *table = buffer(image, 0x146a5 + FONT_SHIFT);
     const unsigned width = *word(image, 0x146a9 + FONT_SHIFT);
@@ -302,13 +316,13 @@ void hiscore_draw_text(uint8_t *image, const uint8_t *text, uint8_t *out)
         height = 16;
         break;
     default:
-        return;
+        goto invalid_font;
     }
     if (!count || count > size / 8 || (width != 8 && width != 16))
-        return;
+        goto invalid_font;
 
     const uint8_t *body = table + 8 * count;
-    const uint8_t *map = image + GLYPH_MAP;
+    const uint8_t *map = image + DRAW_GLYPH_MAP;
     /* The LE routine always draws the first byte, then stops when the next
        byte is zero or has its high bit set. The decimal buffer uses FFh. */
     do {
@@ -319,6 +333,14 @@ void hiscore_draw_text(uint8_t *image, const uint8_t *text, uint8_t *out)
         }
         out += width;
     } while ((int8_t)*text > 0);
+#ifdef WRF_INTRO2_COD
+    return *text;
+invalid_font:
+    return 0;
+#else
+invalid_font:
+    return;
+#endif
 }
 
 void hiscore_draw_number(uint8_t *image, int32_t value, unsigned digits, uint8_t *out)

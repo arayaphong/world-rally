@@ -30,14 +30,14 @@ def fixture(game, root, exe):
     shutil.copyfile(exe, root / INTRO2)
 
 
-def instrument(frame_source, output):
+def instrument(frame_source, output, *, capture_limit=16):
     output.mkdir()
     original = frame_source.read_bytes()
     layout = load_le(original)
     position = layout.file_backed_bytes
     site, present = 0x2f080, 0x2ed87
     code, labels = assemble("intro2_checkpoints.S", "checkpoints", output, position,
-                            {"present": present})
+                            {"present": present}, defines=(f"INTRO2_CAPTURE_LIMIT={capture_limit}",))
     before = b"\xe8" + struct.pack("<i", present - (site + 5))
     edits = [(layout.data_file_offset + site, before.hex(),
               branch(b"\xe8", site, position + labels["observe_present"]))]

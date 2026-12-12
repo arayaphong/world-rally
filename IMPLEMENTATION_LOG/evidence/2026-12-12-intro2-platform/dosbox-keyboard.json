@@ -1,0 +1,27 @@
+{
+  "dosbox": "dosbox-staging, version 0.83.1 (8888e)",
+  "scans_per_prefix": 256,
+  "prefixes": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "total_cases_per_executable": 2560,
+  "table_bytes_per_case": 128,
+  "reference": {
+    "exe_sha256": "e69f7423bbf3c7fd56b0b49f57318ec12c67985db303c466792afd34cd9e518c",
+    "probe_sha256": "cef4f12f76246d87f3a1b59c541d0a1d8e5cad0825a2fb072f62b69df080a26a",
+    "status": 0,
+    "irq1_decoder_entry": "0xab1",
+    "irq0_input": "0x232bb"
+  },
+  "candidate": {
+    "exe_sha256": "16d72d8ad1832957be3368d677625fae369c9722996e25d1e82827eb5d655204",
+    "probe_sha256": "6f568e9b4cc8dee58617171216892ac8e85e19c294458b96a57851e89a900f2e",
+    "status": 0,
+    "irq1_decoder_entry": "0x15b610",
+    "irq0_input": "0x232bb"
+  }
+}

@@ -4,6 +4,10 @@
 .code32
 .text
 
+.ifndef INTRO2_CAPTURE_LIMIT
+.set INTRO2_CAPTURE_LIMIT,16
+.endif
+
 .global observe_present
 observe_present:
     call present
@@ -44,7 +48,7 @@ first_letter:
     lea edx,[ebp + initials]
     lea esi,[ebp + initials_samples]
 record_series:
-    cmp dword ptr [esi],16
+    cmp dword ptr [esi],INTRO2_CAPTURE_LIMIT
     jae return_from_present
     push ds
     pop es
@@ -61,7 +65,7 @@ append_frame:
     mov ebx,[esi+4]
     call write_frame
     inc dword ptr [esi]
-    cmp dword ptr [esi],16
+    cmp dword ptr [esi],INTRO2_CAPTURE_LIMIT
     jne return_from_present
     mov ax,0x3e00
     int 0x21

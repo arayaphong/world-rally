@@ -1,0 +1,71 @@
+{
+  "first": {
+    "profiles": {
+      "reference": {
+        "phase_frames": {
+          "CUP": {
+            "frames": 16,
+            "sha256": "61c766679562abadddb9d2623c0c7c2f9794c62669c58a29f9709e2dfda885c1"
+          },
+          "DRIVER": {
+            "frames": 16,
+            "sha256": "63d9e75afff2424be93d96ef3798f801d7c123108b549e973386ff0e6fb4607a"
+          },
+          "INITIALS": {
+            "frames": 16,
+            "sha256": "93aeb78e85258c2e49660f4a9db5bcd9567e3b85b8df837230de03a5cccf64a1"
+          }
+        },
+        "handoff_events": 3
+      }
+    },
+    "failed_at": "reference did not reach initials-count 2 using direct letters"
+  },
+  "second": {
+    "profiles": {
+      "reference": {
+        "phase_frames": {
+          "CUP": {
+            "frames": 16,
+            "sha256": "61c766679562abadddb9d2623c0c7c2f9794c62669c58a29f9709e2dfda885c1"
+          },
+          "DRIVER": {
+            "frames": 16,
+            "sha256": "0275d46241cb11b21e9e7f9ec30cf77bda4f859ff63fbe57efed8bd51244657c"
+          },
+          "INITIALS": {
+            "frames": 16,
+            "sha256": "355b05207491fa29250c372f727a3f1ac24f76771d706ed2a5aac414ac9f6aa8"
+          },
+          "CONFIRM": {
+            "frames": 16,
+            "sha256": "afe3efd920a30d09aaea1f782de7bb4adfcfe836dcae82c6428335c8a8fee70c"
+          }
+        },
+        "handoff_events": 5
+      },
+      "candidate": {
+        "phase_frames": {
+          "CUP": {
+            "frames": 16,
+            "sha256": "61c766679562abadddb9d2623c0c7c2f9794c62669c58a29f9709e2dfda885c1"
+          },
+          "DRIVER": {
+            "frames": 16,
+            "sha256": "e018681a97844f4198895118b16a44da447bf850273a11e809afa19455604dda"
+          },
+          "INITIALS": {
+            "frames": 16,
+            "sha256": "8e56aad22b327f02588d73b682ddd51461b5427abdb8bd74e24871b5ab3feb35"
+          },
+          "CONFIRM": {
+            "frames": 16,
+            "sha256": "042b0f6595b556dc3d90783dd4fa7dab0511173b7746c17ea9ca027c46e36ae4"
+          }
+        },
+        "handoff_events": 5
+      }
+    },
+    "failed_at": "both routes reached BOINK, 16-frame INITIALS series did not intersect"
+  }
+}

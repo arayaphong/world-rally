@@ -1,0 +1,167 @@
+{
+  "dosbox": "dosbox-staging, version 0.83.1 (8888e)",
+  "reference": {
+    "boink_sha256": "7025b024e38280c7ef7a44c66a5098c34e8b65b85ca62455c7ddb75b38a43a25",
+    "rally_sha256": "7f757ad7d6637c7625dc296c667cd7e7fd52ea18c28c86a5476a71965bc1c429",
+    "road_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+    "map_sha256": "5b666cf200dc4b2c89fc1e16f39d25059db59ea920de02aeb7a0bae9ec398857",
+    "asset_events_elapsed_seconds": {
+      "WorldRal/GO/BOINK.EXE": {
+        "open": 30.326,
+        "read": 30.326
+      },
+      "WorldRal/ROAD.EXE": {
+        "open": 32.669,
+        "read": 32.694
+      },
+      "wrf/MAP/LEVEL00.MAP": {
+        "open": 32.845,
+        "read": 32.845
+      },
+      "wrf/MUSIC/TRACK05.WAV": {
+        "open": 34.355,
+        "read": 34.355
+      },
+      "WorldRal/GO/INTRO2.EXE": {
+        "open": 17.401,
+        "read": 17.401
+      }
+    },
+    "asset_open_order": [
+      "WorldRal/GO/INTRO2.EXE",
+      "WorldRal/GO/BOINK.EXE",
+      "WorldRal/ROAD.EXE",
+      "wrf/MAP/LEVEL00.MAP",
+      "wrf/MUSIC/TRACK05.WAV"
+    ],
+    "illegal_reads": 0,
+    "illegal_writes": 0,
+    "dosbox_avi": [],
+    "dosbox_config_overrides": [
+      "memsize=16",
+      "core=normal",
+      "cpu_cycles=30000",
+      "cpu_cycles_protected=60000",
+      "sbtype=sbpro2",
+      "sbbase=220",
+      "irq=7",
+      "dma=1",
+      "mididevice=none",
+      "joysticktype=none",
+      "output=surface"
+    ],
+    "boink_in_hex": "010000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000050000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000070000000000000000000000000000000000000000000000000000000300000000000000000000000000000000000000616161feffffffffffffff00000000feffffff7856341200000000",
+    "road_in_hex": "010000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000050000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000070000000000000000000000000000000000000000000000000000000300000000000000000000000000000000000000616161feffffffffffffff00000000feffffff7856341200000000",
+    "handoff_bytes": 219,
+    "scotland_selector_hex": "ffffffff",
+    "boink_final_rgb_sha256": "940ac9afb543b6fbaf7875e5336675fcd07cd4c8c739250dfbefbb575b11e6ff",
+    "intro2_sha256": "e69f7423bbf3c7fd56b0b49f57318ec12c67985db303c466792afd34cd9e518c"
+  },
+  "candidate": {
+    "boink_sha256": "7025b024e38280c7ef7a44c66a5098c34e8b65b85ca62455c7ddb75b38a43a25",
+    "rally_sha256": "7f757ad7d6637c7625dc296c667cd7e7fd52ea18c28c86a5476a71965bc1c429",
+    "road_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+    "map_sha256": "5b666cf200dc4b2c89fc1e16f39d25059db59ea920de02aeb7a0bae9ec398857",
+    "asset_events_elapsed_seconds": {
+      "WorldRal/GO/BOINK.EXE": {
+        "open": 30.353,
+        "read": 30.353
+      },
+      "WorldRal/ROAD.EXE": {
+        "open": 32.72,
+        "read": 32.72
+      },
+      "wrf/MAP/LEVEL00.MAP": {
+        "open": 32.871,
+        "read": 32.871
+      },
+      "wrf/MUSIC/TRACK05.WAV": {
+        "open": 34.407,
+        "read": 34.407
+      },
+      "WorldRal/GO/INTRO2.EXE": {
+        "open": 17.43,
+        "read": 17.43
+      }
+    },
+    "asset_open_order": [
+      "WorldRal/GO/INTRO2.EXE",
+      "WorldRal/GO/BOINK.EXE",
+      "WorldRal/ROAD.EXE",
+      "wrf/MAP/LEVEL00.MAP",
+      "wrf/MUSIC/TRACK05.WAV"
+    ],
+    "illegal_reads": 0,
+    "illegal_writes": 0,
+    "dosbox_avi": [],
+    "dosbox_config_overrides": [
+      "memsize=16",
+      "core=normal",
+      "cpu_cycles=30000",
+      "cpu_cycles_protected=60000",
+      "sbtype=sbpro2",
+      "sbbase=220",
+      "irq=7",
+      "dma=1",
+      "mididevice=none",
+      "joysticktype=none",
+      "output=surface"
+    ],
+    "boink_in_hex": "010000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000050000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000070000000000000000000000000000000000000000000000000000000300000000000000000000000000000000000000616161feffffffffffffff00000000feffffff7856341200000000",
+    "road_in_hex": "010000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000050000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000070000000000000000000000000000000000000000000000000000000300000000000000000000000000000000000000616161feffffffffffffff00000000feffffff7856341200000000",
+    "handoff_bytes": 219,
+    "scotland_selector_hex": "ffffffff",
+    "boink_final_rgb_sha256": "940ac9afb543b6fbaf7875e5336675fcd07cd4c8c739250dfbefbb575b11e6ff",
+    "intro2_sha256": "16d72d8ad1832957be3368d677625fae369c9722996e25d1e82827eb5d655204"
+  },
+  "snapshots": {
+    "CUP": {
+      "rgb_sha256": "e51686fbe9623976999173e9c3c153e3e57d9856ba081c5f0926422581844de7",
+      "sampled_frames": {
+        "reference": 16,
+        "candidate": 16
+      },
+      "common_frames": 16,
+      "reference_sample": 15,
+      "candidate_sample": 15,
+      "vga_sha256": "4b7e1d6659d1447f73e41687a4fea1c18fca7c4085fc0b0d1f52677ef7696c07",
+      "dac_sha256": "30beeda6790f11caa2daf078e42c2144271f2556e6ad8893f48fc97c9d2e4210"
+    },
+    "DRIVER": {
+      "rgb_sha256": "20b8e5f8ae06561764d96854ba3c4aa4e77efae0c547bde21a6063e9ee2e60a8",
+      "sampled_frames": {
+        "reference": 15,
+        "candidate": 11
+      },
+      "common_frames": 11,
+      "reference_sample": 10,
+      "candidate_sample": 10,
+      "vga_sha256": "45a97a124d20a838b5d3e1fb0615698d22e5cba6a843389898da64f59085c82b",
+      "dac_sha256": "30beeda6790f11caa2daf078e42c2144271f2556e6ad8893f48fc97c9d2e4210"
+    },
+    "INITIALS": {
+      "rgb_sha256": "00835820c157e5d86acc91a833f7a880452bf82f4f73af21030be981b244dc08",
+      "sampled_frames": {
+        "reference": 16,
+        "candidate": 16
+      },
+      "common_frames": 7,
+      "reference_sample": 11,
+      "candidate_sample": 15,
+      "vga_sha256": "a81aca4d19cec947af180fd8f894dac282b872f819240d151f48a57a9129c386",
+      "dac_sha256": "30beeda6790f11caa2daf078e42c2144271f2556e6ad8893f48fc97c9d2e4210"
+    },
+    "CONFIRM": {
+      "rgb_sha256": "d1019e149061916d720e2bddc54bb49a2363d670370ad20692e760c6bf05ff37",
+      "sampled_frames": {
+        "reference": 16,
+        "candidate": 16
+      },
+      "common_frames": 6,
+      "reference_sample": 6,
+      "candidate_sample": 12,
+      "vga_sha256": "0d1d64a20000dbd179dc0a38713c7e02dfd4c6836aacc03ac779c96e6b38acab",
+      "dac_sha256": "30beeda6790f11caa2daf078e42c2144271f2556e6ad8893f48fc97c9d2e4210"
+    }
+  }
+}

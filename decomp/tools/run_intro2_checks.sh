@@ -18,14 +18,19 @@ ln -s -- "$source_zip" "$work/inbox/World_Rally_Fever_-_Born_on_the_Road_1996.zi
 python3 "$work/inbox/prepare-world-rally.pyz" --output "$work/game"
 
 reference="$work/game/WorldRal/GO/INTRO2.EXE"
-python3 -B "$tools/build_intro2.py" "$reference" "$work/INTRO2.EXE" --report "$work/patch.json"
+python3 -B "$tools/build_intro2.py" "$reference" "$work/INTRO2.EXE" \
+    --report "$work/patch.json" --link-dir "$work/link"
 python3 -B "$tools/build_intro2.py" "$reference" "$work/repeat.exe"
 cmp "$work/INTRO2.EXE" "$work/repeat.exe"
 if [ "$#" -eq 3 ]; then
     dosbox="$(realpath -- "$3")"
     python3 -B "$tools/check_intro2_transfer_dosbox.py" "$reference" "$work/INTRO2.EXE" "$dosbox" "$work/transfer"
+    python3 -B "$tools/check_intro2_vga_dosbox.py" "$reference" "$work/INTRO2.EXE" "$dosbox" "$work/vga"
+    python3 -B "$tools/check_intro2_platform_dosbox.py" "$reference" "$work/INTRO2.EXE" "$dosbox" "$work/keyboard"
+    python3 -B "$tools/check_intro2_font_dosbox.py" "$work/game" "$work/INTRO2.EXE" "$dosbox" "$work/font"
     python3 -B "$tools/check_intro2_handoff_dosbox.py" \
         "$work/game" "$dosbox" "$work/INTRO2.EXE" "$work/dosbox" --captures
+    python3 -B "$tools/check_intro2_menu_dosbox.py" "$work/game" "$dosbox" "$work/INTRO2.EXE" "$work/menu"
     exit
 fi
 "$root/scripts/build_runner.sh" "$work/wrf-runner"
