@@ -15,6 +15,7 @@ from le_image import load_le
 import setup_button_binding_patch
 import setup_config_io_patch
 import setup_controls_platform_patch
+import setup_locale_finish_patch
 import setup_sound_platform_patch
 
 
@@ -40,6 +41,7 @@ SUBMENU_SELECTORS = (
 
 MODULES = (
     setup_config_io_patch, setup_controls_platform_patch, setup_sound_platform_patch, setup_button_binding_patch,
+    setup_locale_finish_patch,
 )
 
 

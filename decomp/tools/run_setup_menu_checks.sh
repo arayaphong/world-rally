@@ -24,16 +24,17 @@ candidate="$work/rebuilt/SETUP.EXE"
 python3 -B "$tools/build_setup_menu.py" "$reference" "$work/rebuilt"
 python3 -B "$tools/build_setup_menu.py" "$reference" "$work/repeat"
 cmp "$candidate" "$work/repeat/SETUP.EXE"
-python3 -B "$tools/inventory_setup_menu.py" "$reference" "$work/menu-inventory.json"
+python3 -B "$tools/inventory_setup_menu.py" "$reference" "$work/menu-inventory.json" --candidate "$candidate"
 python3 -B "$tools/check_setup_dosbox.py" "$dosbox" "$game" "$candidate" "$work/automatic.json"
 python3 -B "$tools/check_setup_resources_dosbox.py" "$game" "$dosbox" "$candidate" "$work/resources"
+python3 -B "$tools/check_setup_locale_finish_dosbox.py" "$game" "$dosbox" "$candidate" "$work/locale"
 python3 -B "$tools/check_setup_sound_platform_dosbox.py" "$dosbox" "$reference" "$candidate" "$work/sound-platform"
 python3 -B "$tools/check_setup_sound_choices_dosbox.py" "$dosbox" "$reference" "$candidate" "$work/sound-choices"
 python3 -B "$tools/check_setup_controls_platform_dosbox.py" "$dosbox" "$reference" "$candidate" "$work/controls-platform"
 python3 -B "$tools/check_setup_button_binding_dosbox.py" "$dosbox" "$reference" "$candidate" "$work/button-binding"
 python3 -B "$tools/check_setup_keyboard_binding_dosbox.py" "$dosbox" "$reference" "$candidate" "$work/keyboard-binding"
 
-scenarios=(graphics audio keyboard language keyboard-layout no-joystick)
+scenarios=(graphics audio audio-warning keyboard language keyboard-layout no-joystick)
 if [ "$#" -eq 4 ]; then
     scenarios+=(joystick joystick-cancel)
 fi

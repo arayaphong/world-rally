@@ -1,0 +1,109 @@
+{
+  "dosbox_sha256": "95b7f058e626afc40f1d71e5d655d0f4a78423d0f0170adff23e90ba280d3f24",
+  "reference_sha256": "58211dad0966c2a8c98db483a39f114a5057c591309867fb4772d0cc46cca3d8",
+  "candidate_sha256": "ec3eba854e0d7d11af1fc9f53f411efa80d671daf6d08b863d6f0834dfce4df9",
+  "probe_sha256": {
+    "reference": "5d809ab260c3e5936a92af5a5642a6c62be9ff761f020d66faf73cf00264291c",
+    "candidate": "8ae3508ea7586bdf499678b1cd33d0a063c04439069e834ca6a1264d478aa678"
+  },
+  "cases": {
+    "english": {
+      "language": 0,
+      "keyboard": 0,
+      "selection": 1,
+      "exit": 1,
+      "handler_error_code": 3,
+      "failure_path": false,
+      "carry": 0,
+      "oversized_resource_bytes": null,
+      "label_sha256": [
+        "7703cc2d5dc7b73927bff71a0c999fd519e21e3180da6b545550b2526cb4edcb",
+        "e0b67f93b1940e3bebc5f0d8ddf504b80a8540a81116621f41cc2ad171ec34dd"
+      ]
+    },
+    "french": {
+      "language": 1,
+      "keyboard": 0,
+      "selection": 1,
+      "exit": 1,
+      "handler_error_code": 3,
+      "failure_path": false,
+      "carry": 0,
+      "oversized_resource_bytes": null,
+      "label_sha256": [
+        "9c28ed4b424f36188192371d15896df1f238ed4b35474f6c4e59095b664d0bd2",
+        "c75733759090e8b57ae5e8b25700e37a57da22b39d7e6e8f98ed1f29bcfadcbc"
+      ]
+    },
+    "uk": {
+      "language": 0,
+      "keyboard": 0,
+      "selection": 1,
+      "exit": 1,
+      "handler_error_code": 4,
+      "failure_path": false,
+      "carry": 0,
+      "oversized_resource_bytes": null,
+      "label_sha256": [
+        "7703cc2d5dc7b73927bff71a0c999fd519e21e3180da6b545550b2526cb4edcb",
+        "e0b67f93b1940e3bebc5f0d8ddf504b80a8540a81116621f41cc2ad171ec34dd"
+      ]
+    },
+    "belgian": {
+      "language": 0,
+      "keyboard": 1,
+      "selection": 1,
+      "exit": 1,
+      "handler_error_code": 4,
+      "failure_path": false,
+      "carry": 0,
+      "oversized_resource_bytes": null,
+      "label_sha256": [
+        "7703cc2d5dc7b73927bff71a0c999fd519e21e3180da6b545550b2526cb4edcb",
+        "77f0b9b895ba6cb51f821805c82aa227cff16afa75180e7c6e30ab4e4bb1c608"
+      ]
+    },
+    "language-oversize": {
+      "language": 1,
+      "keyboard": 0,
+      "selection": 1,
+      "exit": 1,
+      "handler_error_code": 3,
+      "failure_path": true,
+      "carry": 1,
+      "oversized_resource_bytes": 5121,
+      "label_sha256": [
+        "dcc0b5f4da93a22a1f9143c572843da39ddd6e901a18cc3bfcc6aaba5c5b2457",
+        "e0b67f93b1940e3bebc5f0d8ddf504b80a8540a81116621f41cc2ad171ec34dd"
+      ]
+    },
+    "keyboard-oversize": {
+      "language": 0,
+      "keyboard": 1,
+      "selection": 1,
+      "exit": 1,
+      "handler_error_code": 4,
+      "failure_path": true,
+      "carry": 1,
+      "oversized_resource_bytes": 2049,
+      "label_sha256": [
+        "7703cc2d5dc7b73927bff71a0c999fd519e21e3180da6b545550b2526cb4edcb",
+        "77f0b9b895ba6cb51f821805c82aa227cff16afa75180e7c6e30ab4e4bb1c608"
+      ]
+    },
+    "startup": {
+      "language": 0,
+      "keyboard": 0,
+      "selection": 9,
+      "exit": 0,
+      "handler_error_code": 16909060,
+      "failure_path": false,
+      "carry": 0,
+      "oversized_resource_bytes": null,
+      "label_sha256": [
+        "7703cc2d5dc7b73927bff71a0c999fd519e21e3180da6b545550b2526cb4edcb",
+        "e0b67f93b1940e3bebc5f0d8ddf504b80a8540a81116621f41cc2ad171ec34dd"
+      ]
+    }
+  }
+}

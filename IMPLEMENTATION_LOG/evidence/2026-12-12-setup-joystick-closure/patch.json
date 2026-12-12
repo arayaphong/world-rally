@@ -1,0 +1,52 @@
+{
+  "reference_sha256": "58211dad0966c2a8c98db483a39f114a5057c591309867fb4772d0cc46cca3d8",
+  "setup_sha256": "ec3eba854e0d7d11af1fc9f53f411efa80d671daf6d08b863d6f0834dfce4df9",
+  "binding_symbols": {
+    "setup_button_binding": "0x653ca",
+    "setup_button_binding_abi": "0x65366"
+  },
+  "edits": [
+    {
+      "object_offset": "0x35a8f",
+      "file_offset": "0x3e68f",
+      "before": "6056e848aafdff",
+      "after": "e9d2f802009090",
+      "output_file_offset": "0x3e88f"
+    },
+    {
+      "object_offset": "0x35bf6",
+      "file_offset": "0x3e7f6",
+      "before": "6056e8e1a8fdff",
+      "after": "e96bf702009090",
+      "output_file_offset": "0x3e9f6"
+    },
+    {
+      "object_offset": "0x35d5d",
+      "file_offset": "0x3e95d",
+      "before": "6056e87aa7fdff",
+      "after": "e904f602009090",
+      "output_file_offset": "0x3eb5d"
+    },
+    {
+      "object_offset": "0x35ec4",
+      "file_offset": "0x3eac4",
+      "before": "6056e813a6fdff",
+      "after": "e99df402009090",
+      "output_file_offset": "0x3ecc4"
+    },
+    {
+      "object_offset": "0x3602b",
+      "file_offset": "0x3ec2b",
+      "before": "6056e8aca4fdff",
+      "after": "e936f302009090",
+      "output_file_offset": "0x3ee2b"
+    },
+    {
+      "object_offset": "0x36192",
+      "file_offset": "0x3ed92",
+      "before": "6056e845a3fdff",
+      "after": "e9cff102009090",
+      "output_file_offset": "0x3ef92"
+    }
+  ]
+}

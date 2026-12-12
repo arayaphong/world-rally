@@ -1,0 +1,439 @@
+{
+  "runs": {
+    "reference": {
+      "exe_sha256": "58211dad0966c2a8c98db483a39f114a5057c591309867fb4772d0cc46cca3d8",
+      "probe_sha256": "c2bf37338dfa285d1a1d7444f9c3f5cbae04819cee3c618d6c80e42549f5141c",
+      "records_sha256": "05b19efc6f4eeaab35a2bada6ec1bb6d2c95210ab0f97f47366cd64b4f18e58a"
+    },
+    "candidate": {
+      "exe_sha256": "ec3eba854e0d7d11af1fc9f53f411efa80d671daf6d08b863d6f0834dfce4df9",
+      "probe_sha256": "0f2d7f4d408aa4fa46ab673f2f317e24746f5f295985a5a3f7851e4b347c752c",
+      "records_sha256": "05b19efc6f4eeaab35a2bada6ec1bb6d2c95210ab0f97f47366cd64b4f18e58a"
+    }
+  },
+  "choices": [
+    {
+      "row": "0x310",
+      "action": "0x33c3f",
+      "field": "card",
+      "value": 0,
+      "cfg_hex": "0b0060020903112b5aa566023c332211",
+      "selection": 1,
+      "exit": 1
+    },
+    {
+      "row": "0x330",
+      "action": "0x33c3f",
+      "field": "card",
+      "value": 16,
+      "cfg_hex": "0b102002070144ac5aa566023c332211",
+      "selection": 1,
+      "exit": 1
+    },
+    {
+      "row": "0x350",
+      "action": "0x33c3f",
+      "field": "card",
+      "value": 32,
+      "cfg_hex": "0b202002050122565aa566023c332211",
+      "selection": 1,
+      "exit": 1
+    },
+    {
+      "row": "0x370",
+      "action": "0x33c3f",
+      "field": "card",
+      "value": 33,
+      "cfg_hex": "0b212002050122565aa566023c332211",
+      "selection": 1,
+      "exit": 1
+    },
+    {
+      "row": "0x390",
+      "action": "0x33c3f",
+      "field": "card",
+      "value": 34,
+      "cfg_hex": "0b222002050122565aa566023c332211",
+      "selection": 1,
+      "exit": 1
+    },
+    {
+      "row": "0x3d4",
+      "action": "0x33d2c",
+      "field": "port",
+      "value": 528,
+      "cfg_hex": "0b2210020903112b5aa566023c332211",
+      "selection": 1,
+      "exit": 1
+    },
+    {
+      "row": "0x3f4",
+      "action": "0x33d2c",
+      "field": "port",
+      "value": 544,
+      "cfg_hex": "0b2220020903112b5aa566023c332211",
+      "selection": 1,
+      "exit": 1
+    },
+    {
+      "row": "0x414",
+      "action": "0x33d2c",
+      "field": "port",
+      "value": 560,
+      "cfg_hex": "0b2230020903112b5aa566023c332211",
+      "selection": 1,
+      "exit": 1
+    },
+    {
+      "row": "0x434",
+      "action": "0x33d2c",
+      "field": "port",
+      "value": 576,
+      "cfg_hex": "0b2240020903112b5aa566023c332211",
+      "selection": 1,
+      "exit": 1
+    },
+    {
+      "row": "0x454",
+      "action": "0x33d2c",
+      "field": "port",
+      "value": 592,
+      "cfg_hex": "0b2250020903112b5aa566023c332211",
+      "selection": 1,
+      "exit": 1
+    },
+    {
+      "row": "0x474",
+      "action": "0x33d2c",
+      "field": "port",
+      "value": 608,
+      "cfg_hex": "0b2260020903112b5aa566023c332211",
+      "selection": 1,
+      "exit": 1
+    },
+    {
+      "row": "0x494",
+      "action": "0x33d2c",
+      "field": "port",
+      "value": 624,
+      "cfg_hex": "0b2270020903112b5aa566023c332211",
+      "selection": 1,
+      "exit": 1
+    },
+    {
+      "row": "0x4b4",
+      "action": "0x33d2c",
+      "field": "port",
+      "value": 640,
+      "cfg_hex": "0b2280020903112b5aa566023c332211",
+      "selection": 1,
+      "exit": 1
+    },
+    {
+      "row": "0x4f8",
+      "action": "0x33d7d",
+      "field": "irq",
+      "value": 2,
+      "cfg_hex": "0b2260020203112b5aa566023c332211",
+      "selection": 1,
+      "exit": 1
+    },
+    {
+      "row": "0x518",
+      "action": "0x33d7d",
+      "field": "irq",
+      "value": 3,
+      "cfg_hex": "0b2260020303112b5aa566023c332211",
+      "selection": 1,
+      "exit": 1
+    },
+    {
+      "row": "0x538",
+      "action": "0x33d7d",
+      "field": "irq",
+      "value": 5,
+      "cfg_hex": "0b2260020503112b5aa566023c332211",
+      "selection": 1,
+      "exit": 1
+    },
+    {
+      "row": "0x558",
+      "action": "0x33d7d",
+      "field": "irq",
+      "value": 7,
+      "cfg_hex": "0b2260020703112b5aa566023c332211",
+      "selection": 1,
+      "exit": 1
+    },
+    {
+      "row": "0x578",
+      "action": "0x33d7d",
+      "field": "irq",
+      "value": 9,
+      "cfg_hex": "0b2260020903112b5aa566023c332211",
+      "selection": 1,
+      "exit": 1
+    },
+    {
+      "row": "0x598",
+      "action": "0x33d7d",
+      "field": "irq",
+      "value": 10,
+      "cfg_hex": "0b2260020a03112b5aa566023c332211",
+      "selection": 1,
+      "exit": 1
+    },
+    {
+      "row": "0x5b8",
+      "action": "0x33d7d",
+      "field": "irq",
+      "value": 11,
+      "cfg_hex": "0b2260020b03112b5aa566023c332211",
+      "selection": 1,
+      "exit": 1
+    },
+    {
+      "row": "0x5d8",
+      "action": "0x33d7d",
+      "field": "irq",
+      "value": 12,
+      "cfg_hex": "0b2260020c03112b5aa566023c332211",
+      "selection": 1,
+      "exit": 1
+    },
+    {
+      "row": "0x5f8",
+      "action": "0x33d7d",
+      "field": "irq",
+      "value": 15,
+      "cfg_hex": "0b2260020f03112b5aa566023c332211",
+      "selection": 1,
+      "exit": 1
+    },
+    {
+      "row": "0x63c",
+      "action": "0x33dcd",
+      "field": "dma",
+      "value": 1,
+      "cfg_hex": "0b2260020901112b5aa566023c332211",
+      "selection": 1,
+      "exit": 1
+    },
+    {
+      "row": "0x65c",
+      "action": "0x33dcd",
+      "field": "dma",
+      "value": 2,
+      "cfg_hex": "0b2260020902112b5aa566023c332211",
+      "selection": 1,
+      "exit": 1
+    },
+    {
+      "row": "0x67c",
+      "action": "0x33dcd",
+      "field": "dma",
+      "value": 3,
+      "cfg_hex": "0b2260020903112b5aa566023c332211",
+      "selection": 1,
+      "exit": 1
+    },
+    {
+      "row": "0x69c",
+      "action": "0x33dcd",
+      "field": "dma",
+      "value": 5,
+      "cfg_hex": "0b2260020905112b5aa566023c332211",
+      "selection": 1,
+      "exit": 1
+    },
+    {
+      "row": "0x6bc",
+      "action": "0x33dcd",
+      "field": "dma",
+      "value": 6,
+      "cfg_hex": "0b2260020906112b5aa566023c332211",
+      "selection": 1,
+      "exit": 1
+    },
+    {
+      "row": "0x6dc",
+      "action": "0x33dcd",
+      "field": "dma",
+      "value": 7,
+      "cfg_hex": "0b2260020907112b5aa566023c332211",
+      "selection": 1,
+      "exit": 1
+    },
+    {
+      "row": "0x720",
+      "action": "0x33e1d",
+      "field": "rate",
+      "value": 11025,
+      "cfg_hex": "0b2260020903112b5aa566023c332211",
+      "selection": 1,
+      "exit": 1
+    },
+    {
+      "row": "0x740",
+      "action": "0x33e1d",
+      "field": "rate",
+      "value": 22050,
+      "cfg_hex": "0b226002090322565aa566023c332211",
+      "selection": 1,
+      "exit": 1
+    },
+    {
+      "row": "0x760",
+      "action": "0x33e1d",
+      "field": "rate",
+      "value": 44100,
+      "cfg_hex": "0b226002090344ac5aa566023c332211",
+      "selection": 1,
+      "exit": 1
+    },
+    {
+      "row": "0x7a4",
+      "action": "0x33e6e",
+      "field": "cd-volume",
+      "value": 0,
+      "cfg_hex": "0b2260020903112b5aa500023c332211",
+      "selection": 1,
+      "exit": 1
+    },
+    {
+      "row": "0x7c4",
+      "action": "0x33e6e",
+      "field": "cd-volume",
+      "value": 51,
+      "cfg_hex": "0b2260020903112b5aa533023c332211",
+      "selection": 1,
+      "exit": 1
+    },
+    {
+      "row": "0x7e4",
+      "action": "0x33e6e",
+      "field": "cd-volume",
+      "value": 102,
+      "cfg_hex": "0b2260020903112b5aa566023c332211",
+      "selection": 1,
+      "exit": 1
+    },
+    {
+      "row": "0x804",
+      "action": "0x33e6e",
+      "field": "cd-volume",
+      "value": 153,
+      "cfg_hex": "0b2260020903112b5aa599023c332211",
+      "selection": 1,
+      "exit": 1
+    },
+    {
+      "row": "0x824",
+      "action": "0x33e6e",
+      "field": "cd-volume",
+      "value": 204,
+      "cfg_hex": "0b2260020903112b5aa5cc023c332211",
+      "selection": 1,
+      "exit": 1
+    },
+    {
+      "row": "0x844",
+      "action": "0x33e6e",
+      "field": "cd-volume",
+      "value": 255,
+      "cfg_hex": "0b2260020903112b5aa5ff023c332211",
+      "selection": 1,
+      "exit": 1
+    },
+    {
+      "row": "0x888",
+      "action": "0x33ebe",
+      "field": "fx-voices",
+      "value": 0,
+      "cfg_hex": "0b2260020903112b5aa566003c332211",
+      "selection": 1,
+      "exit": 1
+    },
+    {
+      "row": "0x8a8",
+      "action": "0x33ebe",
+      "field": "fx-voices",
+      "value": 2,
+      "cfg_hex": "0b2260020903112b5aa566023c332211",
+      "selection": 1,
+      "exit": 1
+    },
+    {
+      "row": "0x8c8",
+      "action": "0x33ebe",
+      "field": "fx-voices",
+      "value": 4,
+      "cfg_hex": "0b2260020903112b5aa566043c332211",
+      "selection": 1,
+      "exit": 1
+    },
+    {
+      "row": "0x8e8",
+      "action": "0x33ebe",
+      "field": "fx-voices",
+      "value": 8,
+      "cfg_hex": "0b2260020903112b5aa566083c332211",
+      "selection": 1,
+      "exit": 1
+    },
+    {
+      "row": "0x92c",
+      "action": "0x33f0e",
+      "field": "fx-volume",
+      "value": 0,
+      "cfg_hex": "0b2260020903112b5aa5660200332211",
+      "selection": 1,
+      "exit": 1
+    },
+    {
+      "row": "0x94c",
+      "action": "0x33f0e",
+      "field": "fx-volume",
+      "value": 20,
+      "cfg_hex": "0b2260020903112b5aa5660214332211",
+      "selection": 1,
+      "exit": 1
+    },
+    {
+      "row": "0x96c",
+      "action": "0x33f0e",
+      "field": "fx-volume",
+      "value": 40,
+      "cfg_hex": "0b2260020903112b5aa5660228332211",
+      "selection": 1,
+      "exit": 1
+    },
+    {
+      "row": "0x98c",
+      "action": "0x33f0e",
+      "field": "fx-volume",
+      "value": 60,
+      "cfg_hex": "0b2260020903112b5aa566023c332211",
+      "selection": 1,
+      "exit": 1
+    },
+    {
+      "row": "0x9ac",
+      "action": "0x33f0e",
+      "field": "fx-volume",
+      "value": 80,
+      "cfg_hex": "0b2260020903112b5aa5660250332211",
+      "selection": 1,
+      "exit": 1
+    },
+    {
+      "row": "0x9cc",
+      "action": "0x33f0e",
+      "field": "fx-volume",
+      "value": 100,
+      "cfg_hex": "0b2260020903112b5aa5660264332211",
+      "selection": 1,
+      "exit": 1
+    }
+  ]
+}

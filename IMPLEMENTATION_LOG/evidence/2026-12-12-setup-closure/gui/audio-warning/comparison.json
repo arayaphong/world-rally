@@ -1,0 +1,182 @@
+{
+  "frames": {
+    "setup": {
+      "reference_index": 1323,
+      "candidate_index": 1082,
+      "different_pixels": 0,
+      "reference_rgb_sha256": "8415b0d71e1488f23ae5a780f1d841a102f83a917e00591b30b161673f37b5c4",
+      "candidate_rgb_sha256": "8415b0d71e1488f23ae5a780f1d841a102f83a917e00591b30b161673f37b5c4"
+    },
+    "audio": {
+      "reference_index": 1368,
+      "candidate_index": 1127,
+      "different_pixels": 0,
+      "reference_rgb_sha256": "e66102e8c074e53d55f7d210e2070c0fa42dbc096e6ed71029cc84c7b34e265f",
+      "candidate_rgb_sha256": "e66102e8c074e53d55f7d210e2070c0fa42dbc096e6ed71029cc84c7b34e265f"
+    },
+    "port-220": {
+      "reference_index": 1438,
+      "candidate_index": 1197,
+      "different_pixels": 0,
+      "reference_rgb_sha256": "cd1be414f694990cb9ae65713ce65f2b2565fea053a50d6e16bb5489cdd766e9",
+      "candidate_rgb_sha256": "cd1be414f694990cb9ae65713ce65f2b2565fea053a50d6e16bb5489cdd766e9"
+    },
+    "port-230": {
+      "reference_index": 1474,
+      "candidate_index": 1233,
+      "different_pixels": 0,
+      "reference_rgb_sha256": "2c546236ef22c0a7746bb07675a5c28aabfca0f94981bf8e36379770afb82843",
+      "candidate_rgb_sha256": "2c546236ef22c0a7746bb07675a5c28aabfca0f94981bf8e36379770afb82843"
+    },
+    "accept-wrong-port": {
+      "reference_index": 1614,
+      "candidate_index": 1373,
+      "different_pixels": 0,
+      "reference_rgb_sha256": "fb7c567450eb7a4c0aca49276d26724b99dcbf2e0c2523e35b3a19324e9d2bb4",
+      "candidate_rgb_sha256": "fb7c567450eb7a4c0aca49276d26724b99dcbf2e0c2523e35b3a19324e9d2bb4"
+    },
+    "warning": {
+      "reference_index": 1649,
+      "candidate_index": 1408,
+      "different_pixels": 0,
+      "reference_rgb_sha256": "d5d96e9d8920fe35ac7fe54457105b25ab1027d3c769a55249c6e9ed1be8fac0",
+      "candidate_rgb_sha256": "d5d96e9d8920fe35ac7fe54457105b25ab1027d3c769a55249c6e9ed1be8fac0"
+    },
+    "warning-dismissed": {
+      "reference_index": 1683,
+      "candidate_index": 1442,
+      "different_pixels": 0,
+      "reference_rgb_sha256": "e85eb16e6e19ae1fd31dfc6660214fd6fdaeea64a21b94623b3125fd78f542cd",
+      "candidate_rgb_sha256": "e85eb16e6e19ae1fd31dfc6660214fd6fdaeea64a21b94623b3125fd78f542cd"
+    },
+    "audio-restored": {
+      "reference_index": 1753,
+      "candidate_index": 1512,
+      "different_pixels": 0,
+      "reference_rgb_sha256": "7b7c78bf1ca0af255710fe8d4c42a2c9e186b4f9e01b94d2cf14b83c3f4ec585",
+      "candidate_rgb_sha256": "7b7c78bf1ca0af255710fe8d4c42a2c9e186b4f9e01b94d2cf14b83c3f4ec585"
+    },
+    "save": {
+      "reference_index": 1964,
+      "candidate_index": 1723,
+      "different_pixels": 0,
+      "reference_rgb_sha256": "3c421929e6a1c51cf818a7788cfd7f4292ec2cbf79cb790ffe404b941dfa800b",
+      "candidate_rgb_sha256": "3c421929e6a1c51cf818a7788cfd7f4292ec2cbf79cb790ffe404b941dfa800b"
+    },
+    "returned": {
+      "reference_index": 2094,
+      "candidate_index": 1853,
+      "different_pixels": 0,
+      "reference_rgb_sha256": "510c4376f59dac6d38dad26a1d551c40d9dfa77d5a3df007d7202b65061ec258",
+      "candidate_rgb_sha256": "510c4376f59dac6d38dad26a1d551c40d9dfa77d5a3df007d7202b65061ec258"
+    }
+  },
+  "non_setup_exes_equal": true,
+  "cfg_equal": true,
+  "handoff": [
+    {
+      "event": "exec",
+      "path": "setup/setup.exe",
+      "stage": 2,
+      "dos_status": null,
+      "state_sha256": "6e9dec3e9dcdb3dae244ce973aa7fcc89ddb506944ca79a2efdeff51a503e207",
+      "differences": []
+    },
+    {
+      "event": "return",
+      "path": "setup/setup.exe",
+      "stage": 10,
+      "dos_status": 0,
+      "state_sha256": "6e9dec3e9dcdb3dae244ce973aa7fcc89ddb506944ca79a2efdeff51a503e207",
+      "differences": []
+    },
+    {
+      "event": "exec",
+      "path": "logo/fade.exe",
+      "stage": 10,
+      "dos_status": null,
+      "state_sha256": "6e9dec3e9dcdb3dae244ce973aa7fcc89ddb506944ca79a2efdeff51a503e207",
+      "differences": []
+    },
+    {
+      "event": "return",
+      "path": "logo/fade.exe",
+      "stage": 8,
+      "dos_status": 0,
+      "state_sha256": "cff3a163e0daf664f1df7b1a42c5dedd58a8928698fed83f6596244b0919cd20",
+      "differences": []
+    },
+    {
+      "event": "exec",
+      "path": "logo/split.exe",
+      "stage": 8,
+      "dos_status": null,
+      "state_sha256": "cff3a163e0daf664f1df7b1a42c5dedd58a8928698fed83f6596244b0919cd20",
+      "differences": []
+    },
+    {
+      "event": "return",
+      "path": "logo/split.exe",
+      "stage": 5,
+      "dos_status": 0,
+      "state_sha256": "cff3a163e0daf664f1df7b1a42c5dedd58a8928698fed83f6596244b0919cd20",
+      "differences": []
+    },
+    {
+      "event": "exec",
+      "path": "bigi/bigi.exe",
+      "stage": 5,
+      "dos_status": null,
+      "state_sha256": "4d81d5b572aab90e742ee463842053fefd4481be39a32cc4fccf69e43a6eca94",
+      "differences": []
+    },
+    {
+      "event": "return",
+      "path": "bigi/bigi.exe",
+      "stage": 1,
+      "dos_status": 0,
+      "state_sha256": "17785608e7a4f4b6b1c9edd4fad70dd3aee96d71b63bb78baf078f231b9927ef",
+      "differences": []
+    },
+    {
+      "event": "exec",
+      "path": "start/start.exe",
+      "stage": 1,
+      "dos_status": null,
+      "state_sha256": "17785608e7a4f4b6b1c9edd4fad70dd3aee96d71b63bb78baf078f231b9927ef",
+      "differences": []
+    },
+    {
+      "event": "return",
+      "path": "start/start.exe",
+      "stage": 2,
+      "dos_status": 0,
+      "state_sha256": "bf1e9aaae9753a4767e051b17243ce848f1ad59e2ccdfc0f5d1a3733271b00ff",
+      "differences": []
+    },
+    {
+      "event": "exec",
+      "path": "setup/setup.exe",
+      "stage": 2,
+      "dos_status": null,
+      "state_sha256": "717468aff4f5ce512710e1cdea70e9324122f7a1f0a8d93cf32720ee2697c3f0",
+      "differences": []
+    },
+    {
+      "event": "return",
+      "path": "setup/setup.exe",
+      "stage": 1,
+      "dos_status": 0,
+      "state_sha256": "717468aff4f5ce512710e1cdea70e9324122f7a1f0a8d93cf32720ee2697c3f0",
+      "differences": []
+    },
+    {
+      "event": "exec",
+      "path": "start/start.exe",
+      "stage": 1,
+      "dos_status": null,
+      "state_sha256": "a21c39b4f57f274c9dfe5b13e1050d01d14342aeef2b7b818c9e1826372a43a1",
+      "differences": []
+    }
+  ]
+}

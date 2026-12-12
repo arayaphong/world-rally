@@ -7,7 +7,7 @@ typedef struct {
     uint8_t config[CONFIG_END - CONFIG_START], snapshot[SNAPSHOT_END - SNAPSHOT_START];
     uint16_t axes[10];
     uint32_t targets[4];
-    uint32_t selection, exit_menu, flags, label, spare_flags, binding_labels[6];
+    uint32_t selection, exit_menu, flags, label, calibrate_flags, binding_labels[6];
 } Record;
 
 _Static_assert(sizeof(Record) == 172, "control probe wire format");
@@ -17,6 +17,7 @@ extern void probe_set_sample(uint8_t *base, uint32_t present, uint32_t x, uint32
 extern void probe_encode(void);
 extern void probe_thresholds(void);
 extern void probe_emit(uint8_t *base, const void *bytes, unsigned count);
+extern void probe_menu_keys(const MenuRow *controls);
 
 static void emit(uint8_t *base, unsigned identity, unsigned step, const MenuRow *bindings)
 {
@@ -38,7 +39,7 @@ static void emit(uint8_t *base, unsigned identity, unsigned step, const MenuRow 
     r.exit_menu = read32(base, MENU_EXIT);
     r.flags = controls[2].flags;
     r.label = (uintptr_t)controls[3].label - (uintptr_t)base;
-    r.spare_flags = controls[4].flags;
+    r.calibrate_flags = controls[4].flags;
     for (unsigned i = 0; i < 6; ++i) {
         uintptr_t label = (uintptr_t)bindings[7 + i].label;
         r.binding_labels[i] = label ? label - (uintptr_t)base : 0;
@@ -72,6 +73,25 @@ static void seed(uint8_t *base)
     write32(base, MENU_EXIT, 0);
 }
 
+static void check_calibrate_navigation(uint8_t *base, unsigned mode, const MenuRow *bindings)
+{
+    const MenuRow *controls = (const MenuRow *)(base + 0x9f0);
+    const unsigned actions[] = {0x50, 0x48, 0x1c};
+    const unsigned positions[] = {3, 5, 4};
+    *(Word *)(base + 0x30fcd) = 0;
+    write32(base, 0x324d8, 0);
+    for (unsigned i = 0; i < 3; ++i) {
+        write32(base, 0x42ea, 0);
+        write32(base, 0x42ee, 0);
+        write32(base, 0x42f2, 0);
+        write32(base, MENU_SELECTION, positions[i]);
+        base[LAST_SCAN] = actions[i];
+        probe_menu_keys(controls);
+        emit(base, mode, 7 + i, bindings);
+    }
+    base[LAST_SCAN] = 0;
+}
+
 void observe_controls(uint8_t *base)
 {
     MenuRow bindings[13];
@@ -89,6 +109,7 @@ void observe_controls(uint8_t *base)
         emit(base, mode, 0, bindings);
         activate(base, 0x3411a, 0);
         emit(base, mode, 1, bindings);
+        check_calibrate_navigation(base, mode, bindings);
         activate(base, 0x359c6, bindings);
         emit(base, mode, 2, bindings);
         for (unsigned i = 0; i < 6; ++i)
@@ -100,6 +121,17 @@ void observe_controls(uint8_t *base)
         activate(base, 0x3520d, 0);
         emit(base, mode, 4, bindings);
     }
+    /* Validate the callback marker with a selectable row in this test image. */
+    MenuRow *controls = (MenuRow *)(base + 0x9f0);
+    uint32_t calibrate_flags = controls[4].flags;
+    controls[4].flags |= SELECTABLE;
+    write32(base, 0x42f2, 0);
+    write32(base, MENU_SELECTION, 4);
+    base[LAST_SCAN] = 0x1c;
+    probe_menu_keys(controls);
+    emit(base, 0, 10, bindings);
+    controls[4].flags = calibrate_flags;
+    base[LAST_SCAN] = 0;
     for (unsigned mode = 0; mode < 4; ++mode) {
         seed(base);
         write32(base, 0x324d0, mode & 1);

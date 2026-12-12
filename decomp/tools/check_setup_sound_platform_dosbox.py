@@ -35,6 +35,8 @@ CASES = (
     (0x11, 0x240),
     (0x23, 0x220),
 )
+RECORD = struct.Struct("<BBHIIB3x")
+WARNING_FRAME_STARTS = (0x3388A, 0x33990, 0x33A96)
 
 
 def prepare(binary, work):
@@ -42,12 +44,14 @@ def prepare(binary, work):
     base = layout.file_backed_bytes
     code, symbols = assemble("setup_sound_platform_probe.S", "sound-platform", work, base,
                              {"setup_accept_original_entry": 0x3381c})
-    edits = [
-        (layout.data_file_offset + layout.entry_offset, "e9ef870200",
-         branch(b"\xe9", layout.entry_offset, base + symbols["probe_main"])),
-        (layout.data_file_offset + 0x3388a, "e84fccfdff",
-         branch(b"\xe9", 0x3388a, base + symbols["record_not_found"])),
-    ]
+    edits = [(layout.data_file_offset + layout.entry_offset, "e9ef870200",
+              branch(b"\xe9", layout.entry_offset, base + symbols["probe_main"]))]
+    for frame in WARNING_FRAME_STARTS:
+        edits.append((layout.data_file_offset + frame, branch(b"\xe8", frame, 0x104DE),
+                      branch(b"\xe8", frame, base + symbols["observe_warning_frame"])))
+        for offset, target in ((5, 0x331E5), (10, 0x3309C), (0x7B, 0x2429D), (0xEF, 0x2429D)):
+            at = frame + offset
+            edits.append((layout.data_file_offset + at, branch(b"\xe8", at, target), "90" * 5))
     revised, _ = patch_road(binary, layout, edits)
     return append_payload(revised, code)[0]
 
@@ -88,23 +92,27 @@ def compare(reference, candidate, dosbox, output):
     report = {"runs": {name: {"exe_sha256": sha256(binary).hexdigest(),
                              "probe_sha256": sha256(programs[name]).hexdigest()}
                        for name, binary in roles.items()},
-              "checked": {"bytes_per_record": 12, "register": "EAX",
-                          "success_flags": {"CF": 0, "ZF": 1}},
+              "checked": {"bytes_per_record": RECORD.size, "register": "EAX",
+                          "success_flags": {"CF": 0, "ZF": 1}, "warning_flags": {"CF": 1},
+                          "config_bytes_unchanged": 68,
+                          "warning_keyboard_samples": ["0x1c", "0x30", "0x9c", "0x80", "0x01", "0x50", "0xd0"]},
               "profiles": {}}
     for profile, (sb, gus) in PROFILES.items():
         left, right = (run(program, dosbox, output / name / profile, profile)
                        for name, program in programs.items())
-        if left != right or len(left) != 12 * len(CASES):
+        if left != right or len(left) != RECORD.size * len(CASES):
             raise ValueError(f"{profile}: SETUP sound callbacks produced different or incomplete records")
         rows = []
-        for expected, (card, error, port, leave, redraw) in zip(CASES, struct.iter_unpack("<BBHII", left)):
+        for expected, (card, frames, port, leave, redraw, last_key) in zip(CASES, RECORD.iter_unpack(left)):
             accepted = (card == 0 or (gus and card == 0x10 and port == 0x240)
                         or (sb != "none" and card in (0x20, 0x21, 0x22) and port == 0x220))
             expected_flags = (1, 1) if accepted else (0x11223344, 0x55667788)
-            if (card, port) != expected or error != int(not accepted) or (leave, redraw) != expected_flags:
-                raise ValueError(f"{profile}: unexpected callback result {(card, error, port, leave, redraw)}")
+            expected_input = (0, 0x1C) if accepted else (7, 0xD0)
+            if (card, port) != expected or (leave, redraw) != expected_flags or (frames, last_key) != expected_input:
+                raise ValueError(f"{profile}: unexpected callback result {(card, frames, port, leave, redraw, last_key)}")
             rows.append({"card": hex(card), "port": hex(port), "accepted": accepted,
-                         "error_dialog": bool(error), "leave": hex(leave), "redraw": hex(redraw)})
+                         "warning_frames": frames, "last_key": hex(last_key),
+                         "leave": hex(leave), "redraw": hex(redraw)})
         report["profiles"][profile] = {"sound_blaster": sb, "ultrasound": gus, "records": rows}
     (output / "report.json").write_text(json.dumps(report, indent=2) + "\n")
     print(f"PASS SETUP Sound Accept: {len(CASES)} cases each on {len(PROFILES)} DOSBox hardware profiles")

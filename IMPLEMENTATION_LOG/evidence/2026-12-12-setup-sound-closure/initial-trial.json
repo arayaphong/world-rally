@@ -1,0 +1,12 @@
+{
+  "trial": "first deterministic warning fixture",
+  "stage": "no-hardware",
+  "candidate_sha256": "53e33f55e340afdf07cfca13a9bf1a4cbf2e2994591104c99809285e3ffd4ddd",
+  "records_expected": 11,
+  "bytes_per_record": 16,
+  "reference_bytes": 176,
+  "candidate_bytes": 16,
+  "candidate_first_record_hex": "0000200201000000010000001c000000",
+  "candidate_dos_success_marker": false,
+  "diagnosis": "Warning-frame observer used the probe main EBP. The C callback installs its own stack frame. Compute the LE base from EIP inside the frame observer and preserve EAX, ECX, and EDX."
+}

@@ -8,6 +8,8 @@ enum {
     PORT = 0x4d585,
     LEAVE_MENU = 0x42f6,
     REDRAW_PARENT = 0x42fa,
+    LAST_KEY = 0x2416c,
+    KEY_RELEASE = 0x80,
 
     NO_CARD = 0,
     ULTRASOUND = 0x10,
@@ -32,6 +34,8 @@ enum {
 
 typedef uint16_t LE16 __attribute__((aligned(1), may_alias));
 typedef uint32_t LE32 __attribute__((aligned(1), may_alias));
+
+extern void setup_sound_warning_frame(void);
 
 static inline uint8_t in8(uint16_t port)
 {
@@ -130,4 +134,19 @@ bool setup_accept_sound(uint8_t *image)
     *(LE32 *)(image + LEAVE_MENU) = 1;
     *(LE32 *)(image + REDRAW_PARENT) = 1;
     return true;
+}
+
+static void wait_for_key_state(const volatile uint8_t *last_key, bool released)
+{
+    do {
+        setup_sound_warning_frame();
+    } while (((*last_key & KEY_RELEASE) != 0) != released);
+}
+
+void setup_acknowledge_sound_warning(const uint8_t *image)
+{
+    const volatile uint8_t *last_key = image + LAST_KEY;
+    wait_for_key_state(last_key, true);
+    wait_for_key_state(last_key, false);
+    wait_for_key_state(last_key, true);
 }

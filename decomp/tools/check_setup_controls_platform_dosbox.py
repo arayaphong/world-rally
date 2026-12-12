@@ -22,7 +22,8 @@ RECORD = struct.Struct("<4B44s44s10H15I")
 SCENARIOS = ("analog-absent", "analog-enable", "analog-disable",
              "grip-enable", "grip-disable", "other-device-status")
 STEPS = ("controls-open", "toggle-device", "define-open", "define-cancel", "controls-cancel",
-         "encode-cfg", "thresholds")
+         "encode-cfg", "thresholds", "skip-calibrate-down", "skip-calibrate-up", "ignore-hidden-calibrate",
+         "calibrate-marker-positive-control")
 
 
 def install_probe(binary, dispatcher, work):
@@ -41,10 +42,17 @@ def install_probe(binary, dispatcher, work):
         raise ValueError("Unexpected calibration implementation for this executable")
     if layout.image[0x32aba] != (0xe9 if dispatcher else 0x0f):
         raise ValueError("Unexpected CFG encoder jump")
+    keys_site = 0x32f7f
+    if layout.image[keys_site] != 0xe8:
+        raise ValueError("The main menu must still call its input handler")
+    keys_target = keys_site + 5 + struct.unpack_from("<i", layout.image, keys_site + 1)[0]
+    if (keys_target != 0x32d4f) != bool(dispatcher):
+        raise ValueError("Unexpected main menu input implementation")
     payload, symbols = link_payload(work, [abi, test], layout.file_backed_bytes, "probe_controls", {
         "probe_dispatcher": dispatcher,
         "probe_real_thresholds": threshold_target,
         "probe_real_encode": 0x32ab1,
+        "probe_real_menu_keys": keys_target,
     })
     at = layout.data_file_offset
     edits = [
@@ -52,6 +60,7 @@ def install_probe(binary, dispatcher, work):
         (at + 0x311d7, "5556578bc8", branch(b"\xe9", 0x311d7, symbols["probe_gameport"])),
         (at + 0x104de, "50", "c3"),
         (at + 0x34309, "e846430000", "61c3909090"),
+        (at + 0x3432f, "60e867edff", branch(b"\xe9", 0x3432f, symbols["probe_hit_calibrate"])),
     ]
     if dispatcher:
         # A fallback to the original callback would mask a missing C dispatch case.
@@ -85,11 +94,11 @@ def examine(dosbox, binary, dispatcher, work):
 
 def validate(case, step, grip, phase, config, snapshot, *state):
     axes, thresholds, targets = state[:6], state[6:10], state[10:14]
-    selection, done, flags, label, spare, *names = state[14:]
+    selection, done, flags, label, calibrate_flags, *names = state[14:]
     analog_active, grip_active = config[7], config[6]
     if step in (0, 1):
         expected = ((0, 0, 1, 0, 1, 0), (0, 1, 0, 1, 0, 1))[step][case]
-        if (flags, label, spare, selection) != (3 if expected else 0, 0x30f9 if expected else 0x30d0, 0, 1):
+        if (flags, label, calibrate_flags, selection) != (3 if expected else 0, 0x30f9 if expected else 0x30d0, 0, 1):
             raise ValueError(f"Unexpected Controls row state: {case}/{step}")
         if step == 1 and (analog_active, grip_active) != (int(expected and grip != 1), int(expected and grip == 1)):
             raise ValueError(f"Unexpected enable state after toggle: {case}")
@@ -106,9 +115,17 @@ def validate(case, step, grip, phase, config, snapshot, *state):
                           0x42 if case == 1 else 0, 0, 0, 0))
         if key_map != (grip_map if grip else analog):
             raise ValueError(f"Unexpected CFG map: {case} {key_map.hex()}")
-    row = {"step": STEPS[step], "case": SCENARIOS[case] if step < 5 else case,
+    if step in (7, 8, 9):
+        expected_selection = (5, 3, 4)[step - 7]
+        if (selection, calibrate_flags, done) != (expected_selection, 0, 0):
+            raise ValueError(f"Calibrate became selectable or callable: {case}/{step}")
+    if step == 10 and (selection, calibrate_flags, done) != (4, 1, 0x43414c):
+        raise ValueError("The positive control did not reach the calibration callback marker")
+    row = {"step": STEPS[step], "case": case if step in (5, 6, 10) else SCENARIOS[case],
            "grip_driver": grip, "phase": phase, "selection": selection, "exit": done,
            "analog_enabled": analog_active, "grip_enabled": grip_active}
+    if step in (0, 1, 7, 8, 9, 10):
+        row["calibrate_flags"] = calibrate_flags
     if step == 5:
         row["cfg_map"] = config[8:20].hex()
     if step == 6:
@@ -144,7 +161,7 @@ def main():
         "candidate": examine(dosbox, candidate.read_bytes(), dispatcher, output / "candidate"),
     }
     left, right = (versions[name][1] for name in versions)
-    if left != right or len(left) != RECORD.size * 37:
+    if left != right or len(left) != RECORD.size * 56:
         offset = next((i for i, (a, b) in enumerate(zip(left, right)) if a != b), None)
         raise ValueError(f"Different or incomplete observations ({len(left)} vs {len(right)} bytes), first change {offset}")
     rows = [validate(*fields) for fields in RECORD.iter_unpack(left)]

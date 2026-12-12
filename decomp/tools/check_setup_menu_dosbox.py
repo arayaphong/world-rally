@@ -59,6 +59,13 @@ AUDIO_KEYS = (
     ("Down", "audio-accept"), ("Return", None),
     *((("Down", None),) * 4), ("Down", "save"), ("Return", None),
 )
+AUDIO_WARNING_KEYS = (
+    ("Return", "audio"), ("Down", None), ("Return", "port-220"),
+    ("Down", "port-230"), ("Return", None),
+    ("Up", None), ("Up", None), ("Up", "accept-wrong-port"), ("Return", "warning"),
+    ("space", "warning-dismissed"), ("Escape", None), ("Return", "audio-restored"),
+    ("Escape", None), *((("Down", None),) * 4), ("Down", "save"), ("Return", None),
+)
 KEYBOARD_KEYS = (
     ("Down", None), ("Return", "controls"), ("Return", "keyboard"),
     ("Return", "waiting-for-key"), ("c", "rebound-key"),
@@ -113,6 +120,7 @@ SCENARIOS = {
     "graphics": (GRAPHICS_KEYS, ((0x3b, 1, 2), (0x3c, 2, 1), (0x3d, 4, 3),
                                  (0x3e, 1, 0), (0x3f, 1, 0), (0x40, 1, 0))),
     "audio": (AUDIO_KEYS, ((0x0b, 8, 4), (0x0c, 100, 80))),
+    "audio-warning": (AUDIO_WARNING_KEYS, ()),
     "keyboard": (KEYBOARD_KEYS, ((0x0d, 0x48, 0x2e), (0x15, 0x48, 0x2e))),
     "language": (LANGUAGE_KEYS, ((0x42, 0, 1),)),
     "keyboard-layout": (LAYOUT_KEYS, ((0x43, 0, 1),)),

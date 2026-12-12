@@ -1,0 +1,350 @@
+{
+  "runs": {
+    "reference": {
+      "exe_sha256": "58211dad0966c2a8c98db483a39f114a5057c591309867fb4772d0cc46cca3d8",
+      "probe_sha256": "906f068f8a173f33e7d6b81e09564e6d1cc98f1f6642adcdc5f90994a0cda146"
+    },
+    "candidate": {
+      "exe_sha256": "ec3eba854e0d7d11af1fc9f53f411efa80d671daf6d08b863d6f0834dfce4df9",
+      "probe_sha256": "a921ea0a425d493b6497f3b3a8df68a29cabcefa20bbe52777a43ee3c6c24f32"
+    }
+  },
+  "checked": {
+    "bytes_per_record": 16,
+    "register": "EAX",
+    "success_flags": {
+      "CF": 0,
+      "ZF": 1
+    },
+    "warning_flags": {
+      "CF": 1
+    },
+    "config_bytes_unchanged": 68,
+    "warning_keyboard_samples": [
+      "0x1c",
+      "0x30",
+      "0x9c",
+      "0x80",
+      "0x01",
+      "0x50",
+      "0xd0"
+    ]
+  },
+  "profiles": {
+    "no-hardware": {
+      "sound_blaster": "none",
+      "ultrasound": false,
+      "records": [
+        {
+          "card": "0x0",
+          "port": "0x220",
+          "accepted": true,
+          "warning_frames": 0,
+          "last_key": "0x1c",
+          "leave": "0x1",
+          "redraw": "0x1"
+        },
+        {
+          "card": "0x10",
+          "port": "0x240",
+          "accepted": false,
+          "warning_frames": 7,
+          "last_key": "0xd0",
+          "leave": "0x11223344",
+          "redraw": "0x55667788"
+        },
+        {
+          "card": "0x10",
+          "port": "0x260",
+          "accepted": false,
+          "warning_frames": 7,
+          "last_key": "0xd0",
+          "leave": "0x11223344",
+          "redraw": "0x55667788"
+        },
+        {
+          "card": "0x20",
+          "port": "0x220",
+          "accepted": false,
+          "warning_frames": 7,
+          "last_key": "0xd0",
+          "leave": "0x11223344",
+          "redraw": "0x55667788"
+        },
+        {
+          "card": "0x20",
+          "port": "0x260",
+          "accepted": false,
+          "warning_frames": 7,
+          "last_key": "0xd0",
+          "leave": "0x11223344",
+          "redraw": "0x55667788"
+        },
+        {
+          "card": "0x21",
+          "port": "0x220",
+          "accepted": false,
+          "warning_frames": 7,
+          "last_key": "0xd0",
+          "leave": "0x11223344",
+          "redraw": "0x55667788"
+        },
+        {
+          "card": "0x21",
+          "port": "0x260",
+          "accepted": false,
+          "warning_frames": 7,
+          "last_key": "0xd0",
+          "leave": "0x11223344",
+          "redraw": "0x55667788"
+        },
+        {
+          "card": "0x22",
+          "port": "0x220",
+          "accepted": false,
+          "warning_frames": 7,
+          "last_key": "0xd0",
+          "leave": "0x11223344",
+          "redraw": "0x55667788"
+        },
+        {
+          "card": "0x22",
+          "port": "0x260",
+          "accepted": false,
+          "warning_frames": 7,
+          "last_key": "0xd0",
+          "leave": "0x11223344",
+          "redraw": "0x55667788"
+        },
+        {
+          "card": "0x11",
+          "port": "0x240",
+          "accepted": false,
+          "warning_frames": 7,
+          "last_key": "0xd0",
+          "leave": "0x11223344",
+          "redraw": "0x55667788"
+        },
+        {
+          "card": "0x23",
+          "port": "0x220",
+          "accepted": false,
+          "warning_frames": 7,
+          "last_key": "0xd0",
+          "leave": "0x11223344",
+          "redraw": "0x55667788"
+        }
+      ]
+    },
+    "sb16": {
+      "sound_blaster": "sb16",
+      "ultrasound": false,
+      "records": [
+        {
+          "card": "0x0",
+          "port": "0x220",
+          "accepted": true,
+          "warning_frames": 0,
+          "last_key": "0x1c",
+          "leave": "0x1",
+          "redraw": "0x1"
+        },
+        {
+          "card": "0x10",
+          "port": "0x240",
+          "accepted": false,
+          "warning_frames": 7,
+          "last_key": "0xd0",
+          "leave": "0x11223344",
+          "redraw": "0x55667788"
+        },
+        {
+          "card": "0x10",
+          "port": "0x260",
+          "accepted": false,
+          "warning_frames": 7,
+          "last_key": "0xd0",
+          "leave": "0x11223344",
+          "redraw": "0x55667788"
+        },
+        {
+          "card": "0x20",
+          "port": "0x220",
+          "accepted": true,
+          "warning_frames": 0,
+          "last_key": "0x1c",
+          "leave": "0x1",
+          "redraw": "0x1"
+        },
+        {
+          "card": "0x20",
+          "port": "0x260",
+          "accepted": false,
+          "warning_frames": 7,
+          "last_key": "0xd0",
+          "leave": "0x11223344",
+          "redraw": "0x55667788"
+        },
+        {
+          "card": "0x21",
+          "port": "0x220",
+          "accepted": true,
+          "warning_frames": 0,
+          "last_key": "0x1c",
+          "leave": "0x1",
+          "redraw": "0x1"
+        },
+        {
+          "card": "0x21",
+          "port": "0x260",
+          "accepted": false,
+          "warning_frames": 7,
+          "last_key": "0xd0",
+          "leave": "0x11223344",
+          "redraw": "0x55667788"
+        },
+        {
+          "card": "0x22",
+          "port": "0x220",
+          "accepted": true,
+          "warning_frames": 0,
+          "last_key": "0x1c",
+          "leave": "0x1",
+          "redraw": "0x1"
+        },
+        {
+          "card": "0x22",
+          "port": "0x260",
+          "accepted": false,
+          "warning_frames": 7,
+          "last_key": "0xd0",
+          "leave": "0x11223344",
+          "redraw": "0x55667788"
+        },
+        {
+          "card": "0x11",
+          "port": "0x240",
+          "accepted": false,
+          "warning_frames": 7,
+          "last_key": "0xd0",
+          "leave": "0x11223344",
+          "redraw": "0x55667788"
+        },
+        {
+          "card": "0x23",
+          "port": "0x220",
+          "accepted": false,
+          "warning_frames": 7,
+          "last_key": "0xd0",
+          "leave": "0x11223344",
+          "redraw": "0x55667788"
+        }
+      ]
+    },
+    "ultrasound": {
+      "sound_blaster": "none",
+      "ultrasound": true,
+      "records": [
+        {
+          "card": "0x0",
+          "port": "0x220",
+          "accepted": true,
+          "warning_frames": 0,
+          "last_key": "0x1c",
+          "leave": "0x1",
+          "redraw": "0x1"
+        },
+        {
+          "card": "0x10",
+          "port": "0x240",
+          "accepted": true,
+          "warning_frames": 0,
+          "last_key": "0x1c",
+          "leave": "0x1",
+          "redraw": "0x1"
+        },
+        {
+          "card": "0x10",
+          "port": "0x260",
+          "accepted": false,
+          "warning_frames": 7,
+          "last_key": "0xd0",
+          "leave": "0x11223344",
+          "redraw": "0x55667788"
+        },
+        {
+          "card": "0x20",
+          "port": "0x220",
+          "accepted": false,
+          "warning_frames": 7,
+          "last_key": "0xd0",
+          "leave": "0x11223344",
+          "redraw": "0x55667788"
+        },
+        {
+          "card": "0x20",
+          "port": "0x260",
+          "accepted": false,
+          "warning_frames": 7,
+          "last_key": "0xd0",
+          "leave": "0x11223344",
+          "redraw": "0x55667788"
+        },
+        {
+          "card": "0x21",
+          "port": "0x220",
+          "accepted": false,
+          "warning_frames": 7,
+          "last_key": "0xd0",
+          "leave": "0x11223344",
+          "redraw": "0x55667788"
+        },
+        {
+          "card": "0x21",
+          "port": "0x260",
+          "accepted": false,
+          "warning_frames": 7,
+          "last_key": "0xd0",
+          "leave": "0x11223344",
+          "redraw": "0x55667788"
+        },
+        {
+          "card": "0x22",
+          "port": "0x220",
+          "accepted": false,
+          "warning_frames": 7,
+          "last_key": "0xd0",
+          "leave": "0x11223344",
+          "redraw": "0x55667788"
+        },
+        {
+          "card": "0x22",
+          "port": "0x260",
+          "accepted": false,
+          "warning_frames": 7,
+          "last_key": "0xd0",
+          "leave": "0x11223344",
+          "redraw": "0x55667788"
+        },
+        {
+          "card": "0x11",
+          "port": "0x240",
+          "accepted": false,
+          "warning_frames": 7,
+          "last_key": "0xd0",
+          "leave": "0x11223344",
+          "redraw": "0x55667788"
+        },
+        {
+          "card": "0x23",
+          "port": "0x220",
+          "accepted": false,
+          "warning_frames": 7,
+          "last_key": "0xd0",
+          "leave": "0x11223344",
+          "redraw": "0x55667788"
+        }
+      ]
+    }
+  }
+}

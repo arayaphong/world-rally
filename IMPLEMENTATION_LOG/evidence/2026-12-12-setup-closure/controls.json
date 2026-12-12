@@ -1,0 +1,672 @@
+{
+  "reference": {
+    "exe_sha256": "58211dad0966c2a8c98db483a39f114a5057c591309867fb4772d0cc46cca3d8",
+    "probe_sha256": "c24761d29cd53818f67f276af64e69d8a507519cb11d190dbd4064229c6a0865",
+    "dispatch": null,
+    "dos_exit": 0
+  },
+  "candidate": {
+    "exe_sha256": "ec3eba854e0d7d11af1fc9f53f411efa80d671daf6d08b863d6f0834dfce4df9",
+    "probe_sha256": "9032e7cca17cec8085abc426d9729af1488aa143aa66047efbf2549669f71c30",
+    "dispatch": "0x643fb",
+    "dos_exit": 0
+  },
+  "records": [
+    {
+      "step": "controls-open",
+      "case": "analog-absent",
+      "grip_driver": 0,
+      "phase": 123,
+      "selection": 1,
+      "exit": 0,
+      "analog_enabled": 0,
+      "grip_enabled": 0,
+      "calibrate_flags": 0
+    },
+    {
+      "step": "toggle-device",
+      "case": "analog-absent",
+      "grip_driver": 0,
+      "phase": 255,
+      "selection": 1,
+      "exit": 0,
+      "analog_enabled": 0,
+      "grip_enabled": 0,
+      "calibrate_flags": 0
+    },
+    {
+      "step": "skip-calibrate-down",
+      "case": "analog-absent",
+      "grip_driver": 0,
+      "phase": 255,
+      "selection": 5,
+      "exit": 0,
+      "analog_enabled": 0,
+      "grip_enabled": 0,
+      "calibrate_flags": 0
+    },
+    {
+      "step": "skip-calibrate-up",
+      "case": "analog-absent",
+      "grip_driver": 0,
+      "phase": 255,
+      "selection": 3,
+      "exit": 0,
+      "analog_enabled": 0,
+      "grip_enabled": 0,
+      "calibrate_flags": 0
+    },
+    {
+      "step": "ignore-hidden-calibrate",
+      "case": "analog-absent",
+      "grip_driver": 0,
+      "phase": 255,
+      "selection": 4,
+      "exit": 0,
+      "analog_enabled": 0,
+      "grip_enabled": 0,
+      "calibrate_flags": 0
+    },
+    {
+      "step": "define-open",
+      "case": "analog-absent",
+      "grip_driver": 0,
+      "phase": 255,
+      "selection": 7,
+      "exit": 0,
+      "analog_enabled": 0,
+      "grip_enabled": 0
+    },
+    {
+      "step": "define-cancel",
+      "case": "analog-absent",
+      "grip_driver": 0,
+      "phase": 255,
+      "selection": 1,
+      "exit": 1,
+      "analog_enabled": 0,
+      "grip_enabled": 0
+    },
+    {
+      "step": "controls-cancel",
+      "case": "analog-absent",
+      "grip_driver": 0,
+      "phase": 255,
+      "selection": 1,
+      "exit": 1,
+      "analog_enabled": 0,
+      "grip_enabled": 0
+    },
+    {
+      "step": "controls-open",
+      "case": "analog-enable",
+      "grip_driver": 0,
+      "phase": 123,
+      "selection": 1,
+      "exit": 0,
+      "analog_enabled": 0,
+      "grip_enabled": 0,
+      "calibrate_flags": 0
+    },
+    {
+      "step": "toggle-device",
+      "case": "analog-enable",
+      "grip_driver": 0,
+      "phase": 0,
+      "selection": 1,
+      "exit": 0,
+      "analog_enabled": 1,
+      "grip_enabled": 0,
+      "calibrate_flags": 0
+    },
+    {
+      "step": "skip-calibrate-down",
+      "case": "analog-enable",
+      "grip_driver": 0,
+      "phase": 0,
+      "selection": 5,
+      "exit": 0,
+      "analog_enabled": 1,
+      "grip_enabled": 0,
+      "calibrate_flags": 0
+    },
+    {
+      "step": "skip-calibrate-up",
+      "case": "analog-enable",
+      "grip_driver": 0,
+      "phase": 0,
+      "selection": 3,
+      "exit": 0,
+      "analog_enabled": 1,
+      "grip_enabled": 0,
+      "calibrate_flags": 0
+    },
+    {
+      "step": "ignore-hidden-calibrate",
+      "case": "analog-enable",
+      "grip_driver": 0,
+      "phase": 0,
+      "selection": 4,
+      "exit": 0,
+      "analog_enabled": 1,
+      "grip_enabled": 0,
+      "calibrate_flags": 0
+    },
+    {
+      "step": "define-open",
+      "case": "analog-enable",
+      "grip_driver": 0,
+      "phase": 0,
+      "selection": 7,
+      "exit": 0,
+      "analog_enabled": 1,
+      "grip_enabled": 0
+    },
+    {
+      "step": "define-cancel",
+      "case": "analog-enable",
+      "grip_driver": 0,
+      "phase": 0,
+      "selection": 1,
+      "exit": 1,
+      "analog_enabled": 1,
+      "grip_enabled": 0
+    },
+    {
+      "step": "controls-cancel",
+      "case": "analog-enable",
+      "grip_driver": 0,
+      "phase": 0,
+      "selection": 1,
+      "exit": 1,
+      "analog_enabled": 0,
+      "grip_enabled": 0
+    },
+    {
+      "step": "controls-open",
+      "case": "analog-disable",
+      "grip_driver": 0,
+      "phase": 0,
+      "selection": 1,
+      "exit": 0,
+      "analog_enabled": 1,
+      "grip_enabled": 0,
+      "calibrate_flags": 0
+    },
+    {
+      "step": "toggle-device",
+      "case": "analog-disable",
+      "grip_driver": 0,
+      "phase": 255,
+      "selection": 1,
+      "exit": 0,
+      "analog_enabled": 0,
+      "grip_enabled": 0,
+      "calibrate_flags": 0
+    },
+    {
+      "step": "skip-calibrate-down",
+      "case": "analog-disable",
+      "grip_driver": 0,
+      "phase": 255,
+      "selection": 5,
+      "exit": 0,
+      "analog_enabled": 0,
+      "grip_enabled": 0,
+      "calibrate_flags": 0
+    },
+    {
+      "step": "skip-calibrate-up",
+      "case": "analog-disable",
+      "grip_driver": 0,
+      "phase": 255,
+      "selection": 3,
+      "exit": 0,
+      "analog_enabled": 0,
+      "grip_enabled": 0,
+      "calibrate_flags": 0
+    },
+    {
+      "step": "ignore-hidden-calibrate",
+      "case": "analog-disable",
+      "grip_driver": 0,
+      "phase": 255,
+      "selection": 4,
+      "exit": 0,
+      "analog_enabled": 0,
+      "grip_enabled": 0,
+      "calibrate_flags": 0
+    },
+    {
+      "step": "define-open",
+      "case": "analog-disable",
+      "grip_driver": 0,
+      "phase": 255,
+      "selection": 7,
+      "exit": 0,
+      "analog_enabled": 0,
+      "grip_enabled": 0
+    },
+    {
+      "step": "define-cancel",
+      "case": "analog-disable",
+      "grip_driver": 0,
+      "phase": 255,
+      "selection": 1,
+      "exit": 1,
+      "analog_enabled": 0,
+      "grip_enabled": 0
+    },
+    {
+      "step": "controls-cancel",
+      "case": "analog-disable",
+      "grip_driver": 0,
+      "phase": 255,
+      "selection": 1,
+      "exit": 1,
+      "analog_enabled": 1,
+      "grip_enabled": 0
+    },
+    {
+      "step": "controls-open",
+      "case": "grip-enable",
+      "grip_driver": 1,
+      "phase": 255,
+      "selection": 1,
+      "exit": 0,
+      "analog_enabled": 0,
+      "grip_enabled": 0,
+      "calibrate_flags": 0
+    },
+    {
+      "step": "toggle-device",
+      "case": "grip-enable",
+      "grip_driver": 1,
+      "phase": 255,
+      "selection": 1,
+      "exit": 0,
+      "analog_enabled": 0,
+      "grip_enabled": 1,
+      "calibrate_flags": 0
+    },
+    {
+      "step": "skip-calibrate-down",
+      "case": "grip-enable",
+      "grip_driver": 1,
+      "phase": 255,
+      "selection": 5,
+      "exit": 0,
+      "analog_enabled": 0,
+      "grip_enabled": 1,
+      "calibrate_flags": 0
+    },
+    {
+      "step": "skip-calibrate-up",
+      "case": "grip-enable",
+      "grip_driver": 1,
+      "phase": 255,
+      "selection": 3,
+      "exit": 0,
+      "analog_enabled": 0,
+      "grip_enabled": 1,
+      "calibrate_flags": 0
+    },
+    {
+      "step": "ignore-hidden-calibrate",
+      "case": "grip-enable",
+      "grip_driver": 1,
+      "phase": 255,
+      "selection": 4,
+      "exit": 0,
+      "analog_enabled": 0,
+      "grip_enabled": 1,
+      "calibrate_flags": 0
+    },
+    {
+      "step": "define-open",
+      "case": "grip-enable",
+      "grip_driver": 1,
+      "phase": 255,
+      "selection": 7,
+      "exit": 0,
+      "analog_enabled": 0,
+      "grip_enabled": 1
+    },
+    {
+      "step": "define-cancel",
+      "case": "grip-enable",
+      "grip_driver": 1,
+      "phase": 255,
+      "selection": 1,
+      "exit": 1,
+      "analog_enabled": 0,
+      "grip_enabled": 1
+    },
+    {
+      "step": "controls-cancel",
+      "case": "grip-enable",
+      "grip_driver": 1,
+      "phase": 255,
+      "selection": 1,
+      "exit": 1,
+      "analog_enabled": 0,
+      "grip_enabled": 0
+    },
+    {
+      "step": "controls-open",
+      "case": "grip-disable",
+      "grip_driver": 1,
+      "phase": 255,
+      "selection": 1,
+      "exit": 0,
+      "analog_enabled": 0,
+      "grip_enabled": 1,
+      "calibrate_flags": 0
+    },
+    {
+      "step": "toggle-device",
+      "case": "grip-disable",
+      "grip_driver": 1,
+      "phase": 255,
+      "selection": 1,
+      "exit": 0,
+      "analog_enabled": 0,
+      "grip_enabled": 0,
+      "calibrate_flags": 0
+    },
+    {
+      "step": "skip-calibrate-down",
+      "case": "grip-disable",
+      "grip_driver": 1,
+      "phase": 255,
+      "selection": 5,
+      "exit": 0,
+      "analog_enabled": 0,
+      "grip_enabled": 0,
+      "calibrate_flags": 0
+    },
+    {
+      "step": "skip-calibrate-up",
+      "case": "grip-disable",
+      "grip_driver": 1,
+      "phase": 255,
+      "selection": 3,
+      "exit": 0,
+      "analog_enabled": 0,
+      "grip_enabled": 0,
+      "calibrate_flags": 0
+    },
+    {
+      "step": "ignore-hidden-calibrate",
+      "case": "grip-disable",
+      "grip_driver": 1,
+      "phase": 255,
+      "selection": 4,
+      "exit": 0,
+      "analog_enabled": 0,
+      "grip_enabled": 0,
+      "calibrate_flags": 0
+    },
+    {
+      "step": "define-open",
+      "case": "grip-disable",
+      "grip_driver": 1,
+      "phase": 255,
+      "selection": 7,
+      "exit": 0,
+      "analog_enabled": 0,
+      "grip_enabled": 0
+    },
+    {
+      "step": "define-cancel",
+      "case": "grip-disable",
+      "grip_driver": 1,
+      "phase": 255,
+      "selection": 1,
+      "exit": 1,
+      "analog_enabled": 0,
+      "grip_enabled": 0
+    },
+    {
+      "step": "controls-cancel",
+      "case": "grip-disable",
+      "grip_driver": 1,
+      "phase": 255,
+      "selection": 1,
+      "exit": 1,
+      "analog_enabled": 0,
+      "grip_enabled": 1
+    },
+    {
+      "step": "controls-open",
+      "case": "other-device-status",
+      "grip_driver": 2,
+      "phase": 123,
+      "selection": 1,
+      "exit": 0,
+      "analog_enabled": 0,
+      "grip_enabled": 0,
+      "calibrate_flags": 0
+    },
+    {
+      "step": "toggle-device",
+      "case": "other-device-status",
+      "grip_driver": 2,
+      "phase": 0,
+      "selection": 1,
+      "exit": 0,
+      "analog_enabled": 1,
+      "grip_enabled": 0,
+      "calibrate_flags": 0
+    },
+    {
+      "step": "skip-calibrate-down",
+      "case": "other-device-status",
+      "grip_driver": 2,
+      "phase": 0,
+      "selection": 5,
+      "exit": 0,
+      "analog_enabled": 1,
+      "grip_enabled": 0,
+      "calibrate_flags": 0
+    },
+    {
+      "step": "skip-calibrate-up",
+      "case": "other-device-status",
+      "grip_driver": 2,
+      "phase": 0,
+      "selection": 3,
+      "exit": 0,
+      "analog_enabled": 1,
+      "grip_enabled": 0,
+      "calibrate_flags": 0
+    },
+    {
+      "step": "ignore-hidden-calibrate",
+      "case": "other-device-status",
+      "grip_driver": 2,
+      "phase": 0,
+      "selection": 4,
+      "exit": 0,
+      "analog_enabled": 1,
+      "grip_enabled": 0,
+      "calibrate_flags": 0
+    },
+    {
+      "step": "define-open",
+      "case": "other-device-status",
+      "grip_driver": 2,
+      "phase": 0,
+      "selection": 7,
+      "exit": 0,
+      "analog_enabled": 1,
+      "grip_enabled": 0
+    },
+    {
+      "step": "define-cancel",
+      "case": "other-device-status",
+      "grip_driver": 2,
+      "phase": 0,
+      "selection": 1,
+      "exit": 1,
+      "analog_enabled": 1,
+      "grip_enabled": 0
+    },
+    {
+      "step": "controls-cancel",
+      "case": "other-device-status",
+      "grip_driver": 2,
+      "phase": 0,
+      "selection": 1,
+      "exit": 1,
+      "analog_enabled": 0,
+      "grip_enabled": 0
+    },
+    {
+      "step": "calibrate-marker-positive-control",
+      "case": 0,
+      "grip_driver": 2,
+      "phase": 0,
+      "selection": 4,
+      "exit": 4407628,
+      "analog_enabled": 0,
+      "grip_enabled": 0,
+      "calibrate_flags": 1
+    },
+    {
+      "step": "encode-cfg",
+      "case": 0,
+      "grip_driver": 0,
+      "phase": 123,
+      "selection": 4660,
+      "exit": 0,
+      "analog_enabled": 68,
+      "grip_enabled": 67,
+      "cfg_map": "3d004100420000004d4e4f50"
+    },
+    {
+      "step": "encode-cfg",
+      "case": 1,
+      "grip_driver": 1,
+      "phase": 123,
+      "selection": 4660,
+      "exit": 0,
+      "analog_enabled": 68,
+      "grip_enabled": 67,
+      "cfg_map": "00403e0041003d0042000000"
+    },
+    {
+      "step": "encode-cfg",
+      "case": 2,
+      "grip_driver": 0,
+      "phase": 123,
+      "selection": 4660,
+      "exit": 0,
+      "analog_enabled": 68,
+      "grip_enabled": 67,
+      "cfg_map": "3d004100000000004d4e4f50"
+    },
+    {
+      "step": "encode-cfg",
+      "case": 3,
+      "grip_driver": 1,
+      "phase": 123,
+      "selection": 4660,
+      "exit": 0,
+      "analog_enabled": 68,
+      "grip_enabled": 67,
+      "cfg_map": "00003e0041003d0000000000"
+    },
+    {
+      "step": "thresholds",
+      "case": 0,
+      "grip_driver": 0,
+      "phase": 0,
+      "selection": 4660,
+      "exit": 0,
+      "analog_enabled": 68,
+      "grip_enabled": 67,
+      "axis_ticks": [
+        0,
+        100,
+        200,
+        0,
+        100,
+        195
+      ],
+      "thresholds": [
+        65486,
+        65487,
+        195,
+        200
+      ],
+      "targets": [
+        256,
+        257,
+        259,
+        258
+      ]
+    },
+    {
+      "step": "thresholds",
+      "case": 1,
+      "grip_driver": 0,
+      "phase": 123,
+      "selection": 4660,
+      "exit": 0,
+      "analog_enabled": 68,
+      "grip_enabled": 67,
+      "axis_ticks": [
+        3840,
+        100,
+        200,
+        3840,
+        100,
+        195
+      ],
+      "thresholds": [
+        38478,
+        38479,
+        195,
+        200
+      ],
+      "targets": [
+        256,
+        257,
+        259,
+        258
+      ]
+    },
+    {
+      "step": "thresholds",
+      "case": 2,
+      "grip_driver": 0,
+      "phase": 0,
+      "selection": 4660,
+      "exit": 0,
+      "analog_enabled": 68,
+      "grip_enabled": 67,
+      "axis_ticks": [
+        0,
+        65535,
+        65535,
+        0,
+        65535,
+        65535
+      ],
+      "thresholds": [
+        255,
+        256,
+        0,
+        65535
+      ],
+      "targets": [
+        256,
+        257,
+        259,
+        258
+      ]
+    }
+  ],
+  "observation_sha256": "8ebc274c05707c82c4569f02fb3c94e5795073684151b8f54f4fb74961465f24"
+}

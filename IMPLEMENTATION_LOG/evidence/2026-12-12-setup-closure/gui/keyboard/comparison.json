@@ -1,0 +1,175 @@
+{
+  "frames": {
+    "setup": {
+      "reference_index": 1086,
+      "candidate_index": 1323,
+      "different_pixels": 0,
+      "reference_rgb_sha256": "8feafaab2d4c8e7da09825aae6b2fcacbcfca420fd0df2da1d85b3c573b8d53d",
+      "candidate_rgb_sha256": "8feafaab2d4c8e7da09825aae6b2fcacbcfca420fd0df2da1d85b3c573b8d53d"
+    },
+    "controls": {
+      "reference_index": 1167,
+      "candidate_index": 1404,
+      "different_pixels": 0,
+      "reference_rgb_sha256": "6549a958b27c2559c01e88e42d9ff9d98ed94dbdc6b8193f24a02aa5525ffa85",
+      "candidate_rgb_sha256": "6549a958b27c2559c01e88e42d9ff9d98ed94dbdc6b8193f24a02aa5525ffa85"
+    },
+    "keyboard": {
+      "reference_index": 1201,
+      "candidate_index": 1438,
+      "different_pixels": 0,
+      "reference_rgb_sha256": "8ceb0ac5fabc15049a720d4e9b06faf6a9a031e6c59a396f6b3d5f02949a98dd",
+      "candidate_rgb_sha256": "8ceb0ac5fabc15049a720d4e9b06faf6a9a031e6c59a396f6b3d5f02949a98dd"
+    },
+    "waiting-for-key": {
+      "reference_index": 1237,
+      "candidate_index": 1474,
+      "different_pixels": 0,
+      "reference_rgb_sha256": "79ce771e2a4651861bac4bbe13cdf6d4c779ae4332183002ff4216c64eb84295",
+      "candidate_rgb_sha256": "79ce771e2a4651861bac4bbe13cdf6d4c779ae4332183002ff4216c64eb84295"
+    },
+    "rebound-key": {
+      "reference_index": 1264,
+      "candidate_index": 1501,
+      "different_pixels": 0,
+      "reference_rgb_sha256": "03ba5f20302d4e4ffffb9baaa6003392cb3556d9d8aed259f67759670ba896e3",
+      "candidate_rgb_sha256": "03ba5f20302d4e4ffffb9baaa6003392cb3556d9d8aed259f67759670ba896e3"
+    },
+    "keyboard-restored": {
+      "reference_index": 1342,
+      "candidate_index": 1579,
+      "different_pixels": 0,
+      "reference_rgb_sha256": "5b8d9bbda82c1dfce7a9825ceebfd76c9ebf523f17eab167d904b8ce1c455491",
+      "candidate_rgb_sha256": "5b8d9bbda82c1dfce7a9825ceebfd76c9ebf523f17eab167d904b8ce1c455491"
+    },
+    "controls-accept": {
+      "reference_index": 1727,
+      "candidate_index": 1964,
+      "different_pixels": 0,
+      "reference_rgb_sha256": "c43b84a6105a7b20536f699e4082d07ce103839d31268df1ab57dac5a7766236",
+      "candidate_rgb_sha256": "c43b84a6105a7b20536f699e4082d07ce103839d31268df1ab57dac5a7766236"
+    },
+    "save": {
+      "reference_index": 1903,
+      "candidate_index": 2140,
+      "different_pixels": 0,
+      "reference_rgb_sha256": "40b02cd6960f1f642d2419700a4d2f86c7418a5e0ae30b83870eeea14a94d23a",
+      "candidate_rgb_sha256": "40b02cd6960f1f642d2419700a4d2f86c7418a5e0ae30b83870eeea14a94d23a"
+    },
+    "returned": {
+      "reference_index": 2036,
+      "candidate_index": 2270,
+      "different_pixels": 0,
+      "reference_rgb_sha256": "510c4376f59dac6d38dad26a1d551c40d9dfa77d5a3df007d7202b65061ec258",
+      "candidate_rgb_sha256": "510c4376f59dac6d38dad26a1d551c40d9dfa77d5a3df007d7202b65061ec258"
+    }
+  },
+  "non_setup_exes_equal": true,
+  "cfg_equal": true,
+  "handoff": [
+    {
+      "event": "exec",
+      "path": "setup/setup.exe",
+      "stage": 2,
+      "dos_status": null,
+      "state_sha256": "6e9dec3e9dcdb3dae244ce973aa7fcc89ddb506944ca79a2efdeff51a503e207",
+      "differences": []
+    },
+    {
+      "event": "return",
+      "path": "setup/setup.exe",
+      "stage": 10,
+      "dos_status": 0,
+      "state_sha256": "6e9dec3e9dcdb3dae244ce973aa7fcc89ddb506944ca79a2efdeff51a503e207",
+      "differences": []
+    },
+    {
+      "event": "exec",
+      "path": "logo/fade.exe",
+      "stage": 10,
+      "dos_status": null,
+      "state_sha256": "6e9dec3e9dcdb3dae244ce973aa7fcc89ddb506944ca79a2efdeff51a503e207",
+      "differences": []
+    },
+    {
+      "event": "return",
+      "path": "logo/fade.exe",
+      "stage": 8,
+      "dos_status": 0,
+      "state_sha256": "cff3a163e0daf664f1df7b1a42c5dedd58a8928698fed83f6596244b0919cd20",
+      "differences": []
+    },
+    {
+      "event": "exec",
+      "path": "logo/split.exe",
+      "stage": 8,
+      "dos_status": null,
+      "state_sha256": "cff3a163e0daf664f1df7b1a42c5dedd58a8928698fed83f6596244b0919cd20",
+      "differences": []
+    },
+    {
+      "event": "return",
+      "path": "logo/split.exe",
+      "stage": 5,
+      "dos_status": 0,
+      "state_sha256": "cff3a163e0daf664f1df7b1a42c5dedd58a8928698fed83f6596244b0919cd20",
+      "differences": []
+    },
+    {
+      "event": "exec",
+      "path": "bigi/bigi.exe",
+      "stage": 5,
+      "dos_status": null,
+      "state_sha256": "4d81d5b572aab90e742ee463842053fefd4481be39a32cc4fccf69e43a6eca94",
+      "differences": []
+    },
+    {
+      "event": "return",
+      "path": "bigi/bigi.exe",
+      "stage": 1,
+      "dos_status": 0,
+      "state_sha256": "17785608e7a4f4b6b1c9edd4fad70dd3aee96d71b63bb78baf078f231b9927ef",
+      "differences": []
+    },
+    {
+      "event": "exec",
+      "path": "start/start.exe",
+      "stage": 1,
+      "dos_status": null,
+      "state_sha256": "17785608e7a4f4b6b1c9edd4fad70dd3aee96d71b63bb78baf078f231b9927ef",
+      "differences": []
+    },
+    {
+      "event": "return",
+      "path": "start/start.exe",
+      "stage": 2,
+      "dos_status": 0,
+      "state_sha256": "bf1e9aaae9753a4767e051b17243ce848f1ad59e2ccdfc0f5d1a3733271b00ff",
+      "differences": []
+    },
+    {
+      "event": "exec",
+      "path": "setup/setup.exe",
+      "stage": 2,
+      "dos_status": null,
+      "state_sha256": "717468aff4f5ce512710e1cdea70e9324122f7a1f0a8d93cf32720ee2697c3f0",
+      "differences": []
+    },
+    {
+      "event": "return",
+      "path": "setup/setup.exe",
+      "stage": 1,
+      "dos_status": 0,
+      "state_sha256": "717468aff4f5ce512710e1cdea70e9324122f7a1f0a8d93cf32720ee2697c3f0",
+      "differences": []
+    },
+    {
+      "event": "exec",
+      "path": "start/start.exe",
+      "stage": 1,
+      "dos_status": null,
+      "state_sha256": "a21c39b4f57f274c9dfe5b13e1050d01d14342aeef2b7b818c9e1826372a43a1",
+      "differences": []
+    }
+  ]
+}

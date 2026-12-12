@@ -1,0 +1,2614 @@
+{
+  "runs": {
+    "reference": {
+      "exe_sha256": "58211dad0966c2a8c98db483a39f114a5057c591309867fb4772d0cc46cca3d8",
+      "probe_sha256": "57a1e9d764c98eacd55d2ffecda73c509edc79810fddc58bcc67f92a04e7e0f4",
+      "records_sha256": "a9f9df65b1cd6776c5c78c7c857fcad0b68e66724be50658a4b4775bb635cc99"
+    },
+    "candidate": {
+      "exe_sha256": "ec3eba854e0d7d11af1fc9f53f411efa80d671daf6d08b863d6f0834dfce4df9",
+      "probe_sha256": "20465a1f67705d2b900d7dff80f98d4ce68609220113d09660c29c3c6b287321",
+      "records_sha256": "a9f9df65b1cd6776c5c78c7c857fcad0b68e66724be50658a4b4775bb635cc99"
+    }
+  },
+  "bindings": [
+    {
+      "callback_offset": "0x35a8f",
+      "field": "0x2d",
+      "cases": [
+        {
+          "case": "disabled",
+          "frame_waits": 3,
+          "label": "0x2613",
+          "cfg_words": [
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234"
+          ],
+          "cancelled_words": [
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242"
+          ],
+          "trace": [
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            }
+          ]
+        },
+        {
+          "case": "analog-wait-and-release",
+          "frame_waits": 9,
+          "label": "0x2aba",
+          "cfg_words": [
+            "0x10",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234"
+          ],
+          "cancelled_words": [
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242"
+          ],
+          "trace": [
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x2613",
+              "binding": "0x1234",
+              "blink": 10
+            },
+            {
+              "label": "0x2613",
+              "binding": "0x1234",
+              "blink": 1
+            },
+            {
+              "label": "0x2aba",
+              "binding": "0x10",
+              "blink": 10
+            },
+            {
+              "label": "0x2aba",
+              "binding": "0x10",
+              "blink": 10
+            }
+          ]
+        },
+        {
+          "case": "analog-button",
+          "frame_waits": 4,
+          "label": "0x2aba",
+          "cfg_words": [
+            "0x10",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234"
+          ],
+          "cancelled_words": [
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242"
+          ],
+          "trace": [
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x2aba",
+              "binding": "0x10",
+              "blink": 10
+            }
+          ]
+        },
+        {
+          "case": "analog-high-bits",
+          "frame_waits": 4,
+          "label": "0x2613",
+          "cfg_words": [
+            "0x8100",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234"
+          ],
+          "cancelled_words": [
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242"
+          ],
+          "trace": [
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x2613",
+              "binding": "0x8100",
+              "blink": 10
+            }
+          ]
+        },
+        {
+          "case": "grip-low-12-idle",
+          "frame_waits": 5,
+          "label": "0x2b5e",
+          "cfg_words": [
+            "0x2",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234"
+          ],
+          "cancelled_words": [
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242"
+          ],
+          "trace": [
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x2613",
+              "binding": "0x1234",
+              "blink": 10
+            },
+            {
+              "label": "0x2b5e",
+              "binding": "0x2",
+              "blink": 6
+            }
+          ]
+        },
+        {
+          "case": "grip-full-sample",
+          "frame_waits": 6,
+          "label": "0x3642",
+          "cfg_words": [
+            "0x200",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234"
+          ],
+          "cancelled_words": [
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242"
+          ],
+          "trace": [
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x2613",
+              "binding": "0x201",
+              "blink": 10
+            },
+            {
+              "label": "0x3642",
+              "binding": "0x200",
+              "blink": 6
+            },
+            {
+              "label": "0x3642",
+              "binding": "0x200",
+              "blink": 6
+            }
+          ]
+        },
+        {
+          "case": "grip-with-analog-off",
+          "frame_waits": 5,
+          "label": "0x2b87",
+          "cfg_words": [
+            "0x1",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234"
+          ],
+          "cancelled_words": [
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242"
+          ],
+          "trace": [
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x2613",
+              "binding": "0xf001",
+              "blink": 10
+            },
+            {
+              "label": "0x2b87",
+              "binding": "0x1",
+              "blink": 6
+            }
+          ]
+        },
+        {
+          "case": "fallback-grip-off",
+          "frame_waits": 4,
+          "label": "0x3642",
+          "cfg_words": [
+            "0x2",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234"
+          ],
+          "cancelled_words": [
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242"
+          ],
+          "trace": [
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3642",
+              "binding": "0x2",
+              "blink": 10
+            }
+          ]
+        },
+        {
+          "case": "fallback-grip-not-one",
+          "frame_waits": 4,
+          "label": "0x2b35",
+          "cfg_words": [
+            "0x80",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234"
+          ],
+          "cancelled_words": [
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242"
+          ],
+          "trace": [
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x2b35",
+              "binding": "0x80",
+              "blink": 10
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "callback_offset": "0x35bf6",
+      "field": "0x2f",
+      "cases": [
+        {
+          "case": "disabled",
+          "frame_waits": 3,
+          "label": "0x2613",
+          "cfg_words": [
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234"
+          ],
+          "cancelled_words": [
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242"
+          ],
+          "trace": [
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            }
+          ]
+        },
+        {
+          "case": "analog-wait-and-release",
+          "frame_waits": 9,
+          "label": "0x2aba",
+          "cfg_words": [
+            "0x1234",
+            "0x10",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234"
+          ],
+          "cancelled_words": [
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242"
+          ],
+          "trace": [
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x2613",
+              "binding": "0x1234",
+              "blink": 10
+            },
+            {
+              "label": "0x2613",
+              "binding": "0x1234",
+              "blink": 1
+            },
+            {
+              "label": "0x2aba",
+              "binding": "0x10",
+              "blink": 10
+            },
+            {
+              "label": "0x2aba",
+              "binding": "0x10",
+              "blink": 10
+            }
+          ]
+        },
+        {
+          "case": "analog-button",
+          "frame_waits": 4,
+          "label": "0x2aba",
+          "cfg_words": [
+            "0x1234",
+            "0x10",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234"
+          ],
+          "cancelled_words": [
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242"
+          ],
+          "trace": [
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x2aba",
+              "binding": "0x10",
+              "blink": 10
+            }
+          ]
+        },
+        {
+          "case": "analog-high-bits",
+          "frame_waits": 4,
+          "label": "0x2613",
+          "cfg_words": [
+            "0x1234",
+            "0x8100",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234"
+          ],
+          "cancelled_words": [
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242"
+          ],
+          "trace": [
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x2613",
+              "binding": "0x8100",
+              "blink": 10
+            }
+          ]
+        },
+        {
+          "case": "grip-low-12-idle",
+          "frame_waits": 5,
+          "label": "0x2b5e",
+          "cfg_words": [
+            "0x1234",
+            "0x2",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234"
+          ],
+          "cancelled_words": [
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242"
+          ],
+          "trace": [
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x2613",
+              "binding": "0x1234",
+              "blink": 10
+            },
+            {
+              "label": "0x2b5e",
+              "binding": "0x2",
+              "blink": 6
+            }
+          ]
+        },
+        {
+          "case": "grip-full-sample",
+          "frame_waits": 6,
+          "label": "0x3642",
+          "cfg_words": [
+            "0x1234",
+            "0x200",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234"
+          ],
+          "cancelled_words": [
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242"
+          ],
+          "trace": [
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x2613",
+              "binding": "0x201",
+              "blink": 10
+            },
+            {
+              "label": "0x3642",
+              "binding": "0x200",
+              "blink": 6
+            },
+            {
+              "label": "0x3642",
+              "binding": "0x200",
+              "blink": 6
+            }
+          ]
+        },
+        {
+          "case": "grip-with-analog-off",
+          "frame_waits": 5,
+          "label": "0x2b87",
+          "cfg_words": [
+            "0x1234",
+            "0x1",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234"
+          ],
+          "cancelled_words": [
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242"
+          ],
+          "trace": [
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x2613",
+              "binding": "0xf001",
+              "blink": 10
+            },
+            {
+              "label": "0x2b87",
+              "binding": "0x1",
+              "blink": 6
+            }
+          ]
+        },
+        {
+          "case": "fallback-grip-off",
+          "frame_waits": 4,
+          "label": "0x3642",
+          "cfg_words": [
+            "0x1234",
+            "0x2",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234"
+          ],
+          "cancelled_words": [
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242"
+          ],
+          "trace": [
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3642",
+              "binding": "0x2",
+              "blink": 10
+            }
+          ]
+        },
+        {
+          "case": "fallback-grip-not-one",
+          "frame_waits": 4,
+          "label": "0x2b35",
+          "cfg_words": [
+            "0x1234",
+            "0x80",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234"
+          ],
+          "cancelled_words": [
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242"
+          ],
+          "trace": [
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x2b35",
+              "binding": "0x80",
+              "blink": 10
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "callback_offset": "0x35d5d",
+      "field": "0x31",
+      "cases": [
+        {
+          "case": "disabled",
+          "frame_waits": 3,
+          "label": "0x2613",
+          "cfg_words": [
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234"
+          ],
+          "cancelled_words": [
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242"
+          ],
+          "trace": [
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            }
+          ]
+        },
+        {
+          "case": "analog-wait-and-release",
+          "frame_waits": 9,
+          "label": "0x2aba",
+          "cfg_words": [
+            "0x1234",
+            "0x1234",
+            "0x10",
+            "0x1234",
+            "0x1234",
+            "0x1234"
+          ],
+          "cancelled_words": [
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242"
+          ],
+          "trace": [
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x2613",
+              "binding": "0x1234",
+              "blink": 10
+            },
+            {
+              "label": "0x2613",
+              "binding": "0x1234",
+              "blink": 1
+            },
+            {
+              "label": "0x2aba",
+              "binding": "0x10",
+              "blink": 10
+            },
+            {
+              "label": "0x2aba",
+              "binding": "0x10",
+              "blink": 10
+            }
+          ]
+        },
+        {
+          "case": "analog-button",
+          "frame_waits": 4,
+          "label": "0x2aba",
+          "cfg_words": [
+            "0x1234",
+            "0x1234",
+            "0x10",
+            "0x1234",
+            "0x1234",
+            "0x1234"
+          ],
+          "cancelled_words": [
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242"
+          ],
+          "trace": [
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x2aba",
+              "binding": "0x10",
+              "blink": 10
+            }
+          ]
+        },
+        {
+          "case": "analog-high-bits",
+          "frame_waits": 4,
+          "label": "0x2613",
+          "cfg_words": [
+            "0x1234",
+            "0x1234",
+            "0x8100",
+            "0x1234",
+            "0x1234",
+            "0x1234"
+          ],
+          "cancelled_words": [
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242"
+          ],
+          "trace": [
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x2613",
+              "binding": "0x8100",
+              "blink": 10
+            }
+          ]
+        },
+        {
+          "case": "grip-low-12-idle",
+          "frame_waits": 5,
+          "label": "0x2b5e",
+          "cfg_words": [
+            "0x1234",
+            "0x1234",
+            "0x2",
+            "0x1234",
+            "0x1234",
+            "0x1234"
+          ],
+          "cancelled_words": [
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242"
+          ],
+          "trace": [
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x2613",
+              "binding": "0x1234",
+              "blink": 10
+            },
+            {
+              "label": "0x2b5e",
+              "binding": "0x2",
+              "blink": 6
+            }
+          ]
+        },
+        {
+          "case": "grip-full-sample",
+          "frame_waits": 6,
+          "label": "0x3642",
+          "cfg_words": [
+            "0x1234",
+            "0x1234",
+            "0x200",
+            "0x1234",
+            "0x1234",
+            "0x1234"
+          ],
+          "cancelled_words": [
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242"
+          ],
+          "trace": [
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x2613",
+              "binding": "0x201",
+              "blink": 10
+            },
+            {
+              "label": "0x3642",
+              "binding": "0x200",
+              "blink": 6
+            },
+            {
+              "label": "0x3642",
+              "binding": "0x200",
+              "blink": 6
+            }
+          ]
+        },
+        {
+          "case": "grip-with-analog-off",
+          "frame_waits": 5,
+          "label": "0x2b87",
+          "cfg_words": [
+            "0x1234",
+            "0x1234",
+            "0x1",
+            "0x1234",
+            "0x1234",
+            "0x1234"
+          ],
+          "cancelled_words": [
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242"
+          ],
+          "trace": [
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x2613",
+              "binding": "0xf001",
+              "blink": 10
+            },
+            {
+              "label": "0x2b87",
+              "binding": "0x1",
+              "blink": 6
+            }
+          ]
+        },
+        {
+          "case": "fallback-grip-off",
+          "frame_waits": 4,
+          "label": "0x3642",
+          "cfg_words": [
+            "0x1234",
+            "0x1234",
+            "0x2",
+            "0x1234",
+            "0x1234",
+            "0x1234"
+          ],
+          "cancelled_words": [
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242"
+          ],
+          "trace": [
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3642",
+              "binding": "0x2",
+              "blink": 10
+            }
+          ]
+        },
+        {
+          "case": "fallback-grip-not-one",
+          "frame_waits": 4,
+          "label": "0x2b35",
+          "cfg_words": [
+            "0x1234",
+            "0x1234",
+            "0x80",
+            "0x1234",
+            "0x1234",
+            "0x1234"
+          ],
+          "cancelled_words": [
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242"
+          ],
+          "trace": [
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x2b35",
+              "binding": "0x80",
+              "blink": 10
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "callback_offset": "0x35ec4",
+      "field": "0x33",
+      "cases": [
+        {
+          "case": "disabled",
+          "frame_waits": 3,
+          "label": "0x2613",
+          "cfg_words": [
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234"
+          ],
+          "cancelled_words": [
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242"
+          ],
+          "trace": [
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            }
+          ]
+        },
+        {
+          "case": "analog-wait-and-release",
+          "frame_waits": 9,
+          "label": "0x2aba",
+          "cfg_words": [
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x10",
+            "0x1234",
+            "0x1234"
+          ],
+          "cancelled_words": [
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242"
+          ],
+          "trace": [
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x2613",
+              "binding": "0x1234",
+              "blink": 10
+            },
+            {
+              "label": "0x2613",
+              "binding": "0x1234",
+              "blink": 1
+            },
+            {
+              "label": "0x2aba",
+              "binding": "0x10",
+              "blink": 10
+            },
+            {
+              "label": "0x2aba",
+              "binding": "0x10",
+              "blink": 10
+            }
+          ]
+        },
+        {
+          "case": "analog-button",
+          "frame_waits": 4,
+          "label": "0x2aba",
+          "cfg_words": [
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x10",
+            "0x1234",
+            "0x1234"
+          ],
+          "cancelled_words": [
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242"
+          ],
+          "trace": [
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x2aba",
+              "binding": "0x10",
+              "blink": 10
+            }
+          ]
+        },
+        {
+          "case": "analog-high-bits",
+          "frame_waits": 4,
+          "label": "0x2613",
+          "cfg_words": [
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x8100",
+            "0x1234",
+            "0x1234"
+          ],
+          "cancelled_words": [
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242"
+          ],
+          "trace": [
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x2613",
+              "binding": "0x8100",
+              "blink": 10
+            }
+          ]
+        },
+        {
+          "case": "grip-low-12-idle",
+          "frame_waits": 5,
+          "label": "0x2b5e",
+          "cfg_words": [
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x2",
+            "0x1234",
+            "0x1234"
+          ],
+          "cancelled_words": [
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242"
+          ],
+          "trace": [
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x2613",
+              "binding": "0x1234",
+              "blink": 10
+            },
+            {
+              "label": "0x2b5e",
+              "binding": "0x2",
+              "blink": 6
+            }
+          ]
+        },
+        {
+          "case": "grip-full-sample",
+          "frame_waits": 6,
+          "label": "0x3642",
+          "cfg_words": [
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x200",
+            "0x1234",
+            "0x1234"
+          ],
+          "cancelled_words": [
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242"
+          ],
+          "trace": [
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x2613",
+              "binding": "0x201",
+              "blink": 10
+            },
+            {
+              "label": "0x3642",
+              "binding": "0x200",
+              "blink": 6
+            },
+            {
+              "label": "0x3642",
+              "binding": "0x200",
+              "blink": 6
+            }
+          ]
+        },
+        {
+          "case": "grip-with-analog-off",
+          "frame_waits": 5,
+          "label": "0x2b87",
+          "cfg_words": [
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1",
+            "0x1234",
+            "0x1234"
+          ],
+          "cancelled_words": [
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242"
+          ],
+          "trace": [
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x2613",
+              "binding": "0xf001",
+              "blink": 10
+            },
+            {
+              "label": "0x2b87",
+              "binding": "0x1",
+              "blink": 6
+            }
+          ]
+        },
+        {
+          "case": "fallback-grip-off",
+          "frame_waits": 4,
+          "label": "0x3642",
+          "cfg_words": [
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x2",
+            "0x1234",
+            "0x1234"
+          ],
+          "cancelled_words": [
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242"
+          ],
+          "trace": [
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3642",
+              "binding": "0x2",
+              "blink": 10
+            }
+          ]
+        },
+        {
+          "case": "fallback-grip-not-one",
+          "frame_waits": 4,
+          "label": "0x2b35",
+          "cfg_words": [
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x80",
+            "0x1234",
+            "0x1234"
+          ],
+          "cancelled_words": [
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242"
+          ],
+          "trace": [
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x2b35",
+              "binding": "0x80",
+              "blink": 10
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "callback_offset": "0x3602b",
+      "field": "0x35",
+      "cases": [
+        {
+          "case": "disabled",
+          "frame_waits": 3,
+          "label": "0x2613",
+          "cfg_words": [
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234"
+          ],
+          "cancelled_words": [
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242"
+          ],
+          "trace": [
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            }
+          ]
+        },
+        {
+          "case": "analog-wait-and-release",
+          "frame_waits": 9,
+          "label": "0x2aba",
+          "cfg_words": [
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x10",
+            "0x1234"
+          ],
+          "cancelled_words": [
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242"
+          ],
+          "trace": [
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x2613",
+              "binding": "0x1234",
+              "blink": 10
+            },
+            {
+              "label": "0x2613",
+              "binding": "0x1234",
+              "blink": 1
+            },
+            {
+              "label": "0x2aba",
+              "binding": "0x10",
+              "blink": 10
+            },
+            {
+              "label": "0x2aba",
+              "binding": "0x10",
+              "blink": 10
+            }
+          ]
+        },
+        {
+          "case": "analog-button",
+          "frame_waits": 4,
+          "label": "0x2aba",
+          "cfg_words": [
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x10",
+            "0x1234"
+          ],
+          "cancelled_words": [
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242"
+          ],
+          "trace": [
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x2aba",
+              "binding": "0x10",
+              "blink": 10
+            }
+          ]
+        },
+        {
+          "case": "analog-high-bits",
+          "frame_waits": 4,
+          "label": "0x2613",
+          "cfg_words": [
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x8100",
+            "0x1234"
+          ],
+          "cancelled_words": [
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242"
+          ],
+          "trace": [
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x2613",
+              "binding": "0x8100",
+              "blink": 10
+            }
+          ]
+        },
+        {
+          "case": "grip-low-12-idle",
+          "frame_waits": 5,
+          "label": "0x2b5e",
+          "cfg_words": [
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x2",
+            "0x1234"
+          ],
+          "cancelled_words": [
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242"
+          ],
+          "trace": [
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x2613",
+              "binding": "0x1234",
+              "blink": 10
+            },
+            {
+              "label": "0x2b5e",
+              "binding": "0x2",
+              "blink": 6
+            }
+          ]
+        },
+        {
+          "case": "grip-full-sample",
+          "frame_waits": 6,
+          "label": "0x3642",
+          "cfg_words": [
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x200",
+            "0x1234"
+          ],
+          "cancelled_words": [
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242"
+          ],
+          "trace": [
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x2613",
+              "binding": "0x201",
+              "blink": 10
+            },
+            {
+              "label": "0x3642",
+              "binding": "0x200",
+              "blink": 6
+            },
+            {
+              "label": "0x3642",
+              "binding": "0x200",
+              "blink": 6
+            }
+          ]
+        },
+        {
+          "case": "grip-with-analog-off",
+          "frame_waits": 5,
+          "label": "0x2b87",
+          "cfg_words": [
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1",
+            "0x1234"
+          ],
+          "cancelled_words": [
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242"
+          ],
+          "trace": [
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x2613",
+              "binding": "0xf001",
+              "blink": 10
+            },
+            {
+              "label": "0x2b87",
+              "binding": "0x1",
+              "blink": 6
+            }
+          ]
+        },
+        {
+          "case": "fallback-grip-off",
+          "frame_waits": 4,
+          "label": "0x3642",
+          "cfg_words": [
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x2",
+            "0x1234"
+          ],
+          "cancelled_words": [
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242"
+          ],
+          "trace": [
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3642",
+              "binding": "0x2",
+              "blink": 10
+            }
+          ]
+        },
+        {
+          "case": "fallback-grip-not-one",
+          "frame_waits": 4,
+          "label": "0x2b35",
+          "cfg_words": [
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x80",
+            "0x1234"
+          ],
+          "cancelled_words": [
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242"
+          ],
+          "trace": [
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x2b35",
+              "binding": "0x80",
+              "blink": 10
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "callback_offset": "0x36192",
+      "field": "0x37",
+      "cases": [
+        {
+          "case": "disabled",
+          "frame_waits": 3,
+          "label": "0x2613",
+          "cfg_words": [
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234"
+          ],
+          "cancelled_words": [
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242"
+          ],
+          "trace": [
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            }
+          ]
+        },
+        {
+          "case": "analog-wait-and-release",
+          "frame_waits": 9,
+          "label": "0x2aba",
+          "cfg_words": [
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x10"
+          ],
+          "cancelled_words": [
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242"
+          ],
+          "trace": [
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x2613",
+              "binding": "0x1234",
+              "blink": 10
+            },
+            {
+              "label": "0x2613",
+              "binding": "0x1234",
+              "blink": 1
+            },
+            {
+              "label": "0x2aba",
+              "binding": "0x10",
+              "blink": 10
+            },
+            {
+              "label": "0x2aba",
+              "binding": "0x10",
+              "blink": 10
+            }
+          ]
+        },
+        {
+          "case": "analog-button",
+          "frame_waits": 4,
+          "label": "0x2aba",
+          "cfg_words": [
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x10"
+          ],
+          "cancelled_words": [
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242"
+          ],
+          "trace": [
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x2aba",
+              "binding": "0x10",
+              "blink": 10
+            }
+          ]
+        },
+        {
+          "case": "analog-high-bits",
+          "frame_waits": 4,
+          "label": "0x2613",
+          "cfg_words": [
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x8100"
+          ],
+          "cancelled_words": [
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242"
+          ],
+          "trace": [
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x2613",
+              "binding": "0x8100",
+              "blink": 10
+            }
+          ]
+        },
+        {
+          "case": "grip-low-12-idle",
+          "frame_waits": 5,
+          "label": "0x2b5e",
+          "cfg_words": [
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x2"
+          ],
+          "cancelled_words": [
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242"
+          ],
+          "trace": [
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x2613",
+              "binding": "0x1234",
+              "blink": 10
+            },
+            {
+              "label": "0x2b5e",
+              "binding": "0x2",
+              "blink": 6
+            }
+          ]
+        },
+        {
+          "case": "grip-full-sample",
+          "frame_waits": 6,
+          "label": "0x3642",
+          "cfg_words": [
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x200"
+          ],
+          "cancelled_words": [
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242"
+          ],
+          "trace": [
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x2613",
+              "binding": "0x201",
+              "blink": 10
+            },
+            {
+              "label": "0x3642",
+              "binding": "0x200",
+              "blink": 6
+            },
+            {
+              "label": "0x3642",
+              "binding": "0x200",
+              "blink": 6
+            }
+          ]
+        },
+        {
+          "case": "grip-with-analog-off",
+          "frame_waits": 5,
+          "label": "0x2b87",
+          "cfg_words": [
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1"
+          ],
+          "cancelled_words": [
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242"
+          ],
+          "trace": [
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x2613",
+              "binding": "0xf001",
+              "blink": 10
+            },
+            {
+              "label": "0x2b87",
+              "binding": "0x1",
+              "blink": 6
+            }
+          ]
+        },
+        {
+          "case": "fallback-grip-off",
+          "frame_waits": 4,
+          "label": "0x3642",
+          "cfg_words": [
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x2"
+          ],
+          "cancelled_words": [
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242"
+          ],
+          "trace": [
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3642",
+              "binding": "0x2",
+              "blink": 10
+            }
+          ]
+        },
+        {
+          "case": "fallback-grip-not-one",
+          "frame_waits": 4,
+          "label": "0x2b35",
+          "cfg_words": [
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x1234",
+            "0x80"
+          ],
+          "cancelled_words": [
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242",
+            "0x4242"
+          ],
+          "trace": [
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x3619",
+              "binding": "0x1234",
+              "blink": 0
+            },
+            {
+              "label": "0x2b35",
+              "binding": "0x80",
+              "blink": 10
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
