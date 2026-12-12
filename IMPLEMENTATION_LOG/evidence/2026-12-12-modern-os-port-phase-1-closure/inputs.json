@@ -1,0 +1,150 @@
+{
+  "dosbox": "dosbox-staging, version 0.83.1 (8888e)",
+  "dosbox_sha256": "95b7f058e626afc40f1d71e5d655d0f4a78423d0f0170adff23e90ba280d3f24",
+  "config": [
+    "memsize=16",
+    "core=normal",
+    "cpu_cycles=30000",
+    "cpu_cycles_protected=60000",
+    "sbtype=sbpro2",
+    "sbbase=220",
+    "irq=7",
+    "dma=1",
+    "mididevice=none",
+    "joysticktype=none",
+    "output=surface",
+    "machine=svga_s3",
+    "rate=48000",
+    "blocksize=1024",
+    "prebuffer=40"
+  ],
+  "routes": {
+    "scotland": {
+      "autotype": "-w 4 -p 0.5 enter , , enter , , enter , , enter , , enter , , enter , , enter , , enter , , enter , , enter , , enter , , enter , , enter , ,",
+      "scenes": [
+        "setup.exe",
+        "fade.exe",
+        "split.exe",
+        "bigi.exe",
+        "start.exe",
+        "intro2.exe",
+        "boink.exe",
+        "road.exe"
+      ],
+      "key_anchor": "wrf/MUSIC/TRACK05.WAV",
+      "keys": [
+        [
+          8,
+          "KP_Up",
+          true
+        ],
+        [
+          15,
+          "KP_Up",
+          false
+        ]
+      ]
+    },
+    "high-scores": {
+      "autotype": "-w 10 -p 0.5 enter , enter , , , , , down down enter",
+      "scenes": [
+        "setup.exe",
+        "fade.exe",
+        "split.exe",
+        "bigi.exe",
+        "start.exe",
+        "hiscore.exe",
+        "start.exe"
+      ],
+      "key_anchor": "wrf/MUSIC/TRACK16.WAV",
+      "keys": [
+        [
+          5,
+          "Escape",
+          true
+        ],
+        [
+          5.2,
+          "Escape",
+          false
+        ]
+      ]
+    }
+  },
+  "menu_after_return_keys": [
+    [
+      1.8,
+      "Down",
+      true
+    ],
+    [
+      2,
+      "Down",
+      false
+    ],
+    [
+      2.6,
+      "Up",
+      true
+    ],
+    [
+      2.8,
+      "Up",
+      false
+    ]
+  ],
+  "input_sha256": {
+    "ROOTS.DIR": "1641f75281e9f35fe8b6bfe2ec3208283de2b135d00908b3ce5209097bd52327",
+    "SETUP.CFG": "a4bed94be4759af62bb37078b74b90e6ace8c5b58961d48009daee80a8df5076",
+    "HISCORE.DAT": "31b3508515226ba2d22a8cc3ce87c085bc84808e6615797461c42dd1c2fa1073"
+  },
+  "high_scores_anchors": {
+    "autotype": "-w 10 -p 0.5 enter",
+    "keys": {
+      "wrf/MUSIC/TRACK19.WAV": [
+        [
+          0.65,
+          "Return",
+          true
+        ],
+        [
+          0.83,
+          "Return",
+          false
+        ]
+      ],
+      "WorldRal/START/START.EXE": [
+        [
+          1.0,
+          "Down",
+          true
+        ],
+        [
+          1.18,
+          "Down",
+          false
+        ],
+        [
+          1.5,
+          "Down",
+          true
+        ],
+        [
+          1.68,
+          "Down",
+          false
+        ],
+        [
+          2.0,
+          "Return",
+          true
+        ],
+        [
+          2.18,
+          "Return",
+          false
+        ]
+      ]
+    }
+  }
+}

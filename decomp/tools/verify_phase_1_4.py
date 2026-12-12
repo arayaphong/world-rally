@@ -8,12 +8,11 @@ from pathlib import Path
 import subprocess
 import sys
 
-from assemble_phase_1_4 import CHECKPOINT, hash_file, write_json
+from assemble_phase_1_4 import checkpoint_manifests, hash_file, write_json
 from capture_phase_1_4 import recorded_route
 
 
 TOOLS = Path(__file__).resolve().parent
-ASSEMBLY_EVIDENCE = CHECKPOINT.parent
 
 
 def run(output, stage, script, *arguments):
@@ -28,11 +27,10 @@ def run(output, stage, script, *arguments):
 def verify_mounts(assembly, dosbox, destination):
     destination.mkdir()
     results = {}
-    for role in ("reference", "candidate"):
+    for role, expected in checkpoint_manifests().items():
         manifest_path = assembly / f"{role}.manifest.json"
-        matches_checkpoint = manifest_path.read_bytes() == (ASSEMBLY_EVIDENCE / manifest_path.name).read_bytes()
-        manifest = json.loads(manifest_path.read_text())
-        rows = manifest["executables"]
+        matches_checkpoint = json.loads(manifest_path.read_text()) == expected
+        rows = expected["executables"]
         work = destination / role
         work.mkdir()
         lines = [f"copy {row['dos_path']} D:\\{Path(row['path']).name}" for row in rows]
