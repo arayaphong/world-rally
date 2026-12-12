@@ -1,0 +1,27 @@
+{
+  "dma_rate_hz": 22222,
+  "monitor_rate_hz": 48000,
+  "monitor_matching_windows": 86,
+  "monitor_window_duration_ms": 90.0,
+  "monitor_window_ncc_median": 0.9135,
+  "dma_match_span_seconds": 34.0,
+  "monitor_first_match_seconds": 19.5213,
+  "alsa_trace": "alsa_output=device=default format=U8 channels=1 rate=22222 submitted=799208 accepted=799208 sample_hash=683cdeed underruns=0 dropped=0",
+  "guest_seconds": 30.1772,
+  "pcm_seconds_after_green": 30.1818,
+  "distance_before_release": 11031,
+  "distance_at_stop": 11131,
+  "mix": {
+    "dma_rate_hz": 22222,
+    "track05_matching_windows": 114,
+    "track05_match_span_seconds": 34.75,
+    "track05_window_ncc_median": 0.4274,
+    "mixed_engine_ncc": 0.959,
+    "joint_window_start_seconds": 35.6783,
+    "joint_window_duration_ms": 73.33,
+    "joint_window_track05_rms": 0.021356,
+    "joint_window_engine_matched_rms": 0.054314,
+    "engine_sample_source_offset": 9000,
+    "engine_pitch_hz": 14247.0
+  }
+}

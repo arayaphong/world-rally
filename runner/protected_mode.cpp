@@ -217,6 +217,8 @@ struct StartScene {
     std::uint32_t object_base;
     std::vector<std::uint8_t> background;
     bool reference_layout = true;
+    bool rebuilt_tick = false;
+    bool activation_reported = false;
     bool blit_complete = false;
     const char* capture_prefix = nullptr;
     std::optional<std::uint32_t> last_captured_rgb = std::nullopt;
@@ -228,6 +230,13 @@ struct StartScene {
     unsigned menu_turn = 0;
 };
 
+struct HiscoreLayout {
+    std::uint32_t escape_branch;
+    std::uint32_t frame_ready;
+};
+constexpr HiscoreLayout reference_hiscore{0x45b21, 0x4e5d7};
+constexpr HiscoreLayout rebuilt_hiscore{0x150cd5, 0x150fcb};
+
 struct ProtectedScene {
     SceneProgram program;
     const char* name;
@@ -236,6 +245,9 @@ struct ProtectedScene {
     std::uint32_t object_base = 0;
     bool displayed = false;
     bool escape_seen = false;
+    const HiscoreLayout* hiscore_layout = nullptr;
+    bool escape_pending = false;
+    unsigned escape_polls = 0;
     std::string_view previous_page{};
     std::string_view displayed_page{};
     std::optional<std::uint32_t> first_frame = std::nullopt;
@@ -894,21 +906,36 @@ std::string_view intro2_page(x86emu_t* emu, std::uint32_t base)
     return {};
 }
 
-void observe_hiscore_progress(Context& ctx, const x86emu_regs_t& x)
+void observe_hiscore_progress(Context& ctx, x86emu_regs_t& x)
 {
     auto& scene = *ctx.scene;
-    if (x.R_CS != scene.code_segment || !(x.R_CR0 & 1) || !ACC_D(x.R_CS_ACC)) {
+    const auto* layout = scene.hiscore_layout;
+    if (!layout || x.R_CS != scene.code_segment || !(x.R_CR0 & 1) || !ACC_D(x.R_CS_ACC)) {
         return;
     }
     const auto offset = x.R_CS_BASE + x.R_EIP - scene.object_base;
-    if (offset == 0x45b23 && !scene.escape_seen) {
-        scene.escape_seen = true;
+    if (offset == layout->escape_branch && scene.displayed && !scene.escape_seen) {
+        // JE immediately follows CMP KEY_DOWN[Esc],0. Preserve the physical key
+        // state and let this one comparison also report a make between polls.
         if (ctx.frontend && ctx.frontend->tracing()) {
-            std::cout << "hiscore_dismiss=key=escape object_offset=45b23" << std::endl;
+            std::cout << std::dec << "hiscore_poll=tick=" << ++scene.escape_polls
+                      << " pending=" << scene.escape_pending << " held=" << ((x.R_EFLG & 0x40) == 0)
+                      << std::endl;
+        }
+        if (scene.escape_pending) {
+            x.R_EFLG &= ~0x40u;
+            scene.escape_pending = false;
         }
     }
-    // This is the instruction immediately after REP MOVSD to A0000h.
-    if (scene.displayed || offset != 0x4e5d7 || x.R_ECX != 0 || ctx.video.mode != 0x13) {
+    if (offset == layout->escape_branch + 2 && !scene.escape_seen) {
+        scene.escape_seen = true;
+        if (ctx.frontend && ctx.frontend->tracing()) {
+            std::cout << "hiscore_dismiss=key=escape object_offset=" << std::hex << offset << std::endl;
+        }
+    }
+    // The reference has completed REP MOVSD. The C scene has returned from hiscore_present().
+    if (scene.displayed || offset != layout->frame_ready || ctx.video.mode != 0x13 ||
+        (layout == &reference_hiscore && x.R_ECX != 0)) {
         return;
     }
     constexpr auto screen_size = screen_width * screen_height;
@@ -921,8 +948,8 @@ void observe_hiscore_progress(Context& ctx, const x86emu_regs_t& x)
         return;
     }
     scene.displayed = true;
-    std::cout << "hiscore_frame=width=320 height=200 blit_return=4e5d7 pixels="
-              << std::hex << byte_hash(pixels, screen_size)
+    std::cout << "hiscore_frame=width=320 height=200 blit_return=" << std::hex << offset
+              << " pixels=" << byte_hash(pixels, screen_size)
               << " rgb=" << byte_hash(rgb.data(), rgb.size()) << std::endl;
     if (ctx.frontend) {
         ctx.frontend->scene_ready("hiscore");
@@ -1095,22 +1122,27 @@ bool observe_start_progress(x86emu_t* emu, Context& ctx)
             capture_start_frame(ctx);
         }
     }
-    if (!scene.reference_layout) {
+    if (!scene.reference_layout && !scene.rebuilt_tick) {
         return (scene.menu_drawn && scene.checkpoint == StartCheckpoint::menu) || scene.idle_rounds == 2;
     }
     if (!scene.menu_drawn || scene.checkpoint == StartCheckpoint::menu) {
         return scene.menu_drawn && scene.checkpoint == StartCheckpoint::menu;
     }
     if (scene.checkpoint == StartCheckpoint::interactive) {
-        if (offset == 0x231e1 && ctx.frontend->tracing()) {
+        if (offset == (scene.rebuilt_tick ? 0x4fe70u : 0x231e1u) && ctx.frontend->tracing()) {
             const auto base = scene.object_base;
             const auto rgb = vga_rgb(ctx.machine, ctx.video);
+            const auto selected = x86emu_read_dword(emu, base + 0x69b);
             std::cout << std::dec << "menu_turn=" << ++scene.menu_turn
-                      << " selected=" << x86emu_read_dword(emu, base + 0x69b)
+                      << " selected=" << selected
                       << " up=" << unsigned(x86emu_read_byte(emu, base + 0xd0a) != 0)
                       << " down=" << unsigned(x86emu_read_byte(emu, base + 0xd12) != 0)
                       << std::hex << " rgb=" << byte_hash(rgb.data(), rgb.size()) << std::endl;
-        } else if (offset == 0x24e0e && ctx.frontend->tracing()) {
+            if (scene.rebuilt_tick && !scene.activation_reported && x86emu_read_dword(emu, base + 0x68f) == 1) {
+                scene.activation_reported = true;
+                std::cout << std::dec << "menu_activate=selected=" << selected << std::endl;
+            }
+        } else if (!scene.rebuilt_tick && offset == 0x24e0e && ctx.frontend->tracing()) {
             std::cout << std::dec << "menu_activate=selected="
                       << x86emu_read_dword(emu, scene.object_base + 0x69b) << std::endl;
         } else if (offset == 0x24fd3 && ctx.frontend->tracing() &&
@@ -1119,7 +1151,17 @@ bool observe_start_progress(x86emu_t* emu, Context& ctx)
         }
         return false;
     }
-    if (offset == 0x24e4b) {
+    if (scene.rebuilt_tick && offset == 0x4fe70) {
+        const auto base = scene.object_base;
+        const auto remaining = x86emu_read_dword(emu, base + 0x67b);
+        if (remaining && !x86emu_read_dword(emu, base + 0x68f) &&
+            !x86emu_read_byte(emu, base + 0xd0a) && !x86emu_read_byte(emu, base + 0xd12) &&
+            !x86emu_read_byte(emu, base + 0x148d8)) {
+            std::cout << std::dec << "start_idle=round=" << ++scene.idle_rounds
+                      << " poll=c-menu-tick scan=0 timer_irqs=" << ctx.timer_interrupts
+                      << " demo_remaining=" << remaining << '\n';
+        }
+    } else if (offset == 0x24e4b) {
         // Only reached after Up, Down and confirm were idle. ZF means Esc was idle too.
         scene.idle_poll = (x.R_EFLG & 0x40) != 0;
     } else if (offset == 0x23206) {
@@ -1590,7 +1632,7 @@ unsigned handle_memory_io(x86emu_t* emu, std::uint32_t port, std::uint32_t* valu
                 }
                 if (port == 0x64 && operation == X86EMU_MEMIO_I) {
                     *value = ctx.frontend && ctx.frontend->keyboard_pending() ? 1 : 0;
-                    if (!*value && ctx.start && !ctx.start->reference_layout && ctx.start->menu_drawn &&
+                    if (!*value && ctx.start && !ctx.start->reference_layout && !ctx.start->rebuilt_tick && ctx.start->menu_drawn &&
                         ctx.start->checkpoint == StartCheckpoint::idle) {
                         std::cout << std::dec << "start_idle=round=" << ++ctx.start->idle_rounds
                                   << " poll=keyboard scan=0\n";
@@ -1604,6 +1646,11 @@ unsigned handle_memory_io(x86emu_t* emu, std::uint32_t port, std::uint32_t* valu
                         ctx.setup->replay.pop_front();
                     } else {
                         *value = ctx.frontend ? ctx.frontend->read_keyboard() : 0;
+                    }
+                    if (*value == 0x01 && ctx.scene && ctx.scene->hiscore_layout && ctx.scene->displayed &&
+                        !ctx.scene->escape_seen && ctx.machine.memory.at(ctx.scene->object_base + 0x824) == 0) {
+                        // Remember an unprefixed Esc make; both make and break still reach the guest IRQ.
+                        ctx.scene->escape_pending = true;
                     }
                     if (ctx.setup && ctx.setup->keyboard_tick) {
                         if (ctx.frontend->tracing()) {
@@ -1823,7 +1870,7 @@ int check_protected_progress(x86emu_t* emu)
             observe_vga_timeline(ctx.scene->timeline, ctx, device_tick(ctx, x.R_TSC));
         }
         if (ctx.scene->program == SceneProgram::hiscore) {
-            observe_hiscore_progress(ctx, x);
+            observe_hiscore_progress(ctx, emu->x86);
         } else {
             observe_prerace_progress(emu, ctx);
         }
@@ -2181,6 +2228,8 @@ std::optional<unsigned> run_start(RealMode& machine, Dos& dos, VideoBios& video,
     const auto& x = emu->x86;
     ctx.start = StartScene{checkpoint, x.R_CS, *ctx.le->object_base, {}};
     ctx.start->reference_layout = ctx.le->entry_offset == 0x708;
+    const auto tick = ctx.start->object_base + 0x4fe70;
+    ctx.start->rebuilt_tick = x86emu_read_byte(emu, tick) == 0xe9 && x86emu_read_dword(emu, tick + 1) == 0x001014b5;
     ctx.start->capture_prefix = std::getenv("WRF_START_FRAME_PREFIX");
     ctx.le.reset();
     const auto& scene = *ctx.start;
@@ -2250,6 +2299,21 @@ unsigned run_scene(RealMode& machine, Dos& dos, VideoBios& video, SceneProgram p
     const auto& x = emu->x86;
     scene.code_segment = x.R_CS;
     scene.object_base = *ctx.le->object_base;
+    if (program == SceneProgram::hiscore) {
+        const auto base = scene.object_base;
+        const auto entry = base + 0x22bc2;
+        // Both images retain the old update bytes. Select the active scene via its entry redirect.
+        if (x86emu_read_byte(emu, entry) == 0xe9 && x86emu_read_dword(emu, entry + 1) == 0x0012cc59 &&
+            x86emu_read_word(emu, base + 0x150cce) == 0xbb80 &&
+            x86emu_read_dword(emu, base + 0x150cd0) == 0x903 &&
+            x86emu_read_word(emu, base + rebuilt_hiscore.escape_branch) == 0x0c74) {
+            scene.hiscore_layout = &rebuilt_hiscore;
+        } else if (x86emu_read_byte(emu, entry) == 0xe8 && x86emu_read_dword(emu, entry + 1) == 0xffff1c51 &&
+                   x86emu_read_word(emu, base + 0x45b1a) == 0x3d80 &&
+                   x86emu_read_word(emu, base + reference_hiscore.escape_branch) == 0x0f74) {
+            scene.hiscore_layout = &reference_hiscore;
+        }
+    }
     if (boink) {
         auto irq_return = scene.object_base + 0x58e24;
         constexpr std::uint32_t boink_c_magic = 0x314f4257; // "WBO1" after the LE entry JMP.

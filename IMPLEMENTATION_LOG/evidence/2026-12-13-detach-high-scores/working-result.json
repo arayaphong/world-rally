@@ -1,0 +1,96 @@
+{
+  "pass": true,
+  "runner_sha256": "7884797e5be2c13526714917448a2627180fc30e18f69d237eec92dd16f7e3ed",
+  "visits": [
+    {
+      "visit": 1,
+      "requested_fraction_of_poll_interval": 0.05,
+      "anchor_tick": 2,
+      "previous_poll_interval_s": 0.7573,
+      "press_after_anchor_s": 0.0382,
+      "press_since_launch_s": 58.9146,
+      "hold_s": 0.2502,
+      "score_png_sha256": "8374d052834c38cdb8a90769352f18d2649be5ab0731fc4ad7654f73f1615df9",
+      "returned_png_sha256": "bc210753286402f23843f239a6a22ac2c8ac5bbd22c4ef2d470818a23a7b3d9f",
+      "down_png_sha256": "09d370cd4cc6c38cd2577438c437e83edf5e9c220422cbb04a8bed2763727a47",
+      "up_png_sha256": "bc210753286402f23843f239a6a22ac2c8ac5bbd22c4ef2d470818a23a7b3d9f",
+      "input_trace": [
+        "hiscore_poll=tick=2 pending=0 held=0",
+        "keyboard_scan=1",
+        "keyboard_scan=81",
+        "hiscore_poll=tick=3 pending=1 held=0",
+        "hiscore_dismiss=key=escape object_offset=150cd7"
+      ],
+      "released_before_consume": true,
+      "verified_asset_bytes": {
+        "WorldRal/HISCORE/HISCORE.DAT": 512,
+        "wrf/HISCORE/FLG_TILE.RAW": 8992,
+        "wrf/HISCORE/PORT16.RAW": 4384,
+        "wrf/MUSIC/TRACK16.WAV": 1441836
+      },
+      "score_data_sha256": "31b3508515226ba2d22a8cc3ce87c085bc84808e6615797461c42dd1c2fa1073"
+    },
+    {
+      "visit": 2,
+      "requested_fraction_of_poll_interval": 0.5,
+      "anchor_tick": 2,
+      "previous_poll_interval_s": 0.7585,
+      "press_after_anchor_s": 0.3795,
+      "press_since_launch_s": 66.21,
+      "hold_s": 0.2502,
+      "score_png_sha256": "8374d052834c38cdb8a90769352f18d2649be5ab0731fc4ad7654f73f1615df9",
+      "returned_png_sha256": "bc210753286402f23843f239a6a22ac2c8ac5bbd22c4ef2d470818a23a7b3d9f",
+      "down_png_sha256": "09d370cd4cc6c38cd2577438c437e83edf5e9c220422cbb04a8bed2763727a47",
+      "up_png_sha256": "bc210753286402f23843f239a6a22ac2c8ac5bbd22c4ef2d470818a23a7b3d9f",
+      "input_trace": [
+        "hiscore_poll=tick=2 pending=0 held=0",
+        "keyboard_scan=1",
+        "hiscore_poll=tick=3 pending=1 held=1",
+        "hiscore_dismiss=key=escape object_offset=150cd7",
+        "keyboard_scan=81"
+      ],
+      "released_before_consume": false,
+      "verified_asset_bytes": {
+        "WorldRal/HISCORE/HISCORE.DAT": 512,
+        "wrf/HISCORE/FLG_TILE.RAW": 8992,
+        "wrf/HISCORE/PORT16.RAW": 4384,
+        "wrf/MUSIC/TRACK16.WAV": 1441836
+      },
+      "score_data_sha256": "31b3508515226ba2d22a8cc3ce87c085bc84808e6615797461c42dd1c2fa1073"
+    },
+    {
+      "visit": 3,
+      "requested_fraction_of_poll_interval": 0.9,
+      "anchor_tick": 2,
+      "previous_poll_interval_s": 0.7589,
+      "press_after_anchor_s": 0.6833,
+      "press_since_launch_s": 73.2397,
+      "hold_s": 0.2502,
+      "score_png_sha256": "8374d052834c38cdb8a90769352f18d2649be5ab0731fc4ad7654f73f1615df9",
+      "returned_png_sha256": "bc210753286402f23843f239a6a22ac2c8ac5bbd22c4ef2d470818a23a7b3d9f",
+      "down_png_sha256": "09d370cd4cc6c38cd2577438c437e83edf5e9c220422cbb04a8bed2763727a47",
+      "up_png_sha256": "bc210753286402f23843f239a6a22ac2c8ac5bbd22c4ef2d470818a23a7b3d9f",
+      "input_trace": [
+        "hiscore_poll=tick=3 pending=0 held=0",
+        "keyboard_scan=1",
+        "keyboard_scan=81",
+        "hiscore_poll=tick=4 pending=1 held=0",
+        "hiscore_dismiss=key=escape object_offset=150cd7"
+      ],
+      "released_before_consume": true,
+      "verified_asset_bytes": {
+        "WorldRal/HISCORE/HISCORE.DAT": 512,
+        "wrf/HISCORE/FLG_TILE.RAW": 8992,
+        "wrf/HISCORE/PORT16.RAW": 4384,
+        "wrf/MUSIC/TRACK16.WAV": 1654828
+      },
+      "score_data_sha256": "31b3508515226ba2d22a8cc3ce87c085bc84808e6615797461c42dd1c2fa1073"
+    }
+  ],
+  "executables_sha256": {
+    "WorldRal/RALLY.EXE": "50f4ceef079c5e9ab770bdb6e37f2746f9ef4461e2f9539745dc59c8d6131f59",
+    "WorldRal/START/START.EXE": "d63c4069d8c7acb84e08b71f9c2e170365c434af698d90bf917f279df56e9f95",
+    "WorldRal/HISCORE/HISCORE.EXE": "f324b2cebcadd1a47bd5b8a132d5100cf2d3edaf576a520b784e35d6ae0d35bc"
+  },
+  "runner_exit": 0
+}
