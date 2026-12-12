@@ -5,6 +5,7 @@
 #include <dlfcn.h>
 
 #include <cstdint>
+#include <cstdlib>
 #include <iostream>
 #include <memory>
 #include <stdexcept>
@@ -37,6 +38,9 @@ wrf_result_v1 run_scene(const std::filesystem::path& path, std::string_view name
     std::unique_ptr<void, decltype(close_library)> library(dlopen(path.c_str(), RTLD_NOW | RTLD_LOCAL), close_library);
     if (!library) {
         throw std::runtime_error(dlerror());
+    }
+    if (std::getenv("WRF_TRACE")) {
+        std::cout << "native_library=" << path.string() << std::endl;
     }
     dlerror();
     const auto get_scene = reinterpret_cast<decltype(&wrf_get_scene)>(dlsym(library.get(), "wrf_get_scene"));

@@ -34,6 +34,6 @@ python3 -B "$e/verify_io.py" "$out/install/wrf-runner" "$out/io"
 | ภาพ ปุ่ม และเสียง | เทียบ RGB จาก X11 ครบ 64,000 พิกเซลกับเฟรมที่ส่ง ทดสอบทุกค่าพาเลต 0–255 รับ Down และ Esc ทั้งกดและปล่อย ลำดับ `e0 50 e0 d0 01 81` ตรงกัน ไบต์ PCM ที่ส่งผ่าน ALSA ตรงต้นทางทั้ง 2,048 ไบต์ที่ 22,222 Hz [ผลทดสอบบริการ](evidence/2026-12-13-native-scene-abi/io.json) |
 | ปิดหน้าต่าง | ส่ง WM_DELETE_WINDOW ระหว่างที่โมดูลรออินพุต ตัวรันเรียก leave แล้วออกสำเร็จ [trace](evidence/2026-12-13-native-scene-abi/wm-close.log) |
 
-จุดจับภาพเป็นตารางสีของฉากตรวจ ABI ใน drawable 320×200 ก่อนส่งคีย์ ช่วงทดสอบแรกที่รีบจับภาพก่อน window manager แมปหน้าต่างได้ X11 BadMatch ตัวตรวจฉบับส่งมอบรอ WM_STATE เป็น Normal และรอพิกเซลของโมดูลก่อนจับภาพ [ภาพจากหน้าต่าง](evidence/2026-12-13-native-scene-abi/native-frame.png)
+จุดจับภาพเป็นตารางสีของฉากตรวจ ABI ใน drawable 320×200 ก่อนส่งคีย์ ช่วงทดสอบแรกที่รีบจับภาพก่อน window manager แมปหน้าต่างได้ X11 BadMatch ตัวตรวจในข้อ 2.1 รอ WM_STATE เป็น Normal และรอพิกเซลของโมดูลก่อนจับภาพ ข้อ 2.2 เพิ่มการตรวจว่า XGetImage อ่าน drawable ได้แล้ว [ผลตรวจซ้ำ](2026-12-13-native-opening.md) [ภาพจากหน้าต่าง](evidence/2026-12-13-native-scene-abi/native-frame.png)
 
 ทดสอบทั้งบิลด์ที่จะส่งขึ้น modern-os-port และบิลด์ใน workspace ที่ส่งเฟรมผ่านเธรดหน้าต่าง ทั้งคู่ผ่านการเทียบพิกเซลและ PCM [แฮชบิลด์](evidence/2026-12-13-native-scene-abi/builds.json) · [diff จุดเชื่อมกับ runner เดิม](evidence/2026-12-13-native-scene-abi/loader-integration.patch.gz)

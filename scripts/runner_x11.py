@@ -2,6 +2,8 @@
 
 import ctypes as c
 import struct
+from threading import Lock
+import time
 import zlib
 
 
@@ -33,6 +35,19 @@ class XEvent(c.Union):
     ]
 
 
+class XErrorEvent(c.Structure):
+    _fields_ = [
+        ("type", c.c_int), ("display", c.c_void_p), ("resourceid", c.c_ulong),
+        ("serial", c.c_ulong), ("error_code", c.c_ubyte), ("request_code", c.c_ubyte),
+        ("minor_code", c.c_ubyte),
+    ]
+
+
+XErrorHandler = c.CFUNCTYPE(c.c_int, c.c_void_p, c.POINTER(XErrorEvent))
+# XSetErrorHandler is process-wide, even across separate display connections.
+capture_lock = Lock()
+
+
 class XImage(c.Structure):
     _fields_ = [
         ("width", c.c_int), ("height", c.c_int), ("xoffset", c.c_int), ("format", c.c_int),
@@ -59,6 +74,7 @@ class RunnerWindow:
             ("XGetGeometry", c.c_int, [c.c_void_p, c.c_ulong, c.POINTER(c.c_ulong),
                                       c.POINTER(c.c_int), c.POINTER(c.c_int),
                                       *[c.POINTER(c.c_uint)] * 4]),
+            ("XSetErrorHandler", c.c_void_p, [c.c_void_p]),
             ("XGetImage", c.POINTER(XImage), [c.c_void_p, c.c_ulong, c.c_int, c.c_int,
                                              c.c_uint, c.c_uint, c.c_ulong, c.c_int]),
             ("XGetPixel", c.c_ulong, [c.POINTER(XImage), c.c_int, c.c_int]),
@@ -112,10 +128,46 @@ class RunnerWindow:
         event.client.data[0] = self.xlib.XInternAtom(self.display, b"WM_DELETE_WINDOW", 0)
         self.send(event)
 
+    def _read_image(self, x, y, width, height, timeout=8):
+        # Mapping and reparenting can temporarily make the drawable unreadable
+        # even once WM_STATE is Normal. Probe the requested pixels themselves.
+        deadline = time.monotonic() + timeout
+        errors = []
+
+        @XErrorHandler
+        def handle_error(display, event):
+            e = event.contents
+            errors.append((display, e.resourceid, e.request_code, e.error_code))
+            return 0
+
+        while True:
+            errors.clear()
+            with capture_lock:
+                previous = self.xlib.XSetErrorHandler(c.cast(handle_error, c.c_void_p))
+                try:
+                    # XGetImage waits for the server reply or its error before returning.
+                    image = self.xlib.XGetImage(self.display, self.window, x, y, width, height,
+                                                c.c_ulong(-1).value, 2)
+                finally:
+                    self.xlib.XSetErrorHandler(previous)
+            if image and not errors:
+                return image
+            if image:
+                self.xlib.XDestroyImage(image)
+            # X_GetImage=73, BadMatch=8, BadDrawable=9. Keep unexpected errors visible.
+            if not errors or any(request != 73 or code not in (8, 9) or display != self.display
+                                 for display, _, request, code in errors):
+                raise ValueError(f"could not read runner window {self.window:#x}: X11 errors {errors}")
+            if time.monotonic() >= deadline:
+                raise ValueError(f"runner window {self.window:#x} did not become readable: X11 errors {errors}")
+            time.sleep(.02)
+
+    def wait_mapped(self, timeout=8):
+        image = self._read_image(0, 0, 1, 1, timeout)
+        self.xlib.XDestroyImage(image)
+
     def pixel_rgb(self, x, y):
-        image = self.xlib.XGetImage(self.display, self.window, x, y, 1, 1, c.c_ulong(-1).value, 2)
-        if not image:
-            raise ValueError("could not read a pixel from the game drawable")
+        image = self._read_image(x, y, 1, 1)
         try:
             pixel = self.xlib.XGetPixel(image, 0, 0)
             info = image.contents
@@ -128,10 +180,7 @@ class RunnerWindow:
 
     def save_frame(self, path):
         width, height = 320, 200
-        image = self.xlib.XGetImage(self.display, self.window, 0, 0, width, height,
-                                   c.c_ulong(-1).value, 2)
-        if not image:
-            raise ValueError("could not capture the race drawable")
+        image = self._read_image(0, 0, width, height)
         try:
             masks = (image.contents.red_mask, image.contents.green_mask, image.contents.blue_mask)
             if not all(masks):
@@ -168,9 +217,7 @@ class RunnerWindow:
             raise ValueError("could not read the X11 window dimensions")
         if (width.value, height.value) != (320, 200):
             raise ValueError(f"X11 drawable is {width.value}x{height.value}, expected 320x200")
-        image = self.xlib.XGetImage(self.display, self.window, 0, 0, 320, 120, c.c_ulong(-1).value, 2)
-        if not image:
-            raise ValueError("could not read the X11 window image")
+        image = self._read_image(0, 0, 320, 120)
         try:
             masks = (image.contents.red_mask, image.contents.green_mask, image.contents.blue_mask)
             if not all(masks):

@@ -31,17 +31,8 @@ def run(install, output, *, close_early):
                 if child.poll() is not None or time.monotonic() > deadline:
                     raise ValueError(f"No X11 module window, see {trace}")
                 time.sleep(.01)
-            # XGetImage requires a mapped drawable. The window ID exists before
-            # XWayland's window manager makes the child viewable.
-            while True:
-                wm = subprocess.run(["xprop", "-id", "0x" + match[1], "WM_STATE"],
-                                    capture_output=True, text=True)
-                if "Normal" in wm.stdout:
-                    break
-                if child.poll() is not None or time.monotonic() > deadline:
-                    raise ValueError("Module window did not reach Normal WM_STATE")
-                time.sleep(.02)
             with RunnerWindow(int(match[1], 16)) as window:
+                window.wait_mapped()
                 while window.pixel_rgb(319, 199) != (255, 0, 253):
                     if time.monotonic() > deadline:
                         raise ValueError("Module frame did not arrive")

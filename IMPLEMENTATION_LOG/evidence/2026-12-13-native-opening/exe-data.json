@@ -1,0 +1,170 @@
+{
+  "executables": {
+    "WorldRal/LOGO/FADE.EXE": {
+      "sha256": "aba3596d00afe38c5edd414bf8cd5ac7b1addfad007c60cbb4eae7cb6e1ed637",
+      "lookup_text": "logo\\logo.dat",
+      "file_offset_of_text": "0x334"
+    },
+    "WorldRal/RALLY.EXE": {
+      "sha256": "50f4ceef079c5e9ab770bdb6e37f2746f9ef4461e2f9539745dc59c8d6131f59",
+      "lookup_text": "road.exe",
+      "file_offset_of_text": "0x13d7"
+    },
+    "WorldRal/SETUP/SETUP.EXE": {
+      "sha256": "ec3eba854e0d7d11af1fc9f53f411efa80d671daf6d08b863d6f0834dfce4df9",
+      "object_base": "0x10000",
+      "mapped_regions": {
+        "root_menu_head": {
+          "object_offset": "0x88",
+          "file_offset": "0x8e88",
+          "bytes": 24,
+          "sha256_after_fixups": "01a90e1d77e1257f85a5b40d3c95d117889001c327f278cdbb196484e05f7a2f",
+          "hex_after_fixups": "06000000c6310100000000000000000000000000ffffffff"
+        }
+      }
+    },
+    "WorldRal/LOGO/SPLIT.EXE": {
+      "sha256": "9cb9d4e3cc0deca43be277cb29e002652aea34a297f22218f82c78704a90cc05",
+      "lookup_text": "logo\\split.raw",
+      "file_offset_of_text": "0x2d10"
+    },
+    "WorldRal/BIGI/BIGI.EXE": {
+      "sha256": "38bd1c06c5edd8345275e1eebb384f0292e27a54a213c5e8baf6c6545e642aa2",
+      "object_base": "0x10000",
+      "mapped_regions": {
+        "introback_path": {
+          "object_offset": "0x66963",
+          "file_offset": "0x6ef63",
+          "bytes": 18,
+          "sha256_after_fixups": "60bab9d65a4e83e53b23196899932efb94f411e4a61cbfb669cd946de5b4c249",
+          "hex_after_fixups": "626967695c696e74726f62636b2e72617700"
+        },
+        "background_1_path": {
+          "object_offset": "0x669a9",
+          "file_offset": "0x6efa9",
+          "bytes": 16,
+          "sha256_after_fixups": "b7219627c656e666a842cc8f1a2831fb3b122757727a2c134c20a37d213aec78",
+          "hex_after_fixups": "626967695c62695f6267312e72617700"
+        }
+      }
+    },
+    "WorldRal/START/START.EXE": {
+      "sha256": "d63c4069d8c7acb84e08b71f9c2e170365c434af698d90bf917f279df56e9f95",
+      "object_base": "0x10000",
+      "mapped_regions": {
+        "background_path": {
+          "object_offset": "0x45",
+          "file_offset": "0x7045",
+          "bytes": 18,
+          "sha256_after_fixups": "9064788e1451cfc4d21c4d1eabb7205f5d8321d65afc931a63791d6d0a7d10e6",
+          "hex_after_fixups": "73746172745c62675f6c6f676f2e72617700"
+        },
+        "label_pointers": {
+          "object_offset": "0x6a7",
+          "file_offset": "0x76a7",
+          "bytes": 16,
+          "sha256_after_fixups": "b9eb600b2a25871161bd3961d7546531edb1282a6bf1f864518b5bf07cb604c4",
+          "hex_after_fixups": "bb060100c1060100c7060100d3060100"
+        },
+        "label_x": {
+          "object_offset": "0x6d8",
+          "file_offset": "0x76d8",
+          "bytes": 16,
+          "sha256_after_fixups": "40cee2f500f93e5640bf154aada377d8b93768877e870bb16a0e4d7ed5254a5c",
+          "hex_after_fixups": "8c0000008c0000007400000090000000"
+        },
+        "label_y": {
+          "object_offset": "0x6e8",
+          "file_offset": "0x76e8",
+          "bytes": 16,
+          "sha256_after_fixups": "99a56de6813e0e48bea843f49738c35433160264701e7ec1132e30945518594c",
+          "hex_after_fixups": "78000000820000008c000000a0000000"
+        },
+        "destinations": {
+          "object_offset": "0x6f8",
+          "file_offset": "0x76f8",
+          "bytes": 16,
+          "sha256_after_fixups": "21fefc975b2c534c4f054c318579a28f1619d6c36e46635b217593b5f832a0e6",
+          "hex_after_fixups": "03000000020000000c000000ffffffff"
+        }
+      },
+      "labels": [
+        "start",
+        "setup",
+        "high scores",
+        "quit"
+      ],
+      "destinations": [
+        3,
+        2,
+        12,
+        -1
+      ]
+    },
+    "WorldRal/GO/INTRO2.EXE": {
+      "sha256": "383f253434b408cc6647879d14f17352de74183ebbd148ea8c18e369acaafb21",
+      "object_base": "0x10000",
+      "mapped_regions": {
+        "cup_values_and_flag_pointers": {
+          "object_offset": "0x2cdfd",
+          "file_offset": "0x35dfd",
+          "bytes": 32,
+          "sha256_after_fixups": "fd534f6d9a19411ccd70696ac4f1c8dfb369df98b3603de3393a7c12d959da67",
+          "hex_after_fixups": "010000000200000003000000030000002dce03003bce030049ce030057ce0300"
+        }
+      },
+      "first_flag": "go\\flag1a.raw"
+    },
+    "WorldRal/GO/BOINK.EXE": {
+      "sha256": "cf06358fbf91310badfb076e69e43a399a45e5a792e288a7d463293c97c539d7",
+      "lookup_text": "go\\intengl.raw",
+      "file_offset_of_text": "0x84c5"
+    },
+    "WorldRal/ROAD.EXE": {
+      "sha256": "3944f6fdcbd8cd46d61cd93e9a4113f40f8ab273e4142be0fae4dd5da4c977c7",
+      "object_base": "0x10000",
+      "mapped_regions": {
+        "lap_options_set": {
+          "object_offset": "0x5cb15",
+          "file_offset": "0x6b715",
+          "bytes": 20,
+          "sha256_after_fixups": "694596796471d5af23b9a72a74cf084ae90e7cd6ca9785bc8f6fc0a3c9f5e58a",
+          "hex_after_fixups": "0404050505040505050505050505050505050505"
+        },
+        "lap_options_clear": {
+          "object_offset": "0x5cb29",
+          "file_offset": "0x6b729",
+          "bytes": 20,
+          "sha256_after_fixups": "94c1836d80a245dd4810ac2901c85cd3fe92dba792bb6173e1d47568ff2aed15",
+          "hex_after_fixups": "0304050505050505050505050505050505050505"
+        }
+      }
+    },
+    "WorldRal/HISCORE/HISCORE.EXE": {
+      "sha256": "f324b2cebcadd1a47bd5b8a132d5100cf2d3edaf576a520b784e35d6ae0d35bc",
+      "object_base": "0x10000",
+      "mapped_regions": {
+        "default_scores": {
+          "object_offset": "0x24335",
+          "file_offset": "0x2a935",
+          "bytes": 512,
+          "sha256_after_fixups": "148a39fc3d7f9b71ea61280a5f325d2e141cac0f89ff7994e6d23b5ccb153630"
+        },
+        "score_path": {
+          "object_offset": "0x449ab",
+          "file_offset": "0x4afab",
+          "bytes": 19,
+          "sha256_after_fixups": "d7da4967d2dd524d53682f85b841e8da4f5aed1ed204f0c6adb7fc5a61f3cd19",
+          "hex_after_fixups": "686973636f72655c686973636f72652e646174"
+        }
+      }
+    }
+  },
+  "opening": {
+    "path": "wrf/START/BG_LOGO.RAW",
+    "sha256": "ffe180b6f66267c674d4a48bf73dbe3cef68e24b2089ab06ea7b1c025fee8cf6",
+    "bytes": 64800,
+    "index_sha256": "239b3fef0676b4f742b2d469aefcc88dac7540e45495c3815d30e9141fc9dff6",
+    "rgb24_sha256": "3d4ea3b3c981715e22f12d15c0e62a8118b8dd3188d7de49649ee1abaf78cc68"
+  }
+}

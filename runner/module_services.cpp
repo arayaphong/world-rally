@@ -2,6 +2,7 @@
 
 #include <cstdlib>
 #include <fstream>
+#include <iostream>
 #include <stdexcept>
 
 namespace fs = std::filesystem;
@@ -59,15 +60,18 @@ std::int32_t NativeServices::read(void* context, const char* path, std::uint64_t
         if (size < 0) {
             throw std::runtime_error("cannot open resource: " + file.string());
         }
-        if (!capacity || offset >= static_cast<std::uint64_t>(size)) {
-            return;
+        if (capacity && offset < static_cast<std::uint64_t>(size)) {
+            input.seekg(static_cast<std::streamoff>(offset));
+            input.read(reinterpret_cast<char*>(out), capacity);
+            if (input.bad() || (input.fail() && !input.eof())) {
+                throw std::runtime_error("cannot read resource: " + file.string());
+            }
+            *bytes_read = static_cast<std::uint32_t>(input.gcount());
         }
-        input.seekg(static_cast<std::streamoff>(offset));
-        input.read(reinterpret_cast<char*>(out), capacity);
-        if (input.bad() || (input.fail() && !input.eof())) {
-            throw std::runtime_error("cannot read resource: " + file.string());
+        if (std::getenv("WRF_TRACE")) {
+            std::cout << "native_asset_read=" << file.string() << " offset=" << std::dec << offset
+                      << " bytes=" << *bytes_read << std::endl;
         }
-        *bytes_read = static_cast<std::uint32_t>(input.gcount());
     });
 }
 
