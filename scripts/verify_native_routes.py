@@ -199,6 +199,7 @@ def scotland(root, work, out):
         g.frame(out / "prerace.png")
         g.wait(r"^road_ready")
         g.mapped("road")
+        g.wait(r"^road_first_red")
         time.sleep(.12)
         g.frame(out / "ready.png")
         g.wait(r"^road_green")

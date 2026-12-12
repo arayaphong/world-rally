@@ -6,6 +6,7 @@
 
 namespace scotland {
 constexpr int width = 320, height = 200, section = 64, cars = 8;
+using RoadFrame = std::array<uint8_t, width * height>;
 
 struct Image {
     unsigned w{}, h{};
@@ -22,16 +23,24 @@ struct Object {
     int x, y, z;
 };
 struct Course {
+    unsigned graphics_mode{};
+    std::array<int16_t, 512> view_sine{};
     std::vector<Segment> rows;
     std::vector<std::vector<Object>> groups;
     std::vector<uint8_t> minimap_positions;
     Image ground, sky, skyline;
+    std::array<uint8_t, 800> sky_header{};
     std::vector<Image> body, objects, textures;
+    std::array<std::vector<Image>, 2> body_with_tyres;
+    std::array<std::vector<Image>, 4> body_with_engine;
+    std::vector<std::vector<std::array<int, 2>>> object_sizes;
     std::array<std::vector<Image>, cars> driver;
     std::array<uint8_t, 768> palette{};
     std::array<uint8_t, 6> bindings{};
     uint8_t music_volume{};
+    uint8_t steering_view{};
     bool effects_enabled{};
+    bool textured{true};
     std::vector<uint8_t> font8, lap_digits, speed_digits, icons, font16, outline;
     void load(const wrf_host_v1 &host);
     int length() const { return (int)rows.size() * section; }
@@ -39,13 +48,26 @@ struct Course {
     double elevation_at(double position) const;
     double heading_at(double position) const;
 };
+void present_road_view(RoadFrame& world, RoadFrame& displayed, const Course& course, double steering);
 struct Car {
     int id{}, lap{};
+    bool alternate_color{};
+    double steering_limit{1};
     double progress{}, lateral{}, steer{};
     uint32_t speed{}, lap_start{}, best_lap{};
 };
+struct Camera {
+    int x{}, y{}, slope{}, yaw{}; // Additive lateral offset, absolute height, 16.16 pitch and yaw.
+    int target_yaw{}, ticks{};
+    int fly_in{200 * 65536};
+    int64_t front_scroll{}, back_scroll{}; // Pixel positions with 17 fractional bits (3/2 parallax).
+    std::array<int, 12> steering_history{};
+    bool at_grid() const { return fly_in <= 2 * 65536; }
+    void advance(const Course& course, const Car& car);
+};
 struct Race {
     Course course;
+    Camera camera;
     std::array<Car, cars> field{};
     int player{}, ticks{}, countdown{210}, limit{4}, rank{8}, credits{1};
     bool paused{}, quit_selected{}, finished{};

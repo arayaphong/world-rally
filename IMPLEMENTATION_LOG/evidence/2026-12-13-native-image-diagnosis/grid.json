@@ -1,0 +1,117 @@
+{
+  "size": [
+    320,
+    200
+  ],
+  "rgb_sha256": {
+    "dosbox": "1ce099f82bbfd12baf8da42002e07c5e9b6fb2bfc67ba46efeb216a69bf0eea2",
+    "native": "c156b94685a1ce9a5df6baeb0e853f7e8f563ea238c7b8c96e6856c39b1de565"
+  },
+  "first_red_lamp_center_dac6": [
+    [
+      63,
+      51,
+      47
+    ],
+    [
+      8,
+      8,
+      8
+    ],
+    [
+      8,
+      8,
+      8
+    ],
+    [
+      8,
+      8,
+      8
+    ]
+  ],
+  "whole_frame_rgb8_differences": 50092,
+  "regions_dac6": {
+    "all": {
+      "box_xyxy_exclusive": [
+        0,
+        0,
+        320,
+        200
+      ],
+      "pixels": 64000,
+      "different_pixels": 47663
+    },
+    "left_facade": {
+      "box_xyxy_exclusive": [
+        0,
+        100,
+        72,
+        149
+      ],
+      "pixels": 3528,
+      "different_pixels": 3188
+    },
+    "right_facade": {
+      "box_xyxy_exclusive": [
+        220,
+        30,
+        320,
+        66
+      ],
+      "pixels": 3600,
+      "different_pixels": 3100
+    },
+    "near_left_ground": {
+      "box_xyxy_exclusive": [
+        54,
+        164,
+        96,
+        192
+      ],
+      "pixels": 1176,
+      "different_pixels": 1116
+    },
+    "player_car_area": {
+      "box_xyxy_exclusive": [
+        100,
+        132,
+        220,
+        193
+      ],
+      "pixels": 7320,
+      "different_pixels": 6388
+    },
+    "first_lamp_interior": {
+      "box_xyxy_exclusive": [
+        104,
+        92,
+        120,
+        108
+      ],
+      "pixels": 256,
+      "different_pixels": 0
+    }
+  },
+  "reference-repeat": {
+    "avi_sha256": "d3cc3dffa9a769d4417c29136908ba03469bda7324798762d1c7f7e2020c1e97",
+    "video_rate": "2190197/31250",
+    "road_exe_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+    "first_red_frame": 2561,
+    "compared_frame": 2569
+  },
+  "release": {
+    "avi_sha256": "a597599c09a130c1d95b8572150df20d97eef0175e8394e4d4fcd3e19d4ebb9c",
+    "video_rate": "2190197/31250",
+    "road_exe_sha256": "3944f6fdcbd8cd46d61cd93e9a4113f40f8ab273e4142be0fae4dd5da4c977c7",
+    "first_red_frame": 2367,
+    "compared_frame": 2375
+  },
+  "native_palette": {
+    "distinct_dac6_colors": 111,
+    "outside_BLOX00_palette": 0
+  },
+  "dosbox_palette": {
+    "distinct_dac6_colors": 108,
+    "outside_BLOX00_palette": 0
+  }
+}

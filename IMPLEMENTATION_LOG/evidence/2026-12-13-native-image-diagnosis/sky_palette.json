@@ -1,0 +1,57 @@
+{
+  "input_sha256": {
+    "SKY00AP1.RAW": "818d5f2e9e5af133fdb946f9a51a5510cf37b365a3d6627cd362e47566b66d49",
+    "SKY00AP2.RAW": "52b2d699a4287b15425cf2fad8307c832ee970570dc72ecf968487a9a5360df0",
+    "BLOX00.RAW": "61af7b7f13018a8f29890377b72fdb5bbd4a7f71a059c0375cb2e2976f823c0c"
+  },
+  "native_dac6_sha256": "3b12ada63f886c1f026a2df0da50b5a0cc937fd981bbade61b241d2f64193ff7",
+  "dac_sum": 25577,
+  "dosbox_dac6_sha256": {
+    "ready": "3b12ada63f886c1f026a2df0da50b5a0cc937fd981bbade61b241d2f64193ff7",
+    "driving": "3b12ada63f886c1f026a2df0da50b5a0cc937fd981bbade61b241d2f64193ff7"
+  },
+  "native_ready_offsets_front_xy_then_back_xy": [
+    0,
+    40,
+    0,
+    46
+  ],
+  "first_sky_frame_1": {
+    "visible_rows": [
+      0,
+      111
+    ],
+    "pixels": 35840,
+    "region_sha256": "43b4730c4acd60f4b75f3ef3abd38d339e4f2f70d02ab96a4f523b892c04e84a",
+    "recorded_scroll_xy": [
+      71,
+      40,
+      267,
+      46
+    ],
+    "native_differing_indices": 18033,
+    "differing_native_upper_47_rows": 12267,
+    "ordinary_wrap_at_recorded_scroll_differing_indices": 19147,
+    "original_first_call_reconstruction_differing_indices": 0,
+    "background_read_start_file_offset": 533,
+    "background_preimage_bytes_per_top_row": 267,
+    "repeated_top_rows": 47,
+    "effective_front_x": 0
+  },
+  "settled_grid_sky_frame_64": {
+    "visible_rows_tested": [
+      0,
+      104
+    ],
+    "pixels_tested": 33600,
+    "region_sha256": "b6898ed378459950b8b259028268577e74f9f284c01878dead1c6d0d0a3584f0",
+    "matched_front_xy_then_back_xy": [
+      71,
+      35,
+      267,
+      41
+    ],
+    "native_differing_indices": 9153,
+    "differing_indices_after_repositioning": 0
+  }
+}

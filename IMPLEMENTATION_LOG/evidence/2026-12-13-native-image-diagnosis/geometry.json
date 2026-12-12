@@ -1,0 +1,316 @@
+{
+  "ground_capture": {
+    "suite": "acceptance-1",
+    "course": "00",
+    "graphics": 1,
+    "case": "ready",
+    "offset": 1300170,
+    "bytes": 260034,
+    "sha256": "65534c96de674bef97fd26ec76328282f964cc16537c586c94683f941c585d89"
+  },
+  "original_grid": {
+    "frame": 1,
+    "graphics": 1,
+    "section": 280,
+    "subrow": 24,
+    "camera_y": 1501,
+    "camera_x": 96,
+    "slope": 0
+  },
+  "native_grid": {
+    "section": 280,
+    "subrow": 24,
+    "altitude": 1501.0,
+    "eye_x": -128,
+    "slope": 0.0,
+    "map_sha256": "5b666cf200dc4b2c89fc1e16f39d25059db59ea920de02aeb7a0bae9ec398857"
+  },
+  "first_ground_row_original_native": [
+    112,
+    112
+  ],
+  "visible_rows_original_native_common": [
+    87,
+    87,
+    87
+  ],
+  "mismatching_rows": {
+    "texture_y": 67,
+    "nearest_integer_width": 69,
+    "nearest_integer_left": 83,
+    "first_center_tile_pixel_x": 82,
+    "shade": 0
+  },
+  "sample_order": [
+    "original",
+    "native_formula"
+  ],
+  "samples": [
+    {
+      "y": 114,
+      "surfaces_original": [
+        5,
+        5,
+        5
+      ],
+      "texture_y": [
+        12,
+        25
+      ],
+      "width": [
+        40,
+        39.16
+      ],
+      "left": [
+        160,
+        127.19
+      ],
+      "shade": [
+        0,
+        0
+      ]
+    },
+    {
+      "y": 120,
+      "surfaces_original": [
+        5,
+        5,
+        5
+      ],
+      "texture_y": [
+        5,
+        21
+      ],
+      "width": [
+        58,
+        55.94
+      ],
+      "left": [
+        153,
+        122.57
+      ],
+      "shade": [
+        0,
+        0
+      ]
+    },
+    {
+      "y": 128,
+      "surfaces_original": [
+        5,
+        5,
+        5
+      ],
+      "texture_y": [
+        12,
+        18
+      ],
+      "width": [
+        80,
+        78.32
+      ],
+      "left": [
+        141,
+        118.2
+      ],
+      "shade": [
+        0,
+        0
+      ]
+    },
+    {
+      "y": 142,
+      "surfaces_original": [
+        4,
+        4,
+        4
+      ],
+      "texture_y": [
+        6,
+        5
+      ],
+      "width": [
+        117,
+        117.48
+      ],
+      "left": [
+        122,
+        110.36
+      ],
+      "shade": [
+        1,
+        1
+      ]
+    },
+    {
+      "y": 150,
+      "surfaces_original": [
+        5,
+        5,
+        5
+      ],
+      "texture_y": [
+        0,
+        3
+      ],
+      "width": [
+        142,
+        139.86
+      ],
+      "left": [
+        111,
+        104.91
+      ],
+      "shade": [
+        2,
+        2
+      ]
+    },
+    {
+      "y": 168,
+      "surfaces_original": [
+        5,
+        5,
+        5
+      ],
+      "texture_y": [
+        18,
+        18
+      ],
+      "width": [
+        191,
+        190.21
+      ],
+      "left": [
+        89,
+        90.82
+      ],
+      "shade": [
+        2,
+        2
+      ]
+    },
+    {
+      "y": 180,
+      "surfaces_original": [
+        4,
+        4,
+        4
+      ],
+      "texture_y": [
+        29,
+        30
+      ],
+      "width": [
+        225,
+        223.78
+      ],
+      "left": [
+        75,
+        80.61
+      ],
+      "shade": [
+        2,
+        2
+      ]
+    },
+    {
+      "y": 190,
+      "surfaces_original": [
+        4,
+        4,
+        4
+      ],
+      "texture_y": [
+        17,
+        17
+      ],
+      "width": [
+        253,
+        251.75
+      ],
+      "left": [
+        65,
+        71.94
+      ],
+      "shade": [
+        3,
+        3
+      ]
+    },
+    {
+      "y": 197,
+      "surfaces_original": [
+        4,
+        4,
+        4
+      ],
+      "texture_y": [
+        9,
+        10
+      ],
+      "width": [
+        273,
+        271.33
+      ],
+      "left": [
+        57,
+        65.79
+      ],
+      "shade": [
+        3,
+        3
+      ]
+    }
+  ],
+  "sprite_capture_camera": [
+    {
+      "case": "scotland",
+      "frame": 0,
+      "countdown": 210,
+      "lap": 0,
+      "speed": 0,
+      "rank": 7,
+      "stationary_count": 529,
+      "camera_y": 1507,
+      "sprite_archive_offset": 1698804,
+      "render_archive_offset": 1718568
+    },
+    {
+      "case": "both",
+      "frame": 64,
+      "countdown": 210,
+      "lap": 0,
+      "speed": 0,
+      "rank": 7,
+      "stationary_count": 529,
+      "camera_y": 1317,
+      "sprite_archive_offset": 2381004,
+      "render_archive_offset": 2400768
+    },
+    {
+      "case": "cars_only",
+      "frame": 64,
+      "countdown": 210,
+      "lap": 0,
+      "speed": 0,
+      "rank": 7,
+      "stationary_count": 529,
+      "camera_y": 1317,
+      "sprite_archive_offset": 2722084,
+      "render_archive_offset": 2735500
+    },
+    {
+      "case": "objects_only",
+      "frame": 64,
+      "countdown": 210,
+      "lap": 0,
+      "speed": 0,
+      "rank": 7,
+      "stationary_count": 529,
+      "camera_y": 1317,
+      "sprite_archive_offset": 3056816,
+      "render_archive_offset": 3076292
+    }
+  ]
+}

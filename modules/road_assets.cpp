@@ -60,6 +60,36 @@ std::vector<Image> motion_frames(const Bytes& bytes, bool is_body)
     return frames;
 }
 
+// TYRES.OFF and ENGINES.OFF describe rectangles in each body pose, with two
+// consecutive animation phases per rectangle in the .256 file (LE +0x437a9).
+void apply_body_details(std::vector<Image>& frames, const Bytes& directory, const Bytes& pixels,
+                        unsigned parts, unsigned phase)
+{
+    const size_t record_size = 4 + parts * 8;
+    require(directory.size() == frames.size() * record_size, "invalid car detail directory");
+    for (size_t i = 0; i < frames.size(); ++i) {
+        auto& frame = frames[i];
+        const uint8_t* record = directory.data() + i * record_size;
+        size_t offset = le32(record);
+        for (unsigned part = 0; part < parts; ++part) {
+            const uint8_t* rect = record + 4 + part * 8;
+            if (le32(rect) == UINT32_MAX) continue;
+            unsigned x = le16(rect), y = le16(rect+2), w = le16(rect+4), h = le16(rect+6);
+            size_t area = size_t(w)*h;
+            require(x+w <= frame.w && y+h <= frame.h && offset <= pixels.size() &&
+                    area <= (pixels.size()-offset)/2, "invalid car detail rectangle");
+            for (unsigned dy = 0; dy < h; ++dy) {
+                for (unsigned dx = 0; dx < w; ++dx) {
+                    uint8_t& pixel = frame.pixels[(y+dy)*frame.w+x+dx];
+                    // The original body span table defines the silhouette even after this patch.
+                    if (pixel) pixel = uint8_t(pixels[offset+phase*area+dy*w+dx]+32);
+                }
+            }
+            offset += 2*area;
+        }
+    }
+}
+
 std::vector<Image> indexed_frames(const Bytes& bytes, unsigned count, unsigned base, unsigned header)
 {
     require(bytes.size() >= base && count <= (base - 4) / 4, "incomplete MAW directory");
@@ -102,7 +132,14 @@ void Course::load(const wrf_host_v1& host)
 {
     auto setup = read_asset(host, "WorldRal/SETUP/SETUP.CFG");
     require(setup.size() == 68, "invalid SETUP.CFG");
+    graphics_mode = std::min<unsigned>(setup[59], 3);
+    auto sine = read_asset(host, "wrf/DATA/SIN512.BIN");
+    require(sine.size() == 1280, "invalid road view sine table");
+    for (size_t i = 0; i < view_sine.size(); ++i)
+        view_sine[i] = int16_t(le16(sine.data() + 2 * i));
     music_volume = setup[10];
+    steering_view = setup[60];
+    textured = setup[63] != 0;
     effects_enabled = setup[1] && setup[11];
     std::copy_n(setup.begin() + 13, 6, bindings.begin());
     auto blox = read_asset(host, "wrf/BACK/BLOX00.RAW");
@@ -112,12 +149,42 @@ void Course::load(const wrf_host_v1& host)
         uint8_t c = blox[32+i];
         palette[i] = (c & 0xfc) | (c >> 6);
     }
-    sky = image_at(read_asset(host,"wrf/BACK/SKY00AP2.RAW"), 0, 800);
+    auto sky_file = read_asset(host,"wrf/BACK/SKY00AP2.RAW");
+    sky = image_at(sky_file, 0, 800);
+    std::copy_n(sky_file.begin(), sky_header.size(), sky_header.begin());
     skyline = image_at(read_asset(host,"wrf/BACK/SKY00AP1.RAW"), 0, 800);
+    require(sky.w == width && skyline.w == width && sky.h == 100 && skyline.h == 100,
+            "invalid Scotland sky dimensions");
     body = motion_frames(read_asset(host,"wrf/DATA/CARS.MAW"), true);
+    const Bytes tyres = read_asset(host, "wrf/DATA/TYRES.256");
+    const Bytes tyre_parts = read_asset(host, "wrf/DATA/TYRES.OFF");
+    const Bytes engines = read_asset(host, "wrf/DATA/ENGINES.256");
+    const Bytes engine_parts = read_asset(host, "wrf/DATA/ENGINES.OFF");
+    for (unsigned tyre = 0; tyre < 2; ++tyre) {
+        auto& rolling = body_with_tyres[tyre];
+        rolling = body;
+        apply_body_details(rolling, tyre_parts, tyres, 4, tyre);
+        for (unsigned phase = 0; phase < 2; ++phase) {
+            auto& close = body_with_engine[2*tyre+phase];
+            close = rolling;
+            apply_body_details(close, engine_parts, engines, 1, phase);
+        }
+    }
     for (int i = 0; i < cars; ++i)
         driver[i] = motion_frames(read_asset(host,"wrf/DATA/HERO"+std::to_string(i)+"A.MAW"), false);
     objects = indexed_frames(read_asset(host,"wrf/OBJS/OBJS00.MAW"), 29, 120, 800);
+    // +0x343d8 retains the preceding object size until its longer dimension shrinks by four.
+    object_sizes.clear();
+    for (const Image& image : objects) {
+        auto& sizes = object_sizes.emplace_back();
+        std::array<int, 2> previous{int(image.w), int(image.h)};
+        for (int z = 64; z <= 2624; z += 4) {
+            const std::array<int, 2> next{std::max(1, int(image.w)*64/z), std::max(1, int(image.h)*64/z)};
+            int axis = next[0] >= next[1] ? 0 : 1;
+            if (previous[axis] - next[axis] >= 4) previous = next;
+            sizes.push_back(previous);
+        }
+    }
     textures = indexed_frames(read_asset(host,"wrf/TEXT/TEXT00.MAW"), 20, 408, 72);
     font8 = decode_cod(host, "wrf/DATA/FONT8X82.COD", 8, 8, 99);
     lap_digits = decode_cod(host, "wrf/DATA/FONT8X16.COD", 8, 16, 11);

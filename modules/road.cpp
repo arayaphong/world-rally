@@ -47,10 +47,67 @@ void report(const Race& race)
 }
 }
 
+void Camera::advance(const Course& course, const Car& car)
+{
+    // ROAD reads the integral distance and interpolates between MAP rows in 16.16.
+    int distance = int(std::fmod(car.progress, double(course.length())));
+    int index = distance / section, sub = distance % section;
+    const auto& prev = course.segment_at(index - 1);
+    const auto& row = course.segment_at(index);
+    const auto& next = course.segment_at(index + 1);
+    int rise = row.elevation - prev.elevation;
+    int next_rise = next.elevation - row.elevation;
+    int ground_pitch = (rise * (section - sub) + next_rise * sub) * 16;
+    slope += (ground_pitch - slope) >> 3;
+    fly_in -= fly_in >> 5;
+    int ground = row.elevation + ((next_rise * sub) >> 6);
+    y = ground + 99 + (fly_in >> 16);
+
+    // Original view updates are per drawn frame, including both single-tick
+    // startup frames. Carry the prior heading and steering delay across frames.
+    ++ticks;
+    int delayed_steering = steering_history.front();
+    std::move(steering_history.begin()+1, steering_history.end(), steering_history.begin());
+    steering_history.back() = int(car.steer * 65536);
+    if (ticks > 2 && (ticks & 1)) return;
+    x += (-int(std::floor(car.lateral)) - x) >> 1;
+    constexpr int turn = 1440 * 65536;
+    int target = int((target_yaw + int64_t(delayed_steering) * (12 * course.steering_view)) % turn);
+    int difference = yaw - target;
+    if (difference >= turn/2) yaw -= turn;
+    if (difference <= -turn/2) yaw += turn;
+    int delta = target - yaw;
+    if (ticks > 2) delta >>= 2;
+    yaw += delta;
+
+    // ROAD +0x30db1 sends yaw at full speed to the overlay and 3/2 to
+    // the backing image. The sky drawer normalizes each origin once per frame.
+    auto scroll = [](int64_t position, int64_t motion, unsigned width) {
+        position -= motion;
+        int pixels = int(position >> 17);
+        int64_t period = int64_t(width) * 131072;
+        if (pixels > 0) position -= period;
+        else if (pixels <= -int(width)) position += period;
+        return position;
+    };
+    front_scroll = scroll(front_scroll, int64_t(delta) * 2, course.skyline.w);
+    back_scroll = scroll(back_scroll, int64_t(delta) * 3, course.sky.w);
+
+    int direction = -(row.heading >> 3);
+    int heading_change = -(next.heading >> 3) - direction;
+    if (heading_change >= 720) heading_change -= 1440;
+    else if (heading_change <= -720) heading_change += 1440;
+    target_yaw = direction * 65536 + heading_change * sub * 1024;
+}
+
 // Run one 70 Hz game tick. Frame pacing and sound are independent of this clock.
 void Race::step()
 {
-    if (countdown) { --countdown; return; }
+    if (countdown) {
+        camera.advance(course, field[player]);
+        if (camera.at_grid()) --countdown;
+        return;
+    }
     ++ticks;
     for (int i = 0; i < cars; ++i) {
         Car& car = field[i];
@@ -113,6 +170,7 @@ void Race::step()
     }
     rank = 1;
     for (const auto& other : field) if (other.progress > driver.progress) ++rank;
+    camera.advance(course, driver);
 }
 
 namespace {
@@ -141,6 +199,8 @@ int32_t enter(const wrf_host_v1* host, wrf_state_v1* state, uint32_t id)
             if (read32(row+4)&2) { race->player = i; ++players; }
             Car& car = race->field[i];
             car.id = int(type);
+            car.steering_limit = tuning[type].turn / 65536.;
+            car.alternate_color = (read32(row+4) & 1) != 0;
             car.progress = race->course.length() - 1000 + (7-i)*64;
             car.lateral = i % 2 ? -128 : 128;
         }
@@ -148,6 +208,7 @@ int32_t enter(const wrf_host_v1* host, wrf_state_v1* state, uint32_t id)
         race->rank = race->player+1;
         race->credits = int(~read32(state->bytes+0xc3) & 0xff);
         race->limit = state->bytes[0xcf] == 0xff ? 3 : 4;
+        race->camera.advance(race->course, race->field[race->player]);
         race->draw();
         int32_t result = host->present_frame(host->context, race->frame.data(), race->course.palette.data());
         if (result) return result;
@@ -211,7 +272,10 @@ int32_t update(const wrf_host_v1* host, wrf_state_v1* state, wrf_result_v1* resu
         while (next_tick <= now) {
             int before = race.countdown;
             race.step();
-            if (before && race.countdown % 70 == 0) {
+            bool first_red = before == 210 && race.countdown == 209;
+            if (first_red && trace())
+                std::fprintf(stderr,"road_first_red\n");
+            if (first_red || (before != race.countdown && race.countdown % 70 == 0)) {
                 if (race.course.effects_enabled) {
                     if (int32_t s = host->play_effect(host->context,race.countdown ? 30 : 31)) return s;
                 }
