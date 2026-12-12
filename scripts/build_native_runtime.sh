@@ -8,7 +8,7 @@ fi
 repo=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 install_dir=$1
 mkdir -p -- "$install_dir/modules" "$install_dir/resources"
-bash "$repo/scripts/build_runner.sh" "$install_dir/wrf-runner"
+bash "$repo/scripts/build_native_host.sh" "$install_dir/wrf-runner"
 "${CC:-cc}" -std=c11 -O2 -Wall -Wextra -Wpedantic -fPIC -shared -Wl,-z,defs \
     -I "$repo/runner" "$repo/modules/probe.c" -o "$install_dir/modules/probe.so"
 printf 'WRF1\n' > "$install_dir/resources/probe.txt"

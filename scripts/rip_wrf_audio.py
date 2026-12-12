@@ -13,7 +13,7 @@ IMAGE_SHA = "85318a39fd39cb89e08538c90e1ea3c5aca01ff5aec85617cc7e57630f7bde24"
 CUE_SHA = "1da52f377ded60ab020c9f7a3beb6218c6b51b6c45e220e4c6513fdeff5c0d4c"
 
 
-def rip(cue, image, dest):
+def rip(cue, image, dest, *, only=None):
     # This disc's sample byte order and the INDEX 0 placement were verified
     # for this particular image. Do not silently apply them to another disc.
     if hashlib.sha256(cue.read_bytes()).hexdigest() != CUE_SHA:
@@ -34,7 +34,7 @@ def rip(cue, image, dest):
             raise ValueError("Unknown BIN image")
         eof = os.fstat(source.fileno()).st_size // 2352
         for num, track in tracks.items():
-            if track["kind"] != "AUDIO":
+            if track["kind"] != "AUDIO" or (only is not None and num not in only):
                 continue
             start = track[1]
             end = tracks[num+1][1] if num+1 in tracks else eof

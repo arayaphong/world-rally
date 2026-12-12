@@ -41,6 +41,11 @@ typedef struct wrf_host_v1 {
     int32_t (*poll_key)(void *context, uint8_t *scan, uint32_t *has_key);
     int32_t (*submit_pcm)(void *context, uint32_t rate_hz,
                           const uint8_t *mono_u8, uint32_t sample_count);
+    /* Optional v1 extensions. Modules using these check struct_size at entry. */
+    int32_t (*write_resource)(void *context, const char *path, const uint8_t *data, uint32_t size);
+    int32_t (*set_track)(void *context, uint32_t cd_track, uint32_t volume);
+    int32_t (*set_engine)(void *context, uint32_t speed_kmh, uint32_t throttle);
+    int32_t (*play_effect)(void *context, uint32_t mod_instrument);
 } wrf_host_v1;
 
 typedef struct wrf_scene_v1 {

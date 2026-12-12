@@ -1,7 +1,10 @@
 #include "module_services.h"
 
+#include <cerrno>
+#include <cstdio>
 #include <cstdlib>
 #include <fstream>
+#include <unistd.h>
 #include <iostream>
 #include <stdexcept>
 
@@ -9,7 +12,7 @@ namespace fs = std::filesystem;
 
 NativeServices::NativeServices(fs::path installation_root)
     : root(fs::absolute(installation_root)),
-      callbacks{WRF_SCENE_ABI_V1, sizeof(wrf_host_v1), this, read, present, poll, submit}
+      callbacks{WRF_SCENE_ABI_V1, sizeof(wrf_host_v1), this, read, present, poll, submit, write, track, engine, effect}, mixer(root)
 {
 }
 
@@ -43,7 +46,8 @@ std::int32_t NativeServices::read(void* context, const char* path, std::uint64_t
     if (bytes_read) {
         *bytes_read = 0;
     }
-    return invoke(context, [&](NativeServices& service) {
+    bool missing = false;
+    auto status = invoke(context, [&](NativeServices& service) {
         if (!path || !*path || !bytes_read || (!out && capacity)) {
             throw std::invalid_argument("invalid resource read arguments");
         }
@@ -52,6 +56,10 @@ std::int32_t NativeServices::read(void* context, const char* path, std::uint64_t
             throw std::invalid_argument("resource path must be relative to the installation root");
         }
         const auto file = service.root / relative;
+        if (!fs::exists(file)) {
+            missing = true;
+            throw std::runtime_error("resource does not exist: " + file.string());
+        }
         if (!fs::is_regular_file(file)) {
             throw std::runtime_error("resource is not a regular file: " + file.string());
         }
@@ -73,6 +81,48 @@ std::int32_t NativeServices::read(void* context, const char* path, std::uint64_t
                       << " bytes=" << *bytes_read << std::endl;
         }
     });
+    return missing ? -2 : status;
+}
+
+std::int32_t NativeServices::write(void* context, const char* path, const std::uint8_t* data,
+                                   std::uint32_t size) noexcept
+{
+    return invoke(context, [&](NativeServices& service) {
+        const std::string name = path ? path : "";
+        if (!data || !((name == "WorldRal/SETUP/SETUP.CFG" && size == 68) ||
+                       (name == "WorldRal/HISCORE/HISCORE.DAT" && size == 512))) {
+            throw std::runtime_error("invalid game save " + name);
+        }
+        const auto target = service.root / name;
+        fs::create_directories(target.parent_path());
+        std::string temp = target.string() + ".XXXXXX";
+        int fd = mkstemp(temp.data());
+        if (fd < 0) throw std::runtime_error("cannot create temporary save for " + name);
+        std::size_t done = 0;
+        while (done < size) {
+            auto written = ::write(fd, data + done, size - done);
+            if (written < 0 && errno == EINTR) continue;
+            if (written <= 0) break;
+            done += written;
+        }
+        if (::close(fd) || done != size || std::rename(temp.c_str(), target.c_str())) {
+            std::remove(temp.c_str());
+            throw std::runtime_error("cannot save " + name);
+        }
+    });
+}
+
+std::int32_t NativeServices::track(void* ctx, std::uint32_t track, std::uint32_t volume) noexcept
+{
+    return invoke(ctx, [&](NativeServices& s) { s.mixer.track(track, volume); });
+}
+std::int32_t NativeServices::engine(void* ctx, std::uint32_t speed, std::uint32_t throttle) noexcept
+{
+    return invoke(ctx, [&](NativeServices& s) { s.mixer.engine(speed, throttle != 0); });
+}
+std::int32_t NativeServices::effect(void* ctx, std::uint32_t instrument) noexcept
+{
+    return invoke(ctx, [&](NativeServices& s) { s.mixer.effect(instrument); });
 }
 
 std::int32_t NativeServices::present(void* context, const std::uint8_t* indices,
@@ -136,6 +186,7 @@ bool NativeServices::closed() const
 void NativeServices::finish()
 {
     audio.finish();
+    if (std::getenv("WRF_TRACE")) audio.print_trace(std::cout);
 }
 
 std::string NativeServices::error() const

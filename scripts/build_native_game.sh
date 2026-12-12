@@ -6,31 +6,35 @@ if [[ $# != 2 ]]; then
     exit 2
 fi
 repo=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
-source_raw=$1/wrf/START/BG_LOGO.RAW
-install_dir=$2
-if [[ ! -r "$source_raw" ]]; then
-    echo "Missing game resource: $source_raw" >&2
-    exit 1
-fi
-# Keep the DOS installation and the diagnostic probe installation separate.
-if [[ -e "$install_dir" && ! -d "$install_dir" ]] ||
-   [[ -d "$install_dir" && -n "$(ls -A -- "$install_dir")" &&
-      ! -f "$install_dir/modules/opening.so" ]]; then
-    echo "Use an empty destination or a previously built native game installation: $install_dir" >&2
+assets=$(cd -- "$1" && pwd -P)
+install_dir=$(realpath -m -- "$2")
+if [[ "$assets" == "$install_dir" || -e "$install_dir" && ! -d "$install_dir" ]] ||
+   [[ -d "$install_dir" && -n "$(ls -A -- "$install_dir")" && ! -f "$install_dir/modules/opening.so" ]]; then
+    echo "Use an empty destination or an existing native game installation: $install_dir" >&2
     exit 1
 fi
 
-mkdir -p -- "$install_dir"
-stage=$(mktemp -d -- "$install_dir/.build.XXXXXX")
+mkdir -p -- "$(dirname -- "$install_dir")"
+stage=$(mktemp -d -- "$(dirname -- "$install_dir")/.native-build.XXXXXX")
 trap 'rm -rf -- "$stage"' EXIT
-bash "$repo/scripts/build_runner.sh" "$stage/wrf-runner"
-"${CC:-cc}" -std=c11 -D_POSIX_C_SOURCE=200809L -O2 -Wall -Wextra -Wpedantic -fPIC -shared -Wl,-z,defs \
-    -I "$repo/runner" -I "$repo/decomp/src/dos" "$repo/modules/opening.c" \
-    "$repo/decomp/src/dos/indexed_media.c" -o "$stage/opening.so"
-cp -- "$source_raw" "$stage/BG_LOGO.RAW"
-install -m 755 -- "$repo/scripts/play_native_game.sh" "$stage/launcher"
-mkdir -p -- "$install_dir/modules" "$install_dir/wrf/START"
-mv -f -- "$stage/BG_LOGO.RAW" "$install_dir/wrf/START/BG_LOGO.RAW"
-mv -f -- "$stage/opening.so" "$install_dir/modules/opening.so"
-mv -f -- "$stage/wrf-runner" "$install_dir/wrf-runner"
-mv -f -- "$stage/launcher" "$install_dir/play-world-rally.sh"
+game=$stage/install
+mkdir -p -- "$game/modules" "$game/wrf/START"
+bash "$repo/scripts/build_native_host.sh" "$game/wrf-runner"
+cc_options=(-std=c11 -D_POSIX_C_SOURCE=200809L -O2 -Wall -Wextra -Wpedantic -fPIC -I"$repo/runner"
+    -I"$repo/modules" -I"$repo/decomp/src/dos")
+shared=(-shared -Wl,-z,defs)
+indexed="$repo/decomp/src/dos/indexed_media.c"
+"${CC:-cc}" "${cc_options[@]}" "${shared[@]}" "$repo/modules/opening.c" "$indexed" -o "$game/modules/opening.so"
+"${CC:-cc}" "${cc_options[@]}" "${shared[@]}" "$repo"/modules/front*.c "$indexed" -lm -o "$game/modules/front.so"
+"${CC:-cc}" "${cc_options[@]}" "${shared[@]}" "$repo"/modules/selection*.c "$repo/modules/front_font.c" \
+    "$indexed" -lm -o "$game/modules/selection.so"
+"${CC:-cc}" "${cc_options[@]}" -c "$repo/modules/front_font.c" -o "$stage/font.o"
+"${CC:-cc}" "${cc_options[@]}" -c "$repo/modules/road_physics.c" -o "$stage/physics.o"
+"${CXX:-c++}" -std=c++17 -O2 -Wall -Wextra -Wpedantic -fPIC "${shared[@]}" \
+    -I"$repo/runner" -I"$repo/modules" "$repo"/modules/road*.cpp "$stage/font.o" "$stage/physics.o" \
+    -lm -o "$game/modules/road.so"
+for component in front selection road; do
+    python3 "$repo/scripts/package_$component.py" "$assets" "$game"
+done
+install -m 755 -- "$repo/scripts/play_native_game.sh" "$game/play-world-rally.sh"
+python3 "$repo/scripts/install_native_game.py" "$game" "$install_dir"

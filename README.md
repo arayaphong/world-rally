@@ -2,7 +2,19 @@
 
 `prepare-world-rally.pyz` เตรียม **World Rally Fever: Born on the Road (1996)** จาก ZIP ที่คุณมีอยู่แล้ว ตัวติดตั้งมี `wrf-runner` สำหรับ Linux x86-64 อยู่ในตัว เตรียมและเปิดเกมได้แบบออฟไลน์
 
-## สิ่งที่ต้องมี
+## เล่นชุดเนทีฟบนสาขา detach-dos
+
+จากโฟลเดอร์โปรเจกต์ สร้างเกมด้วย C11, C++17, Python 3.11 ขึ้นไป และแพ็กเกจพัฒนาของ X11 กับ ALSA คำสั่งแรกอ่านแผ่นและเพลงจาก ZIP ของเกม ใช้โฟลเดอร์ทรัพยากรที่ว่างสำหรับการเตรียมครั้งแรก
+
+```sh
+python3 scripts/prepare_native_resources.py World_Rally_Fever_-_Born_on_the_Road_1996.zip build/native-assets
+bash scripts/build_native_game.sh build/native-assets build/native-game
+./build/native-game/play-world-rally.sh
+```
+
+กด Enter ข้าม BIGI แล้วเลือก START → Rookie → นักขับ → ชื่อสามตัว กด Enter สามครั้งในหน้าชื่อเพื่อใช้ AAA ใน Scotland ใช้ ↑ เร่ง ←/→ เลี้ยว และ ↓ เบรก กด Esc เพื่อพัก กด ↑ เลือก QUIT แล้ว Enter เพื่อกลับหน้า START เลือก QUIT อีกครั้งเพื่อปิดเกม ชุดนี้ย้ายทั้งโฟลเดอร์ไปเล่นที่อื่นได้ [บันทึกการทดสอบชุดเนทีฟ](IMPLEMENTATION_LOG/2026-12-13-native-scotland-route.md)
+
+## สิ่งที่ต้องมีสำหรับตัวติดตั้ง .pyz
 
 - Linux บนซีพียู x86-64-v3 ที่มี glibc 2.38 ขึ้นไปสำหรับชุดที่บิลด์นี้ และ Python 3.11 ขึ้นไปสำหรับเตรียมเกม
 - ไลบรารี `libX11.so.6` และ `libasound.so.2` ของระบบ ใช้เดสก์ท็อป X11 หรือ XWayland และอุปกรณ์เล่นเสียง ALSA เริ่มต้น

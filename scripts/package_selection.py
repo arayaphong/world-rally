@@ -1,0 +1,34 @@
+#!/usr/bin/env python3
+"""Install the selection and Scotland prerace scenes' named external resources."""
+import argparse
+from pathlib import Path
+import shutil
+
+DRIVERS = "DEWEYDEL KOSHIRO HAMADA AMBROISE MATHIAS CHUCKIE ROSEMARY BANNER".split()
+ART = [
+    "CUPBCK", "DRVBCK", "MAP", *DRIVERS,
+    *(f"CUP{i}" for i in range(1, 5)),
+    *(f"FLAG{i}{phase}" for phase in "AB" for i in range(1, 5)),
+    "INTENGL", "INTCAR", "INTCAR2", "INTCAR3", "INTSMK", "INTSMK2", "INTSMK3", "INTSMK4",
+]
+ASSETS = [
+    *(f"wrf/GO/{name}.RAW" for name in ART),
+    "WorldRal/SETUP/SETUP.CFG",
+    "wrf/DATA/FON16X16.COD", "wrf/DATA/FONT8X82.COD", "wrf/SPL/EXTRA.MOD",
+    "wrf/MUSIC/TRACK12.WAV", "wrf/MUSIC/TRACK15.WAV",
+]
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("prepared", type=Path)
+    parser.add_argument("install", type=Path)
+    args = parser.parse_args()
+    for name in ASSETS:
+        dest = args.install / name
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(args.prepared / name, dest)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,27 @@
+{
+  "evidence_id": "ev_35f8b7e79a31f47426161500a035afd41d99595d31c331535e0d69504036a158",
+  "subject": {
+    "identity": {
+      "kind": "file",
+      "sha256": "0df629c0e92fb18890fd18a058783113b841325b44123d5654de6b5a8fbf16d1",
+      "selection": null,
+      "format": "elf",
+      "architecture": "x86_64"
+    },
+    "name": "road.so",
+    "local_path": "/home/arme/Projects/world-rally/build/native-game/modules/road.so"
+  },
+  "operation": "inspect_elf_dependencies",
+  "needed": [
+    "libstdc++.so.6",
+    "libm.so.6",
+    "libgcc_s.so.1",
+    "libc.so.6"
+  ],
+  "limitations": [
+    "This workflow does not execute the image, invoke the dynamic loader, or resolve DT_NEEDED paths against the host filesystem.",
+    "$ORIGIN, $LIB, and $PLATFORM tokens are reported as written; they are not expanded.",
+    "Derived version maxima compare GNU-style NAME_x.y strings and do not establish ABI compatibility."
+  ],
+  "first_attempt": "An earlier optional probe of the working binary hit its max_imports=20 budget; max_imports=200 covered the final installed binary."
+}

@@ -3,4 +3,7 @@
 #include <filesystem>
 #include <string_view>
 
-void run_native_module(const std::filesystem::path& install_root, std::string_view module_name);
+struct wrf_state_v1;
+
+void run_native_module(const std::filesystem::path& install_root, std::string_view module_name,
+                       const wrf_state_v1* scotland = nullptr);

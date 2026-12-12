@@ -66,7 +66,7 @@ def run_once(root, cwd, out, mode, expected):
     trace = out / f"{mode}.log"
     capture = out / f"{mode}.png"
     with trace.open("wb") as log:
-        proc = subprocess.Popen([launcher], cwd=cwd, env={**os.environ, "LC_ALL": "C", "WRF_TRACE": "1"},
+        proc = subprocess.Popen([launcher, "--opening"], cwd=cwd, env={**os.environ, "LC_ALL": "C", "WRF_TRACE": "1"},
                                 stdout=log, stderr=subprocess.STDOUT)
         try:
             deadline = time.monotonic() + 10
