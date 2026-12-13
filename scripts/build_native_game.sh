@@ -21,9 +21,9 @@ game=$stage/install
 mkdir -p -- "$game/modules" "$game/wrf/START"
 bash "$repo/scripts/build_native_host.sh" "$game/wrf-runner"
 cc_options=(-std=c11 -D_POSIX_C_SOURCE=200809L -O2 -Wall -Wextra -Wpedantic -fPIC -I"$repo/runner"
-    -I"$repo/modules" -I"$repo/decomp/src/dos")
+    -I"$repo/modules" -I"$repo/shared")
 shared=(-shared -Wl,-z,defs)
-indexed="$repo/decomp/src/dos/indexed_media.c"
+indexed="$repo/shared/indexed_media.c"
 "${CC:-cc}" "${cc_options[@]}" "${shared[@]}" "$repo/modules/opening.c" "$indexed" -o "$game/modules/opening.so"
 "${CC:-cc}" "${cc_options[@]}" "${shared[@]}" "$repo"/modules/front*.c "$indexed" -lm -o "$game/modules/front.so"
 "${CC:-cc}" "${cc_options[@]}" "${shared[@]}" "$repo"/modules/selection*.c "$repo/modules/front_font.c" \

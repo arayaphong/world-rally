@@ -1,8 +1,8 @@
 #pragma once
 
 #include "audio_output.h"
-#include "frontend.h"
 #include "module_abi.h"
+#include "native_frontend.h"
 #include "native_mixer.h"
 
 #include <exception>
@@ -25,9 +25,10 @@ public:
 private:
     std::filesystem::path root;
     wrf_host_v1 callbacks;
-    std::unique_ptr<Frontend> frontend;
+    std::unique_ptr<NativeFrontend> frontend;
     AudioOutput audio;
     NativeMixer mixer;
+    std::uint8_t pending_scan = 0;
     mutable bool window_closed = false;
     std::exception_ptr last_error;
 

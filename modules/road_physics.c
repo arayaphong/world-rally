@@ -1,29 +1,30 @@
-/* The native scene keeps game-owned values between calls and adapts them to
-   the fixed-point speed and Set 1 keyboard calculations used by LE2C. */
-#include "../decomp/src/dos/road_speed.c"
-#include "../decomp/src/dos/road_keyboard.c"
-
-void road_speed_request_brake_effect(struct RoadSpeedCar *car)
-{
-    car->effect_accumulator = 0;
-}
+#include <stdint.h>
 
 uint32_t road_input(const uint8_t bindings[6], const uint8_t key_down[256])
 {
-    struct RoadKeyboardResult result;
-    const int16_t steering = 0;
-    const uint16_t locked = 0;
-    road_keyboard_read(3, bindings, key_down, &steering, &locked, &result);
-    return result.flags;
+    static const uint32_t actions[] = {
+        UINT32_C(0x20000000), UINT32_C(0x10000000), // Accelerate, brake
+        UINT32_C(0x80000000), UINT32_C(0x40000000), // Left, right
+        UINT32_C(0x08000000), UINT32_C(0x00010000)
+    };
+    uint32_t flags = 3;
+    for (unsigned i = 0; i < sizeof(actions) / sizeof(actions[0]); ++i)
+        if (key_down[bindings[i]]) flags |= actions[i];
+    return flags;
 }
 
-uint32_t road_next_speed(uint32_t current, uint32_t rate, uint32_t limit, uint32_t flags)
+uint32_t road_next_speed(uint32_t speed, uint32_t rate, uint32_t limit, uint32_t flags)
 {
-    struct RoadSpeedCar car = {.speed = current, .rate = rate, .limit = limit};
-    struct RoadSpeedTimers timers = {0};
-    if (car.speed > car.limit)
-        car.speed -= rate < car.speed - car.limit ? rate : car.speed - car.limit;
-    else
-        road_speed_update(&car, flags, &timers, 1, 0);
-    return car.speed;
+    if (speed > limit)
+        return speed - (rate < speed - limit ? rate : speed - limit);
+
+    // Speed is 16.16. The race advances one step at a time and handles the
+    // starting countdown before invoking this calculation.
+    if (flags & UINT32_C(0x20000000)) {
+        speed += rate;
+        return (int32_t)speed > (int32_t)limit ? limit : speed;
+    }
+    speed -= rate;
+    if (flags & UINT32_C(0x10000000)) speed -= rate * 3u;
+    return (int32_t)speed < 0 ? 0 : speed;
 }

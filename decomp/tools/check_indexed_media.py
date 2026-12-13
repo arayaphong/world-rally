@@ -15,7 +15,7 @@ sys.dont_write_bytecode = True
 from build_setup import SOURCE, build
 
 PROBE = SOURCE.parents[1] / "tests/indexed_media_probe.c"
-SOURCES = [PROBE, SOURCE / "indexed_media.c"]
+SOURCES = [PROBE, SOURCE.parents[2] / "shared/indexed_media.c"]
 RAW_DIMENSIONS = {
     "ASIZ9": (260, 420), "BIZLOGO": (214, 162), "BI_BG0": (320, 200),
     "BI_BG1": (320, 200), "GIRL600": (320, 600), "INTROBCK": (640, 200),

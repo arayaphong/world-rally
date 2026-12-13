@@ -11,6 +11,13 @@ from rip_wrf_audio import rip
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools/prepare-world-rally"))
 from disc import DataTrack
 
+ROAD_DATA = {
+    "DATA/SIN512.BIN",
+    "DATA/TYRES.256", "DATA/TYRES.OFF",
+    "DATA/ENGINES.256", "DATA/ENGINES.OFF",
+}
+DATA_SUFFIXES = {".RAW", ".MAW", ".DAT", ".COD", ".PAR", ".MAP", ".OBJ", ".POS", ".MOD", ".KB", ".LNG"}
+
 
 def prepare(archive, target):
     target = target.resolve()
@@ -33,9 +40,9 @@ def prepare(archive, target):
         rip(cue, image, game / "wrf/MUSIC", only={5, 12, 15, 16, 19})
         with image.open("rb") as src:
             track = DataTrack(src)
-            for path, sector, size in track.entries(track.root, game / "wrf", set()):
-                if path.suffix not in {".RAW", ".MAW", ".DAT", ".COD", ".PAR", ".MAP", ".OBJ",
-                                       ".POS", ".MOD", ".KB", ".LNG"}:
+            assets = game / "wrf"
+            for path, sector, size in track.entries(track.root, assets, set()):
+                if path.suffix not in DATA_SUFFIXES and path.relative_to(assets).as_posix() not in ROAD_DATA:
                     continue
                 path.parent.mkdir(parents=True, exist_ok=True)
                 with path.open("xb") as dst:

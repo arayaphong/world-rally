@@ -10,6 +10,24 @@
 
 namespace fs = std::filesystem;
 
+namespace {
+// ABI v1 and SETUP.CFG keep the game's Set 1 codes at the module boundary.
+unsigned scan_code(NativeKey key)
+{
+    switch (key) {
+    case NativeKey::up: return 0xe048;
+    case NativeKey::down: return 0xe050;
+    case NativeKey::left: return 0xe04b;
+    case NativeKey::right: return 0xe04d;
+    case NativeKey::enter: return 0x1c;
+    case NativeKey::space: return 0x39;
+    case NativeKey::escape: return 0x01;
+    case NativeKey::none: return 0;
+    }
+    return 0;
+}
+}
+
 NativeServices::NativeServices(fs::path installation_root)
     : root(fs::absolute(installation_root)),
       callbacks{WRF_SCENE_ABI_V1, sizeof(wrf_host_v1), this, read, present, poll, submit, write, track, engine, effect}, mixer(root)
@@ -30,7 +48,7 @@ std::int32_t NativeServices::invoke(void* context, Operation operation) noexcept
         service.last_error = nullptr;
         operation(service);
         return 0;
-    } catch (const Frontend::Closed&) {
+    } catch (const NativeFrontend::Closed&) {
         service.window_closed = true;
         return 1;
     } catch (...) {
@@ -133,10 +151,9 @@ std::int32_t NativeServices::present(void* context, const std::uint8_t* indices,
             throw std::invalid_argument("frame requires indices and an RGB palette");
         }
         if (!service.frontend) {
-            service.frontend = std::make_unique<Frontend>(true, std::getenv("WRF_TRACE") != nullptr);
-            service.frontend->scene_ready({});
+            service.frontend = std::make_unique<NativeFrontend>(std::getenv("WRF_TRACE") != nullptr);
         }
-        service.frontend->present_indexed(indices, palette_rgb);
+        service.frontend->present(indices, palette_rgb);
     });
 }
 
@@ -150,13 +167,22 @@ std::int32_t NativeServices::poll(void* context, std::uint8_t* scan, std::uint32
             throw std::invalid_argument("key poll requires scan and has_key outputs");
         }
         *scan = 0;
-        if (service.frontend) {
-            service.frontend->pump_events();
-            if (service.frontend->keyboard_pending()) {
-                *scan = service.frontend->read_keyboard();
-                *has_key = 1;
+        if (service.pending_scan) {
+            *scan = service.pending_scan;
+            service.pending_scan = 0;
+        } else {
+            NativeKeyEvent event{};
+            if (!service.frontend || !service.frontend->poll(event)) return;
+            const unsigned code = scan_code(event.key);
+            *scan = static_cast<std::uint8_t>(code | (event.pressed ? 0 : 0x80));
+            if (code > 0xff) {
+                service.pending_scan = *scan;
+                *scan = static_cast<std::uint8_t>(code >> 8);
             }
         }
+        *has_key = 1;
+        if (std::getenv("WRF_TRACE"))
+            std::cout << "keyboard_scan=" << std::hex << unsigned(*scan) << std::dec << std::endl;
     });
 }
 
@@ -175,8 +201,8 @@ bool NativeServices::closed() const
 {
     if (frontend && !window_closed) {
         try {
-            frontend->pump_events();
-        } catch (const Frontend::Closed&) {
+            frontend->check();
+        } catch (const NativeFrontend::Closed&) {
             window_closed = true;
         }
     }

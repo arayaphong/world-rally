@@ -35,7 +35,7 @@ decomp/tools/run_boink_c_checks.sh \
 
 ```sh
 cc -std=c17 -O2 -Wall -Wextra -Werror -I decomp/src/dos \
-  decomp/tests/check_boink_video.c decomp/src/dos/indexed_media.c \
+  decomp/tests/check_boink_video.c shared/indexed_media.c \
   -o build/boink/rebuild/check-video
 build/boink/rebuild/check-video build/boink/rebuild/verified-c/game/wrf \
   IMPLEMENTATION_LOG/evidence/2026-12-05-boink-c-rebuild/reference-timing.trace

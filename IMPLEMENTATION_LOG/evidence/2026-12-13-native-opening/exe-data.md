@@ -4,7 +4,7 @@
 
 ## เฟรมเปิดของข้อ 2.2
 
-`START.EXE +0x45` มีข้อความ `start\bg_logo.raw` ตัวเดิมประกอบพาธจาก ROOTS.DIR และโหลดไฟล์เข้า arena ส่วนชุด native ใช้พาธติดตั้ง `wrf/START/BG_LOGO.RAW` โดยตรง ภาพทั้งเฟรมมาจากไฟล์ 64,800 ไบต์ SHA-256 `ffe180b6f66267c674d4a48bf73dbe3cef68e24b2089ab06ea7b1c025fee8cf6` หัว 32 ไบต์มีลายเซ็น `mhwanh 00 04` ฟิลด์ big-endian ที่ไบต์ 8, 10, 12 ให้ค่า 320, 200, 256 พาเลต RGB 768 ไบต์เริ่มที่ 32 และดัชนีสี 64,000 ไบต์เริ่มที่ 800 สูตรสีที่เทียบกับ VGA คือ `(c & 0xfc) | (c >> 6)` เฟรม RGB24 เต็มภาพมี SHA-256 `3d4ea3b3c981715e22f12d15c0e62a8118b8dd3188d7de49649ee1abaf78cc68` ใช้ไฟล์นี้ได้โดยไม่ต้องอ่าน START.EXE ตอนติดตั้งหรือเปิดโมดูล [ตัวอ่าน RAW](../../../decomp/src/dos/indexed_media.c) · [ตัวเปิดฉากเดิม](../../../decomp/src/dos/start_scene.c) · [การใช้ DAC ของ START](../../../decomp/src/dos/start_graphics.c)
+`START.EXE +0x45` มีข้อความ `start\bg_logo.raw` ตัวเดิมประกอบพาธจาก ROOTS.DIR และโหลดไฟล์เข้า arena ส่วนชุด native ใช้พาธติดตั้ง `wrf/START/BG_LOGO.RAW` โดยตรง ภาพทั้งเฟรมมาจากไฟล์ 64,800 ไบต์ SHA-256 `ffe180b6f66267c674d4a48bf73dbe3cef68e24b2089ab06ea7b1c025fee8cf6` หัว 32 ไบต์มีลายเซ็น `mhwanh 00 04` ฟิลด์ big-endian ที่ไบต์ 8, 10, 12 ให้ค่า 320, 200, 256 พาเลต RGB 768 ไบต์เริ่มที่ 32 และดัชนีสี 64,000 ไบต์เริ่มที่ 800 สูตรสีที่เทียบกับ VGA คือ `(c & 0xfc) | (c >> 6)` เฟรม RGB24 เต็มภาพมี SHA-256 `3d4ea3b3c981715e22f12d15c0e62a8118b8dd3188d7de49649ee1abaf78cc68` ใช้ไฟล์นี้ได้โดยไม่ต้องอ่าน START.EXE ตอนติดตั้งหรือเปิดโมดูล [ตัวอ่าน RAW](../../../shared/indexed_media.c) · [ตัวเปิดฉากเดิม](../../../decomp/src/dos/start_scene.c) · [การใช้ DAC ของ START](../../../decomp/src/dos/start_graphics.c)
 
 ## แหล่งข้อมูลของสิบฉาก
 

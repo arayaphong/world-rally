@@ -42,3 +42,5 @@ python3 scripts/verify_native_routes.py "$game" build/native-render-cadence/rout
 จุดตรวจสำหรับชุดใหม่คือเฟรมซ้ำติดกันเป็นศูนย์ในช่วงกริดที่วัด ไม่มีการส่งภาพขณะพัก ส่งภาพครั้งเดียวเมื่อเลื่อนตัวเลือก และการตรวจเส้นทาง High Scores กับ Scotland ต้องผ่าน
 
 ชุดสุดท้ายผ่าน High Scores กลับเมนู ผ่านการเปิด Scotland โดยตรง และผ่านเส้นทางจากเมนูจนขับ เลี้ยวทั้งสองด้าน และกด Quit กลับ START ครบ 15 handoff ความเร็วสูงสุดที่จุดเก็บข้อมูล 134 km/h เสียงไม่มี underrun หรือ sample drop ตัวตรวจแยกชั้นถนน ท้องฟ้า และ presenter ให้ผลเดิมครบ และการตรวจหน่วยความจำด้วย sanitizer ผ่าน 592 มุมมองสนาม [ผลเส้นทางเต็ม](evidence/2026-12-13-native-render-cadence/route.json) · [ภาพขณะขับ](evidence/2026-12-13-native-render-cadence/driving.png)
+
+โฮสต์ XWayland แยกทางส่งภาพ native ออกจากตัวรับหน่วยความจำ DOS ในงานถัดมา [บันทึกการแยกซอร์สและผลตรวจไบนารี](2026-12-13-native-dos-boundary.md)
