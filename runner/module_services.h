@@ -16,7 +16,7 @@ public:
     NativeServices(const NativeServices&) = delete;
     NativeServices& operator=(const NativeServices&) = delete;
 
-    const wrf_host_v1& host() const { return callbacks; }
+    const wrf_host_v2& host() const { return callbacks; }
     bool closed() const;
     void finish();
     void pump_audio() { mixer.pump(audio); }
@@ -24,11 +24,10 @@ public:
 
 private:
     std::filesystem::path root;
-    wrf_host_v1 callbacks;
+    wrf_host_v2 callbacks;
     std::unique_ptr<NativeFrontend> frontend;
     AudioOutput audio;
     NativeMixer mixer;
-    std::uint8_t pending_scan = 0;
     mutable bool window_closed = false;
     std::exception_ptr last_error;
 
@@ -41,6 +40,6 @@ private:
     static std::int32_t engine(void*, std::uint32_t, std::uint32_t) noexcept;
     static std::int32_t effect(void*, std::uint32_t) noexcept;
     static std::int32_t present(void*, const std::uint8_t*, const std::uint8_t*) noexcept;
-    static std::int32_t poll(void*, std::uint8_t*, std::uint32_t*) noexcept;
+    static std::int32_t poll(void*, wrf_key_event*) noexcept;
     static std::int32_t submit(void*, std::uint32_t, const std::uint8_t*, std::uint32_t) noexcept;
 };

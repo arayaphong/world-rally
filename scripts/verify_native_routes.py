@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import re
 import shutil
+import struct
 import subprocess
 from tempfile import TemporaryDirectory
 import time
@@ -109,22 +110,94 @@ def startup(game):
     game.mapped("front")
 
 
+def handoffs(trace):
+    return [(act, int(scene), dict(item.split("=") for item in data.split()))
+            for act, scene, data in re.findall(r"^native_handoff=(enter|leave) scene=(\d+) (.+)$", trace, re.M)]
+
+
+def check_race_fields(state, checkpoint):
+    name = checkpoint[0xc0:0xc3].hex()
+    credits = checkpoint[0xc3] ^ 0xff
+    laps = 3 if checkpoint[0xcf] == 0xff else 4
+    grid = [struct.unpack_from("<II", checkpoint, i * 24) for i in range(8)]
+    expected = {"course": "1", "credits": str(credits), "lap_limit": str(laps),
+                "grid_ready": "1", "name_hex": name,
+                "grid": ",".join(f"{driver}:{(flags >> 1) & 1}:{flags & 1}" for driver, flags in grid)}
+    require(all(state.get(field) == value for field, value in expected.items()),
+            f"race state differs: {state}, expected {expected}")
+
+
 def check_states(label, trace):
     phases = {"setup/setup.exe": 0, "logo/fade.exe": 1, "logo/split.exe": 2, "bigi/bigi.exe": 3,
               "start/start.exe": 4, "hiscore/hiscore.exe": 5, "go/boink.exe": 9, "road.exe": 10}
     ref = json.loads((REFERENCE / label / "candidate-observed.json").read_text())["handoff"]
-    all_events = [(act, int(scene), state) for act, scene, state in
-                  re.findall(r"^native_handoff=(enter|leave) scene=(\d+) state=([a-f0-9]{438})$", trace, re.M)]
+    all_events = handoffs(trace)
     events = [(act, scene, state) for act, scene, state in all_events
               if scene not in (6, 7, 8) or (scene, act) in ((6, "enter"), (8, "leave"))]
     require(len(events) >= len(ref), "incomplete native handoff trace")
     for i, ((act, scene, state), old) in enumerate(zip(events, ref)):
         direction = "enter" if old["event"] == "exec" else "leave"
         want_scene = (6 if act == "enter" else 8) if old["path"] == "go/intro2.exe" else phases[old["path"]]
-        require((act, scene, state) == (direction, want_scene, old["state_hex"]),
-                f"{label} handoff {i} ({act} scene {scene}) differs from {direction} {want_scene}: " +
-                str([j for j, (a, b) in enumerate(zip(bytes.fromhex(state), bytes.fromhex(old["state_hex"]))) if a != b]))
+        require((act, scene) == (direction, want_scene),
+                f"{label} handoff {i} ({act} scene {scene}) differs from {direction} {want_scene}")
+        checkpoint = bytes.fromhex(old["state_hex"])
+        require(state["skip_setup"] == str(int(i == 0)), f"{label}: unexpected boot setup at handoff {i}")
+        if scene == 4 and act == "enter":
+            fades_in = int(any(checkpoint[0xcb:0xcf]))
+            require(state["fade_in_menu"] == str(fades_in), f"{label}: menu fade differs at handoff {i}")
+        if int.from_bytes(checkpoint[0xd3:0xd7], "little") == 0x12345678:
+            check_race_fields(state, checkpoint)
+    if label == "scotland":
+        road_leave, = [state for act, scene, state in all_events if (act, scene) == ("leave", 10)]
+        require(road_leave["grid_ready"] == "0" and road_leave["fade_in_menu"] == "1",
+                f"road did not consume the grid and request the menu fade: {road_leave}")
     return len(ref)
+
+
+def verify_scotland_checkpoints(root, cwd, out):
+    ref = json.loads((REFERENCE / "scotland/candidate-observed.json").read_text())["handoff"][-1]
+    original = bytes.fromhex(ref["state_hex"])
+    three_laps = bytearray(original)
+    three_laps[0xc0:0xc3] = b"xyz"
+    three_laps[0xcf] = 0xff
+    course = bytearray(original)
+    course[0xc7] = 0
+    marker = bytearray(original)
+    marker[0xd3] = 0
+    duplicate = bytearray(original)
+    duplicate[0:4] = duplicate[24:28]
+    playerless = bytearray(original)
+    playerless[7 * 24 + 4] = 0
+    path = cwd / "scotland.bin"
+    args = [root / "rally", "--scotland", path]
+    result = {}
+    for label, state, error in (
+        ("short", original[:-1], "219-byte"),
+        ("long", original + b"\x00", "219-byte"),
+        ("other_course", course, "expected a Scotland race handoff"),
+        ("missing_marker", marker, "expected a Scotland race handoff"),
+        ("duplicate_driver", duplicate, "invalid race grid"),
+        ("missing_player", playerless, "race grid needs one selected driver"),
+    ):
+        path.write_bytes(state)
+        completed = subprocess.run(args, cwd=cwd, capture_output=True, text=True, timeout=5)
+        require(completed.returncode == 1 and error in completed.stderr, f"bad {label} diagnostic: {completed}")
+        result[label] = "rejected"
+
+    for label, state in (("direct", original), ("three_laps", three_laps)):
+        path.write_bytes(state)
+        with launch(root, cwd, out, label, "--scotland", str(path)) as g:
+            ready = g.wait(r"^road_ready course=Scotland lap_limit=(\d+) driver=(\d+) name=(.{3})$")
+            action, scene, fields = handoffs(g.trace.read_text())[0]
+            require((action, scene) == ("enter", 10), "expected direct ROAD entry")
+            check_race_fields(fields, state)
+            require(ready[1] == fields["lap_limit"] and ready[3].encode("ascii").hex() == fields["name_hex"],
+                    f"Scotland did not use the imported lap limit and name: {ready[0]}")
+            g.mapped("road")
+            g.window.close()
+            require(g.proc.wait(timeout=5) == 0, "direct Scotland close failed")
+        result[label] = "passed"
+    return result
 
 
 def verify_resources_and_audio(root, log):
@@ -288,15 +361,7 @@ def main():
                 require("x86emu" not in dynamic, f"unexpected guest dependency in {obj.name}")
             report["high-scores"] = high_scores(root, cwd, out)
             report["scotland"] = scotland(root, cwd, out)
-            # Launch the same module directly with the Phase 1 captured selection.
-            ref = json.loads((REFERENCE / "scotland/candidate-observed.json").read_text())["handoff"][-1]
-            state = cwd / "scotland.bin"
-            state.write_bytes(bytes.fromhex(ref["state_hex"]))
-            with launch(root, cwd, out, "direct", "--scotland", str(state)) as g:
-                g.wait(r"^road_ready")
-                g.mapped("road")
-                g.window.close()
-                require(g.proc.wait(timeout=5) == 0, "direct Scotland close failed")
+            report["checkpoints"] = verify_scotland_checkpoints(root, cwd, out)
             report["direct"] = True
             report["pass"] = True
     finally:

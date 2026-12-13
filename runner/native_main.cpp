@@ -1,10 +1,8 @@
 #include "module_loader.h"
-#include "module_abi.h"
+#include "scotland_checkpoint.h"
 
 #include <filesystem>
-#include <fstream>
 #include <iostream>
-#include <stdexcept>
 #include <string_view>
 
 int main(int argc, char** argv)
@@ -21,12 +19,7 @@ int main(int argc, char** argv)
         } else if (argc == 4 && option == "--module") {
             run_native_module(argv[2], argv[3]);
         } else if ((argc == 3 || argc == 4) && option == "--scotland") {
-            wrf_state_v1 state{};
-            std::ifstream input(argv[argc - 1], std::ios::binary);
-            if (!input.read(reinterpret_cast<char*>(state.bytes), sizeof(state.bytes)) ||
-                input.peek() != std::ifstream::traits_type::eof()) {
-                throw std::runtime_error("expected a 219-byte Scotland handoff file");
-            }
+            const auto state = read_scotland_checkpoint(argv[argc - 1]);
             run_native_module(argc == 3 ? root() : std::filesystem::path(argv[2]), "road", &state);
         } else {
             std::cerr << "Usage: rally [--opening | --scotland STATE_FILE | --version]\n"

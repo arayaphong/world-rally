@@ -37,13 +37,13 @@ struct Course {
     std::vector<std::vector<std::array<int, 2>>> object_sizes;
     std::array<std::vector<Image>, cars> driver;
     std::array<uint8_t, 768> palette{};
-    std::array<uint8_t, 6> bindings{};
+    std::array<wrf_key, 6> bindings{};
     uint8_t music_volume{};
     uint8_t steering_view{};
     bool effects_enabled{};
     bool textured{true};
     std::vector<uint8_t> font8, lap_digits, speed_digits, icons, font16, outline;
-    void load(const wrf_host_v1 &host);
+    void load(const wrf_host_v2 &host);
     int length() const { return (int)rows.size() * section; }
     const Segment& segment_at(int index) const;
     double elevation_at(double position) const;
@@ -72,7 +72,7 @@ struct Race {
     std::array<Car, cars> field{};
     int player{}, ticks{}, countdown{210}, limit{4}, rank{8}, credits{1};
     bool paused{}, quit_selected{}, finished{};
-    std::array<uint8_t, 256> keys{};
+    std::array<uint8_t, WRF_KEY_COUNT> keys{};
     std::array<uint8_t, width * height> frame{};
     uint32_t input{};
     void step();

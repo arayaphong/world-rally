@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[3]
 HOST_FILES = (
     "native_main.cpp", "module_loader.cpp", "module_loader.h", "module_services.cpp",
     "module_services.h", "module_abi.h", "native_frontend.cpp", "native_frontend.h",
-    "native_mixer.cpp", "native_mixer.h", "audio_output.cpp", "audio_output.h",
+    "native_mixer.cpp", "native_mixer.h", "audio_output.cpp", "audio_output.h", "scotland_checkpoint.h",
 )
 BUILD_FILES = (
     "build_native_game.sh", "build_native_host.sh", "install_native_game.py",
@@ -79,7 +79,10 @@ def compare_road(reference, install):
     old, new = (ctypes.CDLL(str(root / "modules/road.so")) for root in (reference, install))
     word = ctypes.c_uint32
     byte = ctypes.c_uint8
-    for module in (old, new):
+    for module, version in ((old, 1), (new, 2)):
+        module.wrf_get_scene.restype = ctypes.POINTER(word)
+        if module.wrf_get_scene()[0] != version:
+            raise ValueError(f"expected ABI {version} in {module._name}")
         module.road_next_speed.restype = word
         module.road_next_speed.argtypes = [word] * 4
         module.road_input.restype = word
@@ -93,20 +96,25 @@ def compare_road(reference, install):
     for case in cases:
         if old.road_next_speed(*case) != new.road_next_speed(*case):
             raise ValueError(f"speed differs at {case}")
-    for bits in range(64):
-        bindings = (byte * 6)(72, 80, 75, 77, 28, 54)
-        keys = (byte * 256)()
-        for i, key in enumerate(bindings):
-            keys[key] = (bits >> i) & 1
-        if old.road_input(bindings, keys) != new.road_input(bindings, keys):
-            raise ValueError(f"input differs at {bits}")
-    return {"speed_cases": len(cases), "input_combinations":64, "differences":0}
+    input_cases = 0
+    for last_scan, last_key in ((57, 6), (54, 0)):
+        old_bindings = (byte * 6)(72, 80, 75, 77, 28, last_scan)
+        new_bindings = (byte * 6)(1, 2, 3, 4, 5, last_key)
+        for bits in range(64 if last_key else 32):
+            old_keys = (byte * 256)()
+            new_keys = (byte * 8)()
+            for i, (scan, key) in enumerate(zip(old_bindings, new_bindings)):
+                old_keys[scan] = new_keys[key] = (bits >> i) & 1
+            if old.road_input(old_bindings, old_keys) != new.road_input(new_bindings, new_keys):
+                raise ValueError(f"input differs for binding {last_scan} at {bits}")
+            input_cases += 1
+    return {"speed_cases": len(cases), "input_combinations": input_cases, "differences": 0}
 
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("install", type=Path)
-    p.add_argument("--reference", type=Path, help="an earlier native install with the LE2C adapters")
+    p.add_argument("--reference", type=Path, help="an earlier native install with scene ABI 1")
     options = p.parse_args()
     result = check(options.install.resolve())
     if options.reference:

@@ -1,4 +1,4 @@
-/* Native INTRO2 and BOINK scenes, using the 219-byte RALLY race handoff. */
+/* Cup, driver, name and prerace scenes. */
 #include "module_abi.h"
 #include "scene_ids.h"
 #include "indexed_media.h"
@@ -13,8 +13,6 @@
 
 enum {
     WIDTH = 320, HEIGHT = 200, MAX_RAW = 800 + WIDTH * HEIGHT,
-    NAME = 0xc0, CUP_LENGTH = 0xc3, COURSE = 0xc7, RESULT = 0xcb,
-    MARKER = 0xd3, DRIVER_RECORD = 24, DRIVER_COUNT = 8,
 };
 struct art {
     uint8_t *data;
@@ -45,20 +43,9 @@ static char draft[4];
 static int angle, target_angle, car_x, car_y, dust_x, dust_tick, caption_x;
 static int32_t bounce_peak, bounce_position;
 static uint64_t previous_tick;
-static bool held[128], other_cup_notice, trace, final_frame_reported;
+static bool held[WRF_KEY_COUNT], other_cup_notice, trace, final_frame_reported;
 static uint8_t music_volume;
 static bool effects_enabled;
-
-static uint32_t read32(const uint8_t *p)
-{
-    return (uint32_t)p[0] | (uint32_t)p[1] << 8 | (uint32_t)p[2] << 16 | (uint32_t)p[3] << 24;
-}
-
-static void write32(uint8_t *p, uint32_t value)
-{
-    for (unsigned i = 0; i < 4; ++i)
-        p[i] = (uint8_t)(value >> (i * 8));
-}
 
 static uint64_t clock_tick(void)
 {
@@ -67,7 +54,7 @@ static uint64_t clock_tick(void)
     return (uint64_t)t.tv_sec * 70 + (uint64_t)t.tv_nsec * 70 / 1000000000;
 }
 
-static size_t read_file(const wrf_host_v1 *host, const char *path)
+static size_t read_file(const wrf_host_v2 *host, const char *path)
 {
     uint32_t used = 0;
     while (used < sizeof(staging)) {
@@ -82,7 +69,7 @@ static size_t read_file(const wrf_host_v1 *host, const char *path)
     return 0;
 }
 
-static bool load_art(const wrf_host_v1 *host, struct art *dest, const char *name)
+static bool load_art(const wrf_host_v2 *host, struct art *dest, const char *name)
 {
     char path[64];
     snprintf(path, sizeof(path), "wrf/GO/%s.RAW", name);
@@ -100,12 +87,12 @@ static bool load_art(const wrf_host_v1 *host, struct art *dest, const char *name
     return true;
 }
 
-static int play_effect(const wrf_host_v1 *host, unsigned instrument)
+static int play_effect(const wrf_host_v2 *host, unsigned instrument)
 {
     return effects_enabled ? host->play_effect(host->context, instrument) : 0;
 }
 
-static bool load_font(const wrf_host_v1 *host, const char *path, unsigned edge,
+static bool load_font(const wrf_host_v2 *host, const char *path, unsigned edge,
                       unsigned count, uint8_t *raster)
 {
     size_t size = read_file(host, path);
@@ -121,7 +108,7 @@ static void free_art(struct art *art)
     *art = (struct art){0};
 }
 
-static void leave(const wrf_host_v1 *host, wrf_state_v1 *state)
+static void leave(const wrf_host_v2 *host, wrf_state_v2 *state)
 {
     (void)host;
     (void)state;
@@ -253,7 +240,7 @@ static void draw_prerace(void)
         blit(&sprites[3 + dust_tick / 4], dust_x - 10, 150);
 }
 
-static int render(const wrf_host_v1 *host)
+static int render(const wrf_host_v2 *host)
 {
     if (scene == WRF_SCENE_CUP)
         draw_cup();
@@ -271,7 +258,7 @@ static int render(const wrf_host_v1 *host)
     return status;
 }
 
-static int load_scene(const wrf_host_v1 *host, wrf_state_v1 *state)
+static int load_scene(const wrf_host_v2 *host, wrf_state_v2 *state)
 {
     if (!load_font(host, "wrf/DATA/FON16X16.COD", 16, 43, large_font))
         return 1;
@@ -279,7 +266,7 @@ static int load_scene(const wrf_host_v1 *host, wrf_state_v1 *state)
         static const char *const art[] = {
             "INTCAR", "INTCAR2", "INTCAR3", "INTSMK", "INTSMK2", "INTSMK3", "INTSMK4",
         };
-        if (read32(state->bytes + COURSE) != UINT32_MAX ||
+        if (state->course != WRF_COURSE_SCOTLAND || !state->grid_ready ||
             !load_art(host, &bg, "INTENGL") || bg.raw.width != WIDTH || bg.raw.height != HEIGHT)
             return 1;
         for (unsigned i = 0; i < 7; ++i)
@@ -331,8 +318,8 @@ static int load_scene(const wrf_host_v1 *host, wrf_state_v1 *state)
         target_angle = angle = 0;
         return play_effect(host, 4);
     }
-    driver = read32(state->bytes + 7 * DRIVER_RECORD);
-    if (driver >= DRIVER_COUNT)
+    driver = state->grid[WRF_RACER_COUNT - 1].driver;
+    if (driver >= WRF_RACER_COUNT)
         return 1;
     angle = target_angle = -(int)driver * 45;
     name_slot = letter = 0;
@@ -340,9 +327,9 @@ static int load_scene(const wrf_host_v1 *host, wrf_state_v1 *state)
     return 0;
 }
 
-static int32_t enter(const wrf_host_v1 *host, wrf_state_v1 *state, uint32_t id)
+static int32_t enter(const wrf_host_v2 *host, wrf_state_v2 *state, uint32_t id)
 {
-    if (host->abi_version != WRF_SCENE_ABI_V1 || host->struct_size < sizeof(*host) ||
+    if (host->abi_version != WRF_SCENE_ABI_V2 || host->struct_size < sizeof(*host) ||
         !host->set_track || !host->play_effect || id < WRF_SCENE_CUP || id > WRF_SCENE_PRERACE)
         return 1;
     scene = id;
@@ -363,44 +350,34 @@ static int32_t enter(const wrf_host_v1 *host, wrf_state_v1 *state, uint32_t id)
     return status;
 }
 
-static void reload(wrf_result_v1 *result, uint32_t next)
+static void reload(wrf_result_v2 *result, uint32_t next)
 {
-    *result = (wrf_result_v1){WRF_RELOAD, next};
+    *result = (wrf_result_v2){WRF_RELOAD, next};
 }
 
-/* Keep both reserved words in each 24-byte racer record from the caller. */
-static void lineup(wrf_state_v1 *state)
+static void lineup(wrf_state_v2 *state)
 {
-    for (unsigned i = 0; i < 8; ++i) {
-        uint8_t *racer = state->bytes + i * DRIVER_RECORD;
-        unsigned id = (driver + i + 1) % DRIVER_COUNT;
-        write32(racer, id);
-        write32(racer + 4, id == driver ? 3 : 0);
-        write32(racer + 8, 0);
-        write32(racer + 16, 0);
+    for (unsigned i = 0; i < WRF_RACER_COUNT; ++i) {
+        unsigned id = (driver + i + 1) % WRF_RACER_COUNT;
+        state->grid[i] = (wrf_grid_entry_v2){id, id == driver, id == driver};
     }
-    write32(state->bytes + RESULT, 0);
-    write32(state->bytes + MARKER, 0x12345678);
 }
 
-static int key(const wrf_host_v1 *host, wrf_state_v1 *state, wrf_result_v1 *result,
-               uint8_t scan)
+static int key(const wrf_host_v2 *host, wrf_state_v2 *state, wrf_result_v2 *result,
+               wrf_key_event event)
 {
-    if (scan == 0xe0)
-        return 0;
-    unsigned code = scan & 0x7f;
-    bool down = !(scan & 0x80);
-    bool pressed = down && !held[code];
-    held[code] = down;
+    wrf_key code = event.key;
+    bool pressed = event.pressed && !held[code];
+    held[code] = event.pressed;
     if (!pressed || scene == WRF_SCENE_PRERACE)
         return 0;
-    if (code == 1) {
-        write32(state->bytes + RESULT, 1);
+    if (code == WRF_KEY_ESCAPE) {
+        state->fade_in_menu = 1;
         reload(result, WRF_SCENE_START);
         return 0;
     }
-    if (code == 0x4b || code == 0x4d) {
-        int direction = code == 0x4d ? 1 : -1;
+    if (code == WRF_KEY_LEFT || code == WRF_KEY_RIGHT) {
+        int direction = code == WRF_KEY_RIGHT ? 1 : -1;
         if (scene == WRF_SCENE_CUP) {
             cup = (cup + direction + 4) % 4;
             other_cup_notice = false;
@@ -419,15 +396,17 @@ static int key(const wrf_host_v1 *host, wrf_state_v1 *state, wrf_result_v1 *resu
         }
         return play_effect(host, 5);
     }
-    if (code != 0x1c && code != 0x39)
+    if (code != WRF_KEY_ENTER && code != WRF_KEY_SPACE)
         return 0;
     if (scene == WRF_SCENE_CUP) {
         if (cup != 0) {
             other_cup_notice = true;
             return 0;
         }
-        write32(state->bytes + CUP_LENGTH, ~1u);
-        write32(state->bytes + COURSE, UINT32_MAX);
+        state->course = WRF_COURSE_SCOTLAND;
+        state->credits = 1;
+        state->lap_limit = 4;
+        state->grid_ready = 0;
         reload(result, WRF_SCENE_DRIVER);
     } else if (scene == WRF_SCENE_DRIVER) {
         if (angle != target_angle)
@@ -435,7 +414,8 @@ static int key(const wrf_host_v1 *host, wrf_state_v1 *state, wrf_result_v1 *resu
         lineup(state);
         reload(result, WRF_SCENE_NAME);
     } else if (++name_slot == 3) {
-        memcpy(state->bytes + NAME, draft, 3);
+        memcpy(state->driver_name, draft, sizeof(state->driver_name));
+        state->grid_ready = 1;
         reload(result, WRF_SCENE_PRERACE);
     } else {
         letter = 0;
@@ -449,7 +429,7 @@ static int bounce_height(int32_t pos)
     return (int)(((int64_t)pos * pos) >> 32);
 }
 
-static int animate(const wrf_host_v1 *host, wrf_result_v1 *result)
+static int animate(const wrf_host_v2 *host, wrf_result_v2 *result)
 {
     if (scene == WRF_SCENE_DRIVER) {
         int remaining = target_angle - angle;
@@ -486,18 +466,17 @@ static int animate(const wrf_host_v1 *host, wrf_result_v1 *result)
     return 0;
 }
 
-static int32_t update(const wrf_host_v1 *host, wrf_state_v1 *state, wrf_result_v1 *result)
+static int32_t update(const wrf_host_v2 *host, wrf_state_v2 *state, wrf_result_v2 *result)
 {
-    *result = (wrf_result_v1){WRF_CONTINUE, 0};
+    *result = (wrf_result_v2){WRF_CONTINUE, 0};
     for (;;) {
-        uint32_t has_key;
-        uint8_t scan;
-        int status = host->poll_key(host->context, &scan, &has_key);
+        wrf_key_event event;
+        int status = host->poll_key(host->context, &event);
         if (status)
             return status;
-        if (!has_key)
+        if (event.key == WRF_KEY_NONE)
             break;
-        status = key(host, state, result, scan);
+        status = key(host, state, result, event);
         if (status || result->action == WRF_RELOAD)
             return status;
     }
@@ -519,8 +498,8 @@ static int32_t update(const wrf_host_v1 *host, wrf_state_v1 *state, wrf_result_v
     return render(host);
 }
 
-const wrf_scene_v1 *wrf_get_scene(void)
+const wrf_scene_v2 *wrf_get_scene(void)
 {
-    static const wrf_scene_v1 descriptor = {WRF_SCENE_ABI_V1, sizeof(wrf_scene_v1), enter, update, leave};
+    static const wrf_scene_v2 descriptor = {WRF_SCENE_ABI_V2, sizeof(wrf_scene_v2), enter, update, leave};
     return &descriptor;
 }

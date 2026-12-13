@@ -30,17 +30,17 @@ struct IndexedFrame {
     std::array<std::uint8_t, WRF_PALETTE_BYTES> palette;
 };
 
-NativeKey native_key(KeySym key)
+wrf_key native_key(KeySym key)
 {
     switch (key) {
-    case XK_Up: return NativeKey::up;
-    case XK_Down: return NativeKey::down;
-    case XK_Left: return NativeKey::left;
-    case XK_Right: return NativeKey::right;
-    case XK_Return: return NativeKey::enter;
-    case XK_space: return NativeKey::space;
-    case XK_Escape: return NativeKey::escape;
-    default: return NativeKey::none;
+    case XK_Up: return WRF_KEY_UP;
+    case XK_Down: return WRF_KEY_DOWN;
+    case XK_Left: return WRF_KEY_LEFT;
+    case XK_Right: return WRF_KEY_RIGHT;
+    case XK_Return: return WRF_KEY_ENTER;
+    case XK_space: return WRF_KEY_SPACE;
+    case XK_Escape: return WRF_KEY_ESCAPE;
+    default: return WRF_KEY_NONE;
     }
 }
 
@@ -60,7 +60,7 @@ struct DrawWindow {
     Atom protocols{}, delete_window{};
     std::unique_ptr<XImage, ImageDeleter> image;
     bool painted{}, redraw{}, detectable_repeat{};
-    std::set<NativeKey> held;
+    std::set<wrf_key> held;
 
     DrawWindow()
     {
@@ -109,12 +109,12 @@ struct DrawWindow {
                 throw NativeFrontend::Closed{};
             if (event.type == Expose) redraw = true;
             if (event.type == FocusOut) {
-                for (auto key : held) send(NativeKeyEvent{key, false});
+                for (auto key : held) send(wrf_key_event{key, false});
                 held.clear();
             }
             if (event.type != KeyPress && event.type != KeyRelease) continue;
             auto key = native_key(XLookupKeysym(&event.xkey, 0));
-            if (key == NativeKey::none) continue;
+            if (key == WRF_KEY_NONE) continue;
             const bool pressed = event.type == KeyPress;
             if (!pressed && !detectable_repeat && XPending(x)) {
                 XEvent next{};
@@ -124,7 +124,7 @@ struct DrawWindow {
                     continue;
             }
             if (pressed ? held.insert(key).second : held.erase(key) != 0)
-                send(NativeKeyEvent{key, pressed});
+                send(wrf_key_event{key, pressed});
         }
     }
 
@@ -193,7 +193,7 @@ struct NativeFrontend::Window {
     mutable std::mutex mutex;
     std::condition_variable started;
     std::exception_ptr failure;
-    std::deque<NativeKeyEvent> keys;
+    std::deque<wrf_key_event> keys;
     IndexedFrame pending{};
     ::Window id{};
     bool has_frame{}, stopping{};
@@ -236,7 +236,7 @@ struct NativeFrontend::Window {
             started.notify_one();
             IndexedFrame frame;
             for (;;) {
-                x11.events([this](NativeKeyEvent event) {
+                x11.events([this](wrf_key_event event) {
                     std::lock_guard lock(mutex);
                     keys.push_back(event);
                 });
@@ -286,7 +286,7 @@ void NativeFrontend::present(const std::uint8_t* indices, const std::uint8_t* pa
     window->wake.notify();
 }
 
-bool NativeFrontend::poll(NativeKeyEvent& event)
+bool NativeFrontend::poll(wrf_key_event& event)
 {
     std::lock_guard lock(window->mutex);
     window->throw_on_failure();

@@ -2,10 +2,14 @@
 #include "module_abi.h"
 #include <time.h>
 
-static const uint8_t keys[] = {0xe0, 0x50, 0xe0, 0xd0, 0x01, 0x81};
+static const wrf_key_event keys[] = {
+    {WRF_KEY_DOWN, 1}, {WRF_KEY_DOWN, 0},
+    {WRF_KEY_UP, 1}, {WRF_KEY_UP, 0},
+    {WRF_KEY_ESCAPE, 1}, {WRF_KEY_ESCAPE, 0},
+};
 static unsigned received;
 
-static int32_t enter(const wrf_host_v1 *host, wrf_state_v1 *state, uint32_t scene)
+static int32_t enter(const wrf_host_v2 *host, wrf_state_v2 *state, uint32_t scene)
 {
     static uint8_t pixels[WRF_FRAME_HEIGHT][WRF_FRAME_WIDTH];
     uint8_t palette[256][3];
@@ -23,23 +27,23 @@ static int32_t enter(const wrf_host_v1 *host, wrf_state_v1 *state, uint32_t scen
     return host->present_frame(host->context, &pixels[0][0], &palette[0][0]);
 }
 
-static int32_t update(const wrf_host_v1 *host, wrf_state_v1 *state, wrf_result_v1 *result)
+static int32_t update(const wrf_host_v2 *host, wrf_state_v2 *state, wrf_result_v2 *result)
 {
-    uint32_t has_key;
-    uint8_t scan;
+    wrf_key_event event;
     (void)state;
     result->action = WRF_CONTINUE;
-    int32_t status = host->poll_key(host->context, &scan, &has_key);
+    int32_t status = host->poll_key(host->context, &event);
     if (status)
         return status;
-    if (!has_key) {
+    if (event.key == WRF_KEY_NONE) {
         const struct timespec pause = {0, 1000000};
         nanosleep(&pause, 0);
         return 0;
     }
-    if (scan != keys[received++])
+    wrf_key_event expected = keys[received++];
+    if (event.key != expected.key || event.pressed != expected.pressed)
         return 2;
-    if (received == sizeof(keys)) {
+    if (received == sizeof(keys) / sizeof(*keys)) {
         uint8_t pcm[2048];
         for (unsigned i = 0; i < sizeof(pcm); ++i)
             pcm[i] = i * 37u + 19u;
@@ -49,14 +53,14 @@ static int32_t update(const wrf_host_v1 *host, wrf_state_v1 *state, wrf_result_v
     return 0;
 }
 
-static void leave(const wrf_host_v1 *host, wrf_state_v1 *state)
+static void leave(const wrf_host_v2 *host, wrf_state_v2 *state)
 {
     (void)host;
     (void)state;
 }
 
-const wrf_scene_v1 *wrf_get_scene(void)
+const wrf_scene_v2 *wrf_get_scene(void)
 {
-    static const wrf_scene_v1 api = {WRF_SCENE_ABI_V1, sizeof(wrf_scene_v1), enter, update, leave};
+    static const wrf_scene_v2 api = {WRF_SCENE_ABI_V2, sizeof(wrf_scene_v2), enter, update, leave};
     return &api;
 }

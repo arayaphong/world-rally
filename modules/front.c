@@ -8,13 +8,13 @@
 #include <string.h>
 #include <time.h>
 
-const wrf_host_v1 *front_host;
+const wrf_host_v2 *front_host;
 uint8_t front_frame[64000], front_palette[768], front_cfg[68];
 uint8_t front_small[99 * 8 * 8], front_large[43 * 16 * 16];
 static unsigned scene, tick, selection, skip_tick, record_tick;
-static int boot_setup, previous_selection, trace;
+static int boot_setup, menu_fade, previous_selection, trace;
 static size_t record;
-static uint8_t held[128], logos[63304], raw_file[64800];
+static uint8_t held[WRF_KEY_COUNT], logos[63304], raw_file[64800];
 static struct indexed_raw raw;
 static struct timespec start_clock;
 
@@ -89,9 +89,9 @@ static int load_config(void)
     return front_cfg[0] == 11 ? 0 : 2;
 }
 
-static int enter(const wrf_host_v1 *host, wrf_state_v1 *state, uint32_t id)
+static int enter(const wrf_host_v2 *host, wrf_state_v2 *state, uint32_t id)
 {
-    if (host->abi_version != WRF_SCENE_ABI_V1 || host->struct_size < sizeof(*host))
+    if (host->abi_version != WRF_SCENE_ABI_V2 || host->struct_size < sizeof(*host))
         return 2;
     front_host = host;
     scene = id;
@@ -106,7 +106,8 @@ static int enter(const wrf_host_v1 *host, wrf_state_v1 *state, uint32_t id)
     clock_gettime(CLOCK_MONOTONIC, &start_clock);
     switch (id) {
     case WRF_SCENE_SETUP:
-        boot_setup = state->bytes[0xcb] == 1;
+        boot_setup = state->skip_setup;
+        state->skip_setup = 0;
         if (boot_setup)
             return 0;
         return fonts() || front_setup_open();
@@ -120,6 +121,8 @@ static int enter(const wrf_host_v1 *host, wrf_state_v1 *state, uint32_t id)
             front_bigi_close();
         return status;
     case WRF_SCENE_START:
+        menu_fade = state->fade_in_menu;
+        state->fade_in_menu = 0;
         return host->set_track(host->context, 0, 0) || fonts() ||
                front_raw("wrf/START/BG_LOGO.RAW", raw_file, sizeof(raw_file), &raw);
     case WRF_SCENE_HISCORE:
@@ -129,29 +132,24 @@ static int enter(const wrf_host_v1 *host, wrf_state_v1 *state, uint32_t id)
     }
 }
 
-static int input(int *key)
+static int input(wrf_key *key)
 {
-    *key = -1;
+    *key = WRF_KEY_NONE;
     for (;;) {
-        uint8_t scan = 0;
-        uint32_t available = 0;
-        int s = front_host->poll_key(front_host->context, &scan, &available);
-        if (s || !available)
+        wrf_key_event event;
+        int s = front_host->poll_key(front_host->context, &event);
+        if (s || event.key == WRF_KEY_NONE)
             return s;
-        if (scan == 0xe0 || scan == 0xe1)
-            continue;
-        unsigned code = scan & 127;
-        if (scan & 128) {
-            held[code] = 0;
-        } else if (!held[code]) {
-            held[code] = 1;
-            *key = (int)code;
+        int pressed = event.pressed && !held[event.key];
+        held[event.key] = event.pressed;
+        if (pressed) {
+            *key = event.key;
             return 0;
         }
     }
 }
 
-static void reload(wrf_result_v1 *result, unsigned next)
+static void reload(wrf_result_v2 *result, unsigned next)
 {
     result->action = WRF_RELOAD;
     result->next_scene = next;
@@ -168,7 +166,7 @@ static int show(unsigned shade)
     return front_host->present_frame(front_host->context, front_frame, rgb);
 }
 
-static int fade_record(wrf_state_v1 *state, wrf_result_v1 *result, int key)
+static int fade_record(wrf_result_v2 *result, wrf_key key)
 {
     if (sizeof(logos) - record < 772 || logos[record] != 64 || logos[record + 1] != 1)
         return 2;
@@ -183,30 +181,27 @@ static int fade_record(wrf_state_v1 *state, wrf_result_v1 *result, int key)
     unsigned intensity = age < 100 ? age : age < 170 ? 100 : age < 270 ? 270 - age : 0;
     for (unsigned i = 0; i < 768; ++i)
         front_palette[i] = p[4 + i] * intensity / 100;
-    if (key == 1 || key == 28 || key == 57 || age >= 270) {
+    if (key == WRF_KEY_ESCAPE || key == WRF_KEY_ENTER || key == WRF_KEY_SPACE || age >= 270) {
         record += size;
         record_tick = tick + 1;
-        if (record == sizeof(logos)) {
-            front_put32(state->bytes + 0xcb, 0);
+        if (record == sizeof(logos))
             reload(result, WRF_SCENE_SPLIT);
-        }
     }
     return 0;
 }
 
-static int menu(int key, wrf_state_v1 *state, wrf_result_v1 *result, unsigned *shade)
+static int menu(wrf_key key, wrf_result_v2 *result, unsigned *shade)
 {
     static const char *const labels[] = {"start", "setup", "high scores", "quit"};
     static const int x[] = {140,140,116,144}, y[] = {120,130,140,160};
     static const unsigned dest[] = {WRF_SCENE_CUP, WRF_SCENE_SETUP, WRF_SCENE_HISCORE};
-    static const uint32_t stages[] = {3,2,12,UINT32_MAX};
-    if (!skip_tick && (key == 72 || key == 80)) {
-        selection = (selection + (key == 72 ? 3 : 1)) % 4;
+    if (!skip_tick && (key == WRF_KEY_UP || key == WRF_KEY_DOWN)) {
+        selection = (selection + (key == WRF_KEY_UP ? 3 : 1)) % 4;
         if (front_cfg[1] && front_cfg[11] && front_host->play_effect(front_host->context, 33))
             return 2;
     }
-    if (!skip_tick && (key == 28 || key == 57 || key == 1)) {
-        if (key == 1)
+    if (!skip_tick && (key == WRF_KEY_ENTER || key == WRF_KEY_SPACE || key == WRF_KEY_ESCAPE)) {
+        if (key == WRF_KEY_ESCAPE)
             selection = 3;
         else if (front_cfg[1] && front_cfg[11] && front_host->play_effect(front_host->context, 34))
             return 2;
@@ -224,13 +219,11 @@ static int menu(int key, wrf_state_v1 *state, wrf_result_v1 *result, unsigned *s
         }
     }
     front_label("(c) team17 software ltd 1996", 48, 190, 0);
-    if (front_get32(state->bytes + 0xcb) && tick < 16)
+    if (menu_fade && tick < 16)
         *shade = 63 - tick * 4;
     if (skip_tick && tick + 1 >= skip_tick + 10) {
         *shade = (tick + 1 - skip_tick - 10) * 4;
         if (*shade >= 63) {
-            front_put32(state->bytes + 0xcf, UINT32_MAX - 1);
-            front_put32(state->bytes + 0xcb, stages[selection]);
             if (selection == 3)
                 result->action = WRF_FINISH;
             else
@@ -240,10 +233,11 @@ static int menu(int key, wrf_state_v1 *state, wrf_result_v1 *result, unsigned *s
     return 0;
 }
 
-static int32_t update(const wrf_host_v1 *host, wrf_state_v1 *state, wrf_result_v1 *result)
+static int32_t update(const wrf_host_v2 *host, wrf_state_v2 *state, wrf_result_v2 *result)
 {
     (void)host;
-    int key, done = 0;
+    wrf_key key;
+    int done = 0;
     int status = input(&key);
     unsigned shade = 0;
     result->action = WRF_CONTINUE;
@@ -257,18 +251,18 @@ static int32_t update(const wrf_host_v1 *host, wrf_state_v1 *state, wrf_result_v
         }
         status = front_setup_tick(key, tick, &done);
         if (done) {
-            front_put32(state->bytes + 0xcb, 1);
+            state->fade_in_menu = 1;
             reload(result, WRF_SCENE_START);
         }
         break;
     case WRF_SCENE_FADE:
-        status = fade_record(state, result, key);
+        status = fade_record(result, key);
         break;
     case WRF_SCENE_SPLIT:
         memcpy(front_frame, raw.pixels, 64000);
         memcpy(front_palette, raw.palette, 768);
         shade = tick < 63 ? 63 - tick : 0;
-        if (!skip_tick && (tick >= 210 || key > 0))
+        if (!skip_tick && (tick >= 210 || key != WRF_KEY_NONE))
             skip_tick = tick + 1;
         if (skip_tick) {
             shade += tick + 1 - skip_tick;
@@ -278,18 +272,20 @@ static int32_t update(const wrf_host_v1 *host, wrf_state_v1 *state, wrf_result_v
         break;
     case WRF_SCENE_BIGI:
         front_bigi_frame(tick, &shade, &done);
-        if (key > 0 || done) {
-            front_put32(state->bytes + 0xcb, key > 0);
+        if (key != WRF_KEY_NONE || done) {
+            state->fade_in_menu = key != WRF_KEY_NONE;
             reload(result, WRF_SCENE_START);
         }
         break;
     case WRF_SCENE_START:
-        status = menu(key, state, result, &shade);
+        status = menu(key, result, &shade);
         break;
     case WRF_SCENE_HISCORE:
         status = front_scores_tick(tick, key, &done, &shade);
-        if (done)
+        if (done) {
+            state->fade_in_menu = 1;
             reload(result, WRF_SCENE_START);
+        }
         break;
     }
     if (!status)
@@ -317,7 +313,7 @@ static int32_t update(const wrf_host_v1 *host, wrf_state_v1 *state, wrf_result_v
     return 0;
 }
 
-static void leave(const wrf_host_v1 *host, wrf_state_v1 *state)
+static void leave(const wrf_host_v2 *host, wrf_state_v2 *state)
 {
     (void)state;
     if (scene == WRF_SCENE_BIGI || scene == WRF_SCENE_HISCORE)
@@ -327,8 +323,8 @@ static void leave(const wrf_host_v1 *host, wrf_state_v1 *state)
     front_host = NULL;
 }
 
-const wrf_scene_v1 *wrf_get_scene(void)
+const wrf_scene_v2 *wrf_get_scene(void)
 {
-    static const wrf_scene_v1 api = {WRF_SCENE_ABI_V1, sizeof(wrf_scene_v1), enter, update, leave};
+    static const wrf_scene_v2 api = {WRF_SCENE_ABI_V2, sizeof(wrf_scene_v2), enter, update, leave};
     return &api;
 }

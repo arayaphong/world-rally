@@ -138,7 +138,7 @@ int front_scores_open(void)
     return front_host->set_track(front_host->context, 16, front_cfg[10]);
 }
 
-int front_scores_tick(unsigned tick, int key, int *done, unsigned *shade)
+int front_scores_tick(unsigned tick, wrf_key key, int *done, unsigned *shade)
 {
     unsigned a = (tick * 2u) % 630, b = 630 - tick % 630;
     unsigned c = 630 - tick * 3 % 630, d = tick * 3 % 630;
@@ -157,10 +157,10 @@ int front_scores_tick(unsigned tick, int key, int *done, unsigned *shade)
             dst[x] = text[x] ? text[x] : back[x];
     }
     *shade = tick < 16 ? 63 - 4 * tick : 0;
-    if (key == 1 && !fade_tick)
+    if (key == WRF_KEY_ESCAPE && !fade_tick)
         fade_tick = tick + 1;
     if (!fade_tick) {
-        if (top % 200 || (key > 0 || --left == 0)) {
+        if (top % 200 || (key != WRF_KEY_NONE || --left == 0)) {
             left = hold;
             if (top < 600)
                 top += 4;

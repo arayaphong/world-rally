@@ -1,14 +1,9 @@
 #pragma once
 
+#include "module_abi.h"
+
 #include <cstdint>
 #include <memory>
-
-enum class NativeKey { none, up, down, left, right, enter, space, escape };
-
-struct NativeKeyEvent {
-    NativeKey key;
-    bool pressed;
-};
 
 class NativeFrontend {
 public:
@@ -18,7 +13,7 @@ public:
     ~NativeFrontend();
 
     void present(const std::uint8_t* indices, const std::uint8_t* palette);
-    bool poll(NativeKeyEvent& event);
+    bool poll(wrf_key_event& event);
     void check() const;
 
 private:

@@ -9,7 +9,7 @@
 #include <stdexcept>
 #include <thread>
 
-extern "C" uint32_t road_input(const uint8_t bindings[6], const uint8_t keys[256]);
+extern "C" uint32_t road_input(const wrf_key bindings[6], const uint8_t keys[WRF_KEY_COUNT]);
 extern "C" uint32_t road_next_speed(uint32_t, uint32_t, uint32_t, uint32_t);
 
 namespace scotland {
@@ -24,14 +24,6 @@ constexpr Tuning tuning[cars] = {
     {475136,848,688128,11008}, {524288,768,704512,8704}
 };
 
-uint32_t read32(const uint8_t* p)
-{
-    return uint32_t(p[0]) | uint32_t(p[1]) << 8 | uint32_t(p[2]) << 16 | uint32_t(p[3]) << 24;
-}
-void put32(uint8_t* p, uint32_t v)
-{
-    for (int i = 0; i < 4; ++i) p[i] = uint8_t(v >> (8*i));
-}
 int direction(uint32_t input)
 {
     return int(bool(input & right)) - int(bool(input & left));
@@ -179,34 +171,34 @@ std::unique_ptr<Race> active;
 Clock::time_point next_tick;
 constexpr auto tick_period = std::chrono::nanoseconds(1000000000 / 70);
 
-int32_t enter(const wrf_host_v1* host, wrf_state_v1* state, uint32_t id)
+int32_t enter(const wrf_host_v2* host, wrf_state_v2* state, uint32_t id)
 {
     try {
-        if (id != WRF_SCENE_ROAD || host->struct_size < sizeof(*host) ||
+        if (id != WRF_SCENE_ROAD || host->abi_version != WRF_SCENE_ABI_V2 || host->struct_size < sizeof(*host) ||
             !host->set_track || !host->set_engine || !host->play_effect)
             throw std::runtime_error("road requires host scene and audio services");
-        if (read32(state->bytes+0xd3) != 0x12345678 || read32(state->bytes+0xc7) != UINT32_MAX)
+        if (!state->grid_ready || state->course != WRF_COURSE_SCOTLAND)
             throw std::runtime_error("expected a Scotland race handoff");
         auto race = std::make_unique<Race>();
         race->course.load(*host);
         int seen = 0, players = 0;
         for (int i = 0; i < cars; ++i) {
-            const auto* row = state->bytes + i * 24;
-            uint32_t type = read32(row);
+            const auto& entry = state->grid[i];
+            uint32_t type = entry.driver;
             if (type >= cars || (seen & (1<<type))) throw std::runtime_error("invalid race grid");
             seen |= 1<<type;
-            if (read32(row+4)&2) { race->player = i; ++players; }
+            if (entry.is_player) { race->player = i; ++players; }
             Car& car = race->field[i];
             car.id = int(type);
             car.steering_limit = tuning[type].turn / 65536.;
-            car.alternate_color = (read32(row+4) & 1) != 0;
+            car.alternate_color = entry.alternate_color;
             car.progress = race->course.length() - 1000 + (7-i)*64;
             car.lateral = i % 2 ? -128 : 128;
         }
         if (players != 1) throw std::runtime_error("race grid needs one selected driver");
         race->rank = race->player+1;
-        race->credits = int(~read32(state->bytes+0xc3) & 0xff);
-        race->limit = state->bytes[0xcf] == 0xff ? 3 : 4;
+        race->credits = int(state->credits);
+        race->limit = int(state->lap_limit);
         race->camera.advance(race->course, race->field[race->player]);
         race->draw_if_changed();
         int32_t result = host->present_frame(host->context, race->frame.data(), race->course.palette.data());
@@ -216,13 +208,13 @@ int32_t enter(const wrf_host_v1* host, wrf_state_v1* state, uint32_t id)
             if ((result = host->set_engine(host->context, 0, false))) return result;
             if ((result = host->play_effect(host->context, 1))) return result;
         }
-        put32(state->bytes+0xd3,0);
+        state->grid_ready = 0;
         next_tick = Clock::now() + tick_period;
         active = std::move(race);
         if (trace()) {
             std::fprintf(stderr,"road_ready course=Scotland lap_limit=%d driver=%d name=%.3s\n",
                          active->limit,active->field[active->player].id,
-                         reinterpret_cast<const char*>(state->bytes+0xc0));
+                         state->driver_name);
             report(*active);
         }
         return 0;
@@ -232,16 +224,15 @@ int32_t enter(const wrf_host_v1* host, wrf_state_v1* state, uint32_t id)
     }
 }
 
-void quit(wrf_state_v1* state, wrf_result_v1* result)
+void quit(wrf_state_v2* state, wrf_result_v2* result)
 {
-    put32(state->bytes+0xcb,1);
-    put32(state->bytes+0xd3,0x12345678);
+    state->fade_in_menu = 1;
     result->action = WRF_RELOAD;
     result->next_scene = WRF_SCENE_START;
     if (trace()) std::fprintf(stderr,"road_quit transition=1\n");
 }
 
-int32_t update(const wrf_host_v1* host, wrf_state_v1* state, wrf_result_v1* result)
+int32_t update(const wrf_host_v2* host, wrf_state_v2* state, wrf_result_v2* result)
 {
     try {
         Race& race = *active;
@@ -253,22 +244,20 @@ int32_t update(const wrf_host_v1* host, wrf_state_v1* state, wrf_result_v1* resu
         const auto old_speed = engine_speed();
         const bool old_throttle = engine_throttle();
         const bool was_paused = race.paused;
-        uint8_t scan; uint32_t has_key;
         for (;;) {
-            if (int32_t status = host->poll_key(host->context,&scan,&has_key)) return status;
-            if (!has_key) break;
-            if (scan == 0xe0 || scan == 0xe1) continue;
-            uint8_t key = scan & 127;
-            bool pressed = !(scan & 128), edge = pressed && !race.keys[key];
-            race.keys[key] = pressed;
-            if (edge && key == 1) {
+            wrf_key_event event;
+            if (int32_t status = host->poll_key(host->context, &event)) return status;
+            if (event.key == WRF_KEY_NONE) break;
+            bool edge = event.pressed && !race.keys[event.key];
+            race.keys[event.key] = event.pressed;
+            if (edge && event.key == WRF_KEY_ESCAPE) {
                 if (race.finished) { quit(state,result); return 0; }
                 race.paused = !race.paused;
                 race.quit_selected = false;
                 if (trace()) std::fprintf(stderr,"road_pause active=%d\n",race.paused);
-            } else if (race.paused && edge && (key == 72 || key == 80)) {
+            } else if (race.paused && edge && (event.key == WRF_KEY_UP || event.key == WRF_KEY_DOWN)) {
                 race.quit_selected = !race.quit_selected;
-            } else if (edge && key == 28 && (race.paused || race.finished)) {
+            } else if (edge && event.key == WRF_KEY_ENTER && (race.paused || race.finished)) {
                 if (race.finished || race.quit_selected) { quit(state,result); return 0; }
                 race.paused = false;
             }
@@ -306,7 +295,7 @@ int32_t update(const wrf_host_v1* host, wrf_state_v1* state, wrf_result_v1* resu
     }
 }
 
-void leave(const wrf_host_v1* host, wrf_state_v1*)
+void leave(const wrf_host_v2* host, wrf_state_v2*)
 {
     host->set_track(host->context,0,0);
     active.reset();
@@ -314,9 +303,9 @@ void leave(const wrf_host_v1* host, wrf_state_v1*)
 }
 }
 
-extern "C" const wrf_scene_v1* wrf_get_scene()
+extern "C" const wrf_scene_v2* wrf_get_scene()
 {
-    static const wrf_scene_v1 scene{WRF_SCENE_ABI_V1,sizeof(wrf_scene_v1),
+    static const wrf_scene_v2 scene{WRF_SCENE_ABI_V2,sizeof(wrf_scene_v2),
                                     scotland::enter,scotland::update,scotland::leave};
     return &scene;
 }

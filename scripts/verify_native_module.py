@@ -41,13 +41,13 @@ def verify(install, scratch, results):
     run("missing-file", scratch, "absent", [], ("absent.so", "No such file"))
     build_fixture(scratch, "wrongabi", """
 #include "module_abi.h"
-const wrf_scene_v1 *wrf_get_scene(void)
+const wrf_scene_v2 *wrf_get_scene(void)
 {
-    static const wrf_scene_v1 scene = { WRF_SCENE_ABI_V1 + 1, sizeof(scene), 0, 0, 0 };
+    static const wrf_scene_v2 scene = { 1, sizeof(scene), 0, 0, 0 };
     return &scene;
 }
 """)
-    run("wrong-abi", scratch, "wrongabi", [], ("wrongabi.so", "ABI version 2", "expected 1"))
+    run("wrong-abi", scratch, "wrongabi", [], ("wrongabi.so", "ABI version 1", "expected 2"))
     build_fixture(scratch, "nosymbol", "int other_export(void) { return 0; }\n")
     run("missing-symbol", scratch, "nosymbol", [], ("nosymbol.so", "wrf_get_scene"))
 
@@ -57,18 +57,18 @@ const wrf_scene_v1 *wrf_get_scene(void)
 
     build_fixture(scratch, "badupdate", """
 #include "module_abi.h"
-static int32_t enter(const wrf_host_v1 *host, wrf_state_v1 *state, uint32_t scene_id)
+static int32_t enter(const wrf_host_v2 *host, wrf_state_v2 *state, uint32_t scene_id)
 {
     return 0;
 }
-static int32_t update(const wrf_host_v1 *host, wrf_state_v1 *state, wrf_result_v1 *result)
+static int32_t update(const wrf_host_v2 *host, wrf_state_v2 *state, wrf_result_v2 *result)
 {
     return 37;
 }
-static void leave(const wrf_host_v1 *host, wrf_state_v1 *state) {}
-const wrf_scene_v1 *wrf_get_scene(void)
+static void leave(const wrf_host_v2 *host, wrf_state_v2 *state) {}
+const wrf_scene_v2 *wrf_get_scene(void)
 {
-    static const wrf_scene_v1 scene = { WRF_SCENE_ABI_V1, sizeof(scene), enter, update, leave };
+    static const wrf_scene_v2 scene = { WRF_SCENE_ABI_V2, sizeof(scene), enter, update, leave };
     return &scene;
 }
 """)

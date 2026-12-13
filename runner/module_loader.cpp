@@ -5,11 +5,11 @@
 
 #include <dlfcn.h>
 
-#include <algorithm>
 #include <cstdint>
 #include <cstdlib>
 #include <iostream>
 #include <memory>
+#include <sstream>
 #include <stdexcept>
 #include <string>
 
@@ -27,29 +27,25 @@ std::string_view game_module(std::uint32_t scene)
     }
 }
 
-void trace_state(const char* event, std::uint32_t scene, const wrf_state_v1& state)
+void trace_state(const char* event, std::uint32_t scene, const wrf_state_v2& state)
 {
     if (!std::getenv("WRF_TRACE")) return;
     static constexpr char hex[] = "0123456789abcdef";
-    std::string encoded;
-    for (auto byte : state.bytes) {
-        encoded.push_back(hex[byte >> 4]);
-        encoded.push_back(hex[byte & 15]);
+    std::ostringstream line;
+    line << "native_handoff=" << event << " scene=" << scene << " skip_setup=" << unsigned(state.skip_setup)
+         << " fade_in_menu=" << unsigned(state.fade_in_menu) << " course=" << state.course
+         << " credits=" << state.credits << " lap_limit=" << state.lap_limit
+         << " grid_ready=" << unsigned(state.grid_ready) << " name_hex=";
+    for (unsigned char byte : state.driver_name) {
+        line << hex[byte >> 4] << hex[byte & 15];
     }
-    std::cout << std::dec << "native_handoff=" << event << " scene=" << scene << " state=" << encoded << std::endl;
-}
-
-void prepare_handoff(std::uint32_t before, std::uint32_t after, wrf_state_v1& state)
-{
-    if (before == WRF_SCENE_SPLIT && after == WRF_SCENE_BIGI) {
-        std::fill_n(state.bytes + 0xcf, 4, 0xff);
-    } else if (before == WRF_SCENE_START && after == WRF_SCENE_SETUP) {
-        std::fill_n(state.bytes + 0xcb, 4, 0);
-    } else if ((before == WRF_SCENE_START && after == WRF_SCENE_HISCORE) ||
-               (before == WRF_SCENE_HISCORE && after == WRF_SCENE_START)) {
-        std::fill_n(state.bytes + 0xcb, 4, 0);
-        state.bytes[0xcb] = 1;
+    line << " grid=";
+    const char* separator = "";
+    for (const auto& entry : state.grid) {
+        line << separator << entry.driver << ':' << unsigned(entry.is_player) << ':' << unsigned(entry.alternate_color);
+        separator = ",";
     }
+    std::cout << line.str() << std::endl;
 }
 
 bool valid_name(std::string_view name)
@@ -70,8 +66,8 @@ void check_status(std::int32_t status, const char* callback, const NativeService
     }
 }
 
-wrf_result_v1 run_scene(const std::filesystem::path& path, std::string_view name,
-                        NativeServices& services, wrf_state_v1& state, std::uint32_t scene_id)
+wrf_result_v2 run_scene(const std::filesystem::path& path, std::string_view name,
+                        NativeServices& services, wrf_state_v2& state, std::uint32_t scene_id)
 {
     const auto close_library = [](void* handle) { dlclose(handle); };
     std::unique_ptr<void, decltype(close_library)> library(dlopen(path.c_str(), RTLD_NOW | RTLD_LOCAL), close_library);
@@ -90,13 +86,13 @@ wrf_result_v1 run_scene(const std::filesystem::path& path, std::string_view name
     if (!scene) {
         throw std::runtime_error("wrf_get_scene did not return a scene descriptor");
     }
-    if (scene->abi_version != WRF_SCENE_ABI_V1) {
+    if (scene->abi_version != WRF_SCENE_ABI_V2) {
         throw std::runtime_error("scene ABI version " + std::to_string(scene->abi_version) +
-                                 ", expected " + std::to_string(WRF_SCENE_ABI_V1));
+                                 ", expected " + std::to_string(WRF_SCENE_ABI_V2));
     }
-    if (scene->struct_size < sizeof(wrf_scene_v1)) {
+    if (scene->struct_size < sizeof(wrf_scene_v2)) {
         throw std::runtime_error("scene descriptor size " + std::to_string(scene->struct_size) +
-                                 ", expected at least " + std::to_string(sizeof(wrf_scene_v1)));
+                                 ", expected at least " + std::to_string(sizeof(wrf_scene_v2)));
     }
     if (!scene->enter || !scene->update || !scene->leave) {
         throw std::runtime_error("scene descriptor requires enter, update and leave callbacks");
@@ -111,7 +107,7 @@ wrf_result_v1 run_scene(const std::filesystem::path& path, std::string_view name
         trace_state("leave", scene_id, state);
         std::cout << std::dec << "module_leave=" << name << " scene=" << scene_id << std::endl;
     };
-    wrf_result_v1 result{};
+    wrf_result_v2 result{};
     try {
         do {
             if (services.closed()) {
@@ -141,7 +137,7 @@ wrf_result_v1 run_scene(const std::filesystem::path& path, std::string_view name
 } // namespace
 
 void run_native_module(const std::filesystem::path& install_root, std::string_view module_name,
-                       const wrf_state_v1* scotland)
+                       const wrf_state_v2* scotland)
 {
     if (!valid_name(module_name)) {
         throw std::runtime_error("invalid module name '" + std::string(module_name) +
@@ -152,13 +148,13 @@ void run_native_module(const std::filesystem::path& install_root, std::string_vi
     const bool game = module_name == "front" || scotland;
     try {
         NativeServices services(root);
-        wrf_state_v1 state{};
+        wrf_state_v2 state{};
         std::uint32_t scene_id = WRF_SCENE_SETUP;
         if (scotland) {
             state = *scotland;
             scene_id = WRF_SCENE_ROAD;
         } else if (game) {
-            state.bytes[0xcb] = 1;
+            state.skip_setup = 1;
         }
         for (;;) {
             path = root / "modules" / (std::string(module_name) + ".so");
@@ -170,7 +166,6 @@ void run_native_module(const std::filesystem::path& install_root, std::string_vi
             }
             if (game) {
                 module_name = game_module(result.next_scene);
-                prepare_handoff(scene_id, result.next_scene, state);
             }
             scene_id = result.next_scene;
             std::cout << std::dec << "module_reload=" << module_name << " scene=" << scene_id << std::endl;

@@ -1,6 +1,6 @@
-#include <stdint.h>
+#include "module_abi.h"
 
-uint32_t road_input(const uint8_t bindings[6], const uint8_t key_down[256])
+uint32_t road_input(const wrf_key bindings[6], const uint8_t key_down[WRF_KEY_COUNT])
 {
     static const uint32_t actions[] = {
         UINT32_C(0x20000000), UINT32_C(0x10000000), // Accelerate, brake
@@ -9,7 +9,7 @@ uint32_t road_input(const uint8_t bindings[6], const uint8_t key_down[256])
     };
     uint32_t flags = 3;
     for (unsigned i = 0; i < sizeof(actions) / sizeof(actions[0]); ++i)
-        if (key_down[bindings[i]]) flags |= actions[i];
+        if (bindings[i] != WRF_KEY_NONE && key_down[bindings[i]]) flags |= actions[i];
     return flags;
 }
 

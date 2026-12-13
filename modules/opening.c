@@ -6,11 +6,11 @@
 
 static const char background_path[] = "wrf/START/BG_LOGO.RAW";
 
-static int32_t enter(const wrf_host_v1 *host, wrf_state_v1 *state, uint32_t scene_id)
+static int32_t enter(const wrf_host_v2 *host, wrf_state_v2 *state, uint32_t scene_id)
 {
     (void)state;
     (void)scene_id;
-    if (host->abi_version != WRF_SCENE_ABI_V1 || host->struct_size < sizeof(*host))
+    if (host->abi_version != WRF_SCENE_ABI_V2 || host->struct_size < sizeof(*host))
         return 1;
 
     /* One extra byte distinguishes a complete frame from an oversized RAW. */
@@ -43,18 +43,17 @@ static int32_t enter(const wrf_host_v1 *host, wrf_state_v1 *state, uint32_t scen
     return host->present_frame(host->context, image.pixels, palette);
 }
 
-static int32_t update(const wrf_host_v1 *host, wrf_state_v1 *state, wrf_result_v1 *result)
+static int32_t update(const wrf_host_v2 *host, wrf_state_v2 *state, wrf_result_v2 *result)
 {
     (void)state;
     for (;;) {
-        uint8_t scan = 0;
-        uint32_t has_key = 0;
-        int32_t status = host->poll_key(host->context, &scan, &has_key);
+        wrf_key_event event;
+        int32_t status = host->poll_key(host->context, &event);
         if (status != 0)
             return status;
-        if (has_key == 0)
+        if (event.key == WRF_KEY_NONE)
             break;
-        if (scan == 1) { /* Set 1 Escape make. */
+        if (event.key == WRF_KEY_ESCAPE && event.pressed) {
             result->action = WRF_FINISH;
             return 0;
         }
@@ -66,16 +65,16 @@ static int32_t update(const wrf_host_v1 *host, wrf_state_v1 *state, wrf_result_v
     return 0;
 }
 
-static void leave(const wrf_host_v1 *host, wrf_state_v1 *state)
+static void leave(const wrf_host_v2 *host, wrf_state_v2 *state)
 {
     (void)host;
     (void)state;
 }
 
-const wrf_scene_v1 *wrf_get_scene(void)
+const wrf_scene_v2 *wrf_get_scene(void)
 {
-    static const wrf_scene_v1 scene = {
-        WRF_SCENE_ABI_V1, sizeof(wrf_scene_v1), enter, update, leave
+    static const wrf_scene_v2 scene = {
+        WRF_SCENE_ABI_V2, sizeof(wrf_scene_v2), enter, update, leave
     };
     return &scene;
 }

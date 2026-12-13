@@ -1,4 +1,5 @@
 #include "front.h"
+#include "setup_keys.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -133,44 +134,46 @@ static unsigned rows(enum page page)
     return page == CHOICES ? options[option].count : counts[page];
 }
 
-static int activate(int key, int *done)
+static int activate(wrf_key key, int *done)
 {
     enum page page = stack[depth].page;
     unsigned *selected = &stack[depth].row;
     unsigned count = rows(page);
-    if (key < 0)
+    if (key == WRF_KEY_NONE)
         return 0;
     if (no_joystick) {
         no_joystick = 0;
         return 0;
     }
     if (rebinding) {
-        if (key == 1)
+        uint8_t binding = setup_key_byte(key);
+        if (key == WRF_KEY_ESCAPE)
             rebinding = 0;
-        else if ((unsigned)key < 96 && (uint8_t)keys[key][0] != 0x9c) {
-            front_cfg[13 + *selected] = (uint8_t)key;
+        else if (binding && (uint8_t)keys[binding][0] != 0x9c) {
+            front_cfg[13 + *selected] = binding;
             rebinding = 0;
         }
         return 0;
     }
-    if (key == 72 || key == 80) {
-        *selected = (*selected + (key == 72 ? count - 1 : 1)) % count;
+    if (key == WRF_KEY_UP || key == WRF_KEY_DOWN) {
+        *selected = (*selected + (key == WRF_KEY_UP ? count - 1 : 1)) % count;
         return 0;
     }
-    if (key == 1 || ((key == 28 || key == 57) && page != CHOICES && *selected >= count - 2)) {
+    const int confirm = key == WRF_KEY_ENTER || key == WRF_KEY_SPACE;
+    if (key == WRF_KEY_ESCAPE || (confirm && page != CHOICES && *selected >= count - 2)) {
         if (page == ROOT) {
             *done = 1;
-            if (key != 1 && *selected == 5)
+            if (confirm && *selected == 5)
                 return front_host->write_resource(front_host->context, "WorldRal/SETUP/SETUP.CFG",
                                                   front_cfg, 68);
         } else {
-            if (key == 1 || *selected == count - 1)
+            if (key == WRF_KEY_ESCAPE || *selected == count - 1)
                 memcpy(front_cfg, stack[depth].saved, 68);
             --depth;
         }
         return 0;
     }
-    if (key != 28 && key != 57)
+    if (!confirm)
         return 0;
     switch (page) {
     case ROOT: {
@@ -231,7 +234,7 @@ static void draw_row(const char *label, int x, int y, int selected)
     }
 }
 
-int front_setup_tick(int key, unsigned tick, int *done)
+int front_setup_tick(wrf_key key, unsigned tick, int *done)
 {
     int status = activate(key, done);
     if (status)

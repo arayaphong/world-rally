@@ -10,27 +10,9 @@
 
 namespace fs = std::filesystem;
 
-namespace {
-// ABI v1 and SETUP.CFG keep the game's Set 1 codes at the module boundary.
-unsigned scan_code(NativeKey key)
-{
-    switch (key) {
-    case NativeKey::up: return 0xe048;
-    case NativeKey::down: return 0xe050;
-    case NativeKey::left: return 0xe04b;
-    case NativeKey::right: return 0xe04d;
-    case NativeKey::enter: return 0x1c;
-    case NativeKey::space: return 0x39;
-    case NativeKey::escape: return 0x01;
-    case NativeKey::none: return 0;
-    }
-    return 0;
-}
-}
-
 NativeServices::NativeServices(fs::path installation_root)
     : root(fs::absolute(installation_root)),
-      callbacks{WRF_SCENE_ABI_V1, sizeof(wrf_host_v1), this, read, present, poll, submit, write, track, engine, effect}, mixer(root)
+      callbacks{WRF_SCENE_ABI_V2, sizeof(wrf_host_v2), this, read, present, poll, submit, write, track, engine, effect}, mixer(root)
 {
 }
 
@@ -157,32 +139,17 @@ std::int32_t NativeServices::present(void* context, const std::uint8_t* indices,
     });
 }
 
-std::int32_t NativeServices::poll(void* context, std::uint8_t* scan, std::uint32_t* has_key) noexcept
+std::int32_t NativeServices::poll(void* context, wrf_key_event* event) noexcept
 {
-    if (has_key) {
-        *has_key = 0;
-    }
+    if (event) *event = {};
     return invoke(context, [&](NativeServices& service) {
-        if (!scan || !has_key) {
-            throw std::invalid_argument("key poll requires scan and has_key outputs");
+        if (!event) {
+            throw std::invalid_argument("key poll requires an event output");
         }
-        *scan = 0;
-        if (service.pending_scan) {
-            *scan = service.pending_scan;
-            service.pending_scan = 0;
-        } else {
-            NativeKeyEvent event{};
-            if (!service.frontend || !service.frontend->poll(event)) return;
-            const unsigned code = scan_code(event.key);
-            *scan = static_cast<std::uint8_t>(code | (event.pressed ? 0 : 0x80));
-            if (code > 0xff) {
-                service.pending_scan = *scan;
-                *scan = static_cast<std::uint8_t>(code >> 8);
-            }
+        if (service.frontend && service.frontend->poll(*event) && std::getenv("WRF_TRACE")) {
+            std::cout << "native_key=" << unsigned(event->key)
+                      << " pressed=" << unsigned(event->pressed) << std::endl;
         }
-        *has_key = 1;
-        if (std::getenv("WRF_TRACE"))
-            std::cout << "keyboard_scan=" << std::hex << unsigned(*scan) << std::dec << std::endl;
     });
 }
 

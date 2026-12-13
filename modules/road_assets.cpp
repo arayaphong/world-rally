@@ -1,4 +1,5 @@
 #include "road.h"
+#include "setup_keys.h"
 extern "C" {
 #include "front_font.h"
 }
@@ -20,7 +21,7 @@ void require(bool condition, const std::string& why)
     if (!condition) throw std::runtime_error(why);
 }
 
-Bytes read_asset(const wrf_host_v1& host, const std::string& path)
+Bytes read_asset(const wrf_host_v2& host, const std::string& path)
 {
     Bytes result;
     std::array<uint8_t, 65536> chunk;
@@ -99,7 +100,7 @@ std::vector<Image> indexed_frames(const Bytes& bytes, unsigned count, unsigned b
     return frames;
 }
 
-Bytes decode_cod(const wrf_host_v1& host, const char* path, unsigned w, unsigned h, unsigned count)
+Bytes decode_cod(const wrf_host_v2& host, const char* path, unsigned w, unsigned h, unsigned count)
 {
     Bytes data = read_asset(host, path), raster(size_t(w) * h * count);
     require(front_font_decode(data.data(), data.size(), raster.data(), w, h, count) == 1, path);
@@ -128,7 +129,7 @@ double Course::heading_at(double position) const
     return (a + turn * (position / section - index)) * (6.283185307179586 / 11520.0);
 }
 
-void Course::load(const wrf_host_v1& host)
+void Course::load(const wrf_host_v2& host)
 {
     auto setup = read_asset(host, "WorldRal/SETUP/SETUP.CFG");
     require(setup.size() == 68, "invalid SETUP.CFG");
@@ -141,7 +142,7 @@ void Course::load(const wrf_host_v1& host)
     steering_view = setup[60];
     textured = setup[63] != 0;
     effects_enabled = setup[1] && setup[11];
-    std::copy_n(setup.begin() + 13, 6, bindings.begin());
+    std::transform(setup.begin() + 13, setup.begin() + 13 + bindings.size(), bindings.begin(), setup_key);
     auto blox = read_asset(host, "wrf/BACK/BLOX00.RAW");
     ground = image_at(blox, 0, 800);
     require(ground.w == 640 && ground.h == 512, "invalid Scotland ground tiles");

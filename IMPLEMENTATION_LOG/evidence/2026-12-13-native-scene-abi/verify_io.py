@@ -1,4 +1,4 @@
-"""Check a V1 C scene's pixels, key bytes, audio and close event through the installed runner."""
+"""Check a native C scene's pixels, key events, audio and close event through the installed runner."""
 import argparse
 import hashlib
 import json
@@ -41,10 +41,12 @@ def run(install, output, *, close_early):
                     window.close()
                 else:
                     window.save_frame(output / "native-frame.png")
-                    for key in ("Down", "Escape"):
-                        window.key(key, True)
-                        time.sleep(.03)
-                        window.key(key, False)
+                    window.key("Down", True)
+                    window.key("Down", False)
+                    window.key("Up", True)
+                    window.focus_out()
+                    window.key("Escape", True)
+                    window.key("Escape", False)
             if child.wait(timeout=5) or "module_finish=io scene=0" not in trace.read_text():
                 raise ValueError(f"Native scene failed, see {trace}")
         finally:
@@ -81,10 +83,11 @@ def main():
             raise ValueError("ALSA file PCM differs from module samples")
         run(install, out, close_early=True)
         result = {"pixels_compared": 320*200, "rgb_sha256": hashlib.sha256(samples).hexdigest(),
-                  "scan_codes": ["e0","50","e0","d0","01","81"], "pcm_bytes": len(pcm),
+                  "key_events": ["Down press", "Down release", "Up press", "Up focus-loss release",
+                                 "Escape press", "Escape release"], "pcm_bytes": len(pcm),
                   "pcm_rate_hz": 22222, "pcm_sha256": hashlib.sha256(pcm).hexdigest(), "wm_close": True}
         (out / "io.json").write_text(json.dumps(result, indent=2) + "\n")
-        print("PASS: 64,000 X11 pixels, Down/Escape make and break, 2,048 ALSA bytes and window close")
+        print("PASS: 64,000 X11 pixels, ordered press and release events including focus loss, 2,048 ALSA bytes and window close")
 
 
 if __name__ == "__main__":

@@ -106,8 +106,8 @@ def run_once(root, cwd, out, mode, expected):
 
     lines = trace.read_text().splitlines()
     require(code == 0, f"rally exited {code} (see {trace})")
-    require(("keyboard_scan=1" in lines) == (mode == "escape"),
-            f"unexpected Escape make on {mode} route (see {trace})")
+    require(("native_key=7 pressed=1" in lines) == (mode == "escape"),
+            f"unexpected Escape press on {mode} route (see {trace})")
     lifecycle = [line for line in lines if line.startswith("module_")]
     require(lifecycle == [f"module_{stage}=opening scene=0" for stage in ("load", "leave", "finish")],
             f"unexpected scene lifecycle: {lifecycle}")

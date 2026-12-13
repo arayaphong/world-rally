@@ -23,10 +23,16 @@ byteptr = C.POINTER(u8)
 Read = C.CFUNCTYPE(i32, ptr, C.c_char_p, C.c_uint64, byteptr, u32, C.POINTER(u32))
 Write = C.CFUNCTYPE(i32, ptr, C.c_char_p, byteptr, u32)
 Present = C.CFUNCTYPE(i32, ptr, byteptr, byteptr)
-Poll = C.CFUNCTYPE(i32, ptr, byteptr, C.POINTER(u32))
 Submit = C.CFUNCTYPE(i32, ptr, u32, byteptr, u32)
 SetPair = C.CFUNCTYPE(i32, ptr, u32, u32)
 Effect = C.CFUNCTYPE(i32, ptr, u32)
+
+
+class KeyEvent(C.Structure):
+    _fields_ = [("key", u8), ("pressed", u8)]
+
+
+Poll = C.CFUNCTYPE(i32, ptr, C.POINTER(KeyEvent))
 
 
 class Host(C.Structure):
@@ -35,7 +41,13 @@ class Host(C.Structure):
                 ("track", SetPair), ("engine", SetPair), ("effect", Effect)]
 
 
-State = u8 * 219
+class GridEntry(C.Structure):
+    _fields_ = [("driver", u32), ("is_player", u8), ("alternate_color", u8)]
+
+
+class State(C.Structure):
+    _fields_ = [("grid", GridEntry * 8), ("course", u32), ("credits", u32), ("lap_limit", u32),
+                ("driver_name", C.c_char * 3), ("grid_ready", u8), ("skip_setup", u8), ("fade_in_menu", u8)]
 
 
 class Result(C.Structure):
@@ -89,10 +101,8 @@ def run(install, scene, save, *, pages=False, animated=False):
         return 0
 
     @Poll
-    def poll(ctx, scan, available):
-        available[0] = bool(queue)
-        if queue:
-            scan[0] = queue.pop(0)
+    def poll(ctx, event):
+        event[0] = queue.pop(0) if queue else KeyEvent()
         return 0
 
     @SetPair
@@ -100,10 +110,9 @@ def run(install, scene, save, *, pages=False, animated=False):
         tracks.append((number, volume))
         return 0
 
-    host = Host(1, C.sizeof(Host), None, read, present, poll, Submit(lambda *_: 0), write, track,
+    host = Host(2, C.sizeof(Host), None, read, present, poll, Submit(lambda *_: 0), write, track,
                 SetPair(lambda *_: 0), Effect(lambda *_: 0))
     state = State()
-    state[0xcb] = 1
     if scene.enter(C.byref(host), C.byref(state), 5):
         raise ValueError("failed to enter installed High Scores module")
     try:
@@ -111,7 +120,7 @@ def run(install, scene, save, *, pages=False, animated=False):
         count = 151 if pages else 43 if animated else 1
         for tick in range(count):
             if pages and tick in (0, 50, 100):
-                queue.extend([28, 0x9c])
+                queue.extend([KeyEvent(5, 1), KeyEvent(5, 0)])  # WRF_KEY_ENTER
             if scene.update(C.byref(host), C.byref(state), C.byref(result)) or result.action != 0:
                 raise ValueError(f"unexpected exit at tick {tick}")
     finally:
@@ -123,6 +132,8 @@ def verify(install):
     library = C.CDLL(str(install / "modules/front.so"))
     library.wrf_get_scene.restype = C.POINTER(Scene)
     scene = library.wrf_get_scene().contents
+    if scene.abi != 2 or scene.size < C.sizeof(Scene):
+        raise ValueError(f"expected scene ABI 2, got {scene.abi}")
     ref = json.loads(REFERENCE.read_text())["vga"]["reference-vga"]
     fixture = FIXTURE.read_bytes()
     defaults = b"".join(struct.pack("<B3sI", i, name, ticks) for i, (name, ticks) in
