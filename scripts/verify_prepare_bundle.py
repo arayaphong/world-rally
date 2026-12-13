@@ -291,14 +291,15 @@ def verify_installed_game(work, game, evidence):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--bundle", type=Path, default=ROOT / "prepare-world-rally.pyz")
+    parser.add_argument("--bundle", type=Path, default=SOURCE / "prepare-world-rally.pyz")
     parser.add_argument("--output", type=Path, required=True, help="directory for JSON and audio evidence")
     args = parser.parse_args()
     evidence = args.output.resolve()
     evidence.mkdir(parents=True, exist_ok=True)
     bundle = args.bundle.resolve()
     settings = load_preparer()
-    archive = ROOT / settings.ZIP_NAME
+    from bundle_config import checkout_archive
+    archive = checkout_archive(ROOT)
     manifest = check_bundle(bundle)
     with TemporaryDirectory(prefix="wrf-zipapp-test-") as tmp:
         work = Path(tmp)

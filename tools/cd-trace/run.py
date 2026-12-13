@@ -17,7 +17,7 @@ RECORD = struct.Struct("<8sBBHII")
 
 
 def cue_tracks():
-    cue = ROOT / "WorldRal/WRF.cue"
+    cue = ROOT / "game/WorldRal/WRF.cue"
     starts = {}
     for line in cue.read_text().splitlines():
         if match := re.fullmatch(r"\s*TRACK (\d+) (\S+)\s*", line):
@@ -62,9 +62,9 @@ def decode(data, tracks):
 
 
 def capture(work, seconds, demo):
-    shutil.copytree(ROOT / "WorldRal", work / "WorldRal", ignore=shutil.ignore_patterns(
+    shutil.copytree(ROOT / "game/WorldRal", work / "WorldRal", ignore=shutil.ignore_patterns(
         "*.bin", "*.cue", "DOSBOX", "IMPLEMENTATION_LOG"))
-    shutil.copytree(ROOT / "wrf", work / "wrf", ignore=shutil.ignore_patterns("MUSIC"))
+    shutil.copytree(ROOT / "game/wrf", work / "wrf", ignore=shutil.ignore_patterns("MUSIC"))
     # The baseline must run the CD edition even after installing the WAV patch.
     patched = [p for p in (work / "WorldRal").rglob("*.EXE")
                if p.read_bytes().endswith(b"WRF-WAV-LE-1\0")]
@@ -72,14 +72,14 @@ def capture(work, seconds, demo):
         with ZipFile(next(ROOT.glob("World_Rally_Fever*.zip"))) as original:
             for path in patched:
                 path.write_bytes(original.read(path.relative_to(work).as_posix()))
-    config = (ROOT / "dosbox-world-rally.conf").read_text().split("[autoexec]")[0]
+    config = (ROOT / "tools/dosbox/dosbox-world-rally.conf").read_text().split("[autoexec]")[0]
     (work / "trace.conf").write_text(config)
     obj = work / "trace.o"
     subprocess.run(["as", "--32", "-o", obj, Path(__file__).with_name("trace.s")], check=True)
     subprocess.run(["ld", "-m", "elf_i386", "--build-id=none", "-Ttext=0x100", "--oformat=binary",
                     "-o", work / "TRACE.COM", obj], check=True)
-    dosbox, = (ROOT / "runtime").glob("dosbox-staging-*/dosbox")
-    cue = ROOT / "WorldRal/WRF.cue"
+    dosbox, = (ROOT / "game/runtime").glob("dosbox-staging-*/dosbox")
+    cue = ROOT / "game/WorldRal/WRF.cue"
     commands = ["mount c .", f'mount d "{cue}"', "c:", "trace.com", "cd WorldRal"]
     if not demo:
         commands.append("autotype -w 4 -p 1.5 " + " ".join(["enter"] * 20))
@@ -119,7 +119,7 @@ def main():
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     target = "ROLLING" if args.demo else "ROAD"
-    output = args.output or ROOT / f"logs/cd-trace-{target.lower()}.csv"
+    output = args.output or ROOT / f"IMPLEMENTATION_LOG/logs/cd-trace-{target.lower()}.csv"
     with TemporaryDirectory(prefix="wrf-track-") as tmp:
         data = capture(Path(tmp), args.seconds, args.demo)
     rows = decode(data, cue_tracks())

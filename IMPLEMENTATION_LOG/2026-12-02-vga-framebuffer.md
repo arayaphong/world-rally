@@ -2,7 +2,7 @@
 
 2 ธันวาคม 2026 (Asia/Bangkok) · คำค้น VGA mode 13h, framebuffer, back buffer, VRAM, blit, vertical retrace, palette DAC, `DS:[0x665]`, `0xA0000`
 
-ตรวจว่าโค้ดฉากแข่งมีบัฟเฟอร์แยกจากหน่วยความจำจอหรือไม่ และเส้นทางใดเขียน VGA โดยตรง เริ่มจาก [บันทึกกราฟิกของ EXE ต้นฉบับ](2026-12-02-road-graphics.md) และ [หลักฐานเฟส 3 ของชุดหลังแพตช์](../logs/re-knowledge-phase-3-media.asm) ที่อ้างใน [บทเรนเดอร์ใน Git](../docs/scenes/road/rendering.md)
+ตรวจว่าโค้ดฉากแข่งมีบัฟเฟอร์แยกจากหน่วยความจำจอหรือไม่ และเส้นทางใดเขียน VGA โดยตรง เริ่มจาก [บันทึกกราฟิกของ EXE ต้นฉบับ](2026-12-02-road-graphics.md) และ [หลักฐานเฟส 3 ของชุดหลังแพตช์](logs/re-knowledge-phase-3-media.asm) ที่อ้างใน [บทเรนเดอร์ใน Git](../docs/scenes/road/rendering.md)
 
 ## เป้าหมายและวิธีตรวจซ้ำ
 

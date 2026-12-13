@@ -28,7 +28,7 @@ python3 scripts/verify_runner.py --game-root . --step 1.5
 
 ## หลักฐานและผลทดสอบ
 
-อินพุตที่ตรวจคือ RALLY SHA-256 `e6614aa36cd89bed24987dfe447ebcea744e5c6d7fa2463d992797cc16795b8b` และ SETUP SHA-256 `58211dad0966c2a8c98db483a39f114a5057c591309867fb4772d0cc46cca3d8` ระเบียน REA `ev_b25691cb8cd766b68aba8c9fd6eb0b1c14baaadc45ac96ba8f0cbdba1bf49a21` ระบุรูทีนเรียก EXEC และทางกลับฝั่งแม่ สำหรับ SETUP อ่านหัวที่ offset ไฟล์ `14h` และ `16h` ได้ IP `005Eh` และ CS สัมพัทธ์ `0000h` คำสั่ง GNU objdump ยืนยันว่าไบต์ `FC` ที่ file offset `009Eh` คือ `CLD` [ระเบียน REA ของ RALLY](../logs/roots-dir-analysis.json)
+อินพุตที่ตรวจคือ RALLY SHA-256 `e6614aa36cd89bed24987dfe447ebcea744e5c6d7fa2463d992797cc16795b8b` และ SETUP SHA-256 `58211dad0966c2a8c98db483a39f114a5057c591309867fb4772d0cc46cca3d8` ระเบียน REA `ev_b25691cb8cd766b68aba8c9fd6eb0b1c14baaadc45ac96ba8f0cbdba1bf49a21` ระบุรูทีนเรียก EXEC และทางกลับฝั่งแม่ สำหรับ SETUP อ่านหัวที่ offset ไฟล์ `14h` และ `16h` ได้ IP `005Eh` และ CS สัมพัทธ์ `0000h` คำสั่ง GNU objdump ยืนยันว่าไบต์ `FC` ที่ file offset `009Eh` คือ `CLD` [ระเบียน REA ของ RALLY](logs/roots-dir-analysis.json)
 
 ```sh
 sha256sum WorldRal/RALLY.EXE WorldRal/SETUP/SETUP.EXE

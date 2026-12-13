@@ -75,9 +75,9 @@ def rip(cue, image, dest, *, only=None):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--cue", type=Path, default=ROOT / "WorldRal/WRF.cue")
-    p.add_argument("--bin", type=Path, default=ROOT / "WorldRal/WRF.bin")
-    p.add_argument("--output", type=Path, default=ROOT / "wrf/MUSIC")
+    p.add_argument("--cue", type=Path, default=ROOT / "game/WorldRal/WRF.cue")
+    p.add_argument("--bin", type=Path, default=ROOT / "game/WorldRal/WRF.bin")
+    p.add_argument("--output", type=Path, default=ROOT / "game/wrf/MUSIC")
     args = p.parse_args()
     rows = rip(args.cue, args.bin, args.output)
     with NamedTemporaryFile(dir=args.output, mode="w", newline="", delete=False) as manifest:

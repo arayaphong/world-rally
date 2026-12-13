@@ -13,7 +13,7 @@ from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[1]
 EVIDENCE = ROOT / "IMPLEMENTATION_LOG/evidence"
-RETAIL_ZIP = ROOT / "World_Rally_Fever_-_Born_on_the_Road_1996.zip"
+RETAIL_ZIP = ROOT / "game/World_Rally_Fever_-_Born_on_the_Road_1996.zip"
 
 
 def run_python(script, *args, **options):

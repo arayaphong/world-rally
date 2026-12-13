@@ -13,9 +13,9 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from verify_runner import verify_x11
 
 
-def check_emulator(game, executable, output):
-    runner = game / executable
-    launcher = game / "run.sh"
+def check_emulator(game, executable, output, launcher=None):
+    launcher = launcher or game / "run.sh"
+    runner = launcher.parent / executable
     version = subprocess.check_output([launcher, "--version"], text=True).strip()
     roots = subprocess.check_output([launcher, "--step", "1.2"], text=True)
     if version != "rally 1" or "roots_read_bytes=22" not in roots.splitlines():
@@ -61,5 +61,7 @@ if __name__ == "__main__":
     parser.add_argument("game", type=Path)
     parser.add_argument("executable", choices=("build/rally", "runtime/rally"))
     parser.add_argument("output", type=Path)
+    parser.add_argument("--launcher", type=Path, help="checkout launcher when the game data is in a subdirectory")
     args = parser.parse_args()
-    check_emulator(args.game.resolve(), args.executable, args.output.resolve())
+    launcher = args.launcher.resolve() if args.launcher else None
+    check_emulator(args.game.resolve(), args.executable, args.output.resolve(), launcher)

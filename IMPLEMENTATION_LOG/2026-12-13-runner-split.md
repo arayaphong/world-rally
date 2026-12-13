@@ -17,12 +17,12 @@ evidence=IMPLEMENTATION_LOG/evidence/2026-12-13-runner-split
 
 bash scripts/build_runner.sh
 PYTHONPATH=scripts python3 -B tools/prepare-world-rally/build_bundle.py . "$out/prepare-world-rally.pyz"
-cp --reflink=auto "$archive" "$out/$archive"
+cp --reflink=auto "game/$archive" "$out/$archive"
 cp "$out/prepare-world-rally.pyz" "$out/install-test.pyz"
 python3 -B "$out/install-test.pyz" --output "$out/Installed World Rally"
 cmp build/rally "$out/Installed World Rally/runtime/rally"
 
-python3 -B "$evidence/check_emulator.py" "$PWD" build/rally "$out/checkout-result"
+python3 -B "$evidence/check_emulator.py" "$PWD/game" build/rally "$out/checkout-result" --launcher "$PWD/run.sh"
 python3 -B "$evidence/check_emulator.py" "$out/Installed World Rally" runtime/rally "$out/bundle-result"
 
 bash scripts/build_native_runtime.sh "$out/probe"

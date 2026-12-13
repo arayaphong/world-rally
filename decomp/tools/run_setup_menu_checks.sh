@@ -14,7 +14,7 @@ work="$(realpath -m -- "$3")"
 tools="$root/decomp/tools"
 mkdir -p -- "$(dirname -- "$work")"
 mkdir -- "$work" "$work/inbox"
-cp -- "$root/prepare-world-rally.pyz" "$work/inbox/"
+cp -- "$root/tools/prepare-world-rally/prepare-world-rally.pyz" "$work/inbox/"
 ln -s -- "$source_zip" "$work/inbox/World_Rally_Fever_-_Born_on_the_Road_1996.zip"
 python3 -B "$work/inbox/prepare-world-rally.pyz" --output "$work/game"
 

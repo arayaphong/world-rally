@@ -12,7 +12,7 @@ from tempfile import NamedTemporaryFile, TemporaryDirectory
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 from apply_wav_patch import MODULES, apply_linked_patch, compile_c, link_patch
-from bundle_config import BUNDLE_FORMAT, LAUNCH_FILES, RUNNER_VERSION, ZIP_NAME, ZIP_SHA, digest
+from bundle_config import BUNDLE_FORMAT, LAUNCH_FILES, RUNNER_VERSION, ZIP_SHA, checkout_archive, digest
 from unpack_fade import FADE_PATH, PACKED_SHA256, unpack_fade
 
 
@@ -66,7 +66,7 @@ def pack_runtime(root, files, args):
 
 
 def build(root, output, args):
-    source_zip = root / ZIP_NAME
+    source_zip = checkout_archive(root)
     if digest(source_zip) != ZIP_SHA:
         raise ValueError(f"Unsupported or damaged ZIP: {source_zip}")
 
@@ -132,4 +132,5 @@ if __name__ == "__main__":
     parser.add_argument("--gpl-license", type=Path)
     parser.add_argument("--gcc-exception", type=Path)
     args = parser.parse_args()
-    build(args.root, (args.output or args.root / "prepare-world-rally.pyz").absolute(), args)
+    default_output = args.root / "tools/prepare-world-rally/prepare-world-rally.pyz"
+    build(args.root, (args.output or default_output).absolute(), args)

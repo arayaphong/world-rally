@@ -26,7 +26,7 @@ python3 scripts/verify_runner.py --game-root . --step 1.9
 
 ## หลักฐานจากการแกะไฟล์และรันจริง
 
-ตรวจคำขอ EXEC, รูทีนคัดบล็อก และลูป dispatch จากหลักฐาน REA เดิมของ RALLY แล้วใช้ GNU objdump ดูคำสั่งรอบจุดกลับและท้าย SETUP เพิ่ม ไฟล์เป้าหมายคือ RALLY SHA-256 `e6614aa36cd89bed24987dfe447ebcea744e5c6d7fa2463d992797cc16795b8b` และ SETUP SHA-256 `58211dad0966c2a8c98db483a39f114a5057c591309867fb4772d0cc46cca3d8` [บันทึก REA และตาราง dispatch](2026-12-02-rally-dispatch.md) · [หลักฐาน REA ของลูปและทางเรียก DOS](../logs/roots-dir-analysis.json)
+ตรวจคำขอ EXEC, รูทีนคัดบล็อก และลูป dispatch จากหลักฐาน REA เดิมของ RALLY แล้วใช้ GNU objdump ดูคำสั่งรอบจุดกลับและท้าย SETUP เพิ่ม ไฟล์เป้าหมายคือ RALLY SHA-256 `e6614aa36cd89bed24987dfe447ebcea744e5c6d7fa2463d992797cc16795b8b` และ SETUP SHA-256 `58211dad0966c2a8c98db483a39f114a5057c591309867fb4772d0cc46cca3d8` [บันทึก REA และตาราง dispatch](2026-12-02-rally-dispatch.md) · [หลักฐาน REA ของลูปและทางเรียก DOS](logs/roots-dir-analysis.json)
 
 | คำถาม | ผลตรวจ |
 | --- | --- |

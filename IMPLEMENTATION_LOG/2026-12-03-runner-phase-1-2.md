@@ -29,7 +29,7 @@ python3 scripts/verify_runner.py --game-root . --step 1.2
 
 ## หลักฐานจากไบนารีและผลรัน
 
-พิกัดด้านล่างใช้ฐานวิเคราะห์ `10000h` ตรวจด้วย GNU objdump และเทียบกับระเบียน REA ของรูทีนอ่านไฟล์ `ev_03cc14bbd26bf106d6f48516563d68f010cbbf9a7d2d50bb95579e895c7f7a13` และทางเข้าของ RALLY `ev_090f6a7bdfb83ebcb386f78d57ca6492859d08b37de1764770a83c57f49d3274` [บันทึก dispatch เดิม](2026-12-02-rally-dispatch.md) · [ระเบียน REA](../logs/roots-dir-analysis.json)
+พิกัดด้านล่างใช้ฐานวิเคราะห์ `10000h` ตรวจด้วย GNU objdump และเทียบกับระเบียน REA ของรูทีนอ่านไฟล์ `ev_03cc14bbd26bf106d6f48516563d68f010cbbf9a7d2d50bb95579e895c7f7a13` และทางเข้าของ RALLY `ev_090f6a7bdfb83ebcb386f78d57ca6492859d08b37de1764770a83c57f49d3274` [บันทึก dispatch เดิม](2026-12-02-rally-dispatch.md) · [ระเบียน REA](logs/roots-dir-analysis.json)
 
 | จุด | พฤติกรรมใน RALLY |
 | --- | --- |

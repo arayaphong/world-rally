@@ -29,7 +29,7 @@ def assemble(directory, name, address, target):
 
 
 def build(directory):
-    image = bytearray((ROOT / "WorldRal/ROAD.EXE").read_bytes())
+    image = bytearray((ROOT / "game/WorldRal/ROAD.EXE").read_bytes())
     if image.endswith(b"WRF-WAV-LE-1\0"):
         with ZipFile(next(ROOT.glob("World_Rally_Fever*.zip"))) as original:
             image = bytearray(original.read("WorldRal/ROAD.EXE"))
@@ -49,7 +49,7 @@ def build(directory):
 
 
 def engine_loop():
-    data = (ROOT / "wrf/SPL/ENGLAND.MOD").read_bytes()
+    data = (ROOT / "game/wrf/SPL/ENGLAND.MOD").read_bytes()
     if data[1080:1084] != b"M.K." or data[50:57] != b"Engine\0":
         raise ValueError("Unexpected MOD sample bank")
     patterns = 1 + max(data[952:952 + data[950]])
@@ -95,7 +95,7 @@ def fixture(directory):
 
 
 def run_dos(directory):
-    exe, = (ROOT / "runtime").glob("dosbox-staging-*/dosbox")
+    exe, = (ROOT / "game/runtime").glob("dosbox-staging-*/dosbox")
     (directory / "TEST.BAT").write_bytes(
         b"@echo off\r\nPROBE.EXE\r\nif errorlevel 1 goto end\r\n"
         b"PLAY.COM\r\nif errorlevel 1 goto end\r\necho OK>PASS.TXT\r\n:end\r\n")
@@ -151,7 +151,7 @@ def check_capture(directory, expected, output):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", type=Path, default=ROOT / "logs/wav-probe-capture.wav")
+    parser.add_argument("--output", type=Path, default=ROOT / "IMPLEMENTATION_LOG/logs/wav-probe-capture.wav")
     args = parser.parse_args()
     with TemporaryDirectory(prefix="wrf-wav-probe-") as tmp:
         path = Path(tmp)

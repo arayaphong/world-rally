@@ -25,6 +25,7 @@ except ModuleNotFoundError:
     raise SystemExit("The audio verification script needs a Python interpreter with NumPy.") from None
 
 ROOT = Path(__file__).resolve().parents[1]
+CONFIG = ROOT / "tools/dosbox/dosbox-world-rally.conf"
 RATE = 48000   # SDL disk backend of the shipped build: little-endian f32 stereo.
 MARKERS = ("WorldRal/ROAD.EXE", "wrf/MAP/LEVEL00.MAP",
            "wrf/SPL/ENGLAND.MOD", "wrf/MUSIC/TRACK05.WAV")
@@ -33,8 +34,8 @@ ENTER_DRIVE = "autotype -w 4 -p 0.5 " + " ".join(
 
 
 def prepare(root, work):
-    for name in ("run.sh", "play-world-rally.sh", "dosbox-world-rally.conf"):
-        shutil.copy2(root/name, work/name)
+    config = root / CONFIG.name
+    shutil.copy2(config if config.is_file() else CONFIG, work / CONFIG.name)
     # A real, private runtime (including its relative resource folder).
     for bundle in (root/"runtime").glob("dosbox-staging-*/dosbox"):
         shutil.copytree(bundle.parent, work/"runtime"/bundle.parent.name)
@@ -43,7 +44,7 @@ def prepare(root, work):
             "WRF.bin", "WRF.BIN", "*.cue", "*.CUE", "DOSBOX", "IMPLEMENTATION_LOG"))
     if any(p.suffix.lower() == ".cue" or p.name.lower() == "wrf.bin" for p in work.rglob("*")):
         raise ValueError("Disc BIN/CUE present in test tree")
-    cfg = work/"dosbox-world-rally.conf"
+    cfg = work / CONFIG.name
     content = cfg.read_text()
     if re.search(r"^\s*(?:img)?mount\s+d\b", content, re.I | re.M):
         raise ValueError("Public config still mounts a CD drive")
@@ -88,12 +89,15 @@ def watch_assets(work, markers):
 
 
 def record(work, seconds=22, timeout=140, markers=MARKERS):
+    dosbox, = (work / "runtime").glob("dosbox-staging-*/dosbox")
+    command = [dosbox, "--noprimaryconf", "--nolocalconf",
+               "--working-dir", work / "WorldRal", "--conf", work / CONFIG.name]
     raw = work/"sdl.f32le"
     env = dict(os.environ, SDL_AUDIODRIVER="disk", SDL_VIDEODRIVER="offscreen",
                SDL_DISKAUDIOFILE=str(raw))
     seen = {}
     with watch_assets(work, markers) as pending, (work/"dosbox.log").open("w") as log:
-        proc = subprocess.Popen(["./run.sh"], cwd=work, env=env, stdout=log, stderr=log)
+        proc = subprocess.Popen(command, cwd=work, env=env, stdout=log, stderr=log)
         try:
             deadline = time.monotonic() + timeout
             while proc.poll() is None and time.monotonic() < deadline:
@@ -329,8 +333,8 @@ def inspect_control(work, seen, reference):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--root", type=Path, default=ROOT, help="patched project to copy")
-    p.add_argument("--output", type=Path, default=ROOT/"logs", help="results directory")
+    p.add_argument("--root", type=Path, default=ROOT / "game", help="prepared DOSBox game to copy")
+    p.add_argument("--output", type=Path, default=ROOT / "IMPLEMENTATION_LOG/logs", help="results directory")
     args = p.parse_args()
     root = args.root.resolve()
     args.output.mkdir(parents=True, exist_ok=True)

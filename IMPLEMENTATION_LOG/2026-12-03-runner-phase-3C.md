@@ -52,6 +52,6 @@ INTRO2 และ BOINK ใช้สะพาน DOS, CPU, VGA, PIT และ Sou
 
 - บิลด์แยกชั่วคราวส่งรหัสสำเร็จกลับจาก FADE หลังโหลดเพื่อลดเวลาทดลองลูปก่อนแข่ง รอบแรกถ่ายเฟรมจาก drawable ของตัวรันผ่าน X11 ที่ขนาด 320×200 จึงเห็นหน้า `SELECT CUP`, `SELECT DRIVER`, `ENTER YOUR NAME` และฉาก `1.1 SCOTLAND` ที่ BOINK เลื่อนเข้ามา การตรวจรับใช้บิลด์ปกติและรัน FADE ครบตั้งแต่ RALLY
 - ส่งปุ่ม W ผ่านพอร์ตแล้วตัวนับชื่อคงเดิม เส้นทางแก้ชื่อที่รันจริงใช้ปุ่มซ้ายขวาและปุ่มยืนยัน ในรอบที่กด Enter ต่อทันทีหลังเห็น break code ทางอ่านพอร์ต ตัวนับหยุดที่ช่องแรก เพราะลูปหน้าใส่ชื่อยังไม่ผ่านแขนงล้าง latch การรอที่ `2CB33h` ทำให้สคริปต์ยืนยันได้ครบสามช่อง
-- ตรวจโค้ดตัวโหลดและการส่งต่อจากข้อมูลข้างบนได้ด้วย `objdump -D -b binary -m i8086 -M intel --adjust-vma=0xfe00 --start-address=0x10c24 --stop-address=0x10c87 WorldRal/RALLY.EXE` สำหรับคำสั่ง 32 บิต ให้บวก file offset หน้า LE ของแต่ละ EXE กับพิกัด object 1 ที่ระบุในบันทึก [บล็อกสถานะเกมเดิม](../docs/architecture/game-runtime.md#shared-state) · [trace ของชุดเล่นเดิม](../logs/re-knowledge-phase-4-open.trace)
+- ตรวจโค้ดตัวโหลดและการส่งต่อจากข้อมูลข้างบนได้ด้วย `objdump -D -b binary -m i8086 -M intel --adjust-vma=0xfe00 --start-address=0x10c24 --stop-address=0x10c87 WorldRal/RALLY.EXE` สำหรับคำสั่ง 32 บิต ให้บวก file offset หน้า LE ของแต่ละ EXE กับพิกัด object 1 ที่ระบุในบันทึก [บล็อกสถานะเกมเดิม](../docs/architecture/game-runtime.md#shared-state) · [trace ของชุดเล่นเดิม](logs/re-knowledge-phase-4-open.trace)
 
 การตรวจเต็มรอบ 3.6 และ 3.7 ผ่าน บิลด์ด้วย `-Werror` ผ่านพร้อมการตรวจย้อนหลัง 1.9 และ 2.11

@@ -1,13 +1,13 @@
 # World Rally Fever — เตรียมเกมจาก ZIP
 
-`prepare-world-rally.pyz` เตรียม **World Rally Fever: Born on the Road (1996)** จาก ZIP ที่คุณมีอยู่แล้ว ตัวติดตั้งมี `rally` สำหรับ Linux x86-64 อยู่ในตัว เตรียมและเปิดเกมได้แบบออฟไลน์
+[`prepare-world-rally.pyz`](tools/prepare-world-rally/prepare-world-rally.pyz) เตรียม **World Rally Fever: Born on the Road (1996)** จาก ZIP ที่คุณมีอยู่แล้ว ตัวติดตั้งมี `rally` สำหรับ Linux x86-64 อยู่ในตัว เตรียมและเปิดเกมได้แบบออฟไลน์
 
 ## เล่นชุด native
 
 จากโฟลเดอร์โปรเจกต์ สร้างเกมด้วย C11, C++17, Python 3.11 ขึ้นไป และแพ็กเกจพัฒนาของ X11 กับ ALSA คำสั่งแรกอ่านแผ่นและเพลงจาก ZIP ของเกม ใช้โฟลเดอร์ทรัพยากรที่ว่างสำหรับการเตรียมครั้งแรก
 
 ```sh
-python3 scripts/prepare_native_resources.py World_Rally_Fever_-_Born_on_the_Road_1996.zip build/native-assets
+python3 scripts/prepare_native_resources.py game/World_Rally_Fever_-_Born_on_the_Road_1996.zip build/native-assets
 bash scripts/build_native_game.sh build/native-assets build/native-game
 ./build/native-game/rally
 ```
@@ -20,7 +20,13 @@ bash scripts/build_native_game.sh build/native-assets build/native-game
 
 ## เล่นผ่าน emulator
 
-ในโฟลเดอร์เกมที่เตรียมด้วย `.pyz` ให้เรียก `./run.sh` ตัวเรียกจะเปิด `WorldRal/RALLY.EXE` ผ่าน `runtime/rally` และ `libx86emu` หากเปิดจาก checkout ที่มีข้อมูลเกมพร้อมแล้ว ตัวเรียกใช้ `build/rally` ที่สร้างด้วย `bash scripts/build_runner.sh` ได้ด้วย
+เรียก `./run.sh` จาก checkout ที่มี `game/WorldRal/` กับ `game/wrf/` และไบนารี `build/rally` ที่สร้างด้วย `bash scripts/build_runner.sh` ในชุดเกมที่เตรียมด้วย `.pyz` ใช้ `./run.sh` ในชุดนั้นเพื่อเปิด `WorldRal/RALLY.EXE` ผ่าน `runtime/rally` และ `libx86emu`
+
+## โฟลเดอร์ใน checkout
+
+- `game/` เก็บ ZIP ต้นทาง ข้อมูลเกม เซฟ และ DOSBox สำหรับงานอ้างอิง
+- `build/` เก็บผลบิลด์ ชุดเล่น native อยู่ที่ `build/native-game/`
+- `IMPLEMENTATION_LOG/` เก็บบันทึกและหลักฐานการทดสอบ บันทึกดั้งเดิมจาก `logs/` อยู่ที่ [`IMPLEMENTATION_LOG/logs/`](IMPLEMENTATION_LOG/logs/)
 
 ## สิ่งที่ต้องมีสำหรับตัวติดตั้ง .pyz
 

@@ -18,7 +18,7 @@
 | `0x2FD5B`–`0x2FE9C` | หลังทรัพยากรสนามจึงเตรียมคลังเสียงและเริ่มเพลง ทั้งเส้นทางเก่าและแพตช์ใหม่คงการเลือกแทร็กใน `ROAD.EXE` |
 | `0x66857`, `0x66FDE` | ตั้งตัวนับเริ่มที่ `0xD2` แล้วลบจำนวน tick ในแต่ละรอบที่เข้าเงื่อนไข พร้อมปรับข้อความ/สัญญาณตอนเริ่มแข่ง |
 
-ใน trace ของ Scotland พบการเปิด `ROOTS.DIR`, `SETUP.CFG`, `wrf/MAP/LEVEL00.MAP`, `.COD`, `.POS`, `.OBJ` จากนั้นเปิดภาพประกอบและรถ เช่น `OBJS00.MAW`, `SKY00AP1.RAW` และ `CARS.MAW` คลังเสียงคือ `wrf/SPL/ENGLAND.MOD` ส่วนชุด WAV เปิด `wrf/MUSIC/TRACK05.WAV` และยืนยันได้จากสัญญาณออกของ DOSBox ว่ามีทั้งเพลงและเสียงเครื่องยนต์พร้อมกัน [trace การโหลดสนาม](../logs/wrf-folder-files.trace#L1289) · [การจับเพลงและเสียงเครื่องยนต์](../logs/zip-to-playable/no-cd-race.json)
+ใน trace ของ Scotland พบการเปิด `ROOTS.DIR`, `SETUP.CFG`, `wrf/MAP/LEVEL00.MAP`, `.COD`, `.POS`, `.OBJ` จากนั้นเปิดภาพประกอบและรถ เช่น `OBJS00.MAW`, `SKY00AP1.RAW` และ `CARS.MAW` คลังเสียงคือ `wrf/SPL/ENGLAND.MOD` ส่วนชุด WAV เปิด `wrf/MUSIC/TRACK05.WAV` และยืนยันได้จากสัญญาณออกของ DOSBox ว่ามีทั้งเพลงและเสียงเครื่องยนต์พร้อมกัน [trace การโหลดสนาม](../logs/wrf-folder-files.trace#L1289) · [การจับเพลงและเสียงเครื่องยนต์](logs/zip-to-playable/no-cd-race.json)
 
 ## ระหว่างขับรถ
 
@@ -36,7 +36,7 @@
 
 เส้นทางจบตามจำนวนรอบและส่งผลไปจัดอันดับในรอบนี้ยืนยันจาก static control flow การทดสอบช่วงเข้าแข่งที่มีอยู่ยืนยันการโหลดสนาม การขับ และเอาต์พุตเสียง การขับด้วยตนเองจนครบรอบทุกสนามอยู่นอกขอบเขตหลักฐานนี้
 
-ทดลองกดออกจากสนามแบบอัตโนมัติด้วยสำเนาเกมไม่มี BIN/CUE ใช้ SDL offscreen/dummy และ `strace -f -tt -e trace=openat` ใส่ `autotype -w 4 -p 0.5` ก่อน `rally.exe` ตามด้วย `enter , ,` 20 ชุด, `up` 12 ครั้ง และ `escape , , down down enter` หยุดการจับที่ 67 วินาที เปิด `ROAD.EXE`, สนาม, คลังเสียง และ WAV ได้ แต่ยังไม่พบการเปิด `START.EXE` รอบใหม่หรือโปรแกรมหลังแข่ง จึงใช้ผลนี้ยืนยันเฉพาะช่วงเปิดสนาม ส่วนทาง `quit` และการคืนผลอ้างอิงจากโค้ด [trace ที่คัดเฉพาะไฟล์เกม](../logs/road-race-probe.trace)
+ทดลองกดออกจากสนามแบบอัตโนมัติด้วยสำเนาเกมไม่มี BIN/CUE ใช้ SDL offscreen/dummy และ `strace -f -tt -e trace=openat` ใส่ `autotype -w 4 -p 0.5` ก่อน `rally.exe` ตามด้วย `enter , ,` 20 ชุด, `up` 12 ครั้ง และ `escape , , down down enter` หยุดการจับที่ 67 วินาที เปิด `ROAD.EXE`, สนาม, คลังเสียง และ WAV ได้ แต่ยังไม่พบการเปิด `START.EXE` รอบใหม่หรือโปรแกรมหลังแข่ง จึงใช้ผลนี้ยืนยันเฉพาะช่วงเปิดสนาม ส่วนทาง `quit` และการคืนผลอ้างอิงจากโค้ด [trace ที่คัดเฉพาะไฟล์เกม](logs/road-race-probe.trace)
 
 ## วิธีทำซ้ำและหลักฐาน REA
 
@@ -51,4 +51,4 @@ objdump -D -b binary -m i386 -M intel --start-address=0x31b1d --stop-address=0x3
 
 LE header อยู่ที่ `0x2CF8` และตำแหน่ง data pages คือ dword ที่ LE `+0x80` ซึ่งมีค่า `0xD400` การลองเปิด EXE ทั้งไฟล์เป็น raw ด้วย `entry_point=0x2FC9D` ครั้งแรกทำให้ provider วาง MZ header ที่ address นั้น จึงอ่าน `DEC EBP` จากไบต์ `4D` และหา handler อื่นไม่เจอ บันทึกรอบนั้นไว้เพื่อแยกจากผลที่ใช้จริง วิธีที่ใช้คืออ่านไบต์ตั้งแต่ `0xD400` ถึง EOF เป็น raw snapshot SHA-256 `dad63af9bd700ca902e3fcb4199078ec6faf8a73bc6640dce5735a5889866a9f` แล้วเปิด x86 โดยใส่ `entry_point=0xD400` ที่อยู่วิเคราะห์จึงตรงกับ file offset เดิมและเห็นคำสั่งแรก `JMP 0x2FC9D` การอ่าน raw ไม่ได้จำลอง LE relocations หรือ DOS runtime จึงเทียบคำสั่งตรงกับ `objdump` และใช้ trace แยกสำหรับสิ่งที่เกิดขึ้นจริง
 
-[หลักฐาน REA / Ghidra](../logs/road-race-flow-rea.json) เก็บตัวคุมฉาก `ev_af08f34bfd123617a3170441f098260cef685b6ac5349441f58bdbbd831723ad`, ตัวอัปเดต `ev_eb5742a978ff9514f6f8c341299decc68d6c4191270e8e99c58acfcc75d52165`, ตัวตรวจจบ `ev_30613caafcc6d30117f3782d1ab803358b0b4c2d16acc44e47c359729f0e0036` และตัวส่งผล `ev_89104529b5543cb4ab2b8d3bfdda60c7615ac085fe91365a7df52a09a7426b4b`
+[หลักฐาน REA / Ghidra](logs/road-race-flow-rea.json) เก็บตัวคุมฉาก `ev_af08f34bfd123617a3170441f098260cef685b6ac5349441f58bdbbd831723ad`, ตัวอัปเดต `ev_eb5742a978ff9514f6f8c341299decc68d6c4191270e8e99c58acfcc75d52165`, ตัวตรวจจบ `ev_30613caafcc6d30117f3782d1ab803358b0b4c2d16acc44e47c359729f0e0036` และตัวส่งผล `ev_89104529b5543cb4ab2b8d3bfdda60c7615ac085fe91365a7df52a09a7426b4b`

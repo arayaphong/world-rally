@@ -23,7 +23,7 @@ python3 scripts/verify_runner.py --game-root . --step 1.4
 
 ใช้ GNU objdump กับฐานวิเคราะห์ `10000h` ตัวจัดการขั้น 2 เริ่มที่ `10BDFh` และเรียกรูทีน `10974h` เพื่อเปลี่ยนไดรฟ์และโฟลเดอร์ ต่อด้วยรูทีน `1091Fh` ซึ่งตั้ง ES:DI เป็น `A000:FA00` และคำนวณ CX ได้ `24 × 8 + 27 = 219` แล้วคัดจาก `DS:0610h` ด้วยคำสั่ง `F3 A4` ที่ `1093Bh` รูทีนที่ `109EBh` ใช้ `F3 AA` ล้างพารามิเตอร์ 14 ไบต์ ลดบล็อก DOS เหลือ `0282h` พารากราฟ แล้วถึงคำขอ `CD 21` ที่ `10A17h` [บันทึก dispatch](2026-12-02-rally-dispatch.md) · [บล็อกสถานะของ RALLY](../docs/architecture/game-runtime.md#shared-state)
 
-ระเบียน REA เดิมที่ใช้เทียบคือ `ev_2e8ee70a82d9f8f576401416b6c4249e2b142df7477d3202afa8d5e0b0b9720b` สำหรับรูทีนคัดบล็อก `ev_b25691cb8cd766b68aba8c9fd6eb0b1c14baaadc45ac96ba8f0cbdba1bf49a21` สำหรับรูทีน EXEC และ `ev_e7961e55b909c424aa48179ea6dc1658b4361562c6e6444c48d1cde7f8abdb57` สำหรับ handler ขั้น 2 [ระเบียนการคัดบล็อก](../logs/rally-dispatch-rea.json) · [ระเบียน handler และ EXEC](../logs/roots-dir-analysis.json)
+ระเบียน REA เดิมที่ใช้เทียบคือ `ev_2e8ee70a82d9f8f576401416b6c4249e2b142df7477d3202afa8d5e0b0b9720b` สำหรับรูทีนคัดบล็อก `ev_b25691cb8cd766b68aba8c9fd6eb0b1c14baaadc45ac96ba8f0cbdba1bf49a21` สำหรับรูทีน EXEC และ `ev_e7961e55b909c424aa48179ea6dc1658b4361562c6e6444c48d1cde7f8abdb57` สำหรับ handler ขั้น 2 [ระเบียนการคัดบล็อก](logs/rally-dispatch-rea.json) · [ระเบียน handler และ EXEC](logs/roots-dir-analysis.json)
 
 ```sh
 objdump -D -b binary -m i8086 -M intel --adjust-vma=0xfe00 \

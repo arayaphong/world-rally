@@ -10,7 +10,7 @@
 
 `WorldRal/ROAD.EXE` มีขนาด 1,735,456 ไบต์ SHA-256 `3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a` ตรงกับทั้ง `patches["ROAD.EXE"].patched_sha256` ใน `manifest.json` ของ zipapp และ hash ในรายงานการจับเสียง ตำแหน่ง LE header ที่อ่านจาก file offset `0x3C` คือ `0x2CF8` ค่า little-endian ที่ LE header `+0x80` ชี้ไป data pages ที่ `0xDE00` ทุกตำแหน่งคำสั่งด้านล่างนับจากต้น EXE ที่แพตช์แล้ว
 
-เริ่มจาก [ผล REA/Ghidra ที่เคยวิเคราะห์](../logs/road-race-flow-rea.json) และ [บันทึกการวิเคราะห์ก่อนหน้า](2026-12-02-road-race-flow.md) แล้วถอดคำสั่ง x86 32 บิตจากไฟล์รุ่นที่เล่นจริงอีกครั้ง เก็บ [ออฟเซ็ต ไบต์ และคำสั่งที่ใช้ตรวจ](../logs/re-knowledge-phase-2-road.asm) พร้อมช่วงสำหรับอ่านคำสั่งข้างเคียง ใช้ GNU objdump จากโฟลเดอร์ชุดเกม เช่น
+เริ่มจาก [ผล REA/Ghidra ที่เคยวิเคราะห์](logs/road-race-flow-rea.json) และ [บันทึกการวิเคราะห์ก่อนหน้า](2026-12-02-road-race-flow.md) แล้วถอดคำสั่ง x86 32 บิตจากไฟล์รุ่นที่เล่นจริงอีกครั้ง เก็บ [ออฟเซ็ต ไบต์ และคำสั่งที่ใช้ตรวจ](logs/re-knowledge-phase-2-road.asm) พร้อมช่วงสำหรับอ่านคำสั่งข้างเคียง ใช้ GNU objdump จากโฟลเดอร์ชุดเกม เช่น
 
 ```sh
 sha256sum WorldRal/ROAD.EXE
@@ -31,7 +31,7 @@ objdump -D -b binary -m i386 -M intel --start-address=0x5f8aa --stop-address=0x5
 
 ## ขอบเขตของการรันจริง
 
-[การเปิดไฟล์ของชุดแพตช์](../logs/re-knowledge-phase-1-open.trace) มี ROAD ที่บรรทัด 119 ชุด `LEVEL00.MAP/COD/POS/OBJ` ที่ 129–132, `CARS.MAW` ที่ 148, `ENGLAND.MOD` ที่ 158 และ `TRACK05.WAV` ที่ 159 [ผลจับเสียงใน Scotland](../logs/zip-to-playable/no-cd-race.json) ยืนยันเพลงและเครื่องยนต์ในช่วงขับ การตรวจเฟสนี้นำผลรันที่มีอยู่มาเทียบกับไบนารี ทางคืนผลหลังเข้าเส้นชัย ทางออกกลางคัน และทางโหลดสนามซ้ำระบุจากโค้ด [การทดลองกดออกก่อนหน้า](../logs/road-race-probe.trace) จับได้ถึงช่วงเข้าสนาม
+[การเปิดไฟล์ของชุดแพตช์](logs/re-knowledge-phase-1-open.trace) มี ROAD ที่บรรทัด 119 ชุด `LEVEL00.MAP/COD/POS/OBJ` ที่ 129–132, `CARS.MAW` ที่ 148, `ENGLAND.MOD` ที่ 158 และ `TRACK05.WAV` ที่ 159 [ผลจับเสียงใน Scotland](logs/zip-to-playable/no-cd-race.json) ยืนยันเพลงและเครื่องยนต์ในช่วงขับ การตรวจเฟสนี้นำผลรันที่มีอยู่มาเทียบกับไบนารี ทางคืนผลหลังเข้าเส้นชัย ทางออกกลางคัน และทางโหลดสนามซ้ำระบุจากโค้ด [การทดลองกดออกก่อนหน้า](logs/road-race-probe.trace) จับได้ถึงช่วงเข้าสนาม
 
 ## ตรวจชุดเอกสารและสร้างซ้ำ
 

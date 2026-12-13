@@ -8,7 +8,7 @@
 
 ## ตรวจซ้ำ
 
-จากราก checkout ใช้ C11, C++17, Python 3.11 ขึ้นไปพร้อม Pillow และ NumPy, ไลบรารี X11 และ ALSA และ ZIP เกมต้นทางที่รองรับ วาง ZIP เกมไว้ที่ราก checkout อินพุตตัวบิลด์ native คือข้อมูลใต้ `wrf/` และ `WorldRal/` จากชุด native ที่เตรียมไว้
+จากราก checkout ใช้ C11, C++17, Python 3.11 ขึ้นไปพร้อม Pillow และ NumPy, ไลบรารี X11 และ ALSA และ ZIP เกมต้นทางที่รองรับ วาง ZIP เกมไว้ใต้ `game/` อินพุตตัวบิลด์ native คือข้อมูลใต้ `wrf/` และ `WorldRal/` จากชุด native ที่เตรียมไว้
 
 ```sh
 out=$(mktemp -d)

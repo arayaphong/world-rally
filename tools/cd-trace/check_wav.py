@@ -11,7 +11,7 @@ from tempfile import TemporaryDirectory
 import wave
 
 ROOT = Path(__file__).resolve().parents[2]
-MUSIC = ROOT / "wrf/MUSIC"
+MUSIC = ROOT / "game/wrf/MUSIC"
 
 
 def correlation(a, b):
@@ -58,7 +58,7 @@ def main():
     if track["file"] != "TRACK02.WAV":
         raise ValueError("Unexpected disc manifest")
     start = int(track["index1_sector"]) + 750
-    exe, = (ROOT / "runtime").glob("dosbox-staging-*/dosbox")
+    exe, = (ROOT / "game/runtime").glob("dosbox-staging-*/dosbox")
     with TemporaryDirectory(prefix="wrf-cd-wav-") as tmp:
         work = Path(tmp)
         subprocess.run(["as", "--32", "--defsym", f"START_LBA={start}", "-o", work/"sample.o",
@@ -68,7 +68,7 @@ def main():
         capture = work/"audio.raw"
         env = dict(os.environ, SDL_AUDIODRIVER="disk", SDL_DISKAUDIOFILE=str(capture))
         subprocess.run([exe, "--noprimaryconf", "--nolocalconf", "--set", "mididevice=none",
-                        "-c", "mount c .", "-c", f'mount d "{ROOT / "WorldRal/WRF.cue"}"',
+                        "-c", "mount c .", "-c", f'mount d "{ROOT / "game/WorldRal/WRF.cue"}"',
                         "-c", "c:", "-c", "sample.com", "-c", "exit"], env=env, cwd=work,
                        timeout=20, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, check=True)
         verify(capture)

@@ -209,13 +209,15 @@ def remove_image_mount(content):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--root",type=Path,default=ROOT)
+    parser.add_argument("--root",type=Path,default=ROOT / "game")
     parser.add_argument("--originals",type=Path,help="Original game ZIP for rebuild after patch")
     parser.add_argument("--report",type=Path)
     args = parser.parse_args()
     jobs = {}
     report = {}
-    default_zip = next(ROOT.glob("World_Rally_Fever*.zip"), None)
+    default_zip = next((ROOT / "game").glob("World_Rally_Fever*.zip"), None)
+    if default_zip is None:
+        default_zip = next(ROOT.glob("World_Rally_Fever*.zip"), None)
     with TemporaryDirectory(prefix="wrf-wave-build-") as temp:
         work = Path(temp)
         compile_c(work)
@@ -245,6 +247,8 @@ def main():
                 if path.exists() and path.read_bytes()!=result:
                     jobs[path]=result
     config = args.root / "dosbox-world-rally.conf"
+    if not config.is_file() and args.root.resolve() == ROOT / "game":
+        config = ROOT / "tools/dosbox" / config.name
     old_config = config.read_bytes()
     new_config = remove_image_mount(old_config)
     if old_config != new_config:

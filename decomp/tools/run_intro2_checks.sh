@@ -13,8 +13,8 @@ work="$(realpath -m -- "$2")"
 tools="$root/decomp/tools"
 if [ "$#" -eq 3 ]; then
     dosbox="$(realpath -- "$3")"
-elif [ -x "$root/runtime/dosbox-staging-linux-x86_64-0.83.1-8888e/dosbox" ]; then
-    dosbox="$root/runtime/dosbox-staging-linux-x86_64-0.83.1-8888e/dosbox"
+elif [ -x "$root/game/runtime/dosbox-staging-linux-x86_64-0.83.1-8888e/dosbox" ]; then
+    dosbox="$root/game/runtime/dosbox-staging-linux-x86_64-0.83.1-8888e/dosbox"
 else
     dosbox="$(command -v dosbox)" || {
         echo "DOSBox is required. Supply its executable as the third argument." >&2
@@ -30,7 +30,7 @@ fi
 mkdir -p -- "$(dirname -- "$work")"
 mkdir -- "$work"
 mkdir -- "$work/inbox"
-cp -- "$root/prepare-world-rally.pyz" "$work/inbox/"
+cp -- "$root/tools/prepare-world-rally/prepare-world-rally.pyz" "$work/inbox/"
 ln -s -- "$source_zip" "$work/inbox/World_Rally_Fever_-_Born_on_the_Road_1996.zip"
 python3 "$work/inbox/prepare-world-rally.pyz" --output "$work/game"
 

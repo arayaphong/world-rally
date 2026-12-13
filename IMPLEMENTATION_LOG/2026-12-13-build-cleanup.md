@@ -36,7 +36,7 @@
     set -e
     rally_stage=$(mktemp -d)
     trap 'rm -r -- "$rally_stage"' EXIT
-    python3 -B scripts/prepare_native_resources.py World_Rally_Fever_-_Born_on_the_Road_1996.zip "$rally_stage/assets"
+    python3 -B scripts/prepare_native_resources.py game/World_Rally_Fever_-_Born_on_the_Road_1996.zip "$rally_stage/assets"
     bash scripts/build_native_game.sh "$rally_stage/assets" build/native-game
 )
 bash scripts/build_runner.sh
