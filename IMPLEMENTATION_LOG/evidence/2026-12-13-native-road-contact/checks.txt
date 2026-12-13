@@ -1,0 +1,21 @@
+road_contact tick=1 object=0x101a distance=18397.02 lateral=355.00 speed=93->87
+road_contact tick=3 object=0x1019 distance=18406.22 lateral=355.00 speed=83->77
+road_contact tick=1 object=0x1010 distance=18284.00 lateral=400.12 speed=93->23
+road_contact tick=1 object=0xc distance=521.02 lateral=433.00 speed=93->87
+road_bump tick=1 distance=234.02
+road_contact tick=1 object=0x2001 distance=18936.02 lateral=-128.27 speed=93->14
+road_contact tick=1 object=0x2001 distance=18208.02 lateral=-127.98 speed=19->37
+road_contact tick=1 object=0x2001 distance=18212.02 lateral=-49.31 speed=93->81
+side wall blocks sideways motion and lets the car slide
+sustained steering stays on the near side of the wall
+steering away releases wall contact
+head-on wall contact stops forward progress and cuts speed
+steering with throttle can recover from a head-on wall contact
+solid roadside scenery uses the contact bounds from its MAW sprite
+bump slows the car and lets it continue forward
+continuous bump contact applies the speed loss once
+car passes under the elevated start banner without a collision
+rear-end contact keeps the gap across the lap seam
+an opponent approaching from behind also hits the player
+cars travelling alongside each other collide when one steers into the other
+an opponent with lateral clearance can be overtaken

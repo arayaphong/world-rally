@@ -1,4 +1,5 @@
 #include "road.h"
+#include "road_walls.h"
 #include "setup_keys.h"
 extern "C" {
 #include "front_font.h"
@@ -100,6 +101,48 @@ std::vector<Image> indexed_frames(const Bytes& bytes, unsigned count, unsigned b
     return frames;
 }
 
+struct ObjectBounds {
+    int left, top, right, bottom, half_depth;
+    bool bump;
+};
+
+std::vector<ObjectBounds> object_bounds(const Bytes& bytes, unsigned id)
+{
+    // Indexed MAW sprite header: TANG, then a little-endian contact descriptor.
+    // ROAD +0x4cde9 copies it into the table consulted by the race.
+    size_t offset = 120 + size_t(le32(bytes.data() + id * 4 + 4));
+    require(offset <= bytes.size() && bytes.size() - offset >= 72 &&
+            std::memcmp(bytes.data() + offset + 32, "TANG", 4) == 0,
+            "missing Scotland object contact descriptor");
+    const auto* descriptor = bytes.data() + offset + 36;
+    unsigned kind = le16(descriptor) >> 12;
+    if (kind > 2) return {};
+
+    int half_depth = le16(descriptor + 2) / 2;
+    std::vector<ObjectBounds> bounds;
+    for (const auto* box = descriptor + 4; box != descriptor + 36; box += 8) {
+        int left = int16_t(le16(box)), top = int16_t(le16(box + 2));
+        if (left == INT16_MIN && top == INT16_MIN) break;
+        int right = int16_t(le16(box + 4)), bottom = int16_t(le16(box + 6));
+        require(left <= right && top <= bottom, "invalid Scotland object contact bounds");
+        bounds.push_back({left, top, right, bottom, half_depth, kind == 2});
+    }
+    return bounds;
+}
+
+std::vector<ObjectBounds> wall_bounds(const Wall& wall)
+{
+    // ROAD +0x293d2 builds contact bounds from the same vertices used to draw.
+    const auto& [first, second, third, fourth] = wall.v;
+    if (first.x == second.x && first.x == third.x && first.x == fourth.x)
+        return {{first.x - 4, std::min(first.y + 16, 0), third.x + 4, third.y,
+                 std::abs(first.z - second.z) / 2, false}};
+    if (first.y == second.y && first.y == third.y && first.y == fourth.y) return {};
+    if (first.z == second.z && first.z == third.z && first.z == fourth.z)
+        return {{first.x, std::min(first.y + 48, 0), third.x, third.y, 4, false}};
+    return {};
+}
+
 Bytes decode_cod(const wrf_host_v2& host, const char* path, unsigned w, unsigned h, unsigned count)
 {
     Bytes data = read_asset(host, path), raster(size_t(w) * h * count);
@@ -173,7 +216,12 @@ void Course::load(const wrf_host_v2& host)
     }
     for (int i = 0; i < cars; ++i)
         driver[i] = motion_frames(read_asset(host,"wrf/DATA/HERO"+std::to_string(i)+"A.MAW"), false);
-    objects = indexed_frames(read_asset(host,"wrf/OBJS/OBJS00.MAW"), 29, 120, 800);
+    const auto object_data = read_asset(host,"wrf/OBJS/OBJS00.MAW");
+    objects = indexed_frames(object_data, 29, 120, 800);
+    std::vector<std::vector<ObjectBounds>> object_contacts, wall_contacts;
+    for (unsigned id = 0; id < objects.size(); ++id)
+        object_contacts.push_back(object_bounds(object_data, id));
+    for (const auto& wall : walls) wall_contacts.push_back(wall_bounds(wall));
     // +0x343d8 retains the preceding object size until its longer dimension shrinks by four.
     object_sizes.clear();
     for (const Image& image : objects) {
@@ -198,6 +246,7 @@ void Course::load(const wrf_host_v2& host)
     size_t start = 0;
     for (;;) {
         std::vector<Object> group;
+        std::vector<Obstacle> contacts;
         while (start + 2 <= scenery.size() && le16(scenery.data() + start) != 0xffff) {
             require(start + 8 <= scenery.size(), "truncated scenery record");
             const auto* p = scenery.data() + start;
@@ -205,10 +254,19 @@ void Course::load(const wrf_host_v2& host)
             require(id < objects.size() || (id >= 0x1000 && id < 0x1020), "unknown Scotland object");
             int depth = int16_t(le16(p+6));
             require(depth >= 0 && depth < section, "invalid scenery depth");
-            group.push_back({id, int16_t(le16(p+2)) - 400, int16_t(le16(p+4)), depth});
+            const Object object{id, int16_t(le16(p+2)) - 400, int16_t(le16(p+4)), depth};
+            group.push_back(object);
+            const auto& bounds = id < 0x1000 ? object_contacts[id] : wall_contacts[id - 0x1000];
+            for (const auto& box : bounds) {
+                contacts.push_back({id, object.x + box.left, object.y + box.top,
+                                    object.x + box.right, object.y + box.bottom,
+                                    object.z - box.half_depth, object.z + box.half_depth, box.bump});
+                obstacle_reach = std::max(obstacle_reach, box.half_depth);
+            }
             start += 8;
         }
         groups.push_back(std::move(group));
+        obstacles.push_back(std::move(contacts));
         require(start + 4 <= scenery.size() && groups.size() <= 256, "unterminated object groups");
         start += 2;
         if (le16(scenery.data() + start) == 0xffff) break;

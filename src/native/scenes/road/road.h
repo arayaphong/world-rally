@@ -23,11 +23,18 @@ struct Object {
     unsigned id;
     int x, y, z;
 };
+struct Obstacle {
+    unsigned id;
+    int left, top, right, bottom, near, far;
+    bool bump;
+};
 struct Course {
     unsigned graphics_mode{};
     std::array<int16_t, 512> view_sine{};
     std::vector<Segment> rows;
     std::vector<std::vector<Object>> groups;
+    std::vector<std::vector<Obstacle>> obstacles;
+    int obstacle_reach{};
     std::vector<uint8_t> minimap_positions;
     Image ground, sky, skyline;
     std::array<uint8_t, 800> sky_header{};
@@ -80,6 +87,8 @@ struct Race {
     bool draw_if_changed();
 
 private:
+    bool blocked_ahead{}, on_bump{};
+    std::optional<unsigned> last_contact;
     // Values that can affect the displayed frame during the stationary countdown.
     // During the race, ticks also advance the HUD clock.
     std::optional<std::array<int, 13>> drawn_state;

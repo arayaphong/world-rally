@@ -5,6 +5,7 @@
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
+#include <limits>
 #include <memory>
 #include <stdexcept>
 #include <thread>
@@ -15,6 +16,8 @@ extern "C" uint32_t road_next_speed(uint32_t, uint32_t, uint32_t, uint32_t);
 namespace scotland {
 namespace {
 constexpr uint32_t accelerate = 0x20000000, left = 0x80000000, right = 0x40000000;
+// Car contact footprint in Scotland track units.
+constexpr int car_half_width = 41, car_height = 46, car_length = 20, lateral_limit = 800;
 struct Tuning { uint32_t top, rate, turn, turn_rate; };
 // ROAD object 1, +0x4ec38, eight car templates of 0x14c bytes.
 constexpr Tuning tuning[cars] = {
@@ -36,6 +39,128 @@ void report(const Race& race)
     std::fprintf(stderr, "road_state tick=%d speed=%u distance=%lld lateral=%d lap=%d throttle=%d steer=%d\n",
                  race.ticks, car.speed / 0xdbd, (long long)car.progress, int(car.lateral),
                  car.lap, int(bool(race.input & accelerate)), direction(race.input));
+}
+
+struct Position {
+    double lateral, progress;
+};
+
+struct Crossing {
+    double time = -std::numeric_limits<double>::infinity();
+    double exit = 1;
+    double boundary{};
+    bool side{};
+};
+
+bool clip_axis(double from, double to, double low, double high, bool side, Crossing& crossing)
+{
+    if (from == to) return from > low && from < high;
+    double enter = (low - from) / (to - from);
+    double leave = (high - from) / (to - from);
+    if (enter > leave) std::swap(enter, leave);
+    if (enter > crossing.time) {
+        crossing.time = enter;
+        crossing.boundary = to > from ? low : high;
+        crossing.side = side;
+    }
+    crossing.exit = std::min(crossing.exit, leave);
+    return crossing.time < crossing.exit && crossing.exit > 0;
+}
+
+struct TrackHit {
+    const Obstacle* object{};
+    Crossing crossing{1, 1};
+};
+
+TrackHit track_hit(const Course& course, Position from, Position to, bool& on_bump)
+{
+    TrackHit hit;
+    double first_bump = 1;
+    int first_row = int(std::floor((from.progress - course.obstacle_reach) / section));
+    int last_row = int(std::floor((to.progress + car_length + course.obstacle_reach) / section));
+    for (int row = first_row; row <= last_row; ++row) {
+        for (const auto& object : course.obstacles[course.segment_at(row).group]) {
+            double near = row * section + object.near;
+            double far = row * section + object.far;
+            Crossing crossing;
+            if (!clip_axis(from.lateral, to.lateral, object.left - car_half_width,
+                           object.right + car_half_width, true, crossing) ||
+                !clip_axis(from.progress, to.progress, near - car_length, far, false, crossing))
+                continue;
+
+            double time = std::max(0., crossing.time);
+            double car_progress = from.progress + (to.progress - from.progress) * time;
+            double car_bottom = course.elevation_at((near + far) / 2) - course.elevation_at(car_progress);
+            if (car_bottom < object.top || car_bottom - car_height > object.bottom) continue;
+            if (object.bump) {
+                first_bump = std::min(first_bump, time);
+            } else if (crossing.time >= 0 && crossing.time < hit.crossing.time) {
+                hit = {&object, crossing};
+            }
+        }
+    }
+    on_bump |= first_bump < hit.crossing.time;
+    return hit;
+}
+
+std::optional<unsigned> resolve_track(const Course& course, Position from, Car& car,
+                                      bool& blocked_ahead, bool& on_bump)
+{
+    Position to{car.lateral, car.progress};
+    std::optional<unsigned> contact;
+    blocked_ahead = false;
+    // After the first hit the remaining motion is along one axis. Check that
+    // movement too, so steering along a wall can still hit a front obstacle.
+    for (int axis = 0; axis < 2; ++axis) {
+        const auto [object, crossing] = track_hit(course, from, to, on_bump);
+        if (!object) break;
+        contact = object->id;
+        if (crossing.side) {
+            from = {crossing.boundary, from.progress + (to.progress - from.progress) * crossing.time};
+            to.lateral = from.lateral;
+            car.speed -= car.speed / 16;
+        } else {
+            from = {from.lateral + (to.lateral - from.lateral) * crossing.time, crossing.boundary};
+            to.progress = from.progress;
+            car.speed /= 4;
+            blocked_ahead = true;
+        }
+    }
+    car.lateral = to.lateral;
+    car.progress = to.progress;
+    return contact;
+}
+
+bool resolve_car(const Course& course, Position start, Car& driver, Position other_start, Car& other)
+{
+    double length = course.length();
+    double gap = std::remainder(start.progress - other_start.progress, length);
+    double end_gap = gap + (driver.progress - start.progress) - (other.progress - other_start.progress);
+    Crossing crossing;
+    if (!clip_axis(start.lateral - other_start.lateral, driver.lateral - other.lateral,
+                   -2 * car_half_width, 2 * car_half_width, true, crossing) ||
+        !clip_axis(gap, end_gap, -car_length, car_length, false, crossing) ||
+        crossing.time < 0)
+        return false;
+
+    if (std::abs(course.elevation_at(driver.progress) - course.elevation_at(other.progress)) > car_height)
+        return false;
+    if (crossing.side) {
+        double correction = crossing.boundary - (driver.lateral - other.lateral);
+        driver.lateral = std::clamp(driver.lateral + correction / 2, -double(lateral_limit), double(lateral_limit));
+        other.lateral = driver.lateral - crossing.boundary;
+        driver.speed -= driver.speed / 8;
+        other.speed -= other.speed / 8;
+    } else {
+        bool driver_behind = crossing.boundary < 0;
+        Car& behind = driver_behind ? driver : other;
+        Car& ahead = driver_behind ? other : driver;
+        behind.progress -= std::abs(end_gap - crossing.boundary);
+        uint32_t closing_speed = behind.speed - std::min(behind.speed, ahead.speed);
+        behind.speed = std::min(behind.speed, ahead.speed) * 3 / 4;
+        ahead.speed += closing_speed / 4;
+    }
+    return true;
 }
 }
 
@@ -101,8 +226,10 @@ void Race::step()
         return;
     }
     ++ticks;
+    std::array<Position, cars> previous{};
     for (int i = 0; i < cars; ++i) {
         Car& car = field[i];
+        previous[i] = {car.lateral, car.progress};
         bool human = i == player;
         const auto& spec = tuning[car.id];
         int segment_index = int(car.progress / section);
@@ -126,7 +253,12 @@ void Race::step()
         double turn = std::remainder(course.heading_at(car.progress + advance) -
                                      course.heading_at(car.progress), 6.283185307179586);
         if (human) {
-            car.lateral = std::clamp(car.lateral + car.steer - turn * 94., -800., 800.);
+            double steer = car.steer;
+            // Keep steering effective while the obstacle holds the car at low speed.
+            if (blocked_ahead && steering && (flags & accelerate) && std::abs(steer) < 2)
+                steer = steering * 2.;
+            car.lateral = std::clamp(car.lateral + steer - turn * 94.,
+                                     -double(lateral_limit), double(lateral_limit));
         } else {
             // Opponents track their grid lanes and move aside for a nearby car.
             double lane = i % 2 ? -128 : 128;
@@ -137,27 +269,36 @@ void Race::step()
             car.lateral += std::clamp(lane - car.lateral, -1.6, 1.6);
         }
         car.progress += advance;
+    }
+
+    Car& driver = field[player];
+    const auto speed_before_contact = driver.speed;
+    bool bump = false;
+    auto contact = resolve_track(course, previous[player], driver, blocked_ahead, bump);
+    if (bump && !on_bump && !contact && driver.speed >= 0x28000) {
+        driver.speed -= driver.speed / 8;
+        if (trace()) std::fprintf(stderr, "road_bump tick=%d distance=%.2f\n", ticks, driver.progress);
+    }
+    on_bump = bump;
+    for (int i = 0; i < cars; ++i) {
+        if (i != player && resolve_car(course, previous[player], driver, previous[i], field[i]))
+            contact = 0x2000 + field[i].id;
+    }
+    if (contact && contact != last_contact && trace())
+        std::fprintf(stderr, "road_contact tick=%d object=%#x distance=%.2f lateral=%.2f speed=%u->%u\n",
+                     ticks, *contact, driver.progress, driver.lateral, speed_before_contact / 0xdbd,
+                     driver.speed / 0xdbd);
+    last_contact = contact;
+
+    for (int i = 0; i < cars; ++i) {
+        Car& car = field[i];
         int lap = int(car.progress / course.length());
         if (lap > car.lap) {
             unsigned duration = unsigned(ticks) - car.lap_start;
             if (car.lap && (car.best_lap == 0 || duration < car.best_lap)) car.best_lap = duration;
             car.lap_start = ticks;
             car.lap = lap;
-            if (human && lap > limit) finished = true;
-        }
-    }
-    Car& driver = field[player];
-    // Contact with a car in the same lane trades speed and pushes the cars apart.
-    for (int i = 0; i < cars; ++i) {
-        if (i == player) continue;
-        auto& other = field[i];
-        double separation = std::remainder(other.progress - driver.progress, double(course.length()));
-        if (separation >= 0 && separation < 18 && std::abs(other.lateral-driver.lateral)<66 &&
-            driver.speed > other.speed) {
-            uint32_t diff = (driver.speed-other.speed)/2;
-            driver.speed -= diff;
-            other.speed += diff;
-            driver.lateral += other.lateral > driver.lateral ? -3 : 3;
+            if (i == player && lap > limit) finished = true;
         }
     }
     rank = 1;

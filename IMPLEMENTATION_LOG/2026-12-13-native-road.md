@@ -42,3 +42,5 @@ WRF_TRACE=1 build/native-game/rally
 ผลตรวจกริด Scotland ที่จับตามไฟแดงดวงแรก พร้อมการทดสอบแยกพื้นถนน ฉากหลัง และภาพรถ อยู่ใน [บันทึกสาเหตุที่ภาพ native ต่างจาก DOSBox](2026-12-13-native-image-diagnosis.md)
 
 ตัวแก้ภาพที่นำไปใช้ใน road.so และผลเทียบกริดหลังแก้อยู่ใน [บันทึกการแก้ภาพ Scotland](2026-12-13-native-image-fix.md)
+
+การอ่านกรอบชนจากข้อมูลสนามและผลทดสอบขับชนอยู่ใน [บันทึกการชนใน Scotland ฝั่ง native](2026-12-13-native-road-contact.md)

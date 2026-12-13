@@ -1,0 +1,28 @@
+road_state tick=0 speed=0 distance=17944 lateral=-128 lap=0 throttle=0 steer=0
+road_green
+road_state tick=0 speed=0 distance=17944 lateral=-128 lap=0 throttle=1 steer=0
+road_state tick=70 speed=30 distance=18002 lateral=-126 lap=0 throttle=1 steer=0
+road_state tick=140 speed=61 distance=18175 lateral=-122 lap=0 throttle=1 steer=0
+road_state tick=141 speed=61 distance=18178 lateral=-122 lap=0 throttle=1 steer=1
+road_contact tick=143 object=0x2006 distance=18185.22 lateral=-122.18 speed=62->25
+road_state tick=210 speed=55 distance=18331 lateral=8 lap=0 throttle=1 steer=1
+road_state tick=280 speed=85 distance=18596 lateral=405 lap=0 throttle=1 steer=1
+road_bump tick=283 distance=18610.84
+road_contact tick=289 object=0xd distance=18632.00 lateral=465.68 speed=78->19
+road_contact tick=345 object=0x100e distance=18664.00 lateral=787.82 speed=22->5
+road_state tick=349 speed=0 distance=18664 lateral=800 lap=0 throttle=1 steer=0
+road_state tick=349 speed=0 distance=18664 lateral=800 lap=0 throttle=1 steer=-1
+road_state tick=350 speed=0 distance=18664 lateral=798 lap=0 throttle=1 steer=-1
+road_state tick=420 speed=0 distance=18664 lateral=658 lap=0 throttle=1 steer=-1
+road_state tick=490 speed=0 distance=18664 lateral=518 lap=0 throttle=1 steer=-1
+road_state tick=560 speed=18 distance=18684 lateral=439 lap=0 throttle=1 steer=-1
+road_state tick=630 speed=48 distance=18810 lateral=279 lap=0 throttle=1 steer=-1
+road_state tick=630 speed=48 distance=18810 lateral=279 lap=0 throttle=1 steer=0
+road_state tick=630 speed=48 distance=18810 lateral=279 lap=0 throttle=0 steer=0
+road_pause active=1
+road_state tick=630 speed=48 distance=18810 lateral=279 lap=0 throttle=1 steer=0
+road_state tick=630 speed=48 distance=18810 lateral=279 lap=0 throttle=0 steer=0
+road_quit transition=1
+native_start_selection=0
+native_start_selection=3
+alsa_output=device=default format=U8 channels=1 rate=22222 submitted=333699 accepted=333699 sample_hash=c13a114b underruns=0 dropped=0

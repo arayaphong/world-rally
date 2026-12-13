@@ -1,5 +1,6 @@
 #include "road.h"
 #include "road_ground.h"
+#include "road_walls.h"
 extern "C" {
 #include "front_font.h"
 }
@@ -11,9 +12,6 @@ extern "C" {
 namespace scotland {
 namespace {
 constexpr int view = RoadGeometry::view_distance;
-struct Vertex { int x,y,z; };
-struct Wall { int color, texture; Vertex v[4]; };
-#include "road_walls.inc"
 
 using Frame = std::array<uint8_t, width * height>;
 
