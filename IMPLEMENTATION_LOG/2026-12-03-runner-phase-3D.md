@@ -10,7 +10,7 @@
 ./scripts/build_runner.sh
 python3 scripts/verify_runner.py --game-root . --step 3.8
 python3 scripts/verify_runner.py --game-root . --step 3.9
-./build/wrf-runner --play WorldRal/RALLY.EXE
+./build/rally --play WorldRal/RALLY.EXE
 ```
 
 | อินพุต | SHA-256 |

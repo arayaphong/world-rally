@@ -43,7 +43,7 @@ PYTHONDONTWRITEBYTECODE=1 decomp/tools/run_boink_checks.sh \
   World_Rally_Fever_-_Born_on_the_Road_1996.zip build/boink/verified
 ```
 
-สคริปต์สร้าง `game/` จาก ZIP, `BOINK.EXE` ฉบับแพตช์ และ `wrf-runner` แล้วรันสองครั้งจาก RALLY ตามทางเมนูจริง เลือก Rookie นักขับเริ่มต้น และชื่อ `AAA` แล้วรอกระทั่ง ROAD เปิดสนามและถึงจุดพร้อมออกตัว สำเนาทดสอบที่สองใช้ BOINK ที่บิลด์ใหม่ ส่วนไฟล์เกมร่วมกันมาจากชุดเตรียมเดียวกัน ผลอยู่ใน `game-check/reference/` และ `game-check/candidate/` พร้อม `game-check/comparison.json` [สคริปต์ทำซ้ำ](../decomp/tools/run_boink_checks.sh) · [ตัวตรวจ](../decomp/tools/check_boink_game.py)
+สคริปต์สร้าง `game/` จาก ZIP, `BOINK.EXE` ฉบับแพตช์ และ `rally` แล้วรันสองครั้งจาก RALLY ตามทางเมนูจริง เลือก Rookie นักขับเริ่มต้น และชื่อ `AAA` แล้วรอกระทั่ง ROAD เปิดสนามและถึงจุดพร้อมออกตัว สำเนาทดสอบที่สองใช้ BOINK ที่บิลด์ใหม่ ส่วนไฟล์เกมร่วมกันมาจากชุดเตรียมเดียวกัน ผลอยู่ใน `game-check/reference/` และ `game-check/candidate/` พร้อม `game-check/comparison.json` [สคริปต์ทำซ้ำ](../decomp/tools/run_boink_checks.sh) · [ตัวตรวจ](../decomp/tools/check_boink_game.py)
 
 `WRF_BOINK_VIDEO` เก็บระเบียนที่เปลี่ยนทุกคาบ 17,045 tick จากนาฬิกา guest 1,193,182 Hz แต่ละระเบียนเป็น little-endian qword สามค่า ได้แก่ tick ตำแหน่งตัวอย่างเสียง และ pixel mask ตามด้วยดัชนี VGA 64,000 ไบต์และพาเลต 768 ไบต์ `WRF_BOINK_PCM` เก็บ PCM แบบ unsigned 8 บิต โมโน แล้วตัวตรวจเทียบข้อมูลทั้งสองไฟล์ทุกไบต์ `WRF_ROAD_READY_FRAME` เก็บ RGB ที่จุด `0x22AF0` ของ ROAD เพื่อเทียบสองรอบบนสภาพทดสอบเดียวกัน
 

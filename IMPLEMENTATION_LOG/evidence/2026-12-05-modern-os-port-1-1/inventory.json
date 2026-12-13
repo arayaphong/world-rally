@@ -5,7 +5,7 @@
   "executable_path_count": 30,
   "distinct_executable_count": 15,
   "runtime": {
-    "wrf-runner": "installed Linux launcher target and DOS compatibility host",
+    "rally": "installed Linux launcher target and DOS compatibility host",
     "libx86emu.so.3": "installed guest CPU engine for DOS children",
     "X11": "host window and test input",
     "ALSA": "host audio playback",
@@ -16,7 +16,7 @@
     "runtime/licenses/GCC-Runtime-Library-Exception.txt": "9d6b43ce4d8de0c878bf16b54d8e7a10d9bd42b75178153e3af6a815bdc90f74",
     "runtime/licenses/GPL-3.0.txt": "fb981668c18a279e285fc4d83fba1e836cc84dd4daa73c9697d3cfd2d8aca6e0",
     "runtime/licenses/libx86emu.txt": "ae75006b2e3b5733b30933bfa18f0f167c2ac2f6e410cd420fb927fe361e8f71",
-    "runtime/wrf-runner": "b99ec767e153dab00520b8d077f1da6b582f5c768157dcb2554b6b8bc7d81f7f"
+    "runtime/rally": "b99ec767e153dab00520b8d077f1da6b582f5c768157dcb2554b6b8bc7d81f7f"
   },
   "rally_dispatch_names_file_offset": 1811,
   "rally_dispatch_names": [
@@ -880,8 +880,8 @@
         "ip": 0,
         "file_offset": 512
       },
-      "role": "parent program, launched by wrf-runner",
-      "caller": "wrf-runner launcher",
+      "role": "parent program, launched by rally",
+      "caller": "rally launcher",
       "reference_run_observed_resources": [],
       "resources_documented_in_prior_runs": [],
       "resource_string_candidates": [

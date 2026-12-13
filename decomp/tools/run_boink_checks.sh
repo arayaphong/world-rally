@@ -18,6 +18,6 @@ ln -s -- "$source_zip" "$work/inbox/World_Rally_Fever_-_Born_on_the_Road_1996.zi
 python3 "$work/inbox/prepare-world-rally.pyz" --output "$work/game"
 
 python3 "$tools/build_boink.py" "$work/game/WorldRal/GO/BOINK.EXE" "$work/BOINK.EXE"
-"$root/scripts/build_runner.sh" "$work/wrf-runner"
+"$root/scripts/build_runner.sh" "$work/rally"
 PYTHONPATH="$root/scripts${PYTHONPATH:+:$PYTHONPATH}" python3 "$tools/check_boink_game.py" \
-    "$work/game" "$work/wrf-runner" "$work/BOINK.EXE" "$work/game-check" --alsa-test
+    "$work/game" "$work/rally" "$work/BOINK.EXE" "$work/game-check" --alsa-test

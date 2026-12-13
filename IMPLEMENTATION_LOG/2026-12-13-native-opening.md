@@ -1,6 +1,6 @@
 # เฟส 2 ข้อ 2.2 · เปิดภาพ START จาก launcher และโมดูล C
 
-ใช้ชุดติดตั้ง Linux ที่ประกอบด้วย launcher, `wrf-runner`, `modules/opening.so` และ `wrf/START/BG_LOGO.RAW` เริ่มจาก launcher ซึ่งหาตำแหน่งไฟล์ของตัวเอง แล้วส่งไดเรกทอรีติดตั้งให้ตัวจัดการฉากของ runner โหลดโมดูลผ่าน C ABI 1 ในโปรเซสเดิม [ตัวโหลด](../runner/module_loader.cpp) · [สัญญาระหว่าง runner กับโมดูล](2026-12-13-native-scene-abi.md)
+ใช้ชุดติดตั้ง Linux ที่ประกอบด้วย launcher, `rally`, `modules/opening.so` และ `wrf/START/BG_LOGO.RAW` เริ่มจาก launcher ซึ่งหาตำแหน่งไฟล์ของตัวเอง แล้วส่งไดเรกทอรีติดตั้งให้ตัวจัดการฉากของ runner โหลดโมดูลผ่าน C ABI 1 ในโปรเซสเดิม [ตัวโหลด](../runner/module_loader.cpp) · [สัญญาระหว่าง runner กับโมดูล](2026-12-13-native-scene-abi.md)
 
 ฉากแรกใช้ภาพพื้นหลังเมนู START โดยตรง ไฟล์ต้นทางมี SHA-256 `ffe180b6f66267c674d4a48bf73dbe3cef68e24b2089ab06ea7b1c025fee8cf6` ขนาด 64,800 ไบต์ ส่วนหัวมีขนาด 32 ไบต์ ตามด้วยพาเลต 256 สีแบบ RGB และดัชนีสี 320×200 แปลงพาเลตให้ได้สีเดียวกับ VGA DAC ที่ความสว่างเต็มก่อนส่งให้บริการ X11 ของ runner ภาพนี้เป็นจุดตรวจก่อนวาดข้อความและแถบเลือกของเมนู การเพิ่มเมนูโต้ตอบและ High Scores อยู่ในข้อ 2.3 [ซอร์สฉาก](../modules/opening.c) · [ตัวอ่าน RAW](../shared/indexed_media.c) · [ข้อมูลที่ LE2C ยังอ่านจาก EXE](evidence/2026-12-13-native-opening/exe-data.md)
 
@@ -14,7 +14,7 @@ out=$(mktemp -d "$PWD/build/native-opening.XXXXXX")
 game="$PWD/build/detach-hiscore-13/final-candidate"
 bash scripts/build_native_game.sh "$game" "$out/install"
 python3 -B scripts/verify_native_opening.py "$game" "$out/install" "$out/check"
-"$out/install/play-world-rally.sh"
+"$out/install/rally"
 ```
 
 เมื่อเล่นจะเห็นโลโก้ World Rally Fever อยู่จนกด Esc หรือปิดหน้าต่าง ตัวตรวจย้ายชุดเกมไปยังพาธใหม่ที่มีช่องว่างและเรียก launcher จาก working directory อื่น เก็บภาพจาก drawable ของเกมจริงและเทียบทั้ง 64,000 พิกเซล [ตัวสร้างชุดติดตั้ง](../scripts/build_native_game.sh) · [สคริปต์ตรวจรับ](../scripts/verify_native_opening.py)

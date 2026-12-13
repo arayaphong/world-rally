@@ -30,7 +30,7 @@ def license_bytes(override, candidates):
 def pack_runtime(root, files, args):
     with TemporaryDirectory(prefix="wrf-runtime-") as directory:
         runtime = Path(directory)
-        binary = runtime / "wrf-runner"
+        binary = runtime / "rally"
         library = runtime / "lib/libx86emu.so.3"
         library.parent.mkdir()
         cxx = os.environ.get("CXX", "c++")
@@ -50,7 +50,7 @@ def pack_runtime(root, files, args):
         levels = [int(level) for level in re.findall(r"\bx86-64-v([234])\b", notes)]
         isa_level = f"x86-64-v{max(levels)}" if levels else "x86-64"
         payload = {
-            "runtime/wrf-runner": binary.read_bytes(),
+            "runtime/rally": binary.read_bytes(),
             "runtime/lib/libx86emu.so.3": library.read_bytes(),
             "runtime/licenses/libx86emu.txt": license_bytes(args.x86emu_license, (
                 "/usr/share/licenses/libx86emu/LICENSE", "/usr/share/doc/libx86emu3/copyright")),

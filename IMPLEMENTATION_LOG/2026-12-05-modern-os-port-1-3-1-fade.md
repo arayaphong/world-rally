@@ -51,7 +51,7 @@ python3 decomp/tools/check_fade_dosbox.py \
 mkdir "$work/capture-src" "$work/ref" "$work/compiled"
 cp -a runner scripts "$work/capture-src/"
 git -C "$work/capture-src" apply "$PWD/IMPLEMENTATION_LOG/evidence/2026-12-05-fade-rebuild/capture-framebuffer.patch"
-"$work/capture-src/scripts/build_runner.sh" "$work/game/runtime/wrf-runner"
+"$work/capture-src/scripts/build_runner.sh" "$work/game/runtime/rally"
 WRF_CAPTURE_DIRECTORY="$work/ref" "$work/game/run.sh" --step 3.1
 cp "$work/FADE.EXE" "$work/game/WorldRal/LOGO/FADE.EXE"
 WRF_CAPTURE_DIRECTORY="$work/compiled" "$work/game/run.sh" --step 3.1

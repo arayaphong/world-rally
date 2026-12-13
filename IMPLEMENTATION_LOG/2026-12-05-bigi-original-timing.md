@@ -35,12 +35,12 @@ decomp/tools/run_bigi_checks.sh \
   runtime/dosbox-staging-linux-x86_64-0.83.1-8888e/dosbox "$work/bigi"
 ```
 
-ได้ `$work/bigi/BIGI.EXE`, `wrf-runner`, โฟลเดอร์ `quick` กับ `animation` และ `dosbox.json` ที่รากผลทดสอบ ภาพท้ายฉากอยู่ใน `animation/candidate/bigi-final.ppm` ทดสอบเส้นทางเล่นจริงบน X11 และการส่งตัวอย่างเข้า ALSA ด้วยคำสั่งต่อไปนี้ ตัวตรวจเปิดอุปกรณ์ ALSA null ของชุดทดสอบ แยกจากอุปกรณ์เสียงจริง
+ได้ `$work/bigi/BIGI.EXE`, `rally`, โฟลเดอร์ `quick` กับ `animation` และ `dosbox.json` ที่รากผลทดสอบ ภาพท้ายฉากอยู่ใน `animation/candidate/bigi-final.ppm` ทดสอบเส้นทางเล่นจริงบน X11 และการส่งตัวอย่างเข้า ALSA ด้วยคำสั่งต่อไปนี้ ตัวตรวจเปิดอุปกรณ์ ALSA null ของชุดทดสอบ แยกจากอุปกรณ์เสียงจริง
 
 ```sh
 PYTHONPATH=scripts python3 decomp/tools/check_bigi_game.py prepare-world-rally.pyz \
   World_Rally_Fever_-_Born_on_the_Road_1996.zip "$work/bigi-playback" \
-  --runner "$work/bigi/wrf-runner" --candidate "$work/bigi/BIGI.EXE" \
+  --runner "$work/bigi/rally" --candidate "$work/bigi/BIGI.EXE" \
   --require-captures --playback
 ```
 

@@ -213,7 +213,7 @@ def offline(work, *command):
 
 def verify_runner_process(pid, game, options):
     pending = [pid]
-    expected = game / "runtime/wrf-runner"
+    expected = game / "runtime/rally"
     while pending:
         current = pending.pop()
         proc = Path(f"/proc/{current}")
@@ -285,7 +285,7 @@ def verify_installed_game(work, game, evidence):
     (evidence / "phase-5-scores.trace").write_text(menu)
     require(score.read_bytes() == original, "The second launch rewrote the saved score table")
     return {"mix": mix, "speaker": played, "score_bytes": len(original), "score_sha256": sha256(score),
-            "process": "bundled wrf-runner loaded bundled libx86emu without a network",
+            "process": "bundled rally loaded bundled libx86emu without a network",
             "default_launcher_argv": ["--play", "WorldRal/RALLY.EXE"]}
 
 

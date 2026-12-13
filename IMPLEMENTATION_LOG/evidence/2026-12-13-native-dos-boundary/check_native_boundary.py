@@ -18,7 +18,7 @@ HOST_FILES = (
 )
 BUILD_FILES = (
     "build_native_game.sh", "build_native_host.sh", "install_native_game.py",
-    "package_front.py", "package_selection.py", "package_road.py", "play_native_game.sh",
+    "package_front.py", "package_selection.py", "package_road.py",
 )
 DOS_SYMBOL = re.compile(r"x86emu|\bRealMode\b|\bVideoBios\b|\bSoundBlaster\b|\bvga_rgb\b|\bDos::")
 
@@ -36,7 +36,7 @@ def without_dos_executables(root):
 
 def audit(install):
     data = {"file_count": without_dos_executables(install), "elf": {}}
-    for path in (install / "wrf-runner", *sorted((install / "modules").glob("*.so"))):
+    for path in (install / "rally", *sorted((install / "modules").glob("*.so"))):
         header = subprocess.check_output(["readelf", "-h", path], text=True)
         if "ELF64" not in header or "X86-64" not in header:
             raise ValueError(f"unexpected native ELF header: {path}")

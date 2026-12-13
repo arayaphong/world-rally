@@ -17,7 +17,7 @@ FILE_TOKEN = re.compile(
     re.IGNORECASE,
 )
 ROLE = {
-    "RALLY.EXE": "parent program, launched by wrf-runner",
+    "RALLY.EXE": "parent program, launched by rally",
     "SETUP/SETUP.EXE": "startup configuration, RALLY stage 2",
     "LOGO/FADE.EXE": "MicroProse and Team17 logos, RALLY stages 9 and 10",
     "LOGO/SPLIT.EXE": "SPLIT logo, RALLY stage 8",
@@ -137,7 +137,7 @@ def collect(game, bundle, trace):
             groups[checksum] = {
                 "paths": [], "sha256": checksum, "bytes": len(data), **executable_header(data),
                 "role": ROLE.get(logical, "undetermined"),
-                "caller": "wrf-runner launcher" if logical == "RALLY.EXE" else (
+                "caller": "rally launcher" if logical == "RALLY.EXE" else (
                     "RALLY.EXE" if logical in dispatch else "undetermined in the prepared game"),
                 "reference_run_observed_resources": resources.get(path, []),
                 "resources_documented_in_prior_runs": PRIOR_RESOURCE_EVIDENCE.get(logical, []),
@@ -151,7 +151,7 @@ def collect(game, bundle, trace):
         "bundle_sha256": digest(bundle), "bundle_manifest_format": manifest["format"],
         "source_zip_sha256_declared_by_bundle": manifest["original_zip_sha256"],
         "executable_path_count": len(exes), "distinct_executable_count": len(groups),
-        "runtime": {"wrf-runner": "installed Linux launcher target and DOS compatibility host",
+        "runtime": {"rally": "installed Linux launcher target and DOS compatibility host",
                     "libx86emu.so.3": "installed guest CPU engine for DOS children",
                     "X11": "host window and test input", "ALSA": "host audio playback",
                     "DOSBox": "external DOS reference tool, outside the prepared kit"},

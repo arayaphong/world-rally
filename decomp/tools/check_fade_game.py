@@ -163,7 +163,7 @@ def main():
         game, bundle_hash = prepare_game(Path(scratch), bundle, args.source_zip.resolve(strict=True), output)
         logo = (game / LOGO).read_bytes()
         setup_config = (game / SETUP_CFG).read_bytes()
-        runner_hash = sha256((game / "runtime/wrf-runner").read_bytes()).hexdigest()
+        runner_hash = sha256((game / "runtime/rally").read_bytes()).hexdigest()
         records = image_records(logo)
         baseline = check_variant(game, output / "reference", logo, records, setup_config, args.screenshots)
         (game / FADE).write_bytes(candidate)

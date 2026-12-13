@@ -11,7 +11,7 @@
 python3 scripts/verify_runner.py --game-root . --step 1.4
 ```
 
-คำสั่งตรง `./build/wrf-runner --step 1.4 WorldRal/RALLY.EXE` แสดงคำขอ EXEC และข้อมูลฐานสิบหกของบล็อกต้นทางกับปลายทาง สคริปต์ตรวจสร้างไดรฟ์ C ชั่วคราวโดยมี RALLY กับ ROOTS เป็นอินพุต [ตัวรัน](../runner/main.cpp) · [สคริปต์ตรวจ](../scripts/verify_runner.py)
+คำสั่งตรง `./build/rally --step 1.4 WorldRal/RALLY.EXE` แสดงคำขอ EXEC และข้อมูลฐานสิบหกของบล็อกต้นทางกับปลายทาง สคริปต์ตรวจสร้างไดรฟ์ C ชั่วคราวโดยมี RALLY กับ ROOTS เป็นอินพุต [ตัวรัน](../runner/main.cpp) · [สคริปต์ตรวจ](../scripts/verify_runner.py)
 
 ## พฤติกรรมที่เพิ่ม
 

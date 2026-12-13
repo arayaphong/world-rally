@@ -11,7 +11,7 @@
 python3 scripts/verify_runner.py --game-root . --step 1.7
 ```
 
-คำสั่งตรง `./build/wrf-runner --step 1.7 WorldRal/RALLY.EXE` แสดงผลการเข้า protected mode จากขั้นเดิม ลำดับโหลด LE และตำแหน่งก่อนกับหลัง JMP [สคริปต์ตรวจ](../scripts/verify_runner.py) · [โค้ดทดสอบที่จุดเข้า](../runner/protected_mode.cpp)
+คำสั่งตรง `./build/rally --step 1.7 WorldRal/RALLY.EXE` แสดงผลการเข้า protected mode จากขั้นเดิม ลำดับโหลด LE และตำแหน่งก่อนกับหลัง JMP [สคริปต์ตรวจ](../scripts/verify_runner.py) · [โค้ดทดสอบที่จุดเข้า](../runner/protected_mode.cpp)
 
 ## สิ่งที่ตัวรันเพิ่มให้ PMODE/W
 

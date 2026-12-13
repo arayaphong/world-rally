@@ -40,7 +40,7 @@ mkdir -p "$wrf_scratch/scripts"
 cp scripts/build_runner.sh "$wrf_scratch/scripts/"
 patch -p1 -d "$wrf_scratch" \
   < IMPLEMENTATION_LOG/evidence/2026-12-05-boink-c-rebuild/reference-timing-probe.patch
-"$wrf_scratch/scripts/build_runner.sh" "$wrf_scratch/wrf-runner"
+"$wrf_scratch/scripts/build_runner.sh" "$wrf_scratch/rally"
 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=decomp/tools:scripts \
   python3 - "$wrf_scratch" "$wrf_game" <<'PY'
 from pathlib import Path
@@ -49,7 +49,7 @@ import sys
 from check_boink_game import run_case
 
 work, game = map(Path, sys.argv[1:])
-print(run_case(work / "wrf-runner", game, work / "fixture", work / "out", None, True))
+print(run_case(work / "rally", game, work / "fixture", work / "out", None, True))
 PY
 rg '^boink_lab_|^boink_video_end|^road_(circuit|ready|checkpoint)' "$wrf_scratch/out/startup.trace"
 ```

@@ -11,7 +11,7 @@
 python3 scripts/verify_runner.py --game-root . --step 1.5
 ```
 
-คำสั่ง `./build/wrf-runner --step 1.5 WorldRal/RALLY.EXE` แสดงคำขอ EXEC สถานะที่พักไว้ของแม่ จุดเข้าของลูก และบล็อกสถานะจากหน่วยความจำก่อนและหลังโหลด [ตัวรัน](../runner/main.cpp) · [สคริปต์ตรวจ](../scripts/verify_runner.py)
+คำสั่ง `./build/rally --step 1.5 WorldRal/RALLY.EXE` แสดงคำขอ EXEC สถานะที่พักไว้ของแม่ จุดเข้าของลูก และบล็อกสถานะจากหน่วยความจำก่อนและหลังโหลด [ตัวรัน](../runner/main.cpp) · [สคริปต์ตรวจ](../scripts/verify_runner.py)
 
 ## พฤติกรรมที่เพิ่ม
 

@@ -2,7 +2,7 @@
 set -euo pipefail
 
 ROOT="$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
-OUTPUT="${1:-$ROOT/build/wrf-runner}"
+OUTPUT="${1:-$ROOT/build/rally}"
 mkdir -p -- "$(dirname -- "$OUTPUT")"
 "${CXX:-c++}" -std=c++17 -O2 -march=x86-64 -mtune=generic -Wall -Wextra -Wpedantic -pthread \
     "$ROOT/runner/main.cpp" "$ROOT/runner/real_mode.cpp" "$ROOT/runner/dos.cpp" \

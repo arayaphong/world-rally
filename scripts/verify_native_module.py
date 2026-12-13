@@ -21,7 +21,7 @@ def build_fixture(directory, name, source):
 def verify(install, scratch, results):
     env = {**os.environ, "LC_ALL": "C"}
     env.pop("DISPLAY", None)
-    runner = install / "wrf-runner"
+    runner = install / "rally"
 
     def run(label, root, name, events, errors=()):
         child = subprocess.run([runner, "--module", root, name], cwd=scratch, env=env, timeout=10,

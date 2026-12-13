@@ -6,7 +6,7 @@
 
 ใช้สำเนา `prepare-world-rally.pyz` SHA-256 `7ce3657b09b644affe070af60615ed7ee67f0c399e742e17e2477bd5179145ac` สร้างชุดใหม่จาก ZIP รุ่นที่ manifest ระบุ SHA-256 `8718244dcd81c7bf5233d46d184f38f97e5b8c85cffe2689278dc0b266c5e374` บัญชีอ่าน EXE เฉพาะใต้ `WorldRal/` กับ `wrf/` หลัง `.pyz` ทำงานสำเร็จและตรวจแฮช FADE ที่คลายแล้วกับ EXE แพตช์ WAV ทั้งเก้าโมดูลจาก manifest ของตัวเตรียมเกม [ผลเตรียมชุด](evidence/2026-12-05-modern-os-port-1-1/prepare.log)
 
-ตัวรัน Linux และ `libx86emu.so.3` มาจากชุดผลลัพธ์ ตรวจ SHA-256 ของไฟล์ runtime กับ manifest โดยตรง X11 รับอินพุตทดสอบและแสดง framebuffer ส่วน ALSA คือทางออกเสียงของตัวรันในโหมดเล่น DOSBox เป็นเครื่องมืออ้างอิงภายนอกชุดติดตั้ง รอบนี้ใช้ `run.sh` จากชุดใหม่เพื่อเก็บ trace ของเกม DOS จริงผ่าน `wrf-runner` [บัญชีแฮชและบทบาท runtime](evidence/2026-12-05-modern-os-port-1-1/inventory.json)
+ตัวรัน Linux และ `libx86emu.so.3` มาจากชุดผลลัพธ์ ตรวจ SHA-256 ของไฟล์ runtime กับ manifest โดยตรง X11 รับอินพุตทดสอบและแสดง framebuffer ส่วน ALSA คือทางออกเสียงของตัวรันในโหมดเล่น DOSBox เป็นเครื่องมืออ้างอิงภายนอกชุดติดตั้ง รอบนี้ใช้ `run.sh` จากชุดใหม่เพื่อเก็บ trace ของเกม DOS จริงผ่าน `rally` [บัญชีแฮชและบทบาท runtime](evidence/2026-12-05-modern-os-port-1-1/inventory.json)
 
 ## บัญชี EXE
 
@@ -14,7 +14,7 @@
 
 | EXE ใต้ `WorldRal/` | จุดเข้าโค้ดหลัก | ผู้เรียกและสิ่งที่ใช้ |
 | --- | --- | --- |
-| `RALLY.EXE` | MZ `0000:0000h` | `run.sh` ผ่าน `wrf-runner` อ่าน `ROOTS.DIR` |
+| `RALLY.EXE` | MZ `0000:0000h` | `run.sh` ผ่าน `rally` อ่าน `ROOTS.DIR` |
 | `SETUP/SETUP.EXE` | LE `1:FF70h` | RALLY ขั้น 2 อ่านและเขียน `SETUP.CFG` |
 | `LOGO/FADE.EXE` | MZ `0000:0CC8h` | RALLY ขั้น 10 ในรอบนี้ เปิด `LOGO.DAT` ขั้น 9 ใช้ EXE ชื่อเดียวกันตามหลักฐานตัวควบคุม |
 | `LOGO/SPLIT.EXE` | LE `1:067Bh` | RALLY ขั้น 8 อ่าน `SPLIT.RAW` |

@@ -45,7 +45,7 @@ REA ส่ง `invalid_request` เมื่อขอ assembly ของรู�
 evidence=IMPLEMENTATION_LOG/evidence/2026-12-05-boink-coverage
 output=build/boink/coverage/indirect
 PYTHONPATH=decomp/tools python3 -B "$evidence/trace-synthetic-boink-tracker.py" \
-  build/boink/rebuild/verified-c/game build/boink/coverage/wrf-runner \
+  build/boink/rebuild/verified-c/game build/boink/coverage/rally \
   build/boink/coverage/BOINK-current.EXE build/boink/coverage/address-synthetic-tracker
 PYTHONPATH=decomp/tools python3 -B "$evidence/resolve-boink-transfers.py" \
   build/boink/rebuild/verified-c/game \

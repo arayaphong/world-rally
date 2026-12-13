@@ -11,7 +11,7 @@
 python3 scripts/verify_runner.py --game-root . --step 1.6
 ```
 
-คำสั่งตรงคือ `./build/wrf-runner --step 1.6 WorldRal/RALLY.EXE` สคริปต์ทดสอบทำสำเนาอินพุตก่อนเปลี่ยนตำแหน่งโหลดหรือไบต์คำสั่ง [สคริปต์ build](../scripts/build_runner.sh) · [สคริปต์ตรวจ](../scripts/verify_runner.py)
+คำสั่งตรงคือ `./build/rally --step 1.6 WorldRal/RALLY.EXE` สคริปต์ทดสอบทำสำเนาอินพุตก่อนเปลี่ยนตำแหน่งโหลดหรือไบต์คำสั่ง [สคริปต์ build](../scripts/build_runner.sh) · [สคริปต์ตรวจ](../scripts/verify_runner.py)
 
 ## วิธีที่ใช้และขอบเขต
 

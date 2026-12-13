@@ -19,7 +19,7 @@ stage=$(mktemp -d -- "$(dirname -- "$install_dir")/.native-build.XXXXXX")
 trap 'rm -rf -- "$stage"' EXIT
 game=$stage/install
 mkdir -p -- "$game/modules" "$game/wrf/START"
-bash "$repo/scripts/build_native_host.sh" "$game/wrf-runner"
+bash "$repo/scripts/build_native_host.sh" "$game/rally"
 cc_options=(-std=c11 -D_POSIX_C_SOURCE=200809L -O2 -Wall -Wextra -Wpedantic -fPIC -I"$repo/runner"
     -I"$repo/modules" -I"$repo/shared")
 shared=(-shared -Wl,-z,defs)
@@ -36,5 +36,4 @@ indexed="$repo/shared/indexed_media.c"
 for component in front selection road; do
     python3 "$repo/scripts/package_$component.py" "$assets" "$game"
 done
-install -m 755 -- "$repo/scripts/play_native_game.sh" "$game/play-world-rally.sh"
 python3 "$repo/scripts/install_native_game.py" "$game" "$install_dir"

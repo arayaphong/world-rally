@@ -1,4 +1,4 @@
-"""Turn the supported World Rally Fever archive into an offline game using wrf-runner."""
+"""Turn the supported World Rally Fever archive into an offline game using rally."""
 
 import argparse
 import ctypes
@@ -91,11 +91,11 @@ def install_runtime(bundle, runtime, game):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(data)
         path.chmod(mode)
-    result = subprocess.run([game / "runtime/wrf-runner", "--version"], capture_output=True,
+    result = subprocess.run([game / "runtime/rally", "--version"], capture_output=True,
                             text=True, timeout=15)
     if result.returncode or result.stdout.strip() != RUNNER_VERSION:
         detail = result.stderr.strip() or result.stdout.strip() or f"exit {result.returncode}"
-        raise ValueError(f"Bundled wrf-runner could not start: {detail}")
+        raise ValueError(f"Bundled rally could not start: {detail}")
 
 
 def install_launcher(bundle, game):
@@ -128,7 +128,7 @@ def prepare(bundle, archive, output):
     with TemporaryDirectory(prefix=".wrf-prepare-", dir=output.parent) as work:
         work = Path(work)
         game = work / GAME_TITLE
-        step("Installing and checking bundled wrf-runner…")
+        step("Installing and checking bundled rally…")
         install_runtime(bundle, manifest["runtime"], game)
 
         step("Extracting the installation and disc data…")

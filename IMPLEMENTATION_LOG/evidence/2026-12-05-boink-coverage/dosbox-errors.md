@@ -37,6 +37,6 @@ python3 -B decomp/tools/check_boink_dosbox_errors.py \
 
 ```sh
 python3 -B decomp/tools/check_boink_circuits.py \
-  build/boink/rebuild/verified-c/game build/boink/coverage/wrf-runner \
+  build/boink/rebuild/verified-c/game build/boink/coverage/rally \
   build/boink/coverage/BOINK-errors-v3.EXE build/boink/coverage/recheck-circuits
 ```

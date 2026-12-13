@@ -4,7 +4,7 @@
 
 ## เกมหาไฟล์ที่ไหน
 
-`wrf-runner` ใช้โฟลเดอร์แม่ของ `WorldRal/` และ `wrf/` เป็นรากของไดรฟ์ DOS `C:` เกมเริ่มทำงานที่ `C:\WorldRal\RALLY.EXE` และอ่าน `ROOTS.DIR` จากไดเรกทอรีเดียวกัน ไฟล์นี้มี 22 ไบต์ เป็นข้อความสองบรรทัดที่ลงท้ายด้วย CRLF [ลำดับเริ่มเกม](../architecture/game-runtime.md)
+`rally` ใช้โฟลเดอร์แม่ของ `WorldRal/` และ `wrf/` เป็นรากของไดรฟ์ DOS `C:` เกมเริ่มทำงานที่ `C:\WorldRal\RALLY.EXE` และอ่าน `ROOTS.DIR` จากไดเรกทอรีเดียวกัน ไฟล์นี้มี 22 ไบต์ เป็นข้อความสองบรรทัดที่ลงท้ายด้วย CRLF [ลำดับเริ่มเกม](../architecture/game-runtime.md)
 
 ```text
 C:\WorldRal

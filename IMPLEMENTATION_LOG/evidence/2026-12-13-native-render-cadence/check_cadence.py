@@ -33,7 +33,7 @@ def drawable(window, x, y, width, height):
 
 
 def x11(install, handoff, out):
-    with launch(install, handoff.parent, out, install.name, "--scotland", str(handoff)) as game:
+    with launch(install, handoff.parent, out, install.name, "--scotland", str(install), str(handoff)) as game:
         game.wait(r"^road_green$")
         game.window.key("Up", True)
         clock = drawable(game.window, 4, 16, 64, 8)

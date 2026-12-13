@@ -19,10 +19,10 @@ python3 "$work/inbox/prepare-world-rally.pyz" --output "$work/game"
 
 tools="$root/decomp/tools"
 python3 -B "$tools/build_boink_c.py" "$work/game/WorldRal/SETUP/SETUP.EXE" "$work/BOINK.EXE"
-"$root/scripts/build_runner.sh" "$work/wrf-runner"
+"$root/scripts/build_runner.sh" "$work/rally"
 result=0
 python3 -B "$tools/check_boink_c_dosbox.py" "$work/game" "$dosbox" "$work/dosbox-check" \
     --rebuilt "$work/BOINK.EXE" || result=1
 PYTHONPATH="$root/scripts${PYTHONPATH:+:$PYTHONPATH}" python3 -B "$tools/check_boink_game.py" \
-    "$work/game" "$work/wrf-runner" "$work/BOINK.EXE" "$work/game-check" --rebuilt --alsa-test || result=1
+    "$work/game" "$work/rally" "$work/BOINK.EXE" "$work/game-check" --rebuilt --alsa-test || result=1
 exit "$result"

@@ -178,12 +178,12 @@ def main():
             game = Path(scratch) / "game"
             copy_setup_fixture(args.prepared_game, game)
             (game / "wrf").mkdir()
-            runner = args.prepared_game / "runtime/wrf-runner"
+            runner = args.prepared_game / "runtime/rally"
             bundle_hash = sha256(args.bundle.read_bytes()).hexdigest()
         else:
             game, bundle_hash = prepare_game(Path(scratch), args.bundle.resolve(strict=True),
                                             args.source_zip.resolve(strict=True), output)
-            runner = game / "runtime/wrf-runner"
+            runner = game / "runtime/rally"
         if args.runner:
             runner = args.runner.resolve(strict=True)
         runner_hash = sha256(runner.read_bytes()).hexdigest()

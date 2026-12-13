@@ -21,7 +21,7 @@ from verify_runner import byte_hash, check_event_order, check_image_reads, check
 
 SPLIT = Path("WorldRal/LOGO/SPLIT.EXE")
 IMAGE = Path("wrf/LOGO/SPLIT.RAW")
-RUNNER = Path("runtime/wrf-runner")
+RUNNER = Path("runtime/rally")
 SPLIT_EXEC = r"C:\WorldRal\logo\split.exe"
 BIGI_EXEC = r"C:\WorldRal\bigi\bigi.exe"
 WIDTH, HEIGHT = 320, 200

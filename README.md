@@ -1,6 +1,6 @@
 # World Rally Fever — เตรียมเกมจาก ZIP
 
-`prepare-world-rally.pyz` เตรียม **World Rally Fever: Born on the Road (1996)** จาก ZIP ที่คุณมีอยู่แล้ว ตัวติดตั้งมี `wrf-runner` สำหรับ Linux x86-64 อยู่ในตัว เตรียมและเปิดเกมได้แบบออฟไลน์
+`prepare-world-rally.pyz` เตรียม **World Rally Fever: Born on the Road (1996)** จาก ZIP ที่คุณมีอยู่แล้ว ตัวติดตั้งมี `rally` สำหรับ Linux x86-64 อยู่ในตัว เตรียมและเปิดเกมได้แบบออฟไลน์
 
 ## เล่นชุดเนทีฟบนสาขา detach-dos
 
@@ -9,7 +9,7 @@
 ```sh
 python3 scripts/prepare_native_resources.py World_Rally_Fever_-_Born_on_the_Road_1996.zip build/native-assets
 bash scripts/build_native_game.sh build/native-assets build/native-game
-./build/native-game/play-world-rally.sh
+./build/native-game/rally
 ```
 
 กด Enter ข้าม BIGI แล้วเลือก START → Rookie → นักขับ → ชื่อสามตัว กด Enter สามครั้งในหน้าชื่อเพื่อใช้ AAA ใน Scotland ใช้ ↑ เร่ง ←/→ เลี้ยว และ ↓ เบรก กด Esc เพื่อพัก กด ↑ เลือก QUIT แล้ว Enter เพื่อกลับหน้า START เลือก QUIT อีกครั้งเพื่อปิดเกม ชุดนี้ย้ายทั้งโฟลเดอร์ไปเล่นที่อื่นได้ [บันทึกการทดสอบชุดเนทีฟ](IMPLEMENTATION_LOG/2026-12-13-native-scotland-route.md)
@@ -45,15 +45,15 @@ python3 prepare-world-rally.pyz --output '/path/to/games/World Rally Fever'
 
 ## เครื่องมือทำอะไรบ้าง
 
-1. ตรวจ SHA-256 ของ ZIP และพื้นที่ว่าง แล้วตรวจและติดตั้ง `wrf-runner` กับ `libx86emu` จากใน `.pyz` ลง `runtime/` พร้อมไฟล์ใบอนุญาต
+1. ตรวจ SHA-256 ของ ZIP และพื้นที่ว่าง แล้วตรวจและติดตั้ง `rally` กับ `libx86emu` จากใน `.pyz` ลง `runtime/` พร้อมไฟล์ใบอนุญาต
 2. แตกโปรแกรมเกมไปยัง `WorldRal/` อ่านอิมเมจแผ่นแบบผสมจาก ZIP แล้วแตกข้อมูลของแทร็ก 1 ไปยัง `wrf/` แปลงแทร็กเสียง 2–19 เป็น `wrf/MUSIC/TRACK02.WAV` ถึง `TRACK19.WAV` ในรูป PCM สเตอริโอ 16 บิต 44.1 kHz
-3. ใช้แพตช์ใน `.pyz` ให้เกมเปิด WAV ตามหมายเลขแทร็ก คลาย `FADE.EXE` เป็น DOS MZ ตัวเต็ม และตั้ง `WorldRal/ROOTS.DIR` ให้เกมหาโปรแกรมที่ `C:\WorldRal` และข้อมูลที่ `C:\wrf\` ตัวเรียก `run.sh` เริ่ม `RALLY.EXE` ผ่าน `runtime/wrf-runner` โดยหาพาธจากที่อยู่ของชุดเกม
+3. ใช้แพตช์ใน `.pyz` ให้เกมเปิด WAV ตามหมายเลขแทร็ก คลาย `FADE.EXE` เป็น DOS MZ ตัวเต็ม และตั้ง `WorldRal/ROOTS.DIR` ให้เกมหาโปรแกรมที่ `C:\WorldRal` และข้อมูลที่ `C:\wrf\` ตัวเรียก `run.sh` เริ่ม `RALLY.EXE` ผ่าน `runtime/rally` โดยหาพาธจากที่อยู่ของชุดเกม
 4. ตรวจรายการไฟล์ก่อนย้ายชุดพร้อมเล่นไปยังปลายทางในขั้นเดียว จากนั้นลบไฟล์ชั่วคราวและสำเนา `.pyz` ที่ใช้รัน ZIP ต้นทางและไฟล์อื่นที่อยู่ข้างกันยังอยู่ครบ
 
 ## ถ้าเตรียมเกมไม่สำเร็จ
 
 - `Unsupported or damaged ZIP` ให้ตรวจ SHA-256 ของไฟล์ ZIP ให้ตรงกับค่าด้านบน
-- `Bundled wrf-runner could not start` ให้ตรวจชื่อไลบรารีที่ระบบแจ้งและติดตั้งแพ็กเกจที่ให้ไลบรารีนั้น การเตรียมจะหยุดก่อนสร้างโฟลเดอร์เกมปลายทาง
+- `Bundled rally could not start` ให้ตรวจชื่อไลบรารีที่ระบบแจ้งและติดตั้งแพ็กเกจที่ให้ไลบรารีนั้น การเตรียมจะหยุดก่อนสร้างโฟลเดอร์เกมปลายทาง
 - `Destination already exists` ให้เลือกปลายทางใหม่ผ่าน `--output` เพื่อเก็บเกมและคะแนนในชุดเดิมไว้
 - หากการเตรียมล้มเหลว ZIP กับ `.pyz` จะยังอยู่ หากเกมพร้อมเล่นแล้วแต่ลบ `.pyz` ไม่สำเร็จ เครื่องมือจะแจ้งตำแหน่งชุดเกมและไฟล์ที่ลบไม่ได้
 

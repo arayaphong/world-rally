@@ -6,7 +6,7 @@
 
 ```mermaid
 flowchart TD
-    launch["run.sh → wrf-runner"] --> rally["RALLY.EXE · เลือกฉาก"]
+    launch["run.sh → rally"] --> rally["RALLY.EXE · เลือกฉาก"]
     roots["ROOTS.DIR · ตำแหน่งโปรแกรมและข้อมูล"] --> rally
     rally -->|"DOS โหลดและรันทีละ EXE"| scene["โปรแกรมฉาก เช่น START.EXE หรือ ROAD.EXE"]
     scene -->|"เมื่อจบ DOS คืนการควบคุม"| rally

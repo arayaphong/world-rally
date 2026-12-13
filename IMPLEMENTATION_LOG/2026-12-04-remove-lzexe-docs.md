@@ -1,8 +1,8 @@
 # อัปเดตเอกสารการโหลด FADE.EXE ในชุดพร้อมเล่น
 
-4 ธันวาคม 2026 · คำค้น FADE.EXE, LZEXE 0.91, DOS MZ, relocation, wrf-runner, manifest รุ่น 3
+4 ธันวาคม 2026 · คำค้น FADE.EXE, LZEXE 0.91, DOS MZ, relocation, rally, manifest รุ่น 3
 
-หน้าฉากเปิดและภาคผนวกมีข้อมูล MZ ที่คลายแล้ว แต่คำอธิบายการเปิดเกมยังชี้ไปที่ชุด DOSBox ก่อนหน้า จึงปรับสารบัญ แผนผัง และคำอธิบายรากไดรฟ์ `C:` ให้ตรงกับชุดที่ `prepare-world-rally.pyz` ติดตั้งและ `run.sh` เปิดผ่าน `wrf-runner` ระบุที่มาของผลวัดเสียง DOSBox ไว้กับรุ่นที่ใช้วัด [สารบัญ](../docs/README.md) · [ลำดับเปิดเกม](../docs/architecture/game-runtime.md) · [ตำแหน่งไฟล์](../docs/subsystems/resource-loading.md)
+หน้าฉากเปิดและภาคผนวกมีข้อมูล MZ ที่คลายแล้ว แต่คำอธิบายการเปิดเกมยังชี้ไปที่ชุด DOSBox ก่อนหน้า จึงปรับสารบัญ แผนผัง และคำอธิบายรากไดรฟ์ `C:` ให้ตรงกับชุดที่ `prepare-world-rally.pyz` ติดตั้งและ `run.sh` เปิดผ่าน `rally` ระบุที่มาของผลวัดเสียง DOSBox ไว้กับรุ่นที่ใช้วัด [สารบัญ](../docs/README.md) · [ลำดับเปิดเกม](../docs/architecture/game-runtime.md) · [ตำแหน่งไฟล์](../docs/subsystems/resource-loading.md)
 
 หน้าฉากเปิดระบุพาธที่ RALLY เรียกและรหัสคืนก่อนส่งต่อไป SPLIT ภาคผนวกระบุจุดเข้า `0000:0CC8h` ตาราง relocation 136 รายการที่ file offset `0x1C` และไบต์ `E9 A4 00` ที่ `0xF08` พร้อมคำสั่งตรวจจากชุดพร้อมเล่นและลิงก์จากสารบัญ [ฉากเปิด](../docs/scenes/README.md#opening) · [หัว MZ และ relocation](../docs/evidence.md#fade)
 

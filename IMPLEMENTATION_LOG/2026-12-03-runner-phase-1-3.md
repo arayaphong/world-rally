@@ -11,7 +11,7 @@
 python3 scripts/verify_runner.py --game-root . --step 1.3
 ```
 
-รันตรงได้ด้วย `./build/wrf-runner --step 1.3 WorldRal/RALLY.EXE` จากโฟลเดอร์โครงการ ตัวรันใช้ไดเรกทอรีที่มี EXE เป็นไดเรกทอรีปัจจุบันของ DOS [สคริปต์ตรวจ](../scripts/verify_runner.py)
+รันตรงได้ด้วย `./build/rally --step 1.3 WorldRal/RALLY.EXE` จากโฟลเดอร์โครงการ ตัวรันใช้ไดเรกทอรีที่มี EXE เป็นไดเรกทอรีปัจจุบันของ DOS [สคริปต์ตรวจ](../scripts/verify_runner.py)
 
 ## พฤติกรรมที่เพิ่ม
 

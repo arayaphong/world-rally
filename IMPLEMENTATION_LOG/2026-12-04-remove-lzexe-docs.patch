@@ -6,7 +6,7 @@ diff --git a/docs/README.md b/docs/README.md
  ```mermaid
  flowchart TD
 -    launch["run.sh → DOSBox Staging"] --> rally["RALLY.EXE · เลือกฉาก"]
-+    launch["run.sh → wrf-runner"] --> rally["RALLY.EXE · เลือกฉาก"]
++    launch["run.sh → rally"] --> rally["RALLY.EXE · เลือกฉาก"]
      roots["ROOTS.DIR · ตำแหน่งโปรแกรมและข้อมูล"] --> rally
      rally -->|"DOS โหลดและรันทีละ EXE"| scene["โปรแกรมฉาก เช่น START.EXE หรือ ROAD.EXE"]
      scene -->|"เมื่อจบ DOS คืนการควบคุม"| rally
@@ -26,7 +26,7 @@ diff --git a/docs/architecture/game-runtime.md b/docs/architecture/game-runtime.
  ## จากการเปิดเกมถึงฉากแรก
  
 -1. `run.sh` ส่งงานให้ `play-world-rally.sh` เปิด DOSBox Staging โดยใช้ `WorldRal/` เป็นไดเรกทอรีทำงาน คำสั่งเริ่มต้นของ DOSBox เมานต์โฟลเดอร์แม่เป็นไดรฟ์ `C:` เข้า `C:\WorldRal` แล้วรัน `RALLY.EXE`
-+1. ในชุดพร้อมเล่น `run.sh` เปิด `runtime/wrf-runner` พร้อมพาธ `WorldRal/RALLY.EXE` ตัวรันใช้โฟลเดอร์ชุดเกมเป็นรากของไดรฟ์ DOS `C:` และเริ่มเกมที่ `C:\WorldRal`
++1. ในชุดพร้อมเล่น `run.sh` เปิด `runtime/rally` พร้อมพาธ `WorldRal/RALLY.EXE` ตัวรันใช้โฟลเดอร์ชุดเกมเป็นรากของไดรฟ์ DOS `C:` และเริ่มเกมที่ `C:\WorldRal`
  2. เมื่อเริ่มทำงาน `RALLY.EXE` เรียกรูทีน `0x10992` เพื่ออ่าน `ROOTS.DIR` สองบรรทัด ในชุดหลังแพตช์ บรรทัดแรกคือ `C:\WorldRal` สำหรับโปรแกรมเกม บรรทัดที่สองคือ `C:\wrf\` สำหรับทรัพยากร เช่น ภาพสนามและคลังเสียงเอฟเฟกต์ ส่วนตัวเล่น WAV ประกอบชื่อเพลงจากพาธ `C:\wrf\MUSIC\` ที่ฝังใน EXE [เส้นทางข้อมูลและเพลง](../subsystems/resource-loading.md)
  3. ตัวควบคุมขอปรับบล็อกหน่วยความจำ DOS เป็น `FFFFh` พารากราฟ แล้วตรวจว่าค่าที่ได้ใน `BX` มากกว่า `6400h` พารากราฟ (400 KiB) เมื่อผ่านจึงเก็บโหมดจอเดิม ตั้ง VGA เป็นโหมด `13h` (320×200 พิกเซล 256 สี) และตั้งขั้นแรกเป็นหมายเลข `2` เพื่อเรียก `SETUP.EXE` หากเปิดหรืออ่าน `ROOTS.DIR` ล้มเหลว ตัวควบคุมใช้ทางออกหมายเลข `9` ส่วนเงื่อนไขหน่วยความจำไม่พอใช้หมายเลข `10` [คำสั่งตรวจหน่วยความจำ](../evidence.md#dispatch)
  
@@ -47,7 +47,7 @@ diff --git a/docs/evidence.md b/docs/evidence.md
  ## รุ่นอ้างอิงและวิธีอ่านตำแหน่ง
  
 -ชุดอ้างอิงสร้างด้วย `prepare-world-rally.pyz` SHA-256 `4d58dcc4f91da4291befc806870f38a57ffe8e3001f73c504351800078aff12f` และใช้ DOSBox Staging 0.83.1 ตรวจไฟล์หลักในชุดพร้อมเล่นได้ด้วยคำสั่งนี้
-+ชุดอ้างอิงมี `FADE.EXE` แบบ DOS MZ ที่คลายแล้วและเปิดเกมผ่าน `wrf-runner` รายการด้านล่างระบุ SHA-256 ของไฟล์เกมที่ใช้ตรวจ ส่วนผลวัดเสียงที่ระบุ DOSBox มาจากชุดอ้างอิงก่อนหน้าที่รันด้วย DOSBox Staging 0.83.1 [การวัดเสียงใน Scotland](#sound)
++ชุดอ้างอิงมี `FADE.EXE` แบบ DOS MZ ที่คลายแล้วและเปิดเกมผ่าน `rally` รายการด้านล่างระบุ SHA-256 ของไฟล์เกมที่ใช้ตรวจ ส่วนผลวัดเสียงที่ระบุ DOSBox มาจากชุดอ้างอิงก่อนหน้าที่รันด้วย DOSBox Staging 0.83.1 [การวัดเสียงใน Scotland](#sound)
 +
 +ตรวจ SHA-256 ของไฟล์หลักจากโฟลเดอร์ชุดพร้อมเล่นได้ด้วยคำสั่งนี้
  
@@ -122,7 +122,7 @@ diff --git a/docs/subsystems/resource-loading.md b/docs/subsystems/resource-load
  ## เกมหาไฟล์ที่ไหน
  
 -`run.sh` เปิด DOSBox โดยตั้งไดเรกทอรีทำงานเป็น `WorldRal/` คำสั่ง `mount c ..` จึงทำให้โฟลเดอร์แม่ของ `WorldRal/` และ `wrf/` เป็นไดรฟ์ `C:` ใน DOS เกมเริ่มทำงานที่ `C:\WorldRal\RALLY.EXE` และอ่านไฟล์ของเกม `ROOTS.DIR` ในไดเรกทอรีเดียวกัน ไฟล์นี้มี 22 ไบต์ เป็นข้อความสองบรรทัดที่ลงท้ายด้วย CRLF
-+`wrf-runner` ใช้โฟลเดอร์แม่ของ `WorldRal/` และ `wrf/` เป็นรากของไดรฟ์ DOS `C:` เกมเริ่มทำงานที่ `C:\WorldRal\RALLY.EXE` และอ่าน `ROOTS.DIR` จากไดเรกทอรีเดียวกัน ไฟล์นี้มี 22 ไบต์ เป็นข้อความสองบรรทัดที่ลงท้ายด้วย CRLF [ลำดับเริ่มเกม](../architecture/game-runtime.md)
++`rally` ใช้โฟลเดอร์แม่ของ `WorldRal/` และ `wrf/` เป็นรากของไดรฟ์ DOS `C:` เกมเริ่มทำงานที่ `C:\WorldRal\RALLY.EXE` และอ่าน `ROOTS.DIR` จากไดเรกทอรีเดียวกัน ไฟล์นี้มี 22 ไบต์ เป็นข้อความสองบรรทัดที่ลงท้ายด้วย CRLF [ลำดับเริ่มเกม](../architecture/game-runtime.md)
  
  ```text
  C:\WorldRal

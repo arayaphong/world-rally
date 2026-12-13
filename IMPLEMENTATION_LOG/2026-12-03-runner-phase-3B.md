@@ -11,7 +11,7 @@
 python3 scripts/verify_runner.py --game-root . --step 3.4
 python3 scripts/verify_runner.py --game-root . --step 3.5
 python3 scripts/verify_runner.py --game-root . --step 2.11
-./build/wrf-runner --play WorldRal/RALLY.EXE
+./build/rally --play WorldRal/RALLY.EXE
 ```
 
 | อินพุตที่เพิ่มสำหรับ 3.4 | SHA-256 |

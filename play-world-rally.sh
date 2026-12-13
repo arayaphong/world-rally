@@ -1,12 +1,12 @@
 #!/bin/sh
 set -eu
 GAME_ROOT="$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)"
-runner="$GAME_ROOT/runtime/wrf-runner"
+runner="$GAME_ROOT/runtime/rally"
 if [ ! -x "$runner" ]; then
-    runner="$GAME_ROOT/build/wrf-runner"
+    runner="$GAME_ROOT/build/rally"
 fi
 if [ ! -x "$runner" ]; then
-    printf '%s\n' 'wrf-runner is missing. Prepare the game again or build the runner from source.' >&2
+    printf '%s\n' 'rally is missing. Prepare the game again or build the runner from source.' >&2
     exit 127
 fi
 case "$#" in

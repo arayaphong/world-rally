@@ -1,4 +1,4 @@
-# เฟส 5 · ชุดส่งมอบที่ใช้ wrf-runner
+# เฟส 5 · ชุดส่งมอบที่ใช้ rally
 
 4 ธันวาคม 2026 · สาขา `migrate-to-sdl` · [แผนหลัก](LEAN_GAME_RUNNER_PLAN.md#เฟสงานและเกณฑ์จบ) · [ผลตรวจรับเกมเฟส 3F](2026-12-03-runner-phase-3F.md)
 
@@ -19,14 +19,14 @@ python3 scripts/verify_prepare_bundle.py --output /tmp/wrf-phase-5-evidence
 ```diff
 - run.sh → play-world-rally.sh → runtime/dosbox และ dosbox-world-rally.conf
 - .pyz ดาวน์โหลด ตรวจ hash และแตก DOSBox เมื่อผู้ใช้เตรียมชุด
-+ run.sh → play-world-rally.sh → runtime/wrf-runner --play WorldRal/RALLY.EXE
++ run.sh → play-world-rally.sh → runtime/rally --play WorldRal/RALLY.EXE
 + .pyz บรรจุไบนารีตัวรันและ libx86emu.so.3 พร้อมใบอนุญาตและแฮชใน manifest
 + ตัวรันหา libx86emu ผ่าน ELF runpath $ORIGIN/lib และใช้ libX11/ALSA จากระบบ
-+ ตัวติดตั้งเรียก wrf-runner --version ใน staging เพื่อให้พบปัญหาการโหลดก่อนเผยแพร่
++ ตัวติดตั้งเรียก rally --version ใน staging เพื่อให้พบปัญหาการโหลดก่อนเผยแพร่
 + ตัวตรวจใช้ชุดที่ติดตั้งจริงและเข้าฉากผ่าน run.sh ใน namespace ที่ปิดเครือข่าย
 ```
 
-สคริปต์ต้นทางทั้งสอง resolve พาธจากตำแหน่ง launcher จึงเปิดได้จากไดเรกทอรีอื่นและหลังย้ายทั้งโฟลเดอร์ ตัวเรียกใน checkout ใช้ `build/wrf-runner` เมื่อรันจากต้นไม้ซอร์ส รายการไฟล์ที่บรรจุและโหมดของไฟล์กำหนดใน `bundle_config.py` ตัวรันลิงก์ C++ runtime แบบสแตติกส่วน libx86emu บรรจุแบบไลบรารีส่วนตัวเพื่อใช้รุ่นเดียวกับตอนบิลด์ [ตัวสร้างแพ็กเกจ](../tools/prepare-world-rally/build_bundle.py) · [ไฟล์ที่ติดตั้ง](../tools/prepare-world-rally/bundle_config.py) · [launcher](../play-world-rally.sh)
+สคริปต์ต้นทางทั้งสอง resolve พาธจากตำแหน่ง launcher จึงเปิดได้จากไดเรกทอรีอื่นและหลังย้ายทั้งโฟลเดอร์ ตัวเรียกใน checkout ใช้ `build/rally` เมื่อรันจากต้นไม้ซอร์ส รายการไฟล์ที่บรรจุและโหมดของไฟล์กำหนดใน `bundle_config.py` ตัวรันลิงก์ C++ runtime แบบสแตติกส่วน libx86emu บรรจุแบบไลบรารีส่วนตัวเพื่อใช้รุ่นเดียวกับตอนบิลด์ [ตัวสร้างแพ็กเกจ](../tools/prepare-world-rally/build_bundle.py) · [ไฟล์ที่ติดตั้ง](../tools/prepare-world-rally/bundle_config.py) · [launcher](../play-world-rally.sh)
 
 ## จุดตรวจรับ
 

@@ -28,13 +28,13 @@ cmp "$work/RALLY.EXE" decomp/bin/RALLY.EXE
 python3 decomp/tools/run_rally_dispatch_tests.py "$work/game/WorldRal/RALLY.EXE" "$work/dispatch.txt"
 python3 decomp/tools/check_rally_dosbox.py "$work/game/WorldRal/RALLY.EXE" \
   runtime/dosbox-staging-linux-x86_64-0.83.1-8888e/dosbox "$work/dosbox.json"
-python3 decomp/tools/check_rally_game.py "$work/game" "$work/game/runtime/wrf-runner" \
+python3 decomp/tools/check_rally_game.py "$work/game" "$work/game/runtime/rally" \
   "$work/RALLY.EXE" "$work/comparison"
 ```
 
 เมื่อต้องการเล่นด้วยตัวที่บิลด์ ให้คัดลอก `decomp/bin/RALLY.EXE` ลงที่ `WorldRal/RALLY.EXE` ของ **ชุดที่เตรียมไว้สำหรับเล่น** แล้วเปิด `./run.sh` จากชุดนั้น สำหรับการเทียบสองตัว สคริปต์สร้างสำเนาคนละชุด ตรวจพาธโปรแกรมที่ launcher ส่งให้ process จริงผ่าน `/proc` และตรวจ SHA-256 ของไฟล์เป้าหมาย
 
-runner เดิมหยุดที่ `1000:0901` เพราะ interpreter ของโปรแกรมแม่ไม่รองรับ opcode `FC` (CLD) ของผลบิลด์ ใช้ libx86emu ที่โครงการลิงก์อยู่แล้วสำหรับคำสั่ง real mode ของโปรแกรมแม่ และอ่านจุดตรวจจากตาราง `WRF1` หลัง entry jump ของผลบิลด์ โปรแกรมแม่ยังเป็นผู้เลือกฉากเอง เมื่อ EXEC ล้มเหลวในโหมดเล่น runner ส่งข้อผิดพลาดคืนโปรแกรมแม่เพื่อให้แสดงข้อความและจบเอง สร้าง `prepare-world-rally.pyz` ใหม่ด้วย `scripts/build_prepare_bundle.sh` สมาชิกที่เปลี่ยนคือ `runtime/wrf-runner` และ `manifest.json` จึงใช้ runner รุ่นนี้ได้ตั้งแต่เตรียมเกมครั้งแรก [CPU ของ runner](../runner/real_mode.cpp) · [จุดตรวจของ runner](../runner/main.cpp)
+runner เดิมหยุดที่ `1000:0901` เพราะ interpreter ของโปรแกรมแม่ไม่รองรับ opcode `FC` (CLD) ของผลบิลด์ ใช้ libx86emu ที่โครงการลิงก์อยู่แล้วสำหรับคำสั่ง real mode ของโปรแกรมแม่ และอ่านจุดตรวจจากตาราง `WRF1` หลัง entry jump ของผลบิลด์ โปรแกรมแม่ยังเป็นผู้เลือกฉากเอง เมื่อ EXEC ล้มเหลวในโหมดเล่น runner ส่งข้อผิดพลาดคืนโปรแกรมแม่เพื่อให้แสดงข้อความและจบเอง สร้าง `prepare-world-rally.pyz` ใหม่ด้วย `scripts/build_prepare_bundle.sh` สมาชิกที่เปลี่ยนคือ `runtime/rally` และ `manifest.json` จึงใช้ runner รุ่นนี้ได้ตั้งแต่เตรียมเกมครั้งแรก [CPU ของ runner](../runner/real_mode.cpp) · [จุดตรวจของ runner](../runner/main.cpp)
 
 ## จุดตรวจและขอบเขตผล
 

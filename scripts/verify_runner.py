@@ -18,7 +18,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
 
 def verify_first_jump(runner, game_root):
-    with TemporaryDirectory(prefix="wrf-runner-") as directory:
+    with TemporaryDirectory(prefix="rally-") as directory:
         executable = Path(directory) / "RALLY.EXE"
         shutil.copyfile(game_root / "WorldRal" / "RALLY.EXE", executable)
         expected = (
@@ -58,7 +58,7 @@ def verify_first_jump(runner, game_root):
 
 
 def verify_roots(runner, game_root):
-    with TemporaryDirectory(prefix="wrf-runner-") as directory:
+    with TemporaryDirectory(prefix="rally-") as directory:
         executable = Path(directory) / "RALLY.EXE"
         roots = Path(directory) / "ROOTS.DIR"
         shutil.copyfile(game_root / "WorldRal" / executable.name, executable)
@@ -102,7 +102,7 @@ def verify_roots(runner, game_root):
 
 
 def verify_setup_dispatch(runner, game_root):
-    with TemporaryDirectory(prefix="wrf-runner-") as directory:
+    with TemporaryDirectory(prefix="rally-") as directory:
         executable = Path(directory) / "RALLY.EXE"
         roots = Path(directory) / "ROOTS.DIR"
         shutil.copyfile(game_root / "WorldRal" / executable.name, executable)
@@ -148,7 +148,7 @@ def verify_setup_dispatch(runner, game_root):
 
 
 def verify_setup_exec(runner, game_root):
-    with TemporaryDirectory(prefix="wrf-runner-") as directory:
+    with TemporaryDirectory(prefix="rally-") as directory:
         mounted_drive = Path(directory)
         program_directory = mounted_drive / "WorldRal"
         program_directory.mkdir()
@@ -203,7 +203,7 @@ def verify_setup_exec(runner, game_root):
 
 
 def verify_setup_entry(runner, game_root):
-    with TemporaryDirectory(prefix="wrf-runner-") as directory:
+    with TemporaryDirectory(prefix="rally-") as directory:
         program_directory = Path(directory) / "WorldRal"
         setup_directory = program_directory / "SETUP"
         setup_directory.mkdir(parents=True)
@@ -267,7 +267,7 @@ def verify_setup_entry(runner, game_root):
 
 
 def verify_protected_instruction(runner, game_root):
-    with TemporaryDirectory(prefix="wrf-runner-") as directory:
+    with TemporaryDirectory(prefix="rally-") as directory:
         program_directory = Path(directory) / "WorldRal"
         setup_directory = program_directory / "SETUP"
         setup_directory.mkdir(parents=True)
@@ -319,7 +319,7 @@ def verify_protected_instruction(runner, game_root):
 
 
 def verify_le_jump(runner, game_root):
-    with TemporaryDirectory(prefix="wrf-runner-") as directory:
+    with TemporaryDirectory(prefix="rally-") as directory:
         program_directory = Path(directory) / "WorldRal"
         setup_directory = program_directory / "SETUP"
         setup_directory.mkdir(parents=True)
@@ -384,7 +384,7 @@ def verify_setup_config(runner, game_root):
     in_modify, in_close_write, in_open = 0x02, 0x08, 0x20
     notification = struct.Struct("iIII")
     libc = ctypes.CDLL(None, use_errno=True)
-    with TemporaryDirectory(prefix="wrf-runner-") as directory:
+    with TemporaryDirectory(prefix="rally-") as directory:
         game = copy_setup_fixture(game_root, directory)
         cfg = game / "SETUP/SETUP.CFG"
         before = cfg.read_bytes()
@@ -488,7 +488,7 @@ def verify_setup_return(runner, game_root):
             file.seek(offset)
             file.write(new)
 
-    with TemporaryDirectory(prefix="wrf-runner-") as directory:
+    with TemporaryDirectory(prefix="rally-") as directory:
         # Leave out FADE and START. The runner must stop at EXEC before loading either one.
         base = copy_setup_fixture(game_root, Path(directory) / "base")
         lines, trace = run_case(base, child_exit=0, rally_exit=0)
@@ -563,7 +563,7 @@ def copy_fade_executable(game_root, game):
 
 
 def verify_fade_entry(runner, game_root):
-    with TemporaryDirectory(prefix="wrf-runner-") as directory:
+    with TemporaryDirectory(prefix="rally-") as directory:
         game = copy_setup_fixture(game_root, directory)
         missing = run_opening_checkpoint(runner, game, "2.1")
         if (missing.returncode != 1 or "fade_exec_error=ax=2 cf=1" not in missing.stdout.splitlines()
@@ -602,7 +602,7 @@ def verify_fade_entry(runner, game_root):
 
 
 def verify_fade_relocation(runner, game_root):
-    with TemporaryDirectory(prefix="wrf-runner-") as directory:
+    with TemporaryDirectory(prefix="rally-") as directory:
         game = copy_setup_fixture(game_root, directory)
         fade = copy_fade_executable(game_root, game)
         # Whole-image hashes captured before the first instruction after the old LZEXE jump.
@@ -678,7 +678,7 @@ def check_image_reads(trace, image, prefix="logo", *, path=None):
 
 
 def verify_fade_logo_read(runner, game_root):
-    with TemporaryDirectory(prefix="wrf-runner-") as directory:
+    with TemporaryDirectory(prefix="rally-") as directory:
         game = fade_logo_fixture(game_root, directory)
         missing = run_opening_checkpoint(runner, game, "2.3")
         if (missing.returncode != 1 or "logo_open_error=ax=2 cf=1 path=LOGO/LOGO.DAT" not in missing.stdout
@@ -697,7 +697,7 @@ def verify_fade_logo_read(runner, game_root):
 
 
 def verify_fade_logo_frames(runner, game_root):
-    with TemporaryDirectory(prefix="wrf-runner-") as directory:
+    with TemporaryDirectory(prefix="rally-") as directory:
         game = fade_logo_fixture(game_root, directory)
         data = game / "LOGO/LOGO.DAT"
         shutil.copyfile(game_root / "WorldRal/LOGO/LOGO.DAT", data)
@@ -724,7 +724,7 @@ def verify_fade_logo_frames(runner, game_root):
 
 
 def verify_fade_return(runner, game_root):
-    with TemporaryDirectory(prefix="wrf-runner-") as directory:
+    with TemporaryDirectory(prefix="rally-") as directory:
         game = fade_logo_fixture(game_root, directory)
         shutil.copyfile(game_root / "WorldRal/LOGO/LOGO.DAT", game / "LOGO/LOGO.DAT")
         # The fixture omits SPLIT.EXE so a successful run proves it stopped at the request.
@@ -766,7 +766,7 @@ def split_fixture(game_root, directory):
 
 
 def verify_split_return(runner, game_root):
-    with TemporaryDirectory(prefix="wrf-runner-") as directory:
+    with TemporaryDirectory(prefix="rally-") as directory:
         game = split_fixture(game_root, directory)
         # No BIGI.EXE is present, so the runner must stop at RALLY's request.
         run = run_opening_checkpoint(runner, game, "2.6", timeout=105)
@@ -819,7 +819,7 @@ def bigi_fixture(game_root, directory):
 
 
 def verify_bigi_prepare(runner, game_root):
-    with TemporaryDirectory(prefix="wrf-runner-") as directory:
+    with TemporaryDirectory(prefix="rally-") as directory:
         game = bigi_fixture(game_root, directory)
         # Deliberately leave out TRACK19.WAV to distinguish a request from a file open.
         run = run_opening_checkpoint(runner, game, "2.7", timeout=105)
@@ -893,7 +893,7 @@ def check_bigi_output(trace, wav):
 
 
 def verify_bigi_return(runner, game_root):
-    with TemporaryDirectory(prefix="wrf-runner-") as directory:
+    with TemporaryDirectory(prefix="rally-") as directory:
         game = bigi_fixture(game_root, directory)
         wav = copy_bigi_wav(game_root, directory)
         # START.EXE stays absent. The final EXEC must be captured before loading it.
@@ -978,7 +978,7 @@ def copy_scene_fixture(game_root, root, program, assets, track):
 
 
 def verify_start_checkpoint(runner, game_root, step):
-    with TemporaryDirectory(prefix="wrf-runner-") as directory:
+    with TemporaryDirectory(prefix="rally-") as directory:
         root = Path(directory)
         game, wav = start_fixture(game_root, directory)
         background = "wrf/START/BG_LOGO.RAW"
@@ -1075,7 +1075,7 @@ def expected_menu_background(directory):
 
 
 def verify_rgb_output(runner, game_root):
-    with TemporaryDirectory(prefix="wrf-runner-") as directory:
+    with TemporaryDirectory(prefix="rally-") as directory:
         game, _ = start_fixture(game_root, directory)
         result = run_opening_checkpoint(runner, game, "3.1", timeout=120)
         trace = result.stdout
@@ -1126,7 +1126,7 @@ def verify_x11(runner, game_root, step, *, pcm=None, silent=False, frame=None, m
     loads_road = step in ("3.8", "3.9") or checks_audio
     loads_boink = step == "3.7" or loads_road
     loads_intro2 = step == "3.6" or loads_boink
-    fixture = (nullcontext(game_root) if installed_command else TemporaryDirectory(prefix="wrf-runner-"))
+    fixture = (nullcontext(game_root) if installed_command else TemporaryDirectory(prefix="rally-"))
     with fixture as directory:
         root = Path(directory)
         if installed_command:
@@ -1638,7 +1638,7 @@ def verify_race_audio(runner, game_root, step, output):
         score_frame = output / "world-rally-3f-high-scores.png"
         menu_trace = verify_x11(runner, game_root, "3.4", frame=score_frame)
         (output / "menu-3.12.trace").write_text(menu_trace)
-    with TemporaryDirectory(prefix="wrf-runner-audio-") as directory:
+    with TemporaryDirectory(prefix="rally-audio-") as directory:
         scratch = Path(directory)
         raw = scratch / "road.u8"
         speaker_raw = scratch / "speaker.s16"
@@ -1679,7 +1679,7 @@ def verify_race_audio(runner, game_root, step, output):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--game-root", type=Path, default=PROJECT_ROOT)
-    parser.add_argument("--runner", type=Path, default=PROJECT_ROOT / "build" / "wrf-runner")
+    parser.add_argument("--runner", type=Path, default=PROJECT_ROOT / "build" / "rally")
     checks = {
         "1.1": verify_first_jump,
         "1.2": verify_roots,
@@ -1723,7 +1723,7 @@ def main():
             if args.output:
                 verify_race_audio(runner, game_root, args.step, args.output.resolve())
             else:
-                with TemporaryDirectory(prefix="wrf-runner-audio-evidence-") as directory:
+                with TemporaryDirectory(prefix="rally-audio-evidence-") as directory:
                     verify_race_audio(runner, game_root, args.step, Path(directory))
         else:
             checks[args.step](runner, game_root)

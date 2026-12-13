@@ -34,3 +34,5 @@ python3 scripts/verify_native_opening.py "$game" "$game" build/native-dos-bounda
 เมื่อรันตัวตรวจจังหวะภาพอีกครั้ง เฟรมขณะพักที่ไม่มีอินพุตยังเป็นศูนย์ ช่วงเร่ง 1.5 วินาทีแถบเวลาในหน้าต่างเปลี่ยน 105 ครั้ง มัธยฐานระหว่างการเปลี่ยน 14.09 ms และค่ามัธยฐานจากกดเลื่อนตัวเลือกจนเห็นพิกเซลเปลี่ยน 12.84 ms [ผลตรวจจังหวะภาพ](evidence/2026-12-13-native-dos-boundary/cadence.json)
 
 เส้นทางเตรียมเกมจาก ZIP เดิมยังขาด `SIN512.BIN`, `TYRES.256`, `TYRES.OFF`, `ENGINES.256` และ `ENGINES.OFF` ที่เพิ่มไว้ในการแก้ภาพ Scotland จึงเพิ่มชื่อไฟล์ทั้งห้าลงในรายการตัวสกัด ลองสกัดจาก ZIP ลงโฟลเดอร์ว่างแล้วบิลด์ได้ มี SHA-256 ของไฟล์ทั้งห้าในผลตรวจ [ตัวเตรียมข้อมูลจาก ZIP](../scripts/prepare_native_resources.py) · [ผลบิลด์จาก ZIP](evidence/2026-12-13-native-dos-boundary/route.json)
+
+ชื่อไบนารีของชุด native เปลี่ยนเป็น `rally` และเปิดจาก executable โดยตรง [ผลการเปลี่ยนชื่อ](2026-12-13-rally-name.md)

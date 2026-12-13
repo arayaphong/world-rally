@@ -1,6 +1,6 @@
 # เฟส 2 ข้อ 2.1 · โหลดโมดูลฉาก ELF ผ่าน C ABI
 
-13 ธันวาคม 2026 · Linux x86-64 · หลังพักงานเพิ่ม FPS ตัวรันเริ่มฉาก native ผ่าน `wrf-runner --module INSTALL_ROOT MODULE_NAME` ที่จุดนี้ runner เปิด `INSTALL_ROOT/modules/MODULE_NAME.so` ในโปรเซสเดิม ทดสอบได้โดยย้ายทั้งไดเรกทอรีติดตั้ง มีตัวอย่าง `probe.so` ที่เขียนด้วย C11 และตัวรัน C++17
+13 ธันวาคม 2026 · Linux x86-64 · หลังพักงานเพิ่ม FPS ตัวรันเริ่มฉาก native ผ่าน `rally --module INSTALL_ROOT MODULE_NAME` ที่จุดนี้ runner เปิด `INSTALL_ROOT/modules/MODULE_NAME.so` ในโปรเซสเดิม ทดสอบได้โดยย้ายทั้งไดเรกทอรีติดตั้ง มีตัวอย่าง `probe.so` ที่เขียนด้วย C11 และตัวรัน C++17
 
 ## อินเทอร์เฟซและอายุของข้อมูล
 
@@ -16,10 +16,10 @@
 mkdir -p build
 out=$(mktemp -d "$PWD/build/native-abi.XXXXXX")
 bash scripts/build_native_runtime.sh "$out/install"
-"$out/install/wrf-runner" --module "$out/install" probe
+"$out/install/rally" --module "$out/install" probe
 python3 -B scripts/verify_native_module.py "$out/install" --output "$out/loader.json"
 e=IMPLEMENTATION_LOG/evidence/2026-12-13-native-scene-abi
-python3 -B "$e/verify_io.py" "$out/install/wrf-runner" "$out/io"
+python3 -B "$e/verify_io.py" "$out/install/rally" "$out/io"
 ```
 
 ตัวอย่างติดตั้งประกอบด้วย runner, `modules/probe.so` และ `resources/probe.txt` สคริปต์ตรวจความผิดพลาดคอมไพล์โมดูล C เพิ่มในไดเรกทอรีชั่วคราว ตัวตรวจภาพสร้างโมดูล `io.so` เพื่ออ่านผลจาก X11 และเปิด ALSA file PCM ชั่วคราวเทียบตัวอย่างเสียงทีละไบต์ [บิลด์ชุดติดตั้ง](../scripts/build_native_runtime.sh) · [ตรวจตัวโหลด](../scripts/verify_native_module.py) · [ตรวจบริการ](evidence/2026-12-13-native-scene-abi/verify_io.py) · [ฉากทดสอบบริการ](evidence/2026-12-13-native-scene-abi/io_scene.c)

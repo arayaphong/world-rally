@@ -1,6 +1,6 @@
 # เฟส 1 ข้อ 1.3 · กด Esc สั้นจาก High Scores กลับเมนู
 
-ทดสอบบน Linux x86-64, X11/XWayland, ALSA และ libx86emu 3.7-2.1 ใช้คำสั่งเปิดเกมปกติ `wrf-runner --play WorldRal/RALLY.EXE` เลือก HIGH SCORES แล้วกลับ START ด้วย Esc 250 มิลลิวินาที ปุ่มลงและขึ้นต้องยังเลื่อนแถบในเมนูได้หลังกลับทุกครั้ง
+ทดสอบบน Linux x86-64, X11/XWayland, ALSA และ libx86emu 3.7-2.1 ใช้คำสั่งเปิดเกมปกติ `rally --play WorldRal/RALLY.EXE` เลือก HIGH SCORES แล้วกลับ START ด้วย Esc 250 มิลลิวินาที ปุ่มลงและขึ้นต้องยังเลื่อนแถบในเมนูได้หลังกลับทุกครั้ง
 
 ## ปัญหาที่ทำซ้ำได้
 
@@ -30,7 +30,7 @@
 mkdir -p build
 out=$(mktemp -d "$PWD/build/high-scores.XXXXXX")
 py=${WRF_TEST_PYTHON:-python3}
-bash scripts/build_runner.sh "$out/wrf-runner"
+bash scripts/build_runner.sh "$out/rally"
 "$py" -B decomp/tools/assemble_phase_1_4.py prepare-world-rally.pyz \
     World_Rally_Fever_-_Born_on_the_Road_1996.zip "$out/assembly"
 fixture="$PWD/IMPLEMENTATION_LOG/evidence/2026-12-11-modern-os-port-1-4-3/inputs"
@@ -42,8 +42,8 @@ for role in reference candidate; do
     cmp "$fixture/SETUP.CFG" "$out/play/$role/WorldRal/SETUP/SETUP.CFG"
 done
 evidence=IMPLEMENTATION_LOG/evidence/2026-12-13-detach-high-scores
-"$py" -B "$evidence/verify_scores.py" "$out/wrf-runner" "$out/play/candidate" "$out/scores"
-"$py" -B scripts/verify_runner.py --runner "$out/wrf-runner" --game-root "$out/play/reference" \
+"$py" -B "$evidence/verify_scores.py" "$out/rally" "$out/play/candidate" "$out/scores"
+"$py" -B scripts/verify_runner.py --runner "$out/rally" --game-root "$out/play/reference" \
     --step 3.12 --output "$out/stock"
 ```
 

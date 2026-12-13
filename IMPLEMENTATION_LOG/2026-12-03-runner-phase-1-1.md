@@ -11,7 +11,7 @@
 python3 scripts/verify_runner.py --game-root . --step 1.1
 ```
 
-สคริปต์ build สร้าง `build/wrf-runner` โดยใช้ `c++` หรือคอมไพเลอร์ที่ตั้งใน `CXX` ตัวตรวจรันไบนารีกับสำเนาชั่วคราว มีขอบเขตรอห้าวินาทีต่อการเรียก และเช็กเอาต์พุตกับค่าที่คาดไว้ หากต้องการดูเอาต์พุตจากตัวรันโดยตรง ให้เรียก `./build/wrf-runner WorldRal/RALLY.EXE` [ซอร์สตัวรัน](../runner/main.cpp) · [สคริปต์ build](../scripts/build_runner.sh) · [สคริปต์ตรวจ](../scripts/verify_runner.py)
+สคริปต์ build สร้าง `build/rally` โดยใช้ `c++` หรือคอมไพเลอร์ที่ตั้งใน `CXX` ตัวตรวจรันไบนารีกับสำเนาชั่วคราว มีขอบเขตรอห้าวินาทีต่อการเรียก และเช็กเอาต์พุตกับค่าที่คาดไว้ หากต้องการดูเอาต์พุตจากตัวรันโดยตรง ให้เรียก `./build/rally WorldRal/RALLY.EXE` [ซอร์สตัวรัน](../runner/main.cpp) · [สคริปต์ build](../scripts/build_runner.sh) · [สคริปต์ตรวจ](../scripts/verify_runner.py)
 
 ## พฤติกรรมที่สร้าง
 

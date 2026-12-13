@@ -5,7 +5,7 @@
   "runs": {
     "escape": {
       "exit": 0,
-      "exe": "/tmp/wrf-opening-kwha42wz/Relocated World Rally/wrf-runner",
+      "exe": "/tmp/wrf-opening-kwha42wz/Relocated World Rally/rally",
       "mapped_module": "/tmp/wrf-opening-kwha42wz/Relocated World Rally/modules/opening.so",
       "lifecycle": [
         "module_load=opening scene=0",
@@ -21,7 +21,7 @@
     },
     "window-close": {
       "exit": 0,
-      "exe": "/tmp/wrf-opening-kwha42wz/Relocated World Rally/wrf-runner",
+      "exe": "/tmp/wrf-opening-kwha42wz/Relocated World Rally/rally",
       "mapped_module": "/tmp/wrf-opening-kwha42wz/Relocated World Rally/modules/opening.so",
       "lifecycle": [
         "module_load=opening scene=0",
@@ -40,6 +40,6 @@
     "modules/opening.so": "562d0bc4de6fce4a5c8f38961eb6a9b2e446af78f4489925b14be6ffc5052179",
     "play-world-rally.sh": "fbe412a9c37ad60e000afeefd799391bf070c4364c07e213764d498a66544c16",
     "wrf/START/BG_LOGO.RAW": "ffe180b6f66267c674d4a48bf73dbe3cef68e24b2089ab06ea7b1c025fee8cf6",
-    "wrf-runner": "622dc0befd3927c4b7a6e46a92bbbbedb62b4e8c2e42c335ae5de97cefd91838"
+    "rally": "622dc0befd3927c4b7a6e46a92bbbbedb62b4e8c2e42c335ae5de97cefd91838"
   }
 }

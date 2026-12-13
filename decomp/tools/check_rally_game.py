@@ -29,7 +29,7 @@ def check_variant(source, runner, parent, output):
     with TemporaryDirectory(prefix="wrf-rally-game-") as work:
         game = Path(work) / "game"
         shutil.copytree(source, game)
-        shutil.copyfile(runner, game / "runtime/wrf-runner")
+        shutil.copyfile(runner, game / "runtime/rally")
         target = game / "WorldRal/RALLY.EXE"
         shutil.copyfile(parent, target)
         command = [game / "run.sh", "--step"]

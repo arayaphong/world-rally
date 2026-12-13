@@ -12,7 +12,7 @@ python3 scripts/verify_runner.py --game-root . --step 1.1
 python3 scripts/verify_runner.py --game-root . --step 1.2
 ```
 
-สคริปต์ใช้สำเนาชั่วคราวสำหรับทั้งสองขั้น คำสั่งตรงของขั้น 1.2 คือ `./build/wrf-runner --step 1.2 WorldRal/RALLY.EXE` ตัวรันใช้โฟลเดอร์ที่มี EXE เป็นไดเรกทอรีปัจจุบันของ DOS [สคริปต์สร้าง](../scripts/build_runner.sh) · [สคริปต์ตรวจ](../scripts/verify_runner.py)
+สคริปต์ใช้สำเนาชั่วคราวสำหรับทั้งสองขั้น คำสั่งตรงของขั้น 1.2 คือ `./build/rally --step 1.2 WorldRal/RALLY.EXE` ตัวรันใช้โฟลเดอร์ที่มี EXE เป็นไดเรกทอรีปัจจุบันของ DOS [สคริปต์สร้าง](../scripts/build_runner.sh) · [สคริปต์ตรวจ](../scripts/verify_runner.py)
 
 ## สิ่งที่เพิ่มในตัวรัน
 
@@ -22,9 +22,9 @@ python3 scripts/verify_runner.py --game-root . --step 1.2
 - จุดตรวจความสำเร็จอยู่ที่ `CS:IP=1000:0FA3` หลังเกมคืนจากรูทีนอ่านไฟล์และผ่านเงื่อนไข carry ตัวรันอ่านสตริงจากพอยน์เตอร์ที่เกมเขียนไว้ที่ `DS:08F5h` และ `DS:08F7h` กรณีผิดพลาดเดินต่อจนถึง `AH=4Ch` แล้วส่งรหัสของเกมออกเป็นสถานะโปรเซส [ตัวรันและปลายทางของทั้งสองกรณี](../runner/main.cpp)
 
 ```diff
-- c++ ... runner/main.cpp -o build/wrf-runner
-+ c++ ... runner/main.cpp runner/real_mode.cpp runner/dos.cpp -o build/wrf-runner
-+ build/wrf-runner --step 1.2 WorldRal/RALLY.EXE
+- c++ ... runner/main.cpp -o build/rally
++ c++ ... runner/main.cpp runner/real_mode.cpp runner/dos.cpp -o build/rally
++ build/rally --step 1.2 WorldRal/RALLY.EXE
 ```
 
 ## หลักฐานจากไบนารีและผลรัน

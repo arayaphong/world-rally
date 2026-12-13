@@ -22,7 +22,7 @@ def run(install, output, *, close_early):
     trace = output / f"{label}.log"
     env = dict(os.environ, WRF_TRACE="1", ALSA_CONFIG_PATH=str(install / "audio.conf"))
     with trace.open("w") as stream, subprocess.Popen(
-        [install / "wrf-runner", "--module", install, "io"], env=env, cwd=install,
+        [install / "rally", "--module", install, "io"], env=env, cwd=install,
         stdout=stream, stderr=subprocess.STDOUT
     ) as child:
         try:
@@ -63,7 +63,7 @@ def main():
         install = Path(temp)
         modules = install / "modules"
         modules.mkdir()
-        shutil.copy2(args.runner, install / "wrf-runner")
+        shutil.copy2(args.runner, install / "rally")
         subprocess.run([os.environ.get("CC", "cc"), "-std=c11", "-fPIC", "-shared", "-Wall", "-Wextra",
                         "-I", REPO / "runner", HERE / "io_scene.c", "-o", modules / "io.so"], check=True)
         (install / "audio.conf").write_text('pcm.null { type null }\npcm.!default { type file slave.pcm "null" file "capture.u8" format "raw" }\n')

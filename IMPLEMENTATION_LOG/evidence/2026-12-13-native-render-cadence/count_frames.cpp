@@ -1,4 +1,4 @@
-// Measure calls to the scene present callback through the same ABI as wrf-runner.
+// Measure calls to the scene present callback through the same ABI as rally.
 #include "module_abi.h"
 #include "scene_ids.h"
 #include <array>

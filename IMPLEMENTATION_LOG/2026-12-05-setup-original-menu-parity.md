@@ -33,7 +33,7 @@ decomp/tools/run_setup_checks.sh \
   runtime/dosbox-staging-linux-x86_64-0.83.1-8888e/dosbox "$work/setup"
 ```
 
-ได้ `$work/setup/SETUP.EXE`, `wrf-runner`, `menu/comparison.json`, ภาพ PPM ของทั้งสองรอบ และผลตรวจทางอัตโนมัติ เมื่อต้องการเล่นชุดแพตช์ด้วยตัวรัน native ในสำเนาเกม ให้ใช้ผลบิลด์ที่ `WorldRal/SETUP/SETUP.EXE` และ `runtime/wrf-runner` ของสำเนานั้น
+ได้ `$work/setup/SETUP.EXE`, `rally`, `menu/comparison.json`, ภาพ PPM ของทั้งสองรอบ และผลตรวจทางอัตโนมัติ เมื่อต้องการเล่นชุดแพตช์ด้วยตัวรัน native ในสำเนาเกม ให้ใช้ผลบิลด์ที่ `WorldRal/SETUP/SETUP.EXE` และ `runtime/rally` ของสำเนานั้น
 
 ## ผลตรวจ
 

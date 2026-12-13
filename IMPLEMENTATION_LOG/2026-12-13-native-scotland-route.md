@@ -9,7 +9,7 @@
 | front.so | SETUP, โลโก้ FADE/SPLIT, BIGI, START และ High Scores รวมตัวถอดฟอนต์และคะแนน 64 ระเบียน [พิกัดและพฤติกรรมแต่ละฉาก](2026-12-13-native-front.md) |
 | selection.so | เลือกถ้วยและนักขับ ป้อนชื่อสามตัว เตรียมรถแปดคัน วาด BOINK และส่งบล็อกสนาม 219 ไบต์ [หลักฐานตำแหน่งรถ สี และฟอนต์](2026-12-13-native-selection.md) |
 | road.so | อ่าน LEVEL00 และกราฟิกสนามจริง อัปเดตรถแปดคัน เวลา รอบ อันดับ กล้อง และคีย์บอร์ด ปุ่มพักและตัวเลือก Quit ส่งไป START [รายละเอียดฟิสิกส์ ตัววาด ขอบเขตและข้อมูลที่ใช้](2026-12-13-native-road.md) |
-| wrf-runner | native_main เรียก loader และเปิด .so ของฉากนั้นในโปรเซสเดียว ผล RELOAD ระบุหมายเลขฉากถัดไป ชื่อเปิด front ใช้ตารางจัดฉาก ส่วนชื่อโมดูลเดี่ยว เช่น probe ยังโหลดตัวเองซ้ำได้ [ตัวรัน](../runner/module_loader.cpp) · [หมายเลขฉาก](../modules/scene_ids.h) |
+| rally | native_main เรียก loader และเปิด .so ของฉากนั้นในโปรเซสเดียว ผล RELOAD ระบุหมายเลขฉากถัดไป ชื่อเปิด front ใช้ตารางจัดฉาก ส่วนชื่อโมดูลเดี่ยว เช่น probe ยังโหลดตัวเองซ้ำได้ [ตัวรัน](../runner/module_loader.cpp) · [หมายเลขฉาก](../modules/scene_ids.h) |
 | opening.so | จุดตรวจเดิมของข้อ 2.2 เรียกด้วย launcher --opening เพื่ออ่านภาพพื้นหลัง START อย่างเดียว [ที่มาของกราฟิก](2026-12-13-native-opening.md) |
 
 ตัวรันถือสถานะ 219 ไบต์ตั้งแต่ก่อนเข้า SETUP จนออกจากเกม แยกช่วง CUP/DRIVER/NAME ขณะที่บันทึกเดิมนับสามช่วงนี้เป็นการเรียก INTRO2 ครั้งเดียว เก็บ trace ก่อน enter กับหลัง leave จากหน่วยความจำของการรันจริง การข้าม BIGI ใช้ Enter เช่นเดียวกับเส้นทางอ้างอิง SETUP เริ่มด้วย +CB = 1 ตั้ง +CF = −1 ตอน SPLIT ส่งต่อ BIGI และตั้ง +CB ตามการเรียก SETUP หรือ HISCORE จาก START รูทีนในโมดูลรับผิดชอบค่าอื่นที่ฉากเขียนเอง [เลย์เอาต์บล็อก](../docs/architecture/game-runtime.md)
@@ -25,14 +25,14 @@ NativeServices ส่งภาพดัชนี 320×200 พร้อมพา�
 ```sh
 python3 -B scripts/prepare_native_resources.py World_Rally_Fever_-_Born_on_the_Road_1996.zip build/native-assets
 bash scripts/build_native_game.sh build/native-assets build/native-game
-build/native-game/play-world-rally.sh
+build/native-game/rally
 python3 -B scripts/verify_native_routes.py build/native-game build/check-native-routes
 python3 -B scripts/verify_front_scores.py build/native-game
 ```
 
 ตัวเตรียมเปิด WRF.GOG กับ CUE จาก ZIP ตรวจ SHA ของ BIN และ CUE ตามชุดแผ่นที่รองรับ เดิน ISO 9660 เฉพาะประเภทข้อมูลเกม และริป TRACK05/12/15/16/19 ส่งออกเฉพาะข้อมูลในไดเรกทอรีใหม่ ตัวสร้างคัดเฉพาะสินทรัพย์ที่สามโมดูลต้องใช้และสร้าง manifest.json ถ้ามีชุดทรัพยากรที่เตรียมแล้วให้เริ่มที่คำสั่ง build_native_game.sh ได้ ชุดติดตั้งสำหรับผู้ใช้ยกคะแนนจาก WorldRal/HISCORE/HISCORE.DAT เดิม ส่วนการติดตั้งใหม่จาก ZIP สร้างค่าเริ่มต้นเมื่อเข้าคะแนนครั้งแรก ตัวทดสอบเก็บตาราง 64 ระเบียนที่ใช้เทียบเฟส 1 ในสำเนาติดตั้งชั่วคราว [ตัวเตรียมทรัพยากร](../scripts/prepare_native_resources.py) · [ตัวสร้าง](../scripts/build_native_game.sh) · [ตัวตรวจรวม](../scripts/verify_native_routes.py)
 
-ตัวตรวจย้ายโฟลเดอร์ที่มี runner, launcher, ELF และทรัพยากรพร้อมกัน เรียก launcher จาก working directory ว่าง ป้อนปุ่มผ่าน X11 ไปยัง window ID ของโปรเซสนั้น อ่านทุกภาพจาก drawable ที่ความละเอียดจริง ตรวจ manifest และ dynamic dependencies ของ ELF กับ live maps ของโปรเซส และเก็บพาธที่เกมใช้โหลดทรัพยากร แบบทดสอบเปิดสนามโดยตรงใช้ --scotland กับไฟล์สถานะ 219 ไบต์จาก ROAD exec ในบันทึกเฟส 1 ข้อมูลนี้เป็นอินพุตของการทดสอบทางตรงเท่านั้น
+ตัวตรวจย้ายโฟลเดอร์ที่มี rally, โมดูล ELF และทรัพยากรพร้อมกัน แล้วเรียก rally จาก working directory ว่าง ป้อนปุ่มผ่าน X11 ไปยัง window ID ของโปรเซสนั้น อ่านทุกภาพจาก drawable ที่ความละเอียดจริง ตรวจ manifest และ dynamic dependencies ของ ELF กับ live maps ของโปรเซส และเก็บพาธที่เกมใช้โหลดทรัพยากร แบบทดสอบเปิดสนามโดยตรงใช้ --scotland กับไฟล์สถานะ 219 ไบต์จาก ROAD exec ในบันทึกเฟส 1 ข้อมูลนี้เป็นอินพุตของการทดสอบทางตรงเท่านั้น
 
 ## ผลการเล่นและหลักฐาน
 

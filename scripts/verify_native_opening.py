@@ -56,17 +56,17 @@ def inventory(root):
             require(path.suffix.lower() not in {".exe", ".com"} and not data.startswith(b"MZ"),
                     f"DOS executable in installation: {path}")
             files[str(path.relative_to(root))] = digest(data)
-    for name in ("wrf-runner", "modules/opening.so"):
+    for name in ("rally", "modules/opening.so"):
         require((root / name).read_bytes()[:4] == b"\x7fELF", f"{name} is not ELF")
     return files
 
 
 def run_once(root, cwd, out, mode, expected):
-    launcher, runner, module = root / "play-world-rally.sh", root / "wrf-runner", root / "modules/opening.so"
+    runner, module = root / "rally", root / "modules/opening.so"
     trace = out / f"{mode}.log"
     capture = out / f"{mode}.png"
     with trace.open("wb") as log:
-        proc = subprocess.Popen([launcher, "--opening"], cwd=cwd, env={**os.environ, "LC_ALL": "C", "WRF_TRACE": "1"},
+        proc = subprocess.Popen([runner, "--opening"], cwd=cwd, env={**os.environ, "LC_ALL": "C", "WRF_TRACE": "1"},
                                 stdout=log, stderr=subprocess.STDOUT)
         try:
             deadline = time.monotonic() + 10
@@ -77,7 +77,7 @@ def run_once(root, cwd, out, mode, expected):
                 require(proc.poll() is None and time.monotonic() < deadline, f"no game window (see {trace})")
                 time.sleep(0.02)
             process = Path("/proc") / str(proc.pid)
-            require((process / "exe").resolve() == runner, "launcher did not exec the relocated runner")
+            require((process / "exe").resolve() == runner, "wrong executable for the relocated install")
             mapped = {line.split(maxsplit=5)[-1] for line in (process / "maps").read_text().splitlines()}
             require(str(module) in mapped, "opening.so from the moved directory is not mapped")
             with RunnerWindow(int(found[1], 16)) as window:
@@ -105,7 +105,7 @@ def run_once(root, cwd, out, mode, expected):
                 proc.wait()
 
     lines = trace.read_text().splitlines()
-    require(code == 0, f"launcher exited {code} (see {trace})")
+    require(code == 0, f"rally exited {code} (see {trace})")
     require(("keyboard_scan=1" in lines) == (mode == "escape"),
             f"unexpected Escape make on {mode} route (see {trace})")
     lifecycle = [line for line in lines if line.startswith("module_")]

@@ -365,7 +365,7 @@ int run_startup(RealMode& machine, Dos& dos, StartupCheckpoint checkpoint, Front
                 continue;
             }
             if (!parent) {
-                std::cerr << "wrf-runner: DOS EXEC failed, AX=" << std::hex
+                std::cerr << "rally: DOS EXEC failed, AX=" << std::hex
                           << machine.reg(RealMode::ax) << '\n';
                 return 1;
             }
@@ -461,7 +461,7 @@ int run_startup(RealMode& machine, Dos& dos, StartupCheckpoint checkpoint, Front
 int main(int argc, char** argv)
 {
     if (argc == 2 && std::string_view(argv[1]) == "--version") {
-        std::cout << "wrf-runner 1\n";
+        std::cout << "rally 1\n";
         return 0;
     }
     const std::string_view step = argc == 4 && std::string_view(argv[1]) == "--step" ? argv[2] : "";
@@ -477,8 +477,8 @@ int main(int argc, char** argv)
                          step == "2.4" || step == "2.5" || step == "2.6" || step == "2.7" ||
                          step == "2.8" || step == "2.9" || step == "2.10" || step == "2.11";
     if (native_module ? argc != 4 : (argc != 2 && !startup)) {
-        std::cerr << "Usage: wrf-runner [--step 1.2–1.9, 2.1–2.11, 3.1–3.12 or --play] MZ_EXECUTABLE\n"
-                  << "       wrf-runner --module INSTALL_ROOT MODULE_NAME\n";
+        std::cerr << "Usage: rally [--step 1.2–1.9, 2.1–2.11, 3.1–3.12 or --play] MZ_EXECUTABLE\n"
+                  << "       rally --module INSTALL_ROOT MODULE_NAME\n";
         return 2;
     }
     try {
@@ -556,7 +556,7 @@ int main(int argc, char** argv)
         std::cout << "x11_window_closed=1\n";
         return 0;
     } catch (const std::exception& error) {
-        std::cerr << "wrf-runner: " << error.what() << '\n';
+        std::cerr << "rally: " << error.what() << '\n';
         return 1;
     }
 }

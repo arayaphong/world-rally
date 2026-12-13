@@ -10,7 +10,7 @@
 ./scripts/build_runner.sh
 python3 scripts/verify_runner.py --game-root . --step 3.10 --output /tmp/wrf-3e
 python3 scripts/verify_runner.py --game-root . --step 3.11 --output /tmp/wrf-3e
-./build/wrf-runner --play WorldRal/RALLY.EXE
+./build/rally --play WorldRal/RALLY.EXE
 ```
 
 ตัวตรวจใช้สำเนาเกมแพตช์ WAV ตามรายการจาก 3D และเริ่มจาก RALLY เลือก Rookie นักขับเริ่มต้น และ AAA แล้วเข้า Scotland ส่ง Up และ Right ผ่านหน้าต่าง X11 รอเห็นเกมเร่งและเลี้ยว ปล่อย Right แล้วค้าง Up จนผ่านจุดตัวอย่างเสียงประมาณสี่วินาทีหลังไฟเขียว จากนั้นปล่อย Up และหยุดในลูป ROAD เมื่อเก็บ PCM หลังออกตัวครบอย่างน้อย 12 วินาที ที่ object 1 + `6469Bh` มีไฟล์ WAV, trace, ภาพ X11 ขนาด 320×200 ที่จุด `road_audio_driving` และรายงาน JSON ในไดเรกทอรีที่กำหนด [สคริปต์ทดสอบ](../scripts/verify_runner.py) · [สคริปต์เทียบคลื่นเสียง](../scripts/runner_race_audio.py)
@@ -40,7 +40,7 @@ python3 scripts/verify_runner.py --game-root . --step 3.11 --output /tmp/wrf-3e
 
 - ตัวรันส่ง PCM จาก DMA ไปยัง ALSA `default` เป็น `U8` โมโนที่อัตราของ DSP และให้ ALSA แปลงตาม format ของอุปกรณ์ คิวรอส่งมีเพดาน 250 มิลลิวินาทีและอัปเดตตามเฟรมของเวลา guest รองรับคืนสภาพเมื่ออุปกรณ์รายงาน underrun รัน `--play` แล้วทางนี้เปิดเมื่อ ROAD เริ่มส่งเสียง
 - สคริปต์เทียบขนาดและแฮช FNV-1a ของ PCM ที่ ALSA รับกับบัฟเฟอร์เดียวกันที่บันทึกจาก DMA และจับสัญญาณหลังผ่านระบบเสียงจาก default sink monitor ที่ 48 kHz เทียบหลายช่วง 90 มิลลิวินาทีตามลำดับ การวัดปลายทางเป็นสัญญาณดิจิทัลที่ส่งไปยังลำโพงของเครื่อง [ทางเขียน ALSA](../runner/audio_output.cpp) · [การส่งจากเครื่องจำลอง](../runner/protected_mode.cpp)
-- รอบตรวจจริง ALSA รับครบ 417,969 ตัวอย่าง แฮช `8d5b1827` เท่ากับทาง DMA และรายงาน `underruns=0 dropped=0` คำสั่ง `pactl list sink-inputs` แสดง `PipeWire ALSA [wrf-runner]` แบบ `u8 1ch 22222Hz` ไม่ปิดเสียง วิ่งไปยัง sink 66 `HiFi__Speaker__sink` monitor จับได้ 53 หน้าต่างที่ตรงกับ DMA ค่ากลาง normalized cross-correlation 0.9889 ครอบคลุม 17.3333 วินาทีของ DMA
+- รอบตรวจจริง ALSA รับครบ 417,969 ตัวอย่าง แฮช `8d5b1827` เท่ากับทาง DMA และรายงาน `underruns=0 dropped=0` คำสั่ง `pactl list sink-inputs` แสดง `PipeWire ALSA [rally]` แบบ `u8 1ch 22222Hz` ไม่ปิดเสียง วิ่งไปยัง sink 66 `HiFi__Speaker__sink` monitor จับได้ 53 หน้าต่างที่ตรงกับ DMA ค่ากลาง normalized cross-correlation 0.9889 ครอบคลุม 17.3333 วินาทีของ DMA
 - ไฟล์ตัวอย่าง `world-rally-3e-speaker-excerpt.wav` ตัดจาก monitor ต้นฉบับวินาที 31.7257–36.8640 ครอบคลุมช่วงที่ยืนยันว่ามีทั้งสองแหล่ง ที่ตำแหน่ง 35.7257 วินาทีของ monitor คลื่น 73.33 มิลลิวินาทีตรงกับช่วงร่วมของ DMA ที่อัตราสหสัมพันธ์ 0.99486
 
 ## การทดลองและหลักฐาน

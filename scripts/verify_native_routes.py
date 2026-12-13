@@ -43,7 +43,7 @@ class Game:
         self.window = RunnerWindow(int(self.wait(r"^x11_window=([a-fA-F0-9]+)$")[1], 16))
         self.window.wait_mapped()
         procfs = Path("/proc", str(proc.pid))
-        require((procfs / "exe").resolve() == install / "wrf-runner", "wrong process launched")
+        require((procfs / "exe").resolve() == install / "rally", "wrong process launched")
         self.map_path = procfs / "maps"
 
     def mapped(self, name):
@@ -87,7 +87,7 @@ def launch(root, work, out, label, *args):
     trace = out / f"{label}.log"
     pcm = out / f"{label}.u8"
     with trace.open("wb") as log:
-        child = subprocess.Popen([root / "play-world-rally.sh", *args], cwd=work,
+        child = subprocess.Popen([root / "rally", *args], cwd=work,
                                  env={**os.environ, "LC_ALL": "C", "WRF_TRACE": "1",
                                       "WRF_NATIVE_PCM_CAPTURE": str(pcm)}, stdout=log, stderr=subprocess.STDOUT)
         try:
@@ -283,7 +283,7 @@ def main():
             score_file.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / "IMPLEMENTATION_LOG/evidence/2026-12-11-modern-os-port-1-4-3/inputs/HISCORE.DAT",
                             score_file)
-            for obj in [root / "wrf-runner", *sorted((root / "modules").glob("*.so"))]:
+            for obj in [root / "rally", *sorted((root / "modules").glob("*.so"))]:
                 dynamic = subprocess.check_output(["readelf", "-d", obj], text=True)
                 require("x86emu" not in dynamic, f"unexpected guest dependency in {obj.name}")
             report["high-scores"] = high_scores(root, cwd, out)
