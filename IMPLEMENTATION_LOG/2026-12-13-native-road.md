@@ -20,7 +20,7 @@
 ```sh
 python3 IMPLEMENTATION_LOG/evidence/2026-12-13-native-road/audit.py build/detach-hiscore-13/final-candidate
 scripts/build_native_game.sh build/detach-hiscore-13/final-candidate build/native-game
-WRF_TRACE=1 build/native-game/play-world-rally.sh
+WRF_TRACE=1 build/native-game/rally
 ```
 
 - จุดตรวจสถานะใช้ road_ready หลังคำสั่งแสดงเฟรมกริดสำเร็จ และ road_green เมื่อสิ้นสุด 210 tick ค่า road_state แสดง tick ความเร็ว km/h ระยะสะสม ตำแหน่งข้าง เลขรอบ คันเร่ง และทิศการเลี้ยว หลังเริ่มวิ่งให้กดคันเร่งจนครบรอบเตรียมออกตัว ระยะต้องผ่าน 18,944 และรอบเปลี่ยนจาก 0 เป็น 1 เลี้ยวขวาขณะรถเคลื่อนที่ ตำแหน่งด้านข้างต้องเปลี่ยน ปล่อยคันเร่งแล้วความเร็วจะลด กด Esc แล้วเลือกระหว่าง Resume กับ Quit ทาง Quit ส่ง road_quit transition=1 และโหลด START

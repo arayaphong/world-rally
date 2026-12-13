@@ -20,6 +20,15 @@
     "zipapp_sha256": "361b6446dfc7e13aea97d28692c48f4ec6e60539bd66a28e0e941bed76bfd7c9",
     "runtime": "a816788c8d672f18417aaa719dd73ce22f399893570b735de9f0b481f20c60aa",
     "version": "rally 1",
-    "launcher_step_read_roots": true
+    "launcher_step_read_roots": true,
+    "default_launcher": "run.sh",
+    "process_arguments": [
+      "runtime/rally",
+      "--play",
+      "WorldRal/RALLY.EXE"
+    ],
+    "bundled_libx86emu_mapped": true,
+    "default_launcher_x11_start": true,
+    "default_launcher_exit": 0
   }
 }

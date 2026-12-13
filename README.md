@@ -14,6 +14,10 @@ bash scripts/build_native_game.sh build/native-assets build/native-game
 
 กด Enter ข้าม BIGI แล้วเลือก START → Rookie → นักขับ → ชื่อสามตัว กด Enter สามครั้งในหน้าชื่อเพื่อใช้ AAA ใน Scotland ใช้ ↑ เร่ง ←/→ เลี้ยว และ ↓ เบรก กด Esc เพื่อพัก กด ↑ เลือก QUIT แล้ว Enter เพื่อกลับหน้า START เลือก QUIT อีกครั้งเพื่อปิดเกม ชุดนี้ย้ายทั้งโฟลเดอร์ไปเล่นที่อื่นได้ [บันทึกการทดสอบชุดเนทีฟ](IMPLEMENTATION_LOG/2026-12-13-native-scotland-route.md)
 
+## เล่นผ่าน emulator
+
+ในโฟลเดอร์เกมที่เตรียมด้วย `.pyz` ให้เรียก `./run.sh` ตัวเรียกจะเปิด `WorldRal/RALLY.EXE` ผ่าน `runtime/rally` และ `libx86emu` หากเปิดจาก checkout ที่มีข้อมูลเกมพร้อมแล้ว ตัวเรียกใช้ `build/rally` ที่สร้างด้วย `bash scripts/build_runner.sh` ได้ด้วย
+
 ## สิ่งที่ต้องมีสำหรับตัวติดตั้ง .pyz
 
 - Linux บนซีพียู x86-64-v3 ที่มี glibc 2.38 ขึ้นไปสำหรับชุดที่บิลด์นี้ และ Python 3.11 ขึ้นไปสำหรับเตรียมเกม

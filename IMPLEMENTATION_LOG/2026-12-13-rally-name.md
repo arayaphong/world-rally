@@ -24,3 +24,5 @@ PYTHONPATH=scripts python3 tools/prepare-world-rally/build_bundle.py .
 ตัวตรวจย้ายชุดติดตั้งไปยังพาธที่มีช่องว่างและเปิดไบนารีจาก working directory อื่น ผ่าน High Scores → Esc และ Scotland → ขับ → Quit ครบ 15 จุดส่งสถานะ รวมถึงการเปิด Scotland โดยตรง ฉากเปิดตรงครบ 64,000 พิกเซลทั้งทางกด Esc และกดปิดหน้าต่าง ตัวตรวจโหลดโมดูลผ่าน 6 กรณี ตรวจชุด DOS compatibility โดยเตรียมจากสำเนา ZIP และ `.pyz` แล้วเรียก `run.sh --version` ได้ `rally 1` และ `run.sh --step 1.2` อ่าน `ROOTS.DIR` ครบ 22 ไบต์ [ผลและแฮช](evidence/2026-12-13-rally-name/report.json)
 
 ![Scotland เปิดผ่าน rally โดยตรง](evidence/2026-12-13-rally-name/driving.png)
+
+ยืนยันตามขอบเขตที่ตกลงเพิ่มว่า `run.sh` เป็นตัวเปิดเส้นทาง emulator ในชุดที่เตรียมด้วย `.pyz` และใน checkout ที่มีข้อมูลเกมพร้อม ทดสอบเปิด `run.sh` โดยตรงจากชุดติดตั้ง ตรวจจาก `/proc` ว่าโปรเซสคือ `runtime/rally --play WorldRal/RALLY.EXE` และโหลด `libx86emu` จากชุดนั้น จากนั้นตรวจพื้นหลังหน้า START จาก X11 และปิดหน้าต่างได้ด้วยรหัสออก 0 ชื่อ `rally` ใช้ทั้งสองเส้นทาง รวมถึงใน `.pyz` และชื่ออ้างอิงในหลักฐานที่บีบอัด [ผลตรวจตัวเรียก](evidence/2026-12-13-rally-name/report.json)
