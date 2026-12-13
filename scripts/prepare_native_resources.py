@@ -7,16 +7,19 @@ import sys
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 
+from package_front import ASSETS as FRONT_ASSETS
+from package_road import ASSETS as ROAD_ASSETS
+from package_selection import ASSETS as SELECTION_ASSETS
 from rip_wrf_audio import rip
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools/prepare-world-rally"))
 from disc import DataTrack
 
-ROAD_DATA = {
-    "DATA/SIN512.BIN",
-    "DATA/TYRES.256", "DATA/TYRES.OFF",
-    "DATA/ENGINES.256", "DATA/ENGINES.OFF",
-}
-DATA_SUFFIXES = {".RAW", ".MAW", ".DAT", ".COD", ".PAR", ".MAP", ".OBJ", ".POS", ".MOD", ".KB", ".LNG"}
+ASSETS = set(FRONT_ASSETS) | set(ROAD_ASSETS) | set(SELECTION_ASSETS)
+OPTIONAL_ASSETS = {"WorldRal/HISCORE/HISCORE.DAT"}
+INSTALL_ASSETS = {name for name in ASSETS if name.startswith("WorldRal/")}
+MUSIC = {name for name in ASSETS if name.startswith("wrf/MUSIC/")}
+TRACKS = {int(Path(name).stem.removeprefix("TRACK")) for name in MUSIC}
+DISC_ASSETS = ASSETS - INSTALL_ASSETS - MUSIC
 
 
 def prepare(archive, target):
@@ -32,22 +35,28 @@ def prepare(archive, target):
             with z.open("WorldRal/WRF.GOG") as src, image.open("wb") as dst:
                 shutil.copyfileobj(src, dst, 1024 * 1024)
             cue.write_bytes(z.read("WorldRal/WRF.DAT").replace(b'"WRF.GOG"', b'"WRF.bin"', 1))
-            for name in ("WorldRal/LOGO/LOGO.DAT", "WorldRal/SETUP/SETUP.CFG"):
+            members = set(z.namelist())
+            for name in sorted(INSTALL_ASSETS):
+                if name in OPTIONAL_ASSETS and name not in members:
+                    continue
                 path = game / name
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_bytes(z.read(name))
         # rip verifies both CUE and full BIN before exposing the PCM.
-        rip(cue, image, game / "wrf/MUSIC", only={5, 12, 15, 16, 19})
+        rip(cue, image, game / "wrf/MUSIC", only=TRACKS)
         with image.open("rb") as src:
             track = DataTrack(src)
             assets = game / "wrf"
             for path, sector, size in track.entries(track.root, assets, set()):
-                if path.suffix not in DATA_SUFFIXES and path.relative_to(assets).as_posix() not in ROAD_DATA:
+                if path.relative_to(game).as_posix() not in DISC_ASSETS:
                     continue
                 path.parent.mkdir(parents=True, exist_ok=True)
                 with path.open("xb") as dst:
                     for block in track.payload(sector, size):
                         dst.write(block)
+        missing = sorted(name for name in ASSETS - OPTIONAL_ASSETS if not (game / name).is_file())
+        if missing:
+            raise ValueError("Missing native resources: " + ", ".join(missing))
         game.replace(target)
 
 

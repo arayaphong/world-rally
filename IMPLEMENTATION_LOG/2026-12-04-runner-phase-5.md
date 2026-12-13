@@ -26,7 +26,7 @@ python3 scripts/verify_prepare_bundle.py --output /tmp/wrf-phase-5-evidence
 + ตัวตรวจใช้ชุดที่ติดตั้งจริงและเข้าฉากผ่าน run.sh ใน namespace ที่ปิดเครือข่าย
 ```
 
-สคริปต์ต้นทางทั้งสอง resolve พาธจากตำแหน่ง launcher จึงเปิดได้จากไดเรกทอรีอื่นและหลังย้ายทั้งโฟลเดอร์ ตัวเรียกใน checkout ใช้ `build/rally` เมื่อรันจากต้นไม้ซอร์ส รายการไฟล์ที่บรรจุและโหมดของไฟล์กำหนดใน `bundle_config.py` ตัวรันลิงก์ C++ runtime แบบสแตติกส่วน libx86emu บรรจุแบบไลบรารีส่วนตัวเพื่อใช้รุ่นเดียวกับตอนบิลด์ [ตัวสร้างแพ็กเกจ](../tools/prepare-world-rally/build_bundle.py) · [ไฟล์ที่ติดตั้ง](../tools/prepare-world-rally/bundle_config.py) · [launcher](../run.sh)
+สคริปต์ต้นทางทั้งสอง resolve พาธจากตำแหน่ง launcher จึงเปิดได้จากไดเรกทอรีอื่นและหลังย้ายทั้งโฟลเดอร์ ตัวเรียกใน checkout ใช้ `build/rally` เมื่อรันจากต้นไม้ซอร์ส รายการไฟล์ที่บรรจุและโหมดของไฟล์กำหนดใน `bundle_config.py` ตัวรันลิงก์ C++ runtime แบบสแตติกส่วน libx86emu บรรจุแบบไลบรารีส่วนตัวเพื่อใช้รุ่นเดียวกับตอนบิลด์ [ตัวสร้างแพ็กเกจ](../tools/prepare-world-rally/build_bundle.py) · [ไฟล์ที่ติดตั้ง](../tools/prepare-world-rally/bundle_config.py) · [launcher](../tools/prepare-world-rally/launcher/run.sh)
 
 ## จุดตรวจรับ
 

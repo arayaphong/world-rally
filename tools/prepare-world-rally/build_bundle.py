@@ -75,7 +75,7 @@ def build(root, output, args):
     for name in ("apply_wav_patch.py", "rip_wrf_audio.py"):
         files[name] = (root / "scripts" / name).read_bytes()
     for name in LAUNCH_FILES:
-        files[f"launcher/{name}"] = (root / name).read_bytes()
+        files[f"launcher/{name}"] = (SOURCE / "launcher" / name).read_bytes()
 
     toolchain = {}
     for tool in ("gcc", "ld", "nm", "objcopy"):
