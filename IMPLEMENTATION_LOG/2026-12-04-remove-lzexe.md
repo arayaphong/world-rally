@@ -10,7 +10,7 @@
 + DOS EXEC → โหลด image และ apply ตาราง relocation → โค้ด FADE ที่ 0000:0CC8h
 ```
 
-แก้ไฟล์ `WorldRal/LOGO/FADE.EXE` และ `wrf/LOGO/FADE.EXE` เป็น MZ ตัวเต็มรุ่นเดียวกัน ใช้ทางชื่อ EXE เดิมจาก RALLY และบริการ VGA, DOS และ real-mode interrupt ที่ฉากเรียก ตัวรันใช้ตำแหน่งเริ่มต้นจากหัว MZ จึงตัดทางรอ stub และ far JMP ออกจาก `run_fade()` ในตัวโหลด `load_mz()` ตรวจขอบเขตตารางและคำปลายทางใน image จากนั้นบวก load segment แบบ 16 บิตลงในสำเนาก่อนคัดเข้า RAM ของเกม [ตัวโหลด MZ](../runner/mz.cpp) · [ทางรัน FADE](../runner/protected_mode.cpp)
+แก้ไฟล์ `WorldRal/LOGO/FADE.EXE` และ `wrf/LOGO/FADE.EXE` เป็น MZ ตัวเต็มรุ่นเดียวกัน ใช้ทางชื่อ EXE เดิมจาก RALLY และบริการ VGA, DOS และ real-mode interrupt ที่ฉากเรียก ตัวรันใช้ตำแหน่งเริ่มต้นจากหัว MZ จึงตัดทางรอ stub และ far JMP ออกจาก `run_fade()` ในตัวโหลด `load_mz()` ตรวจขอบเขตตารางและคำปลายทางใน image จากนั้นบวก load segment แบบ 16 บิตลงในสำเนาก่อนคัดเข้า RAM ของเกม [ตัวโหลด MZ](../src/runner/mz.cpp) · [ทางรัน FADE](../src/runner/protected_mode.cpp)
 
 | ข้อมูล | ต้นทางจาก ZIP | ชุดหลังคลาย |
 | --- | --- | --- |
@@ -56,4 +56,4 @@ python3 scripts/verify_prepare_bundle.py --output /tmp/wrf-fade-evidence
 
 รอบตรวจชุด `.pyz` แบบออฟไลน์ผ่านจากโฟลเดอร์ใหม่และย้ายเกมแล้ว ตรวจทั้งสองสำเนา FADE, WAV ทั้ง 18 ไฟล์ และตัวรันที่ `run.sh` เรียกจริง จากนั้นขับ Scotland และพบเพลงกับเครื่องยนต์ใน PCM เดียวกัน รวม 406,570 ตัวอย่างจาก DMA และช่วงตรงกัน 51 ช่วงในสัญญาณ monitor ลำโพง ไฟล์ `.pyz` ที่ตรวจมี SHA-256 `7ce3657b09b644affe070af60615ed7ee67f0c399e742e17e2477bd5179145ac`
 
-เฟรม `world-rally-fade-microprose.png` และ `world-rally-fade-team17.png` เป็นพื้นที่วาด Mode `13h` ขนาด 320×200 ที่อ่านจาก X11 รอบแรกเก็บภาพช่วงต้นเฟดจึงเห็นโลโก้มืด รอบถัดไปใช้อินเด็กซ์สีสว่างสุดจากแต่ละระเบียนใน `LOGO.DAT` แล้วรอพิกเซลตัวอย่างถึง 70% ของความสว่างในพาเลตก่อนจับภาพ [หลักฐานและบทฉากเปิด](../docs/evidence.md#fade)
+เฟรม `world-rally-fade-microprose.png` และ `world-rally-fade-team17.png` เป็นพื้นที่วาด Mode `13h` ขนาด 320×200 ที่อ่านจาก X11 รอบแรกเก็บภาพช่วงต้นเฟดจึงเห็นโลโก้มืด รอบถัดไปใช้อินเด็กซ์สีสว่างสุดจากแต่ละระเบียนใน `LOGO.DAT` แล้วรอพิกเซลตัวอย่างถึง 70% ของความสว่างในพาเลตก่อนจับภาพ [หลักฐานและบทฉากเปิด](IMPLEMENTATION_LOG/docs/evidence.md#fade)

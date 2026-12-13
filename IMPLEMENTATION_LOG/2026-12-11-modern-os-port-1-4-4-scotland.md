@@ -49,14 +49,14 @@
 | `0xA33` | `B8 00 4B CD 21` → `E9 AD 0D 90 90` | ไป `0x17E3` เก็บพาธจาก `DS:DX`, stage ที่ `0x4F1` และ VGA ที่ `A000:FA00` แล้วเรียก DOS EXEC และกลับ `0xA38` เพื่อกู้สแตก |
 | `0xA52` | `B8 00 4D CD 21` → `E9 C7 0D 90 90` | ไป `0x181C` เรียก DOS `AH=4Dh` หนึ่งครั้ง เก็บสถานะจาก `AX` กับบล็อก VGA และคืนรีจิสเตอร์/แฟล็กก่อนกลับ `0xA57` |
 
-วาง payload หลัง BSS ที่ `0x17E3` และคงจุดเริ่มสแตก `0x2720` ไฟล์โพรบมี SHA-256 `e01e15d63cebaa5e020a9d6d413729300e921b16e89cf6dda82bc7fab4ff3a4b` เก็บ `HANDOFF.BIN` 4,365 ไบต์ จำนวน 15 ระเบียน รูปแบบเดียวกับข้อ 1.4.3 ค่า BIOS tick ใช้ช่วยจับเวลาในการตรวจย้อนกลับ รอบติดโพรบต้องเขียนไฟล์เพิ่มจึงใช้ค่าดังกล่าวเป็นหลักฐานเวลาแยกจากเกณฑ์เทียบสถานะ รอบติดโพรบหลักพบ `Illegal read` 174 รายการหลังเข้า ROAD เริ่มที่ `868:203a9c` และยังเก็บสถานะครบ รอบใช้ไฟล์ตาม manifest สองรอบไม่มีรายการดังกล่าว สาเหตุของคำเตือนยังไม่ยืนยัน [SHA-256 และไบต์แพตช์](evidence/2026-12-11-modern-os-port-1-4-4/rally-probe.json) · [รายงานโพรบและ diagnostics](evidence/2026-12-11-modern-os-port-1-4-4/candidate-handoff.json) · [ซอร์สโพรบ](../decomp/tests/rally_integration_observer.S)
+วาง payload หลัง BSS ที่ `0x17E3` และคงจุดเริ่มสแตก `0x2720` ไฟล์โพรบมี SHA-256 `e01e15d63cebaa5e020a9d6d413729300e921b16e89cf6dda82bc7fab4ff3a4b` เก็บ `HANDOFF.BIN` 4,365 ไบต์ จำนวน 15 ระเบียน รูปแบบเดียวกับข้อ 1.4.3 ค่า BIOS tick ใช้ช่วยจับเวลาในการตรวจย้อนกลับ รอบติดโพรบต้องเขียนไฟล์เพิ่มจึงใช้ค่าดังกล่าวเป็นหลักฐานเวลาแยกจากเกณฑ์เทียบสถานะ รอบติดโพรบหลักพบ `Illegal read` 174 รายการหลังเข้า ROAD เริ่มที่ `868:203a9c` และยังเก็บสถานะครบ รอบใช้ไฟล์ตาม manifest สองรอบไม่มีรายการดังกล่าว สาเหตุของคำเตือนยังไม่ยืนยัน [SHA-256 และไบต์แพตช์](evidence/2026-12-11-modern-os-port-1-4-4/rally-probe.json) · [รายงานโพรบและ diagnostics](evidence/2026-12-11-modern-os-port-1-4-4/candidate-handoff.json) · [ซอร์สโพรบ](../tools/decomp/tests/rally_integration_observer.S)
 
 ## ทำซ้ำ
 
-ใช้ผลประกอบสองรากและ manifest จากข้อ 1.4.2 กับผลอ้างอิงดิบ Scotland จากข้อ 1.4.3 ใช้ Python พร้อม Pillow, GCC, GNU Binutils, FFmpeg/ffprobe และ DOSBox Staging 0.83.1 (8888e) บน `DISPLAY` ที่เปิด X11 ได้ ระบุไดเรกทอรีผลใหม่ สคริปต์ตรวจ SHA-256 ของ DOSBox และอินพุต จากนั้นรันชุดบิลด์ปกติ ชุดบิลด์ติดโพรบ และชุดอ้างอิงซ้ำ เมื่อเฟรมพร้อมออกตัวต่างจะรันรอบสลับ ROAD อ้างอิงอัตโนมัติ เก็บ AVI, WAV, ภาพ PNG 320×200, ไฟล์บันทึก DOSBox, `HANDOFF.BIN` และผลรวม `comparison.json` จบด้วย exit 1 เมื่อเกณฑ์ตรวจของสคริปต์ไม่ผ่าน ผลรอบหลักและการทดลองแยกอยู่ใน `build/phase-1-4-4/` [สคริปต์ตรวจซ้ำ](../decomp/tools/check_phase_1_4_scotland.py)
+ใช้ผลประกอบสองรากและ manifest จากข้อ 1.4.2 กับผลอ้างอิงดิบ Scotland จากข้อ 1.4.3 ใช้ Python พร้อม Pillow, GCC, GNU Binutils, FFmpeg/ffprobe และ DOSBox Staging 0.83.1 (8888e) บน `DISPLAY` ที่เปิด X11 ได้ ระบุไดเรกทอรีผลใหม่ สคริปต์ตรวจ SHA-256 ของ DOSBox และอินพุต จากนั้นรันชุดบิลด์ปกติ ชุดบิลด์ติดโพรบ และชุดอ้างอิงซ้ำ เมื่อเฟรมพร้อมออกตัวต่างจะรันรอบสลับ ROAD อ้างอิงอัตโนมัติ เก็บ AVI, WAV, ภาพ PNG 320×200, ไฟล์บันทึก DOSBox, `HANDOFF.BIN` และผลรวม `comparison.json` จบด้วย exit 1 เมื่อเกณฑ์ตรวจของสคริปต์ไม่ผ่าน ผลรอบหลักและการทดลองแยกอยู่ใน `build/phase-1-4-4/` [สคริปต์ตรวจซ้ำ](../tools/decomp/tools/check_phase_1_4_scotland.py)
 
 ```bash
-python3 -B decomp/tools/check_phase_1_4_scotland.py \
+python3 -B tools/decomp/tools/check_phase_1_4_scotland.py \
   build/phase-1-4-2 build/phase-1-4-3-second \
   runtime/dosbox-staging-linux-x86_64-0.83.1-8888e/dosbox \
   build/phase-1-4-4-repro

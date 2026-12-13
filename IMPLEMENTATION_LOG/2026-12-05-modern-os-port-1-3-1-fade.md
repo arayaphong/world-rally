@@ -1,6 +1,6 @@
 # 1.3.1 · FADE.EXE ที่บิลด์จาก C
 
-**ผ่าน** โปรแกรม DOS MZ สำหรับเล่นภาพ VGA จากไฟล์ข้อมูลแบบ indexed อ่านภาพจริงจาก `LOGO.DAT` ในชุดเกมที่ผู้ใช้เตรียมไว้ แสดงทั้งสองระเบียน คืนรหัส 0 ให้ RALLY และเปิด SPLIT ต่อ ทดสอบกับ runner ในชุดที่เตรียมใหม่ผ่าน `run.sh` [แผน 1.3](MODERN_OS_PORT_PLAN.md#13-ถอดและแปลทีละฟังก์ชัน) · [ซอร์ส C](../decomp/src/dos/vga_slideshow.c) · [FADE.EXE ที่บิลด์แล้ว](../decomp/bin/FADE.EXE)
+**ผ่าน** โปรแกรม DOS MZ สำหรับเล่นภาพ VGA จากไฟล์ข้อมูลแบบ indexed อ่านภาพจริงจาก `LOGO.DAT` ในชุดเกมที่ผู้ใช้เตรียมไว้ แสดงทั้งสองระเบียน คืนรหัส 0 ให้ RALLY และเปิด SPLIT ต่อ ทดสอบกับ runner ในชุดที่เตรียมใหม่ผ่าน `run.sh` [แผน 1.3](MODERN_OS_PORT_PLAN.md#13-ถอดและแปลทีละฟังก์ชัน) · [ซอร์ส C](../tools/decomp/src/dos/vga_slideshow.c) · [FADE.EXE ที่บิลด์แล้ว](../tools/decomp/bin/FADE.EXE)
 
 | อินพุตหรือผลบิลด์ | ขนาด | SHA-256 |
 | --- | ---: | --- |
@@ -17,7 +17,7 @@
 - ตรวจ assembly ด้วย `objdump -D -b binary -m i8086 -M intel --adjust-vma=0xfdc0 --start-address=0x10000 --stop-address=0x10260 WorldRal/LOGO/FADE.EXE` ตำแหน่งในคำสั่งคือ linear address เมื่อฐานโหลดเป็น `0x10000` โดยหัวไฟล์ตัวอ้างอิงยาว `0x240` จุด `0x101DE–0x10217` คำนวณพาเลตโดยประมาณจาก `src + (dst-src)*i/100` แล้วตัดเศษตาม helper ที่ `0x10CA0` รูทีน `0x1026D` ส่งค่าเข้า VGA DAC ที่ความละเอียด 6 บิต และ `0x102A0` รอขอบ retrace คำสั่งก่อนเฟดออกขอหน่วง 1,000 มิลลิวินาที [หลักฐาน retrace](evidence/2026-12-05-modern-os-port-1-3/fade.rea.json)
 - ไฟล์ภาพเป็นระเบียนต่อกัน แต่ละระเบียนมี width และ height แบบ little-endian 16 บิต พาเลต RGB 768 ไบต์ และดัชนีพิกเซลเรียงทีละแถว ภาพกว้าง 320 พิกเซลสองระเบียนอยู่ที่ file offset `0x0000` และ `0x4544` จบไฟล์ที่ `0xF748` ใน mode 13h วาดที่ `A000:5B40` และ `A000:2580` ตามลำดับ พื้นที่เหนือและใต้ภาพใช้ดัชนีแรกของระเบียน
 - ตัวอ่านใหม่อ่านไฟล์ต่อเนื่องผ่าน handle เดียวเป็นบัฟเฟอร์ 32 แถว เทียบกับ CRT เดิมที่เปิดใหม่ต่อระเบียนและอ่านล้ำขอบระเบียนแรกเล็กน้อย ใช้เลขจำนวนเต็มคำนวณระดับ DAC แล้วเฟดเข้า 100 retraces ค้างภาพ 1 วินาทีตาม DOS clock และเฟดออก 100 retraces ต่อภาพ ตรวจพบ 400 retraces และค่า DAC/RGB ตรงกันที่จุดเก็บตัวอย่างของทั้งสองภาพ การตรวจนี้วัดจุดตัวอย่างและเฟรมเต็ม ไม่ได้ตรวจค่าของ DAC ทุกช่องในทุก retrace
-- บิลด์ด้วย GCC 16.2.1 `-m16 -march=i386 -Os -ffreestanding` และ Binutils 2.47 โดยใช้ขั้นคอมไพล์และเขียนหัว MZ ร่วมกับ RALLY ผลบิลด์สองรอบตรงกันทุกไบต์และการบิลด์ RALLY ซ้ำยังตรงกับผลข้อ 1.3.2 เปิดไฟล์ใหม่ด้วย REA แล้วเห็น entry jump ที่ `0x10000` ส่วน runner จุดตรวจ 2.2 อ่าน image size กับ relocation จากหัว MZ และไปถึง `1283:0003` ด้วย JMP จริง [ผล REA](evidence/2026-12-05-fade-rebuild/rebuilt.rea.json) · [ซอร์สจุดเข้า](../decomp/src/dos/vga_slideshow_entry.S)
+- บิลด์ด้วย GCC 16.2.1 `-m16 -march=i386 -Os -ffreestanding` และ Binutils 2.47 โดยใช้ขั้นคอมไพล์และเขียนหัว MZ ร่วมกับ RALLY ผลบิลด์สองรอบตรงกันทุกไบต์และการบิลด์ RALLY ซ้ำยังตรงกับผลข้อ 1.3.2 เปิดไฟล์ใหม่ด้วย REA แล้วเห็น entry jump ที่ `0x10000` ส่วน runner จุดตรวจ 2.2 อ่าน image size กับ relocation จากหัว MZ และไปถึง `1283:0003` ด้วย JMP จริง [ผล REA](evidence/2026-12-05-fade-rebuild/rebuilt.rea.json) · [ซอร์สจุดเข้า](../tools/decomp/src/dos/vga_slideshow_entry.S)
 
 ## ตรวจรับด้วยชุดเกม
 
@@ -33,13 +33,13 @@ DOSBox Staging 0.83.1 รัน DOS EXE ทั้งตัวอ้างอิ�
 
 ```sh
 work=$(mktemp -d)
-python3 decomp/tools/build_fade.py "$work/FADE.EXE"
-cmp "$work/FADE.EXE" decomp/bin/FADE.EXE
-python3 decomp/tools/check_fade_game.py prepare-world-rally.pyz \
+python3 tools/decomp/tools/build_fade.py "$work/FADE.EXE"
+cmp "$work/FADE.EXE" tools/decomp/bin/FADE.EXE
+python3 tools/decomp/tools/check_fade_game.py prepare-world-rally.pyz \
     "World_Rally_Fever_-_Born_on_the_Road_1996.zip" "$work/FADE.EXE" "$work/comparison"
 
 python3 prepare-world-rally.pyz --output "$work/game"
-python3 decomp/tools/check_fade_dosbox.py \
+python3 tools/decomp/tools/check_fade_dosbox.py \
     runtime/dosbox-staging-linux-x86_64-0.83.1-8888e/dosbox \
     "$work/game/WorldRal/LOGO/FADE.EXE" "$work/FADE.EXE" \
     "$work/game/WorldRal/LOGO/LOGO.DAT" "$work/dosbox.json"

@@ -33,10 +33,10 @@
 
 ## ทำซ้ำ
 
-รันจากรากโปรเจกต์ด้วย Python 3, ตัวอ่าน LE ใน `decomp/tools` และ GNU objdump สคริปต์อ่านไบนารี ตรวจแฮชและไบต์ตำแหน่งที่เสนอ แล้วเขียนพิกัด LE และ assembly ลงโฟลเดอร์ที่ระบุ
+รันจากรากโปรเจกต์ด้วย Python 3, ตัวอ่าน LE ใน `tools/decomp/tools` และ GNU objdump สคริปต์อ่านไบนารี ตรวจแฮชและไบต์ตำแหน่งที่เสนอ แล้วเขียนพิกัด LE และ assembly ลงโฟลเดอร์ที่ระบุ
 
 ```sh
-PYTHONPATH=decomp/tools python3 -B \
+PYTHONPATH=tools/decomp/tools python3 -B \
   IMPLEMENTATION_LOG/evidence/2026-12-06-road-motion-inventory/inspect-road-motion.py \
   build/boink/rebuild/verified-c/game/WorldRal/ROAD.EXE \
   build/road/phase-1-3-9/motion-inventory/recheck

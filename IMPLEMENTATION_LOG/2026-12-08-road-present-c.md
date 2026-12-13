@@ -1,6 +1,6 @@
 # ย้ายการส่งเฟรมของ ROAD ขึ้น VGA เป็น C
 
-งานที่ 7 ของเฟส 1.3.9 ย้ายทางส่งภาพของ `ROAD.EXE` จากลูปฉากเป็น C โหมด 0 คัดแถวจาก RAM ส่วนโหมด 1–3 คำนวณตำแหน่งพิกเซลสำหรับภาพซูมและเอียง แล้ววาด HUD ระหว่างส่งแถว ใช้ตัววาด HUD ที่ย้ายเป็น C ในข้อ 1–3 [เช็กลิสต์](ROAD_RENDER_C_PLAN.md) · [ซอร์ส](../decomp/src/dos/road_present.c)
+งานที่ 7 ของเฟส 1.3.9 ย้ายทางส่งภาพของ `ROAD.EXE` จากลูปฉากเป็น C โหมด 0 คัดแถวจาก RAM ส่วนโหมด 1–3 คำนวณตำแหน่งพิกเซลสำหรับภาพซูมและเอียง แล้ววาด HUD ระหว่างส่งแถว ใช้ตัววาด HUD ที่ย้ายเป็น C ในข้อ 1–3 [เช็กลิสต์](ROAD_RENDER_C_PLAN.md) · [ซอร์ส](../tools/decomp/src/dos/road_present.c)
 
 ## หลักฐานจาก LE
 
@@ -14,7 +14,7 @@
 | CALL จากลูปแข่ง | `0x72483` | `ev_93418946918f2144aed5d61dcc66edd59873c0f38ae7096c8a1aece4ec9d983a` |
 | โหลดตารางไซน์และตั้งพารามิเตอร์ภาพ | `0x55FE8` | `ev_f0f7f440441bbd4f4ec0702d422d46446e0d9caaf5b5518d85d76cc27dc3621f` |
 
-บิลด์ต่อจากข้อ 6 SHA-256 `c7e7695f97533b85cf5082ec89df9f5af3e2bf4cee06532621b7c67816ab8b6d` ต่อโค้ดและ padding 1,853 ไบต์ที่ท้ายออบเจ็กต์ 1 แล้วเปลี่ยน CALL จาก `0x64683 → 0x49729` เป็น `0x64683 → 0x1A051C` ที่ออฟเซ็ตไฟล์ `0x73283` ไบต์ `E8 A1 50 FE FF` เปลี่ยนเป็น `E8 94 BE 13 00` บิลด์ได้ SHA-256 `d5dc1d5393417086a03f8ef9aa0013cb45315541812850f2d3673ca0e0a8ec85` ตัวเชื่อมใช้ return address หาฐาน LE และส่งให้ C จุดเรียก HUD ใหม่สามจุดเข้าปลายทางเดียวกับ CALL ทั้งสองชุดในบิลด์ข้อ 6 [รายละเอียดบิลด์](evidence/2026-12-08-road-present-c/patch.json) · [ตัวเชื่อม ABI](../decomp/src/dos/road_present_abi.S)
+บิลด์ต่อจากข้อ 6 SHA-256 `c7e7695f97533b85cf5082ec89df9f5af3e2bf4cee06532621b7c67816ab8b6d` ต่อโค้ดและ padding 1,853 ไบต์ที่ท้ายออบเจ็กต์ 1 แล้วเปลี่ยน CALL จาก `0x64683 → 0x49729` เป็น `0x64683 → 0x1A051C` ที่ออฟเซ็ตไฟล์ `0x73283` ไบต์ `E8 A1 50 FE FF` เปลี่ยนเป็น `E8 94 BE 13 00` บิลด์ได้ SHA-256 `d5dc1d5393417086a03f8ef9aa0013cb45315541812850f2d3673ca0e0a8ec85` ตัวเชื่อมใช้ return address หาฐาน LE และส่งให้ C จุดเรียก HUD ใหม่สามจุดเข้าปลายทางเดียวกับ CALL ทั้งสองชุดในบิลด์ข้อ 6 [รายละเอียดบิลด์](evidence/2026-12-08-road-present-c/patch.json) · [ตัวเชื่อม ABI](../tools/decomp/src/dos/road_present_abi.S)
 
 ## การคำนวณและลำดับวาด
 
@@ -41,7 +41,7 @@
 
 ## ทำซ้ำ
 
-ใช้ GCC, GNU Binutils, Python 3 พร้อม Pillow, DOSBox Staging และชุดเกม WAV หน้าเมนูของการทดสอบจบและ QUIT ใช้งานผ่าน X11 ทดสอบแบบกำหนดมุมและค่าคัดลอกที่เฟรมประกอบฉาก 64 แล้วเก็บผล VGA ที่เฟรมแสดง 65 ตัวทดสอบตรวจ `patch.json` ข้างบิลด์เพื่อหาจุดเรียก HUD ชุดใหม่และตรวจแฮชของไฟล์ก่อนใส่โพรบ [สคริปต์บิลด์](../decomp/tools/build_road_present.py) · [ตัวเปรียบเทียบ](../decomp/tools/check_road_present_dosbox.py) · [โพรบ](../decomp/tests/road_render_probe.S)
+ใช้ GCC, GNU Binutils, Python 3 พร้อม Pillow, DOSBox Staging และชุดเกม WAV หน้าเมนูของการทดสอบจบและ QUIT ใช้งานผ่าน X11 ทดสอบแบบกำหนดมุมและค่าคัดลอกที่เฟรมประกอบฉาก 64 แล้วเก็บผล VGA ที่เฟรมแสดง 65 ตัวทดสอบตรวจ `patch.json` ข้างบิลด์เพื่อหาจุดเรียก HUD ชุดใหม่และตรวจแฮชของไฟล์ก่อนใส่โพรบ [สคริปต์บิลด์](../tools/decomp/tools/build_road_present.py) · [ตัวเปรียบเทียบ](../tools/decomp/tools/check_road_present_dosbox.py) · [โพรบ](../tools/decomp/tests/road_render_probe.S)
 
 ```sh
 game=build/boink/rebuild/verified-c/game
@@ -50,11 +50,11 @@ handoff=IMPLEMENTATION_LOG/evidence/2026-12-06-road-c-entry/comparison.json
 boink=build/boink/dosbox-1-3-8/verified/BOINK.EXE
 out=build/road/phase-1-3-9/render-present-c/recheck
 
-python3 -B decomp/tools/build_road_present.py "$game/WorldRal/ROAD.EXE" "$out/release"
-python3 -B decomp/tools/check_road_present_dosbox.py "$game" "$dosbox" "$handoff" "$out/present" --road "$out/release/ROAD.EXE"
-python3 -B decomp/tools/check_road_render_dosbox.py "$game" "$dosbox" "$handoff" "$out/render" --road "$out/release/ROAD.EXE"
-python3 -B decomp/tools/check_road_finish_dosbox.py "$game" "$dosbox" "$boink" "$out/finish" --road "$out/release/ROAD.EXE" --verify-gov
-python3 -B decomp/tools/check_road_quit_dosbox.py "$game" "$dosbox" "$boink" "$out/quit" --road "$out/release/ROAD.EXE"
+python3 -B tools/decomp/tools/build_road_present.py "$game/WorldRal/ROAD.EXE" "$out/release"
+python3 -B tools/decomp/tools/check_road_present_dosbox.py "$game" "$dosbox" "$handoff" "$out/present" --road "$out/release/ROAD.EXE"
+python3 -B tools/decomp/tools/check_road_render_dosbox.py "$game" "$dosbox" "$handoff" "$out/render" --road "$out/release/ROAD.EXE"
+python3 -B tools/decomp/tools/check_road_finish_dosbox.py "$game" "$dosbox" "$boink" "$out/finish" --road "$out/release/ROAD.EXE" --verify-gov
+python3 -B tools/decomp/tools/check_road_quit_dosbox.py "$game" "$dosbox" "$boink" "$out/quit" --road "$out/release/ROAD.EXE"
 ```
 
 โพรบเก็บ 15 ระเบียนใน `RENDER.OUT` แต่ละระเบียนมีหัว 84 ไบต์และภาพดัชนี 64,000 ไบต์ ตามด้วยพาเลต DAC 768 ไบต์และพื้นที่ sampler หลังส่ง 128 ไบต์ โพรบกำหนดมุมหรือระยะเลื่อนเก็บ DWORD หลังส่งอีก 6 ค่า ได้แก่ มุม ตัวนับเลื่อน ตัวนับป้าย ตัวชี้ RAM จริง ตัวนับส่งภาพ และ offset ตัวชี้ตารางเลื่อน จากนั้นแนบพื้นที่ sampler ก่อนส่ง 128 ไบต์ โพรบใช้ LE ส่งภาพช่วงนำเข้าทั้งสองฝั่งและสลับไปทดสอบทางที่เลือกเมื่อถึงเฟรมเป้าหมายเพื่อให้สถานะฉากเหมือนกัน

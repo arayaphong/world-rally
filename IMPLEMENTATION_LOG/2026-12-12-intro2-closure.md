@@ -18,10 +18,10 @@
 
 ## บิลด์และผล DOSBox
 
-บิลด์จาก ZIP ด้วย GCC 16.2.1 และ GNU Binutils 2.47 สองรอบได้ไฟล์ขนาด 1,463,105 ไบต์ SHA-256 `383f253434b408cc6647879d14f17352de74183ebbd148ea8c18e369acaafb21` ตรงกัน ใช้ DOSBox Staging 0.83.1 (8888e) กับ Python และ Pillow สำหรับเทียบเฟรม การทดสอบเมนูใช้ X11 หรือ XWayland เพื่อส่งคีย์ให้หน้าต่าง DOSBox ตาม PID [บัญชีบิลด์ทั้งสิบจาก 1.4.1](evidence/2026-12-12-intro2-closure/build-audit.json) · [ตัวบิลด์](../decomp/tools/build_intro2.py)
+บิลด์จาก ZIP ด้วย GCC 16.2.1 และ GNU Binutils 2.47 สองรอบได้ไฟล์ขนาด 1,463,105 ไบต์ SHA-256 `383f253434b408cc6647879d14f17352de74183ebbd148ea8c18e369acaafb21` ตรงกัน ใช้ DOSBox Staging 0.83.1 (8888e) กับ Python และ Pillow สำหรับเทียบเฟรม การทดสอบเมนูใช้ X11 หรือ XWayland เพื่อส่งคีย์ให้หน้าต่าง DOSBox ตาม PID [บัญชีบิลด์ทั้งสิบจาก 1.4.1](evidence/2026-12-12-intro2-closure/build-audit.json) · [ตัวบิลด์](../tools/decomp/tools/build_intro2.py)
 
 ```sh
-decomp/tools/run_intro2_checks.sh \
+tools/decomp/tools/run_intro2_checks.sh \
   World_Rally_Fever_-_Born_on_the_Road_1996.zip \
   build/repeat-intro2-closure \
   runtime/dosbox-staging-linux-x86_64-0.83.1-8888e/dosbox

@@ -2,7 +2,7 @@
 
 13 ธันวาคม 2026 · `detach-dos` · Linux x86-64 · XWayland
 
-ถอดคำสั่ง `--module` และการเรียกตัวโหลดโมดูลจาก `runner/main.cpp` คำสั่ง emulator ใช้ `--play`, `--step`, `--version` และการรับพาธ MZ โดยตรง `scripts/build_runner.sh` จึงคอมไพล์เฉพาะจุดเริ่มโปรแกรม emulator การโหลด MZ ตัวจำลองและตัวแสดงผลของเกมเดิม พร้อมอุปกรณ์เสียงที่ใช้ร่วมกัน และตัด `-ldl` ออกจากคำสั่งลิงก์ฝั่งนี้ ตัวโหลด ELF, บริการโมดูล, ตัวผสมเสียง native และ frontend native อยู่ในบิลด์ `scripts/build_native_host.sh` ทางเข้าตรวจโมดูลคือ `build/native-game/rally --module INSTALL_ROOT MODULE_NAME` [ทางเข้าฝั่ง emulator](../runner/main.cpp) · [ทางเข้าฝั่ง native](../native/host/native_main.cpp)
+ถอดคำสั่ง `--module` และการเรียกตัวโหลดโมดูลจาก `src/runner/main.cpp` คำสั่ง emulator ใช้ `--play`, `--step`, `--version` และการรับพาธ MZ โดยตรง `scripts/build_runner.sh` จึงคอมไพล์เฉพาะจุดเริ่มโปรแกรม emulator การโหลด MZ ตัวจำลองและตัวแสดงผลของเกมเดิม พร้อมอุปกรณ์เสียงที่ใช้ร่วมกัน และตัด `-ldl` ออกจากคำสั่งลิงก์ฝั่งนี้ ตัวโหลด ELF, บริการโมดูล, ตัวผสมเสียง native และ frontend native อยู่ในบิลด์ `scripts/build_native_host.sh` ทางเข้าตรวจโมดูลคือ `build/native-game/rally --module INSTALL_ROOT MODULE_NAME` [ทางเข้าฝั่ง emulator](../src/runner/main.cpp) · [ทางเข้าฝั่ง native](../src/native/host/native_main.cpp)
 
 บิลด์ `prepare-world-rally.pyz` ใหม่เพื่อให้ `runtime/rally` ที่ติดตั้งตรงกับไบนารี emulator ที่สร้างจากซอร์ส ตรวจสมาชิก ZIP ครบ 23 รายการ เทียบกับชุดก่อนพบการเปลี่ยนแปลงที่ `runtime/rally` และ SHA-256 ของไฟล์นี้ใน manifest ไบนารีลดจาก 2,387,352 เป็น 2,310,600 ไบต์ ตัวเรียก `run.sh` เลือก `runtime/rally` ในชุดติดตั้งและเลือก `build/rally` ใน checkout นี้ ทั้งสองเส้นทางส่ง `--play WorldRal/RALLY.EXE` โดยใช้พาธเต็มของไฟล์
 

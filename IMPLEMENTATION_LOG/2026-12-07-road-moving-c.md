@@ -31,9 +31,9 @@ C ใช้ตัวช่วย LE เดิม `0x56B1C` จองช่อง
 
 ## บิลด์และหลักฐานทดสอบ
 
-GCC i386 แบบ freestanding กับ GNU Binutils ต่อโค้ด 1,639 ไบต์รวม padding 2 ไบต์ที่ LE `0x19CFF2` เพิ่มหนึ่งหน้าเป็น 414 หน้าและคง fixup เดิม 4,613 จุด ดัก CALL ที่ LE `0x646B4` ของลูปฉาก จากไบต์ `e8db1effff` ที่ file `0x72AB4` เป็น `e83b891300` ที่ file `0x72CB4` ซึ่งชี้ ABI ใหม่ `0x19CFF4` ตัวเชื่อมคำนวณฐานโหลดและเรียก C ที่ `0x19D0CF` หลังคืนรีจิสเตอร์ลูปไปทางเดิมก่อนตรวจสัมผัส บิลด์ใช้งาน SHA-256 `b15409bc5806de1e91cd24ed99decdb7670514718f5219c79802a11c928166b9` [ซอร์ส C](../decomp/src/dos/road_moving.c) · [ตัวเชื่อม](../decomp/src/dos/road_moving_abi.S) · [สคริปต์บิลด์](../decomp/tools/build_road_moving.py) · [รายละเอียดไบต์](evidence/2026-12-07-road-moving-c/release-patch.json)
+GCC i386 แบบ freestanding กับ GNU Binutils ต่อโค้ด 1,639 ไบต์รวม padding 2 ไบต์ที่ LE `0x19CFF2` เพิ่มหนึ่งหน้าเป็น 414 หน้าและคง fixup เดิม 4,613 จุด ดัก CALL ที่ LE `0x646B4` ของลูปฉาก จากไบต์ `e8db1effff` ที่ file `0x72AB4` เป็น `e83b891300` ที่ file `0x72CB4` ซึ่งชี้ ABI ใหม่ `0x19CFF4` ตัวเชื่อมคำนวณฐานโหลดและเรียก C ที่ `0x19D0CF` หลังคืนรีจิสเตอร์ลูปไปทางเดิมก่อนตรวจสัมผัส บิลด์ใช้งาน SHA-256 `b15409bc5806de1e91cd24ed99decdb7670514718f5219c79802a11c928166b9` [ซอร์ส C](../tools/decomp/src/dos/road_moving.c) · [ตัวเชื่อม](../tools/decomp/src/dos/road_moving_abi.S) · [สคริปต์บิลด์](../tools/decomp/tools/build_road_moving.py) · [รายละเอียดไบต์](evidence/2026-12-07-road-moving-c/release-patch.json)
 
-- **DOSBox C และ LE ผ่าน 30 กรณีต่อฝั่ง ตรงกันครบ 246,840 ไบต์** โพรบเข้าหลังโหลด Scotland ที่ LE `0x646C3` อ่านปลายทางจาก CALL จริงของแต่ละบิลด์ ตั้งค่า delta ความยาวสนาม แถวสนาม รถเป้าหมาย และรายการตามกรณี อินพุตแต่ละรายการมีหัว 32 ไบต์กับพูล 8,192 ไบต์ เอาต์พุตมีตำแหน่ง cursor แบบหมายเลขช่อง 4 ไบต์ พูล และระเบียนขอบ 32 ไบต์ แปลงตัวชี้รถและเฟรมในระเบียนกลับเป็นพิกัด LE ก่อนเทียบ ผล SHA-256 `12c105fbc592791f9f5b8a2277bfd57eb3ab3ef7b5ffc0d12e7a7ea64ab1c793` ครอบคลุมทั้งเจ็ดชนิด ขอบสนามสองทิศ การจัดลำดับ การสร้างและลบในรายการ [โพรบ](../decomp/tests/road_moving_probe.S) · [รายงาน C](evidence/2026-12-07-road-moving-c/moving-c-report.json) · [รายงาน LE](evidence/2026-12-07-road-moving-c/moving-le-report.json) · [อินพุตดิบ](evidence/2026-12-07-road-moving-c/moving.in.gz) · [ผลดิบ](evidence/2026-12-07-road-moving-c/moving.out.gz)
+- **DOSBox C และ LE ผ่าน 30 กรณีต่อฝั่ง ตรงกันครบ 246,840 ไบต์** โพรบเข้าหลังโหลด Scotland ที่ LE `0x646C3` อ่านปลายทางจาก CALL จริงของแต่ละบิลด์ ตั้งค่า delta ความยาวสนาม แถวสนาม รถเป้าหมาย และรายการตามกรณี อินพุตแต่ละรายการมีหัว 32 ไบต์กับพูล 8,192 ไบต์ เอาต์พุตมีตำแหน่ง cursor แบบหมายเลขช่อง 4 ไบต์ พูล และระเบียนขอบ 32 ไบต์ แปลงตัวชี้รถและเฟรมในระเบียนกลับเป็นพิกัด LE ก่อนเทียบ ผล SHA-256 `12c105fbc592791f9f5b8a2277bfd57eb3ab3ef7b5ffc0d12e7a7ea64ab1c793` ครอบคลุมทั้งเจ็ดชนิด ขอบสนามสองทิศ การจัดลำดับ การสร้างและลบในรายการ [โพรบ](../tools/decomp/tests/road_moving_probe.S) · [รายงาน C](evidence/2026-12-07-road-moving-c/moving-c-report.json) · [รายงาน LE](evidence/2026-12-07-road-moving-c/moving-le-report.json) · [อินพุตดิบ](evidence/2026-12-07-road-moving-c/moving.in.gz) · [ผลดิบ](evidence/2026-12-07-road-moving-c/moving.out.gz)
 - **ขอบเขต C ผ่านอีก 3 กรณี** ครอบคลุมรายการเต็มขณะขอแตกชิ้นและสร้างเอฟเฟกต์ กับการอัปเดตชนิด 0 เมื่อ delta เป็นศูนย์ ทุกกรณีรักษาระเบียนจบสองช่องและไบต์ที่ขอบ [รายงานขอบเขต](evidence/2026-12-07-road-moving-c/moving-limits-report.json)
 - **ขับจริงบน Scotland และทางออก** บิลด์รวมผ่านรอบ 1/4 เร่งถึง 130 กม./ชม. เบรกจนหยุด และบันทึก trace การเลี้ยว 89 ตัวอย่าง ภาพขับ 320×200 คือเฟรม 1133 ที่ 16.166 วินาทีใน `driving/road-c/dosbox/capture/video0001.avi` การทดสอบจบจากใกล้เส้นชัยได้อันดับ 8 และเวลา 566 tick ส่งข้อมูลให้ RALLY ตรงกัน 219 ไบต์และอ่าน `HISORT.EXE` ด้วย transition 6 ภาพ VGA 320×200 ก่อนเปลี่ยนฉากคือเฟรม 3519 ที่ 50.210 วินาที [รายงานขับ](evidence/2026-12-07-road-moving-c/moving-driving-report.json) · [ภาพขับ](evidence/2026-12-07-road-moving-c/scotland-driving.png) · [รายงานจบ](evidence/2026-12-07-road-moving-c/finish-report.json) · [จุดจับเฟรมจบ](evidence/2026-12-07-road-moving-c/finish-frame.json) · [ภาพจบ](evidence/2026-12-07-road-moving-c/scotland-finished.png)
 
@@ -52,14 +52,14 @@ handoff=IMPLEMENTATION_LOG/evidence/2026-12-06-road-c-entry/comparison.json
 boink=build/boink/dosbox-1-3-8/verified/BOINK.EXE
 out=build/road/phase-1-3-9/moving-c/recheck
 
-python3 -B decomp/tools/build_road_moving.py "$game/WorldRal/ROAD.EXE" "$out/release"
-python3 -B decomp/tools/check_road_moving_dosbox.py "$game" "$dosbox" "$handoff" "$out/exact-c" --implementation c
-python3 -B decomp/tools/check_road_moving_dosbox.py "$game" "$dosbox" "$handoff" "$out/exact-le" --implementation le
+python3 -B tools/decomp/tools/build_road_moving.py "$game/WorldRal/ROAD.EXE" "$out/release"
+python3 -B tools/decomp/tools/check_road_moving_dosbox.py "$game" "$dosbox" "$handoff" "$out/exact-c" --implementation c
+python3 -B tools/decomp/tools/check_road_moving_dosbox.py "$game" "$dosbox" "$handoff" "$out/exact-le" --implementation le
 cmp "$out/exact-c/dosbox/MOVING.OUT" "$out/exact-le/dosbox/MOVING.OUT"
-python3 -B decomp/tools/check_road_moving_dosbox.py "$game" "$dosbox" "$handoff" "$out/limits" --limits
-python3 -B decomp/tools/check_road_keyboard_dosbox.py "$game" "$dosbox" "$handoff" "$out/driving" --moving
-python3 -B decomp/tools/check_road_finish_dosbox.py "$game" "$dosbox" "$boink" "$out/finish" --road "$out/release/ROAD.EXE"
-python3 -B decomp/tools/check_road_quit_dosbox.py "$game" "$dosbox" "$boink" "$out/quit" --road "$out/release/ROAD.EXE"
+python3 -B tools/decomp/tools/check_road_moving_dosbox.py "$game" "$dosbox" "$handoff" "$out/limits" --limits
+python3 -B tools/decomp/tools/check_road_keyboard_dosbox.py "$game" "$dosbox" "$handoff" "$out/driving" --moving
+python3 -B tools/decomp/tools/check_road_finish_dosbox.py "$game" "$dosbox" "$boink" "$out/finish" --road "$out/release/ROAD.EXE"
+python3 -B tools/decomp/tools/check_road_quit_dosbox.py "$game" "$dosbox" "$boink" "$out/quit" --road "$out/release/ROAD.EXE"
 cmp "$out/finish/ROAD.OUT" "$out/finish/RALLY.OUT"
 cmp "$out/quit/ROAD.OUT" "$out/quit/RALLY.OUT"
 ```

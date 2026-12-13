@@ -1,6 +1,6 @@
 # 1.3.3 · ปิดวงรอบกำหนดปุ่มจอยของ SETUP
 
-การกำหนดปุ่มจอยทั้งหกแถวเดินผ่านวงรอบ C เดียวตั้งแต่เข้าจากตารางเมนูจนปล่อยปุ่มที่ตั้งเสร็จ ตัวจัดการรับสถานะคีย์และจอยจากบริการเฟรมของ DOS ใช้ตัววาดและตารางชื่อปุ่มที่ SETUP โหลดอยู่ และเขียน word ลง `SETUP.CFG` ตามแถวที่เลือก งานนี้ต่อจากตัวรับค่าปุ่มและทางยกเลิกของ Controls [ซอร์ส C](../decomp/src/dos/setup_button_binding.c) · [ผลตรวจการเขียนค่าปุ่มรอบก่อน](2026-12-12-setup-button-binding.md) · [การคืนค่าใน Controls](2026-12-12-setup-controls-platform.md)
+การกำหนดปุ่มจอยทั้งหกแถวเดินผ่านวงรอบ C เดียวตั้งแต่เข้าจากตารางเมนูจนปล่อยปุ่มที่ตั้งเสร็จ ตัวจัดการรับสถานะคีย์และจอยจากบริการเฟรมของ DOS ใช้ตัววาดและตารางชื่อปุ่มที่ SETUP โหลดอยู่ และเขียน word ลง `SETUP.CFG` ตามแถวที่เลือก งานนี้ต่อจากตัวรับค่าปุ่มและทางยกเลิกของ Controls [ซอร์ส C](../tools/decomp/src/dos/setup_button_binding.c) · [ผลตรวจการเขียนค่าปุ่มรอบก่อน](2026-12-12-setup-button-binding.md) · [การคืนค่าใน Controls](2026-12-12-setup-controls-platform.md)
 
 ## การตรวจไฟล์อ้างอิง
 
@@ -14,21 +14,21 @@
 | `0x35b4c–0x35bbc` | GrIP ที่เปิดใช้รับข้อมูลเมื่อบิตต่ำ 12 บิตมีค่า เก็บ 16 บิตลง CFG และค้นชื่อด้วย DWORD เต็ม หากได้ชื่อว่างยังรอค่าต่อไป ทาง analog ที่เปิดรับ word เต็มและใช้ชื่อจากตาราง แม้ชื่อจะเป็นค่าว่าง ทางปิด analog ออกจาก callback |
 | `0x35bbc–0x35bf5` | หลังได้ชื่อแล้วรอปล่อยปุ่มและวาดตามลำดับเฟรมเดิม ใช้ DWORD เต็มตรวจการปล่อย GrIP ส่วน analog ยังคงใช้ไบต์ต่ำ |
 
-ตารางเมนู Define Joystick เริ่มที่ `0xcb8` มีแถวกำหนดปุ่มที่ดัชนี 7–12 และ word CFG ที่ `0x2d–0x37` ตัวบิลด์ตรวจไบต์ `PUSHAD, PUSH ESI, CALL wait` เจ็ดไบต์ที่ `0x35a8f + i × 0x167` ทั้งหกจุดก่อนใส่ JMP ไปตัวเชื่อมร่วมกับ NOP สองไบต์ ตัวเชื่อมคำนวณฐานของอิมเมจจาก EIP และคืนรีจิสเตอร์เดิม การย้ายนี้รวมทางเลือกตัวอย่างเข้ากับวงรอบ C เดียว [จุดแพตช์](../decomp/tools/setup_button_binding_patch.py) · [ตัวเชื่อม i386](../decomp/src/dos/setup_button_binding_abi.S) · [ไบต์ก่อนและหลัง](evidence/2026-12-12-setup-joystick-closure/patch.json)
+ตารางเมนู Define Joystick เริ่มที่ `0xcb8` มีแถวกำหนดปุ่มที่ดัชนี 7–12 และ word CFG ที่ `0x2d–0x37` ตัวบิลด์ตรวจไบต์ `PUSHAD, PUSH ESI, CALL wait` เจ็ดไบต์ที่ `0x35a8f + i × 0x167` ทั้งหกจุดก่อนใส่ JMP ไปตัวเชื่อมร่วมกับ NOP สองไบต์ ตัวเชื่อมคำนวณฐานของอิมเมจจาก EIP และคืนรีจิสเตอร์เดิม การย้ายนี้รวมทางเลือกตัวอย่างเข้ากับวงรอบ C เดียว [จุดแพตช์](../tools/decomp/tools/setup_button_binding_patch.py) · [ตัวเชื่อม i386](../tools/decomp/src/dos/setup_button_binding_abi.S) · [ไบต์ก่อนและหลัง](evidence/2026-12-12-setup-joystick-closure/patch.json)
 
-ตรวจรายการ `load_le(...).fixups` ตาม `target_offset` ของ callback ทั้งหก พบ relocation ถึงแต่ละตัวจากช่อง action ในแถวเมนูเพียงแห่งเดียวที่ `0xda4, 0xdc4, 0xde4, 0xe04, 0xe24, 0xe44` ตรงตามลำดับ รายการนี้ใช้ยืนยัน pointer ที่ตัวตรวจนำไปเรียก [ตัวอ่าน LE](../decomp/tools/le_image.py)
+ตรวจรายการ `load_le(...).fixups` ตาม `target_offset` ของ callback ทั้งหก พบ relocation ถึงแต่ละตัวจากช่อง action ในแถวเมนูเพียงแห่งเดียวที่ `0xda4, 0xdc4, 0xde4, 0xe04, 0xe24, 0xe44` ตรงตามลำดับ รายการนี้ใช้ยืนยัน pointer ที่ตัวตรวจนำไปเรียก [ตัวอ่าน LE](../tools/decomp/tools/le_image.py)
 
 ## ทำซ้ำและตรวจรับ
 
 ใช้ GCC 16.2.1, GNU Binutils 2.47, Python และ DOSBox Staging 0.83.1 (8888e) เลือกไดเรกทอรีผลใหม่แล้วรันจากรากโปรเจกต์
 
 ```sh
-python3 -B decomp/tools/build_setup_menu.py WorldRal/SETUP/SETUP.EXE build/setup-joystick-finish
-python3 -B decomp/tools/check_setup_button_binding_dosbox.py \
+python3 -B tools/decomp/tools/build_setup_menu.py WorldRal/SETUP/SETUP.EXE build/setup-joystick-finish
+python3 -B tools/decomp/tools/check_setup_button_binding_dosbox.py \
   runtime/dosbox-staging-linux-x86_64-0.83.1-8888e/dosbox \
   WorldRal/SETUP/SETUP.EXE build/setup-joystick-finish/SETUP.EXE build/setup-joystick-finish-probe
 ```
 
-โพรบเข้าสู่ callback ผ่าน pointer ในแถวเมนูจริงทั้งสองฝั่ง ฝั่งบิลด์ตรวจ JMP ที่ทั้งหกจุดว่าถึง C โพรบใช้สำเนา EXE ใส่สถานะอุปกรณ์ที่ตัวรอเฟรมและข้ามการวาดเพื่ออ่านสถานะได้โดยตรง ตรวจเก้ากรณีต่อแถว ได้แก่ ปิดอุปกรณ์, analog กดค้างแล้วปล่อย, ปุ่ม analog ที่มีชื่อ, ค่าที่มีบิตสูงของ analog, GrIP มีข้อมูลเหนือบิต 11 ในช่วงรอ, ตัวอย่าง GrIP เต็ม DWORD ที่ชื่อไม่ตรง, การใช้ GrIP ตอนปิด analog, และทางกลับไปใช้ analog เมื่อค่าเปิด GrIP เป็น 0 หรือ 2 ในแต่ละกรณีเรียก Cancel ของ Define Joystick หลังจบการกำหนดปุ่มและตรวจการคืน CFG ทั้งหก word [โพรบ x86](../decomp/tests/setup_button_binding_probe.S) · [ตัวเทียบ DOSBox](../decomp/tools/check_setup_button_binding_dosbox.py)
+โพรบเข้าสู่ callback ผ่าน pointer ในแถวเมนูจริงทั้งสองฝั่ง ฝั่งบิลด์ตรวจ JMP ที่ทั้งหกจุดว่าถึง C โพรบใช้สำเนา EXE ใส่สถานะอุปกรณ์ที่ตัวรอเฟรมและข้ามการวาดเพื่ออ่านสถานะได้โดยตรง ตรวจเก้ากรณีต่อแถว ได้แก่ ปิดอุปกรณ์, analog กดค้างแล้วปล่อย, ปุ่ม analog ที่มีชื่อ, ค่าที่มีบิตสูงของ analog, GrIP มีข้อมูลเหนือบิต 11 ในช่วงรอ, ตัวอย่าง GrIP เต็ม DWORD ที่ชื่อไม่ตรง, การใช้ GrIP ตอนปิด analog, และทางกลับไปใช้ analog เมื่อค่าเปิด GrIP เป็น 0 หรือ 2 ในแต่ละกรณีเรียก Cancel ของ Define Joystick หลังจบการกำหนดปุ่มและตรวจการคืน CFG ทั้งหก word [โพรบ x86](../tools/decomp/tests/setup_button_binding_probe.S) · [ตัวเทียบ DOSBox](../tools/decomp/tools/check_setup_button_binding_dosbox.py)
 
 ผ่านทั้ง 54 คู่ รวมผลตรงกัน 9,072 ไบต์ต่อฝั่ง SHA-256 `a9f9df65b1cd6776c5c78c7c857fcad0b68e66724be50658a4b4775bb635cc99` บันทึกจำนวนเฟรม ชื่อปุ่ม ตัวนับกระพริบ ค่าปุ่มระหว่างรอและหลังบันทึก ตลอดจนธงออกจากเมนูและ CFG ที่คืนหลัง Cancel การทดสอบ GrIP ในชุดนี้ป้อนข้อมูลที่เกมอ่านใน DOSBox [ผลทดสอบ](evidence/2026-12-12-setup-joystick-closure/dosbox.json)

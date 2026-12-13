@@ -11,6 +11,6 @@
 + ตัวตรวจสอบขนาด drawable ด้วย XGetGeometry และอ่านสีที่พิกัดเดียวกับ VGA
 ```
 
-ทำซ้ำด้วย `./scripts/build_runner.sh` แล้วรัน `python3 scripts/verify_runner.py --game-root . --step 3.2` ตัวตรวจใช้ชุดเกม WAV ในสำเนาชั่วคราว ตรวจขนาดและพิกเซลหลังถึงเมนู จากนั้นปิดหน้าต่างด้วย `WM_DELETE_WINDOW` ส่วนการจับ PNG อ่าน drawable ทั้ง 320×200 ด้วย `XGetImage` ในจังหวะเดียวกันแล้วเข้ารหัส RGB 8 บิตต่อช่อง [โค้ดหน้าต่าง](../runner/frontend.cpp) · [ตัวตรวจ X11](../scripts/runner_x11.py)
+ทำซ้ำด้วย `./scripts/build_runner.sh` แล้วรัน `python3 scripts/verify_runner.py --game-root . --step 3.2` ตัวตรวจใช้ชุดเกม WAV ในสำเนาชั่วคราว ตรวจขนาดและพิกเซลหลังถึงเมนู จากนั้นปิดหน้าต่างด้วย `WM_DELETE_WINDOW` ส่วนการจับ PNG อ่าน drawable ทั้ง 320×200 ด้วย `XGetImage` ในจังหวะเดียวกันแล้วเข้ารหัส RGB 8 บิตต่อช่อง [โค้ดหน้าต่าง](../src/runner/frontend.cpp) · [ตัวตรวจ X11](../scripts/runner_x11.py)
 
 บิลด์และการตรวจ 3.2 ผ่าน ขนาด drawable และ PNG เป็น 320×200 ทั้งคู่ ค่า FNV-1a ของ RGB ทั้งเฟรมคือ `9F7E9FA9h` ตรงกับเฟรม VGA ที่บันทึกในเฟส 3A

@@ -2,60 +2,62 @@
 
 13 ธันวาคม 2026 · ผังที่ตกลงใช้ · ฐาน `6a2d6075`
 
-ใช้ `native/` ที่รากโปรเจกต์เป็นจุดเริ่มหาซอร์สเกม native จัดฉากตามโมดูล `.so` ที่บิลด์จริง และจัดส่วนที่ตัวรันกับฉากต้องรู้ร่วมกันไว้ใต้ `abi/`
+ใช้ `src/native/` เป็นจุดเริ่มหาซอร์สเกม native จัดฉากตามโมดูล `.so` ที่บิลด์จริง และจัดส่วนที่ตัวรันกับฉากต้องรู้ร่วมกันไว้ใต้ `abi/`
 
 ```text
 world-rally/
-├── native/
-│   ├── abi/
-│   │   ├── module_abi.h
-│   │   └── scene_ids.h
-│   ├── host/
-│   │   ├── native_main.cpp
-│   │   ├── module_loader.cpp / .h
-│   │   ├── module_services.cpp / .h
-│   │   ├── native_frontend.cpp / .h
-│   │   └── native_mixer.cpp / .h
-│   ├── scenes/
-│   │   ├── opening/
-│   │   │   └── opening.c
-│   │   ├── front/
-│   │   │   ├── front.c / .h
-│   │   │   ├── front_bigi.c
-│   │   │   ├── front_scores.c
-│   │   │   └── front_setup.c
-│   │   ├── selection/
-│   │   │   └── selection.c
-│   │   ├── road/
-│   │   │   ├── road.cpp / .h
-│   │   │   ├── road_assets.cpp
-│   │   │   ├── road_ground.cpp / .h
-│   │   │   ├── road_physics.c
-│   │   │   ├── road_render.cpp
-│   │   │   ├── road_view.cpp
-│   │   │   └── road_walls.inc
-│   │   └── common/
-│   │       └── front_font.c / .h
-│   ├── compat/
-│   │   ├── scotland_checkpoint.h
-│   │   └── setup_keys.h
-│   └── tests/
-│       └── probe.c
-├── runner/                     ซอร์สตัวรัน emulator DOS
-├── shared/                     ซอร์สที่หลายส่วนใช้ร่วมกัน
-│   ├── audio_output.cpp / .h
-│   └── indexed_media.c / .h
+├── src/
+│   ├── native/
+│   │   ├── abi/
+│   │   │   ├── module_abi.h
+│   │   │   └── scene_ids.h
+│   │   ├── host/
+│   │   │   ├── native_main.cpp
+│   │   │   ├── module_loader.cpp / .h
+│   │   │   ├── module_services.cpp / .h
+│   │   │   ├── native_frontend.cpp / .h
+│   │   │   └── native_mixer.cpp / .h
+│   │   ├── scenes/
+│   │   │   ├── opening/
+│   │   │   │   └── opening.c
+│   │   │   ├── front/
+│   │   │   │   ├── front.c / .h
+│   │   │   │   ├── front_bigi.c
+│   │   │   │   ├── front_scores.c
+│   │   │   │   └── front_setup.c
+│   │   │   ├── selection/
+│   │   │   │   └── selection.c
+│   │   │   ├── road/
+│   │   │   │   ├── road.cpp / .h
+│   │   │   │   ├── road_assets.cpp
+│   │   │   │   ├── road_ground.cpp / .h
+│   │   │   │   ├── road_physics.c
+│   │   │   │   ├── road_render.cpp
+│   │   │   │   ├── road_view.cpp
+│   │   │   │   └── road_walls.inc
+│   │   │   └── common/
+│   │   │       └── front_font.c / .h
+│   │   ├── compat/
+│   │   │   ├── scotland_checkpoint.h
+│   │   │   └── setup_keys.h
+│   │   └── tests/
+│   │       └── probe.c
+│   ├── runner/                ซอร์สตัวรันที่ใช้ทดสอบเทียบ
+│   └── shared/                ซอร์สที่หลายส่วนใช้ร่วมกัน
+│       ├── audio_output.cpp / .h
+│       └── indexed_media.c / .h
 ├── scripts/                    สคริปต์บิลด์ แพ็ก และทดสอบ
-├── decomp/                     งานถอดโค้ดและเครื่องมือฝั่ง DOS
+├── tools/
+│   └── decomp/                 งานถอดโค้ดและเครื่องมือฝั่ง DOS
 └── build/
     ├── native-game/            ชุด native ที่เปิดได้
-    └── rally                   ไบนารีฝั่ง emulator
+    └── rally                   ไบนารีที่ใช้ทดสอบเทียบ
 ```
 
-- `native/host/` เปิดเกม โหลดโมดูล ให้บริการอ่านไฟล์ รับปุ่ม ส่งภาพ X11 และผสมเสียง ส่วน `native/abi/` ประกาศสัญญาระหว่างโฮสต์กับโมดูล
-- ภายใต้ `native/scenes/` มีหนึ่งโฟลเดอร์ต่อโมดูลที่ส่งมอบ `opening` คือฉากทดสอบเปิดตรง `front` คือฉากเริ่มเกม เมนู SETUP และ High Scores `selection` คือเลือกถ้วย นักขับ ชื่อ และฉากก่อนแข่ง `road` คือการขับ ฟิสิกส์ และวาดสนาม
-- `native/scenes/common/` เก็บตัวอ่านและวาดฟอนต์ที่ `front.so`, `selection.so` และ `road.so` ใช้ร่วมกัน ส่วน `native/compat/` เก็บตัวแปลงไฟล์จุดตรวจ 219 ไบต์และปุ่มจาก `SETUP.CFG`
-- `shared/audio_output.*` ใช้ร่วมกันระหว่าง native กับ emulator ส่วน `shared/indexed_media.*` ใช้โดยฉาก native และเครื่องมือใน `decomp/`
+- `src/native/host/` เปิดเกม โหลดโมดูล ให้บริการอ่านไฟล์ รับปุ่ม ส่งภาพ X11 และผสมเสียง ส่วน `src/native/abi/` ประกาศสัญญาระหว่างโฮสต์กับโมดูล
+- ภายใต้ `src/native/scenes/` มีหนึ่งโฟลเดอร์ต่อโมดูลที่ส่งมอบ `opening` คือฉากทดสอบเปิดตรง `front` คือฉากเริ่มเกม เมนู SETUP และ High Scores `selection` คือเลือกถ้วย นักขับ ชื่อ และฉากก่อนแข่ง `road` คือการขับ ฟิสิกส์ และวาดสนาม
+- `src/native/scenes/common/` เก็บตัวอ่านและวาดฟอนต์ที่ `front.so`, `selection.so` และ `road.so` ใช้ร่วมกัน ส่วน `src/native/compat/` เก็บตัวแปลงไฟล์จุดตรวจ 219 ไบต์และปุ่มจาก `SETUP.CFG`
+- `src/shared/audio_output.*` ใช้ร่วมกันระหว่าง native กับ emulator ส่วน `src/shared/indexed_media.*` ใช้โดยฉาก native และเครื่องมือใน `tools/decomp/`
 
 ## ขอบเขตเมื่อลงมือ
 

@@ -26,13 +26,13 @@
 - **จุดรถ** อ่านระยะ signed dword ที่ `+0x24` ของระเบียนรถทั้งแปด เริ่ม `0x4F698` ระเบียนละ `0x148` ไบต์ หาร 64 แบบตัดเศษเข้าหาศูนย์ แล้วคูณ 2 เพื่ออ่านคู่ byte `x,y` จาก `POS` ที่ `0x4B51E` วาด glyph ที่ `(x-2,y-2)` เทียบกับจุดเริ่มแผนที่ ฟอนต์ `0x14628` กว้าง 8 variant `0x63` รหัสคู่แข่งใช้ตามช่องเริ่มที่ `0x4A30E` รถที่มีบิต 0 ใน flags ที่ `+0xCC` ใช้ glyph `0x4A30C` หลังวนครบทุกช่อง เกมเก็บตำแหน่งของรถที่มีบิตนี้ตัวสุดท้ายไว้ใน EBP
 - **คิวข้อความ** อ่านจำนวนจากผลต่างระหว่าง dword ตัวชี้ท้ายคิว `0x4A189` กับช่องแรก `0x4A18D` หาร 4 แต่ละช่องเป็นตัวชี้ไปยังระเบียนที่มี word รูปแบบ x และ y แล้วตามด้วยไบต์ข้อความที่ตัววาดของเกมอ่านจนจบ รูปแบบ 0 ใช้ฟอนต์ `0x174BC` กว้าง 16 variant `0x2B` รูปแบบ 1 ใช้ `0x14628` กว้าง 8 variant `0x63` รูปแบบ 2 ใช้ `0x1B938` กว้าง 32 variant `0x16` รูปแบบอื่นคงฟอนต์ปัจจุบันเหมือน LE วาดจากช่องแรกไปช่องท้ายแล้วตั้งตัวชี้ท้ายกลับมาช่องแรก คิวว่างคงฟอนต์และพิกเซล
 
-CALL ที่ `0x49EC7` และ `0x49ECC` อยู่ต่อจากตัววาดเลขรอบ จึงเข้าถึงได้ทั้งโหมด RAM และ VGA บิลด์เปลี่ยน CALL แผนที่สำรองที่ `0x4982F` ด้วย ในทางส่งภาพ WAV ที่อ่านไว้ เงื่อนไขเฟรม 0 ไปยัง RET และเฟรมอื่นกระโดดข้าม CALL นี้ จึงใช้ CALL หลังเลขรอบเป็นจุดตรวจ runtime [ซอร์ส C](../decomp/src/dos/road_hud_scene.c) · [ตัวเชื่อม](../decomp/src/dos/road_hud_scene_abi.S)
+CALL ที่ `0x49EC7` และ `0x49ECC` อยู่ต่อจากตัววาดเลขรอบ จึงเข้าถึงได้ทั้งโหมด RAM และ VGA บิลด์เปลี่ยน CALL แผนที่สำรองที่ `0x4982F` ด้วย ในทางส่งภาพ WAV ที่อ่านไว้ เงื่อนไขเฟรม 0 ไปยัง RET และเฟรมอื่นกระโดดข้าม CALL นี้ จึงใช้ CALL หลังเลขรอบเป็นจุดตรวจ runtime [ซอร์ส C](../tools/decomp/src/dos/road_hud_scene.c) · [ตัวเชื่อม](../tools/decomp/src/dos/road_hud_scene_abi.S)
 
 ตรวจหัวไฟล์ COD/POS ทั้ง 16 คู่จากชุดเกม พบรูปแบบ offset เดียวกัน คำสั่งคัดลอกจากโค้ด COD ใช้ ESI, EDI, EDX ตามรอยต่อที่ระบุ สิบสนามใช้ `inc edi` เพิ่มจากกลุ่มคำสั่งที่เห็นใน Scotland ผลตรวจพิกเซลใน DOSBox ของงานนี้ใช้ Scotland [รายการไฟล์และแฮช](evidence/2026-12-08-road-hud-scene-c/minimap-assets.json)
 
 ## บิลด์ MZ+LE
 
-ต่อจากบิลด์ HUD อันดับและความเร็ว SHA-256 `5c90ad4d22436d97a7fa4d658452486759b5345576d93a8958c131c8559ebad7` ใช้ GCC i386 แบบ freestanding และ GNU Binutils ต่อ payload 642 ไบต์รวม padding 1 ที่ LE `0x19EEA7` เป็น 416 หน้า คง fixup เดิม 4,613 จุด บิลด์ผลลัพธ์ SHA-256 `1f7e0e943a75e2bb93ecac256b411244ef5dd43b47804cddcc9941e771d37e4c` ตัววาดข้อความและ ABI ของโค้ดคัดพิกเซลใช้ตัวเชื่อมจากบิลด์ HUD ก่อนหน้า [ตัวสร้าง](../decomp/tools/build_road_hud_scene.py) · [รายงานการแพตช์](evidence/2026-12-08-road-hud-scene-c/release-patch.json) · [คำสั่งจากบิลด์ C](evidence/2026-12-08-road-hud-scene-c/hud-scene-payload.asm)
+ต่อจากบิลด์ HUD อันดับและความเร็ว SHA-256 `5c90ad4d22436d97a7fa4d658452486759b5345576d93a8958c131c8559ebad7` ใช้ GCC i386 แบบ freestanding และ GNU Binutils ต่อ payload 642 ไบต์รวม padding 1 ที่ LE `0x19EEA7` เป็น 416 หน้า คง fixup เดิม 4,613 จุด บิลด์ผลลัพธ์ SHA-256 `1f7e0e943a75e2bb93ecac256b411244ef5dd43b47804cddcc9941e771d37e4c` ตัววาดข้อความและ ABI ของโค้ดคัดพิกเซลใช้ตัวเชื่อมจากบิลด์ HUD ก่อนหน้า [ตัวสร้าง](../tools/decomp/tools/build_road_hud_scene.py) · [รายงานการแพตช์](evidence/2026-12-08-road-hud-scene-c/release-patch.json) · [คำสั่งจากบิลด์ C](evidence/2026-12-08-road-hud-scene-c/hud-scene-payload.asm)
 
 | CALL ใน LE | ไบต์เดิม → ไบต์บิลด์ C |
 | --- | --- |
@@ -59,14 +59,14 @@ handoff=IMPLEMENTATION_LOG/evidence/2026-12-06-road-c-entry/comparison.json
 boink=build/boink/dosbox-1-3-8/verified/BOINK.EXE
 out=build/road/phase-1-3-9/render-scene-c/recheck
 
-python3 -B decomp/tools/build_road_hud_scene.py "$game/WorldRal/ROAD.EXE" "$out/release"
-python3 -B decomp/tools/check_road_hud_scene_dosbox.py "$game" "$dosbox" "$handoff" "$out/acceptance"
-python3 -B decomp/tools/check_road_render_dosbox.py "$game" "$dosbox" "$handoff" "$out/render" --road "$out/release/ROAD.EXE"
-python3 -B decomp/tools/check_road_finish_dosbox.py "$game" "$dosbox" "$boink" "$out/finish" --road "$out/release/ROAD.EXE" --verify-gov
-python3 -B decomp/tools/check_road_quit_dosbox.py "$game" "$dosbox" "$boink" "$out/quit" --road "$out/release/ROAD.EXE"
+python3 -B tools/decomp/tools/build_road_hud_scene.py "$game/WorldRal/ROAD.EXE" "$out/release"
+python3 -B tools/decomp/tools/check_road_hud_scene_dosbox.py "$game" "$dosbox" "$handoff" "$out/acceptance"
+python3 -B tools/decomp/tools/check_road_render_dosbox.py "$game" "$dosbox" "$handoff" "$out/render" --road "$out/release/ROAD.EXE"
+python3 -B tools/decomp/tools/check_road_finish_dosbox.py "$game" "$dosbox" "$boink" "$out/finish" --road "$out/release/ROAD.EXE" --verify-gov
+python3 -B tools/decomp/tools/check_road_quit_dosbox.py "$game" "$dosbox" "$boink" "$out/quit" --road "$out/release/ROAD.EXE"
 ```
 
-โพรบใช้บล็อก Scotland 219 ไบต์จาก RALLY เมื่อถึงเฟรมลูป 65 กำหนดระยะรถและรายการคิว แล้วตั้งพื้นหลังลาย `c3 3c a5 5a` ชุดเดียวกันก่อนแผนที่และก่อนวาดคิว เก็บพิกเซลและสถานะจากรูทีนจริงทั้งสองช่วง ฟิกซ์เจอร์ใช้ไฟล์ `LEVEL00.COD` SHA-256 `ace53f6915194ef335aa5adc621d4f085976f8f31d58856b9f83e4193fbd59ab` และ `LEVEL00.POS` SHA-256 `3d3da373750a63b085ceadf3f1e26a60ce9c7a2c66226b7ba1c033cebb4548da` สำหรับตรวจตำแหน่งจากข้อมูลสนาม [โพรบ](../decomp/tests/road_hud_scene_probe.S) · [ตัวตรวจ](../decomp/tools/check_road_hud_scene_dosbox.py)
+โพรบใช้บล็อก Scotland 219 ไบต์จาก RALLY เมื่อถึงเฟรมลูป 65 กำหนดระยะรถและรายการคิว แล้วตั้งพื้นหลังลาย `c3 3c a5 5a` ชุดเดียวกันก่อนแผนที่และก่อนวาดคิว เก็บพิกเซลและสถานะจากรูทีนจริงทั้งสองช่วง ฟิกซ์เจอร์ใช้ไฟล์ `LEVEL00.COD` SHA-256 `ace53f6915194ef335aa5adc621d4f085976f8f31d58856b9f83e4193fbd59ab` และ `LEVEL00.POS` SHA-256 `3d3da373750a63b085ceadf3f1e26a60ce9c7a2c66226b7ba1c033cebb4548da` สำหรับตรวจตำแหน่งจากข้อมูลสนาม [โพรบ](../tools/decomp/tests/road_hud_scene_probe.S) · [ตัวตรวจ](../tools/decomp/tools/check_road_hud_scene_dosbox.py)
 
 ไฟล์ `SCENEHUD.OUT` มีสี่ระเบียนตามลำดับ ก่อนแผนที่ หลังแผนที่ ก่อนข้อความ หลังข้อความ แต่ละระเบียนมีหัว 128 ไบต์กับดัชนีสี 64,000 ไบต์ ตามด้วย DAC 768 ไบต์ต่อไฟล์ รวม 257,280 ไบต์ อ่านลำดับฟิลด์จาก `FIELDS` ในตัวตรวจ
 

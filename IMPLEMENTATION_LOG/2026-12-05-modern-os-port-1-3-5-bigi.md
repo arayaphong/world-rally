@@ -2,7 +2,7 @@
 
 [ผลตรวจล่าสุดของ BIGI.EXE จาก C](2026-12-05-modern-os-port-1-3-5-bigi-rebuild.md)
 
-**ตรวจได้บางส่วน** เก็บเฟรมจริงและตัวอย่าง PCM จาก BIGI ที่เตรียมแล้ว และบิลด์ชุดทดสอบฝั่ง WAV/Sound Blaster จาก C รันบน DOSBox เกณฑ์บิลด์ `BIGI.EXE` ทั้งตัวเป็น C ยังไม่ผ่าน การตรวจภาพและการส่งต่อถึง START ใช้ฉากเฉพาะของเกมจากไบนารีอ้างอิง [แผน 1.3](MODERN_OS_PORT_PLAN.md#13-ถอดและแปลทีละฟังก์ชัน) · [ตัวตรวจ BIGI](../decomp/tools/check_bigi_game.py) · [ตัวตรวจ WAV จาก C](../decomp/tools/check_wav_dma.py)
+**ตรวจได้บางส่วน** เก็บเฟรมจริงและตัวอย่าง PCM จาก BIGI ที่เตรียมแล้ว และบิลด์ชุดทดสอบฝั่ง WAV/Sound Blaster จาก C รันบน DOSBox เกณฑ์บิลด์ `BIGI.EXE` ทั้งตัวเป็น C ยังไม่ผ่าน การตรวจภาพและการส่งต่อถึง START ใช้ฉากเฉพาะของเกมจากไบนารีอ้างอิง [แผน 1.3](MODERN_OS_PORT_PLAN.md#13-ถอดและแปลทีละฟังก์ชัน) · [ตัวตรวจ BIGI](../tools/decomp/tools/check_bigi_game.py) · [ตัวตรวจ WAV จาก C](../tools/decomp/tools/check_wav_dma.py)
 
 การตรวจรอบถัดมาครอบคลุมตัวอ่านภาพ RAW และ PAR จาก C บน Linux และ DOS [ผลและวิธีทำซ้ำ](2026-12-05-modern-os-port-1-3-5-media-readers.md)
 
@@ -28,7 +28,7 @@ runner ส่งออกตัวอย่างต้นทาง 1,024 ไบ
 
 BIGI ใช้ DMA ช่อง 1, PCM โมโน 8 บิต 22,222 Hz และวงแหวน 16,384 ไบต์ ในรอบ headless DMA อ่าน 6,059 ไบต์ ตัวอย่าง 1,024 ไบต์ตรงทุกไบต์กับผลแปลงจาก WAV ต้นทางสเตอริโอ 16 บิต 44,100 Hz ได้ SHA-256 `b93585cb87623772f425a153750e64840d42a57de6db668a5d9c5a4da291d9a9` และ FNV-1a `30ed5923`
 
-ชุด C แยกใช้ `wav.c` และ `solo.c` ที่เป็นซอร์สในโครงการ บิลด์เป็น LE ด้วย GCC 16.2.1 i386 และ GNU Binutils 2.47 ใช้ MZ extender จาก SETUP ในชุดพร้อมเล่น กำหนด sbpro2 ที่ 220h, IRQ 7, DMA 1 แล้วรอให้ตัวนับ DMA ยืนยันว่าอ่านอย่างน้อย 1,024 ไบต์ จากนั้นหยุดช่องชั่วคราวเพื่ออ่านตำแหน่งและเทียบข้อมูลวงแหวนส่วนที่ส่งไปแล้ว DOSBox Staging 0.83.1 ให้ค่า SHA-256 และ FNV-1a ตรงกับตัวอ้างอิง การทดสอบวัดข้อมูลดิจิทัลฝั่ง DMA [ซอร์สชุดทดสอบ](../decomp/tests/wav_dma_probe.c) · [ผล DOSBox](evidence/2026-12-05-bigi-checkpoint/dosbox-audio.json)
+ชุด C แยกใช้ `wav.c` และ `solo.c` ที่เป็นซอร์สในโครงการ บิลด์เป็น LE ด้วย GCC 16.2.1 i386 และ GNU Binutils 2.47 ใช้ MZ extender จาก SETUP ในชุดพร้อมเล่น กำหนด sbpro2 ที่ 220h, IRQ 7, DMA 1 แล้วรอให้ตัวนับ DMA ยืนยันว่าอ่านอย่างน้อย 1,024 ไบต์ จากนั้นหยุดช่องชั่วคราวเพื่ออ่านตำแหน่งและเทียบข้อมูลวงแหวนส่วนที่ส่งไปแล้ว DOSBox Staging 0.83.1 ให้ค่า SHA-256 และ FNV-1a ตรงกับตัวอ้างอิง การทดสอบวัดข้อมูลดิจิทัลฝั่ง DMA [ซอร์สชุดทดสอบ](../tools/decomp/tests/wav_dma_probe.c) · [ผล DOSBox](evidence/2026-12-05-bigi-checkpoint/dosbox-audio.json)
 
 ## ทำซ้ำ
 
@@ -36,10 +36,10 @@ BIGI ใช้ DMA ช่อง 1, PCM โมโน 8 บิต 22,222 Hz แล
 
 ```sh
 work=$(mktemp -d)
-python3 decomp/tools/check_bigi_game.py prepare-world-rally.pyz \
+python3 tools/decomp/tools/check_bigi_game.py prepare-world-rally.pyz \
   "World_Rally_Fever_-_Born_on_the_Road_1996.zip" "$work/reference" --require-captures
 python3 prepare-world-rally.pyz --output "$work/game"
-python3 decomp/tools/check_wav_dma.py "$work/game/WorldRal/SETUP/SETUP.EXE" \
+python3 tools/decomp/tools/check_wav_dma.py "$work/game/WorldRal/SETUP/SETUP.EXE" \
   "$work/game/wrf/MUSIC/TRACK19.WAV" \
   runtime/dosbox-staging-linux-x86_64-0.83.1-8888e/dosbox "$work/dosbox-audio.json"
 ```

@@ -25,11 +25,11 @@
 - **วัตถุประจำสนาม `0x67924`** เริ่มจากกล้องถอยหลัง 10 หน่วย เมื่อข้ามแถวให้ลด MAP ทีละ 14 ไบต์และวนจากหัวกลับท้าย อ่าน word กลุ่มของแต่ละแถวจากตารางตัวชี้ `0x67AA4` จนพบตัวจบ `FFFFh` ตั้ง x เป็น `object_x + camera_x - 400` ตั้ง y เป็น `object_y + camera_y` และระยะเป็นระยะแถวบวกระยะในแถว เขียนเฉพาะช่วงระยะ `54 <= depth < 2624` และใช้เพดานรายการประจำสนามที่ `0x67724`
 - **รถ `0x43234`** เพิ่มเวลาเฟรมรถจาก `0x14200` จำกัดสูงสุด 4 ติ๊ก สลับ word เฟรมที่ `0x43922` เมื่อค่าที่ `0x43924` ถึง 4 แล้วหัก 4 ตัวเตรียมรถส่งระเบียนผ่าน `0x432E0` กับตัวชี้ท้าย `0x432D4` C รวมรายการจากท้ายไปหัว รถที่ระยะเท่าระเบียนเดิมแทรกไว้ก่อนระเบียนเดิม
 - **วัตถุเคลื่อนที่ `0x590D4`** ใช้ระเบียน 32 ไบต์ที่ `0x570B4` และตัวชี้ที่ `0x56C80` เทียบกับระยะกล้อง `(map_offset / 14) * 64 + subrow - 10` หากเดินถึงท้ายรายการให้วนกลับพร้อมบวกระยะสนามหนึ่งรอบ ยอมรับระยะสัมพัทธ์จาก 0 ถึงต่ำกว่า `view_distance - 64` แล้วบวก 54 เพื่อเขียนระเบียนวาดชั่วคราวที่ `0x56C84` ระยะเท่ากันแทรกหลังระเบียนเดิมและเขียน `FFFFFFFFh` สอง dword ทับช่องชั่วคราวเมื่อใช้แล้ว
-- **วาดสองรอบ `0x64C16`** เริ่มจากท้ายรายการ เดินย้อนทีละระเบียน ไบต์ `0x64C5F` ของ LE เป็นทั้งตัวเลือกตารางขอบและ opcode กระโดดตามผลเทียบความสูง รอบแรก `0x7C` ข้ามเมื่อ `object_y - camera_y < 0` และใช้ขอบที่ `0x54334` รอบหลัง `0x7F` ข้ามเมื่อผลต่างมากกว่า 0 และเริ่มจากตัวชี้ตารางขอบ `[0x54318] - 4` อัปเดตตัวชี้ขอบทั้งสี่ที่ `0x5431C–0x54328` หมายเลขสไปรต์เลือก `0x344DC` สำหรับวัตถุ `0x28BF9` สำหรับผนัง `0x435E0` สำหรับตัวถัง และ `0x46E20` สำหรับ HERO/เอฟเฟกต์ ตัวเชื่อมส่ง ESI เป็นระเบียนและ EAX เป็นผลต่างความสูงให้รูทีนวาดเดิม [ซอร์ส C](../decomp/src/dos/road_sprite_render.c) · [ตัวเชื่อม i386](../decomp/src/dos/road_sprite_render_abi.S)
+- **วาดสองรอบ `0x64C16`** เริ่มจากท้ายรายการ เดินย้อนทีละระเบียน ไบต์ `0x64C5F` ของ LE เป็นทั้งตัวเลือกตารางขอบและ opcode กระโดดตามผลเทียบความสูง รอบแรก `0x7C` ข้ามเมื่อ `object_y - camera_y < 0` และใช้ขอบที่ `0x54334` รอบหลัง `0x7F` ข้ามเมื่อผลต่างมากกว่า 0 และเริ่มจากตัวชี้ตารางขอบ `[0x54318] - 4` อัปเดตตัวชี้ขอบทั้งสี่ที่ `0x5431C–0x54328` หมายเลขสไปรต์เลือก `0x344DC` สำหรับวัตถุ `0x28BF9` สำหรับผนัง `0x435E0` สำหรับตัวถัง และ `0x46E20` สำหรับ HERO/เอฟเฟกต์ ตัวเชื่อมส่ง ESI เป็นระเบียนและ EAX เป็นผลต่างความสูงให้รูทีนวาดเดิม [ซอร์ส C](../tools/decomp/src/dos/road_sprite_render.c) · [ตัวเชื่อม i386](../tools/decomp/src/dos/road_sprite_render_abi.S)
 
 ## บิลด์
 
-ต่อจากบิลด์ฉากหลังและถนน SHA-256 `fd0f2b3fc6ffd57126b0ce8f9cd0671c0d9ca73a445ef33f4b959a0e021d52de` ใช้ GCC i386 แบบ freestanding และ GNU Binutils ต่อ payload 1,347 ไบต์รวม padding 2 ที่ LE `0x19FCA2` ได้ 417 หน้า คง fixup เดิม 4,613 จุด สแตกขนาดเดิมย้ายไปฐาน `0x1C0000` บิลด์ใช้งาน SHA-256 `20749f0fa5d003abc5f7b61a690cf7526e50fd13544ce2962b5efc6951e58245` [ตัวสร้าง](../decomp/tools/build_road_sprite_render.py) · [รายงานแพตช์](evidence/2026-12-08-road-sprite-render-c/release-patch.json) · [คำสั่งจากบิลด์ C](evidence/2026-12-08-road-sprite-render-c/sprite-render-payload.asm)
+ต่อจากบิลด์ฉากหลังและถนน SHA-256 `fd0f2b3fc6ffd57126b0ce8f9cd0671c0d9ca73a445ef33f4b959a0e021d52de` ใช้ GCC i386 แบบ freestanding และ GNU Binutils ต่อ payload 1,347 ไบต์รวม padding 2 ที่ LE `0x19FCA2` ได้ 417 หน้า คง fixup เดิม 4,613 จุด สแตกขนาดเดิมย้ายไปฐาน `0x1C0000` บิลด์ใช้งาน SHA-256 `20749f0fa5d003abc5f7b61a690cf7526e50fd13544ce2962b5efc6951e58245` [ตัวสร้าง](../tools/decomp/tools/build_road_sprite_render.py) · [รายงานแพตช์](evidence/2026-12-08-road-sprite-render-c/release-patch.json) · [คำสั่งจากบิลด์ C](evidence/2026-12-08-road-sprite-render-c/sprite-render-payload.asm)
 
 | CALL ใน LE | ไบต์ก่อน → หลัง |
 | --- | --- |
@@ -58,14 +58,14 @@ handoff=IMPLEMENTATION_LOG/evidence/2026-12-06-road-c-entry/comparison.json
 boink=build/boink/dosbox-1-3-8/verified/BOINK.EXE
 out=build/road/phase-1-3-9/render-sprites-c/recheck
 
-python3 -B decomp/tools/build_road_sprite_render.py "$game/WorldRal/ROAD.EXE" "$out/release"
-python3 -B decomp/tools/check_road_sprite_render_dosbox.py "$game" "$dosbox" "$handoff" "$out/graphics-0" --mode 0
-python3 -B decomp/tools/check_road_sprite_render_dosbox.py "$game" "$dosbox" "$handoff" "$out/graphics-1" --mode 1
-python3 -B decomp/tools/check_road_render_dosbox.py "$game" "$dosbox" "$handoff" "$out/render" --road "$out/release/ROAD.EXE"
-python3 -B decomp/tools/check_road_finish_dosbox.py "$game" "$dosbox" "$boink" "$out/finish" --road "$out/release/ROAD.EXE" --verify-gov
-python3 -B decomp/tools/check_road_quit_dosbox.py "$game" "$dosbox" "$boink" "$out/quit" --road "$out/release/ROAD.EXE"
+python3 -B tools/decomp/tools/build_road_sprite_render.py "$game/WorldRal/ROAD.EXE" "$out/release"
+python3 -B tools/decomp/tools/check_road_sprite_render_dosbox.py "$game" "$dosbox" "$handoff" "$out/graphics-0" --mode 0
+python3 -B tools/decomp/tools/check_road_sprite_render_dosbox.py "$game" "$dosbox" "$handoff" "$out/graphics-1" --mode 1
+python3 -B tools/decomp/tools/check_road_render_dosbox.py "$game" "$dosbox" "$handoff" "$out/render" --road "$out/release/ROAD.EXE"
+python3 -B tools/decomp/tools/check_road_finish_dosbox.py "$game" "$dosbox" "$boink" "$out/finish" --road "$out/release/ROAD.EXE" --verify-gov
+python3 -B tools/decomp/tools/check_road_quit_dosbox.py "$game" "$dosbox" "$boink" "$out/quit" --road "$out/release/ROAD.EXE"
 ```
 
-โพรบย้ายจุดนับไปที่คำสั่งในรูทีนวาดสี่ชุด จึงเห็นทางเรียกทั้งจากตัวเดินรายการ LE และ C โดยใช้จุดเดียวกัน `SPRITES.OUT` มีหัว 12 ไบต์ก่อนรายการหลังวัตถุประจำสนาม หลังรวมรถ และหลังรวมวัตถุเคลื่อนที่ แต่ละรายการใช้ 8 ไบต์ต่อระเบียน ต่อท้ายด้วยหัว 12 ไบต์และบันทึกการเรียกตัววาด 12 ไบต์ต่อครั้ง ประกอบด้วยชนิดตัววาด รหัสรอบ และระเบียนที่ส่งเข้า `RENDER.OUT` ของโพรบนี้มีห้าเฟรมย่อย หัว 84 ไบต์และพิกเซล 64,000 ไบต์ต่อเฟรมย่อย ตามด้วยพาเลต 768 ไบต์และตัวอย่าง sampler 128 ไบต์ [โพรบ](../decomp/tests/road_render_probe.S) · [ตัวตรวจ](../decomp/tools/check_road_sprite_render_dosbox.py)
+โพรบย้ายจุดนับไปที่คำสั่งในรูทีนวาดสี่ชุด จึงเห็นทางเรียกทั้งจากตัวเดินรายการ LE และ C โดยใช้จุดเดียวกัน `SPRITES.OUT` มีหัว 12 ไบต์ก่อนรายการหลังวัตถุประจำสนาม หลังรวมรถ และหลังรวมวัตถุเคลื่อนที่ แต่ละรายการใช้ 8 ไบต์ต่อระเบียน ต่อท้ายด้วยหัว 12 ไบต์และบันทึกการเรียกตัววาด 12 ไบต์ต่อครั้ง ประกอบด้วยชนิดตัววาด รหัสรอบ และระเบียนที่ส่งเข้า `RENDER.OUT` ของโพรบนี้มีห้าเฟรมย่อย หัว 84 ไบต์และพิกเซล 64,000 ไบต์ต่อเฟรมย่อย ตามด้วยพาเลต 768 ไบต์และตัวอย่าง sampler 128 ไบต์ [โพรบ](../tools/decomp/tests/road_render_probe.S) · [ตัวตรวจ](../tools/decomp/tools/check_road_sprite_render_dosbox.py)
 
 ภาพ 320×200 ขณะพร้อมออกตัวและขับมาจาก AVI รอบ QUIT ที่เฟรม 2566 และ 3350 ภาพแสดงผลก่อนส่งกลับมาจากเฟรม 3500 ของ AVI รอบจบ เวลาเริ่มจับภาพของรอบใหม่อาจเลื่อน ให้เลือกเหตุการณ์เดียวกัน [ภาพพร้อมออกตัว](evidence/2026-12-08-road-sprite-render-c/scotland-ready.png) · [ภาพขับ](evidence/2026-12-08-road-sprite-render-c/scotland-driving.png) · [ภาพผล](evidence/2026-12-08-road-sprite-render-c/scotland-finished.png) · [พิกัดและแฮชของเฟรม](evidence/2026-12-08-road-sprite-render-c/scotland-frames.json)

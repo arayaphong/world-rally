@@ -15,15 +15,15 @@
 | `0x51A6B`–`0x51AA9` | เมื่อบิต 0 ใน `EBP` ถูกตั้งและช่องท้ายตารางที่ LE `0x5C39C` ชี้รถคันนี้ ให้อ่านระยะจาก `0x5C398` ลบระยะที่ `0x5C3A0` หนีบผล signed ระหว่าง 0 กับ `0x680` แล้วคูณ 32 คูณความเร็วดิบที่ `รถ+0x2C` เป็นผลคูณ signed 64 บิตก่อนหารด้วยเพดานที่ `รถ+0x3C` เพิ่มผลหารเข้าระยะเดินหน้า ทางนี้ทำหลังการหนีบค่าพื้นฐาน |
 | `0x51AAA`–ก่อน `0x51AC6` | แยกส่วนจำนวนเต็มด้วย `SAR 16` และเลื่อนเศษด้วย `SHL 16` บวกเศษกับ `รถ+0x28` แล้วบวกจำนวนเต็มและ carry เข้าพิกัด `+0x24` ตัวนับระยะ `+0xC8` เพิ่มตามส่วนจำนวนเต็มก่อน carry เท่านั้น |
 
-ตัวเชื่อมส่งรถ flags และฐานโหลดให้ C พร้อมช่องคืนรีจิสเตอร์ในเฟรม `PUSHAD` ขาออก `EAX` เป็นค่าตัวนับระยะใหม่ `EBX` เป็นส่วนจำนวนเต็ม `ECX` เป็น delta และ `EDX` เป็นผลคูณส่วนบน เว้นทางปรับอันดับที่ `ECX` เก็บผลหารและ `EDX` เก็บเศษ ใช้ `IDIV` ของ i386 ผ่านตัวเชื่อมเพื่อรักษาทั้งคู่ รวมถึงเงื่อนไข CPU สำหรับตัวหารและช่วงผลหารแบบเดิม [ซอร์ส C](../decomp/src/dos/road_distance.c) · [ตัวเชื่อม](../decomp/src/dos/road_distance_abi.S)
+ตัวเชื่อมส่งรถ flags และฐานโหลดให้ C พร้อมช่องคืนรีจิสเตอร์ในเฟรม `PUSHAD` ขาออก `EAX` เป็นค่าตัวนับระยะใหม่ `EBX` เป็นส่วนจำนวนเต็ม `ECX` เป็น delta และ `EDX` เป็นผลคูณส่วนบน เว้นทางปรับอันดับที่ `ECX` เก็บผลหารและ `EDX` เก็บเศษ ใช้ `IDIV` ของ i386 ผ่านตัวเชื่อมเพื่อรักษาทั้งคู่ รวมถึงเงื่อนไข CPU สำหรับตัวหารและช่วงผลหารแบบเดิม [ซอร์ส C](../tools/decomp/src/dos/road_distance.c) · [ตัวเชื่อม](../tools/decomp/src/dos/road_distance_abi.S)
 
 ## บิลด์และไบต์ที่แก้
 
-บิลด์ด้วย GCC i386 แบบ freestanding และ GNU Binutils เปลี่ยนเก้าไบต์ที่ LE `0x51A20` (file `0x5FE20` ในบิลด์รวม) จาก `8B 46 74 03 86 8C 00 00 00` เป็น `E9 D3 A6 14 00 90 90 90 90` ไปตัวเชื่อมที่ `0x19C0F8` ตัว C เริ่มที่ `0x19C127` ใช้พื้นที่ต่อท้าย 283 ไบต์ในหน้า LE เดิม ขนาดออบเจ็กต์โค้ด `0x19C0F8 → 0x19C213` และ fixup เดิมคงอยู่ครบ 4,613 จุด บิลด์ใช้งาน SHA-256 `3f5a2a8d0ec39f4f1cb97490be606e7c8404ad02b09d2ddc584f5bbf4dc9a46e` [ตัวบิลด์](../decomp/tools/build_road_distance.py) · [diff ไบต์และแฮช](evidence/2026-12-07-road-distance-c/release-patch.json) · [assembly หลังบิลด์](evidence/2026-12-07-road-distance-c/distance-payload.asm)
+บิลด์ด้วย GCC i386 แบบ freestanding และ GNU Binutils เปลี่ยนเก้าไบต์ที่ LE `0x51A20` (file `0x5FE20` ในบิลด์รวม) จาก `8B 46 74 03 86 8C 00 00 00` เป็น `E9 D3 A6 14 00 90 90 90 90` ไปตัวเชื่อมที่ `0x19C0F8` ตัว C เริ่มที่ `0x19C127` ใช้พื้นที่ต่อท้าย 283 ไบต์ในหน้า LE เดิม ขนาดออบเจ็กต์โค้ด `0x19C0F8 → 0x19C213` และ fixup เดิมคงอยู่ครบ 4,613 จุด บิลด์ใช้งาน SHA-256 `3f5a2a8d0ec39f4f1cb97490be606e7c8404ad02b09d2ddc584f5bbf4dc9a46e` [ตัวบิลด์](../tools/decomp/tools/build_road_distance.py) · [diff ไบต์และแฮช](evidence/2026-12-07-road-distance-c/release-patch.json) · [assembly หลังบิลด์](evidence/2026-12-07-road-distance-c/distance-payload.asm)
 
 ## ผล DOSBox
 
-หลังโหลด Scotland โพรบใช้ call site ที่ LE `0x646C3` เรียกช่วงสะสมระยะด้วยระเบียนรถเต็ม 328 ไบต์และ header 20 ไบต์จาก `DISTANCE.IN` ซึ่งเก็บ flags, delta, เงื่อนไขรถอยู่ท้ายตาราง และระยะสองช่องท้าย สำเนาทดสอบเปลี่ยนไบต์แรกที่ `0x51AC6` จาก `A1` เป็น `C3` เพื่อเก็บค่าก่อนวนสนามและให้ fixup ที่ `0x51AC7` ทำงานตามเดิม ผล `DISTANCE.OUT` มี `EAX`, `EBX`, `ECX`, `EDX`, `EBP` และระเบียนรถเต็ม รวม 348 ไบต์ต่อกรณี [โพรบ](../decomp/tests/road_distance_probe.S) · [ตัวทดสอบ](../decomp/tools/check_road_distance_dosbox.py) · [อินพุต](evidence/2026-12-07-road-distance-c/distance.in)
+หลังโหลด Scotland โพรบใช้ call site ที่ LE `0x646C3` เรียกช่วงสะสมระยะด้วยระเบียนรถเต็ม 328 ไบต์และ header 20 ไบต์จาก `DISTANCE.IN` ซึ่งเก็บ flags, delta, เงื่อนไขรถอยู่ท้ายตาราง และระยะสองช่องท้าย สำเนาทดสอบเปลี่ยนไบต์แรกที่ `0x51AC6` จาก `A1` เป็น `C3` เพื่อเก็บค่าก่อนวนสนามและให้ fixup ที่ `0x51AC7` ทำงานตามเดิม ผล `DISTANCE.OUT` มี `EAX`, `EBX`, `ECX`, `EDX`, `EBP` และระเบียนรถเต็ม รวม 348 ไบต์ต่อกรณี [โพรบ](../tools/decomp/tests/road_distance_probe.S) · [ตัวทดสอบ](../tools/decomp/tools/check_road_distance_dosbox.py) · [อินพุต](evidence/2026-12-07-road-distance-c/distance.in)
 
 ชุดบิลด์รวม C และบิลด์ LE อ้างอิงผ่าน **29/29 กรณี** ทั้งคู่ ผลตรงกันครบ 10,092 ไบต์ SHA-256 `9f3378c9606177fc8fb9ad5594066af792173bd9bc8872b341930ec7a8693d11` ครอบคลุมรถหยุด รถเคลื่อนที่ แรงหน่วง การหักระยะจากการเลี้ยว การทดเศษ การล้น 32 บิต การใช้ตารางอันดับและเพดาน `0x680` กรณีหลักเริ่มพิกัด `100:E0000000h` และตัวนับ `10` ใช้ความเร็ว `0x18000` กับ delta 1 แล้วได้พิกัด `102:60000000h` และตัวนับ `11` [ผล C](evidence/2026-12-07-road-distance-c/distance-c-report.json) · [ผล LE](evidence/2026-12-07-road-distance-c/distance-le-report.json) · [ผลดิบ](evidence/2026-12-07-road-distance-c/distance.out)
 
@@ -40,12 +40,12 @@ handoff=IMPLEMENTATION_LOG/evidence/2026-12-06-road-c-entry/comparison.json
 boink=build/boink/dosbox-1-3-8/verified/BOINK.EXE
 out=build/road/phase-1-3-9/distance-c/recheck
 
-python3 -B decomp/tools/build_road_distance.py "$game/WorldRal/ROAD.EXE" "$out/release"
-python3 -B decomp/tools/check_road_distance_dosbox.py "$game" "$dosbox" "$handoff" "$out/cases-c" --implementation c
-python3 -B decomp/tools/check_road_distance_dosbox.py "$game" "$dosbox" "$handoff" "$out/cases-le" --implementation le
+python3 -B tools/decomp/tools/build_road_distance.py "$game/WorldRal/ROAD.EXE" "$out/release"
+python3 -B tools/decomp/tools/check_road_distance_dosbox.py "$game" "$dosbox" "$handoff" "$out/cases-c" --implementation c
+python3 -B tools/decomp/tools/check_road_distance_dosbox.py "$game" "$dosbox" "$handoff" "$out/cases-le" --implementation le
 cmp "$out/cases-c/dosbox/DISTANCE.OUT" "$out/cases-le/dosbox/DISTANCE.OUT"
-python3 -B decomp/tools/check_road_keyboard_dosbox.py "$game" "$dosbox" "$handoff" "$out/driving" --distance
-python3 -B decomp/tools/check_road_quit_dosbox.py "$game" "$dosbox" "$boink" "$out/quit" --road "$out/release/ROAD.EXE"
+python3 -B tools/decomp/tools/check_road_keyboard_dosbox.py "$game" "$dosbox" "$handoff" "$out/driving" --distance
+python3 -B tools/decomp/tools/check_road_quit_dosbox.py "$game" "$dosbox" "$boink" "$out/quit" --road "$out/release/ROAD.EXE"
 ```
 
 ผลที่คาดคือบิลด์ `ROAD.EXE` กับ `patch.json` รายงาน `distance-report.json` ผ่าน 29 กรณีทั้งสองชุดและ `cmp` คืนศูนย์ รายงานขับมีเฟรมและ trace ส่วนรายงาน QUIT ยืนยันบล็อก ROAD/RALLY ตรงกัน 219 ไบต์

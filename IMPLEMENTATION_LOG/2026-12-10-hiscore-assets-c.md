@@ -20,7 +20,7 @@
 | `0x4e6f1` | `E8 D4 74 FF FF` → `E8 5A 11 10 00` | `hiscore_load_background` รับช่วง `0x45bca` โหลด `FLG_TILE.RAW` 8,992 ไบต์ที่ `0x46278` ตั้งตัวชี้บัฟเฟอร์ที่ `0x48598` ให้ชี้ `0x485bc` และตัวชี้คลื่นสี่ตัวให้ชี้ `0x45d8c` |
 | `0x45a50` | `E8 D8 EE FF FF` → `E8 13 9E 10 00` | `hiscore_load_portraits` รับช่วง `0x4492d` จอง `PORT16.RAW` 4,384 ไบต์ต่อจากคะแนน ใช้ไบต์ 32–799 เป็นพาเลต และตั้งตัวชี้ธงกับ tile ขนาด 256 ไบต์จาก offset 800 |
 
-ตำแหน่ง COD ทั้งห้าเริ่มที่ `0x14944`, `0x16f34`, `0x177d8`, `0x1ad90` และ `0x1bc54` ตามลำดับในตารางเดิม โปรแกรมอ่าน `FONT8X82.COD` 9,711 ไบต์, `FONT8X16.COD` 2,211 ไบต์, `FON16X16.COD` 13,748 ไบต์, `SPD16X16.COD` 3,779 ไบต์ และ `FNT32X32.COD` 21,310 ไบต์ ตัวโหลดใช้ขนาดไฟล์ของชุดเกมที่เตรียมไว้เป็นขอบเขตอ่านเข้าแต่ละตำแหน่ง ไฟล์ที่ขนาดต่างจากชุดนี้จบด้วยรหัส DOS 2 พร้อมชื่อไฟล์ การตรวจไบต์หลังขอบเขตใช้บัฟเฟอร์แยก ตัวโหลด RAW และ COD ใช้การเปิด อ่าน และปิดไฟล์โดยตรงผ่าน DOS พร้อมตัวเชื่อม ABI ที่รักษารีจิสเตอร์ของผู้เรียก [ซอร์ส C](../decomp/src/dos/hiscore.c) · [ABI](../decomp/src/dos/hiscore_abi.S) · [ไบต์แพตช์และตำแหน่งหลังบิลด์](evidence/2026-12-10-hiscore-assets/patch.json)
+ตำแหน่ง COD ทั้งห้าเริ่มที่ `0x14944`, `0x16f34`, `0x177d8`, `0x1ad90` และ `0x1bc54` ตามลำดับในตารางเดิม โปรแกรมอ่าน `FONT8X82.COD` 9,711 ไบต์, `FONT8X16.COD` 2,211 ไบต์, `FON16X16.COD` 13,748 ไบต์, `SPD16X16.COD` 3,779 ไบต์ และ `FNT32X32.COD` 21,310 ไบต์ ตัวโหลดใช้ขนาดไฟล์ของชุดเกมที่เตรียมไว้เป็นขอบเขตอ่านเข้าแต่ละตำแหน่ง ไฟล์ที่ขนาดต่างจากชุดนี้จบด้วยรหัส DOS 2 พร้อมชื่อไฟล์ การตรวจไบต์หลังขอบเขตใช้บัฟเฟอร์แยก ตัวโหลด RAW และ COD ใช้การเปิด อ่าน และปิดไฟล์โดยตรงผ่าน DOS พร้อมตัวเชื่อม ABI ที่รักษารีจิสเตอร์ของผู้เรียก [ซอร์ส C](../tools/decomp/src/dos/hiscore.c) · [ABI](../tools/decomp/src/dos/hiscore_abi.S) · [ไบต์แพตช์และตำแหน่งหลังบิลด์](evidence/2026-12-10-hiscore-assets/patch.json)
 
 ## ผล DOSBox
 
@@ -33,18 +33,18 @@
 
 ## ทำซ้ำ
 
-ใช้ Python 3 พร้อม Pillow, GCC/Binutils, FFmpeg/ffprobe และ DOSBox Staging 0.83.1 จากรากชุดเกมที่เตรียมแล้ว สคริปต์บิลด์สร้าง `HISCORE.EXE`, `patch.json` และ `payload.asm` ตัวตรวจรับไดเรกทอรีเอาต์พุตใหม่และเก็บ `report.json` กับจุดตรวจ VGA ในแต่ละคู่ทดสอบ [ตัวบิลด์](../decomp/tools/build_hiscore.py) · [ตัวตรวจ DOSBox](../decomp/tools/check_hiscore_dosbox.py) · [ตัวตรวจบัญชี LE](../decomp/tools/audit_hiscore_coverage.py)
+ใช้ Python 3 พร้อม Pillow, GCC/Binutils, FFmpeg/ffprobe และ DOSBox Staging 0.83.1 จากรากชุดเกมที่เตรียมแล้ว สคริปต์บิลด์สร้าง `HISCORE.EXE`, `patch.json` และ `payload.asm` ตัวตรวจรับไดเรกทอรีเอาต์พุตใหม่และเก็บ `report.json` กับจุดตรวจ VGA ในแต่ละคู่ทดสอบ [ตัวบิลด์](../tools/decomp/tools/build_hiscore.py) · [ตัวตรวจ DOSBox](../tools/decomp/tools/check_hiscore_dosbox.py) · [ตัวตรวจบัญชี LE](../tools/decomp/tools/audit_hiscore_coverage.py)
 
 ```bash
 dosbox=runtime/dosbox-staging-linux-x86_64-0.83.1-8888e/dosbox
 out=build/hiscore/assets-repro
-python3 -B decomp/tools/build_hiscore.py WorldRal/HISCORE/HISCORE.EXE "$out/bin"
+python3 -B tools/decomp/tools/build_hiscore.py WorldRal/HISCORE/HISCORE.EXE "$out/bin"
 exe="$out/bin/HISCORE.EXE"
-python3 -B decomp/tools/check_hiscore_dosbox.py . "$dosbox" "$exe" "$out/assets" --case assets
-python3 -B decomp/tools/check_hiscore_dosbox.py . "$dosbox" "$exe" "$out/errors" --asset-errors
-python3 -B decomp/tools/check_hiscore_dosbox.py . "$dosbox" "$exe" "$out/regression"
-python3 -B decomp/tools/check_hiscore_dosbox.py . "$dosbox" "$exe" "$out/partial" --case partial-record
-python3 -B decomp/tools/check_hiscore_dosbox_audio.py . "$dosbox" "$exe" "$out/audio"
-python3 -B decomp/tools/audit_hiscore_coverage.py WorldRal/HISCORE/HISCORE.EXE \
+python3 -B tools/decomp/tools/check_hiscore_dosbox.py . "$dosbox" "$exe" "$out/assets" --case assets
+python3 -B tools/decomp/tools/check_hiscore_dosbox.py . "$dosbox" "$exe" "$out/errors" --asset-errors
+python3 -B tools/decomp/tools/check_hiscore_dosbox.py . "$dosbox" "$exe" "$out/regression"
+python3 -B tools/decomp/tools/check_hiscore_dosbox.py . "$dosbox" "$exe" "$out/partial" --case partial-record
+python3 -B tools/decomp/tools/check_hiscore_dosbox_audio.py . "$dosbox" "$exe" "$out/audio"
+python3 -B tools/decomp/tools/audit_hiscore_coverage.py WorldRal/HISCORE/HISCORE.EXE \
   "$exe" "$out/bin/patch.json" "$out/coverage"
 ```

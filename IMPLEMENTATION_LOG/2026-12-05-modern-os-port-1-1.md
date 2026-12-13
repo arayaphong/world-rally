@@ -30,7 +30,7 @@
 | `CREDITS/CREDITS.EXE` | LE `1:0BBDh` | RALLY ขั้น 7 ตามไบนารี พบข้อความ `credits\endingf.raw` ที่ file offset `0x5E45` |
 | `LOGO/POST.EXE` | LE `1:067Ah` | ผู้เรียกในชุดพร้อมเล่นยังไม่ยืนยัน พบ `logo\post.raw` ที่ `0x3A48` และข้อความให้เรียก `loader.exe` ที่ `0x25177` ซึ่งเป็นข้อมูลข้อความในไฟล์ |
 
-ตรวจบัญชีผู้เรียกกับ REA/Ghidra 12.2 โดยเปิด `RALLY.EXE` จากชุดที่เพิ่งเตรียมและยืนยันหัว MZ กับจุดเข้า `0x10000` ในฐานวิเคราะห์ REA Evidence ID `ev_1bb0d573031da7b23b6dcb967c8ad039296ad9c7f5e6ebc327c0b2d451584ee7` ผลค้นสตริง REA ID `ev_f1cb2e42eac93ad8b8065b229ff98497dc459dca0c59c5b4c17a25ede4302546` ประกอบกับการอ่านตารางชื่อ 16 รายการที่ file offset `0x713` รวมชื่อ FADE ซ้ำและชื่อ TRACKER สองชื่อ ค้นไบต์ชื่อ `post.exe` แบบไม่แยกตัวเล็กตัวใหญ่ใน EXE หลังแพตช์ทั้ง 15 ตัวได้ศูนย์รายการ ข้อสังเกตนี้ครอบคลุมชื่อที่เก็บเป็นข้อความตรง ๆ รายการทรัพยากรที่ได้จากสตริงของ EXE แยกจากรายการที่เห็นจริงใน trace และรายการจากผลทดสอบก่อนหน้า [หลักฐาน REA](evidence/2026-12-05-modern-os-port-1-1/dispatch.rea.json) · [การวิเคราะห์ตัวควบคุมเดิม](2026-12-02-rally-dispatch.md) · [เดโมและเพลง](2026-12-02-wav-solo.md) · [หน้าคะแนน](2026-12-03-runner-phase-3B.md) · [ทางหลังแข่ง](../docs/scenes/README.md#after-race)
+ตรวจบัญชีผู้เรียกกับ REA/Ghidra 12.2 โดยเปิด `RALLY.EXE` จากชุดที่เพิ่งเตรียมและยืนยันหัว MZ กับจุดเข้า `0x10000` ในฐานวิเคราะห์ REA Evidence ID `ev_1bb0d573031da7b23b6dcb967c8ad039296ad9c7f5e6ebc327c0b2d451584ee7` ผลค้นสตริง REA ID `ev_f1cb2e42eac93ad8b8065b229ff98497dc459dca0c59c5b4c17a25ede4302546` ประกอบกับการอ่านตารางชื่อ 16 รายการที่ file offset `0x713` รวมชื่อ FADE ซ้ำและชื่อ TRACKER สองชื่อ ค้นไบต์ชื่อ `post.exe` แบบไม่แยกตัวเล็กตัวใหญ่ใน EXE หลังแพตช์ทั้ง 15 ตัวได้ศูนย์รายการ ข้อสังเกตนี้ครอบคลุมชื่อที่เก็บเป็นข้อความตรง ๆ รายการทรัพยากรที่ได้จากสตริงของ EXE แยกจากรายการที่เห็นจริงใน trace และรายการจากผลทดสอบก่อนหน้า [หลักฐาน REA](evidence/2026-12-05-modern-os-port-1-1/dispatch.rea.json) · [การวิเคราะห์ตัวควบคุมเดิม](2026-12-02-rally-dispatch.md) · [เดโมและเพลง](2026-12-02-wav-solo.md) · [หน้าคะแนน](2026-12-03-runner-phase-3B.md) · [ทางหลังแข่ง](IMPLEMENTATION_LOG/docs/scenes/README.md#after-race)
 
 ## ผลรันอ้างอิงจาก RALLY ถึง Scotland
 
@@ -44,9 +44,9 @@
 รันจากรากโปรเจกต์ด้วย Python 3, Bash และ X11 หรือ XWayland ที่เปิดหน้าต่างตัวรันได้ ใช้พาธโฟลเดอร์หลักฐานใหม่ สคริปต์ติดตั้งชุดไว้ในไดเรกทอรีชั่วคราว รันจาก `run.sh` ตรวจบล็อกสถานะและเฟรม แล้วเขียน `inventory.json`, `prepare.log` และหลักฐานการรันใต้ `race/`
 
 ```sh
-bash decomp/tools/run_reference.sh \
+bash tools/decomp/tools/run_reference.sh \
     prepare-world-rally.pyz World_Rally_Fever_-_Born_on_the_Road_1996.zip \
     /tmp/wrf-scotland-reference
 ```
 
-เพิ่ม `menu_frame` และ `road_ready_frame` ในตัวตรวจ X11 เพื่ออ่านพื้นที่วาดทันทีที่เห็น checkpoint และใช้ตัวช่วยเดินเมนูเดิม รันสำเร็จจากชุดเตรียมใหม่สองชุดและ SHA-256 ของ EXE ทั้ง 30 พาธตรงกัน เฟรมเมนูที่เก็บได้มี RGB FNV-1a `9F7E9FA9h` และเฟรม Scotland `8088069Ah` ตรงกับ trace ขั้น 1.1 ใช้การอ่านหัวไฟล์ หลักฐาน static และผลรันอ้างอิง งานแปลฟังก์ชันเป็น C อยู่ในขั้นต่อไป [diff ของตัวตรวจ X11](evidence/2026-12-05-modern-os-port-1-1/verify-runner-frames.patch) · [สคริปต์ทำซ้ำ](../decomp/tools/run_reference.sh) · [ตัวทำบัญชี](../decomp/tools/inventory.py) · [ตัวเก็บ trace ภาพและ PCM](../decomp/tools/capture_reference.py)
+เพิ่ม `menu_frame` และ `road_ready_frame` ในตัวตรวจ X11 เพื่ออ่านพื้นที่วาดทันทีที่เห็น checkpoint และใช้ตัวช่วยเดินเมนูเดิม รันสำเร็จจากชุดเตรียมใหม่สองชุดและ SHA-256 ของ EXE ทั้ง 30 พาธตรงกัน เฟรมเมนูที่เก็บได้มี RGB FNV-1a `9F7E9FA9h` และเฟรม Scotland `8088069Ah` ตรงกับ trace ขั้น 1.1 ใช้การอ่านหัวไฟล์ หลักฐาน static และผลรันอ้างอิง งานแปลฟังก์ชันเป็น C อยู่ในขั้นต่อไป [diff ของตัวตรวจ X11](evidence/2026-12-05-modern-os-port-1-1/verify-runner-frames.patch) · [สคริปต์ทำซ้ำ](../tools/decomp/tools/run_reference.sh) · [ตัวทำบัญชี](../tools/decomp/tools/inventory.py) · [ตัวเก็บ trace ภาพและ PCM](../tools/decomp/tools/capture_reference.py)

@@ -27,8 +27,8 @@
 
 ## ฐานที่ใช้ต่อและข้อเปิดจากการสำรวจ
 
-- มีตัวบิลด์ใน `decomp/tools/` สำหรับทั้งสิบพาธ ให้ยึดคำสั่งและชนิดบิลด์ในบันทึกตรวจรับ เช่น SETUP ที่มีเมนูและ BOINK ที่บิลด์ด้วย `build_boink_c.py` [บิลด์และผลตรวจเมนู SETUP ด้วย C](2026-12-11-setup-menu-c.md) · [ผลตรวจ BOINK](2026-12-05-boink-dosbox-validation.md)
+- มีตัวบิลด์ใน `tools/decomp/tools/` สำหรับทั้งสิบพาธ ให้ยึดคำสั่งและชนิดบิลด์ในบันทึกตรวจรับ เช่น SETUP ที่มีเมนูและ BOINK ที่บิลด์ด้วย `build_boink_c.py` [บิลด์และผลตรวจเมนู SETUP ด้วย C](2026-12-11-setup-menu-c.md) · [ผลตรวจ BOINK](2026-12-05-boink-dosbox-validation.md)
 - บัญชีบิลด์ล่าสุดรวมผลตรวจรับของ INTRO2, SETUP, BIGI และ START แล้ว [ผลตรวจรับ INTRO2](2026-12-12-intro2-closure.md) · [แฮช EXE ล่าสุดทั้งสิบไฟล์](evidence/2026-12-12-intro2-closure/build-audit.json)
-- ใช้ตัวขับคีย์และตัวอ่านผลเดิมเป็นฐาน ตัวตรวจ High Scores รับชุดเกมอ้างอิงกับ EXE ที่จะเทียบเป็นอินพุต และชุดตรวจ ROAD มีจุดจับพร้อมออกตัวกับระหว่างขับอยู่แล้ว ตรวจให้แน่ใจว่าการรันชุดรวมเปิดไฟล์ตาม manifest จริงทุกพาธ โดยเฉพาะ `RALLY.EXE` และ `START.EXE` [ตัวตรวจ High Scores](../decomp/tools/check_hiscore_dosbox.py) · [ตัวตรวจเส้นทาง Scotland](../decomp/tools/check_road_dosbox_baseline.py)
+- ใช้ตัวขับคีย์และตัวอ่านผลเดิมเป็นฐาน ตัวตรวจ High Scores รับชุดเกมอ้างอิงกับ EXE ที่จะเทียบเป็นอินพุต และชุดตรวจ ROAD มีจุดจับพร้อมออกตัวกับระหว่างขับอยู่แล้ว ตรวจให้แน่ใจว่าการรันชุดรวมเปิดไฟล์ตาม manifest จริงทุกพาธ โดยเฉพาะ `RALLY.EXE` และ `START.EXE` [ตัวตรวจ High Scores](../tools/decomp/tools/check_hiscore_dosbox.py) · [ตัวตรวจเส้นทาง Scotland](../tools/decomp/tools/check_road_dosbox_baseline.py)
 
 เมื่อแต่ละข้อผ่าน ให้เก็บคำสั่งและหลักฐานไว้กับบันทึก คอมมิตและดันขึ้น `origin/modern-os-port` ก่อนเริ่มข้อถัดไป เมื่องานปิด ให้แนบภาพ VGA ที่เมนู สนาม Scotland และตาราง High Scores ก่อนเฟดกลับ START ในข้อความสรุป

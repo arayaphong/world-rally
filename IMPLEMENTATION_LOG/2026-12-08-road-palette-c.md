@@ -1,6 +1,6 @@
 # ย้ายการตั้งพาเลตและเฟดของ ROAD เป็น C
 
-งานที่ 8 ของเฟส 1.3.9 ครอบคลุมพาเลตฉากแข่ง เฟดจากฉากก่อนเข้าสนาม เฟดตอนจบหรือ QUIT และสีพื้นสนามที่เปลี่ยนตามสถานะระหว่างขับ บิลด์ DOS ใช้ C ที่ทางเรียกในลูปแข่งและคืนเข้าทางเขียนผลของบิลด์รวม [เช็กลิสต์วาดภาพ](ROAD_RENDER_C_PLAN.md) · [ซอร์ส C](../decomp/src/dos/road_palette.c) · [ตัวเชื่อม ABI](../decomp/src/dos/road_palette_abi.S)
+งานที่ 8 ของเฟส 1.3.9 ครอบคลุมพาเลตฉากแข่ง เฟดจากฉากก่อนเข้าสนาม เฟดตอนจบหรือ QUIT และสีพื้นสนามที่เปลี่ยนตามสถานะระหว่างขับ บิลด์ DOS ใช้ C ที่ทางเรียกในลูปแข่งและคืนเข้าทางเขียนผลของบิลด์รวม [เช็กลิสต์วาดภาพ](ROAD_RENDER_C_PLAN.md) · [ซอร์ส C](../tools/decomp/src/dos/road_palette.c) · [ตัวเชื่อม ABI](../tools/decomp/src/dos/road_palette_abi.S)
 
 ## หลักฐาน LE และจุดแก้
 
@@ -44,7 +44,7 @@
 
 ## ทำซ้ำ
 
-ใช้ชุดเกม WAV, GCC, GNU Binutils, Python 3 ที่มี Pillow และ DOSBox Staging รอบผ่านเมนูใช้ X11 ตัวเปรียบเทียบคืนรอยต่อทั้งหกไป LE ในสำเนาของบิลด์เดียวกัน แล้วเก็บพิกเซล DAC และสถานะที่เฟรมเดียวกัน โพรบ startup จับ DAC หลังทุกขั้นไว้ใน RAM แล้วเขียนออก `PALSTEP.OUT` เมื่อครบ 64 ขั้น โพรบเฟดออกและสีพื้นสนามกำหนดสถานะที่เฟรม 64 และเดินผ่านจุดเรียกจริง ผลที่ 280 ติ๊กตรวจการถึง CALL เขียนผล ส่วนรอบเมนูให้ ROAD เขียนผลจริง [ตัวบิลด์](../decomp/tools/build_road_palette.py) · [ตัวตรวจ](../decomp/tools/check_road_palette_dosbox.py) · [โพรบ](../decomp/tests/road_palette_probe.S)
+ใช้ชุดเกม WAV, GCC, GNU Binutils, Python 3 ที่มี Pillow และ DOSBox Staging รอบผ่านเมนูใช้ X11 ตัวเปรียบเทียบคืนรอยต่อทั้งหกไป LE ในสำเนาของบิลด์เดียวกัน แล้วเก็บพิกเซล DAC และสถานะที่เฟรมเดียวกัน โพรบ startup จับ DAC หลังทุกขั้นไว้ใน RAM แล้วเขียนออก `PALSTEP.OUT` เมื่อครบ 64 ขั้น โพรบเฟดออกและสีพื้นสนามกำหนดสถานะที่เฟรม 64 และเดินผ่านจุดเรียกจริง ผลที่ 280 ติ๊กตรวจการถึง CALL เขียนผล ส่วนรอบเมนูให้ ROAD เขียนผลจริง [ตัวบิลด์](../tools/decomp/tools/build_road_palette.py) · [ตัวตรวจ](../tools/decomp/tools/check_road_palette_dosbox.py) · [โพรบ](../tools/decomp/tests/road_palette_probe.S)
 
 ```sh
 game=build/boink/rebuild/verified-c/game
@@ -54,17 +54,17 @@ boink=build/boink/dosbox-1-3-8/verified/BOINK.EXE
 out=build/road/phase-1-3-9/palette-c/recheck
 prior=IMPLEMENTATION_LOG/evidence/2026-12-08-road-present-c/render-regression.json
 
-python3 -B decomp/tools/build_road_palette.py "$game/WorldRal/ROAD.EXE" "$out/release"
-python3 -B decomp/tools/check_road_palette_dosbox.py compare "$game" "$dosbox" "$handoff" "$out/compare" --road "$out/release/ROAD.EXE"
-python3 -B decomp/tools/check_road_palette_dosbox.py compare "$game" "$dosbox" "$handoff" "$out/mode3" --mode 3 --case startup --case exit_middle --case track_red --road "$out/release/ROAD.EXE"
-python3 -B decomp/tools/check_road_render_dosbox.py "$game" "$dosbox" "$handoff" "$out/render" --road "$out/release/ROAD.EXE"
-python3 -B decomp/tools/check_road_palette_dosbox.py validate-render "$prior" "$out/render/render-report.json" "$out/render-comparison.json"
-python3 -B decomp/tools/check_road_palette_dosbox.py instrument "$out/release/ROAD.EXE" "$out/race-probe"
-python3 -B decomp/tools/check_road_finish_dosbox.py "$game" "$dosbox" "$boink" "$out/finish" --road "$out/race-probe/ROAD.EXE" --verify-gov
-python3 -B decomp/tools/check_road_quit_dosbox.py "$game" "$dosbox" "$boink" "$out/quit" --road "$out/race-probe/ROAD.EXE"
-python3 -B decomp/tools/check_road_palette_dosbox.py validate-race "$out/finish" "$out/finish-frames"
-python3 -B decomp/tools/check_road_palette_dosbox.py validate-race "$out/quit" "$out/quit-frames" --quit
-python3 -B decomp/tools/check_road_quit_dosbox.py "$game" "$dosbox" "$boink" "$out/quit-release" --road "$out/release/ROAD.EXE"
+python3 -B tools/decomp/tools/build_road_palette.py "$game/WorldRal/ROAD.EXE" "$out/release"
+python3 -B tools/decomp/tools/check_road_palette_dosbox.py compare "$game" "$dosbox" "$handoff" "$out/compare" --road "$out/release/ROAD.EXE"
+python3 -B tools/decomp/tools/check_road_palette_dosbox.py compare "$game" "$dosbox" "$handoff" "$out/mode3" --mode 3 --case startup --case exit_middle --case track_red --road "$out/release/ROAD.EXE"
+python3 -B tools/decomp/tools/check_road_render_dosbox.py "$game" "$dosbox" "$handoff" "$out/render" --road "$out/release/ROAD.EXE"
+python3 -B tools/decomp/tools/check_road_palette_dosbox.py validate-render "$prior" "$out/render/render-report.json" "$out/render-comparison.json"
+python3 -B tools/decomp/tools/check_road_palette_dosbox.py instrument "$out/release/ROAD.EXE" "$out/race-probe"
+python3 -B tools/decomp/tools/check_road_finish_dosbox.py "$game" "$dosbox" "$boink" "$out/finish" --road "$out/race-probe/ROAD.EXE" --verify-gov
+python3 -B tools/decomp/tools/check_road_quit_dosbox.py "$game" "$dosbox" "$boink" "$out/quit" --road "$out/race-probe/ROAD.EXE"
+python3 -B tools/decomp/tools/check_road_palette_dosbox.py validate-race "$out/finish" "$out/finish-frames"
+python3 -B tools/decomp/tools/check_road_palette_dosbox.py validate-race "$out/quit" "$out/quit-frames" --quit
+python3 -B tools/decomp/tools/check_road_quit_dosbox.py "$game" "$dosbox" "$boink" "$out/quit-release" --road "$out/release/ROAD.EXE"
 ```
 
 แต่ละระเบียน `PALFRM.OUT` มีหัว 52 ไบต์ ตามด้วย DAC พาเลตเฟด และพาเลตสนามอย่างละ 768 ไบต์ สีพื้นสนาม 96 ไบต์ และดัชนีพิกเซล VGA 64,000 ไบต์ เลขเหตุการณ์และฟิลด์อยู่ใน `EVENTS` และ `FIELDS` ของตัวตรวจ ตัวตรวจสร้าง PNG จากข้อมูลดิบในระเบียนเดียวกันและบันทึกแฮชดัชนีพิกเซล แฮช DAC และแฮช RGB ในรายงาน

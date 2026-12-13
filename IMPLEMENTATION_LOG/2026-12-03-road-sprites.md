@@ -2,13 +2,13 @@
 
 3 ธันวาคม 2026 (Asia/Bangkok) · คำค้น sprite, MAW, RAW, DAT, mhwanh, CARS.MAW, HERO0A.MAW, OBJS00.MAW, TEXT00.MAW, LOGO.DAT, palette, stride, row pitch
 
-ไฟล์ใต้ `wrf/` เก็บภาพรถ คนขับ วัตถุ พื้นผิว และฉากหลังเป็นดัชนีสี คู่มือนี้ใช้ไฟล์ที่พบตอนเข้า Scotland ในชุด `WorldRal/ROAD.EXE` หลังแพตช์ SHA-256 `3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a` การรันพบ `OBJS00.MAW`, `TEXT00.MAW`, `BLOX00.RAW` และ `SKY00AP1/2.RAW` ก่อน `CARS.MAW` แล้วเปิด `HERO0A.MAW` ถึง `HERO7A.MAW` กับ `HERO0B.MAW` [การโหลดทรัพยากร](../docs/subsystems/resource-loading.md) · [ลำดับเปิดไฟล์](../logs/re-knowledge-phase-1-open.trace#L137)
+ไฟล์ใต้ `wrf/` เก็บภาพรถ คนขับ วัตถุ พื้นผิว และฉากหลังเป็นดัชนีสี คู่มือนี้ใช้ไฟล์ที่พบตอนเข้า Scotland ในชุด `WorldRal/ROAD.EXE` หลังแพตช์ SHA-256 `3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a` การรันพบ `OBJS00.MAW`, `TEXT00.MAW`, `BLOX00.RAW` และ `SKY00AP1/2.RAW` ก่อน `CARS.MAW` แล้วเปิด `HERO0A.MAW` ถึง `HERO7A.MAW` กับ `HERO0B.MAW` [การโหลดทรัพยากร](IMPLEMENTATION_LOG/docs/subsystems/resource-loading.md) · [ลำดับเปิดไฟล์](../logs/re-knowledge-phase-1-open.trace#L137)
 
 ## นามสกุลและโครงสร้างไฟล์ภาพที่ยืนยันแล้ว
 
 - **`.MAW`** พบในคลังภาพตัวรถ คนขับ วัตถุ และพื้นผิว เช่น `CARS.MAW` และ `HERO0A.MAW` ที่ใช้ตำแหน่งฟิลด์ขนาดและจุดเริ่มพิกเซลต่างกัน [วิธีถอดภาพในฉากแข่ง](#read-images)
-- **`.RAW`** พบในภาพพื้นและฉากหลัง เช่น `BLOX00.RAW` กับ `SKY00AP1.RAW` รวมถึงภาพฉากเปิด `wrf/LOGO/SPLIT.RAW` ตัวอย่างเหล่านี้มีฟิลด์ความกว้างและความสูง พาเลต และดัชนีพิกเซล [โครงสร้างภาพฉากเปิด](../docs/scenes/README.md)
-- **`.DAT`** ไฟล์ `WorldRal/LOGO/LOGO.DAT` เก็บระเบียนโลโก้ MicroProse และ Team17 เริ่มที่ `0x0000` และ `0x4544` แต่ละระเบียนอ่านขนาดเป็น unsigned 16 บิต little-endian สองค่า ตามด้วยพาเลต RGB 768 ไบต์และพิกเซลที่ +772 ตรวจไฟล์ SHA-256 `5da3992b8dd44da72d38b25dfb012dca00b08be02920d880ab79d98656e22ad9` แล้วได้ขนาด 320 × 53 และ 320 × 140 พร้อมขอบเขตระเบียนที่ตรงกับขนาดไฟล์ [หลักฐานภาพโลโก้](../docs/evidence.md#scenes)
+- **`.RAW`** พบในภาพพื้นและฉากหลัง เช่น `BLOX00.RAW` กับ `SKY00AP1.RAW` รวมถึงภาพฉากเปิด `wrf/LOGO/SPLIT.RAW` ตัวอย่างเหล่านี้มีฟิลด์ความกว้างและความสูง พาเลต และดัชนีพิกเซล [โครงสร้างภาพฉากเปิด](IMPLEMENTATION_LOG/docs/scenes/README.md)
+- **`.DAT`** ไฟล์ `WorldRal/LOGO/LOGO.DAT` เก็บระเบียนโลโก้ MicroProse และ Team17 เริ่มที่ `0x0000` และ `0x4544` แต่ละระเบียนอ่านขนาดเป็น unsigned 16 บิต little-endian สองค่า ตามด้วยพาเลต RGB 768 ไบต์และพิกเซลที่ +772 ตรวจไฟล์ SHA-256 `5da3992b8dd44da72d38b25dfb012dca00b08be02920d880ab79d98656e22ad9` แล้วได้ขนาด 320 × 53 และ 320 × 140 พร้อมขอบเขตระเบียนที่ตรงกับขนาดไฟล์ [หลักฐานภาพโลโก้](IMPLEMENTATION_LOG/docs/evidence.md#scenes)
 
 <a id="read-images"></a>
 
@@ -25,7 +25,7 @@
 | `DATA/HERO[0-7][AB].MAW` | เริ่มเฟรมแรกที่ 0 อ่านพิกเซลจาก +4 เฟรมถัดไปเริ่มทันทีหลังพิกเซล ตรวจทั้ง 16 ไฟล์ได้ไฟล์ละ 27 เฟรม เฟรมแรกของ `HERO0A.MAW` กว้าง 61 สูง 22 | ใช้พาเลต BLOX สำหรับตัวอย่าง เห็นคนขับและโครงด้านบนของรถ |
 | `OBJS/OBJS00.MAW` | ไบต์ 0–3 เก็บจำนวน 29 แบบ little-endian 32 บิต ตามด้วยออฟเซ็ตชนิดเดียวกันทั้ง 29 ตัว บวกฐาน `0x78` กับออฟเซ็ตเพื่อหาต้นระเบียน แล้วอ่านพิกเซลจาก +800 | อ่านพาเลต RGB 768 ไบต์จาก +32 ของแต่ละระเบียน ภาพตัวอย่างเป็นป้ายร้านและโคมไฟ |
 | `TEXT/TEXT00.MAW` | ไบต์ 0–3 เก็บจำนวนช่อง 32 แบบ little-endian 32 บิต ตามด้วยออฟเซ็ตชนิดเดียวกัน ในชุดนี้มี 20 ค่าก่อน `0xFFFFFFFF` บวกฐาน `0x198` กับแต่ละออฟเซ็ตแล้วอ่านพิกเซลจาก +72 | ใช้พาเลต BLOX สำหรับตัวอย่าง เห็นผนัง หน้าต่าง และมุมตึก |
-| `BACK/BLOX00.RAW`, `BACK/SKY00AP1.RAW`, `BACK/SKY00AP2.RAW` | แต่ละไฟล์มีภาพเดียวที่เริ่มจาก 0 ฟิลด์สีที่ +12 เป็น unsigned 16 บิต big-endian ค่า 256 และพิกเซลเริ่มที่ +800 | อ่านพาเลต RGB 768 ไบต์จาก +32 BLOX ขนาด 640 × 512 เป็นแผ่นภาพพื้น ผนังและน้ำ ส่วน SKY ขนาด 320 × 100 เป็นภาพฉากหลัง [บทเรนเดอร์](../docs/scenes/road/rendering.md) |
+| `BACK/BLOX00.RAW`, `BACK/SKY00AP1.RAW`, `BACK/SKY00AP2.RAW` | แต่ละไฟล์มีภาพเดียวที่เริ่มจาก 0 ฟิลด์สีที่ +12 เป็น unsigned 16 บิต big-endian ค่า 256 และพิกเซลเริ่มที่ +800 | อ่านพาเลต RGB 768 ไบต์จาก +32 BLOX ขนาด 640 × 512 เป็นแผ่นภาพพื้น ผนังและน้ำ ส่วน SKY ขนาด 320 × 100 เป็นภาพฉากหลัง [บทเรนเดอร์](IMPLEMENTATION_LOG/docs/scenes/road/rendering.md) |
 
 ตัวอย่างรถ คนขับ และพื้นผิวใช้พาเลตจาก `BLOX00.RAW` ที่โหลดในสนามเดียวกันเพื่อให้เห็นรูปภาพ การเลือกพาเลตของรูทีนวาดแต่ละภาพขณะรันยังไม่ได้ตรวจ ความหมายของชื่อรุ่น A/B ในชุด HERO ยังเปิดอยู่
 
@@ -135,11 +135,11 @@ printf '%s\n' "$sprite_preview_dir"
 
 ไฟล์ฉากหลัง `SKY00AP1.RAW` ใช้ SHA-256 `818d5f2e9e5af133fdb946f9a51a5510cf37b365a3d6627cd362e47566b66d49` และ `SKY00AP2.RAW` ใช้ `52b2d699a4287b15425cf2fad8307c832ee970570dc72ecf968487a9a5360df0`
 
-## อัปเดตคลังความรู้ใน docs/
+## อัปเดตคลังความรู้ใน IMPLEMENTATION_LOG/docs/
 
-[บทเรนเดอร์](../docs/scenes/road/rendering.md) ระบุภาพที่ถอดได้จากไฟล์สนาม สรุปขั้นตอนอ่านดัชนีพิกเซล และเชื่อมไปยังรูปแบบ `LOGO.DAT` ของฉากเปิด [ภาคผนวกโครงสร้างไฟล์ภาพ](../docs/evidence.md#image-formats) เก็บวิธีเดินระเบียน ตำแหน่งพิกเซล พาเลต และคำสั่งถอด PNG ตัวอย่างเจ็ดไฟล์สำหรับตรวจซ้ำจากชุดพร้อมเล่น
+[บทเรนเดอร์](IMPLEMENTATION_LOG/docs/scenes/road/rendering.md) ระบุภาพที่ถอดได้จากไฟล์สนาม สรุปขั้นตอนอ่านดัชนีพิกเซล และเชื่อมไปยังรูปแบบ `LOGO.DAT` ของฉากเปิด [ภาคผนวกโครงสร้างไฟล์ภาพ](IMPLEMENTATION_LOG/docs/evidence.md#image-formats) เก็บวิธีเดินระเบียน ตำแหน่งพิกเซล พาเลต และคำสั่งถอด PNG ตัวอย่างเจ็ดไฟล์สำหรับตรวจซ้ำจากชุดพร้อมเล่น
 
-ใช้ [ส่วนต่างเอกสาร](2026-12-03-road-sprites-docs.patch) กับชุด `docs/` ที่คอมมิต `3fe0c26` ด้วย `patch --batch --forward -p1 < IMPLEMENTATION_LOG/2026-12-03-road-sprites-docs.patch` จากรากของชุดเอกสาร ทดสอบใช้ส่วนต่างกับสำเนาแล้วเอกสารตรงกับโฟลเดอร์งานทุกไฟล์ ตรวจด้วย `python3 scripts/verify_re_knowledge_docs.py --phase 4 --docs docs` ผ่าน 9 หน้าและ 64 ลิงก์ภายใน คำสั่งในภาคผนวกสร้าง PNG ครบเจ็ดไฟล์ ขนาดและดัชนีพิกเซลตรงกับช่วงไบต์ต้นทาง พาเลตใน PNG ตรงกับตารางที่เลือกตามแต่ละรูปแบบ
+ใช้ [ส่วนต่างเอกสาร](2026-12-03-road-sprites-docs.patch) กับชุด `IMPLEMENTATION_LOG/docs/` ที่คอมมิต `3fe0c26` ด้วย `patch --batch --forward -p1 < IMPLEMENTATION_LOG/2026-12-03-road-sprites-docs.patch` จากรากของชุดเอกสาร ทดสอบใช้ส่วนต่างกับสำเนาแล้วเอกสารตรงกับโฟลเดอร์งานทุกไฟล์ ตรวจด้วย `python3 scripts/verify_re_knowledge_docs.py --phase 4 --docs docs` ผ่าน 9 หน้าและ 64 ลิงก์ภายใน คำสั่งในภาคผนวกสร้าง PNG ครบเจ็ดไฟล์ ขนาดและดัชนีพิกเซลตรงกับช่วงไบต์ต้นทาง พาเลตใน PNG ตรงกับตารางที่เลือกตามแต่ละรูปแบบ
 
 เผยแพร่เอกสารสองไฟล์ด้วย `git push origin main` แล้วตรวจด้วย `git ls-remote --exit-code --heads origin main` ได้ `9dde5717b6d7e380b0a75fab7d6742aefa2d5a34` [คอมมิตบน GitHub](https://github.com/arayaphong/world-rally/commit/9dde5717b6d7e380b0a75fab7d6742aefa2d5a34)
 

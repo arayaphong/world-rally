@@ -23,7 +23,7 @@
 
 ตั้ง PIT channel 0 เป็น mode 0 ด้วย `30h` ที่พอร์ต `43h` และเขียน divisor ไบต์ต่ำก่อนสูงที่พอร์ต `40h` เริ่มจาก `4100h` จากนั้นจับหนึ่งคาบ VGA ด้วยบิต 3 ของพอร์ต `3DAh` สูตรคาบคือผลลบของ count 16 บิตที่อ่าน ณ retrace ถัดไป ลบ margin `C0h` แล้วจึงสั่งเริ่ม count ที่ขอบท้าย retrace ก่อนเปิด IRQ0 ใน PIC mask พอร์ต `21h` บิลด์ทดลองแรกมีการรอขอบท้ายเพิ่มหนึ่งรอบก่อนเริ่มนับ พบจากการเทียบกับคำสั่งเดิม `0x799`–`0x7a7` จึงนำรอบรอส่วนเกินออกและทดสอบบิลด์ใหม่ บิลด์ทดลองมี SHA-256 `232c49f1e9c8df6d46f8f3321a2bd6d4186f2d85f8f7193ca89d0f683372e7f7` [REA บิลด์ทดลอง](evidence/2026-12-10-hiscore-timer/initial-candidate.rea.json) · [ผลทดสอบบิลด์ทดลอง](evidence/2026-12-10-hiscore-timer/initial-probe-report.json)
 
-ทางคีย์บอร์ดใช้ `hiscore_timer_irq` ปรับคาบเพิ่ม 1 หรือลด 7 ตามสถานะ retrace รอ retrace แล้วเขียนคาบใหม่ อ่าน scan code ที่พอร์ต `60h` ให้ตัวแปลคีย์ C เดิม และเพิ่ม tick ของฉากเมื่อโหมดที่ `0x22dd4` อนุญาต ทุก IRQ สะสม divisor ที่ `0x14508` เมื่อผลบวก 16 บิตล้น ตัวเชื่อมคืนรีจิสเตอร์กับ flags และวิ่งผ่าน far jump เดิมที่ `0x22f06` ไปยังเวกเตอร์ BIOS หากผลบวกยังอยู่ในช่วง C ส่ง EOI ที่พอร์ต `20h` แล้วตัวเชื่อมออกด้วย `IRET` ทาง split retrace, joystick และไดรเวอร์อินพุตเสริมใช้ทางเดิมที่ `0x22db1` การติดตั้งเมื่อ DPMI รายงานข้อผิดพลาดใช้ทางเดิมที่ `0x6e0` การรันใน DOSBox รอบนี้ครอบคลุมคีย์บอร์ดกับ Sound Blaster Pro 2 [ซอร์ส C](../decomp/src/dos/hiscore.c) · [ABI](../decomp/src/dos/hiscore_abi.S) · [ไบต์แพตช์และ fixup](evidence/2026-12-10-hiscore-timer/patch.json)
+ทางคีย์บอร์ดใช้ `hiscore_timer_irq` ปรับคาบเพิ่ม 1 หรือลด 7 ตามสถานะ retrace รอ retrace แล้วเขียนคาบใหม่ อ่าน scan code ที่พอร์ต `60h` ให้ตัวแปลคีย์ C เดิม และเพิ่ม tick ของฉากเมื่อโหมดที่ `0x22dd4` อนุญาต ทุก IRQ สะสม divisor ที่ `0x14508` เมื่อผลบวก 16 บิตล้น ตัวเชื่อมคืนรีจิสเตอร์กับ flags และวิ่งผ่าน far jump เดิมที่ `0x22f06` ไปยังเวกเตอร์ BIOS หากผลบวกยังอยู่ในช่วง C ส่ง EOI ที่พอร์ต `20h` แล้วตัวเชื่อมออกด้วย `IRET` ทาง split retrace, joystick และไดรเวอร์อินพุตเสริมใช้ทางเดิมที่ `0x22db1` การติดตั้งเมื่อ DPMI รายงานข้อผิดพลาดใช้ทางเดิมที่ `0x6e0` การรันใน DOSBox รอบนี้ครอบคลุมคีย์บอร์ดกับ Sound Blaster Pro 2 [ซอร์ส C](../tools/decomp/src/dos/hiscore.c) · [ABI](../tools/decomp/src/dos/hiscore_abi.S) · [ไบต์แพตช์และ fixup](evidence/2026-12-10-hiscore-timer/patch.json)
 
 ## ผลตรวจใน DOSBox
 
@@ -35,17 +35,17 @@
 
 ## ทำซ้ำ
 
-ใช้ Python 3 พร้อม Pillow, GCC/Binutils, FFmpeg/ffprobe และ DOSBox Staging 0.83.1 จากรากชุดเกม WAV ที่เตรียมแล้ว ให้ใช้ไดเรกทอรีเอาต์พุตใหม่ สคริปต์เก็บ `TIMER.OUT` แบบ little-endian สามระเบียน ระเบียนละ 24 ไบต์ พร้อม `report.json` และภาพ ตรวจตัวจับเวลาก่อนเปลี่ยนโหมด VGA หรือส่งต่อไป START [ตัวบิลด์](../decomp/tools/build_hiscore.py) · [ตัวตรวจ](../decomp/tools/check_hiscore_dosbox.py) · [โพรบ DOS](../decomp/tests/hiscore_probe.S)
+ใช้ Python 3 พร้อม Pillow, GCC/Binutils, FFmpeg/ffprobe และ DOSBox Staging 0.83.1 จากรากชุดเกม WAV ที่เตรียมแล้ว ให้ใช้ไดเรกทอรีเอาต์พุตใหม่ สคริปต์เก็บ `TIMER.OUT` แบบ little-endian สามระเบียน ระเบียนละ 24 ไบต์ พร้อม `report.json` และภาพ ตรวจตัวจับเวลาก่อนเปลี่ยนโหมด VGA หรือส่งต่อไป START [ตัวบิลด์](../tools/decomp/tools/build_hiscore.py) · [ตัวตรวจ](../tools/decomp/tools/check_hiscore_dosbox.py) · [โพรบ DOS](../tools/decomp/tests/hiscore_probe.S)
 
 ```bash
 dosbox=runtime/dosbox-staging-linux-x86_64-0.83.1-8888e/dosbox
 out=build/hiscore/timer-repro
-python3 -B decomp/tools/build_hiscore.py WorldRal/HISCORE/HISCORE.EXE "$out/bin"
+python3 -B tools/decomp/tools/build_hiscore.py WorldRal/HISCORE/HISCORE.EXE "$out/bin"
 exe="$out/bin/HISCORE.EXE"
-python3 -B decomp/tools/check_hiscore_dosbox.py . "$dosbox" "$exe" "$out/timer" --case timer
-python3 -B decomp/tools/check_hiscore_dosbox.py . "$dosbox" "$exe" "$out/regression"
-python3 -B decomp/tools/check_hiscore_dosbox_audio.py . "$dosbox" "$exe" "$out/audio"
-python3 -B decomp/tools/audit_hiscore_coverage.py WorldRal/HISCORE/HISCORE.EXE \
+python3 -B tools/decomp/tools/check_hiscore_dosbox.py . "$dosbox" "$exe" "$out/timer" --case timer
+python3 -B tools/decomp/tools/check_hiscore_dosbox.py . "$dosbox" "$exe" "$out/regression"
+python3 -B tools/decomp/tools/check_hiscore_dosbox_audio.py . "$dosbox" "$exe" "$out/audio"
+python3 -B tools/decomp/tools/audit_hiscore_coverage.py WorldRal/HISCORE/HISCORE.EXE \
   "$exe" "$out/bin/patch.json" "$out/coverage"
 ```
 

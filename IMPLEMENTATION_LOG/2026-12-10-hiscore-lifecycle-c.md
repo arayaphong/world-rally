@@ -22,7 +22,7 @@
 
 ฐาน VGA คำนวณจาก `0xa0000` ลบค่าปรับฐานของ PMODE/W ที่ `0x49d` เหมือนทางส่งภาพเดิม C ใช้ volatile access กับข้อมูล VGA และใช้ `REP STOSD` ผ่าน inline assembly สำหรับล้างทั้ง VGA และ RAM ที่ขนาดเท่ากัน ตัวเชื่อมเข้า C จากตัวจัดลำดับคำสั่งของ LE ที่ตั้ง ES ให้ตรงกับ DS และเคลียร์ DF ตัวชี้เฟรมเริ่มที่ `image + 0x1608` และ arena เริ่มจากตัวชี้ที่ `0x491` ทั้งสองตัวถูกตั้งก่อนตัวโหลดฉากใช้งาน
 
-ตัวบิลด์ใช้ short jump ที่ `0x4e6a1` → `0x4e6bf`, `0x4e6d3` → `0x4e6f1` และ `0x4e724` → `0x4e732` เพื่อข้ามคำสั่งที่ C ทำแล้ว ช่วงที่กระโดดข้ามยังมี fixup ของ LE อยู่ ผัง fixup ทั้ง 1,327 รายการตรงกัน การตั้งตัวชี้ก่อนเขียนพาเลตดำเป็นลำดับใหม่ภายในงานเตรียมฉาก ฟอนต์ถูกโหลดก่อนเข้าฉาก แล้วจึงล้าง VGA เขียน DAC โหลดภาพ และเริ่มเฟดเข้าตามลำดับเดิม [C](../decomp/src/dos/hiscore.c) · [ABI](../decomp/src/dos/hiscore_abi.S) · [รายละเอียดแพตช์](evidence/2026-12-10-hiscore-lifecycle/patch.json)
+ตัวบิลด์ใช้ short jump ที่ `0x4e6a1` → `0x4e6bf`, `0x4e6d3` → `0x4e6f1` และ `0x4e724` → `0x4e732` เพื่อข้ามคำสั่งที่ C ทำแล้ว ช่วงที่กระโดดข้ามยังมี fixup ของ LE อยู่ ผัง fixup ทั้ง 1,327 รายการตรงกัน การตั้งตัวชี้ก่อนเขียนพาเลตดำเป็นลำดับใหม่ภายในงานเตรียมฉาก ฟอนต์ถูกโหลดก่อนเข้าฉาก แล้วจึงล้าง VGA เขียน DAC โหลดภาพ และเริ่มเฟดเข้าตามลำดับเดิม [C](../tools/decomp/src/dos/hiscore.c) · [ABI](../tools/decomp/src/dos/hiscore_abi.S) · [รายละเอียดแพตช์](evidence/2026-12-10-hiscore-lifecycle/patch.json)
 
 ## ตรวจใน DOSBox
 
@@ -35,19 +35,19 @@
 
 ## ทำซ้ำ
 
-ใช้ Python 3 และ Pillow, GCC/Binutils, FFmpeg/ffprobe และ DOSBox Staging 0.83.1 จากรากชุดเกม WAV ที่เตรียมแล้ว ให้ใช้ไดเรกทอรีผลลัพธ์ใหม่ ตัวตรวจเลือก High Scores ผ่านเมนู START จับข้อมูลจาก PMODE/W guest และป้อน Escape เพื่อตรวจการกลับ START [ตัวบิลด์](../decomp/tools/build_hiscore.py) · [ตัวตรวจ DOSBox](../decomp/tools/check_hiscore_dosbox.py) · [โพรบ](../decomp/tests/hiscore_probe.S)
+ใช้ Python 3 และ Pillow, GCC/Binutils, FFmpeg/ffprobe และ DOSBox Staging 0.83.1 จากรากชุดเกม WAV ที่เตรียมแล้ว ให้ใช้ไดเรกทอรีผลลัพธ์ใหม่ ตัวตรวจเลือก High Scores ผ่านเมนู START จับข้อมูลจาก PMODE/W guest และป้อน Escape เพื่อตรวจการกลับ START [ตัวบิลด์](../tools/decomp/tools/build_hiscore.py) · [ตัวตรวจ DOSBox](../tools/decomp/tools/check_hiscore_dosbox.py) · [โพรบ](../tools/decomp/tests/hiscore_probe.S)
 
 ```bash
 dosbox=runtime/dosbox-staging-linux-x86_64-0.83.1-8888e/dosbox
 out=build/hiscore/lifecycle-repro
-python3 -B decomp/tools/build_hiscore.py WorldRal/HISCORE/HISCORE.EXE "$out/bin"
+python3 -B tools/decomp/tools/build_hiscore.py WorldRal/HISCORE/HISCORE.EXE "$out/bin"
 exe="$out/bin/HISCORE.EXE"
-python3 -B decomp/tools/check_hiscore_dosbox.py . "$dosbox" "$exe" "$out/lifecycle" --case lifecycle
-python3 -B decomp/tools/check_hiscore_dosbox.py . "$dosbox" "$exe" "$out/partial" --case partial-record
-python3 -B decomp/tools/check_hiscore_dosbox.py . "$dosbox" "$exe" "$out/regression"
-python3 -B decomp/tools/check_hiscore_dosbox.py . "$dosbox" "$exe" "$out/assets" --case assets
-python3 -B decomp/tools/check_hiscore_dosbox_audio.py . "$dosbox" "$exe" "$out/audio"
-python3 -B decomp/tools/audit_hiscore_coverage.py WorldRal/HISCORE/HISCORE.EXE \
+python3 -B tools/decomp/tools/check_hiscore_dosbox.py . "$dosbox" "$exe" "$out/lifecycle" --case lifecycle
+python3 -B tools/decomp/tools/check_hiscore_dosbox.py . "$dosbox" "$exe" "$out/partial" --case partial-record
+python3 -B tools/decomp/tools/check_hiscore_dosbox.py . "$dosbox" "$exe" "$out/regression"
+python3 -B tools/decomp/tools/check_hiscore_dosbox.py . "$dosbox" "$exe" "$out/assets" --case assets
+python3 -B tools/decomp/tools/check_hiscore_dosbox_audio.py . "$dosbox" "$exe" "$out/audio"
+python3 -B tools/decomp/tools/audit_hiscore_coverage.py WorldRal/HISCORE/HISCORE.EXE \
   "$exe" "$out/bin/patch.json" "$out/coverage"
 ```
 

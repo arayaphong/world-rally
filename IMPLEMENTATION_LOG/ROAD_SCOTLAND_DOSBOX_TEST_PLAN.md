@@ -39,7 +39,7 @@
 
 ผล C ล่าสุดผ่าน 15 กรณีและให้ผล 300 ไบต์ตรงกับหลักฐานอ้างอิง LE ด้านล่าง สคริปต์ปัจจุบันเลือกทดสอบบิลด์ C ด้วย `--implementation c` และเลือก LE ด้วย `--implementation le` [รายงานบิลด์ C และวิธีทำซ้ำ](2026-12-07-road-speed-c.md)
 
-โพรบเข้าเมื่อ ROAD มาถึงลูปรถผู้เล่นบน Scotland ตรวจบิตผู้เล่นใน `EBP` แล้วอ่านกรณีจาก `C:\SPEED.IN` กรณีละ 36 ไบต์ ประกอบด้วย `flags` หนึ่ง dword กับค่าขาเข้า signed อีกแปด dword จากนั้นกระโดดเข้า `0x51177` และบันทึกผลที่ `0x5123D` ก่อนการเลี้ยว ใน `C:\SPEED.OUT` แต่ละกรณีมี 20 ไบต์ ได้แก่ ความเร็วรถ ค่าช่วงนับถอยหลัง ตัวสะสมเอฟเฟกต์ และ word ของเอฟเฟกต์สี่ค่า [ซอร์สโพรบ](../decomp/tests/road_speed_contract_probe.S) · [ตัวทดสอบ](../decomp/tools/check_road_speed_dosbox.py)
+โพรบเข้าเมื่อ ROAD มาถึงลูปรถผู้เล่นบน Scotland ตรวจบิตผู้เล่นใน `EBP` แล้วอ่านกรณีจาก `C:\SPEED.IN` กรณีละ 36 ไบต์ ประกอบด้วย `flags` หนึ่ง dword กับค่าขาเข้า signed อีกแปด dword จากนั้นกระโดดเข้า `0x51177` และบันทึกผลที่ `0x5123D` ก่อนการเลี้ยว ใน `C:\SPEED.OUT` แต่ละกรณีมี 20 ไบต์ ได้แก่ ความเร็วรถ ค่าช่วงนับถอยหลัง ตัวสะสมเอฟเฟกต์ และ word ของเอฟเฟกต์สี่ค่า [ซอร์สโพรบ](../tools/decomp/tests/road_speed_contract_probe.S) · [ตัวทดสอบ](../tools/decomp/tools/check_road_speed_dosbox.py)
 
 ทั้งสองรอบผ่าน 15 จาก 15 กรณี DOS และ DOSBox คืนสถานะ `0` และ log ไม่มี illegal read/write ไฟล์ผล 300 ไบต์ตรงกันทั้งสองรอบ SHA-256 `48f87af39389a9f466cf72ec0286a7fcc026a24037eebf4c2621bc557233b6ac` ตัวอย่างค่าดิบคือเร่งจากหยุดได้ `36` ผ่อน `80 → 74` เบรก `80 → 56` กดเร่งกับเบรกพร้อมกัน `80 → 86` และเร่งระหว่างนับถอยหลังเปลี่ยนค่าแสดงช่วงนับจาก `40 → 46` โดยความเร็วจริงยังเป็น `80` [ผลรอบแรก](evidence/2026-12-06-road-scotland-speed-fixture/speed-report.json) · [ผลรันซ้ำ](evidence/2026-12-06-road-scotland-speed-fixture/repeat-report.json) · [อินพุตดิบ](evidence/2026-12-06-road-scotland-speed-fixture/speed.in) · [ผลดิบ](evidence/2026-12-06-road-scotland-speed-fixture/speed.out)
 
@@ -55,7 +55,7 @@
 รันจากรากโปรเจกต์โดยกำหนดโฟลเดอร์ผลใหม่ ใช้ Python 3, GCC, GNU Binutils และ DOSBox Staging เพื่อบิลด์โพรบและเปิดชุดเกม
 
 ```sh
-python3 -B decomp/tools/check_road_speed_dosbox.py \
+python3 -B tools/decomp/tools/check_road_speed_dosbox.py \
   build/boink/rebuild/verified-c/game \
   runtime/dosbox-staging-linux-x86_64-0.83.1-8888e/dosbox \
   IMPLEMENTATION_LOG/evidence/2026-12-06-road-c-entry/comparison.json \

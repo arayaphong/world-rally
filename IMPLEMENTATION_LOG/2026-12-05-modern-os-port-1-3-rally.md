@@ -5,15 +5,15 @@
 | ไฟล์ | ขนาด | SHA-256 |
 | --- | ---: | --- |
 | RALLY ตัวอ้างอิงจากชุดเกมที่เตรียมแล้ว | 5,216 | `e6614aa36cd89bed24987dfe447ebcea744e5c6d7fa2463d992797cc16795b8b` |
-| [RALLY ที่บิลด์จาก C](../decomp/bin/RALLY.EXE) | 5,537 | `50f4ceef079c5e9ab770bdb6e37f2746f9ef4461e2f9539745dc59c8d6131f59` |
+| [RALLY ที่บิลด์จาก C](../tools/decomp/bin/RALLY.EXE) | 5,537 | `50f4ceef079c5e9ab770bdb6e37f2746f9ef4461e2f9539745dc59c8d6131f59` |
 
 ## จากไบนารีไปเป็นซอร์ส
 
 REA 6.10.1 ใช้ Ghidra 12.2 เปิด DOS MZ ที่ load segment `1000h` สั่ง `batch_decompile` ที่ `0x10000`, `0x10992`, `0x109EB` และ `0x10BDF` สำหรับ entry, การอ่านรากไดเรกทอรี, DOS EXEC และ SETUP ตามลำดับ ตัว decompiler เตือนเรื่องสแตกและ indirect control flow จึงตรวจ assembly เทียบกับตาราง 16 word ที่ `0x104F3` และเรียกรูทีนเดิมโดยตรงในชุดทดสอบ ไบต์แรกของ image อยู่ที่ file offset `0x200` ในตัวอ้างอิง ตำแหน่งในย่อหน้านี้เป็น linear address ตาม REA [pseudo-C ทั้ง 4 จุด](evidence/2026-12-05-rally-rebuild/parent-pseudocode.rea.json) · [ตารางและหลักฐานเดิม](2026-12-05-modern-os-port-1-3-coverage.md)
 
-- [rally_main.c](../decomp/src/dos/rally_main.c) อ่าน `ROOTS.DIR` สูงสุด 512 ไบต์ แยกพาธโปรแกรมกับทรัพยากร ตรวจหน่วยความจำ DOS มากกว่า `6400h` paragraphs เก็บ video mode เดิม ตั้ง mode 13h และเริ่ม stage 2 ด้วย DWORD ค่า 1 ที่ offset `CBh` ของสถานะ ก่อน EXEC เลือกไดรฟ์และไดเรกทอรีของโปรแกรมลูก หลังจบรับ exit code จาก INT 21h/AH=4Dh และคืน video mode กับไดเรกทอรีตามเงื่อนไขเดิม
-- [rally_dispatch.c](../decomp/src/dos/rally_dispatch.c) กำหนดชื่อไฟล์ การใช้สถานะและ stage ถัดไปครบ 16 ช่อง แต่ละรอบที่ต้องส่งสถานะคัดลอก 219 ไบต์ระหว่าง DS:0610h กับ A000:FA00h เมนู START ใช้ไบต์ต่ำของ DWORD ที่ CBh เลือกฉาก ส่วน SETUP กับ INTRO2 ตรวจเต็ม DWORD ตัวอย่างที่ต้องแยกคือ stage 9 และ 10 เรียก `logo\fade.exe` เหมือนกัน แต่ stage 9 ส่งและรับสถานะแล้วกลับ START ส่วน stage 10 ข้ามการคัดลอกแล้วไป SPLIT
-- [รันไทม์ DOS](../decomp/src/dos/rally_runtime.S) และ [linker script](../decomp/src/dos/rally_runtime.ld) จัด image หนึ่ง segment ล้าง BSS ก่อนเข้า C หดบล็อกหน่วยความจำของ PSP เป็น `0282h` paragraphs ส่ง EXEC parameter block ศูนย์ 14 ไบต์ และเก็บ SS:ESP ข้ามการรันลูก ไฟล์ MZ ไม่มี relocation เริ่มที่ CS:IP `0000:0000` และ SS:SP `0000:2720` สัมพัทธ์กับ load segment ใช้ GCC 16.2.1 `-m16 -march=i386 -Os -ffreestanding` กับ Binutils 2.47 สำหรับคอมไพล์และลิงก์ REA รุ่นที่ใช้มีบริการวิเคราะห์และสร้าง pseudocode
+- [rally_main.c](../tools/decomp/src/dos/rally_main.c) อ่าน `ROOTS.DIR` สูงสุด 512 ไบต์ แยกพาธโปรแกรมกับทรัพยากร ตรวจหน่วยความจำ DOS มากกว่า `6400h` paragraphs เก็บ video mode เดิม ตั้ง mode 13h และเริ่ม stage 2 ด้วย DWORD ค่า 1 ที่ offset `CBh` ของสถานะ ก่อน EXEC เลือกไดรฟ์และไดเรกทอรีของโปรแกรมลูก หลังจบรับ exit code จาก INT 21h/AH=4Dh และคืน video mode กับไดเรกทอรีตามเงื่อนไขเดิม
+- [rally_dispatch.c](../tools/decomp/src/dos/rally_dispatch.c) กำหนดชื่อไฟล์ การใช้สถานะและ stage ถัดไปครบ 16 ช่อง แต่ละรอบที่ต้องส่งสถานะคัดลอก 219 ไบต์ระหว่าง DS:0610h กับ A000:FA00h เมนู START ใช้ไบต์ต่ำของ DWORD ที่ CBh เลือกฉาก ส่วน SETUP กับ INTRO2 ตรวจเต็ม DWORD ตัวอย่างที่ต้องแยกคือ stage 9 และ 10 เรียก `logo\fade.exe` เหมือนกัน แต่ stage 9 ส่งและรับสถานะแล้วกลับ START ส่วน stage 10 ข้ามการคัดลอกแล้วไป SPLIT
+- [รันไทม์ DOS](../tools/decomp/src/dos/rally_runtime.S) และ [linker script](../tools/decomp/src/dos/rally_runtime.ld) จัด image หนึ่ง segment ล้าง BSS ก่อนเข้า C หดบล็อกหน่วยความจำของ PSP เป็น `0282h` paragraphs ส่ง EXEC parameter block ศูนย์ 14 ไบต์ และเก็บ SS:ESP ข้ามการรันลูก ไฟล์ MZ ไม่มี relocation เริ่มที่ CS:IP `0000:0000` และ SS:SP `0000:2720` สัมพัทธ์กับ load segment ใช้ GCC 16.2.1 `-m16 -march=i386 -Os -ffreestanding` กับ Binutils 2.47 สำหรับคอมไพล์และลิงก์ REA รุ่นที่ใช้มีบริการวิเคราะห์และสร้าง pseudocode
 - ที่ `0x10A17` ต้นฉบับเรียก INT 21h/4B00h และที่ `0x10A23` โหลด CS ทับ AX ก่อนตรวจ carry จึงพิมพ์ loader error 7 เมื่อไฟล์ลูกหาย แม้ DOS คืน AX=2 การคืนรหัส 3 จากตัวลูกเป็นคนละทาง โปรแกรมแม่แสดง `(child error #3)` และจบด้วย 14 [assembly ของ DOS EXEC](evidence/2026-12-05-rally-rebuild/exec.rea.json) · [ผลรัน DOSBox](evidence/2026-12-05-rally-rebuild/dosbox-tests.json)
 
 ## การบิลด์และการรันซ้ำ
@@ -23,18 +23,18 @@ REA 6.10.1 ใช้ Ghidra 12.2 เปิด DOS MZ ที่ load segment `100
 ```sh
 work=$(mktemp -d)
 python3 prepare-world-rally.pyz --output "$work/game"
-python3 decomp/tools/build_rally.py "$work/RALLY.EXE"
-cmp "$work/RALLY.EXE" decomp/bin/RALLY.EXE
-python3 decomp/tools/run_rally_dispatch_tests.py "$work/game/WorldRal/RALLY.EXE" "$work/dispatch.txt"
-python3 decomp/tools/check_rally_dosbox.py "$work/game/WorldRal/RALLY.EXE" \
+python3 tools/decomp/tools/build_rally.py "$work/RALLY.EXE"
+cmp "$work/RALLY.EXE" tools/decomp/bin/RALLY.EXE
+python3 tools/decomp/tools/run_rally_dispatch_tests.py "$work/game/WorldRal/RALLY.EXE" "$work/dispatch.txt"
+python3 tools/decomp/tools/check_rally_dosbox.py "$work/game/WorldRal/RALLY.EXE" \
   runtime/dosbox-staging-linux-x86_64-0.83.1-8888e/dosbox "$work/dosbox.json"
-python3 decomp/tools/check_rally_game.py "$work/game" "$work/game/runtime/rally" \
+python3 tools/decomp/tools/check_rally_game.py "$work/game" "$work/game/runtime/rally" \
   "$work/RALLY.EXE" "$work/comparison"
 ```
 
-เมื่อต้องการเล่นด้วยตัวที่บิลด์ ให้คัดลอก `decomp/bin/RALLY.EXE` ลงที่ `WorldRal/RALLY.EXE` ของ **ชุดที่เตรียมไว้สำหรับเล่น** แล้วเปิด `./run.sh` จากชุดนั้น สำหรับการเทียบสองตัว สคริปต์สร้างสำเนาคนละชุด ตรวจพาธโปรแกรมที่ launcher ส่งให้ process จริงผ่าน `/proc` และตรวจ SHA-256 ของไฟล์เป้าหมาย
+เมื่อต้องการเล่นด้วยตัวที่บิลด์ ให้คัดลอก `tools/decomp/bin/RALLY.EXE` ลงที่ `WorldRal/RALLY.EXE` ของ **ชุดที่เตรียมไว้สำหรับเล่น** แล้วเปิด `./run.sh` จากชุดนั้น สำหรับการเทียบสองตัว สคริปต์สร้างสำเนาคนละชุด ตรวจพาธโปรแกรมที่ launcher ส่งให้ process จริงผ่าน `/proc` และตรวจ SHA-256 ของไฟล์เป้าหมาย
 
-runner เดิมหยุดที่ `1000:0901` เพราะ interpreter ของโปรแกรมแม่ไม่รองรับ opcode `FC` (CLD) ของผลบิลด์ ใช้ libx86emu ที่โครงการลิงก์อยู่แล้วสำหรับคำสั่ง real mode ของโปรแกรมแม่ และอ่านจุดตรวจจากตาราง `WRF1` หลัง entry jump ของผลบิลด์ โปรแกรมแม่ยังเป็นผู้เลือกฉากเอง เมื่อ EXEC ล้มเหลวในโหมดเล่น runner ส่งข้อผิดพลาดคืนโปรแกรมแม่เพื่อให้แสดงข้อความและจบเอง สร้าง `prepare-world-rally.pyz` ใหม่ด้วย `scripts/build_prepare_bundle.sh` สมาชิกที่เปลี่ยนคือ `runtime/rally` และ `manifest.json` จึงใช้ runner รุ่นนี้ได้ตั้งแต่เตรียมเกมครั้งแรก [CPU ของ runner](../runner/real_mode.cpp) · [จุดตรวจของ runner](../runner/main.cpp)
+runner เดิมหยุดที่ `1000:0901` เพราะ interpreter ของโปรแกรมแม่ไม่รองรับ opcode `FC` (CLD) ของผลบิลด์ ใช้ libx86emu ที่โครงการลิงก์อยู่แล้วสำหรับคำสั่ง real mode ของโปรแกรมแม่ และอ่านจุดตรวจจากตาราง `WRF1` หลัง entry jump ของผลบิลด์ โปรแกรมแม่ยังเป็นผู้เลือกฉากเอง เมื่อ EXEC ล้มเหลวในโหมดเล่น runner ส่งข้อผิดพลาดคืนโปรแกรมแม่เพื่อให้แสดงข้อความและจบเอง สร้าง `prepare-world-rally.pyz` ใหม่ด้วย `scripts/build_prepare_bundle.sh` สมาชิกที่เปลี่ยนคือ `runtime/rally` และ `manifest.json` จึงใช้ runner รุ่นนี้ได้ตั้งแต่เตรียมเกมครั้งแรก [CPU ของ runner](../src/runner/real_mode.cpp) · [จุดตรวจของ runner](../src/runner/main.cpp)
 
 ## จุดตรวจและขอบเขตผล
 

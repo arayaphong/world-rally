@@ -59,10 +59,10 @@ handoff=IMPLEMENTATION_LOG/evidence/2026-12-06-road-c-entry/comparison.json
 boink=build/boink/dosbox-1-3-8/verified/BOINK.EXE
 out=build/road/phase-1-3-9/render-inventory/recheck
 
-python3 -B decomp/tools/build_road_opponent_update.py "$game/WorldRal/ROAD.EXE" "$out/release"
-python3 -B decomp/tools/check_road_render_dosbox.py "$game" "$dosbox" "$handoff" "$out/trace" --road "$out/release/ROAD.EXE"
-python3 -B decomp/tools/check_road_finish_dosbox.py "$game" "$dosbox" "$boink" "$out/finish" --road "$out/release/ROAD.EXE" --verify-gov
-python3 -B decomp/tools/check_road_quit_dosbox.py "$game" "$dosbox" "$boink" "$out/quit" --road "$out/release/ROAD.EXE"
+python3 -B tools/decomp/tools/build_road_opponent_update.py "$game/WorldRal/ROAD.EXE" "$out/release"
+python3 -B tools/decomp/tools/check_road_render_dosbox.py "$game" "$dosbox" "$handoff" "$out/trace" --road "$out/release/ROAD.EXE"
+python3 -B tools/decomp/tools/check_road_finish_dosbox.py "$game" "$dosbox" "$boink" "$out/finish" --road "$out/release/ROAD.EXE" --verify-gov
+python3 -B tools/decomp/tools/check_road_quit_dosbox.py "$game" "$dosbox" "$boink" "$out/quit" --road "$out/release/ROAD.EXE"
 ```
 
-คาดว่าได้ `render-report.json` ผ่านครบ 8 กรณี แต่ละจุดมีหัวข้อมูล 84 ไบต์และดัชนีภาพ 64,000 ไบต์ ต่อท้ายจุดสุดท้ายด้วย DAC และตัวอย่างโค้ด รวม 962,156 ไบต์ต่อรอบ ไฟล์บีบอัดรวม 7,697,248 ไบต์ก่อนบีบ เปิดด้วย `gzip -dc` แล้วใช้ `render-capture-index.json` หาออฟเซ็ตหัวรายรอบ ตัวตรวจแปลงพาเลต DAC 6 บิตเป็น 8 บิตเพื่อบันทึก PNG พร้อมข้อมูลจุดจับ [ซอร์สโพรบ](../decomp/tests/road_render_probe.S) · [ตัวตรวจ](../decomp/tools/check_road_render_dosbox.py) · [ข้อมูลจับดิบ](evidence/2026-12-08-road-render-inventory/render-captures.bin.gz)
+คาดว่าได้ `render-report.json` ผ่านครบ 8 กรณี แต่ละจุดมีหัวข้อมูล 84 ไบต์และดัชนีภาพ 64,000 ไบต์ ต่อท้ายจุดสุดท้ายด้วย DAC และตัวอย่างโค้ด รวม 962,156 ไบต์ต่อรอบ ไฟล์บีบอัดรวม 7,697,248 ไบต์ก่อนบีบ เปิดด้วย `gzip -dc` แล้วใช้ `render-capture-index.json` หาออฟเซ็ตหัวรายรอบ ตัวตรวจแปลงพาเลต DAC 6 บิตเป็น 8 บิตเพื่อบันทึก PNG พร้อมข้อมูลจุดจับ [ซอร์สโพรบ](../tools/decomp/tests/road_render_probe.S) · [ตัวตรวจ](../tools/decomp/tools/check_road_render_dosbox.py) · [ข้อมูลจับดิบ](evidence/2026-12-08-road-render-inventory/render-captures.bin.gz)

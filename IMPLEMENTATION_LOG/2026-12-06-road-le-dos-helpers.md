@@ -49,7 +49,7 @@ read(buffer, length):
 road=build/boink/rebuild/verified-c/game/WorldRal/ROAD.EXE
 evidence=IMPLEMENTATION_LOG/evidence/2026-12-06-road-le-functions
 bash "$evidence/read-dos-helpers.sh" "$road"
-python3 -B decomp/tools/index_road_le_functions.py \
+python3 -B tools/decomp/tools/index_road_le_functions.py \
   "$road" "$evidence/checkpoints.json" build/road-functions-recheck.csv
 ```
 

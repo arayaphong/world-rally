@@ -11,7 +11,7 @@
 | เขียนผลก่อนออก | `0x59583` | `0x67383` | เรียกรูทีนสรุปผลเดิมที่ file offset `0x3251D` ก่อนบันทึกเหตุการณ์ไปยัง `FINISH.BIN` รูทีนเดิมเป็นผู้เรียงผล เขียนบล็อก VGA และตั้งค่าทางออก |
 | RALLY อ่านผล | — | `0x0E99` ใน RALLY | โพรบเรียกตัวคัดลอกเดิมที่ MZ image offset `0x08FD` แล้วจับทั้ง `A000:FA00` และบัฟเฟอร์ของ RALLY ที่ `DS:0610` ก่อนให้ RALLY เลือกสถานะถัดไป |
 
-ตัวเตรียมเพิ่มโพรบ ROAD ในเพจสุดท้ายของ LE ตรวจไบต์ก่อนแพตช์และตรวจว่า hook ไม่ทับ fixup ส่วนโพรบ RALLY อยู่ต่อท้าย MZ ภายในหน่วยความจำที่ตัวเรียกคงไว้ อินพุตคือ Scotland จากเมนูเดิม เมื่อ DOSBox อ่าน `TRACK05.WAV` แล้วรอ 8 วินาทีจึงส่ง `KP_Up` ไปยังหน้าต่างของโปรเซสทดสอบ [จุดคำสั่ง ROAD](evidence/2026-12-06-road-finish-dosbox/road-finish-sites.asm) · [จุดอ่านคืนของ RALLY](evidence/2026-12-06-road-finish-dosbox/rally-readback.asm) · [โพรบ ROAD](../decomp/tests/road_finish_probe.S) · [โพรบ RALLY](../decomp/tests/rally_road_result_probe.S)
+ตัวเตรียมเพิ่มโพรบ ROAD ในเพจสุดท้ายของ LE ตรวจไบต์ก่อนแพตช์และตรวจว่า hook ไม่ทับ fixup ส่วนโพรบ RALLY อยู่ต่อท้าย MZ ภายในหน่วยความจำที่ตัวเรียกคงไว้ อินพุตคือ Scotland จากเมนูเดิม เมื่อ DOSBox อ่าน `TRACK05.WAV` แล้วรอ 8 วินาทีจึงส่ง `KP_Up` ไปยังหน้าต่างของโปรเซสทดสอบ [จุดคำสั่ง ROAD](evidence/2026-12-06-road-finish-dosbox/road-finish-sites.asm) · [จุดอ่านคืนของ RALLY](evidence/2026-12-06-road-finish-dosbox/rally-readback.asm) · [โพรบ ROAD](../tools/decomp/tests/road_finish_probe.S) · [โพรบ RALLY](../tools/decomp/tests/rally_road_result_probe.S)
 
 ## ผลรอบแรก
 
@@ -27,11 +27,11 @@
 
 ## ทำซ้ำ
 
-ใช้ชุดเกม WAV ที่เตรียมแล้ว, BOINK ฉบับ C ที่ผ่านเฟส 1.3.8, GNU Binutils, Python และ DOSBox ที่เปิดหน้าต่างภายใต้ X11/XWayland ระบุไดเรกทอรีผลลัพธ์ชื่อใหม่ สคริปต์ตรวจแฮช สร้างสำเนาเกม ตั้งอินพุต และรายงานเหตุการณ์ลงอันดับ บล็อกผล และลำดับไฟล์ที่ DOSBox อ่าน [สคริปต์รัน](../decomp/tools/check_road_finish_dosbox.py)
+ใช้ชุดเกม WAV ที่เตรียมแล้ว, BOINK ฉบับ C ที่ผ่านเฟส 1.3.8, GNU Binutils, Python และ DOSBox ที่เปิดหน้าต่างภายใต้ X11/XWayland ระบุไดเรกทอรีผลลัพธ์ชื่อใหม่ สคริปต์ตรวจแฮช สร้างสำเนาเกม ตั้งอินพุต และรายงานเหตุการณ์ลงอันดับ บล็อกผล และลำดับไฟล์ที่ DOSBox อ่าน [สคริปต์รัน](../tools/decomp/tools/check_road_finish_dosbox.py)
 
 ```sh
 mkdir -p build/road/phase-1-3-9/finish
-python3 -B decomp/tools/check_road_finish_dosbox.py \
+python3 -B tools/decomp/tools/check_road_finish_dosbox.py \
   build/boink/rebuild/verified-c/game \
   runtime/dosbox-staging-linux-x86_64-0.83.1-8888e/dosbox \
   build/boink/dosbox-1-3-8/verified/BOINK.EXE \

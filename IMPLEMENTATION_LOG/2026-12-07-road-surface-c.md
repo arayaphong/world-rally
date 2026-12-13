@@ -13,11 +13,11 @@ GNU objdump อ่านคำสั่งที่ file `0x5E37B` ถึงก�
 - คูณค่าอัตราและเพดานตั้งต้นกับตัวคูณ signed 16.16 แล้วเก็บบิตที่ 16–47 ปรับตาม boost ความชัน และเงื่อนไขลดเพดานเป็น 90% ซึ่งปัดเข้าหาศูนย์ ท้ายบล็อก ถ้าความเร็วเกินเพดานให้ลบอัตราหนึ่งครั้งและล้างบิตเร่งก่อนบล็อกความเร็ว ค่าที่เขียนอยู่ที่ `รถ+0x30`, `+0x3C`, `+0x2C` และ `+0xCC`
 - ตัวเชื่อมส่ง descriptor กลับผ่าน `EDI` และ flags ผ่าน `EBP` แล้วกระโดดที่ `0x50739` ซึ่งเป็นช่วงคำนวณการเลี้ยว งานเดิมที่รับค่าเหล่านี้และเส้นทางคืนจาก `CALL` ของลูปรถจึงใช้ ABI เดิม
 
-[ซอร์ส C](../decomp/src/dos/road_surface.c) · [ตัวเชื่อม](../decomp/src/dos/road_surface_abi.S) · [คำสั่งหลังบิลด์](evidence/2026-12-07-road-surface-c/surface-c-payload.asm)
+[ซอร์ส C](../tools/decomp/src/dos/road_surface.c) · [ตัวเชื่อม](../tools/decomp/src/dos/road_surface_abi.S) · [คำสั่งหลังบิลด์](evidence/2026-12-07-road-surface-c/surface-c-payload.asm)
 
 ## บิลด์
 
-บิลด์ด้วย GCC i386 แบบ freestanding และ GNU Binutils โค้ดพื้นผิว 472 ไบต์เริ่มที่ออบเจ็กต์ `0x199EDE` และฟังก์ชัน C ที่ `0x199F07` ใช้ตัวขยาย LE ที่ใช้กับแพตช์ WAV อยู่แล้วเพื่อเพิ่มหน้า file-backed หนึ่งหน้า เลื่อนจุดเริ่มข้อมูลในไฟล์จาก `0xDE00` เป็น `0xE000` พิกัดภายในออบเจ็กต์ทั้งโค้ดเดิมและ payload ก่อนหน้าจึงอยู่ตรงเดิม ตัวบิลด์ตรวจว่า fixup เดิมทั้ง 4,613 จุด ช่องซ้ำข้ามหน้า 4 ช่อง และฐานสแตกตรงกัน [ตัวบิลด์](../decomp/tools/build_road_surface.py) · [ตัวขยาย LE](../scripts/apply_wav_patch.py) · [แฮชและไบต์ที่เปลี่ยน](evidence/2026-12-07-road-surface-c/release-patch.json)
+บิลด์ด้วย GCC i386 แบบ freestanding และ GNU Binutils โค้ดพื้นผิว 472 ไบต์เริ่มที่ออบเจ็กต์ `0x199EDE` และฟังก์ชัน C ที่ `0x199F07` ใช้ตัวขยาย LE ที่ใช้กับแพตช์ WAV อยู่แล้วเพื่อเพิ่มหน้า file-backed หนึ่งหน้า เลื่อนจุดเริ่มข้อมูลในไฟล์จาก `0xDE00` เป็น `0xE000` พิกัดภายในออบเจ็กต์ทั้งโค้ดเดิมและ payload ก่อนหน้าจึงอยู่ตรงเดิม ตัวบิลด์ตรวจว่า fixup เดิมทั้ง 4,613 จุด ช่องซ้ำข้ามหน้า 4 ช่อง และฐานสแตกตรงกัน [ตัวบิลด์](../tools/decomp/tools/build_road_surface.py) · [ตัวขยาย LE](../scripts/apply_wav_patch.py) · [แฮชและไบต์ที่เปลี่ยน](evidence/2026-12-07-road-surface-c/release-patch.json)
 
 | จุดแก้ | ก่อน → หลัง | ผล |
 | --- | --- | --- |
@@ -29,7 +29,7 @@ SHA-256 ของบิลด์ใช้งานคือ `04e68f7a0427e6581dc
 
 ## ผลตรวจค่าดิบด้วย DOSBox
 
-โพรบเริ่มจาก `CALL` ในลูปรถที่ `0x501C7` หลังโหลด Scotland ตั้งระเบียนรถกับแถวทดสอบก่อนเข้า `0x5057B` แล้วเก็บค่าที่ `0x50739` ใช้ `SURFACE.IN` ขนาด 68 ไบต์ต่อกรณี และออก `SURFACE.OUT` ขนาด 48 ไบต์ต่อกรณี ทั้งหมดเป็น dword little-endian ผลเก็บ descriptor, flags ใน `EBP` และในระเบียนรถ, ความเร็ว อัตรา เพดาน ค่า `+0xC4`, ID พื้นผิว สถานะพื้น และตัวนับขอบถนน [ซอร์สโพรบ](../decomp/tests/road_surface_contract_probe.S) · [อินพุต](evidence/2026-12-07-road-surface-c/surface.in) · [ไบต์ผล](evidence/2026-12-07-road-surface-c/surface-c.out)
+โพรบเริ่มจาก `CALL` ในลูปรถที่ `0x501C7` หลังโหลด Scotland ตั้งระเบียนรถกับแถวทดสอบก่อนเข้า `0x5057B` แล้วเก็บค่าที่ `0x50739` ใช้ `SURFACE.IN` ขนาด 68 ไบต์ต่อกรณี และออก `SURFACE.OUT` ขนาด 48 ไบต์ต่อกรณี ทั้งหมดเป็น dword little-endian ผลเก็บ descriptor, flags ใน `EBP` และในระเบียนรถ, ความเร็ว อัตรา เพดาน ค่า `+0xC4`, ID พื้นผิว สถานะพื้น และตัวนับขอบถนน [ซอร์สโพรบ](../tools/decomp/tests/road_surface_contract_probe.S) · [อินพุต](evidence/2026-12-07-road-surface-c/surface.in) · [ไบต์ผล](evidence/2026-12-07-road-surface-c/surface-c.out)
 
 C และ LE ผ่าน **19 จาก 19 กรณี** และให้ผลตรงกันครบ 912 ไบต์ SHA-256 `87559a4d67fe456637fdcb955f3f3ea6b13867a2def48c3b4b07a8acb5d61c57` เช่น ขอบซ้าย `−401` เลือกเพดาน `0x60000` จาก descriptor ทดสอบ ขอบขวา `401` เลือก `0x40000` ที่ `±400` ใช้ค่าทางกลาง `0x80000` และเมื่อทางกลางมีความเร็ว `0x90000` จะลดเหลือ `0x8F000` พร้อมล้างบิตเร่ง ทั้งสองรอบคืน DOS และ DOSBox เป็น 0 โดยไม่มี illegal read/write [ผล C](evidence/2026-12-07-road-surface-c/surface-c-report.json) · [ผลอ้างอิง LE](evidence/2026-12-07-road-surface-c/surface-le-report.json)
 
@@ -52,12 +52,12 @@ handoff=IMPLEMENTATION_LOG/evidence/2026-12-06-road-c-entry/comparison.json
 boink=build/boink/dosbox-1-3-8/verified/BOINK.EXE
 out=build/road/phase-1-3-9/surface-c/recheck
 
-python3 -B decomp/tools/build_road_surface.py "$game/WorldRal/ROAD.EXE" "$out/release"
-python3 -B decomp/tools/check_road_surface_dosbox.py "$game" "$dosbox" "$handoff" "$out/cases-c" --implementation c
-python3 -B decomp/tools/check_road_surface_dosbox.py "$game" "$dosbox" "$handoff" "$out/cases-le" --implementation le
+python3 -B tools/decomp/tools/build_road_surface.py "$game/WorldRal/ROAD.EXE" "$out/release"
+python3 -B tools/decomp/tools/check_road_surface_dosbox.py "$game" "$dosbox" "$handoff" "$out/cases-c" --implementation c
+python3 -B tools/decomp/tools/check_road_surface_dosbox.py "$game" "$dosbox" "$handoff" "$out/cases-le" --implementation le
 cmp "$out/cases-c/dosbox/SURFACE.OUT" "$out/cases-le/dosbox/SURFACE.OUT"
-python3 -B decomp/tools/check_road_keyboard_dosbox.py "$game" "$dosbox" "$handoff" "$out/driving" --surface
-python3 -B decomp/tools/check_road_quit_dosbox.py "$game" "$dosbox" "$boink" "$out/quit" --road "$out/release/ROAD.EXE"
+python3 -B tools/decomp/tools/check_road_keyboard_dosbox.py "$game" "$dosbox" "$handoff" "$out/driving" --surface
+python3 -B tools/decomp/tools/check_road_quit_dosbox.py "$game" "$dosbox" "$boink" "$out/quit" --road "$out/release/ROAD.EXE"
 ```
 
-ผลที่คาดคือ DOS EXE พร้อม `patch.json`, `surface-report.json` สองชุดที่ผ่าน 19 กรณี, `surface-driving-report.json` และภาพ VGA 320×200 กับ trace และ `quit-report.json` ที่บันทึกการส่งผลกลับเมนู [ตัวตรวจค่าดิบ](../decomp/tools/check_road_surface_dosbox.py) · [ตัวตรวจรอบขับ](../decomp/tools/check_road_keyboard_dosbox.py) · [ตัวตรวจ QUIT](../decomp/tools/check_road_quit_dosbox.py)
+ผลที่คาดคือ DOS EXE พร้อม `patch.json`, `surface-report.json` สองชุดที่ผ่าน 19 กรณี, `surface-driving-report.json` และภาพ VGA 320×200 กับ trace และ `quit-report.json` ที่บันทึกการส่งผลกลับเมนู [ตัวตรวจค่าดิบ](../tools/decomp/tools/check_road_surface_dosbox.py) · [ตัวตรวจรอบขับ](../tools/decomp/tools/check_road_keyboard_dosbox.py) · [ตัวตรวจ QUIT](../tools/decomp/tools/check_road_quit_dosbox.py)

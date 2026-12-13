@@ -21,7 +21,7 @@
 | `0x431E5` → `0x419FA` | C คำนวณเฟดดำทีละขั้นแบบค่า 8 บิต เขียนพาเลต 768 ช่องไปพอร์ต VGA `3C8h/3C9h` แล้วคัด 16,000 dword จาก framebuffer ไป `0xA0000 - data_linear` รักษาจุดรอ retrace ของลูปเดิม |
 | `0x46358`, `0x464EE`, `0x46541`, `0x46577`, `0x42A9A`, `0x20217` | เข้า Graphics แล้วเก็บสำเนาค่าเดิม Escape เรียกทางคืนค่า `0x464EE` เมื่อเลือก Rotation ตัวชี้ตำแหน่งเริ่มจากไบต์ใน CFG และทางยืนยันเขียนค่าจากแถวกลับที่ `0x3B` คำสั่ง Save ใช้ตัวเขียน DOS แบบ C จากงานเดิมที่ `0x20217` |
 
-ตัวเชื่อม 32 บิตหา base ของ object จาก EIP และตำแหน่งที่ลิงก์ เก็บรีจิสเตอร์ของ caller รอบ C และใช้ DS/ES flat ของ PMODE/W ค่าในโครงสร้างและที่อยู่จากโปรแกรมเดิมเก็บเป็นออฟเซ็ตจาก object หรือ near pointer ของ guest ตามชนิดข้อมูล รูทีนคัดภาพใช้ `rep movsl` เพื่อรักษาลักษณะการเขียน framebuffer และความเร็วเดิม [ซอร์ส C](../decomp/src/dos/setup_menu.c) · [ตัวเชื่อม ABI](../decomp/src/dos/setup_menu_abi.S)
+ตัวเชื่อม 32 บิตหา base ของ object จาก EIP และตำแหน่งที่ลิงก์ เก็บรีจิสเตอร์ของ caller รอบ C และใช้ DS/ES flat ของ PMODE/W ค่าในโครงสร้างและที่อยู่จากโปรแกรมเดิมเก็บเป็นออฟเซ็ตจาก object หรือ near pointer ของ guest ตามชนิดข้อมูล รูทีนคัดภาพใช้ `rep movsl` เพื่อรักษาลักษณะการเขียน framebuffer และความเร็วเดิม [ซอร์ส C](../tools/decomp/src/dos/setup_menu.c) · [ตัวเชื่อม ABI](../tools/decomp/src/dos/setup_menu_abi.S)
 
 ข้อมูลที่ยังใช้จากชุดเดิม ได้แก่ ตัวโหลดพื้นหลังและแผ่นฟอนต์ COD ตารางตัวเลือก action ของแต่ละหน้ารวมการกำหนดปุ่มและคาลิเบรต ตัวสำรวจอุปกรณ์ และตัวอ่าน CFG ผลนี้ตรวจรับการวาดและคีย์ของเมนูทั่วไปพร้อมทางบันทึกค่า การไล่ทุก callback ทุกตัวเลือกของ SETUP และการทดสอบจอยสติ๊กกับ GrIP จริงยังอยู่ในบัญชีความครอบคลุมราย EXE
 
@@ -38,15 +38,15 @@
 ```sh
 out=$(mktemp -d)
 dosbox=runtime/dosbox-staging-linux-x86_64-0.83.1-8888e/dosbox
-python3 -B decomp/tools/assemble_phase_1_4.py prepare-world-rally.pyz \
+python3 -B tools/decomp/tools/assemble_phase_1_4.py prepare-world-rally.pyz \
   World_Rally_Fever_-_Born_on_the_Road_1996.zip "$out/assembly"
 game="$out/assembly/reference"
-python3 -B decomp/tools/build_setup_menu.py "$game/WorldRal/SETUP/SETUP.EXE" "$out/setup"
-python3 -B decomp/tools/check_setup_menu_dosbox.py "$game" "$dosbox" "$out/release" \
+python3 -B tools/decomp/tools/build_setup_menu.py "$game/WorldRal/SETUP/SETUP.EXE" "$out/setup"
+python3 -B tools/decomp/tools/check_setup_menu_dosbox.py "$game" "$dosbox" "$out/release" \
   --candidate "$out/setup/SETUP.EXE"
-python3 -B decomp/tools/check_setup_menu_dosbox.py "$game" "$dosbox" "$out/observed" \
+python3 -B tools/decomp/tools/check_setup_menu_dosbox.py "$game" "$dosbox" "$out/observed" \
   --candidate "$out/setup/SETUP.EXE" --observe
-python3 -B decomp/tools/check_setup_dosbox.py "$dosbox" "$game" \
+python3 -B tools/decomp/tools/check_setup_dosbox.py "$dosbox" "$game" \
   "$out/setup/SETUP.EXE" "$out/automatic.json"
 ```
 
@@ -55,7 +55,7 @@ python3 -B decomp/tools/check_setup_dosbox.py "$dosbox" "$game" \
 คำสั่งสร้าง ELF เพื่อทวน REA หรือ assembly จากไฟล์อินพุตเดียวกัน
 
 ```sh
-PYTHONPATH=decomp/tools python3 -B - "$game/WorldRal/SETUP/SETUP.EXE" "$out/analysis" <<'PY'
+PYTHONPATH=tools/decomp/tools python3 -B - "$game/WorldRal/SETUP/SETUP.EXE" "$out/analysis" <<'PY'
 from pathlib import Path
 import sys
 from audit_le_procedures import write_analysis_elf
@@ -81,11 +81,11 @@ objdump -d -Mintel --start-address=0x42c59 --stop-address=0x43012 "$out/analysis
 รันตัวตรวจชุดรวมเดิมด้วย manifest ใหม่และรอบอ้างอิงข้อ 1.4.6 คำสั่งต่อไปนี้สร้างรอบอ้างอิงใหม่ได้ หากมีรอบข้อ 1.4.6 อยู่แล้ว ใช้ไดเรกทอรีนั้นในอาร์กิวเมนต์ที่สองของตัวตรวจทั้งสองได้
 
 ```sh
-python3 -B decomp/tools/capture_phase_1_4.py "$game" \
+python3 -B tools/decomp/tools/capture_phase_1_4.py "$game" \
   "$out/assembly/reference.manifest.json" "$dosbox" "$out/baseline" --anchor-high-scores
-python3 -B decomp/tools/check_phase_1_4_scotland.py "$out/assembly" "$out/baseline" \
+python3 -B tools/decomp/tools/check_phase_1_4_scotland.py "$out/assembly" "$out/baseline" \
   "$dosbox" "$out/scotland"
-python3 -B decomp/tools/check_phase_1_4_high_scores.py "$out/assembly" "$out/baseline" \
+python3 -B tools/decomp/tools/check_phase_1_4_high_scores.py "$out/assembly" "$out/baseline" \
   "$dosbox" "$out/high-scores"
 ```
 

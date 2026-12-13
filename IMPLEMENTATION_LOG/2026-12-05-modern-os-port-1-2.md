@@ -18,8 +18,8 @@
 รูทีน FADE เดิมเป็นโค้ด 51 ไบต์ที่ load image `0000:026D` หรือ file offset `0x04AD–0x04DF` รวมคำสั่งจบ `RETF` สคริปต์ตรวจ SHA-256 ของ EXE และตรวจตาราง relocation ว่าไม่มีรายการทับช่วงนี้ก่อนย้ายไบต์เดิมเข้า COM ฉบับที่สองใส่รูทีน C กับตัวเชื่อม 263 ไบต์ที่ตำแหน่งเดียวกัน [assembly เดิม](evidence/2026-12-05-modern-os-port-1-2/original-palette.asm) · [หลักฐาน REA ก่อนหน้า](2026-12-05-fade-rea-decompile.md) · [ทดลองเรียก C จาก FADE เต็มตัว](2026-12-05-fade-dos-recompile.md)
 
 - far call รับ word ตามลำดับจากตำแหน่งถัดจาก return address เป็น offset, segment, ดัชนีเริ่ม และจำนวนสี ตัวเรียกเก็บสแตกพารามิเตอร์คืนเอง รูทีนโหลดไบต์ RGB ผ่าน `DS:SI` ตาม DF โดย SI วนที่ขอบเขต 16 บิต เขียน `0xFF` ที่ `0x3C6` ครั้งเดียว และต่อสีก็ส่งดัชนี 8 บิตที่ `0x3C8` กับช่อง RGB ที่เลื่อนขวา 2 บิตที่ `0x3C9` สัญญาขากลับรวม `AL` เป็นค่าสีน้ำเงินหลังเลื่อนครั้งสุดท้าย, `BX` เป็นดัชนีเริ่มบวกจำนวนใน 16 บิต, `CX=0`, `DX=0x3C8`, `CF` เป็นบิต 1 ของค่าสีน้ำเงินก่อนเลื่อน และ `DF` คงเดิม [ซอร์สรูทีน C](../tools/fade-dos-probe/palette.c) · [ตัวเชื่อม far call](../tools/fade-dos-probe/entry.S)
-- COM อ่านอินพุตสี่ word จาก `INPUT.BIN` เรียง offset, ดัชนีเริ่ม, จำนวน, DF จากนั้นเติม RAM หนึ่งเซกเมนต์ด้วย `(offset ^ (offset >> 8) ^ 0x5A) & 0xFF` ตั้งค่ารีจิสเตอร์และ far pointer แบบเดียวกัน แล้วใช้คำสั่ง far call จริง บน DOSBox หลังกลับจะเก็บรีจิสเตอร์ สแตก แฟล็ก มาสก์ VGA และสีครบ 256 ช่อง ตรวจเทียบทั้งสองฉบับกับสีที่คำนวณได้ รวมช่องที่ไม่ได้เขียน [ซอร์ส DOS COM](../decomp/tests/palette_driver.S)
-- ตัวตรวจ libx86emu เริ่มที่ป้าย `fixture_start` หลังช่วง DOS/BIOS init และหยุดที่ `fixture_return` ทันทีที่ `RETF` กลับมา ตรวจสแตก รีจิสเตอร์และแฟล็ก `0x0ED5` เทียบ `OUT` แบบ 8 บิตทุกคำสั่งกับลำดับที่คำนวณแยกใน Python และตรวจว่า RAM พาเลตครบ 64 KiB คงค่าเดิม สแตกภายในรูทีนอาจใช้เนื้อที่ต่างกัน จึงวัด `ESP` ที่ขากลับและเทียบสถานะรีจิสเตอร์ที่ส่งกลับให้ caller [ตัวตรวจ I/O](../decomp/tests/dos_far_trace.c) · [สคริปต์บิลด์และรัน](../decomp/tools/run_palette_tests.py)
+- COM อ่านอินพุตสี่ word จาก `INPUT.BIN` เรียง offset, ดัชนีเริ่ม, จำนวน, DF จากนั้นเติม RAM หนึ่งเซกเมนต์ด้วย `(offset ^ (offset >> 8) ^ 0x5A) & 0xFF` ตั้งค่ารีจิสเตอร์และ far pointer แบบเดียวกัน แล้วใช้คำสั่ง far call จริง บน DOSBox หลังกลับจะเก็บรีจิสเตอร์ สแตก แฟล็ก มาสก์ VGA และสีครบ 256 ช่อง ตรวจเทียบทั้งสองฉบับกับสีที่คำนวณได้ รวมช่องที่ไม่ได้เขียน [ซอร์ส DOS COM](../tools/decomp/tests/palette_driver.S)
+- ตัวตรวจ libx86emu เริ่มที่ป้าย `fixture_start` หลังช่วง DOS/BIOS init และหยุดที่ `fixture_return` ทันทีที่ `RETF` กลับมา ตรวจสแตก รีจิสเตอร์และแฟล็ก `0x0ED5` เทียบ `OUT` แบบ 8 บิตทุกคำสั่งกับลำดับที่คำนวณแยกใน Python และตรวจว่า RAM พาเลตครบ 64 KiB คงค่าเดิม สแตกภายในรูทีนอาจใช้เนื้อที่ต่างกัน จึงวัด `ESP` ที่ขากลับและเทียบสถานะรีจิสเตอร์ที่ส่งกลับให้ caller [ตัวตรวจ I/O](../tools/decomp/tests/dos_far_trace.c) · [สคริปต์บิลด์และรัน](../tools/decomp/tools/run_palette_tests.py)
 
 ## ผลตรวจ
 
@@ -41,12 +41,12 @@
 
 ## ทำซ้ำ
 
-รันจากรากโปรเจกต์ ให้ `wrf_game` ชี้ไปยังรากชุดที่ `.pyz` เตรียมเสร็จแล้วซึ่งมี `WorldRal/` และ `wrf/` ใช้โฟลเดอร์ผลลัพธ์ใหม่ หากต้องสร้างชุดพร้อมเล่นใหม่ ใช้ขั้นตอนเตรียมชุดใน [สคริปต์ขั้น 1.1](../decomp/tools/run_reference.sh)
+รันจากรากโปรเจกต์ ให้ `wrf_game` ชี้ไปยังรากชุดที่ `.pyz` เตรียมเสร็จแล้วซึ่งมี `WorldRal/` และ `wrf/` ใช้โฟลเดอร์ผลลัพธ์ใหม่ หากต้องสร้างชุดพร้อมเล่นใหม่ ใช้ขั้นตอนเตรียมชุดใน [สคริปต์ขั้น 1.1](../tools/decomp/tools/run_reference.sh)
 
 ```sh
 wrf_game=/tmp/wrf-prepared
 wrf_dosbox="$PWD/runtime/dosbox-staging-linux-x86_64-0.83.1-8888e/dosbox"
-python3 decomp/tools/run_palette_tests.py \
+python3 tools/decomp/tools/run_palette_tests.py \
     "$wrf_game/WorldRal/LOGO/FADE.EXE" "$wrf_dosbox" /tmp/wrf-palette-results
 python3 scripts/check_wav_reader.py \
     --road "$wrf_game/WorldRal/ROAD.EXE" --dosbox "$wrf_dosbox"

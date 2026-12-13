@@ -33,7 +33,7 @@ python3 scripts/verify_runner.py --game-root . --step 3.9
 + PIC ที่พอร์ต 20h รับ OCW3 0Ah/0Bh เพื่อเลือกอ่าน IRQ0 ที่รอส่ง/กำลังให้บริการ
 ```
 
-ROAD ใช้ตัวโหลด MZ/LE และวงรอบ CPU, PIT, VGA, DOS และคีย์บอร์ด X11 ที่มีอยู่ `--play` เปิดให้ขับในลูป ROAD และจบการทำงานเมื่อ ROAD คืนรหัสออก การตรวจ PCM ที่ผสมเพลงกับเครื่องยนต์อยู่ใน 3E [ทางเข้า ROAD](../runner/main.cpp) · [จุดตรวจและพอร์ต](../runner/protected_mode.cpp) · [ทางแปลงชื่อไฟล์ DOS](../runner/dos.cpp)
+ROAD ใช้ตัวโหลด MZ/LE และวงรอบ CPU, PIT, VGA, DOS และคีย์บอร์ด X11 ที่มีอยู่ `--play` เปิดให้ขับในลูป ROAD และจบการทำงานเมื่อ ROAD คืนรหัสออก การตรวจ PCM ที่ผสมเพลงกับเครื่องยนต์อยู่ใน 3E [ทางเข้า ROAD](../src/runner/main.cpp) · [จุดตรวจและพอร์ต](../src/runner/protected_mode.cpp) · [ทางแปลงชื่อไฟล์ DOS](../src/runner/dos.cpp)
 
 ## 3.8 · สนามพร้อมออกตัว
 
@@ -60,7 +60,7 @@ ROAD ใช้ตัวโหลด MZ/LE และวงรอบ CPU, PIT, VGA
 - การทดลองแรกหยุดตอนเปิด `data\hero0a.maw  ` เพราะชื่อจากตารางเกมมีช่องว่างตามท้าย ส่วนชื่อบนโฮสต์คือ `HERO0A.MAW` การตัดช่องว่างก่อนทำ path normalization ทำให้การค้นชื่อของ DOS ใช้ชุดข้อมูลเดิมได้
 - ครั้งถัดมาหยุดที่ PMODE/W `0008:1189h` บน `OUT 20h,0Bh` เกมเลือกอ่าน ISR จาก PIC ตัวรันเพิ่ม `0Ah` และ `0Bh` ให้เลือก IRR หรือ ISR ของ IRQ0 โดยใช้กำหนดเวลาของ PIT และสถานะที่ถูกล้างเมื่อได้รับ EOI ตามลำดับ
 - บิลด์ชั่วคราวส่งรหัสสำเร็จจาก FADE เพื่อเร่งการไล่ลูป ROAD และบันทึกระยะ ทิศทาง และแฟล็กรถ การตรวจรับใช้บิลด์ปกติ รอบตรวจแรกเดินถึงจุดหยุดได้ แต่ตัวตรวจวางเหตุการณ์เริ่มนับถอยหลังไว้หลังอ่านทรัพยากร เมื่อเทียบ trace พบว่าเกมตั้งค่าก่อนเปิดแผนที่ จึงแก้ลำดับในตัวตรวจให้ตรงกับการรัน
-- พิกัด file offset ด้านล่างมาจาก `objdump` และเทียบกับ object 1 โดยลบ `DE00h` ตำแหน่ง `67257h` เขียน `D2h` ลงตัวนับ ตำแหน่ง `5F8AAh` อยู่ในทางอัปเดตระยะรถ และ `72496h` เป็นจุดเรียกรูทีนอัปเดตรถ [ลูปแข่ง](../docs/scenes/road/README.md#race-loop) · [การอัปเดตรถ](../docs/scenes/road/simulation.md#car-update)
+- พิกัด file offset ด้านล่างมาจาก `objdump` และเทียบกับ object 1 โดยลบ `DE00h` ตำแหน่ง `67257h` เขียน `D2h` ลงตัวนับ ตำแหน่ง `5F8AAh` อยู่ในทางอัปเดตระยะรถ และ `72496h` เป็นจุดเรียกรูทีนอัปเดตรถ [ลูปแข่ง](IMPLEMENTATION_LOG/docs/scenes/road/README.md#race-loop) · [การอัปเดตรถ](IMPLEMENTATION_LOG/docs/scenes/road/simulation.md#car-update)
 
 ```sh
 objdump -D -b binary -m i386 -M intel --start-address=0x6721b --stop-address=0x67269 WorldRal/ROAD.EXE

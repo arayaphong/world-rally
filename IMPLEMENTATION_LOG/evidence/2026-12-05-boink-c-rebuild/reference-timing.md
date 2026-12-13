@@ -41,7 +41,7 @@ cp scripts/build_runner.sh "$wrf_scratch/scripts/"
 patch -p1 -d "$wrf_scratch" \
   < IMPLEMENTATION_LOG/evidence/2026-12-05-boink-c-rebuild/reference-timing-probe.patch
 "$wrf_scratch/scripts/build_runner.sh" "$wrf_scratch/rally"
-PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=decomp/tools:scripts \
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=tools/decomp/tools:scripts \
   python3 - "$wrf_scratch" "$wrf_game" <<'PY'
 from pathlib import Path
 import sys

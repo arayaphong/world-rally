@@ -14,7 +14,7 @@
 
 เริ่มจากหลักฐานเดิมที่แยกการเปลี่ยนสถานะภาพเป็นขั้น 0–6 และวัดตำแหน่ง PCM ของแต่ละช่วง ใน C ชุดแรกใช้จำนวนตัวอย่าง DMA ตั้งจังหวะเลื่อนและซูมเอง รอบเล่นจนจบจึงอ่านจาก DMA 1,137,813 ไบต์ ขณะที่ตัวอ้างอิงอ่าน 694,287 ไบต์ เฟรมตัวอย่างกับ PCM ต้นแทร็กเหมือนกันได้ทั้งที่ช่วงท้ายยาวกว่า [บันทึกสถานะต้นฉบับ](evidence/2026-12-05-bigi-rebuild/reference-stages.trace) · [รายงาน C ชุดแรก](evidence/2026-12-05-bigi-rebuild/animation.json)
 
-จาก image ที่แมปฐาน `0x10000` รูทีนที่ `0x7B847` และ `0x7B86D` คัดสถานะระหว่าง `A000:FA00` กับบัฟเฟอร์ที่ `0x7B76C` ทิศละ 219 ไบต์ โดย save/restore รีจิสเตอร์รอบการคัดลอก `0x7BC2C` อยู่ในตัวจัดลำดับฉาก และ `0x7C5F1` เป็นเส้นทางจบตามธรรมชาติที่ส่งธง 0 โค้ด C คำนวณขนาด `8 × 24 + 27 = 219` จากโครงสร้างสถานะ หลัง GCC โหลดค่านั้นใน ECX แล้ว รูทีนยังใช้ `REP MOVSB` กับ ESI และ EDI ที่ตัวเชื่อมเดิมเตรียมไว้ สองคำสั่งเลขคณิตเปลี่ยนเป็นเลื่อน 0 และบวก 0 เพื่อคงจำนวนคำสั่ง guest และสถานะธงที่ออกจากการบวก ค่า ESI, EDI, ECX และแฟล็ก DF เป็นไปตามสัญญาเดิม ตัวบิลด์ตรวจแฮชเดิมและยืนยันว่าไม่มี LE fixup ในช่วงแพตช์ [ซอร์ส C](../decomp/src/dos/scene_state_copy.c) · [ตัวบิลด์](../decomp/tools/build_bigi.py) · [assembly ก่อนแพตช์](evidence/2026-12-05-bigi-av-parity/reference-copy.asm) · [assembly หลังแพตช์](evidence/2026-12-05-bigi-av-parity/candidate-copy.asm)
+จาก image ที่แมปฐาน `0x10000` รูทีนที่ `0x7B847` และ `0x7B86D` คัดสถานะระหว่าง `A000:FA00` กับบัฟเฟอร์ที่ `0x7B76C` ทิศละ 219 ไบต์ โดย save/restore รีจิสเตอร์รอบการคัดลอก `0x7BC2C` อยู่ในตัวจัดลำดับฉาก และ `0x7C5F1` เป็นเส้นทางจบตามธรรมชาติที่ส่งธง 0 โค้ด C คำนวณขนาด `8 × 24 + 27 = 219` จากโครงสร้างสถานะ หลัง GCC โหลดค่านั้นใน ECX แล้ว รูทีนยังใช้ `REP MOVSB` กับ ESI และ EDI ที่ตัวเชื่อมเดิมเตรียมไว้ สองคำสั่งเลขคณิตเปลี่ยนเป็นเลื่อน 0 และบวก 0 เพื่อคงจำนวนคำสั่ง guest และสถานะธงที่ออกจากการบวก ค่า ESI, EDI, ECX และแฟล็ก DF เป็นไปตามสัญญาเดิม ตัวบิลด์ตรวจแฮชเดิมและยืนยันว่าไม่มี LE fixup ในช่วงแพตช์ [ซอร์ส C](../tools/decomp/src/dos/scene_state_copy.c) · [ตัวบิลด์](../tools/decomp/tools/build_bigi.py) · [assembly ก่อนแพตช์](evidence/2026-12-05-bigi-av-parity/reference-copy.asm) · [assembly หลังแพตช์](evidence/2026-12-05-bigi-av-parity/candidate-copy.asm)
 
 ใช้ REA 6.10.1 กับ Ghidra 12.2 ตรวจรูทีนทั้งสองบน ELF ที่แมปจากผลบิลด์ SHA-256 `731f9d2b4d084796f3f08c8c69277ab4be1fe1154a04f6f78f76afc0ac5a6e36` Evidence `ev_59dd6244dfb710691080589d0777a6008ef4a8e097270c29a6d3b1cde57676d2` และ `ev_2966ce3d5a3c995e527c83c3e958193147d52f37695b4d94f197d10e8eee5756` Runtime trace บันทึก `bigi_copy_c=in` และ `bigi_copy_c=out` เมื่อเข้าช่วงจาก C จริง [หลักฐาน REA](evidence/2026-12-05-bigi-av-parity/copy-patch.rea.json)
 
@@ -22,7 +22,7 @@
 
 ตัวรันตรวจ VGA 320×200 ทุก 17,045 tick ของนาฬิกา guest 1,193,182 Hz เก็บจุดเปลี่ยนที่ดัชนีพิกเซล พาเลต DAC หรือ pixel mask เปลี่ยน พร้อม tick และจำนวนตัวอย่างที่ Sound Blaster อ่านไปถึงจุดนั้น การคำนวณจำนวนตัวอย่าง ณ จุดภาพอ่านนาฬิกา DMA เพื่อเก็บข้อมูลโดยไม่เดิน DMA เพิ่ม การตรวจใช้ไบต์ดัชนี พาเลต ค่า mask และเวลาในแต่ละระเบียนเทียบทั้งไฟล์ อีกไฟล์เก็บ PCM โมโน 8 บิตจาก DMA ตลอดช่วงเปิดลำโพงและเทียบทุกตัวอย่าง จึงตรวจได้ทั้งความยาวและตำแหน่งเสียงเมื่อภาพเปลี่ยน
 
-ใน `--play` ตัวรันรับคีย์ข้ามฉาก และใช้สถานะคีย์ว่าง `80h` เพื่อให้เล่นจบเองเมื่อผู้เล่นรอ เสียง BIGI ใช้ช่องส่ง ALSA ร่วมกับการเล่นเสียง ROAD ส่วนทางทดสอบแบบซ่อนหน้าต่างใช้ `WRF_BIGI_NO_SKIP=1` สำหรับทางเล่นจนจบ เมื่อเปิด `WRF_BIGI_VIDEO` กับ `WRF_BIGI_FULL_PCM` จะได้ไฟล์เวลา VGA กับ PCM ตามลำดับ ไฟล์เวลาดิบแต่ละระเบียนมี little-endian qword 3 ค่า ได้แก่ tick, ลำดับตัวอย่างเสียง และ pixel mask ตามด้วยดัชนี VGA 64,000 ไบต์กับ DAC 768 ไบต์ CSV แสดงค่าทั้งสามและแฮชของดัชนีรวมพาเลต [ตัวตรวจ](../decomp/tools/check_bigi_game.py) · [จุดสังเกต](../runner/protected_mode.cpp)
+ใน `--play` ตัวรันรับคีย์ข้ามฉาก และใช้สถานะคีย์ว่าง `80h` เพื่อให้เล่นจบเองเมื่อผู้เล่นรอ เสียง BIGI ใช้ช่องส่ง ALSA ร่วมกับการเล่นเสียง ROAD ส่วนทางทดสอบแบบซ่อนหน้าต่างใช้ `WRF_BIGI_NO_SKIP=1` สำหรับทางเล่นจนจบ เมื่อเปิด `WRF_BIGI_VIDEO` กับ `WRF_BIGI_FULL_PCM` จะได้ไฟล์เวลา VGA กับ PCM ตามลำดับ ไฟล์เวลาดิบแต่ละระเบียนมี little-endian qword 3 ค่า ได้แก่ tick, ลำดับตัวอย่างเสียง และ pixel mask ตามด้วยดัชนี VGA 64,000 ไบต์กับ DAC 768 ไบต์ CSV แสดงค่าทั้งสามและแฮชของดัชนีรวมพาเลต [ตัวตรวจ](../tools/decomp/tools/check_bigi_game.py) · [จุดสังเกต](../src/runner/protected_mode.cpp)
 
 ## ทำซ้ำ
 
@@ -30,7 +30,7 @@
 
 ```sh
 work=$(mktemp -d)
-decomp/tools/run_bigi_checks.sh \
+tools/decomp/tools/run_bigi_checks.sh \
   World_Rally_Fever_-_Born_on_the_Road_1996.zip \
   runtime/dosbox-staging-linux-x86_64-0.83.1-8888e/dosbox "$work/bigi"
 ```
@@ -38,7 +38,7 @@ decomp/tools/run_bigi_checks.sh \
 ได้ `$work/bigi/BIGI.EXE`, `rally`, โฟลเดอร์ `quick` กับ `animation` และ `dosbox.json` ที่รากผลทดสอบ ภาพท้ายฉากอยู่ใน `animation/candidate/bigi-final.ppm` ทดสอบเส้นทางเล่นจริงบน X11 และการส่งตัวอย่างเข้า ALSA ด้วยคำสั่งต่อไปนี้ ตัวตรวจเปิดอุปกรณ์ ALSA null ของชุดทดสอบ แยกจากอุปกรณ์เสียงจริง
 
 ```sh
-PYTHONPATH=scripts python3 decomp/tools/check_bigi_game.py prepare-world-rally.pyz \
+PYTHONPATH=scripts python3 tools/decomp/tools/check_bigi_game.py prepare-world-rally.pyz \
   World_Rally_Fever_-_Born_on_the_Road_1996.zip "$work/bigi-playback" \
   --runner "$work/bigi/rally" --candidate "$work/bigi/BIGI.EXE" \
   --require-captures --playback

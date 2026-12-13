@@ -6,7 +6,7 @@
 
 ## บิลด์ที่จะใช้
 
-พาธแต่ละแถวอยู่ใต้ `C:\WorldRal\` คำสั่งเรียก `python3 -B decomp/tools/<ตัวบิลด์>` ตามด้วยอาร์กิวเมนต์ในตาราง `EXE` และ `DIR` เป็นพาธปลายทางใหม่ ส่วน `REF` คือไฟล์ของแถวนั้นในชุดเกม WAV อ้างอิง และ `REF-SETUP` คือ `WorldRal/SETUP/SETUP.EXE` จากชุดอ้างอิงที่ใช้ตัวโหลด PMODE/W ร่วมกัน
+พาธแต่ละแถวอยู่ใต้ `C:\WorldRal\` คำสั่งเรียก `python3 -B tools/decomp/tools/<ตัวบิลด์>` ตามด้วยอาร์กิวเมนต์ในตาราง `EXE` และ `DIR` เป็นพาธปลายทางใหม่ ส่วน `REF` คือไฟล์ของแถวนั้นในชุดเกม WAV อ้างอิง และ `REF-SETUP` คือ `WorldRal/SETUP/SETUP.EXE` จากชุดอ้างอิงที่ใช้ตัวโหลด PMODE/W ร่วมกัน
 
 | พาธ DOS ใต้ `WorldRal` | ตัวบิลด์และอาร์กิวเมนต์ | SHA-256 ผลบิลด์ | หลักฐานที่รองรับ |
 | --- | --- | --- | --- |
@@ -23,20 +23,20 @@
 
 ## ทำซ้ำ
 
-รันจากรากโครงการด้วย Python 3.14.10, GCC 16.2.1 และ GNU Binutils 2.47 อินพุตคือรากชุดเกม WAV ที่มี `WorldRal/` ตามข้อ 1.1 ใช้ไดเรกทอรีผลลัพธ์ใหม่ ผลลัพธ์คือ `first/`, `repeat/`, log ของแต่ละตัวบิลด์ และ `report.json` ที่บันทึก SHA-256 กับผลตรวจทั้ง 10 รายการ สคริปต์คืนสถานะสำเร็จเมื่อบิลด์ทั้งสองรอบตรงกันและตรงกับหลักฐานข้อ 1.3 [สคริปต์ตรวจบิลด์](../decomp/tools/audit_phase_1_4_builds.py)
+รันจากรากโครงการด้วย Python 3.14.10, GCC 16.2.1 และ GNU Binutils 2.47 อินพุตคือรากชุดเกม WAV ที่มี `WorldRal/` ตามข้อ 1.1 ใช้ไดเรกทอรีผลลัพธ์ใหม่ ผลลัพธ์คือ `first/`, `repeat/`, log ของแต่ละตัวบิลด์ และ `report.json` ที่บันทึก SHA-256 กับผลตรวจทั้ง 10 รายการ สคริปต์คืนสถานะสำเร็จเมื่อบิลด์ทั้งสองรอบตรงกันและตรงกับหลักฐานข้อ 1.3 [สคริปต์ตรวจบิลด์](../tools/decomp/tools/audit_phase_1_4_builds.py)
 
 ```bash
-python3 -B decomp/tools/audit_phase_1_4_builds.py . build/phase-1-4-1-repro
+python3 -B tools/decomp/tools/audit_phase_1_4_builds.py . build/phase-1-4-1-repro
 ```
 
 ## ตรวจเพิ่มใน DOSBox สำหรับ INTRO2
 
-ใช้ DOSBox Staging 0.83.1 (8888e) กับโพรบ RALLY เดิมที่ DOS EXEC `0x0a14` และ Sound Blaster Pro 2 รอบอ้างอิงกับรอบทดสอบเปลี่ยนเฉพาะ `INTRO2.EXE` บนสำเนาชุดเกม โพรบคัดสถานะจาก `A000:FA00` 219 ไบต์ก่อนเรียก BOINK และ ROAD พร้อมเก็บ VGA Mode 13h ที่ `A000:0000` 64,000 ไบต์กับ DAC 768 ไบต์ก่อนเรียก ROAD [โพรบ RALLY](../decomp/tests/boink_dosbox_handoff_observer.S)
+ใช้ DOSBox Staging 0.83.1 (8888e) กับโพรบ RALLY เดิมที่ DOS EXEC `0x0a14` และ Sound Blaster Pro 2 รอบอ้างอิงกับรอบทดสอบเปลี่ยนเฉพาะ `INTRO2.EXE` บนสำเนาชุดเกม โพรบคัดสถานะจาก `A000:FA00` 219 ไบต์ก่อนเรียก BOINK และ ROAD พร้อมเก็บ VGA Mode 13h ที่ `A000:0000` 64,000 ไบต์กับ DAC 768 ไบต์ก่อนเรียก ROAD [โพรบ RALLY](../tools/decomp/tests/boink_dosbox_handoff_observer.S)
 
 ทั้งคู่เปิด INTRO2 → BOINK → ROAD → `MAP\LEVEL00.MAP` → `TRACK05.WAV` ตามลำดับ สถานะที่ส่งเข้า BOINK และ ROAD ตรงกันครบ 219 ไบต์ มีชื่อ `AAA` และตัวเลือก Scotland `FFFFFFFFh` เฟรม 320×200 ที่อ่านจาก VGA หลัง BOINK จบตรงกันทุกพิกเซล DOSBox ไม่รายงานการเข้าถึงหน่วยความจำผิดพลาด หลักฐานนี้ยืนยันผลของตัวจัดลำดับรถในบิลด์ `028ddea3f6a0…` บนเส้นทาง Rookie [รายงาน DOSBox](evidence/2026-12-11-modern-os-port-1-4-1/intro2-handoff.json) · [ภาพ VGA ก่อนเรียก ROAD](evidence/2026-12-11-modern-os-port-1-4-1/before-road.png)
 
 ```bash
-python3 -B decomp/tools/check_intro2_handoff_dosbox.py . \
+python3 -B tools/decomp/tools/check_intro2_handoff_dosbox.py . \
   runtime/dosbox-staging-linux-x86_64-0.83.1-8888e/dosbox \
   build/phase-1-4-1-repro/first/intro2/INTRO2.EXE \
   build/phase-1-4-1-intro2-repro

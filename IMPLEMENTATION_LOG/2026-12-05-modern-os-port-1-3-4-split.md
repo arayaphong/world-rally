@@ -1,6 +1,6 @@
 # 1.3.4 · SPLIT.EXE และเฟรม VGA ก่อนส่งต่อให้ BIGI
 
-**จุดตรวจตามแผน** เปิดเกมผ่าน RALLY และ FADE ให้ตัวอ่านภาพที่บิลด์จาก C รับพาธทรัพยากรจาก `ROOTS.DIR` เปิด `LOGO/SPLIT.RAW` วาดภาพ indexed 320×200 และคืนรหัส DOS 0 ให้ RALLY เลือก BIGI stage 5 [แผน 1.3](MODERN_OS_PORT_PLAN.md#13-ถอดและแปลทีละฟังก์ชัน) · [ซอร์ส C](../decomp/src/dos/split.c) · [SPLIT.EXE ที่บิลด์](../decomp/bin/SPLIT.EXE)
+**จุดตรวจตามแผน** เปิดเกมผ่าน RALLY และ FADE ให้ตัวอ่านภาพที่บิลด์จาก C รับพาธทรัพยากรจาก `ROOTS.DIR` เปิด `LOGO/SPLIT.RAW` วาดภาพ indexed 320×200 และคืนรหัส DOS 0 ให้ RALLY เลือก BIGI stage 5 [แผน 1.3](MODERN_OS_PORT_PLAN.md#13-ถอดและแปลทีละฟังก์ชัน) · [ซอร์ส C](../tools/decomp/src/dos/split.c) · [SPLIT.EXE ที่บิลด์](../tools/decomp/bin/SPLIT.EXE)
 
 | ไฟล์ | ขนาด | SHA-256 |
 | --- | ---: | --- |
@@ -15,7 +15,7 @@ REA 6.10.1 ตอบ `target_unavailable` เมื่อเปิด MZ+LE โ�
 - `0x32AF5` อ่าน `ROOTS.DIR` และ `0x32B45` อ่าน `SETUP.CFG` แล้วเปลี่ยนไปที่รากทรัพยากร ส่วน `0x3384D` เปิด `logo\split.raw` อ่าน 15 ก้อนขนาด `0x1000` และก้อนท้าย `0x0D20` กว้าง สูง และจำนวนสีเป็น big-endian word ที่ offset 8, 10 และ 12 ตาราง RGB 768 ไบต์เริ่มที่ offset 32 พิกเซลเริ่มที่ 800
 - `0x32F9E` ลดค่าสีจาก 8 เป็น 6 บิต จากนั้น `0x32FF5` คำนวณแต่ละค่าสีเป็น `max(0, dac6 - darkness)` ความมืดเริ่มจาก 63 ลดลงเมื่อเฟดเข้า และเพิ่มจากค่าปัจจุบันเมื่อเฟดออก ที่ `0x33976` ตั้งเวลา 210 ticks ส่วน `0x339C2` อ่านพอร์ต 60h และเริ่มเฟดออกเมื่อบิต 7 เป็นศูนย์
 - `0x33721` และ `0x33747` บันทึกและคืนสถานะ 219 ไบต์ที่ `A000:FA00` ในตัวอ้างอิง ตัวที่บิลด์ใหม่วาดเฉพาะ 64,000 ไบต์ก่อนบล็อกสถานะ RALLY จึงอ่านกลับได้ค่าเดิมและใส่ DWORD `FFFFFFFFh` ที่ `+CFh` ก่อนส่งให้ BIGI
-- สร้างส่วน LE จาก GCC 16.2.1 `-m32 -march=i386 -Os -ffreestanding` กับ Binutils 2.47 ใช้ตัวโหลด PMODE/W ร่วมกับ SETUP และใช้รูทีนรอ VGA retrace ที่มีอยู่แทนการติดตั้งตัวจัดการ PIT IRQ ของฉากเดิม ภาพจึงผูกกับขอบ retrace และพอร์ตคีย์บอร์ด จำนวน IRQ ใน trace ต่างกันตามวิธีรอ ใช้โปรไฟล์ภาพเปิดเกมที่มีอยู่ใน runner สำหรับตรวจรับ [ตัวบิลด์](../decomp/tools/build_split.py) · [LE ที่สร้างใหม่](evidence/2026-12-05-split-rebuild/rebuilt-le.json) · [ผลเปิด image ที่บิลด์ใน REA](evidence/2026-12-05-split-rebuild/rebuilt.rea.json)
+- สร้างส่วน LE จาก GCC 16.2.1 `-m32 -march=i386 -Os -ffreestanding` กับ Binutils 2.47 ใช้ตัวโหลด PMODE/W ร่วมกับ SETUP และใช้รูทีนรอ VGA retrace ที่มีอยู่แทนการติดตั้งตัวจัดการ PIT IRQ ของฉากเดิม ภาพจึงผูกกับขอบ retrace และพอร์ตคีย์บอร์ด จำนวน IRQ ใน trace ต่างกันตามวิธีรอ ใช้โปรไฟล์ภาพเปิดเกมที่มีอยู่ใน runner สำหรับตรวจรับ [ตัวบิลด์](../tools/decomp/tools/build_split.py) · [LE ที่สร้างใหม่](evidence/2026-12-05-split-rebuild/rebuilt-le.json) · [ผลเปิด image ที่บิลด์ใน REA](evidence/2026-12-05-split-rebuild/rebuilt.rea.json)
 
 การทดลองแรกอ่าน RAW สำเร็จแล้วพบ protected-mode fault `INT 0Dh` ที่ `860:1F26C` ใน `REP MOVSD` เพราะ ES จากตัวโหลดใช้กับปลายทาง VGA ไม่ได้ เปลี่ยนตัวเชื่อมให้ใช้ selector ของ DS เป็น ES ชั่วคราวเฉพาะการคัดลอก แล้วคืน ES เดิม รอบถัดมาจับพิกเซลครบ และรันผ่านถึง BIGI ได้
 
@@ -26,9 +26,9 @@ REA 6.10.1 ตอบ `target_unavailable` เมื่อเปิด MZ+LE โ�
 ```sh
 work=$(mktemp -d)
 python3 prepare-world-rally.pyz --output "$work/game"
-python3 decomp/tools/build_split.py "$work/game/WorldRal/SETUP/SETUP.EXE" "$work/SPLIT.EXE"
-cmp "$work/SPLIT.EXE" decomp/bin/SPLIT.EXE
-python3 decomp/tools/check_split_game.py prepare-world-rally.pyz \
+python3 tools/decomp/tools/build_split.py "$work/game/WorldRal/SETUP/SETUP.EXE" "$work/SPLIT.EXE"
+cmp "$work/SPLIT.EXE" tools/decomp/bin/SPLIT.EXE
+python3 tools/decomp/tools/check_split_game.py prepare-world-rally.pyz \
   "World_Rally_Fever_-_Born_on_the_Road_1996.zip" "$work/SPLIT.EXE" "$work/comparison"
 ```
 
@@ -51,7 +51,7 @@ python3 decomp/tools/check_split_game.py prepare-world-rally.pyz \
 ทำซ้ำ DOSBox และจับเฟรมสว่างเต็มด้วยคำสั่งต่อไปนี้ โดยใช้ตัวแปร `work` จากคำสั่งทำซ้ำข้างต้น
 
 ```sh
-python3 decomp/tools/check_split_dosbox.py "$work/game" "$work/SPLIT.EXE" \
+python3 tools/decomp/tools/check_split_dosbox.py "$work/game" "$work/SPLIT.EXE" \
   runtime/dosbox-staging-linux-x86_64-0.83.1-8888e/dosbox "$work/dosbox.json"
 
 mkdir -p "$work/capture-src/scripts"
@@ -60,7 +60,7 @@ cp scripts/build_runner.sh "$work/capture-src/scripts/"
 patch -d "$work/capture-src" -p1 \
   < IMPLEMENTATION_LOG/evidence/2026-12-05-split-rebuild/keyboard-capture.patch
 "$work/capture-src/scripts/build_runner.sh" "$work/input-runner"
-python3 decomp/tools/check_split_game.py prepare-world-rally.pyz \
+python3 tools/decomp/tools/check_split_game.py prepare-world-rally.pyz \
   "World_Rally_Fever_-_Born_on_the_Road_1996.zip" "$work/SPLIT.EXE" \
   "$work/bright-comparison" --runner "$work/input-runner"
 ```

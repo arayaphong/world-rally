@@ -13,7 +13,7 @@
 
 REA ของไฟล์อ้างอิงที่ `0x3EE68` ยืนยันว่า EAX รับรหัสนักขับที่เลือก โค้ดจัดรถวนรอบ 8 ระเบียนโดยวางรถผู้เล่นท้ายแถวและตั้งธง 3 ในระเบียนนั้น แต่ละระเบียนยาว 24 ไบต์และเขียน 4 DWORD ที่ `+00h, +04h, +08h, +10h` ฟังก์ชันเขียน `+CBh = 0` และ `+D3h = 12345678h` ที่บล็อกหลัก [assembly ตัวอ้างอิง](evidence/2026-12-05-intro2-rebuild/reference-handoff.asm) · [REA ตัวอ้างอิง](evidence/2026-12-05-intro2-rebuild/reference.rea.json)
 
-ตัวเชื่อมเก็บ `PUSHAD` เปลี่ยน `MOV ESI,imm32` เป็น `MOV EDX,imm32` โดยใช้ LE fixup เดิมที่ object offset `0x2EE6A` ซึ่งชี้ไปยังบล็อก `0x2EC60` แล้วใช้ `CALL` ส่ง EAX และ EDX ให้ `intro2_lineup` ตาม `regparm(2)` เมื่อ C คืนค่า ตัวเชื่อมใช้ `POPAD` และ `RET` โค้ด C ขนาด 73 ไบต์ และตัวเชื่อม 13 ไบต์ใช้พื้นที่เดิม 93 ไบต์ ที่เหลือเติม NOP ทั้งไฟล์มีขนาด 1,457,696 ไบต์เหมือนเดิม ตัวบิลด์ตรวจ SHA ของไฟล์ตั้งต้น ตรวจ fixup ในช่วงแพตช์ และตรวจว่า C ไม่มี relocation ของตัวเอง [ซอร์ส](../decomp/src/dos/intro2.c) · [ตัวบิลด์](../decomp/tools/build_intro2.py) · [assembly หลังแพตช์](evidence/2026-12-05-intro2-frame-parity/lineup-patch.asm)
+ตัวเชื่อมเก็บ `PUSHAD` เปลี่ยน `MOV ESI,imm32` เป็น `MOV EDX,imm32` โดยใช้ LE fixup เดิมที่ object offset `0x2EE6A` ซึ่งชี้ไปยังบล็อก `0x2EC60` แล้วใช้ `CALL` ส่ง EAX และ EDX ให้ `intro2_lineup` ตาม `regparm(2)` เมื่อ C คืนค่า ตัวเชื่อมใช้ `POPAD` และ `RET` โค้ด C ขนาด 73 ไบต์ และตัวเชื่อม 13 ไบต์ใช้พื้นที่เดิม 93 ไบต์ ที่เหลือเติม NOP ทั้งไฟล์มีขนาด 1,457,696 ไบต์เหมือนเดิม ตัวบิลด์ตรวจ SHA ของไฟล์ตั้งต้น ตรวจ fixup ในช่วงแพตช์ และตรวจว่า C ไม่มี relocation ของตัวเอง [ซอร์ส](../tools/decomp/src/dos/intro2.c) · [ตัวบิลด์](../tools/decomp/tools/build_intro2.py) · [assembly หลังแพตช์](evidence/2026-12-05-intro2-frame-parity/lineup-patch.asm)
 
 ใช้ `le_image.py` กับ `audit_le_procedures.py` แมปผลบิลด์เป็น ELF i386 สำหรับ REA 6.10.1 และ Ghidra 12.2 SHA-256 ของ ELF คือ `0beff94b27d74daca09e856ef225405a6aa28cfa6aeffff850062db7d179348c` Evidence `ev_ea922092b858a4de6a55ab86f5af9220e3631c9a8809285ff5047b173ebc275e` สำหรับตัวเชื่อม และ `ev_5b52f96f74b714fe6d83ca37f98382752727a4e9c1ae702d315e356e85e58cb3` สำหรับ C ตัวตรวจ runtime บันทึกการเข้า `0x2EE75` พร้อมรหัสนักขับ [REA หลังแพตช์](evidence/2026-12-05-intro2-frame-parity/lineup-patch.rea.json)
 
@@ -23,7 +23,7 @@ REA ของไฟล์อ้างอิงที่ `0x3EE68` ยืนย�
 
 ```sh
 work=$(mktemp -d)
-decomp/tools/run_intro2_checks.sh World_Rally_Fever_-_Born_on_the_Road_1996.zip "$work/intro2"
+tools/decomp/tools/run_intro2_checks.sh World_Rally_Fever_-_Born_on_the_Road_1996.zip "$work/intro2"
 ```
 
 ผลที่คาดคือ `$work/intro2/INTRO2.EXE` และ `$work/intro2/game-check/comparison.json` พร้อมภาพ PPM และ trace ตัวตรวจทดสอบ C ครบทั้ง 8 รหัสนักขับโดยเริ่มจากบล็อกที่มีค่าทดสอบครบ 219 ไบต์ แล้วตรวจทุกไบต์ที่ C เขียนและส่งผ่าน ตรวจเส้นทางจริงด้วย Rookie นักขับเริ่มต้น และ `AAA` บนตัวรัน จุดจบคือ RALLY ขอเปิด ROAD

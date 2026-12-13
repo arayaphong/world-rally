@@ -4,7 +4,7 @@
 
 ## บิลด์และตรวจไฟล์ที่ DOSBox เห็น
 
-ตัวสั่งชุดรวมเดิมอ้าง `build-report.json` และ manifest จากตำแหน่งเดียวกับบัญชีบิลด์เก่า เมื่อเปลี่ยนไปใช้บัญชีปิด INTRO2 ตำแหน่งนั้นมี `targets.json` และ `build-audit.json` ตัวประกอบและตัวตรวจจึงสร้าง manifest ที่คาดจากแฮชที่อนุมัติใน `targets.json` ขนาดและแฮชใน `build-audit.json` และบัญชี EXE อ้างอิงจากข้อ 1.1 การตรวจประกอบเทียบทั้งพาธ ขนาด และ SHA-256 ส่วนตัวตรวจ mount ให้ DOSBox คัด EXE จากไดรฟ์ C: แบบอ่านอย่างเดียวแล้วตรวจแฮชของไฟล์ที่ DOSBox คัดออกมา [ตัวประกอบ](../decomp/tools/assemble_phase_1_4.py) · [ตัวตรวจชุดรวม](../decomp/tools/verify_phase_1_4.py)
+ตัวสั่งชุดรวมเดิมอ้าง `build-report.json` และ manifest จากตำแหน่งเดียวกับบัญชีบิลด์เก่า เมื่อเปลี่ยนไปใช้บัญชีปิด INTRO2 ตำแหน่งนั้นมี `targets.json` และ `build-audit.json` ตัวประกอบและตัวตรวจจึงสร้าง manifest ที่คาดจากแฮชที่อนุมัติใน `targets.json` ขนาดและแฮชใน `build-audit.json` และบัญชี EXE อ้างอิงจากข้อ 1.1 การตรวจประกอบเทียบทั้งพาธ ขนาด และ SHA-256 ส่วนตัวตรวจ mount ให้ DOSBox คัด EXE จากไดรฟ์ C: แบบอ่านอย่างเดียวแล้วตรวจแฮชของไฟล์ที่ DOSBox คัดออกมา [ตัวประกอบ](../tools/decomp/tools/assemble_phase_1_4.py) · [ตัวตรวจชุดรวม](../tools/decomp/tools/verify_phase_1_4.py)
 
 ผลบิลด์จาก ZIP สองรอบตรงตามบัญชี 10 EXE รากอ้างอิงและรากบิลด์มี 473 พาธต่อชุด ข้อมูลตรงกัน 463 พาธ และต่างกันเฉพาะ 10 EXE ตามขอบเขต DOSBox อ่านไฟล์ตรงตาม manifest ทั้ง 20 รายการ ทดสอบตัวตรวจบนโฮสต์ด้วยข้อมูลจำลองเพื่อยืนยันว่าพาธ DOS ที่เปลี่ยนและข้อมูล `INTRO2.EXE` ที่แฮชต่างถูกปฏิเสธ [ผลประกอบ](evidence/2026-12-12-modern-os-port-phase-1-closure/assembly.json) · [ผลบิลด์สองรอบ](evidence/2026-12-12-modern-os-port-phase-1-closure/build-report.json) · [manifest อ้างอิง](evidence/2026-12-12-modern-os-port-phase-1-closure/reference.manifest.json) · [manifest ชุดบิลด์](evidence/2026-12-12-modern-os-port-phase-1-closure/candidate.manifest.json) · [ผลตรวจ mount](evidence/2026-12-12-modern-os-port-phase-1-closure/mounts/report.json)
 
@@ -27,7 +27,7 @@
 ใช้ `prepare-world-rally.pyz` จาก checkout คู่กับ ZIP เกมต้นฉบับ และ DOSBox Staging 0.83.1 (8888e) รันใน X11 หรือ XWayland ที่ส่งคีย์ให้หน้าต่าง DOSBox ได้ ชุดที่ใช้ตรวจเป็น Python 3.14.10, Pillow 13.0.0, GCC 16.2.1, GNU Binutils 2.47 และ FFmpeg/FFprobe n9.1 รันทีละหน้าต่างเพื่อให้จังหวะการจับภาพและสัญญาณเสียงคงที่ [ค่าตั้ง อินพุต และลำดับปุ่ม](evidence/2026-12-12-modern-os-port-phase-1-closure/inputs.json)
 
 ```sh
-python3 -B decomp/tools/verify_phase_1_4.py \
+python3 -B tools/decomp/tools/verify_phase_1_4.py \
   prepare-world-rally.pyz \
   World_Rally_Fever_-_Born_on_the_Road_1996.zip \
   runtime/dosbox-staging-linux-x86_64-0.83.1-8888e/dosbox \

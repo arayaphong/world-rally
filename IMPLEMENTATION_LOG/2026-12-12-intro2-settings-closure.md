@@ -11,17 +11,17 @@
 - กำหนดชนิดการ์ด พอร์ต IRQ DMA และอัตราสุ่มเสียงที่ `0x43983–0x4398b` ใช้เพลงสี่ช่องเมื่อ CFG เปิดเพลงและจำนวนช่อง FX จาก `CFG[0x0b]` เมื่อปิดทั้งคู่ชนิดการ์ดที่ใช้งานกลายเป็น 0 ระดับช่องเพลงเขียนที่ `0x44114 + 0x4a × channel + 0x1a` เมื่ออยู่ในช่วง 0–64
 - คัดผังคีย์ลง `0x42–0x47` หาก GrIP เชื่อมได้ คัดปุ่ม 12 ไบต์ไป `0x22040` และปิดทาง gameport ทางปกติวางผัง gameport แบบเว้นไบต์ที่ `0x21665` แล้วแยกค่าปรับแกน X/Y จากไฟล์แบบสลับแกนไว้ที่ `0x2169b–0x216a6` การเริ่ม GrIP ผ่าน `0x2204c` และคืน PIC mask ที่บันทึกไว้ ก่อนใช้บริการเลือกไดเรกทอรีที่ `0x23998`
 
-[ซอร์ส C](../decomp/src/dos/intro2_settings.c) · [ตัวเชื่อม ABI](../decomp/src/dos/intro2_settings_abi.S) · [จุดแพตช์](../decomp/tools/intro2_settings_patch.py)
+[ซอร์ส C](../tools/decomp/src/dos/intro2_settings.c) · [ตัวเชื่อม ABI](../tools/decomp/src/dos/intro2_settings_abi.S) · [จุดแพตช์](../tools/decomp/tools/intro2_settings_patch.py)
 
 ## ตรวจซ้ำ
 
 โพรบแทนเฉพาะ entry ของสำเนาทดสอบด้วยตัวเรียก `0x23a37` แล้วบันทึก CF ไดเรกทอรี DOS บัฟเฟอร์ CFG ค่ามิกเซอร์ เสียง ผังคีย์ แกนจอย และค่าภาพ ผลตรวจ 11 คู่ตรงกัน ครอบคลุม CFG ติดตั้ง จอยอนาล็อก ระดับเสียงเกินช่วง ปิดเสียงทั้งหมด GrIP ที่หาไดรเวอร์ไม่พบ ไฟล์สั้น ไฟล์ยาวเกิน 68 ไบต์ เวอร์ชันผิด CFG หาย ROOTS หาย และไดเรกทอรีทรัพยากรหาย โพรบจับผลของตัวโหลดก่อนตัวเรียกตรวจเวอร์ชัน ภาพเมนูและการส่งต่อยืนยันแยกในชุดตรวจทั้งฉาก
 
 ```sh
-python3 -B decomp/tools/check_intro2_settings_dosbox.py \
+python3 -B tools/decomp/tools/check_intro2_settings_dosbox.py \
   build/repeat-intro2/game build/repeat-intro2/INTRO2.EXE \
   runtime/dosbox-staging-linux-x86_64-0.83.1-8888e/dosbox \
   build/recheck-intro2-settings
 ```
 
-[ผลเทียบรายกรณี](evidence/2026-12-12-intro2-closure/settings.json) · [โพรบ](../decomp/tests/intro2_settings_probe.S)
+[ผลเทียบรายกรณี](evidence/2026-12-12-intro2-closure/settings.json) · [โพรบ](../tools/decomp/tests/intro2_settings_probe.S)

@@ -2,7 +2,7 @@
 
 ชุดตรวจนี้เปรียบเทียบ DOS EXEC ของ ROAD ที่แพตช์ WAV แล้วโดยตรงกับ DOS EXEC ผ่านจุดเข้า C ที่เรียกไฟล์เดียวกันในชื่อ `ROADREF.EXE` ตัวระบบแข่งที่รันมี SHA-256 `3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a` ทั้งสองทาง จุดเข้า C มี SHA-256 `012bd5dc4777ce0ccddd714fd87285526106b7281a53b896a284761daf011d6e` [บันทึกจุดเข้า C และหลักฐานจากเมนู](2026-12-06-road-c-entry.md)
 
-ใช้โพรบ DOS MZ ที่บิลด์จาก C เขียนสถานะ Scotland 219 ไบต์จากการรันผ่านเมนูลง `A000:FA00` ตั้ง VGA 13h และเรียก `ROAD.EXE` จากไดเรกทอรีเกม ตัวจับเก็บ AVI 320×200 จาก DOSBox โดยตรงและบันทึกไฟล์ที่ DOSBox อ่าน รุ่นที่ใช้ทดสอบคือ DOSBox Staging 0.83.1 (8888e) [ซอร์สโพรบ](../decomp/tests/road_replay_probe.c) · [บล็อกสถานะอ้างอิง](evidence/2026-12-06-road-c-entry/comparison.json)
+ใช้โพรบ DOS MZ ที่บิลด์จาก C เขียนสถานะ Scotland 219 ไบต์จากการรันผ่านเมนูลง `A000:FA00` ตั้ง VGA 13h และเรียก `ROAD.EXE` จากไดเรกทอรีเกม ตัวจับเก็บ AVI 320×200 จาก DOSBox โดยตรงและบันทึกไฟล์ที่ DOSBox อ่าน รุ่นที่ใช้ทดสอบคือ DOSBox Staging 0.83.1 (8888e) [ซอร์สโพรบ](../tools/decomp/tests/road_replay_probe.c) · [บล็อกสถานะอ้างอิง](evidence/2026-12-06-road-c-entry/comparison.json)
 
 ## กรณีทดสอบ
 
@@ -19,17 +19,17 @@
 ใช้ชุดเกม WAV ที่เตรียมแล้ว จุดเข้า C จากขั้นก่อนหน้า GCC, Binutils, Python, Pillow, FFmpeg, DOSBox Staging และ X11/XWayland สำหรับส่งปุ่มไปยังหน้าต่างทดสอบ กำหนดไดเรกทอรีผลลัพธ์ชื่อใหม่
 
 ```sh
-python3 -B decomp/tools/capture_road_dosbox_replay.py \
+python3 -B tools/decomp/tools/capture_road_dosbox_replay.py \
   build/boink/rebuild/verified-c/game \
   runtime/dosbox-staging-linux-x86_64-0.83.1-8888e/dosbox \
   build/road/phase-1-3-9/c-entry/ROAD.EXE \
   IMPLEMENTATION_LOG/evidence/2026-12-06-road-c-entry/comparison.json \
   build/road/phase-1-3-9/isolated-audio-serial
-python3 -B decomp/tools/measure_road_dosbox_replay.py \
+python3 -B tools/decomp/tools/measure_road_dosbox_replay.py \
   build/road/phase-1-3-9/isolated-audio-serial
 ```
 
-สคริปต์แรกเก็บ AVI และ `comparison.json` ของแต่ละคู่ สคริปต์ที่สองอ่าน AVI เพื่อรายงานเวลาและระยะต่าง บันทึกภาพดิบจากจุดข้ามเส้นเริ่มต้น ก่อนเบรก และหลังเบรก [ตัวจับภาพและเสียง](../decomp/tools/capture_road_dosbox_replay.py) · [ตัววัดผล](../decomp/tools/measure_road_dosbox_replay.py)
+สคริปต์แรกเก็บ AVI และ `comparison.json` ของแต่ละคู่ สคริปต์ที่สองอ่าน AVI เพื่อรายงานเวลาและระยะต่าง บันทึกภาพดิบจากจุดข้ามเส้นเริ่มต้น ก่อนเบรก และหลังเบรก [ตัวจับภาพและเสียง](../tools/decomp/tools/capture_road_dosbox_replay.py) · [ตัววัดผล](../tools/decomp/tools/measure_road_dosbox_replay.py)
 
 ## ผล
 

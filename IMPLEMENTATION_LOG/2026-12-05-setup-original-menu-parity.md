@@ -12,15 +12,15 @@
 | ไบต์เดิม | `50 53 B8 00 40 00 00 8B 1D 10 01 01 00 CD 21 5B 58 C3` |
 | ไบต์ใหม่ | `50 B8 00 40 00 00 53 8B 1D 10 01 01 00 CD 21 5B 58 C3` |
 
-ไฟล์ทั้งสองขนาด 444,149 ไบต์ และใช้ LE entry เดิมที่ object offset `0xFF70` ตำแหน่ง object 1 บนดิสก์เริ่มที่ `0x8C00` ส่วน ELF ที่ใช้วิเคราะห์โหลดที่ `0x10000` โค้ดเดิมที่ `0x42A52` เปิด/ตัด `SETUP.CFG` ส่ง EDX ชี้บัฟเฟอร์และ CX ระบุ 68 ไบต์ แล้วเรียกตัวเขียนที่ `0x20217` ก่อนปิดไฟล์ ฉบับ C ใส่คำสั่ง DOS `4000h` ใน EAX โหลด handle ผ่าน EBX และเรียก `INT 21h` ตัวเชื่อมเก็บและคืน EAX, EBX และใช้ตำแหน่ง fixup เดิมที่ object offset `0x10220` ซึ่งชี้ไปที่ handle `0x10110` ตัวบิลด์ตรวจ SHA ของต้นฉบับ ตรวจไบต์และ fixup ในช่วง และตรวจผลคอมไพเลอร์ก่อนวาง C ลงในส่วนเดิม [ซอร์ส C](../decomp/src/dos/setup.c) · [ตัวบิลด์](../decomp/tools/build_setup.py) · [assembly เดิม](evidence/2026-12-05-setup-menu-parity/reference-write.asm) · [assembly หลังแพตช์](evidence/2026-12-05-setup-menu-parity/candidate-write.asm)
+ไฟล์ทั้งสองขนาด 444,149 ไบต์ และใช้ LE entry เดิมที่ object offset `0xFF70` ตำแหน่ง object 1 บนดิสก์เริ่มที่ `0x8C00` ส่วน ELF ที่ใช้วิเคราะห์โหลดที่ `0x10000` โค้ดเดิมที่ `0x42A52` เปิด/ตัด `SETUP.CFG` ส่ง EDX ชี้บัฟเฟอร์และ CX ระบุ 68 ไบต์ แล้วเรียกตัวเขียนที่ `0x20217` ก่อนปิดไฟล์ ฉบับ C ใส่คำสั่ง DOS `4000h` ใน EAX โหลด handle ผ่าน EBX และเรียก `INT 21h` ตัวเชื่อมเก็บและคืน EAX, EBX และใช้ตำแหน่ง fixup เดิมที่ object offset `0x10220` ซึ่งชี้ไปที่ handle `0x10110` ตัวบิลด์ตรวจ SHA ของต้นฉบับ ตรวจไบต์และ fixup ในช่วง และตรวจผลคอมไพเลอร์ก่อนวาง C ลงในส่วนเดิม [ซอร์ส C](../tools/decomp/src/dos/setup.c) · [ตัวบิลด์](../tools/decomp/tools/build_setup.py) · [assembly เดิม](evidence/2026-12-05-setup-menu-parity/reference-write.asm) · [assembly หลังแพตช์](evidence/2026-12-05-setup-menu-parity/candidate-write.asm)
 
 ตรวจ ELF ผลบิลด์ SHA-256 `ddf4b5a9b1635b203799fbb3d52b75d0c8fdde7e53ec96d3019e4f1c628f5f04` ด้วย REA 6.10.1 และ Ghidra 12.2 Evidence `ev_371668a97182d4953dab27d0a8f4fc3ae462f86637f2af21d07296d3050d9e95` สำหรับตัวเขียน และ `ev_32154a9f6c6794d10534ef0c5426ad1d44397a42de5ef79afa0cc3dce1c2b9f6` สำหรับจุดจบ blit ตัวอ้างอิงใช้ object offset `0x33206` หลังคัด 16,000 DWORD ไป VGA ส่วนตัวรับตัวเลือก Rotation ที่ `0x46577` เขียนค่าเลือกไปที่ `0x1003B` ตรงกับไบต์ `0x3B` ใน `SETUP.CFG` REA หา procedure สำหรับ `0x46577` ไม่ได้ จึงยืนยันจาก assembly และผลไฟล์หลัง Save [หลักฐาน REA](evidence/2026-12-05-setup-menu-parity/menu-write.rea.json) · [assembly หน้าตั้งค่า](evidence/2026-12-05-setup-menu-parity/reference-menu.asm)
 
 ## ตัวรันและการตรวจ
 
-หลัง START คืนรายการ SETUP แล้ว RALLY ส่งสถานะควบคุม `+CBh = 0` ให้ SETUP เดิม เมื่อ SETUP คืน DOS 0 ด้วยสถานะนี้ RALLY เปิด START อีกครั้ง ตัวรันเปิดรับคีย์หลังโปรแกรมวาดเฟรม SETUP ที่มองเห็นได้ แล้วส่งข้อมูลคีย์ผ่าน IRQ1 และเวกเตอร์ `09h` ให้ handler เดิมอ่านพอร์ต `60h` เส้นทางเปิดเกมที่ใช้ค่า `+CBh = 1` จัดการ CFG แล้วไป FADE ตามจุดตรวจเดิม [ทางส่งต่อใน RALLY](../decomp/src/dos/rally_dispatch.c) · [การสังเกตจากตัวรัน](../runner/protected_mode.cpp)
+หลัง START คืนรายการ SETUP แล้ว RALLY ส่งสถานะควบคุม `+CBh = 0` ให้ SETUP เดิม เมื่อ SETUP คืน DOS 0 ด้วยสถานะนี้ RALLY เปิด START อีกครั้ง ตัวรันเปิดรับคีย์หลังโปรแกรมวาดเฟรม SETUP ที่มองเห็นได้ แล้วส่งข้อมูลคีย์ผ่าน IRQ1 และเวกเตอร์ `09h` ให้ handler เดิมอ่านพอร์ต `60h` เส้นทางเปิดเกมที่ใช้ค่า `+CBh = 1` จัดการ CFG แล้วไป FADE ตามจุดตรวจเดิม [ทางส่งต่อใน RALLY](../tools/decomp/src/dos/rally_dispatch.c) · [การสังเกตจากตัวรัน](../src/runner/protected_mode.cpp)
 
-รอบอ้างอิงส่งคีย์ X11 จริงผ่าน START และหน้าตั้งค่า โดยเลือก `Graphics → Rotation → HUGE` กด `Accept` กลับหน้าตั้งค่าแล้วเลือก `Save` ต้องส่งคีย์ปล่อย Enter ก่อนรอออก ตัวตรวจบันทึก scan code และ tick ที่ส่ง IRQ1 ในรอบนี้ แล้วป้อนคู่ tick/scan เดิมให้ฉบับแพตช์ผ่าน `WRF_SETUP_KEY_REPLAY` ทำให้เทียบภาพตำแหน่งเดียวกันได้แม้พื้นหลังรถวิ่งอยู่ `WRF_SETUP_FRAME_PREFIX` จับ RGB 320×200 โดยตรงเมื่อภาพเปลี่ยนหลัง blit [ตัวตรวจเมนู](../decomp/tools/check_setup_menu.py) · [scan code และเวลา](evidence/2026-12-05-setup-menu-parity/setup.keys)
+รอบอ้างอิงส่งคีย์ X11 จริงผ่าน START และหน้าตั้งค่า โดยเลือก `Graphics → Rotation → HUGE` กด `Accept` กลับหน้าตั้งค่าแล้วเลือก `Save` ต้องส่งคีย์ปล่อย Enter ก่อนรอออก ตัวตรวจบันทึก scan code และ tick ที่ส่ง IRQ1 ในรอบนี้ แล้วป้อนคู่ tick/scan เดิมให้ฉบับแพตช์ผ่าน `WRF_SETUP_KEY_REPLAY` ทำให้เทียบภาพตำแหน่งเดียวกันได้แม้พื้นหลังรถวิ่งอยู่ `WRF_SETUP_FRAME_PREFIX` จับ RGB 320×200 โดยตรงเมื่อภาพเปลี่ยนหลัง blit [ตัวตรวจเมนู](../tools/decomp/tools/check_setup_menu.py) · [scan code และเวลา](evidence/2026-12-05-setup-menu-parity/setup.keys)
 
 ## ทำซ้ำ
 
@@ -28,7 +28,7 @@
 
 ```sh
 work=$(mktemp -d)
-decomp/tools/run_setup_checks.sh \
+tools/decomp/tools/run_setup_checks.sh \
   World_Rally_Fever_-_Born_on_the_Road_1996.zip \
   runtime/dosbox-staging-linux-x86_64-0.83.1-8888e/dosbox "$work/setup"
 ```

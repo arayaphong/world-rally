@@ -20,11 +20,11 @@
 
 ## จุดสังเกตและเกณฑ์เปรียบเทียบ
 
-- ใช้ EXE เกมจริงสำหรับ SETUP, FADE, SPLIT, BIGI และ START โพรบเดิมใน RALLY จดเหตุการณ์ก่อนเรียกและหลังคืน รหัส DOS เวลา BIOS และสถานะ 219 ไบต์ เริ่มที่ SETUP และจบหลัง START อ่านไฟล์แล้ว โดยเทียบทั้ง 9 เหตุการณ์จริงกับอ้างอิง [โพรบ RALLY](../decomp/tests/rally_integration_observer.S)
+- ใช้ EXE เกมจริงสำหรับ SETUP, FADE, SPLIT, BIGI และ START โพรบเดิมใน RALLY จดเหตุการณ์ก่อนเรียกและหลังคืน รหัส DOS เวลา BIOS และสถานะ 219 ไบต์ เริ่มที่ SETUP และจบหลัง START อ่านไฟล์แล้ว โดยเทียบทั้ง 9 เหตุการณ์จริงกับอ้างอิง [โพรบ RALLY](../tools/decomp/tests/rally_integration_observer.S)
 - DOSBox จับ AVI จาก guest VGA 320×200 ที่ 70.086 Hz และ PCM สเตอริโอ 48 kHz ตั้ง Sound Blaster Pro 2 พอร์ต 220h, IRQ7, DMA1, 30,000 real-mode cycles และ 60,000 protected-mode cycles ใช้ inotify ระบุว่าโปรแกรมเปิดและอ่านไฟล์เพลง ภาพ และ START เมื่อใด พร้อมตรวจค่าแฮชที่ mount
 - ให้ autotype กดและปล่อย Enter ที่วินาที 4 ของฉากก่อน BIGI จากนั้นปล่อยเล่นเอง ในกรณีข้ามส่ง Return ไปยังหน้าต่าง DOSBox เมื่ออ่าน `TRACK19.WAV` มาแล้ว 2 วินาทีและปล่อยหลัง 0.18 วินาที บันทึกเวลาที่ส่งจริง ธงคืนที่ตำแหน่ง `+0xCB` ต้องเป็น 0 เมื่อจบธรรมชาติ และ 1 เมื่อข้าม ในการทดลองแรกที่ไม่ส่งคีย์ในฉากก่อน BIGI ตัวอ้างอิงบน SDL offscreen เองคืนธงข้ามทั้งที่ไม่มีอินพุตจากโฮสต์ การส่งคีย์ในช่วงก่อนหน้าทำให้ตัวอ้างอิงเล่นจนจบซ้ำได้สามครั้ง [หลักฐานของรอบแรก](evidence/2026-12-12-bigi-dosbox/initial-input.json)
 - เทียบ SHA-256 ของ RGB ครบ 64,000 พิกเซล ทุกเฟรมมีเลขลำดับใน `frames.sha256` ของแต่ละรอบ ตรวจรถ ธง นักขับ คู่แข่ง การซูม และโลโก้ท้ายฉาก รวม 8 จุดสำหรับทางเต็มและ 2 จุดสำหรับทางข้าม นับเฟรมที่ตรงกันในช่วง 17 เฟรมรอบจุดตรวจหลังเสียงเริ่มดัง อนุญาตตำแหน่งเฟรมเหลื่อมภายใน ±12 จังหวะ refresh เพราะการจับแรสเตอร์และจังหวะ IRQ ในการรันตัวเดิมซ้ำทำให้เฟรมชุดย่อยต่างกัน รายงานแยกจำนวนเหตุการณ์ภาพเปลี่ยนที่ซ้ำได้ทั้งฉากออกจากเกณฑ์จุดตรวจ
-- เวลา BIOS ตั้งแต่เรียก BIGI จนคืนเทียบกับความแปรผันของตัวอ้างอิงและความละเอียดนาฬิกาหนึ่ง tick ถอด PCM 48 kHz เป็น mono เพื่อเทียบรูปคลื่นกับระดับเสียง ช่วงเทียบยาว 0.15 วินาที 7 จุดตลอดเพลงและ 2 จุดก่อนข้าม ใช้ค่า normalized correlation ตั้งแต่ 0.99 อัตราส่วน RMS เทียบกรอบที่วัดรอบอ้างอิงบวก 1% และเวลาเสียงเหลื่อมได้ตามรอบอ้างอิงบวกช่วง refresh หนึ่งจังหวะ [ตัวตรวจเส้นทาง DOSBox](../decomp/tools/check_bigi_rally_dosbox.py)
+- เวลา BIOS ตั้งแต่เรียก BIGI จนคืนเทียบกับความแปรผันของตัวอ้างอิงและความละเอียดนาฬิกาหนึ่ง tick ถอด PCM 48 kHz เป็น mono เพื่อเทียบรูปคลื่นกับระดับเสียง ช่วงเทียบยาว 0.15 วินาที 7 จุดตลอดเพลงและ 2 จุดก่อนข้าม ใช้ค่า normalized correlation ตั้งแต่ 0.99 อัตราส่วน RMS เทียบกรอบที่วัดรอบอ้างอิงบวก 1% และเวลาเสียงเหลื่อมได้ตามรอบอ้างอิงบวกช่วง refresh หนึ่งจังหวะ [ตัวตรวจเส้นทาง DOSBox](../tools/decomp/tools/check_bigi_rally_dosbox.py)
 
 ## การทดลองและข้อจำกัด
 
@@ -32,7 +32,7 @@
 
 เมื่อจับสองเส้นทางพร้อมกับรันคู่ทดสอบข้อผิดพลาดสี่โปรเซส DOSBox พร้อมกัน ตำแหน่งเฟรมเทียบกับเสียงใน AVI เลื่อนเกินเกณฑ์จนจุดตรวจภาพไม่ผ่าน ตรวจดัชนี RGB พบว่ายังมีเฟรมตรงกันในภาพแรก ๆ เมื่อค้นนอกช่วงเวลา รอบที่รันทีละเส้นทางด้วย EXE เดิมผ่านทุกจุดตามเกณฑ์เดิม การวัดดังกล่าวแสดงความต่างระหว่างสองสภาพการจับภาพ ส่วนสาเหตุภายในตัวบันทึก AVI ยังไม่ได้พิสูจน์ ตัวตรวจหลักรันการจับแต่ละเส้นทางตามลำดับ [หลักฐานรอบที่ไม่ผ่าน](evidence/2026-12-12-bigi-dosbox/concurrent-capture.json)
 
-การตรวจอินพุตผิดปกติใช้ DOS parent ที่เรียก BIGI โดยตรงจาก working directory `C:\WorldRal` ตั้ง VGA 13h และส่งสถานะเดียวกับทาง RALLY แล้วบันทึก video mode, PIC mask, เวกเตอร์ IRQ0/1/7 และ SHA-256 ของสถานะทั้งก่อนและหลังการรัน นอกจากนี้ตรวจรหัส DOS ข้อความคอนโซลและ `WAVERROR.TXT` เทียบกับอ้างอิง พาธ EXE ที่ parent เรียกคือ `C:\WorldRal\BIGI\BIGI.EXE` กรณีโหมดภาพผิดใช้ BIOS โหมด 3 ก่อน EXEC [ตัวตรวจข้อมูลผิดปกติ](../decomp/tools/check_bigi_errors_dosbox.py) · [ซอร์สโพรบ](../decomp/tests/bigi_dosbox_error_probe.c)
+การตรวจอินพุตผิดปกติใช้ DOS parent ที่เรียก BIGI โดยตรงจาก working directory `C:\WorldRal` ตั้ง VGA 13h และส่งสถานะเดียวกับทาง RALLY แล้วบันทึก video mode, PIC mask, เวกเตอร์ IRQ0/1/7 และ SHA-256 ของสถานะทั้งก่อนและหลังการรัน นอกจากนี้ตรวจรหัส DOS ข้อความคอนโซลและ `WAVERROR.TXT` เทียบกับอ้างอิง พาธ EXE ที่ parent เรียกคือ `C:\WorldRal\BIGI\BIGI.EXE` กรณีโหมดภาพผิดใช้ BIOS โหมด 3 ก่อน EXEC [ตัวตรวจข้อมูลผิดปกติ](../tools/decomp/tools/check_bigi_errors_dosbox.py) · [ซอร์สโพรบ](../tools/decomp/tests/bigi_dosbox_error_probe.c)
 
 ## วิธีทำซ้ำ
 
@@ -42,9 +42,9 @@
 game=build/phase-1-4-2/reference
 dosbox=runtime/dosbox-staging-linux-x86_64-0.83.1-8888e/dosbox
 out=$(mktemp -d)
-python3 -B decomp/tools/build_bigi.py "$game/WorldRal/BIGI/BIGI.EXE" "$out/BIGI.EXE"
-python3 -B decomp/tools/check_bigi_rally_dosbox.py "$game" "$dosbox" "$out/BIGI.EXE" "$out/routes"
-python3 -B decomp/tools/check_bigi_errors_dosbox.py "$game" "$dosbox" "$out/BIGI.EXE" "$out/errors"
+python3 -B tools/decomp/tools/build_bigi.py "$game/WorldRal/BIGI/BIGI.EXE" "$out/BIGI.EXE"
+python3 -B tools/decomp/tools/check_bigi_rally_dosbox.py "$game" "$dosbox" "$out/BIGI.EXE" "$out/routes"
+python3 -B tools/decomp/tools/check_bigi_errors_dosbox.py "$game" "$dosbox" "$out/BIGI.EXE" "$out/errors"
 ```
 
 ผลการรันอยู่ใน `routes/{skip,complete}/comparison.json` พร้อม PNG และ AVI ต้นทางในโฟลเดอร์ย่อย และ `errors/comparison.json` หาค่าในแบบดัชนีได้จากชื่อฉาก ชื่อจุดตรวจ หรือชื่อทรัพยากรที่ตัดออก ใช้ `--references "$out/routes"` กับเส้นทางเอาต์พุตใหม่เมื่อมีการเปลี่ยนตัวเกมเพียง BIGI แล้วต้องการวัดซ้ำกับอ้างอิงเดิม

@@ -11,7 +11,7 @@
 
 ## การเปลี่ยนแปลงและผล
 
-ตัวเล่น C ยอมรับ metadata finetune ของเครื่องดนตรีและข้ามคำสั่งที่ dispatch ไปยัง `RET` ตามข้อมูลข้างต้น แล้วเติม arpeggio, tone portamento, vibrato, tremolo, FX ผสม, fine slides, pattern loop และ note cut ให้ใช้สถานะรายช่องและพารามิเตอร์เดิมที่จำไว้ ครอบคลุม handler ที่ตารางเดิมเข้าถึงได้ ข้อมูล sample และ index ยังตรวจขอบเขตตามขนาดไฟล์และบัฟเฟอร์ C [ซอร์สตัวเล่น MOD](../../../decomp/src/dos/boink_tracker.c)
+ตัวเล่น C ยอมรับ metadata finetune ของเครื่องดนตรีและข้ามคำสั่งที่ dispatch ไปยัง `RET` ตามข้อมูลข้างต้น แล้วเติม arpeggio, tone portamento, vibrato, tremolo, FX ผสม, fine slides, pattern loop และ note cut ให้ใช้สถานะรายช่องและพารามิเตอร์เดิมที่จำไว้ ครอบคลุม handler ที่ตารางเดิมเข้าถึงได้ ข้อมูล sample และ index ยังตรวจขอบเขตตามขนาดไฟล์และบัฟเฟอร์ C [ซอร์สตัวเล่น MOD](../../../tools/decomp/src/dos/boink_tracker.c)
 
 ทดสอบบน DOSBox Staging `0.83.1-8888e` SHA-256 `95b7f058e626afc40f1d71e5d655d0f4a78423d0f0170adff23e90ba280d3f24` เทียบกับ C รุ่นทดลอง SHA-256 `e97ca01938ac526209b22859be54ab3c43ba4eff86e7965370945c767a840fcd` โพรบ DOS ใช้ Mode 13h และบล็อก Scotland 219 ไบต์ เปิด GF1 ที่ `240h` IRQ 7 DMA 3 ปิด Sound Blaster ฝั่ง emulator และตั้งจำนวนช่องเอฟเฟกต์เป็นศูนย์ จึงวัดเสียงจากโน้ตสังเคราะห์ได้โดยตรง วัด pitch ของสัญญาณช่องซ้ายจากระยะระหว่างขอบขึ้นหลังเริ่มโน้ต และใช้ RMS ตรวจ tremolo กับ note cut
 
@@ -23,10 +23,10 @@
 
 ## ทำซ้ำ
 
-ใช้ DOSBox Staging และเกมจากชุดที่เตรียมไว้แล้ว ระบุไดเรกทอรีผลลัพธ์ใหม่ โพรบสร้าง MOD สี่ช่องจากโน้ตทดสอบและเขียนไปยัง `SPL/COFFEE2.MOD` ในแต่ละสำเนา ใช้ `--case` เพื่อเลือกกรณีเดียว ผลที่คาดคือ `tracker-cases.json` พร้อมสถานะและผลวัดเสียงครบทุกรอบ [ตัวสร้าง fixture และสคริปต์ทดสอบ](../../../decomp/tools/check_boink_dosbox_tracker.py)
+ใช้ DOSBox Staging และเกมจากชุดที่เตรียมไว้แล้ว ระบุไดเรกทอรีผลลัพธ์ใหม่ โพรบสร้าง MOD สี่ช่องจากโน้ตทดสอบและเขียนไปยัง `SPL/COFFEE2.MOD` ในแต่ละสำเนา ใช้ `--case` เพื่อเลือกกรณีเดียว ผลที่คาดคือ `tracker-cases.json` พร้อมสถานะและผลวัดเสียงครบทุกรอบ [ตัวสร้าง fixture และสคริปต์ทดสอบ](../../../tools/decomp/tools/check_boink_dosbox_tracker.py)
 
 ```sh
-python3 -B decomp/tools/check_boink_dosbox_tracker.py \
+python3 -B tools/decomp/tools/check_boink_dosbox_tracker.py \
   build/boink/rebuild/verified-c/game \
   runtime/dosbox-staging-linux-x86_64-0.83.1-8888e/dosbox \
   build/boink/dosbox-tracker/BOINK-v2.EXE \

@@ -20,7 +20,7 @@
 ใช้ REA Evidence `ev_b25691cb8cd766b68aba8c9fd6eb0b1c14baaadc45ac96ba8f0cbdba1bf49a21` จากงาน RALLY แล้วตรวจไบต์ด้วย GNU objdump บน `RALLY.EXE` อ้างอิง SHA-256 `e6614aa36cd89bed24987dfe447ebcea744e5c6d7fa2463d992797cc16795b8b` พิกัดต่อไปนี้คิดจากต้น MZ image ที่ file offset `0x200` [หลักฐาน REA เดิม](evidence/2026-12-05-rally-rebuild/exec.rea.json) · [assembly ก่อนแพตช์](evidence/2026-12-11-modern-os-port-1-4-3/rally-original.asm) · [assembly หลังแพตช์](evidence/2026-12-11-modern-os-port-1-4-3/rally-observed.asm)
 
 - `0x0A14` จาก `B8 00 4B CD 21` เป็น `E9 49 08 90 90` โพรบเก็บพาธจาก `DS:DX` และสถานะก่อนเรียก DOS EXEC เดิม จากนั้นกลับ `0x0A19` ให้ RALLY กู้สแตก
-- `0x1009` จาก `E8 96 FA` เป็น `E8 8D 02` โพรบเรียก `0x0AA2` ซึ่งใช้ DOS `AH=4Dh` เพื่ออ่านรหัสคืน เก็บ `AX` และสถานะ แล้วคืนรีจิสเตอร์และแฟล็กให้ผู้เรียก สำเนาที่ติดโพรบมี SHA-256 `7e052bdf43e02d2fbfc7aedcc7627892c8e8e206b4534534afc320cde47aee5d` [ซอร์สโพรบ](../decomp/tests/rally_integration_observer.S)
+- `0x1009` จาก `E8 96 FA` เป็น `E8 8D 02` โพรบเรียก `0x0AA2` ซึ่งใช้ DOS `AH=4Dh` เพื่ออ่านรหัสคืน เก็บ `AX` และสถานะ แล้วคืนรีจิสเตอร์และแฟล็กให้ผู้เรียก สำเนาที่ติดโพรบมี SHA-256 `7e052bdf43e02d2fbfc7aedcc7627892c8e8e206b4534534afc320cde47aee5d` [ซอร์สโพรบ](../tools/decomp/tests/rally_integration_observer.S)
 - `HANDOFF.BIN` มี 291 ไบต์ต่อระเบียน ประกอบด้วยชนิดเหตุการณ์ 1 ไบต์ หมายเลข stage 1 ไบต์ สถานะ DOS 2 ไบต์ เวลา BIOS tick 4 ไบต์ พาธ 64 ไบต์ และข้อมูลดิบที่ `A000:FA00` 219 ไบต์ ค่า status ของ EXEC ใช้ `FFFFh` ตัวถอดเขียนทั้ง hex และ SHA-256 ของบล็อกใน `handoff.json` เลขอ้างอิงเวลา BIOS เป็นเวลาใน guest ส่วนเวลาอ่านไฟล์และคีย์มาจากนาฬิกา monotonic ของโฮสต์
 
 ## ผลและไฟล์หลักฐาน
@@ -36,10 +36,10 @@
 
 ## ทำซ้ำ
 
-รันจากรากโครงการด้วย `DISPLAY` ที่ DOSBox เปิดหน้าต่าง X11 ได้ และระบุไดเรกทอรีผลลัพธ์ใหม่ สคริปต์ตรวจไฟล์ EXE ทั้ง 10 พาธกับ manifest ก่อนสร้างสำเนาต่อรอบ เขียน `inputs.json`, `PLAY.BAT`, `report.json`, `HANDOFF.BIN`, AVI และภาพ/เสียงที่ดึงจาก AVI แยกตามเส้นทางและชนิดรอบ หาก Scotland หมดเวลา จะเก็บรอบนั้นแล้วลองซ้ำหนึ่งครั้ง ผลอ้างอิงที่บันทึกไว้รอบนี้อยู่ใต้ `build/phase-1-4-3-second/` [สคริปต์รันซ้ำ](../decomp/tools/capture_phase_1_4.py)
+รันจากรากโครงการด้วย `DISPLAY` ที่ DOSBox เปิดหน้าต่าง X11 ได้ และระบุไดเรกทอรีผลลัพธ์ใหม่ สคริปต์ตรวจไฟล์ EXE ทั้ง 10 พาธกับ manifest ก่อนสร้างสำเนาต่อรอบ เขียน `inputs.json`, `PLAY.BAT`, `report.json`, `HANDOFF.BIN`, AVI และภาพ/เสียงที่ดึงจาก AVI แยกตามเส้นทางและชนิดรอบ หาก Scotland หมดเวลา จะเก็บรอบนั้นแล้วลองซ้ำหนึ่งครั้ง ผลอ้างอิงที่บันทึกไว้รอบนี้อยู่ใต้ `build/phase-1-4-3-second/` [สคริปต์รันซ้ำ](../tools/decomp/tools/capture_phase_1_4.py)
 
 ```bash
-python3 -B decomp/tools/capture_phase_1_4.py \
+python3 -B tools/decomp/tools/capture_phase_1_4.py \
   build/phase-1-4-2/reference build/phase-1-4-2/reference.manifest.json \
   runtime/dosbox-staging-linux-x86_64-0.83.1-8888e/dosbox \
   build/phase-1-4-3-repro

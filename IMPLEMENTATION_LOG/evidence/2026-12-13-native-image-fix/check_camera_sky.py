@@ -9,10 +9,10 @@ import tempfile
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
-NATIVE = ROOT / "native"
+NATIVE = ROOT / "src/native"
 ROAD = NATIVE / "scenes/road"
 COMMON = NATIVE / "scenes/common"
-sys.path.insert(0, str(ROOT / "decomp/tools"))
+sys.path.insert(0, str(ROOT / "tools/decomp/tools"))
 import check_road_ground_render_dosbox as ground
 
 

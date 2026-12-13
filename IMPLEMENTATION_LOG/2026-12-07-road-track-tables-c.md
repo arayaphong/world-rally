@@ -31,7 +31,7 @@ C จำกัดการค้นหาตัวจบในช่วงบั
 
 ## บิลด์และผลทดสอบ
 
-ใช้ GCC i386 แบบ freestanding กับ GNU Binutils ต่อโค้ด 1,153 ไบต์รวม padding 2 ที่ LE `0x19DC6A` เพิ่มเป็น 415 หน้า คง fixup เดิม 4,613 จุด รอยต่อ MAP ดักหลังคำสั่งโหลดตัวชี้ที่มี fixup ส่วนอีกห้าช่วงเปลี่ยนปลายทาง CALL ABI คำนวณฐานโหลดและคืนรีจิสเตอร์ให้ลูป บิลด์ใช้งาน SHA-256 `ce56373cab94c24293d99e466dbed36cacd1daec3fb3ba28eb04577cf590c3f0` [ซอร์ส C](../decomp/src/dos/road_track_tables.c) · [ABI](../decomp/src/dos/road_track_tables_abi.S) · [สคริปต์บิลด์](../decomp/tools/build_road_track_tables.py) · [ไบต์และพิกัด](evidence/2026-12-07-road-track-tables-c/release-patch.json)
+ใช้ GCC i386 แบบ freestanding กับ GNU Binutils ต่อโค้ด 1,153 ไบต์รวม padding 2 ที่ LE `0x19DC6A` เพิ่มเป็น 415 หน้า คง fixup เดิม 4,613 จุด รอยต่อ MAP ดักหลังคำสั่งโหลดตัวชี้ที่มี fixup ส่วนอีกห้าช่วงเปลี่ยนปลายทาง CALL ABI คำนวณฐานโหลดและคืนรีจิสเตอร์ให้ลูป บิลด์ใช้งาน SHA-256 `ce56373cab94c24293d99e466dbed36cacd1daec3fb3ba28eb04577cf590c3f0` [ซอร์ส C](../tools/decomp/src/dos/road_track_tables.c) · [ABI](../tools/decomp/src/dos/road_track_tables_abi.S) · [สคริปต์บิลด์](../tools/decomp/tools/build_road_track_tables.py) · [ไบต์และพิกัด](evidence/2026-12-07-road-track-tables-c/release-patch.json)
 
 | รอยต่อ LE | ไบต์ก่อน → หลัง |
 | --- | --- |
@@ -43,7 +43,7 @@ C จำกัดการค้นหาตัวจบในช่วงบั
 | `0x52946` วัตถุชนิด 8 | `e809000000` → `e895b31400` |
 
 - **ครบ 16 สนามและกรณีจำลอง 2 กรณีตรงกันทั้ง C และ LE** เทียบกับบิลด์ก่อนหน้าที่ใช้ C อ่านไฟล์และยังใช้ LE สร้างตาราง โพรบเข้าหลัง CALL `0x6460A` ตั้งตารางชนิด 8 เสร็จ ใช้สถานะ RALLY ที่จับไว้แล้วเปลี่ยนสนามตามกรณี เก็บจำนวน รายการ MAP/OBJ ตารางกลุ่ม วัตถุเคลื่อนที่ และตารางชนิด 6/8 โดยทำตัวชี้วัตถุให้เป็นออฟเซ็ตจาก OBJ จับได้ 17 ชุด ชุดละ 33,648 ไบต์ รวม 572,016 ไบต์ SHA-256 `870d8d6e3cb6df4054c194ceffffa970c3ac6a2f75e2602ce6e9f465ed62caa7` Scotland ได้ 296 แถวและ 53 กลุ่ม LEVEL32 ได้วัตถุเคลื่อนที่ 170 ระเบียน [รายงาน C](evidence/2026-12-07-road-track-tables-c/track-tables-c-report.json) · [รายงาน LE](evidence/2026-12-07-road-track-tables-c/track-tables-le-report.json) · [ดัชนีข้อมูลจับ](evidence/2026-12-07-road-track-tables-c/table-comparison.json) · [ข้อมูลจับดิบ](evidence/2026-12-07-road-track-tables-c/tables.bin.gz)
-- **ตรวจขอบตารางและข้อมูลไม่ครบ** โพรบเปลี่ยนชนิดของสไปรต์ 9 ในสำเนา Scotland หลังโหลด descriptor เพื่อทดสอบรายการชนิด 6 เต็ม 16 ช่อง และวัตถุเคลื่อนที่ครบ 256 ช่อง ทั้งสองบิลด์เข้าเงื่อนไขเดียวกัน ชุด C ตรวจเพิ่ม MAP ขาดตัวจบ OBJ ขาดตัวจบ และตารางกลุ่มเต็ม รหัส `0x74/0x75/0x76` เป็นผลจากโพรบเมื่อเข้าทางข้อความผิดพลาด [โพรบ](../decomp/tests/road_track_tables_probe.S) · [สคริปต์ตรวจ](../decomp/tools/check_road_track_tables_dosbox.py)
+- **ตรวจขอบตารางและข้อมูลไม่ครบ** โพรบเปลี่ยนชนิดของสไปรต์ 9 ในสำเนา Scotland หลังโหลด descriptor เพื่อทดสอบรายการชนิด 6 เต็ม 16 ช่อง และวัตถุเคลื่อนที่ครบ 256 ช่อง ทั้งสองบิลด์เข้าเงื่อนไขเดียวกัน ชุด C ตรวจเพิ่ม MAP ขาดตัวจบ OBJ ขาดตัวจบ และตารางกลุ่มเต็ม รหัส `0x74/0x75/0x76` เป็นผลจากโพรบเมื่อเข้าทางข้อความผิดพลาด [โพรบ](../tools/decomp/tests/road_track_tables_probe.S) · [สคริปต์ตรวจ](../tools/decomp/tools/check_road_track_tables_dosbox.py)
 - **เปิด Scotland จากเมนูจริง** ภาพ VGA 320×200 ที่เฟรม 2564 ณ 36.583 วินาทีตรงกับภาพพร้อมออกตัวเดิมทุกพิกเซล จากสถานะใกล้เส้นชัย รถจบครบ 8 คัน RALLY รับ 219 ไบต์ตรงกันและเปิด `HISORT.EXE` ตามด้วย `GOV.EXE` ภาพจบก่อนเปลี่ยนฉากคือเฟรม 3711 ที่ 52.949 วินาที ส่วน `QUIT` กลับ `START.EXE` ด้วย transition 1 และบล็อกตรงกัน 219 ไบต์ [ภาพพร้อมออกตัว](evidence/2026-12-07-road-track-tables-c/scotland-ready.png) · [ภาพจบ](evidence/2026-12-07-road-track-tables-c/scotland-finished.png) · [พิกัดเฟรม](evidence/2026-12-07-road-track-tables-c/scotland-frames.json) · [ผลจบ](evidence/2026-12-07-road-track-tables-c/finish-report.json) · [ผล QUIT](evidence/2026-12-07-road-track-tables-c/quit-report.json)
 
 รอบแรก GNU as แยกช่องว่างในนิพจน์ขนาด descriptor เป็นอาร์กิวเมนต์ของมาโครหลายตัว แก้เป็นนิพจน์เดียวแล้วประกอบผ่าน ตัวตรวจรอบถัดไปอ่านตัวจบของ LEVEL01 และ LEVEL10 เกินขนาดไฟล์ เพราะคาดว่าตัวจบสั้น 2 ไบต์ทุกสนาม แก้ให้หยุดที่ `FFFFh` ตามคำสั่งจริงและรันใหม่ครบทั้งสองฝั่ง [ผลรอบแรก](evidence/2026-12-07-road-track-tables-c/probe-first-attempts.json)
@@ -59,15 +59,15 @@ handoff=IMPLEMENTATION_LOG/evidence/2026-12-06-road-c-entry/comparison.json
 boink=build/boink/dosbox-1-3-8/verified/BOINK.EXE
 out=build/road/phase-1-3-9/track-tables-c/recheck
 
-python3 -B decomp/tools/build_road_track_tables.py "$game/WorldRal/ROAD.EXE" "$out/release"
-python3 -B decomp/tools/check_road_track_tables_dosbox.py "$game" "$dosbox" "$handoff" "$out/c" --implementation c --limits
-python3 -B decomp/tools/check_road_track_tables_dosbox.py "$game" "$dosbox" "$handoff" "$out/le" --implementation le
+python3 -B tools/decomp/tools/build_road_track_tables.py "$game/WorldRal/ROAD.EXE" "$out/release"
+python3 -B tools/decomp/tools/check_road_track_tables_dosbox.py "$game" "$dosbox" "$handoff" "$out/c" --implementation c --limits
+python3 -B tools/decomp/tools/check_road_track_tables_dosbox.py "$game" "$dosbox" "$handoff" "$out/le" --implementation le
 for snapshot in "$out/c"/*/TABLES.OUT
 do
   cmp "$snapshot" "$out/le/${snapshot#"$out/c/"}" || exit 1
 done
-python3 -B decomp/tools/check_road_finish_dosbox.py "$game" "$dosbox" "$boink" "$out/finish" --road "$out/release/ROAD.EXE" --verify-gov
-python3 -B decomp/tools/check_road_quit_dosbox.py "$game" "$dosbox" "$boink" "$out/quit" --road "$out/release/ROAD.EXE"
+python3 -B tools/decomp/tools/check_road_finish_dosbox.py "$game" "$dosbox" "$boink" "$out/finish" --road "$out/release/ROAD.EXE" --verify-gov
+python3 -B tools/decomp/tools/check_road_quit_dosbox.py "$game" "$dosbox" "$boink" "$out/quit" --road "$out/release/ROAD.EXE"
 ```
 
 ผลที่คาดคือผ่านกรณี 21 กรณีฝั่ง C และ 18 กรณีฝั่ง LE รูปแบบข้อมูลจับอธิบายในโพรบและดัชนี `table-comparison.json` ใช้ `gzip -dc` อ่านข้อมูลดิบ การทดสอบขับและส่งผลกลับจากเมนูใช้ Scotland

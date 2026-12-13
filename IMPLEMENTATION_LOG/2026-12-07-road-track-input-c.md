@@ -35,7 +35,7 @@ C เรียกตัวช่วย LE สำหรับเปิด หา�
 
 ## บิลด์และผลทดสอบ
 
-GCC i386 แบบ freestanding กับ GNU Binutils ต่อท้าย 975 ไบต์รวม padding 1 ไบต์ที่ `0x19D89B` รักษา 414 หน้าและ fixup 4,613 จุด บิลด์ใช้งาน SHA-256 `39829363dfeab4d1509de8791807ddc53818fef24f7f93e2b4190aa08aa99b11` [ซอร์ส C](../decomp/src/dos/road_track_input.c) · [ตัวเชื่อม](../decomp/src/dos/road_track_input_abi.S) · [บิลด์](../decomp/tools/build_road_track_input.py) · [แพตช์](evidence/2026-12-07-road-track-input-c/release-patch.json)
+GCC i386 แบบ freestanding กับ GNU Binutils ต่อท้าย 975 ไบต์รวม padding 1 ไบต์ที่ `0x19D89B` รักษา 414 หน้าและ fixup 4,613 จุด บิลด์ใช้งาน SHA-256 `39829363dfeab4d1509de8791807ddc53818fef24f7f93e2b4190aa08aa99b11` [ซอร์ส C](../tools/decomp/src/dos/road_track_input.c) · [ตัวเชื่อม](../tools/decomp/src/dos/road_track_input_abi.S) · [บิลด์](../tools/decomp/tools/build_road_track_input.py) · [แพตช์](evidence/2026-12-07-road-track-input-c/release-patch.json)
 
 | รอยต่อใน LE | ไบต์ก่อน → หลัง |
 | --- | --- |
@@ -45,7 +45,7 @@ GCC i386 แบบ freestanding กับ GNU Binutils ต่อท้าย 975
 | `0x67EE9` เริ่มอ่านสี่ไฟล์ | `e8cc82f9ff` → `e9025a1300` |
 
 - **14 กรณีใน DOSBox ผ่านทั้ง C และ LE** จับผล CFG 164 ไบต์หลังผ่านเงื่อนไขเวอร์ชันที่ `0x228E6` และบัฟเฟอร์สนามก่อนแปรรูปที่ `0x67FC0` ข้อมูลจับดิบทั้งสองฝั่งตรงกัน 90,040 ไบต์ SHA-256 `af1b97054405d062a89885f27537f8a5c43d1623c1db37a905b5509750f64227` ตัวเลือก `FFFFFFFFh` โหลด LEVEL00 ตัวเลือก `FFFFFFFEh` โหลด LEVEL01 และ magic ผิดใช้ตัวเลือกสำรองซึ่งโหลด LEVEL10 ไฟล์ข้อมูลทั้งสี่ในแต่ละกรณีตรงกับไฟล์เกมบนดิสก์ [รายงาน C](evidence/2026-12-07-road-track-input-c/track-input-c-report.json) · [รายงาน LE](evidence/2026-12-07-road-track-input-c/track-input-le-report.json) · [แผนที่ข้อมูลจับดิบ](evidence/2026-12-07-road-track-input-c/snapshot-comparison.json) · [ข้อมูลจับดิบ](evidence/2026-12-07-road-track-input-c/snapshots.bin.gz)
-- **ค่าตั้งและทางผิดพลาด** ตรวจค่าที่แก้แล้วและปิดเสียง บังคับธงตรวจพบ joystick ก่อนทางนำค่าไปใช้เพื่อตรวจแป้นที่คัดลอกและค่า gain นอกช่วง และตรวจ CFG สั้นที่ยังมีเวอร์ชันถูกต้อง CFG ผิดเวอร์ชัน ว่าง และหายได้ DOS 1 ส่วน MAP หายได้ DOS 2 กรณีขนาดเกินทั้งสี่ให้โพรบอ่านพิกัดเลือกข้อความที่ `0x681C8` แล้วคืนรหัส `0x4B/0x65/0x83/0xA3` เพื่อแยกแต่ละทาง รหัสสี่ค่านี้มาจากโพรบ ส่วนเกมจริงแสดงข้อความผ่านรูทีนเดิม [โพรบ](../decomp/tests/road_track_input_probe.S) · [ชุดกรณี](../decomp/tools/check_road_track_input_dosbox.py)
+- **ค่าตั้งและทางผิดพลาด** ตรวจค่าที่แก้แล้วและปิดเสียง บังคับธงตรวจพบ joystick ก่อนทางนำค่าไปใช้เพื่อตรวจแป้นที่คัดลอกและค่า gain นอกช่วง และตรวจ CFG สั้นที่ยังมีเวอร์ชันถูกต้อง CFG ผิดเวอร์ชัน ว่าง และหายได้ DOS 1 ส่วน MAP หายได้ DOS 2 กรณีขนาดเกินทั้งสี่ให้โพรบอ่านพิกัดเลือกข้อความที่ `0x681C8` แล้วคืนรหัส `0x4B/0x65/0x83/0xA3` เพื่อแยกแต่ละทาง รหัสสี่ค่านี้มาจากโพรบ ส่วนเกมจริงแสดงข้อความผ่านรูทีนเดิม [โพรบ](../tools/decomp/tests/road_track_input_probe.S) · [ชุดกรณี](../tools/decomp/tools/check_road_track_input_dosbox.py)
 - **เปิดจากเมนูจริงถึง Scotland** บิลด์รวมให้เฟรม VGA พร้อมออกตัว 320×200 ตรงกับภาพอ้างอิงทุกพิกเซลที่เฟรม 2565 เวลา 36.598 วินาทีในการจับจากเมนูจริง จากสถานะใกล้เส้นชัยที่โพรบเตรียมไว้ รถจบครบ 8 คัน RALLY รับผล 219 ไบต์และเปิด `HISORT.EXE` ตามด้วย `GOV.EXE` เฟรมจบก่อนเปลี่ยนฉากคือ 3519 เวลา 50.210 วินาที [ภาพพร้อมออกตัว](evidence/2026-12-07-road-track-input-c/scotland-ready.png) · [ภาพจบ](evidence/2026-12-07-road-track-input-c/scotland-finished.png) · [พิกัดและแฮชเฟรม](evidence/2026-12-07-road-track-input-c/scotland-frames.json) · [ผลทดสอบจบ](evidence/2026-12-07-road-track-input-c/finish-report.json)
 - **ออกกลางคัน** บิลด์ใช้งานออกจากสนามด้วย QUIT แล้วได้ transition 1 กลับ `START.EXE` RALLY ได้บล็อก 219 ไบต์ตรงกับ ROAD [ผลทดสอบ QUIT](evidence/2026-12-07-road-track-input-c/quit-report.json)
 
@@ -60,16 +60,16 @@ handoff=IMPLEMENTATION_LOG/evidence/2026-12-06-road-c-entry/comparison.json
 boink=build/boink/dosbox-1-3-8/verified/BOINK.EXE
 out=build/road/phase-1-3-9/track-input-c/recheck
 
-python3 -B decomp/tools/build_road_track_input.py "$game/WorldRal/ROAD.EXE" "$out/release"
-python3 -B decomp/tools/check_road_track_input_dosbox.py "$game" "$dosbox" "$handoff" "$out/exact-c" --implementation c
-python3 -B decomp/tools/check_road_track_input_dosbox.py "$game" "$dosbox" "$handoff" "$out/exact-le" --implementation le
+python3 -B tools/decomp/tools/build_road_track_input.py "$game/WorldRal/ROAD.EXE" "$out/release"
+python3 -B tools/decomp/tools/check_road_track_input_dosbox.py "$game" "$dosbox" "$handoff" "$out/exact-c" --implementation c
+python3 -B tools/decomp/tools/check_road_track_input_dosbox.py "$game" "$dosbox" "$handoff" "$out/exact-le" --implementation le
 for snapshot in "$out/exact-c"/*/{CONFIG,TRACK}.OUT
 do
   test -f "$snapshot" || continue
   cmp "$snapshot" "$out/exact-le/${snapshot#"$out/exact-c/"}" || exit 1
 done
-python3 -B decomp/tools/check_road_finish_dosbox.py "$game" "$dosbox" "$boink" "$out/finish" --road "$out/release/ROAD.EXE" --verify-gov
-python3 -B decomp/tools/check_road_quit_dosbox.py "$game" "$dosbox" "$boink" "$out/quit" --road "$out/release/ROAD.EXE"
+python3 -B tools/decomp/tools/check_road_finish_dosbox.py "$game" "$dosbox" "$boink" "$out/finish" --road "$out/release/ROAD.EXE" --verify-gov
+python3 -B tools/decomp/tools/check_road_quit_dosbox.py "$game" "$dosbox" "$boink" "$out/quit" --road "$out/release/ROAD.EXE"
 ```
 
 ผลที่คาดคือรายงานผ่าน 14 กรณีทั้งสองฝั่ง `cmp` คืนศูนย์ และรอบผ่านเมนูสามารถจบปกติหรือ QUIT ตามสคริปต์ ชุดทดสอบแผนที่บันทึกบัฟเฟอร์ที่อ่านครบก่อนสร้างตารางสนาม และตรวจขนาดเกินที่ทางกระโดดไปแสดงข้อผิดพลาด

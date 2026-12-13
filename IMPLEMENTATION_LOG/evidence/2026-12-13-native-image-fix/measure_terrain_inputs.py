@@ -6,7 +6,7 @@ import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "decomp/tools"))
+sys.path.insert(0, str(ROOT / "tools/decomp/tools"))
 import check_road_ground_render_dosbox as ground
 
 

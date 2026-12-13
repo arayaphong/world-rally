@@ -12,11 +12,11 @@ REA 6.10.1 กับ Ghidra 12.2 อ่าน EXE รุ่นอ้างอิ
 - คำนวณความชันลง `รถ+0x6C` จากผลต่างระดับก่อนและหลังแถวปัจจุบัน คงลำดับเลื่อน คูณ และหารของ LE โดยทางคูณเพื่อปรับความชันใช้เฉพาะ 32 บิตล่าง ทางเลือกแถวถัดไปของความชันวนเมื่อที่อยู่ถึงหรือเกินตัวชี้ท้าย
 - คำนวณความสูงแบบ 16.16 ลง `รถ+0x70` โดยใช้ผลต่าง 32 บิตและผลคูณ signed 64 บิตก่อนหาร ทางนี้วนเมื่อที่อยู่แถวถัดไปเท่าตัวชี้ท้าย การส่งค่ากลับใช้ `EDI` ตามรอยต่อ `0x502B7` และคงกรอบ `PUSHAD` ให้คำสั่ง `POPAD` ของรูทีนลงพื้นเดิมคืนรีจิสเตอร์ให้ลูป
 
-[ซอร์ส C](../decomp/src/dos/road_ground.c) · [ตัวเชื่อม](../decomp/src/dos/road_ground_abi.S) · [คำสั่งของบิลด์](evidence/2026-12-07-road-ground-c/ground-c-payload.asm)
+[ซอร์ส C](../tools/decomp/src/dos/road_ground.c) · [ตัวเชื่อม](../tools/decomp/src/dos/road_ground_abi.S) · [คำสั่งของบิลด์](evidence/2026-12-07-road-ground-c/ground-c-payload.asm)
 
 ## บิลด์
 
-ใช้ GCC i386 แบบ freestanding และ GNU Binutils โค้ดใหม่ 202 ไบต์เริ่มที่ `0x19A0B6` ในออบเจ็กต์ LE และฟังก์ชัน C อยู่ที่ `0x19A0D3` บิลด์ต่อท้ายออบเจ็กต์ 1 ของงาน 3 ในหน้าเดิมที่มีพื้นที่พอ ตรวจว่าตาราง fixup เดิมและฐานสแตกตรงกับไฟล์อ้างอิง แฮช SHA-256 ของบิลด์ใช้งานคือ `314cc0636851e6d7d91ff7fa4c68b9e457a565d30b7619409d936a064e1a63b2` [ตัวบิลด์](../decomp/tools/build_road_ground.py) · [รายงานแฮชและแพตช์](evidence/2026-12-07-road-ground-c/release-patch.json)
+ใช้ GCC i386 แบบ freestanding และ GNU Binutils โค้ดใหม่ 202 ไบต์เริ่มที่ `0x19A0B6` ในออบเจ็กต์ LE และฟังก์ชัน C อยู่ที่ `0x19A0D3` บิลด์ต่อท้ายออบเจ็กต์ 1 ของงาน 3 ในหน้าเดิมที่มีพื้นที่พอ ตรวจว่าตาราง fixup เดิมและฐานสแตกตรงกับไฟล์อ้างอิง แฮช SHA-256 ของบิลด์ใช้งานคือ `314cc0636851e6d7d91ff7fa4c68b9e457a565d30b7619409d936a064e1a63b2` [ตัวบิลด์](../tools/decomp/tools/build_road_ground.py) · [รายงานแฮชและแพตช์](evidence/2026-12-07-road-ground-c/release-patch.json)
 
 | จุดแก้ | ก่อน → หลังในบิลด์รวม | หน้าที่ |
 | --- | --- | --- |
@@ -26,7 +26,7 @@ REA 6.10.1 กับ Ghidra 12.2 อ่าน EXE รุ่นอ้างอิ
 
 ## ผลตรวจค่าดิบด้วย DOSBox
 
-โพรบเข้าในลูปรถผู้เล่นผ่าน `CALL` ที่ LE `0x501CC` หลังโหลด Scotland ใช้ตารางทดสอบ 3 แถว โดยแต่ละกรณีใน `GROUND.IN` มีตำแหน่ง signed dword และความสูง signed word สามค่า หลังเรียกรูทีนจริงและคืนจากส่วนลงพื้น โพรบเก็บความชัน `รถ+0x6C` ความสูงที่คำนวณ `+0x70` และความสูงที่รูทีน LE เขียนจาก `EDI` ลง `+0x60` เป็น signed dword สามค่าใน `GROUND.OUT` โพรบค่าดิบใช้บิลด์ C เฉพาะงาน 4 และส่งทางจบไปที่รูทีนปิดเสียงก่อนคืน DOS [ซอร์สโพรบ](../decomp/tests/road_ground_contract_probe.S) · [อินพุตทดสอบ](evidence/2026-12-07-road-ground-c/ground.in)
+โพรบเข้าในลูปรถผู้เล่นผ่าน `CALL` ที่ LE `0x501CC` หลังโหลด Scotland ใช้ตารางทดสอบ 3 แถว โดยแต่ละกรณีใน `GROUND.IN` มีตำแหน่ง signed dword และความสูง signed word สามค่า หลังเรียกรูทีนจริงและคืนจากส่วนลงพื้น โพรบเก็บความชัน `รถ+0x6C` ความสูงที่คำนวณ `+0x70` และความสูงที่รูทีน LE เขียนจาก `EDI` ลง `+0x60` เป็น signed dword สามค่าใน `GROUND.OUT` โพรบค่าดิบใช้บิลด์ C เฉพาะงาน 4 และส่งทางจบไปที่รูทีนปิดเสียงก่อนคืน DOS [ซอร์สโพรบ](../tools/decomp/tests/road_ground_contract_probe.S) · [อินพุตทดสอบ](evidence/2026-12-07-road-ground-c/ground.in)
 
 **C และ LE ผ่าน 12 จาก 12 กรณี** ผลตรงกันครบ 144 ไบต์ SHA-256 `045ddb6ca8d39f10875abe0889d6014916106201c200182ae258fad62be50f49` ทั้งสองรอบคืน DOS และ DOSBox เป็น 0 และไม่มี illegal read/write ครอบคลุมพื้นราบ ขาขึ้น ขาลง การเปลี่ยนเครื่องหมายความชัน ขอบช่วง 64 หน่วย การวนทั้งสองขอบตาราง เศษตำแหน่งติดลบ และการวนค่าตามขนาดรีจิสเตอร์ ตัวอย่างค่าความสูง `−8, 0, 8` ที่ตำแหน่งกึ่งกลางแถวให้ความชัน `0x2000` และความสูง `0x40000` ซึ่งรูทีนลงพื้นรับไปเขียนลง `รถ+0x60` ด้วย [ผล C](evidence/2026-12-07-road-ground-c/ground-c-report.json) · [ผล LE](evidence/2026-12-07-road-ground-c/ground-le-report.json) · [ไบต์ผลลัพธ์](evidence/2026-12-07-road-ground-c/ground-c.out)
 
@@ -47,12 +47,12 @@ handoff=IMPLEMENTATION_LOG/evidence/2026-12-06-road-c-entry/comparison.json
 boink=build/boink/dosbox-1-3-8/verified/BOINK.EXE
 out=build/road/phase-1-3-9/ground-c/recheck
 
-python3 -B decomp/tools/build_road_ground.py "$game/WorldRal/ROAD.EXE" "$out/release"
-python3 -B decomp/tools/check_road_ground_dosbox.py "$game" "$dosbox" "$handoff" "$out/cases-c" --implementation c
-python3 -B decomp/tools/check_road_ground_dosbox.py "$game" "$dosbox" "$handoff" "$out/cases-le" --implementation le
+python3 -B tools/decomp/tools/build_road_ground.py "$game/WorldRal/ROAD.EXE" "$out/release"
+python3 -B tools/decomp/tools/check_road_ground_dosbox.py "$game" "$dosbox" "$handoff" "$out/cases-c" --implementation c
+python3 -B tools/decomp/tools/check_road_ground_dosbox.py "$game" "$dosbox" "$handoff" "$out/cases-le" --implementation le
 cmp "$out/cases-c/dosbox/GROUND.OUT" "$out/cases-le/dosbox/GROUND.OUT"
-python3 -B decomp/tools/check_road_keyboard_dosbox.py "$game" "$dosbox" "$handoff" "$out/driving" --ground
-python3 -B decomp/tools/check_road_quit_dosbox.py "$game" "$dosbox" "$boink" "$out/quit" --road "$out/release/ROAD.EXE"
+python3 -B tools/decomp/tools/check_road_keyboard_dosbox.py "$game" "$dosbox" "$handoff" "$out/driving" --ground
+python3 -B tools/decomp/tools/check_road_quit_dosbox.py "$game" "$dosbox" "$boink" "$out/quit" --road "$out/release/ROAD.EXE"
 ```
 
-ผลที่คาดคือ `release/ROAD.EXE` และรายงานแพตช์ รายงานทดสอบค่าดิบสองชุดที่ผ่าน 12 กรณีพร้อมไบต์ผลที่ตรงกัน `ground-driving-report.json` พร้อมภาพและ trace การขับ และ `quit-report.json` พร้อมบล็อกคืนผลจากทั้งสองฝั่ง [ตัวตรวจค่าดิบ](../decomp/tools/check_road_ground_dosbox.py) · [ตัวตรวจรอบขับ](../decomp/tools/check_road_keyboard_dosbox.py) · [ตัวตรวจ QUIT](../decomp/tools/check_road_quit_dosbox.py)
+ผลที่คาดคือ `release/ROAD.EXE` และรายงานแพตช์ รายงานทดสอบค่าดิบสองชุดที่ผ่าน 12 กรณีพร้อมไบต์ผลที่ตรงกัน `ground-driving-report.json` พร้อมภาพและ trace การขับ และ `quit-report.json` พร้อมบล็อกคืนผลจากทั้งสองฝั่ง [ตัวตรวจค่าดิบ](../tools/decomp/tools/check_road_ground_dosbox.py) · [ตัวตรวจรอบขับ](../tools/decomp/tools/check_road_keyboard_dosbox.py) · [ตัวตรวจ QUIT](../tools/decomp/tools/check_road_quit_dosbox.py)

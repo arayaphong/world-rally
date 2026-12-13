@@ -23,7 +23,7 @@
 
 ## งานที่บิลด์
 
-`hiscore_music_start` เลือกแทร็ก 16 และส่งค่าระดับเสียงของเกมให้ C WAV engine ที่ฝังอยู่แล้ว `hiscore_music_fade` ควบคุมระดับเสียงและจังหวะ retrace จาก C ส่วนตัวเชื่อมส่งการเติมบัฟเฟอร์และหยุดไปยังฟังก์ชัน C ของเอนจินเดิม วิธีนี้ใช้ DMA ring และการคืนค่าฮาร์ดแวร์ชุดเดียว ตำแหน่งฟังก์ชันถูกตรวจด้วย SHA-256 ของ EXE ก่อนลิงก์ `wav.c` ยังอ่านส่วนหัว RIFF, ข้าม 88,200 เฟรมแรกของแทร็ก 16 ตามค่าของแพตช์เดิม, เติมวงแหวน PCM และปิดไฟล์ ตัวเชื่อมคง ES รีจิสเตอร์ และธงตามเส้นทางเดิม [ซอร์ส HISCORE](../decomp/src/dos/hiscore.c) · [ตัวเชื่อม](../decomp/src/dos/hiscore_abi.S) · [WAV engine](../tools/wav-patch/wav.c) · [Sound Blaster DMA](../tools/wav-patch/solo.c) · [บันทึก WAV เดิม](2026-12-02-wav-in-game.md) · [ไบต์ก่อนและหลังแก้](evidence/2026-12-08-hiscore-wav-c/patch.json)
+`hiscore_music_start` เลือกแทร็ก 16 และส่งค่าระดับเสียงของเกมให้ C WAV engine ที่ฝังอยู่แล้ว `hiscore_music_fade` ควบคุมระดับเสียงและจังหวะ retrace จาก C ส่วนตัวเชื่อมส่งการเติมบัฟเฟอร์และหยุดไปยังฟังก์ชัน C ของเอนจินเดิม วิธีนี้ใช้ DMA ring และการคืนค่าฮาร์ดแวร์ชุดเดียว ตำแหน่งฟังก์ชันถูกตรวจด้วย SHA-256 ของ EXE ก่อนลิงก์ `wav.c` ยังอ่านส่วนหัว RIFF, ข้าม 88,200 เฟรมแรกของแทร็ก 16 ตามค่าของแพตช์เดิม, เติมวงแหวน PCM และปิดไฟล์ ตัวเชื่อมคง ES รีจิสเตอร์ และธงตามเส้นทางเดิม [ซอร์ส HISCORE](../tools/decomp/src/dos/hiscore.c) · [ตัวเชื่อม](../tools/decomp/src/dos/hiscore_abi.S) · [WAV engine](../tools/wav-patch/wav.c) · [Sound Blaster DMA](../tools/wav-patch/solo.c) · [บันทึก WAV เดิม](2026-12-02-wav-in-game.md) · [ไบต์ก่อนและหลังแก้](evidence/2026-12-08-hiscore-wav-c/patch.json)
 
 ## ทำซ้ำใน DOSBox
 
@@ -31,18 +31,18 @@
 
 ```bash
 dosbox=runtime/dosbox-staging-linux-x86_64-0.83.1-8888e/dosbox
-python3 -B decomp/tools/build_hiscore.py WorldRal/HISCORE/HISCORE.EXE build/hiscore/wav-repro
-python3 -B decomp/tools/check_hiscore_dosbox_audio.py . "$dosbox" \
+python3 -B tools/decomp/tools/build_hiscore.py WorldRal/HISCORE/HISCORE.EXE build/hiscore/wav-repro
+python3 -B tools/decomp/tools/check_hiscore_dosbox_audio.py . "$dosbox" \
   build/hiscore/wav-repro/HISCORE.EXE build/hiscore/wav-repro-audio
-python3 -B decomp/tools/check_hiscore_dosbox.py . "$dosbox" \
+python3 -B tools/decomp/tools/check_hiscore_dosbox.py . "$dosbox" \
   build/hiscore/wav-repro/HISCORE.EXE build/hiscore/wav-repro-regression
 ```
 
-ตัวบิลด์สร้าง EXE, `patch.json` และ `payload.asm` ตัวตรวจเสียงใช้ Sound Blaster Pro 2 พอร์ต 220, IRQ 7, DMA 1, protected 60,000 cycles, dynamic core, mixer block 1,024 samples กับ prebuffer 40 ms จับ native AVI ที่มี VGA 320×200 และ PCM สเตอริโอ 48,000 Hz ตัวตรวจเก็บ `report.json`, `capture/video0001.avi`, `sdl-audio.f32` และภาพ `hiscore.png` ในแต่ละรอบ [ตัวบิลด์](../decomp/tools/build_hiscore.py) · [ตัวตรวจเสียง](../decomp/tools/check_hiscore_dosbox_audio.py)
+ตัวบิลด์สร้าง EXE, `patch.json` และ `payload.asm` ตัวตรวจเสียงใช้ Sound Blaster Pro 2 พอร์ต 220, IRQ 7, DMA 1, protected 60,000 cycles, dynamic core, mixer block 1,024 samples กับ prebuffer 40 ms จับ native AVI ที่มี VGA 320×200 และ PCM สเตอริโอ 48,000 Hz ตัวตรวจเก็บ `report.json`, `capture/video0001.avi`, `sdl-audio.f32` และภาพ `hiscore.png` ในแต่ละรอบ [ตัวบิลด์](../tools/decomp/tools/build_hiscore.py) · [ตัวตรวจเสียง](../tools/decomp/tools/check_hiscore_dosbox_audio.py)
 
-RALLY ในชุดตรวจเสียงเข้าขั้น 12 โดยตรงเพื่อกันเสียง START ปน โพรบตั้งธง Escape ในอัปเดตเฟรมเกมครั้งที่ 175 และใช้ 8 พิกเซลล่างขวาแต้มสีม่วงหลังเรียกเริ่มเพลง สีฟ้าก่อนเฟดเสียง และสีเหลืองหลังเรียกหยุดเพลง ตัวอ่านจับเฟรมแรกของแต่ละสีและตัดพิกเซลเหล่านี้ออกจากการตรวจความมืดของภาพ การแสดงผลอาจเปลี่ยนกลางสแกนจึงใช้ความละเอียดหนึ่งคาบ VGA ประมาณ 14.27 ms หลัง HISCORE คืน DOS 0 สู่ RALLY ขั้น 1 โพรบรออีก 100 retrace ก่อนปิด AVI เพื่อบันทึกช่วงเงียบ [โพรบเสียง](../decomp/tests/hiscore_music_probe.S) · [โพรบ RALLY](../decomp/tests/rally_hiscore_probe.S)
+RALLY ในชุดตรวจเสียงเข้าขั้น 12 โดยตรงเพื่อกันเสียง START ปน โพรบตั้งธง Escape ในอัปเดตเฟรมเกมครั้งที่ 175 และใช้ 8 พิกเซลล่างขวาแต้มสีม่วงหลังเรียกเริ่มเพลง สีฟ้าก่อนเฟดเสียง และสีเหลืองหลังเรียกหยุดเพลง ตัวอ่านจับเฟรมแรกของแต่ละสีและตัดพิกเซลเหล่านี้ออกจากการตรวจความมืดของภาพ การแสดงผลอาจเปลี่ยนกลางสแกนจึงใช้ความละเอียดหนึ่งคาบ VGA ประมาณ 14.27 ms หลัง HISCORE คืน DOS 0 สู่ RALLY ขั้น 1 โพรบรออีก 100 retrace ก่อนปิด AVI เพื่อบันทึกช่วงเงียบ [โพรบเสียง](../tools/decomp/tests/hiscore_music_probe.S) · [โพรบ RALLY](../tools/decomp/tests/rally_hiscore_probe.S)
 
-ตัวตรวจอ่าน PCM 16 บิตและจับจุดเริ่มกับจุดสิ้นสุดเมื่อช่องใดช่องหนึ่งมีแอมพลิจูดเกิน 32 หน่วย จากนั้นเทียบรูปคลื่น 100 ms ที่ระยะ 200, 600, 1,000 และ 1,400 ms จากจุดมีเสียงหลังจัดตำแหน่ง ระบุแฮช PCM และระดับ RMS รอบเฟดไว้ในรายงาน เกณฑ์ตรวจรูปคลื่นคือ correlation อย่างน้อย 0.99 ในอย่างน้อยสองช่วง และหลังจุดสิ้นสุดต้องบันทึกช่วงต่ำกว่าเกณฑ์อย่างน้อย 200 ms ตัวตรวจภาพและเมนูเดิมใช้การกด Escape จริงผ่าน IRQ1 และตรวจว่า RALLY เปิด START กลับมา [ตัวตรวจภาพและเมนู](../decomp/tools/check_hiscore_dosbox.py)
+ตัวตรวจอ่าน PCM 16 บิตและจับจุดเริ่มกับจุดสิ้นสุดเมื่อช่องใดช่องหนึ่งมีแอมพลิจูดเกิน 32 หน่วย จากนั้นเทียบรูปคลื่น 100 ms ที่ระยะ 200, 600, 1,000 และ 1,400 ms จากจุดมีเสียงหลังจัดตำแหน่ง ระบุแฮช PCM และระดับ RMS รอบเฟดไว้ในรายงาน เกณฑ์ตรวจรูปคลื่นคือ correlation อย่างน้อย 0.99 ในอย่างน้อยสองช่วง และหลังจุดสิ้นสุดต้องบันทึกช่วงต่ำกว่าเกณฑ์อย่างน้อย 200 ms ตัวตรวจภาพและเมนูเดิมใช้การกด Escape จริงผ่าน IRQ1 และตรวจว่า RALLY เปิด START กลับมา [ตัวตรวจภาพและเมนู](../tools/decomp/tools/check_hiscore_dosbox.py)
 
 ## รอบทดลองระหว่างพัฒนา
 

@@ -8,7 +8,7 @@
 
 อินพุตคือ `WorldRal/SETUP/SETUP.EXE` จาก ZIP หลังเตรียมเล่น WAV ขนาด 444,149 ไบต์ SHA-256 `58211dad0966c2a8c98db483a39f114a5057c591309867fb4772d0cc46cca3d8` อิมเมจ LE สำหรับวิเคราะห์มีฐาน `0x10000` และตำแหน่งข้อมูลบนดิสก์เดิม `0x8C00` บิลด์ของรอบนี้มี SHA-256 `0373c378228fd805e1dc2bf69fcd3f8db51ad30bdfea17017ba4b276fe5d7de6` เพิ่ม payload 3,369 ไบต์ที่ object offset `0x63AF5` และปรับตาราง LE 1 หน้า ไบต์แก้ 25 จุดและตำแหน่งหลังย้ายข้อมูลอยู่ในรายงานแพตช์ [แพตช์และซิมโบล](evidence/2026-12-11-setup-options-c/patch.json) · [assembly หลังลิงก์](evidence/2026-12-11-setup-options-c/payload.asm)
 
-ตัวสร้างบัญชีไล่ตารางที่ object offset `0x88` ขนาดแถว 32 ไบต์ไปตามพอยน์เตอร์เมนูย่อย และตรวจว่าพอยน์เตอร์ label, callback, submenu และ cursor สอดคล้องกับ LE fixup พบ 19 ตาราง 140 แถวและ callback ไม่ซ้ำกัน 56 จุด ในจำนวนนี้ 41 จุดใช้ C จากการเปลี่ยนจุดเข้าหรือจากการเลือก action ใน C อีก 15 จุดใช้ assembly ได้แก่ การตรวจอุปกรณ์เสียงเมื่อ Accept, การเปิดหรือยกเลิก Controls ระดับบน, การเปิดใช้งาน คาลิเบรต และตั้งปุ่มจอย รวมการเปลี่ยนภาษาและผังแป้น ตัวเลือกเฟรมเรตที่ `0x36772` ใช้รูทีนเลือกค่าแบบเดียวกันและย้ายเป็น C ด้วย แต่ไม่มีแถวชี้ถึงจากตารางที่ไล่รอบนี้ การไล่ตารางคงที่ยังบอกไม่ได้ว่าทางเข้าที่อยู่นอกตารางเรียกได้ในทุกสถานะหรือไม่ [ตัวสร้างบัญชี](../decomp/tools/inventory_setup_menu.py) · [รายการพาธและพิกัดทั้งหมด](evidence/2026-12-11-setup-options-c/menu-inventory.json)
+ตัวสร้างบัญชีไล่ตารางที่ object offset `0x88` ขนาดแถว 32 ไบต์ไปตามพอยน์เตอร์เมนูย่อย และตรวจว่าพอยน์เตอร์ label, callback, submenu และ cursor สอดคล้องกับ LE fixup พบ 19 ตาราง 140 แถวและ callback ไม่ซ้ำกัน 56 จุด ในจำนวนนี้ 41 จุดใช้ C จากการเปลี่ยนจุดเข้าหรือจากการเลือก action ใน C อีก 15 จุดใช้ assembly ได้แก่ การตรวจอุปกรณ์เสียงเมื่อ Accept, การเปิดหรือยกเลิก Controls ระดับบน, การเปิดใช้งาน คาลิเบรต และตั้งปุ่มจอย รวมการเปลี่ยนภาษาและผังแป้น ตัวเลือกเฟรมเรตที่ `0x36772` ใช้รูทีนเลือกค่าแบบเดียวกันและย้ายเป็น C ด้วย แต่ไม่มีแถวชี้ถึงจากตารางที่ไล่รอบนี้ การไล่ตารางคงที่ยังบอกไม่ได้ว่าทางเข้าที่อยู่นอกตารางเรียกได้ในทุกสถานะหรือไม่ [ตัวสร้างบัญชี](../tools/decomp/tools/inventory_setup_menu.py) · [รายการพาธและพิกัดทั้งหมด](evidence/2026-12-11-setup-options-c/menu-inventory.json)
 
 | ที่อยู่ ELF อ้างอิง | สิ่งที่สังเกตและส่วนที่พอร์ต |
 | --- | --- |
@@ -18,7 +18,7 @@
 | `0x4320B`, `0x45304`, `0x453B3`–`0x45972`, `0x45973` | Define Keyboard มีหกแถว แสดงชื่อจากตาราง scan code ที่ object offset `0x3ECB` ขณะรับคีย์เปลี่ยนข้อความกระพริบทุก 10 tick รับ make code จาก IRQ1 และตรวจว่าชื่อที่แมปได้ขึ้นต้นด้วย `9Ch` หรือไม่ก่อนยืนยัน จากนั้นรอ break code Cancel คืนทั้งหกค่า การกด Save จะคัดปุ่มไปตารางควบคุมของเกมอีกชุดหนึ่งด้วย |
 | `0x43012`, `0x42A9A` | ตัวจัดการ Accept/Quit สั่งปิดเมนูด้วยธงเดิม Save เรียกการเข้ารหัสปุ่มหรือจอยและตัวเขียน CFG เดิม แล้วตั้งธงปิดใน C ตัวเขียนยังใช้เส้นทาง DOS ที่ส่งข้อมูล 68 ไบต์ |
 
-C เลือก action จากออฟเซ็ต callback ในแถวที่ PMODE/W relocation ให้ ส่วนที่ยังเรียก assembly ใช้ตัวเชื่อม ESI เป็นแถวหรือเมนูตามทางเรียกเดิม การบิลด์ปิด jump table ของคอมไพเลอร์เพื่อให้ C ใช้เป้าหมายสัมพัทธ์ตามสัญญา payload LE [ซอร์สตัวเลือก](../decomp/src/dos/setup_options.c) · [เลย์เอาต์แถวและสถานะร่วม](../decomp/src/dos/setup_menu.h) · [ตัวบิลด์](../decomp/tools/build_setup_menu.py)
+C เลือก action จากออฟเซ็ต callback ในแถวที่ PMODE/W relocation ให้ ส่วนที่ยังเรียก assembly ใช้ตัวเชื่อม ESI เป็นแถวหรือเมนูตามทางเรียกเดิม การบิลด์ปิด jump table ของคอมไพเลอร์เพื่อให้ C ใช้เป้าหมายสัมพัทธ์ตามสัญญา payload LE [ซอร์สตัวเลือก](../tools/decomp/src/dos/setup_options.c) · [เลย์เอาต์แถวและสถานะร่วม](../tools/decomp/src/dos/setup_menu.h) · [ตัวบิลด์](../tools/decomp/tools/build_setup_menu.py)
 
 ## REA และการทดลอง
 
@@ -33,19 +33,19 @@ C เลือก action จากออฟเซ็ต callback ในแถว
 ```sh
 out=$(mktemp -d)
 dosbox=runtime/dosbox-staging-linux-x86_64-0.83.1-8888e/dosbox
-python3 -B decomp/tools/assemble_phase_1_4.py prepare-world-rally.pyz \
+python3 -B tools/decomp/tools/assemble_phase_1_4.py prepare-world-rally.pyz \
   World_Rally_Fever_-_Born_on_the_Road_1996.zip "$out/assembly"
 game="$out/assembly/reference"
 bin="$out/assembly/candidate/WorldRal/SETUP/SETUP.EXE"
-python3 -B decomp/tools/inventory_setup_menu.py "$game/WorldRal/SETUP/SETUP.EXE" "$out/menu-inventory.json"
+python3 -B tools/decomp/tools/inventory_setup_menu.py "$game/WorldRal/SETUP/SETUP.EXE" "$out/menu-inventory.json"
 for scenario in graphics audio keyboard; do
-  python3 -B decomp/tools/check_setup_menu_dosbox.py "$game" "$dosbox" "$out/$scenario" \
+  python3 -B tools/decomp/tools/check_setup_menu_dosbox.py "$game" "$dosbox" "$out/$scenario" \
     --scenario "$scenario" --observe --candidate "$bin"
 done
-python3 -B decomp/tools/check_setup_dosbox.py "$dosbox" "$game" "$bin" "$out/automatic.json"
+python3 -B tools/decomp/tools/check_setup_dosbox.py "$dosbox" "$game" "$bin" "$out/automatic.json"
 ```
 
-ถ้าต้องการสร้างเฉพาะ SETUP ให้ใช้ `python3 -B decomp/tools/build_setup_menu.py "$game/WorldRal/SETUP/SETUP.EXE" "$out/setup"` ได้ EXE ที่ตรวจแฮชซ้ำได้จากพื้นที่บิลด์ว่าง ตัวทดสอบแต่ละกรณีบันทึก CFG ก่อนกับหลัง PNG รอบตรวจ `comparison.json` และ trace RALLY วิธีสร้าง ELF วิเคราะห์เหมือนงานก่อนหน้า เมื่อได้ ELF ให้เพิ่มสัญลักษณ์ด้วยรูปแบบ `objcopy --add-symbol setup_audio_refresh=.text:0x33315,global,function` ทำซ้ำสำหรับ `setup_key_bind=0x353B3`, `setup_graphics_entry=0x36358`, `setup_graphics_cancel=0x364EE` และ `setup_choose_rotation=0x36541` ตามลำดับ [วิธีสร้าง ELF](2026-12-11-setup-menu-c.md#วิธีทำซ้ำ)
+ถ้าต้องการสร้างเฉพาะ SETUP ให้ใช้ `python3 -B tools/decomp/tools/build_setup_menu.py "$game/WorldRal/SETUP/SETUP.EXE" "$out/setup"` ได้ EXE ที่ตรวจแฮชซ้ำได้จากพื้นที่บิลด์ว่าง ตัวทดสอบแต่ละกรณีบันทึก CFG ก่อนกับหลัง PNG รอบตรวจ `comparison.json` และ trace RALLY วิธีสร้าง ELF วิเคราะห์เหมือนงานก่อนหน้า เมื่อได้ ELF ให้เพิ่มสัญลักษณ์ด้วยรูปแบบ `objcopy --add-symbol setup_audio_refresh=.text:0x33315,global,function` ทำซ้ำสำหรับ `setup_key_bind=0x353B3`, `setup_graphics_entry=0x36358`, `setup_graphics_cancel=0x364EE` และ `setup_choose_rotation=0x36541` ตามลำดับ [วิธีสร้าง ELF](2026-12-11-setup-menu-c.md#วิธีทำซ้ำ)
 
 ## ผลตรวจ
 

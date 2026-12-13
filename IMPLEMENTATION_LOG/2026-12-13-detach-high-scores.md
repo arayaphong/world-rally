@@ -20,7 +20,7 @@
 
 - ตอนเข้า HISCORE ตัวรันตรวจไบต์คำสั่งที่ทางเข้าฉากและจุดอ่านปุ่มเพื่อเลือกตำแหน่งให้ตรงกับ EXE เมื่อเฟรม VGA Mode 13h ขนาด 320×200 มีภาพและพาเลตแล้ว จึงเปิดรับเหตุการณ์คีย์ของฉาก
 - เมื่อ guest อ่าน scan code ของ Esc กด (`01`) ที่พอร์ต `0x60` ให้จำการกดหนึ่งครั้งในสถานะของ HISCORE ตัวควบคุมคีย์ยังส่งรหัสปล่อย (`81`) เข้าเกมตามเวลา เมื่อถึง JE หลังการเทียบ KEY_DOWN ให้เคลียร์ ZF ถ้ามีเหตุการณ์รออยู่ แล้วใช้เหตุการณ์นั้นให้หมดในรอบเดียว เกมจึงดำเนินการเฟด ออกจาก HISCORE และส่งต่อให้ RALLY เอง การเข้าสู่ HISCORE ครั้งใหม่เริ่มด้วยสถานะว่าง
-- START ของชุด C ใช้จุดติ๊กเมนูที่ตรวจจากไบต์ของ JMP เพื่ออ่านตัวเลือกและปุ่มขึ้นลง ตัวตรวจติดตามการเลือกเพียงครั้งเดียวต่อการยืนยันหนึ่งฉาก ใช้ภาพจากพื้นที่วาดของหน้าต่างเทียบก่อนเข้าและหลังกลับ [แพตช์ของข้อ 1.3](evidence/2026-12-13-detach-high-scores/runner.patch.gz) · [ซอร์ส runner](../runner/protected_mode.cpp) · [ตัวอัปเดตฉากคะแนน](../decomp/src/dos/hiscore_scene.c)
+- START ของชุด C ใช้จุดติ๊กเมนูที่ตรวจจากไบต์ของ JMP เพื่ออ่านตัวเลือกและปุ่มขึ้นลง ตัวตรวจติดตามการเลือกเพียงครั้งเดียวต่อการยืนยันหนึ่งฉาก ใช้ภาพจากพื้นที่วาดของหน้าต่างเทียบก่อนเข้าและหลังกลับ [แพตช์ของข้อ 1.3](evidence/2026-12-13-detach-high-scores/runner.patch.gz) · [ซอร์ส runner](../src/runner/protected_mode.cpp) · [ตัวอัปเดตฉากคะแนน](../tools/decomp/src/dos/hiscore_scene.c)
 
 ## ทำซ้ำจาก checkout
 
@@ -31,7 +31,7 @@ mkdir -p build
 out=$(mktemp -d "$PWD/build/high-scores.XXXXXX")
 py=${WRF_TEST_PYTHON:-python3}
 bash scripts/build_runner.sh "$out/rally"
-"$py" -B decomp/tools/assemble_phase_1_4.py prepare-world-rally.pyz \
+"$py" -B tools/decomp/tools/assemble_phase_1_4.py prepare-world-rally.pyz \
     World_Rally_Fever_-_Born_on_the_Road_1996.zip "$out/assembly"
 fixture="$PWD/IMPLEMENTATION_LOG/evidence/2026-12-11-modern-os-port-1-4-3/inputs"
 for role in reference candidate; do

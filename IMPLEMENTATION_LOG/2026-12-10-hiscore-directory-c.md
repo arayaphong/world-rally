@@ -21,7 +21,7 @@ REA 6.10.1 กับ Ghidra 12.2 ตรวจ ELF อ้างอิง SHA-256 
 
 - ทั้งสองรูทีนคำนวณหมายเลขไดรฟ์จากอักขระแรกของพาธด้วยการลบ `'A'` ในรีจิสเตอร์ 8 บิต แล้วลบ 32 เพิ่มเมื่อผลเทียบแบบ signed มากกว่า 26 ส่งหมายเลขใน DL ให้ DOS `AH=0Eh` จากนั้นใช้พาธเดิมที่ `DS:EDX` กับ DOS `AH=3Bh` ผลเดิมส่งผ่าน carry จาก `CHDIR`
 - ทางเข้า `0x234fc` เลือกไดรฟ์ก่อนตรวจสถานะ signed ที่ `0x22b75` เมื่อสถานะตั้งแต่ 20 ขึ้นไปให้คืน carry โดยข้าม `CHDIR` จุดเรียกย่อยสองจุดเป็น `RET` ในไบนารี WAV ที่ตรวจ ทางโหลดคะแนนใช้ `0x2352d` ซึ่งเรียก `CHDIR` ทุกครั้ง ผู้เรียกฝั่งโหลดคะแนนเดิมเดินหน้าต่อหลังเปลี่ยนไดเรกทอรีทั้งสองครั้ง
-- `hiscore_directory` ใช้ `dos_call` ร่วมกับรูทีน DOS อื่น ตัวอ่าน SETUP ส่งสถานะจริงเข้าฟังก์ชันและใช้ผลคืนเพื่อป้อน carry ผ่านตัวเชื่อมเดิม ตัวอ่านคะแนนส่งสถานะศูนย์ให้ `CHDIR` ทำงานทั้งตอนเข้าไดเรกทอรีโปรแกรมและกลับไดเรกทอรีทรัพยากร [ซอร์สรันไทม์](../decomp/src/dos/hiscore_runtime.c) · [ตัวอ่านคะแนน](../decomp/src/dos/hiscore.c)
+- `hiscore_directory` ใช้ `dos_call` ร่วมกับรูทีน DOS อื่น ตัวอ่าน SETUP ส่งสถานะจริงเข้าฟังก์ชันและใช้ผลคืนเพื่อป้อน carry ผ่านตัวเชื่อมเดิม ตัวอ่านคะแนนส่งสถานะศูนย์ให้ `CHDIR` ทำงานทั้งตอนเข้าไดเรกทอรีโปรแกรมและกลับไดเรกทอรีทรัพยากร [ซอร์สรันไทม์](../tools/decomp/src/dos/hiscore_runtime.c) · [ตัวอ่านคะแนน](../tools/decomp/src/dos/hiscore.c)
 
 ## จุดเรียกที่เปลี่ยนใน payload
 
@@ -35,14 +35,14 @@ CALL ของตัวอ่าน SETUP ที่ `0x22b99` ยังคงใ
 
 ## ทำซ้ำและผลตรวจ DOSBox
 
-ใช้ GCC 16.2.1, GNU Binutils 2.47, Python 3 พร้อม Pillow, FFmpeg/ffprobe และ DOSBox Staging 0.83.1 จากรากโครงการที่มีชุดเกม WAV ใน `WorldRal/` และ `wrf/` เลือกไดเรกทอรีผลลัพธ์ใหม่ [สคริปต์ตรวจรับ](../decomp/tools/verify_hiscore_runtime.sh)
+ใช้ GCC 16.2.1, GNU Binutils 2.47, Python 3 พร้อม Pillow, FFmpeg/ffprobe และ DOSBox Staging 0.83.1 จากรากโครงการที่มีชุดเกม WAV ใน `WorldRal/` และ `wrf/` เลือกไดเรกทอรีผลลัพธ์ใหม่ [สคริปต์ตรวจรับ](../tools/decomp/tools/verify_hiscore_runtime.sh)
 
 ```sh
-bash decomp/tools/verify_hiscore_runtime.sh build/hiscore/directory-repro \
+bash tools/decomp/tools/verify_hiscore_runtime.sh build/hiscore/directory-repro \
   runtime/dosbox-staging-linux-x86_64-0.83.1-8888e/dosbox
 ```
 
-- บิลด์สองครั้งได้ไฟล์ตรงกันทั้งหมด ชุดรันไทม์ผ่าน 24 กรณี โพรบบันทึก carry และถาม DOS `AH=19h` กับ `AH=47h` เพื่ออ่านไดรฟ์และไดเรกทอรีที่ใช้อยู่ทันทีหลังตัวอ่านคืนค่า [โพรบ](../decomp/tests/hiscore_setup_probe.S) · [ตัวตรวจ](../decomp/tools/check_hiscore_runtime_dosbox.py) · [ผลรันไทม์](evidence/2026-12-10-hiscore-directory/runtime-report.json)
+- บิลด์สองครั้งได้ไฟล์ตรงกันทั้งหมด ชุดรันไทม์ผ่าน 24 กรณี โพรบบันทึก carry และถาม DOS `AH=19h` กับ `AH=47h` เพื่ออ่านไดรฟ์และไดเรกทอรีที่ใช้อยู่ทันทีหลังตัวอ่านคืนค่า [โพรบ](../tools/decomp/tests/hiscore_setup_probe.S) · [ตัวตรวจ](../tools/decomp/tools/check_hiscore_runtime_dosbox.py) · [ผลรันไทม์](evidence/2026-12-10-hiscore-directory/runtime-report.json)
 - ชุดข้ามไดรฟ์เปิดจาก C และเมานต์ทรัพยากรแยกที่ E พาธ `e:\WRF\` เลือก E และเข้า `WRF` ได้ทั้งสถานะ 0 และสถานะ 19 พาธ `e:\ABSENT` และสถานะ 20 ให้ carry เป็น 1 โดย E ยังคงเป็นไดรฟ์ใช้งานและไดเรกทอรียังคงอยู่ที่ราก โพรบคืนสถานะที่ฉีดก่อนส่งกลับให้ตัวเรียกเพื่อให้แยกผลของการเปลี่ยนไดเรกทอรีออกจากข้อความทางออก DOS
 - เปิด High Scores จาก START โดยใช้ไฟล์คะแนนเดิม แล้วกด Escape กลับ START การทดสอบอีกชุดเริ่มโดยไม่มีไฟล์คะแนนและยืนยันว่าเกมสร้างตาราง 512 ไบต์ในไดเรกทอรีโปรแกรม ภาพและ DAC ในจุดตรวจตรงกับชุดอ้างอิง ตรวจบล็อกสถานะ 219 ไบต์ และผ่านเกณฑ์เสียง PCM สเตอริโอกับจังหวะเริ่มและหยุดเพลง ภาพ VGA 320×200 จับจาก framebuffer ตอนพบ Escape ก่อนเริ่มเฟด [เส้นทางเมนู](evidence/2026-12-10-hiscore-directory/release-report.json) · [กรณีสร้างตาราง](evidence/2026-12-10-hiscore-directory/missing-score-report.json) · [ภาพและสถานะ](evidence/2026-12-10-hiscore-directory/lifecycle-report.json) · [ผลเสียง](evidence/2026-12-10-hiscore-directory/audio-report.json) · [ภาพก่อนเฟด](evidence/2026-12-10-hiscore-directory/before-escape-fade.png)
 

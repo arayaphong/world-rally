@@ -22,7 +22,7 @@ REA 6.10.1 กับ Ghidra 12.2 ตรวจ ELF อ้างอิง SHA-256 
 
 - รูทีนวัดทำงานเมื่อธงที่ `0x22` เป็นค่าที่ไม่ใช่ศูนย์ ปิด virtual interrupts ผ่าน DPMI `0900h` เก็บ PIC mask ที่พอร์ต `21h` แล้วเขียน `FEh` ล้างบัฟเฟอร์ RAM 65,536 ไบต์ที่ตัวชี้ `0x984` จากนั้นวัดสองรอบด้วย PIT channel 0 mode 0 พอร์ต `43h` และ `40h` และขอบขาขึ้นของบิต 3 จาก VGA status พอร์ต `3DAh` แต่ละรอบวัดหนึ่งคาบภาพ และวัดเวลาของ `rep movsd` จาก RAM ไปที่ VGA `A0000h` หลังปรับฐานด้วย `0x49d` เก็บจำนวน tick รอบสุดท้ายที่ `0x233f2` และ `0x233f6` ใช้ `(frame_ticks << 16) / copy_ticks` จำกัดผลเป็น `10000h…E1000h` ที่ `0x233fa` แล้วล้าง VGA 65,536 ไบต์ คืน PIC mask และสถานะ interrupt บิลด์ C ใช้ขีดบนหากอ่านเวลาคัดลอกได้ศูนย์ ซึ่งเป็นกรณีป้องกันการหารศูนย์ที่ไม่ได้เกิดขึ้นในชุดตรวจรับ
 - รูทีนคำนวณหลังตั้ง PIT ใช้ `slice = period >> 1` จากค่า 16 บิตที่ `0x14510` หากเปิด joystick และเวลาอุปกรณ์ที่ `0x213a9` มากกว่า slice ให้ใช้ `period - joystick_ticks` ตามเลข 16 บิต จากนั้นเขียน `slice - floor(slice * (ratio - 10000h) / D3800h)` เป็นคำ 16 บิตที่ `0x22f45` บิลด์ C ใช้คำสั่ง x86 คูณให้ได้ผลลัพธ์ 64 บิตแล้วหารใน payload แบบ freestanding
-- ทางเข้า WAV ของเกมเขียนศูนย์ที่ธง `0x22` ที่ `0x4e6a1` ระหว่างเตรียมฉาก C ทำตามลำดับเดิม และเรียกตัววัดก่อนเริ่มเพลงกับตัวคำนวณหลังติดตั้งตัวจับเวลา ทั้งคู่คืนทันทีเมื่อธงเป็นศูนย์ [ซอร์สรูทีน](../decomp/src/dos/hiscore.c) · [ลำดับการเรียก](../decomp/src/dos/hiscore_scene.c)
+- ทางเข้า WAV ของเกมเขียนศูนย์ที่ธง `0x22` ที่ `0x4e6a1` ระหว่างเตรียมฉาก C ทำตามลำดับเดิม และเรียกตัววัดก่อนเริ่มเพลงกับตัวคำนวณหลังติดตั้งตัวจับเวลา ทั้งคู่คืนทันทีเมื่อธงเป็นศูนย์ [ซอร์สรูทีน](../tools/decomp/src/dos/hiscore.c) · [ลำดับการเรียก](../tools/decomp/src/dos/hiscore_scene.c)
 
 | ทางเรียก | บิลด์ 1.3.10.5 | บิลด์ 1.3.10.6 |
 | --- | --- | --- |
@@ -33,13 +33,13 @@ REA 6.10.1 กับ Ghidra 12.2 ตรวจ ELF อ้างอิง SHA-256 
 
 ## ทำซ้ำและตรวจผล DOSBox
 
-ใช้ GCC 16.2.1, GNU Binutils 2.47, Python 3 พร้อม Pillow, FFmpeg/ffprobe และ DOSBox Staging 0.83.1 จากรากโครงการที่มีชุดเกม WAV ใน `WorldRal/` และ `wrf/` ใช้ไดเรกทอรีผลลัพธ์ใหม่ [สคริปต์ตรวจรับ](../decomp/tools/verify_hiscore_runtime.sh)
+ใช้ GCC 16.2.1, GNU Binutils 2.47, Python 3 พร้อม Pillow, FFmpeg/ffprobe และ DOSBox Staging 0.83.1 จากรากโครงการที่มีชุดเกม WAV ใน `WorldRal/` และ `wrf/` ใช้ไดเรกทอรีผลลัพธ์ใหม่ [สคริปต์ตรวจรับ](../tools/decomp/tools/verify_hiscore_runtime.sh)
 
 ```sh
-bash decomp/tools/verify_hiscore_runtime.sh build/hiscore/retrace-repro \
+bash tools/decomp/tools/verify_hiscore_runtime.sh build/hiscore/retrace-repro \
   runtime/dosbox-staging-linux-x86_64-0.83.1-8888e/dosbox
 ```
 
-- กรณี `retrace` เปิดธงเฉพาะระหว่างเรียกตัววัดและตัวคำนวณจากทางเข้าฉากจริง โพรบเติม RAM และ VGA ก่อนวัด และตรวจว่าบัฟเฟอร์ทั้งสองเป็นศูนย์ครบ 65,536 ไบต์ PIC mask และสถานะ virtual interrupts คืนค่าเดิม ตรวจอัตราส่วนและ split delay จากข้อมูลที่ DOSBox วัดได้อิสระทั้งสองบิลด์ โพรบปิดธงก่อนปล่อยให้เกมเดินต่อ จึงครอบคลุมสองรูทีนบนทางคีย์บอร์ดและการกลับเมนู ส่วนการเดิน IRQ0 แบบ split ต่อเนื่องกับทาง joystick ยังอยู่นอกขอบเขตของกรณีนี้ [โพรบ DOS](../decomp/tests/hiscore_probe.S) · [ตัวตรวจ](../decomp/tools/check_hiscore_dosbox.py) · [ผลวัดและภาพ](evidence/2026-12-10-hiscore-retrace/retrace-report.json)
+- กรณี `retrace` เปิดธงเฉพาะระหว่างเรียกตัววัดและตัวคำนวณจากทางเข้าฉากจริง โพรบเติม RAM และ VGA ก่อนวัด และตรวจว่าบัฟเฟอร์ทั้งสองเป็นศูนย์ครบ 65,536 ไบต์ PIC mask และสถานะ virtual interrupts คืนค่าเดิม ตรวจอัตราส่วนและ split delay จากข้อมูลที่ DOSBox วัดได้อิสระทั้งสองบิลด์ โพรบปิดธงก่อนปล่อยให้เกมเดินต่อ จึงครอบคลุมสองรูทีนบนทางคีย์บอร์ดและการกลับเมนู ส่วนการเดิน IRQ0 แบบ split ต่อเนื่องกับทาง joystick ยังอยู่นอกขอบเขตของกรณีนี้ [โพรบ DOS](../tools/decomp/tests/hiscore_probe.S) · [ตัวตรวจ](../tools/decomp/tools/check_hiscore_dosbox.py) · [ผลวัดและภาพ](evidence/2026-12-10-hiscore-retrace/retrace-report.json)
 - ทั้งสองบิลด์วัดคาบภาพได้ 17,024 tick ใช้ 327 tick คัดลอก 64 KiB และคำนวณ split delay ได้ 100 tick จาก PIT period 16,832 tick และอัตราส่วนที่ชนขีดบน `E1000h` ค่า PIC mask ที่อ่านก่อนและหลังเป็น `FAh` และ virtual interrupts เปิดอยู่ทั้งสองจุด
 - บิลด์ซ้ำได้ไบนารีตรงกัน ชุดเริ่มเกมผ่าน 25 กรณี และบิลด์ปกติเปิด High Scores จาก START แล้วคืน DOS 0 เมื่อกด Escape ตรงกับชุดอ้างอิง ภาพ VGA กับ DAC ตรงกันครบหกจุดในแต่ละชุดตรวจภาพ มีผลตรวจสถานะ 219 ไบต์ การสร้างตารางคะแนน และเสียง PCM ภาพจุดตรวจเป็น framebuffer 320×200 ตอนพบ Escape ในกรณี `retrace` [ผลเริ่มเกม](evidence/2026-12-10-hiscore-retrace/runtime-report.json) · [เส้นทางเมนู](evidence/2026-12-10-hiscore-retrace/release-report.json) · [ภาพและสถานะ](evidence/2026-12-10-hiscore-retrace/lifecycle-report.json) · [สร้างตารางคะแนน](evidence/2026-12-10-hiscore-retrace/missing-score-report.json) · [ผลเสียง](evidence/2026-12-10-hiscore-retrace/audio-report.json) · [ภาพก่อนเฟด](evidence/2026-12-10-hiscore-retrace/before-escape-fade.png)

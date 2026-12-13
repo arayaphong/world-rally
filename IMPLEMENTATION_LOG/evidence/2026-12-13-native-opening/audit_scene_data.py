@@ -8,7 +8,7 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
-sys.path.insert(0, str(ROOT / "decomp/tools"))
+sys.path.insert(0, str(ROOT / "tools/decomp/tools"))
 from le_image import load_le
 
 # LE object 1 offsets, including BIGI's conversion from the 0x10000 analysis base.

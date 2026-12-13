@@ -1,6 +1,6 @@
 # 1.3.7 · ตรวจการยกเลิกและตัวเลือกอื่นของเมนู INTRO2 ใน DOSBox
 
-ชุดตรวจขับเมนูที่มีอยู่ด้วยคีย์จริงใน DOSBox โดยเริ่ม RALLY ที่ START ด้วยการเปลี่ยนค่าเริ่มฉากในสำเนาสำหรับทดสอบ จากนั้นกด Enter เพื่อให้ START เปิด INTRO2 ในลำดับปกติ โพรบที่ RALLY บันทึกการเรียกและรหัสคืนของ START และ INTRO2 รวมทั้งสถานะ 219 ไบต์ ณ แต่ละจุด โพรบ INTRO2 เก็บดัชนี VGA และ DAC หลังการแสดงผลเพื่อยืนยันว่าเห็นหน้าเป้าหมายก่อนส่งคีย์ กรณีเข้าสู่การแข่งขันตรวจถึงจุดที่ RALLY เรียก BOINK [งานตรวจเส้นทาง Rookie เดิม](2026-12-12-intro2-handoff.md) · [สคริปต์](../decomp/tools/check_intro2_menu_dosbox.py)
+ชุดตรวจขับเมนูที่มีอยู่ด้วยคีย์จริงใน DOSBox โดยเริ่ม RALLY ที่ START ด้วยการเปลี่ยนค่าเริ่มฉากในสำเนาสำหรับทดสอบ จากนั้นกด Enter เพื่อให้ START เปิด INTRO2 ในลำดับปกติ โพรบที่ RALLY บันทึกการเรียกและรหัสคืนของ START และ INTRO2 รวมทั้งสถานะ 219 ไบต์ ณ แต่ละจุด โพรบ INTRO2 เก็บดัชนี VGA และ DAC หลังการแสดงผลเพื่อยืนยันว่าเห็นหน้าเป้าหมายก่อนส่งคีย์ กรณีเข้าสู่การแข่งขันตรวจถึงจุดที่ RALLY เรียก BOINK [งานตรวจเส้นทาง Rookie เดิม](2026-12-12-intro2-handoff.md) · [สคริปต์](../tools/decomp/tools/check_intro2_menu_dosbox.py)
 
 - กด Escape ในหน้าเลือกถ้วย ตรวจว่า INTRO2 คืน DOS 0 และตั้ง DWORD ที่ `+CBh` เป็น 1 ทำให้ RALLY กลับ START
 - ยืนยันถ้วยด้วย Space ยืนยันนักขับด้วย Enter แล้วกด Escape ที่หน้าใส่ชื่อ ตรวจทางกลับ START จากหน้าอื่นด้วยสัญญาเดียวกัน
@@ -13,7 +13,7 @@
 ใช้เกมที่เตรียมด้วย `prepare-world-rally.pyz`, DOSBox Staging 0.83.1, X11 ที่เข้าถึงผ่าน `DISPLAY`, GNU binutils และ Python พร้อม Pillow เรียกจากรากโปรเจกต์ ให้พาธผลลัพธ์เป็นไดเรกทอรีใหม่
 
 ```sh
-python3 -B decomp/tools/check_intro2_menu_dosbox.py \
+python3 -B tools/decomp/tools/check_intro2_menu_dosbox.py \
   build/intro2-137/verified/game \
   runtime/dosbox-staging-linux-x86_64-0.83.1-8888e/dosbox \
   build/intro2-137-c/try1.exe \

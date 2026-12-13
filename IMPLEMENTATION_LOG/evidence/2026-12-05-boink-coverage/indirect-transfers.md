@@ -44,10 +44,10 @@ REA ส่ง `invalid_request` เมื่อขอ assembly ของรู�
 ```sh
 evidence=IMPLEMENTATION_LOG/evidence/2026-12-05-boink-coverage
 output=build/boink/coverage/indirect
-PYTHONPATH=decomp/tools python3 -B "$evidence/trace-synthetic-boink-tracker.py" \
+PYTHONPATH=tools/decomp/tools python3 -B "$evidence/trace-synthetic-boink-tracker.py" \
   build/boink/rebuild/verified-c/game build/boink/coverage/rally \
   build/boink/coverage/BOINK-current.EXE build/boink/coverage/address-synthetic-tracker
-PYTHONPATH=decomp/tools python3 -B "$evidence/resolve-boink-transfers.py" \
+PYTHONPATH=tools/decomp/tools python3 -B "$evidence/resolve-boink-transfers.py" \
   build/boink/rebuild/verified-c/game \
   IMPLEMENTATION_LOG/evidence/2026-12-05-modern-os-port-1-3-le/BOINK-indirect.csv \
   "$output"
@@ -56,4 +56,4 @@ python3 -B "$evidence/correlate-boink-transfers.py" \
   build/boink/coverage/address-*/reference/coverage.json
 ```
 
-ผลที่ได้คือ CSV จำแนก 65 จุด, CSV glyph 24 รายการ, JSON สรุปจำนวน และ CSV ปลายทางที่รันถึงแยกตาม trace ตัวเปรียบเทียบจะคืนสถานะผิดพลาดหากพบปลายทางนอกชุดที่ตรวจได้ [สคริปต์จำแนก](resolve-boink-transfers.py) · [สคริปต์เทียบ trace](correlate-boink-transfers.py) · [เครื่องมือเก็บ trace](../../../decomp/tools/trace_boink_addresses.py)
+ผลที่ได้คือ CSV จำแนก 65 จุด, CSV glyph 24 รายการ, JSON สรุปจำนวน และ CSV ปลายทางที่รันถึงแยกตาม trace ตัวเปรียบเทียบจะคืนสถานะผิดพลาดหากพบปลายทางนอกชุดที่ตรวจได้ [สคริปต์จำแนก](resolve-boink-transfers.py) · [สคริปต์เทียบ trace](correlate-boink-transfers.py) · [เครื่องมือเก็บ trace](../../../tools/decomp/tools/trace_boink_addresses.py)

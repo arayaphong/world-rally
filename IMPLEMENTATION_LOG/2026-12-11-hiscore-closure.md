@@ -24,14 +24,14 @@
 
 ตัวตรวจนับครบ **118 รายการ** จากบัญชีเดิม 107 รายการและช่วงที่เพิ่ม 11 รายการ จัดให้ 8 รูทีนเดิมที่ยังเปิดเป็นงานที่มีตัวแทนใน C, 4 รูทีนเป็นทาง joystick และ 1 รายการเป็นช่องเก็บ far pointer บัญชีใหม่มีทาง joystick รวม 8 รายการเมื่อนับ 4 เฟสของตาราง IRQ0 จุดเรียกทางอ้อมที่รวบรวมได้ 79 จุดมีคำอธิบายครบ รวมการเรียกผ่านตัวชี้ GrIP การข้ามไปเวกเตอร์ BIOS และตารางทางเลือก IRQ0 [บัญชีรูทีน](evidence/2026-12-11-hiscore-closure/procedures.csv) · [บัญชีทางอ้อม](evidence/2026-12-11-hiscore-closure/indirect.csv) · [ผลตรวจอัตโนมัติ](evidence/2026-12-11-hiscore-closure/coverage.json)
 
-การตรวจ `--require-closed` ยืนยัน hash ของอินพุตและบิลด์ ไบต์ของแพตช์ LE fixup จำนวน 1,327 ตำแหน่ง และชุดปลายทาง direct CALL/JMP จาก payload กลับเข้าส่วนอ้างอิง มี 8 จุดเข้า LE รวมทางคาลิเบรต joystick ที่ถูกกั้นด้วยธง `0x21361` และ 4 จุดเข้าของ WAV ที่ฝังอยู่แล้ว ตัวโหลด PMODE/W และทางเข้า LE ที่ `0x348` และ `0x22b79` ทำหน้าที่เตรียมสภาพแวดล้อมก่อนเข้าทาง C ภายในฉาก บัญชีบันทึกตัวเชื่อม GrIP, IRQ0, IRQ1 และรอ retrace แยกจากรูทีน DOS เดิมที่ถูกข้าม ช่อง `unchanged_direct_call_sites` เป็นตำแหน่งไบต์เดิมจากตัวเรียกเก่าที่เก็บอยู่ในไบนารี ส่วน `candidate_payload_sites` มาจากคำสั่งใน payload ที่ลิงก์จริง [ซอร์สตัวตรวจ](../decomp/tools/audit_hiscore_coverage.py) · [assembly ของทางเข้าและจุดกั้น](evidence/2026-12-11-hiscore-closure/closure-boundaries.asm)
+การตรวจ `--require-closed` ยืนยัน hash ของอินพุตและบิลด์ ไบต์ของแพตช์ LE fixup จำนวน 1,327 ตำแหน่ง และชุดปลายทาง direct CALL/JMP จาก payload กลับเข้าส่วนอ้างอิง มี 8 จุดเข้า LE รวมทางคาลิเบรต joystick ที่ถูกกั้นด้วยธง `0x21361` และ 4 จุดเข้าของ WAV ที่ฝังอยู่แล้ว ตัวโหลด PMODE/W และทางเข้า LE ที่ `0x348` และ `0x22b79` ทำหน้าที่เตรียมสภาพแวดล้อมก่อนเข้าทาง C ภายในฉาก บัญชีบันทึกตัวเชื่อม GrIP, IRQ0, IRQ1 และรอ retrace แยกจากรูทีน DOS เดิมที่ถูกข้าม ช่อง `unchanged_direct_call_sites` เป็นตำแหน่งไบต์เดิมจากตัวเรียกเก่าที่เก็บอยู่ในไบนารี ส่วน `candidate_payload_sites` มาจากคำสั่งใน payload ที่ลิงก์จริง [ซอร์สตัวตรวจ](../tools/decomp/tools/audit_hiscore_coverage.py) · [assembly ของทางเข้าและจุดกั้น](evidence/2026-12-11-hiscore-closure/closure-boundaries.asm)
 
 ## ทำซ้ำและตรวจรับ
 
-ใช้ GCC 16.2.1, GNU Binutils 2.47, Python 3 พร้อม Pillow, FFmpeg/ffprobe และ DOSBox Staging 0.83.1 จากรากโครงการที่มีชุดเกม WAV ใน `WorldRal/` และ `wrf/` ระบุไดเรกทอรีผลลัพธ์ใหม่ [สคริปต์ตรวจรับ](../decomp/tools/verify_hiscore_runtime.sh)
+ใช้ GCC 16.2.1, GNU Binutils 2.47, Python 3 พร้อม Pillow, FFmpeg/ffprobe และ DOSBox Staging 0.83.1 จากรากโครงการที่มีชุดเกม WAV ใน `WorldRal/` และ `wrf/` ระบุไดเรกทอรีผลลัพธ์ใหม่ [สคริปต์ตรวจรับ](../tools/decomp/tools/verify_hiscore_runtime.sh)
 
 ```sh
-bash decomp/tools/verify_hiscore_runtime.sh build/hiscore/closure-repro \
+bash tools/decomp/tools/verify_hiscore_runtime.sh build/hiscore/closure-repro \
   runtime/dosbox-staging-linux-x86_64-0.83.1-8888e/dosbox
 ```
 

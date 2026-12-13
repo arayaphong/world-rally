@@ -2,7 +2,7 @@
 
 6 ธันวาคม 2026 (Asia/Bangkok) · คำค้น ROAD.EXE, pause menu, QUIT, Scotland, LEVEL00.MAP, A000:FA00, RALLY.EXE, START.EXE
 
-จุดตรวจของเฟส 1.3.9 คือขับให้เริ่มรอบแรก กด `Esc` เลือก `QUIT` แล้วให้ `ROAD.EXE` คืนสถานะจน `RALLY.EXE` เปิด `START.EXE` รอบใหม่ ชุดทดสอบใช้ ROAD รุ่นแพตช์ WAV SHA-256 `3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a` และ BOINK ที่บิลด์จาก C SHA-256 `cf06358fbf91310badfb076e69e43a399a45e5a792e288a7d463293c97c539d7` สคริปต์ส่งคีย์ไปยังหน้าต่างของ DOSBox Staging `0.83.1 (8888e)` ตาม PID [แผนเฟส 1.3.9](ROAD_PHASE_1_3_9_PLAN.md) · [สคริปต์ทดสอบ](../decomp/tools/check_road_quit_dosbox.py)
+จุดตรวจของเฟส 1.3.9 คือขับให้เริ่มรอบแรก กด `Esc` เลือก `QUIT` แล้วให้ `ROAD.EXE` คืนสถานะจน `RALLY.EXE` เปิด `START.EXE` รอบใหม่ ชุดทดสอบใช้ ROAD รุ่นแพตช์ WAV SHA-256 `3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a` และ BOINK ที่บิลด์จาก C SHA-256 `cf06358fbf91310badfb076e69e43a399a45e5a792e288a7d463293c97c539d7` สคริปต์ส่งคีย์ไปยังหน้าต่างของ DOSBox Staging `0.83.1 (8888e)` ตาม PID [แผนเฟส 1.3.9](ROAD_PHASE_1_3_9_PLAN.md) · [สคริปต์ทดสอบ](../tools/decomp/tools/check_road_quit_dosbox.py)
 
 ## ทางกดออกและการวัดผล
 
@@ -16,7 +16,7 @@
 
 อ้างตำแหน่งในไฟล์ที่ใช้รันด้วย `objdump` โค้ด ROAD อยู่ในโครงสร้าง MZ+LE ของเดิม พิกัด object 1 มาจากผังเพจของรุ่น WAV [คำสั่งและไบต์ของแต่ละจุด](evidence/2026-12-06-road-quit-dosbox/quit-sites.asm) · [ผัง MZ+LE](2026-12-06-road-le.md) · [ตัวสลับโปรแกรมของ RALLY](2026-12-02-rally-dispatch.md)
 
-ช่วงเข้าแข่งใช้ BOINK จาก C และ ROAD รุ่นแพตช์ WAV ที่ตรวจแฮชแล้ว เครื่องมือวัดเพิ่มเฉพาะในสำเนา RALLY โดยใช้โพรบเดียวกับการทดสอบจบปกติ ที่ file offset `0x0E99` เปลี่ยน `E8 61 FC` เป็น `E8 C4 05` เพื่อเรียกโพรบ โพรบเรียกตัวคัดลอกเดิม ถ่ายบล็อก 219 ไบต์จาก VGA และบัฟเฟอร์ของ RALLY ด้วย DOS file write แล้วคืนรีจิสเตอร์และ flags ให้ทางเลือกโปรแกรมถัดไป ส่วนโพรบ 136 ไบต์ต่อท้ายที่ `0x1460` และ MZ header ตำแหน่ง `0x02` เปลี่ยน `60 00 0B 00` เป็น `E8 00 0B 00` แฮชต้นทางของ RALLY คือ `e6614aa36cd89bed24987dfe447ebcea744e5c6d7fa2463d992797cc16795b8b` [ซอร์สโพรบ](../decomp/tests/rally_road_result_probe.S) · [รอบจบการแข่งขันก่อนหน้า](2026-12-06-road-finish-dosbox.md)
+ช่วงเข้าแข่งใช้ BOINK จาก C และ ROAD รุ่นแพตช์ WAV ที่ตรวจแฮชแล้ว เครื่องมือวัดเพิ่มเฉพาะในสำเนา RALLY โดยใช้โพรบเดียวกับการทดสอบจบปกติ ที่ file offset `0x0E99` เปลี่ยน `E8 61 FC` เป็น `E8 C4 05` เพื่อเรียกโพรบ โพรบเรียกตัวคัดลอกเดิม ถ่ายบล็อก 219 ไบต์จาก VGA และบัฟเฟอร์ของ RALLY ด้วย DOS file write แล้วคืนรีจิสเตอร์และ flags ให้ทางเลือกโปรแกรมถัดไป ส่วนโพรบ 136 ไบต์ต่อท้ายที่ `0x1460` และ MZ header ตำแหน่ง `0x02` เปลี่ยน `60 00 0B 00` เป็น `E8 00 0B 00` แฮชต้นทางของ RALLY คือ `e6614aa36cd89bed24987dfe447ebcea744e5c6d7fa2463d992797cc16795b8b` [ซอร์สโพรบ](../tools/decomp/tests/rally_road_result_probe.S) · [รอบจบการแข่งขันก่อนหน้า](2026-12-06-road-finish-dosbox.md)
 
 ## ผลจาก DOSBox
 
@@ -30,7 +30,7 @@
 บน Linux/X11 ใช้ Python 3, `xprop`, GNU Binutils (`as`, `ld`, `nm`) และ DOSBox ที่มี `autotype` และ AVI capture ต้องใช้ชุดเกมที่เตรียม `WorldRal/` กับ `wrf/` ครบ ระบุโฟลเดอร์ผลลัพธ์ใหม่สำหรับแต่ละรอบ
 
 ```sh
-python3 decomp/tools/check_road_quit_dosbox.py \
+python3 tools/decomp/tools/check_road_quit_dosbox.py \
   build/boink/rebuild/verified-c/game \
   runtime/dosbox-staging-linux-x86_64-0.83.1-8888e/dosbox \
   build/boink/dosbox-1-3-8/verified/BOINK.EXE \

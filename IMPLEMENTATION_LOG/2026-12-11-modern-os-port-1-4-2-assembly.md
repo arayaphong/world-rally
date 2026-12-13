@@ -17,10 +17,10 @@
 2. เรียกตัวตรวจข้อ 1.4.1 ให้บิลด์จากไฟล์อ้างอิงชุดนี้สองรอบใน `build/first/` และ `build/repeat/` เทียบแฮชกับผลตรวจรับเดิมก่อนสร้างชุดทดลอง
 3. คัดลอกรากเกมเป็น `candidate/` และวางผลบิลด์รอบแรกทับ 10 พาธใต้ `WorldRal/` จากนั้นอ่านไฟล์จากสองรากเพื่อตรวจชุดพาธ ขนาด และ SHA-256 ออก manifest แยกรากและรายงานส่วนต่าง บัญชีของไฟล์ร่วมที่นำมาคำนวณ `shared_inventory_sha256` เป็นอ็อบเจ็กต์ JSON ที่มีพาธเป็นคีย์ และขนาดกับแฮชเป็นค่า คำนวณจากผล `json.dumps(shared, sort_keys=True)` ที่เข้ารหัส UTF-8
 
-รันจากรากโครงการด้วย Python 3.14.10, GCC 16.2.1, GNU Binutils 2.47 และ GNU `cp` ระบุไดเรกทอรีผลลัพธ์ใหม่ สคริปต์ส่งสถานะสำเร็จเมื่อบิลด์ครบและตรวจ manifest ผ่านทั้งสองราก ผลลัพธ์รวมไฟล์ `prepare.log` และผลตรวจบิลด์ที่ `build/report.json` [สคริปต์ประกอบชุด](../decomp/tools/assemble_phase_1_4.py)
+รันจากรากโครงการด้วย Python 3.14.10, GCC 16.2.1, GNU Binutils 2.47 และ GNU `cp` ระบุไดเรกทอรีผลลัพธ์ใหม่ สคริปต์ส่งสถานะสำเร็จเมื่อบิลด์ครบและตรวจ manifest ผ่านทั้งสองราก ผลลัพธ์รวมไฟล์ `prepare.log` และผลตรวจบิลด์ที่ `build/report.json` [สคริปต์ประกอบชุด](../tools/decomp/tools/assemble_phase_1_4.py)
 
 ```bash
-python3 -B decomp/tools/assemble_phase_1_4.py \
+python3 -B tools/decomp/tools/assemble_phase_1_4.py \
   prepare-world-rally.pyz World_Rally_Fever_-_Born_on_the_Road_1996.zip \
   build/phase-1-4-2-repro
 ```

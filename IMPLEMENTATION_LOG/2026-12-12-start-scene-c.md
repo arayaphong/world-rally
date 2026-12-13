@@ -25,7 +25,7 @@ GrIP ใช้เฉพาะโหมด 1 กดขึ้น/ลงจาก m
 
 ## การเชื่อม C เข้าเกม
 
-`start_scene_abi.S` คำนวณฐาน object ขณะรันด้วย call/pop แล้วส่งที่อยู่ให้ `start_scene_open` และ `start_scene_tick` รูทีนอ่านไฟล์ใช้ register ABI ของ DOS asset service เดิม โค้ดวาดและพาเลตอยู่ใน `start_graphics.c` ส่วนการกระตุ้นเอฟเฟกต์อยู่ใน `start_runtime.c` ข้อมูลข้าม EXE ยังผ่านคำสั่งเก็บค่าที่คอมไพล์จาก `start.c` [ซอร์สเมนู](../decomp/src/dos/start_scene.c) · [นิยาม hook](../decomp/tools/start_scene_patch.py)
+`start_scene_abi.S` คำนวณฐาน object ขณะรันด้วย call/pop แล้วส่งที่อยู่ให้ `start_scene_open` และ `start_scene_tick` รูทีนอ่านไฟล์ใช้ register ABI ของ DOS asset service เดิม โค้ดวาดและพาเลตอยู่ใน `start_graphics.c` ส่วนการกระตุ้นเอฟเฟกต์อยู่ใน `start_runtime.c` ข้อมูลข้าม EXE ยังผ่านคำสั่งเก็บค่าที่คอมไพล์จาก `start.c` [ซอร์สเมนู](../tools/decomp/src/dos/start_scene.c) · [นิยาม hook](../tools/decomp/tools/start_scene_patch.py)
 
 | Object offset | ไบต์อ้างอิง | ไบต์ในบิลด์ที่ทดสอบ |
 | --- | --- | --- |
@@ -45,12 +45,12 @@ root=build/phase-1-4-2/reference
 dosbox=runtime/dosbox-staging-linux-x86_64-0.83.1-8888e/dosbox
 run=build/start-scene-reproduce
 mkdir -p "$run"
-python -B decomp/tools/build_start.py "$root/WorldRal/START/START.EXE" "$run/START.EXE" --report "$run/link"
-python -B decomp/tools/check_start_menu_contracts_dosbox.py "$root" "$run/START.EXE" "$dosbox" "$run/test"
+python -B tools/decomp/tools/build_start.py "$root/WorldRal/START/START.EXE" "$run/START.EXE" --report "$run/link"
+python -B tools/decomp/tools/check_start_menu_contracts_dosbox.py "$root" "$run/START.EXE" "$dosbox" "$run/test"
 rea decompile "$run/link/payload.elf" start_scene_tick --provider ghidra --evidence_output "$run/menu-c.rea.json" --detail summary --json
 ```
 
-โปรแกรมแม่ DOS `start_scene_launcher.c` เข้า mode 13h เติมสถานะ 219 ไบต์จาก `STATE.BIN` แล้ว EXEC เกมจาก WorldRal ตัวตรวจเพิ่ม probe ที่ tail jump ของ WAV poll เฉพาะสำเนาทดสอบทั้งสองข้าง เมื่อเกมเตรียมฟอนต์ เสียง และ scene เสร็จ probe อ่านชุดอินพุตไบนารี `NAV.IN` และเรียกปลายทางเดิมของ jump สำหรับเกมแต่ละตัว ทุกกรณีจด state 13 DWORD, บล็อกในเกมและ VGA อย่างละ 219 ไบต์, RGB DAC จริง 768 ไบต์, VGA และ backbuffer อย่างละ 64,000 ไบต์ รวม 129,258 ไบต์ต่อจุด ตรวจสถานะที่คาดไว้แยกจากการเทียบทุกไบต์เพื่อให้เห็นการเลือกผิดได้แม้ไฟล์สองข้างใช้ EXE เดียวกัน [ตัวทดสอบและชุดอินพุต](../decomp/tools/check_start_menu_contracts_dosbox.py)
+โปรแกรมแม่ DOS `start_scene_launcher.c` เข้า mode 13h เติมสถานะ 219 ไบต์จาก `STATE.BIN` แล้ว EXEC เกมจาก WorldRal ตัวตรวจเพิ่ม probe ที่ tail jump ของ WAV poll เฉพาะสำเนาทดสอบทั้งสองข้าง เมื่อเกมเตรียมฟอนต์ เสียง และ scene เสร็จ probe อ่านชุดอินพุตไบนารี `NAV.IN` และเรียกปลายทางเดิมของ jump สำหรับเกมแต่ละตัว ทุกกรณีจด state 13 DWORD, บล็อกในเกมและ VGA อย่างละ 219 ไบต์, RGB DAC จริง 768 ไบต์, VGA และ backbuffer อย่างละ 64,000 ไบต์ รวม 129,258 ไบต์ต่อจุด ตรวจสถานะที่คาดไว้แยกจากการเทียบทุกไบต์เพื่อให้เห็นการเลือกผิดได้แม้ไฟล์สองข้างใช้ EXE เดียวกัน [ตัวทดสอบและชุดอินพุต](../tools/decomp/tools/check_start_menu_contracts_dosbox.py)
 
 - เมื่อ `shared+0xcb = 0` ผล `NAV.OUT` ทั้ง 54 จุดมี SHA-256 `53ebf060936760eb886a1d68894d24adffd18a013f978199b8af5e18f16ed0e4` เมื่อค่าเป็น 1 ได้ `e8e4cadb5d90722318708cb58c70ce8178d424d34a5e57782afa26b0240cd98b` ทุกรายการผ่าน รวมกรณีกดค้าง ปุ่มซ้อน การวนแถว สัญญาณ GrIP/joystick หมดเวลาพร้อมกด Enter และการส่งสถานะปลายทางทั้งห้า
 - เมื่อนำ `BG_LOGO.RAW` ออกจาก fixture เกมทั้งสองคืน DOS 2 และพิมพ์ `Could not open file "start\bg_logo.raw"`

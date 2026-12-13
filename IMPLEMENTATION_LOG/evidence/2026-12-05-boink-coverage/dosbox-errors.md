@@ -1,6 +1,6 @@
 # ผลตรวจทางผิดพลาดของ BOINK บน DOSBox
 
-ใช้ BOINK ต้นฉบับหลังแพตช์ WAV SHA-256 `7025b024e38280c7ef7a44c66a5098c34e8b65b85ca62455c7ddb75b38a43a25` กับฉบับ C ก่อนแก้ SHA-256 `9351599653a647c9b7df78ef4a3aabc1339991c522b47b9c29a4edc52545f9cf` และฉบับทดลองหลังแก้ SHA-256 `1d110b3584fc6c19bcd077b2cde1afbbe249a84adee277a0e0de16b9a778bf35` ใช้ DOSBox Staging 0.83.1 (8888e) แบบ offscreen และตัวประกอบ DOS EXEC 16 บิตที่เก็บ VGA mode, PIC masks, เวกเตอร์ IRQ0/IRQ1/IRQ7 ใน IVT และ SHA-256 ของสถานะ `A000:FA00` ทั้งก่อนและหลังลูกคืนการควบคุม พร้อมรหัส DOS, ข้อความ console และ `WAVERROR.TXT` กำหนดเวลา 12 วินาทีต่อการรันและแยกสถานะหมดเวลาออกจากการคืนสำเร็จ [ผลก่อนแก้ 18 คู่](dosbox-errors-before.json) · [ผลหลังแก้ 24 คู่](dosbox-errors-after.json) · [ตัวตรวจ](../../../decomp/tools/check_boink_dosbox_errors.py) · [โปรแกรมแม่ DOS](../../../decomp/tests/boink_dosbox_error_probe.c)
+ใช้ BOINK ต้นฉบับหลังแพตช์ WAV SHA-256 `7025b024e38280c7ef7a44c66a5098c34e8b65b85ca62455c7ddb75b38a43a25` กับฉบับ C ก่อนแก้ SHA-256 `9351599653a647c9b7df78ef4a3aabc1339991c522b47b9c29a4edc52545f9cf` และฉบับทดลองหลังแก้ SHA-256 `1d110b3584fc6c19bcd077b2cde1afbbe249a84adee277a0e0de16b9a778bf35` ใช้ DOSBox Staging 0.83.1 (8888e) แบบ offscreen และตัวประกอบ DOS EXEC 16 บิตที่เก็บ VGA mode, PIC masks, เวกเตอร์ IRQ0/IRQ1/IRQ7 ใน IVT และ SHA-256 ของสถานะ `A000:FA00` ทั้งก่อนและหลังลูกคืนการควบคุม พร้อมรหัส DOS, ข้อความ console และ `WAVERROR.TXT` กำหนดเวลา 12 วินาทีต่อการรันและแยกสถานะหมดเวลาออกจากการคืนสำเร็จ [ผลก่อนแก้ 18 คู่](dosbox-errors-before.json) · [ผลหลังแก้ 24 คู่](dosbox-errors-after.json) · [ตัวตรวจ](../../../tools/decomp/tools/check_boink_dosbox_errors.py) · [โปรแกรมแม่ DOS](../../../tools/decomp/tests/boink_dosbox_error_probe.c)
 
 ## จุดที่ตรวจใน ELF อ้างอิง
 
@@ -14,7 +14,7 @@
 จากชุดเกมที่เตรียมด้วย `prepare-world-rally.pyz` ใช้ผลบิลด์ล่าสุดของ `build_boink_c.py` เป็น argument ลำดับที่สาม
 
 ```sh
-python3 -B decomp/tools/check_boink_dosbox_errors.py \
+python3 -B tools/decomp/tools/check_boink_dosbox_errors.py \
   build/boink/rebuild/verified-c/game \
   runtime/dosbox-staging-linux-x86_64-0.83.1-8888e/dosbox \
   build/boink/coverage/BOINK-errors-v3.EXE \
@@ -33,10 +33,10 @@ python3 -B decomp/tools/check_boink_dosbox_errors.py \
 
 ## ถ้วยและสนามครบทั้ง 16 คู่
 
-ตรวจเพิ่มด้วยตัวรัน `--inspect-boink` แบบเปิด BOINK โดยตรง ป้อนถ้วยและสนามในบล็อก VGA `0xC7` เป็น dword กลับบิตของ `(cup << 8) | track` โดยเลขถ้วยและสนามเริ่มที่ศูนย์ ใช้ค่าเสียงเริ่มต้นของชุดเตรียมในทั้ง 32 การรัน สองไบนารีคืน DOS 0 และ VGA 13h รักษาบล็อก 219 ไบต์ครบ และให้เฟรม VGA สุดท้ายตรงกันทุกไบต์ทั้ง 16 คู่ [ผลเทียบสนาม](boink-circuits.json) · [ตัวตรวจสนาม](../../../decomp/tools/check_boink_circuits.py)
+ตรวจเพิ่มด้วยตัวรัน `--inspect-boink` แบบเปิด BOINK โดยตรง ป้อนถ้วยและสนามในบล็อก VGA `0xC7` เป็น dword กลับบิตของ `(cup << 8) | track` โดยเลขถ้วยและสนามเริ่มที่ศูนย์ ใช้ค่าเสียงเริ่มต้นของชุดเตรียมในทั้ง 32 การรัน สองไบนารีคืน DOS 0 และ VGA 13h รักษาบล็อก 219 ไบต์ครบ และให้เฟรม VGA สุดท้ายตรงกันทุกไบต์ทั้ง 16 คู่ [ผลเทียบสนาม](boink-circuits.json) · [ตัวตรวจสนาม](../../../tools/decomp/tools/check_boink_circuits.py)
 
 ```sh
-python3 -B decomp/tools/check_boink_circuits.py \
+python3 -B tools/decomp/tools/check_boink_circuits.py \
   build/boink/rebuild/verified-c/game build/boink/coverage/rally \
   build/boink/coverage/BOINK-errors-v3.EXE build/boink/coverage/recheck-circuits
 ```

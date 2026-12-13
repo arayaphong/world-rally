@@ -31,7 +31,7 @@ High Scores ผ่านซ้ำในชุดเดียวกัน ภา�
 
 - ฉากหลังใช้ `REP MOVSD` สำหรับช่วงเต็ม DWORD และคัดไบต์ที่เหลือ โดยใช้ตัวบอกช่วงโปร่งใสและทึบจาก C เหมือนเดิม
 - ถนนแบบมีพื้นผิวเรียกใช้ชุดคำสั่งวาดพิกเซลแบบคลี่ลูปของเกมที่ LE `0x537C6` ตัว C ยังคำนวณว่าจะวาดแถวไหน เลื่อนพื้นผิวเท่าไร และตัดขอบที่ไหน จุดเข้าคือ `0x537C6 + 9 × (320 − จำนวนพิกเซล)` ค่าเดียวกันใน EAX เป็นเศษเริ่มต้นของการเดินพื้นผิว ตัวเชื่อมส่งตัวชี้ปลายทางและต้นทางผ่าน EDI/ESI ส่งระยะเลื่อนผ่าน EBX/ECX แล้วคืน EAX พร้อมค่าเศษล่าสุด ทางออกเดิมที่ `0x54306` ดึง EDI/EBX จากสแตกของชุดคำสั่ง ตัวเชื่อมจึงวางสองค่านี้ก่อนกระโดดเข้า
-- บิลด์ต่อ payload คัดฉากและพื้นถนนผ่านจุดเรียกเดิม รายงาน JSON บันทึกไบต์ CALL ก่อนและหลัง ออฟเซ็ตไฟล์ ชื่อสัญลักษณ์ และ SHA-256 ของ payload กับไฟล์ผลลัพธ์ [ซอร์สฉากหลัง](../decomp/src/dos/road_sky.c) · [ซอร์สพื้นถนน](../decomp/src/dos/road_ground_render.c) · [ตัวเชื่อม i386](../decomp/src/dos/road_ground_render_abi.S) · [assembly ช่องวาดพิกเซล](evidence/2026-12-11-modern-os-port-1-4-4-road-fix/raster-le.asm) · [diff CALL ของบิลด์ใช้งาน](evidence/2026-12-11-modern-os-port-1-4-4-road-fix/release-call-diff.json) · [รายงานแพตช์ตัววาด](evidence/2026-12-11-modern-os-port-1-4-4-road-fix/ground-patch.json) · [แพตช์บิลด์ ROAD สุดท้าย](evidence/2026-12-11-modern-os-port-1-4-4-road-fix/road-patch.json)
+- บิลด์ต่อ payload คัดฉากและพื้นถนนผ่านจุดเรียกเดิม รายงาน JSON บันทึกไบต์ CALL ก่อนและหลัง ออฟเซ็ตไฟล์ ชื่อสัญลักษณ์ และ SHA-256 ของ payload กับไฟล์ผลลัพธ์ [ซอร์สฉากหลัง](../tools/decomp/src/dos/road_sky.c) · [ซอร์สพื้นถนน](../tools/decomp/src/dos/road_ground_render.c) · [ตัวเชื่อม i386](../tools/decomp/src/dos/road_ground_render_abi.S) · [assembly ช่องวาดพิกเซล](evidence/2026-12-11-modern-os-port-1-4-4-road-fix/raster-le.asm) · [diff CALL ของบิลด์ใช้งาน](evidence/2026-12-11-modern-os-port-1-4-4-road-fix/release-call-diff.json) · [รายงานแพตช์ตัววาด](evidence/2026-12-11-modern-os-port-1-4-4-road-fix/ground-patch.json) · [แพตช์บิลด์ ROAD สุดท้าย](evidence/2026-12-11-modern-os-port-1-4-4-road-fix/road-patch.json)
 
 หลังแก้ ตัวตรวจเวลาตรงทั้ง 11 ฟิลด์ครบ 312 เฟรม รวมติ๊กสะสม 623 ตรงกับอ้างอิง เทียบกับบิลด์เดิมที่ได้ 624 การตรวจฉายถนน ฉากหลัง ดัชนีพิกเซลและพาเลตผ่านครบ 20 กรณีจากโหมด 0–3 ครอบคลุมทางตรงพร้อมออกตัว ทางโค้ง สีพื้นแบบเรียบ พื้นผิวสะพาน และการวนแถวสนาม [โหมด 0](evidence/2026-12-11-modern-os-port-1-4-4-road-fix/ground-mode0.json) · [โหมด 1](evidence/2026-12-11-modern-os-port-1-4-4-road-fix/ground-mode1.json) · [โหมด 2](evidence/2026-12-11-modern-os-port-1-4-4-road-fix/ground-mode2.json) · [โหมด 3](evidence/2026-12-11-modern-os-port-1-4-4-road-fix/ground-mode3.json)
 
@@ -42,15 +42,15 @@ High Scores ผ่านซ้ำในชุดเดียวกัน ภา�
 ```bash
 out=build/scotland-road-repro
 dosbox=runtime/dosbox-staging-linux-x86_64-0.83.1-8888e/dosbox
-python3 -B decomp/tools/assemble_phase_1_4.py prepare-world-rally.pyz \
+python3 -B tools/decomp/tools/assemble_phase_1_4.py prepare-world-rally.pyz \
   World_Rally_Fever_-_Born_on_the_Road_1996.zip "$out/assembly"
-python3 -B decomp/tools/check_road_ready_timing.py "$out/assembly/reference" "$dosbox" \
+python3 -B tools/decomp/tools/check_road_ready_timing.py "$out/assembly/reference" "$dosbox" \
   IMPLEMENTATION_LOG/evidence/2026-12-11-modern-os-port-1-4-6/scotland/reference-handoff.json \
   "$out/assembly/candidate/WorldRal/ROAD.EXE" "$out/timing"
-python3 -B decomp/tools/check_phase_1_4_scotland.py "$out/assembly" build/phase-1-4-6/baseline \
+python3 -B tools/decomp/tools/check_phase_1_4_scotland.py "$out/assembly" build/phase-1-4-6/baseline \
   "$dosbox" "$out/scotland"
 ```
 
-ตัวโพรบอ่านสถานะก่อนนำภาพขึ้นจอทุกเฟรมตั้งแต่ 2 ถึง 313 เก็บลงหน่วยความจำก่อนเขียน `CLOCK.OUT` ทีเดียว ระเบียนละ 32 ไบต์ little-endian โดยเรียง dword ติ๊ก, signed dword นับถอยหลัง, word เฟสและตัวนับแอนิเมชันรถ, signed word เฟสเงาและ word หมายเลขเงา, signed word คาบเงาและ word ตัวนับเงา แล้วตามด้วย dword ระยะรถสองคันและค่าซูม จะได้ `ready-timing.json` และข้อมูลดิบ ฝั่งก่อนแก้ใช้ไฟล์ ROAD hash `f7cbbcf…` ซึ่งช่วงพื้นผิวทำทีละพิกเซลด้วยการแทน byte ต่ำในตัวสะสมด้วยค่า texture บวก step ใช้ carry เลื่อน texture แล้วเขียน byte ต่ำ ส่วนฉากหลังคัดช่วง DWORD ในลูป C และคัดเศษทีละไบต์ [ซอร์สโพรบ](../decomp/tests/road_ready_timing_probe.S) · [ตัวตรวจเวลา](../decomp/tools/check_road_ready_timing.py) · [ตัวตรวจชุดรวม](../decomp/tools/check_phase_1_4_scotland.py)
+ตัวโพรบอ่านสถานะก่อนนำภาพขึ้นจอทุกเฟรมตั้งแต่ 2 ถึง 313 เก็บลงหน่วยความจำก่อนเขียน `CLOCK.OUT` ทีเดียว ระเบียนละ 32 ไบต์ little-endian โดยเรียง dword ติ๊ก, signed dword นับถอยหลัง, word เฟสและตัวนับแอนิเมชันรถ, signed word เฟสเงาและ word หมายเลขเงา, signed word คาบเงาและ word ตัวนับเงา แล้วตามด้วย dword ระยะรถสองคันและค่าซูม จะได้ `ready-timing.json` และข้อมูลดิบ ฝั่งก่อนแก้ใช้ไฟล์ ROAD hash `f7cbbcf…` ซึ่งช่วงพื้นผิวทำทีละพิกเซลด้วยการแทน byte ต่ำในตัวสะสมด้วยค่า texture บวก step ใช้ carry เลื่อน texture แล้วเขียน byte ต่ำ ส่วนฉากหลังคัดช่วง DWORD ในลูป C และคัดเศษทีละไบต์ [ซอร์สโพรบ](../tools/decomp/tests/road_ready_timing_probe.S) · [ตัวตรวจเวลา](../tools/decomp/tools/check_road_ready_timing.py) · [ตัวตรวจชุดรวม](../tools/decomp/tools/check_phase_1_4_scotland.py)
 
 สำหรับรอบตั้งแต่ ZIP ถึงผลเทียบทั้งสองเส้นทางในคำสั่งเดียว ให้เรียก `verify_phase_1_4.py` ตามข้อ 1.4.6 สคริปต์ใช้บัญชีของบิลด์ ROAD ที่แก้แล้วและเก็บอ้างอิงใหม่ [คำสั่งรันเต็ม](2026-12-11-modern-os-port-1-4-6-verification.md#ทำซ้ำ)

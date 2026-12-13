@@ -16,7 +16,7 @@
 | HISCORE อ่าน `TRACK16.WAV` | กด Escape ที่ +5.0 วินาที ปล่อยที่ +5.2 |
 | START ถูกอ่านอีกครั้งหลัง Escape | Down ที่ +1.8 วินาที และ Up ที่ +2.6 วินาที กดแต่ละครั้งค้าง 0.2 วินาที |
 
-รอบแรกใช้ `AUTOTYPE` ตามเวลาเริ่มโปรแกรมจากข้อ 1.4.3 ชุดบิลด์เปิด START ที่ 17.506 วินาที หลังชุดคีย์เลือกเมนูจบแล้ว จึงหมดเวลาที่ 65 วินาทีโดยยังไม่เปิด HISCORE เมื่อย้ายเฉพาะคีย์เลือกเมนูไปผูกกับการอ่าน START ชุดบิลด์เล่น BIGI จบเองและเปิด START ที่ประมาณ 38.55 วินาที บล็อก `A000:FA00` ที่ BIGI คืนและ START รับต่างจากอ้างอิงเพียงไบต์ `+0xCB` จาก `01` เป็น `00` ค่าส่งต่อเข้าและออก HISCORE ยังตรงกับอ้างอิง จากซอร์ส RALLY ทั้ง `0` และ `1` พา BIGI ไป START จึงใช้คีย์ข้าม BIGI ผูกกับการอ่านเพลงทั้งสองชุดเพื่อเทียบเส้นทางเปิดเกมเดียวกัน [รอบหมดเวลา](evidence/2026-12-11-modern-os-port-1-4-5/fixed-time-timeout.json) · [การเทียบรอบผูกเฉพาะ START](evidence/2026-12-11-modern-os-port-1-4-5/start-only-comparison.json) · [trace รอบผูกเฉพาะ START](evidence/2026-12-11-modern-os-port-1-4-5/start-only-handoff.json) · [ตัวส่งต่อ RALLY](../decomp/src/dos/rally_dispatch.c)
+รอบแรกใช้ `AUTOTYPE` ตามเวลาเริ่มโปรแกรมจากข้อ 1.4.3 ชุดบิลด์เปิด START ที่ 17.506 วินาที หลังชุดคีย์เลือกเมนูจบแล้ว จึงหมดเวลาที่ 65 วินาทีโดยยังไม่เปิด HISCORE เมื่อย้ายเฉพาะคีย์เลือกเมนูไปผูกกับการอ่าน START ชุดบิลด์เล่น BIGI จบเองและเปิด START ที่ประมาณ 38.55 วินาที บล็อก `A000:FA00` ที่ BIGI คืนและ START รับต่างจากอ้างอิงเพียงไบต์ `+0xCB` จาก `01` เป็น `00` ค่าส่งต่อเข้าและออก HISCORE ยังตรงกับอ้างอิง จากซอร์ส RALLY ทั้ง `0` และ `1` พา BIGI ไป START จึงใช้คีย์ข้าม BIGI ผูกกับการอ่านเพลงทั้งสองชุดเพื่อเทียบเส้นทางเปิดเกมเดียวกัน [รอบหมดเวลา](evidence/2026-12-11-modern-os-port-1-4-5/fixed-time-timeout.json) · [การเทียบรอบผูกเฉพาะ START](evidence/2026-12-11-modern-os-port-1-4-5/start-only-comparison.json) · [trace รอบผูกเฉพาะ START](evidence/2026-12-11-modern-os-port-1-4-5/start-only-handoff.json) · [ตัวส่งต่อ RALLY](../tools/decomp/src/dos/rally_dispatch.c)
 
 รอบอ้างอิงซ้ำที่ผูกคีย์เฉพาะ START ข้าม BIGI เร็วจนช่วง PCM ของ BIGI ที่ตัวดึงเดิมใช้เป็นศูนย์ทั้งคลิป การวิเคราะห์ข้อ 1.4.5 จึงดึงคลิป PCM ของ High Scores โดยตรง
 
@@ -36,7 +36,7 @@
 
 ## ตารางคะแนนในหน่วยความจำและค่าพาเลต
 
-ใช้โพรบ `hiscore_probe.S` จากข้อ 1.3.10 ที่ทางเรียกจริงภายใน HISCORE อ้างอิง SHA-256 `514f8130eb7bf63ee49fe9c77ada787f1989d23b5e4b9a6fe0f93beaf535175d` และบิลด์ C `f324b2cebcadd1a47bd5b8a132d5100cf2d3edaf576a520b784e35d6ae0d35bc` พิกัด LE ของฝั่งอ้างอิงมี `0x45a4b` หลังโหลดข้อมูลคะแนน `0x45a6a` ที่ประกอบตาราง `0x4e706` ที่ส่ง VGA และ `0x4e701` ที่อัปเดตพาเลต ใช้ชื่อสัญลักษณ์จากผลบิลด์เพื่อหา CALL/JMP เดียวกันใน C ด้วย GNU objdump เมื่อประกอบโพรบแล้วรายงานเก็บพิกัด LE, file offset, ไบต์ก่อนและหลัง และ SHA-256 ของทั้งสองสำเนา [พิกัดโพรบอ้างอิง](evidence/2026-12-11-modern-os-port-1-4-5/reference-vga-probe.json) · [พิกัดโพรบ C](evidence/2026-12-11-modern-os-port-1-4-5/candidate-vga-probe.json) · [REA Evidence เดิมและชื่อรูทีน](2026-12-11-hiscore-closure.md#บัญชีจุดเข้าและทางเรียก) · [ซอร์สโพรบ](../decomp/tests/hiscore_probe.S)
+ใช้โพรบ `hiscore_probe.S` จากข้อ 1.3.10 ที่ทางเรียกจริงภายใน HISCORE อ้างอิง SHA-256 `514f8130eb7bf63ee49fe9c77ada787f1989d23b5e4b9a6fe0f93beaf535175d` และบิลด์ C `f324b2cebcadd1a47bd5b8a132d5100cf2d3edaf576a520b784e35d6ae0d35bc` พิกัด LE ของฝั่งอ้างอิงมี `0x45a4b` หลังโหลดข้อมูลคะแนน `0x45a6a` ที่ประกอบตาราง `0x4e706` ที่ส่ง VGA และ `0x4e701` ที่อัปเดตพาเลต ใช้ชื่อสัญลักษณ์จากผลบิลด์เพื่อหา CALL/JMP เดียวกันใน C ด้วย GNU objdump เมื่อประกอบโพรบแล้วรายงานเก็บพิกัด LE, file offset, ไบต์ก่อนและหลัง และ SHA-256 ของทั้งสองสำเนา [พิกัดโพรบอ้างอิง](evidence/2026-12-11-modern-os-port-1-4-5/reference-vga-probe.json) · [พิกัดโพรบ C](evidence/2026-12-11-modern-os-port-1-4-5/candidate-vga-probe.json) · [REA Evidence เดิมและชื่อรูทีน](2026-12-11-hiscore-closure.md#บัญชีจุดเข้าและทางเรียก) · [ซอร์สโพรบ](../tools/decomp/tests/hiscore_probe.S)
 
 - ข้อมูลหลังโหลดและหลังประกอบตารางตรงกับไฟล์ 512 ไบต์ครบทุกไบต์ทั้งสองชุด พื้นที่วาดตารางสี่หน้า หน้าแรกถึงหน้าสุดท้ายตรงกันทุกไบต์ ทั้งสองชุดเก็บและคืนบล็อก 219 ไบต์ตรงกับ RALLY
 - ที่เฟรม guest 40 บัฟเฟอร์ RAM ตรงกับ VGA ครบ 64,000 ดัชนี ทั้งสองชุดได้ดัชนีภาพและ DAC 768 ค่าเท่ากัน ก่อนเฟดจาก Escape ค่า DAC เท่ากันอีกครั้ง เฟรมก่อน Escape ของโพรบคนละจังหวะการเคลื่อนไหวจึงเทียบดัชนีที่เฟรม 40 และเทียบภาพจุดอ่านตารางจาก AVI แยกกัน
@@ -54,10 +54,10 @@
 
 ## ทำซ้ำ
 
-ใช้ผลประกอบใน `build/phase-1-4-2` ที่มีสองราก manifest และข้อมูลลิงก์ `build/first/hiscore/patch.json` กับผลบันทึกอ้างอิงที่มี AVI ของข้อ 1.4.3 ต้องมี Python พร้อม Pillow, GCC, GNU Binutils, FFmpeg/ffprobe และ DOSBox Staging 0.83.1 (8888e) ใช้ `DISPLAY` ที่ DOSBox เปิดหน้าต่าง X11 ได้และระบุโฟลเดอร์เอาต์พุตใหม่ สคริปต์ตรวจ hash ของ DOSBox และอินพุตก่อนรัน แล้วเขียน AVI, ภาพ PNG, WAV, รหัสคืน, trace, ช่วง DAC และ `comparison.json` [สคริปต์ตรวจ](../decomp/tools/check_phase_1_4_high_scores.py)
+ใช้ผลประกอบใน `build/phase-1-4-2` ที่มีสองราก manifest และข้อมูลลิงก์ `build/first/hiscore/patch.json` กับผลบันทึกอ้างอิงที่มี AVI ของข้อ 1.4.3 ต้องมี Python พร้อม Pillow, GCC, GNU Binutils, FFmpeg/ffprobe และ DOSBox Staging 0.83.1 (8888e) ใช้ `DISPLAY` ที่ DOSBox เปิดหน้าต่าง X11 ได้และระบุโฟลเดอร์เอาต์พุตใหม่ สคริปต์ตรวจ hash ของ DOSBox และอินพุตก่อนรัน แล้วเขียน AVI, ภาพ PNG, WAV, รหัสคืน, trace, ช่วง DAC และ `comparison.json` [สคริปต์ตรวจ](../tools/decomp/tools/check_phase_1_4_high_scores.py)
 
 ```bash
-python3 -B decomp/tools/check_phase_1_4_high_scores.py \
+python3 -B tools/decomp/tools/check_phase_1_4_high_scores.py \
   build/phase-1-4-2 build/phase-1-4-3-second \
   runtime/dosbox-staging-linux-x86_64-0.83.1-8888e/dosbox \
   build/phase-1-4-5-repro

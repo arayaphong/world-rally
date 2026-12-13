@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 repo = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(repo / "decomp" / "tools"))
+sys.path.insert(0, str(repo / "tools/decomp" / "tools"))
 from le_image import load_le
 
 def sha(data):
@@ -24,7 +24,7 @@ def walls(image):
         vertices = ", ".join("{{{}, {}, {}}}".format(*fields[i:i+3]) for i in range(0, 12, 3))
         records.append("    {"+f"{color}, {texture}, {{{vertices}}}"+"},")
         offset += 34
-    checked = (repo / "native/scenes/road/road_walls.inc").read_text().splitlines()
+    checked = (repo / "src/native/scenes/road/road_walls.inc").read_text().splitlines()
     if records != checked[2:-1]:
         raise ValueError("source wall geometry differs from original Scotland table")
     return {"object_1_offset": hex(first), "count": len(records), "stride": 34,

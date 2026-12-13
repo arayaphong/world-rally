@@ -10,7 +10,7 @@
 
 ## ผลและการแก้ไข
 
-ฉบับ C `8b7c4cfd4b969c3f2c433f23e67a3d9a1e9bb3f37bdec074f9907f1139907005` ใช้ค่าไบต์ 12 กับเอฟเฟกต์ แต่ตัวเล่น MOD ใช้เพียงไบต์ 9 กรณี SB16 ตั้งไบต์ 10 เป็น 0 เพื่อปิด WAV และไบต์ 12 เป็น 0 พบว่าต้นฉบับมีสัญญาณเกิน `0.001` อยู่ 6,975 เฟรมจากช่วงสั้น ๆ ส่วนฉบับ C มี 99,195 เฟรม ใกล้ตลอดช่วงเล่น MOD แก้ `boink_tracker_start()` ให้รับไบต์ 12 จากทั้งสองทางเปิดเสียง และใช้ `effective_volume()` หลังเลื่อน 6 บิตในการผสมดิจิทัลและในการอัปเดตช่อง GF1 ที่ค่า 100 ผลคำนวณเท่าเดิม [ผลก่อนแก้](sb16-tracker-only-before.json) · [ซอร์สตัวเล่น MOD](../../../decomp/src/dos/boink_tracker.c) · [จุดเปิดเสียง](../../../decomp/src/dos/boink_audio.c)
+ฉบับ C `8b7c4cfd4b969c3f2c433f23e67a3d9a1e9bb3f37bdec074f9907f1139907005` ใช้ค่าไบต์ 12 กับเอฟเฟกต์ แต่ตัวเล่น MOD ใช้เพียงไบต์ 9 กรณี SB16 ตั้งไบต์ 10 เป็น 0 เพื่อปิด WAV และไบต์ 12 เป็น 0 พบว่าต้นฉบับมีสัญญาณเกิน `0.001` อยู่ 6,975 เฟรมจากช่วงสั้น ๆ ส่วนฉบับ C มี 99,195 เฟรม ใกล้ตลอดช่วงเล่น MOD แก้ `boink_tracker_start()` ให้รับไบต์ 12 จากทั้งสองทางเปิดเสียง และใช้ `effective_volume()` หลังเลื่อน 6 บิตในการผสมดิจิทัลและในการอัปเดตช่อง GF1 ที่ค่า 100 ผลคำนวณเท่าเดิม [ผลก่อนแก้](sb16-tracker-only-before.json) · [ซอร์สตัวเล่น MOD](../../../tools/decomp/src/dos/boink_tracker.c) · [จุดเปิดเสียง](../../../tools/decomp/src/dos/boink_audio.c)
 
 บิลด์หลังแก้ SHA-256 `cf06358fbf91310badfb076e69e43a399a45e5a792e288a7d463293c97c539d7` ผ่าน 12 รอบที่ไบต์ 12 เป็น 0, 50 และ 100 โดยใช้ MOD `M.K.` สังเคราะห์ที่สั่ง E91 ตั้งไบต์ 9 เป็น 64 และไบต์ 10 เป็น 0 ทั้งคู่ ทุกรอบจบ DOS 0 ภาพ VGA และบล็อกส่งต่อเท่ากัน ใช้ SB16 HDMA5 พร้อมเอฟเฟกต์แปดช่อง และ GF1 ที่ปิด Sound Blaster ใน emulator พร้อมตั้งจำนวนเอฟเฟกต์เป็นศูนย์ เมื่อใช้สคริปต์เดียวกันกับบิลด์ก่อนแก้ พบระดับปิดเสียงและระดับ 50% ผิดทั้งสองการ์ด [ผลก่อนแก้ด้วยสคริปต์เดียวกัน](tracker-volume-before.json) · [รายงานทดสอบหลังแก้](tracker-volume.json)
 
@@ -29,10 +29,10 @@ RMS ของ SB16 ที่ 50% สูงกว่า 100% ในช่วง�
 
 ## ทำซ้ำ
 
-ใช้เกมที่เตรียมไว้แล้วและระบุไดเรกทอรีผลลัพธ์ใหม่ สคริปต์แยกค่า `SETUP.CFG` ออกตามเปอร์เซ็นต์ คัดลอกเข้าโฟลเดอร์จับผลแต่ละรอบและสร้าง `SPL/COFFEE2.MOD` จาก fixture E91 พร้อมอ่าน RMS จาก PCM stereo 48 kHz ที่ DOSBox บันทึก ผลที่คาดคือ `tracker-volume.json` ที่ `differences` ว่าง [สคริปต์ทดสอบ](../../../decomp/tools/check_boink_dosbox_tracker_volume.py)
+ใช้เกมที่เตรียมไว้แล้วและระบุไดเรกทอรีผลลัพธ์ใหม่ สคริปต์แยกค่า `SETUP.CFG` ออกตามเปอร์เซ็นต์ คัดลอกเข้าโฟลเดอร์จับผลแต่ละรอบและสร้าง `SPL/COFFEE2.MOD` จาก fixture E91 พร้อมอ่าน RMS จาก PCM stereo 48 kHz ที่ DOSBox บันทึก ผลที่คาดคือ `tracker-volume.json` ที่ `differences` ว่าง [สคริปต์ทดสอบ](../../../tools/decomp/tools/check_boink_dosbox_tracker_volume.py)
 
 ```sh
-python3 -B decomp/tools/check_boink_dosbox_tracker_volume.py \
+python3 -B tools/decomp/tools/check_boink_dosbox_tracker_volume.py \
   build/boink/rebuild/verified-c/game \
   runtime/dosbox-staging-linux-x86_64-0.83.1-8888e/dosbox \
   build/boink/dosbox-tracker/BOINK-master.EXE \

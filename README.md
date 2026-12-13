@@ -24,11 +24,13 @@
 
 ใช้ `./build/native-game/rally --module INSTALL_ROOT MODULE_NAME` เมื่อต้องการตรวจการโหลดโมดูล `.so` โดยตรง ตัวรันและโมดูลใช้ ABI รุ่น 2 ให้บิลด์ทั้งชุดด้วยคำสั่งข้างต้นเมื่ออัปเดตจากรุ่น 1 ไฟล์จุดตรวจ Scotland ขนาด 219 ไบต์เดิมยังเปิดได้ผ่าน `--scotland STATE_FILE`
 
-ซอร์ส native อยู่ใน [`native/`](native/) โดยมี ABI ใน `abi/` ตัวรันใน `host/` และโค้ดฉากใน `scenes/` ซอร์ส emulator อยู่ใน [`runner/`](runner/) ส่วนซอร์สที่ใช้ร่วมกันอยู่ใน [`shared/`](shared/) [ผังซอร์สและตัวตรวจบิลด์](IMPLEMENTATION_LOG/NATIVE_SOURCE_LAYOUT_PLAN.md)
+ซอร์ส native อยู่ใน [`src/native/`](src/native/) โดยมี ABI ใน `abi/` ตัวรันใน `host/` และโค้ดฉากใน `scenes/` ซอร์ส emulator อยู่ใน [`src/runner/`](src/runner/) ส่วนซอร์สที่ใช้ร่วมกันอยู่ใน [`src/shared/`](src/shared/) [ผังซอร์สและตัวตรวจบิลด์](IMPLEMENTATION_LOG/NATIVE_SOURCE_LAYOUT_PLAN.md)
 
 ## โฟลเดอร์ใน checkout
 
 - `game/` เก็บ ZIP ต้นทาง ชุดเกม DOSBox และเซฟฝั่ง DOSBox
-- `build/native-game/` เก็บเกม native ที่บิลด์แล้วพร้อมทรัพยากรและเซฟของชุดนั้น
-- `IMPLEMENTATION_LOG/` เก็บบันทึกและหลักฐานการทดสอบ
-- `runner/` และ `tools/prepare-world-rally/` เก็บตัวรันกับชุดข้อมูลสำหรับทดสอบเทียบ
+- `build/` เก็บผลบิลด์ ชุดที่ใช้เล่น native อยู่ใน `build/native-game/`
+- `src/` เก็บซอร์ส native ตัวรันสำหรับทดสอบเทียบ และโค้ดที่ใช้ร่วมกัน
+- `scripts/` เก็บคำสั่งเตรียม บิลด์ เปิด และทดสอบชุด native
+- `tools/` เก็บเครื่องมือเตรียมข้อมูลและทดสอบเทียบ งานถอดโค้ดอยู่ใน `tools/decomp/`
+- `IMPLEMENTATION_LOG/` เก็บบันทึกและหลักฐานการทดสอบ [คู่มือโครงสร้างเกม](IMPLEMENTATION_LOG/docs/README.md)

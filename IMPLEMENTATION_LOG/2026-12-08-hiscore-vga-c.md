@@ -2,7 +2,7 @@
 
 8 ธันวาคม 2026 · คำค้น `HISCORE.EXE`, present, VGA Mode 13h, framebuffer, `A000:FA00`, DAC · [บิลด์หน้าคะแนน](2026-12-08-hiscore-c.md) · [งานตัวอักษรและตัวเลข](2026-12-08-hiscore-glyph-c.md)
 
-`HISCORE.EXE` คัดลอกเฟรม 320×200 จากบัฟเฟอร์ RAM ไปยัง VGA Mode 13h ด้วย C ผ่านจุดเข้าเดิมที่ LE object 1 `+0x4E5BC` รูทีนคัดดัชนีสี 16,000 DWORD รวม 64,000 ไบต์ แล้วคืนให้ลูปฉากล้างบัฟเฟอร์และวาดเฟรมถัดไป [ซอร์ส C](../decomp/src/dos/hiscore.c) · [ตัวเชื่อม](../decomp/src/dos/hiscore_abi.S)
+`HISCORE.EXE` คัดลอกเฟรม 320×200 จากบัฟเฟอร์ RAM ไปยัง VGA Mode 13h ด้วย C ผ่านจุดเข้าเดิมที่ LE object 1 `+0x4E5BC` รูทีนคัดดัชนีสี 16,000 DWORD รวม 64,000 ไบต์ แล้วคืนให้ลูปฉากล้างบัฟเฟอร์และวาดเฟรมถัดไป [ซอร์ส C](../tools/decomp/src/dos/hiscore.c) · [ตัวเชื่อม](../tools/decomp/src/dos/hiscore_abi.S)
 
 ## สัญญาของรูทีนและรอยต่อ
 
@@ -22,7 +22,7 @@ REA/Ghidra 12.2 ตรวจ ELF ที่แมป object 1 ฐาน `0x10000`
 
 ## ผลตรวจใน DOSBox
 
-โพรบอ่านบล็อก `A000:FA00` ขนาด 219 ไบต์ก่อนเรียกตัวส่งเฟรม เมื่อรูทีนคืนค่า โพรบเทียบ RAM กับ VGA ทั้ง 64,000 ไบต์และเทียบบล็อกร่วมซ้ำ ก่อนจับดัชนีสี VGA พร้อม DAC ทั้ง 768 ไบต์ [ซอร์สโพรบ](../decomp/tests/hiscore_probe.S) · [ตัวตรวจ](../decomp/tools/check_hiscore_dosbox.py)
+โพรบอ่านบล็อก `A000:FA00` ขนาด 219 ไบต์ก่อนเรียกตัวส่งเฟรม เมื่อรูทีนคืนค่า โพรบเทียบ RAM กับ VGA ทั้ง 64,000 ไบต์และเทียบบล็อกร่วมซ้ำ ก่อนจับดัชนีสี VGA พร้อม DAC ทั้ง 768 ไบต์ [ซอร์สโพรบ](../tools/decomp/tests/hiscore_probe.S) · [ตัวตรวจ](../tools/decomp/tools/check_hiscore_dosbox.py)
 
 | กรณี | ผล |
 | --- | --- |
@@ -39,8 +39,8 @@ REA/Ghidra 12.2 ตรวจ ELF ที่แมป object 1 ฐาน `0x10000`
 ใช้ชุดเกม WAV ที่เตรียมแล้ว GCC, GNU Binutils, Python 3 พร้อม Pillow และ DOSBox Staging 0.83.1 (8888e) ตั้ง VGA และ `SETUP.CFG` ชุดเดียวกันในสำเนาอ้างอิงกับสำเนาบิลด์ เครื่องมือบันทึกไฟล์ `COPY*.OUT` ขนาด 10 ไบต์เป็นสอง DWORD little-endian สำหรับเฟรมและปลายทาง VGA ตามด้วยสองไบต์สำหรับผลเทียบเฟรมและบล็อกร่วม ค่า `01 01` คือผ่านทั้งคู่
 
 ```sh
-python3 -B decomp/tools/build_hiscore.py WorldRal/HISCORE/HISCORE.EXE build/hiscore/vga-repro
-python3 -B decomp/tools/check_hiscore_dosbox.py . \
+python3 -B tools/decomp/tools/build_hiscore.py WorldRal/HISCORE/HISCORE.EXE build/hiscore/vga-repro
+python3 -B tools/decomp/tools/check_hiscore_dosbox.py . \
   runtime/dosbox-staging-linux-x86_64-0.83.1-8888e/dosbox \
   build/hiscore/vga-repro/HISCORE.EXE build/hiscore/vga-repro-check
 ```

@@ -17,11 +17,11 @@ REA 6.10.1 กับ Ghidra 12.2 อ่าน EXE อ้างอิงเป็
 
 ทางปล่อยปุ่มคำนวณค่าที่เข้าใกล้ศูนย์ใน `EAX` ที่ file `0x5F096–0x5F0D6` แล้วผ่านตัวเลือกทิศทั้งสองไป `0x514E5` ทางนี้ล้างแรงหน่วง ตัวนับ และแรงเลี้ยว แต่คงค่าอัตราเลี้ยว `+0x4C` การทดสอบ LE ครั้งแรกจึงผ่าน 25 จาก 29 กรณี เพราะสี่กรณีตั้งความคาดหวังว่าจะเขียนค่าที่คำนวณลงระเบียนรถ ตรวจคำสั่งและแก้ C กับเกณฑ์ให้ตรงกับค่าที่สังเกตได้ [รายงาน LE ครั้งแรก](evidence/2026-12-07-road-steering-c/initial-le-report.json)
 
-ตรรกะและข้อมูลของงานอยู่ใน C ส่วนตัวเชื่อมรับตัวชี้รถ `ESI` พื้นผิว `EDI` และ flags `EBP` แล้วส่ง flags กลับแยกจากค่าที่เก็บในรถ การหาร 64 ต่อ 32 บิตเรียกคำสั่ง i386 `IDIV` ผ่านตัวช่วย cdecl เพื่อคงขนาดผลหารและการตีความตัวตั้งแบบ signed หรือ zero-extended ตามแต่ละจุด การตรวจ `_divdi3.o` ใน libgcc i386 ของเครื่องพบคำสั่ง BMI2 จึงเลือกใช้ตัวช่วยคำสั่งเดียวสำหรับเลขหาร [ซอร์ส C](../decomp/src/dos/road_steering.c) · [ตัวเชื่อมและ IDIV](../decomp/src/dos/road_steering_abi.S) · [คำสั่งใน libgcc](evidence/2026-12-07-road-steering-c/libgcc-division-isa.txt)
+ตรรกะและข้อมูลของงานอยู่ใน C ส่วนตัวเชื่อมรับตัวชี้รถ `ESI` พื้นผิว `EDI` และ flags `EBP` แล้วส่ง flags กลับแยกจากค่าที่เก็บในรถ การหาร 64 ต่อ 32 บิตเรียกคำสั่ง i386 `IDIV` ผ่านตัวช่วย cdecl เพื่อคงขนาดผลหารและการตีความตัวตั้งแบบ signed หรือ zero-extended ตามแต่ละจุด การตรวจ `_divdi3.o` ใน libgcc i386 ของเครื่องพบคำสั่ง BMI2 จึงเลือกใช้ตัวช่วยคำสั่งเดียวสำหรับเลขหาร [ซอร์ส C](../tools/decomp/src/dos/road_steering.c) · [ตัวเชื่อมและ IDIV](../tools/decomp/src/dos/road_steering_abi.S) · [คำสั่งใน libgcc](evidence/2026-12-07-road-steering-c/libgcc-division-isa.txt)
 
 ## บิลด์และไบต์ที่แก้
 
-GCC แบบ freestanding i386 และ GNU Binutils สร้างโค้ด 784 ไบต์ที่ออบเจ็กต์ `0x19A180` ต่อท้ายบิลด์งาน 4 ภายในหน้า LE เดิม รักษา fixup และฐานสแตก บิลด์ใช้งานมี SHA-256 `c29e8457b6e731143eb04d83e1adb217664768b4f61c19d2c2278aaf4785d1a7` [ตัวบิลด์](../decomp/tools/build_road_steering.py) · [ข้อมูลแพตช์](evidence/2026-12-07-road-steering-c/release-patch.json) · [คำสั่งหลังบิลด์](evidence/2026-12-07-road-steering-c/steering-c-payload.asm)
+GCC แบบ freestanding i386 และ GNU Binutils สร้างโค้ด 784 ไบต์ที่ออบเจ็กต์ `0x19A180` ต่อท้ายบิลด์งาน 4 ภายในหน้า LE เดิม รักษา fixup และฐานสแตก บิลด์ใช้งานมี SHA-256 `c29e8457b6e731143eb04d83e1adb217664768b4f61c19d2c2278aaf4785d1a7` [ตัวบิลด์](../tools/decomp/tools/build_road_steering.py) · [ข้อมูลแพตช์](evidence/2026-12-07-road-steering-c/release-patch.json) · [คำสั่งหลังบิลด์](evidence/2026-12-07-road-steering-c/steering-c-payload.asm)
 
 | จุดแก้ LE · file บิลด์รวม | ก่อน → หลัง |
 | --- | --- |
@@ -34,7 +34,7 @@ GCC แบบ freestanding i386 และ GNU Binutils สร้างโค้�
 
 ## ผลตรวจค่าดิบใน DOSBox
 
-โพรบเข้าหลังโหลด Scotland ที่คำสั่งเรียกอัปเดตรถ `0x501C7` อ่าน `STEERING.IN` กรณีละ 288 ไบต์ มีตัวเลือกจุดเข้า flags ใน `EBP`, delta, ค่าสองตัวใน descriptor และข้อมูลจำลองของระเบียนรถ 268 ไบต์ เก็บ `STEERING.OUT` จากรอยต่อก่อนส่วนถัดไป กรณีละ 272 ไบต์ รวม flags ที่คืนกับระเบียนรถ และแปลงตัวชี้ descriptor ที่บันทึกในรถเป็น LE offset เพื่อเทียบแบบไม่ขึ้นกับฐานโหลด [โพรบ DOS](../decomp/tests/road_steering_contract_probe.S) · [กรณีและค่าคาดหวัง](../decomp/tools/check_road_steering_dosbox.py) · [อินพุต](evidence/2026-12-07-road-steering-c/steering.in)
+โพรบเข้าหลังโหลด Scotland ที่คำสั่งเรียกอัปเดตรถ `0x501C7` อ่าน `STEERING.IN` กรณีละ 288 ไบต์ มีตัวเลือกจุดเข้า flags ใน `EBP`, delta, ค่าสองตัวใน descriptor และข้อมูลจำลองของระเบียนรถ 268 ไบต์ เก็บ `STEERING.OUT` จากรอยต่อก่อนส่วนถัดไป กรณีละ 272 ไบต์ รวม flags ที่คืนกับระเบียนรถ และแปลงตัวชี้ descriptor ที่บันทึกในรถเป็น LE offset เพื่อเทียบแบบไม่ขึ้นกับฐานโหลด [โพรบ DOS](../tools/decomp/tests/road_steering_contract_probe.S) · [กรณีและค่าคาดหวัง](../tools/decomp/tools/check_road_steering_dosbox.py) · [อินพุต](evidence/2026-12-07-road-steering-c/steering.in)
 
 เทียบโพรบบิลด์ C เฉพาะงานนี้กับ LE แล้วผ่าน **30 จาก 30 กรณี** ทั้งสองฝั่งได้ผลเหมือนกันครบ 8,160 ไบต์ SHA-256 `08e4a6e56052e6f18e09cca08347b01e84d4d873de11d83e95262101ae48e4c5` และคืนรหัส DOS กับ DOSBox เป็นศูนย์ ครอบคลุมกดสองทิศ ปล่อยปุ่ม ความเร็วศูนย์ที่สองทางเข้า จำกัดอัตรา ค้างเลี้ยวจนเกิดแรงหน่วง และเปลี่ยนพื้นผิว [ผล C](evidence/2026-12-07-road-steering-c/steering-c-report.json) · [ผล LE](evidence/2026-12-07-road-steering-c/steering-le-report.json) · [ไบต์ผล C](evidence/2026-12-07-road-steering-c/steering-c.out)
 
@@ -55,12 +55,12 @@ handoff=IMPLEMENTATION_LOG/evidence/2026-12-06-road-c-entry/comparison.json
 boink=build/boink/dosbox-1-3-8/verified/BOINK.EXE
 out=build/road/phase-1-3-9/steering-c/recheck
 
-python3 -B decomp/tools/build_road_steering.py "$game/WorldRal/ROAD.EXE" "$out/release"
-python3 -B decomp/tools/check_road_steering_dosbox.py "$game" "$dosbox" "$handoff" "$out/cases-c" --implementation c
-python3 -B decomp/tools/check_road_steering_dosbox.py "$game" "$dosbox" "$handoff" "$out/cases-le" --implementation le
+python3 -B tools/decomp/tools/build_road_steering.py "$game/WorldRal/ROAD.EXE" "$out/release"
+python3 -B tools/decomp/tools/check_road_steering_dosbox.py "$game" "$dosbox" "$handoff" "$out/cases-c" --implementation c
+python3 -B tools/decomp/tools/check_road_steering_dosbox.py "$game" "$dosbox" "$handoff" "$out/cases-le" --implementation le
 cmp "$out/cases-c/dosbox/STEERING.OUT" "$out/cases-le/dosbox/STEERING.OUT"
-python3 -B decomp/tools/check_road_keyboard_dosbox.py "$game" "$dosbox" "$handoff" "$out/driving" --steering
-python3 -B decomp/tools/check_road_quit_dosbox.py "$game" "$dosbox" "$boink" "$out/quit" --road "$out/release/ROAD.EXE"
+python3 -B tools/decomp/tools/check_road_keyboard_dosbox.py "$game" "$dosbox" "$handoff" "$out/driving" --steering
+python3 -B tools/decomp/tools/check_road_quit_dosbox.py "$game" "$dosbox" "$boink" "$out/quit" --road "$out/release/ROAD.EXE"
 ```
 
 ผลที่คาดคือบิลด์ `ROAD.EXE` พร้อมรายงานแพตช์ รายงานค่าดิบ `steering-report.json` ผ่าน 30 กรณีทั้งสองฝั่ง รายงานการขับ `steering-driving-report.json` พร้อมภาพ VGA และ trace และรายงาน `quit-report.json` พร้อมบล็อกคืนผลของ ROAD และ RALLY

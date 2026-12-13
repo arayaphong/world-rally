@@ -29,9 +29,9 @@
 
 ## บิลด์และผล DOSBox
 
-GCC i386 แบบ freestanding กับ GNU Binutils ต่อโค้ด 578 ไบต์รวม padding 3 ไบต์ที่ LE `0x19D659` รักษา 414 หน้าและ fixup 4,613 จุด เปลี่ยน CALL ที่ LE `0x59583` (file `0x67B83` ในบิลด์รวม) จาก `e895b1fcff` เป็น `e8d4401400` ให้เข้า ABI `0x19D65C` และ C `0x19D681` ABI คำนวณฐานโหลด รักษารีจิสเตอร์ผู้เรียก และใช้ตัวเชื่อมเรียกรูทีนจัดอันดับของงาน 11 บิลด์ใช้งาน SHA-256 `37cf104ae76adbd205e9331ec02d34627ce816a09620483eef30e30368beaf2a` [ซอร์ส C](../decomp/src/dos/road_result.c) · [ตัวเชื่อม](../decomp/src/dos/road_result_abi.S) · [สคริปต์บิลด์](../decomp/tools/build_road_result.py) · [ผลแพตช์](evidence/2026-12-07-road-result-c/release-patch.json) · [assembly ที่บิลด์ได้](evidence/2026-12-07-road-result-c/result-payload.asm)
+GCC i386 แบบ freestanding กับ GNU Binutils ต่อโค้ด 578 ไบต์รวม padding 3 ไบต์ที่ LE `0x19D659` รักษา 414 หน้าและ fixup 4,613 จุด เปลี่ยน CALL ที่ LE `0x59583` (file `0x67B83` ในบิลด์รวม) จาก `e895b1fcff` เป็น `e8d4401400` ให้เข้า ABI `0x19D65C` และ C `0x19D681` ABI คำนวณฐานโหลด รักษารีจิสเตอร์ผู้เรียก และใช้ตัวเชื่อมเรียกรูทีนจัดอันดับของงาน 11 บิลด์ใช้งาน SHA-256 `37cf104ae76adbd205e9331ec02d34627ce816a09620483eef30e30368beaf2a` [ซอร์ส C](../tools/decomp/src/dos/road_result.c) · [ตัวเชื่อม](../tools/decomp/src/dos/road_result_abi.S) · [สคริปต์บิลด์](../tools/decomp/tools/build_road_result.py) · [ผลแพตช์](evidence/2026-12-07-road-result-c/release-patch.json) · [assembly ที่บิลด์ได้](evidence/2026-12-07-road-result-c/result-payload.asm)
 
-- **C และ LE ผ่าน 10 กรณีต่อฝั่ง เท่ากันครบ 29,130 ไบต์** โพรบเข้าที่ CALL ของฉาก LE `0x646C3` หลังโหลด Scotland ตั้งระเบียนรถ อันดับ ข้อมูลประกอบ และค่าตั้งต้นใน VGA แล้วใช้ปลายทางที่อ่านได้จาก CALL เขียนผลจริง แต่ละผลยาว 2,913 ไบต์ รวมสถานะแข่งและอันดับ HUD ระเบียนรถแปดคัน ตารางอันดับที่แปลงตัวชี้เป็นออฟเซ็ตสัมพัทธ์ บล็อก VGA 219 ไบต์ และไบต์ขอบสองข้าง ครอบคลุมรถจบสลับลำดับ เวลาเสมอ ผู้เล่นคนละช่อง รถที่ยังจบไม่ครบ และ `QUIT` ที่รักษาไบต์อื่น ผล SHA-256 `23c3cca8c97e7b92593461bdbf962b5ec9de2829817ced666c380d7e761b4c1d` [โพรบ](../decomp/tests/road_result_probe.S) · [รายงาน C](evidence/2026-12-07-road-result-c/result-c-report.json) · [รายงาน LE](evidence/2026-12-07-road-result-c/result-le-report.json) · [อินพุต](evidence/2026-12-07-road-result-c/result.in.gz) · [เอาต์พุต](evidence/2026-12-07-road-result-c/result.out.gz)
+- **C และ LE ผ่าน 10 กรณีต่อฝั่ง เท่ากันครบ 29,130 ไบต์** โพรบเข้าที่ CALL ของฉาก LE `0x646C3` หลังโหลด Scotland ตั้งระเบียนรถ อันดับ ข้อมูลประกอบ และค่าตั้งต้นใน VGA แล้วใช้ปลายทางที่อ่านได้จาก CALL เขียนผลจริง แต่ละผลยาว 2,913 ไบต์ รวมสถานะแข่งและอันดับ HUD ระเบียนรถแปดคัน ตารางอันดับที่แปลงตัวชี้เป็นออฟเซ็ตสัมพัทธ์ บล็อก VGA 219 ไบต์ และไบต์ขอบสองข้าง ครอบคลุมรถจบสลับลำดับ เวลาเสมอ ผู้เล่นคนละช่อง รถที่ยังจบไม่ครบ และ `QUIT` ที่รักษาไบต์อื่น ผล SHA-256 `23c3cca8c97e7b92593461bdbf962b5ec9de2829817ced666c380d7e761b4c1d` [โพรบ](../tools/decomp/tests/road_result_probe.S) · [รายงาน C](evidence/2026-12-07-road-result-c/result-c-report.json) · [รายงาน LE](evidence/2026-12-07-road-result-c/result-le-report.json) · [อินพุต](evidence/2026-12-07-road-result-c/result.in.gz) · [เอาต์พุต](evidence/2026-12-07-road-result-c/result.out.gz)
 - **จบจริงจากสถานะใกล้เส้นชัย** โพรบจบอ่านปลายทาง CALL จาก EXE ที่ใช้จริงแล้วเรียกก่อนเก็บ trace โพรบของรุ่น WAV งาน 11 และงาน 16 ยังบิลด์ได้แฮชเดิมทั้งสามรุ่น บิลด์ใหม่เก็บเหตุการณ์เข้าเส้นชัยครบ 8 คัน ผู้เล่นอันดับ 8 เวลารวมและรอบดีที่สุด 582 tick RALLY รับ 219 ไบต์ตรงกันและเลือก `HISORT.EXE` ตามด้วย `GOV.EXE` ภาพ 320×200 ที่อ่านผลได้ก่อนเปลี่ยนฉากคือเฟรม 3708 ณ 52.906 วินาที [รายงานจบ](evidence/2026-12-07-road-result-c/finish-report.json) · [พิกัดเฟรม](evidence/2026-12-07-road-result-c/finish-frame.json) · [ภาพจบ](evidence/2026-12-07-road-result-c/scotland-finished.png)
 - **QUIT จากรอบแข่งจริง** DOSBox ขับถึงรอบ 1/4 เปิดเมนูพัก เลือก QUIT และยืนยัน RALLY รับ 219 ไบต์ตรงกับ ROAD แล้วเปิด `START.EXE` รอบใหม่ด้วย transition 1 แฮชของบล็อกผลตรงกับหลักฐานอ้างอิงเดิม ภาพ 320×200 ขณะเลือก QUIT ก่อนยืนยันคือเฟรม 3678 ณ 52.478 วินาที [รายงาน QUIT](evidence/2026-12-07-road-result-c/quit-report.json) · [พิกัดเฟรม](evidence/2026-12-07-road-result-c/quit-frame.json) · [ภาพก่อนกดยืนยัน](evidence/2026-12-07-road-result-c/scotland-quit.png)
 
@@ -46,12 +46,12 @@ handoff=IMPLEMENTATION_LOG/evidence/2026-12-06-road-c-entry/comparison.json
 boink=build/boink/dosbox-1-3-8/verified/BOINK.EXE
 out=build/road/phase-1-3-9/result-c/recheck
 
-python3 -B decomp/tools/build_road_result.py "$game/WorldRal/ROAD.EXE" "$out/release"
-python3 -B decomp/tools/check_road_result_dosbox.py "$game" "$dosbox" "$handoff" "$out/exact-c" --implementation c
-python3 -B decomp/tools/check_road_result_dosbox.py "$game" "$dosbox" "$handoff" "$out/exact-le" --implementation le
+python3 -B tools/decomp/tools/build_road_result.py "$game/WorldRal/ROAD.EXE" "$out/release"
+python3 -B tools/decomp/tools/check_road_result_dosbox.py "$game" "$dosbox" "$handoff" "$out/exact-c" --implementation c
+python3 -B tools/decomp/tools/check_road_result_dosbox.py "$game" "$dosbox" "$handoff" "$out/exact-le" --implementation le
 cmp "$out/exact-c/dosbox/RESULT.OUT" "$out/exact-le/dosbox/RESULT.OUT"
-python3 -B decomp/tools/check_road_finish_dosbox.py "$game" "$dosbox" "$boink" "$out/finish" --road "$out/release/ROAD.EXE" --verify-gov
-python3 -B decomp/tools/check_road_quit_dosbox.py "$game" "$dosbox" "$boink" "$out/quit" --road "$out/release/ROAD.EXE"
+python3 -B tools/decomp/tools/check_road_finish_dosbox.py "$game" "$dosbox" "$boink" "$out/finish" --road "$out/release/ROAD.EXE" --verify-gov
+python3 -B tools/decomp/tools/check_road_quit_dosbox.py "$game" "$dosbox" "$boink" "$out/quit" --road "$out/release/ROAD.EXE"
 cmp "$out/finish/ROAD.OUT" "$out/finish/RALLY.OUT"
 cmp "$out/quit/ROAD.OUT" "$out/quit/RALLY.OUT"
 ```

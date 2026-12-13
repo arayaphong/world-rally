@@ -17,7 +17,7 @@
 
 ## จุดเก็บภาพและขอบเขตการวัด
 
-- สคริปต์เปรียบเทียบคัดลอกไฟล์เกมทดสอบเป็นรากส่วนตัวสำหรับแต่ละกรณี ตรวจ SHA-256 ของ EXE ที่ mount ก่อนใส่โพรบ ใช้ START ไฟล์บิลด์จริงและ RALLY ที่เพิ่มตัวสังเกต EXEC/status จากข้อ 1.4 ทางเข้าแข่งและตารางคะแนนเริ่มจาก `C:\WorldRal\RALLY.EXE` ผ่าน SETUP, FADE, SPLIT และ BIGI จริง อีกสี่ทางเริ่ม RALLY ที่ stage 1 โดยเปลี่ยนไบต์ค่าตั้งต้นที่ image offset `0xFE6` จาก 2 เป็น 1 ทำให้ข้ามเวลาฉากเปิด รายงานเก็บแฮชของ RALLY สองชนิดพร้อมชื่อและแฮชของไฟล์ที่จะเรียก [ตัวตรวจ](../decomp/tools/check_start_rally_dosbox.py) · [โพรบ EXEC](../decomp/tests/rally_integration_observer.S)
+- สคริปต์เปรียบเทียบคัดลอกไฟล์เกมทดสอบเป็นรากส่วนตัวสำหรับแต่ละกรณี ตรวจ SHA-256 ของ EXE ที่ mount ก่อนใส่โพรบ ใช้ START ไฟล์บิลด์จริงและ RALLY ที่เพิ่มตัวสังเกต EXEC/status จากข้อ 1.4 ทางเข้าแข่งและตารางคะแนนเริ่มจาก `C:\WorldRal\RALLY.EXE` ผ่าน SETUP, FADE, SPLIT และ BIGI จริง อีกสี่ทางเริ่ม RALLY ที่ stage 1 โดยเปลี่ยนไบต์ค่าตั้งต้นที่ image offset `0xFE6` จาก 2 เป็น 1 ทำให้ข้ามเวลาฉากเปิด รายงานเก็บแฮชของ RALLY สองชนิดพร้อมชื่อและแฮชของไฟล์ที่จะเรียก [ตัวตรวจ](../tools/decomp/tools/check_start_rally_dosbox.py) · [โพรบ EXEC](../tools/decomp/tests/rally_integration_observer.S)
 - เก็บภาพจาก DOSBox AVI แบบ lossless ZMBV 320×200 คำนวณสีที่ควรแสดงจากพาเลต 6 บิตของ `BG_LOGO.RAW` โดยตรวจพื้นหลัง 120 บรรทัดแรกและสีไฮไลต์พาเลตช่อง 235 ในกรอบข้อความทั้งสี่แถว การสแกนทุกเฟรมที่สว่างเต็มที่ให้หมายเลขแถวตั้งแต่แรกจนหายจากจอ ตรวจลำดับทั้งหมด เทียบ RGB SHA-256 และเก็บ PNG จากบิลด์จริง ชื่อ `before-*` หมายถึงเฟรมสุดท้ายของแถวที่เลือกซึ่งยังสว่างเต็มพาเลตและตรงกันก่อนส่งต่อ เลขเฟรมจริงอยู่ใน `frames` และ `native_menu_sequence` ของรายงาน
 - ชุดทดสอบแรกเคยเลือกจุดภาพโดยประมาณจากนาฬิกา X11 ที่กดคีย์ เมื่อรัน DOSBox และจับคลิปหลายโปรเซสพร้อมกัน หน้าต่างเวลาบางรอบอยู่พ้นช่วง AVI ภาพ ในรอบที่สั้นกว่าพบภาพดำช่วงเฟดทั้งที่ RALLY ยืนยันว่ามีการเลือกแถว แก้ตัวตรวจให้อ่านลำดับแถวจากเฟรม VGA จริงและหาจุดเทียบตามเหตุการณ์ เหตุการณ์บนโฮสต์ยังเก็บไว้ให้ตรวจเวลาที่ส่งอินพุต แยกจุดสังเกตเสียงใน AVI ของเส้นทางเล่นจากผลวัดสัญญาณภายใต้การเรียก START แยกด้านล่าง
 - สัญญาณเสียงจากคีย์ในเส้นทางเล่นเก็บเป็นข้อมูลประกอบจาก mixer ของ DOSBox โดยเทียบรูปคลื่นและ RMS จาก sample mono 12 kHz หลังตำแหน่งที่พบเสียง คลิปจริงเป็นสเตอริโอ 48 kHz ตัวตรวจหาแต่ละพัลส์บนเส้นเวลาเสียง คั่นพัลส์เมื่อสัญญาณไม่เกิน 128 ตลอด 80 มิลลิวินาที เทียบระยะห่างของคีย์กับเวลาที่ส่งเข้าหน้าต่าง X11 ภายในการเรียก START เดียวกัน และระบุ Escape เป็นคีย์ที่เงียบทั้งสองชุด ภาพจาก VGA และ sample จาก mixer มีนาฬิกาของตนเองจึงเก็บจุดเริ่มของเสียงจริงในรายงาน การทดสอบแบบเรียกตรงระบุช่วง PCM ที่เกิดจากการกด Down และ Enter แยกกันได้แม้มีสัญญาณชั่วขณะตอนเริ่มอุปกรณ์
@@ -26,7 +26,7 @@
 
 ## ทรัพยากร อินพุตผิดปกติ และเสียง
 
-DOS parent ตั้งโหมด 13h เขียนสถานะ 219 ไบต์เหมือนก่อนเข้า START แล้ว EXEC `C:\WorldRal\START\START.EXE` หลัง child คืน จด DOS status, console, โหมดภาพ, PIC mask, เวกเตอร์ IRQ0/1/7 และ SHA-256 ของบล็อกคืน ทดสอบทั้งภาวะปกติและข้อมูลผิดปกติรวม **9 คู่** [ผลตรวจรายกรณี](evidence/2026-12-12-start-dosbox/media.json) · [ตัวทดสอบ](../decomp/tools/check_start_media_dosbox.py) · [ซอร์สโพรบ](../decomp/tests/start_media_error_probe.c)
+DOS parent ตั้งโหมด 13h เขียนสถานะ 219 ไบต์เหมือนก่อนเข้า START แล้ว EXEC `C:\WorldRal\START\START.EXE` หลัง child คืน จด DOS status, console, โหมดภาพ, PIC mask, เวกเตอร์ IRQ0/1/7 และ SHA-256 ของบล็อกคืน ทดสอบทั้งภาวะปกติและข้อมูลผิดปกติรวม **9 คู่** [ผลตรวจรายกรณี](evidence/2026-12-12-start-dosbox/media.json) · [ตัวทดสอบ](../tools/decomp/tools/check_start_media_dosbox.py) · [ซอร์สโพรบ](../tools/decomp/tests/start_media_error_probe.c)
 
 - ลบ BG_LOGO หรือ EXTRA.MOD แล้วคืน DOS 2 และบอกชื่อไฟล์ที่เปิดไม่ได้ ตัด BG_LOGO เหลือ 32 หรือ 1,120 ไบต์แล้วเกมยังคืน 0 ภาพแตกต่างระหว่างชนิดอินพุต แต่ไฟล์อ้างอิงกับบิลด์สร้างภาพก่อนกดคีย์ตรงกันทุกพิกเซลในแต่ละกรณี
 - ตัด EXTRA.MOD เหลือ 1,084 ไบต์แล้วคืน 0 ทั้งคู่ ได้พัลส์ตอนเลื่อนแถวและไม่มีเสียงยืนยันเหนือเกณฑ์เดียวกันทั้งสองชุด เมื่อ DOSBox ไม่มี Sound Blaster แต่ CFG ยังเลือกอุปกรณ์ ทั้งคู่คืน DOS 2 พร้อมข้อความ `init32_r error #2 : soundcard not found`
@@ -41,9 +41,9 @@ DOS parent ตั้งโหมด 13h เขียนสถานะ 219 ไ�
 game=build/phase-1-4-2/reference
 dosbox=runtime/dosbox-staging-linux-x86_64-0.83.1-8888e/dosbox
 work=$(mktemp -d)
-python3 -B decomp/tools/build_start.py "$game/WorldRal/START/START.EXE" "$work/START.EXE"
-python3 -B decomp/tools/check_start_rally_dosbox.py "$game" "$dosbox" "$work/START.EXE" "$work/routes"
-python3 -B decomp/tools/check_start_media_dosbox.py "$game" "$dosbox" "$work/START.EXE" "$work/media"
+python3 -B tools/decomp/tools/build_start.py "$game/WorldRal/START/START.EXE" "$work/START.EXE"
+python3 -B tools/decomp/tools/check_start_rally_dosbox.py "$game" "$dosbox" "$work/START.EXE" "$work/routes"
+python3 -B tools/decomp/tools/check_start_media_dosbox.py "$game" "$dosbox" "$work/START.EXE" "$work/media"
 ```
 
 คำสั่งแรกสร้าง START จาก C และไฟล์ตั้งต้นที่ตรวจ SHA-256 ส่วนตัวตรวจทั้งสองจบด้วยรหัส 0 เมื่อผ่าน ผลใช้ต่อได้จาก `routes/{race,scores,setup,quit,escape,idle}/comparison.json` และ `media/report.json` ใช้ `--references "$work/routes/reference"` สำหรับรอบเมนูที่ต้องการใช้รอบอ้างอิงเดิม และ `--reference "$work/media/report.json"` สำหรับรอบทดสอบทรัพยากรที่เก็บชุดทดสอบอ้างอิงไว้อยู่

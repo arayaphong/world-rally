@@ -6,7 +6,7 @@ if [[ $# != 2 ]]; then
     exit 2
 fi
 repo=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
-native=$repo/native
+native=$repo/src/native
 scenes=$native/scenes
 assets=$(cd -- "$1" && pwd -P)
 install_dir=$(realpath -m -- "$2")
@@ -22,10 +22,10 @@ trap 'rm -rf -- "$stage"' EXIT
 game=$stage/install
 mkdir -p -- "$game/modules" "$game/wrf/START"
 bash "$repo/scripts/build_native_host.sh" "$game/rally"
-includes=(-I"$native/abi" -I"$native/compat" -I"$scenes/common" -I"$repo/shared")
+includes=(-I"$native/abi" -I"$native/compat" -I"$scenes/common" -I"$repo/src/shared")
 cc_options=(-std=c11 -D_POSIX_C_SOURCE=200809L -O2 -Wall -Wextra -Wpedantic -fPIC "${includes[@]}")
 shared=(-shared -Wl,-z,defs)
-indexed="$repo/shared/indexed_media.c"
+indexed="$repo/src/shared/indexed_media.c"
 font="$scenes/common/front_font.c"
 front="$scenes/front"
 road="$scenes/road"

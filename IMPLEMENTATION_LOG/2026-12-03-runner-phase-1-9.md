@@ -13,9 +13,9 @@ python3 scripts/verify_runner.py --game-root . --step 1.9
 
 ## สิ่งที่เปลี่ยนในตัวรัน
 
-- `--step 1.9` รันลูกผ่าน MZ และ PMODE/W ต่อจากจุดเขียน CFG แล้วส่ง DOS `INT 21h / AH=4Ch` ไปตามทางปกติของ guest รวมถึงการผ่าน protected-mode handler เข้าสู่ real mode เมื่อบริการ DOS ได้คำขอออกจริง ตัวรันส่งค่า `AL` คืนให้ผู้เรียก C++ [ตัวรัน SETUP](../runner/protected_mode.cpp)
-- เมื่อ SETUP ออก บริการ DOS ปิด handle ของลูกที่ยังเปิดอยู่ คืนรีจิสเตอร์ สแตก ตำแหน่งหลัง EXEC เขตหน่วยความจำและ DTA ของแม่ เก็บรหัสจบไว้ให้ `AH=4Dh` อ่านครั้งถัดไปโดย `AH=0` แสดงการจบปกติและ `AL` เป็นรหัสของลูก ตัวรันคงหน่วยความจำเดิมให้ RALLY คัดบล็อก 219 ไบต์จาก `A000:FA00` เข้าสู่ `DS:0610h` ด้วยคำสั่งของเกม [บริการ DOS](../runner/dos.cpp) · [ทางเดินของ RALLY](../runner/main.cpp)
-- ตัวประมวลผล real mode เพิ่ม `PUSH DS`, `POP DS`, `CMP AL,imm8` และ `JMP rel8` ให้แม่เดินต่อได้ ฝั่งข้อผิดพลาดต้องใช้ `SUB r8,r/m8`, `ADD AX,imm16` และ `MOV AL,moffs8` ตัวรันหยุดที่คำขอ EXEC ครั้งถัดไปก่อนโหลดลูก [ประมวลผลคำสั่ง real mode](../runner/real_mode.cpp)
+- `--step 1.9` รันลูกผ่าน MZ และ PMODE/W ต่อจากจุดเขียน CFG แล้วส่ง DOS `INT 21h / AH=4Ch` ไปตามทางปกติของ guest รวมถึงการผ่าน protected-mode handler เข้าสู่ real mode เมื่อบริการ DOS ได้คำขอออกจริง ตัวรันส่งค่า `AL` คืนให้ผู้เรียก C++ [ตัวรัน SETUP](../src/runner/protected_mode.cpp)
+- เมื่อ SETUP ออก บริการ DOS ปิด handle ของลูกที่ยังเปิดอยู่ คืนรีจิสเตอร์ สแตก ตำแหน่งหลัง EXEC เขตหน่วยความจำและ DTA ของแม่ เก็บรหัสจบไว้ให้ `AH=4Dh` อ่านครั้งถัดไปโดย `AH=0` แสดงการจบปกติและ `AL` เป็นรหัสของลูก ตัวรันคงหน่วยความจำเดิมให้ RALLY คัดบล็อก 219 ไบต์จาก `A000:FA00` เข้าสู่ `DS:0610h` ด้วยคำสั่งของเกม [บริการ DOS](../src/runner/dos.cpp) · [ทางเดินของ RALLY](../src/runner/main.cpp)
+- ตัวประมวลผล real mode เพิ่ม `PUSH DS`, `POP DS`, `CMP AL,imm8` และ `JMP rel8` ให้แม่เดินต่อได้ ฝั่งข้อผิดพลาดต้องใช้ `SUB r8,r/m8`, `ADD AX,imm16` และ `MOV AL,moffs8` ตัวรันหยุดที่คำขอ EXEC ครั้งถัดไปก่อนโหลดลูก [ประมวลผลคำสั่ง real mode](../src/runner/real_mode.cpp)
 
 ```diff
   --step 1.8: SETUP → เขียนและปิด SETUP.CFG → หยุดที่ 0860:2F1C1h

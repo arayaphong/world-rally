@@ -14,7 +14,7 @@
 
 ตารางมี 64 ระเบียน ระเบียนละ 8 ไบต์ ได้แก่ดัชนีธงประเทศ ชื่อ 3 ไบต์ และเวลา little-endian 32 บิต รอบทดลองไฟล์ว่างบน EXE อ้างอิงและบิลด์ C ก่อนแก้พบคำเตือน `Illegal read` ทั้งคู่และได้ภาพที่บางจุดต่างกัน ใน LE ตัวอ่าน `0x449c3` เลื่อนตัวชี้จองหน่วยความจำตามความยาวไฟล์ ก่อนที่ `0x4492d` จะจองพื้นที่ต่อกันให้ `PORT16.RAW` ขณะที่ตัววาดอ่านตารางครบ 64 ระเบียน การอ่านส่วนท้ายของตารางสั้นจึงทับช่วงข้อมูลทรัพยากร [ผลทดลองครั้งแรก](evidence/2026-12-09-hiscore-score-audit/initial-empty.json) · [REA อ้างอิง](evidence/2026-12-09-hiscore-score-audit/reference.rea.json)
 
-ตัวอ่าน C ที่ `0x14fada` จองพื้นที่ 512 ไบต์และใช้จำนวนไบต์ที่ DOS อ่านได้จริง เก็บข้อมูลของแต่ละระเบียนเมื่อครบ 8 ไบต์และดัชนีประเทศอยู่ในช่วง 0–7 ส่วนที่เหลือใช้ระเบียนตำแหน่งเดียวกันจากตารางเริ่มต้นที่ `0x24335` อ่านสูงสุด 512 ไบต์และเก็บไฟล์คะแนนที่เปิดได้ตามเดิม การสร้างไฟล์ใหม่เมื่อไฟล์หายใช้ DOS `INT 21h AH=5Bh` ซึ่งสร้างได้เมื่อชื่อไฟล์ยังไม่มีอยู่ เลิกเรียกตัวเชื่อม DOS open และ seek เดิมในตัวอ่านคะแนน ส่วนรูทีนโหลดทรัพยากรยังใช้ ABI ของ LE จุดเข้า `0x45a4b` เรียก C ผ่าน `0x14f820` และ LE fixup ทั้ง 1,327 รายการเท่ากันก่อนและหลังแพตช์ [C](../decomp/src/dos/hiscore.c) · [ตัวเชื่อม](../decomp/src/dos/hiscore_abi.S) · [ไบต์แพตช์และสัญลักษณ์](evidence/2026-12-09-hiscore-score-audit/patch.json) · [REA บิลด์ C](evidence/2026-12-09-hiscore-score-audit/candidate.rea.json)
+ตัวอ่าน C ที่ `0x14fada` จองพื้นที่ 512 ไบต์และใช้จำนวนไบต์ที่ DOS อ่านได้จริง เก็บข้อมูลของแต่ละระเบียนเมื่อครบ 8 ไบต์และดัชนีประเทศอยู่ในช่วง 0–7 ส่วนที่เหลือใช้ระเบียนตำแหน่งเดียวกันจากตารางเริ่มต้นที่ `0x24335` อ่านสูงสุด 512 ไบต์และเก็บไฟล์คะแนนที่เปิดได้ตามเดิม การสร้างไฟล์ใหม่เมื่อไฟล์หายใช้ DOS `INT 21h AH=5Bh` ซึ่งสร้างได้เมื่อชื่อไฟล์ยังไม่มีอยู่ เลิกเรียกตัวเชื่อม DOS open และ seek เดิมในตัวอ่านคะแนน ส่วนรูทีนโหลดทรัพยากรยังใช้ ABI ของ LE จุดเข้า `0x45a4b` เรียก C ผ่าน `0x14f820` และ LE fixup ทั้ง 1,327 รายการเท่ากันก่อนและหลังแพตช์ [C](../tools/decomp/src/dos/hiscore.c) · [ตัวเชื่อม](../tools/decomp/src/dos/hiscore_abi.S) · [ไบต์แพตช์และสัญลักษณ์](evidence/2026-12-09-hiscore-score-audit/patch.json) · [REA บิลด์ C](evidence/2026-12-09-hiscore-score-audit/candidate.rea.json)
 
 ## ผล DOSBox
 
@@ -51,11 +51,11 @@
 ```bash
 dosbox=runtime/dosbox-staging-linux-x86_64-0.83.1-8888e/dosbox
 out=build/hiscore/score-repro
-python3 -B decomp/tools/build_hiscore.py WorldRal/HISCORE/HISCORE.EXE "$out/bin"
-python3 -B decomp/tools/check_hiscore_dosbox.py . "$dosbox" "$out/bin/HISCORE.EXE" "$out/malformed" --malformed
-python3 -B decomp/tools/check_hiscore_dosbox.py . "$dosbox" "$out/bin/HISCORE.EXE" "$out/regression"
-python3 -B decomp/tools/check_hiscore_dosbox_audio.py . "$dosbox" "$out/bin/HISCORE.EXE" "$out/audio"
-python3 -B decomp/tools/audit_hiscore_coverage.py WorldRal/HISCORE/HISCORE.EXE \
+python3 -B tools/decomp/tools/build_hiscore.py WorldRal/HISCORE/HISCORE.EXE "$out/bin"
+python3 -B tools/decomp/tools/check_hiscore_dosbox.py . "$dosbox" "$out/bin/HISCORE.EXE" "$out/malformed" --malformed
+python3 -B tools/decomp/tools/check_hiscore_dosbox.py . "$dosbox" "$out/bin/HISCORE.EXE" "$out/regression"
+python3 -B tools/decomp/tools/check_hiscore_dosbox_audio.py . "$dosbox" "$out/bin/HISCORE.EXE" "$out/audio"
+python3 -B tools/decomp/tools/audit_hiscore_coverage.py WorldRal/HISCORE/HISCORE.EXE \
   "$out/bin/HISCORE.EXE" "$out/bin/patch.json" "$out/coverage"
 ```
 

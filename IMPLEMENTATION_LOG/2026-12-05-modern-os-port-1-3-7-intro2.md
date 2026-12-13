@@ -10,7 +10,7 @@
 | `WorldRal/SETUP/SETUP.EXE` ที่ให้ PMODE/W stub | `58211dad0966c2a8c98db483a39f114a5057c591309867fb4772d0cc46cca3d8` |
 | `WorldRal/GO/BOINK.EXE` | `7025b024e38280c7ef7a44c66a5098c34e8b65b85ca62455c7ddb75b38a43a25` |
 | `wrf/MUSIC/TRACK12.WAV` | `2700ae99935599c39ace72fb57bab369b87b51bc25f5eaf7f260760a12b1343b` |
-| `decomp/bin/INTRO2.EXE` จาก C | `24956f6d19ef591909ae9c71a6d7a541d798fa642e1206832f77b619735b69e6` |
+| `tools/decomp/bin/INTRO2.EXE` จาก C | `24956f6d19ef591909ae9c71a6d7a541d798fa642e1206832f77b619735b69e6` |
 
 ## REA และสัญญาของสถานะ
 
@@ -30,7 +30,7 @@
 
 อ่าน make/break จาก `60h` เมื่อ `64h` แจ้งข้อมูล และระงับ IRQ1 ระหว่างทำงาน คืน mask ตอนออก ลูกศรเปลี่ยนรายการ Enter หรือ Space ยืนยัน และ Esc ส่งสถานะกลับไปยัง START เริ่มเพลงด้วยตัวเล่น WAV ร่วมกับ BIGI ที่ไดเรกทอรีทรัพยากร ใช้ Sound Blaster Pro, DMA 1 และ PCM โมโน 22,222 Hz เมื่อล็อกชื่อครบ แสดงเฟรมชื่ออีกครั้ง ลดพาเลต 8 ขั้นและหยุด WAV แล้วเขียนสถานะก่อนคืน DOS 0 รุ่น C ใช้สนามเริ่มต้นของถ้วย เลือกทางคีย์บอร์ด และใช้ธงชุด A การหมุนแบบเดิม ธงชุด B เสียงกดยืนยัน จอยสติ๊ก และเส้นทางเลือกสนามลับอยู่นอกจุดตรวจนี้
 
-บิลด์เป็น MZ+LE ทั้งไฟล์จาก GCC 16.2.1, GNU Binutils 2.47, PMODE/W และรันไทม์ใน repo ขนาดผลบิลด์ 1,399,091 ไบต์ จุดเข้า LE offset `0` กระโดดไป `0x10005` เมื่อแมปที่ `0x10000` แล้วเรียก `intro2_main` ที่ `0x106DA` โดยมี fixup แรกที่ object offset `7` ตัวรันแยกฉบับ C ด้วย entry offset และใช้การเขียน dword ท้าย framebuffer เป็นจุดสังเกต แยกจากตำแหน่งคำสั่งของไฟล์อ้างอิง [ข้อมูลแมปฉบับ C](evidence/2026-12-05-intro2-rebuild/candidate-le.json) · [หลักฐาน REA ฉบับ C](evidence/2026-12-05-intro2-rebuild/candidate.rea.json) · [จุดสังเกตในตัวรัน](../runner/protected_mode.cpp)
+บิลด์เป็น MZ+LE ทั้งไฟล์จาก GCC 16.2.1, GNU Binutils 2.47, PMODE/W และรันไทม์ใน repo ขนาดผลบิลด์ 1,399,091 ไบต์ จุดเข้า LE offset `0` กระโดดไป `0x10005` เมื่อแมปที่ `0x10000` แล้วเรียก `intro2_main` ที่ `0x106DA` โดยมี fixup แรกที่ object offset `7` ตัวรันแยกฉบับ C ด้วย entry offset และใช้การเขียน dword ท้าย framebuffer เป็นจุดสังเกต แยกจากตำแหน่งคำสั่งของไฟล์อ้างอิง [ข้อมูลแมปฉบับ C](evidence/2026-12-05-intro2-rebuild/candidate-le.json) · [หลักฐาน REA ฉบับ C](evidence/2026-12-05-intro2-rebuild/candidate.rea.json) · [จุดสังเกตในตัวรัน](../src/runner/protected_mode.cpp)
 
 ## ผลตรวจ
 

@@ -9,7 +9,7 @@
 | `WorldRal/START/START.EXE` อ้างอิง | `3b2648f67274d6ae5d551869c3db0b2a5ae24877bf7d4f56e449c4939acea52a` |
 | `WorldRal/SETUP/SETUP.EXE` ที่ให้ PMODE/W stub | `58211dad0966c2a8c98db483a39f114a5057c591309867fb4772d0cc46cca3d8` |
 | `wrf/START/BG_LOGO.RAW` | `ffe180b6f66267c674d4a48bf73dbe3cef68e24b2089ab06ea7b1c025fee8cf6` |
-| `decomp/bin/START.EXE` จาก C | `cc71a61265208f1454a9cccb4f590488fd6946e10cad0b891df5209ccb9f685c` |
+| `tools/decomp/bin/START.EXE` จาก C | `cc71a61265208f1454a9cccb4f590488fd6946e10cad0b891df5209ccb9f685c` |
 
 ## REA และสัญญาที่ใช้
 
@@ -26,7 +26,7 @@
 
 รุ่น C อ่าน `SETUP.CFG` 68 ไบต์ รับพาธทรัพยากรจากบรรทัดที่สองของ `ROOTS.DIR` และใช้ตัวอ่าน indexed RAW ในโครงการตรวจพื้นหลัง 320×200 กับพาเลต RGB 256 สี วาดข้อความด้วยอักษร 5×7 และแถบสีในส่วนล่างของจอ อ่านสถานะคิวจากพอร์ต `64h` แล้วดึง make/break จาก `60h` โดย mask IRQ1 ชั่วคราวและคืน mask เมื่อจบ ใช้ VGA retrace คุมจังหวะวาด นับ 700 retraces ขณะไม่มีการเลื่อนรายการ และลดพาเลต 8 ขั้นก่อนส่งสถานะ
 
-ตัวรันรองรับอ่านสถานะคิวคีย์บอร์ดที่ `64h` ผ่านคิว X11 ที่มีอยู่ และสังเกตการเขียน dword สุดท้ายของเฟรม VGA สำหรับ START ที่บิลด์จาก C จุดตรวจ EXE อ้างอิงยังใช้ตำแหน่งคำสั่งเดิม ตั้ง `WRF_START_FRAME_PREFIX` เพื่อเก็บเฟรม 320×200 เมื่อ RGB เปลี่ยน ตัวตรวจนำภาพเฟรมจริงมาตรวจตำแหน่งแถบเลือก [การสังเกต START](../runner/protected_mode.cpp) · [คิวคีย์บอร์ด X11](../runner/frontend.cpp)
+ตัวรันรองรับอ่านสถานะคิวคีย์บอร์ดที่ `64h` ผ่านคิว X11 ที่มีอยู่ และสังเกตการเขียน dword สุดท้ายของเฟรม VGA สำหรับ START ที่บิลด์จาก C จุดตรวจ EXE อ้างอิงยังใช้ตำแหน่งคำสั่งเดิม ตั้ง `WRF_START_FRAME_PREFIX` เพื่อเก็บเฟรม 320×200 เมื่อ RGB เปลี่ยน ตัวตรวจนำภาพเฟรมจริงมาตรวจตำแหน่งแถบเลือก [การสังเกต START](../src/runner/protected_mode.cpp) · [คิวคีย์บอร์ด X11](../src/runner/frontend.cpp)
 
 ตัวบิลด์ใช้ GCC 16.2.1 i386, GNU Binutils 2.47 และตัวบิลด์ LE ร่วมกับ SETUP จุดเข้า LE `0` กระโดดไป `0x10005` ตอนแมป ELF แล้วเรียก `start_main` ที่ `0x101BB` ก่อนใช้ DOS `INT 21h` คืนรหัส [ข้อมูลแมปตัวบิลด์](evidence/2026-12-05-start-rebuild/candidate-le.json) · [ผลตรวจทางเข้าจาก REA](evidence/2026-12-05-start-rebuild/candidate.rea.json)
 

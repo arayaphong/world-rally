@@ -54,7 +54,7 @@ def check(install):
         (source / "scripts").mkdir(parents=True)
         for file in BUILD_FILES:
             shutil.copy2(ROOT / "scripts" / file, source / "scripts")
-        for folder in ("native", "shared"):
+        for folder in ("src/native", "src/shared"):
             shutil.copytree(ROOT / folder, source / folder)
         resources = work / "resources"
         for folder in ("wrf", "WorldRal"):

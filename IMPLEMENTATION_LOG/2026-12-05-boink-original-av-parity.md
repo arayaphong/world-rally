@@ -16,7 +16,7 @@
 | ก่อนแพตช์ทั้งสองจุด | `B9 18 00 00 00 C1 E1 03 83 C1 1B F3 A4` |
 | หลังแพตช์ทั้งสองจุด | `B9 DB 00 00 00 C1 E1 00 83 C1 00 F3 A4` |
 
-ใช้ REA 6.10.1 กับ Ghidra 12.2 บน ELF32 ที่สร้างจาก LE และ apply fixup ด้วย `load_le` และ `write_analysis_elf` ตามขั้น 1.3 สำหรับ MZ+LE แฮช ELF อ้างอิงคือ `0dd1322c808be0ab45022b069beb787f36c6b38fda4bf111a40a9180f7747c32` และหลังแพตช์คือ `01f3e412c4682a5e6a3d84039a0fb1b1e4a1dd8b373e1978e2a3fb40de0d0867` ตารางใช้ address ใน ELF เป็นหลัก ซึ่งลบ `0x9A00` เพื่อหา file offset ของช่วงที่มีข้อมูลใน LE ผล pseudo-C ใช้หาเส้นทางเรียกและตรวจซ้ำจาก assembly เพื่อระบุรีจิสเตอร์และผลข้างเคียง [ตัวอ่าน LE](../decomp/tools/le_image.py) · [ตัวสร้าง ELF](../decomp/tools/audit_le_procedures.py) · [REA อ้างอิง](evidence/2026-12-05-boink-av-parity/reference.rea.json) · [REA หลังแพตช์](evidence/2026-12-05-boink-av-parity/candidate.rea.json)
+ใช้ REA 6.10.1 กับ Ghidra 12.2 บน ELF32 ที่สร้างจาก LE และ apply fixup ด้วย `load_le` และ `write_analysis_elf` ตามขั้น 1.3 สำหรับ MZ+LE แฮช ELF อ้างอิงคือ `0dd1322c808be0ab45022b069beb787f36c6b38fda4bf111a40a9180f7747c32` และหลังแพตช์คือ `01f3e412c4682a5e6a3d84039a0fb1b1e4a1dd8b373e1978e2a3fb40de0d0867` ตารางใช้ address ใน ELF เป็นหลัก ซึ่งลบ `0x9A00` เพื่อหา file offset ของช่วงที่มีข้อมูลใน LE ผล pseudo-C ใช้หาเส้นทางเรียกและตรวจซ้ำจาก assembly เพื่อระบุรีจิสเตอร์และผลข้างเคียง [ตัวอ่าน LE](../tools/decomp/tools/le_image.py) · [ตัวสร้าง ELF](../tools/decomp/tools/audit_le_procedures.py) · [REA อ้างอิง](evidence/2026-12-05-boink-av-parity/reference.rea.json) · [REA หลังแพตช์](evidence/2026-12-05-boink-av-parity/candidate.rea.json)
 
 | จุดตรวจ | สิ่งที่อ่านได้จากไบนารี |
 | --- | --- |
@@ -25,13 +25,13 @@
 | `0x4DD98`–`0x4DDCE` | รันตัวจัดลำดับฉาก ตรวจตัวนับที่ `0x33977` จนถึง `0x190` แล้วเรียกคัดสถานะขาออกและตั้งธงจบ |
 | `0x68DF6`–`0x68E24` | ตัวจัดการ Sound Blaster IRQ7 อ่านพอร์ตตอบรับ DSP ส่ง EOI ให้ PIC เรียกมิกเซอร์ แล้วกลับด้วย `IRET` |
 
-ตัวบิลด์คอมไพล์ C ร่วมกับ BIGI ให้กำหนด ECX จาก `8 × 24 + 27` และคัดด้วย `REP MOVSB` โดยใช้ ESI กับ EDI ที่ wrapper เดิมเตรียมไว้ แทนเฉพาะคำสั่งสี่คำสั่งภายในรูทีน `SHL ECX,0` และ `ADD ECX,0` รักษาจำนวนคำสั่งที่นาฬิกา guest นับและผลแฟล็กของการบวกก่อนคัดลอก ตัวบิลด์ตรวจไบต์อ้างอิงและปฏิเสธ LE fixup ที่ทับช่วงแพตช์ ส่วนบิลด์ BIGI หลังใช้ซอร์สร่วมให้ไบนารีเดิมทุกไบต์ SHA-256 `1836daff4b1dce02a4ae7efea6927e46f89ca850c4691844ab1bacf037f04c93` [ซอร์ส C](../decomp/src/dos/scene_state_copy.c) · [ตัวบิลด์ BOINK](../decomp/tools/build_boink.py) · [ตัวเชื่อมช่วงแพตช์](../decomp/tools/patch_scene_copy.py) · [assembly อ้างอิง](evidence/2026-12-05-boink-av-parity/reference.asm) · [assembly หลังแพตช์](evidence/2026-12-05-boink-av-parity/candidate-copy.asm)
+ตัวบิลด์คอมไพล์ C ร่วมกับ BIGI ให้กำหนด ECX จาก `8 × 24 + 27` และคัดด้วย `REP MOVSB` โดยใช้ ESI กับ EDI ที่ wrapper เดิมเตรียมไว้ แทนเฉพาะคำสั่งสี่คำสั่งภายในรูทีน `SHL ECX,0` และ `ADD ECX,0` รักษาจำนวนคำสั่งที่นาฬิกา guest นับและผลแฟล็กของการบวกก่อนคัดลอก ตัวบิลด์ตรวจไบต์อ้างอิงและปฏิเสธ LE fixup ที่ทับช่วงแพตช์ ส่วนบิลด์ BIGI หลังใช้ซอร์สร่วมให้ไบนารีเดิมทุกไบต์ SHA-256 `1836daff4b1dce02a4ae7efea6927e46f89ca850c4691844ab1bacf037f04c93` [ซอร์ส C](../tools/decomp/src/dos/scene_state_copy.c) · [ตัวบิลด์ BOINK](../tools/decomp/tools/build_boink.py) · [ตัวเชื่อมช่วงแพตช์](../tools/decomp/tools/patch_scene_copy.py) · [assembly อ้างอิง](evidence/2026-12-05-boink-av-parity/reference.asm) · [assembly หลังแพตช์](evidence/2026-12-05-boink-av-parity/candidate-copy.asm)
 
 ## การตรวจเสียงและแก้ตัวรัน
 
 การทดลองแรกเข้า ROAD ได้และพบการอ่าน `TRACK15.WAV` แต่เก็บเสียงได้เพียง `80h` ทั้ง 44,951 ตัวอย่าง ข้อมูลการอ่าน WAV จึงพิสูจน์ได้แค่ว่าเปิดทรัพยากรและเติมบัฟเฟอร์ในเกม จาก assembly พบว่าฉากนี้รอ IRQ7 เรียกมิกเซอร์เพื่อเขียน DMA เหมือน ROAD ตัวรันเดิมส่ง IRQ7 เฉพาะ ROAD ทำให้ BOINK เล่นซ้ำบัฟเฟอร์ค่าตั้งต้น [trace ก่อนแก้](evidence/2026-12-05-boink-av-parity/before-irq7.trace) · [ตำแหน่งมิกเซอร์จากงาน WAV](2026-12-02-wav-executable-layout.md)
 
-เปิดส่ง IRQ7 สำหรับ BOINK และใช้การพักนาฬิกาอุปกรณ์ระหว่าง guest ประมวลผลมิกเซอร์ร่วมกับ ROAD จุดคืน BOINK คือ object offset `0x58E24` และ ROAD คือ `0x88E24` เพื่อไม่ให้เวลาที่ตัวจำลองนับจากจำนวนคำสั่งในมิกเซอร์ไปเร่ง PIT และ DMA โหมด `--play` ส่งเสียงฉากผ่าน ALSA ส่วนการทดสอบเปิดทางส่งเสียงเดียวกันจาก `--step 3.8` ด้วย `WRF_BOINK_PLAYBACK=1` แล้วใช้ ALSA null ตรวจจำนวนไบต์ที่รับได้ [ตัวรันฉาก](../runner/protected_mode.cpp) · [การส่ง IRQ ของ Sound Blaster](../runner/sound_blaster.h)
+เปิดส่ง IRQ7 สำหรับ BOINK และใช้การพักนาฬิกาอุปกรณ์ระหว่าง guest ประมวลผลมิกเซอร์ร่วมกับ ROAD จุดคืน BOINK คือ object offset `0x58E24` และ ROAD คือ `0x88E24` เพื่อไม่ให้เวลาที่ตัวจำลองนับจากจำนวนคำสั่งในมิกเซอร์ไปเร่ง PIT และ DMA โหมด `--play` ส่งเสียงฉากผ่าน ALSA ส่วนการทดสอบเปิดทางส่งเสียงเดียวกันจาก `--step 3.8` ด้วย `WRF_BOINK_PLAYBACK=1` แล้วใช้ ALSA null ตรวจจำนวนไบต์ที่รับได้ [ตัวรันฉาก](../src/runner/protected_mode.cpp) · [การส่ง IRQ ของ Sound Blaster](../src/runner/sound_blaster.h)
 
 ## ทำซ้ำ
 
@@ -39,11 +39,11 @@
 
 ```sh
 mkdir -p build/boink
-PYTHONDONTWRITEBYTECODE=1 decomp/tools/run_boink_checks.sh \
+PYTHONDONTWRITEBYTECODE=1 tools/decomp/tools/run_boink_checks.sh \
   World_Rally_Fever_-_Born_on_the_Road_1996.zip build/boink/verified
 ```
 
-สคริปต์สร้าง `game/` จาก ZIP, `BOINK.EXE` ฉบับแพตช์ และ `rally` แล้วรันสองครั้งจาก RALLY ตามทางเมนูจริง เลือก Rookie นักขับเริ่มต้น และชื่อ `AAA` แล้วรอกระทั่ง ROAD เปิดสนามและถึงจุดพร้อมออกตัว สำเนาทดสอบที่สองใช้ BOINK ที่บิลด์ใหม่ ส่วนไฟล์เกมร่วมกันมาจากชุดเตรียมเดียวกัน ผลอยู่ใน `game-check/reference/` และ `game-check/candidate/` พร้อม `game-check/comparison.json` [สคริปต์ทำซ้ำ](../decomp/tools/run_boink_checks.sh) · [ตัวตรวจ](../decomp/tools/check_boink_game.py)
+สคริปต์สร้าง `game/` จาก ZIP, `BOINK.EXE` ฉบับแพตช์ และ `rally` แล้วรันสองครั้งจาก RALLY ตามทางเมนูจริง เลือก Rookie นักขับเริ่มต้น และชื่อ `AAA` แล้วรอกระทั่ง ROAD เปิดสนามและถึงจุดพร้อมออกตัว สำเนาทดสอบที่สองใช้ BOINK ที่บิลด์ใหม่ ส่วนไฟล์เกมร่วมกันมาจากชุดเตรียมเดียวกัน ผลอยู่ใน `game-check/reference/` และ `game-check/candidate/` พร้อม `game-check/comparison.json` [สคริปต์ทำซ้ำ](../tools/decomp/tools/run_boink_checks.sh) · [ตัวตรวจ](../tools/decomp/tools/check_boink_game.py)
 
 `WRF_BOINK_VIDEO` เก็บระเบียนที่เปลี่ยนทุกคาบ 17,045 tick จากนาฬิกา guest 1,193,182 Hz แต่ละระเบียนเป็น little-endian qword สามค่า ได้แก่ tick ตำแหน่งตัวอย่างเสียง และ pixel mask ตามด้วยดัชนี VGA 64,000 ไบต์และพาเลต 768 ไบต์ `WRF_BOINK_PCM` เก็บ PCM แบบ unsigned 8 บิต โมโน แล้วตัวตรวจเทียบข้อมูลทั้งสองไฟล์ทุกไบต์ `WRF_ROAD_READY_FRAME` เก็บ RGB ที่จุด `0x22AF0` ของ ROAD เพื่อเทียบสองรอบบนสภาพทดสอบเดียวกัน
 

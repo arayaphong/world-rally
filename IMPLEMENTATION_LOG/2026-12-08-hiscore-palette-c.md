@@ -2,7 +2,7 @@
 
 8 ธันวาคม 2026 · คำค้น `HISCORE.EXE`, `PORT16.RAW`, VGA DAC, พาเลต, เฟดเข้า, เฟดออก · [บิลด์หน้าคะแนน](2026-12-08-hiscore-c.md) · [ตัวส่งเฟรม](2026-12-08-hiscore-vga-c.md)
 
-`HISCORE.EXE` ใช้ C เตรียมพาเลตจาก `PORT16.RAW` ส่งสีไป VGA DAC และอัปเดตเฟดเข้าออกตามตัวนับของฉาก โค้ดเลื่อนหน้ารอตัวนับเฟดกลับเป็นศูนย์ก่อนให้ `RALLY` เปิด `START` [ซอร์ส C](../decomp/src/dos/hiscore.c) · [ตัวเชื่อม](../decomp/src/dos/hiscore_abi.S)
+`HISCORE.EXE` ใช้ C เตรียมพาเลตจาก `PORT16.RAW` ส่งสีไป VGA DAC และอัปเดตเฟดเข้าออกตามตัวนับของฉาก โค้ดเลื่อนหน้ารอตัวนับเฟดกลับเป็นศูนย์ก่อนให้ `RALLY` เปิด `START` [ซอร์ส C](../tools/decomp/src/dos/hiscore.c) · [ตัวเชื่อม](../tools/decomp/src/dos/hiscore_abi.S)
 
 ## สัญญาและจุดแก้
 
@@ -33,11 +33,11 @@
 
 ## ทำซ้ำ
 
-ใช้ชุดเกม WAV ที่เตรียมแล้ว GCC 16.2.1, GNU Binutils 2.47, Python 3 พร้อม Pillow และ DOSBox Staging 0.83.1 (8888e) [ตัวบิลด์](../decomp/tools/build_hiscore.py) · [ตัวตรวจ](../decomp/tools/check_hiscore_dosbox.py) · [โพรบ DOS](../decomp/tests/hiscore_probe.S)
+ใช้ชุดเกม WAV ที่เตรียมแล้ว GCC 16.2.1, GNU Binutils 2.47, Python 3 พร้อม Pillow และ DOSBox Staging 0.83.1 (8888e) [ตัวบิลด์](../tools/decomp/tools/build_hiscore.py) · [ตัวตรวจ](../tools/decomp/tools/check_hiscore_dosbox.py) · [โพรบ DOS](../tools/decomp/tests/hiscore_probe.S)
 
 ```sh
-python3 -B decomp/tools/build_hiscore.py WorldRal/HISCORE/HISCORE.EXE build/hiscore/palette-repro
-python3 -B decomp/tools/check_hiscore_dosbox.py . \
+python3 -B tools/decomp/tools/build_hiscore.py WorldRal/HISCORE/HISCORE.EXE build/hiscore/palette-repro
+python3 -B tools/decomp/tools/check_hiscore_dosbox.py . \
   runtime/dosbox-staging-linux-x86_64-0.83.1-8888e/dosbox \
   build/hiscore/palette-repro/HISCORE.EXE build/hiscore/palette-repro-check
 ```

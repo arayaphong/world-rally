@@ -16,15 +16,15 @@
 | ผลสัมผัส | ตั้ง `0x4000` และธงด้านข้าง `0x200000` หรือ `0x400000` ที่ `รถ+0xCC` ถ้า word signed `รถคู่ตรวจ+0x11C` เป็นบวก ให้เขียน `0x80000` ที่ `รถ+0x100` การคำนวณความเร็วรอใช้ที่ `+0x104` ดูตำแหน่งหน้า/หลัง ตัวนับของทั้งคู่ และความเร็วหลังหักแรงหน่วง โดยรักษาความต่างระหว่าง logical shift และ arithmetic shift หลังตรวจแต่ละคู่ที่เข้าลูป ล้างแรงหน่วงและสถานะเลี้ยวเมื่อ `รถ+0x100` เป็นศูนย์ แม้คู่จะตกเงื่อนไขระยะ |
 | เอฟเฟกต์ | ตัวช่วย LE ตั้ง ID `0x2A`, pitch `0x1AC`, pan `0`, level `0x20` ในระเบียนรถ เมื่อรถผู้เล่นกำลังเคลื่อนที่ บันทึกจุดกระแทกที่ LE `0x64818/0x6481C` จากตำแหน่งเฉลี่ยและออฟเซ็ตกล้อง `0x30FF4/0x30FF8` ลดความสูงลง 23 และเริ่มเฟรมที่ `0x64814` เป็นศูนย์เมื่อเดิมเป็น `-1` |
 
-ตัวเชื่อมรับ `ESI` จากคำสั่ง `MOV` ที่ต้นรูทีนซึ่ง loader เติม fixup ที่ LE `0x4CFA7` หาฐานโหลดด้วย `CALL`/`POP` แล้วส่งฐานและตัวชี้ตารางให้ C หลังคืนจาก C ตั้ง `ESI` ให้เลยรถคันสุดท้ายและ `ECX` เป็นศูนย์ก่อน `RET` กลับลูปฉากซึ่งไปตรวจการสัมผัสวัตถุที่ LE `0x4C26E` [ซอร์ส C](../decomp/src/dos/road_car_contact.c) · [ตัวเชื่อม](../decomp/src/dos/road_car_contact_abi.S)
+ตัวเชื่อมรับ `ESI` จากคำสั่ง `MOV` ที่ต้นรูทีนซึ่ง loader เติม fixup ที่ LE `0x4CFA7` หาฐานโหลดด้วย `CALL`/`POP` แล้วส่งฐานและตัวชี้ตารางให้ C หลังคืนจาก C ตั้ง `ESI` ให้เลยรถคันสุดท้ายและ `ECX` เป็นศูนย์ก่อน `RET` กลับลูปฉากซึ่งไปตรวจการสัมผัสวัตถุที่ LE `0x4C26E` [ซอร์ส C](../tools/decomp/src/dos/road_car_contact.c) · [ตัวเชื่อม](../tools/decomp/src/dos/road_car_contact_abi.S)
 
 ## บิลด์และไบต์ที่แก้
 
-GCC i386 แบบ freestanding และ GNU Binutils สร้าง payload 752 ไบต์ที่ LE `0x19AFC9` (file `0x1A91C9`) ตัว C เริ่มที่ LE `0x19AFF8` ในบิลด์รวม จุดแพตช์ LE `0x4CFAB` อยู่ที่ file `0x5AFAB` ก่อนขยายหน้าและ `0x5B1AB` หลังขยายหน้า เปลี่ยน `B9 08 00 00 00` เป็น `E9 19 E0 14 00` เพื่อกระโดดไปตัวเชื่อม จำนวนหน้า LE เพิ่มจาก 411 เป็น 412 ขนาดออบเจ็กต์โค้ดจาก `0x19AFC9` เป็น `0x19B2B9` และตำแหน่งเริ่มข้อมูลที่ file `0x2D78` เปลี่ยน `00 E0 00 00` เป็น `00 E2 00 00` บิลด์ใช้งาน SHA-256 `4e10c621a8b6281f1846da4f44d3779edc4ff49522b3aad264090345a11fbd83` [สคริปต์บิลด์](../decomp/tools/build_road_car_contact.py) · [รายงานแพตช์](evidence/2026-12-07-road-car-contact-c/release-patch.json) · [assembly หลังบิลด์](evidence/2026-12-07-road-car-contact-c/car-contact-c-payload.asm)
+GCC i386 แบบ freestanding และ GNU Binutils สร้าง payload 752 ไบต์ที่ LE `0x19AFC9` (file `0x1A91C9`) ตัว C เริ่มที่ LE `0x19AFF8` ในบิลด์รวม จุดแพตช์ LE `0x4CFAB` อยู่ที่ file `0x5AFAB` ก่อนขยายหน้าและ `0x5B1AB` หลังขยายหน้า เปลี่ยน `B9 08 00 00 00` เป็น `E9 19 E0 14 00` เพื่อกระโดดไปตัวเชื่อม จำนวนหน้า LE เพิ่มจาก 411 เป็น 412 ขนาดออบเจ็กต์โค้ดจาก `0x19AFC9` เป็น `0x19B2B9` และตำแหน่งเริ่มข้อมูลที่ file `0x2D78` เปลี่ยน `00 E0 00 00` เป็น `00 E2 00 00` บิลด์ใช้งาน SHA-256 `4e10c621a8b6281f1846da4f44d3779edc4ff49522b3aad264090345a11fbd83` [สคริปต์บิลด์](../tools/decomp/tools/build_road_car_contact.py) · [รายงานแพตช์](evidence/2026-12-07-road-car-contact-c/release-patch.json) · [assembly หลังบิลด์](evidence/2026-12-07-road-car-contact-c/car-contact-c-payload.asm)
 
 ## ผลตรวจใน DOSBox
 
-โพรบรับช่วงที่ลูปฉากจะเรียกตัวตรวจคู่รถหลังโหลด Scotland อ่าน `CARPAIR.IN` 2,742 ไบต์ต่อกรณี ประกอบด้วย header 10 dword ตารางชดเชย 39 word และระเบียนรถเต็ม 8 ระเบียน โพรบกำหนดระยะสนามจำลอง 8,192 สำหรับทดสอบข้ามรอยต่อ แล้วเขียน `CARPAIR.OUT` 2,652 ไบต์ต่อกรณี ประกอบด้วย scratch คู่รถ 16 ไบต์ จุดกระแทก 12 ไบต์ และระเบียนรถทั้งหมด [โพรบ](../decomp/tests/road_car_contact_probe.S) · [สคริปต์ทดสอบ](../decomp/tools/check_road_car_contact_dosbox.py) · [อินพุต](evidence/2026-12-07-road-car-contact-c/car-contact.in)
+โพรบรับช่วงที่ลูปฉากจะเรียกตัวตรวจคู่รถหลังโหลด Scotland อ่าน `CARPAIR.IN` 2,742 ไบต์ต่อกรณี ประกอบด้วย header 10 dword ตารางชดเชย 39 word และระเบียนรถเต็ม 8 ระเบียน โพรบกำหนดระยะสนามจำลอง 8,192 สำหรับทดสอบข้ามรอยต่อ แล้วเขียน `CARPAIR.OUT` 2,652 ไบต์ต่อกรณี ประกอบด้วย scratch คู่รถ 16 ไบต์ จุดกระแทก 12 ไบต์ และระเบียนรถทั้งหมด [โพรบ](../tools/decomp/tests/road_car_contact_probe.S) · [สคริปต์ทดสอบ](../tools/decomp/tools/check_road_car_contact_dosbox.py) · [อินพุต](evidence/2026-12-07-road-car-contact-c/car-contact.in)
 
 ผลจากบิลด์ C เฉพาะงาน 7 และบิลด์อ้างอิง LE ผ่าน **29 จาก 29 กรณี** ทั้งคู่ ค่าดิบตรงกันทุกไบต์รวม 76,908 ไบต์ SHA-256 `484da38f8ae99353b38d4f7303f26e2c3fd128d392bde3be062da2eff8904c01` ครอบคลุมการชนและผ่านกัน ขอบเขตระยะทั้งสามแกน การชนข้ามรอยต่อสนาม ตารางชดเชยบนโค้ง รถกำลังคืนสู่ทาง รถช่องสุดท้าย ลำดับที่คู่ก่อนหน้ามีผลต่อคู่ถัดไป คิวความเร็ว และคำสั่งเอฟเฟกต์ ผลด้านเสียงของจุดตรวจนี้วัดจากค่าที่เขียนลงระเบียนรถ [รายงาน C](evidence/2026-12-07-road-car-contact-c/car-contact-c-report.json) · [รายงาน LE](evidence/2026-12-07-road-car-contact-c/car-contact-le-report.json) · [ไบต์ผลลัพธ์](evidence/2026-12-07-road-car-contact-c/car-contact-c.out)
 
@@ -43,12 +43,12 @@ handoff=IMPLEMENTATION_LOG/evidence/2026-12-06-road-c-entry/comparison.json
 boink=build/boink/dosbox-1-3-8/verified/BOINK.EXE
 out=build/road/phase-1-3-9/car-contact-c/recheck
 
-python3 -B decomp/tools/build_road_car_contact.py "$game/WorldRal/ROAD.EXE" "$out/release"
-python3 -B decomp/tools/check_road_car_contact_dosbox.py "$game" "$dosbox" "$handoff" "$out/cases-c" --implementation c
-python3 -B decomp/tools/check_road_car_contact_dosbox.py "$game" "$dosbox" "$handoff" "$out/cases-le" --implementation le
+python3 -B tools/decomp/tools/build_road_car_contact.py "$game/WorldRal/ROAD.EXE" "$out/release"
+python3 -B tools/decomp/tools/check_road_car_contact_dosbox.py "$game" "$dosbox" "$handoff" "$out/cases-c" --implementation c
+python3 -B tools/decomp/tools/check_road_car_contact_dosbox.py "$game" "$dosbox" "$handoff" "$out/cases-le" --implementation le
 cmp "$out/cases-c/dosbox/CARPAIR.OUT" "$out/cases-le/dosbox/CARPAIR.OUT"
-python3 -B decomp/tools/check_road_keyboard_dosbox.py "$game" "$dosbox" "$handoff" "$out/driving" --car-contact
-python3 -B decomp/tools/check_road_quit_dosbox.py "$game" "$dosbox" "$boink" "$out/quit" --road "$out/release/ROAD.EXE"
+python3 -B tools/decomp/tools/check_road_keyboard_dosbox.py "$game" "$dosbox" "$handoff" "$out/driving" --car-contact
+python3 -B tools/decomp/tools/check_road_quit_dosbox.py "$game" "$dosbox" "$boink" "$out/quit" --road "$out/release/ROAD.EXE"
 ```
 
 ผลที่คาดคือบิลด์ `ROAD.EXE` พร้อม `patch.json`, ผล `car-contact-report.json` ทั้งสองรุ่นผ่าน 29 กรณี, `cmp` คืนสถานะศูนย์, รายงานรอบขับพร้อมภาพและ trace และรายงาน QUIT ที่บล็อก ROAD/RALLY ตรงกันครบ 219 ไบต์

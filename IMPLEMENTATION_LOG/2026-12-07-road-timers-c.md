@@ -26,7 +26,7 @@
 
 ## บิลด์และจุดเรียก
 
-คอมไพล์ C แบบ freestanding ด้วย GCC i386 แล้วลิงก์กับตัวเชื่อมที่เก็บรีจิสเตอร์และคำนวณฐานโหลด LE จากพิกัดของตัวเอง C เขียนค่าที่ LE ต้องรับต่อกลับลงกรอบรีจิสเตอร์ ใช้ JMP กลับจุดต่อสำหรับความเร็ว ธง และจานสี ใช้ RET สำหรับคูลดาวน์และทางหลังคำสั่งเสริม คง CMP ที่มี fixup ก่อน `0x510DD` กับ `0x52F2C` และดัก CALL ของลูปฉากที่ `0x6469B` เพื่อคง fixup ที่ทางเข้าจัดการเป้าหมาย ผลบิลด์เพิ่ม 798 ไบต์ที่ LE `0x19CC40` คง 413 หน้าและ fixup 4,613 จุด SHA-256 ของ EXE คือ `6847d157213f80f9fb7c8e51fbe91f28395734553520a7d63ab5d75194f27700` [C](../decomp/src/dos/road_timers.c) · [ตัวเชื่อม](../decomp/src/dos/road_timers_abi.S) · [สคริปต์บิลด์](../decomp/tools/build_road_timers.py) · [assembly หลังลิงก์](evidence/2026-12-07-road-timers-c/timers-payload.asm)
+คอมไพล์ C แบบ freestanding ด้วย GCC i386 แล้วลิงก์กับตัวเชื่อมที่เก็บรีจิสเตอร์และคำนวณฐานโหลด LE จากพิกัดของตัวเอง C เขียนค่าที่ LE ต้องรับต่อกลับลงกรอบรีจิสเตอร์ ใช้ JMP กลับจุดต่อสำหรับความเร็ว ธง และจานสี ใช้ RET สำหรับคูลดาวน์และทางหลังคำสั่งเสริม คง CMP ที่มี fixup ก่อน `0x510DD` กับ `0x52F2C` และดัก CALL ของลูปฉากที่ `0x6469B` เพื่อคง fixup ที่ทางเข้าจัดการเป้าหมาย ผลบิลด์เพิ่ม 798 ไบต์ที่ LE `0x19CC40` คง 413 หน้าและ fixup 4,613 จุด SHA-256 ของ EXE คือ `6847d157213f80f9fb7c8e51fbe91f28395734553520a7d63ab5d75194f27700` [C](../tools/decomp/src/dos/road_timers.c) · [ตัวเชื่อม](../tools/decomp/src/dos/road_timers_abi.S) · [สคริปต์บิลด์](../tools/decomp/tools/build_road_timers.py) · [assembly หลังลิงก์](evidence/2026-12-07-road-timers-c/timers-payload.asm)
 
 | LE | ออฟเซ็ตไฟล์บิลด์รวม | ไบต์ก่อน → หลัง |
 | --- | --- | --- |
@@ -41,7 +41,7 @@
 
 ## ผล DOSBox
 
-- **C และ LE ผ่าน 30/30 กรณีต่อฝั่งและผลตรงกันทุกไบต์** โพรบใช้บล็อก Scotland 219 ไบต์จากการส่งต่อจริง เข้าเมื่อโหลดฉากถึง CALL ที่ LE `0x646C3` แล้วตั้งค่าทดสอบก่อนเรียกทีละช่วง อินพุต 400 ไบต์ต่อกรณีมีหัว 72 ไบต์กับรถหนึ่งระเบียน เอาต์พุต 484 ไบต์ต่อกรณีมีหัว 60 ไบต์ รถหนึ่งระเบียน และวัตถุสามระเบียนขนาด 32 ไบต์ ตัวชี้วัตถุใน `EBX` แปลงเป็นพิกัด LE เพื่อเปรียบเทียบ ผล 14,520 ไบต์มี SHA-256 `3fb2f5ed57d44ebbe363decf4798e37688ea4801435407d4507b7e2c53cf0edc` ครอบคลุมเกณฑ์ก่อนออกตัว ขอบการใช้ตัวนับ การหักเลยศูนย์ ธงเก่า คูลดาวน์ ขอบวัตถุ และเวลาเป้าหมาย [โพรบ](../decomp/tests/road_timers_probe.S) · [รายงาน C](evidence/2026-12-07-road-timers-c/timers-c-report.json) · [รายงาน LE](evidence/2026-12-07-road-timers-c/timers-le-report.json) · [อินพุตดิบ](evidence/2026-12-07-road-timers-c/timers.in) · [ผลดิบ](evidence/2026-12-07-road-timers-c/timers.out)
+- **C และ LE ผ่าน 30/30 กรณีต่อฝั่งและผลตรงกันทุกไบต์** โพรบใช้บล็อก Scotland 219 ไบต์จากการส่งต่อจริง เข้าเมื่อโหลดฉากถึง CALL ที่ LE `0x646C3` แล้วตั้งค่าทดสอบก่อนเรียกทีละช่วง อินพุต 400 ไบต์ต่อกรณีมีหัว 72 ไบต์กับรถหนึ่งระเบียน เอาต์พุต 484 ไบต์ต่อกรณีมีหัว 60 ไบต์ รถหนึ่งระเบียน และวัตถุสามระเบียนขนาด 32 ไบต์ ตัวชี้วัตถุใน `EBX` แปลงเป็นพิกัด LE เพื่อเปรียบเทียบ ผล 14,520 ไบต์มี SHA-256 `3fb2f5ed57d44ebbe363decf4798e37688ea4801435407d4507b7e2c53cf0edc` ครอบคลุมเกณฑ์ก่อนออกตัว ขอบการใช้ตัวนับ การหักเลยศูนย์ ธงเก่า คูลดาวน์ ขอบวัตถุ และเวลาเป้าหมาย [โพรบ](../tools/decomp/tests/road_timers_probe.S) · [รายงาน C](evidence/2026-12-07-road-timers-c/timers-c-report.json) · [รายงาน LE](evidence/2026-12-07-road-timers-c/timers-le-report.json) · [อินพุตดิบ](evidence/2026-12-07-road-timers-c/timers.in) · [ผลดิบ](evidence/2026-12-07-road-timers-c/timers.out)
 - **รอบขับ Scotland** บิลด์ใช้งานขึ้นรอบ 1/4 เร่งถึง 130 กม./ชม. และเบรกจนหยุด บิลด์ติดโพรบเก็บ 104 ตัวอย่างและวัดการเลี้ยวซ้ายและขวาได้ [รายงานขับ](evidence/2026-12-07-road-timers-c/timers-driving-report.json) · [trace](evidence/2026-12-07-road-timers-c/driving-motion.bin)
 - **จบปกติและ QUIT** โพรบจบที่เคยเกาะจุด `0x51DD8` ย้ายไปสังเกตหลัง CALL อัปเดตรถที่ `0x501C7` เพื่อให้ C รันครบก่อนจดผล ตรวจแฮชบิลด์โพรบเก่าทั้งรุ่น WAV งาน 11 และงาน 13 ตรงกับหลักฐานเดิม จากสถานะใกล้เส้นชัยรอบสุดท้าย รถจบครบแปดคัน ผู้เล่นอันดับ 8 ใช้ 504 tick ผลที่ ROAD เขียนตรงกับ RALLY ทั้ง 219 ไบต์และออกด้วย transition 6 ไป `HISORT.EXE` ทาง `QUIT` ได้บล็อกตรงกันทั้ง 219 ไบต์และ transition 1 กลับ `START.EXE` ภาพจบ VGA 320×200 มาจากเฟรม 3685 ที่ 52.578 วินาทีใน AVI ขณะ ROAD แสดง `YOU LOSE!` [รายงานจบ](evidence/2026-12-07-road-timers-c/finish-report.json) · [trace จบ](evidence/2026-12-07-road-timers-c/finish-trace.bin) · [รายงาน QUIT](evidence/2026-12-07-road-timers-c/quit-report.json) · [พิกัดเฟรม](evidence/2026-12-07-road-timers-c/finish-frame.json) · [ภาพจบ](evidence/2026-12-07-road-timers-c/scotland-finished.png)
 
@@ -56,13 +56,13 @@ handoff=IMPLEMENTATION_LOG/evidence/2026-12-06-road-c-entry/comparison.json
 boink=build/boink/dosbox-1-3-8/verified/BOINK.EXE
 out=build/road/phase-1-3-9/timers-c/recheck
 
-python3 -B decomp/tools/build_road_timers.py "$game/WorldRal/ROAD.EXE" "$out/release"
-python3 -B decomp/tools/check_road_timers_dosbox.py "$game" "$dosbox" "$handoff" "$out/exact-c" --implementation c
-python3 -B decomp/tools/check_road_timers_dosbox.py "$game" "$dosbox" "$handoff" "$out/exact-le" --implementation le
+python3 -B tools/decomp/tools/build_road_timers.py "$game/WorldRal/ROAD.EXE" "$out/release"
+python3 -B tools/decomp/tools/check_road_timers_dosbox.py "$game" "$dosbox" "$handoff" "$out/exact-c" --implementation c
+python3 -B tools/decomp/tools/check_road_timers_dosbox.py "$game" "$dosbox" "$handoff" "$out/exact-le" --implementation le
 cmp "$out/exact-c/dosbox/TIMERS.OUT" "$out/exact-le/dosbox/TIMERS.OUT"
-python3 -B decomp/tools/check_road_keyboard_dosbox.py "$game" "$dosbox" "$handoff" "$out/driving" --timers
-python3 -B decomp/tools/check_road_finish_dosbox.py "$game" "$dosbox" "$boink" "$out/finish" --road "$out/release/ROAD.EXE"
-python3 -B decomp/tools/check_road_quit_dosbox.py "$game" "$dosbox" "$boink" "$out/quit" --road "$out/release/ROAD.EXE"
+python3 -B tools/decomp/tools/check_road_keyboard_dosbox.py "$game" "$dosbox" "$handoff" "$out/driving" --timers
+python3 -B tools/decomp/tools/check_road_finish_dosbox.py "$game" "$dosbox" "$boink" "$out/finish" --road "$out/release/ROAD.EXE"
+python3 -B tools/decomp/tools/check_road_quit_dosbox.py "$game" "$dosbox" "$boink" "$out/quit" --road "$out/release/ROAD.EXE"
 cmp "$out/finish/ROAD.OUT" "$out/finish/RALLY.OUT"
 cmp "$out/quit/ROAD.OUT" "$out/quit/RALLY.OUT"
 ```

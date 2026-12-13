@@ -22,11 +22,11 @@
 3. **ฟิลด์ควบคุม** บล็อกที่ offset `0xD3` ต้องมี `12345678h` แล้วล้างลายเซ็นเมื่อรับสำเร็จ คัดชื่อสามไบต์จาก `0xC0` ไป `0x246AE` คัดค่าเลือกจาก `0xC3` ไป `0x2499C` และเขียนไบต์ต่ำของ NOT ของ dword `0xCF` ไป `0x5CAC0`
 4. **รอบกับกริด** `0x59496` กลับบิตตัวเลือกสนามที่ `0x593DA` แล้วอ่านไบต์จากดัชนี `5 × ไบต์ที่สอง + ไบต์แรก` เลือกตาราง `0x5CB15` เมื่อไบต์ตัวเลือกมีค่า หรือ `0x5CB29` เมื่อเป็นศูนย์ เขียนจำนวนรอบเป็น word ที่ `0x5954E` รูทีน `0x52779` เขียนระยะลงรถ `+0x24` ด้วย `จำนวนแถว MAP × 64 − 1000 + ระยะกริดตามดัชนีรถ` ตัว C อ่านจำนวนแถวที่ตัวนับ MAP เก็บไว้ ซึ่งเป็นผลเดียวกับการหารผลต่างตัวชี้ MAP ด้วย 14 ในรูทีน LE
 
-รุ่น C ตรวจลายเซ็น RALLY ก่อนอ่านระเบียนรถ รับดัชนีรถต่างกันครบแปดตัวในช่วง 0–7 และจำกัดการอ่านตารางจำนวนรอบที่สี่กลุ่ม กลุ่มละห้าช่อง การวิเคราะห์พบไฟล์สนามจริงกลุ่มละสี่สนาม ช่องที่ห้าปรากฏในตารางจำนวนรอบและชุดนี้ทดสอบเฉพาะสนามที่มีไฟล์พร้อมเปิดจริง แม่แบบผิดส่งเข้าทางเดิมที่ `0x5270C` ลายเซ็นหรือดัชนีผิดส่งเข้าทางเดิมที่ `0x248CF` ช่องสามและสี่ของระเบียนตารางประกอบรถใช้ต่อในรูทีนคู่แข่งหลังจุดจับ จึงเก็บค่าเดิมระหว่างตั้งกริด [ซอร์ส C](../decomp/src/dos/road_car_init.c) · [รอยต่อ ABI](../decomp/src/dos/road_car_init_abi.S)
+รุ่น C ตรวจลายเซ็น RALLY ก่อนอ่านระเบียนรถ รับดัชนีรถต่างกันครบแปดตัวในช่วง 0–7 และจำกัดการอ่านตารางจำนวนรอบที่สี่กลุ่ม กลุ่มละห้าช่อง การวิเคราะห์พบไฟล์สนามจริงกลุ่มละสี่สนาม ช่องที่ห้าปรากฏในตารางจำนวนรอบและชุดนี้ทดสอบเฉพาะสนามที่มีไฟล์พร้อมเปิดจริง แม่แบบผิดส่งเข้าทางเดิมที่ `0x5270C` ลายเซ็นหรือดัชนีผิดส่งเข้าทางเดิมที่ `0x248CF` ช่องสามและสี่ของระเบียนตารางประกอบรถใช้ต่อในรูทีนคู่แข่งหลังจุดจับ จึงเก็บค่าเดิมระหว่างตั้งกริด [ซอร์ส C](../tools/decomp/src/dos/road_car_init.c) · [รอยต่อ ABI](../tools/decomp/src/dos/road_car_init_abi.S)
 
 ## บิลด์และผลตรวจรับ
 
-สคริปต์สร้างรุ่นต่อจากบิลด์ตารางสนาม SHA-256 `ce56373cab94c24293d99e466dbed36cacd1daec3fb3ba28eb04577cf590c3f0` ด้วย GCC i386 แบบ freestanding และ GNU Binutils ต่อ payload 746 ไบต์รวม padding 1 ที่ LE `0x19E0EB` จำนวนหน้า 415 หน้าและ fixup 4,613 จุด บิลด์ใช้งาน SHA-256 `13d5c5e881b99d55ed3a8d63a70b6eed6d20abc8fa69a534d6df5f81eecc4028` [สคริปต์บิลด์](../decomp/tools/build_road_car_init.py) · [รายงานไบต์และแฮช](evidence/2026-12-08-road-car-init-c/release-patch.json) · [assembly บิลด์ C](evidence/2026-12-08-road-car-init-c/car-init-payload.asm)
+สคริปต์สร้างรุ่นต่อจากบิลด์ตารางสนาม SHA-256 `ce56373cab94c24293d99e466dbed36cacd1daec3fb3ba28eb04577cf590c3f0` ด้วย GCC i386 แบบ freestanding และ GNU Binutils ต่อ payload 746 ไบต์รวม padding 1 ที่ LE `0x19E0EB` จำนวนหน้า 415 หน้าและ fixup 4,613 จุด บิลด์ใช้งาน SHA-256 `13d5c5e881b99d55ed3a8d63a70b6eed6d20abc8fa69a534d6df5f81eecc4028` [สคริปต์บิลด์](../tools/decomp/tools/build_road_car_init.py) · [รายงานไบต์และแฮช](evidence/2026-12-08-road-car-init-c/release-patch.json) · [assembly บิลด์ C](evidence/2026-12-08-road-car-init-c/car-init-payload.asm)
 
 | จุด CALL ใน LE | ก่อน → หลัง |
 | --- | --- |
@@ -36,7 +36,7 @@
 | `0x645CE` ระยะกริด | `e8a6e1feff` → `e8799b1300` |
 
 - **34 ชุดสถานะตรงกันทุกไบต์** DOSBox Staging `0.83.1 (8888e)` รัน 16 สนามด้วยตัวเลือกทั้งสองชุด และทดสอบอินพุต RALLY เพิ่มสองแบบ ได้แก่ สลับลำดับรถพร้อมค่าฟิลด์ประกอบ และไม่ตั้งบิตแสดงชนิดรถ โพรบจับที่ LE `0x645D3` หลังสี่ช่วงนี้และก่อนตั้งรถคู่แข่ง แต่ละชุดมีหัวข้อมูล 60 ไบต์ รถแปดคันเต็มระเบียน 2,624 ไบต์ ระยะห่างกริด 32 ไบต์ และตารางประกอบ 128 ไบต์ ปรับตัวชี้ไปยังรถให้เป็น offset จากฐาน LE รวม 96,696 ไบต์ SHA-256 `bf3aa093d5a73dda4702cbab1ef5d59180270a1aeec8f5082d4ccff4cb4a7a23` Scotland ได้ 4 รอบเมื่อไบต์ตัวเลือกเป็น 1 และ 3 รอบเมื่อเป็น 0 [รายงาน C](evidence/2026-12-08-road-car-init-c/car-init-c-report.json) · [รายงาน LE](evidence/2026-12-08-road-car-init-c/car-init-le-report.json) · [ดัชนีข้อมูลจับ](evidence/2026-12-08-road-car-init-c/grid-comparison.json) · [ข้อมูลดิบ](evidence/2026-12-08-road-car-init-c/grid-snapshots.bin.gz)
-- **กรณีผิดพลาดอีกห้ากรณี** ทั้งสองบิลด์เข้าทางเดิมเมื่อท้ายแม่แบบผิดและเมื่อล้างลายเซ็น VGA หลังอ่านตัวเลือกสนาม โพรบใช้รหัส `0x73` และ `0x74` ตามลำดับ ฝั่ง C ผ่านกรณีดัชนีรถซ้ำ รถนอกช่วง และดัชนีจำนวนรอบผิดด้วยรหัส `0x74` ชุดรวมผ่าน 39 กรณีบน C และ 36 กรณีบน LE ไม่มีรายงานอ่านเขียนหน่วยความจำผิดใน DOSBox [โพรบ](../decomp/tests/road_car_init_probe.S) · [ตัวตรวจใน DOSBox](../decomp/tools/check_road_car_init_dosbox.py)
+- **กรณีผิดพลาดอีกห้ากรณี** ทั้งสองบิลด์เข้าทางเดิมเมื่อท้ายแม่แบบผิดและเมื่อล้างลายเซ็น VGA หลังอ่านตัวเลือกสนาม โพรบใช้รหัส `0x73` และ `0x74` ตามลำดับ ฝั่ง C ผ่านกรณีดัชนีรถซ้ำ รถนอกช่วง และดัชนีจำนวนรอบผิดด้วยรหัส `0x74` ชุดรวมผ่าน 39 กรณีบน C และ 36 กรณีบน LE ไม่มีรายงานอ่านเขียนหน่วยความจำผิดใน DOSBox [โพรบ](../tools/decomp/tests/road_car_init_probe.S) · [ตัวตรวจใน DOSBox](../tools/decomp/tools/check_road_car_init_dosbox.py)
 - **Scotland ผ่านการเข้าแข่งจากเมนูและการคืนผล** เฟรมพร้อมออกตัว 320×200 ที่เฟรม 2567 ตรงกับบิลด์ตารางสนามทุกพิกเซล เฟรมผลก่อนส่งต่อคือ 3318 เวลา 47.342 วินาที ใน AVI ของรอบจบ รถจบครบแปดคัน ผู้เล่นอันดับ 8 เวลา 562 tick แล้วเปิด HISORT และ GOV ทาง `QUIT` กลับ START ด้วย transition 1 ทั้งสองทาง RALLY รับ 219 ไบต์ตรงกับ ROAD [ภาพพร้อมออกตัว](evidence/2026-12-08-road-car-init-c/scotland-ready.png) · [ภาพผล](evidence/2026-12-08-road-car-init-c/scotland-finished.png) · [พิกัดภาพ](evidence/2026-12-08-road-car-init-c/scotland-frames.json) · [รายงานจบ](evidence/2026-12-08-road-car-init-c/finish-report.json) · [รายงาน QUIT](evidence/2026-12-08-road-car-init-c/quit-report.json)
 
 REA ปฏิเสธการเปิด raw ครั้งแรกเพราะขาด entry point จึงระบุ `0x0` แล้วอ่านได้ โพรบ DOSBox รอบแรกตีความสัญลักษณ์จากตัวประกอบเป็นพิกัด LE โดยตรง ทำให้ CALL ไปช่วงเริ่มโปรแกรมและจบด้วย `RAM not allocated` รหัส 12 ทั้งสองชุด แก้ให้บวกฐานของ payload ก่อนสร้าง CALL และเขียนไฟล์ไปที่ `C:\CARS.OUT` แล้วรันใหม่ครบทั้งสองชุด [ผลทดสอบก่อนแก้โพรบ](evidence/2026-12-08-road-car-init-c/probe-first-attempt.json)
@@ -52,15 +52,15 @@ handoff=IMPLEMENTATION_LOG/evidence/2026-12-06-road-c-entry/comparison.json
 boink=build/boink/dosbox-1-3-8/verified/BOINK.EXE
 out=build/road/phase-1-3-9/car-init-c/recheck
 
-python3 -B decomp/tools/build_road_car_init.py "$game/WorldRal/ROAD.EXE" "$out/release"
-python3 -B decomp/tools/check_road_car_init_dosbox.py "$game" "$dosbox" "$handoff" "$out/c"
-python3 -B decomp/tools/check_road_car_init_dosbox.py "$game" "$dosbox" "$handoff" "$out/le" --implementation le
+python3 -B tools/decomp/tools/build_road_car_init.py "$game/WorldRal/ROAD.EXE" "$out/release"
+python3 -B tools/decomp/tools/check_road_car_init_dosbox.py "$game" "$dosbox" "$handoff" "$out/c"
+python3 -B tools/decomp/tools/check_road_car_init_dosbox.py "$game" "$dosbox" "$handoff" "$out/le" --implementation le
 for snapshot in "$out/c"/*/CARS.OUT
 do
   cmp "$snapshot" "$out/le/${snapshot#"$out/c/"}" || exit 1
 done
-python3 -B decomp/tools/check_road_finish_dosbox.py "$game" "$dosbox" "$boink" "$out/finish" --road "$out/release/ROAD.EXE" --verify-gov
-python3 -B decomp/tools/check_road_quit_dosbox.py "$game" "$dosbox" "$boink" "$out/quit" --road "$out/release/ROAD.EXE"
+python3 -B tools/decomp/tools/check_road_finish_dosbox.py "$game" "$dosbox" "$boink" "$out/finish" --road "$out/release/ROAD.EXE" --verify-gov
+python3 -B tools/decomp/tools/check_road_quit_dosbox.py "$game" "$dosbox" "$boink" "$out/quit" --road "$out/release/ROAD.EXE"
 ```
 
 คาดว่าจะได้ `CARS.OUT` ตรงกัน 34 ชุด ทั้งสองสคริปต์ผ่าน พร้อม `ROAD.OUT` และ `RALLY.OUT` ตรงกันในรอบจบและ QUIT ตัวเลขเฟรมใน AVI ของรอบใหม่อาจขยับตามเวลาที่ส่งปุ่มและเวลาถึงหน้าตรวจ ให้เลือกเฟรมรถพร้อมออกตัวและเฟรมผลก่อนเปลี่ยนโปรแกรม

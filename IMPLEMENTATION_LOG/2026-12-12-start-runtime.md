@@ -11,14 +11,14 @@
 | `0x40381`, `start_play_menu_effect` | Up/Down ใช้ instrument 21h ยืนยันใช้ 22h, period 154h, effect command/argument 0, channel = จำนวนช่องเพลง เขียน note 6 ไบต์และ voice 4Ah ไบต์ อัปเดต period เดิม/ปัจจุบัน, step จากตาราง, sample cursor, loop end หรือ sample length, volume และ finetune จากข้อมูล instrument ที่ decoder ลงทะเบียน [REA note](evidence/2026-12-12-start-runtime/effects.rea.json) |
 | `0x22475`, `0x22492`, `0x225d3`, `0x22637`, `0x226f9`, `0x231ef`, `0x400b8` | สร้าง WAV ของชุดเกมจาก `tools/wav-patch/{hooks.S,wav.c,solo.c}` ที่ 4FE00h ระบุ track 22503h, volume 227B6h, frame 24C38h, mixer 40E08h และผูก play/stop/pause/resume/volume/frame/IRQ mixer จากนั้นตรวจทุกไบต์กับ EXE อ้างอิงก่อนติด C payload ตัวเมนูปกติใช้สอง instrument ใน SPL/EXTRA.MOD |
 
-ซอร์สการเริ่ม/ปิดโปรแกรม, โหลดไฟล์เสียง และการสั่งโน้ตอยู่ใน [start_runtime.c](../decomp/src/dos/start_runtime.c) ตัวต่อการเรียก DOS และ handler อยู่ใน [start_runtime_abi.S](../decomp/src/dos/start_runtime_abi.S) รายชื่อ hook พร้อมไบต์ก่อน patch และสัญลักษณ์ปลายทางอยู่ใน [start_runtime_patch.py](../decomp/tools/start_runtime_patch.py) รายการหลัง patch พร้อมตำแหน่งจริงเกิดใน `patch.json` เมื่อบิลด์ด้วย `--report` ชุด DOS ติดตั้งจริงใช้คำสั่งต่อไปนี้จากรากโปรเจกต์
+ซอร์สการเริ่ม/ปิดโปรแกรม, โหลดไฟล์เสียง และการสั่งโน้ตอยู่ใน [start_runtime.c](../tools/decomp/src/dos/start_runtime.c) ตัวต่อการเรียก DOS และ handler อยู่ใน [start_runtime_abi.S](../tools/decomp/src/dos/start_runtime_abi.S) รายชื่อ hook พร้อมไบต์ก่อน patch และสัญลักษณ์ปลายทางอยู่ใน [start_runtime_patch.py](../tools/decomp/tools/start_runtime_patch.py) รายการหลัง patch พร้อมตำแหน่งจริงเกิดใน `patch.json` เมื่อบิลด์ด้วย `--report` ชุด DOS ติดตั้งจริงใช้คำสั่งต่อไปนี้จากรากโปรเจกต์
 
 ```sh
 work=$(mktemp -d)
 dosbox=$(realpath runtime/dosbox-staging-linux-x86_64-0.83.1-8888e/dosbox)
-python decomp/tools/build_start.py WorldRal/START/START.EXE "$work/START.EXE" --report "$work/link"
-python decomp/tools/check_start_runtime_dosbox.py . "$dosbox" "$work/START.EXE" "$work/link" "$work/setup"
-python decomp/tools/check_start_irq_audio_dosbox.py . "$dosbox" "$work/START.EXE" "$work/link" "$work/irq"
+python tools/decomp/tools/build_start.py WorldRal/START/START.EXE "$work/START.EXE" --report "$work/link"
+python tools/decomp/tools/check_start_runtime_dosbox.py . "$dosbox" "$work/START.EXE" "$work/link" "$work/setup"
+python tools/decomp/tools/check_start_irq_audio_dosbox.py . "$dosbox" "$work/START.EXE" "$work/link" "$work/irq"
 ```
 
 รอบตรวจ EXE `d63c4069d8c7acb84e08b71f9c2e170365c434af698d90bf917f279df56e9f95` ใช้ DOSBox Staging 0.83.1 ทำตามโปรแกรมและ fixture ที่มากับโปรเจกต์ ผลของ ROOTS ที่เสียหายตรวจ DOS โดยไม่อ่าน pointer ของ parser อ้างอิงซึ่งค้นหา CR เกิน buffer ได้

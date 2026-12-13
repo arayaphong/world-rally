@@ -2,7 +2,7 @@
 
 8 ธันวาคม 2026 · คำค้น `HISCORE.EXE`, IRQ1, scan code, extended key, Right, Escape · [บันทึกหน้าคะแนน](2026-12-08-hiscore-c.md) · [พาเลตและเฟด](2026-12-08-hiscore-palette-c.md)
 
-ตัวอ่านคีย์ของ `HISCORE.EXE` ส่ง scan code จาก IRQ1 ให้ C อัปเดตคีย์ที่กดอยู่และ scan code ล่าสุด ลูปหน้าคะแนนอ่านสถานะชุดนี้เพื่อเลื่อนหน้าหรือเริ่มเฟดกลับ `START` [โค้ดตัวอ่านคีย์](../decomp/src/dos/hiscore.c) · [ตัวเชื่อม IRQ1](../decomp/src/dos/hiscore_abi.S)
+ตัวอ่านคีย์ของ `HISCORE.EXE` ส่ง scan code จาก IRQ1 ให้ C อัปเดตคีย์ที่กดอยู่และ scan code ล่าสุด ลูปหน้าคะแนนอ่านสถานะชุดนี้เพื่อเลื่อนหน้าหรือเริ่มเฟดกลับ `START` [โค้ดตัวอ่านคีย์](../tools/decomp/src/dos/hiscore.c) · [ตัวเชื่อม IRQ1](../tools/decomp/src/dos/hiscore_abi.S)
 
 ## สัญญาและจุดแก้
 
@@ -33,11 +33,11 @@
 
 ## ทำซ้ำ
 
-ใช้ชุดเกม WAV GCC 16.2.1, GNU Binutils 2.47, Python 3 พร้อม Pillow และ DOSBox Staging 0.83.1 (8888e) โพรบอ่านตัวนับก่อนและหลังเรียกอัปเดตฉาก ส่วน DOSBox `AUTOTYPE` ส่ง Down, Down, Enter เพื่อเข้า High Scores ตามด้วย Right และ Escape [ตัวบิลด์](../decomp/tools/build_hiscore.py) · [ตัวตรวจ](../decomp/tools/check_hiscore_dosbox.py) · [โพรบ](../decomp/tests/hiscore_probe.S)
+ใช้ชุดเกม WAV GCC 16.2.1, GNU Binutils 2.47, Python 3 พร้อม Pillow และ DOSBox Staging 0.83.1 (8888e) โพรบอ่านตัวนับก่อนและหลังเรียกอัปเดตฉาก ส่วน DOSBox `AUTOTYPE` ส่ง Down, Down, Enter เพื่อเข้า High Scores ตามด้วย Right และ Escape [ตัวบิลด์](../tools/decomp/tools/build_hiscore.py) · [ตัวตรวจ](../tools/decomp/tools/check_hiscore_dosbox.py) · [โพรบ](../tools/decomp/tests/hiscore_probe.S)
 
 ```sh
-python3 -B decomp/tools/build_hiscore.py WorldRal/HISCORE/HISCORE.EXE build/hiscore/input-repro
-python3 -B decomp/tools/check_hiscore_dosbox.py . \
+python3 -B tools/decomp/tools/build_hiscore.py WorldRal/HISCORE/HISCORE.EXE build/hiscore/input-repro
+python3 -B tools/decomp/tools/check_hiscore_dosbox.py . \
   runtime/dosbox-staging-linux-x86_64-0.83.1-8888e/dosbox \
   build/hiscore/input-repro/HISCORE.EXE build/hiscore/input-repro-check
 ```

@@ -2,7 +2,7 @@
 
 5 ธันวาคม 2026 · `modern-os-port` · คำค้น DOS MZ, PMODE/W, LE, RALLY dispatch, FADE, Ghidra, procedure inventory · [แผนขั้น 1.3](MODERN_OS_PORT_PLAN.md#13-ถอดและแปลทีละฟังก์ชัน)
 
-ตัวตรวจอ่านบัญชีขั้น 1.1 และยืนยันขนาดกับ SHA-256 ของเกมที่เตรียมแล้วครบ 30 พาธ รวม 15 ไบนารี จากนั้นเชื่อมข้อมูลหัวไฟล์กับหลักฐานที่ตรงแฮช รายงานระบุที่อยู่จาก Ghidra และเป้าหมายที่พบในตารางจริงแยกกัน การนับ C ที่ทดสอบผ่านใช้รายงานซึ่งยืนยันแฮชและ offset ของรูทีน [บัญชีขั้น 1.1](evidence/2026-12-05-modern-os-port-1-1/inventory.json) · [ตัวตรวจ](../decomp/tools/audit_procedures.py) · [รายงาน JSON](evidence/2026-12-05-modern-os-port-1-3-coverage/coverage.json)
+ตัวตรวจอ่านบัญชีขั้น 1.1 และยืนยันขนาดกับ SHA-256 ของเกมที่เตรียมแล้วครบ 30 พาธ รวม 15 ไบนารี จากนั้นเชื่อมข้อมูลหัวไฟล์กับหลักฐานที่ตรงแฮช รายงานระบุที่อยู่จาก Ghidra และเป้าหมายที่พบในตารางจริงแยกกัน การนับ C ที่ทดสอบผ่านใช้รายงานซึ่งยืนยันแฮชและ offset ของรูทีน [บัญชีขั้น 1.1](evidence/2026-12-05-modern-os-port-1-1/inventory.json) · [ตัวตรวจ](../tools/decomp/tools/audit_procedures.py) · [รายงาน JSON](evidence/2026-12-05-modern-os-port-1-3-coverage/coverage.json)
 
 | ไบนารี | หลักฐานที่ตรวจได้ |
 | --- | --- |
@@ -28,7 +28,7 @@
 ```sh
 wrf_game=/tmp/wrf-prepared
 wrf_log=IMPLEMENTATION_LOG/evidence
-python3 -B decomp/tools/audit_procedures.py "$wrf_game" \
+python3 -B tools/decomp/tools/audit_procedures.py "$wrf_game" \
     "$wrf_log/2026-12-05-modern-os-port-1-1/inventory.json" \
     "$wrf_log/2026-12-05-modern-os-port-1-3/fade.rea.json" \
     "$wrf_log/2026-12-05-modern-os-port-1-3-coverage/rally.rea.json" \

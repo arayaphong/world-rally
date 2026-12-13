@@ -23,19 +23,19 @@
 
 - ทางสำรองของบิลด์ 1.3.10.6 เรียก LE `0x6e0` ซึ่งสั่ง DPMI อ่านเวกเตอร์ protected-mode 8 ด้วย `0204h` และติดตั้งตัวจัดการ `0x22db1` ด้วย `0205h` แล้วปรับ PIT ที่พอร์ต `43h` และ `40h` พร้อมเปิด IRQ0 ใน PIC ที่พอร์ต `21h` คำสั่งเดิมเดินต่อหลังทั้งสองบริการโดยไม่มีทางแยกเมื่อ carry ถูกตั้ง จึงมีความเสี่ยงที่จะเข้าลูปรอ tick โดยไม่ได้ติดตั้งตัวจัดการ
 - C ปิด virtual interrupts ระหว่างติดตั้ง เริ่มจากตัวจัดการ C แล้วลองอีกครั้งด้วยพิกัด LE `0x22db1` เมื่อการอ่านเวกเตอร์หรือการติดตั้งรอบแรกคืน carry เก็บ offset และ selector เดิมที่ `0x1450a` และ `0x1450e` หลังติดตั้งสำเร็จเท่านั้น จากนั้นจึงตั้ง PIT mode 0 วัดคาบ และเปิด IRQ0 เมื่อจบฉาก คืนเวกเตอร์และตั้ง PIT mode 3 ตามเดิม
-- เมื่อทั้งสองครั้งล้มเหลว ฟังก์ชันคืนสถานะ virtual interrupts ก่อนกลับ โค้ดฉากหยุด WAV ที่เริ่มไว้ คืนข้อมูลร่วมลง VGA และจบผ่านทางออก DOS เดิมด้วยรหัส 10 พร้อมข้อความ `HISCORE: unable to install IRQ0 timer.` เลือกใช้รหัส 10 เพราะตารางข้อความเดิมของ HISCORE สำรองตำแหน่งนี้ไว้เป็น `no error` ทางออกนี้ข้ามเฟดเสียงซึ่งต้องรอจังหวะภาพ [ซอร์สตัวจับเวลา](../decomp/src/dos/hiscore.c) · [ซอร์สฉาก](../decomp/src/dos/hiscore_scene.c) · [ทางออก DOS](../decomp/src/dos/hiscore_runtime.c)
+- เมื่อทั้งสองครั้งล้มเหลว ฟังก์ชันคืนสถานะ virtual interrupts ก่อนกลับ โค้ดฉากหยุด WAV ที่เริ่มไว้ คืนข้อมูลร่วมลง VGA และจบผ่านทางออก DOS เดิมด้วยรหัส 10 พร้อมข้อความ `HISCORE: unable to install IRQ0 timer.` เลือกใช้รหัส 10 เพราะตารางข้อความเดิมของ HISCORE สำรองตำแหน่งนี้ไว้เป็น `no error` ทางออกนี้ข้ามเฟดเสียงซึ่งต้องรอจังหวะภาพ [ซอร์สตัวจับเวลา](../tools/decomp/src/dos/hiscore.c) · [ซอร์สฉาก](../tools/decomp/src/dos/hiscore_scene.c) · [ทางออก DOS](../tools/decomp/src/dos/hiscore_runtime.c)
 - จุดเรียกสำรองเดิม `0x150e73 E8 13 EA FF FF` ใน payload ไปตัวเชื่อม `0x14f88b` บิลด์ใหม่เรียก `hiscore_timer_start` ที่ `0x150f18 E8 AE F8 FF FF` ซึ่งลองติดตั้งภายในฟังก์ชัน ทางเข้าตัวจัดลำดับที่ `0x22bc2` ยังใช้ `E9 59 CC 12 00` และ LE fixup เท่ากัน 1,327 รายการ บิลด์ทดลองแรก SHA-256 `baac0e5154f34e83ba633accb7912e25e56beaba355f6adada7e103a3496c883` มีทางเรียกตัวหยุดเพลงปกติเพิ่มอีกจุด จึงใช้คำสั่งหยุด WAV โดยตรงในทางล้มเหลวก่อนตรวจรับ [จุดเรียกใน payload](evidence/2026-12-10-hiscore-irq0-fallback/payload-call-sites.asm) · [รายงานแพตช์](evidence/2026-12-10-hiscore-irq0-fallback/patch.json) · [บัญชีรูทีน](evidence/2026-12-10-hiscore-irq0-fallback/procedures.csv)
 
 ## ทำซ้ำและตรวจผล DOSBox
 
-ใช้ GCC 16.2.1, GNU Binutils 2.47, Python 3 พร้อม Pillow, FFmpeg/ffprobe และ DOSBox Staging 0.83.1 จากรากโครงการที่มี `WorldRal/` และ `wrf/` จากชุดเกม WAV เลือกไดเรกทอรีเอาต์พุตใหม่ [สคริปต์ตรวจรับ](../decomp/tools/verify_hiscore_runtime.sh)
+ใช้ GCC 16.2.1, GNU Binutils 2.47, Python 3 พร้อม Pillow, FFmpeg/ffprobe และ DOSBox Staging 0.83.1 จากรากโครงการที่มี `WorldRal/` และ `wrf/` จากชุดเกม WAV เลือกไดเรกทอรีเอาต์พุตใหม่ [สคริปต์ตรวจรับ](../tools/decomp/tools/verify_hiscore_runtime.sh)
 
 ```sh
-bash decomp/tools/verify_hiscore_runtime.sh build/hiscore/irq0-fallback-repro \
+bash tools/decomp/tools/verify_hiscore_runtime.sh build/hiscore/irq0-fallback-repro \
   runtime/dosbox-staging-linux-x86_64-0.83.1-8888e/dosbox
 ```
 
-โพรบแพตช์เฉพาะ EXE ทดสอบที่ `0x14f9d0` จาก `CD 31 0F 93 C0` เป็น CALL ไปตัวจำลอง โดยตั้ง carry เมื่อเจอหมายเลขบริการที่กำหนดตามจำนวนครั้งที่กำหนด การเรียกครั้งอื่นผ่านไปยัง DOSBox แล้วแปลง carry เหมือนเดิม `TIMER.OUT` บันทึกเวกเตอร์ PIT mode, IRQ0 mask, virtual interrupts, BIOS tick และจำนวนครั้งที่ปฏิเสธ [โพรบ DOS](../decomp/tests/hiscore_probe.S) · [ตัวตรวจ](../decomp/tools/check_hiscore_dosbox.py) · [ผลทั้งสี่กรณี](evidence/2026-12-10-hiscore-irq0-fallback/irq0-faults-report.json)
+โพรบแพตช์เฉพาะ EXE ทดสอบที่ `0x14f9d0` จาก `CD 31 0F 93 C0` เป็น CALL ไปตัวจำลอง โดยตั้ง carry เมื่อเจอหมายเลขบริการที่กำหนดตามจำนวนครั้งที่กำหนด การเรียกครั้งอื่นผ่านไปยัง DOSBox แล้วแปลง carry เหมือนเดิม `TIMER.OUT` บันทึกเวกเตอร์ PIT mode, IRQ0 mask, virtual interrupts, BIOS tick และจำนวนครั้งที่ปฏิเสธ [โพรบ DOS](../tools/decomp/tests/hiscore_probe.S) · [ตัวตรวจ](../tools/decomp/tools/check_hiscore_dosbox.py) · [ผลทั้งสี่กรณี](evidence/2026-12-10-hiscore-irq0-fallback/irq0-faults-report.json)
 
 | กรณีจำลอง | ผลตรวจ |
 | --- | --- |

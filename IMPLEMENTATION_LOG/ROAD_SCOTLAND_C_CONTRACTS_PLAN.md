@@ -80,7 +80,7 @@ return to 0x5123D
 ใช้ assembly ที่ส่งออกจากตัวไล่ทางเรียกและตรวจไบต์ของจุดอ้างอิงซ้ำกับ `ROAD.EXE` รุ่น WAV ขั้นนี้เป็นการกำหนดสัญญาตามคำสั่งในไฟล์ หลักฐาน DOSBox ที่ใช้อ้างอิงยังเป็นรอบทดสอบคีย์และข้ามเส้นที่บันทึกไว้แล้ว เกณฑ์อินพุตและค่าคาดหวังอยู่ใน [แผนทดสอบ DOSBox](ROAD_SCOTLAND_DOSBOX_TEST_PLAN.md) [ตัวไล่ทางเรียก](2026-12-06-road-drive-call-map.md#ทำซ้ำ) · [รอบข้ามเส้นสุดท้าย](2026-12-06-road-finish-dosbox.md)
 
 ```sh
-PYTHONPATH=decomp/tools python3 -B \
+PYTHONPATH=tools/decomp/tools python3 -B \
   IMPLEMENTATION_LOG/evidence/2026-12-06-road-scotland-contracts/verify-contract-sites.py \
   build/boink/rebuild/verified-c/game/WorldRal/ROAD.EXE \
   IMPLEMENTATION_LOG/evidence/2026-12-06-road-drive-call-map/call-sites.asm \

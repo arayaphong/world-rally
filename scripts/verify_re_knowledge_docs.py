@@ -173,7 +173,7 @@ def main():
     parser.add_argument("--phase", type=int, choices=PHASE_PAGES,
                         help="check the selected edition (3, 5, 8 or 9 pages); "
                              "default: the latest phase with any page present")
-    parser.add_argument("--docs", type=Path, default=PROJECT / "docs")
+    parser.add_argument("--docs", type=Path, default=PROJECT / "IMPLEMENTATION_LOG/docs")
     parser.add_argument("--copy-to", type=Path, metavar="DOCS",
                         help="copy the checked files here and verify them again")
     args = parser.parse_args()

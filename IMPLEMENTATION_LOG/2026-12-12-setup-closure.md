@@ -19,10 +19,10 @@ REA 6.10.1 และ Ghidra 12.2 ยืนยันการเลือกแ�
 
 ## ทำซ้ำและตรวจผล
 
-ใช้ ZIP ต้นฉบับกับ `prepare-world-rally.pyz` ใน checkout, GCC 16.2.1, Binutils 2.47, Python พร้อม Pillow, FFmpeg/FFprobe และ DOSBox Staging 0.83.1 (8888e) การเทียบเมนูใช้ X11/XWayland สำหรับส่งคีย์และจับ AVI ใน DOSBox ทีละชุด `--joystick` เพิ่มจอยแอนะล็อกจำลองที่ต้องเปิด `/dev/uinput` และอ่าน event device ได้ การทดสอบ GrIP ป้อนสถานะไดรเวอร์ในโพรบ [สคริปต์รวม](../decomp/tools/run_setup_menu_checks.sh)
+ใช้ ZIP ต้นฉบับกับ `prepare-world-rally.pyz` ใน checkout, GCC 16.2.1, Binutils 2.47, Python พร้อม Pillow, FFmpeg/FFprobe และ DOSBox Staging 0.83.1 (8888e) การเทียบเมนูใช้ X11/XWayland สำหรับส่งคีย์และจับ AVI ใน DOSBox ทีละชุด `--joystick` เพิ่มจอยแอนะล็อกจำลองที่ต้องเปิด `/dev/uinput` และอ่าน event device ได้ การทดสอบ GrIP ป้อนสถานะไดรเวอร์ในโพรบ [สคริปต์รวม](../tools/decomp/tools/run_setup_menu_checks.sh)
 
 ```sh
-decomp/tools/run_setup_menu_checks.sh \
+tools/decomp/tools/run_setup_menu_checks.sh \
   World_Rally_Fever_-_Born_on_the_Road_1996.zip \
   runtime/dosbox-staging-linux-x86_64-0.83.1-8888e/dosbox \
   build/setup-closure-repeat --joystick

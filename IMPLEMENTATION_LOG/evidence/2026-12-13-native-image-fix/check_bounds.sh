@@ -5,7 +5,7 @@ repo=$(cd "$here/../../.." && pwd)
 scratch=$(mktemp -d)
 trap 'rm -rf "$scratch"' EXIT
 flags=(-O1 -g -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize-recover=all)
-native=$repo/native
+native=$repo/src/native
 road=$native/scenes/road
 common=$native/scenes/common
 cc "${flags[@]}" -c "$common/front_font.c" -o "$scratch/front_font.o"

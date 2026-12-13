@@ -79,9 +79,9 @@ dosbox=runtime/dosbox-staging-linux-x86_64-0.83.1-8888e/dosbox
 handoff=IMPLEMENTATION_LOG/evidence/2026-12-06-road-c-entry/comparison.json
 out=build/road/phase-1-3-9/le-inspect/checkpoints-recheck
 mkdir -p "$(dirname "$out")"
-python3 -B decomp/tools/check_road_le_checkpoints.py "$game" "$dosbox" "$handoff" "$out"
-python3 -B decomp/tools/index_road_le_functions.py \
+python3 -B tools/decomp/tools/check_road_le_checkpoints.py "$game" "$dosbox" "$handoff" "$out"
+python3 -B tools/decomp/tools/index_road_le_functions.py \
   "$game/WorldRal/ROAD.EXE" "$out/checkpoints.json" "$out/road-functions.csv"
 ```
 
-จุดตรวจของรอบนี้คือ DOS exit code และตำแหน่งฟังก์ชันใน LE [ตัวทดสอบ DOSBox](../decomp/tools/check_road_le_checkpoints.py) · [ตัวสร้างดัชนี](../decomp/tools/index_road_le_functions.py)
+จุดตรวจของรอบนี้คือ DOS exit code และตำแหน่งฟังก์ชันใน LE [ตัวทดสอบ DOSBox](../tools/decomp/tools/check_road_le_checkpoints.py) · [ตัวสร้างดัชนี](../tools/decomp/tools/index_road_le_functions.py)

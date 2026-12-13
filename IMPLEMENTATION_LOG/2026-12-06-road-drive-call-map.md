@@ -44,7 +44,7 @@
 ## ทำซ้ำ
 
 ```sh
-PYTHONPATH=decomp/tools python3 -B \
+PYTHONPATH=tools/decomp/tools python3 -B \
   IMPLEMENTATION_LOG/evidence/2026-12-06-road-drive-call-map/inspect-road-drive-calls.py \
   build/boink/rebuild/verified-c/game/WorldRal/ROAD.EXE \
   build/boink/rebuild/verified-c/game/wrf/DATA/IMPACT1.COD \

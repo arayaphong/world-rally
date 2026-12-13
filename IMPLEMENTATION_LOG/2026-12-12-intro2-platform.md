@@ -1,6 +1,6 @@
 # INTRO2.EXE · ตัวรับรหัสคีย์ของ DOS
 
-ย้ายตัวถอด scan code ของคีย์บอร์ดจากทั้ง IRQ0 และ IRQ1 ใน `INTRO2.EXE` มาใช้ `hiscore_key_event` ซึ่ง START, BIGI และ HISCORE ใช้อยู่แล้ว เมนูอ่านตารางสถานะเดิมจากรูทีน C นี้ [ฐานการส่งสถานะของ INTRO2](2026-12-12-intro2-handoff.md) · [รูทีน C ร่วม](../decomp/src/dos/hiscore.c) · [ตัวเชื่อม DOS](../decomp/src/dos/intro2_platform_abi.S)
+ย้ายตัวถอด scan code ของคีย์บอร์ดจากทั้ง IRQ0 และ IRQ1 ใน `INTRO2.EXE` มาใช้ `hiscore_key_event` ซึ่ง START, BIGI และ HISCORE ใช้อยู่แล้ว เมนูอ่านตารางสถานะเดิมจากรูทีน C นี้ [ฐานการส่งสถานะของ INTRO2](2026-12-12-intro2-handoff.md) · [รูทีน C ร่วม](../tools/decomp/src/dos/hiscore.c) · [ตัวเชื่อม DOS](../tools/decomp/src/dos/intro2_platform_abi.S)
 
 ## หลักฐานและข้อตกลง
 
@@ -12,7 +12,7 @@
 
 ## ตำแหน่งแพตช์
 
-ตำแหน่งในตารางอยู่ใน LE object 1 ตัวบิลด์ตรวจไบต์และช่วง LE fixup ก่อนเขียนทุกจุด จากนั้นลิงก์ ABI และ C ที่อยู่หลังข้อมูลของ object 1 ตัวเชื่อมหาฐาน DS ของเกมจาก call/pop แล้วส่งฐานและ scan code ให้ C การติดตั้ง IRQ0/IRQ1, เวลา PIT, เสียง, การอ่าน GrIP และการส่งต่อ IRQ ให้ BIOS ใช้ทางเดินเดิมของ EXE [ข้อกำหนดสำหรับตัวบิลด์](../decomp/tools/intro2_platform_patch.py)
+ตำแหน่งในตารางอยู่ใน LE object 1 ตัวบิลด์ตรวจไบต์และช่วง LE fixup ก่อนเขียนทุกจุด จากนั้นลิงก์ ABI และ C ที่อยู่หลังข้อมูลของ object 1 ตัวเชื่อมหาฐาน DS ของเกมจาก call/pop แล้วส่งฐานและ scan code ให้ C การติดตั้ง IRQ0/IRQ1, เวลา PIT, เสียง, การอ่าน GrIP และการส่งต่อ IRQ ให้ BIOS ใช้ทางเดินเดิมของ EXE [ข้อกำหนดสำหรับตัวบิลด์](../tools/decomp/tools/intro2_platform_patch.py)
 
 | Object offset | ไบต์ก่อน | ไบต์ของบิลด์ที่ทดสอบ | การทำงาน |
 |---|---|---|---|
@@ -24,11 +24,11 @@
 
 ## ทำซ้ำและผลตรวจ
 
-ใช้ GCC 16.2.1 i386, GNU binutils 2.47, Python 3 และ DOSBox Staging 0.83.1 (8888e) บิลด์ candidate จาก INTRO2 ในชุดที่เตรียมแล้ว แล้วทดสอบด้วยคำสั่งต่อไปนี้ เปลี่ยนชื่อโฟลเดอร์ผลสำหรับแต่ละรอบ [สคริปต์ตรวจ](../decomp/tools/check_intro2_platform_dosbox.py) · [โพรบ C](../decomp/tests/intro2_platform_probe.c) · [ตัวเชื่อมโพรบ](../decomp/tests/intro2_platform_probe.S)
+ใช้ GCC 16.2.1 i386, GNU binutils 2.47, Python 3 และ DOSBox Staging 0.83.1 (8888e) บิลด์ candidate จาก INTRO2 ในชุดที่เตรียมแล้ว แล้วทดสอบด้วยคำสั่งต่อไปนี้ เปลี่ยนชื่อโฟลเดอร์ผลสำหรับแต่ละรอบ [สคริปต์ตรวจ](../tools/decomp/tools/check_intro2_platform_dosbox.py) · [โพรบ C](../tools/decomp/tests/intro2_platform_probe.c) · [ตัวเชื่อมโพรบ](../tools/decomp/tests/intro2_platform_probe.S)
 
 ```sh
-python3 -B decomp/tools/build_intro2.py WorldRal/GO/INTRO2.EXE build/intro2-keyboard.exe
-python3 -B decomp/tools/check_intro2_platform_dosbox.py \
+python3 -B tools/decomp/tools/build_intro2.py WorldRal/GO/INTRO2.EXE build/intro2-keyboard.exe
+python3 -B tools/decomp/tools/check_intro2_platform_dosbox.py \
   WorldRal/GO/INTRO2.EXE build/intro2-keyboard.exe \
   runtime/dosbox-staging-linux-x86_64-0.83.1-8888e/dosbox build/intro2-keyboard-check
 ```

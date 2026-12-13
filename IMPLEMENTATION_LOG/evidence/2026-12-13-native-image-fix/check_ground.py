@@ -11,7 +11,7 @@ import tempfile
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
-sys.path.insert(0, str(ROOT / "decomp/tools"))
+sys.path.insert(0, str(ROOT / "tools/decomp/tools"))
 import check_road_ground_render_dosbox as ground
 
 
@@ -22,7 +22,7 @@ def check(game):
     metadata = json.loads((HERE / "terrain-inputs.json").read_text())
     track = (game / "wrf/MAP/LEVEL00.MAP").read_bytes()
     results = {}
-    native = ROOT / "native"
+    native = ROOT / "src/native"
     road = native / "scenes/road"
     common = native / "scenes/common"
     with tempfile.TemporaryDirectory() as temp:

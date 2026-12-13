@@ -15,15 +15,15 @@
 | สะสมแรงผลักข้าง | ใช้เป้าจากธงใหม่หรือเป้าที่ยังเหลือจาก tick ก่อน เฉพาะเครื่องหมายที่ตรงกับช่วงนั้น ล้าง `+0x108`, word `+0x98`, `+0x74` และ `+0x8C` ใช้ delta ที่ LE `0x14200` เพิ่มค่าที่ใช้ไปด้วย `(เป้า − ค่าที่ใช้ไป) / 10` แบบ signed แล้วบวกผลเดียวกันเข้าพิกัดด้านข้างแบบ fixed point ที่ `+0x44/+0x48` โดยทดเศษ ช่วงนี้ทำก้าวแรกก่อนลด delta และหยุดทันทีเมื่อค่าที่ใช้ไปเข้าเกณฑ์ระยะ `0x20000` จากเป้า |
 | ใช้ความเร็วที่รออยู่ | ล้างบิต `0x600000`, `0x20000` และ `0x4000` ใน `รถ+0xCC` และคืน `+0x100` เป็น `FFFFFFFFh` เมื่อ signed `+0x104 >= 0` ใช้เป็นความเร็วโดยจำกัดบนที่ `0xA0000` ล้างแรงหน่วง `+0x40` และคืน `+0x104` เป็น `FFFFFFFFh` ทางค่าติดลบคงความเร็วและช่องรอความเร็ว ขาออก `EAX` มีค่าความเร็วที่เลือกใช้หรือค่าที่อ่านจากช่องรอถ้าค่าติดลบ ส่วน `EBP` คง flags เดิมของลูป |
 
-การหารอัตราส่วนใน C หาส่วนจำนวนเต็มแล้วต่อผลหารอีก 16 บิตจากเศษ เพื่อคงการตัดเศษเข้าศูนย์โดยใช้เฉพาะเลข 32 บิต แรงผลักใช้การบวกแบบ modulo 32 บิตในฟิลด์ที่ assembly เก็บลง dword [ซอร์ส C](../decomp/src/dos/road_impact.c) · [ตัวเชื่อม LE/C](../decomp/src/dos/road_impact_abi.S)
+การหารอัตราส่วนใน C หาส่วนจำนวนเต็มแล้วต่อผลหารอีก 16 บิตจากเศษ เพื่อคงการตัดเศษเข้าศูนย์โดยใช้เฉพาะเลข 32 บิต แรงผลักใช้การบวกแบบ modulo 32 บิตในฟิลด์ที่ assembly เก็บลง dword [ซอร์ส C](../tools/decomp/src/dos/road_impact.c) · [ตัวเชื่อม LE/C](../tools/decomp/src/dos/road_impact_abi.S)
 
 ## บิลด์และแพตช์
 
-บิลด์ด้วย GCC i386 แบบ freestanding และ GNU Binutils เปลี่ยนสิบไบต์ที่ LE `0x5156E` จาก `0F BA E5 16 0F 83 A7 00 00 00` เป็น `E9 89 A8 14 00 90 90 90 90 90` ตัวเชื่อมหาฐานโหลดด้วย call/pop แล้วส่งระเบียนรถและ flags ให้ C รักษารีจิสเตอร์ของผู้เรียกและเขียนค่า `EAX` ขากลับก่อนกระโดดไป `0x5182A` ในบิลด์รวม พิกัดแพตช์ในไฟล์ย้ายจาก `0x5F76E` เป็น `0x5F96E` เพราะเพิ่มหน้า LE หนึ่งหน้า พิกัดภายในออบเจ็กต์และ fixup เดิม 4,613 จุดคงเดิม ตัวเชื่อมอยู่ที่ LE `0x19BDFC` และตัว C เริ่มที่ `0x19BF2C` ขนาดที่เพิ่ม 767 ไบต์รวมไบต์จัดแนว 3 ไบต์ บิลด์ใช้งาน SHA-256 `625fc57b8d1e61651ec608349848f70735d3b9c192bc27276d3d05d3c083e8ef` [ตัวบิลด์](../decomp/tools/build_road_impact.py) · [diff ไบต์และแฮช](evidence/2026-12-07-road-impact-c/release-patch.json) · [assembly หลังบิลด์](evidence/2026-12-07-road-impact-c/impact-payload.asm)
+บิลด์ด้วย GCC i386 แบบ freestanding และ GNU Binutils เปลี่ยนสิบไบต์ที่ LE `0x5156E` จาก `0F BA E5 16 0F 83 A7 00 00 00` เป็น `E9 89 A8 14 00 90 90 90 90 90` ตัวเชื่อมหาฐานโหลดด้วย call/pop แล้วส่งระเบียนรถและ flags ให้ C รักษารีจิสเตอร์ของผู้เรียกและเขียนค่า `EAX` ขากลับก่อนกระโดดไป `0x5182A` ในบิลด์รวม พิกัดแพตช์ในไฟล์ย้ายจาก `0x5F76E` เป็น `0x5F96E` เพราะเพิ่มหน้า LE หนึ่งหน้า พิกัดภายในออบเจ็กต์และ fixup เดิม 4,613 จุดคงเดิม ตัวเชื่อมอยู่ที่ LE `0x19BDFC` และตัว C เริ่มที่ `0x19BF2C` ขนาดที่เพิ่ม 767 ไบต์รวมไบต์จัดแนว 3 ไบต์ บิลด์ใช้งาน SHA-256 `625fc57b8d1e61651ec608349848f70735d3b9c192bc27276d3d05d3c083e8ef` [ตัวบิลด์](../tools/decomp/tools/build_road_impact.py) · [diff ไบต์และแฮช](evidence/2026-12-07-road-impact-c/release-patch.json) · [assembly หลังบิลด์](evidence/2026-12-07-road-impact-c/impact-payload.asm)
 
 ## ผล DOSBox
 
-โพรบเริ่มหลังโหลด Scotland จาก call site ของลูปฉากที่ LE `0x646C3` และเรียกช่วงตอบสนองที่ `0x5156E` ป้อน `IMPACT.IN` กรณีละ 340 ไบต์ ได้แก่ flags ที่จะโหลดใน `EBP`, delta, cue ตั้งต้น และระเบียนรถเต็ม 328 ไบต์ ที่จุดกลับ `0x5182A` เก็บ `EAX`, `EBP`, cue แบบ LE offset และระเบียนรถใน `IMPACT.OUT` กรณีละ 340 ไบต์ [โพรบ](../decomp/tests/road_impact_probe.S) · [ตัวทดสอบ](../decomp/tools/check_road_impact_dosbox.py) · [อินพุต](evidence/2026-12-07-road-impact-c/impact.in)
+โพรบเริ่มหลังโหลด Scotland จาก call site ของลูปฉากที่ LE `0x646C3` และเรียกช่วงตอบสนองที่ `0x5156E` ป้อน `IMPACT.IN` กรณีละ 340 ไบต์ ได้แก่ flags ที่จะโหลดใน `EBP`, delta, cue ตั้งต้น และระเบียนรถเต็ม 328 ไบต์ ที่จุดกลับ `0x5182A` เก็บ `EAX`, `EBP`, cue แบบ LE offset และระเบียนรถใน `IMPACT.OUT` กรณีละ 340 ไบต์ [โพรบ](../tools/decomp/tests/road_impact_probe.S) · [ตัวทดสอบ](../tools/decomp/tools/check_road_impact_dosbox.py) · [อินพุต](evidence/2026-12-07-road-impact-c/impact.in)
 
 บิลด์รวม C และบิลด์ LE อ้างอิงผ่าน **32/32 กรณี** ผลตรงกันทุกไบต์รวม 10,880 ไบต์ SHA-256 `f931fdadd1755a7a3bc194626d4543e3cf0d8e725e0b1547df5cc784732c0e8d` ครอบคลุมผลักสองด้านและชนทั้งสองด้านใน tick เดียว ลดความเร็วแบบ signed การป้องกันเฉพาะชนรถ การทดเศษและหยุดแรงผลักกลางลูป รวมถึงความเร็วรอใช้ที่เป็นศูนย์ ติดลบ และเกินเพดาน รอบแรกของโพรบแยกขั้น C ให้ผลดิบตรงกับ LE แต่ค่าคาดหวังกรณีอัตราส่วน `65536 / 30` คิดผิด ค่า `2184` ทำให้เป้าเป็น `0x43FF80` และก้าวแรกเป็น `0x6CCC0` จึงแก้ค่าคาดหวังก่อนยืนยันกับบิลด์รวม [ผล C](evidence/2026-12-07-road-impact-c/impact-c-report.json) · [ผล LE](evidence/2026-12-07-road-impact-c/impact-le-report.json) · [ผลดิบ](evidence/2026-12-07-road-impact-c/impact.out) · [ผลก่อนแก้ค่าคาดหวัง](evidence/2026-12-07-road-impact-c/initial-fractional-quotient-expectation.json)
 
@@ -40,12 +40,12 @@ handoff=IMPLEMENTATION_LOG/evidence/2026-12-06-road-c-entry/comparison.json
 boink=build/boink/dosbox-1-3-8/verified/BOINK.EXE
 out=build/road/phase-1-3-9/impact-c/recheck
 
-python3 -B decomp/tools/build_road_impact.py "$game/WorldRal/ROAD.EXE" "$out/release"
-python3 -B decomp/tools/check_road_impact_dosbox.py "$game" "$dosbox" "$handoff" "$out/cases-c" --implementation c
-python3 -B decomp/tools/check_road_impact_dosbox.py "$game" "$dosbox" "$handoff" "$out/cases-le" --implementation le
+python3 -B tools/decomp/tools/build_road_impact.py "$game/WorldRal/ROAD.EXE" "$out/release"
+python3 -B tools/decomp/tools/check_road_impact_dosbox.py "$game" "$dosbox" "$handoff" "$out/cases-c" --implementation c
+python3 -B tools/decomp/tools/check_road_impact_dosbox.py "$game" "$dosbox" "$handoff" "$out/cases-le" --implementation le
 cmp "$out/cases-c/dosbox/IMPACT.OUT" "$out/cases-le/dosbox/IMPACT.OUT"
-python3 -B decomp/tools/check_road_keyboard_dosbox.py "$game" "$dosbox" "$handoff" "$out/driving" --impact
-python3 -B decomp/tools/check_road_quit_dosbox.py "$game" "$dosbox" "$boink" "$out/quit" --road "$out/release/ROAD.EXE"
+python3 -B tools/decomp/tools/check_road_keyboard_dosbox.py "$game" "$dosbox" "$handoff" "$out/driving" --impact
+python3 -B tools/decomp/tools/check_road_quit_dosbox.py "$game" "$dosbox" "$boink" "$out/quit" --road "$out/release/ROAD.EXE"
 ```
 
 ผลที่คาดคือรายงานโพรบทั้งสองชุดผ่าน 32 กรณีและ `cmp` คืนศูนย์ รายงานรอบขับมี HUD และ trace ส่วนรายงาน QUIT ยืนยันบล็อก ROAD/RALLY ตรงกัน 219 ไบต์

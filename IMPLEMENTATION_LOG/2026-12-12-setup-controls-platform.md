@@ -1,6 +1,6 @@
 # 1.3.3 · สถานะ Controls การคำนวณจอยสติ๊ก และผังปุ่มใน SETUP.CFG
 
-งานนี้ย้ายการเปิดและยกเลิก Controls กับ Define Joystick การเปิดและปิดอุปกรณ์ การคำนวณขอบเขตแกน และการสร้างผังปุ่มสำหรับบันทึก CFG ไปไว้ใน C ตัวจัดการเรียกส่วนวาดและตรวจพอร์ตจาก SETUP เดิม และอ่านชื่อปุ่มจากตารางทรัพยากรเดิม [บัญชี callback ก่อนหน้า](2026-12-11-setup-options-c.md) · [ซอร์ส C](../decomp/src/dos/setup_controls_platform.c)
+งานนี้ย้ายการเปิดและยกเลิก Controls กับ Define Joystick การเปิดและปิดอุปกรณ์ การคำนวณขอบเขตแกน และการสร้างผังปุ่มสำหรับบันทึก CFG ไปไว้ใน C ตัวจัดการเรียกส่วนวาดและตรวจพอร์ตจาก SETUP เดิม และอ่านชื่อปุ่มจากตารางทรัพยากรเดิม [บัญชี callback ก่อนหน้า](2026-12-11-setup-options-c.md) · [ซอร์ส C](../tools/decomp/src/dos/setup_controls_platform.c)
 
 ## หลักฐานจากไบนารี
 
@@ -16,7 +16,7 @@
 | `0x31265` | หาผลต่าง 16 บิตจากค่าต่ำสุดหรือสูงสุดกับจุดกึ่งกลาง คูณด้วยสเกล 32 บิตและเลื่อนขวา 8 บิต จากนั้นบวกหรือลบผลกับจุดกึ่งกลาง จำกัดขอบบนที่ค่าสูงสุด ถ้าคู่แกนเสมอกันให้เพิ่มแกน Y หนึ่งหน่วย ถ้าลำดับสลับให้แลกทั้งค่าขอบและ pointer ของ handler ก่อนอ่านจอยซ้ำเพื่ออนุญาตให้เริ่มจับสัญญาณ |
 | `0x32ab1`, `0x32bdd` | ก่อนบันทึก แทนแต่ละ mask ที่ใช้ใน CFG ด้วย scan code ของปุ่มแรกที่ตรง ถ้าหาไม่พบเขียน 0 ทางอนาล็อกเว้น CFG ไบต์ `0x1d–0x20` ส่วน GrIP เขียนทั้งกลุ่มตามผัง mask ของตน |
 
-ตัวจัดการเมนู C ส่งห้า action เดิมให้ C ที่ `0x33f28`, `0x3411a`, `0x3520d`, `0x359c6`, `0x362f9` ตัวเชื่อม register เก็บขอบเขตเดิมของตัวอ่าน gameport แล้วคืนสถานะต่อให้เส้นทางเดิม เปลี่ยน CALL สี่จุดที่ไปคำนวณขอบให้ส่งเข้า C และเปลี่ยน JNE ที่ `0x32aba` จาก `0f85aa000000` เป็น JMP เข้าตัวสร้างผัง CFG ตำแหน่งนี้อยู่หลัง LE fixup ของการอ่านสถานะ GrIP รายงานแพตช์เก็บ offset ใน object, offset ดิสก์ก่อนและหลังขยาย LE และไบต์ทุกจุด [ตัวจัดการเมนู](../decomp/src/dos/setup_options.c) · [ตัวเชื่อม ABI](../decomp/src/dos/setup_controls_platform_abi.S) · [ไบต์แพตช์](evidence/2026-12-12-setup-controls-platform/patch.json)
+ตัวจัดการเมนู C ส่งห้า action เดิมให้ C ที่ `0x33f28`, `0x3411a`, `0x3520d`, `0x359c6`, `0x362f9` ตัวเชื่อม register เก็บขอบเขตเดิมของตัวอ่าน gameport แล้วคืนสถานะต่อให้เส้นทางเดิม เปลี่ยน CALL สี่จุดที่ไปคำนวณขอบให้ส่งเข้า C และเปลี่ยน JNE ที่ `0x32aba` จาก `0f85aa000000` เป็น JMP เข้าตัวสร้างผัง CFG ตำแหน่งนี้อยู่หลัง LE fixup ของการอ่านสถานะ GrIP รายงานแพตช์เก็บ offset ใน object, offset ดิสก์ก่อนและหลังขยาย LE และไบต์ทุกจุด [ตัวจัดการเมนู](../tools/decomp/src/dos/setup_options.c) · [ตัวเชื่อม ABI](../tools/decomp/src/dos/setup_controls_platform_abi.S) · [ไบต์แพตช์](evidence/2026-12-12-setup-controls-platform/patch.json)
 
 ## ทำซ้ำและตรวจผล
 
@@ -25,12 +25,12 @@
 ```sh
 ref=WorldRal/SETUP/SETUP.EXE
 dosbox=runtime/dosbox-staging-linux-x86_64-0.83.1-8888e/dosbox
-python3 -B decomp/tools/build_setup_menu.py "$ref" build/setup-controls-build
-python3 -B decomp/tools/check_setup_controls_platform_dosbox.py \
+python3 -B tools/decomp/tools/build_setup_menu.py "$ref" build/setup-controls-build
+python3 -B tools/decomp/tools/check_setup_controls_platform_dosbox.py \
   "$dosbox" "$ref" build/setup-controls-build/SETUP.EXE build/setup-controls-dosbox
 ```
 
-โพรบติดตั้ง entry ชั่วคราวลงสำเนาของ EXE ทั้งคู่แล้วเรียก callback ตาม ABI จริง ฝั่งบิลด์ C ปิด entry ของ callback เดิมทั้งห้าในสำเนาทดสอบเพื่อจับกรณี dispatcher หลุดไปใช้โค้ดเดิม โพรบป้อนจำนวนครั้งอ่านและค่าจากแกนที่กำหนดได้ผ่าน ABI ของตัวอ่านพอร์ต ใช้คำสั่งกลับทันทีแทนจุดรอเฟรมและการวาดระหว่างเปลี่ยนสถานะ ทดสอบสถานะของ CFG และ snapshot, ธงเข้าและออกเมนู, label pointer เทียบกับฐาน LE, ขอบเขตแกน และ pointer ของ handler รายงานผ่าน 37 ระเบียน ครบ 6,364 ไบต์ตรงกันและคืน DOS 0 ทั้งสองฝั่ง SHA-256 ของระเบียนคือ `77a24053152aaeb98c7ad86e0448898f2590e4a904c0cdb4ed14b188fcd5c03b` [โพรบ C](../decomp/tests/setup_controls_platform_probe.c) · [ตัวเชื่อมโพรบ](../decomp/tests/setup_controls_platform_probe.S) · [ผลตรวจ DOSBox](evidence/2026-12-12-setup-controls-platform/dosbox.json)
+โพรบติดตั้ง entry ชั่วคราวลงสำเนาของ EXE ทั้งคู่แล้วเรียก callback ตาม ABI จริง ฝั่งบิลด์ C ปิด entry ของ callback เดิมทั้งห้าในสำเนาทดสอบเพื่อจับกรณี dispatcher หลุดไปใช้โค้ดเดิม โพรบป้อนจำนวนครั้งอ่านและค่าจากแกนที่กำหนดได้ผ่าน ABI ของตัวอ่านพอร์ต ใช้คำสั่งกลับทันทีแทนจุดรอเฟรมและการวาดระหว่างเปลี่ยนสถานะ ทดสอบสถานะของ CFG และ snapshot, ธงเข้าและออกเมนู, label pointer เทียบกับฐาน LE, ขอบเขตแกน และ pointer ของ handler รายงานผ่าน 37 ระเบียน ครบ 6,364 ไบต์ตรงกันและคืน DOS 0 ทั้งสองฝั่ง SHA-256 ของระเบียนคือ `77a24053152aaeb98c7ad86e0448898f2590e4a904c0cdb4ed14b188fcd5c03b` [โพรบ C](../tools/decomp/tests/setup_controls_platform_probe.c) · [ตัวเชื่อมโพรบ](../tools/decomp/tests/setup_controls_platform_probe.S) · [ผลตรวจ DOSBox](evidence/2026-12-12-setup-controls-platform/dosbox.json)
 
 ผลจากบิลด์รวม SHA-256 `ff5f45a72bc5ce70effb9a20af34e52e9bbc07e4ea943703dcece96fe914a25c` ครอบคลุมจอยอนาล็อกที่หาย เปิด และปิด ไดรเวอร์ GrIP ที่เปิดและปิด การย้อนค่าตั้งเมื่อยกเลิก ผังปุ่มที่มีค่า mask ซ้ำหรือขาดหาย และกรณีขอบเท่ากัน สลับลำดับ หรือค่าล้น 16 บิต โพรบนี้มีไฟล์ผลสถานะเป็นจุดตรวจ การตรวจ GrIP ใช้สถานะไดรเวอร์และค่าอินพุตที่กำหนดในโพรบ
 
@@ -38,11 +38,11 @@ python3 -B decomp/tools/check_setup_controls_platform_dosbox.py \
 
 ## Define Keyboard ครบหกแถว
 
-เพิ่มการเทียบแถว `0xbb4–0xc54` ของเมนู Define Keyboard กับ Prepared SETUP เดิม ตัวจัดการเริ่มที่ `0x353b3` และเว้นระยะ `0xf4` ต่อแถว จากคำสั่งของแถวแรกและแถวสุดท้าย เมื่อได้ make code ตัวจัดการบันทึกลง CFG แล้วหาชื่อจากตารางที่ `0x3ecb` ถ้าไบต์แรกของชื่อเป็น `9ch` ให้รับปุ่มต่อ สคริปต์ติดโพรบที่ตัวรอเฟรมเพื่อป้อน Enter ค้างและปล่อย ปุ่มไม่รู้จัก `7fh` แล้วจึงป้อนปุ่มที่รู้จักและปล่อยครบทุกแถว โพรบเก็บ CFG หกไบต์ ค่า snapshot, label pointer หกตำแหน่ง, แถวเลือก และธงออก ฝั่งบิลด์ C ปิดทางเข้า callback เดิมเฉพาะในสำเนาทดสอบเพื่อยืนยันว่าตัวจัดการ C ทำงานจริง [assembly อ้างอิง](evidence/2026-12-12-setup-controls-platform/keyboard-reference.asm) · [โพรบ](../decomp/tests/setup_keyboard_binding_probe.S)
+เพิ่มการเทียบแถว `0xbb4–0xc54` ของเมนู Define Keyboard กับ Prepared SETUP เดิม ตัวจัดการเริ่มที่ `0x353b3` และเว้นระยะ `0xf4` ต่อแถว จากคำสั่งของแถวแรกและแถวสุดท้าย เมื่อได้ make code ตัวจัดการบันทึกลง CFG แล้วหาชื่อจากตารางที่ `0x3ecb` ถ้าไบต์แรกของชื่อเป็น `9ch` ให้รับปุ่มต่อ สคริปต์ติดโพรบที่ตัวรอเฟรมเพื่อป้อน Enter ค้างและปล่อย ปุ่มไม่รู้จัก `7fh` แล้วจึงป้อนปุ่มที่รู้จักและปล่อยครบทุกแถว โพรบเก็บ CFG หกไบต์ ค่า snapshot, label pointer หกตำแหน่ง, แถวเลือก และธงออก ฝั่งบิลด์ C ปิดทางเข้า callback เดิมเฉพาะในสำเนาทดสอบเพื่อยืนยันว่าตัวจัดการ C ทำงานจริง [assembly อ้างอิง](evidence/2026-12-12-setup-controls-platform/keyboard-reference.asm) · [โพรบ](../tools/decomp/tests/setup_keyboard_binding_probe.S)
 
 ผลของบิลด์รวม `ff5f45a7…` ตรง 540 ไบต์จาก 9 ระเบียน ครบเปิดเมนู กำหนดปุ่มหกแถว ยกเลิก และเปิดใหม่ ทั้งสองฝั่งคืน DOS 0 ผลยืนยันว่าแต่ละแถวเลือกชื่อและเก็บ scan code ถูกต้อง ย้อน CFG เมื่อยกเลิก และเปิดใหม่แล้วแสดงชื่อที่ตรงกับค่าที่คืน ส่วนภาพจากการใช้คีย์จริงตรวจในงาน Define Keyboard ก่อนหน้า [ผลเทียบหกแถว](evidence/2026-12-12-setup-controls-platform/keyboard-dosbox.json) · [ผลทดสอบภาพเดิม](2026-12-11-setup-options-c.md)
 
 ```sh
-python3 -B decomp/tools/check_setup_keyboard_binding_dosbox.py \
+python3 -B tools/decomp/tools/check_setup_keyboard_binding_dosbox.py \
   "$dosbox" "$ref" build/setup-controls-build/SETUP.EXE build/setup-keyboard-dosbox
 ```

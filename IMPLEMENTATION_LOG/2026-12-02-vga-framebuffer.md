@@ -2,7 +2,7 @@
 
 2 ธันวาคม 2026 (Asia/Bangkok) · คำค้น VGA mode 13h, framebuffer, back buffer, VRAM, blit, vertical retrace, palette DAC, `DS:[0x665]`, `0xA0000`
 
-ตรวจว่าโค้ดฉากแข่งมีบัฟเฟอร์แยกจากหน่วยความจำจอหรือไม่ และเส้นทางใดเขียน VGA โดยตรง เริ่มจาก [บันทึกกราฟิกของ EXE ต้นฉบับ](2026-12-02-road-graphics.md) และ [หลักฐานเฟส 3 ของชุดหลังแพตช์](logs/re-knowledge-phase-3-media.asm) ที่อ้างใน [บทเรนเดอร์ใน Git](../docs/scenes/road/rendering.md)
+ตรวจว่าโค้ดฉากแข่งมีบัฟเฟอร์แยกจากหน่วยความจำจอหรือไม่ และเส้นทางใดเขียน VGA โดยตรง เริ่มจาก [บันทึกกราฟิกของ EXE ต้นฉบับ](2026-12-02-road-graphics.md) และ [หลักฐานเฟส 3 ของชุดหลังแพตช์](logs/re-knowledge-phase-3-media.asm) ที่อ้างใน [บทเรนเดอร์ใน Git](IMPLEMENTATION_LOG/docs/scenes/road/rendering.md)
 
 ## เป้าหมายและวิธีตรวจซ้ำ
 
@@ -38,10 +38,10 @@ done
 
 ช่วง `0x31086` คัดลอก 65,536 ไบต์และมีลักษณะเป็นชุดวัดเวลาคัดลอก คำสั่งนี้กับรูทีนอัปเดตพาเลตยืนยันการใช้สัญญาณ retrace ในสองบริบทนั้น แขนงคัดภาพ 198 แถวที่ `0x57644` ไม่มีโค้ดรอ retrace อยู่ในช่วงที่ถอด จึงยังระบุจังหวะของการอัปเดตทุกเฟรมไม่ได้ การตรวจนี้เป็น static analysis ยังไม่ได้วัดความถี่ของแต่ละแขนงขณะรันหรือระบุจำนวนบัฟเฟอร์ทั้งหมดในทุกฉาก การค้นลายไบต์ของคำสั่ง `MOV` แบบระบุ `DS:[0x665]` ตรง ๆ พบการสลับปลายทางเป็น VGA สามจุดข้างต้น แต่ยังระบุรูทีนจัดสรรบัฟเฟอร์ภาพจากการค้นแบบจำกัดนี้ไม่ได้
 
-## อัปเดตคลังความรู้ใน docs/
+## อัปเดตคลังความรู้ใน IMPLEMENTATION_LOG/docs/
 
-[บทเรนเดอร์](../docs/scenes/road/rendering.md) อธิบายตำแหน่งพิกเซลใน Mode 13h ความสัมพันธ์ระหว่าง back buffer กับ framebuffer ทางส่งภาพทั้งสอง และขอบเขตของหลักฐาน retrace [ภาคผนวก VGA](../docs/evidence.md#graphics) เพิ่มพิกัดคำสั่งและวิธีตรวจซ้ำเพื่อให้ตรวจที่มาของข้อสรุปจาก EXE ได้
+[บทเรนเดอร์](IMPLEMENTATION_LOG/docs/scenes/road/rendering.md) อธิบายตำแหน่งพิกเซลใน Mode 13h ความสัมพันธ์ระหว่าง back buffer กับ framebuffer ทางส่งภาพทั้งสอง และขอบเขตของหลักฐาน retrace [ภาคผนวก VGA](IMPLEMENTATION_LOG/docs/evidence.md#graphics) เพิ่มพิกัดคำสั่งและวิธีตรวจซ้ำเพื่อให้ตรวจที่มาของข้อสรุปจาก EXE ได้
 
-ใช้ [ส่วนต่างเอกสาร](2026-12-02-vga-docs.patch) กับชุด `docs/` เฟส 4 ฉบับ `b3cd21d` โดยรัน `patch --batch --forward -p1 < IMPLEMENTATION_LOG/2026-12-02-vga-docs.patch` จากรากของชุดเอกสาร ตรวจด้วย `python3 scripts/verify_re_knowledge_docs.py --phase 4 --docs docs` ได้ 9 หน้าและ 60 ลิงก์ภายใน ทั้งในโฟลเดอร์งานและสำเนาที่นำส่วนต่างไปใช้ ผลจาก `diff -r` ตรงกันทุกไฟล์ และคำสั่งในภาคผนวกแสดง hash กับตำแหน่งคำสั่งตามตาราง
+ใช้ [ส่วนต่างเอกสาร](2026-12-02-vga-docs.patch) กับชุด `IMPLEMENTATION_LOG/docs/` เฟส 4 ฉบับ `b3cd21d` โดยรัน `patch --batch --forward -p1 < IMPLEMENTATION_LOG/2026-12-02-vga-docs.patch` จากรากของชุดเอกสาร ตรวจด้วย `python3 scripts/verify_re_knowledge_docs.py --phase 4 --docs docs` ได้ 9 หน้าและ 60 ลิงก์ภายใน ทั้งในโฟลเดอร์งานและสำเนาที่นำส่วนต่างไปใช้ ผลจาก `diff -r` ตรงกันทุกไฟล์ และคำสั่งในภาคผนวกแสดง hash กับตำแหน่งคำสั่งตามตาราง
 
 เผยแพร่เอกสารสองไฟล์ด้วย `git push origin main` และตรวจด้วย `git ls-remote --exit-code --heads origin main` ซึ่งรายงาน `3fe0c26281b9ed2f063d8383aa78f96976c635cd` [คอมมิตบน GitHub](https://github.com/arayaphong/world-rally/commit/3fe0c26281b9ed2f063d8383aa78f96976c635cd)

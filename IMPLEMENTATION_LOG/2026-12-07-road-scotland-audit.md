@@ -35,7 +35,7 @@
 ## ทำซ้ำ
 
 ```sh
-PYTHONPATH=decomp/tools python3 -B \
+PYTHONPATH=tools/decomp/tools python3 -B \
   IMPLEMENTATION_LOG/evidence/2026-12-07-road-scotland-audit/audit-road-scotland.py \
   build/boink/rebuild/verified-c/game/WorldRal/ROAD.EXE \
   build/road/phase-1-3-9/scotland-audit/recheck

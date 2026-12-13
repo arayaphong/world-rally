@@ -25,11 +25,11 @@
 - **ความเร็วและเครดิต** อ่าน dword `0x68068` แล้ววาดสามหลักที่ `(248,176)` ใช้ฟอนต์ `0x1AA74` กว้าง 16 variant `0x0B` และ glyph หน่วยที่ `(298,176)` เครดิตคำนวณจาก `~[0x2499C]` แสดงหนึ่งหลักที่ `(44,180)` พร้อมป้ายที่ `(8,181)` ป้ายเครดิตและเวลาทั้งหมดใช้ฟอนต์ `0x14628` กว้าง 8 variant `0x63`
 - **ป้ายรถคันถัดไป** งดวาดเมื่อรถผู้เล่นมีผลจบแล้ว มิฉะนั้นอ่านระเบียนจากอันดับถัดจากผู้เล่นในตาราง `0x5C364` ทีละแถวจนสุดแปดคันหรือจนช่องว่างมากกว่า 128 วาดเฉพาะช่วง 10–128 เมื่อ signed word `0x5BC11` ไม่ติดลบ ตำแหน่ง x คือพิกัดด้านข้างของรถบวกค่ากล้องและ 140 จำกัดไว้ที่ 0–280 ชื่อเลือกจาก word ในระเบียนรถที่ `+0xB6` คูณ 6 แล้วบวก `0x470F1` วาดที่แถว 182 เครื่องหมายจาก `0x470EE` วาดเยื้อง `(+12,+8)` ซอร์ส C ตรวจดัชนีก่อนเข้าตารางเพื่อกันการอ่านเลยแปดคันหากสถานะเสียหาย ขอบเขตนี้ครอบคลุมอันดับแข่งปกติ 0–7
 
-พิกัดข้างต้นนับจากปลายทางที่ `[0x665]` แถวละ 320 ไบต์ โหมด 0 ตั้งปลายทางชั่วคราวลึกลงไปสองแถวใน RAM ก่อนเรียก HUD ส่วนโหมด 1–3 ใช้ VGA โดยตรง [ซอร์ส C](../decomp/src/dos/road_hud_race.c) · [ตัวเชื่อม i386](../decomp/src/dos/road_hud_race_abi.S)
+พิกัดข้างต้นนับจากปลายทางที่ `[0x665]` แถวละ 320 ไบต์ โหมด 0 ตั้งปลายทางชั่วคราวลึกลงไปสองแถวใน RAM ก่อนเรียก HUD ส่วนโหมด 1–3 ใช้ VGA โดยตรง [ซอร์ส C](../tools/decomp/src/dos/road_hud_race.c) · [ตัวเชื่อม i386](../tools/decomp/src/dos/road_hud_race_abi.S)
 
 ## บิลด์
 
-บิลด์ต่อจาก ROAD ที่ย้ายเลขรอบแล้ว SHA-256 `c5088d7bb330f030671aa1b88e464346bcadbd3a4503a581d11fb0576e06ce18` ใช้ GCC i386 แบบ freestanding และ GNU Binutils ต่อ payload 1,135 ไบต์ที่ LE `0x19EA38` โดยใช้ 415 หน้าและ fixup 4,613 จุด ตัวช่วยวาดข้อความเชื่อมกับตัวเชื่อมที่บิลด์เลขรอบสร้างไว้ และตัวช่วยตัวเลขรับจำนวนหลัก 1–3 บิลด์รวม SHA-256 `5c90ad4d22436d97a7fa4d658452486759b5345576d93a8958c131c8559ebad7` [ตัวสร้าง DOS EXE](../decomp/tools/build_road_hud_race.py) · [รายงานแพตช์และหัว LE](evidence/2026-12-08-road-hud-race-c/release-patch.json) · [assembly ฝั่ง C](evidence/2026-12-08-road-hud-race-c/hud-race-payload.asm)
+บิลด์ต่อจาก ROAD ที่ย้ายเลขรอบแล้ว SHA-256 `c5088d7bb330f030671aa1b88e464346bcadbd3a4503a581d11fb0576e06ce18` ใช้ GCC i386 แบบ freestanding และ GNU Binutils ต่อ payload 1,135 ไบต์ที่ LE `0x19EA38` โดยใช้ 415 หน้าและ fixup 4,613 จุด ตัวช่วยวาดข้อความเชื่อมกับตัวเชื่อมที่บิลด์เลขรอบสร้างไว้ และตัวช่วยตัวเลขรับจำนวนหลัก 1–3 บิลด์รวม SHA-256 `5c90ad4d22436d97a7fa4d658452486759b5345576d93a8958c131c8559ebad7` [ตัวสร้าง DOS EXE](../tools/decomp/tools/build_road_hud_race.py) · [รายงานแพตช์และหัว LE](evidence/2026-12-08-road-hud-race-c/release-patch.json) · [assembly ฝั่ง C](evidence/2026-12-08-road-hud-race-c/hud-race-payload.asm)
 
 | CALL ใน LE | ไบต์ก่อน → หลัง |
 | --- | --- |
@@ -55,14 +55,14 @@ handoff=IMPLEMENTATION_LOG/evidence/2026-12-06-road-c-entry/comparison.json
 boink=build/boink/dosbox-1-3-8/verified/BOINK.EXE
 out=build/road/phase-1-3-9/render-race-c/recheck
 
-python3 -B decomp/tools/build_road_hud_race.py "$game/WorldRal/ROAD.EXE" "$out/release"
-python3 -B decomp/tools/check_road_hud_race_draw_dosbox.py "$game" "$dosbox" "$handoff" "$out/acceptance"
-python3 -B decomp/tools/check_road_render_dosbox.py "$game" "$dosbox" "$handoff" "$out/render" --road "$out/release/ROAD.EXE"
-python3 -B decomp/tools/check_road_finish_dosbox.py "$game" "$dosbox" "$boink" "$out/finish" --road "$out/release/ROAD.EXE" --verify-gov
-python3 -B decomp/tools/check_road_quit_dosbox.py "$game" "$dosbox" "$boink" "$out/quit" --road "$out/release/ROAD.EXE"
+python3 -B tools/decomp/tools/build_road_hud_race.py "$game/WorldRal/ROAD.EXE" "$out/release"
+python3 -B tools/decomp/tools/check_road_hud_race_draw_dosbox.py "$game" "$dosbox" "$handoff" "$out/acceptance"
+python3 -B tools/decomp/tools/check_road_render_dosbox.py "$game" "$dosbox" "$handoff" "$out/render" --road "$out/release/ROAD.EXE"
+python3 -B tools/decomp/tools/check_road_finish_dosbox.py "$game" "$dosbox" "$boink" "$out/finish" --road "$out/release/ROAD.EXE" --verify-gov
+python3 -B tools/decomp/tools/check_road_quit_dosbox.py "$game" "$dosbox" "$boink" "$out/quit" --road "$out/release/ROAD.EXE"
 ```
 
-ตัวตรวจรับใช้สถานะ Scotland 219 ไบต์จาก RALLY ตั้งฟิลด์ HUD ที่เฟรมลูป 65 แล้วจับก่อนและหลังวาดที่ CALL จริงทั้งสองช่วง กำหนดพื้นหลังลาย `c3 3c a5 5a` และ EAX ขาเข้าให้เท่ากัน ตัวทดสอบแรกพบ EAX ขาเข้าคลาดหนึ่งติ๊กในกรณีหนึ่ง พิกเซล พาเลต และสถานะหลังวาดเหมือนกัน ทั้งสองรูทีนกำหนด EAX ใหม่ก่อนใช้วาด [ซอร์สโพรบ](../decomp/tests/road_hud_race_draw_probe.S) · [ชุดทดสอบ](../decomp/tools/check_road_hud_race_draw_dosbox.py) · [รอบทดลอง](evidence/2026-12-08-road-hud-race-c/probe-attempts.json)
+ตัวตรวจรับใช้สถานะ Scotland 219 ไบต์จาก RALLY ตั้งฟิลด์ HUD ที่เฟรมลูป 65 แล้วจับก่อนและหลังวาดที่ CALL จริงทั้งสองช่วง กำหนดพื้นหลังลาย `c3 3c a5 5a` และ EAX ขาเข้าให้เท่ากัน ตัวทดสอบแรกพบ EAX ขาเข้าคลาดหนึ่งติ๊กในกรณีหนึ่ง พิกเซล พาเลต และสถานะหลังวาดเหมือนกัน ทั้งสองรูทีนกำหนด EAX ใหม่ก่อนใช้วาด [ซอร์สโพรบ](../tools/decomp/tests/road_hud_race_draw_probe.S) · [ชุดทดสอบ](../tools/decomp/tools/check_road_hud_race_draw_dosbox.py) · [รอบทดลอง](evidence/2026-12-08-road-hud-race-c/probe-attempts.json)
 
 แต่ละไฟล์ `RACEHUD.OUT` มีสี่ระเบียนตามลำดับ ก่อนอันดับ หลังอันดับ ก่อนความเร็ว หลังความเร็ว แต่ละระเบียนมีหัว 120 ไบต์กับดัชนีสี 64,000 ไบต์ และต่อท้ายชุดด้วยพาเลต DAC 768 ไบต์ รวม 257,248 ไบต์ ใช้ดัชนีผลเปรียบเทียบสำหรับค้นออฟเซ็ตในไฟล์บีบอัด
 

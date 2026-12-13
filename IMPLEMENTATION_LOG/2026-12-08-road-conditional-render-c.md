@@ -1,6 +1,6 @@
 # ย้ายการวาดเงา ภาพชน และฝุ่นประกอบรถผู้เล่นของ ROAD เป็น C
 
-งานที่ 6 ของเช็กลิสต์วาดภาพเฟส 1.3.9 เปลี่ยน CALL สามจุดในลูปฉากของ `ROAD.EXE` ให้ใช้ C เลือกเงา เอฟเฟกต์ชน และฝุ่นประกอบรถผู้เล่น เขียนพิกเซลลงเฟรม RAM 320×200 ก่อนส่งขึ้น VGA [เช็กลิสต์](ROAD_RENDER_C_PLAN.md) · [ดัชนีทางวาด](2026-12-08-road-render-inventory.md) · [ซอร์ส C](../decomp/src/dos/road_conditional_render.c)
+งานที่ 6 ของเช็กลิสต์วาดภาพเฟส 1.3.9 เปลี่ยน CALL สามจุดในลูปฉากของ `ROAD.EXE` ให้ใช้ C เลือกเงา เอฟเฟกต์ชน และฝุ่นประกอบรถผู้เล่น เขียนพิกเซลลงเฟรม RAM 320×200 ก่อนส่งขึ้น VGA [เช็กลิสต์](ROAD_RENDER_C_PLAN.md) · [ดัชนีทางวาด](2026-12-08-road-render-inventory.md) · [ซอร์ส C](../tools/decomp/src/dos/road_conditional_render.c)
 
 ## หลักฐาน LE และรอยต่อ
 
@@ -19,7 +19,7 @@
 | `0x6471C` | `0x64748` → `0x1A0200` | `E8 27 00 00 00` → `E8 DF BA 13 00` |
 | `0x64721` | `0x24207` → `0x1A0218` | `E8 E1 FA FB FF` → `E8 F2 BA 13 00` |
 
-ต่อโค้ด 821 ไบต์รวม padding ในเพจท้ายของ LE ออบเจ็กต์ 1 บนบิลด์ข้อ 5 SHA-256 `20749f0fa5d003abc5f7b61a690cf7526e50fd13544ce2962b5efc6951e58245` ทางเข้าหาฐานออบเจ็กต์จาก return address ของ `CALL` ภายในและส่งให้ C ตัวเชื่อมเรียกโค้ดในไฟล์ COD ด้วย `ESI` ชี้ข้อมูลพิกเซล `EDI` ชี้ปลายทาง และ `EDX` เป็นระยะจากท้ายแถวไปต้นแถวถัดไป บิลด์ข้อ 6 SHA-256 `c7e7695f97533b85cf5082ec89df9f5af3e2bf4cee06532621b7c67816ab8b6d` [แพตช์และพิกัดซอร์ส](evidence/2026-12-08-road-conditional-render-c/patch.json) · [ตัวเชื่อม](../decomp/src/dos/road_conditional_render_abi.S)
+ต่อโค้ด 821 ไบต์รวม padding ในเพจท้ายของ LE ออบเจ็กต์ 1 บนบิลด์ข้อ 5 SHA-256 `20749f0fa5d003abc5f7b61a690cf7526e50fd13544ce2962b5efc6951e58245` ทางเข้าหาฐานออบเจ็กต์จาก return address ของ `CALL` ภายในและส่งให้ C ตัวเชื่อมเรียกโค้ดในไฟล์ COD ด้วย `ESI` ชี้ข้อมูลพิกเซล `EDI` ชี้ปลายทาง และ `EDX` เป็นระยะจากท้ายแถวไปต้นแถวถัดไป บิลด์ข้อ 6 SHA-256 `c7e7695f97533b85cf5082ec89df9f5af3e2bf4cee06532621b7c67816ab8b6d` [แพตช์และพิกัดซอร์ส](evidence/2026-12-08-road-conditional-render-c/patch.json) · [ตัวเชื่อม](../tools/decomp/src/dos/road_conditional_render_abi.S)
 
 ## ข้อมูลที่ C อ่านและเขียน
 
@@ -43,7 +43,7 @@
 
 ## ทำซ้ำ
 
-ใช้ชุดเกม WAV, GCC, GNU Binutils, Python 3 ที่มี Pillow และ DOSBox Staging ตัวทดสอบตั้งไบต์โหมดกราฟิกที่ `SETUP.CFG[59]` และส่งบล็อก Scotland 219 ไบต์จาก RALLY ผ่าน VGA ให้ ROAD โพรบแก้สถานะเฉพาะรูทีนเป้าหมายเมื่อถึงเฟรม 64 ทางเข้าจริง แล้วเก็บ `COND.OUT` ก่อนและหลัง CALL ไฟล์ประกอบด้วยระเบียนละ 64,020 ไบต์สองระเบียน หัวระเบียนมี DWORD เลขเฟรม โหมด และสถานะ 3 ค่า ตามด้วยพิกเซลดัชนี 64,000 ไบต์ ท้ายไฟล์มีพาเลต DAC 768 ไบต์ เลือกทาง LE โดยคืน CALL ทั้งสามจุดในสำเนาของบิลด์เดียวกัน จึงใช้ส่วนขับ ฉาก และทรัพยากรชุดเดียวกับทาง C [สคริปต์บิลด์](../decomp/tools/build_road_conditional_render.py) · [โพรบ](../decomp/tests/road_conditional_render_probe.S) · [ตัวตรวจรับ](../decomp/tools/check_road_conditional_render_dosbox.py)
+ใช้ชุดเกม WAV, GCC, GNU Binutils, Python 3 ที่มี Pillow และ DOSBox Staging ตัวทดสอบตั้งไบต์โหมดกราฟิกที่ `SETUP.CFG[59]` และส่งบล็อก Scotland 219 ไบต์จาก RALLY ผ่าน VGA ให้ ROAD โพรบแก้สถานะเฉพาะรูทีนเป้าหมายเมื่อถึงเฟรม 64 ทางเข้าจริง แล้วเก็บ `COND.OUT` ก่อนและหลัง CALL ไฟล์ประกอบด้วยระเบียนละ 64,020 ไบต์สองระเบียน หัวระเบียนมี DWORD เลขเฟรม โหมด และสถานะ 3 ค่า ตามด้วยพิกเซลดัชนี 64,000 ไบต์ ท้ายไฟล์มีพาเลต DAC 768 ไบต์ เลือกทาง LE โดยคืน CALL ทั้งสามจุดในสำเนาของบิลด์เดียวกัน จึงใช้ส่วนขับ ฉาก และทรัพยากรชุดเดียวกับทาง C [สคริปต์บิลด์](../tools/decomp/tools/build_road_conditional_render.py) · [โพรบ](../tools/decomp/tests/road_conditional_render_probe.S) · [ตัวตรวจรับ](../tools/decomp/tools/check_road_conditional_render_dosbox.py)
 
 ```sh
 game=build/boink/rebuild/verified-c/game
@@ -52,12 +52,12 @@ handoff=IMPLEMENTATION_LOG/evidence/2026-12-06-road-c-entry/comparison.json
 boink=build/boink/dosbox-1-3-8/verified/BOINK.EXE
 out=build/road/phase-1-3-9/render-conditional-c/recheck
 
-python3 -B decomp/tools/build_road_conditional_render.py "$game/WorldRal/ROAD.EXE" "$out/release"
-python3 -B decomp/tools/check_road_conditional_render_dosbox.py "$game" "$dosbox" "$handoff" "$out/graphics-0" --mode 0 --road "$out/release/ROAD.EXE"
-python3 -B decomp/tools/check_road_conditional_render_dosbox.py "$game" "$dosbox" "$handoff" "$out/graphics-1" --mode 1 --road "$out/release/ROAD.EXE"
-python3 -B decomp/tools/check_road_render_dosbox.py "$game" "$dosbox" "$handoff" "$out/render" --road "$out/release/ROAD.EXE"
-python3 -B decomp/tools/check_road_finish_dosbox.py "$game" "$dosbox" "$boink" "$out/finish" --road "$out/release/ROAD.EXE" --verify-gov
-python3 -B decomp/tools/check_road_quit_dosbox.py "$game" "$dosbox" "$boink" "$out/quit" --road "$out/release/ROAD.EXE"
+python3 -B tools/decomp/tools/build_road_conditional_render.py "$game/WorldRal/ROAD.EXE" "$out/release"
+python3 -B tools/decomp/tools/check_road_conditional_render_dosbox.py "$game" "$dosbox" "$handoff" "$out/graphics-0" --mode 0 --road "$out/release/ROAD.EXE"
+python3 -B tools/decomp/tools/check_road_conditional_render_dosbox.py "$game" "$dosbox" "$handoff" "$out/graphics-1" --mode 1 --road "$out/release/ROAD.EXE"
+python3 -B tools/decomp/tools/check_road_render_dosbox.py "$game" "$dosbox" "$handoff" "$out/render" --road "$out/release/ROAD.EXE"
+python3 -B tools/decomp/tools/check_road_finish_dosbox.py "$game" "$dosbox" "$boink" "$out/finish" --road "$out/release/ROAD.EXE" --verify-gov
+python3 -B tools/decomp/tools/check_road_quit_dosbox.py "$game" "$dosbox" "$boink" "$out/quit" --road "$out/release/ROAD.EXE"
 ```
 
 รอบจบและ QUIT ใช้ DOSBox ผ่าน X11 โพรบจบการแข่งขันตั้งรถใกล้เส้นในรอบสุดท้าย จากนั้นให้เกมอัปเดตผ่านเส้นและเขียนผลเอง ภาพ VGA ในผลจบและผล QUIT มาจาก `capture/video0001.avi` เฟรม 3500 ขนาด 320×200 เวลาเริ่มจับของรอบใหม่อาจต่างกัน ให้ใช้เหตุการณ์บนหน้าจอระบุจุดเดิม [ภาพผลการแข่งขันก่อนส่งต่อ](evidence/2026-12-08-road-conditional-render-c/scotland-finished.png) · [ภาพ QUIT ก่อนกลับเมนู](evidence/2026-12-08-road-conditional-render-c/scotland-quit.png)

@@ -4,7 +4,7 @@
 
 ## ผลส่งมอบ
 
-[การโหลดทรัพยากร](../docs/subsystems/resource-loading.md) อธิบายว่าฉากได้ชื่อไฟล์จากที่ใด [การวาดภาพสนาม](../docs/scenes/road/rendering.md) ตามดัชนีพิกเซลและพาเลตถึง VGA ส่วน [ระบบเสียง](../docs/subsystems/sound.md) ตามเพลงและเสียงรถถึงบัฟเฟอร์ Sound Blaster ทั้งสามบทอยู่ในสาขาท้องถิ่น `re-knowledge` ที่ `6c2c247`
+[การโหลดทรัพยากร](IMPLEMENTATION_LOG/docs/subsystems/resource-loading.md) อธิบายว่าฉากได้ชื่อไฟล์จากที่ใด [การวาดภาพสนาม](IMPLEMENTATION_LOG/docs/scenes/road/rendering.md) ตามดัชนีพิกเซลและพาเลตถึง VGA ส่วน [ระบบเสียง](IMPLEMENTATION_LOG/docs/subsystems/sound.md) ตามเพลงและเสียงรถถึงบัฟเฟอร์ Sound Blaster ทั้งสามบทอยู่ในสาขาท้องถิ่น `re-knowledge` ที่ `6c2c247`
 
 ## รุ่นเกมและหลักฐาน
 

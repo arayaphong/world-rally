@@ -20,14 +20,14 @@
 ใช้เกมที่เตรียมไว้แล้ว DOSBox Staging, Python, Pillow และ FFmpeg รอบกดค้างใช้ X11 หรือ XWayland ที่เปิดผ่าน `DISPLAY` และ `xprop` ระบุไดเรกทอรีผลลัพธ์ชื่อใหม่
 
 ```sh
-python3 -B decomp/tools/check_road_dosbox_baseline.py \
+python3 -B tools/decomp/tools/check_road_dosbox_baseline.py \
   build/boink/rebuild/verified-c/game \
   runtime/dosbox-staging-linux-x86_64-0.83.1-8888e/dosbox \
   build/boink/dosbox-1-3-8/verified/BOINK.EXE \
   build/road/phase-1-3-9/held-key-baseline
 ```
 
-สคริปต์เปิดจากเมนูเกมจริง เฝ้าการเปิดและอ่าน `LEVEL00.MAP` กับ `.COD`, `.POS`, `.OBJ` และเพลง WAV รอบจอดใช้ SDL offscreen รอบขับใช้หน้าต่าง X11 ของ DOSBox ที่เทียบ PID ได้ ส่ง `KP_Up` ค้าง 7 วินาทีหลัง DOSBox อ่านเพลงไป 8 วินาที เก็บ AVI และภาพ VGA 320×200 พร้อมแฮชภาพ ตัวนับรอบ และค่า RMS ของ PCM ใช้เวลาอ่านไฟล์บนโฮสต์ประมาณตำแหน่งภาพที่ต้องการตรวจ [สคริปต์ baseline](../decomp/tools/check_road_dosbox_baseline.py)
+สคริปต์เปิดจากเมนูเกมจริง เฝ้าการเปิดและอ่าน `LEVEL00.MAP` กับ `.COD`, `.POS`, `.OBJ` และเพลง WAV รอบจอดใช้ SDL offscreen รอบขับใช้หน้าต่าง X11 ของ DOSBox ที่เทียบ PID ได้ ส่ง `KP_Up` ค้าง 7 วินาทีหลัง DOSBox อ่านเพลงไป 8 วินาที เก็บ AVI และภาพ VGA 320×200 พร้อมแฮชภาพ ตัวนับรอบ และค่า RMS ของ PCM ใช้เวลาอ่านไฟล์บนโฮสต์ประมาณตำแหน่งภาพที่ต้องการตรวจ [สคริปต์ baseline](../tools/decomp/tools/check_road_dosbox_baseline.py)
 
 ## ทดลองอินพุต
 

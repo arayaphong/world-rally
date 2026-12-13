@@ -14,7 +14,7 @@
 
 ใช้ REA ถอด `0x22b79`, `0x4e69c`, `0x4e701`, `0x45a4a` และบริการที่เกี่ยวข้องบน ELF ที่แมป LE object 1 ที่ฐาน `0x10000` จากนั้นยืนยันขอบเขตคำสั่งและเงื่อนไขด้วย `objdump` ผล REA อ้างอิงคือ `ev_fdb55dbfb3b9ed722703b4e8a0f84912d100540934fcdcc8dee3c79e439bd7da` และผลบิลด์ C คือ `ev_0d610d63736ec0f7b6d84a5bf4a20bcc8dd13814b000befa1b5edfca9142dc08` พิกัดในบันทึกเป็น LE object offset [REA อ้างอิง](evidence/2026-12-10-hiscore-dispatch/reference.rea.json) · [REA บิลด์ C](evidence/2026-12-10-hiscore-dispatch/candidate.rea.json) · [assembly อ้างอิง](evidence/2026-12-10-hiscore-dispatch/reference-sites.asm)
 
-เปลี่ยน CALL ที่ `0x22bc2` จาก `E8 51 1C FF FF` เป็น `E9 59 CC 12 00` เข้าตัวเชื่อม `hiscore_run_scene_abi` ที่ `0x14f820` หลัง LE ตรวจ `SETUP.CFG` ตัวเชื่อมส่งฐานภาพกับตำแหน่ง IRQ0 ให้ C เมื่อ C จบงาน ตัวเชื่อมส่งต่อไปทางคืนทรัพยากร PMODE/W และออกจาก DOS ที่ `0x22d45` สถานะคืนใช้ช่องเดิม `0x22b75` ผัง fixup 1,327 รายการตรงกับอ้างอิง ตัวบิลด์ยกเลิกแพตช์ราย CALL ภายในชุดจัดลำดับเก่าหลังเปลี่ยนทางเข้าหลัก [ซอร์สจัดลำดับ](../decomp/src/dos/hiscore_scene.c) · [ABI](../decomp/src/dos/hiscore_abi.S) · [แพตช์จริง](evidence/2026-12-10-hiscore-dispatch/patch.json)
+เปลี่ยน CALL ที่ `0x22bc2` จาก `E8 51 1C FF FF` เป็น `E9 59 CC 12 00` เข้าตัวเชื่อม `hiscore_run_scene_abi` ที่ `0x14f820` หลัง LE ตรวจ `SETUP.CFG` ตัวเชื่อมส่งฐานภาพกับตำแหน่ง IRQ0 ให้ C เมื่อ C จบงาน ตัวเชื่อมส่งต่อไปทางคืนทรัพยากร PMODE/W และออกจาก DOS ที่ `0x22d45` สถานะคืนใช้ช่องเดิม `0x22b75` ผัง fixup 1,327 รายการตรงกับอ้างอิง ตัวบิลด์ยกเลิกแพตช์ราย CALL ภายในชุดจัดลำดับเก่าหลังเปลี่ยนทางเข้าหลัก [ซอร์สจัดลำดับ](../tools/decomp/src/dos/hiscore_scene.c) · [ABI](../tools/decomp/src/dos/hiscore_abi.S) · [แพตช์จริง](evidence/2026-12-10-hiscore-dispatch/patch.json)
 
 1. โหลดฟอนต์และตรวจโหมด VGA 13h ที่ RALLY ส่งต่อมา คำสั่ง BIOS AH=`0Fh` ที่ `0x659` อ่านโหมดปัจจุบัน หากโหมดไม่ตรงจะคืนสถานะ 7 ผ่านทางออกของ DOS เดิม
 2. รับบล็อกสถานะ 219 ไบต์แล้วเตรียม VGA พาเลตดำ ฉากหลัง คะแนน และแผ่นภาพ ประกอบหน้าคะแนน ทำดัชนีแถว และเริ่มเฟดเข้า ล้างตารางคีย์ 128 ไบต์ก่อนจัด PIC mask และเริ่มเพลง
@@ -25,19 +25,19 @@
 
 ## ทำซ้ำใน DOSBox
 
-ใช้ GCC/Binutils, Python 3 กับ Pillow, FFmpeg/ffprobe และ DOSBox Staging 0.83.1 จากรากชุดเกม WAV ที่เตรียมแล้ว ให้บิลด์และทดสอบในไดเรกทอรีใหม่ กรณีโพรบของบิลด์ C ใช้ `patch.json` ข้าง EXE ตรวจ SHA-256 แล้วใช้ `objdump` หา `CALL` หรือ tail `JMP` ไปยังฟังก์ชัน C ที่เกี่ยวข้อง โพรบอ้างอิงยังจับที่จุด LE เดิม ตัวเชื่อมโพรบส่งอาร์กิวเมนต์และคงผลคืนตาม ABI ของทั้งสองฝั่ง ชุดรันเมนูจริงใช้ `HISCORE.EXE` โดยตรง [ตัวบิลด์](../decomp/tools/build_hiscore.py) · [ตัวตรวจเมนูและภาพ](../decomp/tools/check_hiscore_dosbox.py) · [ตัวตรวจเสียง](../decomp/tools/check_hiscore_dosbox_audio.py)
+ใช้ GCC/Binutils, Python 3 กับ Pillow, FFmpeg/ffprobe และ DOSBox Staging 0.83.1 จากรากชุดเกม WAV ที่เตรียมแล้ว ให้บิลด์และทดสอบในไดเรกทอรีใหม่ กรณีโพรบของบิลด์ C ใช้ `patch.json` ข้าง EXE ตรวจ SHA-256 แล้วใช้ `objdump` หา `CALL` หรือ tail `JMP` ไปยังฟังก์ชัน C ที่เกี่ยวข้อง โพรบอ้างอิงยังจับที่จุด LE เดิม ตัวเชื่อมโพรบส่งอาร์กิวเมนต์และคงผลคืนตาม ABI ของทั้งสองฝั่ง ชุดรันเมนูจริงใช้ `HISCORE.EXE` โดยตรง [ตัวบิลด์](../tools/decomp/tools/build_hiscore.py) · [ตัวตรวจเมนูและภาพ](../tools/decomp/tools/check_hiscore_dosbox.py) · [ตัวตรวจเสียง](../tools/decomp/tools/check_hiscore_dosbox_audio.py)
 
 ```bash
 dosbox=runtime/dosbox-staging-linux-x86_64-0.83.1-8888e/dosbox
 out=build/hiscore/dispatch-repro
-python3 -B decomp/tools/build_hiscore.py WorldRal/HISCORE/HISCORE.EXE "$out/bin"
+python3 -B tools/decomp/tools/build_hiscore.py WorldRal/HISCORE/HISCORE.EXE "$out/bin"
 exe="$out/bin/HISCORE.EXE"
 for check in release lifecycle timer keyboard assets partial-record; do
-  python3 -B decomp/tools/check_hiscore_dosbox.py . "$dosbox" "$exe" "$out/$check" --case "$check" || exit
+  python3 -B tools/decomp/tools/check_hiscore_dosbox.py . "$dosbox" "$exe" "$out/$check" --case "$check" || exit
 done
-python3 -B decomp/tools/check_hiscore_dosbox.py . "$dosbox" "$exe" "$out/asset-errors" --asset-errors
-python3 -B decomp/tools/check_hiscore_dosbox_audio.py . "$dosbox" "$exe" "$out/audio"
-python3 -B decomp/tools/audit_hiscore_coverage.py WorldRal/HISCORE/HISCORE.EXE \
+python3 -B tools/decomp/tools/check_hiscore_dosbox.py . "$dosbox" "$exe" "$out/asset-errors" --asset-errors
+python3 -B tools/decomp/tools/check_hiscore_dosbox_audio.py . "$dosbox" "$exe" "$out/audio"
+python3 -B tools/decomp/tools/audit_hiscore_coverage.py WorldRal/HISCORE/HISCORE.EXE \
   "$exe" "$out/bin/patch.json" "$out/coverage"
 ```
 

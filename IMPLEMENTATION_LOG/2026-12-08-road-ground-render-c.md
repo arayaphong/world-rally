@@ -31,11 +31,11 @@
 - **ฉากหลัง** คำนวณ y ของภาพซ้อนและภาพรองจากกล้องและความเอียงโดยใช้ตัวหาร 2368 และ 2048 ตามลำดับ อัปเดต x แบบมีเศษจากค่าการเลื่อน 32 บิตสองส่วน ภาพซ้อนแต่ละแถวมีหัว 20 ไบต์ ตามด้วยช่วงใสและทึบสลับกัน ความยาวอยู่ใน word สูงของหัวช่วง ส่วน word ต่ำเก็บความยาวช่วงก่อนหน้าสำหรับเลื่อนถอย ตัวจบช่วงใสเพิ่ม `0x3FFF` และวนกลับต้นแถว C เลื่อนตัวชี้ที่แถวเก็บไว้ตามตำแหน่งกล้อง และเลือกคัดลอกพิกเซลจากช่วงทึบหรือภาพรองที่วนแนวนอน วาดเฉพาะแถวที่ผิวแรกว่างหรือเป็นชนิด 24 ขึ้นไป
 - **พื้นถนน** พื้นผิวแต่ละชนิดเริ่มที่ `[0x64546] + surface * 0x5000` และเลือกแถวจาก `texture_row * 640` ทำซ้ำผิวซ้ายและขวาจนสุดจอ วาดผิวกลางหนึ่งช่วง ผิว 24 ขึ้นไปแสดงฉากหลังแทน ตัดช่วงแต่ละช่วงเข้าขอบ `0–319` ทางพื้นผิวใช้ step `0x2800000 / width` และ carry แบบเดิมเพื่อเลือก texel ค่าเริ่มเศษคำนวณจากที่อยู่ของชุดคำสั่งเดิม `0x537C6 + 9 * (320 - clipped_width)` ตามวิธีที่ LE เข้าลูป ทางสีเรียบที่เลือกจาก `SETUP.CFG[63]` ใช้สีแรกของผิวบวกค่าสีของแถว
 
-ปัญหาที่พบหลังผ่านเฟรมแรกเกิดจากกล้องเลื่อน x มากจนภาพรองเหลือความกว้างของช่วงวนเป็นค่าติดลบ รูทีน LE ใช้ signed compare ข้ามการคัดลอก dword แล้วคัดลอกเพียงจำนวนไบต์ในสองบิตล่าง C รุ่นแรกตีความค่านั้นเป็น unsigned ทำให้ข้อมูลหลุดช่วง รุ่นตรวจรับทำตามการคำนวณ signed และผล DOSBox ตรงกันอีกครั้ง [ซอร์สตารางและพื้นผิว](../decomp/src/dos/road_ground_render.c) · [ซอร์สฉากหลัง](../decomp/src/dos/road_sky.c) · [บันทึกการทดลอง](evidence/2026-12-08-road-ground-render-c/probe-attempts.json)
+ปัญหาที่พบหลังผ่านเฟรมแรกเกิดจากกล้องเลื่อน x มากจนภาพรองเหลือความกว้างของช่วงวนเป็นค่าติดลบ รูทีน LE ใช้ signed compare ข้ามการคัดลอก dword แล้วคัดลอกเพียงจำนวนไบต์ในสองบิตล่าง C รุ่นแรกตีความค่านั้นเป็น unsigned ทำให้ข้อมูลหลุดช่วง รุ่นตรวจรับทำตามการคำนวณ signed และผล DOSBox ตรงกันอีกครั้ง [ซอร์สตารางและพื้นผิว](../tools/decomp/src/dos/road_ground_render.c) · [ซอร์สฉากหลัง](../tools/decomp/src/dos/road_sky.c) · [บันทึกการทดลอง](evidence/2026-12-08-road-ground-render-c/probe-attempts.json)
 
 ## บิลด์และแพตช์
 
-บิลด์ต่อจาก HUD ข้อ 3 SHA-256 `1f7e0e943a75e2bb93ecac256b411244ef5dd43b47804cddcc9941e771d37e4c` ด้วย GCC i386 freestanding และ GNU Binutils ต่อ payload 2,937 ไบต์รวม padding 3 ที่ LE `0x19F129` บิลด์ใช้งาน SHA-256 `fd0f2b3fc6ffd57126b0ce8f9cd0671c0d9ca73a445ef33f4b959a0e021d52de` มี 416 หน้าและ fixup 4,613 จุด ตัวโพรบที่ใช้พื้นที่ข้ามฐานสแตกจึงให้ตัวต่อ LE เลื่อนฐานออบเจ็กต์สแตกจาก `0x1B0000` ไป `0x1C0000` ตามแนวเขต 64 KiB และตรวจขนาดสแตก ที่อยู่ code object กับรายการ fixup หลังต่อ [ตัวสร้าง](../decomp/tools/build_road_ground_render.py) · [ตัวเชื่อม](../decomp/src/dos/road_ground_render_abi.S) · [รายงานไบต์](evidence/2026-12-08-road-ground-render-c/release-patch.json) · [คำสั่ง C](evidence/2026-12-08-road-ground-render-c/ground-render-payload.asm)
+บิลด์ต่อจาก HUD ข้อ 3 SHA-256 `1f7e0e943a75e2bb93ecac256b411244ef5dd43b47804cddcc9941e771d37e4c` ด้วย GCC i386 freestanding และ GNU Binutils ต่อ payload 2,937 ไบต์รวม padding 3 ที่ LE `0x19F129` บิลด์ใช้งาน SHA-256 `fd0f2b3fc6ffd57126b0ce8f9cd0671c0d9ca73a445ef33f4b959a0e021d52de` มี 416 หน้าและ fixup 4,613 จุด ตัวโพรบที่ใช้พื้นที่ข้ามฐานสแตกจึงให้ตัวต่อ LE เลื่อนฐานออบเจ็กต์สแตกจาก `0x1B0000` ไป `0x1C0000` ตามแนวเขต 64 KiB และตรวจขนาดสแตก ที่อยู่ code object กับรายการ fixup หลังต่อ [ตัวสร้าง](../tools/decomp/tools/build_road_ground_render.py) · [ตัวเชื่อม](../tools/decomp/src/dos/road_ground_render_abi.S) · [รายงานไบต์](evidence/2026-12-08-road-ground-render-c/release-patch.json) · [คำสั่ง C](evidence/2026-12-08-road-ground-render-c/ground-render-payload.asm)
 
 | CALL ใน LE | ไบต์ก่อน → หลัง |
 | --- | --- |
@@ -62,13 +62,13 @@ handoff=IMPLEMENTATION_LOG/evidence/2026-12-06-road-c-entry/comparison.json
 boink=build/boink/dosbox-1-3-8/verified/BOINK.EXE
 out=build/road/phase-1-3-9/render-ground-c/recheck
 
-python3 -B decomp/tools/build_road_ground_render.py "$game/WorldRal/ROAD.EXE" "$out/release"
-python3 -B decomp/tools/check_road_ground_render_dosbox.py "$game" "$dosbox" "$handoff" "$out/ram" --mode 0
-python3 -B decomp/tools/check_road_ground_render_dosbox.py "$game" "$dosbox" "$handoff" "$out/graphics-1" --mode 1
-python3 -B decomp/tools/check_road_ground_render_dosbox.py "$game" "$dosbox" "$handoff" "$out/level03" --mode 1 --course 03 --case ready
-python3 -B decomp/tools/check_road_render_dosbox.py "$game" "$dosbox" "$handoff" "$out/render" --road "$out/release/ROAD.EXE"
-python3 -B decomp/tools/check_road_finish_dosbox.py "$game" "$dosbox" "$boink" "$out/finish" --road "$out/release/ROAD.EXE" --verify-gov
-python3 -B decomp/tools/check_road_quit_dosbox.py "$game" "$dosbox" "$boink" "$out/quit" --road "$out/release/ROAD.EXE"
+python3 -B tools/decomp/tools/build_road_ground_render.py "$game/WorldRal/ROAD.EXE" "$out/release"
+python3 -B tools/decomp/tools/check_road_ground_render_dosbox.py "$game" "$dosbox" "$handoff" "$out/ram" --mode 0
+python3 -B tools/decomp/tools/check_road_ground_render_dosbox.py "$game" "$dosbox" "$handoff" "$out/graphics-1" --mode 1
+python3 -B tools/decomp/tools/check_road_ground_render_dosbox.py "$game" "$dosbox" "$handoff" "$out/level03" --mode 1 --course 03 --case ready
+python3 -B tools/decomp/tools/check_road_render_dosbox.py "$game" "$dosbox" "$handoff" "$out/render" --road "$out/release/ROAD.EXE"
+python3 -B tools/decomp/tools/check_road_finish_dosbox.py "$game" "$dosbox" "$boink" "$out/finish" --road "$out/release/ROAD.EXE" --verify-gov
+python3 -B tools/decomp/tools/check_road_quit_dosbox.py "$game" "$dosbox" "$boink" "$out/quit" --road "$out/release/ROAD.EXE"
 ```
 
-โพรบใช้ทางเรียกจริงที่เฟรม 1 กำหนด MAP แถวเริ่ม ระยะในแถว ความสูงและตำแหน่งข้างของกล้อง ความเอียง และการเลื่อนฉากหลังสำหรับกรณีที่กำหนดไว้ กรณีพร้อมออกตัวใช้ค่ากล้องจากเกมเอง ตั้งพื้นหลังลายเดียวกันก่อนวาดแต่ละช่วง แฟ้ม `GROUND.OUT` เริ่มจากหัวข้อมูล 64 ไบต์ ตารางแถว 2,786 ไบต์ และตารางขอบภาพขนาดตามฟิลด์ `edge_bytes` จากนั้นมีสี่คู่หัว 64 ไบต์กับดัชนีสี 64,000 ไบต์ และปิดท้ายพาเลต DAC 768 ไบต์ [โพรบ](../decomp/tests/road_ground_render_probe.S) · [ตัวตรวจ DOSBox](../decomp/tools/check_road_ground_render_dosbox.py)
+โพรบใช้ทางเรียกจริงที่เฟรม 1 กำหนด MAP แถวเริ่ม ระยะในแถว ความสูงและตำแหน่งข้างของกล้อง ความเอียง และการเลื่อนฉากหลังสำหรับกรณีที่กำหนดไว้ กรณีพร้อมออกตัวใช้ค่ากล้องจากเกมเอง ตั้งพื้นหลังลายเดียวกันก่อนวาดแต่ละช่วง แฟ้ม `GROUND.OUT` เริ่มจากหัวข้อมูล 64 ไบต์ ตารางแถว 2,786 ไบต์ และตารางขอบภาพขนาดตามฟิลด์ `edge_bytes` จากนั้นมีสี่คู่หัว 64 ไบต์กับดัชนีสี 64,000 ไบต์ และปิดท้ายพาเลต DAC 768 ไบต์ [โพรบ](../tools/decomp/tests/road_ground_render_probe.S) · [ตัวตรวจ DOSBox](../tools/decomp/tools/check_road_ground_render_dosbox.py)

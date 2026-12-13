@@ -38,10 +38,10 @@
 
 ## ทำซ้ำ
 
-รันจากราก checkout ใหม่ที่มี `prepare-world-rally.pyz` ระบุ ZIP เกมและไบนารี DOSBox ผ่านพาธในคำสั่ง ใช้ไดเรกทอรีผลลัพธ์ใหม่และหน้าต่าง X11 ที่ DOSBox รับคีย์ได้ รุ่นที่ทดสอบคือ Python 3.14.10, Pillow 13.0.0, GCC 16.2.1, GNU Binutils 2.47, FFmpeg/ffprobe n9.1 และ DOSBox Staging 0.83.1 (8888e) รายงานรวมเก็บ SHA-256 ของอินพุตทั้งหมด [สคริปต์รันตั้งแต่ประกอบชุด](../decomp/tools/verify_phase_1_4.py) · [ค่าตั้งและอินพุตอ้างอิง](evidence/2026-12-11-modern-os-port-1-4-6/inputs.json)
+รันจากราก checkout ใหม่ที่มี `prepare-world-rally.pyz` ระบุ ZIP เกมและไบนารี DOSBox ผ่านพาธในคำสั่ง ใช้ไดเรกทอรีผลลัพธ์ใหม่และหน้าต่าง X11 ที่ DOSBox รับคีย์ได้ รุ่นที่ทดสอบคือ Python 3.14.10, Pillow 13.0.0, GCC 16.2.1, GNU Binutils 2.47, FFmpeg/ffprobe n9.1 และ DOSBox Staging 0.83.1 (8888e) รายงานรวมเก็บ SHA-256 ของอินพุตทั้งหมด [สคริปต์รันตั้งแต่ประกอบชุด](../tools/decomp/tools/verify_phase_1_4.py) · [ค่าตั้งและอินพุตอ้างอิง](evidence/2026-12-11-modern-os-port-1-4-6/inputs.json)
 
 ```bash
-python3 -B decomp/tools/verify_phase_1_4.py \
+python3 -B tools/decomp/tools/verify_phase_1_4.py \
   prepare-world-rally.pyz World_Rally_Fever_-_Born_on_the_Road_1996.zip \
   runtime/dosbox-staging-linux-x86_64-0.83.1-8888e/dosbox \
   build/phase-1-4-6-repro

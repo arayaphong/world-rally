@@ -14,7 +14,7 @@
 
 หลักฐาน REA เดิมแสดงว่าช่วง `0x34FC3–0x34FDD` ใน ELF ที่แมปฐาน `0x10000` รับรหัสรายการใน EAX และชี้ EBX ไปที่สถานะ `+C0h` โค้ดอ้างอิงเขียนรหัสรายการที่ `+CBh` และธง `FFFFFFFEh` ที่ `+CFh` จากนั้นกระโดดไป `0x34FE0` เพื่อเรียกรูทีนคัดสถานะ 219 ไบต์ไป `A000:FA00` [assembly อ้างอิง](evidence/2026-12-05-start-rebuild/reference-handoff.asm) · [REA อ้างอิง](evidence/2026-12-05-start-rebuild/reference.rea.json)
 
-C ใช้ EAX ผ่าน `regparm(1)` และผูกตัวชี้กับ EBX ตามสัญญาเดิม เขียนธงก่อนรหัสรายการและปล่อยให้คำสั่งเดิมคัดบล็อกหลังเขียนครบทั้งสอง DWORD ตัวบิลด์ตรวจว่าคอมไพเลอร์สร้างเพียงคำสั่งเขียนสองคำสั่งและ `RET` ไม่มี relocation ในช่วงแพตช์ แล้วนำเฉพาะสองคำสั่งเขียนไปวางในที่เดิม ก่อนคำสั่งกระโดดที่ file offset `0x2BDDD` ไฟล์ทั้งสองยาว 1,408,288 ไบต์ [ซอร์ส C](../decomp/src/dos/start.c) · [ตัวบิลด์](../decomp/tools/build_start.py) · [assembly หลังแพตช์](evidence/2026-12-05-start-frame-parity/handoff-patch.asm)
+C ใช้ EAX ผ่าน `regparm(1)` และผูกตัวชี้กับ EBX ตามสัญญาเดิม เขียนธงก่อนรหัสรายการและปล่อยให้คำสั่งเดิมคัดบล็อกหลังเขียนครบทั้งสอง DWORD ตัวบิลด์ตรวจว่าคอมไพเลอร์สร้างเพียงคำสั่งเขียนสองคำสั่งและ `RET` ไม่มี relocation ในช่วงแพตช์ แล้วนำเฉพาะสองคำสั่งเขียนไปวางในที่เดิม ก่อนคำสั่งกระโดดที่ file offset `0x2BDDD` ไฟล์ทั้งสองยาว 1,408,288 ไบต์ [ซอร์ส C](../tools/decomp/src/dos/start.c) · [ตัวบิลด์](../tools/decomp/tools/build_start.py) · [assembly หลังแพตช์](evidence/2026-12-05-start-frame-parity/handoff-patch.asm)
 
 ใช้ REA 6.10.1 กับ Ghidra 12.2 ตรวจที่ `0x34FC3` หลังแมปผลบิลด์เป็น ELF i386 ด้วย `le_image.py` และ `audit_le_procedures.py` SHA-256 ของ ELF คือ `158826f3bb00186ccbdfddec8db76e6480d1eddb04a129499bb3531ad7763bd8` Evidence `ev_7247b9ae6c874502b71236c09e0cd6d742b1699f6e2ef61207fe07a013aea8ae` ตัวรันบันทึกเหตุการณ์ `start_handoff_c` เมื่อ guest เข้าโค้ด C ที่ object offset `0x24FD3` [REA หลังแพตช์](evidence/2026-12-05-start-frame-parity/handoff-patch.rea.json)
 
@@ -24,7 +24,7 @@ C ใช้ EAX ผ่าน `regparm(1)` และผูกตัวชี้�
 
 ```sh
 work=$(mktemp -d)
-decomp/tools/run_start_checks.sh \
+tools/decomp/tools/run_start_checks.sh \
   World_Rally_Fever_-_Born_on_the_Road_1996.zip \
   runtime/dosbox-staging-linux-x86_64-0.83.1-8888e/dosbox "$work/start"
 ```

@@ -17,11 +17,11 @@
 | `0x51541 → 0x5156E` | เพิ่ม word `รถ+0xA6` เมื่อบิต 17 มีอยู่ทั้ง tick ปัจจุบันและก่อนหน้า ทางอื่นล้างตัวนับ ตัวเชื่อมรักษาค่า `AX` ตามผลเดิม |
 | `0x51DBD → 0x51DD8` | สะสม `รถ+0x64 × delta` เข้าความสูง `+0x60` ด้วยเลข 32 บิต แล้วหนีบ signed ที่ศูนย์ |
 
-ตัวช่วยส่งเอฟเฟกต์เดิมอยู่ที่ LE `0x23B54` สำหรับคืนรถ, `0x23AFE` สำหรับลงพื้น และ `0x23B84` สำหรับยกตัว C เรียกผ่านตัวเชื่อมที่ตั้ง `ESI` ตาม ABI เดิมและรักษารีจิสเตอร์ของ GCC คิวเหตุการณ์ที่ `0x684D8` เขียนจากเงื่อนไขเดิมทั้งกรณีสัมผัสพื้น คืนรถ และยกตัว [ซอร์ส C](../decomp/src/dos/road_height.c) · [ซอร์สตัวเชื่อม](../decomp/src/dos/road_height_abi.S)
+ตัวช่วยส่งเอฟเฟกต์เดิมอยู่ที่ LE `0x23B54` สำหรับคืนรถ, `0x23AFE` สำหรับลงพื้น และ `0x23B84` สำหรับยกตัว C เรียกผ่านตัวเชื่อมที่ตั้ง `ESI` ตาม ABI เดิมและรักษารีจิสเตอร์ของ GCC คิวเหตุการณ์ที่ `0x684D8` เขียนจากเงื่อนไขเดิมทั้งกรณีสัมผัสพื้น คืนรถ และยกตัว [ซอร์ส C](../tools/decomp/src/dos/road_height.c) · [ซอร์สตัวเชื่อม](../tools/decomp/src/dos/road_height_abi.S)
 
 ## บิลด์และตำแหน่งที่แก้
 
-GCC i386 แบบ freestanding กับ GNU Binutils สร้าง payload 2,873 ไบต์ที่ LE `0x19A490` ต่อหลังงาน 5 ในหน้าเดิม รักษาฐานสแตกและตาราง fixup บิลด์ใช้งาน SHA-256 `d2cc11d008745182d3587f49633e9e2e56a552e37a383ca9706d17ce34e28fda` [ตัวบิลด์](../decomp/tools/build_road_height.py) · [รายงานแพตช์](evidence/2026-12-07-road-height-c/release-patch.json) · [assembly หลังบิลด์](evidence/2026-12-07-road-height-c/height-c-payload.asm)
+GCC i386 แบบ freestanding กับ GNU Binutils สร้าง payload 2,873 ไบต์ที่ LE `0x19A490` ต่อหลังงาน 5 ในหน้าเดิม รักษาฐานสแตกและตาราง fixup บิลด์ใช้งาน SHA-256 `d2cc11d008745182d3587f49633e9e2e56a552e37a383ca9706d17ce34e28fda` [ตัวบิลด์](../tools/decomp/tools/build_road_height.py) · [รายงานแพตช์](evidence/2026-12-07-road-height-c/release-patch.json) · [assembly หลังบิลด์](evidence/2026-12-07-road-height-c/height-c-payload.asm)
 
 | พิกัด LE · file บิลด์รวม | ก่อน → หลัง |
 | --- | --- |
@@ -37,7 +37,7 @@ GCC i386 แบบ freestanding กับ GNU Binutils สร้าง payload 2
 
 ## ผลตรวจใน DOSBox
 
-โพรบเข้าเมื่อเกมโหลด Scotland และเรียกอัปเดตรถ เปลี่ยนเป็นระเบียนทดสอบเต็ม 328 ไบต์และตารางสนามแปดแถวในหน่วยความจำ อินพุต `HEIGHT.IN` ยาว 476 ไบต์ต่อกรณี เก็บ `HEIGHT.OUT` ยาว 340 ไบต์ต่อกรณี ประกอบด้วยพิกัดที่รูทีนเลือกไปต่อ, flags ใน `EBP`, offset ของคิวเหตุการณ์ และระเบียนรถเต็ม ทางสัมผัสพื้นวัดหลัง `RET` ของรูทีนเดิมเพื่อยืนยันกรอบสแตกและการส่งค่าจาก ground sampler [ซอร์สโพรบ](../decomp/tests/road_height_contract_probe.S) · [ตัวทดสอบ](../decomp/tools/check_road_height_dosbox.py)
+โพรบเข้าเมื่อเกมโหลด Scotland และเรียกอัปเดตรถ เปลี่ยนเป็นระเบียนทดสอบเต็ม 328 ไบต์และตารางสนามแปดแถวในหน่วยความจำ อินพุต `HEIGHT.IN` ยาว 476 ไบต์ต่อกรณี เก็บ `HEIGHT.OUT` ยาว 340 ไบต์ต่อกรณี ประกอบด้วยพิกัดที่รูทีนเลือกไปต่อ, flags ใน `EBP`, offset ของคิวเหตุการณ์ และระเบียนรถเต็ม ทางสัมผัสพื้นวัดหลัง `RET` ของรูทีนเดิมเพื่อยืนยันกรอบสแตกและการส่งค่าจาก ground sampler [ซอร์สโพรบ](../tools/decomp/tests/road_height_contract_probe.S) · [ตัวทดสอบ](../tools/decomp/tools/check_road_height_dosbox.py)
 
 เมื่อรันรุ่น C แยกเฉพาะงาน 6 และรุ่น LE ใน DOSBox ทั้งคู่ผ่าน **35 จาก 35 กรณี** ผลตรงกันทุกไบต์รวม 11,900 ไบต์ SHA-256 `32142dcbc74b49a4fb182f7e74502dcb8360ec3018bd591e3e706ebc5f847048` และคืนสถานะ DOS กับ DOSBox เป็นศูนย์ ครอบคลุมการยึดพื้นหรือสิ่งกีดขวาง ตกจากสันเนิน ยกตัวผ่านทางลาด ลงพื้นและเด้ง คืนรถข้ามรอยต่อสนาม และจบการคืนรถ [ผล C](evidence/2026-12-07-road-height-c/height-c-report.json) · [ผล LE](evidence/2026-12-07-road-height-c/height-le-report.json) · [อินพุต](evidence/2026-12-07-road-height-c/height.in) · [ไบต์ผลลัพธ์](evidence/2026-12-07-road-height-c/height-c.out)
 
@@ -60,12 +60,12 @@ handoff=IMPLEMENTATION_LOG/evidence/2026-12-06-road-c-entry/comparison.json
 boink=build/boink/dosbox-1-3-8/verified/BOINK.EXE
 out=build/road/phase-1-3-9/height-c/recheck
 
-python3 -B decomp/tools/build_road_height.py "$game/WorldRal/ROAD.EXE" "$out/release"
-python3 -B decomp/tools/check_road_height_dosbox.py "$game" "$dosbox" "$handoff" "$out/cases-c" --implementation c
-python3 -B decomp/tools/check_road_height_dosbox.py "$game" "$dosbox" "$handoff" "$out/cases-le" --implementation le
+python3 -B tools/decomp/tools/build_road_height.py "$game/WorldRal/ROAD.EXE" "$out/release"
+python3 -B tools/decomp/tools/check_road_height_dosbox.py "$game" "$dosbox" "$handoff" "$out/cases-c" --implementation c
+python3 -B tools/decomp/tools/check_road_height_dosbox.py "$game" "$dosbox" "$handoff" "$out/cases-le" --implementation le
 cmp "$out/cases-c/dosbox/HEIGHT.OUT" "$out/cases-le/dosbox/HEIGHT.OUT"
-python3 -B decomp/tools/check_road_keyboard_dosbox.py "$game" "$dosbox" "$handoff" "$out/driving" --height
-python3 -B decomp/tools/check_road_quit_dosbox.py "$game" "$dosbox" "$boink" "$out/quit" --road "$out/release/ROAD.EXE"
+python3 -B tools/decomp/tools/check_road_keyboard_dosbox.py "$game" "$dosbox" "$handoff" "$out/driving" --height
+python3 -B tools/decomp/tools/check_road_quit_dosbox.py "$game" "$dosbox" "$boink" "$out/quit" --road "$out/release/ROAD.EXE"
 ```
 
 ผลที่คาดคือบิลด์ `ROAD.EXE` และรายงานแพตช์ รายงาน `height-report.json` สองชุดที่ผ่าน 35 กรณีและตรงกันทุกไบต์ รายงานขับพร้อมภาพและ trace และรายงาน QUIT พร้อมบล็อกขาออกและขารับของ ROAD กับ RALLY

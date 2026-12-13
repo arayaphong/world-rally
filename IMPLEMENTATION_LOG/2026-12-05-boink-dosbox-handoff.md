@@ -11,7 +11,7 @@
 
 ## พิกัดและข้อสังเกต
 
-ใช้หลักฐาน REA `ev_b25691cb8cd766b68aba8c9fd6eb0b1c14baaadc45ac96ba8f0cbdba1bf49a21` ของต้นฉบับ `RALLY.EXE` SHA-256 `e6614aa36cd89bed24987dfe447ebcea744e5c6d7fa2463d992797cc16795b8b` เลือกจุดก่อน DOS EXEC ที่ image offset `0x0A14` และตรวจ `B8 00 4B CD 21` ด้วย GNU objdump ตัวสคริปต์ต่อโค้ดของโปรแกรมตรวจที่ image `0x1260` ในสำเนา RALLY แทนห้าไบต์ดังกล่าวด้วย `E9 49 08 90 90` และอัปเดตความยาว MZ ตัวตรวจเก็บรีจิสเตอร์และสถานะแล้วทำ `MOV AX,4B00h` กับ `INT 21h` ตามเดิม ก่อนกระโดดกลับ `0x0A19` ให้ RALLY กู้ stack เดิม โค้ดนี้ใช้เฉพาะรอบเก็บบล็อก ส่วนรอบยืนยันการอ่านแผนที่และภาพพร้อมออกตัวแยกรันจาก `RALLY.EXE` เดิม [หลักฐาน REA](evidence/2026-12-05-rally-rebuild/exec.rea.json) · [assembly ก่อนแพตช์](evidence/2026-12-05-boink-dosbox-handoff/rally-exec-original.asm) · [assembly ของจุดตรวจ](evidence/2026-12-05-boink-dosbox-handoff/rally-exec-probe.asm) · [ซอร์สโปรแกรมตรวจ](../decomp/tests/boink_dosbox_handoff_observer.S)
+ใช้หลักฐาน REA `ev_b25691cb8cd766b68aba8c9fd6eb0b1c14baaadc45ac96ba8f0cbdba1bf49a21` ของต้นฉบับ `RALLY.EXE` SHA-256 `e6614aa36cd89bed24987dfe447ebcea744e5c6d7fa2463d992797cc16795b8b` เลือกจุดก่อน DOS EXEC ที่ image offset `0x0A14` และตรวจ `B8 00 4B CD 21` ด้วย GNU objdump ตัวสคริปต์ต่อโค้ดของโปรแกรมตรวจที่ image `0x1260` ในสำเนา RALLY แทนห้าไบต์ดังกล่าวด้วย `E9 49 08 90 90` และอัปเดตความยาว MZ ตัวตรวจเก็บรีจิสเตอร์และสถานะแล้วทำ `MOV AX,4B00h` กับ `INT 21h` ตามเดิม ก่อนกระโดดกลับ `0x0A19` ให้ RALLY กู้ stack เดิม โค้ดนี้ใช้เฉพาะรอบเก็บบล็อก ส่วนรอบยืนยันการอ่านแผนที่และภาพพร้อมออกตัวแยกรันจาก `RALLY.EXE` เดิม [หลักฐาน REA](evidence/2026-12-05-rally-rebuild/exec.rea.json) · [assembly ก่อนแพตช์](evidence/2026-12-05-boink-dosbox-handoff/rally-exec-original.asm) · [assembly ของจุดตรวจ](evidence/2026-12-05-boink-dosbox-handoff/rally-exec-probe.asm) · [ซอร์สโปรแกรมตรวจ](../tools/decomp/tests/boink_dosbox_handoff_observer.S)
 
 ทดลองติดตั้งโปรแกรมตรวจแบบ COM resident ที่ดัก `INT 21h` ก่อนเลือกจุดตรวจใน RALLY รอบต้นฉบับหลายครั้งวาด BOINK ถึงภาพท้ายฉากและรีเซ็ต DSP แต่หมดเวลาก่อนเปิด ROAD รอบควบคุมที่ใช้ RALLY ตรงจากชุดเกมอ่าน `LEVEL00.MAP` ได้ และ COM resident รอบที่เปลี่ยน protected cycles เป็น 55,000 ก็เก็บบล็อกครบ ผลที่สังเกตได้คืออาการไวต่อสภาพการรัน สาเหตุระดับคำสั่งในรอบ COM ยังไม่ได้ยืนยัน จึงใช้จุดตรวจ DOS EXEC ในสำเนา RALLY และรันควบคุม RALLY เดิมที่ config เดียวกันแทน
 
@@ -23,10 +23,10 @@
 game=build/boink/rebuild/verified-c/game
 dosbox=runtime/dosbox-staging-linux-x86_64-0.83.1-8888e/dosbox
 candidate=build/boink/dosbox-1-3-8/candidate-check/BOINK.EXE
-python3 -B decomp/tools/check_boink_dosbox_handoff.py \
+python3 -B tools/decomp/tools/check_boink_dosbox_handoff.py \
   "$game" "$dosbox" "$candidate" build/boink/dosbox-1-3-8/recheck-observed \
   --timeout 57 --retry-reference --video-seconds 7
-python3 -B decomp/tools/check_boink_dosbox_handoff.py \
+python3 -B tools/decomp/tools/check_boink_dosbox_handoff.py \
   "$game" "$dosbox" "$candidate" build/boink/dosbox-1-3-8/recheck-stock \
   --timeout 57 --retry-reference --unmodified-rally --video-seconds 7
 python3 -B IMPLEMENTATION_LOG/evidence/2026-12-05-boink-dosbox-handoff/check_ready_frames.py \
