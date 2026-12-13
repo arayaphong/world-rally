@@ -1,0 +1,31 @@
+{
+  "checkout": {
+    "runner": "build/rally",
+    "sha256": "b2a546a07d520e2140765cb53a25b0d72986932eed489f3c73b337a1ad258a40",
+    "version": "rally 1",
+    "root_bytes_read": 22,
+    "native_option_exit_codes": [
+      2,
+      2
+    ],
+    "native_loader_symbols": [],
+    "bundled_libx86emu": false,
+    "menu_rgb_match": true,
+    "close_exit": 0
+  },
+  "bundle": {
+    "runner": "runtime/rally",
+    "sha256": "b2a546a07d520e2140765cb53a25b0d72986932eed489f3c73b337a1ad258a40",
+    "version": "rally 1",
+    "root_bytes_read": 22,
+    "native_option_exit_codes": [
+      2,
+      2
+    ],
+    "native_loader_symbols": [],
+    "bundled_libx86emu": true,
+    "menu_rgb_match": true,
+    "close_exit": 0
+  },
+  "bundle_sha256": "8e0a4cbd082fe5dc9f7876e90e560de180bc473c73909ccbe29ded2dc7d8d1ed"
+}
