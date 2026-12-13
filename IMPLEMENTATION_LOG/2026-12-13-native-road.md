@@ -44,3 +44,5 @@ WRF_TRACE=1 build/native-game/rally
 ตัวแก้ภาพที่นำไปใช้ใน road.so และผลเทียบกริดหลังแก้อยู่ใน [บันทึกการแก้ภาพ Scotland](2026-12-13-native-image-fix.md)
 
 การอ่านกรอบชนจากข้อมูลสนามและผลทดสอบขับชนอยู่ใน [บันทึกการชนใน Scotland ฝั่ง native](2026-12-13-native-road-contact.md)
+
+หลักฐานการเลือกภาพฝุ่นกับภาพประกอบล้อในน้ำ และสถานะการวาดของ native อยู่ใน [บันทึกเอฟเฟกต์พื้นผิว Scotland](2026-12-13-native-surface-effects.md)

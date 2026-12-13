@@ -139,6 +139,7 @@ void draw_ground(Canvas& canvas, const Projection& p)
 }
 
 struct Point { int x, y; };
+#include "road_spray_offsets.inc"
 
 // ROAD's wall routines interpolate the opposing edges in screen space. Side walls
 // store a whole bottom-to-top column in each source row (+0x26d48).
@@ -304,6 +305,8 @@ constexpr CarAnchor anchors[27] = {
 void vehicles(Canvas& canvas,const Projection& p)
 {
     const Race& race=p.race;
+    // The alternate image switches every five ticks, independently of the car pose.
+    int spray_phase = (race.ticks / 5) & 1;
     for (int i=0; i<cars; ++i) {
         const Car& car=race.field[i];
         int relative=int(std::remainder(double(int(car.progress)-int(p.origin)),double(race.course.length())));
@@ -337,14 +340,31 @@ void vehicles(Canvas& canvas,const Projection& p)
                           z<=300 ? race.course.body_with_tyres[tyre] : race.course.body)[pose];
         const auto& driver=race.course.driver[car.id][pose];
         int bx=160+body_x*64/z;
-        int by=99+(body_y*64+projected)/z+std::min(4,(256*65536/divisor+32768)>>16);
+        int dry_y=99+(body_y*64+projected)/z+std::min(4,(256*65536/divisor+32768)>>16);
         int hx=160+(body_x+a.driver_x)*64/z;
         int hy=99+((body_y+vertical.driver_y)*64+projected)/z+std::max(-24,-24*64/divisor);
         int clip=p.clip_y(divisor);
         auto size=[&](unsigned dim){return std::clamp(int(dim)*64/divisor,1,int(dim));};
-        sprite(canvas,body,bx,by,size(body.w),size(body.h),clip,z,car.alternate_color);
+        int sink = int(car.water_depth >> 16) * 64 / z;
+        int body_height = size(body.h);
+        // Keep the waterline at the original bottom of the projected tyres.
+        int body_clip = sink ? std::min(clip, dry_y + (body_height + 1) / 2) : clip;
+        sprite(canvas,body,bx,dry_y+sink,size(body.w),body_height,body_clip,z,car.alternate_color);
         if (!player) driver_label(canvas.pixels,race,car,hx,hy,z);
-        sprite(canvas,driver,hx,hy,size(driver.w),size(driver.h),clip,z,false,true);
+        sprite(canvas,driver,hx,hy+sink,size(driver.w),size(driver.h),body_clip,z,false,true);
+
+        if (car.spray != TyreSpray::none) {
+            unsigned kind = unsigned(car.spray);
+            const auto& spray = race.course.tyre_sprites[kind][2 * yaw + spray_phase];
+            const auto& offset = spray_offsets[kind][pose][spray_phase];
+            int scale_depth = std::max(z, section);
+            int w = std::max(1, int(spray.w) * 64 / scale_depth);
+            int h = std::max(1, int(spray.h) * 64 / scale_depth);
+            int x = 160 + (car_x + offset.x + int(spray.w) / 2 - 88) * 64 / z;
+            int y = dry_y + (offset.y + int(spray.h) / 2 - 10) * 64 / z;
+            if (!player || y - h / 2 < 185)
+                sprite(canvas,spray,x,y,w,h,player ? height : clip,z);
+        }
     }
 }
 

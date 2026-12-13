@@ -9,7 +9,7 @@ static uint32_t le32(const uint8_t *p)
 int front_font_decode(const uint8_t *cod, size_t size, uint8_t *raster,
                       unsigned width, unsigned height, unsigned count)
 {
-    if (!count || count > size / 8 || !width || !height || width > 96 || height > 96)
+    if (!count || count > size / 8 || !width || !height || width > 320 || height > 200)
         return 0;
     const uint8_t *body = cod + count * 8;
     size_t bytes = size - count * 8;
@@ -40,8 +40,15 @@ int front_font_decode(const uint8_t *cod, size_t size, uint8_t *raster,
                 pixel += run;
             } else if (op == 0x47) {
                 ++x;
-            } else if (op == 0x83 && cmd + 2 <= bytes && body[cmd++] == 0xc7) {
-                x += body[cmd++];
+            } else if (op == 0x83 || op == 0x81) {
+                unsigned length = op == 0x83 ? 1 : 4;
+                if (bytes - cmd < 1 + length || body[cmd++] != 0xc7)
+                    return 0;
+                uint32_t skip = length == 1 ? body[cmd] : le32(body + cmd);
+                if (skip > width - x)
+                    return 0;
+                cmd += length;
+                x += skip;
             } else {
                 return 0;
             }

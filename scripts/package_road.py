@@ -11,6 +11,7 @@ ASSETS = [
     "wrf/MUSIC/TRACK05.WAV", "wrf/SPL/ENGLAND.MOD",
     "wrf/DATA/CARS.MAW", "wrf/DATA/FONT8X82.COD", "wrf/DATA/FONT8X16.COD",
     "wrf/DATA/FNT32X32.COD", "wrf/DATA/SPD16X16.COD", "wrf/DATA/FON16X16.COD",
+    "wrf/DATA/DUST.COD", "wrf/DATA/DUST2.COD",
     *(f"wrf/DATA/{part}.{ext}" for part in ("TYRES", "ENGINES") for ext in ("OFF", "256")),
     *(f"wrf/DATA/HERO{i}A.MAW" for i in range(8)),
     "wrf/DATA/SIN512.BIN",

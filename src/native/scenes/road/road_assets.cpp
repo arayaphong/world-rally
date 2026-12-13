@@ -149,12 +149,34 @@ Bytes decode_cod(const wrf_host_v2& host, const char* path, unsigned w, unsigned
     require(front_font_decode(data.data(), data.size(), raster.data(), w, h, count) == 1, path);
     return raster;
 }
+
+void load_tyre_sprites(const wrf_host_v2& host, const char* path, unsigned w, unsigned h,
+                       std::array<Image, 18>& frames)
+{
+    auto raster = decode_cod(host, path, w, h, frames.size());
+    auto start = raster.begin();
+    for (auto& frame : frames) {
+        auto end = start + w * h;
+        frame = {w, h, Bytes(start, end)};
+        start = end;
+    }
+}
 }
 
 const Segment& Course::segment_at(int index) const
 {
     int n = int(rows.size());
     return rows[(index % n + n) % n];
+}
+
+Surface Segment::surface_at(double lateral) const
+{
+    unsigned id = surface[lateral < -400 ? 0 : lateral > 400 ? 2 : 1] / 2;
+    // ROAD +0x59473 loads the Scotland table at +0x4d436 into the working table.
+    if (id == 0) return {.625, TyreSpray::dust, 0};
+    if (id == 6) return {.6875, TyreSpray::water, 14};
+    if (id == 7) return {1., TyreSpray::water, 0};
+    return {1., TyreSpray::dust, 0};
 }
 
 double Course::elevation_at(double position) const
@@ -184,6 +206,7 @@ void Course::load(const wrf_host_v2& host)
     music_volume = setup[10];
     steering_view = setup[60];
     textured = setup[63] != 0;
+    dust_enabled = setup[64] != 0;
     effects_enabled = setup[1] && setup[11];
     std::transform(setup.begin() + 13, setup.begin() + 13 + bindings.size(), bindings.begin(), setup_key);
     auto blox = read_asset(host, "wrf/BACK/BLOX00.RAW");
@@ -241,6 +264,10 @@ void Course::load(const wrf_host_v2& host)
     icons = decode_cod(host, "wrf/DATA/FNT32X32.COD", 32, 32, 22);
     font16 = decode_cod(host, "wrf/DATA/FON16X16.COD", 16, 16, 43);
     outline = decode_cod(host, "wrf/MAP/LEVEL00.COD", 96, 96, 1);
+    if (dust_enabled) {
+        load_tyre_sprites(host, "wrf/DATA/DUST.COD", 176, 51, tyre_sprites[0]);
+        load_tyre_sprites(host, "wrf/DATA/DUST2.COD", 152, 40, tyre_sprites[1]);
+    }
 
     auto scenery = read_asset(host, "wrf/MAP/LEVEL00.OBJ");
     size_t start = 0;

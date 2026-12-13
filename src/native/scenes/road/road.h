@@ -13,12 +13,6 @@ struct Image {
     unsigned w{}, h{};
     std::vector<uint8_t> pixels;
 };
-struct Segment {
-    unsigned group;
-    int elevation;
-    std::array<unsigned, 3> surface;
-    int heading;
-};
 struct Object {
     unsigned id;
     int x, y, z;
@@ -27,6 +21,19 @@ struct Obstacle {
     unsigned id;
     int left, top, right, bottom, near, far;
     bool bump;
+};
+enum class TyreSpray { none = -1, dust, water };
+struct Surface {
+    double speed_factor;
+    TyreSpray spray;
+    unsigned water_depth;
+};
+struct Segment {
+    unsigned group;
+    int elevation;
+    std::array<unsigned, 3> surface;
+    int heading;
+    Surface surface_at(double lateral) const;
 };
 struct Course {
     unsigned graphics_mode{};
@@ -41,6 +48,7 @@ struct Course {
     std::vector<Image> body, objects, textures;
     std::array<std::vector<Image>, 2> body_with_tyres;
     std::array<std::vector<Image>, 4> body_with_engine;
+    std::array<std::array<Image, 18>, 2> tyre_sprites;
     std::vector<std::vector<std::array<int, 2>>> object_sizes;
     std::array<std::vector<Image>, cars> driver;
     std::array<uint8_t, 768> palette{};
@@ -48,6 +56,7 @@ struct Course {
     uint8_t music_volume{};
     uint8_t steering_view{};
     bool effects_enabled{};
+    bool dust_enabled{};
     bool textured{true};
     std::vector<uint8_t> font8, lap_digits, speed_digits, icons, font16, outline;
     void load(const wrf_host_v2 &host);
@@ -63,6 +72,9 @@ struct Car {
     double steering_limit{1};
     double progress{}, lateral{}, steer{};
     uint32_t speed{}, lap_start{}, best_lap{};
+    uint32_t water_depth{}; // 16.16, in world units.
+    int spray_timer{};
+    TyreSpray spray{TyreSpray::none};
 };
 struct Camera {
     int x{}, y{}, slope{}, yaw{}; // Additive lateral offset, absolute height, 16.16 pitch and yaw.

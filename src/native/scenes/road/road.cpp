@@ -162,6 +162,25 @@ bool resolve_car(const Course& course, Position start, Car& driver, Position oth
     }
     return true;
 }
+
+void update_surface_effects(const Course& course, Car& car)
+{
+    const auto& row = course.segment_at(int(car.progress / section));
+    const Surface surface = row.surface_at(car.lateral);
+    // ROAD +0x508f7 sinks the car to the surface's depth and lifts it at one unit per tick.
+    if (surface.water_depth) {
+        uint32_t limit = surface.water_depth << 16;
+        car.water_depth = std::min(limit, car.water_depth + std::max(0x4000u, car.speed / 16));
+    } else {
+        car.water_depth -= std::min(car.water_depth, 0x10000u);
+    }
+
+    car.spray = TyreSpray::none;
+    if (!course.dust_enabled || !car.speed) return;
+    // The original spray pulses for sixteen moving ticks and rests for four.
+    if (car.spray_timer > 0) car.spray = surface.spray;
+    if (--car.spray_timer <= -4) car.spray_timer = 16;
+}
 }
 
 void Camera::advance(const Course& course, const Car& car)
@@ -234,9 +253,7 @@ void Race::step()
         const auto& spec = tuning[car.id];
         int segment_index = int(car.progress / section);
         const auto& row = course.segment_at(segment_index);
-        unsigned surface = row.surface[car.lateral < -400 ? 0 : car.lateral > 400 ? 2 : 1] / 2;
-        // First eight Scotland surface coefficients from ROAD +0x4d296.
-        const double factor = surface < 5 ? 1.0 : surface == 5 ? .5 : .6875;
+        double factor = row.surface_at(car.lateral).speed_factor;
         double slope = (course.segment_at(segment_index + 1).elevation - row.elevation) / 64.0;
         uint32_t flags = human ? input : accelerate;
         uint32_t limit_speed = uint32_t(std::max(65536., spec.top * factor - slope * 32768.));
@@ -292,6 +309,7 @@ void Race::step()
 
     for (int i = 0; i < cars; ++i) {
         Car& car = field[i];
+        update_surface_effects(course, car);
         int lap = int(car.progress / course.length());
         if (lap > car.lap) {
             unsigned duration = unsigned(ticks) - car.lap_start;
@@ -409,7 +427,13 @@ int32_t update(const wrf_host_v2* host, wrf_state_v2* state, wrf_result_v2* resu
         if (was_paused || race.paused || race.finished) next_tick = now + tick_period;
         while (!race.paused && !race.finished && next_tick <= now) {
             int before = race.countdown;
+            auto before_spray = race.field[race.player].spray;
             race.step();
+            const auto& player = race.field[race.player];
+            if (player.spray != TyreSpray::none && player.spray != before_spray && trace())
+                std::fprintf(stderr, "road_spray tick=%d kind=%s distance=%.2f lateral=%.2f\n",
+                             race.ticks, player.spray == TyreSpray::water ? "water" : "dust",
+                             player.progress, player.lateral);
             bool first_red = before == 210 && race.countdown == 209;
             if (first_red && trace())
                 std::fprintf(stderr,"road_first_red\n");
