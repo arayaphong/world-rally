@@ -2,7 +2,7 @@
 
 `prepare-world-rally.pyz` เตรียม **World Rally Fever: Born on the Road (1996)** จาก ZIP ที่คุณมีอยู่แล้ว ตัวติดตั้งมี `rally` สำหรับ Linux x86-64 อยู่ในตัว เตรียมและเปิดเกมได้แบบออฟไลน์
 
-## เล่นชุดเนทีฟบนสาขา detach-dos
+## เล่นชุด native
 
 จากโฟลเดอร์โปรเจกต์ สร้างเกมด้วย C11, C++17, Python 3.11 ขึ้นไป และแพ็กเกจพัฒนาของ X11 กับ ALSA คำสั่งแรกอ่านแผ่นและเพลงจาก ZIP ของเกม ใช้โฟลเดอร์ทรัพยากรที่ว่างสำหรับการเตรียมครั้งแรก
 
@@ -15,6 +15,8 @@ bash scripts/build_native_game.sh build/native-assets build/native-game
 กด Enter ข้าม BIGI แล้วเลือก START → Rookie → นักขับ → ชื่อสามตัว กด Enter สามครั้งในหน้าชื่อเพื่อใช้ AAA ใน Scotland ใช้ ↑ เร่ง ←/→ เลี้ยว และ ↓ เบรก กด Esc เพื่อพัก กด ↑ เลือก QUIT แล้ว Enter เพื่อกลับหน้า START เลือก QUIT อีกครั้งเพื่อปิดเกม ชุดนี้ย้ายทั้งโฟลเดอร์ไปเล่นที่อื่นได้ [บันทึกการทดสอบชุดเนทีฟ](IMPLEMENTATION_LOG/2026-12-13-native-scotland-route.md)
 
 ใช้ `./build/native-game/rally --module INSTALL_ROOT MODULE_NAME` เมื่อต้องการตรวจการโหลดโมดูล `.so` โดยตรง ตัวรันและโมดูลใช้ ABI รุ่น 2 ให้บิลด์ทั้งชุดด้วยคำสั่งข้างต้นเมื่ออัปเดตจากรุ่น 1 ไฟล์จุดตรวจ Scotland ขนาด 219 ไบต์เดิมยังเปิดได้ผ่าน `--scotland STATE_FILE`
+
+ซอร์ส native อยู่ใน [`native/`](native/) โดยมี ABI ใน `abi/` ตัวรันใน `host/` และโค้ดฉากใน `scenes/` ซอร์ส emulator อยู่ใน [`runner/`](runner/) ส่วนซอร์สที่ใช้ร่วมกันอยู่ใน [`shared/`](shared/) [ผังซอร์สและตัวตรวจบิลด์](IMPLEMENTATION_LOG/NATIVE_SOURCE_LAYOUT_PLAN.md)
 
 ## เล่นผ่าน emulator
 

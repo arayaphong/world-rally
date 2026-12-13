@@ -6,6 +6,8 @@ if [[ $# != 2 ]]; then
     exit 2
 fi
 repo=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
+native=$repo/native
+scenes=$native/scenes
 assets=$(cd -- "$1" && pwd -P)
 install_dir=$(realpath -m -- "$2")
 if [[ "$assets" == "$install_dir" || -e "$install_dir" && ! -d "$install_dir" ]] ||
@@ -20,18 +22,22 @@ trap 'rm -rf -- "$stage"' EXIT
 game=$stage/install
 mkdir -p -- "$game/modules" "$game/wrf/START"
 bash "$repo/scripts/build_native_host.sh" "$game/rally"
-cc_options=(-std=c11 -D_POSIX_C_SOURCE=200809L -O2 -Wall -Wextra -Wpedantic -fPIC -I"$repo/runner"
-    -I"$repo/modules" -I"$repo/shared")
+includes=(-I"$native/abi" -I"$native/compat" -I"$scenes/common" -I"$repo/shared")
+cc_options=(-std=c11 -D_POSIX_C_SOURCE=200809L -O2 -Wall -Wextra -Wpedantic -fPIC "${includes[@]}")
 shared=(-shared -Wl,-z,defs)
 indexed="$repo/shared/indexed_media.c"
-"${CC:-cc}" "${cc_options[@]}" "${shared[@]}" "$repo/modules/opening.c" "$indexed" -o "$game/modules/opening.so"
-"${CC:-cc}" "${cc_options[@]}" "${shared[@]}" "$repo"/modules/front*.c "$indexed" -lm -o "$game/modules/front.so"
-"${CC:-cc}" "${cc_options[@]}" "${shared[@]}" "$repo"/modules/selection*.c "$repo/modules/front_font.c" \
+font="$scenes/common/front_font.c"
+front="$scenes/front"
+road="$scenes/road"
+"${CC:-cc}" "${cc_options[@]}" "${shared[@]}" "$scenes/opening/opening.c" "$indexed" -o "$game/modules/opening.so"
+"${CC:-cc}" "${cc_options[@]}" "${shared[@]}" "$front/front.c" "$front/front_bigi.c" "$font" \
+    "$front/front_scores.c" "$front/front_setup.c" "$indexed" -lm -o "$game/modules/front.so"
+"${CC:-cc}" "${cc_options[@]}" "${shared[@]}" "$scenes/selection/selection.c" "$font" \
     "$indexed" -lm -o "$game/modules/selection.so"
-"${CC:-cc}" "${cc_options[@]}" -c "$repo/modules/front_font.c" -o "$stage/font.o"
-"${CC:-cc}" "${cc_options[@]}" -c "$repo/modules/road_physics.c" -o "$stage/physics.o"
+"${CC:-cc}" "${cc_options[@]}" -c "$font" -o "$stage/font.o"
+"${CC:-cc}" "${cc_options[@]}" -c "$road/road_physics.c" -o "$stage/physics.o"
 "${CXX:-c++}" -std=c++17 -O2 -Wall -Wextra -Wpedantic -fPIC "${shared[@]}" \
-    -I"$repo/runner" -I"$repo/modules" "$repo"/modules/road*.cpp "$stage/font.o" "$stage/physics.o" \
+    "${includes[@]}" "$road"/road*.cpp "$stage/font.o" "$stage/physics.o" \
     -lm -o "$game/modules/road.so"
 for component in front selection road; do
     python3 "$repo/scripts/package_$component.py" "$assets" "$game"

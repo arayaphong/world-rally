@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def build_fixture(directory, name, source):
     c_file = directory / f"{name}.c"
     c_file.write_text(source)
-    subprocess.run([os.environ.get("CC", "cc"), "-std=c11", "-fPIC", "-shared", "-I", ROOT / "runner",
+    subprocess.run([os.environ.get("CC", "cc"), "-std=c11", "-fPIC", "-shared", "-I", ROOT / "native/abi",
                     c_file, "-o", directory / "modules" / f"{name}.so"], check=True)
 
 

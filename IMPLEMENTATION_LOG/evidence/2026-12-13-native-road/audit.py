@@ -24,7 +24,7 @@ def walls(image):
         vertices = ", ".join("{{{}, {}, {}}}".format(*fields[i:i+3]) for i in range(0, 12, 3))
         records.append("    {"+f"{color}, {texture}, {{{vertices}}}"+"},")
         offset += 34
-    checked = (repo / "modules/road_walls.inc").read_text().splitlines()
+    checked = (repo / "native/scenes/road/road_walls.inc").read_text().splitlines()
     if records != checked[2:-1]:
         raise ValueError("source wall geometry differs from original Scotland table")
     return {"object_1_offset": hex(first), "count": len(records), "stride": 34,

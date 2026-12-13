@@ -9,7 +9,9 @@ import tempfile
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
-MODS = ROOT / "modules"
+NATIVE = ROOT / "native"
+ROAD = NATIVE / "scenes/road"
+COMMON = NATIVE / "scenes/common"
 sys.path.insert(0, str(ROOT / "decomp/tools"))
 import check_road_ground_render_dosbox as ground
 
@@ -31,11 +33,13 @@ def verify(game):
         samples[case] = (layers["sky_after"], visible)
     with tempfile.TemporaryDirectory() as directory:
         out = Path(directory)
-        for name in ("front_font", "road_physics"):
-            subprocess.run(["cc", "-O2", "-c", MODS / (name + ".c"), "-o", out / (name + ".o")], check=True)
-        subprocess.run(["c++", "-std=c++17", "-O2", "-I", MODS, "-I", ROOT / "runner",
-                        HERE / "camera_sky_fixture.cpp", MODS / "road_assets.cpp", MODS / "road.cpp",
-                        MODS / "road_ground.cpp", MODS / "road_view.cpp", out / "front_font.o", out / "road_physics.o",
+        for source in (COMMON / "front_font.c", ROAD / "road_physics.c"):
+            subprocess.run(["cc", "-O2", "-I", NATIVE / "abi", "-c", source,
+                            "-o", out / (source.stem + ".o")], check=True)
+        subprocess.run(["c++", "-std=c++17", "-O2", "-I", ROAD, "-I", COMMON,
+                        "-I", NATIVE / "abi", "-I", NATIVE / "compat",
+                        HERE / "camera_sky_fixture.cpp", ROAD / "road_assets.cpp", ROAD / "road.cpp",
+                        ROAD / "road_ground.cpp", ROAD / "road_view.cpp", out / "front_font.o", out / "road_physics.o",
                         "-o", out / "probe"], check=True)
         lines = subprocess.check_output([out / "probe", game, out],
                                         input="\n".join(camera_input), text=True).splitlines()

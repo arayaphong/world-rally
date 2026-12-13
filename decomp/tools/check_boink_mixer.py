@@ -47,6 +47,7 @@ PROBE = r"""
 def instrument_reference(work):
     runner = work / "runner"
     copytree(ROOT / "runner", runner)
+    copytree(ROOT / "shared", work / "shared")
     build = work / "scripts/build_runner.sh"
     build.parent.mkdir()
     copy2(ROOT / "scripts/build_runner.sh", build)

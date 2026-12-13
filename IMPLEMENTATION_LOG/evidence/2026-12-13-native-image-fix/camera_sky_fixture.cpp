@@ -19,7 +19,7 @@ int main(int argc, char** argv)
 {
     if (argc != 3) return 1;
     std::filesystem::path game(argv[1]), out(argv[2]);
-    wrf_host_v1 host{};
+    wrf_host_v2 host{};
     host.context = &game;
     host.read_resource = read_file;
     scotland::Race race{};

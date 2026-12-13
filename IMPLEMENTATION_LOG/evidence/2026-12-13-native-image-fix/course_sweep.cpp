@@ -8,7 +8,7 @@ int main(int argc, char** argv)
 {
     if (argc != 2) return 2;
     std::filesystem::path game(argv[1]);
-    wrf_host_v1 host{};
+    wrf_host_v2 host{};
     host.context = &game;
     host.read_resource = [](void* context, const char* name, uint64_t offset, uint8_t* dst,
                             uint32_t size, uint32_t* read) -> int32_t {

@@ -22,15 +22,18 @@ def check(game):
     metadata = json.loads((HERE / "terrain-inputs.json").read_text())
     track = (game / "wrf/MAP/LEVEL00.MAP").read_bytes()
     results = {}
-    modules = ROOT / "modules"
+    native = ROOT / "native"
+    road = native / "scenes/road"
+    common = native / "scenes/common"
     with tempfile.TemporaryDirectory() as temp:
         work = Path(temp)
         font = work / "font.o"
-        subprocess.run(["cc", "-std=c11", "-O2", "-c", modules / "front_font.c", "-o", font], check=True)
+        subprocess.run(["cc", "-std=c11", "-O2", "-c", common / "front_font.c", "-o", font], check=True)
         exe = work / "ground-check"
-        subprocess.run(["c++", "-std=c++17", "-O2", "-I", modules, "-I", ROOT / "runner",
-                        HERE / "ground_fixture.cpp", modules / "road_ground.cpp",
-                        modules / "road_assets.cpp", font, "-o", exe], check=True)
+        subprocess.run(["c++", "-std=c++17", "-O2", "-I", road, "-I", common,
+                        "-I", native / "abi", "-I", native / "compat",
+                        HERE / "ground_fixture.cpp", road / "road_ground.cpp",
+                        road / "road_assets.cpp", font, "-o", exe], check=True)
         for row in index["captures"]:
             if row["suite"] != "acceptance-1":
                 continue

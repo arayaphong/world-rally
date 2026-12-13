@@ -11,11 +11,6 @@ import subprocess
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[3]
-HOST_FILES = (
-    "native_main.cpp", "module_loader.cpp", "module_loader.h", "module_services.cpp",
-    "module_services.h", "module_abi.h", "native_frontend.cpp", "native_frontend.h",
-    "native_mixer.cpp", "native_mixer.h", "audio_output.cpp", "audio_output.h", "scotland_checkpoint.h",
-)
 BUILD_FILES = (
     "build_native_game.sh", "build_native_host.sh", "install_native_game.py",
     "package_front.py", "package_selection.py", "package_road.py",
@@ -56,11 +51,10 @@ def check(install):
     with tempfile.TemporaryDirectory(prefix="wrf-native-only-") as tmp:
         work = Path(tmp)
         source = work / "source"
-        for folder, files in (("runner", HOST_FILES), ("scripts", BUILD_FILES)):
-            (source / folder).mkdir(parents=True)
-            for file in files:
-                shutil.copy2(ROOT / folder / file, source / folder)
-        for folder in ("modules", "shared"):
+        (source / "scripts").mkdir(parents=True)
+        for file in BUILD_FILES:
+            shutil.copy2(ROOT / "scripts" / file, source / "scripts")
+        for folder in ("native", "shared"):
             shutil.copytree(ROOT / folder, source / folder)
         resources = work / "resources"
         for folder in ("wrf", "WorldRal"):

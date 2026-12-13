@@ -1,7 +1,7 @@
 #include "module_loader.h"
 #include "module_abi.h"
 #include "module_services.h"
-#include "../modules/scene_ids.h"
+#include "scene_ids.h"
 
 #include <dlfcn.h>
 

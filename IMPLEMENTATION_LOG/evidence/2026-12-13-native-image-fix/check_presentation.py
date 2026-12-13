@@ -44,8 +44,9 @@ def check(install):
     assert sha256(table.read_bytes()).hexdigest() == index["sin512_sha256"]
     with TemporaryDirectory() as tmp:
         exe = Path(tmp) / "present"
-        subprocess.run(["c++", "-std=c++17", "-O2", "-I", ROOT / "modules", "-I", ROOT / "runner",
-                        HERE / "presentation_fixture.cpp", ROOT / "modules/road_view.cpp", "-o", exe], check=True)
+        road = ROOT / "native/scenes/road"
+        subprocess.run(["c++", "-std=c++17", "-O2", "-I", road, "-I", ROOT / "native/abi",
+                        HERE / "presentation_fixture.cpp", road / "road_view.cpp", "-o", exe], check=True)
         original = HERE.parent / "2026-12-08-road-render-inventory"
         archive = gzip.decompress((original / "render-captures.bin.gz").read_bytes())
         refs = json.loads((original / "render-capture-index.json").read_text())["frames"]

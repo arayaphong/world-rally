@@ -1,0 +1,116 @@
+{
+  "source_files_moved": 34,
+  "unchanged_native_elf": {
+    "rally": {
+      "sha256": "13e78a4f7b514fa57c8376a9b3a636d3b912cb648d235f9e97afc70b9e8b0cf0",
+      "needed": [
+        "libX11.so.6",
+        "libasound.so.2",
+        "libstdc++.so.6",
+        "libm.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6"
+      ]
+    },
+    "modules/front.so": {
+      "sha256": "8785b14ba33fe60a3164a20e5e37550f43f0f70eb278a30b482036cdbfae91ec",
+      "needed": [
+        "libm.so.6",
+        "libc.so.6"
+      ]
+    },
+    "modules/opening.so": {
+      "sha256": "fb3c3b0fe460f1e8d19c162ca60ac1fb9192117a1aa2e05d9b3fe3669462f5b8",
+      "needed": [
+        "libc.so.6"
+      ]
+    },
+    "modules/road.so": {
+      "sha256": "64ee4c8603542d2442a125ce77f4cab6523e30f2d0029679a3b9c9e5c2abfc2c",
+      "needed": [
+        "libstdc++.so.6",
+        "libm.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6"
+      ]
+    },
+    "modules/selection.so": {
+      "sha256": "b83871e95bfe2e1c473ebffc8a9e56415b551f060b142eaffd14f72153f281a7",
+      "needed": [
+        "libm.so.6",
+        "libc.so.6"
+      ]
+    }
+  },
+  "isolated_native_build": true,
+  "standalone_emulator_sha256": "b2a546a07d520e2140765cb53a25b0d72986932eed489f3c73b337a1ad258a40",
+  "system_python_bundle_sha256": "8e0a4cbd082fe5dc9f7876e90e560de180bc473c73909ccbe29ded2dc7d8d1ed",
+  "system_python_bundle_matches_previous": true,
+  "native_loader_cases": [
+    "reload-state",
+    "missing-file",
+    "wrong-abi",
+    "missing-symbol",
+    "resource-error-on-enter",
+    "update-error-with-leave"
+  ],
+  "native_opening": {
+    "escape": 64000,
+    "window-close": 64000
+  },
+  "high_scores_handoffs": 13,
+  "scotland_handoffs": 15,
+  "scotland_checkpoint_checks": {
+    "short": "rejected",
+    "long": "rejected",
+    "other_course": "rejected",
+    "missing_marker": "rejected",
+    "duplicate_driver": "rejected",
+    "missing_player": "rejected",
+    "direct": "passed",
+    "three_laps": "passed"
+  },
+  "scotland_quit_exit": 0,
+  "native_services": {
+    "pixels_compared": 64000,
+    "rgb_sha256": "b8c094cedd11c311ec7ea712e90d58837592b7bf598842661573d71774f2b377",
+    "key_events": [
+      "Down press",
+      "Down release",
+      "Up press",
+      "Up focus-loss release",
+      "Escape press",
+      "Escape release"
+    ],
+    "pcm_bytes": 2048,
+    "pcm_rate_hz": 22222,
+    "pcm_sha256": "2860def1d0f673a4acd16785c68900fa6b0daf3960f5b1f9272d19335492c74d",
+    "wm_close": true
+  },
+  "installed_emulator": {
+    "runner": "runtime/rally",
+    "sha256": "b2a546a07d520e2140765cb53a25b0d72986932eed489f3c73b337a1ad258a40",
+    "version": "rally 1",
+    "root_bytes_read": 22,
+    "native_option_exit_codes": [
+      2,
+      2
+    ],
+    "native_loader_symbols": [],
+    "bundled_libx86emu": true,
+    "menu_rgb_match": true,
+    "close_exit": 0
+  },
+  "ground_checks": 6,
+  "sky_checks": 5,
+  "presentation_checks": 7,
+  "sanitized_track_views": 592,
+  "original_road_wall_audit": {
+    "exe_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+    "object_1_offset": "0x2a3d8",
+    "count": 32,
+    "stride": 34,
+    "sha256_including_orientation": "83de8d27be672677fc894f4bffa09fbb07401e13e2c82c235da5efce78aebfc7"
+  },
+  "emulator_probe_build_pass": true
+}

@@ -1,6 +1,6 @@
 # Native INTRO2 and Scotland prerace
 
-`selection.so` on the Linux x86-64 build implements the Cup, Driver, Name and Prerace scene IDs from [the scene ABI](../runner/module_abi.h). It reads original indexed RAW, COD, configuration and audio resources. Each entry owns its scene buffers. The host keeps the score/race state and streams the WAV track across scene changes. The code renders a new indexed frame for each animation tick. [Native scene source](../modules/selection.c) · [COD decoder](../modules/front_font.c) · [Asset installation](../scripts/package_selection.py) · [Full route acceptance](../scripts/verify_native_routes.py)
+`selection.so` on the Linux x86-64 build implements the Cup, Driver, Name and Prerace scene IDs from [the scene ABI](../native/abi/module_abi.h). It reads original indexed RAW, COD, configuration and audio resources. Each entry owns its scene buffers. The host keeps the score/race state and streams the WAV track across scene changes. The code renders a new indexed frame for each animation tick. [Native scene source](../native/scenes/selection/selection.c) · [COD decoder](../native/scenes/common/front_font.c) · [Asset installation](../scripts/package_selection.py) · [Full route acceptance](../scripts/verify_native_routes.py)
 
 ## Inputs and visible controls
 
