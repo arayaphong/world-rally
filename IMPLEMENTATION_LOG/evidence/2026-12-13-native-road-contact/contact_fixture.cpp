@@ -95,6 +95,8 @@ int main(int argc, char** argv)
           "car passes under the elevated start banner without a collision");
 
     auto catch_up = start(course, course.length() - 11, -128);
+    catch_up.camera.fly_in = 0;
+    catch_up.camera.x = 128;
     catch_up.field[1].progress = 11;
     catch_up.field[1].speed = 65536;
     catch_up.step();
@@ -102,6 +104,35 @@ int main(int argc, char** argv)
     const auto& leader = catch_up.field[1];
     check(std::abs(std::remainder(leader.progress - driver.progress, course.length()) - 20) < 0.00001 &&
           driver.speed < speed && driver.lap == 0, "rear-end contact keeps the gap across the lap seam");
+
+    check(catch_up.car_impact && catch_up.car_impact->visible && catch_up.car_impact->start_tick == catch_up.ticks,
+          "rear-end contact starts an impact animation");
+    catch_up.course.graphics_mode = 0;
+    constexpr int impact_ticks = scotland::CarImpact::ticks_per_frame;
+    const int impact_start = catch_up.ticks;
+    for (int image = 0; image < scotland::CarImpact::frames; ++image) {
+        catch_up.ticks = impact_start + image * impact_ticks;
+        catch_up.draw();
+        auto with_impact = catch_up.frame;
+        catch_up.car_impact->visible = false;
+        catch_up.draw();
+        catch_up.car_impact->visible = true;
+        check(with_impact != catch_up.frame, "impact image changes the framebuffer");
+        constexpr int size = scotland::CarImpact::size;
+        // Graphics mode zero presents world row five at displayed row one.
+        const int x = catch_up.car_impact->x;
+        const int y = catch_up.car_impact->y - 4;
+        for (int row = 0; row < size; ++row)
+            for (int col = 0; col < size; ++col) {
+                uint8_t pixel = course.impact_sprites[(image * size + row) * size + col];
+                if (pixel) catch_up.frame[(y + row) * scotland::width + x + col] = pixel;
+            }
+        check(with_impact == catch_up.frame, "the correct sprite frame is stamped at the contact point");
+    }
+    catch_up.field[1].progress = catch_up.field[0].progress + 100;
+    catch_up.ticks = impact_start + scotland::CarImpact::frames * impact_ticks - 1;
+    catch_up.step();
+    check(!catch_up.car_impact, "the impact expires after four frames");
 
     auto rear = start(course, 284 * 64 + 31, -128);
     rear.field[0].speed = 65536;
@@ -124,7 +155,7 @@ int main(int argc, char** argv)
     near_miss.field[1].progress = near_miss.field[0].progress + 22;
     near_miss.field[1].speed = 65536;
     near_miss.step();
-    check(near_miss.field[0].speed > speed &&
+    check(near_miss.field[0].speed > speed && !near_miss.car_impact &&
           near_miss.field[1].progress - near_miss.field[0].progress < 20,
           "an opponent with lateral clearance can be overtaken");
 }

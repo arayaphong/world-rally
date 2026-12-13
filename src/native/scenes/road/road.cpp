@@ -245,6 +245,8 @@ void Race::step()
         return;
     }
     ++ticks;
+    if (car_impact && ticks - car_impact->start_tick >= CarImpact::frames * CarImpact::ticks_per_frame)
+        car_impact.reset();
     std::array<Position, cars> previous{};
     for (int i = 0; i < cars; ++i) {
         Car& car = field[i];
@@ -297,9 +299,12 @@ void Race::step()
         if (trace()) std::fprintf(stderr, "road_bump tick=%d distance=%.2f\n", ticks, driver.progress);
     }
     on_bump = bump;
+    const Car* other_car = nullptr;
     for (int i = 0; i < cars; ++i) {
-        if (i != player && resolve_car(course, previous[player], driver, previous[i], field[i]))
+        if (i != player && resolve_car(course, previous[player], driver, previous[i], field[i])) {
             contact = 0x2000 + field[i].id;
+            other_car = &field[i];
+        }
     }
     if (contact && contact != last_contact && trace())
         std::fprintf(stderr, "road_contact tick=%d object=%#x distance=%.2f lateral=%.2f speed=%u->%u\n",
@@ -322,6 +327,18 @@ void Race::step()
     rank = 1;
     for (const auto& other : field) if (other.progress > driver.progress) ++rank;
     camera.advance(course, driver);
+
+    if (other_car) {
+        if (!car_impact) car_impact = CarImpact{ticks};
+        if (speed_before_contact) {
+            // ROAD projects the midpoint in the near-car plane and keeps an animation in progress.
+            double elevation = (course.elevation_at(driver.progress) + course.elevation_at(other_car->progress)) / 2;
+            car_impact->x = (width - CarImpact::size) / 2 + camera.x +
+                            int(std::floor((driver.lateral + other_car->lateral) / 2));
+            car_impact->y = 87 + camera.y - int(std::floor(elevation)) - car_height / 2;
+            car_impact->visible = true;
+        }
+    }
 }
 
 namespace {
@@ -429,6 +446,14 @@ int32_t update(const wrf_host_v2* host, wrf_state_v2* state, wrf_result_v2* resu
             int before = race.countdown;
             auto before_spray = race.field[race.player].spray;
             race.step();
+            if (race.car_impact && race.car_impact->start_tick == race.ticks) {
+                if (race.course.effects_enabled) {
+                    if (int32_t status = host->play_effect(host->context, WRF_ROAD_CAR_IMPACT)) return status;
+                }
+                if (trace())
+                    std::fprintf(stderr, "road_car_impact tick=%d x=%d y=%d visible=%d\n", race.ticks,
+                                 race.car_impact->x, race.car_impact->y, race.car_impact->visible);
+            }
             const auto& player = race.field[race.player];
             if (player.spray != TyreSpray::none && player.spray != before_spray && trace())
                 std::fprintf(stderr, "road_spray tick=%d kind=%s distance=%.2f lateral=%.2f\n",

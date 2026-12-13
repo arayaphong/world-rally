@@ -35,6 +35,12 @@ struct Segment {
     int heading;
     Surface surface_at(double lateral) const;
 };
+struct CarImpact {
+    static constexpr int size = 24, frames = 4, ticks_per_frame = 4;
+    int start_tick{};
+    int x{}, y{};
+    bool visible{};
+};
 struct Course {
     unsigned graphics_mode{};
     std::array<int16_t, 512> view_sine{};
@@ -53,6 +59,7 @@ struct Course {
     std::array<std::vector<Image>, cars> driver;
     std::array<uint8_t, 768> palette{};
     std::array<wrf_key, 6> bindings{};
+    std::vector<uint8_t> impact_sprites;
     uint8_t music_volume{};
     uint8_t steering_view{};
     bool effects_enabled{};
@@ -94,6 +101,7 @@ struct Race {
     std::array<uint8_t, WRF_KEY_COUNT> keys{};
     std::array<uint8_t, width * height> frame{};
     uint32_t input{};
+    std::optional<CarImpact> car_impact;
     void step();
     void draw();
     bool draw_if_changed();

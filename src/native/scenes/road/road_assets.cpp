@@ -264,6 +264,7 @@ void Course::load(const wrf_host_v2& host)
     icons = decode_cod(host, "wrf/DATA/FNT32X32.COD", 32, 32, 22);
     font16 = decode_cod(host, "wrf/DATA/FON16X16.COD", 16, 16, 43);
     outline = decode_cod(host, "wrf/MAP/LEVEL00.COD", 96, 96, 1);
+    impact_sprites = decode_cod(host, "wrf/DATA/IMPACT1.COD", CarImpact::size, CarImpact::size, CarImpact::frames);
     if (dust_enabled) {
         load_tyre_sprites(host, "wrf/DATA/DUST.COD", 176, 51, tyre_sprites[0]);
         load_tyre_sprites(host, "wrf/DATA/DUST2.COD", 152, 40, tyre_sprites[1]);

@@ -51,6 +51,10 @@ enum wrf_scene_action {
     WRF_CONTINUE = 0, WRF_RELOAD = 1, WRF_FINISH = 2
 };
 
+enum wrf_road_instrument {
+    WRF_ROAD_CAR_IMPACT = 10
+};
+
 typedef struct wrf_result_v2 {
     uint32_t action;
     uint32_t next_scene;

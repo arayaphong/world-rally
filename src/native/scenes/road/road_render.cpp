@@ -463,6 +463,11 @@ void Race::draw()
     canvas.depths.fill(0);
     scenery(canvas,view_of_race);
     vehicles(canvas,view_of_race);
+    if (car_impact && car_impact->visible) {
+        constexpr int size = CarImpact::size;
+        int image = (ticks - car_impact->start_tick) / CarImpact::ticks_per_frame;
+        stamp(world, course.impact_sprites.data() + image * size * size, size, size, car_impact->x, car_impact->y);
+    }
     present_road_view(world,frame,course,field[player].steer);
     hud(*this);
 }

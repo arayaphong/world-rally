@@ -1,4 +1,5 @@
 #include "native_mixer.h"
+#include "module_abi.h"
 #include <algorithm>
 #include <cstdlib>
 #include <cstring>
@@ -108,7 +109,7 @@ void NativeMixer::load_instruments(bool menu)
         const auto* desc = h + 20 + (n - 1) * 30;
         unsigned length = be16(desc + 22) * 2;
         if (mod.tellg() + std::streamoff(length) > size) throw std::runtime_error("truncated MOD sample");
-        if (n < 3 || (menu && n <= 7) || (!menu && n >= 30)) {
+        if (n < 3 || (menu && n <= 7) || (!menu && (n >= 30 || n == WRF_ROAD_CAR_IMPACT))) {
             auto& s = samples[menu ? n + 32 : n];
             s.volume = desc[25];
             s.bytes.resize(length);
@@ -135,14 +136,22 @@ void NativeMixer::effect(unsigned instrument)
 {
     const bool selection = instrument >= 3 && instrument <= 7;
     const bool menu = instrument == 33 || instrument == 34 || selection;
-    if (!menu && instrument != 1 && instrument != 30 && instrument != 31)
+    const bool car_impact = instrument == WRF_ROAD_CAR_IMPACT;
+    if (!menu && !car_impact && instrument != 1 && instrument != 30 && instrument != 31)
         throw std::runtime_error("unknown road sound effect");
     load_instruments(menu);
     start_clock();
     const auto& s = samples[selection ? 32 + instrument : instrument];
     unsigned hz = menu ? 10432u : 8363u;
     if (selection) hz = 0x372c00u / (instrument == 7 ? 0x1acu : 0x154u);
-    effect_voice = {&s, 0, hz, menu ? s.volume * 2 : 96u};
+    unsigned gain = menu ? s.volume * 2 : 96u;
+    if (car_impact) {
+        hz = 0x372c00u / 0x1acu;
+        gain = 0x20u * 2;
+        if (std::getenv("WRF_TRACE"))
+            std::cout << std::dec << "native_effect=" << instrument << " sample=" << total_samples << std::endl;
+    }
+    effect_voice = {&s, 0, hz, gain};
 }
 
 int NativeMixer::Voice::next()
