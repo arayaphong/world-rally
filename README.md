@@ -5,7 +5,7 @@
 ## เล่นผ่าน DOSBox
 
 ```sh
-./game/dosbox/run.sh
+./run_dosbox.sh
 ```
 
 ครั้งแรกสคริปต์แตกโปรแกรม DOS และอิมเมจแผ่นลง `game/dosbox/WorldRal/` แล้วเปิดเกมด้วย DOSBox Staging ใน `game/runtime/` หรือพาธที่ตั้งผ่าน `DOSBOX_BIN` ครั้งต่อไปใช้ไฟล์ที่แตกและเซฟที่อยู่ในชุด DOSBox เดิม
@@ -15,7 +15,7 @@
 ติดตั้ง C11, C++17, Python 3.11 ขึ้นไป และแพ็กเกจพัฒนาของ X11 กับ ALSA แล้วรันคำสั่งเดียวจากรากโปรเจกต์
 
 ```sh
-./scripts/run_native.py
+./run_native.py
 ```
 
 สคริปต์สกัดทรัพยากรที่ตัวบิลด์ต้องใช้จาก ZIP ลงโฟลเดอร์ชั่วคราว บิลด์ลง `build/native-game/` แล้วเปิด `rally` หากจะเปิดชุดที่บิลด์ไว้แล้ว ให้เรียก `./build/native-game/rally` โดยตรง
@@ -31,6 +31,6 @@
 - `game/` เก็บ ZIP ต้นทาง ชุดเกม DOSBox และเซฟฝั่ง DOSBox
 - `build/` เก็บผลบิลด์ ชุดที่ใช้เล่น native อยู่ใน `build/native-game/`
 - `src/` เก็บซอร์ส native ตัวรันสำหรับทดสอบเทียบ และโค้ดที่ใช้ร่วมกัน
-- `scripts/` เก็บคำสั่งเตรียม บิลด์ เปิด และทดสอบชุด native
+- `scripts/` เก็บขั้นตอนเตรียม บิลด์ และทดสอบชุด native
 - `tools/` เก็บเครื่องมือเตรียมข้อมูลและทดสอบเทียบ งานถอดโค้ดอยู่ใน `tools/decomp/`
 - `IMPLEMENTATION_LOG/` เก็บบันทึกและหลักฐานการทดสอบ [คู่มือโครงสร้างเกม](IMPLEMENTATION_LOG/docs/README.md)

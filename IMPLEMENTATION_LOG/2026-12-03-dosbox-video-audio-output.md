@@ -1,6 +1,6 @@
 # DOSBox Staging ส่งภาพและเสียงออกเครื่องอย่างไร
 
-3 ธันวาคม 2026 · สำรวจซอร์สของรุ่นที่ `play-world-rally.sh` เรียกใช้ คือ DOSBox Staging `v0.83.1` คอมมิต `8888ea1b2578a0ee099600eb6aba1eb85542078f` บน Linux ระบบ build ระบุ dependency ชื่อ `sdl2` รุ่นตั้งแต่ 2.0.5 และต่ำกว่า 3 [ตัวเรียก DOSBox ปัจจุบัน](../game/dosbox/run.sh) · [การเลือก SDL ใน Meson](https://github.com/dosbox-staging/dosbox-staging/blob/v0.83.1/meson.build#L639-L645)
+3 ธันวาคม 2026 · สำรวจซอร์สของรุ่นที่ `play-world-rally.sh` เรียกใช้ คือ DOSBox Staging `v0.83.1` คอมมิต `8888ea1b2578a0ee099600eb6aba1eb85542078f` บน Linux ระบบ build ระบุ dependency ชื่อ `sdl2` รุ่นตั้งแต่ 2.0.5 และต่ำกว่า 3 [ตัวเรียก DOSBox ปัจจุบัน](../run_dosbox.sh) · [การเลือก SDL ใน Meson](https://github.com/dosbox-staging/dosbox-staging/blob/v0.83.1/meson.build#L639-L645)
 
 | ทางออก | สิ่งที่ยืนยันจากโค้ดเวอร์ชันนี้ |
 | --- | --- |

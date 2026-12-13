@@ -8,7 +8,7 @@ import sys
 from tempfile import TemporaryDirectory
 
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parent
 ZIP = ROOT / "game/World_Rally_Fever_-_Born_on_the_Road_1996.zip"
 INSTALL = ROOT / "build/native-game"
 

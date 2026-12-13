@@ -10,10 +10,10 @@
 
 ```sh
 out=$(mktemp -d)
-./scripts/run_native.py --version
+./run_native.py --version
 python3 -B scripts/verify_native_routes.py build/native-game "$out/native"
 python3 -B IMPLEMENTATION_LOG/evidence/2026-12-13-native-dos-boundary/check_native_boundary.py build/native-game
-./game/dosbox/run.sh
+./run_dosbox.sh
 python3 -B scripts/verify_re_knowledge_docs.py --phase 4
 bash scripts/build_prepare_bundle.sh "$out/reference.pyz"
 cmp "$out/reference.pyz" tools/prepare-world-rally/prepare-world-rally.pyz

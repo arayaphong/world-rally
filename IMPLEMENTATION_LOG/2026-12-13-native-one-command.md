@@ -2,8 +2,8 @@
 
 13 ธันวาคม 2026 · `detach-dos`
 
-- `./scripts/run_native.py` สกัดข้อมูลจาก `game/World_Rally_Fever_-_Born_on_the_Road_1996.zip` ลงพื้นที่ชั่วคราว สร้างชุด `build/native-game/` ย้ายไฟล์บิลด์เข้าชุดเดิมผ่านตัวติดตั้ง native และเปิด `rally` ด้วย `exec` หลังคืนพื้นที่ชั่วคราว อาร์กิวเมนต์ส่งต่อให้ `rally` เช่น `--version` ใช้ตรวจขั้นเตรียม บิลด์ และเรียก executable จากตำแหน่งอื่น
-- `./game/dosbox/run.sh` ใช้โปรแกรม DOS และอิมเมจแผ่นที่แตกแยกไว้ ย้ายตัวเรียก `run.sh` เดิมไปเป็นเทมเพลตของเครื่องมือทดสอบเทียบใน `tools/prepare-world-rally/launcher/` ทางลัดเดสก์ท็อปในเครื่องชี้มาที่ตัวเรียก DOSBox [ตัวเรียก DOSBox](../game/dosbox/run.sh)
+- `./run_native.py` สกัดข้อมูลจาก `game/World_Rally_Fever_-_Born_on_the_Road_1996.zip` ลงพื้นที่ชั่วคราว สร้างชุด `build/native-game/` ย้ายไฟล์บิลด์เข้าชุดเดิมผ่านตัวติดตั้ง native และเปิด `rally` ด้วย `exec` หลังคืนพื้นที่ชั่วคราว อาร์กิวเมนต์ส่งต่อให้ `rally` เช่น `--version` ใช้ตรวจขั้นเตรียม บิลด์ และเรียก executable จากตำแหน่งอื่น
+- `./run_dosbox.sh` ใช้โปรแกรม DOS และอิมเมจแผ่นที่แตกแยกไว้ ย้ายตัวเรียก `run.sh` เดิมไปเป็นเทมเพลตของเครื่องมือทดสอบเทียบใน `tools/prepare-world-rally/launcher/` ทางลัดเดสก์ท็อปในเครื่องชี้มาที่ตัวเรียก DOSBox [ตัวเรียก DOSBox](../run_dosbox.sh)
 
 การสกัด native ใช้รายการเดียวกับสคริปต์แพ็กฉาก front, selection และ road แยกไฟล์ที่อยู่ในชุดติดตั้งโดยตรง แทร็ก CD ที่ต้องแปลงเป็น WAV และทรัพยากรที่อ่านจากแทร็กข้อมูล ข้อมูลที่ต้องใช้แต่หายทำให้ขั้นเตรียมหยุดก่อนเผยแพร่ชุดทรัพยากร `HISCORE.DAT` เป็นไฟล์ผู้เล่นที่สร้างภายหลังได้
 
@@ -11,9 +11,9 @@
 
 ```sh
 out=$(mktemp -d)
-./scripts/run_native.py --version
+./run_native.py --version
 python3 -B scripts/verify_native_routes.py build/native-game "$out/routes"
-./game/dosbox/run.sh --version
+./run_dosbox.sh --version
 bash scripts/build_prepare_bundle.sh "$out/reference.pyz"
 cmp "$out/reference.pyz" tools/prepare-world-rally/prepare-world-rally.pyz
 ```

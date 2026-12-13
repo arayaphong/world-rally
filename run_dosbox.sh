@@ -1,13 +1,15 @@
 #!/bin/sh
 set -eu
 
-here=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
-dosbox=${DOSBOX_BIN:-"$here/../runtime/dosbox-staging-linux-x86_64-0.83.1-8888e/dosbox"}
+root=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
+here="$root/game/dosbox"
+dosbox=${DOSBOX_BIN:-"$root/game/runtime/dosbox-staging-linux-x86_64-0.83.1-8888e/dosbox"}
 if ! command -v "$dosbox" >/dev/null 2>&1; then
     printf 'DOSBox Staging executable not found: %s\n' "$dosbox" >&2
     exit 1
 fi
 
+mkdir -p -- "$here"
 python3 -B - "$here" <<'PY'
 import fcntl
 from pathlib import Path, PurePosixPath
