@@ -1,0 +1,278 @@
+{
+  "configuration": [
+    0,
+    0,
+    672,
+    54,
+    0,
+    204800,
+    15,
+    4,
+    920,
+    0,
+    1,
+    180,
+    1,
+    -26
+  ],
+  "setup": {
+    "dosbox_exit": 0,
+    "dos_child_exit": 0,
+    "illegal_access": false
+  },
+  "roster": [
+    {
+      "grid_position": 1,
+      "slot": 1,
+      "ownership_bits": 0
+    },
+    {
+      "grid_position": 2,
+      "slot": 2,
+      "ownership_bits": 0
+    },
+    {
+      "grid_position": 3,
+      "slot": 3,
+      "ownership_bits": 0
+    },
+    {
+      "grid_position": 4,
+      "slot": 4,
+      "ownership_bits": 0
+    },
+    {
+      "grid_position": 5,
+      "slot": 5,
+      "ownership_bits": 0
+    },
+    {
+      "grid_position": 6,
+      "slot": 6,
+      "ownership_bits": 0
+    },
+    {
+      "grid_position": 7,
+      "slot": 7,
+      "ownership_bits": 0
+    },
+    {
+      "grid_position": 8,
+      "slot": 0,
+      "ownership_bits": 3
+    }
+  ],
+  "binary": {
+    "reference_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+    "experiment_sha256": "563736c242a5f59870b8f250ed1081ee12d4680a3c34b36de2dad39d154d12e9",
+    "hooks": [
+      {
+        "object_offset": "0x64696",
+        "file_offset": "0x72496",
+        "before": "e83dbafeff",
+        "after": "e885561300",
+        "output_file_offset": "0x72c96"
+      },
+      {
+        "object_offset": "0x646c3",
+        "file_offset": "0x724c3",
+        "before": "e8a67bfeff",
+        "after": "e836591300",
+        "output_file_offset": "0x72cc3"
+      },
+      {
+        "object_offset": "0x4c4ac",
+        "file_offset": "0x5a2ac",
+        "before": "e8e375fdff",
+        "after": "e890dd1400",
+        "output_file_offset": "0x5aaac"
+      },
+      {
+        "object_offset": "0x6472b",
+        "file_offset": "0x7252b",
+        "before": "e80bf0fbff",
+        "after": "e8905b1300",
+        "output_file_offset": "0x72d2b"
+      }
+    ],
+    "append": {
+      "object_offset": "0x199d20",
+      "file_offset": "0x1a8320",
+      "length": 811484,
+      "sha256": "506462c80fd01389b7618549dcc237f462070d210b4185858be46961a43dbbe4",
+      "header_edits": [
+        {
+          "field": "module_pages",
+          "file_offset": "0x2d0c",
+          "before": "9a010000",
+          "after": "60020000"
+        },
+        {
+          "field": "last_page_bytes",
+          "file_offset": "0x2d24",
+          "before": "200d0000",
+          "after": "fc0e0000"
+        },
+        {
+          "field": "fixup_bytes",
+          "file_offset": "0x2d28",
+          "before": "cea60000",
+          "after": "e6a90000"
+        },
+        {
+          "field": "loader_bytes",
+          "file_offset": "0x2d30",
+          "before": "6fad0000",
+          "after": "9fb30000"
+        },
+        {
+          "field": "resource_table",
+          "file_offset": "0x2d48",
+          "before": "5c070000",
+          "after": "740a0000"
+        },
+        {
+          "field": "resident_names",
+          "file_offset": "0x2d50",
+          "before": "5c070000",
+          "after": "740a0000"
+        },
+        {
+          "field": "entry_table",
+          "file_offset": "0x2d54",
+          "before": "64070000",
+          "after": "7c0a0000"
+        },
+        {
+          "field": "fixup_pages",
+          "file_offset": "0x2d60",
+          "before": "65070000",
+          "after": "7d0a0000"
+        },
+        {
+          "field": "fixup_records",
+          "file_offset": "0x2d64",
+          "before": "d10d0000",
+          "after": "01140000"
+        },
+        {
+          "field": "import_modules",
+          "file_offset": "0x2d68",
+          "before": "32ae0000",
+          "after": "62b40000"
+        },
+        {
+          "field": "import_procedures",
+          "file_offset": "0x2d70",
+          "before": "32ae0000",
+          "after": "62b40000"
+        },
+        {
+          "field": "file_data",
+          "file_offset": "0x2d78",
+          "before": "00de0000",
+          "after": "00e60000"
+        },
+        {
+          "field": "object_1_bytes",
+          "file_offset": "0x2dbc",
+          "before": "209d1900",
+          "after": "fcfe2500"
+        },
+        {
+          "field": "object_1_pages",
+          "file_offset": "0x2dcc",
+          "before": "9a010000",
+          "after": "60020000"
+        },
+        {
+          "field": "object_2_base",
+          "file_offset": "0x2dd8",
+          "before": "00001b00",
+          "after": "00002700"
+        },
+        {
+          "field": "object_2_page_index",
+          "file_offset": "0x2de0",
+          "before": "9b010000",
+          "after": "61020000"
+        }
+      ],
+      "added_pages": 198
+    }
+  },
+  "trace_sha256": "bcdd17d83227207ebaa3dc9b71e69538bb3dfa4513835790a054d85d71e12571",
+  "hit_trace_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "pool_at_use_sha256": "7d2c7ac4888bfd75cd5f56e8d61f69595121183afc81556c876732fd3782c62f",
+  "observations": {
+    "frames": 653,
+    "first": 0,
+    "last": 652,
+    "last_countdown": -70,
+    "seeded_frame": 4294967295,
+    "arranged_frame": 4294967295,
+    "player": 0,
+    "last_distance": 2265,
+    "pickup": {
+      "frame": 428,
+      "slot": 0,
+      "item": 2,
+      "distance": 653,
+      "lateral": -85,
+      "bonus_x": 250,
+      "random": 774,
+      "table_index": 7
+    },
+    "consumed": {
+      "frame": 472,
+      "slot": 0,
+      "item": 2,
+      "distance": 1001,
+      "item_sound": 51
+    },
+    "objects_at_use": null,
+    "scheduled": null,
+    "candidate_effect_changes": [
+      {
+        "frame": 472,
+        "slot": 0,
+        "changes": {
+          "boost": [
+            -1,
+            448
+          ]
+        },
+        "contact_sound": 65535
+      },
+      {
+        "frame": 648,
+        "slot": 0,
+        "changes": {
+          "new_flags": "0x800000"
+        },
+        "contact_sound": 44
+      }
+    ],
+    "moving_contacts": [],
+    "pool_at_use": {
+      "frame": 472,
+      "active_count": 0,
+      "objects": [
+        [],
+        []
+      ]
+    },
+    "frames_captured": {
+      "pickup": {
+        "file": "pickup.png",
+        "indexed_sha256": "20333dc785d31bd273781e5001c33354b921aedeaccc8281be391edb7bc89dc3",
+        "rgb_sha256": "589752953ca225335fe836c9e1089513a251f16398fc61743f84146270d9e96c"
+      },
+      "use": {
+        "file": "use.png",
+        "indexed_sha256": "0f3043c29fac056942345706c1a928a5d3c1806586bb138be246b8a910a91227",
+        "rgb_sha256": "948fdad7d645cdb1c8b5890f373473ce4ace5878102c54ffdac36b207af5d452"
+      }
+    }
+  }
+}
