@@ -147,9 +147,24 @@ observe_ai_scheduler:
     jne .Lqueue_checkpoint
 .Lqueue_issue_checkpoint:
     cmp dword ptr [esi + 24], 0
-    jge .Lqueue_done
+    jge .Lqueue_progress
     cmp dword ptr [esi + 20], 0
-    jl .Lqueue_done
+    jl .Lqueue_progress
+.ifdef AI_SECOND_USE
+    inc dword ptr [ebx + ai_issued_count]
+.endif
+    jmp .Lqueue_checkpoint
+.Lqueue_progress:
+.ifdef AI_SECOND_USE
+    mov eax, [esi + 8]
+    cmp eax, 0
+    jle .Lqueue_done
+    cmp eax, [ebx + ai_next_delay_mark]
+    jg .Lqueue_done
+    sub dword ptr [ebx + ai_next_delay_mark], 100
+.else
+    jmp .Lqueue_done
+.endif
 .Lqueue_checkpoint:
     cmp dword ptr [ebx + ai_checkpoint_rows], 32
     jae .Lqueue_done
@@ -241,6 +256,9 @@ observe_ai_dispatch:
     mov ecx, 8
     rep movsd
     inc dword ptr [ebx + ai_dispatch_rows]
+.ifdef AI_SECOND_USE
+    call .Lai_dispatch_checkpoint
+.endif
     cmp dword ptr [ebx + ai_first_use], -1
     jne .Ldispatch_done
     mov eax, [ebx + FRAME]
@@ -251,6 +269,38 @@ observe_ai_dispatch:
     popad
     popfd
     ret
+
+.ifdef AI_SECOND_USE
+.Lai_dispatch_checkpoint:
+    /* Persist the original dispatch record even when ROAD exits first. */
+    mov [ebx + ai_dispatch_base], ebx
+    lea edx, [ebx + ai_dispatch_checkpoint_name]
+    call .Lopen_output
+    lea edx, [ebx + ai_dispatch_base]
+    mov ecx, 4
+    call .Lwrite_chunk
+    lea edx, [ebx + ai_dispatch]
+    imul edi, [ebx + ai_dispatch_rows], DISPATCH_ROW
+    call .Lwrite_all
+    call .Lclose_output
+    cmp dword ptr [ebx + ai_issued_count], 2
+    jne .Ldispatch_checkpoint_done
+    cmp dword ptr [ebx + ai_second_use], -1
+    jne .Ldispatch_checkpoint_done
+    mov edi, [ebx + ai_dispatch_after]
+    cmp dword ptr [edi], -1
+    jne .Ldispatch_checkpoint_done
+    mov eax, [ebx + AI_SELECTOR]
+    cmp eax, [edi - 64]
+    jne .Ldispatch_checkpoint_done
+    mov eax, [ebx + AI_CAR]
+    cmp eax, [ebx + ai_dispatch_car]
+    jne .Ldispatch_checkpoint_done
+    mov eax, [ebx + FRAME]
+    mov [ebx + ai_second_use], eax
+.Ldispatch_checkpoint_done:
+    ret
+.endif
 
 .Lai_flush:
     lea edx, [ebx + ai_queue_name]
@@ -280,6 +330,15 @@ ai_object_id: .long -1
 ai_queue_name: .asciz "C:\\AIQUEUE.OUT"
 ai_dispatch_name: .asciz "C:\\AICALLS.OUT"
 ai_picture: .asciz "C:\\AIUSE.VGA"
+.ifdef AI_SECOND_USE
+ai_picture_second: .asciz "C:\\AIUSE2.VGA"
+ai_dispatch_checkpoint_name: .asciz "C:\\AIDISP.OUT"
+.balign 4
+ai_dispatch_base: .long 0
+ai_second_use: .long -1
+ai_issued_count: .long 0
+ai_next_delay_mark: .long 700
+.endif
 .balign 4
 ai_queue: .space CAPACITY * QUEUE_ROW
 ai_dispatch: .space DISPATCH_CAP * DISPATCH_ROW

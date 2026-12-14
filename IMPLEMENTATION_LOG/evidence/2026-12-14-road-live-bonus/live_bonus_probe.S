@@ -431,6 +431,14 @@ observe_after_contacts:
     cmp word ptr [ebx + 0x59550], 0
     jne .Lflush
 .endif
+.ifdef AI_SECOND_USE
+    mov edx, [ebx + ai_second_use]
+    cmp edx, -1
+    je .Lresume
+    add edx, 10
+    cmp eax, edx
+    jae .Lflush
+.endif
     cmp dword ptr [ebx + consumed_frame], -1
     je .Lresume
     sub eax, [ebx + consumed_frame]
@@ -512,6 +520,14 @@ observe_presented:
 .Lhoming_normal_images:
 .endif
 .ifdef AI_EVENTS
+.ifdef AI_SECOND_USE
+    mov eax, [ebx + FRAME]
+    cmp eax, [ebx + ai_second_use]
+    jne .Lai_first_image
+    lea edx, [ebx + ai_picture_second]
+    call .Lpicture
+.Lai_first_image:
+.endif
     mov eax, [ebx + FRAME]
     cmp eax, [ebx + ai_first_use]
     jne .Lai_hit_image

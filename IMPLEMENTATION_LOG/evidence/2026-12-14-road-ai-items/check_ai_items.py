@@ -78,6 +78,14 @@ def read_dispatches(raw, frames):
         yield {"shooter": slot(before["shooter_le"], 0), "before": before, "after": after}
 
 
+def read_dispatch_checkpoint(raw):
+    base, = struct.unpack_from("<I", raw)
+    body = raw[4:]
+    frames = {struct.unpack_from("<I", body, offset)[0]: {"base": base}
+              for offset in range(0, len(body), DISPATCH_BYTES)}
+    return list(read_dispatches(body, frames))
+
+
 def observations(frame_data, queue_data, dispatch_data, hit_data):
     rows = parse(frame_data)
     frames = {row["frame"]: row for row in rows}
@@ -122,9 +130,17 @@ def main():
     parser.add_argument("--capture", action="store_true")
     parser.add_argument("--trap-followup", choices=TRAP_CASES)
     parser.add_argument("--queue-followup", choices=QUEUE_CASES)
+    parser.add_argument("--until-second-use", action="store_true",
+                        help="preserve dispatches immediately and stop ten frames after the second queued use")
+    parser.add_argument("--stock-rank", action="store_true",
+                        help="leave the original race standings unmodified in this repeat experiment")
     args = parser.parse_args()
     if args.trap_followup and args.queue_followup:
         parser.error("choose a single follow-up experiment")
+    if args.until_second_use and args.queue_followup != "repeat":
+        parser.error("--until-second-use needs --queue-followup repeat")
+    if args.stock_rank and not args.until_second_use:
+        parser.error("--stock-rank needs --until-second-use")
     if args.index_before is not None and args.arm_after is None:
         parser.error("--index-before needs --arm-after")
     max_allowed = 24000 if args.queue_followup == "repeat" else 15000
@@ -145,7 +161,10 @@ def main():
     if args.queue_followup:
         defines += ("AI_QUEUE_FOLLOWUP=1",)
         targets["original_rank"] = 0x5C285
-        hooks += ((0x64691, "e8ef7bffff", "observe_ai_queue_rank"),)
+        if not args.stock_rank:
+            hooks += ((0x64691, "e8ef7bffff", "observe_ai_queue_rank"),)
+    if args.until_second_use:
+        defines += ("AI_SECOND_USE=1",)
     binary, patch = make_experiment(
         game, output, extension=HERE / "ai_item_probe.S",
         defines=defines,
@@ -171,6 +190,11 @@ def main():
         raw_checkpoint = checkpoint.read_bytes()
         report["checkpoint_events"] = list(read_queue(raw_checkpoint))
         report["checkpoint_sha256"] = sha256(raw_checkpoint).hexdigest()
+    dispatch_checkpoint = output / "dosbox/AIDISP.OUT"
+    if args.until_second_use and dispatch_checkpoint.is_file():
+        raw_dispatch = dispatch_checkpoint.read_bytes()
+        report["dispatch_checkpoints"] = read_dispatch_checkpoint(raw_dispatch)
+        report["dispatch_checkpoint_sha256"] = sha256(raw_dispatch).hexdigest()
     names = ("BONUS.OUT", "AIQUEUE.OUT", "AICALLS.OUT", "HITS.OUT")
     paths = [output / "dosbox" / file for file in names]
     if all(p.is_file() for p in paths):
@@ -182,7 +206,8 @@ def main():
             report["raw_sha256"]["TRAP.OUT"] = sha256(raw_trap).hexdigest()
             report["trap_followup"] = trap_observations(raw_trap, data[0])
         if args.capture:
-            report["frames_captured"] = save_frames(output / "dosbox", output, ("AIUSE", "HIT"))
+            captures = ("AIUSE", "HIT", "AIUSE2") if args.until_second_use else ("AIUSE", "HIT")
+            report["frames_captured"] = save_frames(output / "dosbox", output, captures)
     (output / "report.json").write_text(json.dumps(report, indent=2) + "\n")
     summary = report.get("observations", {}).copy()
     if "moving_contacts" in summary:
