@@ -4,6 +4,12 @@
 # Direct little-endian address operands for 0x6806c: 0x498a2, 0x49fe8, 0x4cd1b, 0x5c35f
 # Direct little-endian address operands for 0x5ca6c: 0x30e58, 0x5befc, 0x5c481, 0x5c488
 # Bonus table indices 16..20: 2 2 1 2 5
+00030e4d <.data+0x30e4d>:
+   30e4d:	83 3d ce 0f 03 00 40 	cmp    DWORD PTR ds:0x30fce,0x40
+   30e54:	7c 2d                	jl     0x30e83
+   30e56:	ff 0d 6c ca 05 00    	dec    DWORD PTR ds:0x5ca6c
+   30e5c:	83 2d ce 0f 03 00 40 	sub    DWORD PTR ds:0x30fce,0x40
+   30e63:	83 05 f2 84 06 00 0e 	add    DWORD PTR ds:0x684f2,0xe
 0004cc8d <.data+0x4cc8d>:
    4cc8d:	0f 84 c6 00 00 00    	je     0x4cd59
    4cc93:	83 bd 14 01 00 00 ff 	cmp    DWORD PTR [ebp+0x114],0xffffffff

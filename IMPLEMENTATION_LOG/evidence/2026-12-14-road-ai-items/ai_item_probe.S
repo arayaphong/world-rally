@@ -137,6 +137,34 @@ observe_ai_scheduler:
     stosd
     emit ai_arm_frame
     inc dword ptr [ebx + ai_queue_rows]
+.ifdef AI_QUEUE_FOLLOWUP
+    cmp dword ptr [ebx + seed_speed], 3
+    jne .Lqueue_done
+    lea esi, [edi - QUEUE_ROW]
+    cmp dword ptr [esi + 24], 35
+    jne .Lqueue_issue_checkpoint
+    cmp dword ptr [esi + 20], 35
+    jne .Lqueue_checkpoint
+.Lqueue_issue_checkpoint:
+    cmp dword ptr [esi + 24], 0
+    jge .Lqueue_done
+    cmp dword ptr [esi + 20], 0
+    jl .Lqueue_done
+.Lqueue_checkpoint:
+    cmp dword ptr [ebx + ai_checkpoint_rows], 32
+    jae .Lqueue_done
+    imul edi, [ebx + ai_checkpoint_rows], QUEUE_ROW
+    lea edi, [ebx + ai_checkpoints + edi]
+    mov ecx, QUEUE_ROW / 4
+    rep movsd
+    inc dword ptr [ebx + ai_checkpoint_rows]
+    lea edx, [ebx + ai_checkpoint_name]
+    call .Lopen_output
+    lea edx, [ebx + ai_checkpoints]
+    imul edi, [ebx + ai_checkpoint_rows], QUEUE_ROW
+    call .Lwrite_all
+    call .Lclose_output
+.endif
 .Lqueue_done:
     popad
     popfd
@@ -457,4 +485,8 @@ ai_rank_saved: .space 56
 ai_rank_first: .long 7
 ai_rank_restore: .byte 0
 ai_recovery_staged: .byte 0
+ai_checkpoint_name: .asciz "C:\\QUEUECHK.OUT"
+.balign 4
+ai_checkpoint_rows: .long 0
+ai_checkpoints: .space 32 * QUEUE_ROW
 .endif

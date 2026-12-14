@@ -166,6 +166,11 @@ def main():
         status = {"timed_out_after_seconds": timeout}
     report = {"options": {k: v for k, v in vars(args).items() if not isinstance(v, Path)},
               "binary": patch, "status": status, "dosbox_mem_mb": memory, "dosbox_timeout_sec": timeout}
+    checkpoint = output / "dosbox/QUEUECHK.OUT"
+    if args.queue_followup == "repeat" and checkpoint.is_file():
+        raw_checkpoint = checkpoint.read_bytes()
+        report["checkpoint_events"] = list(read_queue(raw_checkpoint))
+        report["checkpoint_sha256"] = sha256(raw_checkpoint).hexdigest()
     names = ("BONUS.OUT", "AIQUEUE.OUT", "AICALLS.OUT", "HITS.OUT")
     paths = [output / "dosbox" / file for file in names]
     if all(p.is_file() for p in paths):
