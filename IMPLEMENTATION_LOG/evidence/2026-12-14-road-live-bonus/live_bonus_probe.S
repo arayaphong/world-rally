@@ -19,7 +19,11 @@
 .equ CAPACITY, 1000
 .endif
 .equ RECORD, 784
+.ifdef HOMING_EVENTS
+.equ OPTION_BYTES, 72
+.else
 .equ OPTION_BYTES, 56
+.endif
 .equ HIT_RECORD, 48
 .equ HIT_CAPACITY, 512
 
@@ -228,11 +232,23 @@ drive_before_cars:
     jmp original_cars
 
 observe_after_contacts:
+.ifdef HOMING_EVENTS
+    pushfd
+    pushad
+    base
+    cld
+    call .Lhoming_before_contacts
+    popad
+    popfd
+.endif
     call original_contact
     pushfd
     pushad
     base
     cld
+.ifdef HOMING_EVENTS
+    call .Lhoming_after_contacts
+.endif
     cmp dword ptr [ebx + capture], 0
     je .Lfind_pickup
     /* A contact near the shooter may have no effect. Save the first frame
@@ -248,6 +264,17 @@ observe_after_contacts:
     cmp [edi], eax
     jne .Lfind_pickup
     imul edx, [edi + 4], CAR_SIZE
+.ifdef HOMING_EVENTS
+    cmp dword ptr [edi + 8], 23
+    jne .Lcapture_hit
+    cmp byte ptr [edi + 24], 4
+    jne .Lcapture_hit
+    mov esi, [edi + 28]
+    sar esi, 1
+    cmp [edi + 36], esi
+    jle .Lfound_hit
+    jmp .Lcapture_hit
+.endif
 .ifdef AI_EVENTS
     cmp dword ptr [ebx + ai_first_use], -1
     je .Lcapture_hit
@@ -423,6 +450,14 @@ observe_presented:
     base
     cmp dword ptr [ebx + capture], 0
     je .Lpresent_resume
+.ifdef HOMING_EVENTS
+    mov eax, [ebx + FRAME]
+    cmp eax, [ebx + homing_effect_frame]
+    jne .Lhoming_normal_images
+    lea edx, [ebx + homing_effect_image]
+    call .Lpicture
+.Lhoming_normal_images:
+.endif
 .ifdef AI_EVENTS
     mov eax, [ebx + FRAME]
     cmp eax, [ebx + ai_first_use]
@@ -525,6 +560,9 @@ observe_presented:
 .ifdef AI_EVENTS
     call .Lai_flush
 .endif
+.ifdef HOMING_EVENTS
+    call .Lhoming_flush
+.endif
     mov ax, 0x4c00
     jmp .Lexit
 .Lopen_output:
@@ -592,6 +630,12 @@ use_item: .long 1
 frames_after_use: .long 180
 capture: .long 0
 launch_lane: .long 0x80000000
+.ifdef HOMING_EVENTS
+homing_scenario: .long 0
+homing_shield_ticks: .long 0
+homing_stage_gap: .long 8
+homing_stage_offset: .long 6
+.endif
 go_frame: .long -1
 pickup_frame: .long -1
 consumed_frame: .long -1
