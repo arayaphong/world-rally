@@ -67,7 +67,11 @@ observe_object_touch:
     lea eax, [ebx + CARS]
     cmp esi, eax
     jne .Lterrain_event_done
+.ifdef GRID_DRIVE
+    cmp dword ptr [ebx + grid_started], -1
+.else
     cmp dword ptr [ebx + seeded_frame], -1
+.endif
     je .Lterrain_event_done
     cmp dword ptr [ebx + terrain_count], CAPACITY
     jae .Lterrain_event_done

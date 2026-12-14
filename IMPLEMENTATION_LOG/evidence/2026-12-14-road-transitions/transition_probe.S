@@ -5,11 +5,16 @@
 
 .equ TRANS_ROW, 120
 .equ TRANS_EVENT, 28
+.ifndef TRANS_EVENT_CAP
 .equ TRANS_EVENT_CAP, 32
+.endif
 .equ TRACK_START, 0x684fe
 .equ DESCENDING, 0x02000000
 
 .Ltransition_drive:
+.ifdef GRID_DRIVE
+    jmp .Lgrid_drive
+.endif
     mov dword ptr [ebx + pressed], 0
     cmp dword ptr [ebx + LIGHTS], 0
     jg .Lkeys
@@ -110,7 +115,11 @@ observe_transition_surface:
     pushad
     base
     cld
+.ifdef GRID_DRIVE
+    cmp dword ptr [ebx + grid_started], -1
+.else
     cmp dword ptr [ebx + seeded_frame], -1
+.endif
     je .Ltransition_surface_done
     lea eax, [ebx + CARS]
     cmp esi, eax
@@ -241,10 +250,23 @@ observe_arc_entry:
     lea eax, [ebx + CARS]
     cmp esi, eax
     jne .Ltransition_event_done
+.ifdef GRID_DRIVE
+    cmp dword ptr [ebx + grid_started], -1
+.else
     cmp dword ptr [ebx + seeded_frame], -1
+.endif
     je .Ltransition_event_done
     cmp dword ptr [ebx + transition_events], TRANS_EVENT_CAP
     jae .Ltransition_event_done
+.ifdef RETRY_JUMP
+    cmp edx, 3
+    jne .Lgrid_probe_event
+    test dword ptr [ebx + pressed], 16
+    jz .Lgrid_probe_event
+    mov eax, [ebx + grid_jump_request]
+    mov [ebx + grid_jumped], eax
+.Lgrid_probe_event:
+.endif
     imul edi, [ebx + transition_events], TRANS_EVENT
     lea edi, [ebx + event_rows + edi]
     emit FRAME
@@ -285,6 +307,9 @@ observe_arc_entry:
     ret
 
 .Ltransition_present:
+.ifdef GRID_DRIVE
+    call .Lgrid_present
+.endif
 .ifdef TERRAIN_EVENTS
     jmp .Lterrain_present
 .endif

@@ -59,6 +59,9 @@ drive_before_cars:
     cmp byte ptr [ebx + ready], 0
     jne .Ldriver
     call .Lread_options
+.ifdef GRID_DRIVE
+    call .Lgrid_read_route
+.endif
     mov byte ptr [ebx + ready], 1
 .Ldriver:
     lea esi, [ebx + CARS]
@@ -440,6 +443,10 @@ observe_after_contacts:
     mov ecx, 4 * 32 / 4
     rep movsd
     inc dword ptr [ebx + written]
+.ifdef GRID_DRIVE
+    call .Lgrid_should_stop
+    jc .Lflush
+.endif
     mov eax, [ebx + FRAME]
     cmp eax, [ebx + max_frame]
     jae .Lflush

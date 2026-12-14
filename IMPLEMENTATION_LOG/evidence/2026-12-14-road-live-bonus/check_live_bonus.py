@@ -76,7 +76,8 @@ def make_experiment(game, output, *, extension=None, defines=(), extra_targets=N
                     "hooks": hooks, "append": append}
 
 
-def run(game, dosbox, work, binary, setup, state, config, *, timeout=65, memory=16, config_layout=CONFIG):
+def run(game, dosbox, work, binary, setup, state, config, *, timeout=65, memory=16, config_layout=CONFIG,
+        fixture_files=()):
     work.mkdir()
     subprocess.run(["cp", "-a", "--reflink=auto", game / "WorldRal", game / "wrf", work], check=True)
     road = work / "WorldRal/ROAD.EXE"
@@ -85,6 +86,8 @@ def run(game, dosbox, work, binary, setup, state, config, *, timeout=65, memory=
     (work / "PROBE.EXE").write_bytes(setup)
     (work / "STATE.BIN").write_bytes(state)
     (work / "DRIVE.IN").write_bytes(config_layout.pack(*config))
+    for name, data in fixture_files:
+        (work / name).write_bytes(data)
     command = [dosbox, "--noprimaryconf", "--nolocalconf"]
     for setting in SOUND_CONFIG:
         if setting.startswith("memsize="):

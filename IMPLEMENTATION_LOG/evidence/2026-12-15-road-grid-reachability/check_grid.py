@@ -1,0 +1,385 @@
+#!/usr/bin/env python3
+"""Drive ROAD from its own starting grid and classify which recorded test conditions occur."""
+
+import argparse
+from concurrent.futures import ThreadPoolExecutor
+import gzip
+from hashlib import sha256
+import json
+from pathlib import Path
+import struct
+import sys
+
+HERE = Path(__file__).resolve().parent
+LOG = HERE.parent
+EVIDENCE = [
+    LOG / "2026-12-14-road-transitions", LOG / "2026-12-14-road-terrain",
+    LOG / "2026-12-14-road-live-bonus",
+]
+sys.path[:0] = [str(path) for path in EVIDENCE]
+import check_terrain as terrain
+import check_transitions as track
+from check_transitions import CLEAN_EXIT, DOWN, HANDOFF, RECOVERY, UP, live
+
+ROUTE_CELL = struct.Struct("<hH")
+ROUTE_ROWS = 1024
+CAPACITY = 4200
+IMAGES = ("GRID", "LINE", "MARK", "GOAL", "JUMP", "DECK", "SCAN", "GATE", "FALL", "TOUCH", "CLEAR")
+TRACE_NAMES = (*terrain.TRACE_NAMES, "ROUTE.IN")
+
+
+def targets(grid, inventory):
+    result = []
+    for info in inventory:
+        course = info["course"]
+        for lane, spans in info["ramps"].items():
+            for ramp in spans:
+                first = ramp["first"]
+                result.append({"id": f"ramp-{course}-{lane}-{first}", "course": course, "kind": "ramp",
+                               "lane": lane, "rows": [first, ramp["last"]], "height": ramp["height"]})
+    for info in terrain.inventory(grid):
+        course = info["course"]
+        for crest in info["candidates"]:
+            row = crest["row"]
+            fast = "crest-fast" if crest["first_non_drop"] is not None else "crest-long"
+            result.append({"id": f"crest-{course}-{row}", "course": course, "kind": fast, "rows": [row, row]})
+            if fast == "crest-fast":
+                result.append({"id": f"crest-{course}-{row}-slow", "course": course, "kind": "crest-slow",
+                               "rows": [row, row]})
+    for label in ("deck", "bypass"):
+        result.append({"id": f"bridge-21-{label}", "course": "21", "kind": "bridge-" + label, "rows": [204, 219]})
+    for speed in (458751, 458752):
+        result.append({"id": f"crest-23-69-{speed}", "course": "23", "kind": "crest-exact", "speed": speed,
+                       "rows": [69, 69]})
+    return result
+
+
+def lane_at(x):
+    return "left" if x < -400 else "right" if x > 400 else "center"
+
+
+def steady_ground(rows_by_frame, after):
+    for frame, row in rows_by_frame.items():
+        following = rows_by_frame.get(frame + 1)
+        if frame > after and following and all(sample["grounded"] and not sample["flags_after"] & (UP | DOWN | RECOVERY)
+                                                for sample in (row, following)):
+            return frame
+    return None
+
+
+def route(tiles, targets, profile, shoulder, *, aim=None, biases=(), zones=(), leaps=()):
+    cells = [[0, 0] for _ in range(ROUTE_ROWS)]
+    lane = {"center": "center", "left": "left", "right": "right", "fast": "center", "slow": "center",
+            "bridge-bypass": "center"}[profile]
+    ramps = [(n, case) for n, case in enumerate(targets, 1) if case["kind"] == "ramp" and case["lane"] == lane
+             and (aim is None or case["id"] in aim)]
+    for number, case in ramps:
+        first, last = case["rows"]
+        if lane == "center":
+            for row in range(first, last + 1):
+                cells[row][1] = number
+            continue
+        sign = -1 if lane == "left" else 1
+        # For long sectors, travel normally until close to a selected portion.
+        anchor = first if last - first < 24 else first + (last - first) // 6
+        lead = max(0, anchor - 7)
+        leave = min(last, anchor + 14)
+        for row in range(lead, min(len(tiles), leave + 8)):
+            ramp_in = min(row - lead + 1, 7)
+            ramp_out = min(leave + 8 - row, 7)
+            cells[row][0] = sign * shoulder * min(ramp_in, ramp_out) // 7
+            if first <= row <= last and abs(cells[row][0]) > 400:
+                cells[row][1] = number
+    if profile == "bridge-bypass":
+        for row in range(195, 226):
+            cells[row][0] = 245 * min(row - 194, 226 - row, 7) // 7
+    for first, last, lateral in biases:
+        for row in range(max(0, first - 6), min(len(tiles), last + 7)):
+            cells[row][0] = lateral * min(row - first + 7, last + 7 - row, 7) // 7
+    for first, last in leaps:
+        for row in range(first, min(last + 1, len(tiles))):
+            cells[row][1] = 0x4000 | first
+    for first, last in zones:
+        for row in range(first, min(last + 1, len(tiles))):
+            cells[row][1] |= 0x8000
+    return b"".join(ROUTE_CELL.pack(*cell) for cell in cells)
+
+
+def optional_ramp(rows_by_frame, race_events, window, item):
+    presses = {row["frame"] for row in window if row["keys"] & 16}
+    takeoff_effects = {e["frame"] for e in race_events if e["kind"] == 1}
+    for launch in race_events:
+        frame = launch["frame"]
+        if launch["kind"] != 3 or frame not in presses or frame not in takeoff_effects:
+            continue
+        if lane_at(launch["lateral"]) != item["lane"]:
+            continue
+        state = rows_by_frame[frame]
+        if state["ramp_target"] != item["height"] or not state["flags_after"] & UP:
+            continue
+        buildup = []
+        for frame_id in range(frame - 1, min(rows_by_frame) - 1, -1):
+            previous = rows_by_frame.get(frame_id)
+            if not previous or not previous["ramp_height_after"] or previous["ramp_target"] != item["height"]:
+                break
+            buildup.append(lane_at(previous["lateral"]))
+        lanes = sorted(set(buildup))
+        landing = next((event for event in race_events if event["kind"] == 2 and event["frame"] > frame), None)
+        if landing is None:
+            return "ENTERED_CONDITION", {"launch": launch}
+        flight = [row for frame_id, row in rows_by_frame.items() if frame <= frame_id <= landing["frame"]]
+        if not any(row["flags_after"] & DOWN for row in flight):
+            return "ENTERED_CONDITION", {"launch": launch, "landing": landing}
+        air_descriptor = any(not row["grounded"] for row in flight)
+        settled = steady_ground(rows_by_frame, landing["frame"])
+        status = ("PASS" if air_descriptor else "LOW_FLIGHT") if settled and lanes == [item["lane"]] else "ENTERED_CONDITION"
+        return status, {"launch": launch, "landing": landing, "settled_frame": settled,
+                        "air_descriptor": air_descriptor, "buildup_frames": len(buildup), "buildup_lanes": lanes,
+                        "peak_above_map": max(track.vertical_gap(row, "_after") for row in flight)}
+    live_lane = [row for row in window if lane_at(row["lateral"]) == item["lane"] and
+                 row["ramp_target"] == item["height"] and row["grounded"]]
+    if live_lane:
+        return "RAMP_SURFACE_ONLY", {"first": live_lane[0]["frame"], "samples": len(live_lane),
+                                     "max_charge": max(r["ramp_height_after"] for r in live_lane)}
+    return "SECTION_ONLY", {}
+
+
+def observations(items, rows, jump_events, terrain_events):
+    by_frame = {r["frame"]: r for r in rows}
+    results = {}
+    for item in items:
+        first, last = item["rows"]
+        window = [row for row in rows if first <= row["distance"] >> 6 <= last]
+        branch = [e for e in terrain_events if first <= e["distance"] >> 6 <= last]
+        if not (window or branch):
+            results[item["id"]] = {"status": "NOT_REACHED"}
+            continue
+        kind = item["kind"]
+        status, obs = "SECTION_ONLY", {}
+        if kind == "ramp":
+            status, obs = optional_ramp(by_frame, jump_events, window, item)
+        elif kind.startswith("bridge-"):
+            deck_events = [e for e in branch if e["kind"] == terrain.DECK]
+            support = [e for e in deck_events if e["object_floor"] - e["map_floor"] >= 0x180000]
+            exit_frame = next((row["frame"] for row in rows if row["distance_after"] >= (last + 1) * 64), None)
+            if kind == "bridge-deck" and support:
+                settled = steady_ground(by_frame, exit_frame) if exit_frame is not None else None
+                full_support = deck_events[0]["distance"] >> 6 == 204 and deck_events[-1]["distance"] >> 6 >= 217
+                no_fall = not any(e["kind"] in (terrain.CREST_FALL, terrain.OTHER_FALL) for e in branch)
+                status = "PASS" if settled and full_support and no_fall else "ENTERED_CONDITION"
+                obs = {"support_count": len(support), "first_support": support[0], "last_support": support[-1],
+                       "exit_frame": exit_frame, "settled_frame": settled}
+            if kind == "bridge-bypass" and not deck_events and exit_frame is not None:
+                deck_window = [row for row in window if row["distance"] >> 6 <= 217]
+                if deck_window and all(row["lateral"] >= 170 and row["grounded"] and not row["keys"] & 16
+                                       for row in deck_window):
+                    status, obs = "PASS", {"exit_frame": exit_frame}
+        else:
+            gate = [e for e in branch if e["kind"] == terrain.GATE]
+            scan = [e for e in branch if e["kind"] == terrain.CREST_SCAN]
+            fall = [e for e in branch if e["kind"] == terrain.CREST_FALL]
+            if gate:
+                status, obs = "SPEED_GATE", {"first_gate": gate[0], "max_speed": max(e["speed"] for e in gate)}
+            elif scan:
+                status, obs = "GEOMETRY_ONLY", {"first_scan": scan[0], "max_speed": max(e["speed"] for e in scan)}
+            if kind == "crest-fast" and fall:
+                landing = next((e for e in terrain_events if e["frame"] > fall[0]["frame"] and
+                                e["kind"] in (terrain.MAP_TOUCH, terrain.OBJECT_TOUCH)), None)
+                callback = next((e for e in jump_events if landing and e["kind"] == 2
+                                 and e["frame"] == landing["frame"] + 1), None)
+                end = by_frame[fall[0]["frame"]]
+                settled = steady_ground(by_frame, callback["frame"]) if callback else None
+                confirmed = settled and end["bounces"] == 2 and end["flags_after"] & DOWN
+                status, obs = ("PASS" if confirmed else "ENTERED_CONDITION"), {
+                    **obs, "fall": fall[0], "landing": landing, "landing_callback": callback, "settled_frame": settled}
+            if kind == "crest-slow" and gate and not fall and max(e["speed"] for e in gate) < terrain.CREST_SPEED:
+                status = "PASS"
+            if kind == "crest-long" and scan and not gate and max(e["speed"] for e in scan) >= terrain.CREST_SPEED and not any(
+                e["kind"] in (terrain.CREST_FALL, terrain.OTHER_FALL) for e in branch
+            ):
+                status = "PASS"
+            if kind == "crest-exact" and gate and gate[0]["speed"] == item["speed"]:
+                expected = item["speed"] == terrain.CREST_SPEED
+                if (any(e["frame"] == gate[0]["frame"] for e in fall)) == expected:
+                    status = "PASS"
+        results[item["id"]] = {"status": status, "rows": item["rows"], "samples": len(window), **obs}
+    return results
+
+
+def inspect(case, blobs, items, course_length):
+    race = live.parse(blobs["BONUS.OUT"])
+    rows = track.decode(track.ROW, track.ROW_FIELDS, blobs["TRANS.OUT"])
+    jump = track.decode(track.EVENT, track.EVENT_FIELDS, blobs["LAND.OUT"])
+    height = track.decode(terrain.TERRAIN, terrain.TERRAIN_FIELDS, blobs["TERRAIN.OUT"])
+    problems = []
+    if not rows or race[0]["frame"] > 1 or race[0]["countdown"] <= 0:
+        problems.append("missing original grid or post-green trace")
+    if any(r["player"] != 0 or r["seeded_frame"] != live.MISSING or r["arranged_frame"] != live.MISSING for r in race):
+        problems.append("grid race showed an unsupported slot or a staged vehicle")
+    if any(r["buttons"] for r in race if r["countdown"] > 0):
+        problems.append("input before green")
+    if any(a["frame"] + 1 != b["frame"] for a, b in zip(race, race[1:])):
+        problems.append("scene frames are discontinuous")
+    first = race[0]["cars"][0]
+    green = next((r for r in race if r["countdown"] <= 0), None)
+    indexed = {r["frame"]: r for r in race}
+    if first["speed"] or not green or not rows or rows[0]["frame"] != green["frame"] or rows[0]["surface_speed"]:
+        problems.append("start does not match a stationary grid departure")
+    for row in rows:
+        same = indexed[row["frame"]]
+        player = same["cars"][0]
+        if row["keys"] != same["buttons"] or (row["distance_after"], row["lateral_after"], row["speed_after"]) != (
+            player["distance"], player["lateral"], player["speed"]
+        ):
+            problems.append(f"race and player observations differ at {row['frame']}")
+            break
+    for a, b in zip(rows, rows[1:]):
+        if a["frame"] + 1 != b["frame"] or (a["distance_after"], a["lateral_after"]) != (b["distance"], b["lateral"]):
+            problems.append(f"player observations are discontinuous at {b['frame']}")
+            break
+    line = next((row["frame"] for row in rows if row["distance_after"] + 1024 < first["distance"]), None)
+    if line is not None and (indexed[line - 1]["cars"][0]["lap"], indexed[line]["cars"][0]["lap"]) != (0, 1):
+        problems.append("distance wrap did not coincide with lap counter 0 → 1")
+    lap_rows = [row for row in rows if line is not None and row["frame"] > line
+                and indexed[row["frame"]]["cars"][0]["lap"] == 1]
+    lap_frames = {row["frame"] for row in lap_rows}
+    max_distance = max((row["distance_after"] for row in lap_rows), default=0)
+    return {"problems": problems, "first_frame": race[0]["frame"], "last_frame": race[-1]["frame"],
+            "green_frame": green["frame"] if green else None, "grid_distance": first["distance"],
+            "grid_lateral": first["lateral"], "line_frame": line, "max_distance": max_distance,
+            "course_length": course_length, "max_speed": max((r["speed_after"] for r in lap_rows), default=0),
+            "tail": [{key: row[key] for key in ("frame", "distance_after", "lateral_after", "speed_after", "flags_after")}
+                     for row in rows[-8:]],
+            "gate_count": sum(e["kind"] == terrain.GATE for e in height),
+            "recovery_frames": sum(bool(r["flags_after"] & RECOVERY) for r in rows),
+            "targets": observations(items, lap_rows, [e for e in jump if e["frame"] in lap_frames],
+                                    [e for e in height if e["frame"] in lap_frames])}
+
+
+def build_binary(game, output, *, strict_lane=False, capacity=CAPACITY, route_limit=False, retry_jump=False,
+                 flat_leap=False):
+    source = output / "grid-extension.S"
+    pieces = (EVIDENCE[0] / "transition_probe.S", EVIDENCE[1] / "terrain_probe.S", HERE / "grid_drive.S")
+    source.write_text("\n".join(path.read_text() for path in pieces))
+    defines = ("ROAD_TRANSITIONS=1", "TERRAIN_EVENTS=1", "GRID_DRIVE=1", f"CAPACITY={capacity}", "TRANS_EVENT_CAP=384")
+    if strict_lane:
+        defines += ("STRICT_LANE=1",)
+    if route_limit:
+        defines += ("ROUTE_LIMIT=1",)
+    if retry_jump:
+        defines += ("RETRY_JUMP=1",)
+    if flat_leap:
+        defines += ("FLAT_LEAP=1",)
+    return live.make_experiment(
+        game, output, extension=source, defines=defines,
+        extra_targets={"original_takeoff": 0x23B84, "original_landing": 0x23AFE},
+        extra_hooks=(*track.HOOKS, *terrain.TERRAIN_HOOKS),
+    )
+
+
+def run_case(args, case, binary, setup, handoff, tiles, inventory):
+    output = args.output / case["name"]
+    output.mkdir()
+    ready = bytearray(handoff)
+    cup, leg = map(int, case["course"])
+    struct.pack_into("<I", ready, 0xC7, ~(cup * 256 + leg) & 0xffffffff)
+    packed = route(tiles, inventory, case["profile"], case["shoulder"], aim=case.get("aim"),
+                   biases=case.get("biases", ()), zones=case.get("zones", ()), leaps=case.get("leaps", ()))
+    config = (2, 0, case["goal"], case["mark"], 0, case["speed_cap"], case["corner_speed"], case["corner_heading"],
+              case["max_frame"], 0, 0, case.get("zone_speed", 0), 1, len(tiles) * 64)
+    work = output / "dosbox"
+    status = live.run(args.game, args.dosbox, work, binary, setup, ready, config, timeout=300, memory=32,
+                      fixture_files=(("ROUTE.IN", packed),))
+    files = [*TRACE_NAMES, *(name + ".VGA" for name in IMAGES)]
+    blobs = {name: (work / name).read_bytes() for name in files if (work / name).is_file()}
+    for name, data in blobs.items():
+        (output / (name + ".gz")).write_bytes(gzip.compress(data, mtime=0))
+    report = {"case": case, "status": status, "handoff_sha256": sha256(ready).hexdigest(),
+              "captures": live.save_frames(work, output, IMAGES),
+              "trace": {name: {"bytes": len(data), "sha256": sha256(data).hexdigest()} for name, data in blobs.items()}}
+    if all(name in blobs for name in TRACE_NAMES):
+        report["result"] = inspect(case, blobs, inventory, len(tiles) * 64)
+    else:
+        report["result"] = {"problems": ["missing trace"]}
+    report["valid"] = status == CLEAN_EXIT and not report["result"]["problems"]
+    track.write_json(output / "report.json", report)
+    result = report["result"]
+    count = sum(t["status"] == "PASS" for t in result.get("targets", {}).values())
+    print(f"{case['name']}: {result.get('max_distance')}/{case['goal']}, {count} passed targets, "
+          f"{'clean' if report['valid'] else (status, result['problems'][:2])}", flush=True)
+    return report
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    for name in ("game", "dosbox", "handoff", "output"):
+        parser.add_argument(name, type=lambda value: Path(value).resolve())
+    parser.add_argument("--courses", nargs="+")
+    parser.add_argument("--profile", choices=("center", "left", "right", "fast", "slow", "bridge-bypass"), default="center")
+    parser.add_argument("--shoulder", type=int, default=490)
+    parser.add_argument("--jobs", type=int, default=5)
+    parser.add_argument("--max-frame", type=int, default=3300)
+    parser.add_argument("--capacity", type=int, default=CAPACITY)
+    parser.add_argument("--corner-speed", type=lambda x: int(x, 0), default=0x46000)
+    parser.add_argument("--corner-heading", type=int, default=56)
+    parser.add_argument("--speed-cap", type=lambda x: int(x, 0))
+    parser.add_argument("--goal", type=int)
+    parser.add_argument("--aim", nargs="*")
+    parser.add_argument("--bias", action="append", nargs=3, type=int, default=[])
+    parser.add_argument("--zone", action="append", nargs=2, type=int, default=[])
+    parser.add_argument("--leap", action="append", nargs=2, type=int, default=[])
+    parser.add_argument("--zone-speed", type=lambda value: int(value, 0), default=0x35000)
+    parser.add_argument("--strict-lane", action="store_true")
+    parser.add_argument("--retry-jump", action="store_true")
+    parser.add_argument("--replay", type=Path, help="replay the configuration saved in a run's report.json")
+    args = parser.parse_args()
+    if not 0 < args.max_frame < args.capacity:
+        parser.error("frame limit must be below trace capacity")
+    grid, _, inventory = track.loaded_tracks()
+    state = bytes.fromhex(json.loads(args.handoff.read_text())["rebuilt"]["road_in_hex"])
+    if sha256(state).hexdigest() != HANDOFF:
+        raise ValueError("Expected the captured Scotland handoff")
+    all_targets = targets(grid, inventory)
+    suites = {}
+    for item in all_targets:
+        suites.setdefault(item["course"], []).append(item)
+    saved = json.loads(args.replay.read_text())["case"] if args.replay else None
+    courses = [saved["course"]] if saved else args.courses or sorted(suites)
+    args.output.mkdir(parents=True)
+    track.write_json(args.output / "targets.json", all_targets)
+    binary, patch = build_binary(args.game, args.output,
+                                 strict_lane=saved.get("strict_lane", False) if saved else args.strict_lane,
+                                 capacity=saved.get("capacity", CAPACITY) if saved else args.capacity,
+                                 route_limit=bool(saved.get("zones")) if saved else bool(args.zone),
+                                 retry_jump=saved.get("retry_jump", False) if saved else args.retry_jump,
+                                 flat_leap=bool(saved.get("leaps")) if saved else bool(args.leap))
+    track.write_json(args.output / "probe-binary.json", patch)
+    setup, _ = live.build([live.TESTS / "road_replay_probe.c"])
+    cases = []
+    for course in courses:
+        if saved:
+            cases.append(saved)
+            continue
+        relevant = suites[course]
+        goal = min(len(grid[course]) * 64 - 16, (max(item["rows"][1] for item in relevant) + 9) * 64)
+        mark = 206 * 64 if course == "21" else min(item["rows"][0] for item in relevant) * 64
+        cases.append({"name": course + "-" + args.profile, "course": course, "profile": args.profile,
+                      "shoulder": args.shoulder, "goal": min(args.goal, len(grid[course]) * 64 - 16) if args.goal else goal,
+                      "mark": mark, "max_frame": args.max_frame, "capacity": args.capacity,
+                      "aim": args.aim, "biases": args.bias, "strict_lane": args.strict_lane,
+                      "retry_jump": args.retry_jump,
+                      "zones": args.zone, "zone_speed": args.zone_speed,
+                      "leaps": args.leap,
+                      "speed_cap": args.speed_cap or (0x62000 if args.profile == "slow" else 0x7fffffff),
+                      "corner_speed": args.corner_speed, "corner_heading": 10000 if args.profile == "fast" else
+                      args.corner_heading})
+    with ThreadPoolExecutor(args.jobs) as pool:
+        tasks = [pool.submit(run_case, args, case, binary, setup, state, grid[case["course"]], suites[case["course"]])
+                 for case in cases]
+        reports = [task.result() for task in tasks]
+    track.write_json(args.output / "summary.json", {"cases": {r["case"]["name"]: r["valid"] for r in reports}})
+    return 0 if all(r["valid"] for r in reports) else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
