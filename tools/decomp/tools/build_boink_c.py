@@ -17,7 +17,7 @@ WAV_FLAGS = ("-fPIE", "-fno-builtin", "-mno-sse", "-mno-mmx", "-mpreferred-stack
              "-fno-unwind-tables")
 SOURCES = (
     SOURCE / "boink_entry_info.S", SOURCE / "boink_main.c", SOURCE / "boink_timer.c",
-    SOURCE / "boink_video.c", SOURCE.parent / "shared/indexed_media.c", SOURCE / "boink_audio.c",
+    SOURCE / "boink_video.c", SOURCE / "indexed_media.c", SOURCE / "boink_audio.c",
     SOURCE / "boink_tracker.c",
     WAV / "wav.c", WAV / "solo.c",
 )

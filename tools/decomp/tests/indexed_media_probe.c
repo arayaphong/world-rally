@@ -1,5 +1,5 @@
 /* Read 8.3 names from LIST.BIN and write five little-endian dwords per input. */
-#include "../src/shared/indexed_media.h"
+#include "../src/dos/indexed_media.h"
 
 #if !__STDC_HOSTED__
 #include "../src/dos/dos_le.h"
