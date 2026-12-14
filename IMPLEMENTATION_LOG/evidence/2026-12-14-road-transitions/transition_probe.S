@@ -146,6 +146,9 @@ observe_transition_surface:
     car_emit 0x7c
     mov eax, ebp
     stosd
+.ifdef SHOULDER_MAP
+    call .Lshoulder_surface
+.endif
 .Ltransition_surface_done:
     popad
     popfd
@@ -323,6 +326,10 @@ observe_arc_entry:
 .ifdef TERRAIN_EVENTS
     call .Lclose_output
     jmp .Lterrain_flush
+.endif
+.ifdef SHOULDER_MAP
+    call .Lclose_output
+    jmp .Lshoulder_flush
 .endif
     jmp .Lclose_output
 

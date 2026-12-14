@@ -132,7 +132,7 @@ def inspect(case, blobs, tiles, table):
     return summary, rows
 
 
-def inspect_trace(case, blobs, tiles, table):
+def inspect_trace(case, blobs, tiles, table, *, live_codes=None):
     rows = decode(ROW, ROW_FIELDS, blobs["TRANS.OUT"])
     events = decode(EVENT, EVENT_FIELDS, blobs["LAND.OUT"])
     race = {row["frame"]: row for row in live.parse(blobs["BONUS.OUT"])}
@@ -149,9 +149,10 @@ def inspect_trace(case, blobs, tiles, table):
             problems.append((row["frame"], "track row outside map", index))
             continue
         tile = tiles[index]
+        codes = tile[1:] if live_codes is None else live_codes[row["frame"]]
         side = 1 if row["lateral"] < -400 else 3 if row["lateral"] > 400 else 2
         is_grounded = vertical_gap(row) < 0x20000
-        expected = (*descriptor(table, tile[side] if is_grounded else None), is_grounded)
+        expected = (*descriptor(table, codes[side - 1] if is_grounded else None), is_grounded)
         actual = tuple(row[key] for key in ("descriptor", "factor", "id", "ramp_target", "grounded"))
         if expected != actual:
             problems.append((row["frame"], "surface selection", expected, actual))
@@ -253,8 +254,9 @@ def summarize_jump(case, rows, events, summary):
     side = "left" if launch["lateral"] < -400 else "right" if launch["lateral"] > 400 else "center"
     if side != case["lane"]:
         summary["problems"].append(f"launch outside intended {case['lane']} lane")
-    if (up is None or down is None or up["frame"] >= down["frame"]
-            or not any(not r["grounded"] for r in flight) or settled is None):
+    used_air_descriptor = any(not row["grounded"] for row in flight)
+    if (up is None or down is None or up["frame"] >= down["frame"] or settled is None
+            or used_air_descriptor != case.get("uses_air_descriptor", True)):
         summary["problems"].append("missing ascending, descending, air descriptor, or settled state")
 
 
@@ -262,7 +264,7 @@ def write_json(path, value):
     path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n")
 
 
-def run_case(args, parent, case, binary, setup, state, tiles, table):
+def run_case(args, parent, case, binary, setup, state, tiles, table, *, extra_traces=(), inspect_case=inspect):
     output = parent / case["case"]
     output.mkdir()
     ready = bytearray(state)
@@ -274,7 +276,8 @@ def run_case(args, parent, case, binary, setup, state, tiles, table):
     status = live.run(args.game, args.dosbox, work, binary, setup, ready, config)
     report = {"case": case, "run": status, "handoff_sha256": sha256(ready).hexdigest(),
               "trace": {}, "captures": {}}
-    raw = {name: (work / name).read_bytes() for name in TRACE_NAMES if (work / name).is_file()}
+    trace_names = (*TRACE_NAMES, *extra_traces)
+    raw = {name: (work / name).read_bytes() for name in trace_names if (work / name).is_file()}
     for name in IMAGE_NAMES:
         picture = work / (name + ".VGA")
         if picture.is_file():
@@ -282,8 +285,8 @@ def run_case(args, parent, case, binary, setup, state, tiles, table):
     for name, data in raw.items():
         (output / f"{name}.gz").write_bytes(gzip.compress(data, mtime=0))
         report["trace"][name] = {"sha256": sha256(data).hexdigest(), "bytes": len(data)}
-    if all(filename in raw for filename in TRACE_NAMES):
-        report["result"], rows = inspect(case, raw, tiles, table)
+    if all(filename in raw for filename in trace_names):
+        report["result"], rows = inspect_case(case, raw, tiles, table)
         report["captures"] = live.save_frames(work, output, IMAGE_NAMES)
         expected = report["result"].get("capture_frames", {})
         if expected.keys() != report["captures"].keys():

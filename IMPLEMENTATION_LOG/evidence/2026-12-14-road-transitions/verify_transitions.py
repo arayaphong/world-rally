@@ -15,7 +15,7 @@ from verify_recorded_cases import check_image
 HANDOFF_PATH = HERE.parent / "2026-12-06-road-c-entry/comparison.json"
 
 
-def read_report(directory, case, tiles, table, handoff):
+def read_report(directory, case, tiles, table, handoff, *, inspect_case=inspect, trace_names=TRACE_NAMES):
     report = json.loads((directory / "report.json").read_text())
     if report["case"] != case:
         raise ValueError(f"{directory.name}: case configuration differs from the replay")
@@ -32,7 +32,7 @@ def read_report(directory, case, tiles, table, handoff):
             raise ValueError(f"{directory.name}: {name} trace digest mismatch")
         blobs[name] = data
 
-    result, _ = inspect(case, blobs, tiles, table)
+    result, _ = inspect_case(case, blobs, tiles, table)
     if result != report["result"]:
         raise ValueError(f"{directory.name}: regenerated result does not match report")
     if report["run"] != CLEAN_EXIT or result["problems"] or not report["passed"]:
@@ -40,7 +40,7 @@ def read_report(directory, case, tiles, table, handoff):
     expected_frames = result.get("capture_frames", {})
     if {name: item["frame"] for name, item in report["captures"].items()} != expected_frames:
         raise ValueError(f"{directory.name}: missing or incorrect frame checkpoint")
-    if set(blobs) != {*TRACE_NAMES, *(name.upper() + ".VGA" for name in expected_frames)}:
+    if set(blobs) != {*trace_names, *(name.upper() + ".VGA" for name in expected_frames)}:
         raise ValueError(f"{directory.name}: unexpected set of raw traces")
     for name, item in report["captures"].items():
         check_image(directory, name, item)
