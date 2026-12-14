@@ -82,6 +82,9 @@ drive_before_cars:
     mov edx, [ebx + BONUS_TABLE + edx * 8]
     mov [ebx + bonus_pointer], edx
     mov dword ptr [ebx + pressed], 0
+.ifdef CONTROL_INPUT
+    jmp .Lcontrol_drive
+.endif
     cmp dword ptr [ebx + LIGHTS], 0
     jg .Lkeys
     cmp dword ptr [ebx + go_frame], -1
@@ -331,6 +334,9 @@ observe_after_contacts:
 .Lfound_hit:
     mov [ebx + last_hit], eax
 .Lfind_pickup:
+.ifdef CONTROL_INPUT
+    jmp .Lrecord
+.endif
 .ifdef AI_EVENTS
     jmp .Lrecord
 .endif
@@ -499,6 +505,10 @@ observe_presented:
     base
     cmp dword ptr [ebx + capture], 0
     je .Lpresent_resume
+.ifdef CONTROL_INPUT
+    call .Lcontrol_presented
+    jmp .Lpresent_resume
+.endif
 .ifdef RARE_EVENTS
     call .Lrare_presented
     jmp .Lpresent_resume
@@ -631,6 +641,9 @@ observe_presented:
 .endif
 .ifdef AI_TRAP_FOLLOWUP
     call .Lai_trap_flush
+.endif
+.ifdef CONTROL_INPUT
+    call .Lcontrol_flush
 .endif
 .ifdef HOMING_EVENTS
     call .Lhoming_flush
