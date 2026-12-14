@@ -9,6 +9,7 @@ import sys
 
 from PIL import Image
 
+from check_cooldown_origin import inspect as inspect_cooldown
 from check_followup import CASES, CLEAN, HERE, read_campaign
 from check_pool_edges import decode as decode_pool, decode_order
 
@@ -210,6 +211,7 @@ def main():
     assert sha256(raw_out).hexdigest() == recorded["out_sha256"]
     assert decode_pool(raw_out) == recorded["cases"]
     assert decode_order(raw_out) == recorded["same_position"]
+    assert json_form(inspect_cooldown()) == json.loads((HERE / "cooldown-origin.json").read_text())
     print(f"{count} archived DOSBox races and {len(recorded['cases']) + 1} original pool cases passed")
 
 
