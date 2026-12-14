@@ -1,0 +1,74 @@
+{
+  "reference_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+  "cases": 177,
+  "suites": {
+    "OBJ": {
+      "cases": 50,
+      "input_sha256": "fbb51b51778144ca5eb2f00915beebdfafa31c85664475b4982b3dde301e9eb8",
+      "output_sha256": "4060e7bb621b69d82b1f7083f95c5c5a45a11b4b495ea36e2a86ed2bcdcacc01",
+      "report_sha256": "9ddaf221cd1d87140290ffb9601239713a61b7dc63cdba182b896bccb9a3f98c"
+    },
+    "EDGE": {
+      "cases": 8,
+      "input_sha256": "09ed5f6de18e9011f6d595fe35cd1725f784c540cea539af9c05cdc2f62ca42b",
+      "output_sha256": "966185b38017f4d2bca83f094403384a30f22f8096a830c9e6bfd18fe1430487",
+      "report_sha256": "b68632c5261a75f9a921a54943734887923fff9f1cd55b45ad3bdaa3da96662e"
+    },
+    "REAL": {
+      "cases": 11,
+      "input_sha256": "10b15692bef6b56bdf36a8be46262d20743b78c12ff89bd6ce1a7932c0697fb1",
+      "output_sha256": "b3a8334c86755820aa2d4833915fdff9efc8f452c2eccbd3ef5dddf1b1642a97",
+      "report_sha256": "9f973952ca2c95b425633168044e439b74e155ab96fac1d81f657882fdb443cd"
+    },
+    "CHAIN": {
+      "cases": 5,
+      "input_sha256": "c3ce3f04ff294aebd8effb29838ba22176a743444856057098e078ab60bbc562",
+      "output_sha256": "4b1585a29493e08699b19d86aa7c8de17116d74c6bd8afd85de55add041fdce3",
+      "report_sha256": "6299b73f633ca05f18a75e978fdf83f9789a78708d9a82685aa9799fe556b2eb"
+    },
+    "RULE": {
+      "cases": 12,
+      "input_sha256": "8fdd934d2335a24ab0b4c92ed0dcb74b5cf7080db33d81bada205fdca594ba41",
+      "output_sha256": "9deedff76f121b4d9dfe85fce806922c2c74190b8ab67cc25a7cbba9b8315358",
+      "report_sha256": "9dc4639b09e0a3beb91bc6a209f7af398d281b39329b70c9236b7a344b77d147"
+    },
+    "IMPACT": {
+      "cases": 32,
+      "input_sha256": "9556a9cbd7adee4ae3c3aab054c10d6cff73259acd0275f102087623f8fc93d2",
+      "output_sha256": "f931fdadd1755a7a3bc194626d4543e3cf0d8e725e0b1547df5cc784732c0e8d",
+      "report_sha256": "7e803f765f84c72c352be703e63190caf30b18729c2b451a82ab7cb1e31d9b65"
+    },
+    "MOVE": {
+      "cases": 30,
+      "input_sha256": "87f2595f786238719480626190695077cea423ecab690fc7fef17a87038592d7",
+      "output_sha256": "12c105fbc592791f9f5b8a2277bfd57eb3ab3ef7b5ffc0d12e7a7ea64ab1c793",
+      "report_sha256": "1e1e4dbe0b2c9c18b27bc1e77431e9a4bb4a7b921c24dbb51a241ad622933749"
+    },
+    "PAIR": {
+      "cases": 29,
+      "input_sha256": "9d66ef6fda02fbc2942c2ce85db3c4f5ea2e42f3651a1b34f2e43b9d91466c14",
+      "output_sha256": "484da38f8ae99353b38d4f7303f26e2c3fd128d392bde3be062da2eff8904c01",
+      "report_sha256": "9669ac62a908ffaa89fed81f55166323ae2341713f03efaeb9e0ba8a60bb11d1"
+    }
+  },
+  "native_sha256": {
+    "native-course-contact.csv": "ecff39cfc55bd460ac7d266455ede9e0f2caeb98bc60b35868e581cd50cb52e6",
+    "native-contact-speed.csv": "c977907f948051dd67636bf9831ef0e854fe02dec98955c2ea4ca2ceccceb477"
+  },
+  "course_loader": {
+    "courses": 16,
+    "placements": 55269,
+    "by_type": {
+      "0": 35831,
+      "1": 635,
+      "2": 10304,
+      "3": 112,
+      "4": 95,
+      "5": 352,
+      "8": 24,
+      "9": 1,
+      "wall": 7915
+    },
+    "loader_report_sha256": "10caf543f675f1908c741449a69aad30824f20dd7771eb04eed2a089afb2e0b5"
+  }
+}

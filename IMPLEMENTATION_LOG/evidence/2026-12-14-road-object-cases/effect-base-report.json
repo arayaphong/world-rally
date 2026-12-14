@@ -1,0 +1,262 @@
+{
+  "road_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+  "experiment_sha256": "7b3e6a066cfed781e4ce59e4b1d996f2c9d6315e75662237b1d697348c81c3cc",
+  "patch": {
+    "hooks": [
+      {
+        "object_offset": "0x6460a",
+        "file_offset": "0x7240a",
+        "before": "e80be3feff",
+        "after": "e811571300",
+        "output_file_offset": "0x7240a"
+      }
+    ],
+    "append": {
+      "object_offset": "0x199d20",
+      "file_offset": "0x1a7b20",
+      "length": 204,
+      "sha256": "f05db7471c8ca0631c3626b247f56fefa9ef5d4e60b2f63686a10f88dd8f6652",
+      "header_edits": [
+        {
+          "field": "last_page_bytes",
+          "file_offset": "0x2d24",
+          "before": "200d0000",
+          "after": "ec0d0000"
+        },
+        {
+          "field": "object_1_bytes",
+          "file_offset": "0x2dbc",
+          "before": "209d1900",
+          "after": "ec9d1900"
+        }
+      ],
+      "added_pages": 0
+    }
+  },
+  "courses": {
+    "LEVEL00": {
+      "base": 19,
+      "ids": [
+        19,
+        23,
+        28
+      ],
+      "tags": [
+        "0x7090",
+        "0x7100",
+        "0x73b0"
+      ],
+      "capture_sha256": "016af407e7cb7b24bcf4a0e576561794c8ec5ea76ecf968eeac3edfd5ccaf685"
+    },
+    "LEVEL01": {
+      "base": 15,
+      "ids": [
+        15,
+        19,
+        24
+      ],
+      "tags": [
+        "0x7090",
+        "0x7100",
+        "0x73b0"
+      ],
+      "capture_sha256": "6f698ae661a840439c7694b41ea5996a970c632823caac5d5b458dfc33227986"
+    },
+    "LEVEL02": {
+      "base": 14,
+      "ids": [
+        14,
+        18,
+        23
+      ],
+      "tags": [
+        "0x7090",
+        "0x7100",
+        "0x73b0"
+      ],
+      "capture_sha256": "abb84660f9a2314b499d4fe44e9e09dcf7ccb37ab109c76609468becd4f82293"
+    },
+    "LEVEL03": {
+      "base": 18,
+      "ids": [
+        18,
+        22,
+        27
+      ],
+      "tags": [
+        "0x7090",
+        "0x7100",
+        "0x73b0"
+      ],
+      "capture_sha256": "70a529e03984e1f000815283b23d5b36458ce181e7ef51683bbd9a7f964edfc6"
+    },
+    "LEVEL10": {
+      "base": 12,
+      "ids": [
+        12,
+        16,
+        21
+      ],
+      "tags": [
+        "0x7090",
+        "0x7100",
+        "0x73b0"
+      ],
+      "capture_sha256": "4c9b30607d083f556b45d97e2376a38e1d32ac7583f1401db481bd9ac6c62a25"
+    },
+    "LEVEL11": {
+      "base": 18,
+      "ids": [
+        18,
+        22,
+        27
+      ],
+      "tags": [
+        "0x7090",
+        "0x7100",
+        "0x73b0"
+      ],
+      "capture_sha256": "70a529e03984e1f000815283b23d5b36458ce181e7ef51683bbd9a7f964edfc6"
+    },
+    "LEVEL12": {
+      "base": 19,
+      "ids": [
+        19,
+        23,
+        28
+      ],
+      "tags": [
+        "0x7090",
+        "0x7100",
+        "0x73b0"
+      ],
+      "capture_sha256": "016af407e7cb7b24bcf4a0e576561794c8ec5ea76ecf968eeac3edfd5ccaf685"
+    },
+    "LEVEL13": {
+      "base": 16,
+      "ids": [
+        16,
+        20,
+        25
+      ],
+      "tags": [
+        "0x7090",
+        "0x7100",
+        "0x73b0"
+      ],
+      "capture_sha256": "b99048d6d6fafaaaae1ee47300ecb671893faccc9d9738e4d7fc5de2ba24f0e4"
+    },
+    "LEVEL20": {
+      "base": 18,
+      "ids": [
+        18,
+        22,
+        27
+      ],
+      "tags": [
+        "0x7090",
+        "0x7100",
+        "0x73b0"
+      ],
+      "capture_sha256": "70a529e03984e1f000815283b23d5b36458ce181e7ef51683bbd9a7f964edfc6"
+    },
+    "LEVEL21": {
+      "base": 18,
+      "ids": [
+        18,
+        22,
+        27
+      ],
+      "tags": [
+        "0x7090",
+        "0x7100",
+        "0x73b0"
+      ],
+      "capture_sha256": "70a529e03984e1f000815283b23d5b36458ce181e7ef51683bbd9a7f964edfc6"
+    },
+    "LEVEL22": {
+      "base": 16,
+      "ids": [
+        16,
+        20,
+        25
+      ],
+      "tags": [
+        "0x7090",
+        "0x7100",
+        "0x73b0"
+      ],
+      "capture_sha256": "b99048d6d6fafaaaae1ee47300ecb671893faccc9d9738e4d7fc5de2ba24f0e4"
+    },
+    "LEVEL23": {
+      "base": 11,
+      "ids": [
+        11,
+        15,
+        20
+      ],
+      "tags": [
+        "0x7090",
+        "0x7100",
+        "0x73b0"
+      ],
+      "capture_sha256": "26e463853fe28882b9d003e67dd36553e25787215ca01863cedd6e19cf2f7daa"
+    },
+    "LEVEL30": {
+      "base": 14,
+      "ids": [
+        14,
+        18,
+        23
+      ],
+      "tags": [
+        "0x7090",
+        "0x7100",
+        "0x73b0"
+      ],
+      "capture_sha256": "abb84660f9a2314b499d4fe44e9e09dcf7ccb37ab109c76609468becd4f82293"
+    },
+    "LEVEL31": {
+      "base": 18,
+      "ids": [
+        18,
+        22,
+        27
+      ],
+      "tags": [
+        "0x7090",
+        "0x7100",
+        "0x73b0"
+      ],
+      "capture_sha256": "70a529e03984e1f000815283b23d5b36458ce181e7ef51683bbd9a7f964edfc6"
+    },
+    "LEVEL32": {
+      "base": 18,
+      "ids": [
+        18,
+        22,
+        27
+      ],
+      "tags": [
+        "0x7090",
+        "0x7100",
+        "0x73b0"
+      ],
+      "capture_sha256": "70a529e03984e1f000815283b23d5b36458ce181e7ef51683bbd9a7f964edfc6"
+    },
+    "LEVEL33": {
+      "base": 10,
+      "ids": [
+        10,
+        14,
+        19
+      ],
+      "tags": [
+        "0x7090",
+        "0x7100",
+        "0x73b0"
+      ],
+      "capture_sha256": "c2106fdc3608492c15331bbc8259790e6d474b5a002e9dad9595febfdd5bd3c4"
+    }
+  }
+}

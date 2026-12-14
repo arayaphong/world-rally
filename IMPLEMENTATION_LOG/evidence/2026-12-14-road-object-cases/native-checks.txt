@@ -1,0 +1,23 @@
+side wall blocks sideways motion and lets the car slide
+sustained steering stays on the near side of the wall
+steering away releases wall contact
+head-on wall contact stops forward progress and cuts speed
+steering with throttle can recover from a head-on wall contact
+solid roadside scenery uses the contact bounds from its MAW sprite
+bump slows the car and lets it continue forward
+continuous bump contact applies the speed loss once
+car passes under the elevated start banner without a collision
+rear-end contact keeps the gap across the lap seam
+rear-end contact starts an impact animation
+impact image changes the framebuffer
+the correct sprite frame is stamped at the contact point
+impact image changes the framebuffer
+the correct sprite frame is stamped at the contact point
+impact image changes the framebuffer
+the correct sprite frame is stamped at the contact point
+impact image changes the framebuffer
+the correct sprite frame is stamped at the contact point
+the impact expires after four frames
+an opponent approaching from behind also hits the player
+cars travelling alongside each other collide when one steers into the other
+an opponent with lateral clearance can be overtaken
