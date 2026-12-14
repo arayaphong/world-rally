@@ -42,20 +42,25 @@ RECORD_SIZE = FRAME.size + 8 * CAR.size + 4 * OBJECT.size
 MISSING = 0xFFFFFFFF
 
 
-def make_experiment(game, output):
+def make_experiment(game, output, *, extension=None, defines=(), extra_targets=None, extra_hooks=()):
     original = (game / "WorldRal/ROAD.EXE").read_bytes()
     if sha256(original).hexdigest() != ROAD_SHA256:
         raise ValueError("Expected the prepared WAV build of ROAD.EXE")
     layout = load_le(original)
     pad = -layout.file_backed_bytes % 4
-    payload, symbols = assemble(HERE / "live_bonus_probe.S", "live-bonus", output, layout.file_backed_bytes + pad,
-                                {"original_cars": 0x500D8, "original_contact": 0x4C26E,
-                                 "original_sound": 0x23A94, "original_end_scene": 0x2373B})
+    source = HERE / "live_bonus_probe.S"
+    if extension is not None:
+        combined = output / "combined-probe.S"
+        combined.write_text(source.read_text() + "\n" + extension.read_text())
+        source = combined
+    targets = {"original_cars": 0x500D8, "original_contact": 0x4C26E, "original_sound": 0x23A94,
+               "original_end_scene": 0x2373B, **(extra_targets or {})}
+    payload, symbols = assemble(source, "live-bonus", output, layout.file_backed_bytes + pad, targets, defines=defines)
     edits = []
-    for address, before, label in ((0x64696, "e83dbafeff", "drive_before_cars"),
-                                    (0x646C3, "e8a67bfeff", "observe_after_contacts"),
-                                    (0x4C4AC, "e8e375fdff", "observe_moving_hit"),
-                                    (0x6472B, "e80bf0fbff", "observe_presented")):
+    hooks = ((0x64696, "e83dbafeff", "drive_before_cars"), (0x646C3, "e8a67bfeff", "observe_after_contacts"),
+             (0x4C4AC, "e8e375fdff", "observe_moving_hit"), (0x6472B, "e80bf0fbff", "observe_presented"),
+             *extra_hooks)
+    for address, before, label in hooks:
         at = layout.data_file_offset + address
         target = len(original) + pad + symbols[label]
         edits.append((at, before, branch(b"\xe8", at, target)))
@@ -68,7 +73,7 @@ def make_experiment(game, output):
                     "hooks": hooks, "append": append}
 
 
-def run(game, dosbox, work, binary, setup, state, config):
+def run(game, dosbox, work, binary, setup, state, config, *, timeout=65, memory=16):
     work.mkdir()
     subprocess.run(["cp", "-a", "--reflink=auto", game / "WorldRal", game / "wrf", work], check=True)
     road = work / "WorldRal/ROAD.EXE"
@@ -79,13 +84,15 @@ def run(game, dosbox, work, binary, setup, state, config):
     (work / "DRIVE.IN").write_bytes(CONFIG.pack(*config))
     command = [dosbox, "--noprimaryconf", "--nolocalconf"]
     for setting in SOUND_CONFIG:
+        if setting.startswith("memsize="):
+            setting = f"memsize={memory}"
         command.extend(("--set", setting))
     (work / "CHECK.BAT").write_bytes(status_batch())
     command.extend(("-c", "mount c .", "-c", "c:", "-c", "call check.bat", "-c", "exit"))
     env = dict(os.environ, SDL_VIDEODRIVER="offscreen", SDL_AUDIODRIVER="dummy")
     log = work / "dosbox.log"
     with log.open("w") as out:
-        result = subprocess.run(command, cwd=work, env=env, stdout=out, stderr=subprocess.STDOUT, timeout=65)
+        result = subprocess.run(command, cwd=work, env=env, stdout=out, stderr=subprocess.STDOUT, timeout=timeout)
     status = work / "STATUS.TXT"
     return {"dosbox_exit": result.returncode, "dos_child_exit": int(status.read_text()) if status.exists() else None,
             "illegal_access": bool(re.search(r"Illegal (read|write)", log.read_text(errors="replace")))}
@@ -185,11 +192,11 @@ def read_use_pool(raw, frame):
     return {"frame": frame["frame"], "active_count": sum(map(len, periods)), "objects": periods}
 
 
-def save_frames(work, output):
+def save_frames(work, output, names=("PICKUP", "USE", "HIT")):
     from PIL import Image
 
     evidence = {}
-    for name in ("PICKUP", "USE", "HIT"):
+    for name in names:
         capture = work / f"{name}.VGA"
         if not capture.is_file():
             continue

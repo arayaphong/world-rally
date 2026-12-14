@@ -15,7 +15,9 @@
 .equ BONUS_TABLE, 0x529cc
 .equ OBJECTS, 0x570b4
 .equ TRACK_ROWS, 0x684fa
+.ifndef CAPACITY
 .equ CAPACITY, 1000
+.endif
 .equ RECORD, 784
 .equ OPTION_BYTES, 56
 .equ HIT_RECORD, 48
@@ -75,6 +77,9 @@ drive_before_cars:
     mov eax, [ebx + FRAME]
     mov [ebx + go_frame], eax
 .Lafter_green:
+.ifdef AI_EVENTS
+    jmp .Lai_drive
+.endif
     mov eax, [ebx + FRAME]
     sub eax, [ebx + go_frame]
     cmp dword ptr [ebx + mode], 0
@@ -243,12 +248,27 @@ observe_after_contacts:
     cmp [edi], eax
     jne .Lfind_pickup
     imul edx, [edi + 4], CAR_SIZE
+.ifdef AI_EVENTS
+    cmp dword ptr [ebx + ai_first_use], -1
+    je .Lcapture_hit
+    mov esi, [ebx + ai_object_id]
+    cmp [edi + 8], esi
+    jne .Lcapture_hit
+    cmp word ptr [ebx + CARS + edx + 0x11a], 0
+    jg .Lfound_hit
+    cmp word ptr [ebx + CARS + edx + 0x136], 0xaa
+    je .Lfound_hit
+.endif
     test dword ptr [ebx + CARS + edx + 0xcc], 0x800000
     jz .Lcapture_hit
     test dword ptr [edi + 44], 0x800000
     jnz .Lcapture_hit
+.Lfound_hit:
     mov [ebx + last_hit], eax
 .Lfind_pickup:
+.ifdef AI_EVENTS
+    jmp .Lrecord
+.endif
     mov eax, [ebx + player]
     imul esi, eax, CAR_SIZE
     lea esi, [ebx + CARS + esi]
@@ -339,6 +359,10 @@ observe_after_contacts:
     mov eax, [ebx + FRAME]
     cmp eax, [ebx + max_frame]
     jae .Lflush
+.ifdef AI_EVENTS
+    cmp word ptr [ebx + 0x59550], 0
+    jne .Lflush
+.endif
     cmp dword ptr [ebx + consumed_frame], -1
     je .Lresume
     sub eax, [ebx + consumed_frame]
@@ -399,6 +423,23 @@ observe_presented:
     base
     cmp dword ptr [ebx + capture], 0
     je .Lpresent_resume
+.ifdef AI_EVENTS
+    mov eax, [ebx + FRAME]
+    cmp eax, [ebx + ai_first_use]
+    jne .Lai_hit_image
+    lea edx, [ebx + ai_picture]
+    call .Lpicture
+.Lai_hit_image:
+    mov eax, [ebx + FRAME]
+    cmp eax, [ebx + last_hit]
+    jne .Lpresent_resume
+    cmp byte ptr [ebx + saved_hit], 0
+    jne .Lpresent_resume
+    mov byte ptr [ebx + saved_hit], 1
+    lea edx, [ebx + hit_image_name]
+    call .Lpicture
+    jmp .Lpresent_resume
+.endif
     mov eax, [ebx + FRAME]
     cmp eax, [ebx + pickup_frame]
     jne .Luse_image
@@ -481,6 +522,9 @@ observe_presented:
     imul edi, [ebx + hits_written], HIT_RECORD
     call .Lwrite_all
     call .Lclose_output
+.ifdef AI_EVENTS
+    call .Lai_flush
+.endif
     mov ax, 0x4c00
     jmp .Lexit
 .Lopen_output:

@@ -1,0 +1,185 @@
+{
+  "stock-left": {
+    "options": {
+      "drive": "center",
+      "throttle_delay": 0,
+      "lane": -55,
+      "arm_after": null,
+      "index_before": null,
+      "player_protection": 0,
+      "ai_cooldown": 0,
+      "max_frame": 12200,
+      "capture": true
+    },
+    "status": {
+      "dosbox_exit": 0,
+      "dos_child_exit": 0,
+      "illegal_access": false
+    },
+    "raw_sha256": {
+      "BONUS.OUT": "b512d8ec7940f3e68dbd4417514bd7f47cf5f89e06d7d7981781b584d68c4514",
+      "AIQUEUE.OUT": "1d130144645025287845e9965002dc6abea7a8ef5135c3f061f06f0df246498b",
+      "AICALLS.OUT": "0b42dcbf43951ed622f8b9d46074939b79874a252dad91915f956a2858df0797",
+      "HITS.OUT": "9942428eb005ec37cf169f68c0a2bcc54b7836e1805cb43f184706ca9db15ad0"
+    },
+    "total_frames": 12201,
+    "scheduled": [
+      {
+        "frame": 11274,
+        "delay_before": -140,
+        "delay_after": 800,
+        "pending": 0,
+        "index": 15,
+        "timer_before": -1,
+        "timer_after": 35,
+        "shooter_le": 327568,
+        "item": 3,
+        "player_place": 7,
+        "gap": 640,
+        "ahead_le": 327568,
+        "armed_frame": 4294967295,
+        "shooter": 7,
+        "ahead": 7
+      }
+    ],
+    "dispatched": [
+      {
+        "shooter": 7,
+        "before": {
+          "frame": 11310,
+          "shooter_le": 327568,
+          "item": 3,
+          "flags": 16842752,
+          "cooldown": -1,
+          "distance": 3536,
+          "lateral": 14,
+          "sound": 34,
+          "boost": -1,
+          "protection": -1,
+          "first_object": null
+        },
+        "after": {
+          "item": -1,
+          "flags": 16777216,
+          "sound": 34,
+          "boost": -1,
+          "protection": -1,
+          "scheduled_slot": 65535,
+          "first_object": {
+            "id": 28,
+            "lateral": 414,
+            "height": -48,
+            "distance": 3535,
+            "type": 5,
+            "parameter": 0,
+            "motion": 65488,
+            "data": 4294967295,
+            "link": 4294967295,
+            "gap": -1,
+            "tail": 4294967295,
+            "linked_slot": null
+          }
+        }
+      }
+    ],
+    "last": {
+      "frame": 12200,
+      "delay_before": 747,
+      "delay_after": 747,
+      "pending": 0,
+      "index": 15,
+      "timer_before": -1,
+      "timer_after": -1,
+      "shooter_le": 327568,
+      "item": 3,
+      "player_place": 7,
+      "gap": 1591,
+      "ahead_le": 327568,
+      "armed_frame": 4294967295,
+      "shooter": 7,
+      "ahead": 7
+    },
+    "first_pending": {
+      "frame": 9931,
+      "delay_before": 0,
+      "delay_after": 0,
+      "pending": 1,
+      "index": -1,
+      "timer_before": -1,
+      "timer_after": -1,
+      "shooter_le": 4293455872,
+      "item": 0,
+      "player_place": 7,
+      "gap": 2944,
+      "ahead_le": 327568,
+      "armed_frame": 4294967295,
+      "shooter": null,
+      "ahead": 7
+    },
+    "min_gap_pending": 642,
+    "pending_frames": 1343
+  },
+  "stock-right": {
+    "options": {
+      "drive": "center",
+      "throttle_delay": 0,
+      "lane": 55,
+      "arm_after": null,
+      "index_before": null,
+      "player_protection": 0,
+      "ai_cooldown": 0,
+      "max_frame": 12200,
+      "capture": true
+    },
+    "status": {
+      "dosbox_exit": 0,
+      "dos_child_exit": 0,
+      "illegal_access": false
+    },
+    "raw_sha256": {
+      "BONUS.OUT": "988599988c9bef59b8a2ee7784f28a6c8a329443ce4b398b55f630f967b4fd82",
+      "AIQUEUE.OUT": "c78cc90fb8a2a1b1a69ef95c76d62bd416a1ebf38f5562caa02eb8d76b69266e",
+      "AICALLS.OUT": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "HITS.OUT": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "total_frames": 12201,
+    "scheduled": [],
+    "dispatched": [],
+    "last": {
+      "frame": 12200,
+      "delay_before": -128,
+      "delay_after": -128,
+      "pending": 1,
+      "index": -1,
+      "timer_before": -1,
+      "timer_after": -1,
+      "shooter_le": 4293455872,
+      "item": 0,
+      "player_place": 7,
+      "gap": 4016,
+      "ahead_le": 327568,
+      "armed_frame": 4294967295,
+      "shooter": null,
+      "ahead": 7
+    },
+    "first_pending": {
+      "frame": 10579,
+      "delay_before": 0,
+      "delay_after": 0,
+      "pending": 1,
+      "index": -1,
+      "timer_before": -1,
+      "timer_after": -1,
+      "shooter_le": 4293455872,
+      "item": 0,
+      "player_place": 7,
+      "gap": 4343,
+      "ahead_le": 327568,
+      "armed_frame": 4294967295,
+      "shooter": null,
+      "ahead": 7
+    },
+    "min_gap_pending": 2937,
+    "pending_frames": 1622
+  }
+}
