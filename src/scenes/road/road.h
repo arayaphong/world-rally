@@ -50,7 +50,6 @@ struct Course {
     int obstacle_reach{};
     std::vector<uint8_t> minimap_positions;
     Image ground, sky, skyline;
-    std::array<uint8_t, 800> sky_header{};
     std::vector<Image> body, objects, textures;
     std::array<std::vector<Image>, 2> body_with_tyres;
     std::array<std::vector<Image>, 4> body_with_engine;

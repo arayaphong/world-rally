@@ -20,24 +20,25 @@ mkdir -p -- "$(dirname -- "$install_dir")"
 stage=$(mktemp -d -- "$(dirname -- "$install_dir")/.native-build.XXXXXX")
 trap 'rm -rf -- "$stage"' EXIT
 game=$stage/install
-mkdir -p -- "$game/modules" "$game/wrf/START"
+mkdir -p -- "$game/modules" "$game/assets/START"
 bash "$repo/scripts/build_native_host.sh" "$game/rally"
-includes=(-I"$src/abi" -I"$src/compat" -I"$scenes/common" -I"$src/shared")
+includes=(-I"$src/abi" -I"$src/compat" -I"$scenes/common")
 cc_options=(-std=c11 -D_POSIX_C_SOURCE=200809L -O2 -Wall -Wextra -Wpedantic -fPIC "${includes[@]}")
 shared=(-shared -Wl,-z,defs)
-indexed="$src/shared/indexed_media.c"
 font="$scenes/common/front_font.c"
+png="$stage/indexed_png.o"
 front="$scenes/front"
 road="$scenes/road"
+"${CC:-cc}" "${cc_options[@]}" -c "$scenes/common/indexed_png.c" -o "$png"
 "${CC:-cc}" "${cc_options[@]}" "${shared[@]}" "$front/front.c" "$front/front_bigi.c" "$font" \
-    "$front/front_scores.c" "$front/front_setup.c" "$indexed" -lm -o "$game/modules/front.so"
+    "$front/front_scores.c" "$front/front_setup.c" "$png" -lpng -lm -o "$game/modules/front.so"
 "${CC:-cc}" "${cc_options[@]}" "${shared[@]}" "$scenes/selection/selection.c" "$font" \
-    "$indexed" -lm -o "$game/modules/selection.so"
+    "$png" -lpng -lm -o "$game/modules/selection.so"
 "${CC:-cc}" "${cc_options[@]}" -c "$font" -o "$stage/font.o"
 "${CC:-cc}" "${cc_options[@]}" -c "$road/road_physics.c" -o "$stage/physics.o"
 "${CXX:-c++}" -std=c++17 -O2 -Wall -Wextra -Wpedantic -fPIC "${shared[@]}" \
-    "${includes[@]}" "$road"/road*.cpp "$stage/font.o" "$stage/physics.o" \
-    -lm -o "$game/modules/road.so"
+    "${includes[@]}" "$road"/road*.cpp "$stage/font.o" "$stage/physics.o" "$png" \
+    -lpng -lm -o "$game/modules/road.so"
 for component in front selection road; do
     python3 "$repo/scripts/package_$component.py" "$assets" "$game"
 done

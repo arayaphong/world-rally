@@ -32,7 +32,7 @@ def verify(assets, output):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("native_assets", type=Path, help="prepared game root with wrf/ and WorldRal/")
+    parser.add_argument("native_assets", type=Path, help="prepared game root with assets/ and data/")
     parser.add_argument("output", type=Path, help="new folder for reports and frames")
     args = parser.parse_args()
     verify(args.native_assets.resolve(), args.output.resolve())

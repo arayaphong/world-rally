@@ -7,17 +7,49 @@ from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 
 from disc import DataTrack
-from package_front import ASSETS as FRONT_ASSETS
+from indexed_png import (
+    apply_car_details, cod_to_png, encode_indexed_png, logo_dat_to_pngs,
+    maw_indexed_frames, maw_motion_frames, maw_object_contacts_text,
+    par_to_png, raw_to_png,
+)
+from package_front import ASSETS as FRONT_ASSETS, PAR_PALETTES
 from package_road import ASSETS as ROAD_ASSETS
 from package_selection import ASSETS as SELECTION_ASSETS
 from rip_wrf_audio import rip
 
 ASSETS = set(FRONT_ASSETS) | set(ROAD_ASSETS) | set(SELECTION_ASSETS)
-OPTIONAL_ASSETS = {"WorldRal/HISCORE/HISCORE.DAT"}
-INSTALL_ASSETS = {name for name in ASSETS if name.startswith("WorldRal/")}
-MUSIC = {name for name in ASSETS if name.startswith("wrf/MUSIC/")}
+OPTIONAL_ASSETS = {"data/HISCORE/HISCORE.DAT"}
+INSTALL_ASSETS = {name for name in ASSETS if name.startswith("data/")}
+MUSIC = {name for name in ASSETS if name.startswith("assets/MUSIC/")}
 TRACKS = {int(Path(name).stem.removeprefix("TRACK")) for name in MUSIC}
-DISC_ASSETS = ASSETS - INSTALL_ASSETS - MUSIC
+LOGO_ASSETS = {"assets/LOGO/LOGO0.png", "assets/LOGO/LOGO1.png"}
+COD_SPECS = {
+    "assets/DATA/FONT8X82.png": ("assets/DATA/FONT8X82.COD", 8, 8, 99, "assets/START/BG_LOGO.RAW"),
+    "assets/DATA/FON16X16.png": ("assets/DATA/FON16X16.COD", 16, 16, 43, "assets/START/BG_LOGO.RAW"),
+    "assets/DATA/FONT8X16.png": ("assets/DATA/FONT8X16.COD", 8, 16, 11, "assets/BACK/BLOX00.RAW"),
+    "assets/DATA/SPD16X16.png": ("assets/DATA/SPD16X16.COD", 16, 16, 11, "assets/BACK/BLOX00.RAW"),
+    "assets/DATA/FNT32X32.png": ("assets/DATA/FNT32X32.COD", 32, 32, 22, "assets/BACK/BLOX00.RAW"),
+    "assets/MAP/LEVEL00.png": ("assets/MAP/LEVEL00.COD", 96, 96, 1, "assets/BACK/BLOX00.RAW"),
+    "assets/DATA/IMPACT1.png": ("assets/DATA/IMPACT1.COD", 24, 24, 4, "assets/BACK/BLOX00.RAW"),
+    "assets/DATA/DUST.png": ("assets/DATA/DUST.COD", 176, 51, 18, "assets/BACK/BLOX00.RAW"),
+    "assets/DATA/DUST2.png": ("assets/DATA/DUST2.COD", 152, 40, 18, "assets/BACK/BLOX00.RAW"),
+}
+MAW_ASSETS = {
+    name for name in ASSETS
+    if name.startswith(("assets/OBJS/OBJS00", "assets/TEXT/TEXT00/", "assets/DATA/CARS/", "assets/DATA/HERO"))
+}
+DISC_ASSETS = ASSETS - INSTALL_ASSETS - MUSIC - LOGO_ASSETS
+
+
+def _write_bytes(path, payload):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(payload)
+
+
+def _write_frames(game, prefix, frames, palette, *, transparent_zero):
+    for i, (w, h, pixels) in enumerate(frames):
+        _write_bytes(game / f"{prefix}/{i:02d}.png",
+                     encode_indexed_png(w, h, palette, bytes(pixels), transparent_zero=transparent_zero))
 
 
 def prepare(archive, target):
@@ -35,23 +67,93 @@ def prepare(archive, target):
             cue.write_bytes(z.read("WorldRal/WRF.DAT").replace(b'"WRF.GOG"', b'"WRF.bin"', 1))
             members = set(z.namelist())
             for name in sorted(INSTALL_ASSETS):
-                if name in OPTIONAL_ASSETS and name not in members:
+                zip_name = "WorldRal/" + name.removeprefix("data/")
+                if name in OPTIONAL_ASSETS and zip_name not in members:
                     continue
-                path = game / name
-                path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_bytes(z.read(name))
+                _write_bytes(game / name, z.read(zip_name))
+            if LOGO_ASSETS & ASSETS:
+                for idx, png in enumerate(logo_dat_to_pngs(z.read("WorldRal/LOGO/LOGO.DAT"))):
+                    _write_bytes(game / f"assets/LOGO/LOGO{idx}.png", png)
         # rip verifies both CUE and full BIN before exposing the PCM.
-        rip(cue, image, game / "wrf/MUSIC", only=TRACKS)
+        rip(cue, image, game / "assets/MUSIC", only=TRACKS)
+        par_targets = {}
+        cod_targets = {}
+        raw_targets = {}
+        copy_targets = set()
+        needed_palettes = {"assets/BACK/BLOX00.RAW"}
+        maw_sources = {
+            "assets/OBJS/OBJS00.MAW", "assets/TEXT/TEXT00.MAW",
+            "assets/DATA/CARS.MAW", "assets/DATA/TYRES.256", "assets/DATA/TYRES.OFF",
+            "assets/DATA/ENGINES.256", "assets/DATA/ENGINES.OFF",
+            *(f"assets/DATA/HERO{i}A.MAW" for i in range(8)),
+        }
+        for name in DISC_ASSETS:
+            if name in PAR_PALETTES:
+                par_src, pal_src = PAR_PALETTES[name]
+                par_targets[par_src] = (name, pal_src)
+                needed_palettes.add(pal_src)
+            elif name in COD_SPECS:
+                cod_src, w, h, count, pal_src = COD_SPECS[name]
+                cod_targets[cod_src] = (name, w, h, count, pal_src)
+                needed_palettes.add(pal_src)
+            elif name in MAW_ASSETS:
+                continue
+            elif name.endswith(".png"):
+                raw_targets[name[:-4] + ".RAW"] = name
+            else:
+                copy_targets.add(name)
+        disc_sources = set(par_targets) | set(cod_targets) | set(raw_targets) | copy_targets | needed_palettes | maw_sources
+
+        palettes = {}
+        blobs = {}
         with image.open("rb") as src:
             track = DataTrack(src)
-            assets = game / "wrf"
+            assets = game / "assets"
             for path, sector, size in track.entries(track.root, assets, set()):
-                if path.relative_to(game).as_posix() not in DISC_ASSETS:
+                rel = path.relative_to(game).as_posix()
+                if rel not in disc_sources:
                     continue
-                path.parent.mkdir(parents=True, exist_ok=True)
-                with path.open("xb") as dst:
-                    for block in track.payload(sector, size):
-                        dst.write(block)
+                payload = b"".join(track.payload(sector, size))
+                if rel in copy_targets:
+                    _write_bytes(path, payload)
+                if rel in raw_targets:
+                    _write_bytes(game / raw_targets[rel], raw_to_png(payload))
+                if rel in needed_palettes:
+                    palettes[rel] = payload[32:800]
+                if rel in par_targets or rel in cod_targets or rel in maw_sources:
+                    blobs[rel] = payload
+        for par_src, (dest_name, pal_src) in par_targets.items():
+            _write_bytes(game / dest_name, par_to_png(blobs[par_src], palettes[pal_src]))
+        for cod_src, (dest_name, w, h, count, pal_src) in cod_targets.items():
+            _write_bytes(game / dest_name, cod_to_png(blobs[cod_src], w, h, count, palettes[pal_src]))
+
+        road_pal = palettes["assets/BACK/BLOX00.RAW"]
+        _write_frames(game, "assets/OBJS/OBJS00",
+                      maw_indexed_frames(blobs["assets/OBJS/OBJS00.MAW"], 29, 120, 800),
+                      road_pal, transparent_zero=True)
+        _write_bytes(game / "assets/OBJS/OBJS00_contacts.txt",
+                     maw_object_contacts_text(blobs["assets/OBJS/OBJS00.MAW"], 29).encode("ascii"))
+        _write_frames(game, "assets/TEXT/TEXT00",
+                      maw_indexed_frames(blobs["assets/TEXT/TEXT00.MAW"], 20, 408, 72),
+                      road_pal, transparent_zero=False)
+        body = maw_motion_frames(blobs["assets/DATA/CARS.MAW"], is_body=True)
+        _write_frames(game, "assets/DATA/CARS/base", body, road_pal, transparent_zero=True)
+        tyres = blobs["assets/DATA/TYRES.256"]
+        tyre_parts = blobs["assets/DATA/TYRES.OFF"]
+        engines = blobs["assets/DATA/ENGINES.256"]
+        engine_parts = blobs["assets/DATA/ENGINES.OFF"]
+        for tyre in range(2):
+            rolling = apply_car_details(body, tyre_parts, tyres, 4, tyre)
+            _write_frames(game, f"assets/DATA/CARS/tyres{tyre}", rolling, road_pal, transparent_zero=True)
+            for phase in range(2):
+                close = apply_car_details(rolling, engine_parts, engines, 1, phase)
+                _write_frames(game, f"assets/DATA/CARS/engine{2 * tyre + phase}",
+                              close, road_pal, transparent_zero=True)
+        for hero in range(8):
+            _write_frames(game, f"assets/DATA/HERO{hero}",
+                          maw_motion_frames(blobs[f"assets/DATA/HERO{hero}A.MAW"], is_body=False),
+                          road_pal, transparent_zero=True)
+
         missing = sorted(name for name in ASSETS - OPTIONAL_ASSETS if not (game / name).is_file())
         if missing:
             raise ValueError("Missing native resources: " + ", ".join(missing))

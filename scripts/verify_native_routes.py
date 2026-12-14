@@ -211,13 +211,13 @@ def high_scores(root, work, out):
         g.frame(out / "returned-up.png")
         g.exit_menu()
     log = g.trace.read_text()
-    require(re.search(r"/WorldRal/HISCORE/HISCORE.DAT offset=0 bytes=512$", log, re.M), "score file not read")
+    require(re.search(r"/data/HISCORE/HISCORE.DAT offset=0 bytes=512$", log, re.M), "score file not read")
     track = re.search(r"^native_track=16 sample=(\d+)", log, re.M)
     require(track, "High Scores music missing")
     raw = (out / "high-scores.u8").read_bytes()
     start = int(track[1])
     from verify_runner import expected_mono_pcm
-    expected = expected_mono_pcm(root / "wrf/MUSIC/TRACK16.WAV", 22222, 22222)
+    expected = expected_mono_pcm(root / "assets/MUSIC/TRACK16.WAV", 22222, 22222)
     require(raw[start:start+len(expected)] == expected, "first second of High Scores PCM differs")
     report = {"handoffs": check_states("high-scores", log), "score_bytes": 512,
               "track16_exact_samples": len(expected), "maps": g.maps}
@@ -328,7 +328,7 @@ def main():
             report["manifest"] = manifest
             # Reference recordings use 64 deliberately distinct records. Install
             # them only in the verification copy, leaving the player's save alone.
-            score_file = root / "WorldRal/HISCORE/HISCORE.DAT"
+            score_file = root / "data/HISCORE/HISCORE.DAT"
             score_file.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / "IMPLEMENTATION_LOG/evidence/2026-12-11-modern-os-port-1-4-3/inputs/HISCORE.DAT",
                             score_file)

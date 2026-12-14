@@ -149,14 +149,19 @@ def read_capture(work, seen):
     return raw, start, mono_3khz(raw[start:start + 21*RATE], RATE)
 
 
+def _asset_file(root, relative):
+    candidate = root / "assets" / relative
+    return candidate if candidate.is_file() else root / "wrf" / relative
+
+
 def wave_reference(root, seconds=35):
-    with wave.open(str(root/MARKERS[-1]), "rb") as f:
+    with wave.open(str(_asset_file(root, "MUSIC/TRACK05.WAV")), "rb") as f:
         pcm = np.frombuffer(f.readframes(seconds * 44100), dtype="<i2").reshape(-1, 2)
     return mono_3khz(pcm, 44100) / 32768
 
 
 def engine_sample(root):
-    bank = (root/MARKERS[2]).read_bytes()
+    bank = _asset_file(root, "SPL/ENGLAND.MOD").read_bytes()
     headers = bank[20:950]
     header = headers[30:60]
     if bank[1080:1084] != b"M.K." or header[:22].strip(b"\0 ") != b"Engine":

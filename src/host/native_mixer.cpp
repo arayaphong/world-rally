@@ -34,7 +34,7 @@ NativeMixer::NativeMixer(const std::filesystem::path& root) : root(root)
 void NativeMixer::open_wav(unsigned number)
 {
     auto file = std::string("TRACK") + char('0' + number / 10) + char('0' + number % 10) + ".WAV";
-    const auto path = root / "wrf/MUSIC" / file;
+    const auto path = root / "assets/MUSIC" / file;
     wav.open(path, std::ios::binary | std::ios::ate);
     if (!wav) throw std::runtime_error("cannot open " + path.string());
     auto file_size = wav.tellg();
@@ -94,7 +94,7 @@ void NativeMixer::track(unsigned number, unsigned gain)
 void NativeMixer::load_instruments(bool menu)
 {
     if (!samples[menu ? 33 : 2].bytes.empty()) return;
-    const auto path = root / "wrf/SPL" / (menu ? "EXTRA.MOD" : "ENGLAND.MOD");
+    const auto path = root / "assets/SPL" / (menu ? "EXTRA.MOD" : "ENGLAND.MOD");
     std::ifstream mod(path, std::ios::binary | std::ios::ate);
     if (!mod) throw std::runtime_error("cannot open " + path.string());
     auto size = mod.tellg();

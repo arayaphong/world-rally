@@ -14,8 +14,8 @@ uint8_t front_small[99 * 8 * 8], front_large[43 * 16 * 16];
 static unsigned scene, tick, selection, skip_tick, record_tick;
 static int boot_setup, menu_fade, previous_selection, trace;
 static size_t record;
-static uint8_t held[WRF_KEY_COUNT], logos[63304], raw_file[64800];
-static struct indexed_raw raw;
+static uint8_t held[WRF_KEY_COUNT];
+static struct indexed_png raw, logos[2];
 static struct timespec start_clock;
 
 uint32_t front_get32(const uint8_t *at)
@@ -28,37 +28,72 @@ void front_put32(uint8_t *at, uint32_t value)
         at[i] = (uint8_t)(value >> (i * 8));
 }
 
-int front_read(const char *path, void *out, unsigned size)
+int front_png(const char *path, struct indexed_png *image)
 {
-    uint32_t count = 0;
-    int s = front_host->read_resource(front_host->context, path, 0, out, size, &count);
-    if (s)
-        return s;
-    if (count == size) {
-        uint8_t tail;
-        s = front_host->read_resource(front_host->context, path, size, &tail, 1, &count);
-        if (s || count == 0)
+    indexed_png_free(image);
+    enum { MAX_PNG = 1024 * 1024 };
+    size_t cap = 4096, used = 0;
+    uint8_t *buf = malloc(cap);
+    if (!buf)
+        return 2;
+    for (;;) {
+        if (used == cap) {
+            if (cap >= MAX_PNG) {
+                free(buf);
+                fprintf(stderr, "front: oversized PNG %s\n", path);
+                return 2;
+            }
+            size_t next = cap * 2;
+            if (next > MAX_PNG)
+                next = MAX_PNG;
+            uint8_t *grown = realloc(buf, next);
+            if (!grown) {
+                free(buf);
+                return 2;
+            }
+            buf = grown;
+            cap = next;
+        }
+        uint32_t count = 0;
+        int s = front_host->read_resource(front_host->context, path, used,
+                                          buf + used, (uint32_t)(cap - used), &count);
+        if (s) {
+            free(buf);
             return s;
+        }
+        if (count == 0)
+            break;
+        used += count;
     }
-    fprintf(stderr, "front: wrong resource size for %s, expected %u\n", path, size);
-    return 2;
+    int ok = indexed_png_decode(buf, used, image);
+    free(buf);
+    if (!ok) {
+        fprintf(stderr, "front: invalid indexed PNG %s\n", path);
+        return 2;
+    }
+    return 0;
 }
 
-int front_raw(const char *path, uint8_t *storage, unsigned size, struct indexed_raw *image)
+static int load_strip(const char *path, unsigned width, unsigned height, unsigned count, uint8_t *out)
 {
-    int s = front_read(path, storage, size);
+    struct indexed_png strip = {0};
+    int s = front_png(path, &strip);
     if (s)
         return s;
-    return indexed_raw_read(storage, size, image) ? 0 : 2;
+    if (strip.width != width || strip.height != height * count) {
+        fprintf(stderr, "front: unexpected strip dimensions for %s\n", path);
+        indexed_png_free(&strip);
+        return 2;
+    }
+    memcpy(out, strip.pixels, (size_t)width * height * count);
+    indexed_png_free(&strip);
+    return 0;
 }
 
 static int fonts(void)
 {
-    uint8_t cod[13748];
-    if (front_read("wrf/DATA/FONT8X82.COD", cod, 9711) ||
-        !front_font_decode(cod, 9711, front_small, 8, 8, 99) ||
-        front_read("wrf/DATA/FON16X16.COD", cod, sizeof(cod)) ||
-        !front_font_decode(cod, sizeof(cod), front_large, 16, 16, 43))
+    if (load_strip("assets/DATA/FONT8X82.png", 8, 8, 99, front_small) ||
+        load_strip("assets/DATA/FON16X16.png", 16, 16, 43, front_large))
         return 2;
     return 0;
 }
@@ -80,10 +115,10 @@ static int load_config(void)
     };
     memcpy(front_cfg, defaults, 68);
     uint32_t count = 0;
-    int status = front_host->read_resource(front_host->context, "WorldRal/SETUP/SETUP.CFG",
+    int status = front_host->read_resource(front_host->context, "data/SETUP/SETUP.CFG",
                                            0, front_cfg, 68, &count);
     if (status == -2)
-        return front_host->write_resource(front_host->context, "WorldRal/SETUP/SETUP.CFG", front_cfg, 68);
+        return front_host->write_resource(front_host->context, "data/SETUP/SETUP.CFG", front_cfg, 68);
     if (status)
         return status;
     return front_cfg[0] == 11 ? 0 : 2;
@@ -110,11 +145,28 @@ static int enter(const wrf_host_v2 *host, wrf_state_v2 *state, uint32_t id)
         state->skip_setup = 0;
         if (boot_setup)
             return 0;
-        return fonts() || front_setup_open();
+        status = fonts() || front_setup_open();
+        if (status)
+            front_setup_close();
+        return status;
     case WRF_SCENE_FADE:
-        return front_read("WorldRal/LOGO/LOGO.DAT", logos, sizeof(logos));
+        status = front_png("assets/LOGO/LOGO0.png", &logos[0]) ||
+                 front_png("assets/LOGO/LOGO1.png", &logos[1]);
+        for (unsigned i = 0; !status && i < 2; ++i)
+            if (logos[i].width != 320 || logos[i].height == 0 || logos[i].height > 200)
+                status = 2;
+        if (status) {
+            indexed_png_free(&logos[0]);
+            indexed_png_free(&logos[1]);
+        }
+        return status;
     case WRF_SCENE_SPLIT:
-        return front_raw("wrf/LOGO/SPLIT.RAW", raw_file, sizeof(raw_file), &raw);
+        status = front_png("assets/LOGO/SPLIT.png", &raw);
+        if (!status && (raw.width != 320 || raw.height != 200))
+            status = 2;
+        if (status)
+            indexed_png_free(&raw);
+        return status;
     case WRF_SCENE_BIGI:
         status = front_bigi_open();
         if (status)
@@ -123,10 +175,18 @@ static int enter(const wrf_host_v2 *host, wrf_state_v2 *state, uint32_t id)
     case WRF_SCENE_START:
         menu_fade = state->fade_in_menu;
         state->fade_in_menu = 0;
-        return host->set_track(host->context, 0, 0) || fonts() ||
-               front_raw("wrf/START/BG_LOGO.RAW", raw_file, sizeof(raw_file), &raw);
+        status = host->set_track(host->context, 0, 0) || fonts() ||
+                 front_png("assets/START/BG_LOGO.png", &raw);
+        if (!status && (raw.width != 320 || raw.height != 200))
+            status = 2;
+        if (status)
+            indexed_png_free(&raw);
+        return status;
     case WRF_SCENE_HISCORE:
-        return fonts() || front_scores_open();
+        status = fonts() || front_scores_open();
+        if (status)
+            front_scores_close();
+        return status;
     default:
         return 2;
     }
@@ -168,23 +228,20 @@ static int show(unsigned shade)
 
 static int fade_record(wrf_result_v2 *result, wrf_key key)
 {
-    if (sizeof(logos) - record < 772 || logos[record] != 64 || logos[record + 1] != 1)
+    if (record >= 2)
         return 2;
-    unsigned h = logos[record + 2] | (unsigned)logos[record + 3] << 8;
-    size_t size = 772 + 320 * h;
-    if (!h || h > 200 || sizeof(logos) - record < size)
-        return 2;
-    const uint8_t *p = logos + record;
-    memset(front_frame, p[772], sizeof(front_frame));
-    memcpy(front_frame + ((200 - h) / 2) * 320, p + 772, h * 320);
+    const struct indexed_png *p = &logos[record];
+    unsigned h = p->height;
+    memset(front_frame, p->pixels[0], sizeof(front_frame));
+    memcpy(front_frame + ((200 - h) / 2) * 320, p->pixels, (size_t)h * 320);
     unsigned age = tick - record_tick;
     unsigned intensity = age < 100 ? age : age < 170 ? 100 : age < 270 ? 270 - age : 0;
     for (unsigned i = 0; i < 768; ++i)
-        front_palette[i] = p[4 + i] * intensity / 100;
+        front_palette[i] = p->palette[i] * intensity / 100;
     if (key == WRF_KEY_ESCAPE || key == WRF_KEY_ENTER || key == WRF_KEY_SPACE || age >= 270) {
-        record += size;
+        ++record;
         record_tick = tick + 1;
-        if (record == sizeof(logos))
+        if (record == 2)
             reload(result, WRF_SCENE_SPLIT);
     }
     return 0;
@@ -320,6 +377,13 @@ static void leave(const wrf_host_v2 *host, wrf_state_v2 *state)
         host->set_track(host->context, 0, 0);
     if (scene == WRF_SCENE_BIGI)
         front_bigi_close();
+    if (scene == WRF_SCENE_HISCORE)
+        front_scores_close();
+    if (scene == WRF_SCENE_SETUP)
+        front_setup_close();
+    indexed_png_free(&logos[0]);
+    indexed_png_free(&logos[1]);
+    indexed_png_free(&raw);
     front_host = NULL;
 }
 

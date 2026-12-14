@@ -1,12 +1,12 @@
 #include "road.h"
 #include "road_walls.h"
 #include "setup_keys.h"
-extern "C" {
-#include "front_font.h"
-}
+#include "indexed_png.h"
 #include <algorithm>
 #include <cmath>
+#include <cstdio>
 #include <cstring>
+#include <sstream>
 #include <stdexcept>
 #include <string>
 
@@ -14,8 +14,6 @@ namespace scotland {
 namespace {
 using Bytes = std::vector<uint8_t>;
 uint16_t le16(const uint8_t* p) { return uint16_t(p[0] | unsigned(p[1]) << 8); }
-uint16_t be16(const uint8_t* p) { return uint16_t(p[1] | unsigned(p[0]) << 8); }
-uint32_t le32(const uint8_t* p) { return le16(p) | uint32_t(le16(p + 2)) << 16; }
 
 void require(bool condition, const std::string& why)
 {
@@ -36,69 +34,41 @@ Bytes read_asset(const wrf_host_v2& host, const std::string& path)
     }
 }
 
-Image image_at(const Bytes& bytes, size_t offset, unsigned header)
+Image load_png(const wrf_host_v2& host, const std::string& path, std::array<uint8_t, 768>* palette = nullptr)
 {
-    size_t dim = header == 4 ? 0 : 8;
-    require(offset <= bytes.size() && bytes.size() - offset >= header, "incomplete sprite header");
-    if (header != 4)
-        require(std::memcmp(bytes.data() + offset, "mhwanh", 6) == 0, "invalid indexed image signature");
-    unsigned w = be16(bytes.data() + offset + dim), h = be16(bytes.data() + offset + dim + 2);
-    size_t length = size_t(w) * h;
-    require(w && h && length <= bytes.size() - offset - header, "truncated indexed pixels");
-    auto start = bytes.begin() + offset + header;
-    return {w, h, Bytes(start, start + length)};
-}
-
-std::vector<Image> motion_frames(const Bytes& bytes, bool is_body)
-{
-    std::vector<Image> frames;
-    size_t offset = 0;
-    while (offset < bytes.size()) {
-        frames.push_back(image_at(bytes, offset, is_body ? 12 : 4));
-        const Image& image = frames.back();
-        offset += image.pixels.size() + (is_body ? 12 + 6 * image.h : 4);
-    }
-    require(offset == bytes.size() && frames.size() == 27, "expected 27 complete car poses");
-    return frames;
-}
-
-// TYRES.OFF and ENGINES.OFF describe rectangles in each body pose, with two
-// consecutive animation phases per rectangle in the .256 file (LE +0x437a9).
-void apply_body_details(std::vector<Image>& frames, const Bytes& directory, const Bytes& pixels,
-                        unsigned parts, unsigned phase)
-{
-    const size_t record_size = 4 + parts * 8;
-    require(directory.size() == frames.size() * record_size, "invalid car detail directory");
-    for (size_t i = 0; i < frames.size(); ++i) {
-        auto& frame = frames[i];
-        const uint8_t* record = directory.data() + i * record_size;
-        size_t offset = le32(record);
-        for (unsigned part = 0; part < parts; ++part) {
-            const uint8_t* rect = record + 4 + part * 8;
-            if (le32(rect) == UINT32_MAX) continue;
-            unsigned x = le16(rect), y = le16(rect+2), w = le16(rect+4), h = le16(rect+6);
-            size_t area = size_t(w)*h;
-            require(x+w <= frame.w && y+h <= frame.h && offset <= pixels.size() &&
-                    area <= (pixels.size()-offset)/2, "invalid car detail rectangle");
-            for (unsigned dy = 0; dy < h; ++dy) {
-                for (unsigned dx = 0; dx < w; ++dx) {
-                    uint8_t& pixel = frame.pixels[(y+dy)*frame.w+x+dx];
-                    // The original body span table defines the silhouette even after this patch.
-                    if (pixel) pixel = uint8_t(pixels[offset+phase*area+dy*w+dx]+32);
-                }
-            }
-            offset += 2*area;
+    const Bytes bytes = read_asset(host, path);
+    indexed_png png{};
+    require(indexed_png_decode(bytes.data(), bytes.size(), &png), "invalid indexed PNG " + path);
+    struct Guard {
+        indexed_png& ref;
+        ~Guard() { indexed_png_free(&ref); }
+    } guard{png};
+    if (palette) {
+        for (size_t i = 0; i < palette->size(); ++i) {
+            uint8_t c = png.palette[i];
+            (*palette)[i] = (c & 0xfc) | (c >> 6);
         }
     }
+    return {png.width, png.height, Bytes(png.pixels, png.pixels + png.pixel_count)};
 }
 
-std::vector<Image> indexed_frames(const Bytes& bytes, unsigned count, unsigned base, unsigned header)
+std::vector<Image> load_frames(const wrf_host_v2& host, const std::string& prefix, unsigned count)
 {
-    require(bytes.size() >= base && count <= (base - 4) / 4, "incomplete MAW directory");
     std::vector<Image> frames;
-    for (unsigned i = 0; i < count; ++i)
-        frames.push_back(image_at(bytes, size_t(base) + le32(bytes.data() + i * 4 + 4), header));
+    frames.reserve(count);
+    for (unsigned i = 0; i < count; ++i) {
+        char suffix[16];
+        std::snprintf(suffix, sizeof(suffix), "%02u.png", i);
+        frames.push_back(load_png(host, prefix + suffix));
+    }
     return frames;
+}
+
+Bytes load_strip(const wrf_host_v2& host, const char* path, unsigned w, unsigned h, unsigned count)
+{
+    Image image = load_png(host, path);
+    require(image.w == w && image.h == h * count, path);
+    return image.pixels;
 }
 
 struct ObjectBounds {
@@ -106,28 +76,26 @@ struct ObjectBounds {
     bool bump;
 };
 
-std::vector<ObjectBounds> object_bounds(const Bytes& bytes, unsigned id)
+std::vector<std::vector<ObjectBounds>> load_object_contacts(const wrf_host_v2& host, const char* path, size_t count)
 {
-    // Indexed MAW sprite header: TANG, then a little-endian contact descriptor.
-    // ROAD +0x4cde9 copies it into the table consulted by the race.
-    size_t offset = 120 + size_t(le32(bytes.data() + id * 4 + 4));
-    require(offset <= bytes.size() && bytes.size() - offset >= 72 &&
-            std::memcmp(bytes.data() + offset + 32, "TANG", 4) == 0,
-            "missing Scotland object contact descriptor");
-    const auto* descriptor = bytes.data() + offset + 36;
-    unsigned kind = le16(descriptor) >> 12;
-    if (kind > 2) return {};
-
-    int half_depth = le16(descriptor + 2) / 2;
-    std::vector<ObjectBounds> bounds;
-    for (const auto* box = descriptor + 4; box != descriptor + 36; box += 8) {
-        int left = int16_t(le16(box)), top = int16_t(le16(box + 2));
-        if (left == INT16_MIN && top == INT16_MIN) break;
-        int right = int16_t(le16(box + 4)), bottom = int16_t(le16(box + 6));
-        require(left <= right && top <= bottom, "invalid Scotland object contact bounds");
-        bounds.push_back({left, top, right, bottom, half_depth, kind == 2});
+    const Bytes bytes = read_asset(host, path);
+    std::istringstream input(std::string(bytes.begin(), bytes.end()));
+    std::vector<std::vector<ObjectBounds>> table(count);
+    std::string line;
+    while (std::getline(input, line)) {
+        if (line.empty() || line[0] == '#') continue;
+        std::istringstream row(line);
+        size_t id = 0;
+        int bump = 0, half_depth = 0, left = 0, top = 0, right = 0, bottom = 0;
+        require(bool(row >> id >> bump >> half_depth >> left >> top >> right >> bottom),
+                "invalid Scotland object contact row");
+        std::string trailing;
+        require(!(row >> trailing), "unexpected trailing token in contact row");
+        require(id < count && (bump == 0 || bump == 1) && left <= right && top <= bottom,
+                "invalid Scotland object contact bounds");
+        table[id].push_back({left, top, right, bottom, half_depth, bump != 0});
     }
-    return bounds;
+    return table;
 }
 
 std::vector<ObjectBounds> wall_bounds(const Wall& wall)
@@ -143,17 +111,10 @@ std::vector<ObjectBounds> wall_bounds(const Wall& wall)
     return {};
 }
 
-Bytes decode_cod(const wrf_host_v2& host, const char* path, unsigned w, unsigned h, unsigned count)
-{
-    Bytes data = read_asset(host, path), raster(size_t(w) * h * count);
-    require(front_font_decode(data.data(), data.size(), raster.data(), w, h, count) == 1, path);
-    return raster;
-}
-
 void load_tyre_sprites(const wrf_host_v2& host, const char* path, unsigned w, unsigned h,
                        std::array<Image, 18>& frames)
 {
-    auto raster = decode_cod(host, path, w, h, frames.size());
+    auto raster = load_strip(host, path, w, h, frames.size());
     auto start = raster.begin();
     for (auto& frame : frames) {
         auto end = start + w * h;
@@ -196,10 +157,10 @@ double Course::heading_at(double position) const
 
 void Course::load(const wrf_host_v2& host)
 {
-    auto setup = read_asset(host, "WorldRal/SETUP/SETUP.CFG");
+    auto setup = read_asset(host, "data/SETUP/SETUP.CFG");
     require(setup.size() == 68, "invalid SETUP.CFG");
     graphics_mode = std::min<unsigned>(setup[59], 3);
-    auto sine = read_asset(host, "wrf/DATA/SIN512.BIN");
+    auto sine = read_asset(host, "assets/DATA/SIN512.BIN");
     require(sine.size() == 1280, "invalid road view sine table");
     for (size_t i = 0; i < view_sine.size(); ++i)
         view_sine[i] = int16_t(le16(sine.data() + 2 * i));
@@ -209,41 +170,26 @@ void Course::load(const wrf_host_v2& host)
     dust_enabled = setup[64] != 0;
     effects_enabled = setup[1] && setup[11];
     std::transform(setup.begin() + 13, setup.begin() + 13 + bindings.size(), bindings.begin(), setup_key);
-    auto blox = read_asset(host, "wrf/BACK/BLOX00.RAW");
-    ground = image_at(blox, 0, 800);
+    ground = load_png(host, "assets/BACK/BLOX00.png", &palette);
     require(ground.w == 640 && ground.h == 512, "invalid Scotland ground tiles");
-    for (size_t i = 0; i < palette.size(); ++i) {
-        uint8_t c = blox[32+i];
-        palette[i] = (c & 0xfc) | (c >> 6);
-    }
-    auto sky_file = read_asset(host,"wrf/BACK/SKY00AP2.RAW");
-    sky = image_at(sky_file, 0, 800);
-    std::copy_n(sky_file.begin(), sky_header.size(), sky_header.begin());
-    skyline = image_at(read_asset(host,"wrf/BACK/SKY00AP1.RAW"), 0, 800);
+    sky = load_png(host, "assets/BACK/SKY00AP2.png");
+    skyline = load_png(host, "assets/BACK/SKY00AP1.png");
     require(sky.w == width && skyline.w == width && sky.h == 100 && skyline.h == 100,
             "invalid Scotland sky dimensions");
-    body = motion_frames(read_asset(host,"wrf/DATA/CARS.MAW"), true);
-    const Bytes tyres = read_asset(host, "wrf/DATA/TYRES.256");
-    const Bytes tyre_parts = read_asset(host, "wrf/DATA/TYRES.OFF");
-    const Bytes engines = read_asset(host, "wrf/DATA/ENGINES.256");
-    const Bytes engine_parts = read_asset(host, "wrf/DATA/ENGINES.OFF");
+    body = load_frames(host, "assets/DATA/CARS/base/", 27);
     for (unsigned tyre = 0; tyre < 2; ++tyre) {
-        auto& rolling = body_with_tyres[tyre];
-        rolling = body;
-        apply_body_details(rolling, tyre_parts, tyres, 4, tyre);
+        body_with_tyres[tyre] = load_frames(host, "assets/DATA/CARS/tyres" + std::to_string(tyre) + "/", 27);
         for (unsigned phase = 0; phase < 2; ++phase) {
-            auto& close = body_with_engine[2*tyre+phase];
-            close = rolling;
-            apply_body_details(close, engine_parts, engines, 1, phase);
+            unsigned variant = 2 * tyre + phase;
+            body_with_engine[variant] = load_frames(host, "assets/DATA/CARS/engine" + std::to_string(variant) + "/", 27);
         }
     }
     for (int i = 0; i < cars; ++i)
-        driver[i] = motion_frames(read_asset(host,"wrf/DATA/HERO"+std::to_string(i)+"A.MAW"), false);
-    const auto object_data = read_asset(host,"wrf/OBJS/OBJS00.MAW");
-    objects = indexed_frames(object_data, 29, 120, 800);
-    std::vector<std::vector<ObjectBounds>> object_contacts, wall_contacts;
-    for (unsigned id = 0; id < objects.size(); ++id)
-        object_contacts.push_back(object_bounds(object_data, id));
+        driver[i] = load_frames(host, "assets/DATA/HERO" + std::to_string(i) + "/", 27);
+    objects = load_frames(host, "assets/OBJS/OBJS00/", 29);
+    std::vector<std::vector<ObjectBounds>> object_contacts =
+        load_object_contacts(host, "assets/OBJS/OBJS00_contacts.txt", objects.size());
+    std::vector<std::vector<ObjectBounds>> wall_contacts;
     for (const auto& wall : walls) wall_contacts.push_back(wall_bounds(wall));
     // +0x343d8 retains the preceding object size until its longer dimension shrinks by four.
     object_sizes.clear();
@@ -257,20 +203,20 @@ void Course::load(const wrf_host_v2& host)
             sizes.push_back(previous);
         }
     }
-    textures = indexed_frames(read_asset(host,"wrf/TEXT/TEXT00.MAW"), 20, 408, 72);
-    font8 = decode_cod(host, "wrf/DATA/FONT8X82.COD", 8, 8, 99);
-    lap_digits = decode_cod(host, "wrf/DATA/FONT8X16.COD", 8, 16, 11);
-    speed_digits = decode_cod(host, "wrf/DATA/SPD16X16.COD", 16, 16, 11);
-    icons = decode_cod(host, "wrf/DATA/FNT32X32.COD", 32, 32, 22);
-    font16 = decode_cod(host, "wrf/DATA/FON16X16.COD", 16, 16, 43);
-    outline = decode_cod(host, "wrf/MAP/LEVEL00.COD", 96, 96, 1);
-    impact_sprites = decode_cod(host, "wrf/DATA/IMPACT1.COD", CarImpact::size, CarImpact::size, CarImpact::frames);
+    textures = load_frames(host, "assets/TEXT/TEXT00/", 20);
+    font8 = load_strip(host, "assets/DATA/FONT8X82.png", 8, 8, 99);
+    lap_digits = load_strip(host, "assets/DATA/FONT8X16.png", 8, 16, 11);
+    speed_digits = load_strip(host, "assets/DATA/SPD16X16.png", 16, 16, 11);
+    icons = load_strip(host, "assets/DATA/FNT32X32.png", 32, 32, 22);
+    font16 = load_strip(host, "assets/DATA/FON16X16.png", 16, 16, 43);
+    outline = load_strip(host, "assets/MAP/LEVEL00.png", 96, 96, 1);
+    impact_sprites = load_strip(host, "assets/DATA/IMPACT1.png", CarImpact::size, CarImpact::size, CarImpact::frames);
     if (dust_enabled) {
-        load_tyre_sprites(host, "wrf/DATA/DUST.COD", 176, 51, tyre_sprites[0]);
-        load_tyre_sprites(host, "wrf/DATA/DUST2.COD", 152, 40, tyre_sprites[1]);
+        load_tyre_sprites(host, "assets/DATA/DUST.png", 176, 51, tyre_sprites[0]);
+        load_tyre_sprites(host, "assets/DATA/DUST2.png", 152, 40, tyre_sprites[1]);
     }
 
-    auto scenery = read_asset(host, "wrf/MAP/LEVEL00.OBJ");
+    auto scenery = read_asset(host, "assets/MAP/LEVEL00.OBJ");
     size_t start = 0;
     for (;;) {
         std::vector<Object> group;
@@ -299,7 +245,7 @@ void Course::load(const wrf_host_v2& host)
         start += 2;
         if (le16(scenery.data() + start) == 0xffff) break;
     }
-    auto map = read_asset(host, "wrf/MAP/LEVEL00.MAP");
+    auto map = read_asset(host, "assets/MAP/LEVEL00.MAP");
     require(map.size() >= 16 && map.size() % 14 == 2 && le16(map.data()+map.size()-2) == 0xffff,
             "incomplete course");
     for (size_t offset = 0; offset + 14 <= map.size(); offset += 14) {
@@ -309,7 +255,7 @@ void Course::load(const wrf_host_v2& host)
                 "invalid Scotland course row");
         rows.push_back(s);
     }
-    minimap_positions = read_asset(host, "wrf/MAP/LEVEL00.POS");
+    minimap_positions = read_asset(host, "assets/MAP/LEVEL00.POS");
     require(minimap_positions.size() >= rows.size() * 2, "truncated minimap points");
 }
 }

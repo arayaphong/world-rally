@@ -12,10 +12,10 @@ ART = [
     "INTENGL", "INTCAR", "INTCAR2", "INTCAR3", "INTSMK", "INTSMK2", "INTSMK3", "INTSMK4",
 ]
 ASSETS = [
-    *(f"wrf/GO/{name}.RAW" for name in ART),
-    "WorldRal/SETUP/SETUP.CFG",
-    "wrf/DATA/FON16X16.COD", "wrf/DATA/FONT8X82.COD", "wrf/SPL/EXTRA.MOD",
-    "wrf/MUSIC/TRACK12.WAV", "wrf/MUSIC/TRACK15.WAV",
+    *(f"assets/GO/{name}.png" for name in ART),
+    "data/SETUP/SETUP.CFG",
+    "assets/DATA/FON16X16.png", "assets/DATA/FONT8X82.png", "assets/SPL/EXTRA.MOD",
+    "assets/MUSIC/TRACK12.WAV", "assets/MUSIC/TRACK15.WAV",
 ]
 
 

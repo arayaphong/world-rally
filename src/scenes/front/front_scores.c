@@ -41,9 +41,8 @@ static const uint8_t wave[630] = {
     8, 7, 7, 6, 6, 6, 5, 5, 5, 4, 4, 4, 3, 3, 3, 3, 2, 2,
     2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1,
 };
-static uint8_t scores[512], pages[4][64000];
-static uint8_t flag_file[8992], faces_file[4384], texture[64][384];
-static struct indexed_raw flag, faces;
+static uint8_t scores[512], pages[4][64000], texture[64][384];
+static struct indexed_png flag, faces;
 static unsigned top, hold, left, fade_tick;
 
 static void tile(uint8_t *frame, unsigned x, unsigned y, unsigned id)
@@ -100,7 +99,7 @@ static int load_scores(void)
 {
     static const char *const names[] = {"gin", "lem", "pat", "wrf"};
     static const unsigned times[] = {21000, 25200, 29400, 8400};
-    const char *path = "WorldRal/HISCORE/HISCORE.DAT";
+    const char *path = "data/HISCORE/HISCORE.DAT";
     uint8_t defaults[512];
     for (unsigned i = 0; i < 64; ++i) {
         unsigned rank = i % 4;
@@ -122,11 +121,21 @@ static int load_scores(void)
     return 0;
 }
 
+void front_scores_close(void)
+{
+    indexed_png_free(&flag);
+    indexed_png_free(&faces);
+}
+
 int front_scores_open(void)
 {
-    int s = front_raw("wrf/HISCORE/FLG_TILE.RAW", flag_file, sizeof(flag_file), &flag);
+    int s = front_png("assets/HISCORE/FLG_TILE.png", &flag);
+    if (!s && flag.pixel_count < 8192)
+        s = 2;
     if (!s)
-        s = front_raw("wrf/HISCORE/PORT16.RAW", faces_file, sizeof(faces_file), &faces);
+        s = front_png("assets/HISCORE/PORT16.png", &faces);
+    if (!s && faces.pixel_count < 14 * 256)
+        s = 2;
     if (!s)
         s = load_scores();
     if (s)

@@ -12,11 +12,13 @@ import json
 from pathlib import Path
 import struct
 
+from indexed_png import zero_png_pixels
+
 ROOT = Path(__file__).resolve().parents[1]
 REFERENCE = ROOT / "IMPLEMENTATION_LOG/evidence/2026-12-12-modern-os-port-phase-1-closure/high-scores/comparison.json"
 FIXTURE = ROOT / "IMPLEMENTATION_LOG/evidence/2026-12-11-modern-os-port-1-4-3/inputs/HISCORE.DAT"
-SCORES = "WorldRal/HISCORE/HISCORE.DAT"
-FLAG = "wrf/HISCORE/FLG_TILE.RAW"
+SCORES = "data/HISCORE/HISCORE.DAT"
+FLAG = "assets/HISCORE/FLG_TILE.png"
 
 u8, u32, i32, ptr = C.c_uint8, C.c_uint32, C.c_int32, C.c_void_p
 byteptr = C.POINTER(u8)
@@ -67,13 +69,13 @@ def digest(data):
 
 def run(install, scene, save, *, pages=False, animated=False):
     data = {path: (install / path).read_bytes() for path in [
-        "WorldRal/SETUP/SETUP.CFG", "wrf/DATA/FONT8X82.COD", "wrf/DATA/FON16X16.COD",
-        FLAG, "wrf/HISCORE/PORT16.RAW",
+        "data/SETUP/SETUP.CFG", "assets/DATA/FONT8X82.png", "assets/DATA/FON16X16.png",
+        FLAG, "assets/HISCORE/PORT16.png",
     ]}
     if save is not None:
         data[SCORES] = bytes(save)
     if not animated:
-        data[FLAG] = data[FLAG][:800] + bytes(len(data[FLAG]) - 800)
+        data[FLAG] = zero_png_pixels(data[FLAG])
     written, frames, palettes, queue, tracks = [], [], [], [], []
 
     @Read

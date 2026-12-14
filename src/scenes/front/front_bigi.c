@@ -2,42 +2,38 @@
 #include <stdlib.h>
 #include <string.h>
 
-/* BIGI's ordered PAR layers and separately paletted/raw backgrounds. All of
+/* BIGI's ordered overlay layers and separately paletted backgrounds. All of
    these views are owned by this scene and expire on leaving it. */
 struct layer {
     const char *path;
-    unsigned size;
-    uint8_t *file;
-    struct indexed_par_row rows[460];
-    unsigned height;
+    struct indexed_png png;
 };
 static struct layer layers[] = {
-    {"wrf/BIGI/ASIZ1.PAR", 20936, NULL, {{0}}, 0},
-    {"wrf/BIGI/ASIZ2.PAR", 20788, NULL, {{0}}, 0},
-    {"wrf/BIGI/ASIZ3.PAR", 18568, NULL, {{0}}, 0},
-    {"wrf/BIGI/ASIZ4.PAR", 17452, NULL, {{0}}, 0},
-    {"wrf/BIGI/ASIZ5.PAR", 18952, NULL, {{0}}, 0},
-    {"wrf/BIGI/ASIZ6.PAR", 21236, NULL, {{0}}, 0},
-    {"wrf/BIGI/ASIZ7.PAR", 19692, NULL, {{0}}, 0},
-    {"wrf/BIGI/KOSHF.PAR", 26276, NULL, {{0}}, 0},
-    {"wrf/BIGI/MATF.PAR", 22156, NULL, {{0}}, 0},
-    {"wrf/BIGI/SMILSZ1.PAR", 78016, NULL, {{0}}, 0},
-    {"wrf/BIGI/SMILSZ2.PAR", 78024, NULL, {{0}}, 0},
-    {"wrf/BIGI/INTROP1.PAR", 69136, NULL, {{0}}, 0},
-    {"wrf/BIGI/INTROP2.PAR", 41776, NULL, {{0}}, 0}
+    {"assets/BIGI/ASIZ1.png", {0}},
+    {"assets/BIGI/ASIZ2.png", {0}},
+    {"assets/BIGI/ASIZ3.png", {0}},
+    {"assets/BIGI/ASIZ4.png", {0}},
+    {"assets/BIGI/ASIZ5.png", {0}},
+    {"assets/BIGI/ASIZ6.png", {0}},
+    {"assets/BIGI/ASIZ7.png", {0}},
+    {"assets/BIGI/KOSHF.png", {0}},
+    {"assets/BIGI/MATF.png", {0}},
+    {"assets/BIGI/SMILSZ1.png", {0}},
+    {"assets/BIGI/SMILSZ2.png", {0}},
+    {"assets/BIGI/INTROP1.png", {0}},
+    {"assets/BIGI/INTROP2.png", {0}}
 };
 enum { OPENING, BACKDROP, ACTOR, LOGO, FINAL_BACKDROP };
 static struct {
     const char *path;
-    unsigned size, width, height;
-    uint8_t *file;
-    struct indexed_raw raw;
+    unsigned width, height;
+    struct indexed_png png;
 } images[] = {
-    {"wrf/BIGI/INTROP3.RAW", 148000, 320, 460, NULL, {0}},
-    {"wrf/BIGI/INTROBCK.RAW", 128800, 640, 200, NULL, {0}},
-    {"wrf/BIGI/ASIZ9.RAW", 110000, 260, 420, NULL, {0}},
-    {"wrf/BIGI/TITLE.RAW", 34400, 300, 112, NULL, {0}},
-    {"wrf/BIGI/BI_BG1.RAW", 64800, 320, 200, NULL, {0}}
+    {"assets/BIGI/INTROP3.png", 320, 460, {0}},
+    {"assets/BIGI/INTROBCK.png", 640, 200, {0}},
+    {"assets/BIGI/ASIZ9.png", 260, 420, {0}},
+    {"assets/BIGI/TITLE.png", 300, 112, {0}},
+    {"assets/BIGI/BI_BG1.png", 320, 200, {0}}
 };
 static uint8_t frozen[64000];
 enum { ONE = 65536 };
@@ -47,35 +43,21 @@ static int maximum(int a, int b) { return a > b ? a : b; }
 
 void front_bigi_close(void)
 {
-    for (unsigned i = 0; i < sizeof(layers) / sizeof(*layers); ++i) {
-        free(layers[i].file);
-        layers[i].file = NULL;
-        layers[i].height = 0;
-    }
-    for (unsigned i = 0; i < sizeof(images) / sizeof(*images); ++i) {
-        free(images[i].file);
-        images[i].file = NULL;
-    }
+    for (unsigned i = 0; i < sizeof(layers) / sizeof(*layers); ++i)
+        indexed_png_free(&layers[i].png);
+    for (unsigned i = 0; i < sizeof(images) / sizeof(*images); ++i)
+        indexed_png_free(&images[i].png);
 }
 
 int front_bigi_open(void)
 {
     for (unsigned i = 0; i < sizeof(layers) / sizeof(*layers); ++i) {
-        struct layer *p = &layers[i];
-        p->file = malloc(p->size);
-        if (!p->file || front_read(p->path, p->file, p->size))
+        if (front_png(layers[i].path, &layers[i].png))
             return 2;
-        size_t pos = 0;
-        while (pos < p->size) {
-            if (p->height == 460 || !indexed_par_row_read(p->file, p->size, pos, &p->rows[p->height]))
-                return 2;
-            pos = p->rows[p->height++].next_offset;
-        }
     }
     for (unsigned i = 0; i < sizeof(images) / sizeof(*images); ++i) {
-        images[i].file = malloc(images[i].size);
-        if (!images[i].file || front_raw(images[i].path, images[i].file, images[i].size, &images[i].raw) ||
-            images[i].raw.width != images[i].width || images[i].raw.height != images[i].height)
+        if (front_png(images[i].path, &images[i].png) ||
+            images[i].png.width != images[i].width || images[i].png.height != images[i].height)
             return 2;
     }
     scroll = 80 * ONE;
@@ -89,15 +71,23 @@ int front_bigi_open(void)
 
 static void par(unsigned which, int x, int y)
 {
-    const struct layer *layer = &layers[which];
-    int end = minimum(200, y + (int)layer->height);
-    for (int dy = maximum(0, y); dy < end; ++dy)
-        indexed_par_row_overlay(&layer->rows[dy - y], front_frame + dy * 320, 320, x);
+    const struct indexed_png *layer = &layers[which].png;
+    int y0 = maximum(0, y), y1 = minimum(200, y + (int)layer->height);
+    int x0 = maximum(0, x), x1 = minimum(320, x + (int)layer->width);
+    for (int dy = y0; dy < y1; ++dy) {
+        const uint8_t *src = layer->pixels + (size_t)(dy - y) * layer->width;
+        uint8_t *dst = front_frame + (size_t)dy * 320;
+        for (int dx = x0; dx < x1; ++dx) {
+            uint8_t c = src[dx - x];
+            if (c)
+                dst[dx] = c;
+        }
+    }
 }
 
 static void background(unsigned which, unsigned x, unsigned y)
 {
-    const struct indexed_raw *image = &images[which].raw;
+    const struct indexed_png *image = &images[which].png;
     for (unsigned row = 0; row < 200; ++row)
         memcpy(front_frame + row * 320, image->pixels + (row + y) * image->width + x, 320);
     memcpy(front_palette, image->palette, 768);
@@ -105,7 +95,7 @@ static void background(unsigned which, unsigned x, unsigned y)
 
 static void zoom(unsigned which, int center, int top, int width, int height)
 {
-    const struct indexed_raw *image = &images[which].raw;
+    const struct indexed_png *image = &images[which].png;
     int left = center - width / 2;
     for (int y = maximum(0, top); y < minimum(200, top + height); ++y) {
         int sy = (y - top) * (int)image->height / height;

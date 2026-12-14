@@ -1,7 +1,7 @@
 /* Cup, driver, name and prerace scenes. */
 #include "module_abi.h"
 #include "scene_ids.h"
-#include "indexed_media.h"
+#include "indexed_png.h"
 #include "front_font.h"
 
 #include <math.h>
@@ -15,8 +15,7 @@ enum {
     WIDTH = 320, HEIGHT = 200, MAX_RAW = 800 + WIDTH * HEIGHT,
 };
 struct art {
-    uint8_t *data;
-    struct indexed_raw raw;
+    struct indexed_png raw;
 };
 struct flag_site {
     int x, y, label_dx, label_dy;
@@ -72,16 +71,13 @@ static size_t read_file(const wrf_host_v2 *host, const char *path)
 static bool load_art(const wrf_host_v2 *host, struct art *dest, const char *name)
 {
     char path[64];
-    snprintf(path, sizeof(path), "wrf/GO/%s.RAW", name);
+    snprintf(path, sizeof(path), "assets/GO/%s.png", name);
     size_t size = read_file(host, path);
     if (!size)
         return false;
-    dest->data = malloc(size);
-    if (!dest->data)
-        return false;
-    memcpy(dest->data, staging, size);
-    if (!indexed_raw_read(dest->data, size, &dest->raw)) {
-        fprintf(stderr, "selection: invalid indexed image %s\n", path);
+    indexed_png_free(&dest->raw);
+    if (!indexed_png_decode(staging, size, &dest->raw)) {
+        fprintf(stderr, "selection: invalid indexed PNG %s\n", path);
         return false;
     }
     return true;
@@ -96,16 +92,22 @@ static bool load_font(const wrf_host_v2 *host, const char *path, unsigned edge,
                       unsigned count, uint8_t *raster)
 {
     size_t size = read_file(host, path);
-    if (size && front_font_decode(staging, size, raster, edge, edge, count))
-        return true;
+    struct indexed_png png = {0};
+    if (size && indexed_png_decode(staging, size, &png)) {
+        if (png.width == edge && png.height == edge * count) {
+            memcpy(raster, png.pixels, (size_t)edge * edge * count);
+            indexed_png_free(&png);
+            return true;
+        }
+        indexed_png_free(&png);
+    }
     fprintf(stderr, "selection: invalid game font %s\n", path);
     return false;
 }
 
 static void free_art(struct art *art)
 {
-    free(art->data);
-    *art = (struct art){0};
+    indexed_png_free(&art->raw);
 }
 
 static void leave(const wrf_host_v2 *host, wrf_state_v2 *state)
@@ -260,7 +262,7 @@ static int render(const wrf_host_v2 *host)
 
 static int load_scene(const wrf_host_v2 *host, wrf_state_v2 *state)
 {
-    if (!load_font(host, "wrf/DATA/FON16X16.COD", 16, 43, large_font))
+    if (!load_font(host, "assets/DATA/FON16X16.png", 16, 43, large_font))
         return 1;
     if (scene == WRF_SCENE_PRERACE) {
         static const char *const art[] = {
@@ -285,7 +287,7 @@ static int load_scene(const wrf_host_v2 *host, wrf_state_v2 *state)
         return host->set_track(host->context, 15, music_volume);
     }
     if (!load_art(host, &map, "MAP") ||
-        !load_font(host, "wrf/DATA/FONT8X82.COD", 8, 99, small_font))
+        !load_font(host, "assets/DATA/FONT8X82.png", 8, 99, small_font))
         return 1;
     set_palette(map.raw.palette);
     memset(palette + 0x2f1, 255, 3);
@@ -338,7 +340,7 @@ static int32_t enter(const wrf_host_v2 *host, wrf_state_v2 *state, uint32_t id)
     memset(held, 0, sizeof(held));
     previous_tick = clock_tick();
     ticks = 0;
-    if (read_file(host, "WorldRal/SETUP/SETUP.CFG") != 68 || staging[0] != 11)
+    if (read_file(host, "data/SETUP/SETUP.CFG") != 68 || staging[0] != 11)
         return 1;
     music_volume = staging[10];
     effects_enabled = staging[1] && staging[11] && staging[12];

@@ -6,17 +6,22 @@ from pathlib import Path
 
 
 ASSETS = [
-    "wrf/BACK/BLOX00.RAW", "wrf/BACK/SKY00AP1.RAW",
-    "wrf/BACK/SKY00AP2.RAW", "wrf/OBJS/OBJS00.MAW", "wrf/TEXT/TEXT00.MAW",
-    "wrf/MUSIC/TRACK05.WAV", "wrf/SPL/ENGLAND.MOD",
-    "wrf/DATA/CARS.MAW", "wrf/DATA/FONT8X82.COD", "wrf/DATA/FONT8X16.COD",
-    "wrf/DATA/FNT32X32.COD", "wrf/DATA/SPD16X16.COD", "wrf/DATA/FON16X16.COD",
-    "wrf/DATA/DUST.COD", "wrf/DATA/DUST2.COD",
-    "wrf/DATA/IMPACT1.COD",
-    *(f"wrf/DATA/{part}.{ext}" for part in ("TYRES", "ENGINES") for ext in ("OFF", "256")),
-    *(f"wrf/DATA/HERO{i}A.MAW" for i in range(8)),
-    "wrf/DATA/SIN512.BIN",
-    *(f"wrf/MAP/LEVEL00.{ext}" for ext in ("MAP", "OBJ", "POS", "COD")),
+    "assets/BACK/BLOX00.png", "assets/BACK/SKY00AP1.png", "assets/BACK/SKY00AP2.png",
+    *(f"assets/OBJS/OBJS00/{i:02d}.png" for i in range(29)),
+    "assets/OBJS/OBJS00_contacts.txt",
+    *(f"assets/TEXT/TEXT00/{i:02d}.png" for i in range(20)),
+    "assets/MUSIC/TRACK05.WAV", "assets/SPL/ENGLAND.MOD",
+    *(f"assets/DATA/CARS/{variant}/{i:02d}.png"
+      for variant in ("base", "tyres0", "tyres1", "engine0", "engine1", "engine2", "engine3")
+      for i in range(27)),
+    "assets/DATA/FONT8X82.png", "assets/DATA/FONT8X16.png",
+    "assets/DATA/FNT32X32.png", "assets/DATA/SPD16X16.png", "assets/DATA/FON16X16.png",
+    "assets/DATA/DUST.png", "assets/DATA/DUST2.png",
+    "assets/DATA/IMPACT1.png",
+    *(f"assets/DATA/HERO{hero}/{i:02d}.png" for hero in range(8) for i in range(27)),
+    "assets/DATA/SIN512.BIN",
+    "assets/MAP/LEVEL00.png",
+    *(f"assets/MAP/LEVEL00.{ext}" for ext in ("MAP", "OBJ", "POS")),
 ]
 
 

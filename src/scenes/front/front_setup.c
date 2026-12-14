@@ -26,8 +26,7 @@ static const struct option options[] = {
     {61,1,104,105,4,{1,2,3,4},{95,106,80,63}}
 };
 static const unsigned bindings[] = {25,28,96,97,69,27};
-static uint8_t tile_store[29472];
-static struct indexed_raw tile;
+static struct indexed_png tile;
 static char labels[140][41], keys[96][6];
 static struct {
     enum page page;
@@ -66,14 +65,21 @@ static int load_text(const char *path, unsigned size, unsigned skip, char *out, 
 }
 static int locale(void)
 {
-    return load_text(front_cfg[66] ? "wrf/SETUP/FRENCH.LNG" : "wrf/SETUP/ENGLISH.LNG",
+    return load_text(front_cfg[66] ? "assets/SETUP/FRENCH.LNG" : "assets/SETUP/ENGLISH.LNG",
                      5120, 14, labels[0], 140, sizeof(*labels)) ||
-           load_text(front_cfg[67] ? "wrf/SETUP/BE.KB" : "wrf/SETUP/UK.KB",
+           load_text(front_cfg[67] ? "assets/SETUP/BE.KB" : "assets/SETUP/UK.KB",
                      2048, 0, keys[0], 96, sizeof(*keys));
 }
+void front_setup_close(void)
+{
+    indexed_png_free(&tile);
+}
+
 int front_setup_open(void)
 {
-    int s = front_raw("wrf/DATA/SETUP4.RAW", tile_store, sizeof(tile_store), &tile);
+    int s = front_png("assets/DATA/SETUP4.png", &tile);
+    if (!s && (!tile.width || !tile.height))
+        s = 2;
     if (s)
         return s;
     memcpy(front_palette, tile.palette, 768);
@@ -164,7 +170,7 @@ static int activate(wrf_key key, int *done)
         if (page == ROOT) {
             *done = 1;
             if (confirm && *selected == 5)
-                return front_host->write_resource(front_host->context, "WorldRal/SETUP/SETUP.CFG",
+                return front_host->write_resource(front_host->context, "data/SETUP/SETUP.CFG",
                                                   front_cfg, 68);
         } else {
             if (key == WRF_KEY_ESCAPE || *selected == count - 1)

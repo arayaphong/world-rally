@@ -107,7 +107,7 @@ void background(Frame& frame,const Projection& p)
     int front_x = sky_front_x(camera);
     int back_x = sky_back_x(camera);
     const int first_front = wrap(-front_x, int(front.w));
-    const int first_back = back_x > 0 ? -back_x : wrap(-back_x, int(back.w));
+    const int first_back = wrap(-back_x, int(back.w));
     for (int y = 0; y < height; ++y) {
         int fr = std::clamp(y - front_y, 0, int(front.h)-1) * int(front.w);
         int br = std::clamp(y - back_y, 0, int(back.h)-1) * int(back.w);
@@ -115,13 +115,8 @@ void background(Frame& frame,const Projection& p)
         int bx = first_back;
         for (int x = 0; x < width; ++x) {
             uint8_t color = front.pixels[fr + fx];
-            if (!color) {
-                // On the first large turn ROAD's single wrap can leave x
-                // positive. Its background read then starts in the RAW header.
-                int pos = br + bx;
-                if (pos < -int(course.sky_header.size())) pos = wrap(pos, int(back.w));
-                color = pos < 0 ? course.sky_header[int(course.sky_header.size()) + pos] : back.pixels[pos];
-            }
+            if (!color)
+                color = back.pixels[br + bx];
             frame[y*width + x] = color;
             if (++fx == int(front.w)) fx = 0;
             if (++bx == int(back.w)) bx = 0;

@@ -56,7 +56,7 @@ def check(install):
             shutil.copy2(ROOT / "scripts" / file, source / "scripts")
         shutil.copytree(ROOT / "src", source / "src")
         resources = work / "resources"
-        for folder in ("wrf", "WorldRal"):
+        for folder in ("assets", "data"):
             shutil.copytree(install / folder, resources / folder)
         resource_count = without_dos_executables(resources)
         target = work / "install"

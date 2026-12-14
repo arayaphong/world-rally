@@ -12,7 +12,7 @@
 
 ## เล่นชุด native
 
-ติดตั้ง C11, C++17, Python 3.11 ขึ้นไป และแพ็กเกจพัฒนาของ X11 กับ ALSA แล้วรันคำสั่งเดียวจากรากโปรเจกต์
+ติดตั้ง C11, C++17, Python 3.11 ขึ้นไป และแพ็กเกจพัฒนาของ X11, ALSA กับ libpng แล้วรันคำสั่งเดียวจากรากโปรเจกต์
 
 ```sh
 ./run_native.py
@@ -24,13 +24,13 @@
 
 ใช้ `./build/native-game/rally --module INSTALL_ROOT MODULE_NAME` เมื่อต้องการตรวจการโหลดโมดูล `.so` โดยตรง ตัวรันและโมดูลใช้ ABI รุ่น 2 ให้บิลด์ทั้งชุดด้วยคำสั่งข้างต้นเมื่ออัปเดตจากรุ่น 1
 
-ซอร์สเกมอยู่ใน [`src/`](src/) โดยมี ABI ใน `abi/` ตัวรันใน `host/` โค้ดฉากใน `scenes/` ตัวแปลงค่าเดิมใน `compat/` และซอร์สที่ใช้ร่วมกันใน `shared/` [ผังซอร์สและตัวตรวจบิลด์](IMPLEMENTATION_LOG/NATIVE_SOURCE_LAYOUT_PLAN.md)
+ซอร์สเกมอยู่ใน [`src/`](src/) โดยมี ABI ใน `abi/` ตัวรันใน `host/` โค้ดฉากใน `scenes/` และตัวแปลงค่าเดิมใน `compat/` [ผังซอร์สและตัวตรวจบิลด์](IMPLEMENTATION_LOG/NATIVE_SOURCE_LAYOUT_PLAN.md)
 
 ## โฟลเดอร์ใน checkout
 
 - `game/` เก็บ ZIP ต้นทาง ชุดเกม DOSBox และเซฟฝั่ง DOSBox
 - `build/` เก็บผลบิลด์ ชุดที่ใช้เล่น native อยู่ใน `build/native-game/`
-- `src/` เก็บซอร์ส native และโค้ดที่ใช้ร่วมกัน
+- `src/` เก็บซอร์ส native ทั้งหมด (`abi/`, `compat/`, `host/`, `scenes/`)
 - `scripts/` เก็บขั้นตอนเตรียม บิลด์ และทดสอบชุด native
 - `tools/` เก็บการตั้งค่า DOSBox เครื่องมือทดสอบเทียบ และงานถอดโค้ดใน `tools/decomp/`
 - `IMPLEMENTATION_LOG/` เก็บบันทึกและหลักฐานการทดสอบ [คู่มือโครงสร้างเกม](IMPLEMENTATION_LOG/docs/README.md)
