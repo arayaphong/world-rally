@@ -22,7 +22,11 @@
 .ifdef HOMING_EVENTS
 .equ OPTION_BYTES, 72
 .else
+.ifdef RARE_EVENTS
+.equ OPTION_BYTES, 68
+.else
 .equ OPTION_BYTES, 56
+.endif
 .endif
 .equ HIT_RECORD, 48
 .equ HIT_CAPACITY, 512
@@ -83,6 +87,9 @@ drive_before_cars:
 .Lafter_green:
 .ifdef AI_EVENTS
     jmp .Lai_drive
+.endif
+.ifdef RARE_EVENTS
+    jmp .Lrare_drive
 .endif
     mov eax, [ebx + FRAME]
     sub eax, [ebx + go_frame]
@@ -249,6 +256,9 @@ observe_after_contacts:
 .ifdef HOMING_EVENTS
     call .Lhoming_after_contacts
 .endif
+.ifdef RARE_EVENTS
+    call .Lrare_video_frame
+.endif
     cmp dword ptr [ebx + capture], 0
     je .Lfind_pickup
     /* A contact near the shooter may have no effect. Save the first frame
@@ -294,6 +304,9 @@ observe_after_contacts:
     mov [ebx + last_hit], eax
 .Lfind_pickup:
 .ifdef AI_EVENTS
+    jmp .Lrecord
+.endif
+.ifdef RARE_EVENTS
     jmp .Lrecord
 .endif
     mov eax, [ebx + player]
@@ -450,6 +463,10 @@ observe_presented:
     base
     cmp dword ptr [ebx + capture], 0
     je .Lpresent_resume
+.ifdef RARE_EVENTS
+    call .Lrare_presented
+    jmp .Lpresent_resume
+.endif
 .ifdef HOMING_EVENTS
     mov eax, [ebx + FRAME]
     cmp eax, [ebx + homing_effect_frame]
@@ -563,6 +580,9 @@ observe_presented:
 .ifdef HOMING_EVENTS
     call .Lhoming_flush
 .endif
+.ifdef RARE_EVENTS
+    call .Lrare_flush
+.endif
     mov ax, 0x4c00
     jmp .Lexit
 .Lopen_output:
@@ -630,6 +650,11 @@ use_item: .long 1
 frames_after_use: .long 180
 capture: .long 0
 launch_lane: .long 0x80000000
+.ifdef RARE_EVENTS
+rare_case: .long 0
+rare_activate_after: .long 0
+rare_other_slot: .long 3
+.endif
 .ifdef HOMING_EVENTS
 homing_scenario: .long 0
 homing_shield_ticks: .long 0
