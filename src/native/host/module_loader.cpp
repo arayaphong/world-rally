@@ -136,8 +136,7 @@ wrf_result_v2 run_scene(const std::filesystem::path& path, std::string_view name
 
 } // namespace
 
-void run_native_module(const std::filesystem::path& install_root, std::string_view module_name,
-                       const wrf_state_v2* scotland)
+void run_native_module(const std::filesystem::path& install_root, std::string_view module_name)
 {
     if (!valid_name(module_name)) {
         throw std::runtime_error("invalid module name '" + std::string(module_name) +
@@ -145,15 +144,12 @@ void run_native_module(const std::filesystem::path& install_root, std::string_vi
     }
     const auto root = std::filesystem::absolute(install_root).lexically_normal();
     std::filesystem::path path;
-    const bool game = module_name == "front" || scotland;
+    const bool game = module_name == "front";
     try {
         NativeServices services(root);
         wrf_state_v2 state{};
         std::uint32_t scene_id = WRF_SCENE_SETUP;
-        if (scotland) {
-            state = *scotland;
-            scene_id = WRF_SCENE_ROAD;
-        } else if (game) {
+        if (game) {
             state.skip_setup = 1;
         }
         for (;;) {

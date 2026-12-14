@@ -11,7 +11,7 @@ scenes=$native/scenes
 assets=$(cd -- "$1" && pwd -P)
 install_dir=$(realpath -m -- "$2")
 if [[ "$assets" == "$install_dir" || -e "$install_dir" && ! -d "$install_dir" ]] ||
-   [[ -d "$install_dir" && -n "$(ls -A -- "$install_dir")" && ! -f "$install_dir/modules/opening.so" ]]; then
+   [[ -d "$install_dir" && -n "$(ls -A -- "$install_dir")" && ! -f "$install_dir/modules/front.so" ]]; then
     echo "Use an empty destination or an existing native game installation: $install_dir" >&2
     exit 1
 fi
@@ -29,7 +29,6 @@ indexed="$repo/src/shared/indexed_media.c"
 font="$scenes/common/front_font.c"
 front="$scenes/front"
 road="$scenes/road"
-"${CC:-cc}" "${cc_options[@]}" "${shared[@]}" "$scenes/opening/opening.c" "$indexed" -o "$game/modules/opening.so"
 "${CC:-cc}" "${cc_options[@]}" "${shared[@]}" "$front/front.c" "$front/front_bigi.c" "$font" \
     "$front/front_scores.c" "$front/front_setup.c" "$indexed" -lm -o "$game/modules/front.so"
 "${CC:-cc}" "${cc_options[@]}" "${shared[@]}" "$scenes/selection/selection.c" "$font" \

@@ -17,10 +17,32 @@ import wave
 from PIL import Image
 from install_native_game import SAVES
 from runner_x11 import RunnerWindow
-from verify_native_opening import inventory, require
 
 ROOT = Path(__file__).resolve().parents[1]
 REFERENCE = ROOT / "IMPLEMENTATION_LOG/evidence/2026-12-12-modern-os-port-phase-1-closure"
+
+
+def require(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def inventory(root):
+    files = {}
+    for path in sorted(root.rglob("*")):
+        require(path.resolve().is_relative_to(root), f"installation depends on external path {path}")
+        if path.is_file():
+            data = path.read_bytes()
+            require(path.suffix.lower() not in {".exe", ".com"} and not data.startswith(b"MZ"),
+                    f"DOS executable in installation: {path}")
+            files[str(path.relative_to(root))] = digest(data)
+    for name in ("rally", "modules/front.so", "modules/selection.so", "modules/road.so"):
+        require((root / name).read_bytes()[:4] == b"\x7fELF", f"{name} is not ELF")
+    return files
 
 
 def image_diff(actual, reference):
@@ -152,52 +174,6 @@ def check_states(label, trace):
         require(road_leave["grid_ready"] == "0" and road_leave["fade_in_menu"] == "1",
                 f"road did not consume the grid and request the menu fade: {road_leave}")
     return len(ref)
-
-
-def verify_scotland_checkpoints(root, cwd, out):
-    ref = json.loads((REFERENCE / "scotland/candidate-observed.json").read_text())["handoff"][-1]
-    original = bytes.fromhex(ref["state_hex"])
-    three_laps = bytearray(original)
-    three_laps[0xc0:0xc3] = b"xyz"
-    three_laps[0xcf] = 0xff
-    course = bytearray(original)
-    course[0xc7] = 0
-    marker = bytearray(original)
-    marker[0xd3] = 0
-    duplicate = bytearray(original)
-    duplicate[0:4] = duplicate[24:28]
-    playerless = bytearray(original)
-    playerless[7 * 24 + 4] = 0
-    path = cwd / "scotland.bin"
-    args = [root / "rally", "--scotland", path]
-    result = {}
-    for label, state, error in (
-        ("short", original[:-1], "219-byte"),
-        ("long", original + b"\x00", "219-byte"),
-        ("other_course", course, "expected a Scotland race handoff"),
-        ("missing_marker", marker, "expected a Scotland race handoff"),
-        ("duplicate_driver", duplicate, "invalid race grid"),
-        ("missing_player", playerless, "race grid needs one selected driver"),
-    ):
-        path.write_bytes(state)
-        completed = subprocess.run(args, cwd=cwd, capture_output=True, text=True, timeout=5)
-        require(completed.returncode == 1 and error in completed.stderr, f"bad {label} diagnostic: {completed}")
-        result[label] = "rejected"
-
-    for label, state in (("direct", original), ("three_laps", three_laps)):
-        path.write_bytes(state)
-        with launch(root, cwd, out, label, "--scotland", str(path)) as g:
-            ready = g.wait(r"^road_ready course=Scotland lap_limit=(\d+) driver=(\d+) name=(.{3})$")
-            action, scene, fields = handoffs(g.trace.read_text())[0]
-            require((action, scene) == ("enter", 10), "expected direct ROAD entry")
-            check_race_fields(fields, state)
-            require(ready[1] == fields["lap_limit"] and ready[3].encode("ascii").hex() == fields["name_hex"],
-                    f"Scotland did not use the imported lap limit and name: {ready[0]}")
-            g.mapped("road")
-            g.window.close()
-            require(g.proc.wait(timeout=5) == 0, "direct Scotland close failed")
-        result[label] = "passed"
-    return result
 
 
 def verify_resources_and_audio(root, log):
@@ -361,8 +337,6 @@ def main():
                 require("x86emu" not in dynamic, f"unexpected guest dependency in {obj.name}")
             report["high-scores"] = high_scores(root, cwd, out)
             report["scotland"] = scotland(root, cwd, out)
-            report["checkpoints"] = verify_scotland_checkpoints(root, cwd, out)
-            report["direct"] = True
             report["pass"] = True
     finally:
         (out / "report.json").write_text(json.dumps(report, indent=2) + "\n")

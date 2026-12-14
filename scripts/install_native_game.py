@@ -19,18 +19,27 @@ def superseded_entrypoints(target, manifest):
     previous = json.loads(previous_manifest.read_text())
     entries = []
     for name in previous.keys() - manifest.keys():
-        # Migrate managed root entrypoints only. Preserve local files, saves,
-        # and paths outside this installation.
-        if not name or Path(name).name != name:
+        # Migrate managed root entrypoints and native modules only. Preserve
+        # local files, saves, and paths outside this installation.
+        if not name:
             continue
-        path = target / name
-        if path.is_symlink() or not path.is_file() or not path.stat().st_mode & 0o111:
+        rel = Path(name)
+        is_root_entry = rel.parent == Path(".")
+        is_module = rel.parent == Path("modules") and rel.suffix == ".so"
+        if not (is_root_entry or is_module):
+            continue
+        path = target / rel
+        if path.is_symlink() or not path.is_file():
+            continue
+        if is_root_entry and not (path.stat().st_mode & 0o111):
             continue
         with path.open("rb") as source:
             header = source.read(4)
-        if (header == b"\x7fELF" or (path.suffix == ".sh" and header.startswith(b"#!"))) and (
-            digest(path) == previous[name]
-        ):
+        if is_module:
+            valid = header == b"\x7fELF"
+        else:
+            valid = header == b"\x7fELF" or (path.suffix == ".sh" and header.startswith(b"#!"))
+        if valid and digest(path) == previous[name]:
             entries.append(path)
     return entries
 

@@ -3,16 +3,14 @@
 import argparse
 from pathlib import Path
 import shutil
-import sys
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 
+from disc import DataTrack
 from package_front import ASSETS as FRONT_ASSETS
 from package_road import ASSETS as ROAD_ASSETS
 from package_selection import ASSETS as SELECTION_ASSETS
 from rip_wrf_audio import rip
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools/prepare-world-rally"))
-from disc import DataTrack
 
 ASSETS = set(FRONT_ASSETS) | set(ROAD_ASSETS) | set(SELECTION_ASSETS)
 OPTIONAL_ASSETS = {"WorldRal/HISCORE/HISCORE.DAT"}
