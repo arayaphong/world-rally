@@ -175,6 +175,9 @@ observe_transition_surface:
     movzx eax, word ptr [esi + 0xac]
     stosd
     inc dword ptr [ebx + transition_count]
+.ifdef TERRAIN_EVENTS
+    jmp .Lterrain_after
+.endif
     cmp dword ptr [ebx + mode], 2
     jne .Ltransition_edge_mark
     cmp dword ptr [ebx + apex_frame], -1
@@ -279,6 +282,9 @@ observe_arc_entry:
     ret
 
 .Ltransition_present:
+.ifdef TERRAIN_EVENTS
+    jmp .Lterrain_present
+.endif
     mov eax, [ebx + FRAME]
     cmp eax, [ebx + edge_frame]
     je .Lpicture_edge
@@ -314,6 +320,10 @@ observe_arc_entry:
     lea edx, [ebx + event_rows]
     imul edi, [ebx + transition_events], TRANS_EVENT
     call .Lwrite_all
+.ifdef TERRAIN_EVENTS
+    call .Lclose_output
+    jmp .Lterrain_flush
+.endif
     jmp .Lclose_output
 
 .balign 4

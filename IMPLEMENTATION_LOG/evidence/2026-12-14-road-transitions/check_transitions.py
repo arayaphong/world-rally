@@ -122,6 +122,17 @@ def decode(layout, keys, raw):
 
 
 def inspect(case, blobs, tiles, table):
+    summary, rows = inspect_trace(case, blobs, tiles, table)
+    if not rows:
+        return summary, rows
+    if case["mode"] == 2:
+        summarize_jump(case, rows, summary["events"], summary)
+    else:
+        summarize_edge(case, rows, summary)
+    return summary, rows
+
+
+def inspect_trace(case, blobs, tiles, table):
     rows = decode(ROW, ROW_FIELDS, blobs["TRANS.OUT"])
     events = decode(EVENT, EVENT_FIELDS, blobs["LAND.OUT"])
     race = {row["frame"]: row for row in live.parse(blobs["BONUS.OUT"])}
@@ -163,10 +174,6 @@ def inspect(case, blobs, tiles, table):
                rows[-1]["lateral_after"]], "problems": problems, "events": events}
     if summary["start_pose"] != [case["start"], case["lateral"]]:
         problems.append("initial pose differs from configuration")
-    if case["mode"] == 2:
-        summarize_jump(case, rows, events, summary)
-    else:
-        summarize_edge(case, rows, summary)
     return summary, rows
 
 
