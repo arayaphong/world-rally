@@ -15,6 +15,27 @@
 .equ DISPATCH_CAP, 256
 
 .Lai_drive:
+.ifdef AI_TRAP_FOLLOWUP
+    cmp dword ptr [ebx + seed_speed], 3
+    jne .Lai_steering
+    cmp dword ptr [ebx + trap_left_until], -1
+    jne .Ltrap_check_left
+    movsx eax, word ptr [esi + 0x11a]
+    cmp eax, 1
+    jl .Lai_steering
+    cmp eax, 6
+    jg .Lai_steering
+    mov eax, [ebx + FRAME]
+    add eax, 10
+    mov [ebx + trap_left_until], eax
+.Ltrap_check_left:
+    mov eax, [ebx + FRAME]
+    cmp eax, [ebx + trap_left_until]
+    jae .Lai_steering
+    mov dword ptr [ebx + pressed], 5
+    jmp .Lkeys
+.Lai_steering:
+.endif
     /* mode 0 leaves the player idle. mode 1 uses throttle and steers by lateral error. */
     cmp dword ptr [ebx + mode], 0
     je .Lkeys
@@ -234,3 +255,206 @@ ai_picture: .asciz "C:\\AIUSE.VGA"
 .balign 4
 ai_queue: .space CAPACITY * QUEUE_ROW
 ai_dispatch: .space DISPATCH_CAP * DISPATCH_ROW
+
+.ifdef AI_TRAP_FOLLOWUP
+.equ TRAP_ID, 28
+.equ TRAP_ROW, 24
+
+.Lai_trap_before_contact:
+    mov eax, [ebx + ai_first_use]
+    cmp eax, -1
+    je .Ltrap_contact_done
+    cmp dword ptr [ebx + ai_object_id], TRAP_ID
+    jne .Ltrap_contact_done
+    cmp dword ptr [ebx + seed_speed], 3
+    je .Ltrap_write_row
+    mov edx, [ebx + FRAME]
+    sub edx, eax
+    cmp edx, 2
+    je .Ltrap_place_first
+    cmp edx, 3
+    jne .Ltrap_write_row
+    cmp dword ptr [ebx + seed_speed], 2
+    jne .Ltrap_write_row
+    cmp dword ptr [ebx + trap_first_placed], -1
+    je .Ltrap_write_row
+    jmp .Ltrap_place_second
+.Ltrap_place_first:
+    lea esi, [ebx + OBJECTS]
+    cmp word ptr [esi], TRAP_ID
+    jne .Ltrap_write_row
+    mov eax, [esi + 6]
+    mov [ebx + trap_distance], eax
+    movsx eax, word ptr [esi + 2]
+    sub eax, 400
+    mov [ebx + trap_lateral], eax
+    mov eax, [ebx + FRAME]
+    mov [ebx + trap_first_placed], eax
+    lea edi, [ebx + CARS + CAR_SIZE]
+    call .Ltrap_car_pose
+    cmp dword ptr [ebx + seed_speed], 1
+    jne .Ltrap_write_row
+.Ltrap_place_second:
+    lea edi, [ebx + CARS + 2 * CAR_SIZE]
+    call .Ltrap_car_pose
+    mov eax, [ebx + FRAME]
+    mov [ebx + trap_second_placed], eax
+.Ltrap_write_row:
+    cmp dword ptr [ebx + trap_rows], CAPACITY
+    jae .Ltrap_contact_done
+    imul edi, [ebx + trap_rows], TRAP_ROW
+    lea edi, [ebx + trap_trace + edi]
+    emit FRAME
+    emit trap_first_placed
+    emit trap_second_placed
+    emit trap_left_until
+    movzx eax, word ptr [ebx + OBJECTS]
+    stosd
+    movzx eax, word ptr [ebx + OBJECTS + 0x0a]
+    stosd
+    inc dword ptr [ebx + trap_rows]
+.Ltrap_contact_done:
+    ret
+
+.Ltrap_car_pose:
+    mov eax, [ebx + trap_distance]
+    sub eax, 6
+    mov [edi + 0x24], eax
+    mov ecx, eax
+    and ecx, 63
+    sar eax, 6
+    imul eax, eax, 14
+    lea edx, [ebx + 0x684fe + eax]
+    movsx eax, word ptr [edx + 2]
+    movsx edx, word ptr [edx + 16]
+    sub edx, eax
+    imul edx, ecx
+    shl edx, 10
+    shl eax, 16
+    add eax, edx
+    mov [edi + 0x60], eax
+    mov [edi + 0x70], eax
+    mov eax, [ebx + trap_lateral]
+    mov [edi + 0x44], eax
+    xor eax, eax
+    mov [edi + 0x28], eax
+    mov [edi + 0x48], eax
+    mov [edi + 0x4c], eax
+    mov [edi + 0x64], eax
+    mov [edi + 0x78], eax
+    mov [edi + 0x7c], eax
+    ret
+
+.Lai_trap_flush:
+    lea edx, [ebx + trap_trace_name]
+    call .Lopen_output
+    lea edx, [ebx + trap_trace]
+    imul edi, [ebx + trap_rows], TRAP_ROW
+    call .Lwrite_all
+    jmp .Lclose_output
+
+.balign 4
+trap_rows: .long 0
+trap_distance: .long 0
+trap_lateral: .long 0
+trap_first_placed: .long -1
+trap_second_placed: .long -1
+trap_left_until: .long -1
+trap_trace_name: .asciz "C:\\TRAP.OUT"
+.balign 4
+trap_trace: .space CAPACITY * TRAP_ROW
+.endif
+
+.ifdef AI_QUEUE_FOLLOWUP
+.global observe_ai_queue_rank
+.extern original_rank
+
+observe_ai_queue_rank:
+    pushfd
+    pushad
+    base
+    cld
+    mov eax, [ebx + AI_TIMER]
+    cmp dword ptr [ebx + seed_speed], 3
+    je .Lrepeat_eligible
+    cmp eax, 0
+    jl .Lstock_rank
+    cmp eax, 15
+    jg .Lstock_rank
+    cmp dword ptr [ebx + seed_speed], 1
+    jne .Lqueue_recovery
+    mov dword ptr [ebx + ai_rank_first], 6
+    jmp .Lstage_queue_rank
+.Lqueue_recovery:
+    cmp byte ptr [ebx + ai_recovery_staged], 0
+    jne .Lstock_rank
+    mov byte ptr [ebx + ai_recovery_staged], 1
+    mov esi, [ebx + AI_CAR]
+    or dword ptr [esi + 0xcc], 0x800000
+    jmp .Lstock_rank
+.Lrepeat_eligible:
+    cmp dword ptr [ebx + LIGHTS], 0
+    jg .Lstock_rank
+    cmp dword ptr [ebx + AI_DELAY], 0
+    jle .Lrepeat_place
+    cmp dword ptr [ebx + ai_arm_frame], -1
+    jne .Lstock_rank
+.Lrepeat_place:
+    mov dword ptr [ebx + ai_rank_first], 7
+.Lstage_queue_rank:
+    /* Temporarily control standings through position and lap only. Restore
+       all seven poses before the original movement and contact routines. */
+    lea esi, [ebx + CARS + CAR_SIZE]
+    lea edi, [ebx + ai_rank_saved]
+    mov edx, [ebx + CARS + 0x24]
+    movzx ebp, word ptr [ebx + CARS + 0xa2]
+    mov ecx, 1
+.Lstage_queue_car:
+    mov eax, [esi + 0x24]
+    stosd
+    movzx eax, word ptr [esi + 0xa2]
+    stosd
+    mov [esi + 0xa2], bp
+    lea eax, [edx - 300]
+    cmp ecx, [ebx + ai_rank_first]
+    jne .Lqueue_pose
+    lea eax, [edx + 300]
+.Lqueue_pose:
+    mov [esi + 0x24], eax
+    add esi, CAR_SIZE
+    inc ecx
+    cmp ecx, 8
+    jb .Lstage_queue_car
+    mov byte ptr [ebx + ai_rank_restore], 1
+.Lstock_rank:
+    popad
+    popfd
+    call original_rank
+    pushfd
+    pushad
+    base
+    cmp byte ptr [ebx + ai_rank_restore], 0
+    je .Lqueue_rank_done
+    mov byte ptr [ebx + ai_rank_restore], 0
+    lea esi, [ebx + CARS + CAR_SIZE]
+    lea edi, [ebx + ai_rank_saved]
+    mov ecx, 7
+.Lrestore_queue_car:
+    mov eax, [edi]
+    mov [esi + 0x24], eax
+    mov eax, [edi + 4]
+    mov [esi + 0xa2], ax
+    add esi, CAR_SIZE
+    add edi, 8
+    loop .Lrestore_queue_car
+.Lqueue_rank_done:
+    popad
+    popfd
+    ret
+
+.balign 4
+ai_rank_saved: .space 56
+ai_rank_first: .long 7
+ai_rank_restore: .byte 0
+ai_recovery_staged: .byte 0
+.endif

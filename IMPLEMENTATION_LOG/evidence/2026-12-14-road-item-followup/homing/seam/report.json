@@ -1,0 +1,491 @@
+{
+  "options": {
+    "case": "seam",
+    "start": "approach",
+    "delay": 6,
+    "launch_lane": null,
+    "after_use": 350,
+    "max_frame": 850,
+    "stage_gap": 24,
+    "stage_offset": 24,
+    "shield": 700,
+    "capture": true
+  },
+  "binary": {
+    "reference_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+    "experiment_sha256": "26165e929edf9775c0b7d83534d0fe52d46f8132a88f7ccaefda2061d0bfc459",
+    "hooks": [
+      {
+        "object_offset": "0x64696",
+        "file_offset": "0x72496",
+        "before": "e83dbafeff",
+        "after": "e885561300",
+        "output_file_offset": "0x72c96"
+      },
+      {
+        "object_offset": "0x646c3",
+        "file_offset": "0x724c3",
+        "before": "e8a67bfeff",
+        "after": "e848591300",
+        "output_file_offset": "0x72cc3"
+      },
+      {
+        "object_offset": "0x4c4ac",
+        "file_offset": "0x5a2ac",
+        "before": "e8e375fdff",
+        "after": "e8d5dd1400",
+        "output_file_offset": "0x5aaac"
+      },
+      {
+        "object_offset": "0x6472b",
+        "file_offset": "0x7252b",
+        "before": "e80bf0fbff",
+        "after": "e8d55b1300",
+        "output_file_offset": "0x72d2b"
+      },
+      {
+        "object_offset": "0x501d1",
+        "file_offset": "0x5dfd1",
+        "before": "e876280000",
+        "after": "e872fd2000",
+        "output_file_offset": "0x5e7d1"
+      }
+    ],
+    "append": {
+      "object_offset": "0x199d20",
+      "file_offset": "0x1a8320",
+      "length": 897276,
+      "sha256": "2b345d5264ea1ec31c1c18c2875f378893a894bee28b55ad68db7c1aca911143",
+      "header_edits": [
+        {
+          "field": "module_pages",
+          "file_offset": "0x2d0c",
+          "before": "9a010000",
+          "after": "75020000"
+        },
+        {
+          "field": "last_page_bytes",
+          "file_offset": "0x2d24",
+          "before": "200d0000",
+          "after": "1c0e0000"
+        },
+        {
+          "field": "fixup_bytes",
+          "file_offset": "0x2d28",
+          "before": "cea60000",
+          "after": "3aaa0000"
+        },
+        {
+          "field": "loader_bytes",
+          "file_offset": "0x2d30",
+          "before": "6fad0000",
+          "after": "47b40000"
+        },
+        {
+          "field": "resource_table",
+          "file_offset": "0x2d48",
+          "before": "5c070000",
+          "after": "c80a0000"
+        },
+        {
+          "field": "resident_names",
+          "file_offset": "0x2d50",
+          "before": "5c070000",
+          "after": "c80a0000"
+        },
+        {
+          "field": "entry_table",
+          "file_offset": "0x2d54",
+          "before": "64070000",
+          "after": "d00a0000"
+        },
+        {
+          "field": "fixup_pages",
+          "file_offset": "0x2d60",
+          "before": "65070000",
+          "after": "d10a0000"
+        },
+        {
+          "field": "fixup_records",
+          "file_offset": "0x2d64",
+          "before": "d10d0000",
+          "after": "a9140000"
+        },
+        {
+          "field": "import_modules",
+          "file_offset": "0x2d68",
+          "before": "32ae0000",
+          "after": "0ab50000"
+        },
+        {
+          "field": "import_procedures",
+          "file_offset": "0x2d70",
+          "before": "32ae0000",
+          "after": "0ab50000"
+        },
+        {
+          "field": "file_data",
+          "file_offset": "0x2d78",
+          "before": "00de0000",
+          "after": "00e60000"
+        },
+        {
+          "field": "object_1_bytes",
+          "file_offset": "0x2dbc",
+          "before": "209d1900",
+          "after": "1c4e2700"
+        },
+        {
+          "field": "object_1_pages",
+          "file_offset": "0x2dcc",
+          "before": "9a010000",
+          "after": "75020000"
+        },
+        {
+          "field": "object_2_base",
+          "file_offset": "0x2dd8",
+          "before": "00001b00",
+          "after": "00002900"
+        },
+        {
+          "field": "object_2_page_index",
+          "file_offset": "0x2de0",
+          "before": "9b010000",
+          "after": "76020000"
+        }
+      ],
+      "added_pages": 219
+    }
+  },
+  "status": {
+    "dosbox_exit": 0,
+    "dos_child_exit": 0,
+    "illegal_access": false
+  },
+  "raw_sha256": {
+    "BONUS.OUT": "cb3cbf90424125bfc317e6e40da11158ee8ffa943ff81f68a77439e867ea24d0",
+    "HITS.OUT": "3c449e136cf0cf7f0ce5f1415d96c1d12c154372d902082a189b892a8e8a513d",
+    "LOCK.OUT": "6181e308e4621434d1118925f3996d1a5e9c02050ec78831eec810dd479f37d8",
+    "HOMING.OUT": "a3a7c2c61795eab8cd835d128a784789bcdf24f48e9da25c7a93fe60cff58b7f",
+    "USEPOOL.OUT": "898c970246800688b841ce612f95a683351019d1dea0bba3a79ee1e7afdbd6bb"
+  },
+  "observations": {
+    "pickup": {
+      "frame": 192,
+      "slot": 0,
+      "item": 1,
+      "distance": 649,
+      "lateral": -150,
+      "bonus_x": 250,
+      "random": 375,
+      "table_index": 18
+    },
+    "consumed": {
+      "frame": 196,
+      "slot": 0,
+      "item": 1,
+      "distance": 18920,
+      "item_sound": 51
+    },
+    "launch": {
+      "frame": 196,
+      "shooter": 0,
+      "distance": 18920,
+      "lateral": -150,
+      "selector_before": 1,
+      "selector_after": -1,
+      "search_gap": 73,
+      "target": 1838992,
+      "configured_shield": 0,
+      "shield_before": -1,
+      "shield_after": -1,
+      "spaced_out": 0,
+      "linked_slot": 7,
+      "origin": 18921,
+      "poses": [
+        {
+          "slot": 0,
+          "distance": 18920,
+          "lateral": -150,
+          "unwrapped_gap": -1
+        },
+        {
+          "slot": 1,
+          "distance": 1000,
+          "lateral": 125,
+          "unwrapped_gap": -17921
+        },
+        {
+          "slot": 2,
+          "distance": 1096,
+          "lateral": -125,
+          "unwrapped_gap": -17825
+        },
+        {
+          "slot": 3,
+          "distance": 1192,
+          "lateral": 124,
+          "unwrapped_gap": -17729
+        },
+        {
+          "slot": 4,
+          "distance": 1288,
+          "lateral": -124,
+          "unwrapped_gap": -17633
+        },
+        {
+          "slot": 5,
+          "distance": 1384,
+          "lateral": 124,
+          "unwrapped_gap": -17537
+        },
+        {
+          "slot": 6,
+          "distance": 1480,
+          "lateral": -124,
+          "unwrapped_gap": -17441
+        },
+        {
+          "slot": 7,
+          "distance": 50,
+          "lateral": -150,
+          "unwrapped_gap": -18871
+        }
+      ],
+      "object_before_motion": {
+        "id": 23,
+        "lateral": 250,
+        "height": -38,
+        "distance": 18920,
+        "type": 4,
+        "parameter": 255,
+        "motion": 72,
+        "data": 16384023,
+        "link": 1838992,
+        "gap": 72,
+        "tail": 4294967258,
+        "linked_slot": 7,
+        "launch_height": -38
+      }
+    },
+    "contacts": [
+      {
+        "frame": 197,
+        "slot": 0,
+        "id": 23,
+        "lateral": 250,
+        "height": -43,
+        "distance": 18941,
+        "type_and_parameter": 65284,
+        "motion": 72,
+        "link": 1838992,
+        "gap": 60,
+        "previous_flags": 553648131,
+        "flags_before": 553648131,
+        "linked_slot": 7,
+        "flags_after": 553648131,
+        "new_flags": "0x0",
+        "reverse_after": -1,
+        "car_distance_after": 18927,
+        "contact_sound": 65535,
+        "protection": -1,
+        "recipient_this_frame": {
+          "distance": 18927,
+          "lateral": -150,
+          "speed": 229953,
+          "flags": 553648131,
+          "protection": -1,
+          "reverse": -1
+        },
+        "recipient_next_frame": {
+          "distance": 18934,
+          "lateral": -151,
+          "speed": 233025,
+          "flags": 553648131,
+          "protection": -1,
+          "reverse": -1
+        },
+        "object_after_contacts": {
+          "id": 23,
+          "lateral": 250,
+          "height": -43,
+          "distance": 18941,
+          "type": 4,
+          "parameter": 255,
+          "motion": 72,
+          "data": 16384023,
+          "link": 1838992,
+          "gap": 60,
+          "tail": 4294967258,
+          "linked_slot": 7,
+          "launch_height": -38
+        },
+        "gap_threshold": 36
+      },
+      {
+        "frame": 200,
+        "slot": 0,
+        "id": 23,
+        "lateral": 250,
+        "height": -48,
+        "distance": 24,
+        "type_and_parameter": 65284,
+        "motion": 72,
+        "link": 1838992,
+        "gap": 36,
+        "previous_flags": 553648131,
+        "flags_before": 553648131,
+        "linked_slot": 7,
+        "flags_after": 562036739,
+        "new_flags": "0x800000",
+        "reverse_after": -1,
+        "car_distance_after": 4,
+        "contact_sound": 65535,
+        "protection": -1,
+        "recipient_this_frame": {
+          "distance": 4,
+          "lateral": -152,
+          "speed": 239169,
+          "flags": 562036739,
+          "protection": -1,
+          "reverse": -1
+        },
+        "recipient_next_frame": {
+          "distance": 4,
+          "lateral": -152,
+          "speed": 0,
+          "flags": 562036739,
+          "protection": 0,
+          "reverse": 0
+        },
+        "object_after_contacts": {
+          "id": 23,
+          "lateral": 250,
+          "height": -48,
+          "distance": 24,
+          "type": 4,
+          "parameter": 255,
+          "motion": 72,
+          "data": 16384023,
+          "link": 1838992,
+          "gap": 36,
+          "tail": 4294967258,
+          "linked_slot": 7,
+          "launch_height": -38
+        },
+        "gap_threshold": 36
+      },
+      {
+        "frame": 205,
+        "slot": 7,
+        "id": 23,
+        "lateral": 250,
+        "height": -35,
+        "distance": 80,
+        "type_and_parameter": 65284,
+        "motion": 72,
+        "link": 1838992,
+        "gap": -4,
+        "previous_flags": 553648128,
+        "flags_before": 553648128,
+        "linked_slot": 7,
+        "flags_after": 562036736,
+        "new_flags": "0x800000",
+        "reverse_after": -1,
+        "car_distance_after": 76,
+        "contact_sound": 65535,
+        "protection": -1,
+        "recipient_this_frame": {
+          "distance": 76,
+          "lateral": -124,
+          "speed": 112640,
+          "flags": 562036736,
+          "protection": -1,
+          "reverse": -1
+        },
+        "recipient_next_frame": {
+          "distance": 76,
+          "lateral": -120,
+          "speed": 0,
+          "flags": 562036736,
+          "protection": 0,
+          "reverse": 0
+        },
+        "object_after_contacts": {
+          "id": 23,
+          "lateral": 250,
+          "height": -35,
+          "distance": 80,
+          "type": 4,
+          "parameter": 255,
+          "motion": 72,
+          "data": 16384023,
+          "link": 1838992,
+          "gap": -4,
+          "tail": 4294967258,
+          "linked_slot": 7,
+          "launch_height": -38
+        },
+        "gap_threshold": 36
+      }
+    ],
+    "introduced_rival": null,
+    "expiry": {
+      "frame": 206,
+      "staged_frame": -1,
+      "staged_slot": -1,
+      "effect_before_contact": 6,
+      "effect_after_contact": 6,
+      "before_contact": null,
+      "after_contact": null
+    },
+    "last_frame": 546,
+    "read_frames": 547,
+    "lifecycle_frames": 351,
+    "pool_at_use": {
+      "frame": 196,
+      "active_count": 1,
+      "objects": [
+        [
+          {
+            "id": 23,
+            "lateral": 250,
+            "height": -40,
+            "distance": 18931,
+            "type": 4,
+            "parameter": 255,
+            "motion": 72,
+            "data": 16384023,
+            "link": 1838992,
+            "gap": 68,
+            "tail": 4294967258,
+            "linked_slot": 7
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "images": {
+    "pickup": {
+      "file": "pickup.png",
+      "indexed_sha256": "48c2d82bf511c4ee84fdf7b5d7809cc9c3489a24e42c658c5305457d5d265a06",
+      "rgb_sha256": "2a30b3b189e88c79dbc9454cd7d734d1d9d27a15ef3396da3c84bd04c76d7ba3"
+    },
+    "use": {
+      "file": "use.png",
+      "indexed_sha256": "80ff53dd9627bddff8d5d694bdedebb444f31a3db802b26471062d051c0fe17b",
+      "rgb_sha256": "39e70167c05c9743a7bef1e0aefe0862dbb60a07162cff9d240bb75fd9a7eb70"
+    },
+    "hit": {
+      "file": "hit.png",
+      "indexed_sha256": "6aeb41ff7052029ea590bee31b979f35026cc7bc203670cb4d23c0b38f90d278",
+      "rgb_sha256": "0c946c8a5280dfc53f77abf4fc4d55303531dd05736f1964eca5d9e24a94fb20"
+    },
+    "effect": {
+      "file": "effect.png",
+      "indexed_sha256": "edc4776e8386f21b73c0f49e3fce3842bc433626ce9f9050138181a59955b29c",
+      "rgb_sha256": "c3c9c49c2419290a017e282a4f156015e3e30bf81414e1242db7b021a08b26c9"
+    }
+  }
+}

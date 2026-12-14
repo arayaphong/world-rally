@@ -23,7 +23,9 @@ POSE = struct.Struct("<Ii")
 HEADER = struct.Struct("<IiiII")
 ROW_BYTES = HEADER.size + OBJECT.size * 2
 LAUNCH_BYTES = LAUNCH.size + POSE.size * 8 + OBJECT.size
-CASES = ("locked", "interceptor", "no-target", "no-target-crossing", "protected")
+CASES = ("locked", "interceptor", "no-target", "no-target-crossing", "protected",
+         "target-swerves", "shield-zero", "shield-one", "seam", "target-recovery", "target-stays",
+         "gap-exact", "gap-over")
 TRACE_NAMES = ("BONUS.OUT", "HITS.OUT", "LOCK.OUT", "HOMING.OUT")
 
 
@@ -72,7 +74,7 @@ def sample_car(car):
     return {key: car[key] for key in ("distance", "lateral", "speed", "flags", "protection", "reverse")}
 
 
-def observations(raw_frames, raw_hits, raw_launch, raw_motion, use_pool=None):
+def observations(raw_frames, raw_hits, raw_launch, raw_motion, use_pool=None, *, include_staged_car=False):
     rows = parse(raw_frames)
     frames = {row["frame"]: row for row in rows}
     old_summary = summarize(rows)
@@ -99,6 +101,12 @@ def observations(raw_frames, raw_hits, raw_launch, raw_motion, use_pool=None):
               "last_frame": rows[-1]["frame"], "read_frames": len(rows), "lifecycle_frames": len(lifecycle)}
     if use_pool is not None and result["consumed"]:
         result["pool_at_use"] = read_use_pool(use_pool, frames[result["consumed"]["frame"]])
+    if include_staged_car and launch and stage and stage["staged_slot"] >= 0:
+        before = max(stage["frame"] - 1, launch["frame"])
+        result["staged_car_samples"] = {
+            frame: sample_car(frames[frame]["cars"][stage["staged_slot"]])
+            for frame in range(before, min(stage["frame"] + 5, rows[-1]["frame"] + 1))
+        }
     return result
 
 
@@ -113,7 +121,8 @@ def main():
     parser.add_argument("--after-use", type=int, default=350)
     parser.add_argument("--max-frame", type=int, default=850)
     parser.add_argument("--stage-gap", type=int, default=8)
-    parser.add_argument("--stage-offset", type=int, default=6)
+    parser.add_argument("--stage-offset", type=int, default=6,
+                        help="distance behind the projectile or, for seam, behind the start line")
     parser.add_argument("--shield", type=int, default=700)
     parser.add_argument("--capture", action="store_true")
     args = parser.parse_args()
@@ -146,7 +155,8 @@ def main():
         if pool.is_file():
             evidence["USEPOOL.OUT"] = pool.read_bytes()
         report["raw_sha256"] = {name: sha256(value).hexdigest() for name, value in evidence.items()}
-        report["observations"] = observations(*[evidence[name] for name in TRACE_NAMES], evidence.get("USEPOOL.OUT"))
+        report["observations"] = observations(*[evidence[name] for name in TRACE_NAMES], evidence.get("USEPOOL.OUT"),
+                                              include_staged_car=args.case in CASES[5:])
         if args.capture:
             report["images"] = save_frames(work, output, ("PICKUP", "USE", "HIT", "EFFECT"))
     (output / "report.json").write_text(json.dumps(report, indent=2) + "\n")

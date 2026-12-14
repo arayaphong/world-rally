@@ -12,6 +12,13 @@
 .equ NO_TARGET, 2
 .equ NO_TARGET_CROSS, 3
 .equ SHIELDED_TARGET, 4
+.equ TARGET_SWERVES, 5
+.equ SHIELD_ZERO, 6
+.equ SHIELD_ONE, 7
+.equ SEAM, 8
+.equ TARGET_RECOVERY, 9
+.equ GAP_EXACT, 11
+.equ GAP_OVER, 12
 
 observe_homing_dispatch:
     pushfd
@@ -31,6 +38,13 @@ observe_homing_dispatch:
     jne .Lhoming_dispatch
     mov [ebx + homing_launch_car], esi
     mov eax, [ebx + homing_scenario]
+    cmp eax, SEAM
+    je .Lhoming_start_at_seam
+    cmp eax, TARGET_SWERVES
+    jb .Lhoming_consider_no_target
+    cmp dword ptr [ebx + mode], 1
+    je .Lhoming_seed_approach_target
+.Lhoming_consider_no_target:
     cmp eax, NO_TARGET
     je .Lhoming_space_cars
     cmp eax, NO_TARGET_CROSS
@@ -53,6 +67,47 @@ observe_homing_dispatch:
     add edi, CAR_SIZE
     loop .Lhoming_space_one
     mov dword ptr [ebx + homing_launch + 44], 1
+    jmp .Lhoming_launch_snapshot
+.Lhoming_seed_approach_target:
+    /* The approach starts beside the box while the grid cars are on the
+       previous side of the seam. Give the lookup a near rival on the road. */
+    mov dword ptr [esi + 0x44], 0
+    mov dword ptr [esi + 0x48], 0
+    mov dword ptr [esi + 0x4c], 0
+    lea edi, [ebx + CARS + 7 * CAR_SIZE]
+    mov eax, [esi + 0x24]
+    add eax, 144
+    mov [edi + 0x24], eax
+    mov dword ptr [edi + 0x28], 0
+    mov dword ptr [edi + 0x44], 0
+    mov dword ptr [edi + 0x48], 0
+    mov dword ptr [edi + 0x4c], 0
+    jmp .Lhoming_launch_snapshot
+.Lhoming_start_at_seam:
+    mov eax, [ebx + 0x684f6]
+    lea edx, [ebx + TRACK_DATA]
+    sub eax, edx
+    xor edx, edx
+    mov ecx, 14
+    div ecx
+    shl eax, 6
+    sub eax, [ebx + homing_stage_offset]
+    mov [esi + 0x24], eax
+    mov dword ptr [esi + 0x28], 0
+    lea edi, [ebx + CARS + 7 * CAR_SIZE]
+    mov dword ptr [edi + 0x24], 50
+    mov dword ptr [edi + 0x28], 0
+    mov eax, [esi + 0x44]
+    mov [edi + 0x44], eax
+    lea edi, [ebx + CARS + CAR_SIZE]
+    mov eax, 1000
+    mov ecx, 6
+.Lhoming_seam_next:
+    mov [edi + 0x24], eax
+    mov dword ptr [edi + 0x28], 0
+    add eax, 96
+    add edi, CAR_SIZE
+    loop .Lhoming_seam_next
 .Lhoming_launch_snapshot:
     lea edi, [ebx + homing_launch]
     emit FRAME
@@ -111,6 +166,13 @@ observe_homing_dispatch:
     ret
 
 .Lhoming_before_contacts:
+    cmp dword ptr [ebx + homing_scenario], TARGET_SWERVES
+    jb .Lhoming_before_trace
+    cmp dword ptr [ebx + pickup_frame], -1
+    jne .Lhoming_before_trace
+    /* For the boundary comparisons, use the known index whose next entry is 1. */
+    mov dword ptr [ebx + 0x4cea2], 17
+.Lhoming_before_trace:
     cmp dword ptr [ebx + homing_launch_frame], -1
     je .Lhoming_before_done
     cmp dword ptr [ebx + homing_count], CAPACITY
@@ -122,6 +184,7 @@ observe_homing_dispatch:
     emit homing_cross_frame
     emit homing_cross_slot
     add edi, 8
+    mov dword ptr [ebx + homing_live_record], 0
     call .Lscan_homing_pool
     mov edi, [ebx + homing_row_addr]
     mov [edi + 12], eax
@@ -132,10 +195,23 @@ observe_homing_dispatch:
     mov eax, [ebx + FRAME]
     mov [ebx + homing_effect_frame], eax
 .Lhoming_consider_cross:
+    mov eax, [ebx + homing_scenario]
+    cmp eax, TARGET_SWERVES
+    je .Lhoming_apply_to_target
+    cmp eax, SHIELD_ZERO
+    je .Lhoming_apply_to_target
+    cmp eax, SHIELD_ONE
+    je .Lhoming_apply_to_target
+    cmp eax, TARGET_RECOVERY
+    je .Lhoming_apply_to_target
     cmp dword ptr [ebx + homing_cross_frame], -1
     jne .Lhoming_before_done
     mov eax, [ebx + homing_scenario]
     cmp eax, INTERCEPT
+    je .Lhoming_cross
+    cmp eax, GAP_EXACT
+    je .Lhoming_cross
+    cmp eax, GAP_OVER
     je .Lhoming_cross
     cmp eax, NO_TARGET_CROSS
     jne .Lhoming_before_done
@@ -146,6 +222,23 @@ observe_homing_dispatch:
     mov eax, [esi + 0x18]
     cmp eax, [ebx + homing_stage_gap]
     jg .Lhoming_before_done
+    mov eax, [ebx + homing_scenario]
+    cmp eax, GAP_EXACT
+    je .Lhoming_set_test_gap
+    cmp eax, GAP_OVER
+    jne .Lhoming_pick_rival
+.Lhoming_set_test_gap:
+    mov edx, [ebx + homing_live_record]
+    mov ecx, [edx + 0x18]
+    mov [ebx + homing_real_gap], ecx
+    mov [ebx + homing_test_record], edx
+    sub eax, GAP_EXACT
+    mov ecx, [edx + 0x0c]
+    sar ecx, 1
+    add eax, ecx
+    mov [edx + 0x18], eax
+    mov [esi + 0x18], eax
+.Lhoming_pick_rival:
     /* Introduce a real AI car just before object contact, independently of the lock. */
     mov ecx, 1
     lea edi, [ebx + CARS + CAR_SIZE]
@@ -191,6 +284,56 @@ observe_homing_dispatch:
 .Lhoming_before_done:
     ret
 
+.Lhoming_apply_to_target:
+    lea esi, [edi + 20]
+    cmp word ptr [esi], HOMING_OBJECT
+    jne .Lhoming_before_done
+    mov edi, [esi + 0x14]
+    cmp edi, -1
+    je .Lhoming_before_done
+    cmp eax, TARGET_SWERVES
+    je .Lhoming_swerve
+    cmp eax, TARGET_RECOVERY
+    je .Lhoming_target_recovery
+    mov edx, [esi + 0x0c]
+    sar edx, 1
+    cmp [esi + 0x18], edx
+    jg .Lhoming_before_done
+    sub eax, SHIELD_ZERO
+    mov [edi + 0x11c], ax
+    jmp .Lhoming_label_target
+.Lhoming_swerve:
+    cmp dword ptr [esi + 0x18], 40
+    jg .Lhoming_before_done
+    movsx eax, word ptr [esi + 0x02]
+    sub eax, 180
+    mov [edi + 0x44], eax
+    mov dword ptr [edi + 0x48], 0
+    mov dword ptr [edi + 0x4c], 0
+    jmp .Lhoming_label_target
+.Lhoming_target_recovery:
+    cmp dword ptr [esi + 0x18], 40
+    jg .Lhoming_before_done
+    cmp dword ptr [ebx + homing_cross_frame], -1
+    jne .Lhoming_before_done
+    or dword ptr [edi + 0xcc], 0x800000
+.Lhoming_label_target:
+    cmp dword ptr [ebx + homing_cross_frame], -1
+    jne .Lhoming_before_done
+    mov eax, edi
+    sub eax, ebx
+    sub eax, CARS
+    xor edx, edx
+    mov ecx, CAR_SIZE
+    div ecx
+    mov [ebx + homing_cross_slot], eax
+    mov edi, [ebx + homing_row_addr]
+    mov [edi + 8], eax
+    mov eax, [ebx + FRAME]
+    mov [ebx + homing_cross_frame], eax
+    mov [edi + 4], eax
+    ret
+
 .Lhoming_after_contacts:
     mov edi, [ebx + homing_row_addr]
     test edi, edi
@@ -199,6 +342,13 @@ observe_homing_dispatch:
     call .Lscan_homing_pool
     mov edi, [ebx + homing_row_addr]
     mov [edi + 16], eax
+    mov edx, [ebx + homing_test_record]
+    test edx, edx
+    jz .Lhoming_after_test
+    mov eax, [ebx + homing_real_gap]
+    mov [edx + 0x18], eax
+    mov dword ptr [ebx + homing_test_record], 0
+.Lhoming_after_test:
     mov dword ptr [ebx + homing_row_addr], 0
     inc dword ptr [ebx + homing_count]
 .Lhoming_after_done:
@@ -223,6 +373,7 @@ observe_homing_dispatch:
     jne .Lhoming_scan_next
     cmp word ptr [edi], 0xffff
     jne .Lhoming_scan_next
+    mov [ebx + homing_live_record], esi
     push eax
     push ecx
     push edi
@@ -263,6 +414,9 @@ homing_cross_frame: .long -1
 homing_cross_slot: .long -1
 homing_effect_frame: .long -1
 homing_row_addr: .long 0
+homing_live_record: .long 0
+homing_test_record: .long 0
+homing_real_gap: .long 0
 homing_count: .long 0
 homing_launch_name: .asciz "C:\\LOCK.OUT"
 homing_trace_name: .asciz "C:\\HOMING.OUT"

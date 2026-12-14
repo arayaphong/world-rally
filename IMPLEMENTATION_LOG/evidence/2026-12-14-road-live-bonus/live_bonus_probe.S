@@ -25,7 +25,11 @@
 .ifdef RARE_EVENTS
 .equ OPTION_BYTES, 68
 .else
+.ifdef ITEM_FOLLOWUP
+.equ OPTION_BYTES, 68
+.else
 .equ OPTION_BYTES, 56
+.endif
 .endif
 .endif
 .equ HIT_RECORD, 48
@@ -225,6 +229,9 @@ drive_before_cars:
     je .Lkeys
     or dword ptr [ebx + pressed], 32
 .Lkeys:
+.ifdef ITEM_FOLLOWUP
+    call .Lfollow_keys
+.endif
     mov eax, [ebx + pressed]
     xor ecx, ecx
 .Lwrite_keys:
@@ -239,6 +246,24 @@ drive_before_cars:
     jmp original_cars
 
 observe_after_contacts:
+.ifdef ITEM_FOLLOWUP
+    pushfd
+    pushad
+    base
+    cld
+    call .Lfollow_before_contact
+    popad
+    popfd
+.endif
+.ifdef AI_TRAP_FOLLOWUP
+    pushfd
+    pushad
+    base
+    cld
+    call .Lai_trap_before_contact
+    popad
+    popfd
+.endif
 .ifdef HOMING_EVENTS
     pushfd
     pushad
@@ -253,6 +278,9 @@ observe_after_contacts:
     pushad
     base
     cld
+.ifdef ITEM_FOLLOWUP
+    call .Lfollow_record
+.endif
 .ifdef HOMING_EVENTS
     call .Lhoming_after_contacts
 .endif
@@ -467,6 +495,14 @@ observe_presented:
     call .Lrare_presented
     jmp .Lpresent_resume
 .endif
+.ifdef ITEM_FOLLOWUP
+    mov eax, [ebx + FRAME]
+    cmp eax, [ebx + recovery_frame]
+    jne .Lfollow_normal_images
+    lea edx, [ebx + recovery_picture]
+    call .Lpicture
+.Lfollow_normal_images:
+.endif
 .ifdef HOMING_EVENTS
     mov eax, [ebx + FRAME]
     cmp eax, [ebx + homing_effect_frame]
@@ -577,11 +613,17 @@ observe_presented:
 .ifdef AI_EVENTS
     call .Lai_flush
 .endif
+.ifdef AI_TRAP_FOLLOWUP
+    call .Lai_trap_flush
+.endif
 .ifdef HOMING_EVENTS
     call .Lhoming_flush
 .endif
 .ifdef RARE_EVENTS
     call .Lrare_flush
+.endif
+.ifdef ITEM_FOLLOWUP
+    call .Lfollow_flush
 .endif
     mov ax, 0x4c00
     jmp .Lexit
@@ -650,6 +692,11 @@ use_item: .long 1
 frames_after_use: .long 180
 capture: .long 0
 launch_lane: .long 0x80000000
+.ifdef ITEM_FOLLOWUP
+follow_case: .long 0
+draw_predecessor: .long 15
+burst_spacing: .long 120
+.endif
 .ifdef RARE_EVENTS
 rare_case: .long 0
 rare_activate_after: .long 0

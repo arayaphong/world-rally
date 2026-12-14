@@ -24,6 +24,27 @@ BEFORE_KEYS = ("frame", "shooter_le", "item", "flags", "cooldown", "distance", "
 AFTER = struct.Struct("<iIIiiI")
 AFTER_KEYS = ("item", "flags", "sound", "boost", "protection", "scheduled_slot")
 DISPATCH_BYTES = BEFORE.size + OBJECT.size + AFTER.size + OBJECT.size
+TRAP_CASES = ("same-frame", "next-frame", "left-expiry")
+QUEUE_CASES = ("rerank", "recover", "repeat")
+TRAP = struct.Struct("<IiiiII")
+
+
+def trap_observations(trap_raw, frame_raw):
+    frames = {row["frame"]: row for row in parse(frame_raw)}
+    transitions = []
+    previous = None
+    for frame, first, second, left_until, object_id, type_parameter in TRAP.iter_unpack(trap_raw):
+        state = first, second, left_until, object_id, type_parameter
+        now = frames[frame]
+        left_started = left_until >= 0
+        if state != previous or (left_started and frame <= left_until):
+            transitions.append({"frame": frame, "first_staged": first, "second_staged": second,
+                                "hold_left_until": left_until, "first_object_id_before": object_id,
+                                "first_object_type_parameter_before": type_parameter, "buttons": now["buttons"],
+                                "cars": [{key: car[key] for key in ("distance", "lateral", "flags", "reverse")}
+                                         for car in now["cars"][:3]]})
+        previous = state
+    return transitions
 
 
 def read_queue(raw):
@@ -99,11 +120,16 @@ def main():
                         help="set cooldown ticks just before the first AI dispatch")
     parser.add_argument("--max-frame", type=int, default=410)
     parser.add_argument("--capture", action="store_true")
+    parser.add_argument("--trap-followup", choices=TRAP_CASES)
+    parser.add_argument("--queue-followup", choices=QUEUE_CASES)
     args = parser.parse_args()
+    if args.trap_followup and args.queue_followup:
+        parser.error("choose a single follow-up experiment")
     if args.index_before is not None and args.arm_after is None:
         parser.error("--index-before needs --arm-after")
-    if not 300 <= args.max_frame <= 15000 or args.throttle_delay < 0 or (args.arm_after or 0) < 0:
-        parser.error("use nonnegative delays and a frame limit of 300 to 15000")
+    max_allowed = 24000 if args.queue_followup == "repeat" else 15000
+    if not 300 <= args.max_frame <= max_allowed or args.throttle_delay < 0 or (args.arm_after or 0) < 0:
+        parser.error(f"use nonnegative delays and a frame limit of 300 to {max_allowed}")
     if not 0 <= args.player_protection <= 32767 or args.ai_cooldown < 0:
         parser.error("use nonnegative cooldown and protection in the signed 16-bit range")
     game, dosbox, handoff, output = (getattr(args, name).resolve() for name in ("game", "dosbox", "handoff", "output"))
@@ -111,19 +137,28 @@ def main():
     state = bytes.fromhex(json.loads(handoff.read_text())["rebuilt"]["road_in_hex"])
     if len(state) != 219 or state[0xc7:0xcb] != b"\xff" * 4 or state[0xd3:0xd7] != bytes.fromhex("78563412"):
         raise ValueError("Expected the captured Scotland handoff")
+    defines = ("AI_EVENTS=1", f"CAPACITY={args.max_frame + 1}")
+    targets = {"original_opponents": 0x5C59A, "original_powerup": 0x52A4C}
+    hooks = ((0x646AF, "e8e67effff", "observe_ai_scheduler"), (0x501D1, "e876280000", "observe_ai_dispatch"))
+    if args.trap_followup:
+        defines += ("AI_TRAP_FOLLOWUP=1",)
+    if args.queue_followup:
+        defines += ("AI_QUEUE_FOLLOWUP=1",)
+        targets["original_rank"] = 0x5C285
+        hooks += ((0x64691, "e8ef7bffff", "observe_ai_queue_rank"),)
     binary, patch = make_experiment(
         game, output, extension=HERE / "ai_item_probe.S",
-        defines=("AI_EVENTS=1", f"CAPACITY={args.max_frame + 1}"),
-        extra_targets={"original_opponents": 0x5C59A, "original_powerup": 0x52A4C},
-        extra_hooks=((0x646AF, "e8e67effff", "observe_ai_scheduler"),
-                     (0x501D1, "e876280000", "observe_ai_dispatch")),
+        defines=defines,
+        extra_targets=targets, extra_hooks=hooks,
     )
     launcher, _ = build([TESTS / "road_replay_probe.c"])
     arm = -1 if args.arm_after is None else args.arm_after
     before = -1 if args.index_before is None else args.index_before
-    config = (int(args.drive == "center"), 0, 672, args.lane & MISSING, 0, 0, args.throttle_delay,
+    trap_mode = TRAP_CASES.index(args.trap_followup) + 1 if args.trap_followup else 0
+    queue_mode = QUEUE_CASES.index(args.queue_followup) + 1 if args.queue_followup else 0
+    config = (int(args.drive == "center"), 0, 672, args.lane & MISSING, 0, trap_mode or queue_mode, args.throttle_delay,
               arm & MISSING, args.max_frame, args.player_protection, 0, args.ai_cooldown, int(args.capture), before)
-    memory = 32 if args.max_frame > 2500 else 16
+    memory = 64 if args.max_frame > 15000 else 32 if args.max_frame > 2500 else 16
     timeout = max(65, int(args.max_frame / 25))
     try:
         status = run(game, dosbox, output / "dosbox", binary, launcher, state, config, timeout=timeout, memory=memory)
@@ -137,6 +172,10 @@ def main():
         data = [p.read_bytes() for p in paths]
         report["raw_sha256"] = {name: sha256(raw).hexdigest() for name, raw in zip(names, data)}
         report["observations"] = observations(*data)
+        if args.trap_followup:
+            raw_trap = (output / "dosbox/TRAP.OUT").read_bytes()
+            report["raw_sha256"]["TRAP.OUT"] = sha256(raw_trap).hexdigest()
+            report["trap_followup"] = trap_observations(raw_trap, data[0])
         if args.capture:
             report["frames_captured"] = save_frames(output / "dosbox", output, ("AIUSE", "HIT"))
     (output / "report.json").write_text(json.dumps(report, indent=2) + "\n")
