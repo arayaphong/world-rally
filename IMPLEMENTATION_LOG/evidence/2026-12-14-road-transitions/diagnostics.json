@@ -1,0 +1,1690 @@
+{
+  "purpose": "Record exploratory placements, rejected outcomes, and convergence to the replay cases.",
+  "trials": [
+    {
+      "trial": "scout1",
+      "configuration": {
+        "case": "edge-left",
+        "course": "00",
+        "mode": 1,
+        "start": 6464,
+        "lateral": -375,
+        "speed": 98304,
+        "turn_at": 403,
+        "straighten_at": 350,
+        "max_frame": 405
+      },
+      "dosbox": {
+        "dosbox_exit": 0,
+        "dos_child_exit": 0,
+        "illegal_access": false
+      },
+      "probe_sha256": "d732768fdb70da7093f49766c0d9061e6387c698672144cb77a96b4e69012883",
+      "observed": {
+        "first_frame": 179,
+        "last_frame": 405,
+        "start_pose": [
+          6464,
+          -375
+        ],
+        "end_pose": [
+          7424,
+          415
+        ],
+        "lateral_extrema": [
+          -469,
+          411
+        ],
+        "problems": []
+      },
+      "events": [
+        {
+          "frame": 397,
+          "kind": 2,
+          "distance": 7395,
+          "lateral": 370,
+          "speed": 158928,
+          "bounces": 3
+        }
+      ],
+      "trace": {
+        "sha256": "580c22a0c16b7587e1bfca45ba25ad87043d655983012ecd22130d880b4f6013",
+        "bytes": 27240
+      }
+    },
+    {
+      "trial": "scout1",
+      "configuration": {
+        "case": "edge-right",
+        "course": "00",
+        "mode": 0,
+        "start": 6464,
+        "lateral": 375,
+        "speed": 98304,
+        "turn_at": 403,
+        "straighten_at": 350,
+        "max_frame": 405
+      },
+      "dosbox": {
+        "dosbox_exit": 0,
+        "dos_child_exit": 0,
+        "illegal_access": false
+      },
+      "probe_sha256": "d732768fdb70da7093f49766c0d9061e6387c698672144cb77a96b4e69012883",
+      "observed": {
+        "first_frame": 179,
+        "last_frame": 405,
+        "start_pose": [
+          6464,
+          375
+        ],
+        "end_pose": [
+          6954,
+          793
+        ],
+        "lateral_extrema": [
+          305,
+          800
+        ],
+        "problems": [
+          "missing center → shoulder → center"
+        ]
+      },
+      "events": [
+        {
+          "frame": 267,
+          "kind": 2,
+          "distance": 6699,
+          "lateral": 542,
+          "speed": 105216,
+          "bounces": 3
+        },
+        {
+          "frame": 279,
+          "kind": 2,
+          "distance": 6725,
+          "lateral": 594,
+          "speed": 105216,
+          "bounces": 2
+        },
+        {
+          "frame": 287,
+          "kind": 2,
+          "distance": 6741,
+          "lateral": 626,
+          "speed": 105216,
+          "bounces": 1
+        },
+        {
+          "frame": 358,
+          "kind": 2,
+          "distance": 6920,
+          "lateral": 756,
+          "speed": 41664,
+          "bounces": 3
+        },
+        {
+          "frame": 369,
+          "kind": 2,
+          "distance": 6925,
+          "lateral": 800,
+          "speed": 20832,
+          "bounces": 2
+        },
+        {
+          "frame": 376,
+          "kind": 2,
+          "distance": 6929,
+          "lateral": 800,
+          "speed": 20832,
+          "bounces": 1
+        }
+      ],
+      "trace": {
+        "sha256": "8145c3e60de96b14cabb50acfd69da108aa9c483fb3f025637bd98a33e6de7ea",
+        "bytes": 27240
+      },
+      "retained_evidence": "diagnostic-traces/scout1-edge-right"
+    },
+    {
+      "trial": "scout1",
+      "configuration": {
+        "case": "ramp-00-112",
+        "course": "00",
+        "mode": 2,
+        "start": 7040,
+        "lateral": 0,
+        "speed": 327680,
+        "turn_at": 0,
+        "straighten_at": 0,
+        "max_frame": 500,
+        "ramp": {
+          "first": 112,
+          "last": 119,
+          "height": 14,
+          "center_codes": [
+            12,
+            13
+          ]
+        }
+      },
+      "dosbox": {
+        "dosbox_exit": 0,
+        "dos_child_exit": 0,
+        "illegal_access": false
+      },
+      "probe_sha256": "d732768fdb70da7093f49766c0d9061e6387c698672144cb77a96b4e69012883",
+      "observed": {
+        "first_frame": 179,
+        "last_frame": 500,
+        "start_pose": [
+          7040,
+          0
+        ],
+        "end_pose": [
+          9157,
+          -100
+        ],
+        "ramp_frames": 75,
+        "launch": null,
+        "landing": null,
+        "problems": [
+          "missing loaded ramp, launch, or landing"
+        ]
+      },
+      "events": [
+        {
+          "frame": 263,
+          "kind": 2,
+          "distance": 7531,
+          "lateral": 0,
+          "speed": 158752,
+          "bounces": 3
+        }
+      ],
+      "trace": {
+        "sha256": "83df123b7a2cc451c6b0ff1b06e2bf9036a3c31615a4155cafd950b905f8274e",
+        "bytes": 38640
+      },
+      "retained_evidence": "diagnostic-traces/scout1-ramp-00-112"
+    },
+    {
+      "trial": "scout1",
+      "configuration": {
+        "case": "ramp-00-184",
+        "course": "00",
+        "mode": 2,
+        "start": 11648,
+        "lateral": 0,
+        "speed": 327680,
+        "turn_at": 0,
+        "straighten_at": 0,
+        "max_frame": 500,
+        "ramp": {
+          "first": 184,
+          "last": 191,
+          "height": 14,
+          "center_codes": [
+            12,
+            13
+          ]
+        }
+      },
+      "dosbox": {
+        "dosbox_exit": 0,
+        "dos_child_exit": 0,
+        "illegal_access": false
+      },
+      "probe_sha256": "d732768fdb70da7093f49766c0d9061e6387c698672144cb77a96b4e69012883",
+      "observed": {
+        "first_frame": 179,
+        "last_frame": 500,
+        "start_pose": [
+          11648,
+          0
+        ],
+        "end_pose": [
+          13311,
+          240
+        ],
+        "ramp_frames": 83,
+        "launch": null,
+        "landing": null,
+        "problems": [
+          "missing loaded ramp, launch, or landing"
+        ]
+      },
+      "events": [
+        {
+          "frame": 293,
+          "kind": 2,
+          "distance": 12237,
+          "lateral": 0,
+          "speed": 158752,
+          "bounces": 3
+        }
+      ],
+      "trace": {
+        "sha256": "cb8943e6d80c56eb40dbb5d6ed5311aeaee1001b91641b35e4d89cde6d7a7b28",
+        "bytes": 38640
+      }
+    },
+    {
+      "trial": "scout1",
+      "configuration": {
+        "case": "ramp-12-172",
+        "course": "12",
+        "mode": 2,
+        "start": 10880,
+        "lateral": 0,
+        "speed": 327680,
+        "turn_at": 0,
+        "straighten_at": 0,
+        "max_frame": 500,
+        "ramp": {
+          "first": 172,
+          "last": 177,
+          "height": 14,
+          "center_codes": [
+            12,
+            13
+          ]
+        }
+      },
+      "dosbox": {
+        "dosbox_exit": 0,
+        "dos_child_exit": 0,
+        "illegal_access": false
+      },
+      "probe_sha256": "d732768fdb70da7093f49766c0d9061e6387c698672144cb77a96b4e69012883",
+      "observed": {
+        "first_frame": 355,
+        "last_frame": 500,
+        "start_pose": [
+          10880,
+          0
+        ],
+        "end_pose": [
+          11683,
+          -413
+        ],
+        "ramp_frames": 68,
+        "launch": null,
+        "landing": null,
+        "problems": [
+          "missing loaded ramp, launch, or landing"
+        ]
+      },
+      "events": [],
+      "trace": {
+        "sha256": "95712f251ff48975408069b8265691fc99078884cd90adf24099e214443be76a",
+        "bytes": 17520
+      }
+    },
+    {
+      "trial": "scout1",
+      "configuration": {
+        "case": "ramp-12-196",
+        "course": "12",
+        "mode": 2,
+        "start": 12416,
+        "lateral": 0,
+        "speed": 327680,
+        "turn_at": 0,
+        "straighten_at": 0,
+        "max_frame": 500,
+        "ramp": {
+          "first": 196,
+          "last": 199,
+          "height": 14,
+          "center_codes": [
+            12,
+            13
+          ]
+        }
+      },
+      "dosbox": {
+        "dosbox_exit": 0,
+        "dos_child_exit": 0,
+        "illegal_access": false
+      },
+      "probe_sha256": "d732768fdb70da7093f49766c0d9061e6387c698672144cb77a96b4e69012883",
+      "observed": {
+        "first_frame": 355,
+        "last_frame": 500,
+        "start_pose": [
+          12416,
+          0
+        ],
+        "end_pose": [
+          13223,
+          314
+        ],
+        "ramp_frames": 48,
+        "launch": null,
+        "landing": null,
+        "problems": [
+          "missing loaded ramp, launch, or landing"
+        ]
+      },
+      "events": [],
+      "trace": {
+        "sha256": "00246ac6852e1de88bb38439682ba2045bef68882f18950d32b48235edd78523",
+        "bytes": 17520
+      }
+    },
+    {
+      "trial": "scout1",
+      "configuration": {
+        "case": "ramp-21-204",
+        "course": "21",
+        "mode": 2,
+        "start": 12928,
+        "lateral": 0,
+        "speed": 327680,
+        "turn_at": 0,
+        "straighten_at": 0,
+        "max_frame": 500,
+        "ramp": {
+          "first": 204,
+          "last": 217,
+          "height": 14,
+          "center_codes": [
+            12,
+            13
+          ]
+        }
+      },
+      "dosbox": {
+        "dosbox_exit": 0,
+        "dos_child_exit": 0,
+        "illegal_access": false
+      },
+      "probe_sha256": "d732768fdb70da7093f49766c0d9061e6387c698672144cb77a96b4e69012883",
+      "observed": {
+        "first_frame": 314,
+        "last_frame": 500,
+        "start_pose": [
+          12928,
+          0
+        ],
+        "end_pose": [
+          13365,
+          23
+        ],
+        "ramp_frames": 1,
+        "launch": null,
+        "landing": null,
+        "problems": [
+          "missing loaded ramp, launch, or landing"
+        ]
+      },
+      "events": [],
+      "trace": {
+        "sha256": "b2958bbf6b4583c203b33670389a9b859a653fca062fcefde034f15b9d9d9b64",
+        "bytes": 22440
+      },
+      "retained_evidence": "diagnostic-traces/scout1-ramp-21-204"
+    },
+    {
+      "trial": "scout2",
+      "configuration": {
+        "case": "ramp-21-204",
+        "course": "21",
+        "mode": 2,
+        "start": 12928,
+        "lateral": -300,
+        "speed": 327680,
+        "turn_at": 13056,
+        "straighten_at": 13952,
+        "max_frame": 640,
+        "ramp": {
+          "first": 204,
+          "last": 217,
+          "height": 14,
+          "codes": [
+            12,
+            13
+          ]
+        },
+        "jump_key": true
+      },
+      "dosbox": {
+        "dosbox_exit": 0,
+        "dos_child_exit": 0,
+        "illegal_access": false
+      },
+      "probe_sha256": "75086e3c1c742238c196005ce50ca252536300c44887d4dd3eba888298e61133",
+      "observed": {
+        "first_frame": 317,
+        "last_frame": 640,
+        "start_pose": [
+          12928,
+          -300
+        ],
+        "end_pose": [
+          13199,
+          -91
+        ],
+        "ramp_frames": 2,
+        "full_ramp_frames": 0,
+        "key_frames": [],
+        "launch": null,
+        "landing": null,
+        "problems": [
+          "missing loaded ramp, launch, or landing"
+        ]
+      },
+      "events": [],
+      "trace": {
+        "sha256": "a33188b8cc733c93588b5c5fbd372623480119ed179e336d8b3d0bd07f4b06fd",
+        "bytes": 38880
+      },
+      "arc_entries_on_ramp": []
+    },
+    {
+      "trial": "canonical",
+      "configuration": {
+        "case": "edge-left",
+        "course": "00",
+        "mode": 1,
+        "start": 6464,
+        "lateral": -375,
+        "speed": 98304,
+        "turn_at": 403,
+        "straighten_at": 350,
+        "max_frame": 405
+      },
+      "dosbox": {
+        "dosbox_exit": 0,
+        "dos_child_exit": 0,
+        "illegal_access": false
+      },
+      "probe_sha256": "fbbe3a6e6ac59adab58c5b80b8ce1a4de029f580b6082e9ea2ef4163c38d3955",
+      "observed": {
+        "first_frame": 179,
+        "last_frame": 405,
+        "start_pose": [
+          6464,
+          -375
+        ],
+        "end_pose": [
+          7205,
+          111
+        ],
+        "lateral_extrema": [
+          -482,
+          109
+        ],
+        "problems": [
+          "failed shoulder rate/limit and grounded recovery check"
+        ]
+      },
+      "events": [
+        {
+          "frame": 230,
+          "kind": 3,
+          "distance": 6604,
+          "lateral": -436,
+          "speed": 163968,
+          "bounces": 0,
+          "flags": 1627914243
+        },
+        {
+          "frame": 252,
+          "kind": 2,
+          "distance": 6641,
+          "lateral": -365,
+          "speed": 83904,
+          "bounces": 3,
+          "flags": 1660944387
+        },
+        {
+          "frame": 263,
+          "kind": 2,
+          "distance": 6661,
+          "lateral": -326,
+          "speed": 83904,
+          "bounces": 2,
+          "flags": 587202563
+        },
+        {
+          "frame": 271,
+          "kind": 2,
+          "distance": 6674,
+          "lateral": -301,
+          "speed": 83904,
+          "bounces": 1,
+          "flags": 587202563
+        }
+      ],
+      "trace": {
+        "sha256": "c57639d60e01dc27283825815cc76362dd02d5f47c7d6d06e968ebc464520081",
+        "bytes": 27240
+      },
+      "retained_evidence": "diagnostic-traces/canonical-edge-left"
+    },
+    {
+      "trial": "replay",
+      "configuration": {
+        "case": "edge-left",
+        "course": "00",
+        "mode": 1,
+        "start": 6464,
+        "lateral": -375,
+        "speed": 98304,
+        "turn_at": 403,
+        "straighten_at": 350,
+        "max_frame": 405
+      },
+      "dosbox": {
+        "dosbox_exit": 0,
+        "dos_child_exit": 0,
+        "illegal_access": false
+      },
+      "probe_sha256": "fbbe3a6e6ac59adab58c5b80b8ce1a4de029f580b6082e9ea2ef4163c38d3955",
+      "observed": {
+        "first_frame": 179,
+        "last_frame": 405,
+        "start_pose": [
+          6464,
+          -375
+        ],
+        "end_pose": [
+          7166,
+          72
+        ],
+        "lateral_extrema": [
+          -477,
+          69
+        ],
+        "problems": [
+          "failed shoulder rate/limit and grounded recovery check"
+        ]
+      },
+      "events": [
+        {
+          "frame": 232,
+          "kind": 3,
+          "distance": 6605,
+          "lateral": -431,
+          "speed": 163968,
+          "bounces": 0,
+          "flags": 1627914243
+        },
+        {
+          "frame": 254,
+          "kind": 2,
+          "distance": 6639,
+          "lateral": -367,
+          "speed": 82944,
+          "bounces": 3,
+          "flags": 1660944387
+        },
+        {
+          "frame": 263,
+          "kind": 2,
+          "distance": 6655,
+          "lateral": -337,
+          "speed": 82944,
+          "bounces": 2,
+          "flags": 587202563
+        },
+        {
+          "frame": 270,
+          "kind": 2,
+          "distance": 6667,
+          "lateral": -315,
+          "speed": 82944,
+          "bounces": 1,
+          "flags": 587202563
+        }
+      ],
+      "trace": {
+        "sha256": "d6926c41a97e3eabb886a2c5c4cd3d4c7173a4371147d28a9397d6ec2f49c2fe",
+        "bytes": 27240
+      }
+    },
+    {
+      "trial": "edge-right-128",
+      "configuration": {
+        "case": "edge-right",
+        "course": "00",
+        "mode": 0,
+        "start": 6336,
+        "lateral": 375,
+        "speed": 98304,
+        "turn_at": 403,
+        "straighten_at": 350,
+        "max_frame": 405
+      },
+      "dosbox": {
+        "dosbox_exit": 0,
+        "dos_child_exit": 0,
+        "illegal_access": false
+      },
+      "probe_sha256": "d732768fdb70da7093f49766c0d9061e6387c698672144cb77a96b4e69012883",
+      "observed": {
+        "first_frame": 179,
+        "last_frame": 405,
+        "start_pose": [
+          6336,
+          375
+        ],
+        "end_pose": [
+          6886,
+          800
+        ],
+        "lateral_extrema": [
+          221,
+          800
+        ],
+        "problems": [
+          "missing center → shoulder → center"
+        ]
+      },
+      "events": [
+        {
+          "frame": 309,
+          "kind": 2,
+          "distance": 6702,
+          "lateral": 677,
+          "speed": 132192,
+          "bounces": 3
+        },
+        {
+          "frame": 325,
+          "kind": 2,
+          "distance": 6733,
+          "lateral": 790,
+          "speed": 132192,
+          "bounces": 2
+        },
+        {
+          "frame": 334,
+          "kind": 2,
+          "distance": 6750,
+          "lateral": 800,
+          "speed": 132192,
+          "bounces": 1
+        },
+        {
+          "frame": 399,
+          "kind": 2,
+          "distance": 6876,
+          "lateral": 800,
+          "speed": 85296,
+          "bounces": 3
+        }
+      ],
+      "trace": {
+        "sha256": "e45e8a6d9d154bddbb19da68f30a113bb42527fb4ea49e4bdd1e818bd793f519",
+        "bytes": 27240
+      }
+    },
+    {
+      "trial": "edge-right-256",
+      "configuration": {
+        "case": "edge-right",
+        "course": "00",
+        "mode": 0,
+        "start": 6208,
+        "lateral": 375,
+        "speed": 98304,
+        "turn_at": 403,
+        "straighten_at": 350,
+        "max_frame": 405
+      },
+      "dosbox": {
+        "dosbox_exit": 0,
+        "dos_child_exit": 0,
+        "illegal_access": false
+      },
+      "probe_sha256": "d732768fdb70da7093f49766c0d9061e6387c698672144cb77a96b4e69012883",
+      "observed": {
+        "first_frame": 179,
+        "last_frame": 405,
+        "start_pose": [
+          6208,
+          375
+        ],
+        "end_pose": [
+          6798,
+          800
+        ],
+        "lateral_extrema": [
+          193,
+          800
+        ],
+        "problems": [
+          "missing center → shoulder → center"
+        ]
+      },
+      "events": [
+        {
+          "frame": 339,
+          "kind": 2,
+          "distance": 6676,
+          "lateral": 790,
+          "speed": 142656,
+          "bounces": 3
+        },
+        {
+          "frame": 355,
+          "kind": 2,
+          "distance": 6706,
+          "lateral": 800,
+          "speed": 142656,
+          "bounces": 2
+        },
+        {
+          "frame": 364,
+          "kind": 2,
+          "distance": 6724,
+          "lateral": 800,
+          "speed": 142656,
+          "bounces": 1
+        }
+      ],
+      "trace": {
+        "sha256": "51f35325aea189f0146f80e8b12da8eca865f7bbe375c7c87c81615552fa0040",
+        "bytes": 27240
+      }
+    },
+    {
+      "trial": "edge-right-384",
+      "configuration": {
+        "case": "edge-right",
+        "course": "00",
+        "mode": 0,
+        "start": 6080,
+        "lateral": 375,
+        "speed": 98304,
+        "turn_at": 403,
+        "straighten_at": 350,
+        "max_frame": 405
+      },
+      "dosbox": {
+        "dosbox_exit": 0,
+        "dos_child_exit": 0,
+        "illegal_access": false
+      },
+      "probe_sha256": "d732768fdb70da7093f49766c0d9061e6387c698672144cb77a96b4e69012883",
+      "observed": {
+        "first_frame": 179,
+        "last_frame": 405,
+        "start_pose": [
+          6080,
+          375
+        ],
+        "end_pose": [
+          6743,
+          800
+        ],
+        "lateral_extrema": [
+          188,
+          800
+        ],
+        "problems": [
+          "missing center → shoulder → center"
+        ]
+      },
+      "events": [
+        {
+          "frame": 355,
+          "kind": 2,
+          "distance": 6651,
+          "lateral": 738,
+          "speed": 158208,
+          "bounces": 3
+        },
+        {
+          "frame": 371,
+          "kind": 2,
+          "distance": 6685,
+          "lateral": 797,
+          "speed": 158208,
+          "bounces": 2
+        },
+        {
+          "frame": 380,
+          "kind": 2,
+          "distance": 6706,
+          "lateral": 801,
+          "speed": 158208,
+          "bounces": 1
+        }
+      ],
+      "trace": {
+        "sha256": "895b3b5f4a98ca4f96e6a4a1f4c084a9ce952221b977a3fcd5b50b5c1183828b",
+        "bytes": 27240
+      }
+    },
+    {
+      "trial": "edge-right-640",
+      "configuration": {
+        "case": "edge-right",
+        "course": "00",
+        "mode": 0,
+        "start": 5824,
+        "lateral": 375,
+        "speed": 98304,
+        "turn_at": 403,
+        "straighten_at": 350,
+        "max_frame": 405
+      },
+      "dosbox": {
+        "dosbox_exit": 0,
+        "dos_child_exit": 0,
+        "illegal_access": false
+      },
+      "probe_sha256": "d732768fdb70da7093f49766c0d9061e6387c698672144cb77a96b4e69012883",
+      "observed": {
+        "first_frame": 179,
+        "last_frame": 405,
+        "start_pose": [
+          5824,
+          375
+        ],
+        "end_pose": [
+          6561,
+          -516
+        ],
+        "lateral_extrema": [
+          -520,
+          404
+        ],
+        "problems": []
+      },
+      "events": [],
+      "trace": {
+        "sha256": "d8e7f3028fd06765b102d54c55a4e7e119f5eccb9d3ca4cfe04043056ff71e39",
+        "bytes": 27240
+      }
+    },
+    {
+      "trial": "bridge--240-126",
+      "configuration": {
+        "case": "ramp-21-204",
+        "course": "21",
+        "mode": 2,
+        "start": 13054,
+        "lateral": -240,
+        "speed": 327680,
+        "turn_at": 13056,
+        "straighten_at": 13952,
+        "max_frame": 685,
+        "ramp": {
+          "first": 204,
+          "last": 217,
+          "height": 14,
+          "codes": [
+            12,
+            13
+          ]
+        },
+        "jump_key": true
+      },
+      "dosbox": {
+        "dosbox_exit": 0,
+        "dos_child_exit": 0,
+        "illegal_access": false
+      },
+      "probe_sha256": "75086e3c1c742238c196005ce50ca252536300c44887d4dd3eba888298e61133",
+      "observed": {
+        "first_frame": 317,
+        "last_frame": 685,
+        "start_pose": [
+          13054,
+          -240
+        ],
+        "end_pose": [
+          14050,
+          3
+        ],
+        "ramp_frames": 90,
+        "full_ramp_frames": 7,
+        "key_frames": [
+          364
+        ],
+        "launch": {
+          "frame": 364,
+          "kind": 3,
+          "distance": 13322,
+          "lateral": -238,
+          "speed": 315392,
+          "bounces": 0,
+          "flags": 687865859
+        },
+        "landing": {
+          "frame": 427,
+          "kind": 2,
+          "distance": 13680,
+          "lateral": -236,
+          "speed": 315392,
+          "bounces": 3,
+          "flags": 587202563
+        },
+        "problems": []
+      },
+      "events": [
+        {
+          "frame": 364,
+          "kind": 1,
+          "distance": 13322,
+          "lateral": -238,
+          "speed": 315392,
+          "bounces": 0,
+          "flags": 687865859
+        },
+        {
+          "frame": 364,
+          "kind": 3,
+          "distance": 13322,
+          "lateral": -238,
+          "speed": 315392,
+          "bounces": 0,
+          "flags": 687865859
+        },
+        {
+          "frame": 427,
+          "kind": 2,
+          "distance": 13680,
+          "lateral": -236,
+          "speed": 315392,
+          "bounces": 3,
+          "flags": 587202563
+        }
+      ],
+      "trace": {
+        "sha256": "2b5a51e5b59f5c3dc50d6be1b044886e16e464ba7ca46e3639fa67d71de7cf6b",
+        "bytes": 44280
+      },
+      "arc_entries_on_ramp": [
+        {
+          "frame": 364,
+          "kind": 3,
+          "distance": 13322,
+          "lateral": -238,
+          "speed": 315392,
+          "bounces": 0,
+          "flags": 687865859
+        }
+      ]
+    },
+    {
+      "trial": "bridge--350-120",
+      "configuration": {
+        "case": "ramp-21-204",
+        "course": "21",
+        "mode": 2,
+        "start": 13048,
+        "lateral": -350,
+        "speed": 327680,
+        "turn_at": 13056,
+        "straighten_at": 13952,
+        "max_frame": 685,
+        "ramp": {
+          "first": 204,
+          "last": 217,
+          "height": 14,
+          "codes": [
+            12,
+            13
+          ]
+        },
+        "jump_key": true
+      },
+      "dosbox": {
+        "dosbox_exit": 0,
+        "dos_child_exit": 0,
+        "illegal_access": false
+      },
+      "probe_sha256": "75086e3c1c742238c196005ce50ca252536300c44887d4dd3eba888298e61133",
+      "observed": {
+        "first_frame": 320,
+        "last_frame": 685,
+        "start_pose": [
+          13048,
+          -350
+        ],
+        "end_pose": [
+          14209,
+          -332
+        ],
+        "ramp_frames": 94,
+        "full_ramp_frames": 6,
+        "key_frames": [
+          368
+        ],
+        "launch": {
+          "frame": 368,
+          "kind": 3,
+          "distance": 13321,
+          "lateral": -342,
+          "speed": 315392,
+          "bounces": 0,
+          "flags": 687865859
+        },
+        "landing": {
+          "frame": 434,
+          "kind": 2,
+          "distance": 13681,
+          "lateral": -339,
+          "speed": 315392,
+          "bounces": 3,
+          "flags": 587202563
+        },
+        "problems": []
+      },
+      "events": [
+        {
+          "frame": 368,
+          "kind": 1,
+          "distance": 13321,
+          "lateral": -342,
+          "speed": 315392,
+          "bounces": 0,
+          "flags": 687865859
+        },
+        {
+          "frame": 368,
+          "kind": 3,
+          "distance": 13321,
+          "lateral": -342,
+          "speed": 315392,
+          "bounces": 0,
+          "flags": 687865859
+        },
+        {
+          "frame": 434,
+          "kind": 2,
+          "distance": 13681,
+          "lateral": -339,
+          "speed": 315392,
+          "bounces": 3,
+          "flags": 587202563
+        }
+      ],
+      "trace": {
+        "sha256": "4d57c3112fba9150f1def1df8f9c0f93d806a226ef19d149a881b62dfb6f2146",
+        "bytes": 43920
+      },
+      "arc_entries_on_ramp": [
+        {
+          "frame": 368,
+          "kind": 3,
+          "distance": 13321,
+          "lateral": -342,
+          "speed": 315392,
+          "bounces": 0,
+          "flags": 687865859
+        }
+      ]
+    },
+    {
+      "trial": "bridge--550-0",
+      "configuration": {
+        "case": "ramp-21-204",
+        "course": "21",
+        "mode": 2,
+        "start": 12928,
+        "lateral": -550,
+        "speed": 327680,
+        "turn_at": 13056,
+        "straighten_at": 13952,
+        "max_frame": 685,
+        "ramp": {
+          "first": 204,
+          "last": 217,
+          "height": 14,
+          "codes": [
+            12,
+            13
+          ]
+        },
+        "jump_key": true
+      },
+      "dosbox": {
+        "dosbox_exit": 0,
+        "dos_child_exit": 0,
+        "illegal_access": false
+      },
+      "probe_sha256": "75086e3c1c742238c196005ce50ca252536300c44887d4dd3eba888298e61133",
+      "observed": {
+        "first_frame": 313,
+        "last_frame": 685,
+        "start_pose": [
+          12928,
+          -550
+        ],
+        "end_pose": [
+          13275,
+          -42
+        ],
+        "ramp_frames": 2,
+        "full_ramp_frames": 0,
+        "key_frames": [],
+        "launch": null,
+        "landing": null,
+        "problems": [
+          "missing loaded ramp, launch, or landing"
+        ]
+      },
+      "events": [],
+      "trace": {
+        "sha256": "81131ef90e82cc0da366c3231be5398c1c86103ac3caa16f6f76e4af721e268e",
+        "bytes": 44760
+      },
+      "arc_entries_on_ramp": []
+    },
+    {
+      "trial": "bridge--555-126",
+      "configuration": {
+        "case": "ramp-21-204",
+        "course": "21",
+        "mode": 2,
+        "start": 13054,
+        "lateral": -555,
+        "speed": 327680,
+        "turn_at": 13056,
+        "straighten_at": 13952,
+        "max_frame": 685,
+        "ramp": {
+          "first": 204,
+          "last": 217,
+          "height": 14,
+          "codes": [
+            12,
+            13
+          ]
+        },
+        "jump_key": true
+      },
+      "dosbox": {
+        "dosbox_exit": 0,
+        "dos_child_exit": 0,
+        "illegal_access": false
+      },
+      "probe_sha256": "75086e3c1c742238c196005ce50ca252536300c44887d4dd3eba888298e61133",
+      "observed": {
+        "first_frame": 317,
+        "last_frame": 685,
+        "start_pose": [
+          13054,
+          -555
+        ],
+        "end_pose": [
+          13992,
+          3
+        ],
+        "ramp_frames": 179,
+        "full_ramp_frames": 87,
+        "key_frames": [
+          365
+        ],
+        "launch": {
+          "frame": 365,
+          "kind": 3,
+          "distance": 13323,
+          "lateral": -553,
+          "speed": 315392,
+          "bounces": 0,
+          "flags": 687865859
+        },
+        "landing": {
+          "frame": 431,
+          "kind": 2,
+          "distance": 13683,
+          "lateral": -551,
+          "speed": 315392,
+          "bounces": 3,
+          "flags": 587202563
+        },
+        "problems": []
+      },
+      "events": [
+        {
+          "frame": 365,
+          "kind": 1,
+          "distance": 13323,
+          "lateral": -553,
+          "speed": 315392,
+          "bounces": 0,
+          "flags": 687865859
+        },
+        {
+          "frame": 365,
+          "kind": 3,
+          "distance": 13323,
+          "lateral": -553,
+          "speed": 315392,
+          "bounces": 0,
+          "flags": 687865859
+        },
+        {
+          "frame": 431,
+          "kind": 2,
+          "distance": 13683,
+          "lateral": -551,
+          "speed": 315392,
+          "bounces": 3,
+          "flags": 587202563
+        }
+      ],
+      "trace": {
+        "sha256": "524fe0c8796411329c86ffa1fbdb07f18882b9bebf05a01d3f6349e4c19e71e1",
+        "bytes": 44280
+      },
+      "arc_entries_on_ramp": [
+        {
+          "frame": 365,
+          "kind": 3,
+          "distance": 13323,
+          "lateral": -553,
+          "speed": 315392,
+          "bounces": 0,
+          "flags": 687865859
+        }
+      ]
+    },
+    {
+      "trial": "bridge-240-126",
+      "configuration": {
+        "case": "ramp-21-204",
+        "course": "21",
+        "mode": 2,
+        "start": 13054,
+        "lateral": 240,
+        "speed": 327680,
+        "turn_at": 13056,
+        "straighten_at": 13952,
+        "max_frame": 685,
+        "ramp": {
+          "first": 204,
+          "last": 217,
+          "height": 14,
+          "codes": [
+            12,
+            13
+          ]
+        },
+        "jump_key": true
+      },
+      "dosbox": {
+        "dosbox_exit": 0,
+        "dos_child_exit": 0,
+        "illegal_access": false
+      },
+      "probe_sha256": "75086e3c1c742238c196005ce50ca252536300c44887d4dd3eba888298e61133",
+      "observed": {
+        "first_frame": 319,
+        "last_frame": 685,
+        "start_pose": [
+          13054,
+          240
+        ],
+        "end_pose": [
+          15539,
+          321
+        ],
+        "ramp_frames": 92,
+        "full_ramp_frames": 6,
+        "key_frames": [
+          367
+        ],
+        "launch": {
+          "frame": 367,
+          "kind": 3,
+          "distance": 13323,
+          "lateral": 242,
+          "speed": 315392,
+          "bounces": 0,
+          "flags": 687865859
+        },
+        "landing": {
+          "frame": 431,
+          "kind": 2,
+          "distance": 13682,
+          "lateral": 244,
+          "speed": 315392,
+          "bounces": 3,
+          "flags": 587202563
+        },
+        "problems": []
+      },
+      "events": [
+        {
+          "frame": 367,
+          "kind": 1,
+          "distance": 13323,
+          "lateral": 242,
+          "speed": 315392,
+          "bounces": 0,
+          "flags": 687865859
+        },
+        {
+          "frame": 367,
+          "kind": 3,
+          "distance": 13323,
+          "lateral": 242,
+          "speed": 315392,
+          "bounces": 0,
+          "flags": 687865859
+        },
+        {
+          "frame": 431,
+          "kind": 2,
+          "distance": 13682,
+          "lateral": 244,
+          "speed": 315392,
+          "bounces": 3,
+          "flags": 587202563
+        }
+      ],
+      "trace": {
+        "sha256": "6478a164434fa34eb68ae702a35fc95d701baa6760ae2a1fcc648b7a738c531f",
+        "bytes": 44040
+      },
+      "arc_entries_on_ramp": [
+        {
+          "frame": 367,
+          "kind": 3,
+          "distance": 13323,
+          "lateral": 242,
+          "speed": 315392,
+          "bounces": 0,
+          "flags": 687865859
+        }
+      ]
+    },
+    {
+      "trial": "bridge-320-0",
+      "configuration": {
+        "case": "ramp-21-204",
+        "course": "21",
+        "mode": 2,
+        "start": 12928,
+        "lateral": 320,
+        "speed": 327680,
+        "turn_at": 13056,
+        "straighten_at": 13952,
+        "max_frame": 685,
+        "ramp": {
+          "first": 204,
+          "last": 217,
+          "height": 14,
+          "codes": [
+            12,
+            13
+          ]
+        },
+        "jump_key": true
+      },
+      "dosbox": {
+        "dosbox_exit": 0,
+        "dos_child_exit": 0,
+        "illegal_access": false
+      },
+      "probe_sha256": "75086e3c1c742238c196005ce50ca252536300c44887d4dd3eba888298e61133",
+      "observed": {
+        "first_frame": 320,
+        "last_frame": 685,
+        "start_pose": [
+          12928,
+          320
+        ],
+        "end_pose": [
+          13271,
+          31
+        ],
+        "ramp_frames": 2,
+        "full_ramp_frames": 0,
+        "key_frames": [],
+        "launch": null,
+        "landing": null,
+        "problems": [
+          "missing loaded ramp, launch, or landing"
+        ]
+      },
+      "events": [],
+      "trace": {
+        "sha256": "a7ee6356880cf5bd7e17c5c0e45092b98ed1918093e91425fa9441f9eb22e819",
+        "bytes": 43920
+      },
+      "arc_entries_on_ramp": []
+    },
+    {
+      "trial": "bridge-340-120",
+      "configuration": {
+        "case": "ramp-21-204",
+        "course": "21",
+        "mode": 2,
+        "start": 13048,
+        "lateral": 340,
+        "speed": 327680,
+        "turn_at": 13056,
+        "straighten_at": 13952,
+        "max_frame": 685,
+        "ramp": {
+          "first": 204,
+          "last": 217,
+          "height": 14,
+          "codes": [
+            12,
+            13
+          ]
+        },
+        "jump_key": true
+      },
+      "dosbox": {
+        "dosbox_exit": 0,
+        "dos_child_exit": 0,
+        "illegal_access": false
+      },
+      "probe_sha256": "75086e3c1c742238c196005ce50ca252536300c44887d4dd3eba888298e61133",
+      "observed": {
+        "first_frame": 319,
+        "last_frame": 685,
+        "start_pose": [
+          13048,
+          340
+        ],
+        "end_pose": [
+          14042,
+          9
+        ],
+        "ramp_frames": 93,
+        "full_ramp_frames": 6,
+        "key_frames": [
+          368
+        ],
+        "launch": {
+          "frame": 368,
+          "kind": 3,
+          "distance": 13322,
+          "lateral": 348,
+          "speed": 315392,
+          "bounces": 0,
+          "flags": 687865859
+        },
+        "landing": {
+          "frame": 434,
+          "kind": 2,
+          "distance": 13682,
+          "lateral": 351,
+          "speed": 315392,
+          "bounces": 3,
+          "flags": 587202563
+        },
+        "problems": []
+      },
+      "events": [
+        {
+          "frame": 368,
+          "kind": 1,
+          "distance": 13322,
+          "lateral": 348,
+          "speed": 315392,
+          "bounces": 0,
+          "flags": 687865859
+        },
+        {
+          "frame": 368,
+          "kind": 3,
+          "distance": 13322,
+          "lateral": 348,
+          "speed": 315392,
+          "bounces": 0,
+          "flags": 687865859
+        },
+        {
+          "frame": 434,
+          "kind": 2,
+          "distance": 13682,
+          "lateral": 351,
+          "speed": 315392,
+          "bounces": 3,
+          "flags": 587202563
+        }
+      ],
+      "trace": {
+        "sha256": "477988303b81bc4952d33d89ef875b152f92033a4a907b72fe8316f127a8a480",
+        "bytes": 44040
+      },
+      "arc_entries_on_ramp": [
+        {
+          "frame": 368,
+          "kind": 3,
+          "distance": 13322,
+          "lateral": 348,
+          "speed": 315392,
+          "bounces": 0,
+          "flags": 687865859
+        }
+      ]
+    },
+    {
+      "trial": "bridge-555-126",
+      "configuration": {
+        "case": "ramp-21-204",
+        "course": "21",
+        "mode": 2,
+        "start": 13054,
+        "lateral": 555,
+        "speed": 327680,
+        "turn_at": 13056,
+        "straighten_at": 13952,
+        "max_frame": 685,
+        "ramp": {
+          "first": 204,
+          "last": 217,
+          "height": 14,
+          "codes": [
+            12,
+            13
+          ]
+        },
+        "jump_key": true
+      },
+      "dosbox": {
+        "dosbox_exit": 0,
+        "dos_child_exit": 0,
+        "illegal_access": false
+      },
+      "probe_sha256": "75086e3c1c742238c196005ce50ca252536300c44887d4dd3eba888298e61133",
+      "observed": {
+        "first_frame": 316,
+        "last_frame": 685,
+        "start_pose": [
+          13054,
+          555
+        ],
+        "end_pose": [
+          13995,
+          10
+        ],
+        "ramp_frames": 173,
+        "full_ramp_frames": 83,
+        "key_frames": [
+          364
+        ],
+        "launch": {
+          "frame": 364,
+          "kind": 3,
+          "distance": 13323,
+          "lateral": 557,
+          "speed": 315392,
+          "bounces": 0,
+          "flags": 687865859
+        },
+        "landing": {
+          "frame": 429,
+          "kind": 2,
+          "distance": 13682,
+          "lateral": 559,
+          "speed": 315392,
+          "bounces": 3,
+          "flags": 587202563
+        },
+        "problems": []
+      },
+      "events": [
+        {
+          "frame": 364,
+          "kind": 1,
+          "distance": 13323,
+          "lateral": 557,
+          "speed": 315392,
+          "bounces": 0,
+          "flags": 687865859
+        },
+        {
+          "frame": 364,
+          "kind": 3,
+          "distance": 13323,
+          "lateral": 557,
+          "speed": 315392,
+          "bounces": 0,
+          "flags": 687865859
+        },
+        {
+          "frame": 429,
+          "kind": 2,
+          "distance": 13682,
+          "lateral": 559,
+          "speed": 315392,
+          "bounces": 3,
+          "flags": 587202563
+        }
+      ],
+      "trace": {
+        "sha256": "9f0f18c6023f701a0d5e6328263f2c8ac8d95e0c8811b805eb238af9853ea34b",
+        "bytes": 44400
+      },
+      "arc_entries_on_ramp": [
+        {
+          "frame": 364,
+          "kind": 3,
+          "distance": 13323,
+          "lateral": 557,
+          "speed": 315392,
+          "bounces": 0,
+          "flags": 687865859
+        }
+      ]
+    }
+  ],
+  "interrupted_run": {
+    "case_reports_written": 10,
+    "exit": 143,
+    "name": "final",
+    "followup": "Two subsequent 13-case runs exited cleanly."
+  },
+  "interpretation_notes": [
+    "Scout 1 used throttle and steering only. Its 24-byte LAND.OUT records contain effect calls and lack the later shared arc-entry hook. A landing without a key takeoff effect can be visible in TRANS.OUT.",
+    "Scotland row 101 sent the right-side driving scout into a series of contacts and never returned in the sample. The accepted right-side run starts at row 91.",
+    "The earlier left setup sometimes selected an air descriptor around the intended return. The accepted run begins closer to the edge at a lower speed and steers inward as soon as it reaches the shoulder.",
+    "LEVEL21 in the middle of the deck acquired map ramp code 12 briefly, then continued on a height above the map floor. With only the probe's height and flags, the exact obstacle contacted is unresolved. Runs staged two distance units before row 204 and outside the deck were repeatable."
+  ]
+}

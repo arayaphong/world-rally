@@ -63,7 +63,10 @@ def make_experiment(game, output, *, extension=None, defines=(), extra_targets=N
     for address, before, label in hooks:
         at = layout.data_file_offset + address
         target = len(original) + pad + symbols[label]
-        edits.append((at, before, branch(b"\xe8", at, target)))
+        width = len(bytes.fromhex(before))
+        if width < 5:
+            raise ValueError(f"Hook at {address:#x} needs room for a near call")
+        edits.append((at, before, branch(b"\xe8", at, target) + "90" * (width - 5)))
     patched, hooks = patch_road(original, layout, edits)
     binary, append = append_payload(patched, bytes(pad) + payload)
     shift = load_le(binary).data_file_offset - layout.data_file_offset

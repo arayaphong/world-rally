@@ -1,0 +1,72 @@
+{
+  "case": {
+    "case": "ramp-12-172-off",
+    "course": "12",
+    "mode": 2,
+    "start": 10880,
+    "lateral": 0,
+    "speed": 327680,
+    "turn_at": 11008,
+    "straighten_at": 11392,
+    "max_frame": 640,
+    "ramp": {
+      "first": 172,
+      "last": 177,
+      "height": 14,
+      "codes": [
+        12,
+        13
+      ]
+    },
+    "jump_timing": "off",
+    "lane": "center"
+  },
+  "run": {
+    "dosbox_exit": 0,
+    "dos_child_exit": 0,
+    "illegal_access": false
+  },
+  "handoff_sha256": "6fe54941b7dd37467cdaefd5f3563e58d98c745008658bbf036d88dd063c5fd9",
+  "trace": {
+    "TRANS.OUT": {
+      "sha256": "b9ada647375cff36b02ac7ceebc11e78e97ccf68e546980c6a06438e7db5a9d1",
+      "bytes": 34320
+    },
+    "LAND.OUT": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "BONUS.OUT": {
+      "sha256": "a65f79a4142aa385631ba907d694873c91f6ca10d7cc7b78150b704bdf6d790e",
+      "bytes": 502544
+    },
+    "HITS.OUT": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    }
+  },
+  "captures": {},
+  "result": {
+    "frames": 286,
+    "first_frame": 355,
+    "last_frame": 640,
+    "start_pose": [
+      10880,
+      0
+    ],
+    "end_pose": [
+      12425,
+      441
+    ],
+    "problems": [],
+    "events": [],
+    "matching_ground_frames": 68,
+    "full_ramp_frames": 24,
+    "command_frames": [],
+    "command": null,
+    "arc_entries_in_zone": [],
+    "launch": null,
+    "landing": null
+  },
+  "passed": true
+}

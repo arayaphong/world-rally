@@ -75,6 +75,12 @@ drive_before_cars:
     jmp .Lerror
 .Lhave_driver:
     mov [ebx + player], ecx
+.ifdef ROAD_TRANSITIONS
+    /* The scene record still reads this pointer even on courses with no bonus. */
+    lea eax, [ebx + 0x684fe]
+    mov [ebx + bonus_pointer], eax
+    jmp .Ltransition_drive
+.endif
     movzx eax, word ptr [ebx + BONUS_COUNT]
     cmp eax, [ebx + bonus_slot]
     jbe .Lerror
@@ -334,6 +340,10 @@ observe_after_contacts:
 .Lfound_hit:
     mov [ebx + last_hit], eax
 .Lfind_pickup:
+.ifdef ROAD_TRANSITIONS
+    call .Ltransition_after
+    jmp .Lrecord
+.endif
 .ifdef CONTROL_INPUT
     jmp .Lrecord
 .endif
@@ -505,6 +515,10 @@ observe_presented:
     base
     cmp dword ptr [ebx + capture], 0
     je .Lpresent_resume
+.ifdef ROAD_TRANSITIONS
+    call .Ltransition_present
+    jmp .Lpresent_resume
+.endif
 .ifdef CONTROL_INPUT
     call .Lcontrol_presented
     jmp .Lpresent_resume
@@ -644,6 +658,9 @@ observe_presented:
 .endif
 .ifdef CONTROL_INPUT
     call .Lcontrol_flush
+.endif
+.ifdef ROAD_TRANSITIONS
+    call .Ltransition_flush
 .endif
 .ifdef HOMING_EVENTS
     call .Lhoming_flush
