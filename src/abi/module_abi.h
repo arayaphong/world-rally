@@ -14,7 +14,24 @@ extern "C" {
 #define WRF_RACER_COUNT 8u
 
 enum wrf_course {
-    WRF_COURSE_NONE = 0, WRF_COURSE_SCOTLAND
+    WRF_COURSE_NONE = 0,
+    WRF_COURSE_SCOTLAND = 1,   /* 1.1 LEVEL00 */
+    WRF_COURSE_RIO = 2,        /* 1.2 LEVEL01 */
+    WRF_COURSE_FRANCE = 3,     /* 1.3 LEVEL02 */
+    WRF_COURSE_NEW_YORK = 4,   /* 1.4 LEVEL03 */
+    WRF_COURSE_TOKYO = 5,      /* 2.1 LEVEL10 */
+    WRF_COURSE_UTAH = 6,       /* 2.2 LEVEL11 */
+    WRF_COURSE_SCOTLAND_2 = 7, /* 2.3 LEVEL12 */
+    WRF_COURSE_HAWAII = 8,     /* 2.4 LEVEL13 */
+    WRF_COURSE_UTAH_2 = 9,     /* 3.1 LEVEL20 */
+    WRF_COURSE_KYOTO = 10,     /* 3.2 LEVEL21 */
+    WRF_COURSE_HAWAII_2 = 11,  /* 3.3 LEVEL22 */
+    WRF_COURSE_ITALY = 12,     /* 3.4 LEVEL23 */
+    WRF_COURSE_FRANCE_2 = 13,  /* 4.1 LEVEL30 */
+    WRF_COURSE_KYOTO_2 = 14,   /* 4.2 LEVEL31 */
+    WRF_COURSE_NEW_YORK_2 = 15,/* 4.3 LEVEL32 */
+    WRF_COURSE_HIMALAYAS = 16, /* 4.4 LEVEL33 */
+    WRF_COURSE_COUNT = 16
 };
 
 typedef struct wrf_grid_entry_v2 {

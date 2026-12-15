@@ -17,43 +17,52 @@ void require(bool condition, const std::string& why)
     if (!condition) throw std::runtime_error(why);
 }
 
-struct ObjectBounds {
-    int left, top, right, bottom, half_depth;
-    bool bump;
-};
-
-std::vector<std::vector<ObjectBounds>> load_object_contacts(const wrf_host_v2& host, const char* path, size_t count)
+std::vector<ObjectDescriptor> load_object_contacts(const wrf_host_v2& host, const char* path, size_t count)
 {
     const Bytes bytes = read_course_asset(host, path);
     std::istringstream input(std::string(bytes.begin(), bytes.end()));
-    std::vector<std::vector<ObjectBounds>> table(count);
+    std::vector<ObjectDescriptor> table(count);
     std::string line;
     while (std::getline(input, line)) {
         if (line.empty() || line[0] == '#') continue;
         std::istringstream row(line);
+        if (line[0] == 'H') {
+            char tag = 0;
+            size_t id = 0;
+            int sprite_h = 0;
+            require(bool(row >> tag >> id >> sprite_h) && id < count && sprite_h > 0,
+                    "invalid object height row");
+            std::string trailing;
+            require(!(row >> trailing), "unexpected trailing token in height row");
+            table[id].sprite_height = sprite_h;
+            continue;
+        }
         size_t id = 0;
-        int bump = 0, half_depth = 0, left = 0, top = 0, right = 0, bottom = 0;
-        require(bool(row >> id >> bump >> half_depth >> left >> top >> right >> bottom),
+        int kind = 0, param = 0, depth = 0, left = 0, top = 0, right = 0, bottom = 0;
+        require(bool(row >> id >> kind >> param >> depth >> left >> top >> right >> bottom),
                 "invalid object contact row");
         std::string trailing;
         require(!(row >> trailing), "unexpected trailing token in contact row");
-        require(id < count && (bump == 0 || bump == 1) && left <= right && top <= bottom,
+        require(id < count && kind >= 0 && kind <= 9 && left <= right,
                 "invalid object contact bounds");
-        table[id].push_back({left, top, right, bottom, half_depth, bump != 0});
+        table[id].kind = uint8_t(kind);
+        table[id].param = uint8_t(param);
+        table[id].depth = depth;
+        table[id].boxes.push_back({left, top, right, bottom});
     }
     return table;
 }
 
-std::vector<ObjectBounds> wall_bounds(const Wall& wall)
+std::vector<Obstacle> wall_bounds(const Wall& wall, unsigned id)
 {
     // ROAD +0x293d2 builds contact bounds from the same vertices used to draw.
     const auto& [first, second, third, fourth] = wall.v;
     if (first.x == second.x && first.x == third.x && first.x == fourth.x)
-        return {{first.x - 4, std::min(first.y + 16, 0), third.x + 4, third.y,
-                 std::abs(first.z - second.z) / 2, false}};
+        return {{id, first.x - 4, std::min(first.y + 16, 0), third.x + 4, third.y,
+                 0, std::abs(first.z - second.z) / 2, 1}};
     if (first.y == second.y && first.y == third.y && first.y == fourth.y) return {};
     if (first.z == second.z && first.z == third.z && first.z == fourth.z)
-        return {{first.x, std::min(first.y + 48, 0), third.x, third.y, 4, false}};
+        return {{id, first.x, std::min(first.y + 48, 0), third.x, third.y, 0, 4, 1}};
     return {};
 }
 }  // namespace
@@ -78,10 +87,17 @@ const Segment& TrackData::segment_at(int index) const
     return rows[(index % n + n) % n];
 }
 
+Surface TrackData::surface_by_code(unsigned code) const
+{
+    unsigned id = code >> 1;
+    if (id < surfaces.size()) return surfaces[id];
+    if (id == 12) return void_surface();
+    return surfaces[1];
+}
+
 Surface TrackData::surface_at(const Segment& segment, double lateral) const
 {
-    unsigned id = segment.surface[lateral < -400 ? 0 : lateral > 400 ? 2 : 1] / 2;
-    return surfaces[id < surfaces.size() ? id : 1];
+    return surface_by_code(segment.surface[lateral < -400 ? 0 : lateral > 400 ? 2 : 1]);
 }
 
 double TrackData::elevation_at(double position) const
@@ -106,6 +122,9 @@ void TrackData::load(const wrf_host_v2& host, const CourseConfig& config)
     walls.assign(config.walls, config.walls + config.wall_count);
     groups.clear();
     obstacles.clear();
+    decks.clear();
+    object_descriptors.clear();
+    initial_moving.clear();
     rows.clear();
     obstacle_reach = 0;
     sky_width = width;
@@ -116,17 +135,22 @@ void TrackData::load(const wrf_host_v2& host, const CourseConfig& config)
     steering_view = setup[60];
     dust_enabled = setup[64] != 0;
 
-    std::vector<std::vector<ObjectBounds>> object_contacts =
-        load_object_contacts(host, config.object_contacts_path, config.object_count);
-    std::vector<std::vector<ObjectBounds>> wall_contacts;
+    object_descriptors = load_object_contacts(host, config.object_contacts_path, config.object_count);
+    std::vector<std::vector<Obstacle>> wall_contacts;
     wall_contacts.reserve(walls.size());
-    for (const auto& wall : walls) wall_contacts.push_back(wall_bounds(wall));
+    for (size_t wi = 0; wi < walls.size(); ++wi)
+        wall_contacts.push_back(wall_bounds(walls[wi], unsigned(0x1000u + wi)));
+
+    struct GroupMovingSeed { unsigned id; int x, y, z; };
+    std::vector<std::vector<GroupMovingSeed>> group_moving;
 
     auto scenery = read_course_asset(host, config.obj_path);
     size_t start = 0;
     for (;;) {
         std::vector<Object> group;
         std::vector<Obstacle> contacts;
+        std::vector<DeckPoint> group_decks;
+        std::vector<GroupMovingSeed> moving_seeds;
         while (start + 2 <= scenery.size() && le16(scenery.data() + start) != 0xffff) {
             require(start + 8 <= scenery.size(), "truncated scenery record");
             const auto* p = scenery.data() + start;
@@ -135,34 +159,81 @@ void TrackData::load(const wrf_host_v2& host, const CourseConfig& config)
                     name + ": unknown scenery object");
             int depth = int16_t(le16(p + 6));
             require(depth >= 0 && depth < section, "invalid scenery depth");
-            const Object object{id, int16_t(le16(p + 2)) - 400, int16_t(le16(p + 4)), depth};
-            group.push_back(object);
-            const auto& bounds = id < 0x1000 ? object_contacts[id] : wall_contacts[id - 0x1000];
-            for (const auto& box : bounds) {
-                contacts.push_back({id, object.x + box.left, object.y + box.top,
-                                    object.x + box.right, object.y + box.bottom,
-                                    object.z - box.half_depth, object.z + box.half_depth, box.bump});
-                obstacle_reach = std::max(obstacle_reach, box.half_depth);
+            Object object{id, int16_t(le16(p + 2)) - 400, int16_t(le16(p + 4)), depth};
+            if (id < 0x1000) {
+                const auto& desc = object_descriptors[id];
+                if (desc.kind == 4 || desc.kind == 5) {
+                    moving_seeds.push_back({id, object.x, object.y, object.z});
+                    start += 8;
+                    continue;
+                }
+                if (desc.kind == 9) object.y += 200;
+                group.push_back(object);
+                if (desc.kind == 8) {
+                    start += 8;
+                    continue;
+                }
+                if (desc.kind == 3) {
+                    for (const auto& box : desc.boxes)
+                        group_decks.push_back({object.x, object.y, object.z, box.left, box.right});
+                } else {
+                    const int half = desc.depth / 2;
+                    for (const auto& box : desc.boxes) {
+                        contacts.push_back({id, object.x + box.left, object.y + box.top,
+                                            object.x + box.right, object.y + box.bottom,
+                                            object.z - half, object.z + half, desc.kind});
+                        obstacle_reach = std::max(obstacle_reach, half);
+                    }
+                }
+            } else {
+                group.push_back(object);
+                for (const auto& wb : wall_contacts[id - 0x1000]) {
+                    const int half = wb.far;
+                    contacts.push_back({id, object.x + wb.left, object.y + wb.top,
+                                        object.x + wb.right, object.y + wb.bottom,
+                                        object.z - half, object.z + half, wb.kind});
+                    obstacle_reach = std::max(obstacle_reach, half);
+                }
             }
             start += 8;
         }
         groups.push_back(std::move(group));
         obstacles.push_back(std::move(contacts));
+        decks.push_back(std::move(group_decks));
+        group_moving.push_back(std::move(moving_seeds));
         require(start + 4 <= scenery.size() && groups.size() <= 256, "unterminated object groups");
         start += 2;
         if (le16(scenery.data() + start) == 0xffff) break;
     }
 
     auto map = read_course_asset(host, config.map_path);
-    require(map.size() >= 16 && map.size() % 14 == 2 && le16(map.data() + map.size() - 2) == 0xffff,
-            "incomplete course");
-    for (size_t offset = 0; offset + 14 <= map.size(); offset += 14) {
+    require(map.size() >= 16, "incomplete course");
+    bool terminated = false;
+    for (size_t offset = 0; offset + 2 <= map.size(); offset += 14) {
+        if (le16(map.data() + offset) == 0xffff) {
+            terminated = true;
+            break;
+        }
+        require(offset + 14 <= map.size(), "incomplete course");
         auto* p = map.data() + offset;
-        Segment s{le16(p), int16_t(le16(p + 2)), {le16(p + 4), le16(p + 6), le16(p + 8)}, int16_t(le16(p + 10))};
-        require(s.group < groups.size() && *std::max_element(s.surface.begin(), s.surface.end()) < 16,
+        Segment s{le16(p), int16_t(le16(p + 2)), {le16(p + 4), le16(p + 6), le16(p + 8)},
+                  int16_t(le16(p + 10)), int16_t(le16(p + 12) << 4) >> 4};
+        require(s.group < groups.size() && *std::max_element(s.surface.begin(), s.surface.end()) < 32,
                 name + ": invalid course row");
+        const int row_base = int(rows.size()) * section;
+        for (const auto& seed : group_moving[s.group]) {
+            if (initial_moving.size() < 256) {
+                MovingObject mo{};
+                mo.id = seed.id;
+                mo.lateral = seed.x;
+                mo.height = seed.y;
+                mo.distance = row_base + seed.z;
+                initial_moving.push_back(mo);
+            }
+        }
         rows.push_back(s);
     }
+    require(terminated && !rows.empty(), "incomplete course");
 }
 
 }  // namespace road

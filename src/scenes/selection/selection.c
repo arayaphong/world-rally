@@ -34,16 +34,42 @@ static const char *const drivers[] = {
 };
 static const char alphabet[] = "abcdefghijklmnopqrstuvwxyz 0123456789-.!?";
 
+struct course_entry {
+    const char *bg;
+    const char *caption;
+    uint32_t lap_limit;
+};
+
+/* Prerace backgrounds/captions from BOINK.EXE (+0x30fa6, +0x3106a) and lap limits from ROAD.EXE (+0x5cb15). */
+static const struct course_entry course_info[WRF_COURSE_COUNT] = {
+    {"INTENGL", "1.1 scotland",  4},
+    {"INTBRAZ", "1.2 rio",       4},
+    {"INTFRAN", "1.3 france",    5},
+    {"INTNY",   "1.4 new york",  5},
+    {"INTTOKY", "2.1 tokyo",     4},
+    {"INTUTAH", "2.2 utah",      5},
+    {"INTENGL", "2.3 scotland",  5},
+    {"INTHAWA", "2.4 hawaii",    5},
+    {"INTUTAH", "3.1 utah",      5},
+    {"INTKYOT", "3.2 kyoto",     5},
+    {"INTHAWA", "3.3 hawaii",    5},
+    {"INTITAL", "3.4 italy",     5},
+    {"INTFRAN", "4.1 france",    5},
+    {"INTKYOT", "4.2 kyoto",     5},
+    {"INTNY",   "4.3 new york",  5},
+    {"INTHIMA", "4.4 himalayas", 5},
+};
+
 struct selection_ctx {
     struct art bg, map, sprites[8], flags[8];
     uint8_t frame[WIDTH * HEIGHT], palette[768], staging[MAX_RAW + 1];
     uint8_t small_font[99 * 8 * 8], large_font[43 * 16 * 16];
     uint32_t scene;
-    unsigned cup, driver, name_slot, letter, ticks;
+    unsigned cup, stage, course_index, driver, name_slot, letter, ticks;
     char draft[4];
     int angle, target_angle, car_x, car_y, dust_x, dust_tick, caption_x;
     int32_t bounce_peak, bounce_position;
-    bool held[WRF_KEY_COUNT], other_cup_notice, trace, final_frame_reported;
+    bool held[WRF_KEY_COUNT], trace, final_frame_reported;
     uint8_t music_volume;
     bool effects_enabled;
 };
@@ -196,8 +222,11 @@ static void draw_cup(struct selection_ctx *ctx)
         text8(ctx, p->x + p->label_dx, p->y + p->label_dy, p->name);
     }
     text16(ctx, 40, 14, "select cup");
-    if (ctx->other_cup_notice)
-        text8(ctx, 44, 184, "select rookie for scotland");
+    char label[48];
+    int len = snprintf(label, sizeof(label), "stage %s  up/down",
+                       course_info[ctx->cup * 4 + ctx->stage].caption);
+    if (len > 0)
+        text8(ctx, (WIDTH - len * 8) / 2, 184, label);
 }
 
 /* INTRO2 projects a carousel with radius 200, camera depth -200 and a
@@ -246,7 +275,7 @@ static void draw_drivers(struct selection_ctx *ctx)
 static void draw_prerace(struct selection_ctx *ctx)
 {
     memcpy(ctx->frame, ctx->bg.raw.pixels, sizeof(ctx->frame));
-    text16(ctx, ctx->caption_x, 40, "1.1 scotland");
+    text16(ctx, ctx->caption_x, 40, course_info[ctx->course_index].caption);
     unsigned car = 1;
     if (ctx->bounce_position < 0 && -ctx->bounce_position >= ctx->bounce_peak / 5)
         car = 0;
@@ -283,8 +312,10 @@ static int load_scene(struct selection_ctx *ctx, const wrf_host_v2 *host, wrf_st
         static const char *const art[] = {
             "INTCAR", "INTCAR2", "INTCAR3", "INTSMK", "INTSMK2", "INTSMK3", "INTSMK4",
         };
-        if (state->course != WRF_COURSE_SCOTLAND || !state->grid_ready ||
-            !load_art(ctx, host, &ctx->bg, "INTENGL") ||
+        if (state->course < WRF_COURSE_SCOTLAND || state->course > WRF_COURSE_COUNT || !state->grid_ready)
+            return 1;
+        ctx->course_index = state->course - WRF_COURSE_SCOTLAND;
+        if (!load_art(ctx, host, &ctx->bg, course_info[ctx->course_index].bg) ||
             ctx->bg.raw.width != WIDTH || ctx->bg.raw.height != HEIGHT)
             return 1;
         for (unsigned i = 0; i < 7; ++i)
@@ -322,7 +353,7 @@ static int load_scene(struct selection_ctx *ctx, const wrf_host_v2 *host, wrf_st
             }
         }
         ctx->cup = 0;
-        ctx->other_cup_notice = false;
+        ctx->stage = 0;
         int status = host->set_track(host->context, 12, ctx->music_volume);
         return status ? status : play_effect(ctx, host, 3);
     }
@@ -399,11 +430,16 @@ static int key(struct selection_ctx *ctx, const wrf_host_v2 *host, wrf_state_v2 
         reload(result, WRF_SCENE_START);
         return 0;
     }
+    if (ctx->scene == WRF_SCENE_CUP && (code == WRF_KEY_UP || code == WRF_KEY_DOWN)) {
+        int direction = code == WRF_KEY_DOWN ? 1 : -1;
+        ctx->stage = (unsigned)(((int)ctx->stage + direction + 4) % 4);
+        return play_effect(ctx, host, 5);
+    }
     if (code == WRF_KEY_LEFT || code == WRF_KEY_RIGHT) {
         int direction = code == WRF_KEY_RIGHT ? 1 : -1;
         if (ctx->scene == WRF_SCENE_CUP) {
-            ctx->cup = (ctx->cup + direction + 4) % 4;
-            ctx->other_cup_notice = false;
+            ctx->cup = (unsigned)(((int)ctx->cup + direction + 4) % 4);
+            ctx->stage = 0;
         } else if (ctx->scene == WRF_SCENE_DRIVER) {
             if (ctx->angle != ctx->target_angle)
                 return 0;
@@ -422,13 +458,10 @@ static int key(struct selection_ctx *ctx, const wrf_host_v2 *host, wrf_state_v2 
     if (code != WRF_KEY_ENTER && code != WRF_KEY_SPACE)
         return 0;
     if (ctx->scene == WRF_SCENE_CUP) {
-        if (ctx->cup != 0) {
-            ctx->other_cup_notice = true;
-            return 0;
-        }
-        state->course = WRF_COURSE_SCOTLAND;
+        unsigned idx = ctx->cup * 4 + ctx->stage;
+        state->course = WRF_COURSE_SCOTLAND + idx;
         state->credits = 1;
-        state->lap_limit = 4;
+        state->lap_limit = course_info[idx].lap_limit;
         state->grid_ready = 0;
         reload(result, WRF_SCENE_DRIVER);
     } else if (ctx->scene == WRF_SCENE_DRIVER) {

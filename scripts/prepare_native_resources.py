@@ -14,7 +14,7 @@ from indexed_png import (
     par_to_png, raw_to_png,
 )
 from package_front import ASSETS as FRONT_ASSETS, PAR_PALETTES
-from package_road import ASSETS as ROAD_ASSETS
+from package_road import ASSETS as ROAD_ASSETS, COURSES
 from package_selection import ASSETS as SELECTION_ASSETS
 from rip_wrf_audio import rip
 
@@ -31,14 +31,15 @@ COD_SPECS = {
     "assets/DATA/FONT8X16.png": ("assets/DATA/FONT8X16.COD", 8, 16, 11, "assets/BACK/BLOX00.RAW"),
     "assets/DATA/SPD16X16.png": ("assets/DATA/SPD16X16.COD", 16, 16, 11, "assets/BACK/BLOX00.RAW"),
     "assets/DATA/FNT32X32.png": ("assets/DATA/FNT32X32.COD", 32, 32, 22, "assets/BACK/BLOX00.RAW"),
-    "assets/MAP/LEVEL00.png": ("assets/MAP/LEVEL00.COD", 96, 96, 1, "assets/BACK/BLOX00.RAW"),
+    **{f"assets/MAP/LEVEL{code}.png": (f"assets/MAP/LEVEL{code}.COD", 96, 96, 1, f"assets/BACK/BLOX{code}.RAW")
+       for code, *_ in COURSES},
     "assets/DATA/IMPACT1.png": ("assets/DATA/IMPACT1.COD", 24, 24, 4, "assets/BACK/BLOX00.RAW"),
     "assets/DATA/DUST.png": ("assets/DATA/DUST.COD", 176, 51, 18, "assets/BACK/BLOX00.RAW"),
     "assets/DATA/DUST2.png": ("assets/DATA/DUST2.COD", 152, 40, 18, "assets/BACK/BLOX00.RAW"),
 }
 MAW_ASSETS = {
     name for name in ASSETS
-    if name.startswith(("assets/OBJS/OBJS00", "assets/TEXT/TEXT00/", "assets/DATA/CARS/", "assets/DATA/HERO"))
+    if name.startswith(("assets/OBJS/OBJS", "assets/TEXT/TEXT", "assets/DATA/CARS/", "assets/DATA/HERO"))
 }
 DISC_ASSETS = ASSETS - INSTALL_ASSETS - MUSIC - LOGO_ASSETS - SFX_ASSETS
 
@@ -85,9 +86,10 @@ def prepare(archive, target):
         cod_targets = {}
         raw_targets = {}
         copy_targets = set()
-        needed_palettes = {"assets/BACK/BLOX00.RAW"}
+        needed_palettes = {f"assets/BACK/BLOX{code}.RAW" for code, *_ in COURSES}
         maw_sources = {
-            "assets/OBJS/OBJS00.MAW", "assets/TEXT/TEXT00.MAW",
+            *(f"assets/OBJS/OBJS{code}.MAW" for code, *_ in COURSES),
+            *(f"assets/TEXT/TEXT{code}.MAW" for code, *_ in COURSES),
             "assets/DATA/CARS.MAW", "assets/DATA/TYRES.256", "assets/DATA/TYRES.OFF",
             "assets/DATA/ENGINES.256", "assets/DATA/ENGINES.OFF",
             *(f"assets/DATA/HERO{i}A.MAW" for i in range(8)),
@@ -136,15 +138,17 @@ def prepare(archive, target):
         for cod_src, (dest_name, w, h, count, pal_src) in cod_targets.items():
             _write_bytes(game / dest_name, cod_to_png(blobs[cod_src], w, h, count, palettes[pal_src]))
 
+        for code, obj_count, tex_count, _ in COURSES:
+            pal = palettes[f"assets/BACK/BLOX{code}.RAW"]
+            _write_frames(game, f"assets/OBJS/OBJS{code}",
+                          maw_indexed_frames(blobs[f"assets/OBJS/OBJS{code}.MAW"], obj_count, 120, 800),
+                          pal, transparent_zero=True)
+            _write_bytes(game / f"assets/OBJS/OBJS{code}_contacts.txt",
+                         maw_object_contacts_text(blobs[f"assets/OBJS/OBJS{code}.MAW"], obj_count).encode("ascii"))
+            _write_frames(game, f"assets/TEXT/TEXT{code}",
+                          maw_indexed_frames(blobs[f"assets/TEXT/TEXT{code}.MAW"], tex_count, 408, 72),
+                          pal, transparent_zero=False)
         road_pal = palettes["assets/BACK/BLOX00.RAW"]
-        _write_frames(game, "assets/OBJS/OBJS00",
-                      maw_indexed_frames(blobs["assets/OBJS/OBJS00.MAW"], 29, 120, 800),
-                      road_pal, transparent_zero=True)
-        _write_bytes(game / "assets/OBJS/OBJS00_contacts.txt",
-                     maw_object_contacts_text(blobs["assets/OBJS/OBJS00.MAW"], 29).encode("ascii"))
-        _write_frames(game, "assets/TEXT/TEXT00",
-                      maw_indexed_frames(blobs["assets/TEXT/TEXT00.MAW"], 20, 408, 72),
-                      road_pal, transparent_zero=False)
         body = maw_motion_frames(blobs["assets/DATA/CARS.MAW"], is_body=True)
         _write_frames(game, "assets/DATA/CARS/base", body, road_pal, transparent_zero=True)
         tyres = blobs["assets/DATA/TYRES.256"]

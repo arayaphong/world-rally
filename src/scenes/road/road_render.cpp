@@ -161,9 +161,9 @@ void draw_wall(Canvas& out, const Projection& p, const Object& object, int depth
     if (clip<=0) return;
     const Image* image = wall.texture>=0 ? &p.assets.textures[wall.texture] : nullptr;
     const float reciprocal = 1.f/depth;
-    // Scotland's stored mapping modes correspond to axis-aligned sides, fronts
-    // and horizontal trapezoids in the vertex table.
-    if (wall.v[0].z != wall.v[1].z) {
+    // Mapping modes correspond to column-major side/sloped walls (mode 2) vs
+    // row-major fronts and horizontal trapezoids in the vertex table.
+    if (wall.mode == 2) {
         int left=v[0].x, span=v[1].x-left;
         if (span<=0) return;
         for (int x=std::max(0,left); x<std::min(width,left+span); ++x) {
@@ -297,6 +297,25 @@ void scenery(Canvas& canvas,const Projection& p,bool before_ground=false)
     }
 }
 
+void draw_moving_objects(Canvas& canvas, const Projection& p)
+{
+    const auto& track = p.sim.track;
+    const auto& assets = p.assets;
+    for (const auto& obj : p.sim.moving_objects) {
+        if (!obj.alive || obj.height >= 0x3000 || obj.id >= assets.objects.size()) continue;
+        int relative = int(std::remainder(double(obj.distance - int(p.origin)), double(track.length())));
+        int z = relative + section;
+        if (z < 54 || z >= view) continue;
+        int clip = p.clip_y(z);
+        const auto& src = assets.objects[obj.id];
+        const auto& size = assets.object_sizes[obj.id][std::max(0, z - section) / 4];
+        int x = 160 + (obj.lateral - int(p.eye_x) + p.center(z)) * 64 / z;
+        int world_y = obj.height + int(p.altitude) + int(std::floor(-track.elevation_at(p.origin + z - section)));
+        int y = 100 + (world_y * 64 + ((z - section) * int64_t(p.sim.camera.slope) >> 10) + 320) / z;
+        sprite(canvas, src, x, y, size[0], size[1], clip, z);
+    }
+}
+
 struct CarAnchor { int x, y, driver_x, driver_y; };
 // Body anchor and relative seated-driver displacement, LE +0x5283c and +0x528a8.
 constexpr CarAnchor anchors[27] = {
@@ -314,6 +333,7 @@ void vehicles(Canvas& canvas,const Projection& p)
     int spray_phase = (sim.ticks / 5) & 1;
     for (int i=0; i<cars; ++i) {
         const Car& car=sim.field[i];
+        if (car.recovery_blink) continue;
         int relative=int(std::remainder(double(int(car.progress)-int(p.origin)),double(track.length())));
         int z=relative+64;
         if (z<48 || z>=view) continue;
@@ -335,7 +355,7 @@ void vehicles(Canvas& canvas,const Projection& p)
         // The vertical anchor uses the uncorrected steering bin. The horizontal
         // anchor uses the final camera-relative pose (+0x5215b and +0x52307).
         const CarAnchor& vertical=anchors[pitch+std::clamp(4+(ratio<0?-turn:turn),0,8)];
-        int body_y=sim.camera.y-int(track.elevation_at(car.progress))-27+vertical.y;
+        int body_y=sim.camera.y-(car.effective_height()>>16)-27+vertical.y;
         if (!car.alternate_color && pitch==0) body_y+=4;
         int projected=(z-section)*int64_t(sim.camera.slope+0xe00)>>10;
         int divisor=z-8;
@@ -350,7 +370,7 @@ void vehicles(Canvas& canvas,const Projection& p)
         int hy=99+((body_y+vertical.driver_y)*64+projected)/z+std::max(-24,-24*64/divisor);
         int clip=p.clip_y(divisor);
         auto size=[&](unsigned dim){return std::clamp(int(dim)*64/divisor,1,int(dim));};
-        int sink = int(car.water_depth >> 16) * 64 / z;
+        int sink = car.grounded ? int(car.water_depth >> 16) * 64 / z : 0;
         int body_height = size(body.h);
         // Keep the waterline at the original bottom of the projected tyres.
         int body_clip = sink ? std::min(clip, dry_y + (body_height + 1) / 2) : clip;
@@ -358,7 +378,7 @@ void vehicles(Canvas& canvas,const Projection& p)
         if (!player) driver_label(canvas.pixels,assets,sim,car,hx,hy,z);
         sprite(canvas,driver,hx,hy+sink,size(driver.w),size(driver.h),body_clip,z,false,true);
 
-        if (car.spray != TyreSpray::none) {
+        if (car.spray != TyreSpray::none && car.grounded && !car.recovering()) {
             unsigned kind = unsigned(car.spray);
             const auto& spray = assets.tyre_sprites[kind][2 * yaw + spray_phase];
             const auto& offset = spray_offsets[kind][pose][spray_phase];
@@ -440,6 +460,8 @@ bool RoadRenderer::draw_if_changed(const RaceSimulation& sim, const CourseAssets
 {
     const std::array state{sim.ticks, sim.camera.x, sim.camera.y, sim.camera.slope, sim.camera.yaw,
                            sky_front_x(sim.camera), sky_back_x(sim.camera),
+                           sim.field[sim.player].effective_height(),
+                           int(sim.field[sim.player].recovery_blink),
                            driver_label_phase(sim), engine_phase(sim), lamp_phase(sim),
                            int(overlay.paused), int(overlay.quit_selected), int(sim.finished)};
     if (drawn_state == state)
@@ -469,6 +491,7 @@ void RoadRenderer::draw(const RaceSimulation& sim, const CourseAssets& assets,
     draw_ground(canvas,view_of_race);
     canvas.depths.fill(0);
     scenery(canvas,view_of_race);
+    draw_moving_objects(canvas,view_of_race);
     vehicles(canvas,view_of_race);
     if (sim.car_impact && sim.car_impact->visible) {
         constexpr int size = CarImpact::size;

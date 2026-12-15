@@ -293,25 +293,25 @@ def maw_indexed_frames(maw_bytes, count, base, header):
 
 def maw_object_contacts_text(maw_bytes, count=29):
     if len(maw_bytes) < 120 or count > (120 - 4) // 4:
-        raise ValueError("Incomplete OBJS00.MAW directory")
-    lines = ["# id bump half_depth left top right bottom\n"]
+        raise ValueError("Incomplete OBJS MAW directory")
+    lines = ["# H id sprite_height | id kind param depth left top right bottom\n"]
     for obj_id in range(count):
         rel, = unpack_from("<I", maw_bytes, obj_id * 4 + 4)
         offset = 120 + rel
         if offset > len(maw_bytes) or len(maw_bytes) - offset < 72 or maw_bytes[offset + 32:offset + 36] != b"TANG":
             raise ValueError(f"Missing TANG contact descriptor for object {obj_id}")
+        _, sprite_height = unpack_from(">HH", maw_bytes, offset + 8)
+        lines.append(f"H {obj_id} {sprite_height}\n")
         desc = maw_bytes[offset + 36:offset + 72]
-        kind = unpack_from("<H", desc, 0)[0] >> 12
-        if kind > 2:
-            continue
-        half_depth = unpack_from("<H", desc, 2)[0] // 2
-        bump = int(kind == 2)
+        flags, depth = unpack_from("<HH", desc, 0)
+        kind = flags >> 12
+        param = (flags >> 8) & 15
         for box in range(4):
             left, top, right, bottom = unpack_from("<hhhh", desc, 4 + box * 8)
-            if left == -32768 and top == -32768:
+            if (left == -32768 and top == -32768) or (left == -1 and top == -1):
                 break
-            if left > right or top > bottom:
+            if left > right:
                 raise ValueError(f"Invalid contact bounds for object {obj_id}")
-            lines.append(f"{obj_id} {bump} {half_depth} {left} {top} {right} {bottom}\n")
+            lines.append(f"{obj_id} {kind} {param} {depth} {left} {top} {right} {bottom}\n")
     return "".join(lines)
 

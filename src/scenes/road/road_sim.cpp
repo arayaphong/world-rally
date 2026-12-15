@@ -1,9 +1,11 @@
 #include "road.h"
 #include "road_collision.h"
+#include "road_moving.h"
 #include "road_sim_physics.h"
 #include "road_weapons.h"
 #include <algorithm>
 #include <cmath>
+#include <limits>
 
 namespace road {
 
@@ -20,7 +22,9 @@ void Camera::advance(const TrackData& track, const Car& car)
     int ground_pitch = (rise * (section - sub) + next_rise * sub) * 16;
     slope += (ground_pitch - slope) >> 3;
     fly_in -= fly_in >> 5;
-    int ground = row.elevation + ((next_rise * sub) >> 6);
+    int ground = (car.height_flags & 0x06000000u) || car.object_height != std::numeric_limits<int32_t>::max()
+                     ? (car.height >> 16)
+                     : row.elevation + ((next_rise * sub) >> 6);
     y = ground + 99 + (fly_in >> 16);
 
     // Original view updates are per drawn frame, including both single-tick
@@ -60,6 +64,25 @@ void Camera::advance(const TrackData& track, const Car& car)
     target_yaw = dir * 65536 + heading_change * sub * 1024;
 }
 
+void RaceSimulation::init_car_heights()
+{
+    for (auto& car : field) {
+        sample_ground(track, car);
+        sample_object_surface(track, car);
+        car.height = car.ground_height;
+        car.object_height = std::numeric_limits<int32_t>::max();
+        car.object_slope = 0;
+        car.grounded = true;
+        car.height_flags = kFlagContact;
+        car.prev_height_flags = kFlagContact;
+    }
+}
+
+void RaceSimulation::init_moving_objects()
+{
+    moving_objects = track.initial_moving;
+}
+
 // Run one 70 Hz game tick. Frame pacing and sound are independent of this clock.
 void RaceSimulation::step()
 {
@@ -86,6 +109,7 @@ void RaceSimulation::step()
     const uint32_t speed_before_contact = field[player].speed;
     const auto previous = step_vehicles(*this);
     const Car* other_car = resolve_collisions(*this, previous, speed_before_contact);
+    step_moving_objects(*this);
     step_surfaces_and_laps(*this);
     step_weapons(*this);
     camera.advance(track, field[player]);

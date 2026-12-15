@@ -69,6 +69,26 @@ int32_t handle_events(const wrf_host_v2* host, const CourseAssets& assets, RaceS
         case RaceEventKind::lap_advance:
         case RaceEventKind::weapon_pickup:
             break;
+        case RaceEventKind::jump_takeoff:
+            if (trace())
+                std::fprintf(stderr, "road_jump_takeoff tick=%d distance=%.2f lateral=%.2f\n",
+                             ev.tick, ev.distance, ev.lateral);
+            break;
+        case RaceEventKind::jump_land:
+            if (trace())
+                std::fprintf(stderr, "road_jump_land tick=%d distance=%.2f lateral=%.2f\n",
+                             ev.tick, ev.distance, ev.lateral);
+            break;
+        case RaceEventKind::recovery_start:
+            if (trace())
+                std::fprintf(stderr, "road_recovery tick=%d distance=%.2f lateral=%.2f\n",
+                             ev.tick, ev.distance, ev.lateral);
+            break;
+        case RaceEventKind::moving_contact:
+            if (trace())
+                std::fprintf(stderr, "road_moving_contact tick=%d id=%u shatter=%d distance=%.2f lateral=%.2f\n",
+                             ev.tick, ev.id, int(ev.flag), ev.distance, ev.lateral);
+            break;
         }
     }
     return 0;
@@ -105,6 +125,8 @@ int32_t enter(const wrf_host_v2* host, wrf_state_v2* state, uint32_t id, void** 
         session->sim.rank = session->sim.player + 1;
         session->sim.credits = int(state->credits);
         session->sim.limit = int(state->lap_limit);
+        session->sim.init_car_heights();
+        session->sim.init_moving_objects();
         session->sim.camera.advance(session->sim.track, session->sim.field[session->sim.player]);
         session->renderer.draw_if_changed(session->sim, session->assets, session->overlay);
         int32_t result = host->present_frame(host->context, session->renderer.frame.data(),
