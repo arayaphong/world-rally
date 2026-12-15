@@ -1,0 +1,82 @@
+{
+  "course": "11",
+  "prepared": 0,
+  "lane": 0,
+  "option": 1,
+  "wait": 0,
+  "cycles": 27000,
+  "status": 0,
+  "illegal": false,
+  "frames": {
+    "end": {
+      "file": "end.png",
+      "indexed_sha256": "e94cc489d30c28b64ca70c884125dfc0de5a0c6a85ce7aacfbc8b8b270705478",
+      "rgb_sha256": "c83e7498b31a58dbdeb8698301f828e5d3f658a2a17e28e606993333eb0e9fcc"
+    },
+    "gov": {
+      "file": "gov.png",
+      "indexed_sha256": "fe14cd7765c8adf52bff0d946b163f5aa67e05a0933eabdae7f99df209148ec7",
+      "rgb_sha256": "1b6d12fe0e6da072c03d3b3f437e066aeea51750d83f55c3b7329093d8464a81"
+    },
+    "lap0": {
+      "file": "lap0.png",
+      "indexed_sha256": "858b92afdaaf346b5afc34ad7caacc94c6bb28c79a7af116b4a88864fc3595f9",
+      "rgb_sha256": "ea0787f65f73b0013d03b359490e3125211b28ad5c1502ffb1544c0ded4192f5"
+    },
+    "lap1": {
+      "file": "lap1.png",
+      "indexed_sha256": "8b2711cc71d30322b5bfcdc5e9a57bd4117e53dae0c680f7da0b96965a8c7c5b",
+      "rgb_sha256": "cbe468191c35e3ee6456ba6122792287351ec1ca192be4a9c685c4c1a24754d9"
+    },
+    "lap2": {
+      "file": "lap2.png",
+      "indexed_sha256": "2ec4871d2cc289d38db97ca7e990dffdb4bef67255e61e6e02925504c98f4468",
+      "rgb_sha256": "174f93e68ea47a31893a662636679b59e007052e48948cf0822a2934761d6edd"
+    },
+    "lap3": {
+      "file": "lap3.png",
+      "indexed_sha256": "ccb301d77968610315491e6c70eaaf169d7cd0f2636c0d0e91c12c52bfa7faae",
+      "rgb_sha256": "3fafc4beb8dbd5d22a4e215ab7c8fda35dd146c0711ee332de1a940e581842f5"
+    },
+    "lap4": {
+      "file": "lap4.png",
+      "indexed_sha256": "1b6a48c9809ca89e7f71d45235742215742346763464e42037a1790e3bab92f3",
+      "rgb_sha256": "c3e95dc0cac29580304830dfec6799b7af33e85e5ab519865c2a66c3a005dc36"
+    },
+    "lap5": {
+      "file": "lap5.png",
+      "indexed_sha256": "48a7aac0d73e4be5d31b0ceef358e4dfb557db6754b4220f5a7561ab8991aff6",
+      "rgb_sha256": "05d3cb7943f48ce21bcea2c9d467755dd4b3a312785ad5d6caa4ed84f52d0ef2"
+    },
+    "lap6": {
+      "file": "lap6.png",
+      "indexed_sha256": "bfbc481169e8425aeb05db24ff348d95e1890cede0315ff2b0e113bd1a1d961b",
+      "rgb_sha256": "b7ad13ea7561cbf5cfffef11db49bf6e699cb0489cc15c0bf4d62124f041b6d3"
+    }
+  },
+  "sha256": {
+    "STATE.BIN": "efca048ce8e14904b00f0e03ca2cf74584c773fd7659c08c033254a610808b81",
+    "RACE.OUT": "5be74ed6aacbd950814127ffe5121ae0f7ef8002680896c8d83f5344a7e7b849",
+    "CARS.OUT": "dd3bd4b208b5b85f1501a6ffb296e8e9638916c28114e72b8b5212d8ec7df308",
+    "ROAD.OUT": "004c2dbf5a03cd4d7dc847ea524f1d4b35a6963171f279bf943551564032870c",
+    "RALLY.OUT": "004c2dbf5a03cd4d7dc847ea524f1d4b35a6963171f279bf943551564032870c",
+    "HISORT.IN": "004c2dbf5a03cd4d7dc847ea524f1d4b35a6963171f279bf943551564032870c",
+    "HISORT.OUT": "44059d4cf1ce14b431abcd358d465f1f263cd696fd391548393c3cc41e112158",
+    "AFTER.OUT": "44059d4cf1ce14b431abcd358d465f1f263cd696fd391548393c3cc41e112158",
+    "GOV.IN": "44059d4cf1ce14b431abcd358d465f1f263cd696fd391548393c3cc41e112158",
+    "STAGES.OUT": "bb15edb19f5bca9d376c4322790cf3488639530ad2cc07b1c7a216c2c4961012",
+    "GUEST.LOG": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "STATUS.TXT": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "dosbox.log": "b750f3e28eb07d48e57b4cf8413d33c7acfdc706a203a38fb0cf135d980f2057",
+    "END.VGA": "93291c096e325b3aff28ce5af77918ce036ebe27fbb689b06619304733559dcd",
+    "GOV.VGA": "bfe697e8539250bf4f2d34efbdbf185c720301faca61fb1ac58a81eb1a3060df",
+    "LAP0.VGA": "93b15502caf52b52fa12395c0eff18d79e1d4f4b42abf7eaca5702f445747d42",
+    "LAP1.VGA": "30f0a556154bff75f6d788148c9f6079aea498af039dda59724d99dc59902088",
+    "LAP2.VGA": "0e800d1ffdcec5e22b2d152e6cba4f08db80574b16e66b46b0933132912b00f4",
+    "LAP3.VGA": "eb3e983845418fe174688b855468392e33ec2888cc3ddfefaeb0a567322d95d7",
+    "LAP4.VGA": "4e19259a8f8dd661f38cf938a1860274e9102bdcfeaee6c9c6a1c657f27fbfd9",
+    "LAP5.VGA": "ce06fb2d5fd2e77aa10f1d493b84d511c02bd2fb6c1fe4aac3b30acbe732ab4f",
+    "LAP6.VGA": "40ce101652eb9dc56d220da469440954435f344ab7fcea2c361cdee74aad8872"
+  },
+  "complete": true
+}
