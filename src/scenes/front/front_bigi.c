@@ -1,4 +1,5 @@
 #include "front.h"
+#include "simd_blit.h"
 #include <stdlib.h>
 #include <string.h>
 
@@ -74,14 +75,13 @@ static void par(unsigned which, int x, int y)
     const struct indexed_png *layer = &layers[which].png;
     int y0 = maximum(0, y), y1 = minimum(200, y + (int)layer->height);
     int x0 = maximum(0, x), x1 = minimum(320, x + (int)layer->width);
+    if (x0 >= x1)
+        return;
+    const size_t span = (size_t)(x1 - x0);
     for (int dy = y0; dy < y1; ++dy) {
-        const uint8_t *src = layer->pixels + (size_t)(dy - y) * layer->width;
-        uint8_t *dst = front_frame + (size_t)dy * 320;
-        for (int dx = x0; dx < x1; ++dx) {
-            uint8_t c = src[dx - x];
-            if (c)
-                dst[dx] = c;
-        }
+        const uint8_t *src = layer->pixels + (size_t)(dy - y) * layer->width + (size_t)(x0 - x);
+        uint8_t *dst = front_frame + (size_t)dy * 320 + (size_t)x0;
+        wrf_simd_blit_masked_u8(dst, src, span);
     }
 }
 

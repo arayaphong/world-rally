@@ -3,6 +3,7 @@
 #include "scene_ids.h"
 #include "indexed_png.h"
 #include "front_font.h"
+#include "simd_blit.h"
 
 #include <math.h>
 #include <stdbool.h>
@@ -142,7 +143,22 @@ static void sprite(const struct art *a, int left, int top, int width, int height
 
 static void blit(const struct art *a, int left, int top)
 {
-    sprite(a, left, top, (int)a->raw.width, (int)a->raw.height);
+    int y0 = top < 0 ? 0 : top;
+    int y1 = top + (int)a->raw.height;
+    if (y1 > HEIGHT)
+        y1 = HEIGHT;
+    int x0 = left < 0 ? 0 : left;
+    int x1 = left + (int)a->raw.width;
+    if (x1 > WIDTH)
+        x1 = WIDTH;
+    if (x0 >= x1)
+        return;
+    const size_t span = (size_t)(x1 - x0);
+    for (int y = y0; y < y1; ++y) {
+        const uint8_t *src = a->raw.pixels + (size_t)(y - top) * a->raw.width + (size_t)(x0 - left);
+        uint8_t *dst = frame + (size_t)y * WIDTH + (size_t)x0;
+        wrf_simd_blit_masked_u8(dst, src, span);
+    }
 }
 
 static void text8(int x, int y, const char *s)

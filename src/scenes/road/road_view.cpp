@@ -57,23 +57,37 @@ void present_road_view(RoadFrame& world, RoadFrame& displayed, const Course& cou
     std::array<int, width> column;
     for (int x = 0; x < width; ++x)
         column[x] = (((x+1)*dx) >> 8) + (((x+1)*dy) >> 8) * width;
+    const auto [min_it, max_it] = std::minmax_element(column.begin(), column.end());
+    const int min_col = *min_it, max_col = *max_it;
 
     int start_x = width/2 * 256 - dx*160 + dy*100;
     int start_y = height/2 * 256 - dy*160 - dx*100;
+    const int world_size = int(world.size());
     for (int y = 1; y <= 196 - shift_rows; ++y, start_x -= dy, start_y += dx) {
         const int first = (2 + shift_rows + (start_y >> 8)) * width + (start_x >> 8);
+        uint8_t* dst = displayed.data() + y * width;
+        const int lo = first + min_col, hi = first + max_col;
+        if (course.graphics_mode >= 2 ? (lo >= width && hi < (height - 1) * width)
+                                      : (lo >= 0 && hi < world_size)) {
+            for (int x = 0; x < width; ++x)
+                dst[x] = world[first + column[x]];
+            continue;
+        }
         for (int x = 0; x < width; ++x) {
             int sample = first + column[x];
             // Modes 2/3 extend the top and bottom rows into sampler padding.
-            int sx = sample % width;
-            if (sx < 0) sx += width;
             if (course.graphics_mode >= 2) {
-                if (sample < width) sample = width + sx;
-                if (sample >= (height - 1) * width) sample = (height - 2) * width + sx;
-            } else if (sample < 0 || sample >= int(world.size())) {
+                if (sample < width) {
+                    int sx = sample % width;
+                    if (sx < 0) sx += width;
+                    sample = width + sx;
+                } else if (sample >= (height - 1) * width) {
+                    sample = (height - 2) * width + (sample % width);
+                }
+            } else if (sample < 0 || sample >= world_size) {
                 continue;
             }
-            displayed[y*width + x] = world[sample];
+            dst[x] = world[sample];
         }
     }
 }

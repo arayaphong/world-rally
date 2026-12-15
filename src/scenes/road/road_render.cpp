@@ -3,6 +3,7 @@
 #include "road_walls.h"
 extern "C" {
 #include "front_font.h"
+#include "simd_blit.h"
 }
 #include <algorithm>
 #include <cmath>
@@ -62,11 +63,13 @@ void driver_label(Frame& frame, const Race& race, const Car& car, int x, int y, 
 
 void stamp(Frame& frame, const uint8_t* pixels, int w, int h, int x, int y)
 {
-    for (int sy=std::max(0,-y); sy<std::min(h,height-y); ++sy)
-        for (int sx=std::max(0,-x); sx<std::min(w,width-x); ++sx) {
-            uint8_t value = pixels[sy*w+sx];
-            if (value) frame[(y+sy)*width+x+sx] = value;
-        }
+    const int x0 = std::max(0, x), x1 = std::min(width, x + w);
+    if (x0 >= x1) return;
+    const int y0 = std::max(0, y), y1 = std::min(height, y + h);
+    const size_t span = size_t(x1 - x0);
+    for (int sy = y0; sy < y1; ++sy)
+        wrf_simd_blit_masked_u8(frame.data() + size_t(sy) * width + x0,
+                                pixels + size_t(sy - y) * w + (x0 - x), span);
 }
 
 struct Projection {
@@ -113,13 +116,16 @@ void background(Frame& frame,const Projection& p)
         int br = std::clamp(y - back_y, 0, int(back.h)-1) * int(back.w);
         int fx = first_front;
         int bx = first_back;
-        for (int x = 0; x < width; ++x) {
-            uint8_t color = front.pixels[fr + fx];
-            if (!color)
-                color = back.pixels[br + bx];
-            frame[y*width + x] = color;
-            if (++fx == int(front.w)) fx = 0;
-            if (++bx == int(back.w)) bx = 0;
+        for (int x = 0; x < width; ) {
+            const int chunk = std::min({width - x, int(front.w) - fx, int(back.w) - bx});
+            wrf_simd_blend_sky_u8(frame.data() + y*width + x,
+                                  front.pixels.data() + fr + fx,
+                                  back.pixels.data() + br + bx, size_t(chunk));
+            x += chunk;
+            fx += chunk;
+            bx += chunk;
+            if (fx == int(front.w)) fx = 0;
+            if (bx == int(back.w)) bx = 0;
         }
     }
 }

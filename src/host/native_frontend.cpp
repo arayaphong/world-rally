@@ -1,5 +1,6 @@
 #include "native_frontend.h"
 #include "module_abi.h"
+#include "simd_blit.h"
 
 #include <X11/XKBlib.h>
 #include <X11/Xutil.h>
@@ -137,9 +138,23 @@ struct DrawWindow {
                         pixel_component(rgb[1], image->green_mask) |
                         pixel_component(rgb[2], image->blue_mask);
         }
-        for (unsigned y = 0; y < height; ++y)
-            for (unsigned x = 0; x < width; ++x)
-                XPutPixel(image.get(), x, y, colors[frame.pixels[y * width + x]]);
+        const std::uint16_t endian = 1;
+        const int native_order = (*reinterpret_cast<const std::uint8_t*>(&endian) == 1) ? LSBFirst : MSBFirst;
+        if (image->format == ZPixmap && image->bits_per_pixel == 32 &&
+            image->byte_order == native_order && (image->bytes_per_line % 4) == 0) {
+            std::array<std::uint32_t, 256> lut;
+            for (unsigned i = 0; i < lut.size(); ++i) lut[i] = static_cast<std::uint32_t>(colors[i]);
+            for (unsigned y = 0; y < height; ++y) {
+                auto* dst = reinterpret_cast<std::uint32_t*>(
+                    image->data + static_cast<std::size_t>(y) * image->bytes_per_line);
+                wrf_simd_palette_u8_to_u32(
+                    dst, frame.pixels.data() + static_cast<std::size_t>(y) * width, lut.data(), width);
+            }
+        } else {
+            for (unsigned y = 0; y < height; ++y)
+                for (unsigned x = 0; x < width; ++x)
+                    XPutPixel(image.get(), x, y, colors[frame.pixels[y * width + x]]);
+        }
         painted = redraw = true;
     }
 

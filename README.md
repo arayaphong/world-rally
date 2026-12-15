@@ -12,7 +12,7 @@
 
 ## เล่นชุด native
 
-ติดตั้ง C11, C++17, Python 3.11 ขึ้นไป, ffmpeg และแพ็กเกจพัฒนาของ X11, ALSA, libpng กับ libvorbis (vorbisfile) แล้วรันคำสั่งเดียวจากรากโปรเจกต์
+ติดตั้ง C11, C++17, Python 3.11 ขึ้นไป, ffmpeg และแพ็กเกจพัฒนาของ X11, ALSA, libpng, libvorbis (vorbisfile) กับ libhwy (Google Highway) แล้วรันคำสั่งเดียวจากรากโปรเจกต์
 
 ```sh
 ./run_native.py
