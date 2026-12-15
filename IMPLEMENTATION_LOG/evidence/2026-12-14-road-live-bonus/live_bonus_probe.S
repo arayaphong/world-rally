@@ -672,6 +672,9 @@ observe_presented:
 .ifdef GRID_FIXED_CONTACTS
     call .Lgrid_fixed_flush
 .endif
+.ifdef GRID_PACE_TRACE_FIRST
+    call .Lgrid_pace_flush
+.endif
 .ifdef HOMING_EVENTS
     call .Lhoming_flush
 .endif

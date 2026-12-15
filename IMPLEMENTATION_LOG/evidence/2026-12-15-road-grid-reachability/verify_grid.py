@@ -10,7 +10,7 @@ import json
 from pathlib import Path
 import struct
 
-from check_grid import CLEAN_EXIT, FIXED_HOOK, HERE, inspect, live, route_input, targets, terrain, trace_names, track
+from check_grid import CLEAN_EXIT, FIXED_HOOK, HERE, PACE_HOOK, inspect, live, route_input, targets, terrain, trace_names, track
 from verify_recorded_cases import check_image
 
 HANDOFF_PATH = HERE.parent / "2026-12-06-road-c-entry/comparison.json"
@@ -22,12 +22,14 @@ def read_json(path):
     return json.loads(path.read_text())
 
 
-def verify_binary(directory, fixed_contacts=False):
+def verify_binary(directory, fixed_contacts=False, pace_trace=False):
     manifest = read_json(directory / "probe-binary.json")
     binary_hooks = {item["object_offset"]: item["before"] for item in manifest["hooks"]}
     hooks = (*track.HOOKS, *terrain.TERRAIN_HOOKS)
     if fixed_contacts:
         hooks += (FIXED_HOOK,)
+    if pace_trace:
+        hooks += (PACE_HOOK,)
     if manifest["reference_sha256"] != live.ROAD_SHA256 or any(
         binary_hooks.get(hex(offset)) != original for offset, original, _ in hooks
     ):
@@ -78,7 +80,7 @@ def write_catalog(archive, output, grid, catalog, handoff):
             continue
         for path in sorted(group.glob("*/report.json")):
             case = read_json(path)["case"]
-            verify_binary(group, case.get("fixed_contacts", False))
+            verify_binary(group, case.get("fixed_contacts", False), case.get("pace_trace"))
             course = case["course"]
             report = read_report(path.parent, handoff, grid[course], by_course[course])
             cfg, observed = report["case"], report["result"]

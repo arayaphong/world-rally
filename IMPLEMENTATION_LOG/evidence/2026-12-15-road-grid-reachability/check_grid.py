@@ -31,11 +31,17 @@ FIXED_HOOK = (0x4CA34, "0fbaa5cc00000001", "observe_grid_fixed")
 FIXED_ROW = struct.Struct("<IIIiIIIiiIii")
 FIXED_FIELDS = ("frame", "descriptor_flags", "distance", "lateral", "speed", "flags_before", "object_distance",
                 "object_lateral", "object_z", "sprite", "box_left", "box_right")
+PACE_HOOK = (0x51A20, "8b467403868c000000", "observe_grid_pace")
+PACE_ROW = struct.Struct("<13I")
+PACE_FIELDS = ("frame", "delta", "distance", "fraction", "speed", "drag", "curve", "steering", "turn_force",
+               "lateral_adjustment", "slope", "flags", "tail_bonus")
 
 
 def trace_names(case):
     names = (*TRACE_NAMES, "FIXED.OUT") if case.get("fixed_contacts") else TRACE_NAMES
-    return (*names, "SPECIAL.OUT") if case.get("special_descriptors") else names
+    if case.get("special_descriptors"):
+        names += ("SPECIAL.OUT",)
+    return (*names, "PACE.OUT") if case.get("pace_trace") else names
 
 
 def targets(grid, inventory):
@@ -394,13 +400,23 @@ def inspect(case, blobs, items, course_length):
                 ) not in bounds:
                     problems.append(f"special-object descriptor differs at frame {contact['frame']}")
                     break
+    if "PACE.OUT" in blobs:
+        first, last = case["pace_trace"]
+        pace = track.decode(PACE_ROW, PACE_FIELDS, blobs["PACE.OUT"])
+        expected = {r["frame"]: r for r in rows if first <= r["distance"] <= last}
+        result["pace_samples"] = len(pace)
+        if len(pace) != len(expected) or not 0 < len(pace) < case.get("capacity", CAPACITY):
+            problems.append("incomplete longitudinal distance inputs")
+        elif any((sample["frame"], sample["delta"], sample["distance"]) !=
+                 (frame, r["delta"], r["distance"]) for sample, (frame, r) in zip(pace, expected.items())):
+            problems.append("distance-input samples disagree with the main race trace")
     return result
 
 
 def build_binary(game, output, *, strict_lane=False, capacity=CAPACITY, route_limit=False, retry_jump=False,
                  flat_leap=False, split_jump=False, fixed_contacts=False, coast=None, boost=None, target_lap=1,
                  start_delay=0, leap_distance=None, target_route=False, special_descriptors=0, brake=None,
-                 pickup_hold=None):
+                 pickup_hold=None, pace_trace=None, target_speed_window=None):
     source = output / "grid-extension.S"
     pieces = (EVIDENCE[0] / "transition_probe.S", EVIDENCE[1] / "terrain_probe.S", HERE / "grid_drive.S")
     defines = ("ROAD_TRANSITIONS=1", "TERRAIN_EVENTS=1", "GRID_DRIVE=1", f"CAPACITY={capacity}", "TRANS_EVENT_CAP=384")
@@ -413,6 +429,13 @@ def build_binary(game, output, *, strict_lane=False, capacity=CAPACITY, route_li
         if not fixed_contacts or not 1 <= special_descriptors <= 96:
             raise ValueError("special descriptors require the fixed-object observer and a count from 1 to 96")
         defines += (f"GRID_SPECIAL_DESCRIPTORS={special_descriptors}",)
+    if pace_trace is not None:
+        first, last = pace_trace
+        if not 0 <= first <= last < ROUTE_ROWS * 64:
+            raise ValueError("invalid longitudinal observation interval")
+        pieces += (HERE / "grid_pace_probe.S",)
+        defines += (f"GRID_PACE_TRACE_FIRST={first}", f"GRID_PACE_TRACE_LAST={last}")
+        hooks += (PACE_HOOK,)
     assembly = "\n".join(path.read_text() for path in pieces)
     pacing = pace_intervals(coast, brake)
     if len(pacing) == 1 and pacing[0][2] == 0:
@@ -450,6 +473,11 @@ def build_binary(game, output, *, strict_lane=False, capacity=CAPACITY, route_li
         if not 0 <= distance < ROUTE_ROWS * 64 or not 0 <= phase <= 255:
             raise ValueError("invalid position or clock phase for the pickup hold")
         defines += (f"GRID_PICKUP_HOLD={distance}", f"GRID_PICKUP_PHASE={phase}")
+    if target_speed_window is not None:
+        first, last, speed = target_speed_window
+        if not 0 <= first <= last < ROUTE_ROWS * 64 or not 0 < speed <= 0x7fffffff:
+            raise ValueError("invalid target-lap speed window")
+        defines += (f"GRID_WINDOW_FIRST={first}", f"GRID_WINDOW_LAST={last}", f"GRID_WINDOW_SPEED={speed}")
     for name, interval in (("BOOST", boost), ("LEAP", leap_distance)):
         if interval is None:
             continue
@@ -534,6 +562,10 @@ def main():
     parser.add_argument("--start-delay", type=int, default=0, help="updates to wait after green before sending inputs")
     parser.add_argument("--pickup-hold", nargs=2, type=int, metavar=("DISTANCE", "PHASE"),
                         help="in lap 1 brake before a box and resume from rest at this stock clock phase")
+    parser.add_argument("--pace-trace", nargs=2, type=int, metavar=("FROM", "TO"),
+                        help="record stock distance-update inputs in this inclusive raw-distance interval")
+    parser.add_argument("--target-speed-window", nargs=3, type=int, metavar=("FROM", "TO", "SPEED"),
+                        help="use the brake above this speed in a distance window of the target lap")
     parser.add_argument("--protected-cycles", type=int, help="set DOSBox's protected-mode cycle budget for this trial")
     parser.add_argument("--leap", action="append", nargs=2, type=int, default=[])
     parser.add_argument("--leap-distance", nargs=2, type=int, metavar=("FROM", "TO"),
@@ -579,7 +611,9 @@ def main():
                                  if saved else bool(args.target_bias or args.target_zone is not None),
                                  special_descriptors=saved.get("special_descriptors", 0) if saved else
                                  args.special_descriptors, brake=saved.get("brake") if saved else args.brake,
-                                 pickup_hold=saved.get("pickup_hold") if saved else args.pickup_hold)
+                                 pickup_hold=saved.get("pickup_hold") if saved else args.pickup_hold,
+                                 pace_trace=saved.get("pace_trace") if saved else args.pace_trace,
+                                 target_speed_window=saved.get("target_speed_window") if saved else args.target_speed_window)
     track.write_json(args.output / "probe-binary.json", patch)
     setup, _ = live.build([live.TESTS / "road_replay_probe.c"])
     cases = []
@@ -610,6 +644,8 @@ def main():
                       "start_delay": args.start_delay,
                       "pickup_hold": args.pickup_hold,
                       "protected_cycles": args.protected_cycles,
+                      **({"pace_trace": args.pace_trace} if args.pace_trace else {}),
+                      **({"target_speed_window": args.target_speed_window} if args.target_speed_window else {}),
                       "speed_cap": args.speed_cap or (0x62000 if args.profile == "slow" else 0x7fffffff),
                       "corner_speed": args.corner_speed, "corner_heading": 10000 if args.profile == "fast" else
                       args.corner_heading})

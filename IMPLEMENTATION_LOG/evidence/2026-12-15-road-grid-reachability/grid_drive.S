@@ -258,6 +258,20 @@
     jns .Lgrid_curve_size
     neg eax
 .Lgrid_curve_size:
+.ifdef GRID_WINDOW_SPEED
+.ifdef GRID_TARGET_LAP
+    cmp word ptr [esi + 0xa2], GRID_TARGET_LAP
+    jne .Lgrid_normal_cap
+.endif
+    cmp dword ptr [esi + 0x24], GRID_WINDOW_FIRST
+    jb .Lgrid_normal_cap
+    cmp dword ptr [esi + 0x24], GRID_WINDOW_LAST
+    ja .Lgrid_normal_cap
+    cmp dword ptr [esi + 0x2c], GRID_WINDOW_SPEED
+    jg .Lgrid_brake
+    jmp .Lgrid_setpoint
+.Lgrid_normal_cap:
+.endif
     push eax
     mov eax, [esi + 0x2c]
 .ifdef ROUTE_LIMIT

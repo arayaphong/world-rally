@@ -27,7 +27,7 @@ def archive(source, root, grid, catalog, rejected):
     for path in sorted(source.glob("*/report.json")):
         report = read_json(path)
         cfg = report["case"]
-        verify_binary(source, cfg.get("fixed_contacts", False))
+        verify_binary(source, cfg.get("fixed_contacts", False), cfg.get("pace_trace"))
         if report["status"] != CLEAN_EXIT or not report["valid"]:
             rejected.append({"group": group, "case": cfg, "status": report["status"],
                              "problems": report["result"]["problems"], "log": failure_log(path.parent)})
