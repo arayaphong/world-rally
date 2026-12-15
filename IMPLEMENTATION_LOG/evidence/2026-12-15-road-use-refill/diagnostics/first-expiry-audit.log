@@ -1,0 +1,20 @@
+Traceback (most recent call last):
+  File "/home/arme/Projects/world-rally/IMPLEMENTATION_LOG/evidence/2026-12-15-road-use-refill/verify_refill.py", line 285, in <module>
+    main()
+    ~~~~^^
+  File "/home/arme/Projects/world-rally/IMPLEMENTATION_LOG/evidence/2026-12-15-road-use-refill/verify_refill.py", line 277, in main
+    audit(args,args.recorded)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/home/arme/Projects/world-rally/IMPLEMENTATION_LOG/evidence/2026-12-15-road-use-refill/verify_refill.py", line 236, in audit
+    item,events = inspect(path.parent,ctx,group)
+                  ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/arme/Projects/world-rally/IMPLEMENTATION_LOG/evidence/2026-12-15-road-use-refill/verify_refill.py", line 110, in inspect
+    require(cfg.get('brake_ticks') and not any(
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        10248<=v['distance']<=10276 and -355<=v['lateral']<=-145
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        for v in cars.values() if v['lap']==1),(trial,'unexpected miss'))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/arme/Projects/world-rally/IMPLEMENTATION_LOG/evidence/2026-12-15-road-contact-matrix/verify_matrix.py", line 18, in require
+    raise ValueError(label)
+ValueError: ('expiry/x140-at9940-d10', 'unexpected miss')
