@@ -77,7 +77,7 @@ def make_experiment(game, output, *, extension=None, defines=(), extra_targets=N
 
 
 def run(game, dosbox, work, binary, setup, state, config, *, timeout=65, memory=16, config_layout=CONFIG,
-        fixture_files=()):
+        fixture_files=(), protected_cycles=None):
     work.mkdir()
     subprocess.run(["cp", "-a", "--reflink=auto", game / "WorldRal", game / "wrf", work], check=True)
     road = work / "WorldRal/ROAD.EXE"
@@ -92,6 +92,8 @@ def run(game, dosbox, work, binary, setup, state, config, *, timeout=65, memory=
     for setting in SOUND_CONFIG:
         if setting.startswith("memsize="):
             setting = f"memsize={memory}"
+        if protected_cycles is not None and setting.startswith("cpu_cycles_protected="):
+            setting = f"cpu_cycles_protected={protected_cycles}"
         command.extend(("--set", setting))
     (work / "CHECK.BAT").write_bytes(status_batch())
     command.extend(("-c", "mount c .", "-c", "c:", "-c", "call check.bat", "-c", "exit"))

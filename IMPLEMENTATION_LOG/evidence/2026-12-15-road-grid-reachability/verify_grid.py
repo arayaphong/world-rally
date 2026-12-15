@@ -10,7 +10,7 @@ import json
 from pathlib import Path
 import struct
 
-from check_grid import CLEAN_EXIT, FIXED_HOOK, HERE, inspect, live, route, targets, terrain, trace_names, track
+from check_grid import CLEAN_EXIT, FIXED_HOOK, HERE, inspect, live, route_input, targets, terrain, trace_names, track
 from verify_recorded_cases import check_image
 
 HANDOFF_PATH = HERE.parent / "2026-12-06-road-c-entry/comparison.json"
@@ -51,9 +51,7 @@ def read_report(directory, handoff, tiles, items):
     expected = {*trace_names(cfg), *(key.upper() + ".VGA" for key in report["captures"])}
     if set(raw) != expected:
         raise ValueError("incomplete observation set " + str(directory))
-    if raw["ROUTE.IN"] != route(tiles, items, cfg["profile"], cfg["shoulder"], aim=cfg.get("aim"),
-                                biases=cfg.get("biases", ()), zones=cfg.get("zones", ()), leaps=cfg.get("leaps", ()),
-                                split=cfg.get("split")):
+    if raw["ROUTE.IN"] != route_input(tiles, items, cfg):
         raise ValueError("route mismatch " + str(directory))
     for name, image in report["captures"].items():
         check_image(directory, name, image)

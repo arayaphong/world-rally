@@ -34,7 +34,8 @@ FIXED_FIELDS = ("frame", "descriptor_flags", "distance", "lateral", "speed", "fl
 
 
 def trace_names(case):
-    return (*TRACE_NAMES, "FIXED.OUT") if case.get("fixed_contacts") else TRACE_NAMES
+    names = (*TRACE_NAMES, "FIXED.OUT") if case.get("fixed_contacts") else TRACE_NAMES
+    return (*names, "SPECIAL.OUT") if case.get("special_descriptors") else names
 
 
 def targets(grid, inventory):
@@ -116,6 +117,35 @@ def route(tiles, targets, profile, shoulder, *, aim=None, biases=(), zones=(), l
         for row in range(first, min(last + 1, len(tiles))):
             cells[row][1] |= 0x8000
     return b"".join(ROUTE_CELL.pack(*cell) for cell in cells)
+
+
+def route_input(tiles, items, case):
+    options = {"aim": case.get("aim"), "zones": case.get("zones", ()),
+               "leaps": case.get("leaps", ()), "split": case.get("split")}
+    base = case.get("biases", ())
+    packed = route(tiles, items, case["profile"], case["shoulder"], biases=base, **options)
+    target_biases = case.get("target_biases", ())
+    target_zones = case.get("target_zones")
+    if target_biases or target_zones is not None:
+        if target_zones is not None:
+            options["zones"] = target_zones
+        packed += route(tiles, items, case["profile"], case["shoulder"], biases=(*base, *target_biases), **options)
+    return packed
+
+
+def pace_intervals(coast, brake):
+    windows = []
+    for keys, value in ((0, coast), (2, brake)):
+        if value:
+            intervals = [value] if isinstance(value[0], int) else value
+            windows.extend((first, last, keys) for first, last in intervals)
+    windows.sort()
+    previous_end = -1
+    for first, last, _keys in windows:
+        if not previous_end < first <= last < ROUTE_ROWS * 64:
+            raise ValueError("pace intervals must be disjoint and use valid raw distances")
+        previous_end = last
+    return windows
 
 
 def optional_ramp(rows_by_frame, race_events, window, item):
@@ -300,12 +330,14 @@ def inspect(case, blobs, items, course_length):
         if first_input is not None and first_input < green["frame"] + case["start_delay"]:
             problems.append("input before the configured green-light delay")
         result["first_input_frame"] = first_input
-    if case.get("coast") is not None:
-        first_coast, last_coast = case["coast"]
-        samples = [row for row in lap_rows if first_coast <= row["distance"] <= last_coast]
-        if any(row["keys"] & 3 for row in samples):
-            problems.append("throttle or brake held in the coasting interval")
-        result["coast_frames"] = len(samples)
+    pacing = pace_intervals(case.get("coast"), case.get("brake"))
+    for pace_name, key in (("coast", 0), ("brake", 2)):
+        intervals = [(first, last) for first, last, keys in pacing if keys == key]
+        if intervals:
+            samples = [row for row in lap_rows if any(first <= row["distance"] <= last for first, last in intervals)]
+            if any(row["keys"] & 3 != key for row in samples):
+                problems.append(f"wrong longitudinal input in the {pace_name} interval")
+            result[f"{pace_name}_frames"] = len(samples)
     if case.get("boost") is not None:
         first_boost, last_boost = case["boost"]
         result["pickups"] = []
@@ -346,12 +378,29 @@ def inspect(case, blobs, items, course_length):
                     "sprites": dict(sorted(Counter(str(e["sprite"]) for e in nearby).items())),
                     "first": nearby[0], "last": nearby[-1],
                 }
+    if "SPECIAL.OUT" in blobs:
+        special = blobs["SPECIAL.OUT"]
+        if len(special) != case["special_descriptors"] * 36 or not any(special):
+            problems.append("missing initialized special-object descriptors")
+        else:
+            for contact in fixed:
+                start = (contact["sprite"] - 0x1000) * 36
+                if not 0 <= start < len(special):
+                    continue
+                descriptor = special[start:start + 36]
+                bounds = [(box[0], box[2]) for box in struct.iter_unpack("<4h", descriptor[4:])]
+                if struct.unpack_from("<H", descriptor)[0] != contact["descriptor_flags"] or (
+                    contact["box_left"], contact["box_right"]
+                ) not in bounds:
+                    problems.append(f"special-object descriptor differs at frame {contact['frame']}")
+                    break
     return result
 
 
 def build_binary(game, output, *, strict_lane=False, capacity=CAPACITY, route_limit=False, retry_jump=False,
                  flat_leap=False, split_jump=False, fixed_contacts=False, coast=None, boost=None, target_lap=1,
-                 start_delay=0, leap_distance=None):
+                 start_delay=0, leap_distance=None, target_route=False, special_descriptors=0, brake=None,
+                 pickup_hold=None):
     source = output / "grid-extension.S"
     pieces = (EVIDENCE[0] / "transition_probe.S", EVIDENCE[1] / "terrain_probe.S", HERE / "grid_drive.S")
     defines = ("ROAD_TRANSITIONS=1", "TERRAIN_EVENTS=1", "GRID_DRIVE=1", f"CAPACITY={capacity}", "TRANS_EVENT_CAP=384")
@@ -360,7 +409,20 @@ def build_binary(game, output, *, strict_lane=False, capacity=CAPACITY, route_li
         pieces += (HERE / "grid_fixed_probe.S",)
         defines += ("GRID_FIXED_CONTACTS=1",)
         hooks += (FIXED_HOOK,)
-    source.write_text("\n".join(path.read_text() for path in pieces))
+    if special_descriptors:
+        if not fixed_contacts or not 1 <= special_descriptors <= 96:
+            raise ValueError("special descriptors require the fixed-object observer and a count from 1 to 96")
+        defines += (f"GRID_SPECIAL_DESCRIPTORS={special_descriptors}",)
+    assembly = "\n".join(path.read_text() for path in pieces)
+    pacing = pace_intervals(coast, brake)
+    if len(pacing) == 1 and pacing[0][2] == 0:
+        first, last, _ = pacing[0]
+        defines += (f"GRID_COAST_FIRST={first}", f"GRID_COAST_LAST={last}")
+    elif pacing:
+        defines += (f"GRID_PACE_WINDOWS={len(pacing)}",)
+        values = ", ".join(str(value) for interval in pacing for value in interval)
+        assembly += f"\n.balign 4\ngrid_pace_windows: .long {values}\n"
+    source.write_text(assembly)
     if strict_lane:
         defines += ("STRICT_LANE=1",)
     if route_limit:
@@ -375,11 +437,20 @@ def build_binary(game, output, *, strict_lane=False, capacity=CAPACITY, route_li
         raise ValueError("grid observations support lap 1 or 2")
     if target_lap > 1:
         defines += (f"GRID_TARGET_LAP={target_lap}",)
+    if target_route:
+        if target_lap != 2:
+            raise ValueError("target-lap steering overrides require lap 2")
+        defines += ("GRID_TARGET_ROUTE=1",)
     if not 0 <= start_delay < capacity:
         raise ValueError("invalid start delay")
     if start_delay:
         defines += (f"GRID_START_DELAY={start_delay}",)
-    for name, interval in (("COAST", coast), ("BOOST", boost), ("LEAP", leap_distance)):
+    if pickup_hold is not None:
+        distance, phase = pickup_hold
+        if not 0 <= distance < ROUTE_ROWS * 64 or not 0 <= phase <= 255:
+            raise ValueError("invalid position or clock phase for the pickup hold")
+        defines += (f"GRID_PICKUP_HOLD={distance}", f"GRID_PICKUP_PHASE={phase}")
+    for name, interval in (("BOOST", boost), ("LEAP", leap_distance)):
         if interval is None:
             continue
         first, last = interval
@@ -399,14 +470,15 @@ def run_case(args, case, binary, setup, handoff, tiles, inventory):
     ready = bytearray(handoff)
     cup, leg = map(int, case["course"])
     struct.pack_into("<I", ready, 0xC7, ~(cup * 256 + leg) & 0xffffffff)
-    packed = route(tiles, inventory, case["profile"], case["shoulder"], aim=case.get("aim"),
-                   biases=case.get("biases", ()), zones=case.get("zones", ()), leaps=case.get("leaps", ()),
-                   split=case.get("split"))
+    packed = route_input(tiles, inventory, case)
     config = (2, 0, case["goal"], case["mark"], 0, case["speed_cap"], case["corner_speed"], case["corner_heading"],
               case["max_frame"], 0, 0, case.get("zone_speed", 0), 1, len(tiles) * 64)
     work = output / "dosbox"
+    cycles = case.get("protected_cycles")
+    if cycles is not None and (not isinstance(cycles, int) or cycles <= 0):
+        raise ValueError("DOSBox protected-mode cycles must be positive")
     status = live.run(args.game, args.dosbox, work, binary, setup, ready, config, timeout=300, memory=32,
-                      fixture_files=(("ROUTE.IN", packed),))
+                      fixture_files=(("ROUTE.IN", packed),), protected_cycles=cycles)
     names = trace_names(case)
     files = [*names, *(name + ".VGA" for name in IMAGES)]
     blobs = {name: (work / name).read_bytes() for name in files if (work / name).is_file()}
@@ -444,19 +516,32 @@ def main():
     parser.add_argument("--goal", type=int)
     parser.add_argument("--aim", nargs="*")
     parser.add_argument("--bias", action="append", nargs=3, type=int, default=[])
+    parser.add_argument("--target-bias", action="append", nargs=3, type=int, default=[],
+                        help="apply this steering override only in lap 2")
     parser.add_argument("--zone", action="append", nargs=2, type=int, default=[])
-    parser.add_argument("--coast", nargs=2, type=int, metavar=("FROM", "TO"),
+    parser.add_argument("--target-zone", action="append", nargs=2, type=int,
+                        help="replace the speed-limit zones in lap 2")
+    parser.add_argument("--no-target-zones", action="store_const", const=[], dest="target_zone",
+                        help="clear the speed-limit zones in lap 2")
+    parser.add_argument("--coast", action="append", nargs=2, type=int, metavar=("FROM", "TO"),
                         help="release throttle and brake in this inclusive raw-distance interval")
+    parser.add_argument("--brake", action="append", nargs=2, type=int, metavar=("FROM", "TO"),
+                        help="hold only the brake in this inclusive raw-distance interval")
     parser.add_argument("--boost", nargs=2, type=int, metavar=("FROM", "TO"),
                         help="use an acquired boost in this inclusive raw-distance interval")
     parser.add_argument("--target-lap", type=int, choices=(1, 2), default=1,
                         help="lap in which to evaluate the targets and stop")
     parser.add_argument("--start-delay", type=int, default=0, help="updates to wait after green before sending inputs")
+    parser.add_argument("--pickup-hold", nargs=2, type=int, metavar=("DISTANCE", "PHASE"),
+                        help="in lap 1 brake before a box and resume from rest at this stock clock phase")
+    parser.add_argument("--protected-cycles", type=int, help="set DOSBox's protected-mode cycle budget for this trial")
     parser.add_argument("--leap", action="append", nargs=2, type=int, default=[])
     parser.add_argument("--leap-distance", nargs=2, type=int, metavar=("FROM", "TO"),
                         help="restrict uncharged jumps to this inclusive raw-distance interval")
     parser.add_argument("--split", type=int, help="allow another charged jump from this row onward")
     parser.add_argument("--fixed-contacts", action="store_true", help="record stock fixed-object overlaps")
+    parser.add_argument("--special-descriptors", type=int, default=0,
+                        help="record this many initialized descriptors from sprite 0x1000 onward")
     parser.add_argument("--zone-speed", type=lambda value: int(value, 0), default=0x35000)
     parser.add_argument("--strict-lane", action="store_true")
     parser.add_argument("--retry-jump", action="store_true")
@@ -479,7 +564,8 @@ def main():
     binary, patch = build_binary(args.game, args.output,
                                  strict_lane=saved.get("strict_lane", False) if saved else args.strict_lane,
                                  capacity=saved.get("capacity", CAPACITY) if saved else args.capacity,
-                                 route_limit=bool(saved.get("zones")) if saved else bool(args.zone),
+                                 route_limit=bool(saved.get("zones") or saved.get("target_zones")) if saved else
+                                 bool(args.zone or args.target_zone),
                                  retry_jump=saved.get("retry_jump", False) if saved else args.retry_jump,
                                  flat_leap=bool(saved.get("leaps")) if saved else bool(args.leap),
                                  split_jump=(saved.get("split") if saved else args.split) is not None,
@@ -488,7 +574,12 @@ def main():
                                  boost=saved.get("boost") if saved else args.boost,
                                  target_lap=saved.get("target_lap", 1) if saved else args.target_lap,
                                  start_delay=saved.get("start_delay", 0) if saved else args.start_delay,
-                                 leap_distance=saved.get("leap_distance") if saved else args.leap_distance)
+                                 leap_distance=saved.get("leap_distance") if saved else args.leap_distance,
+                                 target_route=bool(saved.get("target_biases") or saved.get("target_zones") is not None)
+                                 if saved else bool(args.target_bias or args.target_zone is not None),
+                                 special_descriptors=saved.get("special_descriptors", 0) if saved else
+                                 args.special_descriptors, brake=saved.get("brake") if saved else args.brake,
+                                 pickup_hold=saved.get("pickup_hold") if saved else args.pickup_hold)
     track.write_json(args.output / "probe-binary.json", patch)
     setup, _ = live.build([live.TESTS / "road_replay_probe.c"])
     cases = []
@@ -503,16 +594,22 @@ def main():
                       "shoulder": args.shoulder, "goal": min(args.goal, len(grid[course]) * 64 - 16) if args.goal else goal,
                       "mark": mark, "max_frame": args.max_frame, "capacity": args.capacity,
                       "aim": args.aim, "biases": args.bias, "strict_lane": args.strict_lane,
+                      "target_biases": args.target_bias,
                       "retry_jump": args.retry_jump,
                       "zones": args.zone, "zone_speed": args.zone_speed,
+                      "target_zones": args.target_zone,
                       "leaps": args.leap,
                       "leap_distance": args.leap_distance,
                       "split": args.split,
                       "fixed_contacts": args.fixed_contacts,
+                      "special_descriptors": args.special_descriptors,
                       "coast": args.coast,
+                      "brake": args.brake,
                       "boost": args.boost,
                       "target_lap": args.target_lap,
                       "start_delay": args.start_delay,
+                      "pickup_hold": args.pickup_hold,
+                      "protected_cycles": args.protected_cycles,
                       "speed_cap": args.speed_cap or (0x62000 if args.profile == "slow" else 0x7fffffff),
                       "corner_speed": args.corner_speed, "corner_heading": 10000 if args.profile == "fast" else
                       args.corner_heading})

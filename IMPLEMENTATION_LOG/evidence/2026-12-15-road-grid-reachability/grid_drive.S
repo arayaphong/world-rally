@@ -1,6 +1,17 @@
 /* Route input and snapshots live in the probe. The driver only writes the key table. */
 .equ GRID_ROUTE_ROWS, 1024
 .equ GRID_ROUTE_BYTES, GRID_ROUTE_ROWS * 4
+.ifdef GRID_TARGET_ROUTE
+.equ GRID_ROUTE_FILE_BYTES, GRID_ROUTE_BYTES * 2
+.else
+.equ GRID_ROUTE_FILE_BYTES, GRID_ROUTE_BYTES
+.endif
+.ifdef GRID_PACE_WINDOWS
+.equ GRID_HAS_PACE, 1
+.endif
+.ifdef GRID_COAST_FIRST
+.equ GRID_HAS_PACE, 1
+.endif
 
 .Lgrid_read_route:
     lea edx, [ebx + grid_route_name]
@@ -9,13 +20,13 @@
     jc .Lerror
     push ebx
     movzx ebx, ax
-    mov ecx, GRID_ROUTE_BYTES
+    mov ecx, GRID_ROUTE_FILE_BYTES
     mov edx, [esp]
     add edx, offset grid_route
     mov ax, 0x3f00
     int 0x21
     jc .Lerror
-    cmp ax, GRID_ROUTE_BYTES
+    cmp ax, GRID_ROUTE_FILE_BYTES
     jne .Lerror
     mov ax, 0x3e00
     int 0x21
@@ -68,8 +79,18 @@
     xor ecx, ecx
     cmp dword ptr [ebx + grid_line], -1
     je .Lgrid_steer
+.ifdef GRID_TARGET_ROUTE
+    lea eax, [ebx + grid_route + edi * 4]
+    cmp word ptr [esi + 0xa2], GRID_TARGET_LAP
+    jne .Lgrid_route_selected
+    add eax, GRID_ROUTE_BYTES
+.Lgrid_route_selected:
+    movsx ecx, word ptr [eax]
+    movzx edx, word ptr [eax + 2]
+.else
     movsx ecx, word ptr [ebx + grid_route + edi * 4]
     movzx edx, word ptr [ebx + grid_route + edi * 4 + 2]
+.endif
 .ifdef ROUTE_LIMIT
     bt edx, 15
     jnc .Lgrid_row_speed_ready
@@ -177,19 +198,59 @@
     jg .Lgrid_speed
     add edx, 2880
 .Lgrid_speed:
-.ifdef GRID_COAST_FIRST
+.ifdef GRID_PICKUP_HOLD
+    cmp word ptr [esi + 0xa2], 1
+    jne .Lgrid_pickup_ready
+    cmp dword ptr [ebx + grid_pickup_release], -1
+    jne .Lgrid_pickup_ready
+    cmp dword ptr [esi + 0x24], GRID_PICKUP_HOLD
+    jb .Lgrid_pickup_ready
+    cmp dword ptr [esi + 0x114], -1
+    jne .Lgrid_pickup_ready
+    cmp dword ptr [ebx + 0x4cea2], -1
+    jne .Lgrid_pickup_ready
+    cmp dword ptr [esi + 0x2c], 0
+    jne .Lgrid_brake
+    cmp byte ptr [ebx + 0x6805c], GRID_PICKUP_PHASE
+    jne .Lgrid_brake
+    mov eax, [ebx + FRAME]
+    mov [ebx + grid_pickup_release], eax
+.Lgrid_pickup_ready:
+.endif
+.ifdef GRID_HAS_PACE
     cmp dword ptr [ebx + grid_line], -1
     je .Lgrid_speed_cap
 .ifdef GRID_TARGET_LAP
     cmp word ptr [esi + 0xa2], GRID_TARGET_LAP
     jne .Lgrid_speed_cap
 .endif
+.ifdef GRID_PACE_WINDOWS
+    mov eax, [esi + 0x24]
+    lea edi, [ebx + grid_pace_windows]
+.Lgrid_compare_pace_windows:
+    cmp eax, [edi]
+    jb .Lgrid_speed_cap
+    cmp eax, [edi + 4]
+    jbe .Lgrid_pace_key
+    add edi, 12
+    lea eax, [ebx + grid_pace_windows + GRID_PACE_WINDOWS * 12]
+    cmp edi, eax
+    jae .Lgrid_speed_cap
+    mov eax, [esi + 0x24]
+    jmp .Lgrid_compare_pace_windows
+.Lgrid_pace_key:
+    and dword ptr [ebx + pressed], ~3
+    mov eax, [edi + 8]
+    or [ebx + pressed], eax
+    jmp .Lgrid_setpoint
+.else
     cmp dword ptr [esi + 0x24], GRID_COAST_FIRST
     jb .Lgrid_speed_cap
     cmp dword ptr [esi + 0x24], GRID_COAST_LAST
     ja .Lgrid_speed_cap
     and dword ptr [ebx + pressed], ~3
     jmp .Lgrid_setpoint
+.endif
 .Lgrid_speed_cap:
 .endif
     mov eax, edx
@@ -335,6 +396,9 @@ grid_jump_request: .long 0
 .ifdef ROUTE_LIMIT
 grid_row_speed: .long 0
 .endif
+.ifdef GRID_PICKUP_HOLD
+grid_pickup_release: .long -1
+.endif
 grid_route_name: .asciz "C:\\ROUTE.IN"
 grid_photo: .asciz "C:\\GRID.VGA"
 grid_line_photo: .asciz "C:\\LINE.VGA"
@@ -342,4 +406,4 @@ grid_mark_photo: .asciz "C:\\MARK.VGA"
 grid_goal_photo: .asciz "C:\\GOAL.VGA"
 grid_jump_photo: .asciz "C:\\JUMP.VGA"
 .balign 4
-grid_route: .space GRID_ROUTE_BYTES
+grid_route: .space GRID_ROUTE_FILE_BYTES

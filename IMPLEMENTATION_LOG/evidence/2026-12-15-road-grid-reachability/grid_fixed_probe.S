@@ -59,10 +59,21 @@ observe_grid_fixed:
     lea edx, [ebx + grid_fixed_records]
     imul edi, [ebx + grid_fixed_count], GRID_FIXED_RECORD
     call .Lwrite_all
+.ifdef GRID_SPECIAL_DESCRIPTORS
+    call .Lclose_output
+    lea edx, [ebx + grid_special_name]
+    call .Lopen_output
+    lea edx, [ebx + 0x295be]
+    mov edi, GRID_SPECIAL_DESCRIPTORS * 36
+    call .Lwrite_all
+.endif
     jmp .Lclose_output
 
 .balign 4
 grid_fixed_count: .long 0
 grid_fixed_name: .asciz "C:\\FIXED.OUT"
+.ifdef GRID_SPECIAL_DESCRIPTORS
+grid_special_name: .asciz "C:\\SPECIAL.OUT"
+.endif
 .balign 4
 grid_fixed_records: .space CAPACITY * GRID_FIXED_RECORD
