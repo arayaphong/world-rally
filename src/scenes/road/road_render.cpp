@@ -10,7 +10,7 @@ extern "C" {
 #include <cstdio>
 #include <limits>
 
-namespace scotland {
+namespace road {
 namespace {
 constexpr int view = RoadGeometry::view_distance;
 
@@ -146,7 +146,7 @@ struct Point { int x, y; };
 // store a whole bottom-to-top column in each source row (+0x26d48).
 void draw_wall(Canvas& out, const Projection& p, const Object& object, int depth, int clip)
 {
-    const Wall& wall = walls[object.id-0x1000];
+    const Wall& wall = p.race.course.walls[object.id-0x1000];
     Point v[4];
     for (int i=0; i<4; ++i) {
         const Vertex& corner = wall.v[i];

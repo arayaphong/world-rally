@@ -5,7 +5,7 @@
 #include <cmath>
 #include <initializer_list>
 
-namespace scotland {
+namespace road {
 namespace {
 // The normal race view uses the final entry of the screen-shift table (320 dwords).
 constexpr int shift_rows = 4;

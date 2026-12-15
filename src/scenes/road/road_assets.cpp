@@ -1,4 +1,5 @@
 #include "road.h"
+#include "road_course_config.h"
 #include "road_walls.h"
 #include "setup_keys.h"
 #include "indexed_png.h"
@@ -10,7 +11,7 @@
 #include <stdexcept>
 #include <string>
 
-namespace scotland {
+namespace road {
 namespace {
 using Bytes = std::vector<uint8_t>;
 uint16_t le16(const uint8_t* p) { return uint16_t(p[0] | unsigned(p[1]) << 8); }
@@ -88,11 +89,11 @@ std::vector<std::vector<ObjectBounds>> load_object_contacts(const wrf_host_v2& h
         size_t id = 0;
         int bump = 0, half_depth = 0, left = 0, top = 0, right = 0, bottom = 0;
         require(bool(row >> id >> bump >> half_depth >> left >> top >> right >> bottom),
-                "invalid Scotland object contact row");
+                "invalid object contact row");
         std::string trailing;
         require(!(row >> trailing), "unexpected trailing token in contact row");
         require(id < count && (bump == 0 || bump == 1) && left <= right && top <= bottom,
-                "invalid Scotland object contact bounds");
+                "invalid object contact bounds");
         table[id].push_back({left, top, right, bottom, half_depth, bump != 0});
     }
     return table;
@@ -130,14 +131,10 @@ const Segment& Course::segment_at(int index) const
     return rows[(index % n + n) % n];
 }
 
-Surface Segment::surface_at(double lateral) const
+Surface Course::surface_at(const Segment& segment, double lateral) const
 {
-    unsigned id = surface[lateral < -400 ? 0 : lateral > 400 ? 2 : 1] / 2;
-    // ROAD +0x59473 loads the Scotland table at +0x4d436 into the working table.
-    if (id == 0) return {.625, TyreSpray::dust, 0};
-    if (id == 6) return {.6875, TyreSpray::water, 14};
-    if (id == 7) return {1., TyreSpray::water, 0};
-    return {1., TyreSpray::dust, 0};
+    unsigned id = segment.surface[lateral < -400 ? 0 : lateral > 400 ? 2 : 1] / 2;
+    return surfaces[id < surfaces.size() ? id : 1];
 }
 
 double Course::elevation_at(double position) const
@@ -155,8 +152,13 @@ double Course::heading_at(double position) const
     return (a + turn * (position / section - index)) * (6.283185307179586 / 11520.0);
 }
 
-void Course::load(const wrf_host_v2& host)
+void Course::load(const wrf_host_v2& host, const CourseConfig& config)
 {
+    name = config.name;
+    music_track = config.music_track;
+    surfaces = config.surfaces;
+    walls.assign(config.walls, config.walls + config.wall_count);
+
     auto setup = read_asset(host, "data/SETUP/SETUP.CFG");
     require(setup.size() == 68, "invalid SETUP.CFG");
     graphics_mode = std::min<unsigned>(setup[59], 3);
@@ -170,12 +172,12 @@ void Course::load(const wrf_host_v2& host)
     dust_enabled = setup[64] != 0;
     effects_enabled = setup[1] && setup[11];
     std::transform(setup.begin() + 13, setup.begin() + 13 + bindings.size(), bindings.begin(), setup_key);
-    ground = load_png(host, "assets/BACK/BLOX00.png", &palette);
-    require(ground.w == 640 && ground.h == 512, "invalid Scotland ground tiles");
-    sky = load_png(host, "assets/BACK/SKY00AP2.png");
-    skyline = load_png(host, "assets/BACK/SKY00AP1.png");
-    require(sky.w == width && skyline.w == width && sky.h == 100 && skyline.h == 100,
-            "invalid Scotland sky dimensions");
+    ground = load_png(host, config.ground_png, &palette);
+    require(ground.w == config.ground_w && ground.h == config.ground_h, name + ": invalid ground tiles");
+    sky = load_png(host, config.sky_png);
+    skyline = load_png(host, config.skyline_png);
+    require(sky.w == width && skyline.w == width && sky.h == config.sky_h && skyline.h == config.skyline_h,
+            name + ": invalid sky dimensions");
     body = load_frames(host, "assets/DATA/CARS/base/", 27);
     for (unsigned tyre = 0; tyre < 2; ++tyre) {
         body_with_tyres[tyre] = load_frames(host, "assets/DATA/CARS/tyres" + std::to_string(tyre) + "/", 27);
@@ -186,10 +188,11 @@ void Course::load(const wrf_host_v2& host)
     }
     for (int i = 0; i < cars; ++i)
         driver[i] = load_frames(host, "assets/DATA/HERO" + std::to_string(i) + "/", 27);
-    objects = load_frames(host, "assets/OBJS/OBJS00/", 29);
+    objects = load_frames(host, config.objects_prefix, config.object_count);
     std::vector<std::vector<ObjectBounds>> object_contacts =
-        load_object_contacts(host, "assets/OBJS/OBJS00_contacts.txt", objects.size());
+        load_object_contacts(host, config.object_contacts_path, objects.size());
     std::vector<std::vector<ObjectBounds>> wall_contacts;
+    wall_contacts.reserve(walls.size());
     for (const auto& wall : walls) wall_contacts.push_back(wall_bounds(wall));
     // +0x343d8 retains the preceding object size until its longer dimension shrinks by four.
     object_sizes.clear();
@@ -203,20 +206,20 @@ void Course::load(const wrf_host_v2& host)
             sizes.push_back(previous);
         }
     }
-    textures = load_frames(host, "assets/TEXT/TEXT00/", 20);
+    textures = load_frames(host, config.textures_prefix, config.texture_count);
     font8 = load_strip(host, "assets/DATA/FONT8X82.png", 8, 8, 99);
     lap_digits = load_strip(host, "assets/DATA/FONT8X16.png", 8, 16, 11);
     speed_digits = load_strip(host, "assets/DATA/SPD16X16.png", 16, 16, 11);
     icons = load_strip(host, "assets/DATA/FNT32X32.png", 32, 32, 22);
     font16 = load_strip(host, "assets/DATA/FON16X16.png", 16, 16, 43);
-    outline = load_strip(host, "assets/MAP/LEVEL00.png", 96, 96, 1);
+    outline = load_strip(host, config.minimap_png, 96, 96, 1);
     impact_sprites = load_strip(host, "assets/DATA/IMPACT1.png", CarImpact::size, CarImpact::size, CarImpact::frames);
     if (dust_enabled) {
         load_tyre_sprites(host, "assets/DATA/DUST.png", 176, 51, tyre_sprites[0]);
         load_tyre_sprites(host, "assets/DATA/DUST2.png", 152, 40, tyre_sprites[1]);
     }
 
-    auto scenery = read_asset(host, "assets/MAP/LEVEL00.OBJ");
+    auto scenery = read_asset(host, config.obj_path);
     size_t start = 0;
     for (;;) {
         std::vector<Object> group;
@@ -225,7 +228,8 @@ void Course::load(const wrf_host_v2& host)
             require(start + 8 <= scenery.size(), "truncated scenery record");
             const auto* p = scenery.data() + start;
             unsigned id = le16(p);
-            require(id < objects.size() || (id >= 0x1000 && id < 0x1020), "unknown Scotland object");
+            require(id < objects.size() || (id >= 0x1000 && id - 0x1000 < walls.size()),
+                    name + ": unknown scenery object");
             int depth = int16_t(le16(p+6));
             require(depth >= 0 && depth < section, "invalid scenery depth");
             const Object object{id, int16_t(le16(p+2)) - 400, int16_t(le16(p+4)), depth};
@@ -245,17 +249,17 @@ void Course::load(const wrf_host_v2& host)
         start += 2;
         if (le16(scenery.data() + start) == 0xffff) break;
     }
-    auto map = read_asset(host, "assets/MAP/LEVEL00.MAP");
+    auto map = read_asset(host, config.map_path);
     require(map.size() >= 16 && map.size() % 14 == 2 && le16(map.data()+map.size()-2) == 0xffff,
             "incomplete course");
     for (size_t offset = 0; offset + 14 <= map.size(); offset += 14) {
         auto* p = map.data() + offset;
         Segment s{le16(p), int16_t(le16(p+2)), {le16(p+4),le16(p+6),le16(p+8)}, int16_t(le16(p+10))};
         require(s.group < groups.size() && *std::max_element(s.surface.begin(),s.surface.end()) < 16,
-                "invalid Scotland course row");
+                name + ": invalid course row");
         rows.push_back(s);
     }
-    minimap_positions = read_asset(host, "assets/MAP/LEVEL00.POS");
+    minimap_positions = read_asset(host, config.pos_path);
     require(minimap_positions.size() >= rows.size() * 2, "truncated minimap points");
 }
 }

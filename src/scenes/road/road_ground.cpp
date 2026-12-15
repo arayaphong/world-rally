@@ -1,7 +1,7 @@
 #include "road_ground.h"
 #include <algorithm>
 
-namespace scotland {
+namespace road {
 namespace {
 constexpr int fixed = 65536, projection_scale = 51200;
 

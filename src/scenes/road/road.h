@@ -1,11 +1,13 @@
 #pragma once
 #include "module_abi.h"
+#include "road_walls.h"
 #include <array>
 #include <cstdint>
 #include <optional>
+#include <string>
 #include <vector>
 
-namespace scotland {
+namespace road {
 constexpr int width = 320, height = 200, section = 64, cars = 8;
 using RoadFrame = std::array<uint8_t, width * height>;
 
@@ -33,7 +35,16 @@ struct Segment {
     int elevation;
     std::array<unsigned, 3> surface;
     int heading;
-    Surface surface_at(double lateral) const;
+};
+struct Position {
+    double lateral{}, progress{};
+};
+struct CollisionState {
+    bool blocked_ahead{}, on_bump{};
+    std::optional<unsigned> last_contact;
+};
+struct WeaponState {
+    std::array<uint8_t, cars> held{};
 };
 struct CarImpact {
     static constexpr int size = 24, frames = 4, ticks_per_frame = 4;
@@ -41,12 +52,36 @@ struct CarImpact {
     int x{}, y{};
     bool visible{};
 };
+enum class RaceEventKind : uint8_t {
+    countdown_light,
+    car_impact,
+    track_contact,
+    bump,
+    tyre_spray,
+    lap_advance,
+    weapon_pickup
+};
+struct RaceEvent {
+    RaceEventKind kind{};
+    int tick{};
+    unsigned id{};
+    int x{}, y{};
+    double distance{}, lateral{};
+    uint32_t speed_before{}, speed_after{};
+    TyreSpray spray{TyreSpray::none};
+    bool flag{};
+};
+struct CourseConfig;
 struct Course {
+    std::string name;
+    uint32_t music_track{};
     unsigned graphics_mode{};
     std::array<int16_t, 512> view_sine{};
     std::vector<Segment> rows;
     std::vector<std::vector<Object>> groups;
     std::vector<std::vector<Obstacle>> obstacles;
+    std::vector<Wall> walls;
+    std::array<Surface, 8> surfaces{};
     int obstacle_reach{};
     std::vector<uint8_t> minimap_positions;
     Image ground, sky, skyline;
@@ -65,9 +100,10 @@ struct Course {
     bool dust_enabled{};
     bool textured{true};
     std::vector<uint8_t> font8, lap_digits, speed_digits, icons, font16, outline;
-    void load(const wrf_host_v2 &host);
+    void load(const wrf_host_v2 &host, const CourseConfig &config);
     int length() const { return (int)rows.size() * section; }
     const Segment& segment_at(int index) const;
+    Surface surface_at(const Segment& segment, double lateral) const;
     double elevation_at(double position) const;
     double heading_at(double position) const;
 };
@@ -101,13 +137,14 @@ struct Race {
     std::array<uint8_t, width * height> frame{};
     uint32_t input{};
     std::optional<CarImpact> car_impact;
+    CollisionState collision;
+    WeaponState weapons;
+    std::vector<RaceEvent> events;
     void step();
     void draw();
     bool draw_if_changed();
 
 private:
-    bool blocked_ahead{}, on_bump{};
-    std::optional<unsigned> last_contact;
     // Values that can affect the displayed frame during the stationary countdown.
     // During the race, ticks also advance the HUD clock.
     std::optional<std::array<int, 13>> drawn_state;
