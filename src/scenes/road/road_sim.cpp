@@ -1,4 +1,5 @@
 #include "road.h"
+#include "road_ai.h"
 #include "road_collision.h"
 #include "road_moving.h"
 #include "road_sim_physics.h"
@@ -88,6 +89,11 @@ void RaceSimulation::init_weapons()
     road::init_weapons(*this);
 }
 
+void RaceSimulation::init_opponents()
+{
+    road::init_opponents(*this);
+}
+
 // Run one 70 Hz game tick. Frame pacing and sound are independent of this clock.
 void RaceSimulation::step()
 {
@@ -112,6 +118,7 @@ void RaceSimulation::step()
         car_impact.reset();
 
     const uint32_t speed_before_contact = field[player].speed;
+    update_opponents_pace(*this);
     step_weapons_before_move(*this);
     const auto previous = step_vehicles(*this);
     step_moving_objects(*this);

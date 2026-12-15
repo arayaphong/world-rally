@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <chrono>
+#include <iomanip>
 #include <ostream>
 #include <stdexcept>
 #include <string>
@@ -11,7 +12,7 @@
 
 namespace {
 
-constexpr unsigned device_latency_us = 100'000;
+constexpr unsigned device_latency_us = 40'000;
 constexpr auto finish_timeout = std::chrono::milliseconds(400);
 constexpr auto wait_interval = std::chrono::milliseconds(5);
 
@@ -26,6 +27,9 @@ void check_alsa(int result, const char* action)
 
 struct AudioOutput::Device {
     snd_pcm_t* pcm = nullptr;
+    unsigned long buffer_frames = 0;
+    unsigned long period_frames = 0;
+    unsigned long start_threshold = 0;
 
     explicit Device(unsigned rate)
     {
@@ -36,6 +40,30 @@ struct AudioOutput::Device {
         if (params < 0) {
             snd_pcm_close(pcm);
             check_alsa(params, "set mono U8 playback parameters");
+        }
+        snd_pcm_uframes_t buf = 0, per = 0;
+        const auto get_rc = snd_pcm_get_params(pcm, &buf, &per);
+        if (get_rc < 0) {
+            snd_pcm_close(pcm);
+            check_alsa(get_rc, "query playback parameters");
+        }
+        buffer_frames = buf;
+        period_frames = per;
+        start_threshold = std::min<unsigned long>(buf, per * 2);
+
+        snd_pcm_sw_params_t* sw = nullptr;
+        const auto sw_alloc = snd_pcm_sw_params_malloc(&sw);
+        if (sw_alloc < 0) {
+            snd_pcm_close(pcm);
+            check_alsa(sw_alloc, "allocate software parameters");
+        }
+        int sw_rc = snd_pcm_sw_params_current(pcm, sw);
+        if (sw_rc >= 0) sw_rc = snd_pcm_sw_params_set_start_threshold(pcm, sw, start_threshold);
+        if (sw_rc >= 0) sw_rc = snd_pcm_sw_params(pcm, sw);
+        snd_pcm_sw_params_free(sw);
+        if (sw_rc < 0) {
+            snd_pcm_close(pcm);
+            check_alsa(sw_rc, "set playback start threshold");
         }
     }
 
@@ -54,6 +82,9 @@ void AudioOutput::submit(unsigned rate, const std::uint8_t* samples, std::size_t
         finish();
         device = std::make_unique<Device>(rate);
         sample_rate = rate;
+        buffer_frames = device->buffer_frames;
+        period_frames = device->period_frames;
+        start_threshold = device->start_threshold;
     }
 
     // Keep a quarter-second backlog at most if the device or guest falls behind.
@@ -98,6 +129,13 @@ void AudioOutput::write_pending()
         }
         accepted += frames;
         pending.erase(pending.begin(), pending.begin() + frames);
+        if (snd_pcm_state(device->pcm) == SND_PCM_STATE_RUNNING) {
+            snd_pcm_sframes_t delay = 0;
+            if (snd_pcm_delay(device->pcm, &delay) == 0 && delay >= 0) {
+                delay_sum += static_cast<std::uint64_t>(delay);
+                ++delay_samples;
+            }
+        }
     }
 }
 
@@ -128,8 +166,16 @@ void AudioOutput::finish()
 
 void AudioOutput::print_trace(std::ostream& output) const
 {
+    const double avg_delay_ms = (delay_samples && sample_rate)
+        ? (static_cast<double>(delay_sum) * 1000.0 /
+           (static_cast<double>(delay_samples) * static_cast<double>(sample_rate)))
+        : 0.0;
     output << std::dec << "alsa_output=device=default format=U8 channels=1 rate=" << sample_rate
            << " submitted=" << submitted << " accepted=" << accepted
            << " sample_hash=" << std::hex << sample_hash << std::dec << " underruns=" << underruns
-           << " dropped=" << dropped << '\n';
+           << " dropped=" << dropped << '\n'
+           << "alsa_latency=buffer_frames=" << buffer_frames
+           << " period_frames=" << period_frames
+           << " start_threshold=" << start_threshold
+           << " avg_delay_ms=" << std::fixed << std::setprecision(2) << avg_delay_ms << '\n';
 }

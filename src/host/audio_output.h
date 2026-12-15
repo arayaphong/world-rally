@@ -25,6 +25,11 @@ private:
     std::uint64_t dropped = 0;
     unsigned underruns = 0;
     std::uint32_t sample_hash = 2166136261u;
+    unsigned long buffer_frames = 0;
+    unsigned long period_frames = 0;
+    unsigned long start_threshold = 0;
+    std::uint64_t delay_sum = 0;
+    std::uint64_t delay_samples = 0;
 
     void write_pending();
 };

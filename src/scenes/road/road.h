@@ -17,6 +17,7 @@ struct ObjectBox {
 struct ObjectDescriptor {
     uint8_t kind{};
     uint8_t param{};
+    uint8_t sound{};
     int depth{};
     int sprite_height{};
     std::vector<ObjectBox> boxes;
@@ -77,6 +78,7 @@ struct Segment {
     std::array<unsigned, 3> surface;
     int heading;
     int recovery_lateral{};
+    bool ai_jump{false};
 };
 struct DeckPoint {
     int lateral{}, height{}, z{}, left{}, right{};
@@ -117,6 +119,7 @@ enum class RaceEventKind : uint8_t {
     lap_advance,
     weapon_pickup,
     weapon_use,
+    ai_weapon_warn,
     jump_takeoff,
     jump_land,
     recovery_start,
@@ -209,6 +212,10 @@ struct Car {
     int16_t boost_ticks{};
     int16_t reverse_ticks{};
     int16_t protection_ticks{};
+    uint32_t ai_base_pace{};
+    uint32_t ai_live_pace{};
+    int16_t ai_weave{};
+    int16_t ai_weave_dir{1};
 
     int32_t effective_height() const { return height + height_offset - height_correction; }
     bool airborne() const { return (height_flags & 0x06000000u) != 0; } // ascending | descending
@@ -237,10 +244,13 @@ struct RaceSimulation {
     WeaponState weapons;
     std::vector<MovingObject> moving_objects;
     std::vector<RaceEvent> events;
+    uint32_t ai_pace_factor{};
+    uint8_t ai_tactics{};
 
     void init_car_heights();
     void init_moving_objects();
     void init_weapons();
+    void init_opponents();
     void step();
 };
 }  // namespace road

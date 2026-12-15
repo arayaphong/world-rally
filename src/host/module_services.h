@@ -5,6 +5,7 @@
 #include "native_frontend.h"
 #include "native_mixer.h"
 
+#include <chrono>
 #include <exception>
 #include <filesystem>
 #include <memory>
@@ -32,6 +33,7 @@ private:
     AudioOutput audio;
     NativeMixer mixer;
     mutable bool window_closed = false;
+    std::chrono::steady_clock::time_point last_read_pump{};
     std::exception_ptr last_error;
 
     template<class Operation>

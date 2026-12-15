@@ -67,13 +67,15 @@ bool past_crest(const TrackData& track, const Car& car)
     return false;
 }
 
-void emit_event(std::vector<RaceEvent>& events, RaceEventKind kind, int tick, const Car& car)
+void emit_event(std::vector<RaceEvent>& events, RaceEventKind kind, int tick, const Car& car,
+                bool flag = false)
 {
     RaceEvent ev{};
     ev.kind = kind;
     ev.tick = tick;
     ev.distance = car.progress;
     ev.lateral = car.lateral;
+    ev.flag = flag;
     events.push_back(ev);
 }
 
@@ -105,7 +107,7 @@ void update_height_contact(const TrackData& track, Car& car, int tick, bool is_p
             if (effective <= car.vertical_effect) {
                 car.height_flags |= kFlagRecover | kFlagReturnOffset;
                 if (is_player)
-                    emit_event(events, RaceEventKind::recovery_start, tick, car);
+                    emit_event(events, RaceEventKind::recovery_start, tick, car, true);
             }
             return;
         }
@@ -222,8 +224,8 @@ void update_ramp_and_recovery(const TrackData& track, Car& car, const Surface& a
 
     if (!(car.prev_height_flags & kFlagRecover)) {
         begin_recovery(track, car);
-        if (is_player)
-            emit_event(events, RaceEventKind::recovery_start, tick, car);
+        if (is_player && !(car.height_flags & kFlagReturnOffset))
+            emit_event(events, RaceEventKind::recovery_start, tick, car, false);
     }
 
     if (car.height_flags & kFlagReturnOffset) {
@@ -293,9 +295,11 @@ void update_air_and_jump(Car& car, uint32_t flags, const Surface& active,
     if ((launch || (flags & kJump)) && car.speed > 0) {
         const auto& spec = car_tuning(car.id);
         car.bounces = 3;
-        const uint32_t doubled = std::min(car.speed * 2u, spec.top);
-        const int32_t ratio = int32_t(doubled / (spec.top >> 16));
-        int32_t factor = int32_t(spec.base_launch);
+        const uint32_t top_ref = (is_player || car.ai_live_pace == 0) ? spec.top : car.ai_live_pace;
+        const int32_t divisor = std::max<int32_t>(1, int32_t(top_ref >> 16));
+        const uint32_t doubled = std::min(car.speed * 2u, top_ref);
+        const int32_t ratio = int32_t(doubled / uint32_t(divisor));
+        int32_t factor = int32_t(is_player ? spec.base_launch : kAiBaseLaunch);
         if (launch) {
             if ((launch & kFlagLowLaunch) && !(launch & kFlagLaunch)) {
                 factor >>= 2;
@@ -308,7 +312,7 @@ void update_air_and_jump(Car& car, uint32_t flags, const Surface& active,
         car.arc_initial = car.arc_remaining = fixed_mul(ratio, factor);
         car.height_flags = (car.height_flags | kFlagAscending) & ~kFlagContact;
         if (is_player)
-            emit_event(events, RaceEventKind::jump_takeoff, tick, car);
+            emit_event(events, RaceEventKind::jump_takeoff, tick, car, launch == 0);
     }
 }
 
@@ -435,9 +439,11 @@ std::array<Position, cars> step_vehicles(RaceSimulation& sim)
         if (sim.weapons.quake_owner >= 0 && i != sim.weapons.quake_owner)
             flags |= kJump;
 
+        const uint32_t base_top = (human || car.ai_live_pace == 0) ? spec.top : car.ai_live_pace;
+        const uint32_t base_rate = human ? spec.rate : kAiBaseRate;
         const double factor = active.speed_factor;
-        int32_t limit_fp = int32_t((int64_t(int32_t(factor * 65536.0)) * int32_t(spec.top)) >> 16);
-        int32_t rate_fp = int32_t((int64_t(int32_t(factor * 65536.0)) * int32_t(spec.rate)) >> 16);
+        int32_t limit_fp = int32_t((int64_t(int32_t(factor * 65536.0)) * int32_t(base_top)) >> 16);
+        int32_t rate_fp = int32_t((int64_t(int32_t(factor * 65536.0)) * int32_t(base_rate)) >> 16);
         if (car.boost_ticks > 0) {
             limit_fp += limit_fp >> 2;
             rate_fp += rate_fp;
@@ -456,6 +462,9 @@ std::array<Position, cars> step_vehicles(RaceSimulation& sim)
 
         if (!car.recovering()) {
             if (!was_airborne) {
+                if (!human && car.speed > limit_speed) {
+                    flags &= ~kAccelerate;
+                }
                 car.speed = road_next_speed(car.speed, rate, limit_speed, flags);
 
                 const int steering = steer_direction(flags);
@@ -481,7 +490,11 @@ std::array<Position, cars> step_vehicles(RaceSimulation& sim)
                 car.lateral = std::clamp(car.lateral + steer - turn * 94.,
                                          -double(kLateralLimit), double(kLateralLimit));
             } else {
-                car.lateral += ai_lateral_step(sim, i);
+                const double lat_step = ai_lateral_step(sim, i, limit_speed);
+                car.lateral = std::clamp(car.lateral + lat_step,
+                                         -double(kLateralLimit), double(kLateralLimit));
+                car.steer = std::clamp(lat_step * 0.5 + turn * 12.0,
+                                       -car.steering_limit, car.steering_limit);
             }
             car.progress += advance;
         }

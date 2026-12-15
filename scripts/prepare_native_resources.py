@@ -6,7 +6,7 @@ import shutil
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 
-from audio_convert import ENGLAND_SFX, EXTRA_SFX, extract_mod_sfx, wav_to_ogg
+from audio_convert import DESERT_SFX, ENGLAND_SFX, EXTRA_SFX, NEWYORK_SFX, extract_mod_sfx, wav_to_ogg
 from disc import DataTrack
 from indexed_png import (
     apply_car_details, cod_to_png, encode_indexed_png, logo_dat_to_pngs,
@@ -94,7 +94,7 @@ def prepare(archive, target):
             "assets/DATA/ENGINES.256", "assets/DATA/ENGINES.OFF",
             *(f"assets/DATA/HERO{i}A.MAW" for i in range(8)),
         }
-        mod_sources = {"assets/SPL/EXTRA.MOD", "assets/SPL/ENGLAND.MOD"}
+        mod_sources = {"assets/SPL/EXTRA.MOD", "assets/SPL/ENGLAND.MOD", "assets/SPL/NEWYORK.MOD", "assets/SPL/DESERT.MOD"}
         for name in DISC_ASSETS:
             if name in PAR_PALETTES:
                 par_src, pal_src = PAR_PALETTES[name]
@@ -169,6 +169,8 @@ def prepare(archive, target):
         for rel_path, wav_bytes in {
             **extract_mod_sfx(blobs["assets/SPL/EXTRA.MOD"], EXTRA_SFX),
             **extract_mod_sfx(blobs["assets/SPL/ENGLAND.MOD"], ENGLAND_SFX),
+            **extract_mod_sfx(blobs["assets/SPL/NEWYORK.MOD"], NEWYORK_SFX),
+            **extract_mod_sfx(blobs["assets/SPL/DESERT.MOD"], DESERT_SFX),
         }.items():
             if rel_path in SFX_ASSETS:
                 _write_bytes(game / rel_path, wav_bytes)

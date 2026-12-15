@@ -93,6 +93,12 @@ std::int32_t NativeServices::read(void* context, const char* path, std::uint64_t
             std::cout << "native_asset_read=" << file.string() << " offset=" << std::dec << offset
                       << " bytes=" << *bytes_read << std::endl;
         }
+        const auto now = std::chrono::steady_clock::now();
+        if (service.last_read_pump == std::chrono::steady_clock::time_point{} ||
+            now - service.last_read_pump >= std::chrono::milliseconds(5)) {
+            service.last_read_pump = now;
+            service.mixer.pump(service.audio);
+        }
     });
     return missing ? -2 : status;
 }

@@ -28,36 +28,51 @@ struct RoadSession {
     RoadRenderer renderer;
     RoadOverlay overlay;
     std::array<uint8_t, WRF_KEY_COUNT> keys{};
+    bool braking_sfx{false};
 };
+
+uint32_t object_sound_id(const TrackData& track, unsigned obj_id)
+{
+    if (obj_id >= 0x2000u) return 0;
+    if (obj_id >= 0x1000u) return WRF_ROAD_HIT_WALL;
+    if (obj_id >= track.object_descriptors.size()) return 0;
+    const uint8_t sound = track.object_descriptors[obj_id].sound;
+    if ((sound >= 1 && sound <= 7) || (sound >= 9 && sound <= 12)) {
+        return 0x2bu + sound;
+    }
+    return 0;
+}
 
 int32_t handle_events(const wrf_host_v2* host, const CourseAssets& assets, RaceSimulation& sim)
 {
+    const auto play = [&](uint32_t id) -> int32_t {
+        if (!assets.effects_enabled || !id) return 0;
+        return host->play_effect(host->context, id);
+    };
     auto pending = std::move(sim.events);
     sim.events.clear();
     for (const auto& ev : pending) {
         switch (ev.kind) {
         case RaceEventKind::countdown_light:
             if (ev.flag && trace()) std::fprintf(stderr, "road_first_red\n");
-            if (assets.effects_enabled) {
-                if (int32_t s = host->play_effect(host->context, ev.id ? 30 : 31)) return s;
-            }
+            if (int32_t s = play(ev.id ? 30 : 31)) return s;
             if (!ev.id && trace()) std::fprintf(stderr, "road_green\n");
             break;
         case RaceEventKind::car_impact:
-            if (assets.effects_enabled) {
-                if (int32_t s = host->play_effect(host->context, WRF_ROAD_CAR_IMPACT)) return s;
-            }
+            if (int32_t s = play(WRF_ROAD_CAR_IMPACT)) return s;
             if (trace())
                 std::fprintf(stderr, "road_car_impact tick=%d x=%d y=%d visible=%d\n",
                              ev.tick, ev.x, ev.y, int(ev.flag));
             break;
         case RaceEventKind::track_contact:
+            if (int32_t s = play(object_sound_id(sim.track, ev.id))) return s;
             if (trace())
                 std::fprintf(stderr, "road_contact tick=%d object=%#x distance=%.2f lateral=%.2f speed=%u->%u\n",
                              ev.tick, ev.id, ev.distance, ev.lateral,
                              ev.speed_before / 0xdbd, ev.speed_after / 0xdbd);
             break;
         case RaceEventKind::bump:
+            if (int32_t s = play(object_sound_id(sim.track, ev.id))) return s;
             if (trace()) std::fprintf(stderr, "road_bump tick=%d distance=%.2f\n", ev.tick, ev.distance);
             break;
         case RaceEventKind::tyre_spray:
@@ -67,33 +82,56 @@ int32_t handle_events(const wrf_host_v2* host, const CourseAssets& assets, RaceS
                              ev.distance, ev.lateral);
             break;
         case RaceEventKind::lap_advance:
+            if (ev.flag) {
+                if (int32_t s = play(sim.rank <= 3 ? WRF_ROAD_FINISH_CHEER : WRF_ROAD_FINISH_BOO)) return s;
+            } else if (ev.id >= 2) {
+                if (int32_t s = play(WRF_ROAD_LAP_BEEP)) return s;
+            }
             break;
         case RaceEventKind::weapon_pickup:
+            if (int32_t s = play(WRF_ROAD_COLLECT_WEAPON)) return s;
             if (trace())
                 std::fprintf(stderr, "road_weapon_pickup tick=%d selector=%d box=%u distance=%.2f lateral=%.2f\n",
                              ev.tick, ev.value, ev.id, ev.distance, ev.lateral);
             break;
         case RaceEventKind::weapon_use:
+            if (int32_t s = play(WRF_ROAD_USE_WEAPON)) return s;
             if (trace())
                 std::fprintf(stderr, "road_weapon_use tick=%d selector=%d distance=%.2f lateral=%.2f\n",
                              ev.tick, ev.value, ev.distance, ev.lateral);
             break;
+        case RaceEventKind::ai_weapon_warn:
+            if (int32_t s = play(WRF_ROAD_AI_WEAPON)) return s;
+            if (trace())
+                std::fprintf(stderr, "road_ai_weapon_warn tick=%d target=%u cmd=%d\n",
+                             ev.tick, ev.id, ev.value);
+            break;
         case RaceEventKind::jump_takeoff:
+            if (ev.flag) {
+                if (int32_t s = play(WRF_ROAD_JUMP_UP)) return s;
+            }
             if (trace())
                 std::fprintf(stderr, "road_jump_takeoff tick=%d distance=%.2f lateral=%.2f\n",
                              ev.tick, ev.distance, ev.lateral);
             break;
         case RaceEventKind::jump_land:
+            if (sim.countdown <= 0) {
+                if (int32_t s = play(WRF_ROAD_LANDING)) return s;
+            }
             if (trace())
                 std::fprintf(stderr, "road_jump_land tick=%d distance=%.2f lateral=%.2f\n",
                              ev.tick, ev.distance, ev.lateral);
             break;
         case RaceEventKind::recovery_start:
+            if (ev.flag) {
+                if (int32_t s = play(WRF_ROAD_LONG_FALL)) return s;
+            }
             if (trace())
                 std::fprintf(stderr, "road_recovery tick=%d distance=%.2f lateral=%.2f\n",
                              ev.tick, ev.distance, ev.lateral);
             break;
         case RaceEventKind::moving_contact:
+            if (int32_t s = play(object_sound_id(sim.track, ev.id))) return s;
             if (trace())
                 std::fprintf(stderr, "road_moving_contact tick=%d id=%u shatter=%d distance=%.2f lateral=%.2f\n",
                              ev.tick, ev.id, int(ev.flag), ev.distance, ev.lateral);
@@ -137,6 +175,7 @@ int32_t enter(const wrf_host_v2* host, wrf_state_v2* state, uint32_t id, void** 
         session->sim.init_car_heights();
         session->sim.init_moving_objects();
         session->sim.init_weapons();
+        session->sim.init_opponents();
         session->sim.camera.advance(session->sim.track, session->sim.field[session->sim.player]);
         session->renderer.draw_if_changed(session->sim, session->assets, session->overlay);
         int32_t result = host->present_frame(host->context, session->renderer.frame.data(),
@@ -210,6 +249,17 @@ int32_t update(void* instance, const wrf_host_v2* host, wrf_state_v2* state, wrf
             sim.step();
             if (int32_t s = handle_events(host, assets, sim)) return s;
             if (trace() && !sim.countdown && sim.ticks && sim.ticks % 70 == 0) report(sim);
+        }
+        const Car& driver = sim.field[sim.player];
+        const bool want_brake =
+            !overlay.paused && !sim.finished && sim.countdown <= 0 &&
+            (sim.input & kBrake) && !driver.airborne() && !driver.recovering() && driver.speed > 0;
+        if (want_brake != session.braking_sfx) {
+            session.braking_sfx = want_brake;
+            if (assets.effects_enabled) {
+                const uint32_t id = want_brake ? WRF_ROAD_SKID_BRAKE : WRF_ROAD_SKID_BRAKE_STOP;
+                if (int32_t s = host->play_effect(host->context, id)) return s;
+            }
         }
         if (session.renderer.draw_if_changed(sim, assets, overlay)) {
             if (int32_t s = host->present_frame(host->context, session.renderer.frame.data(),

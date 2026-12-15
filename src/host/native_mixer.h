@@ -45,8 +45,9 @@ private:
     std::uint64_t remaining_frames = 0;
     std::array<std::uint8_t, 16384> block{};
     std::size_t block_offset = 0, block_end = 0;
-    std::array<Sample, 40> samples{};
-    Voice motor, effect_voice;
+    std::array<Sample, 64> samples{};
+    Voice motor{}, brake_voice{};
+    std::array<Voice, 8> effect_voices{};
     Clock::time_point epoch{};
     std::uint64_t produced_since_start = 0, total_samples = 0;
 
@@ -55,5 +56,7 @@ private:
     void open_ogg(unsigned number);
     void refill_music();
     void load_sample(unsigned slot, const char* filename);
+    void preload_road_sfx();
+    void start_voice(const Sample& sample, unsigned hz, unsigned gain);
     int next_music();
 };

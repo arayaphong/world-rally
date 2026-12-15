@@ -38,7 +38,14 @@ ASSETS = [
           *(f"assets/MAP/LEVEL{code}.{ext}" for ext in ("MAP", "OBJ", "POS")),
       )),
     *(f"assets/MUSIC/TRACK{track:02d}.ogg" for track in sorted({track for *_, track in COURSES})),
-    "assets/SFX/engine_startup.wav", "assets/SFX/engine.wav", "assets/SFX/car_impact.wav",
+    "assets/SFX/engine_startup.wav", "assets/SFX/engine.wav", "assets/SFX/lap_beep.wav",
+    "assets/SFX/long_fall.wav", "assets/SFX/hit_wall.wav", "assets/SFX/jump_up.wav",
+    "assets/SFX/landing.wav", "assets/SFX/skid_brake.wav", "assets/SFX/car_impact.wav",
+    "assets/SFX/ai_weapon.wav", "assets/SFX/crash_rock.wav", "assets/SFX/crash_wood.wav",
+    "assets/SFX/crash_tree.wav", "assets/SFX/crash_pole.wav", "assets/SFX/crash_bush.wav",
+    "assets/SFX/crash_iron.wav", "assets/SFX/crash_special.wav", "assets/SFX/use_weapon.wav",
+    "assets/SFX/hit_crate.wav", "assets/SFX/bomb_explode.wav", "assets/SFX/reverse_hit.wav",
+    "assets/SFX/collect_weapon.wav", "assets/SFX/finish_boo.wav", "assets/SFX/finish_cheer.wav",
     "assets/SFX/countdown_red.wav", "assets/SFX/countdown_green.wav",
     *(f"assets/DATA/CARS/{variant}/{i:02d}.png"
       for variant in ("base", "tyres0", "tyres1", "engine0", "engine1", "engine2", "engine3")

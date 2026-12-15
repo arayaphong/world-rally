@@ -66,7 +66,7 @@ TrackHit track_hit(const TrackData& track, const Car& car, Position from, Positi
 }
 
 void scan_first_trigger(const TrackData& track, const Car& car, Position from,
-                        bool& bump_hit, bool& low_launch_hit)
+                        bool& bump_hit, bool& low_launch_hit, unsigned& trigger_id)
 {
     const double p0 = std::min(from.progress, car.progress);
     const double p1 = std::max(from.progress, car.progress);
@@ -74,6 +74,7 @@ void scan_first_trigger(const TrackData& track, const Car& car, Position from,
     const int last_row = int(std::floor((p1 + kCarLength + track.obstacle_reach) / section));
     double best_time = std::numeric_limits<double>::infinity();
     uint8_t best_kind = 0xff;
+    unsigned best_id = 0;
     for (int row = first_row; row <= last_row; ++row) {
         for (const auto& object : track.obstacles[track.segment_at(row).group]) {
             if (object.kind == 8) continue;
@@ -91,11 +92,13 @@ void scan_first_trigger(const TrackData& track, const Car& car, Position from,
             if (t < best_time - 1e-9) {
                 best_time = t;
                 best_kind = object.kind;
+                best_id = object.id;
             }
         }
     }
     bump_hit = (best_kind == 2);
     low_launch_hit = (best_kind == 9);
+    trigger_id = best_id;
 }
 
 void resolve_moving_contacts(RaceSimulation& sim)
@@ -286,7 +289,8 @@ const Car* resolve_collisions(RaceSimulation& sim, const std::array<Position, ca
     }
     resolve_bonus_pickup(sim, previous[sim.player]);
     bool bump = false, low_launch = false;
-    scan_first_trigger(sim.track, driver, previous[sim.player], bump, low_launch);
+    unsigned trigger_id = 0;
+    scan_first_trigger(sim.track, driver, previous[sim.player], bump, low_launch, trigger_id);
     const bool triggered_bump =
         bump && !sim.collision.on_bump && driver.edge_timer <= 0 &&
         driver.speed >= 0x28000 && !driver.airborne();
@@ -301,6 +305,7 @@ const Car* resolve_collisions(RaceSimulation& sim, const std::array<Position, ca
         RaceEvent ev{};
         ev.kind = RaceEventKind::bump;
         ev.tick = sim.ticks;
+        ev.id = trigger_id;
         ev.distance = driver.progress;
         sim.events.push_back(ev);
     } else if (triggered_low) {

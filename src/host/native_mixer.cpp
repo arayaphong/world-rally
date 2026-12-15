@@ -15,6 +15,46 @@ void read_exact(std::ifstream& input, void* target, std::size_t count)
     if (!input.read(static_cast<char*>(target), count)) throw std::runtime_error("short audio resource");
 }
 
+struct RoadSfxSpec {
+    unsigned id;
+    const char* filename;
+    unsigned hz;
+    unsigned gain;
+};
+
+constexpr RoadSfxSpec kRoadSfxSpecs[] = {
+    {WRF_ROAD_CAR_IMPACT,     "car_impact.wav",     0x372c00u / 0x1acu, 0x20u * 2},
+    {WRF_ROAD_LAP_BEEP,       "lap_beep.wav",       0x372c00u / 0x1acu, 0x1cu * 2},
+    {WRF_ROAD_LONG_FALL,      "long_fall.wav",      0x372c00u / 0x1acu, 0x1cu * 2},
+    {WRF_ROAD_HIT_WALL,       "hit_wall.wav",       0x372c00u / 0x168u, 0x20u * 2},
+    {WRF_ROAD_JUMP_UP,        "jump_up.wav",        0x372c00u / 0x1acu, 0x1cu * 2},
+    {WRF_ROAD_LANDING,        "landing.wav",        0x372c00u / 0x148u, 0x24u * 2},
+    {WRF_ROAD_SKID_BRAKE,     "skid_brake.wav",     0x372c00u / 0x118u, 0x30u * 2},
+    {WRF_ROAD_AI_WEAPON,      "ai_weapon.wav",      0x372c00u / 0x1acu, 0x20u * 2},
+    {WRF_ROAD_CRASH_ROCK,     "crash_rock.wav",     0x372c00u / 0x168u, 0x20u * 2},
+    {WRF_ROAD_CRASH_WOOD,     "crash_wood.wav",     0x372c00u / 0x168u, 0x20u * 2},
+    {WRF_ROAD_CRASH_TREE,     "crash_tree.wav",     0x372c00u / 0x168u, 0x20u * 2},
+    {WRF_ROAD_CRASH_POLE,     "crash_pole.wav",     0x372c00u / 0x168u, 0x20u * 2},
+    {WRF_ROAD_CRASH_BUSH,     "crash_bush.wav",     0x372c00u / 0x168u, 0x20u * 2},
+    {WRF_ROAD_CRASH_IRON,     "crash_iron.wav",     0x372c00u / 0x168u, 0x20u * 2},
+    {WRF_ROAD_CRASH_SPECIAL,  "crash_special.wav",  0x372c00u / 0x168u, 0x20u * 2},
+    {WRF_ROAD_USE_WEAPON,     "use_weapon.wav",     0x372c00u / 0x116u, 0x37u * 2},
+    {WRF_ROAD_HIT_CRATE,      "hit_crate.wav",      0x372c00u / 0x168u, 0x20u * 2},
+    {WRF_ROAD_BOMB_EXPLODE,   "bomb_explode.wav",   0x372c00u / 0x168u, 0x20u * 2},
+    {WRF_ROAD_REVERSE_HIT,    "reverse_hit.wav",    0x372c00u / 0x168u, 0x20u * 2},
+    {WRF_ROAD_COLLECT_WEAPON, "collect_weapon.wav", 0x372c00u / 0x168u, 0x20u * 2},
+    {WRF_ROAD_FINISH_BOO,     "finish_boo.wav",     0x372c00u / 0x15eu, 0x2cu * 2},
+    {WRF_ROAD_FINISH_CHEER,   "finish_cheer.wav",   0x372c00u / 0x15eu, 0x2cu * 2},
+};
+
+const RoadSfxSpec* find_road_sfx(unsigned instrument)
+{
+    for (const auto& spec : kRoadSfxSpecs) {
+        if (spec.id == instrument) return &spec;
+    }
+    return nullptr;
+}
+
 void trace_asset(const std::filesystem::path& path)
 {
     if (std::getenv("WRF_TRACE")) std::cout << std::dec << "native_audio_asset=" << path.string() << std::endl;
@@ -78,7 +118,8 @@ void NativeMixer::track(unsigned number, unsigned gain)
     close_ogg();
     remaining_frames = wave_phase = block_offset = block_end = 0;
     motor = {};
-    effect_voice = {};
+    brake_voice = {};
+    effect_voices = {};
     if (number) open_ogg(number);
     current_track = number;
     start_clock();
@@ -153,20 +194,73 @@ void NativeMixer::engine(unsigned speed, bool throttle)
     motor.hz = 8250 + std::min(240u, speed) * 35 + (throttle ? 1800 : 0);
 }
 
+void NativeMixer::preload_road_sfx()
+{
+    load_sample(2, "engine.wav");
+    load_sample(30, "countdown_red.wav");
+    load_sample(31, "countdown_green.wav");
+    for (const auto& spec : kRoadSfxSpecs) {
+        load_sample(spec.id, spec.filename);
+    }
+}
+
+void NativeMixer::start_voice(const Sample& sample, unsigned hz, unsigned gain)
+{
+    Voice* target = nullptr;
+    for (auto& v : effect_voices) {
+        if (!v.sample) {
+            target = &v;
+            break;
+        }
+    }
+    if (!target) {
+        for (auto& v : effect_voices) {
+            if (v.sample == &sample) {
+                target = &v;
+                break;
+            }
+        }
+    }
+    if (!target) {
+        target = &effect_voices[0];
+        for (auto& v : effect_voices) {
+            if (v.phase > target->phase) target = &v;
+        }
+    }
+    *target = {&sample, 0, hz, gain};
+}
+
 void NativeMixer::effect(unsigned instrument)
 {
+    if (instrument == WRF_ROAD_SKID_BRAKE_STOP) {
+        brake_voice = {};
+        return;
+    }
+    if (const RoadSfxSpec* spec = find_road_sfx(instrument)) {
+        load_sample(spec->id, spec->filename);
+        start_clock();
+        const auto& s = samples[spec->id];
+        if (instrument == WRF_ROAD_SKID_BRAKE) {
+            if (brake_voice.sample != &s) brake_voice = {&s, 0, spec->hz, spec->gain};
+        } else {
+            start_voice(s, spec->hz, spec->gain);
+        }
+        if (std::getenv("WRF_TRACE"))
+            std::cout << std::dec << "native_effect=" << instrument << " sample=" << total_samples << std::endl;
+        return;
+    }
+
     unsigned slot = instrument;
     const char* filename = nullptr;
     switch (instrument) {
     case 33: filename = "menu_click.wav"; break;
     case 34: filename = "menu_select.wav"; break;
-    case 3:  slot = 35; filename = "select_appear.wav"; break;
-    case 4:  slot = 36; filename = "select_whoosh.wav"; break;
-    case 5:  slot = 37; filename = "select_move.wav"; break;
-    case 6:  slot = 38; filename = "select_confirm.wav"; break;
-    case 7:  slot = 39; filename = "select_bounce.wav"; break;
-    case 1:  filename = "engine_startup.wav"; break;
-    case WRF_ROAD_CAR_IMPACT: filename = "car_impact.wav"; break;
+    case 3:  filename = "select_appear.wav"; break;
+    case 4:  filename = "select_whoosh.wav"; break;
+    case 5:  filename = "select_move.wav"; break;
+    case 6:  filename = "select_confirm.wav"; break;
+    case 7:  filename = "select_bounce.wav"; break;
+    case 1:  filename = "engine_startup.wav"; preload_road_sfx(); break;
     case 30: filename = "countdown_red.wav"; break;
     case 31: filename = "countdown_green.wav"; break;
     default: throw std::runtime_error("unknown road sound effect");
@@ -175,18 +269,11 @@ void NativeMixer::effect(unsigned instrument)
     start_clock();
     const bool selection = instrument >= 3 && instrument <= 7;
     const bool menu = instrument == 33 || instrument == 34 || selection;
-    const bool car_impact = instrument == WRF_ROAD_CAR_IMPACT;
     const auto& s = samples[slot];
     unsigned hz = menu ? 10432u : 8363u;
     if (selection) hz = 0x372c00u / (instrument == 7 ? 0x1acu : 0x154u);
     unsigned gain = menu ? s.volume * 2 : 96u;
-    if (car_impact) {
-        hz = 0x372c00u / 0x1acu;
-        gain = 0x20u * 2;
-        if (std::getenv("WRF_TRACE"))
-            std::cout << std::dec << "native_effect=" << instrument << " sample=" << total_samples << std::endl;
-    }
-    effect_voice = {&s, 0, hz, gain};
+    start_voice(s, hz, gain);
 }
 
 int NativeMixer::Voice::next()
@@ -255,8 +342,11 @@ void NativeMixer::pump(AudioOutput& output)
     std::uint8_t pcm[1024];
     while (produced_since_start < target) {
         const auto count = std::min<std::uint64_t>(sizeof pcm, target - produced_since_start);
-        for (unsigned i = 0; i < count; ++i)
-            pcm[i] = std::clamp(128 + next_music() + motor.next() + effect_voice.next(), 0, 255);
+        for (unsigned i = 0; i < count; ++i) {
+            int mixed = 128 + next_music() + motor.next() + brake_voice.next();
+            for (auto& voice : effect_voices) mixed += voice.next();
+            pcm[i] = std::clamp(mixed, 0, 255);
+        }
         if (capture.is_open()) capture.write(reinterpret_cast<char*>(pcm), count);
         output.submit(rate, pcm, count);
         produced_since_start += count;

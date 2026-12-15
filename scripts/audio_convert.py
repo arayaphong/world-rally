@@ -18,9 +18,36 @@ EXTRA_SFX = (
 ENGLAND_SFX = (
     (1, "assets/SFX/engine_startup.wav", 8363),
     (2, "assets/SFX/engine.wav", 8363),
+    (3, "assets/SFX/lap_beep.wav", 8448),
+    (5, "assets/SFX/hit_wall.wav", 10044),
+    (6, "assets/SFX/jump_up.wav", 8448),
+    (7, "assets/SFX/landing.wav", 11024),
+    (9, "assets/SFX/skid_brake.wav", 12914),
     (10, "assets/SFX/car_impact.wav", 8447),
+    (11, "assets/SFX/ai_weapon.wav", 8448),
+    (12, "assets/SFX/crash_rock.wav", 10044),
+    (13, "assets/SFX/crash_wood.wav", 10044),
+    (14, "assets/SFX/crash_tree.wav", 10044),
+    (15, "assets/SFX/crash_pole.wav", 10044),
+    (16, "assets/SFX/crash_bush.wav", 10044),
+    (17, "assets/SFX/crash_iron.wav", 10044),
+    (19, "assets/SFX/use_weapon.wav", 13007),
+    (20, "assets/SFX/hit_crate.wav", 10044),
+    (21, "assets/SFX/bomb_explode.wav", 10044),
+    (22, "assets/SFX/reverse_hit.wav", 10044),
+    (23, "assets/SFX/collect_weapon.wav", 10044),
+    (28, "assets/SFX/finish_boo.wav", 10331),
+    (29, "assets/SFX/finish_cheer.wav", 10331),
     (30, "assets/SFX/countdown_red.wav", 8363),
     (31, "assets/SFX/countdown_green.wav", 8363),
+)
+
+NEWYORK_SFX = (
+    (4, "assets/SFX/long_fall.wav", 8448),
+)
+
+DESERT_SFX = (
+    (18, "assets/SFX/crash_special.wav", 10044),
 )
 
 _OV_HOLE = -3

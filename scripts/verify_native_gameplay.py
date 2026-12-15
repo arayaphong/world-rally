@@ -167,6 +167,11 @@ def run_course(root, work, out, *, slug, cup_keys, expected_course, expected_nam
             time.sleep(.34)
             shots["jump"] = g.frame(out / f"{slug}_jump.png")
             g.wait(r"^road_jump_land\b")
+            g.window.key("Up", False)
+            g.window.key("Down", True)
+            g.wait(r"^native_effect=41\b", timeout=5)
+            time.sleep(.10)
+            g.window.key("Down", False)
         g.window.key("Up", False)
         time.sleep(.20)
 
@@ -187,6 +192,12 @@ def run_course(root, work, out, *, slug, cup_keys, expected_course, expected_nam
     )
     require(alsa and int(alsa[1]) > 0 and alsa[1] == alsa[2] and int(alsa[4]) == 0 and int(alsa[5]) == 0,
             f"{slug}: ALSA audio issue in log")
+    lat = re.search(
+        r"^alsa_latency=buffer_frames=(\d+) period_frames=(\d+) start_threshold=(\d+) avg_delay_ms=([\d.]+)$",
+        log, re.M,
+    )
+    require(lat is not None, f"{slug}: ALSA latency trace missing")
+    effects = [int(m[1]) for m in re.finditer(r"^native_effect=(\d+)\b", log, re.M)]
     jumps_taken = len(re.findall(r"^road_jump_takeoff\b", log, re.M))
     jumps_landed = len(re.findall(r"^road_jump_land\b", log, re.M))
     moving_contacts = len(re.findall(r"^road_moving_contact\b", log, re.M))
@@ -194,12 +205,17 @@ def run_course(root, work, out, *, slug, cup_keys, expected_course, expected_nam
     weapon_uses = len(re.findall(r"^road_weapon_use\b", log, re.M))
     if mode == "moving":
         require(moving_contacts >= 1, f"{slug}: no moving-object contact recorded")
+        require(any(44 <= e <= 54 for e in effects), f"{slug}: missing moving obstacle SFX in {effects}")
     elif mode == "bonus":
         require(weapon_pickups >= 1 and weapon_uses >= 1,
                 f"{slug}: expected bonus pickup and weapon use ({weapon_pickups}/{weapon_uses})")
+        require(55 in effects and 51 in effects,
+                f"{slug}: expected collect_weapon(55) and use_weapon(51) in {effects}")
     else:
         require(jumps_taken >= 1 and jumps_landed >= 1,
                 f"{slug}: expected jump takeoff and land ({jumps_taken}/{jumps_landed})")
+        require({38, 39, 41}.issubset(effects),
+                f"{slug}: expected jump_up(38), landing(39), skid_brake(41) in {effects}")
     return {
         "course": expected_course,
         "name": expected_name,
@@ -211,7 +227,14 @@ def run_course(root, work, out, *, slug, cup_keys, expected_course, expected_nam
         "moving_contacts": moving_contacts,
         "weapon_pickups": weapon_pickups,
         "weapon_uses": weapon_uses,
+        "road_effects": sorted(set(effects)),
         "alsa_samples_accepted": int(alsa[2]),
+        "alsa_latency": {
+            "buffer_frames": int(lat[1]),
+            "period_frames": int(lat[2]),
+            "start_threshold": int(lat[3]),
+            "avg_delay_ms": float(lat[4]),
+        },
         "screenshots": shots,
     }
 

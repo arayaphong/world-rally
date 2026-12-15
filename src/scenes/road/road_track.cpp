@@ -29,12 +29,14 @@ std::vector<ObjectDescriptor> load_object_contacts(const wrf_host_v2& host, cons
         if (line[0] == 'H') {
             char tag = 0;
             size_t id = 0;
-            int sprite_h = 0;
-            require(bool(row >> tag >> id >> sprite_h) && id < count && sprite_h > 0,
+            int sprite_h = 0, sound = 0;
+            require(bool(row >> tag >> id >> sprite_h >> sound) && id < count &&
+                    sprite_h > 0 && sound >= 0 && sound <= 15,
                     "invalid object height row");
             std::string trailing;
             require(!(row >> trailing), "unexpected trailing token in height row");
             table[id].sprite_height = sprite_h;
+            table[id].sound = uint8_t(sound);
             continue;
         }
         size_t id = 0;
@@ -213,8 +215,9 @@ void TrackData::load(const wrf_host_v2& host, const CourseConfig& config)
         }
         require(offset + 14 <= map.size(), "incomplete course");
         auto* p = map.data() + offset;
+        const uint16_t ctrl = le16(p + 12);
         Segment s{le16(p), int16_t(le16(p + 2)), {le16(p + 4), le16(p + 6), le16(p + 8)},
-                  int16_t(le16(p + 10)), int16_t(le16(p + 12) << 4) >> 4};
+                  int16_t(le16(p + 10)), int16_t(ctrl << 4) >> 4, (ctrl & 0x8000u) != 0};
         require(s.group < groups.size() && *std::max_element(s.surface.begin(), s.surface.end()) < 32,
                 name + ": invalid course row");
         const int row_base = int(rows.size()) * section;

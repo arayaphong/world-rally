@@ -324,6 +324,14 @@ void step_weapons_after_move(RaceSimulation& sim)
                 sim.weapons.ai_event_timer = 35;
                 sim.weapons.ai_event_pending = false;
                 sim.weapons.ai_event_delay = kCourseDelay[course_delay_index(sim.track.course_id)];
+                RaceEvent ev{};
+                ev.kind = RaceEventKind::ai_weapon_warn;
+                ev.tick = sim.ticks;
+                ev.id = unsigned(ahead_idx);
+                ev.value = sim.weapons.ai_event_command;
+                ev.distance = player.progress;
+                ev.lateral = player.lateral;
+                sim.events.push_back(ev);
             }
         }
     }
