@@ -1,0 +1,54 @@
+--- matrix.py
++++ matrix-pilot.py
+@@ -51,12 +51,9 @@
+     @property
+     def boxes(self):
+         result = []
+-        # The retail course records for moving sprites also contain the
+-        # 0x8000 pair. Only select the authored geometry before that marker.
+-        # Pass the full unmodified descriptor to the DOS contact routine.
+-        end = -32768
++        end = -1 if self.rest else -32768
+         for box in probe.BOX.iter_unpack(self.descriptor[4:]):
+-            if box[:2] == (end, end) or (self.rest and box[:2] == (-1, -1)):
++            if box[:2] == (end, end):
+                 break
+             result.append(box)
+         return result
+@@ -156,35 +153,12 @@
+     sides = [(-1, left, x0 + left[0] - 41), (1, right, x0 + right[2] + 41)]
+     sides.sort(key=lambda item: abs(item[2]))
+     for sign, box, edge in sides[:2 if extra else 1]:
+-        # Intersect with the 46-unit car interval before finding a sample.
+-        height = h0 - (box[1] + box[3] + 46) // 2
++        height = h0 - (box[1] + box[3]) // 2
+         label = "R" if sign == 1 else "L"
+         for step, variant in ((-1, "inside"), (0, "edge"), (1, "outside")):
+             yield label + "_" + variant, p.fixture(edge + sign * step, height), expected(p, step <= 0, sign == 1)
+     if not extra:
+         return
+-    # Test the longitudinal window once per course and sprite. A fixed
+-    # placement leaves the search as soon as its MAP row is behind the car.
+-    depth = struct.unpack_from("<H", p.descriptor, 2)[0]
+-    first = 64 + p.local - 20 - (depth if p.rest else depth // 2)
+-    last = 64 + p.local if p.rest else min(127, 64 + p.local + depth // 2)
+-    x = x0 + right[2] + 41
+-    h = h0 - (right[1] + right[3] + 46) // 2
+-    for side, bound, step in [("front", first, -1), ("back", last, 1)]:
+-        for dx, label in [(0, "edge"), (step, "outside")]:
+-            yield side + "_" + label, p.fixture(x, h, distance=bound + dx), expected(p, dx == 0, True)
+-    yield "recovering", p.fixture(x, h, previous=probe.RECOVER), expected(p, False)
+-    if p.kind in (0, 1):
+-        yield "surface_timer", p.fixture(x, h, surface_state=1), expected(p, p.sprite >= 4096, True)
+-        yield "stuck", p.fixture(x, h, contact_ticks=16), dict(flags=probe.RECOVER)
+-    if p.kind in (2, 9):
+-        yield "below_speed", p.fixture(x, h, speed=0x27fff), dict(flags=0)
+-        yield "in_air", p.fixture(x, h, flags=0x2000000), dict(flags=0x2000000)
+-    if p.rest:
+-        yield "protected", p.fixture(x, h, protected_ticks=1), dict(expected(p, True), flags=2)
+-    if p.kind == 8:
+-        yield "secondary", p.fixture(x, h, flags=2), dict(expected(p, False), flags=2)
+-        yield "held", p.fixture(x, h, bonus=5), dict(expected(p, False), bonus=5)
+     # Use the outermost box at each vertical limit, away from other boxes.
+     for sign, box in ((-1, min(boxes, key=lambda b: b[1])), (1, max(boxes, key=lambda b: b[3]))):
+         x = x0 + (box[0] + box[2]) // 2
