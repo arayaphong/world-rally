@@ -10,7 +10,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <time.h>
 
 enum {
     WIDTH = 320, HEIGHT = 200, MAX_RAW = 800 + WIDTH * HEIGHT,
@@ -42,17 +41,9 @@ static unsigned cup, driver, name_slot, letter, ticks;
 static char draft[4];
 static int angle, target_angle, car_x, car_y, dust_x, dust_tick, caption_x;
 static int32_t bounce_peak, bounce_position;
-static uint64_t previous_tick;
 static bool held[WRF_KEY_COUNT], other_cup_notice, trace, final_frame_reported;
 static uint8_t music_volume;
 static bool effects_enabled;
-
-static uint64_t clock_tick(void)
-{
-    struct timespec t;
-    clock_gettime(CLOCK_MONOTONIC, &t);
-    return (uint64_t)t.tv_sec * 70 + (uint64_t)t.tv_nsec * 70 / 1000000000;
-}
 
 static size_t read_file(const wrf_host_v2 *host, const char *path)
 {
@@ -354,7 +345,6 @@ static int32_t enter(const wrf_host_v2 *host, wrf_state_v2 *state, uint32_t id)
     trace = getenv("WRF_TRACE") != NULL;
     final_frame_reported = false;
     memset(held, 0, sizeof(held));
-    previous_tick = clock_tick();
     ticks = 0;
     if (read_file(host, "data/SETUP/SETUP.CFG") != 68 || staging[0] != 11)
         return 1;
@@ -498,21 +488,10 @@ static int32_t update(const wrf_host_v2 *host, wrf_state_v2 *state, wrf_result_v
         if (status || result->action == WRF_RELOAD)
             return status;
     }
-    uint64_t now = clock_tick();
-    if (now == previous_tick) {
-        const struct timespec delay = {.tv_nsec = 2000000};
-        nanosleep(&delay, NULL);
-        return 0;
-    }
-    /* Rejoin the foreground after a paused desktop without skipping the race intro. */
-    unsigned delta = now - previous_tick < 8 ? (unsigned)(now - previous_tick) : 8;
-    previous_tick = now;
-    for (unsigned i = 0; i < delta; ++i) {
-        ++ticks;
-        int status = animate(host, result);
-        if (status || result->action == WRF_RELOAD)
-            return status;
-    }
+    ++ticks;
+    int status = animate(host, result);
+    if (status || result->action == WRF_RELOAD)
+        return status;
     return render(host);
 }
 

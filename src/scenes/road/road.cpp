@@ -5,13 +5,11 @@
 #include "road_weapons.h"
 #include "scene_ids.h"
 #include <algorithm>
-#include <chrono>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <memory>
 #include <stdexcept>
-#include <thread>
 
 extern "C" uint32_t road_input(const wrf_key bindings[6], const uint8_t keys[WRF_KEY_COUNT]);
 
@@ -114,11 +112,7 @@ void Race::step()
 }
 
 namespace {
-using Clock = std::chrono::steady_clock;
 std::unique_ptr<Race> active;
-Clock::time_point next_tick;
-constexpr auto tick_period = std::chrono::nanoseconds(1000000000 / 70);
-constexpr int max_catchup_ticks = 5;
 
 int32_t handle_events(const wrf_host_v2* host, Race& race)
 {
@@ -204,7 +198,6 @@ int32_t enter(const wrf_host_v2* host, wrf_state_v2* state, uint32_t id)
             if ((result = host->play_effect(host->context, 1))) return result;
         }
         state->grid_ready = 0;
-        next_tick = Clock::now() + tick_period;
         active = std::move(race);
         if (trace()) {
             std::fprintf(stderr, "road_ready course=%s lap_limit=%d driver=%d name=%.3s\n",
@@ -238,7 +231,6 @@ int32_t update(const wrf_host_v2* host, wrf_state_v2* state, wrf_result_v2* resu
         };
         const auto old_speed = engine_speed();
         const bool old_throttle = engine_throttle();
-        const bool was_paused = race.paused;
         for (;;) {
             wrf_key_event event;
             if (int32_t status = host->poll_key(host->context, &event)) return status;
@@ -259,18 +251,10 @@ int32_t update(const wrf_host_v2* host, wrf_state_v2* state, wrf_result_v2* resu
             uint32_t input = road_input(race.course.bindings.data(), race.keys.data());
             if (race.input != input) { race.input = input; if (trace()) report(race); }
         }
-        auto now = Clock::now();
-        if (was_paused || race.paused || race.finished) next_tick = now + tick_period;
-        int stepped = 0;
-        while (!race.paused && !race.finished && next_tick <= now && stepped < max_catchup_ticks) {
+        if (!race.paused && !race.finished) {
             race.step();
             if (int32_t s = handle_events(host, race)) return s;
             if (trace() && !race.countdown && race.ticks && race.ticks % 70 == 0) report(race);
-            next_tick += tick_period;
-            ++stepped;
-        }
-        if (!race.paused && !race.finished && next_tick <= now) {
-            next_tick = now + tick_period;
         }
         if (race.draw_if_changed()) {
             if (int32_t s = host->present_frame(host->context, race.frame.data(), race.course.palette.data())) return s;
@@ -278,7 +262,6 @@ int32_t update(const wrf_host_v2* host, wrf_state_v2* state, wrf_result_v2* resu
         if (race.course.effects_enabled && (old_speed != engine_speed() || old_throttle != engine_throttle())) {
             if (int32_t s = host->set_engine(host->context, engine_speed(), engine_throttle())) return s;
         }
-        std::this_thread::sleep_until(next_tick);
         return 0;
     } catch (const std::exception& e) {
         std::fprintf(stderr, "road: %s\n", e.what());

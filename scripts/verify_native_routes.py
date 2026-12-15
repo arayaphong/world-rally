@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Play both native routes from one relocated installation, using the actual X11 window and ALSA."""
+"""Play native routes (scotland by default, optional high-scores with --with-hiscore) from one relocated installation."""
 import argparse
 from contextlib import contextmanager
 import hashlib
@@ -309,6 +309,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("install", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--with-hiscore", action="store_true", help="also run the high-scores route")
     args = parser.parse_args()
     out = args.output.resolve()
     out.mkdir(parents=True)
@@ -326,16 +327,18 @@ def main():
             require({k: v for k, v in manifest.items() if k not in SAVES} ==
                     {k: v for k, v in installed.items() if k not in SAVES}, "manifest mismatch")
             report["manifest"] = manifest
-            # Reference recordings use 64 deliberately distinct records. Install
-            # them only in the verification copy, leaving the player's save alone.
-            score_file = root / "data/HISCORE/HISCORE.DAT"
-            score_file.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(ROOT / "IMPLEMENTATION_LOG/evidence/2026-12-11-modern-os-port-1-4-3/inputs/HISCORE.DAT",
-                            score_file)
+            if args.with_hiscore:
+                # Reference recordings use 64 deliberately distinct records. Install
+                # them only in the verification copy, leaving the player's save alone.
+                score_file = root / "data/HISCORE/HISCORE.DAT"
+                score_file.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(ROOT / "IMPLEMENTATION_LOG/evidence/2026-12-11-modern-os-port-1-4-3/inputs/HISCORE.DAT",
+                                score_file)
             for obj in [root / "rally", *sorted((root / "modules").glob("*.so"))]:
                 dynamic = subprocess.check_output(["readelf", "-d", obj], text=True)
                 require("x86emu" not in dynamic, f"unexpected guest dependency in {obj.name}")
-            report["high-scores"] = high_scores(root, cwd, out)
+            if args.with_hiscore:
+                report["high-scores"] = high_scores(root, cwd, out)
             report["scotland"] = scotland(root, cwd, out)
             report["pass"] = True
     finally:

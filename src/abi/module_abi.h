@@ -91,6 +91,8 @@ typedef struct wrf_scene_v2 {
 
 /* The descriptor and function addresses are valid until the runner unloads
    the library. No scene may retain host or state pointers after leave.
+   The host owns the 70 Hz fixed-timestep loop and calls update once per tick;
+   scenes should not sleep internally.
    Module callbacks must not throw exceptions across the C ABI. */
 const wrf_scene_v2 *wrf_get_scene(void);
 

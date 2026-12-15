@@ -5,6 +5,7 @@
 
 #include <dlfcn.h>
 
+#include <chrono>
 #include <cstdint>
 #include <cstdlib>
 #include <iostream>
@@ -12,6 +13,7 @@
 #include <sstream>
 #include <stdexcept>
 #include <string>
+#include <thread>
 
 namespace {
 
@@ -107,24 +109,45 @@ wrf_result_v2 run_scene(const std::filesystem::path& path, std::string_view name
         trace_state("leave", scene_id, state);
         std::cout << std::dec << "module_leave=" << name << " scene=" << scene_id << std::endl;
     };
-    wrf_result_v2 result{};
+    wrf_result_v2 result{WRF_CONTINUE, 0};
+    using Clock = std::chrono::steady_clock;
+    constexpr auto tick_period = std::chrono::nanoseconds(1000000000 / 70);
+    constexpr int max_catchup_ticks = 5;
+    auto next_tick = Clock::now();
     try {
         do {
             if (services.closed()) {
                 result.action = WRF_FINISH;
                 break;
             }
-            result = {UINT32_MAX, 0};
-            const auto status = scene->update(host, &state, &result);
-            if (services.closed()) {
-                result.action = WRF_FINISH;
+            const auto now = Clock::now();
+            int stepped = 0;
+            while (result.action == WRF_CONTINUE && next_tick <= now && stepped < max_catchup_ticks) {
+                if (services.closed()) {
+                    result.action = WRF_FINISH;
+                    break;
+                }
+                result = {UINT32_MAX, 0};
+                const auto status = scene->update(host, &state, &result);
+                if (services.closed()) {
+                    result.action = WRF_FINISH;
+                    break;
+                }
+                check_status(status, "update", services);
+                if (result.action != WRF_CONTINUE && result.action != WRF_RELOAD && result.action != WRF_FINISH) {
+                    throw std::runtime_error("invalid scene action " + std::to_string(result.action));
+                }
+                next_tick += tick_period;
+                ++stepped;
+            }
+            services.pump_audio();
+            if (result.action != WRF_CONTINUE) {
                 break;
             }
-            check_status(status, "update", services);
-            services.pump_audio();
-            if (result.action != WRF_CONTINUE && result.action != WRF_RELOAD && result.action != WRF_FINISH) {
-                throw std::runtime_error("invalid scene action " + std::to_string(result.action));
+            if (next_tick <= now) {
+                next_tick = Clock::now() + tick_period;
             }
+            std::this_thread::sleep_until(next_tick);
         } while (result.action == WRF_CONTINUE);
     } catch (...) {
         leave();

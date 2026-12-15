@@ -1,12 +1,9 @@
-#define _POSIX_C_SOURCE 200809L
 #include "front.h"
 #include "front_font.h"
 #include "scene_ids.h"
-#include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <time.h>
 
 const wrf_host_v2 *front_host;
 uint8_t front_frame[64000], front_palette[768], front_cfg[68];
@@ -16,7 +13,6 @@ static int boot_setup, menu_fade, previous_selection, trace;
 static size_t record;
 static uint8_t held[WRF_KEY_COUNT];
 static struct indexed_png raw, logos[2];
-static struct timespec start_clock;
 
 uint32_t front_get32(const uint8_t *at)
 {
@@ -138,7 +134,6 @@ static int enter(const wrf_host_v2 *host, wrf_state_v2 *state, uint32_t id)
     int status = load_config();
     if (status)
         return status;
-    clock_gettime(CLOCK_MONOTONIC, &start_clock);
     switch (id) {
     case WRF_SCENE_SETUP:
         boot_setup = state->skip_setup;
@@ -359,14 +354,6 @@ static int32_t update(const wrf_host_v2 *host, wrf_state_v2 *state, wrf_result_v
         fflush(stdout);
     }
     ++tick;
-    struct timespec next = start_clock;
-    next.tv_sec += tick / 70;
-    next.tv_nsec += (long)(tick % 70) * 1000000000L / 70;
-    if (next.tv_nsec >= 1000000000L) {
-        ++next.tv_sec;
-        next.tv_nsec -= 1000000000L;
-    }
-    while (clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, &next, NULL) == EINTR) {}
     return 0;
 }
 
