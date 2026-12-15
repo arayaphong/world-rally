@@ -41,6 +41,7 @@ wrf_key native_key(KeySym key)
     case XK_Return: return WRF_KEY_ENTER;
     case XK_space: return WRF_KEY_SPACE;
     case XK_Escape: return WRF_KEY_ESCAPE;
+    case XK_Shift_R: return WRF_KEY_RSHIFT;
     default: return WRF_KEY_NONE;
     }
 }

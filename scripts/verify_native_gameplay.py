@@ -152,6 +152,13 @@ def run_course(root, work, out, *, slug, cup_keys, expected_course, expected_nam
             g.wait_while_holding("Up", r"^road_moving_contact\b", timeout=35)
             time.sleep(.08)
             shots["moving_contact"] = g.frame(out / f"{slug}_moving_contact.png")
+        elif mode == "bonus":
+            g.wait_while_holding("Up", r"^road_weapon_pickup\b", timeout=20)
+            shots["bonus_pickup"] = g.frame(out / f"{slug}_pickup.png")
+            g.tap("Shift_R", pause=.05)
+            g.wait(r"^road_weapon_use\b", timeout=10)
+            time.sleep(.15)
+            shots["bonus_use"] = g.frame(out / f"{slug}_use.png")
         else:
             g.window.key("Up", True)
             time.sleep(2.2)
@@ -183,8 +190,13 @@ def run_course(root, work, out, *, slug, cup_keys, expected_course, expected_nam
     jumps_taken = len(re.findall(r"^road_jump_takeoff\b", log, re.M))
     jumps_landed = len(re.findall(r"^road_jump_land\b", log, re.M))
     moving_contacts = len(re.findall(r"^road_moving_contact\b", log, re.M))
+    weapon_pickups = len(re.findall(r"^road_weapon_pickup\b", log, re.M))
+    weapon_uses = len(re.findall(r"^road_weapon_use\b", log, re.M))
     if mode == "moving":
         require(moving_contacts >= 1, f"{slug}: no moving-object contact recorded")
+    elif mode == "bonus":
+        require(weapon_pickups >= 1 and weapon_uses >= 1,
+                f"{slug}: expected bonus pickup and weapon use ({weapon_pickups}/{weapon_uses})")
     else:
         require(jumps_taken >= 1 and jumps_landed >= 1,
                 f"{slug}: expected jump takeoff and land ({jumps_taken}/{jumps_landed})")
@@ -197,6 +209,8 @@ def run_course(root, work, out, *, slug, cup_keys, expected_course, expected_nam
         "jumps_taken": jumps_taken,
         "jumps_landed": jumps_landed,
         "moving_contacts": moving_contacts,
+        "weapon_pickups": weapon_pickups,
+        "weapon_uses": weapon_uses,
         "alsa_samples_accepted": int(alsa[2]),
         "screenshots": shots,
     }
@@ -212,10 +226,11 @@ def main():
     out.mkdir(parents=True)
     report = {"pass": False, "routes": {}}
     routes = (
-        ("kyoto",      ("Right", "Right", "Down"), 10, "Kyoto",      5, 8,  "jump"),
-        ("new_york",   ("Down", "Down", "Down"),   4,  "New York",   5, 4,  "jump"),
-        ("himalayas",  ("Left", "Up"),             16, "Himalayas",  5, 10, "jump"),
-        ("hawaii",    ("Right", "Up"),             8,  "Hawaii",    5, 6,  "moving"),
+        ("kyoto",          ("Right", "Right", "Down"), 10, "Kyoto",     5, 8,  "jump"),
+        ("new_york",       ("Down", "Down", "Down"),   4,  "New York",  5, 4,  "jump"),
+        ("himalayas",      ("Left", "Up"),             16, "Himalayas", 5, 10, "jump"),
+        ("hawaii",         ("Right", "Up"),            8,  "Hawaii",    5, 6,  "moving"),
+        ("scotland_bonus", (),                         1,  "Scotland",  4, 5,  "bonus"),
     )
     try:
         with TemporaryDirectory(prefix="native-gameplay-") as tmp:

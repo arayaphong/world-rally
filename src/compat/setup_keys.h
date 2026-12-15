@@ -7,7 +7,7 @@
    indices. Convert between those bytes and native keys at this boundary. */
 static inline uint8_t setup_key_byte(wrf_key key)
 {
-    static const uint8_t bytes[WRF_KEY_COUNT] = {0, 72, 80, 75, 77, 28, 57, 1};
+    static const uint8_t bytes[WRF_KEY_COUNT] = {0, 72, 80, 75, 77, 28, 57, 1, 54};
     return key < WRF_KEY_COUNT ? bytes[key] : 0;
 }
 

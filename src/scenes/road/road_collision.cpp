@@ -1,5 +1,6 @@
 #include "road_collision.h"
 #include "road_sim_physics.h"
+#include "road_weapons.h"
 #include <algorithm>
 #include <cmath>
 #include <limits>
@@ -75,6 +76,7 @@ void scan_first_trigger(const TrackData& track, const Car& car, Position from,
     uint8_t best_kind = 0xff;
     for (int row = first_row; row <= last_row; ++row) {
         for (const auto& object : track.obstacles[track.segment_at(row).group]) {
+            if (object.kind == 8) continue;
             const double near = row * section + object.near;
             const double far = row * section + object.far;
             Crossing crossing;
@@ -104,12 +106,14 @@ void resolve_moving_contacts(RaceSimulation& sim)
         Car& c = sim.field[i];
         if (c.recovering()) continue;
         for (MovingObject& obj : sim.moving_objects) {
-            if (!obj.alive || obj.type == 1 || obj.type == 2 || obj.id >= desc_count)
+            if (!obj.alive || obj.type == 2 || obj.type == 6 || obj.id >= desc_count)
                 continue;
             const ObjectDescriptor& desc = sim.track.object_descriptors[obj.id];
-            if (desc.kind != 4 && desc.kind != 5)
+            if (desc.kind != 4 && desc.kind != 5 && desc.kind != 7)
                 continue;
-            const double rel = std::remainder(double(obj.distance) - c.progress, len);
+            if (desc.kind != 7 && obj.type == 1)
+                continue;
+            const double rel = std::remainder(double(obj.distance) - std::floor(c.progress), len);
             if (rel < 0.0 || rel - desc.depth > kCarLength)
                 continue;
             const double car_bottom = sim.track.elevation_at(obj.distance) - (c.effective_height() / 65536.0);
@@ -125,17 +129,31 @@ void resolve_moving_contacts(RaceSimulation& sim)
             }
             if (!hit) continue;
             if (desc.kind == 4) {
-                if (c.speed >= 0x18000u) c.pending_launch |= kFlagLaunch;
+                if (c.protection_ticks <= 0 && c.speed >= 0x18000u) c.pending_launch |= kFlagLaunch;
                 obj.type = 0;
                 obj.lateral_fraction = 0;
                 obj.forward_fraction = 0;
                 obj.lateral_motion = int32_t(c.steer * 40.0 * 65536.0);
                 obj.forward_motion = int32_t(c.speed) * 70;
-            } else {
-                c.pending_launch |= kFlagLaunch;
+            } else if (desc.kind == 5) {
+                if (c.protection_ticks <= 0) c.pending_launch |= kFlagLaunch;
                 obj.type = 1;
                 obj.param = desc.param;
                 obj.lateral_motion = int32_t(c.speed);
+            } else {
+                if (desc.param == 0) {
+                    obj.lateral_motion = int32_t(c.speed >> 1);
+                    obj.type = 1;
+                    obj.param = 0;
+                    if (c.protection_ticks <= 0) c.height_flags |= kFlagRecover;
+                } else if (desc.param == 1) {
+                    const int32_t threshold = obj.lateral_motion >> 1;
+                    if (obj.gap <= threshold && c.protection_ticks <= 0)
+                        c.height_flags |= kFlagRecover;
+                } else if (desc.param == 3) {
+                    obj.param = 1;
+                    if (c.protection_ticks <= 0) c.reverse_ticks = 0x13b;
+                }
             }
             if (i == sim.player) {
                 RaceEvent ev{};
@@ -144,10 +162,43 @@ void resolve_moving_contacts(RaceSimulation& sim)
                 ev.id = obj.id;
                 ev.distance = obj.distance;
                 ev.lateral = obj.lateral;
-                ev.flag = (desc.kind == 5);
+                ev.flag = (desc.kind == 5 || (desc.kind == 7 && desc.param == 0));
                 sim.events.push_back(ev);
             }
-            break;
+            if (desc.kind == 4 || desc.kind == 5 || desc.kind == 7)
+                break;
+        }
+    }
+}
+
+void resolve_bonus_pickup(RaceSimulation& sim, Position from)
+{
+    Car& driver = sim.field[sim.player];
+    const TrackData& track = sim.track;
+    const int n = int(track.rows.size());
+    const double p0 = std::min(from.progress, driver.progress);
+    const double p1 = std::max(from.progress, driver.progress);
+    const int first_row = int(std::floor((p0 - track.obstacle_reach) / section));
+    const int last_row = int(std::floor((p1 + kCarLength + track.obstacle_reach) / section));
+    for (int row = first_row; row <= last_row; ++row) {
+        const int row_wrapped = (row % n + n) % n;
+        const auto& obs_list = track.obstacles[track.segment_at(row_wrapped).group];
+        for (size_t idx = 0; idx < obs_list.size(); ++idx) {
+            const auto& object = obs_list[idx];
+            if (object.kind != 8) continue;
+            const double near = row * section + object.near;
+            const double far = row * section + object.far;
+            Crossing crossing;
+            if (!clip_axis(from.lateral, driver.lateral, object.left - kCarHalfWidth,
+                           object.right + kCarHalfWidth, true, crossing, true) ||
+                !clip_axis(from.progress, driver.progress, near - kCarLength, far, false, crossing, true))
+                continue;
+            const double car_bottom = track.elevation_at((near + far) / 2) - (driver.effective_height() / 65536.0);
+            if (car_bottom < object.top || car_bottom - kCarHeight > object.bottom)
+                continue;
+            const uint32_t box_uid = (uint32_t(row_wrapped) << 16) | uint32_t(idx);
+            if (try_pickup_bonus(sim, sim.player, box_uid))
+                return;
         }
     }
 }
@@ -199,16 +250,22 @@ bool resolve_car(const TrackData& track, Position start, Car& driver, Position o
         driver.lateral = std::clamp(driver.lateral + correction / 2,
                                     -double(kLateralLimit), double(kLateralLimit));
         other.lateral = driver.lateral - crossing.boundary;
-        driver.speed -= driver.speed / 8;
-        other.speed -= other.speed / 8;
+        if (driver.protection_ticks <= 0) driver.speed -= driver.speed / 8;
+        if (other.protection_ticks <= 0) other.speed -= other.speed / 8;
     } else {
         const bool driver_behind = crossing.boundary < 0;
         Car& behind = driver_behind ? driver : other;
         Car& ahead = driver_behind ? other : driver;
         behind.progress -= std::abs(end_gap - crossing.boundary);
-        const uint32_t closing_speed = behind.speed - std::min(behind.speed, ahead.speed);
-        behind.speed = std::min(behind.speed, ahead.speed) * 3 / 4;
-        ahead.speed += closing_speed / 4;
+        const uint32_t behind_speed = behind.speed;
+        const uint32_t ahead_speed = ahead.speed;
+        const uint32_t closing_speed = behind_speed - std::min(behind_speed, ahead_speed);
+        if (behind.protection_ticks <= 0) {
+            behind.speed = ahead.protection_ticks > 0 ? 0u : (std::min(behind_speed, ahead_speed) * 3 / 4);
+        }
+        if (ahead.protection_ticks <= 0) {
+            ahead.speed = behind.protection_ticks > 0 ? (ahead_speed >> 1) : (ahead_speed + closing_speed / 4);
+        }
     }
     return true;
 }
@@ -227,6 +284,7 @@ const Car* resolve_collisions(RaceSimulation& sim, const std::array<Position, ca
         driver.contact_ticks = 0;
         return nullptr;
     }
+    resolve_bonus_pickup(sim, previous[sim.player]);
     bool bump = false, low_launch = false;
     scan_first_trigger(sim.track, driver, previous[sim.player], bump, low_launch);
     const bool triggered_bump =

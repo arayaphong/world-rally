@@ -413,7 +413,7 @@ void hud(Frame& f, const RaceSimulation& sim, const CourseAssets& c, const RoadO
     };
     const auto icon=[&](int n,int x,int y){stamp(f,c.icons.data()+n*1024,32,32,x,y);};
     icon(sim.rank-1,269,6+hud_y);
-    icon(8,144,3+hud_y);
+    icon(sim.weapons.hud_icon,144,3+hud_y);
     small(4,6+hud_y,"  time"); small(4,25+hud_y,"lap time"); small(4,43+hud_y,"best lap");
     time_text(c,f,16+hud_y,sim.ticks);time_text(c,f,34+hud_y,sim.ticks-car.lap_start);time_text(c,f,52+hud_y,car.best_lap);
     small(24,74+hud_y,"lap");
@@ -463,6 +463,7 @@ bool RoadRenderer::draw_if_changed(const RaceSimulation& sim, const CourseAssets
                            sim.field[sim.player].effective_height(),
                            int(sim.field[sim.player].recovery_blink),
                            driver_label_phase(sim), engine_phase(sim), lamp_phase(sim),
+                           sim.weapons.hud_icon,
                            int(overlay.paused), int(overlay.quit_selected), int(sim.finished)};
     if (drawn_state == state)
         return false;

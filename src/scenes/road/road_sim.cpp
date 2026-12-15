@@ -83,6 +83,11 @@ void RaceSimulation::init_moving_objects()
     moving_objects = track.initial_moving;
 }
 
+void RaceSimulation::init_weapons()
+{
+    road::init_weapons(*this);
+}
+
 // Run one 70 Hz game tick. Frame pacing and sound are independent of this clock.
 void RaceSimulation::step()
 {
@@ -107,11 +112,12 @@ void RaceSimulation::step()
         car_impact.reset();
 
     const uint32_t speed_before_contact = field[player].speed;
+    step_weapons_before_move(*this);
     const auto previous = step_vehicles(*this);
-    const Car* other_car = resolve_collisions(*this, previous, speed_before_contact);
     step_moving_objects(*this);
+    const Car* other_car = resolve_collisions(*this, previous, speed_before_contact);
     step_surfaces_and_laps(*this);
-    step_weapons(*this);
+    step_weapons_after_move(*this);
     camera.advance(track, field[player]);
     record_car_impact(*this, other_car, speed_before_contact);
 }

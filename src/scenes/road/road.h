@@ -38,6 +38,18 @@ struct MovingObject {
     uint8_t arc_frame{};
     uint8_t hidden_ticks{};
     uint8_t visible_ticks{};
+    int16_t half_height{};
+    int16_t target_lateral{};
+    int target_car{-1};
+    int32_t gap{};
+    int16_t base_height{};
+    uint16_t wave_phase{};
+    uint8_t effect_slot{};
+    uint8_t frames_left{};
+    uint8_t anim_half{};
+    uint8_t frame_ticks{};
+    int16_t effect_origin_lat{};
+    int16_t effect_origin_h{};
     bool alive{true};
 };
 struct Object {
@@ -77,7 +89,18 @@ struct CollisionState {
     std::optional<unsigned> last_contact;
 };
 struct WeaponState {
-    std::array<uint8_t, cars> held{};
+    int32_t bonus_index{-1};
+    uint16_t burst_uses{};
+    int quake_owner{-1};
+    int16_t quake_ticks{};
+    int hud_icon{8};
+    int32_t ai_event_delay{};
+    int32_t ai_event_timer{-1};
+    int32_t ai_event_index{-1};
+    int ai_event_target{-1};
+    int32_t ai_event_command{-1};
+    bool ai_event_pending{};
+    int last_player_row{-1};
 };
 struct CarImpact {
     static constexpr int size = 24, frames = 4, ticks_per_frame = 4;
@@ -93,6 +116,7 @@ enum class RaceEventKind : uint8_t {
     tyre_spray,
     lap_advance,
     weapon_pickup,
+    weapon_use,
     jump_takeoff,
     jump_land,
     recovery_start,
@@ -102,6 +126,7 @@ struct RaceEvent {
     RaceEventKind kind{};
     int tick{};
     unsigned id{};
+    int32_t value{};
     int x{}, y{};
     double distance{}, lateral{};
     uint32_t speed_before{}, speed_after{};
@@ -114,6 +139,7 @@ std::vector<uint8_t> read_course_asset(const wrf_host_v2& host, const std::strin
 
 struct TrackData {
     std::string name;
+    uint32_t course_id{WRF_COURSE_SCOTLAND};
     std::vector<Segment> rows;
     std::vector<std::vector<Object>> groups;
     std::vector<std::vector<Obstacle>> obstacles;
@@ -130,6 +156,9 @@ struct TrackData {
 
     void load(const wrf_host_v2& host, const CourseConfig& config);
     int length() const { return int(rows.size()) * section; }
+    unsigned effect_base() const {
+        return object_descriptors.size() >= 10 ? unsigned(object_descriptors.size() - 10) : 0u;
+    }
     const Segment& segment_at(int index) const;
     Surface surface_by_code(unsigned code) const;
     Surface surface_at(const Segment& segment, double lateral) const;
@@ -174,6 +203,12 @@ struct Car {
     double progress_fraction{};
     int16_t contact_ticks{};
     uint32_t pending_launch{};
+    int32_t item_selector{-1};
+    int32_t item_cooldown{};
+    uint32_t last_bonus{UINT32_MAX};
+    int16_t boost_ticks{};
+    int16_t reverse_ticks{};
+    int16_t protection_ticks{};
 
     int32_t effective_height() const { return height + height_offset - height_correction; }
     bool airborne() const { return (height_flags & 0x06000000u) != 0; } // ascending | descending
@@ -205,6 +240,7 @@ struct RaceSimulation {
 
     void init_car_heights();
     void init_moving_objects();
+    void init_weapons();
     void step();
 };
 }  // namespace road

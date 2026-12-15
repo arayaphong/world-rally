@@ -1,6 +1,7 @@
 #include "road_moving.h"
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <limits>
 
 namespace road {
@@ -17,6 +18,21 @@ constexpr std::array<ShatterPattern, 4> kPatterns{{
     {{1, 1, 1, 1, 1, 1, 1, 1}, {-60, 60, -30, 30, -50, 50, -15, 15}, {-5, -5, 10, 5, -7, 7, -12, 12}},
     {{1, 0, 0, 0, 0, 0, 0, 0}, {-2, 60, -30, 30, -50, 50, -15, 15}, {-5, -5, 10, 5, -7, 7, -12, 12}},
     {{4, 0, 0, 0, 0, 0, 0, 0}, {-2, 60, -30, 30, -50, 50, -15, 15}, {-5, -5, 10, 5, -7, 7, -12, 12}},
+}};
+
+// ROAD.EXE LE 0x56abb 6 explosion animation paths (ticks + 4 offsets).
+struct EffectFrame {
+    uint8_t ticks;
+    std::array<std::array<int8_t, 2>, 4> xy;
+};
+
+constexpr std::array<EffectFrame, 6> kEffectFrames{{
+    {6, {{{-33, 32}, {40, -22}, {1, 0}, {-10, 15}}}},
+    {4, {{{0, 7}, {-64, -5}, {32, -32}, {64, -15}}}},
+    {3, {{{-55, 10}, {-40, 16}, {10, -7}, {20, -20}}}},
+    {8, {{{7, 30}, {28, -15}, {-30, -8}, {-60, 5}}}},
+    {2, {{{-45, 0}, {52, -24}, {25, 30}, {0, 2}}}},
+    {5, {{{7, 32}, {-64, 29}, {49, -15}, {23, 31}}}},
 }};
 
 constexpr size_t kMaxMovingPool = 256;
@@ -136,6 +152,110 @@ void update_fragment(MovingObject& obj, int track_len)
     }
     obj.visible_ticks = visible;
 }
+
+void update_sliding(MovingObject& obj, const TrackData& track)
+{
+    obj.lateral += (obj.target_lateral - obj.lateral) >> 4;
+    obj.lateral_motion += (1 << 14);
+    const int16_t rise = int16_t(obj.lateral_motion >> 16);
+    if (int16_t(obj.height + obj.half_height) < 0)
+        obj.height = int16_t(obj.height + rise);
+
+    const int row_idx = wrap_distance(obj.distance, track.length()) / section;
+    const Surface surf = track.surface_at(track.segment_at(row_idx), double(obj.lateral));
+    if (surf.type == 2) {
+        obj.height = int16_t(obj.height + rise);
+        if (int16_t(obj.height) >= 50) {
+            obj.lateral_motion = 0;
+            obj.type = 1;
+            obj.param = 0;
+        }
+    } else if (int16_t(obj.height + obj.half_height) > 0) {
+        obj.height = int16_t(-obj.half_height);
+    }
+}
+
+void emit_effect(size_t index, std::vector<MovingObject>& pool, const TrackData& track)
+{
+    if (pool.size() + 5 > kMaxMovingPool)
+        return;
+    const MovingObject src = pool[index];
+    const unsigned base_id = track.effect_base() + 6u;
+    const size_t base_dest = pool.size();
+    pool.resize(pool.size() + 5);
+
+    for (size_t i = 0; i < 6; ++i) {
+        MovingObject& fx = (i == 0) ? pool[index] : pool[base_dest + i - 1];
+        const auto& path = kEffectFrames[i];
+        fx = MovingObject{};
+        fx.id = base_id;
+        fx.type = 6;
+        fx.param = path.ticks;
+        fx.effect_slot = uint8_t(i);
+        fx.effect_origin_lat = int16_t(src.lateral);
+        fx.effect_origin_h = int16_t(src.height);
+        fx.lateral = src.lateral + path.xy[0][0];
+        fx.height = src.height + path.xy[0][1];
+        fx.distance = src.distance;
+        fx.frames_left = 4;
+        fx.anim_half = 0;
+        fx.frame_ticks = path.ticks;
+        fx.alive = true;
+    }
+}
+
+void update_homing(size_t index, RaceSimulation& sim)
+{
+    MovingObject& obj = sim.moving_objects[index];
+    if (obj.gap <= 0) {
+        emit_effect(index, sim.moving_objects, sim.track);
+        return;
+    }
+    const int track_len = sim.track.length();
+    obj.gap -= 4;
+    if (obj.target_car < 0) {
+        obj.distance = wrap_distance(obj.distance + 4, track_len);
+    } else {
+        obj.distance = wrap_distance(int(std::floor(sim.field[obj.target_car].progress)) - obj.gap, track_len);
+    }
+    const int32_t half_span = obj.lateral_motion >> 1;
+    const int32_t frame = obj.gap - half_span;
+    const int32_t arc = (half_span * half_span - frame * frame) >> 7;
+    obj.height = int(obj.origin_height) - arc;
+}
+
+void update_wave(MovingObject& obj)
+{
+    const int32_t offset = int32_t(obj.wave_phase & 0x3ffu) - 0x200;
+    int32_t rise = (offset * offset) / 0x8000;
+    if (int16_t(obj.wave_phase) > 0x3ff)
+        rise = 16 - rise;
+    obj.height = int(obj.base_height) + rise;
+    obj.wave_phase = uint16_t((obj.wave_phase + 64u) & 0x7ffu);
+    if (obj.param != 0)
+        obj.alive = false;
+}
+
+void update_effect(MovingObject& obj, const TrackData& track)
+{
+    int8_t rem = int8_t(int(obj.frame_ticks) - 1);
+    if (rem < 0) {
+        rem = int8_t(kEffectFrames[obj.effect_slot].ticks);
+        obj.anim_half ^= 1u;
+        if (!obj.anim_half) {
+            if (--obj.frames_left == 0) {
+                obj.alive = false;
+                return;
+            }
+            const size_t step_idx = 4u - size_t(obj.frames_left);
+            const auto& xy = kEffectFrames[obj.effect_slot].xy[step_idx];
+            obj.lateral = int(obj.effect_origin_lat) + xy[0];
+            obj.height = int(obj.effect_origin_h) + xy[1];
+        }
+    }
+    obj.frame_ticks = uint8_t(rem);
+    obj.id = track.effect_base() + 6u + obj.anim_half;
+}
 }  // namespace
 
 void step_moving_objects(RaceSimulation& sim)
@@ -154,6 +274,18 @@ void step_moving_objects(RaceSimulation& sim)
             break;
         case 2:
             update_fragment(obj, track_len);
+            break;
+        case 3:
+            update_sliding(obj, sim.track);
+            break;
+        case 4:
+            update_homing(i, sim);
+            break;
+        case 5:
+            update_wave(obj);
+            break;
+        case 6:
+            update_effect(obj, sim.track);
             break;
         default:
             break;

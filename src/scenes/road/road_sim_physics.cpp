@@ -173,6 +173,9 @@ void begin_recovery(const TrackData& track, Car& car)
     car.recovery_delay = 80;
     car.recovery_cycle = 0;
     car.recovery_blink = false;
+    car.boost_ticks = 0;
+    car.reverse_ticks = 0;
+    car.protection_ticks = 0;
 }
 
 void move_recovering_car(const TrackData& track, Car& car)
@@ -408,7 +411,6 @@ std::array<Position, cars> step_vehicles(RaceSimulation& sim)
     for (int i = 0; i < cars; ++i) {
         Car& car = sim.field[i];
         previous[i] = {car.lateral, car.progress};
-        car.prev_height_flags = car.height_flags;
         const bool human = i == sim.player;
         const auto& spec = car_tuning(car.id);
 
@@ -426,9 +428,20 @@ std::array<Position, cars> step_vehicles(RaceSimulation& sim)
         const Surface active = car.grounded ? ground_surf : TrackData::airborne_surface();
 
         uint32_t flags = human ? sim.input : ai_input(sim, i);
+        if (human && car.reverse_ticks > 0 && (flags & (kLeft | kRight)) != (kLeft | kRight)) {
+            const uint32_t swapped = ((flags & kLeft) ? kRight : 0u) | ((flags & kRight) ? kLeft : 0u);
+            flags = (flags & ~(kLeft | kRight)) | swapped;
+        }
+        if (sim.weapons.quake_owner >= 0 && i != sim.weapons.quake_owner)
+            flags |= kJump;
+
         const double factor = active.speed_factor;
         int32_t limit_fp = int32_t((int64_t(int32_t(factor * 65536.0)) * int32_t(spec.top)) >> 16);
         int32_t rate_fp = int32_t((int64_t(int32_t(factor * 65536.0)) * int32_t(spec.rate)) >> 16);
+        if (car.boost_ticks > 0) {
+            limit_fp += limit_fp >> 2;
+            rate_fp += rate_fp;
+        }
         if (car.grounded) {
             limit_fp -= car.ground_slope >> 1;
             const int32_t slope_adj = car.ground_slope >> 8;
@@ -473,6 +486,7 @@ std::array<Position, cars> step_vehicles(RaceSimulation& sim)
             car.progress += advance;
         }
         sample_object_surface(sim.track, car);
+        car.prev_height_flags = car.height_flags;
     }
     return previous;
 }
@@ -498,6 +512,7 @@ void step_surfaces_and_laps(RaceSimulation& sim)
             if (car.lap && (car.best_lap == 0 || duration < car.best_lap)) car.best_lap = duration;
             car.lap_start = sim.ticks;
             car.lap = lap;
+            car.last_bonus = UINT32_MAX;
             if (i == sim.player) {
                 if (lap > sim.limit) sim.finished = true;
                 RaceEvent ev{};

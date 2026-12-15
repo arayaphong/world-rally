@@ -118,6 +118,7 @@ double TrackData::heading_at(double position) const
 void TrackData::load(const wrf_host_v2& host, const CourseConfig& config)
 {
     name = config.name;
+    course_id = config.id;
     surfaces = config.surfaces;
     walls.assign(config.walls, config.walls + config.wall_count);
     groups.clear();
@@ -169,10 +170,6 @@ void TrackData::load(const wrf_host_v2& host, const CourseConfig& config)
                 }
                 if (desc.kind == 9) object.y += 200;
                 group.push_back(object);
-                if (desc.kind == 8) {
-                    start += 8;
-                    continue;
-                }
                 if (desc.kind == 3) {
                     for (const auto& box : desc.boxes)
                         group_decks.push_back({object.x, object.y, object.z, box.left, box.right});

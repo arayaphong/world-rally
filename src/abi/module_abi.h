@@ -56,7 +56,7 @@ typedef struct wrf_state_v2 {
 typedef uint8_t wrf_key;
 enum wrf_key_code {
     WRF_KEY_NONE = 0, WRF_KEY_UP, WRF_KEY_DOWN, WRF_KEY_LEFT, WRF_KEY_RIGHT,
-    WRF_KEY_ENTER, WRF_KEY_SPACE, WRF_KEY_ESCAPE, WRF_KEY_COUNT
+    WRF_KEY_ENTER, WRF_KEY_SPACE, WRF_KEY_ESCAPE, WRF_KEY_RSHIFT, WRF_KEY_COUNT
 };
 
 typedef struct wrf_key_event {

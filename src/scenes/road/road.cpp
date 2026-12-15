@@ -67,7 +67,16 @@ int32_t handle_events(const wrf_host_v2* host, const CourseAssets& assets, RaceS
                              ev.distance, ev.lateral);
             break;
         case RaceEventKind::lap_advance:
+            break;
         case RaceEventKind::weapon_pickup:
+            if (trace())
+                std::fprintf(stderr, "road_weapon_pickup tick=%d selector=%d box=%u distance=%.2f lateral=%.2f\n",
+                             ev.tick, ev.value, ev.id, ev.distance, ev.lateral);
+            break;
+        case RaceEventKind::weapon_use:
+            if (trace())
+                std::fprintf(stderr, "road_weapon_use tick=%d selector=%d distance=%.2f lateral=%.2f\n",
+                             ev.tick, ev.value, ev.distance, ev.lateral);
             break;
         case RaceEventKind::jump_takeoff:
             if (trace())
@@ -127,6 +136,7 @@ int32_t enter(const wrf_host_v2* host, wrf_state_v2* state, uint32_t id, void** 
         session->sim.limit = int(state->lap_limit);
         session->sim.init_car_heights();
         session->sim.init_moving_objects();
+        session->sim.init_weapons();
         session->sim.camera.advance(session->sim.track, session->sim.field[session->sim.player]);
         session->renderer.draw_if_changed(session->sim, session->assets, session->overlay);
         int32_t result = host->present_frame(host->context, session->renderer.frame.data(),
