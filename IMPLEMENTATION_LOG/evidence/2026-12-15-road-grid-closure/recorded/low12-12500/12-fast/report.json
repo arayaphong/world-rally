@@ -1,0 +1,506 @@
+{
+  "case": {
+    "name": "12-fast",
+    "course": "12",
+    "profile": "fast",
+    "shoulder": 490,
+    "goal": 16600,
+    "mark": 15104,
+    "max_frame": 11800,
+    "speed_cap": 2147483647,
+    "corner_speed": 286720,
+    "corner_heading": 10000,
+    "fixed_contacts": true,
+    "capacity": 12300,
+    "target_lap": 1,
+    "start_delay": 0,
+    "boost": null,
+    "biases": [
+      [
+        218,
+        237,
+        -120
+      ]
+    ],
+    "leaps": [],
+    "leap_distance": null,
+    "retry_jump": true,
+    "zones": [],
+    "zone_speed": 153600,
+    "target_biases": [],
+    "target_zones": null,
+    "protected_cycles": 12500
+  },
+  "status": {
+    "dosbox_exit": 0,
+    "dos_child_exit": 0,
+    "illegal_access": false
+  },
+  "handoff_sha256": "6fe54941b7dd37467cdaefd5f3563e58d98c745008658bbf036d88dd063c5fd9",
+  "captures": {
+    "grid": {
+      "file": "grid.png",
+      "indexed_sha256": "35afffd93584a943ef3d077137cb486e12a36c2500b29d799e577648d370e34f",
+      "rgb_sha256": "16ad36321b831add3d8841bdc5f4e313e6ac5bc75c967b75c064c76f62f32ca3"
+    },
+    "line": {
+      "file": "line.png",
+      "indexed_sha256": "082b29f670e13decd449f3d83c3d8d362ee927909b0cfaf9e33a0740dba5793e",
+      "rgb_sha256": "111c7765c5ccc041cd717a2e0d46292e1bffd4c667b9099be82530a822d6acd7"
+    },
+    "mark": {
+      "file": "mark.png",
+      "indexed_sha256": "418ffa525885669e3d1955a295c338ef7c5da6e36c7975bfd7b739327e98449a",
+      "rgb_sha256": "544923a9aa911d49401d1cf36f67bc9efec7db3dca5c2e5a0ba21c6cf4f6e3a5"
+    },
+    "goal": {
+      "file": "goal.png",
+      "indexed_sha256": "667c70370d6e4b7bbdc51e6c579a73f9f33f21b9d0f02c6f48cf7745920643db",
+      "rgb_sha256": "7d674a44a3e4713a32886f1ea01e31a9dc2b0a356e40ce5b251f49d76f5e244a"
+    },
+    "jump": {
+      "file": "jump.png",
+      "indexed_sha256": "f32753f847d4f454bb5861eade76b5417cb2bc30c04162c3043df01a4ce740df",
+      "rgb_sha256": "893fd41e45b5a0053c96a47b3238dee4a1902593cfe8cfbfd33e8cc04ed5180c"
+    }
+  },
+  "trace": {
+    "TRANS.OUT": {
+      "bytes": 103920,
+      "sha256": "d7ffb8592193266d4ac4db7c25048e2f8aceb2f86eff98eb21dbde287bc6da2d"
+    },
+    "LAND.OUT": {
+      "bytes": 336,
+      "sha256": "fc5ce40b0472f89c9cd8a3683ad92f5993e761a572ed794bfe5c675740d2768d"
+    },
+    "BONUS.OUT": {
+      "bytes": 732256,
+      "sha256": "10f6bcd3dc76aaf408e2221e9ee6bdc06166d4aeeb460df93511c3a2c015d1f1"
+    },
+    "HITS.OUT": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "TERRAIN.OUT": {
+      "bytes": 308,
+      "sha256": "a49c20089c9d034e9c450ec3cb9d614a00a30029d8a242bf2a1d7afd9aab2b79"
+    },
+    "ROUTE.IN": {
+      "bytes": 4096,
+      "sha256": "9227a2ab0b6d76d5b66a4cd21e84f2dc06721d2b6417a2ab0a052515edde95e7"
+    },
+    "FIXED.OUT": {
+      "bytes": 720,
+      "sha256": "a21410bd2ed40d55aad0b8a4212526528af085735b722d1a9d6b07aa3ed6dcee"
+    },
+    "GRID.VGA": {
+      "bytes": 64768,
+      "sha256": "32104c18c5e7b9472ee1953021f3473dbf093250606900ffd4761c90ef62c10c"
+    },
+    "LINE.VGA": {
+      "bytes": 64768,
+      "sha256": "39fc3e4a3717534dbb5409a5f8a20e3c3c26d5fec5f735bb02c7ae0f7b1be577"
+    },
+    "MARK.VGA": {
+      "bytes": 64768,
+      "sha256": "da56617c92b9297dbc813b61cb1ee43e5c2a4f684f529bbb77ddb4db7dbae584"
+    },
+    "GOAL.VGA": {
+      "bytes": 64768,
+      "sha256": "07f0a8f86f36641c6b010a205614635882e6883d996f2de3c15f5f039395b877"
+    },
+    "JUMP.VGA": {
+      "bytes": 64768,
+      "sha256": "ac0aff7e4b8ecac6cc2de303f02403b151bb4f41f97412523e72ae222960fc60"
+    }
+  },
+  "result": {
+    "problems": [],
+    "first_frame": 0,
+    "last_frame": 933,
+    "green_frame": 68,
+    "grid_distance": 17304,
+    "grid_lateral": -128,
+    "line_frame": 125,
+    "max_distance": 16790,
+    "course_length": 18304,
+    "max_speed": 472064,
+    "tail": [
+      {
+        "frame": 926,
+        "distance_after": 16567,
+        "lateral_after": -98,
+        "speed_after": 458752,
+        "flags_after": 1627389955
+      },
+      {
+        "frame": 927,
+        "distance_after": 16602,
+        "lateral_after": -103,
+        "speed_after": 458752,
+        "flags_after": 1627389955
+      },
+      {
+        "frame": 928,
+        "distance_after": 16643,
+        "lateral_after": -101,
+        "speed_after": 458752,
+        "flags_after": 1627389955
+      },
+      {
+        "frame": 929,
+        "distance_after": 16670,
+        "lateral_after": -95,
+        "speed_after": 458752,
+        "flags_after": 1627389955
+      },
+      {
+        "frame": 930,
+        "distance_after": 16697,
+        "lateral_after": -86,
+        "speed_after": 458752,
+        "flags_after": 1627389955
+      },
+      {
+        "frame": 931,
+        "distance_after": 16728,
+        "lateral_after": -67,
+        "speed_after": 458752,
+        "flags_after": 1627389955
+      },
+      {
+        "frame": 932,
+        "distance_after": 16759,
+        "lateral_after": -47,
+        "speed_after": 458752,
+        "flags_after": 1627389955
+      },
+      {
+        "frame": 933,
+        "distance_after": 16790,
+        "lateral_after": -32,
+        "speed_after": 458752,
+        "flags_after": 553648131
+      }
+    ],
+    "gate_count": 0,
+    "recovery_frames": 178,
+    "targets": {
+      "ramp-12-left-0": {
+        "status": "SECTION_ONLY",
+        "rows": [
+          0,
+          39
+        ],
+        "samples": 71
+      },
+      "ramp-12-left-148": {
+        "status": "RAMP_SURFACE_ONLY",
+        "rows": [
+          148,
+          229
+        ],
+        "samples": 26,
+        "first": 624,
+        "max_charge": 802816
+      },
+      "ramp-12-left-240": {
+        "status": "SECTION_ONLY",
+        "rows": [
+          240,
+          285
+        ],
+        "samples": 49
+      },
+      "ramp-12-center-172": {
+        "status": "PASS",
+        "rows": [
+          172,
+          177
+        ],
+        "samples": 15,
+        "launch": {
+          "frame": 607,
+          "kind": 3,
+          "distance": 11281,
+          "lateral": 0,
+          "speed": 363936,
+          "bounces": 0,
+          "flags": 150994947
+        },
+        "landing": {
+          "frame": 624,
+          "kind": 2,
+          "distance": 11632,
+          "lateral": -555,
+          "speed": 356544,
+          "bounces": 3,
+          "flags": 1124073475
+        },
+        "settled_frame": 635,
+        "air_descriptor": true,
+        "buildup_frames": 10,
+        "buildup_lanes": [
+          "center"
+        ],
+        "peak_above_map": 4177920
+      },
+      "ramp-12-center-196": {
+        "status": "RAMP_SURFACE_ONLY",
+        "rows": [
+          196,
+          199
+        ],
+        "samples": 21,
+        "first": 775,
+        "max_charge": 917504
+      },
+      "ramp-12-right-0": {
+        "status": "SECTION_ONLY",
+        "rows": [
+          0,
+          87
+        ],
+        "samples": 142
+      },
+      "ramp-12-right-148": {
+        "status": "RAMP_SURFACE_ONLY",
+        "rows": [
+          148,
+          229
+        ],
+        "samples": 41,
+        "first": 478,
+        "max_charge": 917504
+      },
+      "ramp-12-right-240": {
+        "status": "SECTION_ONLY",
+        "rows": [
+          240,
+          285
+        ],
+        "samples": 49
+      },
+      "crest-12-236": {
+        "status": "SECTION_ONLY",
+        "rows": [
+          236,
+          236
+        ],
+        "samples": 2
+      },
+      "crest-12-236-slow": {
+        "status": "SECTION_ONLY",
+        "rows": [
+          236,
+          236
+        ],
+        "samples": 2
+      }
+    },
+    "fixed_contacts": 15,
+    "fixed_near_targets": {
+      "ramp-12-left-148": {
+        "sprites": {
+          "10": 3,
+          "8": 8
+        },
+        "first": {
+          "frame": 479,
+          "descriptor_flags": 16,
+          "distance": 10103,
+          "lateral": 491,
+          "speed": 400032,
+          "flags_before": 2164260867,
+          "object_distance": 10112,
+          "object_lateral": 488,
+          "object_z": -26,
+          "sprite": 10,
+          "box_left": -42,
+          "box_right": 44
+        },
+        "last": {
+          "frame": 696,
+          "descriptor_flags": 16,
+          "distance": 12402,
+          "lateral": 450,
+          "speed": 288348,
+          "flags_before": 2701131779,
+          "object_distance": 12416,
+          "object_lateral": 488,
+          "object_z": -26,
+          "sprite": 10,
+          "box_left": -42,
+          "box_right": 44
+        }
+      },
+      "ramp-12-left-240": {
+        "sprites": {
+          "27": 1
+        },
+        "first": {
+          "frame": 885,
+          "descriptor_flags": 32960,
+          "distance": 15415,
+          "lateral": 71,
+          "speed": 414621,
+          "flags_before": 2734686211,
+          "object_distance": 15423,
+          "object_lateral": -2,
+          "object_z": -111,
+          "sprite": 27,
+          "box_left": -64,
+          "box_right": 64
+        },
+        "last": {
+          "frame": 885,
+          "descriptor_flags": 32960,
+          "distance": 15415,
+          "lateral": 71,
+          "speed": 414621,
+          "flags_before": 2734686211,
+          "object_distance": 15423,
+          "object_lateral": -2,
+          "object_z": -111,
+          "sprite": 27,
+          "box_left": -64,
+          "box_right": 64
+        }
+      },
+      "ramp-12-right-148": {
+        "sprites": {
+          "10": 3,
+          "8": 8
+        },
+        "first": {
+          "frame": 479,
+          "descriptor_flags": 16,
+          "distance": 10103,
+          "lateral": 491,
+          "speed": 400032,
+          "flags_before": 2164260867,
+          "object_distance": 10112,
+          "object_lateral": 488,
+          "object_z": -26,
+          "sprite": 10,
+          "box_left": -42,
+          "box_right": 44
+        },
+        "last": {
+          "frame": 696,
+          "descriptor_flags": 16,
+          "distance": 12402,
+          "lateral": 450,
+          "speed": 288348,
+          "flags_before": 2701131779,
+          "object_distance": 12416,
+          "object_lateral": 488,
+          "object_z": -26,
+          "sprite": 10,
+          "box_left": -42,
+          "box_right": 44
+        }
+      },
+      "ramp-12-right-240": {
+        "sprites": {
+          "27": 1
+        },
+        "first": {
+          "frame": 885,
+          "descriptor_flags": 32960,
+          "distance": 15415,
+          "lateral": 71,
+          "speed": 414621,
+          "flags_before": 2734686211,
+          "object_distance": 15423,
+          "object_lateral": -2,
+          "object_z": -111,
+          "sprite": 27,
+          "box_left": -64,
+          "box_right": 64
+        },
+        "last": {
+          "frame": 885,
+          "descriptor_flags": 32960,
+          "distance": 15415,
+          "lateral": 71,
+          "speed": 414621,
+          "flags_before": 2734686211,
+          "object_distance": 15423,
+          "object_lateral": -2,
+          "object_z": -111,
+          "sprite": 27,
+          "box_left": -64,
+          "box_right": 64
+        }
+      },
+      "crest-12-236": {
+        "sprites": {
+          "24": 2
+        },
+        "first": {
+          "frame": 871,
+          "descriptor_flags": 36864,
+          "distance": 15020,
+          "lateral": -174,
+          "speed": 420706,
+          "flags_before": 1090519043,
+          "object_distance": 15040,
+          "object_lateral": 10,
+          "object_z": 97,
+          "sprite": 24,
+          "box_left": -2500,
+          "box_right": 2384
+        },
+        "last": {
+          "frame": 872,
+          "descriptor_flags": 36864,
+          "distance": 15044,
+          "lateral": -163,
+          "speed": 414621,
+          "flags_before": 67108867,
+          "object_distance": 15040,
+          "object_lateral": 10,
+          "object_z": 97,
+          "sprite": 24,
+          "box_left": -2500,
+          "box_right": 2384
+        }
+      },
+      "crest-12-236-slow": {
+        "sprites": {
+          "24": 2
+        },
+        "first": {
+          "frame": 871,
+          "descriptor_flags": 36864,
+          "distance": 15020,
+          "lateral": -174,
+          "speed": 420706,
+          "flags_before": 1090519043,
+          "object_distance": 15040,
+          "object_lateral": 10,
+          "object_z": 97,
+          "sprite": 24,
+          "box_left": -2500,
+          "box_right": 2384
+        },
+        "last": {
+          "frame": 872,
+          "descriptor_flags": 36864,
+          "distance": 15044,
+          "lateral": -163,
+          "speed": 414621,
+          "flags_before": 67108867,
+          "object_distance": 15040,
+          "object_lateral": 10,
+          "object_z": 97,
+          "sprite": 24,
+          "box_left": -2500,
+          "box_right": 2384
+        }
+      }
+    }
+  },
+  "valid": true
+}
