@@ -1,0 +1,19 @@
+--- a/runner/protected_mode.cpp
++++ b/runner/protected_mode.cpp
+@@ -422,7 +422,7 @@
+     }
+ 
+ private:
+-    static constexpr unsigned max_shift = 3; // Up to eight guest instructions per PIT tick.
++    static constexpr unsigned max_shift = 4; // Up to eight guest instructions per PIT tick.
+     std::uint64_t cpu_epoch;
+     std::uint64_t pit_epoch;
+     unsigned shift = max_shift;
+@@ -1123,6 +1123,7 @@
+             const auto wall_ms = std::chrono::duration_cast<std::chrono::milliseconds>(elapsed).count();
+             if (wall_ms >= road.next_report_ms) {
+                 const auto ticks = device_tick(ctx, x.R_TSC) - road.ready_tick;
++                std::cout << std::dec << "clockrate=" << ctx.sound_clock->road_drive->rate() << " tsc=" << x.R_TSC << " mixer=" << ctx.sound_clock->work_ticks << std::endl;
+                 std::cout << std::dec << "road_frames=" << road.presented_frames << " wall_ms=" << wall_ms
+                           << " pit_ticks=" << ticks << " pcm_samples="
+                           << ctx.audio->presented_samples() - road.ready_samples << std::endl;

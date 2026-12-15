@@ -1,0 +1,26 @@
+{
+  "absent_before_and_after": [
+    "game/WorldRal",
+    "game/wrf"
+  ],
+  "native": {
+    "launcher": "run_native.py",
+    "exit": 0,
+    "resolution": [
+      320,
+      200
+    ],
+    "colors": 33
+  },
+  "dosbox": {
+    "launcher": "run_dosbox.sh",
+    "exit": 0,
+    "cd_mounted": true,
+    "cache_reused": true,
+    "resolution": [
+      320,
+      200
+    ],
+    "colors": 33
+  }
+}

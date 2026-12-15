@@ -35,3 +35,7 @@ python3 -B scripts/verify_source_layout.py build/native-game "$out/both-builds"
 - zipapp ที่บิลด์ใหม่ติดตั้งได้ ตรวจ `run.sh --step 1.2` ของชุดพกพาจาก working directory `/tmp` แล้วอ่าน `ROOTS.DIR` ได้ 22 ไบต์ ไบนารี emulator ใน zipapp ตรงกับ `build/rally` ทุกไบต์
 - Native ผ่าน High Scores และขับที่ Scotland แล้วกด Quit กลับเมนูและออกจากเกม จับเฟรม 320×200 ขณะขับ [ภาพขณะขับ](evidence/2026-12-13-root-cleanup/native-driving.png)
 - การรันอ้างอิงใน DOSBox แบบ offscreen ที่ใช้ข้อมูลจากพาธใหม่เปิด ROAD, แผนที่ Scotland, คลังเสียงเครื่องยนต์ และเพลงสนาม จากนั้นจับ PCM ต่ออีกหนึ่งวินาที [รายงานและแฮช](evidence/2026-12-13-root-cleanup/report.json)
+
+## ไฟล์ที่มีในทั้ง WorldRal และ wrf
+
+เทียบพาธสัมพัทธ์แบบ DOS โดยไม่แยกตัวเล็กใหญ่ จากนั้นเทียบขนาดและ SHA-256 ของไฟล์ที่พาธตรงกันใน `game/WorldRal/` และ `game/wrf/` พบ 16 คู่ที่เนื้อหาตรงกันทั้งหมด รวมไฟล์หนึ่งฝั่ง 14,845,848 ไบต์ ตัวอย่าง `ROAD.EXE` ทั้งคู่มี SHA-256 `3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a` และ `ROOTS.DIR` ขนาด 22 ไบต์ (SHA-256 `1641f75281e9f35fe8b6bfe2ec3208283de2b135d00908b3ce5209097bd52327`) กำหนด `C:\WorldRal` เป็นรากโปรแกรมกับ `C:\wrf\` เป็นรากข้อมูล ชุดข้อมูล `wrf/` ได้จากการแตกแทร็กข้อมูลของแผ่นที่มีโปรแกรมบางตัวติดมาด้วย ตัวติดตั้งใช้ `install_music_patch` และ `install_unpacked_fade` ปรับโปรแกรมที่ต้องแก้ในทั้งสองตำแหน่ง [ตัวติดตั้ง](../tools/prepare-world-rally/__main__.py)

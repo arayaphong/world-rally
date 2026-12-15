@@ -1,0 +1,725 @@
+{
+  "baseline": {
+    "runner_sha256": "37a934adb0d2985fcee4682d5a2c7bb299b254784eb7cfea063ffa826fd5cb2d",
+    "road_sha256": "3944f6fdcbd8cd46d61cd93e9a4113f40f8ab273e4142be0fae4dd5da4c977c7",
+    "road_frames": 489,
+    "wall_seconds": 41.036,
+    "presents_per_second": 11.92,
+    "guest_seconds": 41.038,
+    "game_seconds_per_wall_second": 1.0,
+    "pcm_samples": 911991,
+    "pcm_seconds_at_22222_hz": 41.04,
+    "controls": [
+      {
+        "action": "accelerate",
+        "bits": "20000000",
+        "distance": 2,
+        "lane": -129
+      },
+      {
+        "action": "steer",
+        "bits": "60000000",
+        "distance": 2022,
+        "lane": -219
+      },
+      {
+        "action": "release",
+        "bits": "0",
+        "distance": 8684,
+        "lane": -2
+      }
+    ],
+    "monitor": {
+      "sha256": "3e2efd9aec7dfebc5ea036e547de2d31b30e4c3ebae9e0515847eaac211dacaa",
+      "sample_rate": 48000,
+      "seconds": 39.59466666666667,
+      "rms": 0.06165913763354979,
+      "track_offset_seconds": 5.8806666666666665,
+      "offset_votes": 71,
+      "source_match": {
+        "track05_matching_windows": 141,
+        "track05_match_span_seconds": 38.0,
+        "track05_window_ncc_median": 0.4311,
+        "mixed_engine_ncc": 0.9746,
+        "joint_window_start_seconds": 27.3673,
+        "joint_window_duration_ms": 73.33,
+        "joint_window_track05_rms": 0.023568,
+        "joint_window_engine_matched_rms": 0.054383,
+        "engine_sample_source_offset": 9000,
+        "engine_pitch_hz": 13438.1
+      }
+    },
+    "alsa_underruns_after_ready": 0,
+    "alsa_dropped_after_ready": 0,
+    "fps_by_report_interval": [
+      9.9,
+      7.5,
+      10.15,
+      11.63,
+      8.38,
+      8.92,
+      10.17,
+      9.99,
+      15.1,
+      17.51,
+      7.87,
+      9.33,
+      9.39,
+      9.87,
+      10.57,
+      8.17,
+      10.04,
+      7.21,
+      11.53,
+      10.11,
+      16.78,
+      23.33,
+      20.02,
+      13.94,
+      10.37,
+      11.74,
+      8.19,
+      17.47,
+      13.09,
+      9.53,
+      12.38,
+      10.53,
+      8.08,
+      13.27,
+      17.51,
+      17.51,
+      17.49,
+      17.49,
+      7.8,
+      13.33
+    ],
+    "game_lag_s_range": [
+      -0.006,
+      0.02
+    ]
+  },
+  "profile-full": {
+    "runner_sha256": "79f087f29c487555a340fc7f82ea66981822d3a90bcbc2a081ee0e7e19b20e00",
+    "road_sha256": "3944f6fdcbd8cd46d61cd93e9a4113f40f8ab273e4142be0fae4dd5da4c977c7",
+    "road_frames": 492,
+    "wall_seconds": 41.022,
+    "presents_per_second": 11.99,
+    "guest_seconds": 41.024,
+    "game_seconds_per_wall_second": 1.0,
+    "pcm_samples": 911674,
+    "pcm_seconds_at_22222_hz": 41.026,
+    "controls": [
+      {
+        "action": "accelerate",
+        "bits": "20000000",
+        "distance": 2,
+        "lane": -129
+      },
+      {
+        "action": "steer",
+        "bits": "60000000",
+        "distance": 1997,
+        "lane": -218
+      },
+      {
+        "action": "release",
+        "bits": "0",
+        "distance": 8153,
+        "lane": -681
+      }
+    ],
+    "monitor": {
+      "sha256": "a1406117796baf7743a4f964e1e96b03597f26a1fd6cdf92167d14110febffbd",
+      "sample_rate": 48000,
+      "seconds": 39.59466666666667,
+      "rms": 0.06189940349537215,
+      "track_offset_seconds": 5.966,
+      "offset_votes": 73,
+      "source_match": {
+        "track05_matching_windows": 145,
+        "track05_match_span_seconds": 38.25,
+        "track05_window_ncc_median": 0.424,
+        "mixed_engine_ncc": 0.9738,
+        "joint_window_start_seconds": 22.1753,
+        "joint_window_duration_ms": 73.33,
+        "joint_window_track05_rms": 0.031013,
+        "joint_window_engine_matched_rms": 0.052169,
+        "engine_sample_source_offset": 600,
+        "engine_pitch_hz": 13438.1
+      }
+    },
+    "alsa_underruns_after_ready": 0,
+    "alsa_dropped_after_ready": 0,
+    "fps_by_report_interval": [
+      7.78,
+      7.77,
+      9.68,
+      7.73,
+      7.2,
+      8.37,
+      7.55,
+      9.64,
+      14.01,
+      9.88,
+      7.01,
+      14.34,
+      9.15,
+      10.03,
+      17.98,
+      9.87,
+      15.78,
+      23.0,
+      14.04,
+      13.78,
+      16.7,
+      16.7,
+      9.16,
+      22.12,
+      8.24,
+      17.46,
+      9.4,
+      10.69,
+      12.25,
+      11.7,
+      11.18,
+      16.36,
+      7.31,
+      17.21,
+      17.49,
+      8.02,
+      11.27,
+      11.71,
+      13.2,
+      10.82
+    ],
+    "game_lag_s_range": [
+      -0.005,
+      0.025
+    ],
+    "timing": {
+      "sections": {
+        "present_hud": {
+          "wall_s": 0.952906,
+          "wall_percent": 2.32,
+          "thread_cpu_s": 0.947123
+        },
+        "prepare": {
+          "wall_s": 2.013572,
+          "wall_percent": 4.91,
+          "thread_cpu_s": 2.00452
+        },
+        "backdrop": {
+          "wall_s": 2.577274,
+          "wall_percent": 6.28,
+          "thread_cpu_s": 2.564071
+        },
+        "sprites": {
+          "wall_s": 10.116543,
+          "wall_percent": 24.66,
+          "thread_cpu_s": 10.066036
+        },
+        "ground": {
+          "wall_s": 1.71351,
+          "wall_percent": 4.18,
+          "thread_cpu_s": 1.705177
+        },
+        "effects": {
+          "wall_s": 0.334277,
+          "wall_percent": 0.81,
+          "thread_cpu_s": 0.333095
+        },
+        "update": {
+          "wall_s": 2.923388,
+          "wall_percent": 7.13,
+          "thread_cpu_s": 2.909177
+        },
+        "race_tick_wait": {
+          "wall_s": 1.829172,
+          "wall_percent": 4.46,
+          "thread_cpu_s": 1.821467
+        },
+        "guest_other": {
+          "wall_s": 0.349207,
+          "wall_percent": 0.85,
+          "thread_cpu_s": 0.346976
+        },
+        "irq7": {
+          "wall_s": 7.601747,
+          "wall_percent": 18.53,
+          "thread_cpu_s": 7.561649
+        },
+        "events": {
+          "wall_s": 0.015245,
+          "wall_percent": 0.04,
+          "thread_cpu_s": 0.015091
+        },
+        "rgb": {
+          "wall_s": 0.201689,
+          "wall_percent": 0.49,
+          "thread_cpu_s": 0.200137
+        },
+        "pack": {
+          "wall_s": 0.652246,
+          "wall_percent": 1.59,
+          "thread_cpu_s": 0.649314
+        },
+        "x11": {
+          "wall_s": 0.175971,
+          "wall_percent": 0.43,
+          "thread_cpu_s": 0.069183
+        },
+        "audio": {
+          "wall_s": 0.01801,
+          "wall_percent": 0.04,
+          "thread_cpu_s": 0.017876
+        },
+        "sleep": {
+          "wall_s": 9.492534,
+          "wall_percent": 23.14,
+          "thread_cpu_s": 0.019798
+        }
+      },
+      "groups": {
+        "guest_total": {
+          "wall_s": 30.411596,
+          "wall_percent": 74.13,
+          "thread_cpu_s": 30.259291
+        },
+        "game_draw": {
+          "wall_s": 17.708082,
+          "wall_percent": 43.17,
+          "thread_cpu_s": 17.620022
+        },
+        "host_video": {
+          "wall_s": 1.045151,
+          "wall_percent": 2.55,
+          "thread_cpu_s": 0.933725
+        }
+      },
+      "events": {
+        "rate2": 704,
+        "rate4": 1059,
+        "rate8": 1108,
+        "late": 109,
+        "xputs": 789,
+        "retrace_reads": 89293
+      }
+    }
+  },
+  "adaptive-direct": {
+    "runner_sha256": "6e4727c9d4e346882f7d68db22d40ee600b06460f05d2ef76deacc1b8217764e",
+    "road_sha256": "3944f6fdcbd8cd46d61cd93e9a4113f40f8ab273e4142be0fae4dd5da4c977c7",
+    "road_frames": 676,
+    "wall_seconds": 41.021,
+    "presents_per_second": 16.48,
+    "guest_seconds": 41.024,
+    "game_seconds_per_wall_second": 1.0,
+    "pcm_samples": 911674,
+    "pcm_seconds_at_22222_hz": 41.026,
+    "controls": [
+      {
+        "action": "accelerate",
+        "bits": "20000000",
+        "distance": 1,
+        "lane": -129
+      },
+      {
+        "action": "steer",
+        "bits": "60000000",
+        "distance": 389,
+        "lane": -172
+      },
+      {
+        "action": "release",
+        "bits": "0",
+        "distance": 2378,
+        "lane": -199
+      }
+    ],
+    "monitor": {
+      "sha256": "eb4c37a682d8e420f976710253215652983e57b26108eda7544ae6b9d0b64903",
+      "sample_rate": 48000,
+      "seconds": 39.59466666666667,
+      "rms": 0.06051569751025184,
+      "track_offset_seconds": 6.03,
+      "offset_votes": 66,
+      "source_match": {
+        "track05_matching_windows": 140,
+        "track05_match_span_seconds": 38.25,
+        "track05_window_ncc_median": 0.4377,
+        "mixed_engine_ncc": 0.9786,
+        "joint_window_start_seconds": 8.4083,
+        "joint_window_duration_ms": 73.33,
+        "joint_window_track05_rms": 0.022665,
+        "joint_window_engine_matched_rms": 0.055093,
+        "engine_sample_source_offset": 1800,
+        "engine_pitch_hz": 13438.1
+      }
+    },
+    "alsa_underruns_after_ready": 0,
+    "alsa_dropped_after_ready": 0,
+    "fps_by_report_interval": [
+      14.01,
+      13.99,
+      14.0,
+      14.0,
+      14.01,
+      10.84,
+      14.0,
+      14.0,
+      14.0,
+      14.01,
+      13.99,
+      14.0,
+      14.0,
+      14.01,
+      14.0,
+      15.0,
+      17.24,
+      17.49,
+      17.26,
+      17.24,
+      17.49,
+      17.51,
+      17.51,
+      17.49,
+      17.51,
+      17.51,
+      17.49,
+      22.31,
+      23.37,
+      23.28,
+      20.73,
+      17.51,
+      17.49,
+      17.49,
+      17.51,
+      17.51,
+      17.49,
+      17.51,
+      17.53,
+      17.47
+    ],
+    "game_lag_s_range": [
+      -0.004,
+      -0.001
+    ],
+    "timing": {
+      "sections": {
+        "present_hud": {
+          "wall_s": 0.949794,
+          "wall_percent": 2.32,
+          "thread_cpu_s": 0.942739
+        },
+        "prepare": {
+          "wall_s": 1.926627,
+          "wall_percent": 4.7,
+          "thread_cpu_s": 1.914751
+        },
+        "backdrop": {
+          "wall_s": 2.077412,
+          "wall_percent": 5.06,
+          "thread_cpu_s": 2.059341
+        },
+        "sprites": {
+          "wall_s": 12.25761,
+          "wall_percent": 29.88,
+          "thread_cpu_s": 12.160875
+        },
+        "ground": {
+          "wall_s": 1.550359,
+          "wall_percent": 3.78,
+          "thread_cpu_s": 1.537679
+        },
+        "effects": {
+          "wall_s": 0.31057,
+          "wall_percent": 0.76,
+          "thread_cpu_s": 0.308768
+        },
+        "update": {
+          "wall_s": 2.861029,
+          "wall_percent": 6.97,
+          "thread_cpu_s": 2.842131
+        },
+        "race_tick_wait": {
+          "wall_s": 2.904764,
+          "wall_percent": 7.08,
+          "thread_cpu_s": 2.883821
+        },
+        "guest_other": {
+          "wall_s": 0.273044,
+          "wall_percent": 0.67,
+          "thread_cpu_s": 0.270376
+        },
+        "irq7": {
+          "wall_s": 4.662258,
+          "wall_percent": 11.37,
+          "thread_cpu_s": 4.624293
+        },
+        "events": {
+          "wall_s": 0.017761,
+          "wall_percent": 0.04,
+          "thread_cpu_s": 0.017446
+        },
+        "rgb": {
+          "wall_s": 0.163647,
+          "wall_percent": 0.4,
+          "thread_cpu_s": 0.162389
+        },
+        "pack": {
+          "wall_s": 1.265429,
+          "wall_percent": 3.08,
+          "thread_cpu_s": 1.254849
+        },
+        "x11": {
+          "wall_s": 0.315925,
+          "wall_percent": 0.77,
+          "thread_cpu_s": 0.106137
+        },
+        "audio": {
+          "wall_s": 0.01626,
+          "wall_percent": 0.04,
+          "thread_cpu_s": 0.016177
+        },
+        "sleep": {
+          "wall_s": 9.429726,
+          "wall_percent": 22.99,
+          "thread_cpu_s": 0.021879
+        }
+      },
+      "groups": {
+        "guest_total": {
+          "wall_s": 29.773467,
+          "wall_percent": 72.58,
+          "thread_cpu_s": 29.544774
+        },
+        "game_draw": {
+          "wall_s": 19.072372,
+          "wall_percent": 46.49,
+          "thread_cpu_s": 18.924153
+        },
+        "host_video": {
+          "wall_s": 1.762762,
+          "wall_percent": 4.3,
+          "thread_cpu_s": 1.540821
+        }
+      },
+      "events": {
+        "rate2": 0,
+        "rate4": 35,
+        "rate8": 2836,
+        "late": 2,
+        "xputs": 1345,
+        "retrace_reads": 31141
+      }
+    }
+  },
+  "fixed8-direct": {
+    "runner_sha256": "6e4727c9d4e346882f7d68db22d40ee600b06460f05d2ef76deacc1b8217764e",
+    "road_sha256": "3944f6fdcbd8cd46d61cd93e9a4113f40f8ab273e4142be0fae4dd5da4c977c7",
+    "road_frames": 723,
+    "wall_seconds": 41.05,
+    "presents_per_second": 17.61,
+    "guest_seconds": 41.052,
+    "game_seconds_per_wall_second": 1.0,
+    "pcm_samples": 912308,
+    "pcm_seconds_at_22222_hz": 41.054,
+    "controls": [
+      {
+        "action": "accelerate",
+        "bits": "20000000",
+        "distance": 1,
+        "lane": -129
+      },
+      {
+        "action": "steer",
+        "bits": "60000000",
+        "distance": 1929,
+        "lane": -222
+      },
+      {
+        "action": "release",
+        "bits": "0",
+        "distance": 7589,
+        "lane": -748
+      }
+    ],
+    "monitor": {
+      "sha256": "927d4a558fcc17126167b6f2fdfff2d9c8871fd0779ad7885b83f95e69828816",
+      "sample_rate": 48000,
+      "seconds": 39.59466666666667,
+      "rms": 0.06203555773555001,
+      "track_offset_seconds": 6.135666666666666,
+      "offset_votes": 69,
+      "source_match": {
+        "track05_matching_windows": 140,
+        "track05_match_span_seconds": 38.25,
+        "track05_window_ncc_median": 0.4111,
+        "mixed_engine_ncc": 0.9726,
+        "joint_window_start_seconds": 16.869,
+        "joint_window_duration_ms": 73.33,
+        "joint_window_track05_rms": 0.031397,
+        "joint_window_engine_matched_rms": 0.054834,
+        "engine_sample_source_offset": 9000,
+        "engine_pitch_hz": 17481.5
+      }
+    },
+    "alsa_underruns_after_ready": 0,
+    "alsa_dropped_after_ready": 0,
+    "fps_by_report_interval": [
+      14.01,
+      13.99,
+      14.0,
+      15.78,
+      17.49,
+      17.26,
+      15.21,
+      17.51,
+      17.49,
+      17.51,
+      17.49,
+      17.51,
+      17.49,
+      17.51,
+      17.51,
+      17.51,
+      17.47,
+      17.51,
+      17.51,
+      17.51,
+      17.49,
+      17.49,
+      17.53,
+      17.49,
+      17.49,
+      17.51,
+      17.51,
+      20.69,
+      20.02,
+      20.98,
+      19.7,
+      21.97,
+      21.38,
+      19.72,
+      17.51,
+      17.49,
+      17.51,
+      17.49,
+      17.54,
+      17.46
+    ],
+    "game_lag_s_range": [
+      -0.005,
+      -0.001
+    ],
+    "timing": {
+      "sections": {
+        "present_hud": {
+          "wall_s": 1.010963,
+          "wall_percent": 2.46,
+          "thread_cpu_s": 1.001737
+        },
+        "prepare": {
+          "wall_s": 2.172675,
+          "wall_percent": 5.29,
+          "thread_cpu_s": 2.157601
+        },
+        "backdrop": {
+          "wall_s": 2.540163,
+          "wall_percent": 6.19,
+          "thread_cpu_s": 2.516152
+        },
+        "sprites": {
+          "wall_s": 11.342578,
+          "wall_percent": 27.63,
+          "thread_cpu_s": 11.246684
+        },
+        "ground": {
+          "wall_s": 1.717937,
+          "wall_percent": 4.18,
+          "thread_cpu_s": 1.704528
+        },
+        "effects": {
+          "wall_s": 0.335526,
+          "wall_percent": 0.82,
+          "thread_cpu_s": 0.333986
+        },
+        "update": {
+          "wall_s": 3.105357,
+          "wall_percent": 7.56,
+          "thread_cpu_s": 3.081892
+        },
+        "race_tick_wait": {
+          "wall_s": 2.99673,
+          "wall_percent": 7.3,
+          "thread_cpu_s": 2.978394
+        },
+        "guest_other": {
+          "wall_s": 0.277902,
+          "wall_percent": 0.68,
+          "thread_cpu_s": 0.273489
+        },
+        "irq7": {
+          "wall_s": 4.688265,
+          "wall_percent": 11.42,
+          "thread_cpu_s": 4.646849
+        },
+        "events": {
+          "wall_s": 0.015428,
+          "wall_percent": 0.04,
+          "thread_cpu_s": 0.015118
+        },
+        "rgb": {
+          "wall_s": 0.166042,
+          "wall_percent": 0.4,
+          "thread_cpu_s": 0.164802
+        },
+        "pack": {
+          "wall_s": 1.356959,
+          "wall_percent": 3.31,
+          "thread_cpu_s": 1.345169
+        },
+        "x11": {
+          "wall_s": 0.342828,
+          "wall_percent": 0.84,
+          "thread_cpu_s": 0.114817
+        },
+        "audio": {
+          "wall_s": 0.017339,
+          "wall_percent": 0.04,
+          "thread_cpu_s": 0.017284
+        },
+        "sleep": {
+          "wall_s": 8.926051,
+          "wall_percent": 21.74,
+          "thread_cpu_s": 0.02119
+        }
+      },
+      "groups": {
+        "guest_total": {
+          "wall_s": 30.188096,
+          "wall_percent": 73.54,
+          "thread_cpu_s": 29.941312
+        },
+        "game_draw": {
+          "wall_s": 19.119842,
+          "wall_percent": 46.58,
+          "thread_cpu_s": 18.960688
+        },
+        "host_video": {
+          "wall_s": 1.881257,
+          "wall_percent": 4.58,
+          "thread_cpu_s": 1.639906
+        }
+      },
+      "events": {
+        "rate2": 0,
+        "rate4": 0,
+        "rate8": 2873,
+        "late": 4,
+        "xputs": 1443,
+        "retrace_reads": 27809
+      }
+    }
+  }
+}

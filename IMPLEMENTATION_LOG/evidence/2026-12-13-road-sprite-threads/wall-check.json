@@ -1,0 +1,54 @@
+{
+  "samples": {
+    "24cd1": {
+      "calls": 9156,
+      "accepted": 9156,
+      "matched_guest": 9156
+    },
+    "259e5": {
+      "calls": 3136,
+      "accepted": 3136,
+      "matched_guest": 3136
+    },
+    "270ab": {
+      "calls": 2296,
+      "accepted": 2296,
+      "matched_guest": 2296
+    }
+  },
+  "access": [
+    {
+      "pass": 2,
+      "leaf": "28bf9",
+      "access": "1",
+      "count": 542332,
+      "bytes": 847140
+    },
+    {
+      "pass": 2,
+      "leaf": "344dc",
+      "access": "1",
+      "count": 111860,
+      "bytes": 228620
+    },
+    {
+      "pass": 2,
+      "leaf": "435e0",
+      "access": "1",
+      "count": 22798,
+      "bytes": 73534
+    },
+    {
+      "pass": 2,
+      "leaf": "46e20",
+      "access": "1",
+      "count": 15658,
+      "bytes": 15658
+    }
+  ],
+  "method": "14 Scotland frames to the 15th presenter CALL, observed in guest, per-call RAM/GPR/flags comparison.",
+  "addresses": {
+    "framebuffer": "1022ec",
+    "dma": "20010"
+  }
+}

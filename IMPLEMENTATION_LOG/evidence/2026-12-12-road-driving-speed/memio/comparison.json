@@ -1,0 +1,199 @@
+{
+  "method": "Headless --inspect-boink direct ROAD handoff, post-ready x8 effective instructions per PIT tick + road_render::sample_row; run through the 40th present (39 full present intervals) at input state/camera produced by controls harness. No X11, no backend audio, no wall-clock pacing. taskset -c 4. Counted work and CPU/wall time from ROAD ready to 40th present. Compare kernel access callback performance within each binary; live frame rates are a separate test.",
+  "inputs": {
+    "road_sha256": "3944f6fdcbd8cd46d61cd93e9a4113f40f8ab273e4142be0fae4dd5da4c977c7",
+    "handoff_sha256": "1b4f9352c2c3dff1e33fd8d5ed23ea5624c89455f36c0d381d65124d63d0fe2a",
+    "libx86emu_version": "3.7-2.1 on Linux x86_64",
+    "libx86emu_sha256": "765e6bd8a6870775824029b319f8ba9843496c05d7d676c0a44ecb960548ca66",
+    "upstream_mem_source": "https://github.com/wfeldt/libx86emu/blob/3.7/mem.c",
+    "upstream_mem_sha256": "ff044153f23813435e0c3351de7ff194e3abea4a983392218c0156413e6bd8ba",
+    "harness_patch_sha256": "74d2b0b1d340965e73f9bbf30a2fbcfd267877ce49fd8f1af24820d41178831f"
+  },
+  "normal_and_all_variants": {
+    "frame_count": 40,
+    "final_guest_tsc": 79097315,
+    "successful_sample_rows": 7488,
+    "final_guest_ram_bytes": 16777216,
+    "final_guest_ram_fnv1a32": "cf65a647",
+    "identical_ready_present_bucket_checkpoint_trace": true,
+    "trace_marker_sha256": "01502f76d434937119b994a934f3844d32723c70717d52df882c027e32cf66d6"
+  },
+  "post_ready_call_count_by_width_8_16_32_NOPERM": {
+    "read": [
+      5453753,
+      2921892,
+      6150729,
+      0
+    ],
+    "write": [
+      3447382,
+      2054286,
+      3591403,
+      0
+    ],
+    "execute": [
+      82464257,
+      128872,
+      5085354,
+      0
+    ],
+    "ports_unknown_or_outside_mapped_range": 8628
+  },
+  "paired_delegate_run_order": [
+    "normal-d1",
+    "delegate-1",
+    "delegate-2",
+    "normal-d2",
+    "normal-d3",
+    "delegate-3",
+    "delegate-4",
+    "normal-d4"
+  ],
+  "separate_direct_run_order": [
+    "normal-4",
+    "fetch-1",
+    "fast-4",
+    "fast-5",
+    "fetch-2",
+    "normal-5",
+    "normal-6",
+    "fetch-3",
+    "fast-6"
+  ],
+  "observations": {
+    "paired_reference": {
+      "runs": [
+        {
+          "file": "normal-d1.log",
+          "cpu_seconds": 2.41771,
+          "wall_seconds": 2.42857,
+          "log_sha256": "b050078e859743189f0111435759370607ed7405811d1227758b87b9a68fad17"
+        },
+        {
+          "file": "normal-d2.log",
+          "cpu_seconds": 2.13251,
+          "wall_seconds": 2.14866,
+          "log_sha256": "8de860ebc9953a20d50fddd49110f267c10e8d3c85eed822e5d0856d4cec1174"
+        },
+        {
+          "file": "normal-d3.log",
+          "cpu_seconds": 2.13898,
+          "wall_seconds": 2.15437,
+          "log_sha256": "26eb0e76d6c7a876d04fbf4bc323d3484e413f8b538d4a3735e156e014ac6540"
+        },
+        {
+          "file": "normal-d4.log",
+          "cpu_seconds": 2.1356,
+          "wall_seconds": 2.15026,
+          "log_sha256": "dd1b10c4381f81f140f57af028a647d19799770128fd6d4d746b1f220ffc7f4e"
+        }
+      ],
+      "median_cpu_seconds": 2.13729,
+      "median_wall_seconds": 2.1523149999999998
+    },
+    "delegate": {
+      "runs": [
+        {
+          "file": "delegate-1.log",
+          "cpu_seconds": 1.94641,
+          "wall_seconds": 1.95458,
+          "log_sha256": "1a4c0acca40b8a43f130847c01e35394916d81a63b9cabe5125ccf018e4f6cd2"
+        },
+        {
+          "file": "delegate-2.log",
+          "cpu_seconds": 1.93306,
+          "wall_seconds": 1.94216,
+          "log_sha256": "0a5848cb68ca05282d3897273b3c231531e577f1af7c6646b0545fe188cdc6d1"
+        },
+        {
+          "file": "delegate-3.log",
+          "cpu_seconds": 1.93197,
+          "wall_seconds": 1.94557,
+          "log_sha256": "f88ea9a8029aeb0b504a1d593a1708cf84dc1c452f987dc50a254db3a26015dc"
+        },
+        {
+          "file": "delegate-4.log",
+          "cpu_seconds": 1.93298,
+          "wall_seconds": 1.94547,
+          "log_sha256": "6a171e6d3079affa0b71beabbaf814055a89f57df711a17c4b015da6d2f98f71"
+        }
+      ],
+      "median_cpu_seconds": 1.93302,
+      "median_wall_seconds": 1.9455200000000001
+    },
+    "separate_reference": {
+      "runs": [
+        {
+          "file": "normal-4.log",
+          "cpu_seconds": 2.08545,
+          "wall_seconds": 2.09263,
+          "log_sha256": "92d7cd0489f3ce628af8852aa0cd6455a14dac65403010a1d3a2435e8461ecfd"
+        },
+        {
+          "file": "normal-5.log",
+          "cpu_seconds": 2.0751,
+          "wall_seconds": 2.08304,
+          "log_sha256": "1fc0d4b1560373562db1bdf1bb102291695edaaddc3532309a22bb4576c9211f"
+        },
+        {
+          "file": "normal-6.log",
+          "cpu_seconds": 2.07728,
+          "wall_seconds": 2.08523,
+          "log_sha256": "31bd58df6df2457b31c431b3f3e2f2469d1019ad11494cf16ab1d6bcd77501f4"
+        }
+      ],
+      "median_cpu_seconds": 2.07728,
+      "median_wall_seconds": 2.08523
+    },
+    "direct_execute_byte": {
+      "runs": [
+        {
+          "file": "fetch-1.log",
+          "cpu_seconds": 1.80116,
+          "wall_seconds": 1.81119,
+          "log_sha256": "64065b42e719fa94a6476625b63423e927e15ada7070fdfaed0aee398546f8c9"
+        },
+        {
+          "file": "fetch-2.log",
+          "cpu_seconds": 1.8033,
+          "wall_seconds": 1.80951,
+          "log_sha256": "806793e4c91163eeb85c45e51ac06060b28cad6fab8488f364fc8818d1687168"
+        },
+        {
+          "file": "fetch-3.log",
+          "cpu_seconds": 1.80008,
+          "wall_seconds": 1.80774,
+          "log_sha256": "7861d139b19762d70824843c00f0bbf51f1cf08323120e2ba780ea61ccea453d"
+        }
+      ],
+      "median_cpu_seconds": 1.80116,
+      "median_wall_seconds": 1.80951
+    },
+    "direct_rwx": {
+      "runs": [
+        {
+          "file": "fast-4.log",
+          "cpu_seconds": 1.60954,
+          "wall_seconds": 1.61528,
+          "log_sha256": "633de7191b1ee287d72a9369b25e6cfd799ffeea297662421ba10b1e63115c34"
+        },
+        {
+          "file": "fast-5.log",
+          "cpu_seconds": 1.75439,
+          "wall_seconds": 1.76181,
+          "log_sha256": "b4b491dd19cd502db7060215ba600771301d17e48f2ca13ec8594e661ab9b38f"
+        },
+        {
+          "file": "fast-6.log",
+          "cpu_seconds": 1.60429,
+          "wall_seconds": 1.61165,
+          "log_sha256": "7d8bd5a2eb2c5fc1e6079c70e48dd0548658e9776bd4c4d19170b2487519e350"
+        }
+      ],
+      "median_cpu_seconds": 1.60954,
+      "median_wall_seconds": 1.61528
+    }
+  },
+  "delegate_median_cpu_time_reduction_percent": 9.56,
+  "direct_path_equivalence": "2268 differential memory ops against system libx86emu: normal and NOPERM reads/writes, X, invalid widths, restricted permissions/validity, unaligned, page boundary, RAM limit and 32-bit wrapping. Return code/value/invalid status matched after each call, all 8192 RAM + 8192 per-byte attribute bytes identical at end. See semantics.cpp. Direct implementation uses x86emu_mem_t and mem2_ptable_t layout and is a scratch-only alternative. The delegate has no direct page layout access."
+}
