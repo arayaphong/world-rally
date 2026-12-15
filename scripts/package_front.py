@@ -26,8 +26,9 @@ ASSETS = [
     "assets/LOGO/LOGO0.png", "assets/LOGO/LOGO1.png",
     "assets/LOGO/SPLIT.png", "assets/START/BG_LOGO.png", "assets/DATA/FONT8X82.png",
     "assets/DATA/FON16X16.png", "assets/DATA/SETUP4.png", "assets/HISCORE/FLG_TILE.png",
-    "assets/HISCORE/PORT16.png", "assets/MUSIC/TRACK16.WAV", "assets/MUSIC/TRACK19.WAV",
-    "assets/SPL/EXTRA.MOD", "assets/SETUP/ENGLISH.LNG", "assets/SETUP/FRENCH.LNG",
+    "assets/HISCORE/PORT16.png", "assets/MUSIC/TRACK16.ogg", "assets/MUSIC/TRACK19.ogg",
+    "assets/SFX/menu_click.wav", "assets/SFX/menu_select.wav",
+    "assets/SETUP/ENGLISH.LNG", "assets/SETUP/FRENCH.LNG",
     "assets/SETUP/BE.KB", "assets/SETUP/UK.KB",
     *(f"assets/BIGI/{name}" for name in LAYERS),
 ]

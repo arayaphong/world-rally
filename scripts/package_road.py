@@ -10,7 +10,9 @@ ASSETS = [
     *(f"assets/OBJS/OBJS00/{i:02d}.png" for i in range(29)),
     "assets/OBJS/OBJS00_contacts.txt",
     *(f"assets/TEXT/TEXT00/{i:02d}.png" for i in range(20)),
-    "assets/MUSIC/TRACK05.WAV", "assets/SPL/ENGLAND.MOD",
+    "assets/MUSIC/TRACK05.ogg",
+    "assets/SFX/engine_startup.wav", "assets/SFX/engine.wav", "assets/SFX/car_impact.wav",
+    "assets/SFX/countdown_red.wav", "assets/SFX/countdown_green.wav",
     *(f"assets/DATA/CARS/{variant}/{i:02d}.png"
       for variant in ("base", "tyres0", "tyres1", "engine0", "engine1", "engine2", "engine3")
       for i in range(27)),

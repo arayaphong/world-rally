@@ -6,6 +6,7 @@ import shutil
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 
+from audio_convert import ENGLAND_SFX, EXTRA_SFX, extract_mod_sfx, wav_to_ogg
 from disc import DataTrack
 from indexed_png import (
     apply_car_details, cod_to_png, encode_indexed_png, logo_dat_to_pngs,
@@ -21,6 +22,7 @@ ASSETS = set(FRONT_ASSETS) | set(ROAD_ASSETS) | set(SELECTION_ASSETS)
 OPTIONAL_ASSETS = {"data/HISCORE/HISCORE.DAT"}
 INSTALL_ASSETS = {name for name in ASSETS if name.startswith("data/")}
 MUSIC = {name for name in ASSETS if name.startswith("assets/MUSIC/")}
+SFX_ASSETS = {name for name in ASSETS if name.startswith("assets/SFX/")}
 TRACKS = {int(Path(name).stem.removeprefix("TRACK")) for name in MUSIC}
 LOGO_ASSETS = {"assets/LOGO/LOGO0.png", "assets/LOGO/LOGO1.png"}
 COD_SPECS = {
@@ -38,7 +40,7 @@ MAW_ASSETS = {
     name for name in ASSETS
     if name.startswith(("assets/OBJS/OBJS00", "assets/TEXT/TEXT00/", "assets/DATA/CARS/", "assets/DATA/HERO"))
 }
-DISC_ASSETS = ASSETS - INSTALL_ASSETS - MUSIC - LOGO_ASSETS
+DISC_ASSETS = ASSETS - INSTALL_ASSETS - MUSIC - LOGO_ASSETS - SFX_ASSETS
 
 
 def _write_bytes(path, payload):
@@ -75,7 +77,10 @@ def prepare(archive, target):
                 for idx, png in enumerate(logo_dat_to_pngs(z.read("WorldRal/LOGO/LOGO.DAT"))):
                     _write_bytes(game / f"assets/LOGO/LOGO{idx}.png", png)
         # rip verifies both CUE and full BIN before exposing the PCM.
-        rip(cue, image, game / "assets/MUSIC", only=TRACKS)
+        wav_dir = tmp / "music-wav"
+        rip(cue, image, wav_dir, only=TRACKS)
+        for num in sorted(TRACKS):
+            wav_to_ogg(wav_dir / f"TRACK{num:02}.WAV", game / f"assets/MUSIC/TRACK{num:02}.ogg")
         par_targets = {}
         cod_targets = {}
         raw_targets = {}
@@ -87,6 +92,7 @@ def prepare(archive, target):
             "assets/DATA/ENGINES.256", "assets/DATA/ENGINES.OFF",
             *(f"assets/DATA/HERO{i}A.MAW" for i in range(8)),
         }
+        mod_sources = {"assets/SPL/EXTRA.MOD", "assets/SPL/ENGLAND.MOD"}
         for name in DISC_ASSETS:
             if name in PAR_PALETTES:
                 par_src, pal_src = PAR_PALETTES[name]
@@ -102,7 +108,10 @@ def prepare(archive, target):
                 raw_targets[name[:-4] + ".RAW"] = name
             else:
                 copy_targets.add(name)
-        disc_sources = set(par_targets) | set(cod_targets) | set(raw_targets) | copy_targets | needed_palettes | maw_sources
+        disc_sources = (
+            set(par_targets) | set(cod_targets) | set(raw_targets) | copy_targets
+            | needed_palettes | maw_sources | mod_sources
+        )
 
         palettes = {}
         blobs = {}
@@ -120,7 +129,7 @@ def prepare(archive, target):
                     _write_bytes(game / raw_targets[rel], raw_to_png(payload))
                 if rel in needed_palettes:
                     palettes[rel] = payload[32:800]
-                if rel in par_targets or rel in cod_targets or rel in maw_sources:
+                if rel in par_targets or rel in cod_targets or rel in maw_sources or rel in mod_sources:
                     blobs[rel] = payload
         for par_src, (dest_name, pal_src) in par_targets.items():
             _write_bytes(game / dest_name, par_to_png(blobs[par_src], palettes[pal_src]))
@@ -153,6 +162,12 @@ def prepare(archive, target):
             _write_frames(game, f"assets/DATA/HERO{hero}",
                           maw_motion_frames(blobs[f"assets/DATA/HERO{hero}A.MAW"], is_body=False),
                           road_pal, transparent_zero=True)
+        for rel_path, wav_bytes in {
+            **extract_mod_sfx(blobs["assets/SPL/EXTRA.MOD"], EXTRA_SFX),
+            **extract_mod_sfx(blobs["assets/SPL/ENGLAND.MOD"], ENGLAND_SFX),
+        }.items():
+            if rel_path in SFX_ASSETS:
+                _write_bytes(game / rel_path, wav_bytes)
 
         missing = sorted(name for name in ASSETS - OPTIONAL_ASSETS if not (game / name).is_file())
         if missing:

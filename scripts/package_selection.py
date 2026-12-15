@@ -14,8 +14,11 @@ ART = [
 ASSETS = [
     *(f"assets/GO/{name}.png" for name in ART),
     "data/SETUP/SETUP.CFG",
-    "assets/DATA/FON16X16.png", "assets/DATA/FONT8X82.png", "assets/SPL/EXTRA.MOD",
-    "assets/MUSIC/TRACK12.WAV", "assets/MUSIC/TRACK15.WAV",
+    "assets/DATA/FON16X16.png", "assets/DATA/FONT8X82.png",
+    "assets/SFX/select_appear.wav", "assets/SFX/select_whoosh.wav",
+    "assets/SFX/select_move.wav", "assets/SFX/select_confirm.wav",
+    "assets/SFX/select_bounce.wav",
+    "assets/MUSIC/TRACK12.ogg", "assets/MUSIC/TRACK15.ogg",
 ]
 
 

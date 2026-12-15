@@ -155,12 +155,26 @@ def _asset_file(root, relative):
 
 
 def wave_reference(root, seconds=35):
+    ogg = root / "assets/MUSIC/TRACK05.ogg"
+    if ogg.is_file():
+        from audio_convert import decode_ogg_pcm16
+        channels, sample_rate, raw = decode_ogg_pcm16(ogg, max_frames=seconds * 44100)
+        if (channels, sample_rate) != (2, 44100):
+            raise ValueError(f"Expected 44.1 kHz stereo Ogg Vorbis audio in {ogg}")
+        pcm = np.frombuffer(raw, dtype="<i2").reshape(-1, 2)
+        return mono_3khz(pcm, 44100) / 32768
     with wave.open(str(_asset_file(root, "MUSIC/TRACK05.WAV")), "rb") as f:
         pcm = np.frombuffer(f.readframes(seconds * 44100), dtype="<i2").reshape(-1, 2)
     return mono_3khz(pcm, 44100) / 32768
 
 
 def engine_sample(root):
+    wav = root / "assets/SFX/engine.wav"
+    if wav.is_file():
+        with wave.open(str(wav), "rb") as f:
+            if (f.getnchannels(), f.getsampwidth()) != (1, 1):
+                raise ValueError(f"Expected 8-bit mono WAV in {wav}")
+            return np.frombuffer(f.readframes(f.getnframes()), dtype="u1").astype("f8") - 128.0
     bank = _asset_file(root, "SPL/ENGLAND.MOD").read_bytes()
     headers = bank[20:950]
     header = headers[30:60]

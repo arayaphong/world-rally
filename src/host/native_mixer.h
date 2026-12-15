@@ -3,13 +3,20 @@
 #include "audio_output.h"
 #include <array>
 #include <chrono>
+#include <cstddef>
+#include <cstdint>
 #include <filesystem>
 #include <fstream>
 #include <vector>
+#define OV_EXCLUDE_STATIC_CALLBACKS
+#include <vorbis/vorbisfile.h>
 
 class NativeMixer {
 public:
     explicit NativeMixer(const std::filesystem::path& root);
+    ~NativeMixer();
+    NativeMixer(const NativeMixer&) = delete;
+    NativeMixer& operator=(const NativeMixer&) = delete;
     void track(unsigned number, unsigned volume);
     void engine(unsigned speed, bool throttle);
     void effect(unsigned instrument);
@@ -31,10 +38,11 @@ private:
     };
 
     std::filesystem::path root;
-    std::ifstream wav;
+    OggVorbis_File ogg{};
+    bool ogg_open = false;
     std::ofstream capture;
     unsigned current_track = 0, volume = 0, wave_phase = 0;
-    std::uint32_t remaining_frames = 0;
+    std::uint64_t remaining_frames = 0;
     std::array<std::uint8_t, 16384> block{};
     std::size_t block_offset = 0, block_end = 0;
     std::array<Sample, 40> samples{};
@@ -43,7 +51,9 @@ private:
     std::uint64_t produced_since_start = 0, total_samples = 0;
 
     void start_clock();
-    void open_wav(unsigned number);
-    void load_instruments(bool menu);
+    void close_ogg();
+    void open_ogg(unsigned number);
+    void refill_music();
+    void load_sample(unsigned slot, const char* filename);
     int next_music();
 };

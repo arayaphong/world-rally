@@ -216,8 +216,8 @@ def high_scores(root, work, out):
     require(track, "High Scores music missing")
     raw = (out / "high-scores.u8").read_bytes()
     start = int(track[1])
-    from verify_runner import expected_mono_pcm
-    expected = expected_mono_pcm(root / "assets/MUSIC/TRACK16.WAV", 22222, 22222)
+    from audio_convert import expected_ogg_mono_pcm
+    expected = expected_ogg_mono_pcm(root / "assets/MUSIC/TRACK16.ogg", 22222, 22222)
     require(raw[start:start+len(expected)] == expected, "first second of High Scores PCM differs")
     report = {"handoffs": check_states("high-scores", log), "score_bytes": 512,
               "track16_exact_samples": len(expected), "maps": g.maps}

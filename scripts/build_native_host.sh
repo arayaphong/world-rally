@@ -6,4 +6,4 @@ src=$root/src
     -I"$src/abi" \
     "$src/host/native_main.cpp" "$src/host/module_loader.cpp" "$src/host/module_services.cpp" \
     "$src/host/native_mixer.cpp" "$src/host/native_frontend.cpp" "$src/host/audio_output.cpp" \
-    -lX11 -lasound -ldl -o "${1:?specify output executable}"
+    -lX11 -lasound -lvorbisfile -ldl -o "${1:?specify output executable}"
