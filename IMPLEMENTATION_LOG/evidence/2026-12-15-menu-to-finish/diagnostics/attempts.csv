@@ -1,0 +1,12 @@
+id,cycles,dosbox_exit,dos_status,access_errors,events,last_exe,last_event,last_code,last_lap,accepted
+c21000,21000,0,,8,7,ROAD.EXE,exec,,2,0
+c25000,25000,0,,4,7,ROAD.EXE,exec,,2,0
+c26500,26500,0,0,0,12,GO/GOV.EXE,return,0,5,1
+c30000,30000,,,4,5,GO/BOINK.EXE,exec,,,0
+c41000,41000,0,,4,7,ROAD.EXE,exec,,1,0
+c60000,60000,0,0,0,12,GO/GOV.EXE,return,0,5,1
+clean/replay,22500,0,,4,7,ROAD.EXE,exec,,2,0
+first,22500,0,43,319,8,ROAD.EXE,return,32,4,0
+grid,22500,0,0,0,12,GO/GOV.EXE,return,0,5,1
+recheck,22500,0,,4,7,ROAD.EXE,exec,,1,0
+steady,22500,0,43,2,8,ROAD.EXE,return,32,1,0
