@@ -46,7 +46,7 @@ private:
     std::array<std::uint8_t, 16384> block{};
     std::size_t block_offset = 0, block_end = 0;
     std::array<Sample, 64> samples{};
-    Voice motor{}, brake_voice{};
+    Voice motor{}, skid_voice{};
     std::array<Voice, 8> effect_voices{};
     Clock::time_point epoch{};
     std::uint64_t produced_since_start = 0, total_samples = 0;

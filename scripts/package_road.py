@@ -40,7 +40,7 @@ ASSETS = [
     *(f"assets/MUSIC/TRACK{track:02d}.ogg" for track in sorted({track for *_, track in COURSES})),
     "assets/SFX/engine_startup.wav", "assets/SFX/engine.wav", "assets/SFX/lap_beep.wav",
     "assets/SFX/long_fall.wav", "assets/SFX/hit_wall.wav", "assets/SFX/jump_up.wav",
-    "assets/SFX/landing.wav", "assets/SFX/skid_brake.wav", "assets/SFX/car_impact.wav",
+    "assets/SFX/landing.wav", "assets/SFX/skid_turn.wav", "assets/SFX/skid_brake.wav", "assets/SFX/car_impact.wav",
     "assets/SFX/ai_weapon.wav", "assets/SFX/crash_rock.wav", "assets/SFX/crash_wood.wav",
     "assets/SFX/crash_tree.wav", "assets/SFX/crash_pole.wav", "assets/SFX/crash_bush.wav",
     "assets/SFX/crash_iron.wav", "assets/SFX/crash_special.wav", "assets/SFX/use_weapon.wav",

@@ -29,6 +29,7 @@ constexpr RoadSfxSpec kRoadSfxSpecs[] = {
     {WRF_ROAD_HIT_WALL,       "hit_wall.wav",       0x372c00u / 0x168u, 0x20u * 2},
     {WRF_ROAD_JUMP_UP,        "jump_up.wav",        0x372c00u / 0x1acu, 0x1cu * 2},
     {WRF_ROAD_LANDING,        "landing.wav",        0x372c00u / 0x148u, 0x24u * 2},
+    {WRF_ROAD_SKID_TURN,      "skid_turn.wav",      0x372c00u / 0x12cu, 0x30u * 2},
     {WRF_ROAD_SKID_BRAKE,     "skid_brake.wav",     0x372c00u / 0x118u, 0x30u * 2},
     {WRF_ROAD_AI_WEAPON,      "ai_weapon.wav",      0x372c00u / 0x1acu, 0x20u * 2},
     {WRF_ROAD_CRASH_ROCK,     "crash_rock.wav",     0x372c00u / 0x168u, 0x20u * 2},
@@ -118,7 +119,7 @@ void NativeMixer::track(unsigned number, unsigned gain)
     close_ogg();
     remaining_frames = wave_phase = block_offset = block_end = 0;
     motor = {};
-    brake_voice = {};
+    skid_voice = {};
     effect_voices = {};
     if (number) open_ogg(number);
     current_track = number;
@@ -232,16 +233,16 @@ void NativeMixer::start_voice(const Sample& sample, unsigned hz, unsigned gain)
 
 void NativeMixer::effect(unsigned instrument)
 {
-    if (instrument == WRF_ROAD_SKID_BRAKE_STOP) {
-        brake_voice = {};
+    if (instrument == WRF_ROAD_SKID_STOP) {
+        skid_voice = {};
         return;
     }
     if (const RoadSfxSpec* spec = find_road_sfx(instrument)) {
         load_sample(spec->id, spec->filename);
         start_clock();
         const auto& s = samples[spec->id];
-        if (instrument == WRF_ROAD_SKID_BRAKE) {
-            if (brake_voice.sample != &s) brake_voice = {&s, 0, spec->hz, spec->gain};
+        if (instrument == WRF_ROAD_SKID_BRAKE || instrument == WRF_ROAD_SKID_TURN) {
+            if (skid_voice.sample != &s) skid_voice = {&s, 0, spec->hz, spec->gain};
         } else {
             start_voice(s, spec->hz, spec->gain);
         }
@@ -343,7 +344,7 @@ void NativeMixer::pump(AudioOutput& output)
     while (produced_since_start < target) {
         const auto count = std::min<std::uint64_t>(sizeof pcm, target - produced_since_start);
         for (unsigned i = 0; i < count; ++i) {
-            int mixed = 128 + next_music() + motor.next() + brake_voice.next();
+            int mixed = 128 + next_music() + motor.next() + skid_voice.next();
             for (auto& voice : effect_voices) mixed += voice.next();
             pcm[i] = std::clamp(mixed, 0, 255);
         }

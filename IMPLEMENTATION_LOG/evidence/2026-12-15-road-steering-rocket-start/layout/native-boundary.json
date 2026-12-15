@@ -1,0 +1,53 @@
+{
+  "data_only_input_files": 1469,
+  "isolated_build_matches_install": true,
+  "file_count": 1474,
+  "elf": {
+    "rally": {
+      "sha256": "d99c852b7e91afb7878253224833da2721ca9b6141db2e23ec2cc328af22f961",
+      "needed": [
+        "libX11.so.6",
+        "libasound.so.2",
+        "libvorbisfile.so.3",
+        "libhwy.so.1",
+        "libstdc++.so.6",
+        "libm.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6"
+      ]
+    },
+    "modules/front.so": {
+      "sha256": "62fb50b40ae750372e4b303981c1efa28d7764279382ebfc09715c1679a98eb4",
+      "needed": [
+        "libpng16.so.16",
+        "libhwy.so.1",
+        "libstdc++.so.6",
+        "libm.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6"
+      ]
+    },
+    "modules/road.so": {
+      "sha256": "e5e205e839981abd5fb4974681d36763c597d3ad6ce00f6e21a2c27d4eee6943",
+      "needed": [
+        "libpng16.so.16",
+        "libhwy.so.1",
+        "libstdc++.so.6",
+        "libm.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6"
+      ]
+    },
+    "modules/selection.so": {
+      "sha256": "012ba435df83d5383b72c89f873a71e62e859abda8f557283ac572e5a22f3ffa",
+      "needed": [
+        "libpng16.so.16",
+        "libhwy.so.1",
+        "libstdc++.so.6",
+        "libm.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6"
+      ]
+    }
+  }
+}

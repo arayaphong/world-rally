@@ -75,7 +75,7 @@ enum wrf_road_instrument {
     WRF_ROAD_HIT_WALL = 0x25,
     WRF_ROAD_JUMP_UP = 0x26,
     WRF_ROAD_LANDING = 0x27,
-    WRF_ROAD_SKID_BRAKE_STOP = 0x28,
+    WRF_ROAD_SKID_TURN = 0x28,
     WRF_ROAD_SKID_BRAKE = 0x29,
     WRF_ROAD_AI_WEAPON = 0x2b,
     WRF_ROAD_CRASH_ROCK = 0x2c,
@@ -91,7 +91,8 @@ enum wrf_road_instrument {
     WRF_ROAD_REVERSE_HIT = 0x36,
     WRF_ROAD_COLLECT_WEAPON = 0x37,
     WRF_ROAD_FINISH_BOO = 0x3c,
-    WRF_ROAD_FINISH_CHEER = 0x3d
+    WRF_ROAD_FINISH_CHEER = 0x3d,
+    WRF_ROAD_SKID_STOP = 0x3e
 };
 
 typedef struct wrf_result_v2 {

@@ -11,10 +11,10 @@ namespace road {
 namespace {
 // ROAD object 1, +0x4ec38, eight car templates of 0x14c bytes.
 constexpr CarTuning kTuning[cars] = {
-    {458752, 1536, 688128, 12032, 0x100000}, {491520, 1024, 671744, 11264, 0xeb000},
-    {458752, 1536, 688128, 12032, 0x100000}, {475136,  848, 688128, 11008, 0xf8000},
-    {491520, 1024, 671744, 11264, 0xeb000},  {532480,  768, 704512,  8704, 0xea800},
-    {475136,  848, 688128, 11008, 0xf8000},  {524288,  768, 704512,  8704, 0xea800},
+    {458752, 1536, 688128, 12032, 0x100000, 70}, {491520, 1024, 671744, 11264, 0xeb000, 40},
+    {458752, 1536, 688128, 12032, 0x100000, 70}, {475136,  848, 688128, 11008, 0xf8000,  1},
+    {491520, 1024, 671744, 11264, 0xeb000,  40}, {532480,  768, 704512,  8704, 0xea800, 35},
+    {475136,  848, 688128, 11008, 0xf8000,   1}, {524288,  768, 704512,  8704, 0xea800, 35},
 };
 
 constexpr int32_t kNoObstacle = std::numeric_limits<int32_t>::max();
@@ -178,6 +178,13 @@ void begin_recovery(const TrackData& track, Car& car)
     car.boost_ticks = 0;
     car.reverse_ticks = 0;
     car.protection_ticks = 0;
+    car.turn_drag = 0;
+    car.turn_ticks = 0;
+    car.turn_force = 0;
+    car.lateral_adjustment = 0;
+    car.lateral_target = 0;
+    car.lateral_timer = 0;
+    car.steering_fp = 0;
 }
 
 void move_recovering_car(const TrackData& track, Car& car)
@@ -327,6 +334,120 @@ void update_surface_spray(const TrackData& track, Car& car)
     if (car.spray_timer > 0) car.spray = surface.spray;
     if (--car.spray_timer <= -4) car.spray_timer = 16;
 }
+
+int32_t approach_zero_i32(int32_t value, int32_t step)
+{
+    if (value <= 0) {
+        value += step;
+        return value > 0 ? 0 : value;
+    }
+    value -= step;
+    return value < 0 ? 0 : value;
+}
+
+void clear_turn_drag(Car& car)
+{
+    car.speed = car.speed > car.turn_drag ? (car.speed - car.turn_drag) : 0u;
+    car.turn_drag = 0;
+    car.turn_ticks = 0;
+    car.turn_force = 0;
+}
+
+void update_player_steering(Car& car, uint32_t& flags, const CarTuning& spec,
+                            const Surface& active, uint32_t limit_speed, uint32_t rate)
+{
+    const int32_t ratio = int32_t((int64_t(car.speed) << 16) / int32_t(spec.top));
+    int32_t limit = int32_t(spec.turn);
+    if (!(flags & kAccelerate)) {
+        limit += limit >> 2;
+    }
+    car.turn_limit = limit;
+    const int32_t inc = int32_t((int64_t(ratio) * int64_t(int32_t(spec.turn_rate))) >> 16);
+    car.turn_increment = std::min<int32_t>(inc, int32_t(spec.turn_rate));
+
+    if (car.speed < car.turn_drag) {
+        car.turn_drag = car.speed;
+    }
+
+    const int surface_key = int(active.id & 0xffu) |
+                            ((int(active.turn_drag_divisor) >> 12) << 8) |
+                            ((int(active.turn_delay_factor) >> 12) << 20);
+    if (car.prev_surface_key != surface_key) {
+        car.lateral_adjustment = 0;
+        car.lateral_target = 0;
+        car.lateral_timer = 0;
+        car.prev_surface_key = surface_key;
+    }
+    if (car.lateral_timer != 0) {
+        car.lateral_timer = approach_zero_i32(car.lateral_timer, 0x10000);
+        car.lateral_adjustment = car.lateral_target - car.steering_fp;
+    } else if (car.lateral_adjustment != 0) {
+        car.lateral_adjustment = approach_zero_i32(car.lateral_adjustment, 0x2000);
+    }
+
+    if (car.speed == 0) {
+        car.steering_fp = 0;
+        clear_turn_drag(car);
+        car.steer = 0.0;
+        car.prev_input_flags = flags;
+        return;
+    }
+
+    uint32_t direction = flags & (kLeft | kRight);
+    if (direction == (kLeft | kRight)) {
+        flags &= ~(kLeft | kRight);
+        direction = 0;
+    }
+    const int32_t step = std::max<int32_t>(0x51e, car.turn_increment);
+    if (!direction) {
+        clear_turn_drag(car);
+        car.steering_fp = approach_zero_i32(car.steering_fp, step);
+    } else {
+        // Release the old steering lock before applying the opposite direction.
+        if ((direction == kLeft && car.steering_fp > 0) ||
+            (direction == kRight && car.steering_fp < 0)) {
+            car.steering_fp = 0;
+        }
+        int32_t steering = car.steering_fp;
+        int32_t steer_limit = car.turn_limit;
+        bool past_limit = false;
+        if (direction == kLeft) {
+            steering -= step;
+            steer_limit = -steer_limit;
+            past_limit = steering < steer_limit;
+        } else {
+            steering += step;
+            past_limit = steering > steer_limit;
+        }
+        if (past_limit) {
+            steering = steer_limit;
+        }
+        const bool same_dir = (car.prev_input_flags & direction) != 0;
+        if (past_limit && same_dir && int32_t(car.speed) >= int32_t(limit_speed) - 0x28000) {
+            ++car.turn_ticks;
+            const int16_t delay = int16_t(
+                (int64_t(spec.base_turn_delay) * int64_t(active.turn_delay_factor)) >> 16);
+            if (int16_t(car.turn_ticks) >= delay) {
+                car.turn_force = -steering;
+                const uint32_t scaled_rate = uint32_t(
+                    (uint64_t(rate) << 16) / uint32_t(std::max<int32_t>(1, active.turn_drag_divisor)));
+                const uint32_t max_drag = car.speed >> 2;
+                car.turn_drag = std::min(car.turn_drag + scaled_rate, max_drag);
+            }
+        } else {
+            clear_turn_drag(car);
+        }
+        if (!same_dir) {
+            car.lateral_target = steering + car.lateral_adjustment;
+            car.lateral_adjustment = 0;
+            car.lateral_timer = int32_t(
+                (int64_t(0x1e0000) * int64_t(active.turn_drag_divisor)) >> 16);
+        }
+        car.steering_fp = steering;
+    }
+    car.steer = double(car.steering_fp) / 65536.0;
+    car.prev_input_flags = flags;
+}
 }  // namespace
 
 const CarTuning& car_tuning(int driver_id)
@@ -337,6 +458,12 @@ const CarTuning& car_tuning(int driver_id)
 int steer_direction(uint32_t input)
 {
     return int(bool(input & kRight)) - int(bool(input & kLeft));
+}
+
+void step_countdown_preview(RaceSimulation& sim)
+{
+    const auto& spec = car_tuning(sim.field[sim.player].id);
+    sim.start_preview = road_next_speed(sim.start_preview, spec.rate, spec.top, sim.input);
 }
 
 void sample_ground(const TrackData& track, Car& car)
@@ -456,6 +583,24 @@ std::array<Position, cars> step_vehicles(RaceSimulation& sim)
         const uint32_t limit_speed = uint32_t(std::max<int32_t>(65536, limit_fp));
         const uint32_t rate = uint32_t(std::max<int32_t>(128, rate_fp));
 
+        if (human) {
+            if (sim.start_boost_ticks > 0) --sim.start_boost_ticks;
+            if (sim.start_slow_ticks > 0) --sim.start_slow_ticks;
+            if (sim.start_preview >= 0xf000u) {
+                const uint32_t prev_val = sim.start_preview;
+                const bool is_boost = prev_val <= 0x12000u;
+                if (is_boost) sim.start_boost_ticks = 200;
+                else sim.start_slow_ticks = 200;
+                RaceEvent ev{};
+                ev.kind = RaceEventKind::rocket_start;
+                ev.tick = sim.ticks;
+                ev.id = prev_val;
+                ev.flag = is_boost;
+                sim.events.push_back(ev);
+            }
+            sim.start_preview = 0;
+        }
+
         const bool was_airborne = car.airborne();
         update_ramp_and_recovery(sim.track, car, active, flags, sim.ticks, human, sim.events);
         update_air_and_jump(car, flags, active, sim.ticks, human, sim.events);
@@ -465,38 +610,56 @@ std::array<Position, cars> step_vehicles(RaceSimulation& sim)
                 if (!human && car.speed > limit_speed) {
                     flags &= ~kAccelerate;
                 }
-                car.speed = road_next_speed(car.speed, rate, limit_speed, flags);
+                uint32_t speed_rate = rate;
+                if (human && (flags & kAccelerate)) {
+                    if (sim.start_boost_ticks > 0) speed_rate <<= 2;
+                    if (sim.start_slow_ticks > 0) speed_rate = std::max<uint32_t>(1u, speed_rate >> 2);
+                }
+                car.speed = road_next_speed(car.speed, speed_rate, limit_speed, flags);
 
-                const int steering = steer_direction(flags);
-                const double target = steering * (spec.turn / 65536.0) * (car.speed / double(spec.top));
-                const double turn_step = std::max(.02, (spec.turn_rate / 65536.0) * car.speed / spec.top);
-                // On reversing input the old lock must release before applying the
-                // new lock. Preserve gradual turn-in from centre.
-                if (target * car.steer < 0) car.steer = 0;
-                car.steer += std::clamp(target - car.steer, -turn_step, turn_step);
-            } else if (car.speed > limit_speed) {
-                car.speed -= std::min(rate, car.speed - limit_speed);
+                if (human) {
+                    update_player_steering(car, flags, spec, active, limit_speed, rate);
+                }
+            } else {
+                if (human) {
+                    if (car.speed < car.turn_drag) car.turn_drag = car.speed;
+                    clear_turn_drag(car);
+                    car.prev_input_flags = flags;
+                }
+                if (car.speed > limit_speed) {
+                    car.speed -= std::min(rate, car.speed - limit_speed);
+                }
             }
 
-            const double advance = car.speed / 65536.;
-            const double turn = std::remainder(sim.track.heading_at(car.progress + advance) -
-                                               sim.track.heading_at(car.progress), 6.283185307179586);
             if (human) {
-                double steer = car.steer;
+                const uint32_t net_speed = car.speed > car.turn_drag ? (car.speed - car.turn_drag) : 0u;
+                const double base_advance = net_speed / 65536.;
+                const double turn = std::remainder(sim.track.heading_at(car.progress + base_advance) -
+                                                   sim.track.heading_at(car.progress), 6.283185307179586);
+                const int32_t curve_fp = int32_t(std::llround(turn * 94.0 * 65536.0));
+                const int32_t steer_net_fp = car.turn_force + car.lateral_adjustment + car.steering_fp;
+                const uint32_t drift_abs = uint32_t(std::abs(int64_t(curve_fp) - int64_t(steer_net_fp)));
+                const uint32_t penalty = uint32_t((uint64_t(drift_abs) * uint64_t(net_speed >> 16)) >> 5);
+                const double advance = net_speed > penalty ? double(net_speed - penalty) / 65536.0 : 0.0;
+                double lat_move = double(steer_net_fp) / 65536.0;
                 // Keep steering effective while the obstacle holds the car at low speed.
                 if (!was_airborne && sim.collision.blocked_ahead && steer_direction(flags) &&
-                    (flags & kAccelerate) && std::abs(steer) < 2)
-                    steer = steer_direction(flags) * 2.;
-                car.lateral = std::clamp(car.lateral + steer - turn * 94.,
+                    (flags & kAccelerate) && std::abs(lat_move) < 2)
+                    lat_move = steer_direction(flags) * 2.;
+                car.lateral = std::clamp(car.lateral + lat_move - turn * 94.,
                                          -double(kLateralLimit), double(kLateralLimit));
+                car.progress += advance;
             } else {
+                const double advance = car.speed / 65536.;
+                const double turn = std::remainder(sim.track.heading_at(car.progress + advance) -
+                                                   sim.track.heading_at(car.progress), 6.283185307179586);
                 const double lat_step = ai_lateral_step(sim, i, limit_speed);
                 car.lateral = std::clamp(car.lateral + lat_step,
                                          -double(kLateralLimit), double(kLateralLimit));
                 car.steer = std::clamp(lat_step * 0.5 + turn * 12.0,
                                        -car.steering_limit, car.steering_limit);
+                car.progress += advance;
             }
-            car.progress += advance;
         }
         sample_object_surface(sim.track, car);
         car.prev_height_flags = car.height_flags;

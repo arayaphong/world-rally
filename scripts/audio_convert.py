@@ -22,6 +22,7 @@ ENGLAND_SFX = (
     (5, "assets/SFX/hit_wall.wav", 10044),
     (6, "assets/SFX/jump_up.wav", 8448),
     (7, "assets/SFX/landing.wav", 11024),
+    (8, "assets/SFX/skid_turn.wav", 12049),
     (9, "assets/SFX/skid_brake.wav", 12914),
     (10, "assets/SFX/car_impact.wav", 8447),
     (11, "assets/SFX/ai_weapon.wav", 8448),

@@ -6,36 +6,36 @@ namespace {
 #include "road_walls.inc"
 
 constexpr std::array<Surface, 8> surfaces_00{{
-    {0.625, TyreSpray::dust, 0, 3, 0, 0, 0},
+    {0.625, TyreSpray::dust, 0, 3, 0, 0, 0, 0x88000, 0x4000},
     {1, TyreSpray::dust, 0, 1, 0, 0, 0},
     {1, TyreSpray::dust, 0, 1, 0, 0, 0},
     {1, TyreSpray::dust, 0, 2, 0, 0, 0},
     {1, TyreSpray::dust, 0, 1, 0, 0, 0},
-    {1, TyreSpray::dust, 0, 1, 0, 0, 0},
-    {0.6875, TyreSpray::water, 14, 1, 0, 0, 0},
-    {1, TyreSpray::water, 0, 1, 0, 0, 0},
+    {1, TyreSpray::dust, 0, 1, 0, 0, 0, 0xc000, 0x4000},
+    {0.6875, TyreSpray::water, 14, 1, 0, 0, 0, 0x88000, 0xd000},
+    {1, TyreSpray::water, 0, 1, 0, 0, 0, 0x20000, 0x10000},
 }};
 
 constexpr std::array<Surface, 8> surfaces_01{{
-    {0.625, TyreSpray::dust, 0, 3, 0, 0, 0},
+    {0.625, TyreSpray::dust, 0, 3, 0, 0, 0, 0x88000, 0x4000},
     {1.125, TyreSpray::dust, 0, 1, 0, 0, 0},
     {1.125, TyreSpray::dust, 0, 1, 0, 0, 0},
     {1.125, TyreSpray::dust, 0, 1, 0, 0, 0},
     {0.75, TyreSpray::dust, 0, 5, 0, 0, 0},
     {0.75, TyreSpray::dust, 0, 5, 0, 0, 0},
-    {0.625, TyreSpray::dust, 0, 3, 0, 0, 0},
+    {0.625, TyreSpray::dust, 0, 3, 0, 0, 0, 0x88000, 0x4000},
     {1.125, TyreSpray::dust, 0, 1, 0, 0, 0},
 }};
 
 constexpr std::array<Surface, 8> surfaces_02{{
-    {0.625, TyreSpray::dust, 0, 3, 0, 210, 0},
+    {0.625, TyreSpray::dust, 0, 3, 0, 210, 0, 0x88000, 0x4000},
     {1, TyreSpray::dust, 0, 1, 0, 0, 0},
-    {0.625, TyreSpray::dust, 0, 3, 0, 210, 0},
+    {0.625, TyreSpray::dust, 0, 3, 0, 210, 0, 0x88000, 0x4000},
     {1, TyreSpray::dust, 0, 1, 0, 0, 0},
-    {0.625, TyreSpray::dust, 0, 3, 0, 0, 0},
-    {0.625, TyreSpray::dust, 0, 3, 0, 0, 0},
-    {0.625, TyreSpray::dust, 0, 3, 0, 0, 0},
-    {0.625, TyreSpray::dust, 0, 3, 0, 0, 0},
+    {0.625, TyreSpray::dust, 0, 3, 0, 0, 0, 0x88000, 0x4000},
+    {0.625, TyreSpray::dust, 0, 3, 0, 0, 0, 0x88000, 0x4000},
+    {0.625, TyreSpray::dust, 0, 3, 0, 0, 0, 0x88000, 0x4000},
+    {0.625, TyreSpray::dust, 0, 3, 0, 0, 0, 0x88000, 0x4000},
 }};
 
 constexpr std::array<Surface, 8> surfaces_03{{
@@ -44,9 +44,9 @@ constexpr std::array<Surface, 8> surfaces_03{{
     {1, TyreSpray::dust, 0, 1, 0, 0, 0},
     {1, TyreSpray::dust, 0, 1, 0, 0, 0},
     {1, TyreSpray::dust, 0, 1, 0, 0, 0},
-    {0.625, TyreSpray::dust, 0, 3, 0, 0, 0},
-    {0.625, TyreSpray::dust, 0, 3, 0, 0, 0},
-    {0.625, TyreSpray::dust, 0, 3, 0, 0, 0},
+    {0.625, TyreSpray::dust, 0, 3, 0, 0, 0, 0x88000, 0x4000},
+    {0.625, TyreSpray::dust, 0, 3, 0, 0, 0, 0x88000, 0x4000},
+    {0.625, TyreSpray::dust, 0, 3, 0, 0, 0, 0x88000, 0x4000},
 }};
 
 constexpr std::array<Surface, 8> surfaces_10{{
@@ -61,101 +61,101 @@ constexpr std::array<Surface, 8> surfaces_10{{
 }};
 
 constexpr std::array<Surface, 8> surfaces_11{{
-    {0.625, TyreSpray::dust, 0, 3, 0, 0, 0},
-    {0.625, TyreSpray::dust, 0, 3, 0, 0, 0},
+    {0.625, TyreSpray::dust, 0, 3, 0, 0, 0, 0x88000, 0x4000},
+    {0.625, TyreSpray::dust, 0, 3, 0, 0, 0, 0x88000, 0x4000},
     {1, TyreSpray::dust, 0, 1, 0, 0, 0},
     {1, TyreSpray::dust, 0, 1, 0, 0, 0},
     {1, TyreSpray::dust, 0, 1, 0, 0, 0},
     {1, TyreSpray::dust, 0, 1, 0, 0, 0},
     {1, TyreSpray::dust, 0, 1, 0, 0, 0},
-    {0.625, TyreSpray::dust, 0, 3, 0, 210, 0},
+    {0.625, TyreSpray::dust, 0, 3, 0, 210, 0, 0x88000, 0x4000},
 }};
 
 constexpr std::array<Surface, 8> surfaces_12{{
-    {0.625, TyreSpray::dust, 0, 3, 0, 0, 0},
+    {0.625, TyreSpray::dust, 0, 3, 0, 0, 0, 0x88000, 0x4000},
     {1, TyreSpray::dust, 0, 1, 0, 0, 0},
     {1, TyreSpray::dust, 0, 1, 0, 0, 0},
     {1, TyreSpray::dust, 0, 2, 0, 0, 0},
     {1, TyreSpray::dust, 0, 1, 0, 0, 0},
-    {1, TyreSpray::dust, 0, 1, 0, 0, 0},
-    {0.6875, TyreSpray::water, 14, 1, 0, 0, 0},
-    {1, TyreSpray::water, 0, 1, 0, 0, 0},
+    {1, TyreSpray::dust, 0, 1, 0, 0, 0, 0xc000, 0x4000},
+    {0.6875, TyreSpray::water, 14, 1, 0, 0, 0, 0x88000, 0xd000},
+    {1, TyreSpray::water, 0, 1, 0, 0, 0, 0x20000, 0x10000},
 }};
 
 constexpr std::array<Surface, 8> surfaces_13{{
-    {0.625, TyreSpray::dust, 0, 3, 0, 0, 0},
-    {0.625, TyreSpray::dust, 0, 3, 0, 0, 0},
+    {0.625, TyreSpray::dust, 0, 3, 0, 0, 0, 0x88000, 0x4000},
+    {0.625, TyreSpray::dust, 0, 3, 0, 0, 0, 0x88000, 0x4000},
     {1, TyreSpray::dust, 0, 2, 0, 0, 4},
     {1, TyreSpray::dust, 0, 2, 0, 0, 4},
     {1, TyreSpray::dust, 0, 2, 0, 0, 3},
-    {0.625, TyreSpray::dust, 0, 3, 0, 210, 0},
-    {0.6875, TyreSpray::water, 14, 0, 0, 0, 7},
-    {0.6875, TyreSpray::water, 14, 0, 0, 0, 6},
+    {0.625, TyreSpray::dust, 0, 3, 0, 210, 0, 0x88000, 0x4000},
+    {0.6875, TyreSpray::water, 14, 0, 0, 0, 7, 0x88000, 0x10000},
+    {0.6875, TyreSpray::water, 14, 0, 0, 0, 6, 0x88000, 0x10000},
 }};
 
 constexpr std::array<Surface, 8> surfaces_20{{
-    {0.625, TyreSpray::dust, 0, 3, 0, 0, 0},
-    {0.625, TyreSpray::dust, 0, 3, 0, 0, 0},
+    {0.625, TyreSpray::dust, 0, 3, 0, 0, 0, 0x88000, 0x4000},
+    {0.625, TyreSpray::dust, 0, 3, 0, 0, 0, 0x88000, 0x4000},
     {1, TyreSpray::dust, 0, 1, 0, 0, 0},
     {1, TyreSpray::dust, 0, 1, 0, 0, 0},
     {1, TyreSpray::dust, 0, 1, 0, 0, 0},
     {1, TyreSpray::dust, 0, 1, 0, 0, 0},
     {1, TyreSpray::dust, 0, 1, 0, 0, 0},
-    {0.625, TyreSpray::dust, 0, 3, 0, 210, 0},
+    {0.625, TyreSpray::dust, 0, 3, 0, 210, 0, 0x88000, 0x4000},
 }};
 
 constexpr std::array<Surface, 8> surfaces_21{{
-    {0.625, TyreSpray::dust, 0, 3, 0, 0, 0},
-    {0.625, TyreSpray::dust, 0, 3, 0, 0, 0},
-    {0.625, TyreSpray::dust, 0, 3, 0, 0, 0},
+    {0.625, TyreSpray::dust, 0, 3, 0, 0, 0, 0x88000, 0x4000},
+    {0.625, TyreSpray::dust, 0, 3, 0, 0, 0, 0x88000, 0x4000},
+    {0.625, TyreSpray::dust, 0, 3, 0, 0, 0, 0x88000, 0x4000},
     {1, TyreSpray::dust, 0, 1, 0, 0, 0},
     {1, TyreSpray::dust, 0, 5, 0, 0, 0},
     {1, TyreSpray::dust, 0, 5, 0, 0, 0},
-    {0.6875, TyreSpray::water, 14, 1, 0, 0, 0},
+    {0.6875, TyreSpray::water, 14, 1, 0, 0, 0, 0x88000, 0xd000},
     {1, TyreSpray::dust, 0, 0, 0, 0, 0},
 }};
 
 constexpr std::array<Surface, 8> surfaces_22{{
-    {0.625, TyreSpray::dust, 0, 3, 0, 0, 0},
-    {0.625, TyreSpray::dust, 0, 3, 0, 0, 0},
+    {0.625, TyreSpray::dust, 0, 3, 0, 0, 0, 0x88000, 0x4000},
+    {0.625, TyreSpray::dust, 0, 3, 0, 0, 0, 0x88000, 0x4000},
     {1, TyreSpray::dust, 0, 2, 0, 0, 4},
     {1, TyreSpray::dust, 0, 2, 0, 0, 4},
     {1, TyreSpray::dust, 0, 2, 0, 0, 3},
-    {0.625, TyreSpray::dust, 0, 3, 0, 210, 0},
-    {0.6875, TyreSpray::water, 14, 0, 0, 0, 7},
-    {0.6875, TyreSpray::water, 14, 0, 0, 0, 6},
+    {0.625, TyreSpray::dust, 0, 3, 0, 210, 0, 0x88000, 0x4000},
+    {0.6875, TyreSpray::water, 14, 0, 0, 0, 7, 0x88000, 0x10000},
+    {0.6875, TyreSpray::water, 14, 0, 0, 0, 6, 0x88000, 0x10000},
 }};
 
 constexpr std::array<Surface, 8> surfaces_23{{
-    {0.625, TyreSpray::dust, 0, 3, 0, 0, 0},
-    {0.625, TyreSpray::dust, 0, 3, 0, 0, 0},
-    {0.625, TyreSpray::dust, 0, 3, 0, 0, 0},
-    {0.625, TyreSpray::dust, 0, 3, 0, 0, 0},
-    {0.625, TyreSpray::dust, 0, 3, 0, 0, 0},
-    {0.625, TyreSpray::dust, 0, 3, 0, 0, 0},
+    {0.625, TyreSpray::dust, 0, 3, 0, 0, 0, 0x88000, 0x4000},
+    {0.625, TyreSpray::dust, 0, 3, 0, 0, 0, 0x88000, 0x4000},
+    {0.625, TyreSpray::dust, 0, 3, 0, 0, 0, 0x88000, 0x4000},
+    {0.625, TyreSpray::dust, 0, 3, 0, 0, 0, 0x88000, 0x4000},
+    {0.625, TyreSpray::dust, 0, 3, 0, 0, 0, 0x88000, 0x4000},
+    {0.625, TyreSpray::dust, 0, 3, 0, 0, 0, 0x88000, 0x4000},
     {1, TyreSpray::dust, 0, 1, 0, 0, 0},
     {1, TyreSpray::dust, 0, 1, 0, 0, 0},
 }};
 
 constexpr std::array<Surface, 8> surfaces_30{{
-    {0.625, TyreSpray::dust, 0, 3, 0, 210, 0},
+    {0.625, TyreSpray::dust, 0, 3, 0, 210, 0, 0x88000, 0x4000},
     {1, TyreSpray::dust, 0, 1, 0, 0, 0},
-    {0.625, TyreSpray::dust, 0, 3, 0, 210, 0},
+    {0.625, TyreSpray::dust, 0, 3, 0, 210, 0, 0x88000, 0x4000},
     {1, TyreSpray::dust, 0, 1, 0, 0, 0},
-    {0.625, TyreSpray::dust, 0, 3, 0, 0, 0},
-    {0.625, TyreSpray::dust, 0, 3, 0, 0, 0},
-    {0.625, TyreSpray::dust, 0, 3, 0, 0, 0},
-    {0.625, TyreSpray::dust, 0, 3, 0, 0, 0},
+    {0.625, TyreSpray::dust, 0, 3, 0, 0, 0, 0x88000, 0x4000},
+    {0.625, TyreSpray::dust, 0, 3, 0, 0, 0, 0x88000, 0x4000},
+    {0.625, TyreSpray::dust, 0, 3, 0, 0, 0, 0x88000, 0x4000},
+    {0.625, TyreSpray::dust, 0, 3, 0, 0, 0, 0x88000, 0x4000},
 }};
 
 constexpr std::array<Surface, 8> surfaces_31{{
-    {0.625, TyreSpray::dust, 0, 3, 0, 0, 0},
-    {0.625, TyreSpray::dust, 0, 3, 0, 0, 0},
-    {0.625, TyreSpray::dust, 0, 3, 0, 0, 0},
+    {0.625, TyreSpray::dust, 0, 3, 0, 0, 0, 0x88000, 0x4000},
+    {0.625, TyreSpray::dust, 0, 3, 0, 0, 0, 0x88000, 0x4000},
+    {0.625, TyreSpray::dust, 0, 3, 0, 0, 0, 0x88000, 0x4000},
     {1, TyreSpray::dust, 0, 1, 0, 0, 0},
     {1, TyreSpray::dust, 0, 5, 0, 0, 0},
     {1, TyreSpray::dust, 0, 5, 0, 0, 0},
-    {0.6875, TyreSpray::water, 14, 1, 0, 0, 0},
+    {0.6875, TyreSpray::water, 14, 1, 0, 0, 0, 0x88000, 0xd000},
     {1, TyreSpray::dust, 0, 0, 0, 0, 0},
 }};
 
@@ -165,9 +165,9 @@ constexpr std::array<Surface, 8> surfaces_32{{
     {1, TyreSpray::dust, 0, 1, 0, 0, 0},
     {1, TyreSpray::dust, 0, 1, 0, 0, 0},
     {1, TyreSpray::dust, 0, 1, 0, 0, 0},
-    {0.625, TyreSpray::dust, 0, 3, 0, 0, 0},
-    {0.625, TyreSpray::dust, 0, 3, 0, 0, 0},
-    {0.625, TyreSpray::dust, 0, 3, 0, 0, 0},
+    {0.625, TyreSpray::dust, 0, 3, 0, 0, 0, 0x88000, 0x4000},
+    {0.625, TyreSpray::dust, 0, 3, 0, 0, 0, 0x88000, 0x4000},
+    {0.625, TyreSpray::dust, 0, 3, 0, 0, 0, 0x88000, 0x4000},
 }};
 
 constexpr std::array<Surface, 8> surfaces_33{{
@@ -175,10 +175,10 @@ constexpr std::array<Surface, 8> surfaces_33{{
     {1, TyreSpray::dust, 0, 2, 0, 0, 0},
     {1, TyreSpray::dust, 0, 2, 0, 0, 0},
     {1, TyreSpray::dust, 0, 2, 0, 0, 0},
-    {0.625, TyreSpray::dust, 0, 3, 0, 0, 0},
-    {0.625, TyreSpray::dust, 0, 3, 0, 0, 0},
-    {0.625, TyreSpray::dust, 0, 3, 0, 0, 0},
-    {0.625, TyreSpray::dust, 0, 3, 0, 0, 0},
+    {0.625, TyreSpray::dust, 0, 3, 0, 0, 0, 0x88000, 0x4000},
+    {0.625, TyreSpray::dust, 0, 3, 0, 0, 0, 0x88000, 0x4000},
+    {0.625, TyreSpray::dust, 0, 3, 0, 0, 0, 0x88000, 0x4000},
+    {0.625, TyreSpray::dust, 0, 3, 0, 0, 0, 0x88000, 0x4000},
 }};
 
 constexpr CourseConfig kCourses[] = {

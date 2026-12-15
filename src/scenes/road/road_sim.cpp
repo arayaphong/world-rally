@@ -100,7 +100,10 @@ void RaceSimulation::step()
     if (countdown) {
         const int before = countdown;
         camera.advance(track, field[player]);
-        if (camera.at_grid()) --countdown;
+        if (camera.at_grid()) {
+            --countdown;
+            step_countdown_preview(*this);
+        }
         const bool first_red = before == 210 && countdown == 209;
         if (first_red || (before != countdown && countdown % 70 == 0)) {
             RaceEvent ev{};

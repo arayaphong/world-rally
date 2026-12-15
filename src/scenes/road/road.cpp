@@ -28,7 +28,7 @@ struct RoadSession {
     RoadRenderer renderer;
     RoadOverlay overlay;
     std::array<uint8_t, WRF_KEY_COUNT> keys{};
-    bool braking_sfx{false};
+    uint32_t active_skid_sfx{0};
 };
 
 uint32_t object_sound_id(const TrackData& track, unsigned obj_id)
@@ -87,6 +87,11 @@ int32_t handle_events(const wrf_host_v2* host, const CourseAssets& assets, RaceS
             } else if (ev.id >= 2) {
                 if (int32_t s = play(WRF_ROAD_LAP_BEEP)) return s;
             }
+            break;
+        case RaceEventKind::rocket_start:
+            if (trace())
+                std::fprintf(stderr, "road_rocket_start tick=%d kind=%s preview=%#x\n",
+                             ev.tick, ev.flag ? "boost" : "stall", ev.id);
             break;
         case RaceEventKind::weapon_pickup:
             if (int32_t s = play(WRF_ROAD_COLLECT_WEAPON)) return s;
@@ -219,7 +224,12 @@ int32_t update(void* instance, const wrf_host_v2* host, wrf_state_v2* state, wrf
         const CourseAssets& assets = session.assets;
         RoadOverlay& overlay = session.overlay;
         result->action = WRF_CONTINUE;
-        const auto engine_speed = [&] { return sim.field[sim.player].speed / 0xdbd; };
+        const auto engine_speed = [&] {
+            if (sim.countdown > 0 && sim.start_preview > 0) {
+                return std::min(240u, (sim.start_preview * 5u) / 0xdbd);
+            }
+            return sim.field[sim.player].speed / 0xdbd;
+        };
         const auto engine_throttle = [&] {
             return !overlay.paused && !sim.finished && (sim.input & kAccelerate);
         };
@@ -251,13 +261,16 @@ int32_t update(void* instance, const wrf_host_v2* host, wrf_state_v2* state, wrf
             if (trace() && !sim.countdown && sim.ticks && sim.ticks % 70 == 0) report(sim);
         }
         const Car& driver = sim.field[sim.player];
-        const bool want_brake =
-            !overlay.paused && !sim.finished && sim.countdown <= 0 &&
-            (sim.input & kBrake) && !driver.airborne() && !driver.recovering() && driver.speed > 0;
-        if (want_brake != session.braking_sfx) {
-            session.braking_sfx = want_brake;
+        uint32_t want_skid = 0;
+        if (!overlay.paused && !sim.finished && sim.countdown <= 0 &&
+            !driver.airborne() && !driver.recovering() && driver.speed > 0) {
+            if (sim.input & kBrake) want_skid = WRF_ROAD_SKID_BRAKE;
+            else if (driver.turn_force != 0) want_skid = WRF_ROAD_SKID_TURN;
+        }
+        if (want_skid != session.active_skid_sfx) {
+            session.active_skid_sfx = want_skid;
             if (assets.effects_enabled) {
-                const uint32_t id = want_brake ? WRF_ROAD_SKID_BRAKE : WRF_ROAD_SKID_BRAKE_STOP;
+                const uint32_t id = want_skid ? want_skid : uint32_t(WRF_ROAD_SKID_STOP);
                 if (int32_t s = host->play_effect(host->context, id)) return s;
             }
         }

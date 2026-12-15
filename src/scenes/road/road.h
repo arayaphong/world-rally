@@ -71,6 +71,8 @@ struct Surface {
     uint16_t type{0};        // 0=normal, 1=animated water, 2=void/cliff drop-off
     uint16_t edge_timer{0};  // +0x1c shoulder rumble timer
     uint16_t anim_next{0};   // +0x18 animated tile pair index
+    int32_t turn_delay_factor{0xc000};
+    int32_t turn_drag_divisor{0x3000};
 };
 struct Segment {
     unsigned group;
@@ -117,6 +119,7 @@ enum class RaceEventKind : uint8_t {
     bump,
     tyre_spray,
     lap_advance,
+    rocket_start,
     weapon_pickup,
     weapon_use,
     ai_weapon_warn,
@@ -165,8 +168,12 @@ struct TrackData {
     const Segment& segment_at(int index) const;
     Surface surface_by_code(unsigned code) const;
     Surface surface_at(const Segment& segment, double lateral) const;
-    static constexpr Surface airborne_surface() { return {1.0, TyreSpray::dust, 0, 1, 0, 0, 0}; }
-    static constexpr Surface void_surface() { return {1.0, TyreSpray::dust, 0, 2, 2, 0, 0}; }
+    static constexpr Surface airborne_surface() {
+        return {1.0, TyreSpray::dust, 0, 1, 0, 0, 0, 0x10000, 0x3000};
+    }
+    static constexpr Surface void_surface() {
+        return {1.0, TyreSpray::dust, 0, 2, 2, 0, 0, 0xc000, 0x3000};
+    }
     double elevation_at(double position) const;
     double heading_at(double position) const;
 };
@@ -216,6 +223,17 @@ struct Car {
     uint32_t ai_live_pace{};
     int16_t ai_weave{};
     int16_t ai_weave_dir{1};
+    int32_t steering_fp{};
+    int32_t turn_increment{};
+    int32_t turn_limit{};
+    uint32_t turn_drag{};
+    int32_t turn_force{};
+    int32_t lateral_adjustment{};
+    int32_t lateral_target{};
+    int32_t lateral_timer{};
+    uint16_t turn_ticks{};
+    uint32_t prev_input_flags{};
+    int prev_surface_key{-1};
 
     int32_t effective_height() const { return height + height_offset - height_correction; }
     bool airborne() const { return (height_flags & 0x06000000u) != 0; } // ascending | descending
@@ -246,6 +264,9 @@ struct RaceSimulation {
     std::vector<RaceEvent> events;
     uint32_t ai_pace_factor{};
     uint8_t ai_tactics{};
+    uint32_t start_preview{};
+    int32_t start_boost_ticks{};
+    int32_t start_slow_ticks{};
 
     void init_car_heights();
     void init_moving_objects();
