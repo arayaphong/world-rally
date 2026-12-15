@@ -220,10 +220,15 @@ def observations(items, rows, jump_events, terrain_events):
                 e["kind"] in (terrain.CREST_FALL, terrain.OTHER_FALL) for e in branch
             ):
                 status = "PASS"
-            if kind == "crest-exact" and gate and gate[0]["speed"] == item["speed"]:
+            if kind == "crest-exact":
+                fall_frames = {e["frame"] for e in fall}
                 expected = item["speed"] == terrain.CREST_SPEED
-                if (any(e["frame"] == gate[0]["frame"] for e in fall)) == expected:
+                exact = next((e for e in gate if e["speed"] == item["speed"]
+                              and (e["frame"] in fall_frames) == expected), None)
+                if exact:
                     status = "PASS"
+                    obs["exact_gate"] = exact
+                    obs["fall_on_exact_frame"] = expected
         results[item["id"]] = {"status": status, "rows": item["rows"], "samples": len(window), **obs}
     return results
 
@@ -262,8 +267,19 @@ def inspect(case, blobs, items, course_length):
     line = next((row["frame"] for row in rows if row["distance_after"] + 1024 < first["distance"]), None)
     if line is not None and (indexed[line - 1]["cars"][0]["lap"], indexed[line]["cars"][0]["lap"]) != (0, 1):
         problems.append("distance wrap did not coincide with lap counter 0 → 1")
-    lap_rows = [row for row in rows if line is not None and row["frame"] > line
-                and indexed[row["frame"]]["cars"][0]["lap"] == 1]
+    target_lap = case.get("target_lap", 1)
+    target_line = line
+    if target_lap > 1:
+        crossings = [b["frame"] for a, b in zip(race, race[1:])
+                     if a["cars"][0]["lap"] != b["cars"][0]["lap"]]
+        for frame in crossings:
+            previous, current = (indexed[number]["cars"][0] for number in (frame - 1, frame))
+            if current["lap"] != previous["lap"] + 1 or current["distance"] + 1024 >= previous["distance"]:
+                problems.append(f"lap counter advanced without the course wrapping at frame {frame}")
+                break
+        target_line = next((frame for frame in crossings if indexed[frame]["cars"][0]["lap"] == target_lap), None)
+    lap_rows = [row for row in rows if target_line is not None and row["frame"] > target_line
+                and indexed[row["frame"]]["cars"][0]["lap"] == target_lap]
     lap_frames = {row["frame"] for row in lap_rows}
     max_distance = max((row["distance_after"] for row in lap_rows), default=0)
     result = {"problems": problems, "first_frame": race[0]["frame"], "last_frame": race[-1]["frame"],
@@ -276,6 +292,39 @@ def inspect(case, blobs, items, course_length):
             "recovery_frames": sum(bool(r["flags_after"] & RECOVERY) for r in rows),
             "targets": observations(items, lap_rows, [e for e in jump if e["frame"] in lap_frames],
                                     [e for e in height if e["frame"] in lap_frames])}
+    if target_lap > 1:
+        result["target_lap"] = target_lap
+        result["target_line_frame"] = target_line
+    if case.get("start_delay") and green:
+        first_input = next((row["frame"] for row in race if row["buttons"]), None)
+        if first_input is not None and first_input < green["frame"] + case["start_delay"]:
+            problems.append("input before the configured green-light delay")
+        result["first_input_frame"] = first_input
+    if case.get("coast") is not None:
+        first_coast, last_coast = case["coast"]
+        samples = [row for row in lap_rows if first_coast <= row["distance"] <= last_coast]
+        if any(row["keys"] & 3 for row in samples):
+            problems.append("throttle or brake held in the coasting interval")
+        result["coast_frames"] = len(samples)
+    if case.get("boost") is not None:
+        first_boost, last_boost = case["boost"]
+        result["pickups"] = []
+        result["boost_presses"] = []
+        for row in rows:
+            frame = row["frame"]
+            before = indexed[frame - 1]["cars"][0]
+            after = indexed[frame]["cars"][0]
+            if after["selector"] >= 0 and before["selector"] != after["selector"]:
+                result["pickups"].append({key: after[key] for key in ("distance", "lateral", "lap", "selector")}
+                                         | {"frame": frame, "draw_index": indexed[frame]["bonus_index"]})
+            if row["keys"] & 32:
+                if before["selector"] != 2 or before["lap"] != target_lap or not (
+                    first_boost <= row["distance"] <= last_boost
+                ):
+                    problems.append(f"boost pressed without the acquired item or outside the interval at {frame}")
+                result["boost_presses"].append({key: before[key] for key in ("distance", "lateral", "lap", "selector")}
+                                               | {"frame": frame, "boost_before": before["boost"],
+                                                  "boost_after": after["boost"]})
     if "FIXED.OUT" in blobs:
         fixed = track.decode(FIXED_ROW, FIXED_FIELDS, blobs["FIXED.OUT"])
         if len(fixed) >= case.get("capacity", CAPACITY):
@@ -301,7 +350,8 @@ def inspect(case, blobs, items, course_length):
 
 
 def build_binary(game, output, *, strict_lane=False, capacity=CAPACITY, route_limit=False, retry_jump=False,
-                 flat_leap=False, split_jump=False, fixed_contacts=False):
+                 flat_leap=False, split_jump=False, fixed_contacts=False, coast=None, boost=None, target_lap=1,
+                 start_delay=0, leap_distance=None):
     source = output / "grid-extension.S"
     pieces = (EVIDENCE[0] / "transition_probe.S", EVIDENCE[1] / "terrain_probe.S", HERE / "grid_drive.S")
     defines = ("ROAD_TRANSITIONS=1", "TERRAIN_EVENTS=1", "GRID_DRIVE=1", f"CAPACITY={capacity}", "TRANS_EVENT_CAP=384")
@@ -321,6 +371,21 @@ def build_binary(game, output, *, strict_lane=False, capacity=CAPACITY, route_li
         defines += ("FLAT_LEAP=1",)
     if split_jump:
         defines += ("SPLIT_JUMP=1",)
+    if target_lap not in (1, 2):
+        raise ValueError("grid observations support lap 1 or 2")
+    if target_lap > 1:
+        defines += (f"GRID_TARGET_LAP={target_lap}",)
+    if not 0 <= start_delay < capacity:
+        raise ValueError("invalid start delay")
+    if start_delay:
+        defines += (f"GRID_START_DELAY={start_delay}",)
+    for name, interval in (("COAST", coast), ("BOOST", boost), ("LEAP", leap_distance)):
+        if interval is None:
+            continue
+        first, last = interval
+        if not 0 <= first <= last < ROUTE_ROWS * 64:
+            raise ValueError(f"invalid raw-distance interval for {name.lower()}")
+        defines += (f"GRID_{name}_FIRST={first}", f"GRID_{name}_LAST={last}")
     return live.make_experiment(
         game, output, extension=source, defines=defines,
         extra_targets={"original_takeoff": 0x23B84, "original_landing": 0x23AFE},
@@ -380,7 +445,16 @@ def main():
     parser.add_argument("--aim", nargs="*")
     parser.add_argument("--bias", action="append", nargs=3, type=int, default=[])
     parser.add_argument("--zone", action="append", nargs=2, type=int, default=[])
+    parser.add_argument("--coast", nargs=2, type=int, metavar=("FROM", "TO"),
+                        help="release throttle and brake in this inclusive raw-distance interval")
+    parser.add_argument("--boost", nargs=2, type=int, metavar=("FROM", "TO"),
+                        help="use an acquired boost in this inclusive raw-distance interval")
+    parser.add_argument("--target-lap", type=int, choices=(1, 2), default=1,
+                        help="lap in which to evaluate the targets and stop")
+    parser.add_argument("--start-delay", type=int, default=0, help="updates to wait after green before sending inputs")
     parser.add_argument("--leap", action="append", nargs=2, type=int, default=[])
+    parser.add_argument("--leap-distance", nargs=2, type=int, metavar=("FROM", "TO"),
+                        help="restrict uncharged jumps to this inclusive raw-distance interval")
     parser.add_argument("--split", type=int, help="allow another charged jump from this row onward")
     parser.add_argument("--fixed-contacts", action="store_true", help="record stock fixed-object overlaps")
     parser.add_argument("--zone-speed", type=lambda value: int(value, 0), default=0x35000)
@@ -409,7 +483,12 @@ def main():
                                  retry_jump=saved.get("retry_jump", False) if saved else args.retry_jump,
                                  flat_leap=bool(saved.get("leaps")) if saved else bool(args.leap),
                                  split_jump=(saved.get("split") if saved else args.split) is not None,
-                                 fixed_contacts=saved.get("fixed_contacts", False) if saved else args.fixed_contacts)
+                                 fixed_contacts=saved.get("fixed_contacts", False) if saved else args.fixed_contacts,
+                                 coast=saved.get("coast") if saved else args.coast,
+                                 boost=saved.get("boost") if saved else args.boost,
+                                 target_lap=saved.get("target_lap", 1) if saved else args.target_lap,
+                                 start_delay=saved.get("start_delay", 0) if saved else args.start_delay,
+                                 leap_distance=saved.get("leap_distance") if saved else args.leap_distance)
     track.write_json(args.output / "probe-binary.json", patch)
     setup, _ = live.build([live.TESTS / "road_replay_probe.c"])
     cases = []
@@ -427,8 +506,13 @@ def main():
                       "retry_jump": args.retry_jump,
                       "zones": args.zone, "zone_speed": args.zone_speed,
                       "leaps": args.leap,
+                      "leap_distance": args.leap_distance,
                       "split": args.split,
                       "fixed_contacts": args.fixed_contacts,
+                      "coast": args.coast,
+                      "boost": args.boost,
+                      "target_lap": args.target_lap,
+                      "start_delay": args.start_delay,
                       "speed_cap": args.speed_cap or (0x62000 if args.profile == "slow" else 0x7fffffff),
                       "corner_speed": args.corner_speed, "corner_heading": 10000 if args.profile == "fast" else
                       args.corner_heading})

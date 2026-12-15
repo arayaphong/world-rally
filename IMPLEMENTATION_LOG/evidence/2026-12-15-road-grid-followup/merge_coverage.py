@@ -29,41 +29,54 @@ def read_cases(folder):
     return result
 
 
-def merge(baseline, followup):
-    original, additional = map(read_cases, (baseline, followup))
-    if original.keys() != additional.keys():
+def merge(baseline, followup, *additional):
+    folders = (baseline, followup, *additional)
+    tables = [read_cases(folder) for folder in folders]
+    original = tables[0]
+    if any(original.keys() != table.keys() for table in tables[1:]):
         raise ValueError("baseline and follow-up target lists differ")
     rows = []
     statuses = Counter()
     kinds = defaultdict(Counter)
     promotions = []
+    latest_promotions = []
     for name, old in original.items():
-        new = additional[name]
         identity = tuple(old[field] for field in IDENTITY)
-        if identity != tuple(new[field] for field in IDENTITY):
+        candidates = [table[name] for table in tables]
+        if any(identity != tuple(case[field] for field in IDENTITY) for case in candidates[1:]):
             raise ValueError(f"target identity changed for {name}")
-        source, witness = (followup, new) if RANK[new["status"]] > RANK[old["status"]] else (baseline, old)
+        rank = [RANK[case["status"]] for case in candidates]
+        best = rank.index(max(rank))
+        best_followup = 1 + rank[1:].index(max(rank[1:]))
+        source, witness = folders[best], candidates[best]
         status = witness["status"]
         statuses[status] += 1
         kinds[witness["kind"]][status] += 1
         if status == "PASS" and old["status"] != "PASS":
             promotions.append(name)
-        rows.append((*identity, old["status"], new["status"], status,
-                     int(old["pass_runs"]) + int(new["pass_runs"]),
+        if status == "PASS" and best == len(candidates) - 1:
+            latest_promotions.append(name)
+        rows.append((*identity, old["status"], candidates[best_followup]["status"], status,
+                     sum(int(case["pass_runs"]) for case in candidates),
                      source.name if witness["report"] else "", witness["report"], witness["observed"]))
     count = sum(json.loads((folder / "coverage-summary.json").read_text())["clean_runs"]
-                for folder in (baseline, followup))
-    return rows, {"targets": len(rows), "clean_runs": count, "best_status": dict(statuses),
-                  "new_passes": promotions, "by_kind": {kind: dict(totals) for kind, totals in kinds.items()}}
+                for folder in folders)
+    summary = {"targets": len(rows), "clean_runs": count, "best_status": dict(statuses),
+               "new_passes": promotions, "by_kind": {kind: dict(totals) for kind, totals in kinds.items()}}
+    if additional:
+        summary["new_passes_in_latest"] = latest_promotions
+    return rows, summary
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--baseline", type=Path, default=BASE)
     parser.add_argument("--followup", type=Path, default=HERE)
+    parser.add_argument("--additional", type=Path, action="append", default=[],
+                        help="add a later follow-up directory in chronological order")
     parser.add_argument("--output", type=Path, default=HERE)
     args = parser.parse_args()
-    rows, summary = merge(args.baseline, args.followup)
+    rows, summary = merge(args.baseline, args.followup, *args.additional)
     args.output.mkdir(parents=True, exist_ok=True)
     columns = (*IDENTITY, "baseline_status", "followup_status", "status", "pass_runs",
                "evidence_dir", "report", "observed")

@@ -1,0 +1,52 @@
+{
+  "targets": 56,
+  "clean_runs": 363,
+  "best_status": {
+    "PASS": 52,
+    "SECTION_ONLY": 1,
+    "SPEED_GATE": 3
+  },
+  "new_passes": [
+    "ramp-21-left-204",
+    "ramp-21-right-204",
+    "crest-11-216",
+    "crest-11-242",
+    "crest-11-256",
+    "crest-12-236-slow",
+    "crest-21-55",
+    "crest-32-155",
+    "crest-32-200",
+    "crest-33-104",
+    "crest-33-143"
+  ],
+  "by_kind": {
+    "ramp": {
+      "PASS": 21,
+      "SECTION_ONLY": 1
+    },
+    "crest-fast": {
+      "PASS": 6,
+      "SPEED_GATE": 1
+    },
+    "crest-slow": {
+      "PASS": 7
+    },
+    "crest-long": {
+      "PASS": 16
+    },
+    "bridge-deck": {
+      "PASS": 1
+    },
+    "bridge-bypass": {
+      "PASS": 1
+    },
+    "crest-exact": {
+      "SPEED_GATE": 2
+    }
+  },
+  "new_passes_in_latest": [
+    "crest-11-216",
+    "crest-21-55",
+    "crest-33-104"
+  ]
+}

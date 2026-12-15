@@ -34,7 +34,29 @@
     mov eax, [esi + 0x24]
     mov [ebx + grid_origin], eax
 .Lgrid_control:
+.ifdef GRID_START_DELAY
+    mov eax, [ebx + FRAME]
+    sub eax, [ebx + grid_started]
+    cmp eax, GRID_START_DELAY
+    jb .Lkeys
+.endif
     mov dword ptr [ebx + pressed], 1
+.ifdef GRID_BOOST_FIRST
+    cmp dword ptr [ebx + grid_line], -1
+    je .Lgrid_route
+.ifdef GRID_TARGET_LAP
+    cmp word ptr [esi + 0xa2], GRID_TARGET_LAP
+    jne .Lgrid_route
+.endif
+    cmp dword ptr [esi + 0x24], GRID_BOOST_FIRST
+    jb .Lgrid_route
+    cmp dword ptr [esi + 0x24], GRID_BOOST_LAST
+    ja .Lgrid_route
+    cmp dword ptr [esi + 0x114], 2
+    jne .Lgrid_route
+    or dword ptr [ebx + pressed], 32
+.Lgrid_route:
+.endif
 .ifdef ROUTE_LIMIT
     mov eax, [ebx + seed_speed]
     mov [ebx + grid_row_speed], eax
@@ -72,7 +94,21 @@
     jnz .Lgrid_steer
 .ifdef FLAT_LEAP
     bt edx, 14
+.ifdef GRID_LEAP_FIRST
+    jnc .Lgrid_ramp_charge
+.ifdef GRID_TARGET_LAP
+    cmp word ptr [esi + 0xa2], GRID_TARGET_LAP
+    jne .Lgrid_steer
+.endif
+    cmp dword ptr [esi + 0x24], GRID_LEAP_FIRST
+    jb .Lgrid_steer
+    cmp dword ptr [esi + 0x24], GRID_LEAP_LAST
+    ja .Lgrid_steer
+    jmp .Lgrid_use_jump
+.Lgrid_ramp_charge:
+.else
     jc .Lgrid_use_jump
+.endif
 .endif
     cmp dword ptr [esi + 0xb8], 0xe0000
     jne .Lgrid_steer
@@ -141,6 +177,21 @@
     jg .Lgrid_speed
     add edx, 2880
 .Lgrid_speed:
+.ifdef GRID_COAST_FIRST
+    cmp dword ptr [ebx + grid_line], -1
+    je .Lgrid_speed_cap
+.ifdef GRID_TARGET_LAP
+    cmp word ptr [esi + 0xa2], GRID_TARGET_LAP
+    jne .Lgrid_speed_cap
+.endif
+    cmp dword ptr [esi + 0x24], GRID_COAST_FIRST
+    jb .Lgrid_speed_cap
+    cmp dword ptr [esi + 0x24], GRID_COAST_LAST
+    ja .Lgrid_speed_cap
+    and dword ptr [ebx + pressed], ~3
+    jmp .Lgrid_setpoint
+.Lgrid_speed_cap:
+.endif
     mov eax, edx
     test eax, eax
     jns .Lgrid_curve_size
@@ -196,6 +247,10 @@
     jae .Lgrid_continue
     mov [ebx + grid_line], edx
 .Lgrid_after_line:
+.ifdef GRID_TARGET_LAP
+    cmp word ptr [ebx + CARS + 0xa2], GRID_TARGET_LAP
+    jb .Lgrid_continue
+.endif
     cmp dword ptr [ebx + grid_mark], -1
     jne .Lgrid_goal
     cmp eax, [ebx + approach]
