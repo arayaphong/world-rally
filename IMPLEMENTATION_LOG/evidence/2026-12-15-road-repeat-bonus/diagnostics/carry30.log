@@ -1,0 +1,18 @@
+30-a320-b-25: None/10352, 0 passed targets, ({'dosbox_exit': 0, 'dos_child_exit': 32, 'illegal_access': False}, ['missing trace'])
+30-a140-b-25: None/10352, 0 passed targets, ({'dosbox_exit': 0, 'dos_child_exit': 32, 'illegal_access': False}, ['missing trace'])
+30-a140-b-40: None/10352, 0 passed targets, ({'dosbox_exit': 0, 'dos_child_exit': 32, 'illegal_access': False}, ['missing trace'])
+30-a320-b-40: None/10352, 0 passed targets, ({'dosbox_exit': 0, 'dos_child_exit': 32, 'illegal_access': False}, ['missing trace'])
+30-a200-b-40: None/10352, 0 passed targets, ({'dosbox_exit': 0, 'dos_child_exit': 32, 'illegal_access': False}, ['missing trace'])
+30-a200-b-25: None/10352, 0 passed targets, ({'dosbox_exit': 0, 'dos_child_exit': 32, 'illegal_access': False}, ['missing trace'])
+30-a260-b-40: None/10352, 0 passed targets, ({'dosbox_exit': 0, 'dos_child_exit': 32, 'illegal_access': False}, ['missing trace'])
+30-a260-b-25: None/10352, 0 passed targets, ({'dosbox_exit': 0, 'dos_child_exit': 32, 'illegal_access': False}, ['missing trace'])
+Traceback (most recent call last):
+  File "/home/arme/Projects/world-rally/IMPLEMENTATION_LOG/evidence/2026-12-15-road-repeat-bonus/drive_bonus.py", line 109, in <module>
+    main()
+    ~~~~^^
+  File "/home/arme/Projects/world-rally/IMPLEMENTATION_LOG/evidence/2026-12-15-road-repeat-bonus/drive_bonus.py", line 105, in main
+    require(all(results),'check individual reports')
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/arme/Projects/world-rally/IMPLEMENTATION_LOG/evidence/2026-12-15-road-contact-matrix/verify_matrix.py", line 18, in require
+    raise ValueError(label)
+ValueError: check individual reports
