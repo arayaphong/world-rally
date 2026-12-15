@@ -1,0 +1,36 @@
+{
+  "append": {
+    "object_offset": "0x199d20",
+    "file_offset": "0x1a7b20",
+    "length": 552,
+    "sha256": "cead40ebbd929e63ca4b791ed62002af5c09c547b5808de5ec15c6c1904d848a",
+    "header_edits": [
+      {
+        "field": "last_page_bytes",
+        "file_offset": "0x2d24",
+        "before": "200d0000",
+        "after": "480f0000"
+      },
+      {
+        "field": "object_1_bytes",
+        "file_offset": "0x2dbc",
+        "before": "209d1900",
+        "after": "489f1900"
+      }
+    ],
+    "added_pages": 0
+  },
+  "hooks": [
+    {
+      "object_offset": "0x646be",
+      "file_offset": "0x724be",
+      "before": "e8e388feff",
+      "after": "e85d561300",
+      "output_file_offset": "0x724be"
+    }
+  ],
+  "reference_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+  "experiment_sha256": "3d2e1278864a0536ff9f92b7deccac1c1f16f76cb3cae5330b970bb6fc8e7c0f",
+  "handoff_sha256": "1b4f9352c2c3dff1e33fd8d5ed23ea5624c89455f36c0d381d65124d63d0fe2a",
+  "source_sha256": "a048c91055572abd3c5c50fd67ae70caed1c7a65dc21bb766a6a31ca1a7f861e"
+}
