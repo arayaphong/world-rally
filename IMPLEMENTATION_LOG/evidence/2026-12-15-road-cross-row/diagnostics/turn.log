@@ -1,0 +1,18 @@
+13-x204: None/10896, 0 passed targets, ({'dosbox_exit': 0, 'dos_child_exit': 32, 'illegal_access': True}, ['missing trace'])
+13-x210: 10912/10896, 0 passed targets, clean
+13-x168: 10912/10896, 0 passed targets, clean
+13-x180: 10914/10896, 0 passed targets, clean
+13-x174: 10911/10896, 0 passed targets, clean
+13-x186: 10910/10896, 0 passed targets, clean
+13-x198: 10915/10896, 0 passed targets, clean
+13-x192: 10908/10896, 0 passed targets, clean
+Traceback (most recent call last):
+  File "/home/arme/Projects/world-rally/IMPLEMENTATION_LOG/evidence/2026-12-15-road-bonus-overlap/capture_boxes.py", line 108, in <module>
+    main()
+    ~~~~^^
+  File "/home/arme/Projects/world-rally/IMPLEMENTATION_LOG/evidence/2026-12-15-road-bonus-overlap/capture_boxes.py", line 104, in main
+    require(all(reports),'check runs')
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/arme/Projects/world-rally/IMPLEMENTATION_LOG/evidence/2026-12-15-road-contact-matrix/verify_matrix.py", line 18, in require
+    raise ValueError(label)
+ValueError: check runs

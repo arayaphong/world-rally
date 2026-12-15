@@ -1,0 +1,16 @@
+Traceback (most recent call last):
+  File "/home/arme/Projects/world-rally/IMPLEMENTATION_LOG/evidence/2026-12-15-road-cross-row/edges.py", line 91, in <module>
+    main()
+    ~~~~^^
+  File "/home/arme/Projects/world-rally/IMPLEMENTATION_LOG/evidence/2026-12-15-road-cross-row/edges.py", line 74, in main
+    for name,chunk in edge_batches(group):
+                      ~~~~~~~~~~~~^^^^^^^
+  File "/home/arme/Projects/world-rally/IMPLEMENTATION_LOG/evidence/2026-12-15-road-cross-row/edges.py", line 62, in edge_batches
+    while chunk:=list(islice(stream,2000)):
+                 ~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/home/arme/Projects/world-rally/IMPLEMENTATION_LOG/evidence/2026-12-15-road-cross-row/edges.py", line 55, in cases
+    data=trial(a,b,pos,pre=pre,arm=arm,third=c,**settings)
+  File "/home/arme/Projects/world-rally/IMPLEMENTATION_LOG/evidence/2026-12-15-road-cross-row/cross.py", line 83, in trial
+    return blob
+           ^^^^
+UnboundLocalError: cannot access local variable 'blob' where it is not associated with a value

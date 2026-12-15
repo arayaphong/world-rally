@@ -1,0 +1,26 @@
+13-x-5-r10665: 11463/10896, 0 passed targets, clean
+13-x0-r10605: 11282/10896, 0 passed targets, clean
+13-x0-r10665: 11118/10896, 0 passed targets, clean
+13-x0-r10575: 11025/10896, 0 passed targets, clean
+13-x0-r10635: 11125/10896, 0 passed targets, clean
+13-x-5-r10575: 11171/10896, 0 passed targets, clean
+13-x-5-r10605: 11262/10896, 0 passed targets, clean
+13-x5-r10605: None/10896, 0 passed targets, ({'dosbox_exit': 0, 'dos_child_exit': 32, 'illegal_access': True}, ['missing trace'])
+13-x-5-r10635: 11349/10896, 0 passed targets, clean
+13-x10-r10575: None/10896, 0 passed targets, ({'dosbox_exit': 0, 'dos_child_exit': 32, 'illegal_access': True}, ['missing trace'])
+13-x5-r10635: None/10896, 0 passed targets, ({'dosbox_exit': 0, 'dos_child_exit': 32, 'illegal_access': True}, ['missing trace'])
+13-x5-r10575: 11158/10896, 0 passed targets, clean
+13-x5-r10665: 11004/10896, 0 passed targets, clean
+13-x10-r10665: 11065/10896, 0 passed targets, clean
+13-x10-r10635: 11135/10896, 0 passed targets, clean
+13-x10-r10605: 10964/10896, 0 passed targets, clean
+Traceback (most recent call last):
+  File "/home/arme/Projects/world-rally/IMPLEMENTATION_LOG/evidence/2026-12-15-road-bonus-overlap/capture_boxes.py", line 108, in <module>
+    main()
+    ~~~~^^
+  File "/home/arme/Projects/world-rally/IMPLEMENTATION_LOG/evidence/2026-12-15-road-bonus-overlap/capture_boxes.py", line 104, in main
+    require(all(reports),'check runs')
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/arme/Projects/world-rally/IMPLEMENTATION_LOG/evidence/2026-12-15-road-contact-matrix/verify_matrix.py", line 18, in require
+    raise ValueError(label)
+ValueError: check runs
