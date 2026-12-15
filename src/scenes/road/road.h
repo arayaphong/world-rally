@@ -11,10 +11,6 @@ namespace road {
 constexpr int width = 320, height = 200, section = 64, cars = 8;
 using RoadFrame = std::array<uint8_t, width * height>;
 
-struct Image {
-    unsigned w{}, h{};
-    std::vector<uint8_t> pixels;
-};
 struct Object {
     unsigned id;
     int x, y, z;
@@ -71,43 +67,31 @@ struct RaceEvent {
     TyreSpray spray{TyreSpray::none};
     bool flag{};
 };
+
 struct CourseConfig;
-struct Course {
+std::vector<uint8_t> read_course_asset(const wrf_host_v2& host, const std::string& path);
+
+struct TrackData {
     std::string name;
-    uint32_t music_track{};
-    unsigned graphics_mode{};
-    std::array<int16_t, 512> view_sine{};
     std::vector<Segment> rows;
     std::vector<std::vector<Object>> groups;
     std::vector<std::vector<Obstacle>> obstacles;
     std::vector<Wall> walls;
     std::array<Surface, 8> surfaces{};
     int obstacle_reach{};
-    std::vector<uint8_t> minimap_positions;
-    Image ground, sky, skyline;
-    std::vector<Image> body, objects, textures;
-    std::array<std::vector<Image>, 2> body_with_tyres;
-    std::array<std::vector<Image>, 4> body_with_engine;
-    std::array<std::array<Image, 18>, 2> tyre_sprites;
-    std::vector<std::vector<std::array<int, 2>>> object_sizes;
-    std::array<std::vector<Image>, cars> driver;
-    std::array<uint8_t, 768> palette{};
-    std::array<wrf_key, 6> bindings{};
-    std::vector<uint8_t> impact_sprites;
-    uint8_t music_volume{};
-    uint8_t steering_view{};
-    bool effects_enabled{};
-    bool dust_enabled{};
-    bool textured{true};
-    std::vector<uint8_t> font8, lap_digits, speed_digits, icons, font16, outline;
-    void load(const wrf_host_v2 &host, const CourseConfig &config);
-    int length() const { return (int)rows.size() * section; }
+    uint8_t steering_view{3};
+    bool dust_enabled{true};
+    unsigned sky_width{width};
+    unsigned skyline_width{width};
+
+    void load(const wrf_host_v2& host, const CourseConfig& config);
+    int length() const { return int(rows.size()) * section; }
     const Segment& segment_at(int index) const;
     Surface surface_at(const Segment& segment, double lateral) const;
     double elevation_at(double position) const;
     double heading_at(double position) const;
 };
-void present_road_view(RoadFrame& world, RoadFrame& displayed, const Course& course, double steering);
+
 struct Car {
     int id{}, lap{};
     bool alternate_color{};
@@ -118,6 +102,7 @@ struct Car {
     int spray_timer{};
     TyreSpray spray{TyreSpray::none};
 };
+
 struct Camera {
     int x{}, y{}, slope{}, yaw{}; // Additive lateral offset, absolute height, 16.16 pitch and yaw.
     int target_yaw{}, ticks{};
@@ -125,28 +110,21 @@ struct Camera {
     int64_t front_scroll{}, back_scroll{}; // Pixel positions with 17 fractional bits (3/2 parallax).
     std::array<int, 12> steering_history{};
     bool at_grid() const { return fly_in <= 2 * 65536; }
-    void advance(const Course& course, const Car& car);
+    void advance(const TrackData& track, const Car& car);
 };
-struct Race {
-    Course course;
+
+struct RaceSimulation {
+    TrackData track;
     Camera camera;
     std::array<Car, cars> field{};
     int player{}, ticks{}, countdown{210}, limit{4}, rank{8}, credits{1};
-    bool paused{}, quit_selected{}, finished{};
-    std::array<uint8_t, WRF_KEY_COUNT> keys{};
-    std::array<uint8_t, width * height> frame{};
+    bool finished{};
     uint32_t input{};
     std::optional<CarImpact> car_impact;
     CollisionState collision;
     WeaponState weapons;
     std::vector<RaceEvent> events;
-    void step();
-    void draw();
-    bool draw_if_changed();
 
-private:
-    // Values that can affect the displayed frame during the stationary countdown.
-    // During the race, ticks also advance the HUD clock.
-    std::optional<std::array<int, 13>> drawn_state;
+    void step();
 };
-}
+}  // namespace road

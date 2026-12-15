@@ -9,6 +9,8 @@
 #include <filesystem>
 #include <memory>
 #include <string>
+#include <unordered_map>
+#include <vector>
 
 class NativeServices {
 public:
@@ -25,6 +27,7 @@ public:
 private:
     std::filesystem::path root;
     wrf_host_v2 callbacks;
+    std::unordered_map<std::string, std::vector<std::uint8_t>> resource_cache;
     std::unique_ptr<NativeFrontend> frontend;
     AudioOutput audio;
     NativeMixer mixer;

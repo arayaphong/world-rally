@@ -1,6 +1,7 @@
 #include "front.h"
 #include "front_font.h"
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 /* One period of the flag pixel-displacement table, HISCORE object 1 +0x45d8c. */
@@ -41,49 +42,52 @@ static const uint8_t wave[630] = {
     8, 7, 7, 6, 6, 6, 5, 5, 5, 4, 4, 4, 3, 3, 3, 3, 2, 2,
     2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1,
 };
-static uint8_t scores[512], pages[4][64000], texture[64][384];
-static struct indexed_png flag, faces;
-static unsigned top, hold, left, fade_tick;
 
-static void tile(uint8_t *frame, unsigned x, unsigned y, unsigned id)
+struct front_scores {
+    uint8_t scores[512], pages[4][64000], texture[64][384];
+    struct indexed_png flag, faces;
+    unsigned top, hold, left, fade_tick;
+};
+
+static void tile(struct front_scores *sc, uint8_t *frame, unsigned x, unsigned y, unsigned id)
 {
-    const uint8_t *src = faces.pixels + id * 256;
+    const uint8_t *src = sc->faces.pixels + id * 256;
     for (unsigned i = 0; i < 16; ++i)
         memcpy(frame + (y + i) * 320 + x, src + i * 16, 16);
 }
 
-static void compose(void)
+static void compose(struct front_ctx *ctx, struct front_scores *sc)
 {
     static const char *const titles[] = {"rookie", "amateur", "pro am", "pro"};
     static const char *const stages[] = {
         "scotland", "rio", "france", "new-york", "tokyo", "utah", "scotland", "hawaii",
         "utah", "kyoto", "hawaii", "italy", "france", "kyoto", "new-york", "himalayas"
     };
-    memset(pages, 0, sizeof(pages));
+    memset(sc->pages, 0, sizeof(sc->pages));
     for (unsigned p = 0; p < 4; ++p) {
-        uint8_t *page = pages[p];
-        front_text(page, front_large, 16, 16, 43, 160 - 8 * (int)strlen(titles[p]), 4, titles[p]);
-        tile(page, 8, 4, 8);
-        tile(page, 28, 4, 10);
-        tile(page, 44, 4, 11);
-        tile(page, 296, 4, 9);
-        tile(page, 260, 4, 12);
-        tile(page, 276, 4, 13);
+        uint8_t *page = sc->pages[p];
+        front_text(page, ctx->large_font, 16, 16, 43, 160 - 8 * (int)strlen(titles[p]), 4, titles[p]);
+        tile(sc, page, 8, 4, 8);
+        tile(sc, page, 28, 4, 10);
+        tile(sc, page, 44, 4, 11);
+        tile(sc, page, 296, 4, 9);
+        tile(sc, page, 260, 4, 12);
+        tile(sc, page, 276, 4, 13);
         for (unsigned panel = 0; panel < 4; ++panel) {
             unsigned x = 8 + panel % 2 * 160, y = 28 + panel / 2 * 88;
-            front_text(page, front_small, 8, 8, 99, x + 30, y, stages[4 * p + panel]);
+            front_text(page, ctx->small_font, 8, 8, 99, x + 30, y, stages[4 * p + panel]);
             for (unsigned rank = 0; rank < 4; ++rank) {
                 unsigned line = y + 16 + rank * 16 + (rank == 3 ? 4 : 0);
-                const uint8_t *r = scores + ((4 * p + panel) * 4 + rank) * 8;
+                const uint8_t *r = sc->scores + ((4 * p + panel) * 4 + rank) * 8;
                 char name[4] = { (char)r[1], (char)r[2], (char)r[3], 0 };
-                front_text(page, front_small, 8, 8, 99, x, line, name);
+                front_text(page, ctx->small_font, 8, 8, 99, x, line, name);
                 uint32_t t = front_get32(r + 4);
                 char time[10];
                 snprintf(time, sizeof(time), "%02u[%02u]%02u", (t / 4200) % 100, t / 70 % 60,
                          t % 70 * 100 / 70);
-                front_text(page, front_small, 8, 8, 99, x + 56, line, time);
-                tile(page, x + 32, line - 5, r[0]);
-                tile(page, x + 124, line - 5, rank == 3 ? 9 : 8);
+                front_text(page, ctx->small_font, 8, 8, 99, x + 56, line, time);
+                tile(sc, page, x + 32, line - 5, r[0]);
+                tile(sc, page, x + 124, line - 5, rank == 3 ? 9 : 8);
                 for (unsigned row = 0; row < 8; ++row) {
                     uint8_t *dest = page + (line + row) * 320 + x;
                     for (unsigned col = 0; col < 128; ++col)
@@ -95,7 +99,7 @@ static void compose(void)
     }
 }
 
-static int load_scores(void)
+static int load_scores(struct front_ctx *ctx, struct front_scores *sc)
 {
     static const char *const names[] = {"gin", "lem", "pat", "wrf"};
     static const unsigned times[] = {21000, 25200, 29400, 8400};
@@ -108,82 +112,91 @@ static int load_scores(void)
         front_put32(defaults + 8 * i + 4, times[rank]);
     }
     uint32_t count = 0;
-    int status = front_host->read_resource(front_host->context, path, 0, scores, sizeof(scores), &count);
+    int status = ctx->host->read_resource(ctx->host->context, path, 0, sc->scores, sizeof(sc->scores), &count);
     if (status == -2) {
-        memcpy(scores, defaults, sizeof(scores));
-        return front_host->write_resource(front_host->context, path, scores, sizeof(scores));
+        memcpy(sc->scores, defaults, sizeof(sc->scores));
+        return ctx->host->write_resource(ctx->host->context, path, sc->scores, sizeof(sc->scores));
     }
     if (status)
         return status;
     for (unsigned i = 0; i < 64; ++i)
-        if (i >= count / 8 || scores[8 * i] >= 8)
-            memcpy(scores + 8 * i, defaults + 8 * i, 8);
+        if (i >= count / 8 || sc->scores[8 * i] >= 8)
+            memcpy(sc->scores + 8 * i, defaults + 8 * i, 8);
     return 0;
 }
 
-void front_scores_close(void)
+void front_scores_close(struct front_ctx *ctx)
 {
-    indexed_png_free(&flag);
-    indexed_png_free(&faces);
+    if (!ctx || !ctx->scores)
+        return;
+    indexed_png_free(&ctx->scores->flag);
+    indexed_png_free(&ctx->scores->faces);
+    free(ctx->scores);
+    ctx->scores = NULL;
 }
 
-int front_scores_open(void)
+int front_scores_open(struct front_ctx *ctx)
 {
-    int s = front_png("assets/HISCORE/FLG_TILE.png", &flag);
-    if (!s && flag.pixel_count < 8192)
+    struct front_scores *sc = calloc(1, sizeof(*sc));
+    if (!sc)
+        return 2;
+    ctx->scores = sc;
+    int s = front_png(ctx, "assets/HISCORE/FLG_TILE.png", &sc->flag);
+    if (!s && sc->flag.pixel_count < 8192)
         s = 2;
     if (!s)
-        s = front_png("assets/HISCORE/PORT16.png", &faces);
-    if (!s && faces.pixel_count < 14 * 256)
+        s = front_png(ctx, "assets/HISCORE/PORT16.png", &sc->faces);
+    if (!s && sc->faces.pixel_count < 14 * 256)
         s = 2;
     if (!s)
-        s = load_scores();
+        s = load_scores(ctx, sc);
     if (s)
         return s;
-    compose();
-    memcpy(front_palette, faces.palette, 768);
-    top = fade_tick = 0;
-    left = hold = 700;
-    return front_host->set_track(front_host->context, 16, front_cfg[10]);
+    compose(ctx, sc);
+    memcpy(ctx->palette, sc->faces.palette, 768);
+    sc->top = sc->fade_tick = 0;
+    sc->left = sc->hold = 700;
+    return ctx->host->set_track(ctx->host->context, 16, ctx->cfg[10]);
 }
 
-int front_scores_tick(unsigned tick, wrf_key key, int *done, unsigned *shade)
+int front_scores_tick(struct front_ctx *ctx, unsigned tick, wrf_key key, int *done, unsigned *shade)
 {
+    struct front_scores *sc = ctx->scores;
     unsigned a = (tick * 2u) % 630, b = 630 - tick % 630;
     unsigned c = 630 - tick * 3 % 630, d = tick * 3 % 630;
     for (unsigned x = 0; x < 384; ++x) {
         unsigned first = ((wave[(b + x) % 630] + wave[(d + x) % 630]) >> 3) & 63;
         first += (x * 128) & 8191;
         for (unsigned y = 0; y < 64; ++y)
-            texture[y][x] = flag.pixels[first + y];
+            sc->texture[y][x] = sc->flag.pixels[first + y];
     }
     for (unsigned y = 0; y < 200; ++y) {
         unsigned phase = (wave[(a + y) % 630] + wave[(c + y * 3) % 630]) >> 3;
-        const uint8_t *back = &texture[y % 64][phase];
-        const uint8_t *text = pages[(top + y) / 200] + ((top + y) % 200) * 320;
-        uint8_t *dst = front_frame + y * 320;
+        const uint8_t *back = &sc->texture[y % 64][phase];
+        const uint8_t *text = sc->pages[(sc->top + y) / 200] + ((sc->top + y) % 200) * 320;
+        uint8_t *dst = ctx->frame + y * 320;
         for (unsigned x = 0; x < 320; ++x)
             dst[x] = text[x] ? text[x] : back[x];
     }
     *shade = tick < 16 ? 63 - 4 * tick : 0;
-    if (key == WRF_KEY_ESCAPE && !fade_tick)
-        fade_tick = tick + 1;
-    if (!fade_tick) {
-        if (top % 200 || (key != WRF_KEY_NONE || --left == 0)) {
-            left = hold;
-            if (top < 600)
-                top += 4;
+    if (key == WRF_KEY_ESCAPE && !sc->fade_tick)
+        sc->fade_tick = tick + 1;
+    if (!sc->fade_tick) {
+        if (sc->top % 200 || (key != WRF_KEY_NONE || --sc->left == 0)) {
+            sc->left = sc->hold;
+            if (sc->top < 600)
+                sc->top += 4;
             else
-                fade_tick = tick + 1;
+                sc->fade_tick = tick + 1;
         }
         return 0;
     }
-    unsigned elapsed = tick + 1 - fade_tick;
+    unsigned elapsed = tick + 1 - sc->fade_tick;
     *shade = elapsed >= 16 ? 63 : elapsed * 4;
     if (elapsed < 16)
         return 0;
     unsigned fade = (elapsed - 16) * 3;
-    unsigned volume = front_cfg[10] > fade ? front_cfg[10] - fade : 0;
+    unsigned volume = ctx->cfg[10] > fade ? ctx->cfg[10] - fade : 0;
     *done = volume == 0;
-    return front_host->set_track(front_host->context, 16, volume);
+    return ctx->host->set_track(ctx->host->context, 16, volume);
 }

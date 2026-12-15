@@ -2,9 +2,9 @@
 
 namespace road {
 
-void step_weapons(Race& race)
+void step_weapons(RaceSimulation& sim)
 {
-    (void)race;
+    (void)sim;
 }
 
 }  // namespace road

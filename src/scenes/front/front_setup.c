@@ -1,6 +1,7 @@
 #include "front.h"
 #include "setup_keys.h"
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 /* Quoted strings in the LNG file follow fourteen descriptions, then the
@@ -26,21 +27,25 @@ static const struct option options[] = {
     {61,1,104,105,4,{1,2,3,4},{95,106,80,63}}
 };
 static const unsigned bindings[] = {25,28,96,97,69,27};
-static struct indexed_png tile;
-static char labels[140][41], keys[96][6];
-static struct {
-    enum page page;
-    unsigned row;
-    uint8_t saved[68];
-} stack[4];
-static unsigned depth, option;
-static int rebinding, no_joystick;
 
-static int load_text(const char *path, unsigned size, unsigned skip, char *out, unsigned count, unsigned stride)
+struct front_setup {
+    struct indexed_png tile;
+    char labels[140][41], keys[96][6];
+    struct {
+        enum page page;
+        unsigned row;
+        uint8_t saved[68];
+    } stack[4];
+    unsigned depth, option;
+    int rebinding, no_joystick;
+};
+
+static int load_text(struct front_ctx *ctx, const char *path, unsigned size, unsigned skip,
+                     char *out, unsigned count, unsigned stride)
 {
     uint8_t text[5120];
     uint32_t got;
-    if (size > sizeof(text) || front_host->read_resource(front_host->context, path, 0, text, size, &got))
+    if (size > sizeof(text) || ctx->host->read_resource(ctx->host->context, path, 0, text, size, &got))
         return 2;
     const uint8_t *pos = text, *end = text + got;
     for (unsigned i = 0; i < count + skip; ++i) {
@@ -63,101 +68,109 @@ static int load_text(const char *path, unsigned size, unsigned skip, char *out, 
     }
     return 0;
 }
-static int locale(void)
+static int locale(struct front_ctx *ctx, struct front_setup *su)
 {
-    return load_text(front_cfg[66] ? "assets/SETUP/FRENCH.LNG" : "assets/SETUP/ENGLISH.LNG",
-                     5120, 14, labels[0], 140, sizeof(*labels)) ||
-           load_text(front_cfg[67] ? "assets/SETUP/BE.KB" : "assets/SETUP/UK.KB",
-                     2048, 0, keys[0], 96, sizeof(*keys));
+    return load_text(ctx, ctx->cfg[66] ? "assets/SETUP/FRENCH.LNG" : "assets/SETUP/ENGLISH.LNG",
+                     5120, 14, su->labels[0], 140, sizeof(*su->labels)) ||
+           load_text(ctx, ctx->cfg[67] ? "assets/SETUP/BE.KB" : "assets/SETUP/UK.KB",
+                     2048, 0, su->keys[0], 96, sizeof(*su->keys));
 }
-void front_setup_close(void)
+void front_setup_close(struct front_ctx *ctx)
 {
-    indexed_png_free(&tile);
+    if (!ctx || !ctx->setup)
+        return;
+    indexed_png_free(&ctx->setup->tile);
+    free(ctx->setup);
+    ctx->setup = NULL;
 }
 
-int front_setup_open(void)
+int front_setup_open(struct front_ctx *ctx)
 {
-    int s = front_png("assets/DATA/SETUP4.png", &tile);
-    if (!s && (!tile.width || !tile.height))
+    struct front_setup *su = calloc(1, sizeof(*su));
+    if (!su)
+        return 2;
+    ctx->setup = su;
+    int s = front_png(ctx, "assets/DATA/SETUP4.png", &su->tile);
+    if (!s && (!su->tile.width || !su->tile.height))
         s = 2;
     if (s)
         return s;
-    memcpy(front_palette, tile.palette, 768);
-    depth = 0;
-    stack[0].page = ROOT;
-    stack[0].row = 0;
-    rebinding = no_joystick = 0;
-    return locale();
+    memcpy(ctx->palette, su->tile.palette, 768);
+    su->depth = 0;
+    su->stack[0].page = ROOT;
+    su->stack[0].row = 0;
+    su->rebinding = su->no_joystick = 0;
+    return locale(ctx, su);
 }
 
-static unsigned active_value(unsigned id)
+static unsigned active_value(const struct front_ctx *ctx, unsigned id)
 {
     const struct option *opt = &options[id];
-    unsigned value = front_cfg[opt->offset];
+    unsigned value = ctx->cfg[opt->offset];
     if (opt->bytes == 2)
-        value |= (unsigned)front_cfg[opt->offset + 1] << 8;
+        value |= (unsigned)ctx->cfg[opt->offset + 1] << 8;
     for (unsigned i = 0; i < opt->count; ++i)
         if (opt->values[i] == value)
             return i;
     return opt->count;
 }
-static void push(enum page page)
+static void push(const struct front_ctx *ctx, struct front_setup *su, enum page page)
 {
-    ++depth;
-    stack[depth].page = page;
-    stack[depth].row = 0;
-    memcpy(stack[depth].saved, front_cfg, 68);
+    ++su->depth;
+    su->stack[su->depth].page = page;
+    su->stack[su->depth].row = 0;
+    memcpy(su->stack[su->depth].saved, ctx->cfg, 68);
 }
-static void choose(unsigned id)
+static void choose(const struct front_ctx *ctx, struct front_setup *su, unsigned id)
 {
-    option = id;
-    push(CHOICES);
-    unsigned at = active_value(id);
+    su->option = id;
+    push(ctx, su, CHOICES);
+    unsigned at = active_value(ctx, id);
     if (at < options[id].count)
-        stack[depth].row = at;
+        su->stack[su->depth].row = at;
 }
-static void set_value(unsigned choice)
+static void set_value(struct front_ctx *ctx, const struct front_setup *su, unsigned choice)
 {
-    const struct option *opt = options + option;
+    const struct option *opt = options + su->option;
     unsigned value = opt->values[choice];
-    front_cfg[opt->offset] = (uint8_t)value;
+    ctx->cfg[opt->offset] = (uint8_t)value;
     if (opt->bytes == 2)
-        front_cfg[opt->offset + 1] = (uint8_t)(value >> 8);
-    if (option == CARD && value != 0) {
-        front_cfg[2] = 0x20;
-        front_cfg[3] = 2;
-        front_cfg[4] = value == 16 ? 7 : 5;
-        front_cfg[5] = 1;
+        ctx->cfg[opt->offset + 1] = (uint8_t)(value >> 8);
+    if (su->option == CARD && value != 0) {
+        ctx->cfg[2] = 0x20;
+        ctx->cfg[3] = 2;
+        ctx->cfg[4] = value == 16 ? 7 : 5;
+        ctx->cfg[5] = 1;
         unsigned hz = value == 16 ? 44100 : 22050;
-        front_cfg[6] = (uint8_t)hz;
-        front_cfg[7] = (uint8_t)(hz >> 8);
+        ctx->cfg[6] = (uint8_t)hz;
+        ctx->cfg[7] = (uint8_t)(hz >> 8);
     }
 }
 
-static unsigned rows(enum page page)
+static unsigned rows(const struct front_setup *su, enum page page)
 {
     static const unsigned counts[] = {7,10,4,8,8};
-    return page == CHOICES ? options[option].count : counts[page];
+    return page == CHOICES ? options[su->option].count : counts[page];
 }
 
-static int activate(wrf_key key, int *done)
+static int activate(struct front_ctx *ctx, struct front_setup *su, wrf_key key, int *done)
 {
-    enum page page = stack[depth].page;
-    unsigned *selected = &stack[depth].row;
-    unsigned count = rows(page);
+    enum page page = su->stack[su->depth].page;
+    unsigned *selected = &su->stack[su->depth].row;
+    unsigned count = rows(su, page);
     if (key == WRF_KEY_NONE)
         return 0;
-    if (no_joystick) {
-        no_joystick = 0;
+    if (su->no_joystick) {
+        su->no_joystick = 0;
         return 0;
     }
-    if (rebinding) {
+    if (su->rebinding) {
         uint8_t binding = setup_key_byte(key);
         if (key == WRF_KEY_ESCAPE)
-            rebinding = 0;
-        else if (binding && (uint8_t)keys[binding][0] != 0x9c) {
-            front_cfg[13 + *selected] = binding;
-            rebinding = 0;
+            su->rebinding = 0;
+        else if (binding && (uint8_t)su->keys[binding][0] != 0x9c) {
+            ctx->cfg[13 + *selected] = binding;
+            su->rebinding = 0;
         }
         return 0;
     }
@@ -170,12 +183,12 @@ static int activate(wrf_key key, int *done)
         if (page == ROOT) {
             *done = 1;
             if (confirm && *selected == 5)
-                return front_host->write_resource(front_host->context, "data/SETUP/SETUP.CFG",
-                                                  front_cfg, 68);
+                return ctx->host->write_resource(ctx->host->context, "data/SETUP/SETUP.CFG",
+                                                 ctx->cfg, 68);
         } else {
             if (key == WRF_KEY_ESCAPE || *selected == count - 1)
-                memcpy(front_cfg, stack[depth].saved, 68);
-            --depth;
+                memcpy(ctx->cfg, su->stack[su->depth].saved, 68);
+            --su->depth;
         }
         return 0;
     }
@@ -185,32 +198,32 @@ static int activate(wrf_key key, int *done)
     case ROOT: {
         static const enum page children[] = {SOUND, CONTROLS, GRAPHICS};
         if (*selected < 3)
-            push(children[*selected]);
+            push(ctx, su, children[*selected]);
         else
-            choose(*selected - 3);
+            choose(ctx, su, *selected - 3);
         break;
     }
-    case SOUND: choose(CARD + *selected); break;
+    case SOUND: choose(ctx, su, CARD + *selected); break;
     case GRAPHICS:
         if (*selected < 3)
-            choose(ROTATION + *selected);
+            choose(ctx, su, ROTATION + *selected);
         else
-            front_cfg[59 + *selected] ^= 1;
+            ctx->cfg[59 + *selected] ^= 1;
         break;
     case CONTROLS:
         if (*selected == 0)
-            push(KEYS);
+            push(ctx, su, KEYS);
         else
-            no_joystick = 1;
+            su->no_joystick = 1;
         break;
     case KEYS:
-        rebinding = 1;
+        su->rebinding = 1;
         break;
     case CHOICES:
-        set_value(*selected);
-        --depth;
-        if (option == LANGUAGE || option == KEYBOARD)
-            return locale();
+        set_value(ctx, su, *selected);
+        --su->depth;
+        if (su->option == LANGUAGE || su->option == KEYBOARD)
+            return locale(ctx, su);
         break;
     }
     return 0;
@@ -226,76 +239,77 @@ static int row_option(enum page page, unsigned i)
         return ROTATION + (int)i;
     return -1;
 }
-static void draw_row(const char *label, int x, int y, int selected)
+static void draw_row(struct front_ctx *ctx, const char *label, int x, int y, int selected)
 {
     if (x < 0)
         x = 160 - (int)strlen(label) * 4;
-    front_label(label, x, y, 0);
+    front_label(ctx, label, x, y, 0);
     if (selected) {
         for (unsigned i = 0; i < 320 * 9; ++i) {
             int at = (y - 1) * 320 + x + (int)i;
-            if (at >= 0 && at < 64000 && front_frame[at] >= 0xf0)
-                front_frame[at] -= 0x10;
+            if (at >= 0 && at < 64000 && ctx->frame[at] >= 0xf0)
+                ctx->frame[at] -= 0x10;
         }
     }
 }
 
-int front_setup_tick(wrf_key key, unsigned tick, int *done)
+int front_setup_tick(struct front_ctx *ctx, wrf_key key, unsigned tick, int *done)
 {
-    int status = activate(key, done);
+    struct front_setup *su = ctx->setup;
+    int status = activate(ctx, su, key, done);
     if (status)
         return status;
     for (unsigned y = 0; y < 200; ++y) {
-        const uint8_t *row = tile.pixels + (y + tick) % tile.height * tile.width;
+        const uint8_t *row = su->tile.pixels + (y + tick) % su->tile.height * su->tile.width;
         for (unsigned x = 0; x < 320; ++x)
-            front_frame[y * 320 + x] = row[(x + tick) % tile.width];
+            ctx->frame[y * 320 + x] = row[(x + tick) % su->tile.width];
     }
     static const unsigned titles[] = {73,93,51,60,53};
-    enum page page = stack[depth].page;
-    const char *title = labels[page == CHOICES ? options[option].title : titles[page]];
-    front_label(title, 160 - (int)strlen(title) * 8, 14, 1);
-    if (no_joystick) {
-        draw_row(labels[109], -1, 96, 0);
+    enum page page = su->stack[su->depth].page;
+    const char *title = su->labels[page == CHOICES ? options[su->option].title : titles[page]];
+    front_label(ctx, title, 160 - (int)strlen(title) * 8, 14, 1);
+    if (su->no_joystick) {
+        draw_row(ctx, su->labels[109], -1, 96, 0);
         return 0;
     }
-    for (unsigned i = 0; i < rows(page); ++i) {
+    for (unsigned i = 0; i < rows(su, page); ++i) {
         const char *label;
         char dynamic[41];
         int id = row_option(page, i), x = -1, y = 70 + (int)i * 10;
         if (id >= 0) {
             const struct option *opt = &options[id];
-            const char *base = labels[opt->label], *cut = strchr(base, ':');
-            unsigned idx = active_value((unsigned)id);
-            const char *val = idx < opt->count ? labels[opt->labels[idx]] : "?";
+            const char *base = su->labels[opt->label], *cut = strchr(base, ':');
+            unsigned idx = active_value(ctx, (unsigned)id);
+            const char *val = idx < opt->count ? su->labels[opt->labels[idx]] : "?";
             snprintf(dynamic, sizeof(dynamic), "%.*s %s", cut ? (int)(cut - base + 1) : 0, base, val);
             label = dynamic;
             if (page == SOUND)
                 y = i < 5 ? 50 + (int)i * 10 : 105 + ((int)i - 5) * 10;
         } else if (page == CHOICES) {
-            label = labels[options[option].labels[i]];
-        } else if (i >= rows(page) - 2) {
-            unsigned n = i + 2 - rows(page);
+            label = su->labels[options[su->option].labels[i]];
+        } else if (i >= rows(su, page) - 2) {
+            unsigned n = i + 2 - rows(su, page);
             y = (page == SOUND ? 160 : 150) + (int)n * 10;
-            label = labels[page == ROOT ? (n ? 83 : 85) : (n ? 48 : 26)];
+            label = su->labels[page == ROOT ? (n ? 83 : 85) : (n ? 48 : 26)];
         } else if (page == ROOT) {
             static const unsigned names[] = {93,50,59};
-            label = labels[names[i]];
+            label = su->labels[names[i]];
         } else if (page == GRAPHICS) {
-            label = labels[74 + (i - 3) * 2 + !!front_cfg[59 + i]];
+            label = su->labels[74 + (i - 3) * 2 + !!ctx->cfg[59 + i]];
         } else if (page == CONTROLS) {
-            label = labels[i ? 67 : 53];
+            label = su->labels[i ? 67 : 53];
             if (i == 1)
                 y += 10;
         } else {
             x = 176;
-            unsigned scan = front_cfg[13 + i];
-            label = scan < 96 ? keys[scan] : "?";
-            if (rebinding && i == stack[depth].row && tick / 10 % 2)
+            unsigned scan = ctx->cfg[13 + i];
+            label = scan < 96 ? su->keys[scan] : "?";
+            if (su->rebinding && i == su->stack[su->depth].row && tick / 10 % 2)
                 label = "?";
-            draw_row(labels[bindings[i]], 64, y, 0);
+            draw_row(ctx, su->labels[bindings[i]], 64, y, 0);
         }
-        draw_row(label, x, y, stack[depth].row == i);
+        draw_row(ctx, label, x, y, su->stack[su->depth].row == i);
     }
-    front_label(labels[107], 0, 188, 0);
+    front_label(ctx, su->labels[107], 0, 188, 0);
     return 0;
 }

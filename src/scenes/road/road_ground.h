@@ -1,5 +1,5 @@
 #pragma once
-#include "road.h"
+#include "road_render.h"
 
 namespace road {
 
@@ -11,7 +11,7 @@ struct GroundRow {
 struct RoadGeometry {
     static constexpr int view_distance = 2624;
 
-    RoadGeometry(const Course& course, int position, int camera_x, int camera_y,
+    RoadGeometry(const TrackData& track, int position, int camera_x, int camera_y,
                  int slope, int yaw);
     int center(int depth) const;
     int clip_y(int depth) const;

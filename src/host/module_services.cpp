@@ -1,8 +1,10 @@
 #include "module_services.h"
 
+#include <algorithm>
 #include <cerrno>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include <fstream>
 #include <unistd.h>
 #include <iostream>
@@ -12,7 +14,7 @@ namespace fs = std::filesystem;
 
 NativeServices::NativeServices(fs::path installation_root)
     : root(fs::absolute(installation_root)),
-      callbacks{WRF_SCENE_ABI_V2, sizeof(wrf_host_v2), this, read, present, poll, submit, write, track, engine, effect}, mixer(root)
+      callbacks{WRF_SCENE_ABI_V3, sizeof(wrf_host_v2), this, read, present, poll, submit, write, track, engine, effect}, mixer(root)
 {
 }
 
@@ -55,26 +57,37 @@ std::int32_t NativeServices::read(void* context, const char* path, std::uint64_t
         if (relative.is_absolute() || *relative.begin() == "..") {
             throw std::invalid_argument("resource path must be relative to the installation root");
         }
+        const auto key = relative.generic_string();
         const auto file = service.root / relative;
-        if (!fs::exists(file)) {
-            missing = true;
-            throw std::runtime_error("resource does not exist: " + file.string());
-        }
-        if (!fs::is_regular_file(file)) {
-            throw std::runtime_error("resource is not a regular file: " + file.string());
-        }
-        std::ifstream input(file, std::ios::binary | std::ios::ate);
-        const auto size = input.tellg();
-        if (size < 0) {
-            throw std::runtime_error("cannot open resource: " + file.string());
-        }
-        if (capacity && offset < static_cast<std::uint64_t>(size)) {
-            input.seekg(static_cast<std::streamoff>(offset));
-            input.read(reinterpret_cast<char*>(out), capacity);
-            if (input.bad() || (input.fail() && !input.eof())) {
-                throw std::runtime_error("cannot read resource: " + file.string());
+        auto it = service.resource_cache.find(key);
+        if (it == service.resource_cache.end()) {
+            if (!fs::exists(file)) {
+                missing = true;
+                throw std::runtime_error("resource does not exist: " + file.string());
             }
-            *bytes_read = static_cast<std::uint32_t>(input.gcount());
+            if (!fs::is_regular_file(file)) {
+                throw std::runtime_error("resource is not a regular file: " + file.string());
+            }
+            std::ifstream input(file, std::ios::binary | std::ios::ate);
+            const auto size = input.tellg();
+            if (size < 0) {
+                throw std::runtime_error("cannot open resource: " + file.string());
+            }
+            std::vector<std::uint8_t> loaded(static_cast<std::size_t>(size));
+            if (size > 0) {
+                input.seekg(0);
+                input.read(reinterpret_cast<char*>(loaded.data()), size);
+                if (!input) {
+                    throw std::runtime_error("cannot read resource: " + file.string());
+                }
+            }
+            it = service.resource_cache.emplace(key, std::move(loaded)).first;
+        }
+        const auto& data = it->second;
+        if (capacity && offset < data.size()) {
+            const auto count = std::min<std::size_t>(capacity, data.size() - static_cast<std::size_t>(offset));
+            std::memcpy(out, data.data() + static_cast<std::size_t>(offset), count);
+            *bytes_read = static_cast<std::uint32_t>(count);
         }
         if (std::getenv("WRF_TRACE")) {
             std::cout << "native_asset_read=" << file.string() << " offset=" << std::dec << offset
@@ -109,6 +122,7 @@ std::int32_t NativeServices::write(void* context, const char* path, const std::u
             std::remove(temp.c_str());
             throw std::runtime_error("cannot save " + name);
         }
+        service.resource_cache[fs::path(name).lexically_normal().generic_string()].assign(data, data + size);
     });
 }
 

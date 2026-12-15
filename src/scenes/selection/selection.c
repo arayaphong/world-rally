@@ -33,24 +33,28 @@ static const char *const drivers[] = {
     "DEWEYDEL","KOSHIRO","HAMADA","AMBROISE","MATHIAS","CHUCKIE","ROSEMARY","BANNER",
 };
 static const char alphabet[] = "abcdefghijklmnopqrstuvwxyz 0123456789-.!?";
-static struct art bg, map, sprites[8], flags[8];
-static uint8_t frame[WIDTH * HEIGHT], palette[768], staging[MAX_RAW + 1];
-static uint8_t small_font[99 * 8 * 8], large_font[43 * 16 * 16];
-static uint32_t scene;
-static unsigned cup, driver, name_slot, letter, ticks;
-static char draft[4];
-static int angle, target_angle, car_x, car_y, dust_x, dust_tick, caption_x;
-static int32_t bounce_peak, bounce_position;
-static bool held[WRF_KEY_COUNT], other_cup_notice, trace, final_frame_reported;
-static uint8_t music_volume;
-static bool effects_enabled;
 
-static size_t read_file(const wrf_host_v2 *host, const char *path)
+struct selection_ctx {
+    struct art bg, map, sprites[8], flags[8];
+    uint8_t frame[WIDTH * HEIGHT], palette[768], staging[MAX_RAW + 1];
+    uint8_t small_font[99 * 8 * 8], large_font[43 * 16 * 16];
+    uint32_t scene;
+    unsigned cup, driver, name_slot, letter, ticks;
+    char draft[4];
+    int angle, target_angle, car_x, car_y, dust_x, dust_tick, caption_x;
+    int32_t bounce_peak, bounce_position;
+    bool held[WRF_KEY_COUNT], other_cup_notice, trace, final_frame_reported;
+    uint8_t music_volume;
+    bool effects_enabled;
+};
+
+static size_t read_file(struct selection_ctx *ctx, const wrf_host_v2 *host, const char *path)
 {
     uint32_t used = 0;
-    while (used < sizeof(staging)) {
+    while (used < sizeof(ctx->staging)) {
         uint32_t count;
-        if (host->read_resource(host->context, path, used, staging + used, sizeof(staging) - used, &count))
+        if (host->read_resource(host->context, path, used, ctx->staging + used,
+                                sizeof(ctx->staging) - used, &count))
             return 0;
         if (count == 0)
             return used;
@@ -60,32 +64,32 @@ static size_t read_file(const wrf_host_v2 *host, const char *path)
     return 0;
 }
 
-static bool load_art(const wrf_host_v2 *host, struct art *dest, const char *name)
+static bool load_art(struct selection_ctx *ctx, const wrf_host_v2 *host, struct art *dest, const char *name)
 {
     char path[64];
     snprintf(path, sizeof(path), "assets/GO/%s.png", name);
-    size_t size = read_file(host, path);
+    size_t size = read_file(ctx, host, path);
     if (!size)
         return false;
     indexed_png_free(&dest->raw);
-    if (!indexed_png_decode(staging, size, &dest->raw)) {
+    if (!indexed_png_decode(ctx->staging, size, &dest->raw)) {
         fprintf(stderr, "selection: invalid indexed PNG %s\n", path);
         return false;
     }
     return true;
 }
 
-static int play_effect(const wrf_host_v2 *host, unsigned instrument)
+static int play_effect(const struct selection_ctx *ctx, const wrf_host_v2 *host, unsigned instrument)
 {
-    return effects_enabled ? host->play_effect(host->context, instrument) : 0;
+    return ctx->effects_enabled ? host->play_effect(host->context, instrument) : 0;
 }
 
-static bool load_font(const wrf_host_v2 *host, const char *path, unsigned edge,
-                      unsigned count, uint8_t *raster)
+static bool load_font(struct selection_ctx *ctx, const wrf_host_v2 *host, const char *path,
+                      unsigned edge, unsigned count, uint8_t *raster)
 {
-    size_t size = read_file(host, path);
+    size_t size = read_file(ctx, host, path);
     struct indexed_png png = {0};
-    if (size && indexed_png_decode(staging, size, &png)) {
+    if (size && indexed_png_decode(ctx->staging, size, &png)) {
         if (png.width == edge && png.height == edge * count) {
             memcpy(raster, png.pixels, (size_t)edge * edge * count);
             indexed_png_free(&png);
@@ -102,37 +106,41 @@ static void free_art(struct art *art)
     indexed_png_free(&art->raw);
 }
 
-static void leave(const wrf_host_v2 *host, wrf_state_v2 *state)
+static void leave(void *instance, const wrf_host_v2 *host, wrf_state_v2 *state)
 {
     (void)host;
     (void)state;
-    free_art(&bg);
-    free_art(&map);
+    struct selection_ctx *ctx = instance;
+    if (!ctx)
+        return;
+    free_art(&ctx->bg);
+    free_art(&ctx->map);
     for (unsigned i = 0; i < 8; ++i) {
-        free_art(&sprites[i]);
-        free_art(&flags[i]);
+        free_art(&ctx->sprites[i]);
+        free_art(&ctx->flags[i]);
     }
+    free(ctx);
 }
 
-static void set_palette(const uint8_t *source)
+static void set_palette(struct selection_ctx *ctx, const uint8_t *source)
 {
-    for (unsigned i = 0; i < sizeof(palette); ++i)
-        palette[i] = (source[i] & 0xfc) | (source[i] >> 6);
+    for (unsigned i = 0; i < sizeof(ctx->palette); ++i)
+        ctx->palette[i] = (source[i] & 0xfc) | (source[i] >> 6);
 }
 
-static void sprite(const struct art *a, int left, int top, int width, int height)
+static void sprite(struct selection_ctx *ctx, const struct art *a, int left, int top, int width, int height)
 {
     for (int y = top < 0 ? -top : 0; y < height && top + y < HEIGHT; ++y) {
         const uint8_t *row = a->raw.pixels + (y * (int)a->raw.height / height) * a->raw.width;
         for (int x = left < 0 ? -left : 0; x < width && left + x < WIDTH; ++x) {
             uint8_t index = row[x * (int)a->raw.width / width];
             if (index)
-                frame[(top + y) * WIDTH + left + x] = index;
+                ctx->frame[(top + y) * WIDTH + left + x] = index;
         }
     }
 }
 
-static void blit(const struct art *a, int left, int top)
+static void blit(struct selection_ctx *ctx, const struct art *a, int left, int top)
 {
     int y0 = top < 0 ? 0 : top;
     int y1 = top + (int)a->raw.height;
@@ -147,60 +155,60 @@ static void blit(const struct art *a, int left, int top)
     const size_t span = (size_t)(x1 - x0);
     for (int y = y0; y < y1; ++y) {
         const uint8_t *src = a->raw.pixels + (size_t)(y - top) * a->raw.width + (size_t)(x0 - left);
-        uint8_t *dst = frame + (size_t)y * WIDTH + (size_t)x0;
+        uint8_t *dst = ctx->frame + (size_t)y * WIDTH + (size_t)x0;
         wrf_simd_blit_masked_u8(dst, src, span);
     }
 }
 
-static void text8(int x, int y, const char *s)
+static void text8(struct selection_ctx *ctx, int x, int y, const char *s)
 {
-    front_text(frame, small_font, 8, 8, 99, x, y, s);
+    front_text(ctx->frame, ctx->small_font, 8, 8, 99, x, y, s);
 }
 
-static void text16(int x, int y, const char *s)
+static void text16(struct selection_ctx *ctx, int x, int y, const char *s)
 {
-    front_text(frame, large_font, 16, 16, 43, x, y, s);
+    front_text(ctx->frame, ctx->large_font, 16, 16, 43, x, y, s);
 }
 
-static void tile_background(bool reverse)
+static void tile_background(struct selection_ctx *ctx, bool reverse)
 {
-    unsigned w = bg.raw.width, h = bg.raw.height;
-    unsigned dx = ticks % w, dy = (ticks / 2) % h;
+    unsigned w = ctx->bg.raw.width, h = ctx->bg.raw.height;
+    unsigned dx = ctx->ticks % w, dy = (ctx->ticks / 2) % h;
     if (reverse) {
         dx = w - dx;
         dy = h - dy;
     }
     for (unsigned y = 0; y < HEIGHT; ++y) {
-        const uint8_t *row = bg.raw.pixels + ((dy + y) % h) * w;
+        const uint8_t *row = ctx->bg.raw.pixels + ((dy + y) % h) * w;
         for (unsigned x = 0; x < WIDTH; ++x)
-            frame[y * WIDTH + x] = row[(dx + x) % w];
+            ctx->frame[y * WIDTH + x] = row[(dx + x) % w];
     }
 }
 
-static void draw_cup(void)
+static void draw_cup(struct selection_ctx *ctx)
 {
-    tile_background(false);
-    blit(&map, 0, 0);
-    blit(&sprites[cup], 222, 1);
+    tile_background(ctx, false);
+    blit(ctx, &ctx->map, 0, 0);
+    blit(ctx, &ctx->sprites[ctx->cup], 222, 1);
     for (unsigned i = 0; i < 4; ++i) {
-        const struct flag_site *p = &sites[cup][i];
-        blit(&flags[(ticks / 8 % 2) * 4 + i], p->x, p->y);
-        text8(p->x + p->label_dx, p->y + p->label_dy, p->name);
+        const struct flag_site *p = &sites[ctx->cup][i];
+        blit(ctx, &ctx->flags[(ctx->ticks / 8 % 2) * 4 + i], p->x, p->y);
+        text8(ctx, p->x + p->label_dx, p->y + p->label_dy, p->name);
     }
-    text16(40, 14, "select cup");
-    if (other_cup_notice)
-        text8(44, 184, "select rookie for scotland");
+    text16(ctx, 40, 14, "select cup");
+    if (ctx->other_cup_notice)
+        text8(ctx, 44, 184, "select rookie for scotland");
 }
 
 /* INTRO2 projects a carousel with radius 200, camera depth -200 and a
    1024-unit projection plane. Nearest sprite is the active driver. */
-static void draw_drivers(void)
+static void draw_drivers(struct selection_ctx *ctx)
 {
     struct projected { int x, depth; unsigned id; } projected[8];
-    tile_background(true);
+    tile_background(ctx, true);
     for (unsigned i = 0; i < 8; ++i) {
         double a = (int)(i * 45) * (3.14159265358979323846 / 180);
-        double turn = angle * (3.14159265358979323846 / 180);
+        double turn = ctx->angle * (3.14159265358979323846 / 180);
         int x0 = (int)floor(round(sin(a) * 1024) * 200 / 1024);
         int z0 = (int)floor(round(cos(a) * 1024) * 200 / 1024);
         int rot_sin = (int)round(sin(turn) * 1024);
@@ -218,144 +226,151 @@ static void draw_drivers(void)
     }
     for (unsigned i = 0; i < 8; ++i) {
         struct projected p = projected[i];
-        const struct art *a = &sprites[p.id];
+        const struct art *a = &ctx->sprites[p.id];
         int divisor = 64 + ((-p.depth) >> 10) / 4;
         int w = (int)a->raw.width * 64 / divisor, h = (int)a->raw.height * 64 / divisor;
-        sprite(a, p.x - w / 2, 125 - h / 2, w, h);
+        sprite(ctx, a, p.x - w / 2, 125 - h / 2, w, h);
     }
-    if (scene == WRF_SCENE_NAME) {
-        text16(40, 14, "enter your name");
+    if (ctx->scene == WRF_SCENE_NAME) {
+        text16(ctx, 40, 14, "enter your name");
         char visible[4];
-        memcpy(visible, draft, sizeof(visible));
-        if (ticks / 10 % 2)
-            visible[name_slot] = ' ';
-        text8(148, 36, visible);
+        memcpy(visible, ctx->draft, sizeof(visible));
+        if (ctx->ticks / 10 % 2)
+            visible[ctx->name_slot] = ' ';
+        text8(ctx, 148, 36, visible);
     } else {
-        text16(56, 14, "select driver");
+        text16(ctx, 56, 14, "select driver");
     }
 }
 
-static void draw_prerace(void)
+static void draw_prerace(struct selection_ctx *ctx)
 {
-    memcpy(frame, bg.raw.pixels, sizeof(frame));
-    text16(caption_x, 40, "1.1 scotland");
+    memcpy(ctx->frame, ctx->bg.raw.pixels, sizeof(ctx->frame));
+    text16(ctx, ctx->caption_x, 40, "1.1 scotland");
     unsigned car = 1;
-    if (bounce_position < 0 && -bounce_position >= bounce_peak / 5)
+    if (ctx->bounce_position < 0 && -ctx->bounce_position >= ctx->bounce_peak / 5)
         car = 0;
-    else if (bounce_position >= 0 && bounce_position >= bounce_peak / 6)
+    else if (ctx->bounce_position >= 0 && ctx->bounce_position >= ctx->bounce_peak / 6)
         car = 2;
-    blit(&sprites[car], car_x - 45, car_y - 35);
-    if (dust_tick < 16)
-        blit(&sprites[3 + dust_tick / 4], dust_x - 10, 150);
+    blit(ctx, &ctx->sprites[car], ctx->car_x - 45, ctx->car_y - 35);
+    if (ctx->dust_tick < 16)
+        blit(ctx, &ctx->sprites[3 + ctx->dust_tick / 4], ctx->dust_x - 10, 150);
 }
 
-static int render(const wrf_host_v2 *host)
+static int render(struct selection_ctx *ctx, const wrf_host_v2 *host)
 {
-    if (scene == WRF_SCENE_CUP)
-        draw_cup();
-    else if (scene == WRF_SCENE_PRERACE)
-        draw_prerace();
+    if (ctx->scene == WRF_SCENE_CUP)
+        draw_cup(ctx);
+    else if (ctx->scene == WRF_SCENE_PRERACE)
+        draw_prerace(ctx);
     else
-        draw_drivers();
-    int status = host->present_frame(host->context, frame, palette);
-    if (!status && trace && scene == WRF_SCENE_PRERACE && !final_frame_reported &&
-        car_x - 45 >= WIDTH && (dust_tick >= 16 || dust_x - 10 >= WIDTH)) {
+        draw_drivers(ctx);
+    int status = host->present_frame(host->context, ctx->frame, ctx->palette);
+    if (!status && ctx->trace && ctx->scene == WRF_SCENE_PRERACE && !ctx->final_frame_reported &&
+        ctx->car_x - 45 >= WIDTH && (ctx->dust_tick >= 16 || ctx->dust_x - 10 >= WIDTH)) {
         puts("native_prerace_final=1");
         fflush(stdout);
-        final_frame_reported = true;
+        ctx->final_frame_reported = true;
     }
     return status;
 }
 
-static int load_scene(const wrf_host_v2 *host, wrf_state_v2 *state)
+static int load_scene(struct selection_ctx *ctx, const wrf_host_v2 *host, wrf_state_v2 *state)
 {
-    if (!load_font(host, "assets/DATA/FON16X16.png", 16, 43, large_font))
+    if (!load_font(ctx, host, "assets/DATA/FON16X16.png", 16, 43, ctx->large_font))
         return 1;
-    if (scene == WRF_SCENE_PRERACE) {
+    if (ctx->scene == WRF_SCENE_PRERACE) {
         static const char *const art[] = {
             "INTCAR", "INTCAR2", "INTCAR3", "INTSMK", "INTSMK2", "INTSMK3", "INTSMK4",
         };
         if (state->course != WRF_COURSE_SCOTLAND || !state->grid_ready ||
-            !load_art(host, &bg, "INTENGL") || bg.raw.width != WIDTH || bg.raw.height != HEIGHT)
+            !load_art(ctx, host, &ctx->bg, "INTENGL") ||
+            ctx->bg.raw.width != WIDTH || ctx->bg.raw.height != HEIGHT)
             return 1;
         for (unsigned i = 0; i < 7; ++i)
-            if (!load_art(host, &sprites[i], art[i]))
+            if (!load_art(ctx, host, &ctx->sprites[i], art[i]))
                 return 1;
         uint8_t colors[768];
-        memcpy(colors, sprites[0].raw.palette, sizeof(colors));
-        memcpy(colors + 192 * 3, bg.raw.palette + 192 * 3, 32 * 3);
-        set_palette(colors);
-        car_x = -100;
-        car_y = 100;
-        bounce_peak = 0x90000;
-        bounce_position = -bounce_peak;
-        dust_tick = 16;
-        caption_x = WIDTH;
-        return host->set_track(host->context, 15, music_volume);
+        memcpy(colors, ctx->sprites[0].raw.palette, sizeof(colors));
+        memcpy(colors + 192 * 3, ctx->bg.raw.palette + 192 * 3, 32 * 3);
+        set_palette(ctx, colors);
+        ctx->car_x = -100;
+        ctx->car_y = 100;
+        ctx->bounce_peak = 0x90000;
+        ctx->bounce_position = -ctx->bounce_peak;
+        ctx->dust_tick = 16;
+        ctx->caption_x = WIDTH;
+        return host->set_track(host->context, 15, ctx->music_volume);
     }
-    if (!load_art(host, &map, "MAP") ||
-        !load_font(host, "assets/DATA/FONT8X82.png", 8, 99, small_font))
+    if (!load_art(ctx, host, &ctx->map, "MAP") ||
+        !load_font(ctx, host, "assets/DATA/FONT8X82.png", 8, 99, ctx->small_font))
         return 1;
-    set_palette(map.raw.palette);
-    memset(palette + 0x2f1, 255, 3);
-    if (scene == WRF_SCENE_CUP) {
-        if (!load_art(host, &bg, "CUPBCK"))
+    set_palette(ctx, ctx->map.raw.palette);
+    memset(ctx->palette + 0x2f1, 255, 3);
+    if (ctx->scene == WRF_SCENE_CUP) {
+        if (!load_art(ctx, host, &ctx->bg, "CUPBCK"))
             return 1;
         for (unsigned i = 0; i < 4; ++i) {
             char name[16];
             snprintf(name, sizeof(name), "CUP%u", i + 1);
-            if (!load_art(host, &sprites[i], name))
+            if (!load_art(ctx, host, &ctx->sprites[i], name))
                 return 1;
             for (unsigned phase = 0; phase < 2; ++phase) {
                 snprintf(name, sizeof(name), "FLAG%u%c", i + 1, phase ? 'B' : 'A');
-                if (!load_art(host, &flags[phase * 4 + i], name))
+                if (!load_art(ctx, host, &ctx->flags[phase * 4 + i], name))
                     return 1;
             }
         }
-        cup = 0;
-        other_cup_notice = false;
-        int status = host->set_track(host->context, 12, music_volume);
-        return status ? status : play_effect(host, 3);
+        ctx->cup = 0;
+        ctx->other_cup_notice = false;
+        int status = host->set_track(host->context, 12, ctx->music_volume);
+        return status ? status : play_effect(ctx, host, 3);
     }
-    if (!load_art(host, &bg, "DRVBCK"))
+    if (!load_art(ctx, host, &ctx->bg, "DRVBCK"))
         return 1;
     for (unsigned i = 0; i < 8; ++i)
-        if (!load_art(host, &sprites[i], drivers[i]))
+        if (!load_art(ctx, host, &ctx->sprites[i], drivers[i]))
             return 1;
-    if (scene == WRF_SCENE_DRIVER) {
-        driver = 0;
-        target_angle = angle = 0;
-        return play_effect(host, 4);
+    if (ctx->scene == WRF_SCENE_DRIVER) {
+        ctx->driver = 0;
+        ctx->target_angle = ctx->angle = 0;
+        return play_effect(ctx, host, 4);
     }
-    driver = state->grid[WRF_RACER_COUNT - 1].driver;
-    if (driver >= WRF_RACER_COUNT)
+    ctx->driver = state->grid[WRF_RACER_COUNT - 1].driver;
+    if (ctx->driver >= WRF_RACER_COUNT)
         return 1;
-    angle = target_angle = -(int)driver * 45;
-    name_slot = letter = 0;
-    memcpy(draft, "a--", 4);
+    ctx->angle = ctx->target_angle = -(int)ctx->driver * 45;
+    ctx->name_slot = ctx->letter = 0;
+    memcpy(ctx->draft, "a--", 4);
     return 0;
 }
 
-static int32_t enter(const wrf_host_v2 *host, wrf_state_v2 *state, uint32_t id)
+static int32_t enter(const wrf_host_v2 *host, wrf_state_v2 *state, uint32_t id, void **instance)
 {
-    if (host->abi_version != WRF_SCENE_ABI_V2 || host->struct_size < sizeof(*host) ||
+    if (!instance || host->abi_version != WRF_SCENE_ABI_V3 || host->struct_size < sizeof(*host) ||
         !host->set_track || !host->play_effect || id < WRF_SCENE_CUP || id > WRF_SCENE_PRERACE)
         return 1;
-    scene = id;
-    trace = getenv("WRF_TRACE") != NULL;
-    final_frame_reported = false;
-    memset(held, 0, sizeof(held));
-    ticks = 0;
-    if (read_file(host, "data/SETUP/SETUP.CFG") != 68 || staging[0] != 11)
+    *instance = NULL;
+    struct selection_ctx *ctx = calloc(1, sizeof(*ctx));
+    if (!ctx)
         return 1;
-    music_volume = staging[10];
-    effects_enabled = staging[1] && staging[11] && staging[12];
-    int status = load_scene(host, state);
+    ctx->scene = id;
+    ctx->trace = getenv("WRF_TRACE") != NULL;
+    if (read_file(ctx, host, "data/SETUP/SETUP.CFG") != 68 || ctx->staging[0] != 11) {
+        leave(ctx, host, state);
+        return 1;
+    }
+    ctx->music_volume = ctx->staging[10];
+    ctx->effects_enabled = ctx->staging[1] && ctx->staging[11] && ctx->staging[12];
+    int status = load_scene(ctx, host, state);
     if (!status)
-        status = render(host);
-    if (status)
-        leave(host, state);
-    return status;
+        status = render(ctx, host);
+    if (status) {
+        leave(ctx, host, state);
+        return status;
+    }
+    *instance = ctx;
+    return 0;
 }
 
 static void reload(wrf_result_v2 *result, uint32_t next)
@@ -363,21 +378,21 @@ static void reload(wrf_result_v2 *result, uint32_t next)
     *result = (wrf_result_v2){WRF_RELOAD, next};
 }
 
-static void lineup(wrf_state_v2 *state)
+static void lineup(const struct selection_ctx *ctx, wrf_state_v2 *state)
 {
     for (unsigned i = 0; i < WRF_RACER_COUNT; ++i) {
-        unsigned id = (driver + i + 1) % WRF_RACER_COUNT;
-        state->grid[i] = (wrf_grid_entry_v2){id, id == driver, id == driver};
+        unsigned id = (ctx->driver + i + 1) % WRF_RACER_COUNT;
+        state->grid[i] = (wrf_grid_entry_v2){id, id == ctx->driver, id == ctx->driver};
     }
 }
 
-static int key(const wrf_host_v2 *host, wrf_state_v2 *state, wrf_result_v2 *result,
-               wrf_key_event event)
+static int key(struct selection_ctx *ctx, const wrf_host_v2 *host, wrf_state_v2 *state,
+               wrf_result_v2 *result, wrf_key_event event)
 {
     wrf_key code = event.key;
-    bool pressed = event.pressed && !held[code];
-    held[code] = event.pressed;
-    if (!pressed || scene == WRF_SCENE_PRERACE)
+    bool pressed = event.pressed && !ctx->held[code];
+    ctx->held[code] = event.pressed;
+    if (!pressed || ctx->scene == WRF_SCENE_PRERACE)
         return 0;
     if (code == WRF_KEY_ESCAPE) {
         state->fade_in_menu = 1;
@@ -386,29 +401,29 @@ static int key(const wrf_host_v2 *host, wrf_state_v2 *state, wrf_result_v2 *resu
     }
     if (code == WRF_KEY_LEFT || code == WRF_KEY_RIGHT) {
         int direction = code == WRF_KEY_RIGHT ? 1 : -1;
-        if (scene == WRF_SCENE_CUP) {
-            cup = (cup + direction + 4) % 4;
-            other_cup_notice = false;
-        } else if (scene == WRF_SCENE_DRIVER) {
-            if (angle != target_angle)
+        if (ctx->scene == WRF_SCENE_CUP) {
+            ctx->cup = (ctx->cup + direction + 4) % 4;
+            ctx->other_cup_notice = false;
+        } else if (ctx->scene == WRF_SCENE_DRIVER) {
+            if (ctx->angle != ctx->target_angle)
                 return 0;
-            target_angle = angle + direction * 45;
-            driver = (driver - direction + 8) % 8;
+            ctx->target_angle = ctx->angle + direction * 45;
+            ctx->driver = (ctx->driver - direction + 8) % 8;
         } else {
             unsigned last = sizeof(alphabet) - 2;
             if (direction > 0)
-                letter = letter == last ? 0 : letter + 1;
+                ctx->letter = ctx->letter == last ? 0 : ctx->letter + 1;
             else
-                letter = letter <= 1 ? last : letter - 1;
-            draft[name_slot] = alphabet[letter];
+                ctx->letter = ctx->letter <= 1 ? last : ctx->letter - 1;
+            ctx->draft[ctx->name_slot] = alphabet[ctx->letter];
         }
-        return play_effect(host, 5);
+        return play_effect(ctx, host, 5);
     }
     if (code != WRF_KEY_ENTER && code != WRF_KEY_SPACE)
         return 0;
-    if (scene == WRF_SCENE_CUP) {
-        if (cup != 0) {
-            other_cup_notice = true;
+    if (ctx->scene == WRF_SCENE_CUP) {
+        if (ctx->cup != 0) {
+            ctx->other_cup_notice = true;
             return 0;
         }
         state->course = WRF_COURSE_SCOTLAND;
@@ -416,20 +431,20 @@ static int key(const wrf_host_v2 *host, wrf_state_v2 *state, wrf_result_v2 *resu
         state->lap_limit = 4;
         state->grid_ready = 0;
         reload(result, WRF_SCENE_DRIVER);
-    } else if (scene == WRF_SCENE_DRIVER) {
-        if (angle != target_angle)
+    } else if (ctx->scene == WRF_SCENE_DRIVER) {
+        if (ctx->angle != ctx->target_angle)
             return 0;
-        lineup(state);
+        lineup(ctx, state);
         reload(result, WRF_SCENE_NAME);
-    } else if (++name_slot == 3) {
-        memcpy(state->driver_name, draft, sizeof(state->driver_name));
+    } else if (++ctx->name_slot == 3) {
+        memcpy(state->driver_name, ctx->draft, sizeof(state->driver_name));
         state->grid_ready = 1;
         reload(result, WRF_SCENE_PRERACE);
     } else {
-        letter = 0;
-        draft[name_slot] = alphabet[0];
+        ctx->letter = 0;
+        ctx->draft[ctx->name_slot] = alphabet[0];
     }
-    return play_effect(host, 6);
+    return play_effect(ctx, host, 6);
 }
 
 static int bounce_height(int32_t pos)
@@ -437,45 +452,48 @@ static int bounce_height(int32_t pos)
     return (int)(((int64_t)pos * pos) >> 32);
 }
 
-static int animate(const wrf_host_v2 *host, wrf_result_v2 *result)
+static int animate(struct selection_ctx *ctx, const wrf_host_v2 *host, wrf_result_v2 *result)
 {
-    if (scene == WRF_SCENE_DRIVER) {
-        int remaining = target_angle - angle;
-        angle += remaining > 2 ? 2 : remaining < -2 ? -2 : remaining;
-        if (target_angle == angle) {
-            angle %= 360;
-            target_angle = angle;
+    if (ctx->scene == WRF_SCENE_DRIVER) {
+        int remaining = ctx->target_angle - ctx->angle;
+        ctx->angle += remaining > 2 ? 2 : remaining < -2 ? -2 : remaining;
+        if (ctx->target_angle == ctx->angle) {
+            ctx->angle %= 360;
+            ctx->target_angle = ctx->angle;
         }
     }
-    if (scene != WRF_SCENE_PRERACE)
+    if (ctx->scene != WRF_SCENE_PRERACE)
         return 0;
-    int speed = (500 - car_x) / 48;
-    car_x += speed > 4 ? 4 : speed;
-    if (car_x >= 400) {
+    int speed = (500 - ctx->car_x) / 48;
+    ctx->car_x += speed > 4 ? 4 : speed;
+    if (ctx->car_x >= 400) {
         reload(result, WRF_SCENE_ROAD);
         return 0;
     }
-    bounce_position += 0x88b8;
-    if (dust_tick < 16)
-        ++dust_tick;
-    if (bounce_position >= bounce_peak) {
-        bounce_peak -= bounce_peak / 8;
-        bounce_position = -bounce_peak;
-        dust_x = car_x + 10;
-        dust_tick = 0;
-        if (bounce_peak >= 0x50000) {
-            int status = play_effect(host, 7);
+    ctx->bounce_position += 0x88b8;
+    if (ctx->dust_tick < 16)
+        ++ctx->dust_tick;
+    if (ctx->bounce_position >= ctx->bounce_peak) {
+        ctx->bounce_peak -= ctx->bounce_peak / 8;
+        ctx->bounce_position = -ctx->bounce_peak;
+        ctx->dust_x = ctx->car_x + 10;
+        ctx->dust_tick = 0;
+        if (ctx->bounce_peak >= 0x50000) {
+            int status = play_effect(ctx, host, 7);
             if (status)
                 return status;
         }
     }
-    car_y = 160 - bounce_height(bounce_peak) + bounce_height(bounce_position);
-    caption_x = caption_x > 12 ? caption_x - 4 : 8;
+    ctx->car_y = 160 - bounce_height(ctx->bounce_peak) + bounce_height(ctx->bounce_position);
+    ctx->caption_x = ctx->caption_x > 12 ? ctx->caption_x - 4 : 8;
     return 0;
 }
 
-static int32_t update(const wrf_host_v2 *host, wrf_state_v2 *state, wrf_result_v2 *result)
+static int32_t update(void *instance, const wrf_host_v2 *host, wrf_state_v2 *state, wrf_result_v2 *result)
 {
+    struct selection_ctx *ctx = instance;
+    if (!ctx)
+        return 1;
     *result = (wrf_result_v2){WRF_CONTINUE, 0};
     for (;;) {
         wrf_key_event event;
@@ -484,19 +502,19 @@ static int32_t update(const wrf_host_v2 *host, wrf_state_v2 *state, wrf_result_v
             return status;
         if (event.key == WRF_KEY_NONE)
             break;
-        status = key(host, state, result, event);
+        status = key(ctx, host, state, result, event);
         if (status || result->action == WRF_RELOAD)
             return status;
     }
-    ++ticks;
-    int status = animate(host, result);
+    ++ctx->ticks;
+    int status = animate(ctx, host, result);
     if (status || result->action == WRF_RELOAD)
         return status;
-    return render(host);
+    return render(ctx, host);
 }
 
-const wrf_scene_v2 *wrf_get_scene(void)
+const wrf_scene_v3 *wrf_get_scene(void)
 {
-    static const wrf_scene_v2 descriptor = {WRF_SCENE_ABI_V2, sizeof(wrf_scene_v2), enter, update, leave};
+    static const wrf_scene_v3 descriptor = {WRF_SCENE_ABI_V3, sizeof(wrf_scene_v3), enter, update, leave};
     return &descriptor;
 }

@@ -23,13 +23,13 @@ int32_t swapped_words(int n)
 }
 }
 
-RoadGeometry::RoadGeometry(const Course& course, int position, int camera_x, int camera_y,
+RoadGeometry::RoadGeometry(const TrackData& track, int position, int camera_x, int camera_y,
                            int slope, int yaw)
 {
     const int index = position / section;
     const int sub = position % section;
-    int angle = track_angle(course.segment_at(index));
-    const int next_angle = unwrap_angle(track_angle(course.segment_at(index + 1)), angle, 1);
+    int angle = track_angle(track.segment_at(index));
+    const int next_angle = unwrap_angle(track_angle(track.segment_at(index + 1)), angle, 1);
     const int local_yaw = angle * fixed + (next_angle - angle) * (fixed / section) * sub;
     const int view_angle = unwrap_angle(yaw, local_yaw, fixed) / section;
 
@@ -38,7 +38,7 @@ RoadGeometry::RoadGeometry(const Course& course, int position, int camera_x, int
     int64_t x = 0;
     int depth = section - sub;
     for (int i = 0; i < view_distance / section + 1; ++i) {
-        angle = unwrap_angle(track_angle(course.segment_at(index + i)), angle, 1);
+        angle = unwrap_angle(track_angle(track.segment_at(index + i)), angle, 1);
         const int increment = angle * (fixed / section) - view_angle;
         for (int u = 0; u < section; ++u) {
             x += increment;
@@ -58,9 +58,9 @@ RoadGeometry::RoadGeometry(const Course& course, int position, int camera_x, int
     first_far = near + length;
     int horizon = height - 1;
     for (int i = index; near < view_distance - section; ++i) {
-        const Segment& track = course.segment_at(i);
-        const int h0 = camera_y - track.elevation;
-        const int h1 = camera_y - course.segment_at(i + 1).elevation;
+        const Segment& seg = track.segment_at(i);
+        const int h0 = camera_y - seg.elevation;
+        const int h1 = camera_y - track.segment_at(i + 1).elevation;
         const int near_height = h0 + ((h1 - h0) * (section - length) >> 6)
                                   + (int64_t(slope) * (near - section) >> 16);
         const int far = near + length;
@@ -83,7 +83,7 @@ RoadGeometry::RoadGeometry(const Course& course, int position, int camera_x, int
                 GroundRow& row = rows[y];
                 if (row.track) continue;
                 const int dy = high - y;
-                row.track = &track;
+                row.track = &seg;
                 row.width = (int64_t(w0) * fixed - int64_t(dy) * width_step) >> 16;
                 row.depth = projection_scale / row.width;
                 const int sample = std::min(row.depth - near + section - length, section - 1);

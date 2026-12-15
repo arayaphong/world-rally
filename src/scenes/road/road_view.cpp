@@ -1,5 +1,5 @@
 // Scotland's final framebuffer presentation (ROAD +0x49729, +0x4826d).
-#include "road.h"
+#include "road_render.h"
 
 #include <algorithm>
 #include <cmath>
@@ -41,19 +41,19 @@ void repair_corners(RoadFrame& frame, unsigned mode, int angle)
 }
 }
 
-void present_road_view(RoadFrame& world, RoadFrame& displayed, const Course& course, double steering)
+void present_road_view(RoadFrame& world, RoadFrame& displayed, const CourseAssets& assets, double steering)
 {
     displayed.fill(0);
-    if (!course.graphics_mode) {
+    if (!assets.graphics_mode) {
         std::copy_n(world.begin() + (1 + shift_rows) * width, (198 - shift_rows) * width,
                     displayed.begin() + width);
         return;
     }
-    const int limit = int(course.graphics_mode) * 3;
+    const int limit = int(assets.graphics_mode) * 3;
     const int angle = std::clamp(int(std::floor(steering * 2)), -limit, limit);
-    repair_corners(world, course.graphics_mode, angle);
-    const int dx = course.view_sine[(angle + 128) & 511] * 250 / 256;
-    const int dy = course.view_sine[angle & 511] * 250 / 256;
+    repair_corners(world, assets.graphics_mode, angle);
+    const int dx = assets.view_sine[(angle + 128) & 511] * 250 / 256;
+    const int dy = assets.view_sine[angle & 511] * 250 / 256;
     std::array<int, width> column;
     for (int x = 0; x < width; ++x)
         column[x] = (((x+1)*dx) >> 8) + (((x+1)*dy) >> 8) * width;
@@ -67,7 +67,7 @@ void present_road_view(RoadFrame& world, RoadFrame& displayed, const Course& cou
         const int first = (2 + shift_rows + (start_y >> 8)) * width + (start_x >> 8);
         uint8_t* dst = displayed.data() + y * width;
         const int lo = first + min_col, hi = first + max_col;
-        if (course.graphics_mode >= 2 ? (lo >= width && hi < (height - 1) * width)
+        if (assets.graphics_mode >= 2 ? (lo >= width && hi < (height - 1) * width)
                                       : (lo >= 0 && hi < world_size)) {
             for (int x = 0; x < width; ++x)
                 dst[x] = world[first + column[x]];
@@ -76,7 +76,7 @@ void present_road_view(RoadFrame& world, RoadFrame& displayed, const Course& cou
         for (int x = 0; x < width; ++x) {
             int sample = first + column[x];
             // Modes 2/3 extend the top and bottom rows into sampler padding.
-            if (course.graphics_mode >= 2) {
+            if (assets.graphics_mode >= 2) {
                 if (sample < width) {
                     int sx = sample % width;
                     if (sx < 0) sx += width;

@@ -17,7 +17,7 @@ struct CarTuning {
 
 const CarTuning& car_tuning(int driver_id);
 int steer_direction(uint32_t input);
-std::array<Position, cars> step_vehicles(Race& race);
-void step_surfaces_and_laps(Race& race);
+std::array<Position, cars> step_vehicles(RaceSimulation& sim);
+void step_surfaces_and_laps(RaceSimulation& sim);
 
 }  // namespace road

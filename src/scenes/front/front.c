@@ -5,15 +5,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-const wrf_host_v2 *front_host;
-uint8_t front_frame[64000], front_palette[768], front_cfg[68];
-uint8_t front_small[99 * 8 * 8], front_large[43 * 16 * 16];
-static unsigned scene, tick, selection, skip_tick, record_tick;
-static int boot_setup, menu_fade, previous_selection, trace;
-static size_t record;
-static uint8_t held[WRF_KEY_COUNT];
-static struct indexed_png raw, logos[2];
-
 uint32_t front_get32(const uint8_t *at)
 {
     return (uint32_t)at[0] | (uint32_t)at[1] << 8 | (uint32_t)at[2] << 16 | (uint32_t)at[3] << 24;
@@ -24,7 +15,7 @@ void front_put32(uint8_t *at, uint32_t value)
         at[i] = (uint8_t)(value >> (i * 8));
 }
 
-int front_png(const char *path, struct indexed_png *image)
+int front_png(struct front_ctx *ctx, const char *path, struct indexed_png *image)
 {
     indexed_png_free(image);
     enum { MAX_PNG = 1024 * 1024 };
@@ -51,7 +42,7 @@ int front_png(const char *path, struct indexed_png *image)
             cap = next;
         }
         uint32_t count = 0;
-        int s = front_host->read_resource(front_host->context, path, used,
+        int s = ctx->host->read_resource(ctx->host->context, path, used,
                                           buf + used, (uint32_t)(cap - used), &count);
         if (s) {
             free(buf);
@@ -70,10 +61,11 @@ int front_png(const char *path, struct indexed_png *image)
     return 0;
 }
 
-static int load_strip(const char *path, unsigned width, unsigned height, unsigned count, uint8_t *out)
+static int load_strip(struct front_ctx *ctx, const char *path, unsigned width, unsigned height,
+                      unsigned count, uint8_t *out)
 {
     struct indexed_png strip = {0};
-    int s = front_png(path, &strip);
+    int s = front_png(ctx, path, &strip);
     if (s)
         return s;
     if (strip.width != width || strip.height != height * count) {
@@ -86,117 +78,125 @@ static int load_strip(const char *path, unsigned width, unsigned height, unsigne
     return 0;
 }
 
-static int fonts(void)
+static int fonts(struct front_ctx *ctx)
 {
-    if (load_strip("assets/DATA/FONT8X82.png", 8, 8, 99, front_small) ||
-        load_strip("assets/DATA/FON16X16.png", 16, 16, 43, front_large))
+    if (load_strip(ctx, "assets/DATA/FONT8X82.png", 8, 8, 99, ctx->small_font) ||
+        load_strip(ctx, "assets/DATA/FON16X16.png", 16, 16, 43, ctx->large_font))
         return 2;
     return 0;
 }
 
-void front_label(const char *text, int x, int y, int large)
+void front_label(struct front_ctx *ctx, const char *text, int x, int y, int large)
 {
     if (large)
-        front_text(front_frame, front_large, 16, 16, 43, x, y, text);
+        front_text(ctx->frame, ctx->large_font, 16, 16, 43, x, y, text);
     else
-        front_text(front_frame, front_small, 8, 8, 99, x, y, text);
+        front_text(ctx->frame, ctx->small_font, 8, 8, 99, x, y, text);
 }
 
-static int load_config(void)
+static int load_config(struct front_ctx *ctx)
 {
     static const uint8_t defaults[68] = {
         11,0,32,2,7,1,34,86,0,64,255,4,100,72,80,75,77,28,54,
         [45]=4,[47]=8,[49]=1,[51]=2,[53]=16,[55]=32,[60]=2,
         [61]=3,[62]=1,[63]=1,[64]=1,[65]=1
     };
-    memcpy(front_cfg, defaults, 68);
+    memcpy(ctx->cfg, defaults, 68);
     uint32_t count = 0;
-    int status = front_host->read_resource(front_host->context, "data/SETUP/SETUP.CFG",
-                                           0, front_cfg, 68, &count);
+    int status = ctx->host->read_resource(ctx->host->context, "data/SETUP/SETUP.CFG",
+                                          0, ctx->cfg, 68, &count);
     if (status == -2)
-        return front_host->write_resource(front_host->context, "data/SETUP/SETUP.CFG", front_cfg, 68);
+        return ctx->host->write_resource(ctx->host->context, "data/SETUP/SETUP.CFG", ctx->cfg, 68);
     if (status)
         return status;
-    return front_cfg[0] == 11 ? 0 : 2;
+    return ctx->cfg[0] == 11 ? 0 : 2;
 }
 
-static int enter(const wrf_host_v2 *host, wrf_state_v2 *state, uint32_t id)
+static void front_destroy(struct front_ctx *ctx)
 {
-    if (host->abi_version != WRF_SCENE_ABI_V2 || host->struct_size < sizeof(*host))
+    if (!ctx)
+        return;
+    front_bigi_close(ctx);
+    front_scores_close(ctx);
+    front_setup_close(ctx);
+    indexed_png_free(&ctx->logos[0]);
+    indexed_png_free(&ctx->logos[1]);
+    indexed_png_free(&ctx->raw);
+    free(ctx);
+}
+
+static int32_t enter(const wrf_host_v2 *host, wrf_state_v2 *state, uint32_t id, void **instance)
+{
+    if (!instance || host->abi_version != WRF_SCENE_ABI_V3 || host->struct_size < sizeof(*host))
         return 2;
-    front_host = host;
-    scene = id;
-    tick = selection = skip_tick = record_tick = 0;
-    record = 0;
-    previous_selection = -1;
-    memset(held, 0, sizeof(held));
-    trace = getenv("WRF_TRACE") != NULL;
-    int status = load_config();
-    if (status)
+    *instance = NULL;
+    struct front_ctx *ctx = calloc(1, sizeof(*ctx));
+    if (!ctx)
+        return 2;
+    ctx->host = host;
+    ctx->scene = id;
+    ctx->previous_selection = -1;
+    ctx->trace = getenv("WRF_TRACE") != NULL;
+    int status = load_config(ctx);
+    if (status) {
+        front_destroy(ctx);
         return status;
+    }
     switch (id) {
     case WRF_SCENE_SETUP:
-        boot_setup = state->skip_setup;
+        ctx->boot_setup = state->skip_setup;
         state->skip_setup = 0;
-        if (boot_setup)
-            return 0;
-        status = fonts() || front_setup_open();
-        if (status)
-            front_setup_close();
-        return status;
+        if (!ctx->boot_setup)
+            status = fonts(ctx) || front_setup_open(ctx);
+        break;
     case WRF_SCENE_FADE:
-        status = front_png("assets/LOGO/LOGO0.png", &logos[0]) ||
-                 front_png("assets/LOGO/LOGO1.png", &logos[1]);
+        status = front_png(ctx, "assets/LOGO/LOGO0.png", &ctx->logos[0]) ||
+                 front_png(ctx, "assets/LOGO/LOGO1.png", &ctx->logos[1]);
         for (unsigned i = 0; !status && i < 2; ++i)
-            if (logos[i].width != 320 || logos[i].height == 0 || logos[i].height > 200)
+            if (ctx->logos[i].width != 320 || ctx->logos[i].height == 0 || ctx->logos[i].height > 200)
                 status = 2;
-        if (status) {
-            indexed_png_free(&logos[0]);
-            indexed_png_free(&logos[1]);
-        }
-        return status;
+        break;
     case WRF_SCENE_SPLIT:
-        status = front_png("assets/LOGO/SPLIT.png", &raw);
-        if (!status && (raw.width != 320 || raw.height != 200))
+        status = front_png(ctx, "assets/LOGO/SPLIT.png", &ctx->raw);
+        if (!status && (ctx->raw.width != 320 || ctx->raw.height != 200))
             status = 2;
-        if (status)
-            indexed_png_free(&raw);
-        return status;
+        break;
     case WRF_SCENE_BIGI:
-        status = front_bigi_open();
-        if (status)
-            front_bigi_close();
-        return status;
+        status = front_bigi_open(ctx);
+        break;
     case WRF_SCENE_START:
-        menu_fade = state->fade_in_menu;
+        ctx->menu_fade = state->fade_in_menu;
         state->fade_in_menu = 0;
-        status = host->set_track(host->context, 0, 0) || fonts() ||
-                 front_png("assets/START/BG_LOGO.png", &raw);
-        if (!status && (raw.width != 320 || raw.height != 200))
+        status = host->set_track(host->context, 0, 0) || fonts(ctx) ||
+                 front_png(ctx, "assets/START/BG_LOGO.png", &ctx->raw);
+        if (!status && (ctx->raw.width != 320 || ctx->raw.height != 200))
             status = 2;
-        if (status)
-            indexed_png_free(&raw);
-        return status;
+        break;
     case WRF_SCENE_HISCORE:
-        status = fonts() || front_scores_open();
-        if (status)
-            front_scores_close();
-        return status;
+        status = fonts(ctx) || front_scores_open(ctx);
+        break;
     default:
-        return 2;
+        status = 2;
+        break;
     }
+    if (status) {
+        front_destroy(ctx);
+        return status;
+    }
+    *instance = ctx;
+    return 0;
 }
 
-static int input(wrf_key *key)
+static int input(struct front_ctx *ctx, wrf_key *key)
 {
     *key = WRF_KEY_NONE;
     for (;;) {
         wrf_key_event event;
-        int s = front_host->poll_key(front_host->context, &event);
+        int s = ctx->host->poll_key(ctx->host->context, &event);
         if (s || event.key == WRF_KEY_NONE)
             return s;
-        int pressed = event.pressed && !held[event.key];
-        held[event.key] = event.pressed;
+        int pressed = event.pressed && !ctx->held[event.key];
+        ctx->held[event.key] = event.pressed;
         if (pressed) {
             *key = event.key;
             return 0;
@@ -210,130 +210,133 @@ static void reload(wrf_result_v2 *result, unsigned next)
     result->next_scene = next;
 }
 
-static int show(unsigned shade)
+static int show(struct front_ctx *ctx, unsigned shade)
 {
     uint8_t rgb[768];
     for (unsigned i = 0; i < sizeof(rgb); ++i) {
-        unsigned dac = front_palette[i] >> 2;
+        unsigned dac = ctx->palette[i] >> 2;
         dac = dac > shade ? dac - shade : 0;
         rgb[i] = (uint8_t)((dac << 2) | (dac >> 4));
     }
-    return front_host->present_frame(front_host->context, front_frame, rgb);
+    return ctx->host->present_frame(ctx->host->context, ctx->frame, rgb);
 }
 
-static int fade_record(wrf_result_v2 *result, wrf_key key)
+static int fade_record(struct front_ctx *ctx, wrf_result_v2 *result, wrf_key key)
 {
-    if (record >= 2)
+    if (ctx->record >= 2)
         return 2;
-    const struct indexed_png *p = &logos[record];
+    const struct indexed_png *p = &ctx->logos[ctx->record];
     unsigned h = p->height;
-    memset(front_frame, p->pixels[0], sizeof(front_frame));
-    memcpy(front_frame + ((200 - h) / 2) * 320, p->pixels, (size_t)h * 320);
-    unsigned age = tick - record_tick;
+    memset(ctx->frame, p->pixels[0], sizeof(ctx->frame));
+    memcpy(ctx->frame + ((200 - h) / 2) * 320, p->pixels, (size_t)h * 320);
+    unsigned age = ctx->tick - ctx->record_tick;
     unsigned intensity = age < 100 ? age : age < 170 ? 100 : age < 270 ? 270 - age : 0;
     for (unsigned i = 0; i < 768; ++i)
-        front_palette[i] = p->palette[i] * intensity / 100;
+        ctx->palette[i] = p->palette[i] * intensity / 100;
     if (key == WRF_KEY_ESCAPE || key == WRF_KEY_ENTER || key == WRF_KEY_SPACE || age >= 270) {
-        ++record;
-        record_tick = tick + 1;
-        if (record == 2)
+        ++ctx->record;
+        ctx->record_tick = ctx->tick + 1;
+        if (ctx->record == 2)
             reload(result, WRF_SCENE_SPLIT);
     }
     return 0;
 }
 
-static int menu(wrf_key key, wrf_result_v2 *result, unsigned *shade)
+static int menu(struct front_ctx *ctx, wrf_key key, wrf_result_v2 *result, unsigned *shade)
 {
     static const char *const labels[] = {"start", "setup", "high scores", "quit"};
     static const int x[] = {140,140,116,144}, y[] = {120,130,140,160};
     static const unsigned dest[] = {WRF_SCENE_CUP, WRF_SCENE_SETUP, WRF_SCENE_HISCORE};
-    if (!skip_tick && (key == WRF_KEY_UP || key == WRF_KEY_DOWN)) {
-        selection = (selection + (key == WRF_KEY_UP ? 3 : 1)) % 4;
-        if (front_cfg[1] && front_cfg[11] && front_host->play_effect(front_host->context, 33))
+    if (!ctx->skip_tick && (key == WRF_KEY_UP || key == WRF_KEY_DOWN)) {
+        ctx->selection = (ctx->selection + (key == WRF_KEY_UP ? 3 : 1)) % 4;
+        if (ctx->cfg[1] && ctx->cfg[11] && ctx->host->play_effect(ctx->host->context, 33))
             return 2;
     }
-    if (!skip_tick && (key == WRF_KEY_ENTER || key == WRF_KEY_SPACE || key == WRF_KEY_ESCAPE)) {
+    if (!ctx->skip_tick && (key == WRF_KEY_ENTER || key == WRF_KEY_SPACE || key == WRF_KEY_ESCAPE)) {
         if (key == WRF_KEY_ESCAPE)
-            selection = 3;
-        else if (front_cfg[1] && front_cfg[11] && front_host->play_effect(front_host->context, 34))
+            ctx->selection = 3;
+        else if (ctx->cfg[1] && ctx->cfg[11] && ctx->host->play_effect(ctx->host->context, 34))
             return 2;
-        skip_tick = tick + 1;
+        ctx->skip_tick = ctx->tick + 1;
     }
-    memcpy(front_frame, raw.pixels, 64000);
-    memcpy(front_palette, raw.palette, 768);
+    memcpy(ctx->frame, ctx->raw.pixels, 64000);
+    memcpy(ctx->palette, ctx->raw.palette, 768);
     for (unsigned i = 0; i < 4; ++i) {
-        front_label(labels[i], x[i], y[i], 0);
-        if (i == selection) {
-            uint8_t *pixels = front_frame + 320 * y[i] + x[i];
+        front_label(ctx, labels[i], x[i], y[i], 0);
+        if (i == ctx->selection) {
+            uint8_t *pixels = ctx->frame + 320 * y[i] + x[i];
             for (unsigned n = 0; n < 8 * 320; ++n)
                 if (pixels[n] == 0xfb)
                     pixels[n] = 0xeb;
         }
     }
-    front_label("(c) team17 software ltd 1996", 48, 190, 0);
-    if (menu_fade && tick < 16)
-        *shade = 63 - tick * 4;
-    if (skip_tick && tick + 1 >= skip_tick + 10) {
-        *shade = (tick + 1 - skip_tick - 10) * 4;
+    front_label(ctx, "(c) team17 software ltd 1996", 48, 190, 0);
+    if (ctx->menu_fade && ctx->tick < 16)
+        *shade = 63 - ctx->tick * 4;
+    if (ctx->skip_tick && ctx->tick + 1 >= ctx->skip_tick + 10) {
+        *shade = (ctx->tick + 1 - ctx->skip_tick - 10) * 4;
         if (*shade >= 63) {
-            if (selection == 3)
+            if (ctx->selection == 3)
                 result->action = WRF_FINISH;
             else
-                reload(result, dest[selection]);
+                reload(result, dest[ctx->selection]);
         }
     }
     return 0;
 }
 
-static int32_t update(const wrf_host_v2 *host, wrf_state_v2 *state, wrf_result_v2 *result)
+static int32_t update(void *instance, const wrf_host_v2 *host, wrf_state_v2 *state, wrf_result_v2 *result)
 {
     (void)host;
+    struct front_ctx *ctx = instance;
+    if (!ctx)
+        return 2;
     wrf_key key;
     int done = 0;
-    int status = input(&key);
+    int status = input(ctx, &key);
     unsigned shade = 0;
     result->action = WRF_CONTINUE;
     if (status)
         return status;
-    switch (scene) {
+    switch (ctx->scene) {
     case WRF_SCENE_SETUP:
-        if (boot_setup) {
+        if (ctx->boot_setup) {
             reload(result, WRF_SCENE_FADE);
             return 0;
         }
-        status = front_setup_tick(key, tick, &done);
+        status = front_setup_tick(ctx, key, ctx->tick, &done);
         if (done) {
             state->fade_in_menu = 1;
             reload(result, WRF_SCENE_START);
         }
         break;
     case WRF_SCENE_FADE:
-        status = fade_record(result, key);
+        status = fade_record(ctx, result, key);
         break;
     case WRF_SCENE_SPLIT:
-        memcpy(front_frame, raw.pixels, 64000);
-        memcpy(front_palette, raw.palette, 768);
-        shade = tick < 63 ? 63 - tick : 0;
-        if (!skip_tick && (tick >= 210 || key != WRF_KEY_NONE))
-            skip_tick = tick + 1;
-        if (skip_tick) {
-            shade += tick + 1 - skip_tick;
+        memcpy(ctx->frame, ctx->raw.pixels, 64000);
+        memcpy(ctx->palette, ctx->raw.palette, 768);
+        shade = ctx->tick < 63 ? 63 - ctx->tick : 0;
+        if (!ctx->skip_tick && (ctx->tick >= 210 || key != WRF_KEY_NONE))
+            ctx->skip_tick = ctx->tick + 1;
+        if (ctx->skip_tick) {
+            shade += ctx->tick + 1 - ctx->skip_tick;
             if (shade >= 63)
                 reload(result, WRF_SCENE_BIGI);
         }
         break;
     case WRF_SCENE_BIGI:
-        front_bigi_frame(tick, &shade, &done);
+        front_bigi_frame(ctx, ctx->tick, &shade, &done);
         if (key != WRF_KEY_NONE || done) {
             state->fade_in_menu = key != WRF_KEY_NONE;
             reload(result, WRF_SCENE_START);
         }
         break;
     case WRF_SCENE_START:
-        status = menu(key, result, &shade);
+        status = menu(ctx, key, result, &shade);
         break;
     case WRF_SCENE_HISCORE:
-        status = front_scores_tick(tick, key, &done, &shade);
+        status = front_scores_tick(ctx, ctx->tick, key, &done, &shade);
         if (done) {
             state->fade_in_menu = 1;
             reload(result, WRF_SCENE_START);
@@ -341,41 +344,35 @@ static int32_t update(const wrf_host_v2 *host, wrf_state_v2 *state, wrf_result_v
         break;
     }
     if (!status)
-        status = show(shade);
+        status = show(ctx, shade);
     if (status)
         return status;
-    if (trace && scene == WRF_SCENE_START && !shade && (int)selection != previous_selection) {
-        printf("native_start_selection=%u\n", selection);
+    if (ctx->trace && ctx->scene == WRF_SCENE_START && !shade && (int)ctx->selection != ctx->previous_selection) {
+        printf("native_start_selection=%u\n", ctx->selection);
         fflush(stdout);
-        previous_selection = (int)selection;
+        ctx->previous_selection = (int)ctx->selection;
     }
-    if (trace && scene == WRF_SCENE_HISCORE && tick == 16) {
+    if (ctx->trace && ctx->scene == WRF_SCENE_HISCORE && ctx->tick == 16) {
         puts("native_scores_table=1");
         fflush(stdout);
     }
-    ++tick;
+    ++ctx->tick;
     return 0;
 }
 
-static void leave(const wrf_host_v2 *host, wrf_state_v2 *state)
+static void leave(void *instance, const wrf_host_v2 *host, wrf_state_v2 *state)
 {
     (void)state;
-    if (scene == WRF_SCENE_BIGI || scene == WRF_SCENE_HISCORE)
+    struct front_ctx *ctx = instance;
+    if (!ctx)
+        return;
+    if (ctx->scene == WRF_SCENE_BIGI || ctx->scene == WRF_SCENE_HISCORE)
         host->set_track(host->context, 0, 0);
-    if (scene == WRF_SCENE_BIGI)
-        front_bigi_close();
-    if (scene == WRF_SCENE_HISCORE)
-        front_scores_close();
-    if (scene == WRF_SCENE_SETUP)
-        front_setup_close();
-    indexed_png_free(&logos[0]);
-    indexed_png_free(&logos[1]);
-    indexed_png_free(&raw);
-    front_host = NULL;
+    front_destroy(ctx);
 }
 
-const wrf_scene_v2 *wrf_get_scene(void)
+const wrf_scene_v3 *wrf_get_scene(void)
 {
-    static const wrf_scene_v2 api = {WRF_SCENE_ABI_V2, sizeof(wrf_scene_v2), enter, update, leave};
+    static const wrf_scene_v3 api = {WRF_SCENE_ABI_V3, sizeof(wrf_scene_v3), enter, update, leave};
     return &api;
 }

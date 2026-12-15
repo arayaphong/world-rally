@@ -58,9 +58,9 @@ class Result(C.Structure):
 
 class Scene(C.Structure):
     _fields_ = [("abi", u32), ("size", u32),
-                ("enter", C.CFUNCTYPE(i32, C.POINTER(Host), C.POINTER(State), u32)),
-                ("update", C.CFUNCTYPE(i32, C.POINTER(Host), C.POINTER(State), C.POINTER(Result))),
-                ("leave", C.CFUNCTYPE(None, C.POINTER(Host), C.POINTER(State)))]
+                ("enter", C.CFUNCTYPE(i32, C.POINTER(Host), C.POINTER(State), u32, C.POINTER(ptr))),
+                ("update", C.CFUNCTYPE(i32, ptr, C.POINTER(Host), C.POINTER(State), C.POINTER(Result))),
+                ("leave", C.CFUNCTYPE(None, ptr, C.POINTER(Host), C.POINTER(State)))]
 
 
 def digest(data):
@@ -112,10 +112,11 @@ def run(install, scene, save, *, pages=False, animated=False):
         tracks.append((number, volume))
         return 0
 
-    host = Host(2, C.sizeof(Host), None, read, present, poll, Submit(lambda *_: 0), write, track,
+    host = Host(3, C.sizeof(Host), None, read, present, poll, Submit(lambda *_: 0), write, track,
                 SetPair(lambda *_: 0), Effect(lambda *_: 0))
     state = State()
-    if scene.enter(C.byref(host), C.byref(state), 5):
+    instance = ptr()
+    if scene.enter(C.byref(host), C.byref(state), 5, C.byref(instance)):
         raise ValueError("failed to enter installed High Scores module")
     try:
         result = Result()
@@ -123,10 +124,10 @@ def run(install, scene, save, *, pages=False, animated=False):
         for tick in range(count):
             if pages and tick in (0, 50, 100):
                 queue.extend([KeyEvent(5, 1), KeyEvent(5, 0)])  # WRF_KEY_ENTER
-            if scene.update(C.byref(host), C.byref(state), C.byref(result)) or result.action != 0:
+            if scene.update(instance, C.byref(host), C.byref(state), C.byref(result)) or result.action != 0:
                 raise ValueError(f"unexpected exit at tick {tick}")
     finally:
-        scene.leave(C.byref(host), C.byref(state))
+        scene.leave(instance, C.byref(host), C.byref(state))
     return frames, palettes, written, tracks
 
 
@@ -134,8 +135,8 @@ def verify(install):
     library = C.CDLL(str(install / "modules/front.so"))
     library.wrf_get_scene.restype = C.POINTER(Scene)
     scene = library.wrf_get_scene().contents
-    if scene.abi != 2 or scene.size < C.sizeof(Scene):
-        raise ValueError(f"expected scene ABI 2, got {scene.abi}")
+    if scene.abi != 3 or scene.size < C.sizeof(Scene):
+        raise ValueError(f"expected scene ABI 3, got {scene.abi}")
     ref = json.loads(REFERENCE.read_text())["vga"]["reference-vga"]
     fixture = FIXTURE.read_bytes()
     defaults = b"".join(struct.pack("<B3sI", i, name, ticks) for i, (name, ticks) in

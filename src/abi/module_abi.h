@@ -7,7 +7,7 @@
 extern "C" {
 #endif
 
-#define WRF_SCENE_ABI_V2 2u
+#define WRF_SCENE_ABI_V3 3u
 #define WRF_FRAME_WIDTH 320u
 #define WRF_FRAME_HEIGHT 200u
 #define WRF_PALETTE_BYTES 768u
@@ -81,20 +81,21 @@ typedef struct wrf_host_v2 {
     int32_t (*play_effect)(void *context, uint32_t mod_instrument);
 } wrf_host_v2;
 
-typedef struct wrf_scene_v2 {
+typedef struct wrf_scene_v3 {
     uint32_t abi_version;
     uint32_t struct_size;
-    int32_t (*enter)(const wrf_host_v2 *host, wrf_state_v2 *state, uint32_t scene_id);
-    int32_t (*update)(const wrf_host_v2 *host, wrf_state_v2 *state, wrf_result_v2 *result);
-    void (*leave)(const wrf_host_v2 *host, wrf_state_v2 *state);
-} wrf_scene_v2;
+    int32_t (*enter)(const wrf_host_v2 *host, wrf_state_v2 *state, uint32_t scene_id, void **instance);
+    int32_t (*update)(void *instance, const wrf_host_v2 *host, wrf_state_v2 *state, wrf_result_v2 *result);
+    void (*leave)(void *instance, const wrf_host_v2 *host, wrf_state_v2 *state);
+} wrf_scene_v3;
 
 /* The descriptor and function addresses are valid until the runner unloads
    the library. No scene may retain host or state pointers after leave.
-   The host owns the 70 Hz fixed-timestep loop and calls update once per tick;
-   scenes should not sleep internally.
+   The host owns the 70 Hz fixed-timestep loop and calls update once per tick
+   with the opaque instance pointer created by enter; scenes should not sleep
+   or store mutable global state across instances.
    Module callbacks must not throw exceptions across the C ABI. */
-const wrf_scene_v2 *wrf_get_scene(void);
+const wrf_scene_v3 *wrf_get_scene(void);
 
 #ifdef __cplusplus
 }

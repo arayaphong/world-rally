@@ -14,6 +14,7 @@
 #include <stdexcept>
 #include <string>
 #include <thread>
+#include <unordered_map>
 
 namespace {
 
@@ -68,44 +69,71 @@ void check_status(std::int32_t status, const char* callback, const NativeService
     }
 }
 
-wrf_result_v2 run_scene(const std::filesystem::path& path, std::string_view name,
-                        NativeServices& services, wrf_state_v2& state, std::uint32_t scene_id)
-{
-    const auto close_library = [](void* handle) { dlclose(handle); };
-    std::unique_ptr<void, decltype(close_library)> library(dlopen(path.c_str(), RTLD_NOW | RTLD_LOCAL), close_library);
-    if (!library) {
-        throw std::runtime_error(dlerror());
+struct LibraryCloser {
+    void operator()(void* handle) const noexcept
+    {
+        if (handle) dlclose(handle);
     }
-    if (std::getenv("WRF_TRACE")) {
-        std::cout << std::dec << "native_library=" << path.string() << std::endl;
-    }
-    dlerror();
-    const auto get_scene = reinterpret_cast<decltype(&wrf_get_scene)>(dlsym(library.get(), "wrf_get_scene"));
-    if (const char* error = dlerror()) {
-        throw std::runtime_error(error);
-    }
-    const auto* scene = get_scene ? get_scene() : nullptr;
-    if (!scene) {
-        throw std::runtime_error("wrf_get_scene did not return a scene descriptor");
-    }
-    if (scene->abi_version != WRF_SCENE_ABI_V2) {
-        throw std::runtime_error("scene ABI version " + std::to_string(scene->abi_version) +
-                                 ", expected " + std::to_string(WRF_SCENE_ABI_V2));
-    }
-    if (scene->struct_size < sizeof(wrf_scene_v2)) {
-        throw std::runtime_error("scene descriptor size " + std::to_string(scene->struct_size) +
-                                 ", expected at least " + std::to_string(sizeof(wrf_scene_v2)));
-    }
-    if (!scene->enter || !scene->update || !scene->leave) {
-        throw std::runtime_error("scene descriptor requires enter, update and leave callbacks");
+};
+
+struct LoadedModule {
+    std::unique_ptr<void, LibraryCloser> handle;
+    const wrf_scene_v3* scene{};
+};
+
+class ModuleCache {
+public:
+    const wrf_scene_v3* load(const std::filesystem::path& path)
+    {
+        const std::string key = path.string();
+        if (const auto it = cache.find(key); it != cache.end()) {
+            return it->second.scene;
+        }
+        std::unique_ptr<void, LibraryCloser> library(dlopen(path.c_str(), RTLD_NOW | RTLD_LOCAL));
+        if (!library) {
+            throw std::runtime_error(dlerror());
+        }
+        if (std::getenv("WRF_TRACE")) {
+            std::cout << std::dec << "native_library=" << key << std::endl;
+        }
+        dlerror();
+        const auto get_scene = reinterpret_cast<decltype(&wrf_get_scene)>(dlsym(library.get(), "wrf_get_scene"));
+        if (const char* error = dlerror()) {
+            throw std::runtime_error(error);
+        }
+        const auto* scene = get_scene ? get_scene() : nullptr;
+        if (!scene) {
+            throw std::runtime_error("wrf_get_scene did not return a scene descriptor");
+        }
+        if (scene->abi_version != WRF_SCENE_ABI_V3) {
+            throw std::runtime_error("scene ABI version " + std::to_string(scene->abi_version) +
+                                     ", expected " + std::to_string(WRF_SCENE_ABI_V3));
+        }
+        if (scene->struct_size < sizeof(wrf_scene_v3)) {
+            throw std::runtime_error("scene descriptor size " + std::to_string(scene->struct_size) +
+                                     ", expected at least " + std::to_string(sizeof(wrf_scene_v3)));
+        }
+        if (!scene->enter || !scene->update || !scene->leave) {
+            throw std::runtime_error("scene descriptor requires enter, update and leave callbacks");
+        }
+        cache.emplace(key, LoadedModule{std::move(library), scene});
+        return scene;
     }
 
+private:
+    std::unordered_map<std::string, LoadedModule> cache;
+};
+
+wrf_result_v2 run_scene(const wrf_scene_v3* scene, std::string_view name,
+                        NativeServices& services, wrf_state_v2& state, std::uint32_t scene_id)
+{
     std::cout << std::dec << "module_load=" << name << " scene=" << scene_id << std::endl;
     const auto* host = &services.host();
+    void* instance = nullptr;
     trace_state("enter", scene_id, state);
-    check_status(scene->enter(host, &state, scene_id), "enter", services);
+    check_status(scene->enter(host, &state, scene_id, &instance), "enter", services);
     const auto leave = [&] {
-        scene->leave(host, &state);
+        scene->leave(instance, host, &state);
         trace_state("leave", scene_id, state);
         std::cout << std::dec << "module_leave=" << name << " scene=" << scene_id << std::endl;
     };
@@ -128,7 +156,7 @@ wrf_result_v2 run_scene(const std::filesystem::path& path, std::string_view name
                     break;
                 }
                 result = {UINT32_MAX, 0};
-                const auto status = scene->update(host, &state, &result);
+                const auto status = scene->update(instance, host, &state, &result);
                 if (services.closed()) {
                     result.action = WRF_FINISH;
                     break;
@@ -170,6 +198,7 @@ void run_native_module(const std::filesystem::path& install_root, std::string_vi
     const bool game = module_name == "front";
     try {
         NativeServices services(root);
+        ModuleCache modules;
         wrf_state_v2 state{};
         std::uint32_t scene_id = WRF_SCENE_SETUP;
         if (game) {
@@ -177,7 +206,7 @@ void run_native_module(const std::filesystem::path& install_root, std::string_vi
         }
         for (;;) {
             path = root / "modules" / (std::string(module_name) + ".so");
-            const auto result = run_scene(path, module_name, services, state, scene_id);
+            const auto result = run_scene(modules.load(path), module_name, services, state, scene_id);
             if (result.action == WRF_FINISH) {
                 services.finish();
                 std::cout << std::dec << "module_finish=" << module_name << " scene=" << scene_id << std::endl;
