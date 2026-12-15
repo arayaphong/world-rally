@@ -2,6 +2,7 @@
 """Drive ROAD from its own starting grid and classify which recorded test conditions occur."""
 
 import argparse
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 import gzip
 from hashlib import sha256
@@ -26,6 +27,14 @@ ROUTE_ROWS = 1024
 CAPACITY = 4200
 IMAGES = ("GRID", "LINE", "MARK", "GOAL", "JUMP", "DECK", "SCAN", "GATE", "FALL", "TOUCH", "CLEAR")
 TRACE_NAMES = (*terrain.TRACE_NAMES, "ROUTE.IN")
+FIXED_HOOK = (0x4CA34, "0fbaa5cc00000001", "observe_grid_fixed")
+FIXED_ROW = struct.Struct("<IIIiIIIiiIii")
+FIXED_FIELDS = ("frame", "descriptor_flags", "distance", "lateral", "speed", "flags_before", "object_distance",
+                "object_lateral", "object_z", "sprite", "box_left", "box_right")
+
+
+def trace_names(case):
+    return (*TRACE_NAMES, "FIXED.OUT") if case.get("fixed_contacts") else TRACE_NAMES
 
 
 def targets(grid, inventory):
@@ -67,7 +76,7 @@ def steady_ground(rows_by_frame, after):
     return None
 
 
-def route(tiles, targets, profile, shoulder, *, aim=None, biases=(), zones=(), leaps=()):
+def route(tiles, targets, profile, shoulder, *, aim=None, biases=(), zones=(), leaps=(), split=None):
     cells = [[0, 0] for _ in range(ROUTE_ROWS)]
     lane = {"center": "center", "left": "left", "right": "right", "fast": "center", "slow": "center",
             "bridge-bypass": "center"}[profile]
@@ -99,6 +108,10 @@ def route(tiles, targets, profile, shoulder, *, aim=None, biases=(), zones=(), l
     for first, last in leaps:
         for row in range(first, min(last + 1, len(tiles))):
             cells[row][1] = 0x4000 | first
+    if split is not None:
+        for cell in cells[split:len(tiles)]:
+            if 0 < cell[1] < 0x2000:
+                cell[1] |= 0x2000
     for first, last in zones:
         for row in range(first, min(last + 1, len(tiles))):
             cells[row][1] |= 0x8000
@@ -108,6 +121,7 @@ def route(tiles, targets, profile, shoulder, *, aim=None, biases=(), zones=(), l
 def optional_ramp(rows_by_frame, race_events, window, item):
     presses = {row["frame"] for row in window if row["keys"] & 16}
     takeoff_effects = {e["frame"] for e in race_events if e["kind"] == 1}
+    partial = None
     for launch in race_events:
         frame = launch["frame"]
         if launch["kind"] != 3 or frame not in presses or frame not in takeoff_effects:
@@ -126,16 +140,24 @@ def optional_ramp(rows_by_frame, race_events, window, item):
         lanes = sorted(set(buildup))
         landing = next((event for event in race_events if event["kind"] == 2 and event["frame"] > frame), None)
         if landing is None:
-            return "ENTERED_CONDITION", {"launch": launch}
+            partial = partial or ("ENTERED_CONDITION", {"launch": launch})
+            continue
         flight = [row for frame_id, row in rows_by_frame.items() if frame <= frame_id <= landing["frame"]]
         if not any(row["flags_after"] & DOWN for row in flight):
-            return "ENTERED_CONDITION", {"launch": launch, "landing": landing}
+            partial = partial or ("ENTERED_CONDITION", {"launch": launch, "landing": landing})
+            continue
         air_descriptor = any(not row["grounded"] for row in flight)
         settled = steady_ground(rows_by_frame, landing["frame"])
         status = ("PASS" if air_descriptor else "LOW_FLIGHT") if settled and lanes == [item["lane"]] else "ENTERED_CONDITION"
-        return status, {"launch": launch, "landing": landing, "settled_frame": settled,
-                        "air_descriptor": air_descriptor, "buildup_frames": len(buildup), "buildup_lanes": lanes,
-                        "peak_above_map": max(track.vertical_gap(row, "_after") for row in flight)}
+        observation = {"launch": launch, "landing": landing, "settled_frame": settled,
+                       "air_descriptor": air_descriptor, "buildup_frames": len(buildup), "buildup_lanes": lanes,
+                       "peak_above_map": max(track.vertical_gap(row, "_after") for row in flight)}
+        if status == "PASS":
+            return status, observation
+        if partial is None or status == "LOW_FLIGHT":
+            partial = status, observation
+    if partial:
+        return partial
     live_lane = [row for row in window if lane_at(row["lateral"]) == item["lane"] and
                  row["ramp_target"] == item["height"] and row["grounded"]]
     if live_lane:
@@ -244,7 +266,7 @@ def inspect(case, blobs, items, course_length):
                 and indexed[row["frame"]]["cars"][0]["lap"] == 1]
     lap_frames = {row["frame"] for row in lap_rows}
     max_distance = max((row["distance_after"] for row in lap_rows), default=0)
-    return {"problems": problems, "first_frame": race[0]["frame"], "last_frame": race[-1]["frame"],
+    result = {"problems": problems, "first_frame": race[0]["frame"], "last_frame": race[-1]["frame"],
             "green_frame": green["frame"] if green else None, "grid_distance": first["distance"],
             "grid_lateral": first["lateral"], "line_frame": line, "max_distance": max_distance,
             "course_length": course_length, "max_speed": max((r["speed_after"] for r in lap_rows), default=0),
@@ -254,14 +276,41 @@ def inspect(case, blobs, items, course_length):
             "recovery_frames": sum(bool(r["flags_after"] & RECOVERY) for r in rows),
             "targets": observations(items, lap_rows, [e for e in jump if e["frame"] in lap_frames],
                                     [e for e in height if e["frame"] in lap_frames])}
+    if "FIXED.OUT" in blobs:
+        fixed = track.decode(FIXED_ROW, FIXED_FIELDS, blobs["FIXED.OUT"])
+        if len(fixed) >= case.get("capacity", CAPACITY):
+            problems.append("fixed-object trace filled its buffer")
+        for contact in fixed:
+            scene = indexed.get(contact["frame"])
+            if not scene or scene["cars"][0]["distance"] != contact["distance"] or (
+                not 0 <= contact["object_distance"] - (contact["distance"] & ~63) <= 127
+            ):
+                problems.append(f"fixed-object observation differs at frame {contact['frame']}")
+                break
+        result["fixed_contacts"] = len(fixed)
+        result["fixed_near_targets"] = {}
+        for item in items:
+            first, last = item["rows"]
+            nearby = [e for e in fixed if e["frame"] in lap_frames and first - 2 <= e["distance"] >> 6 <= last]
+            if nearby:
+                result["fixed_near_targets"][item["id"]] = {
+                    "sprites": dict(sorted(Counter(str(e["sprite"]) for e in nearby).items())),
+                    "first": nearby[0], "last": nearby[-1],
+                }
+    return result
 
 
 def build_binary(game, output, *, strict_lane=False, capacity=CAPACITY, route_limit=False, retry_jump=False,
-                 flat_leap=False):
+                 flat_leap=False, split_jump=False, fixed_contacts=False):
     source = output / "grid-extension.S"
     pieces = (EVIDENCE[0] / "transition_probe.S", EVIDENCE[1] / "terrain_probe.S", HERE / "grid_drive.S")
-    source.write_text("\n".join(path.read_text() for path in pieces))
     defines = ("ROAD_TRANSITIONS=1", "TERRAIN_EVENTS=1", "GRID_DRIVE=1", f"CAPACITY={capacity}", "TRANS_EVENT_CAP=384")
+    hooks = (*track.HOOKS, *terrain.TERRAIN_HOOKS)
+    if fixed_contacts:
+        pieces += (HERE / "grid_fixed_probe.S",)
+        defines += ("GRID_FIXED_CONTACTS=1",)
+        hooks += (FIXED_HOOK,)
+    source.write_text("\n".join(path.read_text() for path in pieces))
     if strict_lane:
         defines += ("STRICT_LANE=1",)
     if route_limit:
@@ -270,10 +319,12 @@ def build_binary(game, output, *, strict_lane=False, capacity=CAPACITY, route_li
         defines += ("RETRY_JUMP=1",)
     if flat_leap:
         defines += ("FLAT_LEAP=1",)
+    if split_jump:
+        defines += ("SPLIT_JUMP=1",)
     return live.make_experiment(
         game, output, extension=source, defines=defines,
         extra_targets={"original_takeoff": 0x23B84, "original_landing": 0x23AFE},
-        extra_hooks=(*track.HOOKS, *terrain.TERRAIN_HOOKS),
+        extra_hooks=hooks,
     )
 
 
@@ -284,20 +335,22 @@ def run_case(args, case, binary, setup, handoff, tiles, inventory):
     cup, leg = map(int, case["course"])
     struct.pack_into("<I", ready, 0xC7, ~(cup * 256 + leg) & 0xffffffff)
     packed = route(tiles, inventory, case["profile"], case["shoulder"], aim=case.get("aim"),
-                   biases=case.get("biases", ()), zones=case.get("zones", ()), leaps=case.get("leaps", ()))
+                   biases=case.get("biases", ()), zones=case.get("zones", ()), leaps=case.get("leaps", ()),
+                   split=case.get("split"))
     config = (2, 0, case["goal"], case["mark"], 0, case["speed_cap"], case["corner_speed"], case["corner_heading"],
               case["max_frame"], 0, 0, case.get("zone_speed", 0), 1, len(tiles) * 64)
     work = output / "dosbox"
     status = live.run(args.game, args.dosbox, work, binary, setup, ready, config, timeout=300, memory=32,
                       fixture_files=(("ROUTE.IN", packed),))
-    files = [*TRACE_NAMES, *(name + ".VGA" for name in IMAGES)]
+    names = trace_names(case)
+    files = [*names, *(name + ".VGA" for name in IMAGES)]
     blobs = {name: (work / name).read_bytes() for name in files if (work / name).is_file()}
     for name, data in blobs.items():
         (output / (name + ".gz")).write_bytes(gzip.compress(data, mtime=0))
     report = {"case": case, "status": status, "handoff_sha256": sha256(ready).hexdigest(),
               "captures": live.save_frames(work, output, IMAGES),
               "trace": {name: {"bytes": len(data), "sha256": sha256(data).hexdigest()} for name, data in blobs.items()}}
-    if all(name in blobs for name in TRACE_NAMES):
+    if all(name in blobs for name in names):
         report["result"] = inspect(case, blobs, inventory, len(tiles) * 64)
     else:
         report["result"] = {"problems": ["missing trace"]}
@@ -328,6 +381,8 @@ def main():
     parser.add_argument("--bias", action="append", nargs=3, type=int, default=[])
     parser.add_argument("--zone", action="append", nargs=2, type=int, default=[])
     parser.add_argument("--leap", action="append", nargs=2, type=int, default=[])
+    parser.add_argument("--split", type=int, help="allow another charged jump from this row onward")
+    parser.add_argument("--fixed-contacts", action="store_true", help="record stock fixed-object overlaps")
     parser.add_argument("--zone-speed", type=lambda value: int(value, 0), default=0x35000)
     parser.add_argument("--strict-lane", action="store_true")
     parser.add_argument("--retry-jump", action="store_true")
@@ -352,7 +407,9 @@ def main():
                                  capacity=saved.get("capacity", CAPACITY) if saved else args.capacity,
                                  route_limit=bool(saved.get("zones")) if saved else bool(args.zone),
                                  retry_jump=saved.get("retry_jump", False) if saved else args.retry_jump,
-                                 flat_leap=bool(saved.get("leaps")) if saved else bool(args.leap))
+                                 flat_leap=bool(saved.get("leaps")) if saved else bool(args.leap),
+                                 split_jump=(saved.get("split") if saved else args.split) is not None,
+                                 fixed_contacts=saved.get("fixed_contacts", False) if saved else args.fixed_contacts)
     track.write_json(args.output / "probe-binary.json", patch)
     setup, _ = live.build([live.TESTS / "road_replay_probe.c"])
     cases = []
@@ -370,6 +427,8 @@ def main():
                       "retry_jump": args.retry_jump,
                       "zones": args.zone, "zone_speed": args.zone_speed,
                       "leaps": args.leap,
+                      "split": args.split,
+                      "fixed_contacts": args.fixed_contacts,
                       "speed_cap": args.speed_cap or (0x62000 if args.profile == "slow" else 0x7fffffff),
                       "corner_speed": args.corner_speed, "corner_heading": 10000 if args.profile == "fast" else
                       args.corner_heading})

@@ -111,6 +111,12 @@
 .endif
     mov eax, [ebx + FRAME]
     mov [ebx + grid_jump_command], eax
+.ifdef SPLIT_JUMP
+    test edx, 0x2000
+    jz .Lgrid_jump_key
+    mov [ebx + grid_split_command], eax
+.Lgrid_jump_key:
+.endif
     or dword ptr [ebx + pressed], 16
 
 .Lgrid_steer:
@@ -239,7 +245,11 @@
     cmp dword ptr [ebx + grid_jump_picture], 0
     jne .Lgrid_present_done
     mov eax, [ebx + FRAME]
+.ifdef SPLIT_JUMP
+    sub eax, [ebx + grid_split_command]
+.else
     sub eax, [ebx + grid_jump_command]
+.endif
     cmp eax, 9
     jb .Lgrid_present_done
     cmp eax, 30
@@ -261,6 +271,9 @@ grid_mark: .long -1
 grid_jumped: .long 0
 grid_jump_command: .long 0x7fffffff
 grid_jump_picture: .long 0
+.ifdef SPLIT_JUMP
+grid_split_command: .long 0x7fffffff
+.endif
 .ifdef RETRY_JUMP
 grid_jump_request: .long 0
 .endif

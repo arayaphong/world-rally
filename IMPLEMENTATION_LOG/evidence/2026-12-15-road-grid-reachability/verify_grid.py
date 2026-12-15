@@ -10,7 +10,7 @@ import json
 from pathlib import Path
 import struct
 
-from check_grid import CLEAN_EXIT, HERE, TRACE_NAMES, inspect, live, route, targets, terrain, track
+from check_grid import CLEAN_EXIT, FIXED_HOOK, HERE, inspect, live, route, targets, terrain, trace_names, track
 from verify_recorded_cases import check_image
 
 HANDOFF_PATH = HERE.parent / "2026-12-06-road-c-entry/comparison.json"
@@ -22,11 +22,14 @@ def read_json(path):
     return json.loads(path.read_text())
 
 
-def verify_binary(directory):
+def verify_binary(directory, fixed_contacts=False):
     manifest = read_json(directory / "probe-binary.json")
     binary_hooks = {item["object_offset"]: item["before"] for item in manifest["hooks"]}
+    hooks = (*track.HOOKS, *terrain.TERRAIN_HOOKS)
+    if fixed_contacts:
+        hooks += (FIXED_HOOK,)
     if manifest["reference_sha256"] != live.ROAD_SHA256 or any(
-        binary_hooks.get(hex(offset)) != original for offset, original, _ in (*track.HOOKS, *terrain.TERRAIN_HOOKS)
+        binary_hooks.get(hex(offset)) != original for offset, original, _ in hooks
     ):
         raise ValueError("unexpected original instructions in " + str(directory))
 
@@ -45,11 +48,12 @@ def read_report(directory, handoff, tiles, items):
         if {"bytes": len(data), "sha256": sha256(data).hexdigest()} != entry:
             raise ValueError(str(directory) + ": trace digest mismatch")
         raw[name] = data
-    expected = {*TRACE_NAMES, *(key.upper() + ".VGA" for key in report["captures"])}
+    expected = {*trace_names(cfg), *(key.upper() + ".VGA" for key in report["captures"])}
     if set(raw) != expected:
         raise ValueError("incomplete observation set " + str(directory))
     if raw["ROUTE.IN"] != route(tiles, items, cfg["profile"], cfg["shoulder"], aim=cfg.get("aim"),
-                                biases=cfg.get("biases", ()), zones=cfg.get("zones", ()), leaps=cfg.get("leaps", ())):
+                                biases=cfg.get("biases", ()), zones=cfg.get("zones", ()), leaps=cfg.get("leaps", ()),
+                                split=cfg.get("split")):
         raise ValueError("route mismatch " + str(directory))
     for name, image in report["captures"].items():
         check_image(directory, name, image)
@@ -74,9 +78,10 @@ def write_catalog(archive, output, grid, catalog, handoff):
     for group in sorted(archive.iterdir()):
         if not group.is_dir():
             continue
-        verify_binary(group)
         for path in sorted(group.glob("*/report.json")):
-            course = read_json(path)["case"]["course"]
+            case = read_json(path)["case"]
+            verify_binary(group, case.get("fixed_contacts", False))
+            course = case["course"]
             report = read_report(path.parent, handoff, grid[course], by_course[course])
             cfg, observed = report["case"], report["result"]
             source = "recorded/" + path.relative_to(archive).as_posix()

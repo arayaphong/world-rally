@@ -8,7 +8,7 @@ from pathlib import Path
 import re
 import shutil
 
-from check_grid import CLEAN_EXIT, TRACE_NAMES, inspect, targets, track
+from check_grid import CLEAN_EXIT, inspect, targets, trace_names, track
 from verify_grid import HANDOFF_PATH, read_json, verify_binary, write_catalog
 
 
@@ -21,18 +21,18 @@ def failure_log(directory):
 
 
 def archive(source, root, grid, catalog, rejected):
-    verify_binary(source)
     group = source.name.removeprefix("road-grid-")
     output = root / group
     accepted = 0
     for path in sorted(source.glob("*/report.json")):
         report = read_json(path)
         cfg = report["case"]
+        verify_binary(source, cfg.get("fixed_contacts", False))
         if report["status"] != CLEAN_EXIT or not report["valid"]:
             rejected.append({"group": group, "case": cfg, "status": report["status"],
                              "problems": report["result"]["problems"], "log": failure_log(path.parent)})
             continue
-        raw = {key: gzip.decompress((path.parent / (key + ".gz")).read_bytes()) for key in TRACE_NAMES}
+        raw = {key: gzip.decompress((path.parent / (key + ".gz")).read_bytes()) for key in trace_names(cfg)}
         items = [item for item in catalog if item["course"] == cfg["course"]]
         normalized = inspect(cfg, raw, items, len(grid[cfg["course"]]) * 64)
         if normalized["problems"]:

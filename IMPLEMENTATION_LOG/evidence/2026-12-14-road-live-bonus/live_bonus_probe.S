@@ -669,6 +669,9 @@ observe_presented:
 .ifdef ROAD_TRANSITIONS
     call .Ltransition_flush
 .endif
+.ifdef GRID_FIXED_CONTACTS
+    call .Lgrid_fixed_flush
+.endif
 .ifdef HOMING_EVENTS
     call .Lhoming_flush
 .endif

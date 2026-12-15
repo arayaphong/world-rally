@@ -1,0 +1,456 @@
+[
+  {
+    "group": "31-right-157-650",
+    "case": {
+      "name": "31-right",
+      "course": "31",
+      "profile": "right",
+      "shoulder": 490,
+      "goal": 13950,
+      "mark": 0,
+      "max_frame": 5700,
+      "capacity": 6000,
+      "aim": [
+        "ramp-31-right-180"
+      ],
+      "biases": [
+        [
+          157,
+          202,
+          650
+        ]
+      ],
+      "strict_lane": true,
+      "retry_jump": true,
+      "zones": [
+        [
+          157,
+          169
+        ]
+      ],
+      "zone_speed": 196608,
+      "leaps": [],
+      "speed_cap": 2147483647,
+      "corner_speed": 286720,
+      "corner_heading": 56
+    },
+    "status": {
+      "dosbox_exit": 0,
+      "dos_child_exit": 32,
+      "illegal_access": true
+    },
+    "problems": [
+      "missing trace"
+    ],
+    "log": [
+      "2026-12-15 09:17:43.652 | Illegal read from 87838a86, CS:IP      868:87838a86",
+      "2026-12-15 09:17:43.652 | Illegal read from 87838a87, CS:IP      868:87838a86"
+    ]
+  },
+  {
+    "group": "crest12-leap-234",
+    "case": {
+      "name": "12-fast",
+      "course": "12",
+      "profile": "fast",
+      "shoulder": 490,
+      "goal": 15424,
+      "mark": 15040,
+      "max_frame": 4500,
+      "speed_cap": 2147483647,
+      "corner_speed": 286720,
+      "corner_heading": 10000,
+      "capacity": 4700,
+      "leaps": [
+        [
+          234,
+          234
+        ]
+      ],
+      "retry_jump": true,
+      "fixed_contacts": true
+    },
+    "status": {
+      "dosbox_exit": 0,
+      "dos_child_exit": 32,
+      "illegal_access": true
+    },
+    "problems": [
+      "missing trace"
+    ],
+    "log": [
+      "2026-12-15 09:25:59.827 | Illegal read from 21a7544b, CS:IP      868:  2032d8",
+      "2026-12-15 09:25:59.827 | Illegal read from 42a7544b, CS:IP      868:  2032e6",
+      "2026-12-15 09:25:59.827 | Illegal read from 63a7544b, CS:IP      868:  2032f4",
+      "2026-12-15 09:25:59.827 | Illegal read from 84a7544b, CS:IP      868:  203302",
+      "2026-12-15 09:25:59.827 | Illegal read from a5a7544b, CS:IP      868:  203310",
+      "2026-12-15 09:25:59.827 | Illegal read from c6a7544b, CS:IP      868:  20331e",
+      "2026-12-15 09:25:59.827 | Illegal read from e7a7544b, CS:IP      868:  20332c",
+      "2026-12-15 09:25:59.827 | Illegal read from 8a7544b, CS:IP      868:  20333a",
+      "2026-12-15 09:25:59.827 | Illegal read from 29a7544b, CS:IP      868:  203348",
+      "2026-12-15 09:25:59.827 | Illegal read from 4aa7544b, CS:IP      868:  203356",
+      "2026-12-15 09:25:59.827 | Illegal read from 6ba7544b, CS:IP      868:  203364",
+      "2026-12-15 09:25:59.827 | Illegal read from 8ca7544b, CS:IP      868:  203372"
+    ]
+  },
+  {
+    "group": "crest32-return--230--30",
+    "case": {
+      "name": "32-fast",
+      "course": "32",
+      "profile": "fast",
+      "shoulder": 490,
+      "goal": 10304,
+      "mark": 9920,
+      "max_frame": 5450,
+      "capacity": 5750,
+      "aim": [],
+      "biases": [
+        [
+          128,
+          144,
+          -230
+        ],
+        [
+          147,
+          156,
+          -30
+        ]
+      ],
+      "strict_lane": false,
+      "retry_jump": false,
+      "zones": [],
+      "zone_speed": 217088,
+      "leaps": [],
+      "speed_cap": 2147483647,
+      "corner_speed": 286720,
+      "corner_heading": 10000,
+      "fixed_contacts": true
+    },
+    "status": {
+      "dosbox_exit": 0,
+      "dos_child_exit": 32,
+      "illegal_access": true
+    },
+    "problems": [
+      "missing trace"
+    ],
+    "log": [
+      "2026-12-15 09:33:58.970 | Illegal read from 87838a86, CS:IP      868:87838a86",
+      "2026-12-15 09:33:58.970 | Illegal read from 87838a87, CS:IP      868:87838a86"
+    ]
+  },
+  {
+    "group": "fixed-31-gap",
+    "case": {
+      "name": "31-right",
+      "course": "31",
+      "profile": "right",
+      "shoulder": 490,
+      "goal": 13950,
+      "mark": 10752,
+      "max_frame": 5700,
+      "capacity": 6000,
+      "aim": [
+        "ramp-31-right-180"
+      ],
+      "biases": [
+        [
+          159,
+          203,
+          780
+        ]
+      ],
+      "strict_lane": true,
+      "retry_jump": true,
+      "zones": [
+        [
+          157,
+          170
+        ]
+      ],
+      "zone_speed": 262144,
+      "leaps": [],
+      "speed_cap": 2147483647,
+      "corner_speed": 286720,
+      "corner_heading": 56,
+      "fixed_contacts": true
+    },
+    "status": {
+      "dosbox_exit": 0,
+      "dos_child_exit": 0,
+      "illegal_access": true
+    },
+    "problems": [],
+    "log": [
+      "2026-12-15 09:24:13.554 | Illegal read from 20bcd41, CS:IP      868:  203380",
+      "2026-12-15 09:24:13.554 | Illegal read from 225b3ef, CS:IP      868:  20338e",
+      "2026-12-15 09:24:13.554 | Illegal read from 23f9a9d, CS:IP      868:  20339c",
+      "2026-12-15 09:24:13.554 | Illegal read from 259814b, CS:IP      868:  2033aa",
+      "2026-12-15 09:24:13.554 | Illegal read from 27367f9, CS:IP      868:  2033b8",
+      "2026-12-15 09:24:13.554 | Illegal read from 28d4ea7, CS:IP      868:  2033c6",
+      "2026-12-15 09:24:13.554 | Illegal read from 2a73555, CS:IP      868:  2033d4",
+      "2026-12-15 09:24:13.554 | Illegal read from 2c11c03, CS:IP      868:  2033e2",
+      "2026-12-15 09:24:13.554 | Illegal read from 2db02b1, CS:IP      868:  2033f0",
+      "2026-12-15 09:24:13.554 | Illegal read from 2f4e95f, CS:IP      868:  2033fe",
+      "2026-12-15 09:24:13.554 | Illegal read from 30ed00d, CS:IP      868:  20340c",
+      "2026-12-15 09:24:13.554 | Illegal read from 328b6bb, CS:IP      868:  20341a"
+    ]
+  },
+  {
+    "group": "fixed-31-long",
+    "case": {
+      "name": "31-right",
+      "course": "31",
+      "profile": "right",
+      "shoulder": 630,
+      "goal": 20336,
+      "mark": 11520,
+      "max_frame": 5900,
+      "capacity": 6100,
+      "aim": [
+        "ramp-31-right-180",
+        "ramp-31-right-294"
+      ],
+      "biases": [],
+      "strict_lane": true,
+      "speed_cap": 2147483647,
+      "corner_speed": 286720,
+      "corner_heading": 56,
+      "fixed_contacts": true
+    },
+    "status": {
+      "dosbox_exit": 0,
+      "dos_child_exit": 0,
+      "illegal_access": true
+    },
+    "problems": [],
+    "log": [
+      "2026-12-15 09:24:49.844 | Illegal read from 2793b10, CS:IP      868:  2032f4",
+      "2026-12-15 09:24:49.844 | Illegal read from 30d7067, CS:IP      868:  203302",
+      "2026-12-15 09:24:49.844 | Illegal read from 3a1a5be, CS:IP      868:  203310",
+      "2026-12-15 09:24:49.844 | Illegal read from 435db15, CS:IP      868:  20331e",
+      "2026-12-15 09:24:49.844 | Illegal read from 4ca106c, CS:IP      868:  20332c",
+      "2026-12-15 09:24:49.844 | Illegal read from 55e45c3, CS:IP      868:  20333a",
+      "2026-12-15 09:24:49.844 | Illegal read from 5f27b1a, CS:IP      868:  203348",
+      "2026-12-15 09:24:49.844 | Illegal read from 686b071, CS:IP      868:  203356",
+      "2026-12-15 09:24:49.844 | Illegal read from 71ae5c8, CS:IP      868:  203364",
+      "2026-12-15 09:24:49.844 | Illegal read from 7af1b1f, CS:IP      868:  203372",
+      "2026-12-15 09:24:49.844 | Illegal read from 8435076, CS:IP      868:  203380",
+      "2026-12-15 09:24:49.844 | Illegal read from 8d785cd, CS:IP      868:  20338e"
+    ]
+  },
+  {
+    "group": "pinch31-458-196608",
+    "case": {
+      "name": "31-right",
+      "course": "31",
+      "profile": "right",
+      "shoulder": 490,
+      "goal": 13376,
+      "mark": 11520,
+      "max_frame": 5700,
+      "capacity": 6000,
+      "aim": [
+        "ramp-31-right-180"
+      ],
+      "biases": [
+        [
+          159,
+          166,
+          458
+        ],
+        [
+          172,
+          204,
+          458
+        ]
+      ],
+      "strict_lane": true,
+      "retry_jump": true,
+      "zones": [
+        [
+          155,
+          169
+        ]
+      ],
+      "zone_speed": 196608,
+      "leaps": [],
+      "speed_cap": 2147483647,
+      "corner_speed": 286720,
+      "corner_heading": 56,
+      "fixed_contacts": true
+    },
+    "status": {
+      "dosbox_exit": 0,
+      "dos_child_exit": 0,
+      "illegal_access": true
+    },
+    "problems": [],
+    "log": [
+      "2026-12-15 09:29:36.770 | Illegal read from 20bb1a1, CS:IP      868:  203380",
+      "2026-12-15 09:29:36.770 | Illegal read from 225962f, CS:IP      868:  20338e",
+      "2026-12-15 09:29:36.770 | Illegal read from 23f7abd, CS:IP      868:  20339c",
+      "2026-12-15 09:29:36.770 | Illegal read from 2595f4b, CS:IP      868:  2033aa",
+      "2026-12-15 09:29:36.770 | Illegal read from 27343d9, CS:IP      868:  2033b8",
+      "2026-12-15 09:29:36.770 | Illegal read from 28d2867, CS:IP      868:  2033c6",
+      "2026-12-15 09:29:36.770 | Illegal read from 2a70cf5, CS:IP      868:  2033d4",
+      "2026-12-15 09:29:36.770 | Illegal read from 2c0f183, CS:IP      868:  2033e2",
+      "2026-12-15 09:29:36.770 | Illegal read from 2dad611, CS:IP      868:  2033f0",
+      "2026-12-15 09:29:36.770 | Illegal read from 2f4ba9f, CS:IP      868:  2033fe",
+      "2026-12-15 09:29:36.770 | Illegal read from 30e9f2d, CS:IP      868:  20340c",
+      "2026-12-15 09:29:36.770 | Illegal read from 32883bb, CS:IP      868:  20341a"
+    ]
+  },
+  {
+    "group": "split-left-211",
+    "case": {
+      "name": "21-left",
+      "course": "21",
+      "profile": "left",
+      "shoulder": 490,
+      "goal": 14400,
+      "mark": 13184,
+      "max_frame": 4670,
+      "capacity": 4900,
+      "aim": [
+        "ramp-21-left-204"
+      ],
+      "biases": [
+        [
+          196,
+          217,
+          -510
+        ]
+      ],
+      "strict_lane": true,
+      "retry_jump": true,
+      "zones": [],
+      "zone_speed": 217088,
+      "leaps": [
+        [
+          196,
+          202
+        ]
+      ],
+      "speed_cap": 2147483647,
+      "corner_speed": 286720,
+      "corner_heading": 56,
+      "split": 211
+    },
+    "status": {
+      "dosbox_exit": 0,
+      "dos_child_exit": 32,
+      "illegal_access": true
+    },
+    "problems": [
+      "missing trace"
+    ],
+    "log": [
+      "2026-12-15 09:19:44.815 | Illegal read from 87838a86, CS:IP      868:87838a86",
+      "2026-12-15 09:19:44.815 | Illegal read from 87838a87, CS:IP      868:87838a86"
+    ]
+  },
+  {
+    "group": "split-left-215",
+    "case": {
+      "name": "21-left",
+      "course": "21",
+      "profile": "left",
+      "shoulder": 490,
+      "goal": 14400,
+      "mark": 13184,
+      "max_frame": 4670,
+      "capacity": 4900,
+      "aim": [
+        "ramp-21-left-204"
+      ],
+      "biases": [
+        [
+          196,
+          217,
+          -510
+        ]
+      ],
+      "strict_lane": true,
+      "retry_jump": true,
+      "zones": [],
+      "zone_speed": 217088,
+      "leaps": [
+        [
+          196,
+          202
+        ]
+      ],
+      "speed_cap": 2147483647,
+      "corner_speed": 286720,
+      "corner_heading": 56,
+      "split": 215
+    },
+    "status": {
+      "dosbox_exit": 0,
+      "dos_child_exit": 0,
+      "illegal_access": true
+    },
+    "problems": [],
+    "log": [
+      "2026-12-15 09:19:28.014 | Illegal read from 2188696, CS:IP      868:  2032f4",
+      "2026-12-15 09:19:28.014 | Illegal read from 293c66f, CS:IP      868:  203302",
+      "2026-12-15 09:19:28.014 | Illegal read from 30f0648, CS:IP      868:  203310",
+      "2026-12-15 09:19:28.014 | Illegal read from 38a4621, CS:IP      868:  20331e",
+      "2026-12-15 09:19:28.014 | Illegal read from 40585fa, CS:IP      868:  20332c",
+      "2026-12-15 09:19:28.014 | Illegal read from 480c5d3, CS:IP      868:  20333a",
+      "2026-12-15 09:19:28.014 | Illegal read from 4fc05ac, CS:IP      868:  203348",
+      "2026-12-15 09:19:28.014 | Illegal read from 5774585, CS:IP      868:  203356",
+      "2026-12-15 09:19:28.014 | Illegal read from 5f2855e, CS:IP      868:  203364",
+      "2026-12-15 09:19:28.014 | Illegal read from 66dc537, CS:IP      868:  203372",
+      "2026-12-15 09:19:28.014 | Illegal read from 6e90510, CS:IP      868:  203380",
+      "2026-12-15 09:19:28.014 | Illegal read from 76444e9, CS:IP      868:  20338e"
+    ]
+  },
+  {
+    "group": "split-right-208",
+    "case": {
+      "name": "21-right",
+      "course": "21",
+      "profile": "right",
+      "shoulder": 490,
+      "goal": 14400,
+      "mark": 13184,
+      "max_frame": 4450,
+      "capacity": 4700,
+      "aim": [
+        "ramp-21-right-204"
+      ],
+      "biases": [],
+      "strict_lane": true,
+      "retry_jump": true,
+      "zones": [],
+      "zone_speed": 217088,
+      "speed_cap": 2147483647,
+      "corner_speed": 286720,
+      "corner_heading": 56,
+      "split": 208
+    },
+    "status": {
+      "dosbox_exit": 0,
+      "dos_child_exit": 0,
+      "illegal_access": true
+    },
+    "problems": [],
+    "log": [
+      "2026-12-15 09:19:20.253 | Illegal read from 21a3e26b, CS:IP      868:  2032d8",
+      "2026-12-15 09:19:20.253 | Illegal read from 42a3e26b, CS:IP      868:  2032e6",
+      "2026-12-15 09:19:20.253 | Illegal read from 63a3e26b, CS:IP      868:  2032f4",
+      "2026-12-15 09:19:20.253 | Illegal read from 84a3e26b, CS:IP      868:  203302",
+      "2026-12-15 09:19:20.253 | Illegal read from a5a3e26b, CS:IP      868:  203310",
+      "2026-12-15 09:19:20.253 | Illegal read from c6a3e26b, CS:IP      868:  20331e",
+      "2026-12-15 09:19:20.253 | Illegal read from e7a3e26b, CS:IP      868:  20332c",
+      "2026-12-15 09:19:20.253 | Illegal read from 8a3e26b, CS:IP      868:  20333a",
+      "2026-12-15 09:19:20.253 | Illegal read from 29a3e26b, CS:IP      868:  203348",
+      "2026-12-15 09:19:20.253 | Illegal read from 4aa3e26b, CS:IP      868:  203356",
+      "2026-12-15 09:19:20.253 | Illegal read from 6ba3e26b, CS:IP      868:  203364",
+      "2026-12-15 09:19:20.253 | Illegal read from 8ca3e26b, CS:IP      868:  203372"
+    ]
+  }
+]
