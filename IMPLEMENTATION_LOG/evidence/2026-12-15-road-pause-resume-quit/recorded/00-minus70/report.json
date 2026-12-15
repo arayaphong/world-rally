@@ -1,0 +1,54 @@
+{
+  "course": "00",
+  "case": "minus70",
+  "settings": [
+    "memsize=32",
+    "core=normal",
+    "cpu_cycles=30000",
+    "cpu_cycles_protected=41000",
+    "sbtype=sbpro2",
+    "sbbase=220",
+    "irq=7",
+    "dma=1",
+    "mididevice=none",
+    "joysticktype=none",
+    "output=surface"
+  ],
+  "cycles": 41000,
+  "status": 0,
+  "illegal": false,
+  "missing": [],
+  "complete": true,
+  "sha256": {
+    "GUEST.LOG": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "P.VGA": "13e7878ca8b7558704c208016362ea0bdaaf42e996226dfb94dc78bd30bf3cfc",
+    "PAUSE.OUT": "f1caafde7e54fcd146edccbb917d966bec2a537931bd965abbb2c87855d4dd24",
+    "PLAN.BIN": "40344adfe22e69afd69108e1b8c84fac866ce233fac2b5184652bdcc81d1b9b9",
+    "PRIOR.BIN": "cff3a163e0daf664f1df7b1a42c5dedd58a8928698fed83f6596244b0919cd20",
+    "Q.VGA": "e440e382bf046b5c97a81ae7da9505cc3129158237ca5142fe2e50d7ce1780b8",
+    "RALLY.OUT": "2510ee7c42bebd171027313a566369dc4ad6b73b33d806c55d88b80e0e5571f0",
+    "ROAD.OUT": "2510ee7c42bebd171027313a566369dc4ad6b73b33d806c55d88b80e0e5571f0",
+    "STAGES.OUT": "bde8c785cbc697092a95bb63334223687a4f113ad82df469d0a47f942d55807c",
+    "START.VGA": "fc981f9c9545e50edf57956116abc554ef2300d718f2428d9141eab76e866e17",
+    "STATE.BIN": "1b4f9352c2c3dff1e33fd8d5ed23ea5624c89455f36c0d381d65124d63d0fe2a",
+    "STATUS.TXT": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "dosbox.log": "6d25fbb6872fcf111d2557b92b28f11c787e72689983d21894ad88b7c492d0bd"
+  },
+  "frames": {
+    "p": {
+      "file": "p.png",
+      "indexed_sha256": "7a422a628261be38ca29e8e82f9637fd629cdae5125b6141c0e475689abfe652",
+      "rgb_sha256": "a6a70a36d8431a2e59ee8e91b7a5c00afb53c000e76507a79b45b03ddc555a54"
+    },
+    "q": {
+      "file": "q.png",
+      "indexed_sha256": "41bbafdc708a4797e987cdc8cc96331202c48620adf08746af634f5b3f67c255",
+      "rgb_sha256": "f608d4b988ea2d5e1731b4e63fbb1c25e40e638ab3f4e9f65fa8409aaea5e687"
+    },
+    "start": {
+      "file": "start.png",
+      "indexed_sha256": "45e72b99e58fdd6feef8d8a09b6e048e027bb92a2c2c2ae906880fbfe15ece47",
+      "rgb_sha256": "7e668872a9118bd8bca42cdd1c5c130a3862b6ca2cf68f7d47fcfe7478076808"
+    }
+  }
+}

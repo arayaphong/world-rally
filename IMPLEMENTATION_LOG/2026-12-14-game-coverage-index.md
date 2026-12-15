@@ -59,6 +59,8 @@
 
 การนับรอบ เส้นชัย และการส่งผลจาก DOSBox ขับเต็มจากกริด 25 ครั้งครบ 16 สนาม ตั้งสถานะเพิ่ม 23 ครั้ง ตรวจบล็อก 219 ไบต์ผ่าน ROAD → RALLY → HISORT → RALLY → GOV และหน้าผล 384 รายการ มีเคสแยกรูทีนรอบและอันดับ 1,149 เคส เขียนผล 138 เคส ยังขาดทางต่อเนื่องตั้งแต่หน้าเมนู [ผลและวิธีทำซ้ำ](2026-12-15-road-lap-finish.md) · [การแข่ง](evidence/2026-12-15-road-lap-finish/catalog/summary.csv) · [ข้ามเส้น](evidence/2026-12-15-road-lap-finish/catalog/crossings.csv) · [หน้าผล](evidence/2026-12-15-road-lap-finish/catalog/scores.csv)
 
+เมนูพักระหว่างแข่ง DOSBox ครบ 16 สนาม 50 เคส กด CONTINUE แล้วเริ่มขับต่อเมื่อปล่อย Enter เลือก LOSE ต้นรอบไปหน้าผล GOV และ QUIT กลับ START ตรวจสถานะรถ เวลา ไอเท็ม คิว AI และภาพช่วงพัก พบภาพเปลี่ยนช่วงแรกใน LEVEL11/31/32 แม้ข้อมูลรถหยุด [ผลและวิธีทดสอบ](2026-12-15-road-pause-resume-quit.md) · [เคส](evidence/2026-12-15-road-pause-resume-quit/catalog/cases.csv) · [เหตุการณ์](evidence/2026-12-15-road-pause-resume-quit/catalog/events.csv) · [ส่งผล](evidence/2026-12-15-road-pause-resume-quit/catalog/handoff.csv)
+
 ## รายการทางเรียก ROAD ที่ยังต้องตรวจ
 
 จากแผนที่ `ROAD.EXE` รุ่น WAV SHA-256 `3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a` รวม 53 จุดที่ออกนอกชุดรูทีนเดิมเป็น 44 ปลายทาง บันทึกพิกัด LE ผู้เรียก ตำแหน่งคำสั่ง และประเภททางเรียกครบทั้ง 53 จุด พบ 22 ปลายทางที่มีเลขพิกัดกล่าวถึงในบันทึก ROAD ภายหลัง (`CHECK_REFERENCES`) กับ 22 ปลายทางที่ยังไม่มีคำตรงกันในบันทึกช่วงที่ค้น (`OPEN`) การจับคู่เลขใช้ชี้ตำแหน่งให้ตรวจหลักฐานต่อ ต้องยืนยันบทบาทและการเข้าถึงก่อนนับเป็นเคส ผลนี้ปิดสารบัญระดับระบบและรายการติดตาม พร้อมเปิดงานยืนยันรายแขนงไว้ [รายการ 44 ปลายทาง](evidence/2026-12-14-game-index/road-followups.csv) · [แผนที่เดิม](evidence/2026-12-06-road-drive-call-map/call-edges.csv)
