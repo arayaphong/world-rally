@@ -1,0 +1,163 @@
+{
+  "mode": "live13",
+  "status": 0,
+  "pid": 42400,
+  "illegal": 0,
+  "settings": [
+    "memsize=64",
+    "core=normal",
+    "cpu_cycles=30000",
+    "cpu_cycles_protected=41000",
+    "sbtype=sbpro2",
+    "sbbase=220",
+    "irq=7",
+    "dma=1",
+    "mididevice=none",
+    "joysticktype=none",
+    "output=surface"
+  ],
+  "cycles": 41000,
+  "reads": [
+    "WorldRal/RALLY.EXE",
+    "WorldRal/START/START.EXE",
+    "WorldRal/START/START.EXE",
+    "WorldRal/SETUP/SETUP.CFG",
+    "WorldRal/ROLLING.EXE",
+    "WorldRal/ROLLING.EXE",
+    "WorldRal/SETUP/SETUP.CFG",
+    "wrf/MAP/LEVEL13.MAP",
+    "wrf/MUSIC/TRACK06.WAV",
+    "WorldRal/START/START.EXE",
+    "WorldRal/START/START.EXE",
+    "WorldRal/SETUP/SETUP.CFG"
+  ],
+  "dosbox": "95b7f058e626afc40f1d71e5d655d0f4a78423d0f0170adff23e90ba280d3f24",
+  "frames": {
+    "d00000": {
+      "file": "d00000.png",
+      "indexed_sha256": "4f7988030a00d082fe445e00a2ac5dab502300ff1b80e8592dd569867b60ef74",
+      "rgb_sha256": "ea0787f65f73b0013d03b359490e3125211b28ad5c1502ffb1544c0ded4192f5"
+    },
+    "d00001": {
+      "file": "d00001.png",
+      "indexed_sha256": "4f7988030a00d082fe445e00a2ac5dab502300ff1b80e8592dd569867b60ef74",
+      "rgb_sha256": "ea0787f65f73b0013d03b359490e3125211b28ad5c1502ffb1544c0ded4192f5"
+    },
+    "d00010": {
+      "file": "d00010.png",
+      "indexed_sha256": "7a632d40a7d66298958b1e427bcfe7f15b93492c89133f2f18b6476ec1df7e41",
+      "rgb_sha256": "7b4235226301028c2f88b155a48905e9a0e5f9db08bd0a9980dc73c456463d34"
+    },
+    "d00032": {
+      "file": "d00032.png",
+      "indexed_sha256": "6ef37e7099a5ee3b7b6c3cebcbb502feeac186ed00d332fda0ac61f0461611d6",
+      "rgb_sha256": "6ae70c16eb67276ef76b7265a99e1d543173ffe91590495e9706016351d9b193"
+    },
+    "d00080": {
+      "file": "d00080.png",
+      "indexed_sha256": "ccbec2da462fe88005638941ce45e9927b6614ae3f10b9bbb9479ab0c591b6b3",
+      "rgb_sha256": "b9f036314a78984ea09f5be897d270fe25617c68321ce9647eb60cec7c746f04"
+    },
+    "d00120": {
+      "file": "d00120.png",
+      "indexed_sha256": "ccc55e015616439bc6799d014aa25433fe60a4d7a6d093a57e1cfd0d5beac535",
+      "rgb_sha256": "bb57aef501639803a0ecf7ffc6d931f7908b06058b469d65b9dd0a9df0fca07b"
+    },
+    "d00200": {
+      "file": "d00200.png",
+      "indexed_sha256": "af4efec32073ae1f3daa3c6ff8d609551fe1b0defbd315d346246346410e0fce",
+      "rgb_sha256": "eac52551fc7977cc0392f663b02b6bbf57a9f29294b9406b641e63a20dd6989b"
+    },
+    "d00240": {
+      "file": "d00240.png",
+      "indexed_sha256": "58eafc1e0e50758a0be6da3ec837aeb7e037a7805a3befd82698b67a82a359bb",
+      "rgb_sha256": "58cc5ee38548bf6e5c4c0c0d283954c9d7db8caa1f86b61f2a33a63d5a773453"
+    },
+    "d00480": {
+      "file": "d00480.png",
+      "indexed_sha256": "6e160f9aab37ad5f65e84771081058ea409fef54424ebcd418e1fadcc51f5226",
+      "rgb_sha256": "8e1aa2547ba3143d680ad1866963f12a09a1818eb1845e8af19a743ceb782931"
+    },
+    "d00720": {
+      "file": "d00720.png",
+      "indexed_sha256": "83b82a851dbd4aef207ae1f5764944cb5b10a3d41ae73b448a3b1eb9d788a1c2",
+      "rgb_sha256": "ff55763b5dcd490d3ce60ac77fcb4681d1c44f61af5f65f2e71853939076702c"
+    },
+    "d00960": {
+      "file": "d00960.png",
+      "indexed_sha256": "e3157a80101d6feb6566fd9de4bf086bdacc65d0c3e125896ae5620e769c2e77",
+      "rgb_sha256": "f92b83af81bd483e1443e6a27aeeeb22f3a7d54ff5694fc9be111c8aac298bc2"
+    },
+    "d01200": {
+      "file": "d01200.png",
+      "indexed_sha256": "0e43556cbd019e6dea48bcf9fecf088b167e278c07fae1510363fa41febe7648",
+      "rgb_sha256": "a66f0551c2c7763434a5ae0853f5e10515337317fa79d5031fb25c11c9aa7611"
+    },
+    "d01440": {
+      "file": "d01440.png",
+      "indexed_sha256": "50738de332a6f692246562e270db2a93278457fda0c7056fe58eb8e44f359d9b",
+      "rgb_sha256": "ad5717817e2ee727959ccf6349cce7b344e1363b27a258ababc80adfe2ab2e4d"
+    },
+    "d01680": {
+      "file": "d01680.png",
+      "indexed_sha256": "c1f38e54d1eb18e6d352c2f857d3e24c42de67905475654b5b915540a511090f",
+      "rgb_sha256": "4ba336941b03e17c5f8ebe57aef9e2218a23962f9224c0ec2ca8e512d1b581fc"
+    },
+    "d01782": {
+      "file": "d01782.png",
+      "indexed_sha256": "c56bfa58ec36cb947f9a7a666d86a773c476df93095641efdb3451dd8e5017ac",
+      "rgb_sha256": "e9676ace6597352481ff6a1dfd0316d6a154c7bd242146c856869b23aed2f9a2"
+    },
+    "m0": {
+      "file": "m0.png",
+      "indexed_sha256": "45e72b99e58fdd6feef8d8a09b6e048e027bb92a2c2c2ae906880fbfe15ece47",
+      "rgb_sha256": "7e668872a9118bd8bca42cdd1c5c130a3862b6ca2cf68f7d47fcfe7478076808"
+    },
+    "m1": {
+      "file": "m1.png",
+      "indexed_sha256": "45e72b99e58fdd6feef8d8a09b6e048e027bb92a2c2c2ae906880fbfe15ece47",
+      "rgb_sha256": "7e668872a9118bd8bca42cdd1c5c130a3862b6ca2cf68f7d47fcfe7478076808"
+    },
+    "n0": {
+      "file": "n0.png",
+      "indexed_sha256": "45e72b99e58fdd6feef8d8a09b6e048e027bb92a2c2c2ae906880fbfe15ece47",
+      "rgb_sha256": "7e668872a9118bd8bca42cdd1c5c130a3862b6ca2cf68f7d47fcfe7478076808"
+    },
+    "n1": {
+      "file": "n1.png",
+      "indexed_sha256": "45e72b99e58fdd6feef8d8a09b6e048e027bb92a2c2c2ae906880fbfe15ece47",
+      "rgb_sha256": "7e668872a9118bd8bca42cdd1c5c130a3862b6ca2cf68f7d47fcfe7478076808"
+    }
+  },
+  "sha256": {
+    "AFTER.CFG": "a4bed94be4759af62bb37078b74b90e6ace8c5b58961d48009daee80a8df5076",
+    "BEFORE.CFG": "a4bed94be4759af62bb37078b74b90e6ace8c5b58961d48009daee80a8df5076",
+    "D00000.VGA": "bbc2f028359334960598bbe38c317a8c809618a61cd34710238593d9dd3b46e4",
+    "D00001.VGA": "bbc2f028359334960598bbe38c317a8c809618a61cd34710238593d9dd3b46e4",
+    "D00010.VGA": "390747d04a992baa02deb72287e98243a9bee7c01bc996f6117a5814bf48ffe1",
+    "D00032.VGA": "fb8b266a8cab6e76f8e8c99ac6b2ee7dba7dfb8328c2c8ddf23a51787ecc8d50",
+    "D00080.VGA": "9400d49986fe6d24fbb19bbfcea9373db482960827ba59d8c7aa9921dad72de7",
+    "D00120.VGA": "989bfecff71079ac57ee3ee064bf58fe0523f82cd8c4db2a9f5394a2d71aec91",
+    "D00200.VGA": "468b2af6300fe76f727e50c8dc78192fe3c345afab0f2a83e2e4be01d676071c",
+    "D00240.VGA": "98f2fc8c0ac8c0860d770dd6b82ad5e8aabb631208df7db922584b161288f21d",
+    "D00480.VGA": "dc19ecf8af086aa1331fbfb97bde74bc1f96499f8bc4f5e9fe42b42f9fa188c8",
+    "D00720.VGA": "ce677683753145b5b109525830e512326c55a4a3f2c774b56016bb7ef08ea24d",
+    "D00960.VGA": "ac9542a92eebbe2f0e718e7817686309ab6f98e5b63b3f530f8e2cd669a17e7b",
+    "D01200.VGA": "214aad18361f8b1977a73ef177bfc6c933e0c84d762858adb78d314f74eee677",
+    "D01440.VGA": "e06a88e34590cf17ee426d7935ecbca92f353ee996a50b8494411b6366f9fd02",
+    "D01680.VGA": "5540950443419f23bd0a68464a0081036d1bc8fd83903c9a8d15a000da86ae54",
+    "D01782.VGA": "8f20716923010d87715629dcb63e000e82a5d4818910b878629cf799c3364ff1",
+    "DEMO.OUT": "c3f788c06eb24e04add74a4ee22ea4069db1eb366c48149586111ff25408cfe5",
+    "GUEST.LOG": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "HANDOFF.BIN": "ea730a641a7cac0d3cae02ecb0d1834d62056b7344bcf2d226423448eeb451e8",
+    "M0.VGA": "fc981f9c9545e50edf57956116abc554ef2300d718f2428d9141eab76e866e17",
+    "M1.VGA": "fc981f9c9545e50edf57956116abc554ef2300d718f2428d9141eab76e866e17",
+    "MENU.OUT": "9ad7e6ea66f947048766e89182f28874167c3c9f2a20c527f71b2048bab9bd41",
+    "N0.VGA": "fc981f9c9545e50edf57956116abc554ef2300d718f2428d9141eab76e866e17",
+    "N1.VGA": "fc981f9c9545e50edf57956116abc554ef2300d718f2428d9141eab76e866e17",
+    "NEXT.OUT": "16945008ddfb0850099bb8f89c7b1e6bc36c09fe0bd8045786a2788d14d6de31",
+    "PLAY.BAT": "3692807e30af0b92abc1f2dd07c0f4e65d610498d8816e40928dbcb16b872717",
+    "STATUS.TXT": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "dosbox.log": "77c64b2098fd746fa73929fc21b58c54e587e57961dbd02012302920717333a7"
+  }
+}

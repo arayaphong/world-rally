@@ -1,0 +1,29 @@
+case,levels,entry,input,evidence,outcome,demo_ticks_bios,demo_seconds,menu_updates,demo_frames,moving_from,exit_frame,exit_elapsed,fade_ticks,menu_after,native
+bootdown02,02,boot,autotype -w 15 down,trace,timer,973,53.44,981,1799,177,1748,3501,100,726,not-run
+bootstock02,02,boot,autotype -w 15 down,control,timer,973,53.44,-,-,-,-,-,-,-,not-run
+down02,02,menu,autotype -w 4 down,trace,timer,973,53.44,989,1799,178,1748,3500,100,726,not-run
+up02,02,menu,autotype -w 4 up,trace,timer,973,53.44,989,1800,178,1749,3501,100,726,not-run
+bootesc02,02,boot,"autotype -w 15 -p 1 down , , , , , , , , , , , , , , , , , esc",trace,key,399,21.92,981,697,177,646,1294,100,726,not-run
+cycle02,02+03+13+02,menu,none,control,zero-scan,252,13.84,-,-,-,-,-,-,-,not-run
+live02,02,menu,autotype -w 12 enter,trace,timer,973,53.44,726,1798,177,1747,3500,100,726,not-run
+live03,03,menu,autotype -w 12 enter,trace,timer,972,53.39,726,1830,178,1779,3500,100,726,not-run
+live13,13,menu,autotype -w 12 enter,trace,timer,974,53.5,726,1833,178,1782,3500,100,726,not-run
+type02,02,menu,autotype -w 12 enter,control,timer,973,53.44,-,-,-,-,-,-,-,not-run
+type03,03,menu,autotype -w 12 enter,control,timer,972,53.39,-,-,-,-,-,-,-,not-run
+type13,13,menu,autotype -w 12 enter,control,timer,974,53.5,-,-,-,-,-,-,-,not-run
+again02,02,menu,autotype -w 12 enter,trace,timer,973,53.44,726,1800,177,1749,3501,100,726,not-run
+esc02,02,menu,"autotype -w 12 -p 0.5 enter , , , , , , , , , , , , , esc",trace,key,255,14.01,726,420,178,369,739,101,726,not-run
+esc03,03,menu,"autotype -w 12 -p 0.5 enter , , , , , , , , , , , , , esc",trace,key,255,14.01,726,423,178,372,745,100,726,not-run
+esc13,13,menu,"autotype -w 12 -p 0.5 enter , , , , , , , , , , , , , esc",trace,key,256,14.06,726,421,178,370,741,100,726,not-run
+typeesc02,02,menu,"autotype -w 12 -p 0.5 enter , , , , , , , , , , , , , esc",control,key,254,13.95,-,-,-,-,-,-,-,not-run
+enter02,02,menu,"autotype -w 12 -p 0.5 enter , , , , , , , , , , , , , enter",trace,key,253,13.9,726,416,177,365,732,101,726,not-run
+space02,02,menu,"autotype -w 12 -p 0.5 enter , , , , , , , , , , , , , space",trace,key,255,14.01,726,421,178,370,742,101,726,not-run
+a02,02,menu,"autotype -w 12 -p 0.5 enter , , , , , , , , , , , , , a",trace,key,256,14.06,726,423,178,372,745,101,726,not-run
+right02,02,menu,"autotype -w 12 -p 0.5 enter , , , , , , , , , , , , , right",trace,key,256,14.06,726,423,178,372,746,101,726,not-run
+idle02,02,menu,none,trace,zero-scan,63,3.46,726,51,-,0,0,100,726,not-run
+idle03,03,menu,none,trace,zero-scan,62,3.41,726,51,-,0,0,100,726,not-run
+idle13,13,menu,none,trace,zero-scan,64,3.52,726,51,-,0,0,100,726,not-run
+stock02,02,menu,none,control,zero-scan,63,3.46,-,-,-,-,-,-,-,not-run
+stock03,03,menu,none,control,zero-scan,62,3.41,-,-,-,-,-,-,-,not-run
+stock13,13,menu,none,control,zero-scan,64,3.52,-,-,-,-,-,-,-,not-run
+boot02,02,boot,none,trace,zero-scan,63,3.46,726,51,-,0,0,101,726,not-run

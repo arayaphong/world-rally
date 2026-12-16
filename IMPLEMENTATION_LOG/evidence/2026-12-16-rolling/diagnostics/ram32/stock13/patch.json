@@ -1,0 +1,46 @@
+{
+  "ROLLING.EXE": {
+    "reference": "dc9641c0929ada856063ff0be34acb9777292b53fca4f941a3c07198a13748c1",
+    "experiment": "dc9641c0929ada856063ff0be34acb9777292b53fca4f941a3c07198a13748c1",
+    "patch": {}
+  },
+  "RALLY.EXE": {
+    "reference": "e6614aa36cd89bed24987dfe447ebcea744e5c6d7fa2463d992797cc16795b8b",
+    "experiment": "4edc55d05874cbce69add2805103b5298ea943852515f7316bf376c8b65742b8",
+    "patch": {
+      "edits": [
+        {
+          "file": "0x11e2",
+          "before": "c606f10402",
+          "after": "c606f10401"
+        },
+        {
+          "file": "0xddd",
+          "before": "d10b",
+          "after": "d90b"
+        },
+        {
+          "file": "0xc14",
+          "before": "b8004bcd21",
+          "after": "e949089090"
+        },
+        {
+          "file": "0x1209",
+          "before": "e896fa",
+          "after": "e88d02"
+        },
+        {
+          "file": "0x2",
+          "before": "60000b00",
+          "after": "8c000c00"
+        }
+      ],
+      "append": "e954f99b6861506040ac375232420e818dfd2a24b20da66c71fe8bfbb4c3c395"
+    }
+  },
+  "START/START.EXE": {
+    "reference": "3b2648f67274d6ae5d551869c3db0b2a5ae24877bf7d4f56e449c4939acea52a",
+    "experiment": "3b2648f67274d6ae5d551869c3db0b2a5ae24877bf7d4f56e449c4939acea52a",
+    "patch": {}
+  }
+}
