@@ -85,7 +85,9 @@ SETUP จาก START บน DOSBox ตรวจ 26 เคส เปิดเก
 
 [ข้อ 13 การอ่านเสียง Engine ผิดช่วงใน ROLLING](2026-12-16-rolling-reads.md) ผลหารก่อนวนเป็นศูนย์จึงใช้ระยะอ่านเก่าและยังคืน 0 ยืนยัน [คำเตือนเดิม 1,522 ครั้ง](evidence/2026-12-16-rolling-reads/catalog/previous.csv) · [23 รอบ DOSBox](evidence/2026-12-16-rolling-reads/catalog/runs.csv) · [ค่าที่จุดวน](evidence/2026-12-16-rolling-reads/catalog/wraps.csv)
 
-[ข้อ 14 ระบบเสียง ROAD ระหว่างแข่ง Scotland](2026-12-16-road-mixer.md) พบทั้งการกระโดดผิดจนคืน 32 และการอ่านเสียง Engine เกินช่วงที่ยังจบสนามได้ ดู [15 รอบ DOSBox](evidence/2026-12-16-road-mixer/catalog/races.csv) · [การเรียกซ้อน](evidence/2026-12-16-road-mixer/catalog/nested.csv) · [จุดวน](evidence/2026-12-16-road-mixer/catalog/wraps.csv) · [จำแนกคำเตือนเดิม](evidence/2026-12-16-road-mixer/catalog/previous.csv) เหลือ extra/32 ที่รูปแบบต่างออกไป
+[ข้อ 14 ระบบเสียง ROAD ระหว่างแข่ง Scotland](2026-12-16-road-mixer.md) พบทั้งการกระโดดผิดจนคืน 32 และการอ่านเสียง Engine เกินช่วงที่ยังจบสนามได้ ดู [15 รอบ DOSBox](evidence/2026-12-16-road-mixer/catalog/races.csv) · [การเรียกซ้อน](evidence/2026-12-16-road-mixer/catalog/nested.csv) · [จุดวน](evidence/2026-12-16-road-mixer/catalog/wraps.csv) · [จำแนกคำเตือนเดิม](evidence/2026-12-16-road-mixer/catalog/previous.csv) [ตรวจ extra/32 ต่อในข้อ 15 แล้ว](2026-12-16-level32-mixer.md)
+
+[ข้อ 15 การล้มที่ 0xFF5AF784 ของ LEVEL32](2026-12-16-level32-mixer.md) เกิดจากการใช้ปลายทางร่วมกันในทิศกลับกัน ศึกษาด้วย [DOSBox 12 ครั้ง](evidence/2026-12-16-level32-mixer/catalog/runs.csv) · [เปรียบเทียบ IRQ จริงกับข้อมูลสังเคราะห์](evidence/2026-12-16-level32-mixer/catalog/comparison.csv) · [เทียบ 325 คู่ที่อยู่](evidence/2026-12-16-level32-mixer/catalog/match.csv)
 
 ## รายการทางเรียก ROAD ที่ยังต้องตรวจ
 
