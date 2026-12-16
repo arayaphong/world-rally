@@ -1,0 +1,12 @@
+case,tag,scan_in,scan_out,outcome,phases,updates,cb_out
+cold,B0,0x0,0x0,immediate,0,1,1
+cold,B1,0x0,0x0,immediate,0,1,1
+cold,B2,0x0,0x0,immediate,0,1,1
+cold,B3,0x0,0x0,immediate,0,1,1
+demo-esc,B0,0x0,0x0,immediate,0,1,1
+skip-chain,B0,0x0,0x0,immediate,0,1,1
+skip-chain,B1,0x81,0x1,esc,0-1,544,1
+advance,B0,0x0,0x0,immediate,0,1,1
+advance,B1,0x9c,0x39,space,0-1,775,1
+wake,B0,0x0,0x0,immediate,0,1,1
+wake,B1,0xc8,0xc8,complete,0-1-2-3-4-5-6,1761,0

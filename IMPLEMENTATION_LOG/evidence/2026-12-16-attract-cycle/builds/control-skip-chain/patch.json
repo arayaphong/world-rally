@@ -1,0 +1,46 @@
+{
+  "ROLLING.EXE": {
+    "reference": "dc9641c0929ada856063ff0be34acb9777292b53fca4f941a3c07198a13748c1",
+    "experiment": "dc9641c0929ada856063ff0be34acb9777292b53fca4f941a3c07198a13748c1",
+    "patch": {}
+  },
+  "RALLY.EXE": {
+    "reference": "e6614aa36cd89bed24987dfe447ebcea744e5c6d7fa2463d992797cc16795b8b",
+    "experiment": "fd209cd93bd0ebd804ec2de539e1caf0a5d5151dfd135fff9c666ec828c91c3f",
+    "patch": {
+      "edits": [
+        {
+          "file": "0xc14",
+          "before": "b8004bcd21",
+          "after": "e949089090"
+        },
+        {
+          "file": "0x1209",
+          "before": "e896fa",
+          "after": "e88d02"
+        },
+        {
+          "file": "0x2",
+          "before": "60000b00",
+          "after": "8c000c00"
+        }
+      ],
+      "append": "729f249f2941322281dbfc8a5af37c3cd347a0df46549749d45e68a4452f6c15"
+    }
+  },
+  "START/START.EXE": {
+    "reference": "3b2648f67274d6ae5d551869c3db0b2a5ae24877bf7d4f56e449c4939acea52a",
+    "experiment": "3b2648f67274d6ae5d551869c3db0b2a5ae24877bf7d4f56e449c4939acea52a",
+    "patch": {}
+  },
+  "BIGI/BIGI.EXE": {
+    "reference": "6262fa138990b708cf5516a4b6679a0a4aba26414196025dbc4a049263397bcb",
+    "experiment": "6262fa138990b708cf5516a4b6679a0a4aba26414196025dbc4a049263397bcb",
+    "patch": {}
+  },
+  "HISCORE/HISCORE.EXE": {
+    "reference": "514f8130eb7bf63ee49fe9c77ada787f1989d23b5e4b9a6fe0f93beaf535175d",
+    "experiment": "514f8130eb7bf63ee49fe9c77ada787f1989d23b5e4b9a6fe0f93beaf535175d",
+    "patch": {}
+  }
+}

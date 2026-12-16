@@ -1,0 +1,7 @@
+case,tag,scan_in,scan_out,action,at_update,last_top,pages,updates,started_exit,returned
+cold,H0,0x0,0x0,auto,-,600,0-1-2-3,168,152,1
+cold,H1,0x0,0x0,auto,-,600,0-1-2-3,168,152,1
+cold,H2,0x0,0x0,auto,-,600,0-1-2-3,168,152,1
+skip-chain,H0,0x81,0x81,esc,389,200,0-1,405,389,1
+advance,H0,0xb9,0x9c,enter,390,600,0-1-2-3,925,909,1
+wake,H0,0xc8,0xc8,auto,-,600,0-1-2-3,1000,984,1
