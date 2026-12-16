@@ -1,0 +1,65 @@
+--- capture_hud.py
++++ pilot/capture_hud.py
+@@ -29,4 +29,4 @@
+-    key(422, ESC)
+-    key(435, UP, 3)
+-    key(444, ENTER, 4)
+-    for label, t in zip("ABCDEFGHIJKLMNOPQRSUV",
++    key(240, ESC)
++    key(253, UP, 3)
++    key(262, ENTER, 4)
++    for label, t in zip("ABCDEFGHIJKLMNOPQRSTUV",
+@@ -34 +34 @@
+-                         97, 117, 140, 248, 411, 440], strict=True):
++                         97, 117, 140, 165, 195, 234, 258], strict=True):
+@@ -41 +41 @@
+-        (".equ ROW,2944", ".equ ROW,2988"),
++        (".equ ROW,2944", ".equ ROW,2984"),
+@@ -59 +59 @@
+-    parser.add_argument("--cycles", type=int, default=38500)
++    parser.add_argument("--cycles", type=int, default=41000)
+@@ -70,10 +70 @@
+-        for attempt in range(1, 4):
+-            if obs.simulate(args, binaries, state, "00", case, args.cycles, plan(case)):
+-                return True
+-            # Do not mix failed logs, partial frames or stale output into the next run.
+-            rejected = args.output / "rejected" / f"{case}-{attempt}"
+-            rejected.mkdir(parents=True)
+-            for root, name in ((archive, "recorded"), (args.output, "work")):
+-                (root / ("00-" + case)).rename(rejected / name)
+-        return False
+-
++        return obs.simulate(args, binaries, state, "00", case, args.cycles, plan(case))
+--- hud.S
++++ pilot/hud.S
+@@ -12,2 +11,0 @@
+-    xor eax,eax
+-    stosd
+@@ -18 +16 @@
+-    cmp ecx,7
++    cmp ecx,5
+@@ -22 +20 @@
+-    mov al,[ebx+names+ecx]
++    lea eax,[ecx+48]
+@@ -37,8 +34,0 @@
+-    cmp dword ptr [ebx+contact_seen],0
+-    jne .Lreaction
+-    test dword ptr [ebx+CARS+0xcc],0x600000
+-    jz .Lreaction
+-    inc dword ptr [ebx+contact_seen]
+-    mov al,'T'
+-    jmp .Llabel
+-.Lreaction:
+@@ -59,4 +49,2 @@
+-    mov [edi-4],al
+-    mov [ebx+photo_name+3],al
+-    lea edx,[ebx+photo_name]
+-    call .Lpicture
++    mov [ebx+command+1],al
++    mov [edi-ROW+9],al
+@@ -65 +52,0 @@
+-contact_seen: .long 0
+@@ -69,2 +56 @@
+-thresholds: .long 200,130,60,0,0,0,-70
+-names: .ascii "0123894"
++thresholds: .long 200,130,60,0,-70

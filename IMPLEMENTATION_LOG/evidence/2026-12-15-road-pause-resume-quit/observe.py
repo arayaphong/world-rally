@@ -126,7 +126,7 @@ def plan(case):
 CASES="continue visual long twice navigation quit lose boost shield held pickup queued bounce early minus69 minus70 minus71".split()
 
 
-def instrument(src,folder,name):
+def instrument(src,folder,name,road_source=None):
     start=name=="START"
     live=(grid.live.HERE/"live_bonus_probe.S").read_text()
     macro=live[live.index(".macro base"):live.index(".macro emit")]
@@ -135,7 +135,10 @@ def instrument(src,folder,name):
     if start:
         picture=picture.replace("0x155","0x85d")
     source=folder/(name+".S")
-    source.write_text(macro+(HERE/("start.S" if start else "pause.S")).read_text()+picture+io+
+    body=(HERE/("start.S" if start else "pause.S")).read_text()
+    if not start and road_source is not None:
+        body=road_source(body)
+    source.write_text(macro+body+picture+io+
                       "\n.balign 4\nhandle: .long 0\npalette_bytes: .space 768\n")
     layout=race.load_le(src)
     targets={"original_frame":0x24c38} if start else TARGETS
@@ -154,7 +157,7 @@ def instrument(src,folder,name):
     return binary,dict(hooks=changes,append=extra)
 
 
-def build(game,folder):
+def build(game,folder,road_source=None):
     manifest={}
     binaries={}
     for key,expected in HASHES.items():
@@ -172,7 +175,7 @@ def build(game,folder):
             manifest["quit"]=dict(experiment=digest(quit_binary),file=hex(at),before="09",after="06",
                                    append=digest(quit_binary[len(src):]))
         elif key in (START,"ROAD.EXE"):
-            binary,details=instrument(src,folder,Path(key).stem)
+            binary,details=instrument(src,folder,Path(key).stem,road_source)
         else:
             binary,details=race.le_binary(src,folder,Path(key).stem,0,0,screen=True)
         binaries[key]=binary
@@ -180,7 +183,7 @@ def build(game,folder):
     return binaries,manifest
 
 
-def simulate(args,binaries,state,n,case,cycles):
+def simulate(args,binaries,state,n,case,cycles,program=None):
     work=args.output/(n+"-"+case)
     work.mkdir()
     subprocess.run(["cp","-a","--reflink=auto",args.game/"WorldRal",args.game/"wrf",work],check=True)
@@ -191,7 +194,7 @@ def simulate(args,binaries,state,n,case,cycles):
     state=bytearray(state)
     struct.pack_into("<I",state,0xc7,~(int(n[0])*256+int(n[1]))&0xffffffff)
     (work/"STATE.BIN").write_bytes(state)
-    (work/"PLAN.BIN").write_bytes(plan(case))
+    (work/"PLAN.BIN").write_bytes(plan(case) if program is None else program)
     (work/"CHECK.BAT").write_bytes(b"@cd \\WorldRal\r\n"+race.status_batch("RALLY.EXE"))
     settings=[{"cpu_cycles_protected":f"cpu_cycles_protected={cycles}","memsize":"memsize=32"}.get(
              setting.split("=")[0],setting) for setting in race.SOUND_CONFIG]
