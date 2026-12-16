@@ -97,7 +97,7 @@ def gate_trace(folder, rows, mode, events, key):
     return seed
 
 
-def motion(rows, length, limit, mode, seed, key, events):
+def motion(rows, length, limit, mode, seed, key, events, *, crossings_expected=None):
     crosses=[]
     for i,r in enumerate(rows):
         require(r[0]==i and r[4:6]==(length,limit) and r[10]==255,(key,i,"course"))
@@ -135,7 +135,8 @@ def motion(rows, length, limit, mode, seed, key, events):
                     require(r[8]==350,(key,i,"best lap cue"))
                 crosses.append((lap,i))
     if not mode:
-        require([k for k,i in crosses]==list(range(1,limit+2)),(key,crosses))
+        expected = limit+1 if crossings_expected is None else crossings_expected
+        require([k for k,i in crosses]==list(range(1,expected+1)),(key,crosses))
     return dict(crosses)
 
 

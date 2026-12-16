@@ -62,7 +62,7 @@ def rally(src, folder, only=False):
     return bytes(data),dict(edits=edits,append=digest(code))
 
 
-def le_binary(src, folder, name, lane, wait, screen=False, mode=0, windows=False):
+def le_binary(src, folder, name, lane, wait, screen=False, mode=0, windows=False, timeout_probe=None):
     live = (grid.live.HERE/"live_bonus_probe.S").read_text()
     macro = live[live.index(".macro base"):live.index(".macro emit")]
     io = live[live.index(".Lopen_output:"):live.index(".balign 4\nmode:")]
@@ -82,6 +82,16 @@ def le_binary(src, folder, name, lane, wait, screen=False, mode=0, windows=False
         text = text.replace("    inc dword ptr [ebx+count]", "    call .Lbefore_frame\n    inc dword ptr [ebx+count]")
         text = text.replace(".Lcheck_end:\n",".Lcheck_end:\n    call .Lafter_frame\n")
         text += (HERE/"window.S").read_text()
+    if name=="ROAD" and timeout_probe is not None:
+        require(not mode and not windows, "timeout probe needs ordinary grid")
+        source, coast = timeout_probe
+        text = text.replace("    mov dword ptr [ebx+pressed], 1",
+                            f"    cmp word ptr [esi+0xa2], {coast}\n    jae .Lkeys\n    mov dword ptr [ebx+pressed], 1")
+        text = text.replace(".Ldump:\n", ".Ldump:\n    call .Lsave_gate\n")
+        text = text.replace(".Lcheck_end:\n", ".Lcheck_end:\n    call .Lshots\n")
+        text += source.read_text()
+        hooks = hooks+[(0x646e6,"e89958ffff","decision")]
+        targets = dict(targets,original_decision=0x59f84)
     if name=="ROAD" and mode:
         text = text.replace("    jg .Lkeys\n    cmp dword", "    jg .Lkeys\n    call .Lseed\n    cmp dword")
         text = text.replace(".Ldump:\n", ".Ldump:\n    call .Lsave_gate\n")

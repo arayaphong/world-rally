@@ -1,0 +1,89 @@
+{
+  "course": "00",
+  "prepared": 0,
+  "lane": 0,
+  "option": 1,
+  "wait": 0,
+  "cycles": 24000,
+  "status": 0,
+  "illegal": false,
+  "frames": {
+    "end": {
+      "file": "end.png",
+      "indexed_sha256": "d4323277bc14e06c7a340863c4af6c0bd0a34fefed7d43feb9a1be1c4a75235c",
+      "rgb_sha256": "c5f453b447a868986f26ad3c115ca941537679eab61617b03a2b00bd47253b5c"
+    },
+    "gov": {
+      "file": "gov.png",
+      "indexed_sha256": "b7837e63ae116a84e7c4849a5816d225888995b4cdcd76c72e390c2e51161d42",
+      "rgb_sha256": "7132c6cb41cd1c407ac6a678f28b1e76c3c4662b41beb3b4f185b9cfa3b0d37a"
+    },
+    "lap0": {
+      "file": "lap0.png",
+      "indexed_sha256": "4f7988030a00d082fe445e00a2ac5dab502300ff1b80e8592dd569867b60ef74",
+      "rgb_sha256": "ea0787f65f73b0013d03b359490e3125211b28ad5c1502ffb1544c0ded4192f5"
+    },
+    "clk0": {
+      "file": "clk0.png",
+      "indexed_sha256": "59c346b11890f5e344d9caa938b923de58ea097de5afc4d20688b437a85f55da",
+      "rgb_sha256": "a082e4f6d5bcec95f95de8aa8f4a930a97698699128680a963ebd1cb7901e6b6"
+    },
+    "clk1": {
+      "file": "clk1.png",
+      "indexed_sha256": "e0bb4019d710f541e2dfec0a98971f54110ca271caf93013f61c8369c763ae19",
+      "rgb_sha256": "dea2265aedbd9a9ae00d48254ba31c571b9ba5dd95e087fcd113bc6f28651239"
+    },
+    "clk2": {
+      "file": "clk2.png",
+      "indexed_sha256": "a90be5d2ad52141b1371910e953766997df191e6bc3cb49c8cfe21242852c3c1",
+      "rgb_sha256": "bc9c3642d326877ad14aabbff04f1f6741156ee0332a9645a57767f753a9bfbd"
+    },
+    "clk3": {
+      "file": "clk3.png",
+      "indexed_sha256": "43050ff386724f068c1e8c2b3db5e2abeca53034142d7a6b00c25139b868062c",
+      "rgb_sha256": "392085d3d03fe696aa13ea16a843f3c5cdbdb725d0039059c4eb9334eea96a3b"
+    },
+    "clk4": {
+      "file": "clk4.png",
+      "indexed_sha256": "ba00447c002361fc0dea5b31d8236609c115d9e131258fd3fdde7a445c944916",
+      "rgb_sha256": "e1ffcd4dbd35dc8bba833d867b10baf2cf9e28f117ab44fbedefee414b1b0f4f"
+    },
+    "clk5": {
+      "file": "clk5.png",
+      "indexed_sha256": "f93118058a81355bbbd69c6f5c0de92d0fb5bf2ecd69395cfd2529c92445537e",
+      "rgb_sha256": "0ee6170847fafe9d719b0a70d8c58793f386767082d616aa02f3c9b38041adb1"
+    },
+    "clk6": {
+      "file": "clk6.png",
+      "indexed_sha256": "906ee4e03d012643a98263d07cc72eaed58981f56baa18d401311c20d384ef88",
+      "rgb_sha256": "17182a2b1c2e70b22a7f015086a95610b200a2183b70208066fc7c1b610c56a6"
+    }
+  },
+  "sha256": {
+    "STATE.BIN": "1b4f9352c2c3dff1e33fd8d5ed23ea5624c89455f36c0d381d65124d63d0fe2a",
+    "RACE.OUT": "7fd7aba896b1a596ca156f59aa01c9452eb901f36f03ac921d2dca19d447b4e9",
+    "CARS.OUT": "6b44b8efa1ff50b45686eca3d1df9790d35f65ec45431d6596042bb33787df85",
+    "ROAD.OUT": "e540addedff8f273dc35f9ee4f2b487d339a50455c96fca0ae2a4c8e6f99ff5d",
+    "RALLY.OUT": "e540addedff8f273dc35f9ee4f2b487d339a50455c96fca0ae2a4c8e6f99ff5d",
+    "HISORT.IN": "e540addedff8f273dc35f9ee4f2b487d339a50455c96fca0ae2a4c8e6f99ff5d",
+    "HISORT.OUT": "38f8ce1ad9f4786017bfcf809448a2d9276ca77e5b0a27b5681cb0263edc6647",
+    "AFTER.OUT": "38f8ce1ad9f4786017bfcf809448a2d9276ca77e5b0a27b5681cb0263edc6647",
+    "GOV.IN": "38f8ce1ad9f4786017bfcf809448a2d9276ca77e5b0a27b5681cb0263edc6647",
+    "STAGES.OUT": "53bd377af3e065fb4ea661f183b659e6f6cb07767b95680a0787db9566045cb8",
+    "GUEST.LOG": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "STATUS.TXT": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "dosbox.log": "a812ca3c61ccb65c57154e4f56ed9342a240c6f12e2a47c492ac8ff567b69524",
+    "END.VGA": "322cc5373640b1212188863472ddd09dc714948a9202729820eba59f24d610e5",
+    "GOV.VGA": "c7ff605060eac71e83bbf587a04d2298b4c6540309d9b47e833e27f7035214bb",
+    "LAP0.VGA": "e4de8d0f183d8dbc70499824fdc3f9889ccfea296c3adc50c0db9bd8fd4ee97e",
+    "CLK0.VGA": "34483d785cb734e94c5f9679075aba9d5f349784c8e3f9f567d0ee0d42a71215",
+    "CLK1.VGA": "1a835c1c15513f338779b13b94c9477c8e3cea30d2ae437afa986edd3c9be317",
+    "CLK2.VGA": "004d2a7f4b0bdf3b88038dc66d3250534f89fc3027308c5a928151fff36e5eb6",
+    "CLK3.VGA": "480c1f3eb105d4f49ca849becfaa7aee24ddfdc97da7f9ca8199e4dcc2bb63f2",
+    "CLK4.VGA": "a6d3b8743af08b49f37a03b387aa5f68bebfe1d80bbc906d3f53608b92ca7cb0",
+    "CLK5.VGA": "287bc6cc4b7a2fa1f29b53f5209aeab42a05e121299f171f523bc9117470703c",
+    "CLK6.VGA": "807a6979d9602fc04e5759ea91a4ed7404183201baa2248ca4fa9f91dd0d540b",
+    "GATE.OUT": "63a3a9305ad8fbd1176559e8b9e4e5a600d22b89537893eb0d4974ee5cc78287"
+  },
+  "complete": true
+}
