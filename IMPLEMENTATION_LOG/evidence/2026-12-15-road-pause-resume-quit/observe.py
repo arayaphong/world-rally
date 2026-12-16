@@ -126,7 +126,7 @@ def plan(case):
 CASES="continue visual long twice navigation quit lose boost shield held pickup queued bounce early minus69 minus70 minus71".split()
 
 
-def instrument(src,folder,name,road_source=None):
+def instrument(src,folder,name,road_source=None,road_calls=()):
     start=name=="START"
     live=(grid.live.HERE/"live_bonus_probe.S").read_text()
     macro=live[live.index(".macro base"):live.index(".macro emit")]
@@ -143,6 +143,9 @@ def instrument(src,folder,name,road_source=None):
     layout=race.load_le(src)
     targets={"original_frame":0x24c38} if start else TARGETS
     hooks=[(0x4fe70,"e9c34dfdff","shown")] if start else HOOKS
+    if not start and road_calls:
+        hooks=hooks+[entry[:3] for entry in road_calls]
+        targets={**targets,**{entry[3]:entry[4] for entry in road_calls}}
     code,labels=race.assemble(source,name,folder,layout.file_backed_bytes,targets)
     edits=[]
     for pos,before,hook in hooks:
@@ -157,7 +160,7 @@ def instrument(src,folder,name,road_source=None):
     return binary,dict(hooks=changes,append=extra)
 
 
-def build(game,folder,road_source=None):
+def build(game,folder,road_source=None,road_calls=()):
     manifest={}
     binaries={}
     for key,expected in HASHES.items():
@@ -175,7 +178,7 @@ def build(game,folder,road_source=None):
             manifest["quit"]=dict(experiment=digest(quit_binary),file=hex(at),before="09",after="06",
                                    append=digest(quit_binary[len(src):]))
         elif key in (START,"ROAD.EXE"):
-            binary,details=instrument(src,folder,Path(key).stem,road_source)
+            binary,details=instrument(src,folder,Path(key).stem,road_source,road_calls)
         else:
             binary,details=race.le_binary(src,folder,Path(key).stem,0,0,screen=True)
         binaries[key]=binary
@@ -183,7 +186,7 @@ def build(game,folder,road_source=None):
     return binaries,manifest
 
 
-def simulate(args,binaries,state,n,case,cycles,program=None):
+def simulate(args,binaries,state,n,case,cycles,program=None,audio_setup=None):
     work=args.output/(n+"-"+case)
     work.mkdir()
     subprocess.run(["cp","-a","--reflink=auto",args.game/"WorldRal",args.game/"wrf",work],check=True)
@@ -201,7 +204,14 @@ def simulate(args,binaries,state,n,case,cycles,program=None):
     cmd=[args.dosbox,"--noprimaryconf","--nolocalconf"]
     for setting in settings:
         cmd+=["--set",setting]
-    cmd+=["-c","mount c .","-c","c:","-c","call check.bat","-c","exit"]
+    cmd+=["-c","mount c .","-c","c:"]
+    if audio_setup:
+        audio_setup(work,case)
+        cmd+=["--set",f"capture_dir={work/'capture'}","-c","config -avistart"]
+    cmd+=["-c","call check.bat"]
+    if audio_setup:
+        cmd+=["-c","config -avistop"]
+    cmd+=["-c","exit"]
     with (work/"dosbox.log").open("w") as log:
         try:
             status=subprocess.run(cmd,cwd=work,stdout=log,stderr=subprocess.STDOUT,timeout=args.timeout,
@@ -213,6 +223,8 @@ def simulate(args,binaries,state,n,case,cycles,program=None):
     names="STATE.BIN PLAN.BIN PRIOR.BIN PAUSE.OUT ROAD.OUT RALLY.OUT STAGES.OUT STATUS.TXT GUEST.LOG dosbox.log".split()
     names+=("HISORT.IN HISORT.OUT AFTER.OUT GOV.IN GOV.VGA".split() if case=="lose" else ["START.VGA"])
     hashes={}
+    if audio_setup:
+        names+=["SOUND.OUT","SOURCES.JSN"]
     photos=sorted(work.glob("*.VGA"))
     for file in sorted(set(names+[f.name for f in photos])):
         if (work/file).is_file():
