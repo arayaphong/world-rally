@@ -1,0 +1,435 @@
+{
+  "runtime": {
+    "status": 0,
+    "cycles": 41000,
+    "settings": [
+      "memsize=32",
+      "core=normal",
+      "cpu_cycles=30000",
+      "cpu_cycles_protected=41000",
+      "sbtype=sbpro2",
+      "sbbase=220",
+      "irq=7",
+      "dma=1",
+      "mididevice=none",
+      "joysticktype=none",
+      "output=surface"
+    ],
+    "assets": [
+      [
+        "WorldRal/RALLY.EXE",
+        "open",
+        0.603
+      ],
+      [
+        "WorldRal/RALLY.EXE",
+        "read",
+        0.603
+      ],
+      [
+        "WorldRal/START/START.EXE",
+        "open",
+        0.603
+      ],
+      [
+        "WorldRal/START/START.EXE",
+        "read",
+        0.603
+      ],
+      [
+        "WorldRal/SETUP/SETUP.CFG",
+        "open",
+        0.804
+      ],
+      [
+        "WorldRal/SETUP/SETUP.CFG",
+        "read",
+        0.804
+      ],
+      [
+        "WorldRal/GO/INTRO2.EXE",
+        "open",
+        5.919
+      ],
+      [
+        "WorldRal/GO/INTRO2.EXE",
+        "read",
+        5.919
+      ],
+      [
+        "wrf/MUSIC/TRACK12.WAV",
+        "open",
+        6.923
+      ],
+      [
+        "wrf/MUSIC/TRACK12.WAV",
+        "read",
+        6.923
+      ],
+      [
+        "WorldRal/GO/BOINK.EXE",
+        "open",
+        31.398
+      ],
+      [
+        "WorldRal/GO/BOINK.EXE",
+        "read",
+        31.398
+      ],
+      [
+        "wrf/MUSIC/TRACK15.WAV",
+        "open",
+        31.599
+      ],
+      [
+        "wrf/MUSIC/TRACK15.WAV",
+        "read",
+        31.599
+      ],
+      [
+        "WorldRal/ROAD.EXE",
+        "open",
+        33.805
+      ],
+      [
+        "WorldRal/ROAD.EXE",
+        "read",
+        33.805
+      ],
+      [
+        "wrf/MAP/LEVEL20.MAP",
+        "open",
+        35.109
+      ],
+      [
+        "wrf/MAP/LEVEL20.MAP",
+        "read",
+        35.109
+      ],
+      [
+        "wrf/MUSIC/TRACK07.WAV",
+        "open",
+        37.015
+      ],
+      [
+        "wrf/MUSIC/TRACK07.WAV",
+        "read",
+        37.015
+      ],
+      [
+        "WorldRal/HISCORE/HISORT.EXE",
+        "open",
+        400.131
+      ],
+      [
+        "WorldRal/HISCORE/HISORT.EXE",
+        "read",
+        400.131
+      ],
+      [
+        "WorldRal/GO/GOV.EXE",
+        "open",
+        400.232
+      ],
+      [
+        "WorldRal/GO/GOV.EXE",
+        "read",
+        400.232
+      ],
+      [
+        "wrf/MUSIC/TRACK16.WAV",
+        "open",
+        400.533
+      ],
+      [
+        "wrf/MUSIC/TRACK16.WAV",
+        "read",
+        400.533
+      ]
+    ],
+    "files": {
+      "WorldRal/SETUP/SETUP.CFG": "a4bed94be4759af62bb37078b74b90e6ace8c5b58961d48009daee80a8df5076",
+      "WorldRal/RALLY.EXE": "7ca0d2cdc98e43212471beebacb67713eac359040a1fabcf465c46ec00e64e76",
+      "WorldRal/ROAD.EXE": "b96d6f532a4ea9bd7e57f013157c16f414cdc1fe54072e9876c6835bfb77a355",
+      "WorldRal/HISCORE/HISORT.EXE": "a5d5cb26e287549ec0895450553fe30a3c9c22be37e94270d80e63f824724e28",
+      "WorldRal/GO/GOV.EXE": "d504fdb6267f3e60199b00ac0bb24a1b0999671fb1d4b97ce2001f56500621b9",
+      "WorldRal/START/START.EXE": "9fb05f437d2db2c0037399d9c1486d6a8de28903d606d74cd49c137c2fbe023c",
+      "WorldRal/GO/INTRO2.EXE": "e8ec0408503fc5bbf322b214b1b282fb1842cb23598fd1dd9319b84c68bb8886",
+      "WorldRal/GO/BOINK.EXE": "7025b024e38280c7ef7a44c66a5098c34e8b65b85ca62455c7ddb75b38a43a25",
+      "wrf/MAP/LEVEL00.MAP": "5b666cf200dc4b2c89fc1e16f39d25059db59ea920de02aeb7a0bae9ec398857",
+      "wrf/MAP/LEVEL01.MAP": "c9322761e4b54d266840f0e9ce19b7281970418dfffd201af5d4a5f50c231604",
+      "wrf/MAP/LEVEL02.MAP": "3617af2ad74350e09edbc4ebf9f041eb8cf42aeb3e72c9f6bb73bc2e9ff59aa5",
+      "wrf/MAP/LEVEL03.MAP": "f533172c3cff663072a303d3eb7fc06094c214b8146aa251c13d5cf342196707",
+      "wrf/MAP/LEVEL10.MAP": "c308cf10345246bb98c11cc8d33521ae5c8b60558c6cdd8e7d27ec7f89d1d92c",
+      "wrf/MAP/LEVEL11.MAP": "010dbc11c70271a14d7f8d2b558be50b597b53e61260752364906842ac6f9b4d",
+      "wrf/MAP/LEVEL12.MAP": "2057314007babc1ed3ec7c0277b5762fe763c3dbe3248beb268866613cb372da",
+      "wrf/MAP/LEVEL13.MAP": "e190ad493f882fbbe998a44ad1216c33e8b648c7535a81cd54c19df3e88265f7",
+      "wrf/MAP/LEVEL20.MAP": "6c4e1d41335700241c6d84c2c37dbad0ad5ba3927880adcde06c0eee55f28365",
+      "wrf/MAP/LEVEL21.MAP": "84982c402de1135a9301e4fe578d9c055c308dec332c6b9be4bb13c609651215",
+      "wrf/MAP/LEVEL22.MAP": "d6506c7d6898cbf6eb273b5e15fc27373baacb217b622708d8623727fc12e5ac",
+      "wrf/MAP/LEVEL23.MAP": "5dee3249aaea2e602889e606dfab8da5f69bc44fcb204b6616d30721aee1451f",
+      "wrf/MAP/LEVEL30.MAP": "63e63a8be2d43ed748e91cf42412b84d3b8b22cd6ac03dbbfe592eebf12cac2d",
+      "wrf/MAP/LEVEL31.MAP": "6c4d8f3cb59c04ace49ac7637648bc365d97b570a1a717579dabaef46a8c5787",
+      "wrf/MAP/LEVEL32.MAP": "105db62ba9e49790242b05dd6bf7b0b70993aeb9006ee654e76d970bdf0d6f49",
+      "wrf/MAP/LEVEL33.MAP": "ef2828a2b70362ef54c62ddb5dff48a56ab89adf6d952f2a86b8bb3e2e6331c9",
+      "wrf/MUSIC/TRACK02.WAV": "1fbcd565a5408daf2abf8db3c42fb39df69cd1a530e8f9d2fa475a0637175d18",
+      "wrf/MUSIC/TRACK03.WAV": "d9ea3d0d8c41855cb1f7ed44b35936cd6939d28f07d62064b03acb49e324ec3c",
+      "wrf/MUSIC/TRACK04.WAV": "d746c0267186fb00192028d20b993c131adc01e2ed0efd9f40390e316308dd8f",
+      "wrf/MUSIC/TRACK05.WAV": "85fc7900f43a440e935a6850519eb7dfb1b6e56d1eb78e8b8afd2ac8957cf5a9",
+      "wrf/MUSIC/TRACK06.WAV": "267c15433b1b9389b2354fce391d34ef01e9c991952f111c0f45f32775e6626d",
+      "wrf/MUSIC/TRACK07.WAV": "c5ed5ca932965ad62d3ea4b98f8b4c7125ba51d7e69b440f1fc744dab91b92e3",
+      "wrf/MUSIC/TRACK08.WAV": "99acf61fa627eabe03faf28e6d28626bb0b91523eb42c9e2a1d3d221a4a566ab",
+      "wrf/MUSIC/TRACK09.WAV": "92a02579d615b78c393d65a3a7b59b15805ba934624b74313bface8a17fc6b4f",
+      "wrf/MUSIC/TRACK10.WAV": "28d243b86d15b30aacc80bd9ddd7b643ccaff40f13cdd3880524d895ac539193",
+      "wrf/MUSIC/TRACK11.WAV": "4b83a71280f0eb8e99eda321d7709255e2f23a6d8b7c6f25d50c1e6d5a0d762d",
+      "wrf/MUSIC/TRACK12.WAV": "2700ae99935599c39ace72fb57bab369b87b51bc25f5eaf7f260760a12b1343b",
+      "wrf/MUSIC/TRACK13.WAV": "7c3ff138edda160123d8f3c0991d798a29ba5df037f8a15e66ab7eda2d1e08f9",
+      "wrf/MUSIC/TRACK14.WAV": "343f8db020ae96772c2acd826a7f2851e72594d1744a78ba914f851ad7c8a053",
+      "wrf/MUSIC/TRACK15.WAV": "596090c661027a96e642860c2b4fe909b17d7e3bca4830959980dc26282e7c87",
+      "wrf/MUSIC/TRACK16.WAV": "ee29ea3a8c03c03564a6d062d9821a70fc613b6dec4525116353f99bdafdc965",
+      "wrf/MUSIC/TRACK17.WAV": "8b4ce0cdff3f41ae851ba54dea4621782f95079852ad52822689a258752bdfe9",
+      "wrf/MUSIC/TRACK18.WAV": "2ae0964a26a95f9165d4f7907845a6c18275cfd39365f687e9ad349cbd8a0733",
+      "wrf/MUSIC/TRACK19.WAV": "b150fe04900e26e62fae90550e060bdfe2d2c38b1c14af4db8920a87b618761a"
+    },
+    "dosbox": "95b7f058e626afc40f1d71e5d655d0f4a78423d0f0170adff23e90ba280d3f24"
+  },
+  "sha256": {
+    "PLAY.BAT": "3c919bcc3c6e0abc79979db0cfdf444848e7510eaba1379ee2908683548e9c22",
+    "HANDOFF.BIN": "6c94bcec1cc8e55e903ded642ef332a0f964294a9626ff41a1c0ccd73ee26df1",
+    "RACE.OUT": "3531bfdcb8373124383face8cdab447d3d607215ee4f305fea093adad192b9ee",
+    "CARS.OUT": "d2fcbd6f9ed1f1b0b9d26bac06610a2d5fa209a9d84d6e16b9c7a7cf3c869d53",
+    "ROAD.OUT": "afe28629c98a26cec9105bdd19db3b29acb5250c2ce72a01b559b20be7879d98",
+    "RALLY.OUT": "afe28629c98a26cec9105bdd19db3b29acb5250c2ce72a01b559b20be7879d98",
+    "HISORT.IN": "afe28629c98a26cec9105bdd19db3b29acb5250c2ce72a01b559b20be7879d98",
+    "HISORT.OUT": "5e46a6d418fb85b8f530e302c5650aa8f13387817ac726b57ecbe45ad667a801",
+    "AFTER.OUT": "5e46a6d418fb85b8f530e302c5650aa8f13387817ac726b57ecbe45ad667a801",
+    "GOV.IN": "5e46a6d418fb85b8f530e302c5650aa8f13387817ac726b57ecbe45ad667a801",
+    "GUEST.LOG": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "STATUS.TXT": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "dosbox.log": "214b2020d80447146d916fbab43a21d934dc59f16f2309c4dce7dd5fa131302d",
+    "STATE.BIN": "2a795732a3c996e75b2c4135081393b0da088a16f8f30564e0c03c3ff25b289e",
+    "STAGES.OUT": "bb15edb19f5bca9d376c4322790cf3488639530ad2cc07b1c7a216c2c4961012",
+    "BOINK.VGA": "78f4e429d2d9d9c8916b116f274af8fb465d9de493b99ce681b4394a936d3600",
+    "CONFIRM.SER": "9224b7f19c2b81a471ff489f18075b8a5878fa3921a08c5cf85ec6d50606805f",
+    "CONFIRM.VGA": "7d85cb21c5676a373da44f12ccc8ffacb051b0296ebf373270e6e2fc17de8a14",
+    "CUP.SER": "7eee63c37722c458c038f026c1360e8d84a581bbad893ae059bc71c356bed597",
+    "CUP.VGA": "d66e85104c725c1038eb1152f2f78f32d8e0cd5f4495b9978f016b63b0990738",
+    "DRIVER.SER": "90556f5fd2d18c6ff95d83f443d1dbac6ce83345a9e30760445934c3312c95dc",
+    "DRIVER.VGA": "3e4cd174c0b0b9d9d45d42e3b410b50e8dc12c5aeadd3954c93ce4511f73c593",
+    "END.VGA": "8d7dc80523ba5d2e062dbaf8c100d199e70a3e24022872a2cc83a75e14d658d4",
+    "GOV.VGA": "2fe233248d076adfa9ad04a73b3d0da0a6b8c76a9ec7e3ed2b6d0db2df000b02",
+    "GREEN.VGA": "9bbb72addee492beb69e169b23019d7b93139e81a0c0c23457fc61fa97aa1b6b",
+    "GRID.VGA": "c83ea60817cc8b0dfaa1fd8379ff6554219062ab6f6bc23047d97f6a6a8775e9",
+    "HUD1.VGA": "da9d2076543997f4e95aa12417cb4f58fc322d24309d5edcda54c827ecd8574b",
+    "HUD2.VGA": "5e46b32e2e221e541de32ebab0e638cc1582dbe1ed1972267c0a8624d09820f0",
+    "HUD3.VGA": "a72f9ca96119b049b993369874bfc7e6a3c0cd79097d9abd6a29911a27a6874d",
+    "HUD4.VGA": "207a4b3e23b4d141e0612c088d2551ec28cd9429309a008aa4f8502adf6ec63a",
+    "HUD5.VGA": "69a8dc0e30bec79206ef1ee4ee990a0c7a56f9c28a8bd6ffd62c4c3f83925059",
+    "HUD6.VGA": "ca005276d35d570e4587b7e94e2721a67acc025dae2fd36f728920a27b5a5e6d",
+    "INITIALS.SER": "7011e33f8da15784baacf17d50995cf91a9bd523e6612cb149f2a1f297acfa98",
+    "INITIALS.VGA": "e35fec60959d1069c27f096297251a1fcb6c1021e71d7e7fbae2104cd16c972e",
+    "LAP0.VGA": "fc936111778267472ea2da26dcd0a53308f43eb1397b3249dac1b224d00010e1",
+    "LAP1.VGA": "6ad2d0e169987b21708f04b94adcde9aa742197657880e0c6a39c8d554e67c7c",
+    "LAP2.VGA": "6b856d6c9f442b14c284ca2dd02aad0737f2951d84f961c133b30537840d1af0",
+    "LAP3.VGA": "b8893350ce1f17c0e72d7e3b0e6eb96af1d4574e0a5167e717f05b88f5291084",
+    "LAP4.VGA": "874f8b53ffbdd13f228c07d5a96641e2c8812497f2f6136d25a2241d2af690d6",
+    "LAP5.VGA": "59b795e782bcf1cfef6ab2a1957fb49fdc48bea6074269d8a497e15ca3ddb4c0",
+    "LAP6.VGA": "40e638a4269372833b34be2598f723eb3171ed1764ba717864975667740ce527",
+    "POST1.VGA": "75f9cf16cef803db70ab4431e8350fac7b5bb23608706ab332f78ab70192fbbf",
+    "POST2.VGA": "39fdc15773f01516957f8200bc6b4f205a4aef8a3050b7aa09acc4492906d797",
+    "POST3.VGA": "cd4145a5cd4514d29abfa7818fd4fcc2691c9d72ecdf1b086467a21cc849f91c",
+    "POST4.VGA": "940b4061d844bf95c9d1be9dd8de6047060aceec87dc799d60741f13b52a4151",
+    "POST5.VGA": "9bd389f41f7497cfa66a90d4c875dd84a89181e9e15286606fce0ee049ac6491",
+    "POST6.VGA": "ebda3e746176bc95d543728d5b7bc4feaaf53b0e27f1d9d17d77d8dd90f3f997",
+    "PRE1.VGA": "6ad2d0e169987b21708f04b94adcde9aa742197657880e0c6a39c8d554e67c7c",
+    "PRE2.VGA": "6b856d6c9f442b14c284ca2dd02aad0737f2951d84f961c133b30537840d1af0",
+    "PRE3.VGA": "b8893350ce1f17c0e72d7e3b0e6eb96af1d4574e0a5167e717f05b88f5291084",
+    "PRE4.VGA": "874f8b53ffbdd13f228c07d5a96641e2c8812497f2f6136d25a2241d2af690d6",
+    "PRE5.VGA": "59b795e782bcf1cfef6ab2a1957fb49fdc48bea6074269d8a497e15ca3ddb4c0",
+    "PRE6.VGA": "40e638a4269372833b34be2598f723eb3171ed1764ba717864975667740ce527",
+    "START.VGA": "fc981f9c9545e50edf57956116abc554ef2300d718f2428d9141eab76e866e17"
+  },
+  "frames": {
+    "boink": {
+      "file": "boink.png",
+      "indexed_sha256": "2301c009bb3f27237bffa00a212dbb74a7522ae78972211a1371e9820e1be0cc",
+      "rgb_sha256": "bc0bdc44435b37618fd4cae631de38c03a8e167c2018cdfe01eb8ba6d34319d3"
+    },
+    "confirm": {
+      "file": "confirm.png",
+      "indexed_sha256": "0e54afdf45b7e7b7bf79ef7dec443256c28df005f24f2b67f392582135ea4c24",
+      "rgb_sha256": "abe96aae953a64b3caa64877da0889790c2efd14e6a7a4575447de7999e7fca6"
+    },
+    "cup": {
+      "file": "cup.png",
+      "indexed_sha256": "41f0c37a25a0b4c3b3d9e30adf2f89e80a1d57b9847f3929fe8a248f7c000215",
+      "rgb_sha256": "e3e4abea922b7b05712639f4489f22cd035a40f50ba9e078a6596b27ed04b711"
+    },
+    "driver": {
+      "file": "driver.png",
+      "indexed_sha256": "ed1b64fa107d10fe24fb8cd738a99e62ce918d58466482d4c91e189d5c3e62a1",
+      "rgb_sha256": "82808a0b6bb6577c54596c087eaaa11311c28127ee7b6e9c690be457a13e7f78"
+    },
+    "end": {
+      "file": "end.png",
+      "indexed_sha256": "47fda890be70dae8b89b20796874720069f9399f32611f2400e652f45ce4f715",
+      "rgb_sha256": "98d492986410f202d36dd1d622fc22a51cae636d1351d1ad2c963bf04a4d0b6e"
+    },
+    "gov": {
+      "file": "gov.png",
+      "indexed_sha256": "11355b816f7c0ebe25fe1163d75e25bcd830141c610d01e44051be175006348a",
+      "rgb_sha256": "1092be70cda636e632f328204011ea4f75de07e486583917e18a1cccbd0cff9d"
+    },
+    "green": {
+      "file": "green.png",
+      "indexed_sha256": "6bca389f3eecfc378dca4d7ac65edfb750dcc730723a01490d43f394c7eddaf0",
+      "rgb_sha256": "e5fdbf02def59e62dfb7e7f6710d975d1253bafbb1a6f9a3f67ae134846501ce"
+    },
+    "grid": {
+      "file": "grid.png",
+      "indexed_sha256": "df30de29b0816b242a5f29dfd1003532c8fb31983f03e3eb954c9a644dd6693f",
+      "rgb_sha256": "c9dc9dfa5195dd6574f28cbd37d4d4462acbdab13363479368f93c68d39a4e97"
+    },
+    "hud1": {
+      "file": "hud1.png",
+      "indexed_sha256": "84e5a92a2d488ea6264a4cb1727ebe5788e992e6c906006fecd0957e31e968a7",
+      "rgb_sha256": "4a8c7304c150ee0c44230561153cedceff90417b13ebe059663e953c57d12994"
+    },
+    "hud2": {
+      "file": "hud2.png",
+      "indexed_sha256": "c681b41827a97ea796587d5a6bf5ec137e347c0ba5205d5a348722f11bda6a90",
+      "rgb_sha256": "96e6f68e71852ba41ed97eb224d3f2fa0410fdf144f4a6bec1cbb61737247cc3"
+    },
+    "hud3": {
+      "file": "hud3.png",
+      "indexed_sha256": "5195f7de4dfdb0d51662c2d642718479fbc100fe53760d2ebe6deabc8a933b7a",
+      "rgb_sha256": "b67b814277542b401a07d661a4aecca0c7d2a1395fa386277da2f6f278977ba8"
+    },
+    "hud4": {
+      "file": "hud4.png",
+      "indexed_sha256": "15ca33d88db50b3dd0c5fad0ef83bf93552663aaac6b80132084850df18d5b7e",
+      "rgb_sha256": "6180f1028fdc0b26182b6c83c7c557ed229608cb7711239d1c6da7aabfaca985"
+    },
+    "hud5": {
+      "file": "hud5.png",
+      "indexed_sha256": "0b57b9b9697979d115f7e3bc0ff5f907c4175444d586eeb13b68c17020541b03",
+      "rgb_sha256": "08fc91f49401a79913da52dfa181d8af676a6c733edb326db003e1980553d621"
+    },
+    "hud6": {
+      "file": "hud6.png",
+      "indexed_sha256": "4fc2c3a12b4c6197bd0b2ae637a0eb44251238eca017c2350b0235f9132ee5ab",
+      "rgb_sha256": "a8ea20e0d52281f03f1ee9253b0ad3673d7d8939a97bbaa76314c2a5ecd2ab59"
+    },
+    "initials": {
+      "file": "initials.png",
+      "indexed_sha256": "9f24ff073cefa803c5ea345de76f4065ccb190158f31795f53b68d1a25575b87",
+      "rgb_sha256": "268b80326a6f817c3a6050ed30e6262281f3fa46bda9fbd2075f2eaeca511ce1"
+    },
+    "lap0": {
+      "file": "lap0.png",
+      "indexed_sha256": "22ed47be9bdb76318a397426261ed14bba643604235f86e5113b46baedc9cf26",
+      "rgb_sha256": "ea0787f65f73b0013d03b359490e3125211b28ad5c1502ffb1544c0ded4192f5"
+    },
+    "lap1": {
+      "file": "lap1.png",
+      "indexed_sha256": "27d8a4b2054a7981dd415487158443b0ac46fc9fa5414251a1b275f23fdfb0e6",
+      "rgb_sha256": "a909cac6fb296aede0217c36601ca7e7963375e1a56fa26c76625b1dcd840274"
+    },
+    "lap2": {
+      "file": "lap2.png",
+      "indexed_sha256": "a1b395d662ed19aff03f5cedb31a87c71a89356a3e4335e3d5201e33ca5a6766",
+      "rgb_sha256": "14df053de06a57b3f6d8a54376e19dde29f7e8b8f60d3043464a45287f6b48c0"
+    },
+    "lap3": {
+      "file": "lap3.png",
+      "indexed_sha256": "26319afab259880d6bf0c4e473e11316aee4ad9fa24f855d1a9c1c1117640263",
+      "rgb_sha256": "e11610c05331a365c12eade718d9c227e6dc15e59e19dda7f7038716604b67eb"
+    },
+    "lap4": {
+      "file": "lap4.png",
+      "indexed_sha256": "16189fc6f4322987bcd4ee3de7c22d3b819cc31b66670228306eff2764d09af1",
+      "rgb_sha256": "fbcab657ceee1b3148086cbd445620179efa97e8bce559667537484327c3fd83"
+    },
+    "lap5": {
+      "file": "lap5.png",
+      "indexed_sha256": "c7f7391117f0f0e305a8fd8044f9927607b6c5d48fe00903bfdef2371b1a643f",
+      "rgb_sha256": "15dd9bfcf43671b024d886ee8d04fbea64891e0ee2ae06e6db043b7e7a0c0cc5"
+    },
+    "lap6": {
+      "file": "lap6.png",
+      "indexed_sha256": "3efca7a4ab28f0548c3c35267853d6b5f890890b96d0f3183f502bd4a0cf754f",
+      "rgb_sha256": "74befeed5dc78cf8c1f3b58e4053d6ba30177dc1b846c299a5d37adbb6d34f2d"
+    },
+    "post1": {
+      "file": "post1.png",
+      "indexed_sha256": "e915dee6c3654e80cc3f49a410fe2ebd42e7ea60a06c6645c4017b9e77a0bba8",
+      "rgb_sha256": "7deb0e4afaf7d056df110bbe055f951f326269be3a06d3410fe91af7544a5a3f"
+    },
+    "post2": {
+      "file": "post2.png",
+      "indexed_sha256": "b52a6adddc9ff72999614ff828da0bb63bbd7fb4e494e53a30a930ff4fb05070",
+      "rgb_sha256": "4d6455a9b9108c513650e4db61275fb859eb6b8247d438fd5460346bf661238d"
+    },
+    "post3": {
+      "file": "post3.png",
+      "indexed_sha256": "5bbcf94ad48d42630c51fc8bacebbee00495e56452163a9fe07b019b46d71b3d",
+      "rgb_sha256": "dca1b30d7d9bfcdd4c8305fa5a19a4d01eb771fe89b3aeb5852c7512c559cea8"
+    },
+    "post4": {
+      "file": "post4.png",
+      "indexed_sha256": "af8aec9d91231c1400785db38ff05d48c967178d706845272d80aed2e27a73b8",
+      "rgb_sha256": "305693144959641f4271149bf16f56dfa5ad8b41b8ea4053ca63bc5b6ef844ed"
+    },
+    "post5": {
+      "file": "post5.png",
+      "indexed_sha256": "2306a097a24a6f093335be6ae25b413fe1dac42a98e0bfb0261c33390cc22050",
+      "rgb_sha256": "2cd4161b864ca9114c62be03e0303ff6274dc0a14f0c3195908779ad067b9bf9"
+    },
+    "post6": {
+      "file": "post6.png",
+      "indexed_sha256": "31511a15ac33a2249dd00993649319f97934210dbcd7a11280bc624e85fafd9e",
+      "rgb_sha256": "4fe34d7c61411ea60c95510659f2867c0b7b5c637294717000cf49d903bfcbf9"
+    },
+    "pre1": {
+      "file": "pre1.png",
+      "indexed_sha256": "27d8a4b2054a7981dd415487158443b0ac46fc9fa5414251a1b275f23fdfb0e6",
+      "rgb_sha256": "a909cac6fb296aede0217c36601ca7e7963375e1a56fa26c76625b1dcd840274"
+    },
+    "pre2": {
+      "file": "pre2.png",
+      "indexed_sha256": "a1b395d662ed19aff03f5cedb31a87c71a89356a3e4335e3d5201e33ca5a6766",
+      "rgb_sha256": "14df053de06a57b3f6d8a54376e19dde29f7e8b8f60d3043464a45287f6b48c0"
+    },
+    "pre3": {
+      "file": "pre3.png",
+      "indexed_sha256": "26319afab259880d6bf0c4e473e11316aee4ad9fa24f855d1a9c1c1117640263",
+      "rgb_sha256": "e11610c05331a365c12eade718d9c227e6dc15e59e19dda7f7038716604b67eb"
+    },
+    "pre4": {
+      "file": "pre4.png",
+      "indexed_sha256": "16189fc6f4322987bcd4ee3de7c22d3b819cc31b66670228306eff2764d09af1",
+      "rgb_sha256": "fbcab657ceee1b3148086cbd445620179efa97e8bce559667537484327c3fd83"
+    },
+    "pre5": {
+      "file": "pre5.png",
+      "indexed_sha256": "c7f7391117f0f0e305a8fd8044f9927607b6c5d48fe00903bfdef2371b1a643f",
+      "rgb_sha256": "15dd9bfcf43671b024d886ee8d04fbea64891e0ee2ae06e6db043b7e7a0c0cc5"
+    },
+    "pre6": {
+      "file": "pre6.png",
+      "indexed_sha256": "3efca7a4ab28f0548c3c35267853d6b5f890890b96d0f3183f502bd4a0cf754f",
+      "rgb_sha256": "74befeed5dc78cf8c1f3b58e4053d6ba30177dc1b846c299a5d37adbb6d34f2d"
+    },
+    "start": {
+      "file": "start.png",
+      "indexed_sha256": "45e72b99e58fdd6feef8d8a09b6e048e027bb92a2c2c2ae906880fbfe15ece47",
+      "rgb_sha256": "7e668872a9118bd8bca42cdd1c5c130a3862b6ca2cf68f7d47fcfe7478076808"
+    }
+  },
+  "samples": {
+    "CONFIRM": 12,
+    "CUP": 12,
+    "DRIVER": 12,
+    "INITIALS": 12
+  }
+}

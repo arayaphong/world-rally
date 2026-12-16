@@ -4,7 +4,7 @@ from pathlib import Path
 from drive import HERE, digest, require
 from collect import events
 
-def main(root,out):
+def main(root,out,recorded=HERE/"recorded"):
     out.mkdir(exist_ok=True,parents=True)
     detail={}
     with (out/"attempts.csv").open("w") as stream:
@@ -28,7 +28,7 @@ def main(root,out):
             status=(w/"STATUS.TXT").read_text().strip() if "STATUS.TXT" in files else ""
             last=max((int(a[3]) for a in files if a.startswith("LAP") and a.endswith(".VGA")),default="")
             errors=log.count("Illegal read")+log.count("Illegal write")
-            accepted=HERE/"recorded"/key/"report.json"
+            accepted=recorded/key/"report.json"
             if accepted.exists():
                 require(json.loads(accepted.read_text())["sha256"]["HANDOFF.BIN"]==files["HANDOFF.BIN"],key)
             table.writerow([key,runtime["cycles"],runtime["status"],status,errors,len(entries),

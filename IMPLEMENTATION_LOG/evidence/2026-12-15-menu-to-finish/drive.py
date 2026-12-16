@@ -49,7 +49,7 @@ def rally(src,out):
     change(2,src[2:6],struct.pack("<HH",len(data)%512,(len(data)+511)//512))
     return bytes(data),dict(edits=edits,append=digest(code))
 
-def menu(src,out,name):
+def menu(src,out,name,intro_source=None):
     layout=race.load_le(src)
     f=out/(name+".S")
     if name=="START":
@@ -62,7 +62,7 @@ def menu(src,out,name):
               "\n.balign 4\nhandle: .long 0\npalette_bytes: .space 768\n")
         pos,old,label,symbols=0x4fe70,"e9c34dfdff","shown",dict(original_frame=0x24c38)
     else:
-        body=(TESTS/"intro2_checkpoints.S").read_text()
+        body=intro_source or (TESTS/"intro2_checkpoints.S").read_text()
         pos,old,label,symbols=0x2f080,"e802fdffff","observe_present",dict(present=0x2ed87)
     f.write_text(body)
     code,labels=race.assemble(f,name,out,layout.file_backed_bytes,symbols,defines=("INTRO2_CAPTURE_LIMIT=12",))
@@ -95,7 +95,7 @@ def grid_photos(src,out):
         edit["output_file_offset"]=hex(int(edit["file_offset"],16)+shift)
     return binary,dict(fixes=[],hooks=hooks,append=extra)
 
-def build(game,out,grid_shots=True):
+def build(game,out,grid_shots=True,intro_source=None):
     binaries,patch={},{}
     for key,sha in REF.items():
         src=(game/"WorldRal"/key).read_bytes()
@@ -106,7 +106,7 @@ def build(game,out,grid_shots=True):
         elif key==BOINK:
             binary,info=src,{}
         elif key in (INTRO,START):
-            binary,info=menu(src,out,name)
+            binary,info=menu(src,out,name,intro_source)
         else:
             binary,info=race.le_binary(src,out,name,0,0,screen=True,windows=True)
             if name=="ROAD" and grid_shots:
@@ -116,14 +116,16 @@ def build(game,out,grid_shots=True):
     grid.track.write_json(out/"patch.json",patch)
     return binaries
 
-def run(game,dosbox,out,cycles,timeout,grid_shots=True):
+def run(game,dosbox,out,cycles,timeout,grid_shots=True,*,intro_source=None,config=None,assets=ASSETS):
     require(digest((game/"WorldRal/SETUP/SETUP.CFG").read_bytes())==
             "a4bed94be4759af62bb37078b74b90e6ace8c5b58961d48009daee80a8df5076","SETUP.CFG")
     out.mkdir(parents=True)
-    bins=build(game,out,grid_shots)
+    bins=build(game,out,grid_shots,intro_source)
     work=out/"work"
     work.mkdir()
     subprocess.run(["cp","-a","--reflink=auto",game/"WorldRal",game/"wrf",work],check=True)
+    if config is not None:
+        (work/"WorldRal/SETUP/SETUP.CFG").write_bytes(config)
     for name,data in bins.items():
         path=work/"WorldRal"/name
         path.unlink()
@@ -137,7 +139,7 @@ def run(game,dosbox,out,cycles,timeout,grid_shots=True):
     cmd+=["-c","mount c .","-c","c:","-c","call play.bat","-c","exit"]
     events=[]
     seen=set()
-    with watch_assets(work,ASSETS) as pending,(work/"dosbox.log").open("w") as log:
+    with watch_assets(work,assets) as pending,(work/"dosbox.log").open("w") as log:
         then=time.monotonic()
         proc=subprocess.Popen(cmd,cwd=work,stdout=log,stderr=subprocess.STDOUT,
              env=dict(os.environ,SDL_VIDEODRIVER="offscreen",SDL_AUDIODRIVER="dummy"))
@@ -160,7 +162,7 @@ def run(game,dosbox,out,cycles,timeout,grid_shots=True):
                 proc.kill()
                 proc.wait()
     grid.track.write_json(out/"runtime.json",dict(status=status,cycles=cycles,settings=settings,assets=events,
-        files={k:digest((work/k).read_bytes()) for k in ASSETS},dosbox=digest(dosbox.read_bytes())))
+        files={k:digest((work/k).read_bytes()) for k in assets},dosbox=digest(dosbox.read_bytes())))
     print(status,sorted(f.name for f in work.iterdir() if f.is_file()),flush=True)
     if status!=0 or not (work/"STATUS.TXT").exists() or (work/"STATUS.TXT").read_bytes().strip()!=b"0":
         raise SystemExit("incomplete DOS run")

@@ -2,7 +2,9 @@
 
 14 ธันวาคม 2026 · สาขา `gameplay` ที่ `dc08e7dc` · ขอบเขตคือเกมที่ `run_dosbox.sh` เปิดผ่าน `RALLY.EXE` และรายการโปรแกรมประกอบที่พบในชุดเกมต้นทาง [ตัวเปิด DOSBox](../run_dosbox.sh#L64) · [แผนตารางรายเคส](DOSBOX_NATIVE_PARITY_PLAN.md#ลำดับการทำตารางรายเคส)
 
-**[ข้อ 16 สรุปความครอบคลุมของ Test Cases จาก DOSBox และงานที่เหลือ](2026-12-16-dosbox-coverage.md)** อัปเดต 16 ธันวาคม 2026 ขับจากกริดจนจบครบ 16 สนาม ส่วนชุดเริ่มจากเมนูถึง GOV ใช้ Scotland เป็นตัวแทน [ตารางรายสนาม](evidence/2026-12-16-dosbox-coverage/courses.csv) · [ขั้น RALLY ที่พบในบันทึก](evidence/2026-12-16-dosbox-coverage/stages.csv) · [ตัวตรวจหลักฐาน](evidence/2026-12-16-dosbox-coverage/audit.py)
+**[ข้อ 16 สรุปความครอบคลุมของ Test Cases จาก DOSBox และงานที่เหลือ](2026-12-16-dosbox-coverage.md)** อัปเดต 16 ธันวาคม 2026 ขับจากกริดจนจบครบ 16 สนาม ณ ข้อ 16 ชุดเมนูถึง GOV ใช้ Scotland เป็นตัวแทน [ตารางรายสนาม](evidence/2026-12-16-dosbox-coverage/courses.csv) · [ขั้น RALLY ที่พบในบันทึก](evidence/2026-12-16-dosbox-coverage/stages.csv) · [ตัวตรวจหลักฐาน](evidence/2026-12-16-dosbox-coverage/audit.py)
+
+**[ข้อ 18 การแข่งขันจากเมนูทั้งสามถ้วยที่เหลือ](2026-12-16-menu-cups.md)** มีผลจาก START ถึง GOV ในสนามแรกของทั้งสี่ถ้วยแล้ว รวม [Rookie ที่ Scotland](2026-12-15-menu-to-finish.md) กับ [Amateur ที่ Tokyo, Pro-Am ที่ Utah และ Pro ที่ France](evidence/2026-12-16-menu-cups/catalog/summary.csv) ข้อ 17 ย้ายไปตอนพัฒนา Native ตามผู้ใช้กำหนด
 
 ## สารบัญระดับระบบ
 

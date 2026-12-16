@@ -1,5 +1,6 @@
 """Verify evidence from one or more uninterrupted RALLY sessions without running any EXE."""
 from pathlib import Path
+from dataclasses import dataclass
 import argparse, struct, tempfile
 from drive import HERE,REF,START,INTRO,BOINK,BATCH,digest,require,race
 from collect import FILES,MENUS,events,stage_bytes,menu_frame
@@ -24,7 +25,20 @@ COLUMNS={
     "assets":"id sequence file open_s read_s sha256"
 }
 
-def validate_chain(f,chain,table):
+@dataclass(frozen=True)
+class Course:
+    level: str = "00"
+    credits: int = 1
+    length: int = 18944
+    laps: int = 4
+    grid_sha: str = "1b4f9352c2c3dff1e33fd8d5ed23ea5624c89455f36c0d381d65124d63d0fe2a"
+    map_sha: str = "5b666cf200dc4b2c89fc1e16f39d25059db59ea920de02aeb7a0bae9ec398857"
+    boink_rgb: str = "940ac9afb543b6fbaf7875e5336675fcd07cd4c8c739250dfbefbb575b11e6ff"
+    asset_order: tuple = tuple(ASSET_ORDER)
+
+SCOTLAND = Course()
+
+def validate_chain(f,chain,table,course=SCOTLAND):
     key=f.name
     require(len(chain)==12,(key,"child count"))
     # GOV stops at the first readable scoreboard. Its final control value
@@ -46,18 +60,19 @@ def validate_chain(f,chain,table):
                       name if name.isalpha() else "",cup,track,code,option,digest(block)])
     require(struct.unpack_from("<i",blocks[1],203)[0]==3,(key,"START selection"))
     state=blocks[3]
+    selector=int(course.level[0])*256+int(course.level[1])
     require(state==blocks[4]==blocks[5]==blocks[6] and state[192:195]==b"aaa" and
-            struct.unpack_from("<4iI",state,195)==(-2,-1,0,-2,0x12345678),(key,"selection"))
+            struct.unpack_from("<4iI",state,195)==(~course.credits,~selector,0,-2,0x12345678),(key,"selection"))
     require(list(lap.CAR.iter_unpack(state[:192]))==[(n,0,0,0,0,0) for n in range(1,8)]+[(0,3,0,0,0,0)],
             (key,"driver grid"))
-    require(digest(state)=="1b4f9352c2c3dff1e33fd8d5ed23ea5624c89455f36c0d381d65124d63d0fe2a"
+    require(digest(state)==course.grid_sha
             and state==raw(f,"STATE.BIN"),(key,"ROAD input"))
     require(blocks[7]==blocks[8]==raw(f,"ROAD.OUT") and blocks[9]==blocks[10]==raw(f,"GOV.IN"),
             (key,"results in transit"))
     require(blocks[11]==blocks[10],(key,"GOV cutoff"))
     require(stage_bytes(chain)==raw(f,"STAGES.OUT"),(key,"child status"))
 
-def validate_runtime(f,r,table):
+def validate_runtime(f,r,table,course=SCOTLAND):
     key=f.name
     require(r["status"]==0 and r["dosbox"]==DOS and raw(f,"STATUS.TXT").strip()==b"0",key)
     require(raw(f,"PLAY.BAT")==BATCH,(key,"menu inputs"))
@@ -67,10 +82,10 @@ def validate_runtime(f,r,table):
     require({k:v["reference"] for k,v in patch.items()}==REF,(key,"game version"))
     for k,v in patch.items():
         require(v["experiment"]==r["files"]["WorldRal/"+k],(key,k))
-    require(r["files"]["wrf/MAP/LEVEL00.MAP"]=="5b666cf200dc4b2c89fc1e16f39d25059db59ea920de02aeb7a0bae9ec398857",key)
-    require([a for a,k,t in r["assets"] if k=="read"]==ASSET_ORDER,(key,"asset order"))
+    require(r["files"][f"wrf/MAP/LEVEL{course.level}.MAP"]==course.map_sha,(key,"map hash"))
+    require([a for a,k,t in r["assets"] if k=="read"]==list(course.asset_order),(key,"asset order"))
     hits={(a,k):t for a,k,t in r["assets"]}
-    for i,name in enumerate(ASSET_ORDER):
+    for i,name in enumerate(course.asset_order):
         a,b=hits[name,"open"],hits[name,"read"]
         require(0<=a<=b,(key,name))
         table.append([key,i,name,a,b,r["files"][name]])
@@ -78,20 +93,20 @@ def validate_runtime(f,r,table):
 def label(ticks):
     return "%02d:%02d.%02d"%(ticks//4200,ticks//70%60,ticks%70*100//70)
 
-def verify_case(f,tables):
+def verify_case(f,tables,course=SCOTLAND):
     key=f.name
     report=read(f/"report.json")
     r=report["runtime"]
     require(set(FILES)<=report["sha256"].keys(),key)
     lap.check_files(f,report)
-    validate_runtime(f,r,tables["assets"])
-    validate_chain(f,events(raw(f,"HANDOFF.BIN")),tables["route"])
+    validate_runtime(f,r,tables["assets"],course)
+    validate_chain(f,events(raw(f,"HANDOFF.BIN")),tables["route"],course)
     trace=raw(f,"RACE.OUT")
     base,end,count=struct.unpack_from("<3I",trace)
     rows=list(lap.RACE.iter_unpack(trace[12:]))
     require(len(rows)==count and 0<end<count and rows[0][2]==210,(key,"trace length"))
     green=next(row[0] for row in rows if row[2]<=0)
-    crosses=lap.motion(rows,18944,4,0,green,key,tables["crossings"])
+    crosses=lap.motion(rows,course.length,course.laps,0,green,key,tables["crossings"])
     start=0
     for i,row in enumerate(rows):
         mask=row[3]
@@ -101,10 +116,10 @@ def verify_case(f,tables):
             start=i+1
     human=lap.transfer(f,key,base,rows,tables["results"],tables["transfer"])
     finished=sum(lap.fields(rows[-1],s)[9] for s in range(8))
-    require(finished>=3 and rows[-1][6]==1 and human[0]!="DNF" and green<crosses[1]<crosses[5]<=end,
+    require(finished>=3 and rows[-1][6]==1 and human[0]!="DNF" and green<crosses[1]<crosses[course.laps+1]<=end,
             (key,"finish"))
     splits=[]
-    for i in range(1,5):
+    for i in range(1,course.laps+1):
         a,b=crosses[i],crosses[i+1]
         ticks=rows[b-1][17]
         splits.append(ticks)
@@ -124,7 +139,7 @@ def verify_case(f,tables):
         above=tables["order"][-1][6] if place>1 else 0
         tables["order"].append([key,place,player,slot,a,b,total,label(total) if total else "",
                                 score[6],int(0<total<above)])
-    tables["summary"].append([key,"00","AAA",0,r["cycles"],count,green,*crosses.values(),end,
+    tables["summary"].append([key,course.level,"AAA",0,r["cycles"],count,green,*crosses.values(),end,
                               finished,*human,"PASS","UNTESTED"])
     points={"start":("START flip",80)}
     for name in MENUS:
@@ -149,8 +164,8 @@ def verify_case(f,tables):
         check_image(f,name,meta)
         tables["images"].append([key,j,name,scene,i,meta["file"],meta["rgb_sha256"]])
     require(images["start"]["rgb_sha256"]=="7e668872a9118bd8bca42cdd1c5c130a3862b6ca2cf68f7d47fcfe7478076808"
-        and images["boink"]["rgb_sha256"]=="940ac9afb543b6fbaf7875e5336675fcd07cd4c8c739250dfbefbb575b11e6ff",
-        (key,"menu or Scotland screen"))
+        and images["boink"]["rgb_sha256"]==course.boink_rgb,
+        (key,"menu or BOINK screen"))
     print(key,"PASS",count,"frames",len(points),"images",human[0],label(human[1]),label(human[2]))
 
 def verify(root,target,fresh=False):
