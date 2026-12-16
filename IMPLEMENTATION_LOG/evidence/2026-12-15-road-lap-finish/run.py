@@ -62,7 +62,7 @@ def rally(src, folder, only=False):
     return bytes(data),dict(edits=edits,append=digest(code))
 
 
-def le_binary(src, folder, name, lane, wait, screen=False, mode=0, windows=False, timeout_probe=None):
+def le_binary(src, folder, name, lane, wait, screen=False, mode=0, windows=False, timeout_probe=None, ai_probe=None):
     live = (grid.live.HERE/"live_bonus_probe.S").read_text()
     macro = live[live.index(".macro base"):live.index(".macro emit")]
     io = live[live.index(".Lopen_output:"):live.index(".balign 4\nmode:")]
@@ -78,6 +78,13 @@ def le_binary(src, folder, name, lane, wait, screen=False, mode=0, windows=False
         text = macro+(HERE/"child.S").read_text()
         defines = ("BUFFER=0x23295","GOV=1") if name=="GOV" else ("BUFFER=0x144e0",)
     hooks, targets = HOOKS[name], TARGETS[name]
+    if name=="ROAD" and ai_probe is not None:
+        require(not (mode or windows or timeout_probe), "AI probe needs ordinary grid")
+        text = text.replace(".equ LIMIT, 22000", ".equ LIMIT, 16000")
+        text = text.replace("    inc dword ptr [ebx+count]", "    call .Lai_row\n    inc dword ptr [ebx+count]")
+        text = text.replace(".Lcheck_end:\n", ".Lcheck_end:\n    call .Lai_photo\n")
+        text = text.replace(".Ldump:\n", ".Ldump:\n    call .Lai_save\n")
+        text += ai_probe.read_text()
     if name=="ROAD" and windows:
         text = text.replace("    inc dword ptr [ebx+count]", "    call .Lbefore_frame\n    inc dword ptr [ebx+count]")
         text = text.replace(".Lcheck_end:\n",".Lcheck_end:\n    call .Lafter_frame\n")

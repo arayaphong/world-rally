@@ -1,0 +1,83 @@
+{
+  "course": "33-22500",
+  "prepared": 0,
+  "lane": 0,
+  "option": 1,
+  "wait": 0,
+  "cycles": 22500,
+  "status": 0,
+  "illegal": false,
+  "frames": {
+    "end": {
+      "file": "end.png",
+      "indexed_sha256": "4c083cbc45314ca30f3b2bb4fc26fe8bd3b33ef764347ab9cc1e081ae1233c79",
+      "rgb_sha256": "c79fa504171cc043f5c2b46045bbc7c9da363aa98611c470ea2c3bfb87400105"
+    },
+    "gov": {
+      "file": "gov.png",
+      "indexed_sha256": "2cfeeeacf3ffba77eaa02e59e3c278ebb6cacabcbe566aed29a45d2f363106f2",
+      "rgb_sha256": "180f5b84a4182fdebbb74d01be52b7752614c095f7018dcae2308a5f59db35a4"
+    },
+    "lap0": {
+      "file": "lap0.png",
+      "indexed_sha256": "e9a7cd7acc00342a3b4d0508fb5935cb3501d79903dc8401974a81805f31ef0a",
+      "rgb_sha256": "ea0787f65f73b0013d03b359490e3125211b28ad5c1502ffb1544c0ded4192f5"
+    },
+    "lap1": {
+      "file": "lap1.png",
+      "indexed_sha256": "45b737532b3e7a5c366802929d640f2c925a2bf84f78267d31721efd0a36a599",
+      "rgb_sha256": "bb6633e711fc77579e1ff318969f442addc7e2e3caee700bd18808e8bf2b3fbf"
+    },
+    "lap2": {
+      "file": "lap2.png",
+      "indexed_sha256": "8e6a1b74e75ee79d919fbd028224b37102e312a71b93ca012a38b5f33d1310fc",
+      "rgb_sha256": "96b9d9f784966dca457f7b2ceb2307f298f357b636f7e0137470598aa20c8830"
+    },
+    "lap3": {
+      "file": "lap3.png",
+      "indexed_sha256": "57a3f1405ae9e2a1fe76bac1e75966c1bb71823a90869df8421ddc3b210b24a1",
+      "rgb_sha256": "0c11d61bc4d9c9f7756eed69b94c64e9496d0df307ba53d12bf8f136e60cb813"
+    },
+    "lap4": {
+      "file": "lap4.png",
+      "indexed_sha256": "73abc5b74da94d5ca67ec6aa3def8958cfe8ac03ff38c0285c1ea5e2dea1e94c",
+      "rgb_sha256": "3ae9202e30140d051d43a5dcf59bf19795bbda6bfd985b1f5fa7f20086e6ec91"
+    },
+    "lap5": {
+      "file": "lap5.png",
+      "indexed_sha256": "6431764609f8a79e3d29f2181814ae5b76aaaa83c095da56bd5f49333521daac",
+      "rgb_sha256": "ebde44318618a41a1aeba2034e26acce7fd8d46a261d137b173e49924b4d666d"
+    },
+    "lap6": {
+      "file": "lap6.png",
+      "indexed_sha256": "38c4c19b0aa3b7e6641f23a92ad5660240fb273381c6fae44c8595a33070394a",
+      "rgb_sha256": "9bba93eddf43674f5bad367795445742d46927d05086b5140cab1e9501b54024"
+    }
+  },
+  "sha256": {
+    "STATE.BIN": "5125193d929727b1e46eefc391f27f143ef1b2a549fcef24b2f6ce691e78b67c",
+    "RACE.OUT": "fbe54e0b5d5b94737b9cdb4c86c8e5644e5ec9e987fd5641ee00e6da1ace401b",
+    "CARS.OUT": "eb20f83641a8a6b5291a4169117ed07bcbe676deea5210c3deba66345e3436f2",
+    "ROAD.OUT": "aa22e226ed27a88948008efecf0d03a6346cf401d41fc865f7a6610a1bf3a4ff",
+    "RALLY.OUT": "aa22e226ed27a88948008efecf0d03a6346cf401d41fc865f7a6610a1bf3a4ff",
+    "HISORT.IN": "aa22e226ed27a88948008efecf0d03a6346cf401d41fc865f7a6610a1bf3a4ff",
+    "HISORT.OUT": "11811135ff41035c36e6f0ab9a0a5fd4f5e5b650ad86e42884b32916792043fa",
+    "AFTER.OUT": "11811135ff41035c36e6f0ab9a0a5fd4f5e5b650ad86e42884b32916792043fa",
+    "GOV.IN": "11811135ff41035c36e6f0ab9a0a5fd4f5e5b650ad86e42884b32916792043fa",
+    "STAGES.OUT": "bb15edb19f5bca9d376c4322790cf3488639530ad2cc07b1c7a216c2c4961012",
+    "GUEST.LOG": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "STATUS.TXT": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "dosbox.log": "b9b7b61367bbdb6dc6e632ec6aa42d24f080bd99dd086c6b0c31d009e2d86e26",
+    "GATE.OUT": "572a66c5d9e10e52ff9f05fae34770a29f37402ac14abac0e7f76e5c011bcc5a",
+    "END.VGA": "bcdea9c4f70f1e26377de4f4eebe12bae23fa27afaa667b562d8d6e02ed2af0d",
+    "GOV.VGA": "9919aff84d6b947eaa731ec58d30f0a0b8703c5de7e83da470b5df846c1dcee8",
+    "LAP0.VGA": "3a28b4cdd67f886715864308f34c85031845bd64e35c7e0aedbfda7604335cfa",
+    "LAP1.VGA": "8740860a698969d62a00458cbf7b3351285a347f290e754318d031670499e7e5",
+    "LAP2.VGA": "fe8051d107b816b6827cfee5ff8faef944a473b237eb95800c24e29ec0419eb9",
+    "LAP3.VGA": "1168776c5af04feb419b3c3002b426e41bc412ef243aa49d7a0b291101f2f446",
+    "LAP4.VGA": "629e3b28e3a2c4da9a79a7a52a55f20bb8f6eb0bafcef1a99bb3e56c4a4abe0f",
+    "LAP5.VGA": "085106cc045ac0af91d96ea583d8c3494c12a032b13defe5455e0c50f59f8ab4",
+    "LAP6.VGA": "da4d545b0d33d564f724350cf8c19d3e4abab2d387c9e1fd1ed2d922288a2085"
+  },
+  "complete": true
+}
