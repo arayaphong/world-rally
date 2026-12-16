@@ -1,0 +1,71 @@
+{
+  "case": "stock-combined",
+  "visit": 1,
+  "keys": "ddeededeuedeuededededededededede",
+  "before_stat": [
+    54,
+    19416782,
+    68,
+    1797398231101298157
+  ],
+  "after_stat": [
+    54,
+    19416782,
+    68,
+    1797398364000000000
+  ],
+  "status": 0,
+  "pid": 118559,
+  "illegal": 0,
+  "settings": [
+    "memsize=32",
+    "core=normal",
+    "cpu_cycles=30000",
+    "cpu_cycles_protected=41000",
+    "sbtype=sbpro2",
+    "sbbase=220",
+    "irq=7",
+    "dma=1",
+    "mididevice=none",
+    "joysticktype=none",
+    "output=surface"
+  ],
+  "cycles": 41000,
+  "reads": [
+    "WorldRal/RALLY.EXE",
+    "WorldRal/SETUP/SETUP.EXE",
+    "WorldRal/SETUP/SETUP.EXE",
+    "WorldRal/SETUP/SETUP.CFG",
+    "WorldRal/LOGO/FADE.EXE",
+    "WorldRal/LOGO/SPLIT.EXE",
+    "WorldRal/LOGO/SPLIT.EXE",
+    "WorldRal/SETUP/SETUP.CFG",
+    "WorldRal/BIGI/BIGI.EXE",
+    "WorldRal/BIGI/BIGI.EXE",
+    "WorldRal/SETUP/SETUP.CFG",
+    "WorldRal/START/START.EXE",
+    "WorldRal/START/START.EXE",
+    "WorldRal/SETUP/SETUP.CFG",
+    "WorldRal/SETUP/SETUP.EXE",
+    "WorldRal/SETUP/SETUP.EXE",
+    "WorldRal/SETUP/SETUP.CFG",
+    "wrf/SETUP/ENGLISH.LNG",
+    "wrf/SETUP/UK.KB",
+    "wrf/SETUP/FRENCH.LNG",
+    "wrf/SETUP/BE.KB",
+    "WorldRal/START/START.EXE",
+    "WorldRal/START/START.EXE",
+    "WorldRal/SETUP/SETUP.CFG"
+  ],
+  "dosbox": "95b7f058e626afc40f1d71e5d655d0f4a78423d0f0170adff23e90ba280d3f24",
+  "frames": {},
+  "sha256": {
+    "AFTER.CFG": "634cfd2e37d90f66f01d2201622df97983901a311a8c6fad42d56a56b8084109",
+    "BEFORE.CFG": "a4bed94be4759af62bb37078b74b90e6ace8c5b58961d48009daee80a8df5076",
+    "GUEST.LOG": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "HANDOFF.BIN": "556d7dc7845ad4787ec4cb12812ff776e0428f4907353ee3e58b9870d62e91a0",
+    "PLAY.BAT": "f5118aacfdd9fcb65c6129c9dd1eb4505b21e9817f83c56df42e19e82d65648f",
+    "STATUS.TXT": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "dosbox.log": "96199d51281c66260bdb640083d4eaac3b9965ba9dc5c9273c86e60fc08001f6"
+  }
+}
