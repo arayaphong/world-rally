@@ -85,6 +85,8 @@ SETUP จาก START บน DOSBox ตรวจ 26 เคส เปิดเก
 
 [ข้อ 13 การอ่านเสียง Engine ผิดช่วงใน ROLLING](2026-12-16-rolling-reads.md) ผลหารก่อนวนเป็นศูนย์จึงใช้ระยะอ่านเก่าและยังคืน 0 ยืนยัน [คำเตือนเดิม 1,522 ครั้ง](evidence/2026-12-16-rolling-reads/catalog/previous.csv) · [23 รอบ DOSBox](evidence/2026-12-16-rolling-reads/catalog/runs.csv) · [ค่าที่จุดวน](evidence/2026-12-16-rolling-reads/catalog/wraps.csv)
 
+[ข้อ 14 ระบบเสียง ROAD ระหว่างแข่ง Scotland](2026-12-16-road-mixer.md) พบทั้งการกระโดดผิดจนคืน 32 และการอ่านเสียง Engine เกินช่วงที่ยังจบสนามได้ ดู [15 รอบ DOSBox](evidence/2026-12-16-road-mixer/catalog/races.csv) · [การเรียกซ้อน](evidence/2026-12-16-road-mixer/catalog/nested.csv) · [จุดวน](evidence/2026-12-16-road-mixer/catalog/wraps.csv) · [จำแนกคำเตือนเดิม](evidence/2026-12-16-road-mixer/catalog/previous.csv) เหลือ extra/32 ที่รูปแบบต่างออกไป
+
 ## รายการทางเรียก ROAD ที่ยังต้องตรวจ
 
 จากแผนที่ `ROAD.EXE` รุ่น WAV SHA-256 `3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a` รวม 53 จุดที่ออกนอกชุดรูทีนเดิมเป็น 44 ปลายทาง บันทึกพิกัด LE ผู้เรียก ตำแหน่งคำสั่ง และประเภททางเรียกครบทั้ง 53 จุด พบ 22 ปลายทางที่มีเลขพิกัดกล่าวถึงในบันทึก ROAD ภายหลัง (`CHECK_REFERENCES`) กับ 22 ปลายทางที่ยังไม่มีคำตรงกันในบันทึกช่วงที่ค้น (`OPEN`) การจับคู่เลขใช้ชี้ตำแหน่งให้ตรวจหลักฐานต่อ ต้องยืนยันบทบาทและการเข้าถึงก่อนนับเป็นเคส ผลนี้ปิดสารบัญระดับระบบและรายการติดตาม พร้อมเปิดงานยืนยันรายแขนงไว้ [รายการ 44 ปลายทาง](evidence/2026-12-14-game-index/road-followups.csv) · [แผนที่เดิม](evidence/2026-12-06-road-drive-call-map/call-edges.csv)
