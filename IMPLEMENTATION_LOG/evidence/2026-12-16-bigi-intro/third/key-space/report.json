@@ -1,0 +1,86 @@
+{
+  "mode": "key-space",
+  "status": 0,
+  "pid": 61145,
+  "illegal": 0,
+  "settings": [
+    "memsize=64",
+    "core=normal",
+    "cpu_cycles=30000",
+    "cpu_cycles_protected=41000",
+    "sbtype=sbpro2",
+    "sbbase=220",
+    "irq=7",
+    "dma=1",
+    "mididevice=none",
+    "joysticktype=none",
+    "output=surface"
+  ],
+  "cycles": 41000,
+  "reads": [
+    "WorldRal/RALLY.EXE",
+    "WorldRal/SETUP/SETUP.EXE",
+    "WorldRal/SETUP/SETUP.EXE",
+    "WorldRal/SETUP/SETUP.CFG",
+    "WorldRal/LOGO/FADE.EXE",
+    "WorldRal/LOGO/SPLIT.EXE",
+    "WorldRal/LOGO/SPLIT.EXE",
+    "WorldRal/SETUP/SETUP.CFG",
+    "WorldRal/BIGI/BIGI.EXE",
+    "WorldRal/BIGI/BIGI.EXE",
+    "WorldRal/SETUP/SETUP.CFG",
+    "wrf/BIGI/INTROP1.PAR",
+    "wrf/BIGI/INTROP2.PAR",
+    "wrf/BIGI/INTROP3.RAW",
+    "wrf/BIGI/INTROBCK.RAW",
+    "wrf/BIGI/BI_BG1.RAW",
+    "wrf/BIGI/TITLE.RAW",
+    "wrf/BIGI/ASIZ1.PAR",
+    "wrf/BIGI/ASIZ2.PAR",
+    "wrf/BIGI/ASIZ3.PAR",
+    "wrf/BIGI/ASIZ4.PAR",
+    "wrf/BIGI/ASIZ5.PAR",
+    "wrf/BIGI/ASIZ6.PAR",
+    "wrf/BIGI/ASIZ7.PAR",
+    "wrf/BIGI/ASIZ9.RAW",
+    "wrf/BIGI/KOSHF.PAR",
+    "wrf/BIGI/MATF.PAR",
+    "wrf/BIGI/SMILSZ1.PAR",
+    "wrf/BIGI/SMILSZ2.PAR",
+    "wrf/MUSIC/TRACK19.WAV",
+    "WorldRal/START/START.EXE",
+    "WorldRal/START/START.EXE",
+    "WorldRal/SETUP/SETUP.CFG"
+  ],
+  "dosbox": "95b7f058e626afc40f1d71e5d655d0f4a78423d0f0170adff23e90ba280d3f24",
+  "frames": {
+    "before": {
+      "file": "before.png",
+      "indexed_sha256": "d303adf94eca5c9808eb08a485a1bcb772657000b6e1502b75260f3a2531f41a",
+      "rgb_sha256": "4ef7bef1609140c68d758d5419a3432a384b07164d07bf982409959bbc26750d"
+    },
+    "final": {
+      "file": "final.png",
+      "indexed_sha256": "4f7988030a00d082fe445e00a2ac5dab502300ff1b80e8592dd569867b60ef74",
+      "rgb_sha256": "ea0787f65f73b0013d03b359490e3125211b28ad5c1502ffb1544c0ded4192f5"
+    },
+    "next": {
+      "file": "next.png",
+      "indexed_sha256": "45e72b99e58fdd6feef8d8a09b6e048e027bb92a2c2c2ae906880fbfe15ece47",
+      "rgb_sha256": "7e668872a9118bd8bca42cdd1c5c130a3862b6ca2cf68f7d47fcfe7478076808"
+    }
+  },
+  "sha256": {
+    "AFTER.CFG": "a4bed94be4759af62bb37078b74b90e6ace8c5b58961d48009daee80a8df5076",
+    "BEFORE.CFG": "a4bed94be4759af62bb37078b74b90e6ace8c5b58961d48009daee80a8df5076",
+    "BEFORE.VGA": "e2263ac314b7b2cb8979abc42694a98d0363bec450e4b014c2c3d9435a21b430",
+    "FINAL.VGA": "b2adac206322fdc0567868996468f13210323b2c85d6d491403277a10e490b8a",
+    "GUEST.LOG": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "HANDOFF.BIN": "c7b507a7c0a4c6639584e9eb4fd96c9100c85ca22c650744ffc6785bd8102232",
+    "NEXT.VGA": "fc981f9c9545e50edf57956116abc554ef2300d718f2428d9141eab76e866e17",
+    "PLAY.BAT": "32aa8fdf5d745d8003ebbabb1020272e8f5db3f793fafe8e31b77528e31edd79",
+    "SCENE.OUT": "c933264b213ba087f9f6dcd25d2c4ebaf95917bb01b8e8ade2ddd46faa5ce9d7",
+    "STATUS.TXT": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "dosbox.log": "a7a31b7e1da5d496912274628af36735067426fe0d89d4224c3cbe021ae2d7cb"
+  }
+}
