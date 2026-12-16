@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "/home/arme/Projects/world-rally/IMPLEMENTATION_LOG/evidence/2026-12-16-cup-restart/restart.py", line 2, in <module>
+    from capture import (Path,ThreadPoolExecutor,HERE,drive,race,grid,digest,require,profile,launch,
+                         args,BOOT,CHAIN,INTRO,START,RALLY,struct)
+  File "/home/arme/Projects/world-rally/IMPLEMENTATION_LOG/evidence/2026-12-16-cup-restart/capture.py", line 7, in <module>
+    import play
+  File "/home/arme/Projects/world-rally/IMPLEMENTATION_LOG/evidence/2026-12-15-gov-post-race/play.py", line 8, in <module>
+    import drive
+  File "/home/arme/Projects/world-rally/IMPLEMENTATION_LOG/evidence/2026-12-15-menu-to-finish/drive.py", line 8, in <module>
+    import run as race
+  File "/home/arme/Projects/world-rally/IMPLEMENTATION_LOG/evidence/2026-12-15-road-lap-finish/run.py", line 16, in <module>
+    from capture import grid, inputs
+ImportError: cannot import name 'grid' from 'capture' (consider renaming '/home/arme/Projects/world-rally/IMPLEMENTATION_LOG/evidence/2026-12-16-cup-restart/capture.py' if it has the same name as a library you intended to import)
