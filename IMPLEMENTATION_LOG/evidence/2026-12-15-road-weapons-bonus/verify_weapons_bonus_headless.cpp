@@ -114,14 +114,16 @@ std::pair<int, double> find_first_bonus_box(const road::TrackData& track, int mi
 }
 }  // namespace
 
-int main() {
-    HostCtx hctx{"build/native-game"};
+int main(int argc, char** argv) {
+    HostCtx hctx{argc >= 2 ? fs::path(argv[1]) : fs::path("build/native-game")};
     wrf_host_v2 host{};
     host.abi_version = WRF_SCENE_ABI_V3;
     host.struct_size = sizeof(wrf_host_v2);
     host.context = &hctx;
     host.read_resource = read_res;
-    const fs::path out_dir = "IMPLEMENTATION_LOG/evidence/2026-12-15-road-weapons-bonus";
+    const fs::path out_dir = argc >= 3 ? fs::path(argv[2])
+                                       : fs::path("IMPLEMENTATION_LOG/evidence/2026-12-15-road-weapons-bonus");
+    fs::create_directories(out_dir);
 
     // Case 1: Bonus pickup, rank-2 selector 2 skip, last_bonus dedup + lap reset, same-frame use+refill, cooldown
     {

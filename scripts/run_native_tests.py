@@ -59,7 +59,7 @@ def prepare_clean_install(src_install: Path, dst_install: Path):
         hiscore.unlink()
 
 
-def compile_and_run_road_headless(install: Path, tmp: Path):
+def road_compile_env():
     src = ROOT / "src"
     scenes = src / "scenes"
     common = scenes / "common"
@@ -67,21 +67,40 @@ def compile_and_run_road_headless(install: Path, tmp: Path):
     includes = [f"-I{src / 'abi'}", f"-I{src / 'compat'}", f"-I{common}", f"-I{road}"]
     c_flags = ["-std=c11", "-D_POSIX_C_SOURCE=200809L", "-O2", "-Wall", "-Wextra", "-Wpedantic", *includes]
     cxx_flags = ["-std=c++17", "-O2", "-Wall", "-Wextra", "-Wpedantic", "-DHWY_SHARED_DEFINE", *includes]
+    return common, road, c_flags, cxx_flags
 
-    objs = []
+
+def ensure_road_objs(tmp: Path) -> list[str]:
+    common, road, c_flags, cxx_flags = road_compile_env()
+    obj_dir = tmp / "road_objs"
+    marker = obj_dir / ".ready"
+    if marker.exists():
+        return sorted(str(p) for p in obj_dir.glob("*.o"))
+    obj_dir.mkdir(parents=True, exist_ok=True)
     for c_src in (common / "indexed_png.c", common / "front_font.c", road / "road_physics.c"):
-        obj = tmp / f"hl_{c_src.stem}.o"
-        run_cmd(["cc", *c_flags, "-c", str(c_src), "-o", str(obj)])
-        objs.append(str(obj))
+        run_cmd(["cc", *c_flags, "-c", str(c_src), "-o", str(obj_dir / f"{c_src.stem}.o")])
+    for cpp_src in (common / "simd_blit.cpp", *sorted(road.glob("road*.cpp"))):
+        run_cmd(["c++", *cxx_flags, "-c", str(cpp_src), "-o", str(obj_dir / f"{cpp_src.stem}.o")])
+    marker.write_text("ok\n", encoding="utf-8")
+    return sorted(str(p) for p in obj_dir.glob("*.o"))
 
-    road_cpps = sorted(str(p) for p in road.glob("road*.cpp"))
-    exe = tmp / "verify_road_lifecycle_headless"
-    test_cpp = ROOT / "IMPLEMENTATION_LOG/evidence/2026-12-17-road-lifecycle/verify_road_lifecycle_headless.cpp"
+
+def build_road_harness(tmp: Path, name: str, test_cpp: Path, extra_srcs=(), extra_inc=(), extra_libs=()) -> Path:
+    _, _, _, cxx_flags = road_compile_env()
+    objs = ensure_road_objs(tmp)
+    exe = tmp / name
     run_cmd([
-        "c++", *cxx_flags,
-        str(test_cpp), str(common / "simd_blit.cpp"), *road_cpps, *objs,
-        "-lpng", "-lhwy", "-ldl", "-lm", "-o", str(exe),
+        "c++", *cxx_flags, *extra_inc, str(test_cpp), *map(str, extra_srcs), *objs,
+        "-lpng", "-lhwy", "-ldl", "-lm", *extra_libs, "-o", str(exe),
     ])
+    return exe
+
+
+def compile_and_run_road_headless(install: Path, tmp: Path):
+    exe = build_road_harness(
+        tmp, "verify_road_lifecycle_headless",
+        ROOT / "IMPLEMENTATION_LOG/evidence/2026-12-17-road-lifecycle/verify_road_lifecycle_headless.cpp",
+    )
     out = tmp / "out_road_headless"
     out.mkdir(parents=True, exist_ok=True)
     run_cmd([str(exe), str(install), str(out)])
@@ -116,28 +135,10 @@ def compile_and_run_credits_rolling_headless(install: Path, tmp: Path):
 
 
 def compile_and_run_road_hud_ai_rare_headless(install: Path, tmp: Path):
-    src = ROOT / "src"
-    scenes = src / "scenes"
-    common = scenes / "common"
-    road = scenes / "road"
-    includes = [f"-I{src / 'abi'}", f"-I{src / 'compat'}", f"-I{common}", f"-I{road}"]
-    c_flags = ["-std=c11", "-D_POSIX_C_SOURCE=200809L", "-O2", "-Wall", "-Wextra", "-Wpedantic", *includes]
-    cxx_flags = ["-std=c++17", "-O2", "-Wall", "-Wextra", "-Wpedantic", "-DHWY_SHARED_DEFINE", *includes]
-
-    objs = []
-    for c_src in (common / "indexed_png.c", common / "front_font.c", road / "road_physics.c"):
-        obj = tmp / f"hr_{c_src.stem}.o"
-        run_cmd(["cc", *c_flags, "-c", str(c_src), "-o", str(obj)])
-        objs.append(str(obj))
-
-    road_cpps = sorted(str(p) for p in road.glob("road*.cpp"))
-    exe = tmp / "verify_road_hud_ai_rare"
-    test_cpp = ROOT / "IMPLEMENTATION_LOG/evidence/2026-12-17-road-hud-ai-rare/verify_road_hud_ai_rare.cpp"
-    run_cmd([
-        "c++", *cxx_flags,
-        str(test_cpp), str(common / "simd_blit.cpp"), *road_cpps, *objs,
-        "-lpng", "-lhwy", "-lm", "-o", str(exe),
-    ])
+    exe = build_road_harness(
+        tmp, "verify_road_hud_ai_rare",
+        ROOT / "IMPLEMENTATION_LOG/evidence/2026-12-17-road-hud-ai-rare/verify_road_hud_ai_rare.cpp",
+    )
     out = tmp / "out_road_hud_ai_rare"
     out.mkdir(parents=True, exist_ok=True)
     run_cmd([str(exe), str(install), str(out)])
@@ -156,31 +157,35 @@ def compile_and_run_front_full_headless(install: Path, tmp: Path):
 
 
 def compile_and_run_16courses_cups_audio(install: Path, tmp: Path):
-    src = ROOT / "src"
-    scenes = src / "scenes"
-    common = scenes / "common"
-    road = scenes / "road"
-    includes = [f"-I{src / 'abi'}", f"-I{src / 'compat'}", f"-I{common}", f"-I{road}"]
-    c_flags = ["-std=c11", "-D_POSIX_C_SOURCE=200809L", "-O2", "-Wall", "-Wextra", "-Wpedantic", *includes]
-    cxx_flags = ["-std=c++17", "-O2", "-Wall", "-Wextra", "-Wpedantic", "-DHWY_SHARED_DEFINE", *includes]
-
-    objs = []
-    for c_src in (common / "indexed_png.c", common / "front_font.c", road / "road_physics.c"):
-        obj = tmp / f"pe1_{c_src.stem}.o"
-        run_cmd(["cc", *c_flags, "-c", str(c_src), "-o", str(obj)])
-        objs.append(str(obj))
-
-    road_cpps = sorted(str(p) for p in road.glob("road*.cpp"))
-    exe = tmp / "verify_16courses_cups_audio"
-    test_cpp = ROOT / "IMPLEMENTATION_LOG/evidence/2026-12-17-parity-expansion-1/verify_16courses_cups_audio.cpp"
-    run_cmd([
-        "c++", *cxx_flags,
-        str(test_cpp), str(common / "simd_blit.cpp"), *road_cpps, *objs,
-        "-lpng", "-lhwy", "-ldl", "-lm", "-o", str(exe),
-    ])
+    exe = build_road_harness(
+        tmp, "verify_16courses_cups_audio",
+        ROOT / "IMPLEMENTATION_LOG/evidence/2026-12-17-parity-expansion-1/verify_16courses_cups_audio.cpp",
+    )
     saves = tmp / "pe1_saves"
     saves.mkdir(parents=True, exist_ok=True)
     run_cmd([str(exe), str(install), str(saves)])
+
+
+def compile_and_run_road_subsystem(install: Path, tmp: Path, suite_name: str, test_cpp: Path, shot_name: str = ""):
+    exe = build_road_harness(tmp, f"verify_{suite_name}", test_cpp)
+    out = tmp / f"out_{suite_name}"
+    out.mkdir(parents=True, exist_ok=True)
+    arg2 = str(out / shot_name) if shot_name else str(out)
+    run_cmd([str(exe), str(install), arg2])
+
+
+def compile_and_run_contact_render_audio(install: Path, tmp: Path):
+    host_dir = ROOT / "src/host"
+    exe = build_road_harness(
+        tmp, "verify_contact_render_audio",
+        ROOT / "IMPLEMENTATION_LOG/evidence/2026-12-17-parity-expansion-2/verify_contact_render_audio.cpp",
+        extra_srcs=[host_dir / "native_mixer.cpp", host_dir / "audio_output.cpp"],
+        extra_inc=[f"-I{host_dir}"],
+        extra_libs=["-lasound", "-lvorbisfile"],
+    )
+    out = tmp / "out_contact_render_audio"
+    out.mkdir(parents=True, exist_ok=True)
+    run_cmd([str(exe), str(install), str(out)])
 
 
 def main():
@@ -226,6 +231,29 @@ def main():
             ("road_hud_ai_rare_headless", lambda: compile_and_run_road_hud_ai_rare_headless(clean_install, tmp)),
             ("front_full_headless", lambda: compile_and_run_front_full_headless(clean_install, tmp)),
             ("courses_cups_audio_headless", lambda: compile_and_run_16courses_cups_audio(clean_install, tmp)),
+            ("road_steering_headless", lambda: compile_and_run_road_subsystem(
+                clean_install, tmp, "steering",
+                ROOT / "IMPLEMENTATION_LOG/evidence/2026-12-15-road-steering-rocket-start/verify_steering_rocket_headless.cpp",
+                shot_name="driver3_skid_turn.png",
+            )),
+            ("road_terrain_headless", lambda: compile_and_run_road_subsystem(
+                clean_install, tmp, "terrain",
+                ROOT / "IMPLEMENTATION_LOG/evidence/2026-12-15-road-surface-bridge-jump/verify_terrain_headless.cpp",
+            )),
+            ("road_moving_headless", lambda: compile_and_run_road_subsystem(
+                clean_install, tmp, "moving",
+                ROOT / "IMPLEMENTATION_LOG/evidence/2026-12-15-road-moving-collision/verify_moving_collision_headless.cpp",
+            )),
+            ("road_weapons_headless", lambda: compile_and_run_road_subsystem(
+                clean_install, tmp, "weapons",
+                ROOT / "IMPLEMENTATION_LOG/evidence/2026-12-15-road-weapons-bonus/verify_weapons_bonus_headless.cpp",
+            )),
+            ("road_ai_pace_headless", lambda: compile_and_run_road_subsystem(
+                clean_install, tmp, "ai_pace",
+                ROOT / "IMPLEMENTATION_LOG/evidence/2026-12-15-road-ai-pace/verify_ai_pace_headless.cpp",
+                shot_name="tokyo_ai_pack.png",
+            )),
+            ("contact_render_audio_headless", lambda: compile_and_run_contact_render_audio(clean_install, tmp)),
         ]
         if not args.fast:
             suites.append((

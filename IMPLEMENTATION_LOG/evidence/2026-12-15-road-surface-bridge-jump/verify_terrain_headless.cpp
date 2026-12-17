@@ -107,11 +107,13 @@ struct Env {
 };
 }  // namespace
 
-int main() {
-    HostCtx hctx{"build/native-game"};
+int main(int argc, char** argv) {
+    HostCtx hctx{argc >= 2 ? fs::path(argv[1]) : fs::path("build/native-game")};
     wrf_host_v2 host{WRF_SCENE_ABI_V3, sizeof(wrf_host_v2), &hctx,
                      read_res, present, poll_k, nop_pcm, nop_write, nop_track, nop_engine, nop_effect};
-    const fs::path out_dir = "IMPLEMENTATION_LOG/evidence/2026-12-15-road-surface-bridge-jump";
+    const fs::path out_dir = argc >= 3 ? fs::path(argv[2])
+                                       : fs::path("IMPLEMENTATION_LOG/evidence/2026-12-15-road-surface-bridge-jump");
+    fs::create_directories(out_dir);
 
     // Case 1: Shoulder speed transitions (edge-left & edge-right on Scotland LEVEL00 straight flat rows 103..109)
     {
