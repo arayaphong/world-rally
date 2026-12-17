@@ -261,6 +261,12 @@ def main():
             work.mkdir()
             install = Path(tmp) / "game"
             shutil.copytree(args.install.resolve(), install, symlinks=True)
+            cfg_path = install / "data/SETUP/SETUP.CFG"
+            if cfg_path.exists():
+                cfg = bytearray(cfg_path.read_bytes())
+                if len(cfg) == 68:
+                    cfg[0x39] |= 0x07
+                    cfg_path.write_bytes(cfg)
             for slug, keys, cid, name, laps, track, mode in routes:
                 report["routes"][slug] = run_course(
                     install, work, out,

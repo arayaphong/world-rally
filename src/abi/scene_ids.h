@@ -12,6 +12,8 @@ enum wrf_native_scene {
     WRF_SCENE_DRIVER,
     WRF_SCENE_NAME,
     WRF_SCENE_PRERACE,
-    WRF_SCENE_ROAD
+    WRF_SCENE_ROAD,
+    WRF_SCENE_HISORT,
+    WRF_SCENE_GOV
 };
 #endif

@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <chrono>
+#include <cstdlib>
 #include <iomanip>
 #include <ostream>
 #include <stdexcept>
@@ -16,6 +17,23 @@ constexpr unsigned device_latency_us = 40'000;
 constexpr auto finish_timeout = std::chrono::milliseconds(400);
 constexpr auto wait_interval = std::chrono::milliseconds(5);
 
+std::string selected_audio_device()
+{
+    if (const char* dev = std::getenv("WRF_AUDIO_DEVICE"); dev && *dev) {
+        return dev;
+    }
+    if (const char* headless = std::getenv("WRF_HEADLESS");
+        headless && *headless && std::string(headless) != "0") {
+        return "null";
+    }
+    return "default";
+}
+
+bool is_silent_device(const std::string& name)
+{
+    return name == "null" || name == "none" || name == "silent";
+}
+
 void check_alsa(int result, const char* action)
 {
     if (result < 0) {
@@ -27,14 +45,22 @@ void check_alsa(int result, const char* action)
 
 struct AudioOutput::Device {
     snd_pcm_t* pcm = nullptr;
+    bool silent = false;
     unsigned long buffer_frames = 0;
     unsigned long period_frames = 0;
     unsigned long start_threshold = 0;
 
-    explicit Device(unsigned rate)
+    Device(unsigned rate, const std::string& name)
     {
-        check_alsa(snd_pcm_open(&pcm, "default", SND_PCM_STREAM_PLAYBACK, SND_PCM_NONBLOCK),
-                   "open default playback");
+        if (is_silent_device(name)) {
+            silent = true;
+            buffer_frames = std::max<unsigned long>(1, rate * 40 / 1000);
+            period_frames = std::max<unsigned long>(1, buffer_frames / 4);
+            start_threshold = std::min(buffer_frames, period_frames * 2);
+            return;
+        }
+        check_alsa(snd_pcm_open(&pcm, name.c_str(), SND_PCM_STREAM_PLAYBACK, SND_PCM_NONBLOCK),
+                   "open playback device");
         const auto params = snd_pcm_set_params(pcm, SND_PCM_FORMAT_U8, SND_PCM_ACCESS_RW_INTERLEAVED,
                                                1, rate, 1, device_latency_us);
         if (params < 0) {
@@ -67,7 +93,12 @@ struct AudioOutput::Device {
         }
     }
 
-    ~Device() { snd_pcm_close(pcm); }
+    ~Device()
+    {
+        if (pcm) {
+            snd_pcm_close(pcm);
+        }
+    }
 };
 
 AudioOutput::AudioOutput() = default;
@@ -80,7 +111,8 @@ void AudioOutput::submit(unsigned rate, const std::uint8_t* samples, std::size_t
     }
     if (!device || rate != sample_rate) {
         finish();
-        device = std::make_unique<Device>(rate);
+        device_name = selected_audio_device();
+        device = std::make_unique<Device>(rate, device_name);
         sample_rate = rate;
         buffer_frames = device->buffer_frames;
         period_frames = device->period_frames;
@@ -98,6 +130,14 @@ void AudioOutput::submit(unsigned rate, const std::uint8_t* samples, std::size_t
 
 void AudioOutput::write_pending()
 {
+    if (device && device->silent) {
+        for (const auto sample : pending) {
+            sample_hash = (sample_hash ^ sample) * 16777619u;
+        }
+        accepted += pending.size();
+        pending.clear();
+        return;
+    }
     bool recovered = false;
     while (!pending.empty()) {
         const auto frames = snd_pcm_writei(device->pcm, pending.data(), pending.size());
@@ -144,6 +184,11 @@ void AudioOutput::finish()
     if (!device) {
         return;
     }
+    if (device->silent) {
+        write_pending();
+        device.reset();
+        return;
+    }
     const auto deadline = std::chrono::steady_clock::now() + finish_timeout;
     while (!pending.empty() && std::chrono::steady_clock::now() < deadline) {
         write_pending();
@@ -170,7 +215,7 @@ void AudioOutput::print_trace(std::ostream& output) const
         ? (static_cast<double>(delay_sum) * 1000.0 /
            (static_cast<double>(delay_samples) * static_cast<double>(sample_rate)))
         : 0.0;
-    output << std::dec << "alsa_output=device=default format=U8 channels=1 rate=" << sample_rate
+    output << std::dec << "alsa_output=device=" << device_name << " format=U8 channels=1 rate=" << sample_rate
            << " submitted=" << submitted << " accepted=" << accepted
            << " sample_hash=" << std::hex << sample_hash << std::dec << " underruns=" << underruns
            << " dropped=" << dropped << '\n'

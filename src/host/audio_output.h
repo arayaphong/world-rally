@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <iosfwd>
 #include <memory>
+#include <string>
 #include <vector>
 
 class AudioOutput {
@@ -19,6 +20,7 @@ private:
     struct Device;
     std::unique_ptr<Device> device;
     std::vector<std::uint8_t> pending;
+    std::string device_name = "default";
     unsigned sample_rate = 0;
     std::uint64_t submitted = 0;
     std::uint64_t accepted = 0;

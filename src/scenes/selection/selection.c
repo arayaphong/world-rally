@@ -1,7 +1,6 @@
 /* Cup, driver, name and prerace scenes. */
-#include "module_abi.h"
+#include "post_race.h"
 #include "scene_ids.h"
-#include "indexed_png.h"
 #include "front_font.h"
 #include "simd_blit.h"
 
@@ -11,12 +10,10 @@
 #include <stdlib.h>
 #include <string.h>
 
-enum {
-    WIDTH = 320, HEIGHT = 200, MAX_RAW = 800 + WIDTH * HEIGHT,
-};
-struct art {
-    struct indexed_png raw;
-};
+#define WIDTH SEL_WIDTH
+#define HEIGHT SEL_HEIGHT
+#define MAX_RAW SEL_MAX_RAW
+#define course_info sel_course_info
 struct flag_site {
     int x, y, label_dx, label_dy;
     const char *name;
@@ -34,14 +31,8 @@ static const char *const drivers[] = {
 };
 static const char alphabet[] = "abcdefghijklmnopqrstuvwxyz 0123456789-.!?";
 
-struct course_entry {
-    const char *bg;
-    const char *caption;
-    uint32_t lap_limit;
-};
-
 /* Prerace backgrounds/captions from BOINK.EXE (+0x30fa6, +0x3106a) and lap limits from ROAD.EXE (+0x5cb15). */
-static const struct course_entry course_info[WRF_COURSE_COUNT] = {
+const struct course_entry sel_course_info[WRF_COURSE_COUNT] = {
     {"INTENGL", "1.1 scotland",  4},
     {"INTBRAZ", "1.2 rio",       4},
     {"INTFRAN", "1.3 france",    5},
@@ -58,20 +49,6 @@ static const struct course_entry course_info[WRF_COURSE_COUNT] = {
     {"INTKYOT", "4.2 kyoto",     5},
     {"INTNY",   "4.3 new york",  5},
     {"INTHIMA", "4.4 himalayas", 5},
-};
-
-struct selection_ctx {
-    struct art bg, map, sprites[8], flags[8];
-    uint8_t frame[WIDTH * HEIGHT], palette[768], staging[MAX_RAW + 1];
-    uint8_t small_font[99 * 8 * 8], large_font[43 * 16 * 16];
-    uint32_t scene;
-    unsigned cup, stage, course_index, driver, name_slot, letter, ticks;
-    char draft[4];
-    int angle, target_angle, car_x, car_y, dust_x, dust_tick, caption_x;
-    int32_t bounce_peak, bounce_position;
-    bool held[WRF_KEY_COUNT], trace, final_frame_reported;
-    uint8_t music_volume;
-    bool effects_enabled;
 };
 
 static size_t read_file(struct selection_ctx *ctx, const wrf_host_v2 *host, const char *path)
@@ -145,6 +122,7 @@ static void leave(void *instance, const wrf_host_v2 *host, wrf_state_v2 *state)
         free_art(&ctx->sprites[i]);
         free_art(&ctx->flags[i]);
     }
+    post_race_leave(ctx);
     free(ctx);
 }
 
@@ -211,6 +189,11 @@ static void tile_background(struct selection_ctx *ctx, bool reverse)
     }
 }
 
+static bool cup_pro_unlocked(const struct selection_ctx *ctx)
+{
+    return ctx->pro_cheat || (ctx->cup_unlock & 8u) != 0 || (ctx->cup_unlock & 7u) == 7u;
+}
+
 static void draw_cup(struct selection_ctx *ctx)
 {
     tile_background(ctx, false);
@@ -222,6 +205,12 @@ static void draw_cup(struct selection_ctx *ctx)
         text8(ctx, p->x + p->label_dx, p->y + p->label_dy, p->name);
     }
     text16(ctx, 40, 14, "select cup");
+    if (ctx->cup_unlock & (1u << ctx->cup))
+        text8(ctx, (WIDTH - 6 * 8) / 2, 158, "winner");
+    if (ctx->pro_cheat)
+        text8(ctx, (WIDTH - 15 * 8) / 2, 146, "pro cup enabled");
+    if (ctx->cup == 3 && !cup_pro_unlocked(ctx))
+        text8(ctx, (WIDTH - 17 * 8) / 2, 170, "cup not available");
     char label[48];
     int len = snprintf(label, sizeof(label), "stage %s  up/down",
                        course_info[ctx->cup * 4 + ctx->stage].caption);
@@ -354,6 +343,8 @@ static int load_scene(struct selection_ctx *ctx, const wrf_host_v2 *host, wrf_st
         }
         ctx->cup = 0;
         ctx->stage = 0;
+        ctx->pro_cheat = false;
+        ctx->cheat_pos = 0;
         int status = host->set_track(host->context, 12, ctx->music_volume);
         return status ? status : play_effect(ctx, host, 3);
     }
@@ -379,7 +370,8 @@ static int load_scene(struct selection_ctx *ctx, const wrf_host_v2 *host, wrf_st
 static int32_t enter(const wrf_host_v2 *host, wrf_state_v2 *state, uint32_t id, void **instance)
 {
     if (!instance || host->abi_version != WRF_SCENE_ABI_V3 || host->struct_size < sizeof(*host) ||
-        !host->set_track || !host->play_effect || id < WRF_SCENE_CUP || id > WRF_SCENE_PRERACE)
+        !host->set_track || !host->play_effect || id < WRF_SCENE_CUP ||
+        (id > WRF_SCENE_PRERACE && id != WRF_SCENE_HISORT && id != WRF_SCENE_GOV))
         return 1;
     *instance = NULL;
     struct selection_ctx *ctx = calloc(1, sizeof(*ctx));
@@ -393,8 +385,11 @@ static int32_t enter(const wrf_host_v2 *host, wrf_state_v2 *state, uint32_t id, 
     }
     ctx->music_volume = ctx->staging[10];
     ctx->effects_enabled = ctx->staging[1] && ctx->staging[11] && ctx->staging[12];
-    int status = load_scene(ctx, host, state);
-    if (!status)
+    ctx->cup_unlock = ctx->staging[0x39];
+    int status = (id == WRF_SCENE_HISORT || id == WRF_SCENE_GOV)
+                     ? post_race_enter(ctx, host, state)
+                     : load_scene(ctx, host, state);
+    if (!status && id != WRF_SCENE_HISORT && id != WRF_SCENE_GOV)
         status = render(ctx, host);
     if (status) {
         leave(ctx, host, state);
@@ -402,6 +397,44 @@ static int32_t enter(const wrf_host_v2 *host, wrf_state_v2 *state, uint32_t id, 
     }
     *instance = ctx;
     return 0;
+}
+
+size_t sel_read_file(struct selection_ctx *ctx, const wrf_host_v2 *host, const char *path)
+{
+    return read_file(ctx, host, path);
+}
+bool sel_load_art(struct selection_ctx *ctx, const wrf_host_v2 *host, struct art *dest, const char *name)
+{
+    return load_art(ctx, host, dest, name);
+}
+int sel_play_effect(const struct selection_ctx *ctx, const wrf_host_v2 *host, unsigned instrument)
+{
+    return play_effect(ctx, host, instrument);
+}
+void sel_set_palette(struct selection_ctx *ctx, const uint8_t *source)
+{
+    set_palette(ctx, source);
+}
+void sel_blit(struct selection_ctx *ctx, const struct art *a, int left, int top)
+{
+    blit(ctx, a, left, top);
+}
+void sel_text8(struct selection_ctx *ctx, int x, int y, const char *s)
+{
+    text8(ctx, x, y, s);
+}
+void sel_text16(struct selection_ctx *ctx, int x, int y, const char *s)
+{
+    text16(ctx, x, y, s);
+}
+void sel_tile_background(struct selection_ctx *ctx, bool reverse)
+{
+    tile_background(ctx, reverse);
+}
+void sel_reload(wrf_result_v2 *result, uint32_t next)
+{
+    result->action = WRF_RELOAD;
+    result->next_scene = next;
 }
 
 static void reload(wrf_result_v2 *result, uint32_t next)
@@ -432,6 +465,23 @@ static int key(struct selection_ctx *ctx, const wrf_host_v2 *host, wrf_state_v2 
         reload(result, WRF_SCENE_START);
         return 0;
     }
+    if (ctx->scene == WRF_SCENE_CUP) {
+        static const wrf_key cheat_seq[9] = {
+            WRF_KEY_R, WRF_KEY_F, WRF_KEY_T, WRF_KEY_O, WRF_KEY_S,
+            WRF_KEY_C, WRF_KEY_A, WRF_KEY_N, WRF_KEY_A
+        };
+        if (code == cheat_seq[ctx->cheat_pos]) {
+            if (++ctx->cheat_pos == 9) {
+                ctx->pro_cheat = true;
+                ctx->cheat_pos = 0;
+                if (ctx->trace)
+                    fprintf(stderr, "cup_pro_cheat=1\n");
+                return play_effect(ctx, host, 6);
+            }
+            return 0;
+        }
+        ctx->cheat_pos = (code == cheat_seq[0]) ? 1 : 0;
+    }
     if (ctx->scene == WRF_SCENE_CUP && (code == WRF_KEY_UP || code == WRF_KEY_DOWN)) {
         int direction = code == WRF_KEY_DOWN ? 1 : -1;
         ctx->stage = (unsigned)(((int)ctx->stage + direction + 4) % 4);
@@ -460,11 +510,19 @@ static int key(struct selection_ctx *ctx, const wrf_host_v2 *host, wrf_state_v2 
     if (code != WRF_KEY_ENTER && code != WRF_KEY_SPACE)
         return 0;
     if (ctx->scene == WRF_SCENE_CUP) {
+        if (ctx->cup == 3 && !cup_pro_unlocked(ctx)) {
+            if (ctx->trace)
+                fprintf(stderr, "cup_pro_locked=1\n");
+            return play_effect(ctx, host, 7);
+        }
+        static const uint32_t cup_credits[4] = {1, 2, 3, 3};
         unsigned idx = ctx->cup * 4 + ctx->stage;
         state->course = WRF_COURSE_SCOTLAND + idx;
-        state->credits = 1;
+        state->credits = cup_credits[ctx->cup];
         state->lap_limit = course_info[idx].lap_limit;
         state->grid_ready = 0;
+        memset(&state->race_result, 0, sizeof(state->race_result));
+        memset(state->cup_points, 0, sizeof(state->cup_points));
         reload(result, WRF_SCENE_DRIVER);
     } else if (ctx->scene == WRF_SCENE_DRIVER) {
         if (ctx->angle != ctx->target_angle)
@@ -530,6 +588,8 @@ static int32_t update(void *instance, const wrf_host_v2 *host, wrf_state_v2 *sta
     if (!ctx)
         return 1;
     *result = (wrf_result_v2){WRF_CONTINUE, 0};
+    if (ctx->scene == WRF_SCENE_HISORT || ctx->scene == WRF_SCENE_GOV)
+        return post_race_update(ctx, host, state, result);
     for (;;) {
         wrf_key_event event;
         int status = host->poll_key(host->context, &event);

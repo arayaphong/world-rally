@@ -278,7 +278,17 @@ int32_t update(void* instance, const wrf_host_v2* host, wrf_state_v2* state, wrf
             bool edge = event.pressed && !session.keys[event.key];
             session.keys[event.key] = event.pressed;
             if (edge && event.key == WRF_KEY_ESCAPE) {
-                if (sim.finished) { quit(state, result); return 0; }
+                if (sim.finished) {
+                    if (state) {
+                        write_race_result(sim, *state, state->race_result);
+                    }
+                    result->action = WRF_RELOAD;
+                    result->next_scene = WRF_SCENE_HISORT;
+                    if (trace()) {
+                        std::fprintf(stderr, "road_hisort transition=1\n");
+                    }
+                    return 0;
+                }
                 if (!overlay.paused && sim.finish_status == 0 && sim.countdown == 0 && sim.ticks >= 70) {
                     overlay.paused = true;
                     overlay.pause_selection = 0;
@@ -287,7 +297,17 @@ int32_t update(void* instance, const wrf_host_v2* host, wrf_state_v2* state, wrf
             } else if (overlay.paused && edge && (event.key == WRF_KEY_UP || event.key == WRF_KEY_DOWN)) {
                 overlay.pause_selection = (overlay.pause_selection + (event.key == WRF_KEY_UP ? 2 : 1)) % 3;
             } else if (edge && event.key == WRF_KEY_ENTER && (overlay.paused || sim.finished)) {
-                if (sim.finished) { quit(state, result); return 0; }
+                if (sim.finished) {
+                    if (state) {
+                        write_race_result(sim, *state, state->race_result);
+                    }
+                    result->action = WRF_RELOAD;
+                    result->next_scene = WRF_SCENE_HISORT;
+                    if (trace()) {
+                        std::fprintf(stderr, "road_hisort transition=1\n");
+                    }
+                    return 0;
+                }
                 if (overlay.pause_selection == 0) {
                     overlay.paused = false;
                     if (trace()) std::fprintf(stderr, "road_pause active=0\n");

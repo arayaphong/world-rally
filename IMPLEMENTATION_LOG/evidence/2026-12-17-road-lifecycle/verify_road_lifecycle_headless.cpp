@@ -380,10 +380,10 @@ void test_road_so_pause_and_lose(const fs::path& install_dir, const fs::path& ou
     require(state.race_result.entries[0].finish_rank == -1 && state.race_result.entries[0].total_ticks == 0,
             "LOSE must leave player unranked with total_ticks=0");
 
-    // Enter again exits finished screen to START while keeping race_result.
+    // Enter again exits finished screen to HISORT while keeping race_result.
     push_tap(WRF_KEY_ENTER);
     require(scene->update(instance, &host, &state, &res) == 0, "exit after LOSE failed");
-    require(res.action == WRF_RELOAD && res.next_scene == WRF_SCENE_START, "Enter after LOSE must reload START");
+    require(res.action == WRF_RELOAD && res.next_scene == WRF_SCENE_HISORT, "Enter after LOSE must reload HISORT");
     require(state.race_result.result_ready == 1 && state.race_result.finish_status == 2,
             "race_result must persist across road leave for next scene");
 

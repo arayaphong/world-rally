@@ -17,6 +17,7 @@ ASSETS = [
     *(f"assets/GO/{name}.png" for name in ART),
     "data/SETUP/SETUP.CFG",
     "assets/DATA/FON16X16.png", "assets/DATA/FONT8X82.png",
+    "assets/HISCORE/PORT16.png",
     "assets/SFX/select_appear.wav", "assets/SFX/select_whoosh.wav",
     "assets/SFX/select_move.wav", "assets/SFX/select_confirm.wav",
     "assets/SFX/select_bounce.wav",

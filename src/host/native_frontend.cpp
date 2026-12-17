@@ -5,23 +5,30 @@
 #include <X11/XKBlib.h>
 #include <X11/Xutil.h>
 #include <X11/keysym.h>
+#include <fcntl.h>
 #include <poll.h>
 #include <sys/eventfd.h>
+#include <sys/socket.h>
+#include <sys/un.h>
 #include <unistd.h>
 
 #include <algorithm>
 #include <array>
 #include <cerrno>
 #include <condition_variable>
+#include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include <deque>
 #include <exception>
 #include <iostream>
 #include <mutex>
 #include <set>
 #include <stdexcept>
+#include <string>
 #include <system_error>
 #include <thread>
+#include <vector>
 
 namespace {
 constexpr unsigned width = WRF_FRAME_WIDTH, height = WRF_FRAME_HEIGHT;
@@ -240,14 +247,94 @@ public:
         if (result < 0) throw std::system_error(errno, std::generic_category(), "poll X11 window");
         if (sources[1].revents & (POLLERR | POLLHUP | POLLNVAL))
             throw std::runtime_error("lost the X11 connection");
-        if (sources[0].revents & POLLIN) {
-            eventfd_t value;
-            while (eventfd_read(fd, &value) == -1 && errno == EINTR) {}
-        }
+        if (sources[0].revents & POLLIN) consume();
+    }
+
+    int event_fd() const noexcept { return fd; }
+
+    void consume() const noexcept
+    {
+        eventfd_t value;
+        while (eventfd_read(fd, &value) == -1 && errno == EINTR) {}
     }
 
 private:
     int fd;
+};
+
+bool is_headless()
+{
+    const char* v = std::getenv("WRF_HEADLESS");
+    return v && *v && std::string(v) != "0";
+}
+
+bool write_all(int fd, const void* buf, std::size_t size)
+{
+    const auto* ptr = static_cast<const std::uint8_t*>(buf);
+    std::size_t sent = 0;
+    while (sent < size) {
+        const ssize_t n = ::send(fd, ptr + sent, size - sent, MSG_NOSIGNAL);
+        if (n > 0) {
+            sent += static_cast<std::size_t>(n);
+            continue;
+        }
+        if (n < 0 && errno == EINTR) continue;
+        if (n < 0 && (errno == EAGAIN || errno == EWOULDBLOCK)) {
+            pollfd pfd{fd, POLLOUT, 0};
+            while (::poll(&pfd, 1, -1) < 0 && errno == EINTR) {}
+            continue;
+        }
+        return false;
+    }
+    return true;
+}
+
+struct HeadlessSocket {
+    std::string path;
+    int listen_fd = -1;
+    int client_fd = -1;
+    std::string rx;
+    bool painted = false;
+    std::set<wrf_key> held;
+    IndexedFrame current{};
+
+    HeadlessSocket()
+    {
+        path = "/tmp/wrf-headless-" + std::to_string(static_cast<long>(getpid())) + ".sock";
+        ::unlink(path.c_str());
+        listen_fd = ::socket(AF_UNIX, SOCK_STREAM | SOCK_NONBLOCK | SOCK_CLOEXEC, 0);
+        if (listen_fd < 0) throw std::system_error(errno, std::generic_category(), "create headless socket");
+        sockaddr_un addr{};
+        if (path.size() >= sizeof(addr.sun_path)) {
+            ::close(listen_fd);
+            throw std::runtime_error("headless socket path too long");
+        }
+        addr.sun_family = AF_UNIX;
+        std::memcpy(addr.sun_path, path.c_str(), path.size() + 1);
+        if (::bind(listen_fd, reinterpret_cast<const sockaddr*>(&addr), sizeof(addr)) < 0 ||
+            ::listen(listen_fd, 4) < 0) {
+            const int err = errno;
+            ::close(listen_fd);
+            ::unlink(path.c_str());
+            throw std::system_error(err, std::generic_category(), "bind headless socket");
+        }
+    }
+
+    ~HeadlessSocket()
+    {
+        if (client_fd >= 0) ::close(client_fd);
+        if (listen_fd >= 0) ::close(listen_fd);
+        ::unlink(path.c_str());
+    }
+
+    void close_client() noexcept
+    {
+        if (client_fd >= 0) {
+            ::close(client_fd);
+            client_fd = -1;
+        }
+        rx.clear();
+    }
 };
 }
 
@@ -290,6 +377,10 @@ struct NativeFrontend::Window {
 
     void run() noexcept
     {
+        if (is_headless()) {
+            run_headless();
+            return;
+        }
         try {
             DrawWindow x11;
             {
@@ -319,6 +410,127 @@ struct NativeFrontend::Window {
                 }
                 x11.repaint();
                 if (!XPending(x11.display.get())) wake.wait(ConnectionNumber(x11.display.get()));
+            }
+        } catch (...) {
+            {
+                std::lock_guard lock(mutex);
+                failure = std::current_exception();
+            }
+            started.notify_one();
+        }
+    }
+
+    void run_headless() noexcept
+    {
+        try {
+            HeadlessSocket hs;
+            {
+                std::lock_guard lock(mutex);
+                id = static_cast<::Window>(getpid());
+            }
+            started.notify_one();
+
+            std::vector<std::uint8_t> rgb(width * height * 3);
+            for (;;) {
+                bool should_stop = false;
+                {
+                    std::lock_guard lock(mutex);
+                    if (has_frame) {
+                        hs.current = pending;
+                        hs.painted = true;
+                        has_frame = false;
+                    }
+                    should_stop = stopping;
+                }
+                if (should_stop) return;
+
+                for (;;) {
+                    const int accepted = ::accept4(hs.listen_fd, nullptr, nullptr, SOCK_NONBLOCK | SOCK_CLOEXEC);
+                    if (accepted < 0) {
+                        if (errno == EINTR) continue;
+                        break;
+                    }
+                    hs.close_client();
+                    hs.client_fd = accepted;
+                }
+
+                pollfd pfds[3] = {
+                    {wake.event_fd(), POLLIN, 0},
+                    {hs.listen_fd, POLLIN, 0},
+                    {hs.client_fd, POLLIN, 0},
+                };
+                const nfds_t nfds = hs.client_fd >= 0 ? 3 : 2;
+                int rc;
+                do {
+                    rc = ::poll(pfds, nfds, -1);
+                } while (rc < 0 && errno == EINTR);
+                if (rc < 0) throw std::system_error(errno, std::generic_category(), "poll headless frontend");
+
+                if (pfds[0].revents & POLLIN) wake.consume();
+
+                if (hs.client_fd >= 0 && (pfds[2].revents & (POLLIN | POLLERR | POLLHUP | POLLNVAL))) {
+                    char buf[1024];
+                    for (;;) {
+                        const ssize_t n = ::recv(hs.client_fd, buf, sizeof(buf), 0);
+                        if (n > 0) {
+                            hs.rx.append(buf, static_cast<std::size_t>(n));
+                            continue;
+                        }
+                        if (n == 0) {
+                            hs.close_client();
+                        } else if (errno == EINTR) {
+                            continue;
+                        } else if (errno != EAGAIN && errno != EWOULDBLOCK) {
+                            hs.close_client();
+                        }
+                        break;
+                    }
+                    std::size_t pos;
+                    while (hs.client_fd >= 0 && (pos = hs.rx.find('\n')) != std::string::npos) {
+                        const std::string cmd = hs.rx.substr(0, pos);
+                        hs.rx.erase(0, pos + 1);
+                        if (cmd.empty()) continue;
+
+                        {
+                            std::lock_guard lock(mutex);
+                            if (has_frame) {
+                                hs.current = pending;
+                                hs.painted = true;
+                                has_frame = false;
+                            }
+                        }
+
+                        if (cmd[0] == 'C') {
+                            throw NativeFrontend::Closed{};
+                        } else if (cmd[0] == 'M') {
+                            const char reply[2] = {hs.painted ? '1' : '0', '\n'};
+                            if (!write_all(hs.client_fd, reply, 2)) hs.close_client();
+                        } else if (cmd[0] == 'R') {
+                            for (std::size_t i = 0; i < width * height; ++i) {
+                                const std::uint8_t idx = hs.current.pixels[i];
+                                rgb[i * 3 + 0] = hs.current.palette[idx * 3 + 0];
+                                rgb[i * 3 + 1] = hs.current.palette[idx * 3 + 1];
+                                rgb[i * 3 + 2] = hs.current.palette[idx * 3 + 2];
+                            }
+                            if (!write_all(hs.client_fd, rgb.data(), rgb.size())) hs.close_client();
+                        } else if (cmd[0] == 'F') {
+                            std::lock_guard lock(mutex);
+                            for (auto k : hs.held) keys.push_back(wrf_key_event{k, false});
+                            hs.held.clear();
+                        } else if (cmd[0] == 'K') {
+                            unsigned code = 0, pressed_val = 0;
+                            if (std::sscanf(cmd.c_str(), "K %u %u", &code, &pressed_val) == 2 &&
+                                code > WRF_KEY_NONE && code < WRF_KEY_COUNT) {
+                                const auto k = static_cast<wrf_key>(code);
+                                const bool pressed = pressed_val != 0;
+                                if (pressed ? hs.held.insert(k).second : hs.held.erase(k) != 0) {
+                                    std::lock_guard lock(mutex);
+                                    keys.push_back(wrf_key_event{k, pressed});
+                                }
+                            }
+                        }
+                    }
+                }
             }
         } catch (...) {
             {

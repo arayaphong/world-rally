@@ -23,11 +23,11 @@
 
 | กลุ่มรายการ | จำนวน | `DONE` | `PARTIAL` | `MISSING` | `DEFERRED` | `DOS_ONLY` | `PASS` | `PARTIAL_PASS` | `UNTESTED` | `UNSUPPORTED` | `N/A` |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| ระบบ ROAD (`R01`–`R09`) | 9 | 8 | 1 | 0 | 0 | 0 | 0 | 9 | 0 | 0 | 0 |
-| รายการ 24 ข้อ (`T01`–`T24`) | 24 | 8 | 4 | 5 | 1 | 6 | 2 | 7 | 3 | 6 | 6 |
-| **รวมทั้งหมด** | **33** | **16** | **5** | **5** | **1** | **6** | **2** | **16** | **3** | **6** | **6** |
+| ระบบ ROAD (`R01`–`R09`) | 9 | 9 | 0 | 0 | 0 | 0 | 0 | 9 | 0 | 0 | 0 |
+| รายการ 24 ข้อ (`T01`–`T24`) | 24 | 13 | 1 | 3 | 1 | 6 | 4 | 8 | 2 | 4 | 6 |
+| **รวมทั้งหมด** | **33** | **22** | **1** | **3** | **1** | **6** | **4** | **17** | **2** | **4** | **6** |
 
-> นับเฉพาะงานที่ต้อง Implement/Test ฝั่ง Native จริง (หัก `DOS_ONLY` 6 ข้อ ออก เหลือ **27 รายการ**): Implement `DONE` **16/27**, `PARTIAL` **5/27**, `MISSING` **5/27**, `DEFERRED` **1/27**; Test `PASS` **2/27** (`T10`, `T17`), `PARTIAL_PASS` **16/27**, `UNTESTED` **3/27**, `UNSUPPORTED` **6/27**
+> นับเฉพาะงานที่ต้อง Implement/Test ฝั่ง Native จริง (หัก `DOS_ONLY` 6 ข้อ ออก เหลือ **27 รายการ**): Implement `DONE` **22/27**, `PARTIAL` **1/27**, `MISSING` **3/27**, `DEFERRED` **1/27**; Test `PASS` **4/27** (`T04`, `T10`, `T17`, `T19`), `PARTIAL_PASS` **17/27**, `UNTESTED` **2/27**, `UNSUPPORTED` **4/27**
 
 ---
 
@@ -42,7 +42,7 @@
 | `R05` | วัตถุเคลื่อนที่ คู่แข่ง และวิถีหลังชน (แกะ/ถัง/ชิ้นส่วน) | [447 จุดเริ่ม](2026-12-15-road-moving-rivals.md) | `DONE` | `PARTIAL_PASS` | [road_moving.cpp](../src/scenes/road/road_moving.cpp), [verify_native_gameplay.py](../scripts/verify_native_gameplay.py) | ทดสอบชนวัตถุเคลื่อนที่ใน `hawaii` แล้ว; ยังไม่เทียบ 17 วิถีหลังชนและชนพร้อมกันเฟรมเดียว |
 | `R06` | กล่องโบนัส อาวุธ ไอเท็ม รับซ้ำ และใช้แล้วรับใหม่ | [ใช้แล้วรับใหม่](2026-12-15-road-use-refill.md) | `DONE` | `PARTIAL_PASS` | [road_weapons.cpp](../src/scenes/road/road_weapons.cpp), [verify_native_gameplay.py](../scripts/verify_native_gameplay.py) | ทดสอบเก็บ+ใช้ใน `scotland` แล้ว; ยังไม่เทียบขอบระยะ `10276/10277`, รับซ้ำข้ามรอบ และกล่องซ้อน 3 คู่ |
 | `R07` | คู่แข่ง AI การปรับเพซ/rubber-banding และคิวไอเท็ม AI | [1,712 เคส AI](2026-12-15-road-ai-coverage.md) | `DONE` | `PARTIAL_PASS` | [road_ai.cpp](../src/scenes/road/road_ai.cpp), [AI Pace](2026-12-15-road-ai-pace.md) | ยังไม่รันเทียบคิว AI และ 17 เส้นทางเล่นซ้ำ |
-| `R08` | นับรอบ เส้นชัย และส่งผลแข่ง 219 ไบต์ไป `HISORT`/`GOV` | [48 ชุดจบรอบ](2026-12-15-road-lap-finish.md) | `PARTIAL` | `PARTIAL_PASS` | [road_sim_physics.cpp](../src/scenes/road/road_sim_physics.cpp#L685-L720), [road.cpp](../src/scenes/road/road.cpp#L219-L243), [บันทึกทดสอบ](2026-12-17-road-lifecycle.md) | มี `race_ticks`/`finish_rank`/`best_lap`, 3-car gate, แบนเนอร์ผล และ `wrf_race_result_v2` แล้ว; เหลือส่งเข้า `HISORT`/`GOV` |
+| `R08` | นับรอบ เส้นชัย และส่งผลแข่ง 219 ไบต์ไป `HISORT`/`GOV` | [48 ชุดจบรอบ](2026-12-15-road-lap-finish.md) | **`DONE`** | `PARTIAL_PASS` | [road.cpp](../src/scenes/road/road.cpp), [post_race.c](../src/scenes/selection/post_race.c), [ROAD](2026-12-17-road-lifecycle.md) · [GOV](2026-12-17-post-race-gov.md) | ครบ `race_ticks`/`finish_rank`/`best_lap`, 3-car gate, `wrf_race_result_v2` และส่งต่อ `ROAD → HISORT → GOV → PRERACE/START`; เหลือขับจบครบ 16 สนามอัตโนมัติ |
 | `R09` | เรนเดอร์สนาม พาเลต SIMD และเสียง SFX/BGM/ALSA | [SIMD](2026-12-15-highway-simd.md) · [SFX/ALSA](2026-12-15-road-sfx-and-audio-latency.md) | `DONE` | `PARTIAL_PASS` | [road_render.cpp](../src/scenes/road/road_render.cpp), [native_mixer.cpp](../src/host/native_mixer.cpp) | ผ่าน `verify_native_routes.py` และ `verify_native_gameplay.py` (`underruns=0`, `dropped=0`) |
 
 ---
@@ -51,10 +51,10 @@
 
 | ID | ข้อ | หัวข้อ | หลักฐาน DOSBox | Impl | Test | สถานะใน Native / ช่องว่าง |
 | --- | --- | --- | --- | --- | --- | --- |
-| `T01` | 1 | พักเกม (`CONTINUE`), ยอมแพ้ (`LOSE`) และออก (`QUIT`) | [50 เคส](2026-12-15-road-pause-resume-quit.md) | **`DONE`** | `PARTIAL_PASS` | [road.cpp](../src/scenes/road/road.cpp) ครบ 3 ตัวเลือก (`CONTINUE`/`LOSE`/`QUIT`) + Esc guard `<70` + แช่แข็งสถานะ ([บันทึกทดสอบ](2026-12-17-road-lifecycle.md)); เหลือส่ง `LOSE` ไป `GOV` และเทสต์ครบ 16 สนาม |
-| `T02` | 2 | `START → GOV` ในถ้วย Rookie (`LEVEL00` Scotland) | [3 รอบเต็ม](2026-12-15-menu-to-finish.md) | `PARTIAL` | `PARTIAL_PASS` | [verify_native_routes.py](../scripts/verify_native_routes.py) วิ่งถึง `ROAD` แล้ว Quit; ยังไม่มี `HISORT → GOV` |
-| `T03` | 3 | `GOV` คะแนนถ้วย `CONTINUE` และการตัดสินผลหลังแข่ง | [35 แถว GOV](2026-12-15-gov-post-race.md) | `MISSING` | `UNSUPPORTED` | ยังไม่มีฉาก `HISORT` และ `GOV` ใน Native |
-| `T04` | 4 | ปลดล็อกถ้วย 16 สถานะ × 4 ถ้วย และเปิดเกมใหม่ | [64 คู่สถานะ](2026-12-16-cup-restart.md) | `MISSING` | `UNSUPPORTED` | [selection.c](../src/scenes/selection/selection.c) ปลดล็อก 4 ถ้วยตายตัว; ยังไม่อ่าน/เขียนบิตปลดล็อกใน `SETUP.CFG` |
+| `T01` | 1 | พักเกม (`CONTINUE`), ยอมแพ้ (`LOSE`) และออก (`QUIT`) | [50 เคส](2026-12-15-road-pause-resume-quit.md) | **`DONE`** | `PARTIAL_PASS` | [road.cpp](../src/scenes/road/road.cpp), [post_race.c](../src/scenes/selection/post_race.c) ครบ `CONTINUE`/`LOSE`/`QUIT` + Esc guard `<70` + `LOSE → HISORT → GOV` ([X11](2026-12-17-post-race-gov.md)); เหลือเทสต์ครบ 16 สนาม |
+| `T02` | 2 | `START → GOV` ในถ้วย Rookie (`LEVEL00` Scotland) | [3 รอบเต็ม](2026-12-15-menu-to-finish.md) | **`DONE`** | `PARTIAL_PASS` | เดินสาย `START → CUP → ROAD → LOSE → HISORT → GOV → CONTINUE → ROAD → GAME OVER → START` บน X11 แล้ว ([บันทึกผล](2026-12-17-post-race-gov.md)); เหลือวิ่งจบ 4 รอบจริง |
+| `T03` | 3 | `GOV` คะแนนถ้วย `CONTINUE` และการตัดสินผลหลังแข่ง | [35 แถว GOV](2026-12-15-gov-post-race.md) | **`DONE`** | `PARTIAL_PASS` | [post_race.c](../src/scenes/selection/post_race.c) ครบ `HISORT`, `GOV_RANK` (`3/2/1`), `CONTINUE` rollback + 4 ทางออก `GAME OVER`, `FINAL` tie-break, `WINNER` + `SETUP.CFG[0x39]` ([บันทึกผล](2026-12-17-post-race-gov.md)); เหลือถ้วย 4 สนามต่อเนื่องบน X11 |
+| `T04` | 4 | ปลดล็อกถ้วย 16 สถานะ × 4 ถ้วย และเปิดเกมใหม่ | [64 คู่สถานะ](2026-12-16-cup-restart.md) | **`DONE`** | **`PASS`** | [selection.c](../src/scenes/selection/selection.c) ผ่านครบ 64 คู่ (`0x00..0x0F × 4 ถ้วย`) + เครดิต `{1,2,3,3}` + `winner` / `cup not available` + สูตร `rftoscana` ใน RAM ([verify_post_race_headless.c](evidence/2026-12-17-post-race-gov/verify_post_race_headless.c)) |
 | `T05` | 5 | ฉากจบและ `CREDITS` หลังชนะ Pro | [37 เคส](2026-12-16-credits.md) | `MISSING` | `UNSUPPORTED` | ยังไม่มีฉาก `CREDITS` |
 | `T06` | 6 | เดโม `ROLLING` (หมดเวลา 700, วนสนาม, ออกด้วยปุ่ม) | [28 เคส](2026-12-16-rolling.md) | `MISSING` | `UNSUPPORTED` | ยังไม่มีฉาก `ROLLING` |
 | `T07` | 7 | ฉากเปิด `BIGI` (7 ช่วง กดข้าม และปล่อยจบเอง) | [28 เคส](2026-12-16-bigi-intro.md) | `DONE` | `PARTIAL_PASS` | [front_bigi.c](../src/scenes/front/front_bigi.c); ทดสอบกด Return ข้ามแล้วใน `verify_native_routes.py`, ยังไม่ตรวจปล่อยจบเองครบ 7 ช่วง |
@@ -68,8 +68,8 @@
 | `T15` | 15 | วินิจฉัยเกมล้มใน `LEVEL32` บน DOSBox (`0xFF5AF784`) | [12 รอบ](2026-12-16-level32-mixer.md) | `DOS_ONLY` | `N/A` | บั๊กเฉพาะ mixer DOS; Native โหลดและขับ `LEVEL32` ได้ไม่ล้ม |
 | `T16` | 16 | ตรวจความครอบคลุม DOSBox รอบแรก | [สรุปข้อ 16](2026-12-16-dosbox-coverage.md) | `DOS_ONLY` | `N/A` | งาน audit อ้างอิงฝั่ง DOSBox |
 | `T17` | 17 | เปลี่ยนปุ่ม `Accelerate = C` ใน `SETUP` → Save/Cancel → เปิดใหม่ → ขับ Scotland | [แผนข้อ 17](2026-12-16-dosbox-coverage.md#ทางเรียกและช่องว่างที่ยังต้องเก็บ) | **`DONE`** | **`PASS`** | ปิดงานแล้ว 17 ธ.ค. 2026 ([บันทึกผล](2026-12-17-native-setup-keybind.md) · [verify_keybind.py](evidence/2026-12-17-native-setup-keybind/verify_keybind.py)) ผ่าน 4/4 กรณี + `--with-hiscore` |
-| `T18` | 18 | `START → GOV` ใน Amateur (Tokyo), Pro-Am (Utah), Pro (France) | [7 รอบเต็ม](2026-12-16-menu-cups.md) | `PARTIAL` | `UNTESTED` | เข้าและขับทั้ง 3 สนามได้แล้ว แต่ยังไม่มี `HISORT → GOV` และยังไม่มีสคริปต์ขับจบ 4–5 รอบ |
-| `T19` | 19 | หมดเวลาตามธรรมชาติ 42,000 ticks ใน Scotland → `NOT RANKED` | [9 ครั้ง](2026-12-16-road-timeout.md) | `PARTIAL` | `PARTIAL_PASS` | [road_sim.cpp](../src/scenes/road/road_sim.cpp) มีเกณฑ์ `42,000` ticks + `YOU LOSE!` + `race_result` (`total_ticks=0`, คง `best_lap`) ผ่าน headless แล้ว ([บันทึกทดสอบ](2026-12-17-road-lifecycle.md)); เหลือแสดง `NOT RANKED` บน `GOV` |
+| `T18` | 18 | `START → GOV` ใน Amateur (Tokyo), Pro-Am (Utah), Pro (France) | [7 รอบเต็ม](2026-12-16-menu-cups.md) | **`DONE`** | `PARTIAL_PASS` | ครบปลดล็อก `CUP` 64 คู่ + `HISORT → GOV` + ขับ Pro (`himalayas`) ใน `verify_native_gameplay.py` 5/5 ([บันทึกผล](2026-12-17-post-race-gov.md)); เหลือวิ่งจบ 4–5 รอบเข้า `GOV` บน X11 |
+| `T19` | 19 | หมดเวลาตามธรรมชาติ 42,000 ticks ใน Scotland → `NOT RANKED` | [9 ครั้ง](2026-12-16-road-timeout.md) | **`DONE`** | **`PASS`** | ครบเกณฑ์ `42,000` ticks + `YOU LOSE!` + `race_result` (`total_ticks=0`, คง `best_lap`) + `HISORT` อัปเดต `best_lap` + `NOT RANKED` บน `GOV` ([ROAD](2026-12-17-road-lifecycle.md) · [GOV](2026-12-17-post-race-gov.md)) |
 | `T20` | 20 | ภาพ HUD และเอฟเฟกต์ใน Scotland | [40 เคส](2026-12-16-road-hud-events.md) | `DONE` | `UNTESTED` | [road_render.cpp](../src/scenes/road/road_render.cpp) วาด HUD แล้ว; ยังไม่เทียบ 40 เคสกับ DOSBox |
 | `T21` | 21 | เสียงแข่ง Scotland (เพลง เครื่องยนต์ ไฟ รับ/ใช้ของ ชน พัก) | [69 รายการ](2026-12-16-road-audio-events.md) | `DONE` | `PARTIAL_PASS` | ตรวจเพลง + เครื่องยนต์ + บาง SFX แล้ว; ยังไม่ตรวจครบ 69 รายการ |
 | `T22` | 22 | การควบคุมและขับจริงด้วย Joystick ใน Native | [ข้อ 22](2026-12-16-joystick-native.md) | `DEFERRED` | `UNSUPPORTED` | ยังไม่มีอินพุตจอยสติ๊กฝั่งโฮสต์; `SETUP` แสดง `no_joystick` |
@@ -84,17 +84,17 @@
 
 | ขั้น DOS | โปรแกรม DOS | โมดูล / Scene ID ใน Native | Impl | Test | หมายเหตุ |
 | ---: | --- | --- | --- | --- | --- |
-| 0 | `ROAD.EXE` | `road.so` (`WRF_SCENE_ROAD`) | `PARTIAL` | `PARTIAL_PASS` | ขับครบ 16 สนาม, มีหมดเวลา 42,000 ticks, `LOSE`, 3-car gate, และ `wrf_race_result_v2`; เหลือส่งต่อไป `HISORT`/`GOV` |
+| 0 | `ROAD.EXE` | `road.so` (`WRF_SCENE_ROAD`) | **`DONE`** | `PARTIAL_PASS` | ขับครบ 16 สนาม, หมดเวลา 42,000 ticks, `LOSE`, 3-car gate, `wrf_race_result_v2`, และส่งต่อ `WRF_SCENE_HISORT` |
 | 1 | `START/START.EXE` | `front.so` (`WRF_SCENE_START`) | `PARTIAL` | `PARTIAL_PASS` | เมนู 4 ตัวเลือก + ออกเกม `PASS`; ขาด idle timer ไป `ROLLING` |
 | 2 | `SETUP/SETUP.EXE` | `front.so` (`WRF_SCENE_SETUP`) | `DONE` | `PARTIAL_PASS` | ปิดข้อ 17 (`Define Keyboard`) แล้ว; ขาดเทสต์ภาษา/ผังคีย์/กราฟิก/เสียง และจอย (`T22`) |
-| 3 | `GO/INTRO2.EXE` | `selection.so` (`WRF_SCENE_CUP/DRIVER/NAME`) | `PARTIAL` | `PARTIAL_PASS` | เลือก 4 ถ้วย × 4 สนาม + นักขับ + ชื่อผ่าน; ขาดล็อกถ้วยจาก `SETUP.CFG` (`T04`) |
+| 3 | `GO/INTRO2.EXE` | `selection.so` (`WRF_SCENE_CUP/DRIVER/NAME`) | **`DONE`** | `PARTIAL_PASS` | ครบ 4 ถ้วย × 4 สนาม + `SETUP.CFG[0x39]` ปลดล็อกถ้วย + สูตร `rftoscana` + เครดิตรายถ้วย `{1,2,3,3}` |
 | 4 | `GO/BOINK.EXE` | `selection.so` (`WRF_SCENE_PRERACE`) | `DONE` | `PARTIAL_PASS` | แสดงครบทั้ง 10 พื้นหลัง `INT*.png`; ตรวจจบช่วงใน `verify_native_routes.py` |
 | 5 | `BIGI/BIGI.EXE` | `front.so` (`WRF_SCENE_BIGI`) | `DONE` | `PARTIAL_PASS` | 7 ช่วงและกดข้าม; ยังไม่ตรวจปล่อยจบเอง |
-| 6 | `GO/GOV.EXE` | *(ยังไม่มี)* | `MISSING` | `UNSUPPORTED` | ต้องสร้างฉาก `GOV` รับคะแนนและตัดสินเข้าสนามถัดไป/`START`/`CREDITS` |
+| 6 | `GO/GOV.EXE` | `selection.so` (`WRF_SCENE_GOV`) | **`DONE`** | `PARTIAL_PASS` | ครบ `RANK` (`3/2/1`), `CONTINUE`, `FINAL` tie-break, `WINNER` (`SETUP.CFG[0x39]`), `GAME OVER` |
 | 7 | `CREDITS/CREDITS.EXE` | *(ยังไม่มี)* | `MISSING` | `UNSUPPORTED` | ต้องสร้างฉาก `CREDITS` หลังชนะ Pro |
 | 8 | `LOGO/SPLIT.EXE` | `front.so` (`WRF_SCENE_SPLIT`) | `DONE` | `PARTIAL_PASS` | ผ่านระหว่างเปิดเกม |
 | 9–10 | `LOGO/FADE.EXE` | `front.so` (`WRF_SCENE_FADE`) | `DONE` | `PARTIAL_PASS` | ผ่านระหว่างเปิดเกม (`LOGO0` → `LOGO1` → `SPLIT`) |
-| 11 | `HISCORE/HISORT.EXE` | *(ยังไม่มี)* | `MISSING` | `UNSUPPORTED` | ต้องสร้างขั้นตอนจัดอันดับ/บันทึก `HISCORE.DAT` หลังจบ `ROAD` ก่อนเข้า `GOV` |
+| 11 | `HISCORE/HISORT.EXE` | `selection.so` (`WRF_SCENE_HISORT`) | **`DONE`** | `PARTIAL_PASS` | อัปเดต `HISCORE.DAT` (Top-3 + Best Lap แม้ `total_ticks=0`) แล้วส่งต่อ `WRF_SCENE_GOV` |
 | 12 | `HISCORE/HISCORE.EXE` | `front.so` (`WRF_SCENE_HISCORE`) | `DONE` | `PASS` | ผ่าน [verify_front_scores.py](../scripts/verify_front_scores.py) และ `verify_native_routes.py --with-hiscore` (เข้าจากเมนู; ทางเดโมยังไม่เชื่อม) |
 | 13 | `ROLLING.EXE` | *(ยังไม่มี)* | `MISSING` | `UNSUPPORTED` | ต้องสร้างฉากเดโมเมื่อปล่อยเมนู `START` |
 | 14–15 | `TRACKER/SCINIT/SCUNINIT.EXE` | *(ไม่พบในชุดติดตั้ง)* | `DOS_ONLY` | `N/A` | ใช้เสียง `.ogg`/`.wav` ผ่าน `native_mixer.cpp` แทน |

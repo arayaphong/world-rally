@@ -43,7 +43,8 @@ done
 "${CXX:-c++}" "${cxx_options[@]}" "${shared[@]}" "${front_objs[@]}" "$font" "$png" "$simd" \
     -lpng -lhwy -lm -o "$game/modules/front.so"
 "${CC:-cc}" "${cc_options[@]}" -c "$scenes/selection/selection.c" -o "$stage/selection.o"
-"${CXX:-c++}" "${cxx_options[@]}" "${shared[@]}" "$stage/selection.o" "$font" "$png" "$simd" \
+"${CC:-cc}" "${cc_options[@]}" -c "$scenes/selection/post_race.c" -o "$stage/post_race.o"
+"${CXX:-c++}" "${cxx_options[@]}" "${shared[@]}" "$stage/selection.o" "$stage/post_race.o" "$font" "$png" "$simd" \
     -lpng -lhwy -lm -o "$game/modules/selection.so"
 "${CC:-cc}" "${cc_options[@]}" -c "$road/road_physics.c" -o "$stage/physics.o"
 "${CXX:-c++}" "${cxx_options[@]}" "${shared[@]}" \

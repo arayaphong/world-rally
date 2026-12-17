@@ -24,7 +24,7 @@ std::string_view game_module(std::uint32_t scene)
     case WRF_SCENE_SETUP: case WRF_SCENE_FADE: case WRF_SCENE_SPLIT:
     case WRF_SCENE_BIGI: case WRF_SCENE_START: case WRF_SCENE_HISCORE: return "front";
     case WRF_SCENE_CUP: case WRF_SCENE_DRIVER: case WRF_SCENE_NAME:
-    case WRF_SCENE_PRERACE: return "selection";
+    case WRF_SCENE_PRERACE: case WRF_SCENE_HISORT: case WRF_SCENE_GOV: return "selection";
     case WRF_SCENE_ROAD: return "road";
     default: throw std::runtime_error("unknown game scene " + std::to_string(scene));
     }
