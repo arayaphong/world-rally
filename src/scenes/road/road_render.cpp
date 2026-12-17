@@ -8,6 +8,7 @@ extern "C" {
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <cstring>
 #include <limits>
 
 namespace road {
@@ -415,7 +416,7 @@ void hud(Frame& f, const RaceSimulation& sim, const CourseAssets& c, const RoadO
     icon(sim.rank-1,269,6+hud_y);
     icon(sim.weapons.hud_icon,144,3+hud_y);
     small(4,6+hud_y,"  time"); small(4,25+hud_y,"lap time"); small(4,43+hud_y,"best lap");
-    time_text(c,f,16+hud_y,sim.ticks);time_text(c,f,34+hud_y,sim.ticks-car.lap_start);time_text(c,f,52+hud_y,car.best_lap);
+    time_text(c,f,16+hud_y,car.race_ticks);time_text(c,f,34+hud_y,car.lap_ticks);time_text(c,f,52+hud_y,car.best_lap);
     small(24,74+hud_y,"lap");
     const int lap=std::clamp(car.lap,0,sim.limit);
     stamp(f,c.lap_digits.data()+128*lap,8,16,24,83+hud_y);
@@ -443,11 +444,18 @@ void hud(Frame& f, const RaceSimulation& sim, const CourseAssets& c, const RoadO
     }
     if (overlay.paused||sim.finished) {
         for (int y=65;y<135;++y) for(int x=64;x<256;++x) if ((x+y)%2==0) f[y*width+x]=0;
-        if(sim.finished) {big(96,78,"finished");small(96,108,"enter to return");}
-        else {
+        if(sim.finished) {
+            const char* banner = (sim.finish_status == 1 && car.finish_rank == 0) ? "you win!"
+                               : (sim.finish_status == 1 && (car.finish_rank == 1 || car.finish_rank == 2)) ? "well done!"
+                               : "you lose!";
+            const int banner_x = (width - int(std::strlen(banner)) * 16) / 2;
+            big(banner_x, 78, banner);
+            small(100, 108, "enter to return");
+        } else {
             big(112,70,"paused");
-            small(124,99,overlay.quit_selected?"  resume":"> resume");
-            small(124,115,overlay.quit_selected?"> quit":"  quit");
+            small(120, 92, overlay.pause_selection == 0 ? "> continue" : "  continue");
+            small(120,105, overlay.pause_selection == 1 ? "> lose"     : "  lose");
+            small(120,118, overlay.pause_selection == 2 ? "> quit"     : "  quit");
         }
     }
     std::fill_n(f.begin(),width,0);
@@ -464,7 +472,7 @@ bool RoadRenderer::draw_if_changed(const RaceSimulation& sim, const CourseAssets
                            int(sim.field[sim.player].recovery_blink),
                            driver_label_phase(sim), engine_phase(sim), lamp_phase(sim),
                            sim.weapons.hud_icon,
-                           int(overlay.paused), int(overlay.quit_selected), int(sim.finished)};
+                           int(overlay.paused), overlay.pause_selection, int(sim.finished), int(sim.finish_status)};
     if (drawn_state == state)
         return false;
     // During the countdown a state change can affect only clipped scenery or

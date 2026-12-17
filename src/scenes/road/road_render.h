@@ -38,7 +38,7 @@ struct CourseAssets {
 
 struct RoadOverlay {
     bool paused{};
-    bool quit_selected{};
+    int pause_selection{0};
 };
 
 struct RoadRenderer {
@@ -50,7 +50,7 @@ struct RoadRenderer {
 private:
     // Values that can affect the displayed frame during the stationary countdown.
     // During the race, ticks also advance the HUD clock.
-    std::optional<std::array<int, 16>> drawn_state;
+    std::optional<std::array<int, 17>> drawn_state;
 };
 
 void present_road_view(RoadFrame& world, RoadFrame& displayed, const CourseAssets& assets, double steering);

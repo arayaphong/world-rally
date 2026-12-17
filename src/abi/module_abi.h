@@ -40,6 +40,22 @@ typedef struct wrf_grid_entry_v2 {
     uint8_t alternate_color;
 } wrf_grid_entry_v2;
 
+typedef struct wrf_race_entry_v2 {
+    uint32_t driver;
+    int32_t finish_rank;      /* 0..7 or -1 for NOT RANKED */
+    uint32_t total_ticks;     /* 0 when unranked, else 70 Hz race ticks */
+    uint32_t best_lap_ticks;  /* best completed lap ticks, preserved on timeout/lose */
+    uint8_t is_player;
+    uint8_t alternate_color;
+} wrf_race_entry_v2;
+
+typedef struct wrf_race_result_v2 {
+    wrf_race_entry_v2 entries[WRF_RACER_COUNT];
+    uint32_t course;
+    uint8_t result_ready;     /* 1 on finish/timeout/lose, 0 on quit */
+    uint8_t finish_status;    /* 0=none, 1=normal finish, 2=timeout/lose */
+} wrf_race_result_v2;
+
 /* Owned by the runner for the lifetime of the session. Never serialized as a struct.
    The name has exactly three characters. The grid is ordered from front to back. */
 typedef struct wrf_state_v2 {
@@ -51,6 +67,7 @@ typedef struct wrf_state_v2 {
     uint8_t grid_ready;
     uint8_t skip_setup;
     uint8_t fade_in_menu;
+    wrf_race_result_v2 race_result;
 } wrf_state_v2;
 
 typedef uint8_t wrf_key;

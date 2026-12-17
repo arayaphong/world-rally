@@ -195,6 +195,7 @@ int32_t enter(const wrf_host_v2* host, wrf_state_v2* state, uint32_t id, void** 
             if ((result = host->play_effect(host->context, 1))) return result;
         }
         state->grid_ready = 0;
+        state->race_result = {};
         if (trace()) {
             std::fprintf(stderr, "road_bindings cfg=%02x,%02x,%02x,%02x,%02x,%02x keys=%u,%u,%u,%u,%u,%u\n",
                          session->assets.binding_bytes[0], session->assets.binding_bytes[1],
@@ -213,6 +214,31 @@ int32_t enter(const wrf_host_v2* host, wrf_state_v2* state, uint32_t id, void** 
     } catch (const std::exception& e) {
         std::fprintf(stderr, "road: %s\n", e.what());
         return 1;
+    }
+}
+
+void write_race_result(const RaceSimulation& sim, const wrf_state_v2& state_in, wrf_race_result_v2& out)
+{
+    out = {};
+    out.course = state_in.course;
+    out.result_ready = 1;
+    out.finish_status = sim.finish_status;
+    for (int i = 0; i < cars; ++i) {
+        const Car& car = sim.field[i];
+        auto& entry = out.entries[i];
+        entry.driver = uint32_t(car.id);
+        entry.finish_rank = car.finish_rank;
+        entry.total_ticks = car.finish_rank >= 0 ? car.race_ticks : 0u;
+        entry.best_lap_ticks = car.best_lap;
+        entry.is_player = uint8_t(i == sim.player ? 1 : 0);
+        entry.alternate_color = uint8_t(car.alternate_color ? 1 : 0);
+    }
+    if (trace()) {
+        const Car& player_car = sim.field[sim.player];
+        const uint32_t player_total = player_car.finish_rank >= 0 ? player_car.race_ticks : 0u;
+        std::fprintf(stderr, "road_result finish_status=%u player_rank=%d total_ticks=%u best_lap=%u finished_cars=%d race_clock=%u\n",
+                     unsigned(out.finish_status), player_car.finish_rank, player_total, player_car.best_lap,
+                     sim.finished_count, sim.race_clock);
     }
 }
 
@@ -253,19 +279,34 @@ int32_t update(void* instance, const wrf_host_v2* host, wrf_state_v2* state, wrf
             session.keys[event.key] = event.pressed;
             if (edge && event.key == WRF_KEY_ESCAPE) {
                 if (sim.finished) { quit(state, result); return 0; }
-                overlay.paused = !overlay.paused;
-                overlay.quit_selected = false;
-                if (trace()) std::fprintf(stderr, "road_pause active=%d\n", overlay.paused);
+                if (!overlay.paused && sim.finish_status == 0 && sim.countdown == 0 && sim.ticks >= 70) {
+                    overlay.paused = true;
+                    overlay.pause_selection = 0;
+                    if (trace()) std::fprintf(stderr, "road_pause active=1\n");
+                }
             } else if (overlay.paused && edge && (event.key == WRF_KEY_UP || event.key == WRF_KEY_DOWN)) {
-                overlay.quit_selected = !overlay.quit_selected;
+                overlay.pause_selection = (overlay.pause_selection + (event.key == WRF_KEY_UP ? 2 : 1)) % 3;
             } else if (edge && event.key == WRF_KEY_ENTER && (overlay.paused || sim.finished)) {
-                if (sim.finished || overlay.quit_selected) { quit(state, result); return 0; }
-                overlay.paused = false;
+                if (sim.finished) { quit(state, result); return 0; }
+                if (overlay.pause_selection == 0) {
+                    overlay.paused = false;
+                    if (trace()) std::fprintf(stderr, "road_pause active=0\n");
+                } else if (overlay.pause_selection == 1) {
+                    overlay.paused = false;
+                    sim.forfeit_race();
+                    if (trace()) std::fprintf(stderr, "road_lose tick=%d\n", sim.ticks);
+                    write_race_result(sim, *state, state->race_result);
+                } else {
+                    state->race_result.result_ready = 0;
+                    quit(state, result);
+                    return 0;
+                }
             }
             uint32_t input = road_input(assets.bindings.data(), session.keys.data());
             if (sim.input != input) { sim.input = input; if (trace()) report(sim); }
         }
         bool first_response = false;
+        const bool was_finished = sim.finished;
         if (!overlay.paused && !sim.finished) {
             const Car& player_car = sim.field[sim.player];
             const uint32_t speed_before = player_car.speed;
@@ -276,6 +317,8 @@ int32_t update(void* instance, const wrf_host_v2* host, wrf_state_v2* state, wrf
                 session.responded = true;
                 first_response = true;
             }
+            if (!was_finished && sim.finished)
+                write_race_result(sim, *state, state->race_result);
             if (int32_t s = handle_events(host, assets, sim)) return s;
             if (trace() && !sim.countdown && sim.ticks && sim.ticks % 70 == 0) report(sim);
         }

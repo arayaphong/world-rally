@@ -1,0 +1,132 @@
+# ตารางเช็กสถานะ Test Cases และผลการ Implement ฝั่ง Native
+
+17 ธันวาคม 2026 · สาขา `gameplay` · ข้อมูลดิบ: [cases.csv](evidence/native-parity-status/cases.csv) · แผนหลัก: [DOSBOX_NATIVE_PARITY_PLAN.md](DOSBOX_NATIVE_PARITY_PLAN.md) · ผลฝั่ง DOSBox: [ข้อ 24](2026-12-16-dosbox-final.md)
+
+เอกสารนี้ใช้เป็นตารางติดตามกลางสำหรับเทียบว่าพฤติกรรมแต่ละชุดที่เก็บหลักฐานจาก DOSBox แล้ว **Implement ใน Native ถึงขั้นไหน** และ **มี Test ตรวจรับระดับใดแล้ว** เพื่อใช้เช็กและอัปเดตสถานะทุกครั้งที่ทำข้อถัดไป
+
+---
+
+## สรุปภาพรวมสถานะปัจจุบัน
+
+- **ความหมายของสถานะ Implement (`impl_status`)**:
+  - `DONE`: มีโค้ดใน `src/` ครบตามขอบเขตหลักของข้อนั้นแล้ว
+  - `PARTIAL`: มีโค้ดบางส่วน (เช่น จบ `ROAD` แต่ยังไม่ส่งต่อไป `HISORT`/`GOV` หรือยังขาดบางแขนง)
+  - `MISSING`: ยังไม่มีฉากหรือกลไกนั้นใน Native
+  - `DEFERRED`: เลื่อนไว้ตามแผน (ยังไม่มีอินพุตจอยสติ๊ก)
+  - `DOS_ONLY`: งานวินิจฉัยบั๊กของไบนารี DOS หรือ audit หลักฐาน DOSBox ที่ไม่ต้องพอร์ตโค้ด
+- **ความหมายของสถานะ Test (`test_status`)**:
+  - `PASS`: มีชุดทดสอบอัตโนมัติรันผ่านครบตามขอบเขตของข้อนั้นแล้ว
+  - `PARTIAL_PASS`: มีชุดทดสอบรันผ่านแล้วบางส่วน (เช่น ทดสอบบางสนาม/บางเคส ยังไม่ครบทุกเคสในตาราง DOSBox)
+  - `UNTESTED`: มีโค้ดบางส่วนหรือทั้งหมดแล้ว แต่ยังไม่มีสคริปต์ทดสอบเทียบพฤติกรรม
+  - `UNSUPPORTED`: ยังทดสอบไม่ได้เพราะฟีเจอร์/ฉากยัง `MISSING` หรือ `DEFERRED`
+  - `N/A`: รายการ `DOS_ONLY`
+
+| กลุ่มรายการ | จำนวน | `DONE` | `PARTIAL` | `MISSING` | `DEFERRED` | `DOS_ONLY` | `PASS` | `PARTIAL_PASS` | `UNTESTED` | `UNSUPPORTED` | `N/A` |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| ระบบ ROAD (`R01`–`R09`) | 9 | 8 | 1 | 0 | 0 | 0 | 0 | 9 | 0 | 0 | 0 |
+| รายการ 24 ข้อ (`T01`–`T24`) | 24 | 8 | 4 | 5 | 1 | 6 | 2 | 7 | 3 | 6 | 6 |
+| **รวมทั้งหมด** | **33** | **16** | **5** | **5** | **1** | **6** | **2** | **16** | **3** | **6** | **6** |
+
+> นับเฉพาะงานที่ต้อง Implement/Test ฝั่ง Native จริง (หัก `DOS_ONLY` 6 ข้อ ออก เหลือ **27 รายการ**): Implement `DONE` **16/27**, `PARTIAL` **5/27**, `MISSING` **5/27**, `DEFERRED` **1/27**; Test `PASS` **2/27** (`T10`, `T17`), `PARTIAL_PASS` **16/27**, `UNTESTED` **3/27**, `UNSUPPORTED` **6/27**
+
+---
+
+## ตารางที่ 1A: ระบบหลักใน ROAD (`R01`–`R09`)
+
+| ID | หัวข้อ | หลักฐาน DOSBox | Impl | Test | โค้ดและตัวตรวจที่มีใน Native | ช่องว่าง / สิ่งที่ต้องทำต่อ |
+| --- | --- | --- | --- | --- | --- | --- |
+| `R01` | โหลดสนามและทรัพยากรครบทั้ง 16 สนาม | [สารบัญ](2026-12-14-game-coverage-index.md) | `DONE` | `PARTIAL_PASS` | [road_course_config.cpp](../src/scenes/road/road_course_config.cpp), [verify_native_gameplay.py](../scripts/verify_native_gameplay.py) | ขับ X11 แล้ว 5 สนาม; อีก 11 สนามตรวจเฉพาะตอน [เปิดโหลด 16 สนาม](2026-12-15-enable-all-16-courses.md) |
+| `R02` | ควบคุมรถ พวงมาลัย `turn_drag` และ Rocket Start/Stall | [1,055 เคส](2026-12-14-road-control-case-catalog.md) | `DONE` | `PARTIAL_PASS` | [road_physics.c](../src/scenes/road/road_physics.c), [road_sim_physics.cpp](../src/scenes/road/road_sim_physics.cpp) | มีเทสต์ 4 เคสใน [Steering/Rocket Start](2026-12-15-road-steering-rocket-start.md); ยังไม่เทียบตาราง 1,055 เคส DOSBox |
+| `R03` | พื้นผิว สะพาน `LEVEL21` สันเนิน ทางลาด และกระโดด | [56 เป้าหมาย](2026-12-15-road-grid-closure.md) | `DONE` | `PARTIAL_PASS` | [road_sim_physics.cpp](../src/scenes/road/road_sim_physics.cpp), [verify_native_gameplay.py](../scripts/verify_native_gameplay.py) | ทดสอบ X11 แล้ว 3 สนาม (`kyoto`, `new_york`, `himalayas`); ยังไม่เทียบครบ 56 เป้าหมายและสะพาน `LEVEL21` |
+| `R04` | กรอบชนวัตถุประจำที่ กำแพง และลำดับชนแถว/ข้ามแถว | [55,269 จุดวาง](2026-12-15-road-contact-matrix.md) | `DONE` | `PARTIAL_PASS` | [road_collision.cpp](../src/scenes/road/road_collision.cpp), [เทสต์ชนเดิม](2026-12-13-native-road-contact.md) | ยังไม่รันเทียบ contact matrix 16 สนาม, 79,780 คู่แถวเดียว และ 23,622 คู่ข้ามแถว |
+| `R05` | วัตถุเคลื่อนที่ คู่แข่ง และวิถีหลังชน (แกะ/ถัง/ชิ้นส่วน) | [447 จุดเริ่ม](2026-12-15-road-moving-rivals.md) | `DONE` | `PARTIAL_PASS` | [road_moving.cpp](../src/scenes/road/road_moving.cpp), [verify_native_gameplay.py](../scripts/verify_native_gameplay.py) | ทดสอบชนวัตถุเคลื่อนที่ใน `hawaii` แล้ว; ยังไม่เทียบ 17 วิถีหลังชนและชนพร้อมกันเฟรมเดียว |
+| `R06` | กล่องโบนัส อาวุธ ไอเท็ม รับซ้ำ และใช้แล้วรับใหม่ | [ใช้แล้วรับใหม่](2026-12-15-road-use-refill.md) | `DONE` | `PARTIAL_PASS` | [road_weapons.cpp](../src/scenes/road/road_weapons.cpp), [verify_native_gameplay.py](../scripts/verify_native_gameplay.py) | ทดสอบเก็บ+ใช้ใน `scotland` แล้ว; ยังไม่เทียบขอบระยะ `10276/10277`, รับซ้ำข้ามรอบ และกล่องซ้อน 3 คู่ |
+| `R07` | คู่แข่ง AI การปรับเพซ/rubber-banding และคิวไอเท็ม AI | [1,712 เคส AI](2026-12-15-road-ai-coverage.md) | `DONE` | `PARTIAL_PASS` | [road_ai.cpp](../src/scenes/road/road_ai.cpp), [AI Pace](2026-12-15-road-ai-pace.md) | ยังไม่รันเทียบคิว AI และ 17 เส้นทางเล่นซ้ำ |
+| `R08` | นับรอบ เส้นชัย และส่งผลแข่ง 219 ไบต์ไป `HISORT`/`GOV` | [48 ชุดจบรอบ](2026-12-15-road-lap-finish.md) | `PARTIAL` | `PARTIAL_PASS` | [road_sim_physics.cpp](../src/scenes/road/road_sim_physics.cpp#L685-L720), [road.cpp](../src/scenes/road/road.cpp#L219-L243), [บันทึกทดสอบ](2026-12-17-road-lifecycle.md) | มี `race_ticks`/`finish_rank`/`best_lap`, 3-car gate, แบนเนอร์ผล และ `wrf_race_result_v2` แล้ว; เหลือส่งเข้า `HISORT`/`GOV` |
+| `R09` | เรนเดอร์สนาม พาเลต SIMD และเสียง SFX/BGM/ALSA | [SIMD](2026-12-15-highway-simd.md) · [SFX/ALSA](2026-12-15-road-sfx-and-audio-latency.md) | `DONE` | `PARTIAL_PASS` | [road_render.cpp](../src/scenes/road/road_render.cpp), [native_mixer.cpp](../src/host/native_mixer.cpp) | ผ่าน `verify_native_routes.py` และ `verify_native_gameplay.py` (`underruns=0`, `dropped=0`) |
+
+---
+
+## ตารางที่ 1B: รายการ 24 ข้อจากแผน DOSBox → Native (`T01`–`T24`)
+
+| ID | ข้อ | หัวข้อ | หลักฐาน DOSBox | Impl | Test | สถานะใน Native / ช่องว่าง |
+| --- | --- | --- | --- | --- | --- | --- |
+| `T01` | 1 | พักเกม (`CONTINUE`), ยอมแพ้ (`LOSE`) และออก (`QUIT`) | [50 เคส](2026-12-15-road-pause-resume-quit.md) | **`DONE`** | `PARTIAL_PASS` | [road.cpp](../src/scenes/road/road.cpp) ครบ 3 ตัวเลือก (`CONTINUE`/`LOSE`/`QUIT`) + Esc guard `<70` + แช่แข็งสถานะ ([บันทึกทดสอบ](2026-12-17-road-lifecycle.md)); เหลือส่ง `LOSE` ไป `GOV` และเทสต์ครบ 16 สนาม |
+| `T02` | 2 | `START → GOV` ในถ้วย Rookie (`LEVEL00` Scotland) | [3 รอบเต็ม](2026-12-15-menu-to-finish.md) | `PARTIAL` | `PARTIAL_PASS` | [verify_native_routes.py](../scripts/verify_native_routes.py) วิ่งถึง `ROAD` แล้ว Quit; ยังไม่มี `HISORT → GOV` |
+| `T03` | 3 | `GOV` คะแนนถ้วย `CONTINUE` และการตัดสินผลหลังแข่ง | [35 แถว GOV](2026-12-15-gov-post-race.md) | `MISSING` | `UNSUPPORTED` | ยังไม่มีฉาก `HISORT` และ `GOV` ใน Native |
+| `T04` | 4 | ปลดล็อกถ้วย 16 สถานะ × 4 ถ้วย และเปิดเกมใหม่ | [64 คู่สถานะ](2026-12-16-cup-restart.md) | `MISSING` | `UNSUPPORTED` | [selection.c](../src/scenes/selection/selection.c) ปลดล็อก 4 ถ้วยตายตัว; ยังไม่อ่าน/เขียนบิตปลดล็อกใน `SETUP.CFG` |
+| `T05` | 5 | ฉากจบและ `CREDITS` หลังชนะ Pro | [37 เคส](2026-12-16-credits.md) | `MISSING` | `UNSUPPORTED` | ยังไม่มีฉาก `CREDITS` |
+| `T06` | 6 | เดโม `ROLLING` (หมดเวลา 700, วนสนาม, ออกด้วยปุ่ม) | [28 เคส](2026-12-16-rolling.md) | `MISSING` | `UNSUPPORTED` | ยังไม่มีฉาก `ROLLING` |
+| `T07` | 7 | ฉากเปิด `BIGI` (7 ช่วง กดข้าม และปล่อยจบเอง) | [28 เคส](2026-12-16-bigi-intro.md) | `DONE` | `PARTIAL_PASS` | [front_bigi.c](../src/scenes/front/front_bigi.c); ทดสอบกด Return ข้ามแล้วใน `verify_native_routes.py`, ยังไม่ตรวจปล่อยจบเองครบ 7 ช่วง |
+| `T08` | 8 | โลโก้เปิดเกม `FADE` และ `SPLIT` | [28 เคส](2026-12-16-logo-intro.md) | `DONE` | `PARTIAL_PASS` | [front.c](../src/scenes/front/front.c); รันตอนบูตใน `verify_native_routes.py`, ยังไม่ตรวจเวลา/กดข้ามทุกเคส |
+| `T09` | 9 | `SETUP` การบันทึก ยกเลิก และเปิดเกมใหม่ | [26 เคส](2026-12-16-setup-restart.md) | `DONE` | `PARTIAL_PASS` | [front_setup.c](../src/scenes/front/front_setup.c); ทดสอบปุ่ม `Accelerate` แล้วใน `T17`, ยังไม่ทดสอบภาษา/ผังคีย์/กราฟิก/เสียงครบ 26 เคส |
+| `T10` | 10 | `QUIT` จาก `START` และออกเกมด้วย exit code 0 | [26 เคส](2026-12-16-quit-dos.md) | `DONE` | **`PASS`** | [front.c](../src/scenes/front/front.c); ผ่าน `verify_native_routes.py` และ `verify_keybind.py` (`exit=0`) |
+| `T11` | 11 | วงจรเดโมอัตโนมัติเมื่อปล่อย `START` 700 หน่วย | [6 เส้นทาง](2026-12-16-attract-cycle.md) | `MISSING` | `UNSUPPORTED` | [front.c](../src/scenes/front/front.c) ยังไม่มี idle timer และยังไม่มี `ROLLING` |
+| `T12` | 12 | วินิจฉัย `ROLLING` คืน status 32 ใน DOSBox | [34 รอบ](2026-12-16-rolling-status32.md) | `DOS_ONLY` | `N/A` | บั๊กเฉพาะ DOS IRQ7 ซ้อน; มิกเซอร์ Native ไม่มี IRQ ซ้อน |
+| `T13` | 13 | วินิจฉัย `ROLLING` อ่านเสียง Engine เกินช่วงใน DOSBox | [23 รอบ](2026-12-16-rolling-reads.md) | `DOS_ONLY` | `N/A` | พฤติกรรมเฉพาะ mixer เกม DOS เดิม |
+| `T14` | 14 | วินิจฉัยตัวผสมเสียง `ROAD` ใน Scotland บน DOSBox | [15 รอบ](2026-12-16-road-mixer.md) | `DOS_ONLY` | `N/A` | พฤติกรรมเฉพาะ mixer เกม DOS เดิม |
+| `T15` | 15 | วินิจฉัยเกมล้มใน `LEVEL32` บน DOSBox (`0xFF5AF784`) | [12 รอบ](2026-12-16-level32-mixer.md) | `DOS_ONLY` | `N/A` | บั๊กเฉพาะ mixer DOS; Native โหลดและขับ `LEVEL32` ได้ไม่ล้ม |
+| `T16` | 16 | ตรวจความครอบคลุม DOSBox รอบแรก | [สรุปข้อ 16](2026-12-16-dosbox-coverage.md) | `DOS_ONLY` | `N/A` | งาน audit อ้างอิงฝั่ง DOSBox |
+| `T17` | 17 | เปลี่ยนปุ่ม `Accelerate = C` ใน `SETUP` → Save/Cancel → เปิดใหม่ → ขับ Scotland | [แผนข้อ 17](2026-12-16-dosbox-coverage.md#ทางเรียกและช่องว่างที่ยังต้องเก็บ) | **`DONE`** | **`PASS`** | ปิดงานแล้ว 17 ธ.ค. 2026 ([บันทึกผล](2026-12-17-native-setup-keybind.md) · [verify_keybind.py](evidence/2026-12-17-native-setup-keybind/verify_keybind.py)) ผ่าน 4/4 กรณี + `--with-hiscore` |
+| `T18` | 18 | `START → GOV` ใน Amateur (Tokyo), Pro-Am (Utah), Pro (France) | [7 รอบเต็ม](2026-12-16-menu-cups.md) | `PARTIAL` | `UNTESTED` | เข้าและขับทั้ง 3 สนามได้แล้ว แต่ยังไม่มี `HISORT → GOV` และยังไม่มีสคริปต์ขับจบ 4–5 รอบ |
+| `T19` | 19 | หมดเวลาตามธรรมชาติ 42,000 ticks ใน Scotland → `NOT RANKED` | [9 ครั้ง](2026-12-16-road-timeout.md) | `PARTIAL` | `PARTIAL_PASS` | [road_sim.cpp](../src/scenes/road/road_sim.cpp) มีเกณฑ์ `42,000` ticks + `YOU LOSE!` + `race_result` (`total_ticks=0`, คง `best_lap`) ผ่าน headless แล้ว ([บันทึกทดสอบ](2026-12-17-road-lifecycle.md)); เหลือแสดง `NOT RANKED` บน `GOV` |
+| `T20` | 20 | ภาพ HUD และเอฟเฟกต์ใน Scotland | [40 เคส](2026-12-16-road-hud-events.md) | `DONE` | `UNTESTED` | [road_render.cpp](../src/scenes/road/road_render.cpp) วาด HUD แล้ว; ยังไม่เทียบ 40 เคสกับ DOSBox |
+| `T21` | 21 | เสียงแข่ง Scotland (เพลง เครื่องยนต์ ไฟ รับ/ใช้ของ ชน พัก) | [69 รายการ](2026-12-16-road-audio-events.md) | `DONE` | `PARTIAL_PASS` | ตรวจเพลง + เครื่องยนต์ + บาง SFX แล้ว; ยังไม่ตรวจครบ 69 รายการ |
+| `T22` | 22 | การควบคุมและขับจริงด้วย Joystick ใน Native | [ข้อ 22](2026-12-16-joystick-native.md) | `DEFERRED` | `UNSUPPORTED` | ยังไม่มีอินพุตจอยสติ๊กฝั่งโฮสต์; `SETUP` แสดง `no_joystick` |
+| `T23` | 23 | พฤติกรรม AI และไอเท็มกรณีหายาก / ขอบตาราง 256 ช่อง | [46 เคส](2026-12-16-road-ai-rare.md) | `PARTIAL` | `UNTESTED` | [road_weapons.cpp](../src/scenes/road/road_weapons.cpp) มีคิว AI แล้ว; ยังไม่ตรวจขอบเคสหายากและไอเท็ม 4/7 |
+| `T24` | 24 | สรุปภาพรวมและช่องว่างสุดท้ายฝั่ง DOSBox | [สรุปข้อ 24](2026-12-16-dosbox-final.md) | `DOS_ONLY` | `N/A` | งาน audit อ้างอิงฝั่ง DOSBox |
+
+---
+
+## ตารางที่ 2: ความครอบคลุมตาม 16 ขั้นของ `RALLY.EXE` เทียบโมดูล Native
+
+อ้างอิงลำดับฉากจาก [scene_ids.h](../src/abi/scene_ids.h) และ [module_loader.cpp](../src/host/module_loader.cpp#L21-L31) เทียบ [ตาราง RALLY.EXE](2026-12-14-game-coverage-index.md#ตารางฉากที่-rally-เรียก):
+
+| ขั้น DOS | โปรแกรม DOS | โมดูล / Scene ID ใน Native | Impl | Test | หมายเหตุ |
+| ---: | --- | --- | --- | --- | --- |
+| 0 | `ROAD.EXE` | `road.so` (`WRF_SCENE_ROAD`) | `PARTIAL` | `PARTIAL_PASS` | ขับครบ 16 สนาม, มีหมดเวลา 42,000 ticks, `LOSE`, 3-car gate, และ `wrf_race_result_v2`; เหลือส่งต่อไป `HISORT`/`GOV` |
+| 1 | `START/START.EXE` | `front.so` (`WRF_SCENE_START`) | `PARTIAL` | `PARTIAL_PASS` | เมนู 4 ตัวเลือก + ออกเกม `PASS`; ขาด idle timer ไป `ROLLING` |
+| 2 | `SETUP/SETUP.EXE` | `front.so` (`WRF_SCENE_SETUP`) | `DONE` | `PARTIAL_PASS` | ปิดข้อ 17 (`Define Keyboard`) แล้ว; ขาดเทสต์ภาษา/ผังคีย์/กราฟิก/เสียง และจอย (`T22`) |
+| 3 | `GO/INTRO2.EXE` | `selection.so` (`WRF_SCENE_CUP/DRIVER/NAME`) | `PARTIAL` | `PARTIAL_PASS` | เลือก 4 ถ้วย × 4 สนาม + นักขับ + ชื่อผ่าน; ขาดล็อกถ้วยจาก `SETUP.CFG` (`T04`) |
+| 4 | `GO/BOINK.EXE` | `selection.so` (`WRF_SCENE_PRERACE`) | `DONE` | `PARTIAL_PASS` | แสดงครบทั้ง 10 พื้นหลัง `INT*.png`; ตรวจจบช่วงใน `verify_native_routes.py` |
+| 5 | `BIGI/BIGI.EXE` | `front.so` (`WRF_SCENE_BIGI`) | `DONE` | `PARTIAL_PASS` | 7 ช่วงและกดข้าม; ยังไม่ตรวจปล่อยจบเอง |
+| 6 | `GO/GOV.EXE` | *(ยังไม่มี)* | `MISSING` | `UNSUPPORTED` | ต้องสร้างฉาก `GOV` รับคะแนนและตัดสินเข้าสนามถัดไป/`START`/`CREDITS` |
+| 7 | `CREDITS/CREDITS.EXE` | *(ยังไม่มี)* | `MISSING` | `UNSUPPORTED` | ต้องสร้างฉาก `CREDITS` หลังชนะ Pro |
+| 8 | `LOGO/SPLIT.EXE` | `front.so` (`WRF_SCENE_SPLIT`) | `DONE` | `PARTIAL_PASS` | ผ่านระหว่างเปิดเกม |
+| 9–10 | `LOGO/FADE.EXE` | `front.so` (`WRF_SCENE_FADE`) | `DONE` | `PARTIAL_PASS` | ผ่านระหว่างเปิดเกม (`LOGO0` → `LOGO1` → `SPLIT`) |
+| 11 | `HISCORE/HISORT.EXE` | *(ยังไม่มี)* | `MISSING` | `UNSUPPORTED` | ต้องสร้างขั้นตอนจัดอันดับ/บันทึก `HISCORE.DAT` หลังจบ `ROAD` ก่อนเข้า `GOV` |
+| 12 | `HISCORE/HISCORE.EXE` | `front.so` (`WRF_SCENE_HISCORE`) | `DONE` | `PASS` | ผ่าน [verify_front_scores.py](../scripts/verify_front_scores.py) และ `verify_native_routes.py --with-hiscore` (เข้าจากเมนู; ทางเดโมยังไม่เชื่อม) |
+| 13 | `ROLLING.EXE` | *(ยังไม่มี)* | `MISSING` | `UNSUPPORTED` | ต้องสร้างฉากเดโมเมื่อปล่อยเมนู `START` |
+| 14–15 | `TRACKER/SCINIT/SCUNINIT.EXE` | *(ไม่พบในชุดติดตั้ง)* | `DOS_ONLY` | `N/A` | ใช้เสียง `.ogg`/`.wav` ผ่าน `native_mixer.cpp` แทน |
+
+---
+
+## ตารางที่ 3: ความครอบคลุมรายสนามทั้ง 16 สนามใน Native
+
+| รหัสแผนที่ | ถ้วย.สนาม | ชื่อใน Native | Track | โหลด/ขับ/เรนเดอร์ (ขั้นพื้นฐาน) | ทดสอบ X11 gameplay ล่าสุด | ยังขาดเทียบ DOSBox |
+| --- | --- | --- | ---: | --- | --- | --- |
+| `LEVEL00` | 1.1 | Scotland | 5 | `DONE` | `verify_native_routes.py` + `verify_native_gameplay.py` (โบนัส) + `verify_keybind.py` | จบ 4 รอบ → `GOV`, หมดเวลา 42,000 ticks, `LOSE`, HUD 40 เคส, Audio 69 รายการ |
+| `LEVEL01` | 1.2 | Rio | 11 | `DONE` | *(ยังไม่มีใน `verify_native_gameplay.py`)* | จบ 4 รอบ X11, ชนวัตถุ/เนิน |
+| `LEVEL02` | 1.3 | France | 3 | `DONE` | *(ยังไม่มีใน `verify_native_gameplay.py`)* | จบ 5 รอบ X11, แกะเด้ง 3 ครั้ง |
+| `LEVEL03` | 1.4 | New York | 4 | `DONE` | `verify_native_gameplay.py` (กระโดด + เบรก) | จบ 5 รอบ X11, matrix ชน |
+| `LEVEL10` | 2.1 | Tokyo | 2 | `DONE` | *(ยังไม่มีใน `verify_native_gameplay.py`)* | เส้นทาง `START → GOV` (`T18`) |
+| `LEVEL11` | 2.2 | Utah | 7 | `DONE` | *(ยังไม่มีใน `verify_native_gameplay.py`)* | จบ 5 รอบ X11, คิว AI เพิ่มวัตถุ |
+| `LEVEL12` | 2.3 | Scotland 2 | 5 | `DONE` | *(ยังไม่มีใน `verify_native_gameplay.py`)* | ตกสันเนินแถว 236 (`R03`) |
+| `LEVEL13` | 2.4 | Hawaii | 6 | `DONE` | `verify_native_gameplay.py` (ชนวัตถุเคลื่อนที่) | ชนร่วมผู้เล่น/AI เฟรม 324, ขอบโบนัส `10804` |
+| `LEVEL20` | 3.1 | Utah 2 | 7 | `DONE` | *(ยังไม่มีใน `verify_native_gameplay.py`)* | เส้นทาง `START → GOV` (`T18`), ถังไถล |
+| `LEVEL21` | 3.2 | Kyoto | 8 | `DONE` | `verify_native_gameplay.py` (กระโดด + เบรก) | สะพานจาก `OBJ` และกรอบสัมผัส `OBJS21` |
+| `LEVEL22` | 3.3 | Hawaii 2 | 6 | `DONE` | *(ยังไม่มีใน `verify_native_gameplay.py`)* | ลำดับวัตถุแถว 9 |
+| `LEVEL23` | 3.4 | Italy | 9 | `DONE` | *(ยังไม่มีใน `verify_native_gameplay.py`)* | เกณฑ์ตกสันเนิน `458751/458752` |
+| `LEVEL30` | 4.1 | France 2 | 3 | `DONE` | *(ยังไม่มีใน `verify_native_gameplay.py`)* | เส้นทาง `START → GOV` (`T18`), ใช้แล้วรับใหม่ 5 ชนิด |
+| `LEVEL31` | 4.2 | Kyoto 2 | 8 | `DONE` | *(ยังไม่มีใน `verify_native_gameplay.py`)* | ทางลาดขวาแถว 180–203 |
+| `LEVEL32` | 4.3 | New York 2 | 4 | `DONE` | *(ยังไม่มีใน `verify_native_gameplay.py`)* | พูลวัตถุสูง (`170`) |
+| `LEVEL33` | 4.4 | Himalayas | 10 | `DONE` | `verify_native_gameplay.py` (กระโดด + เบรก) | จบ 5 รอบ X11 |
+
+---
+
+## ลำดับงานแนะนำ (Implement + Test ทีละรอบ)
+
+1. **สร้างฉากหลังแข่งและระบบถ้วย (`T03`, `T04`, `T02`, `T18`, ปิด `R08` & `T19` ปลายทาง)**: Implement `HISORT` (อัปเดต `HISCORE.DAT` จาก `race_result`) และ `GOV` (ตารางคะแนน `RANK` / `FINAL RANK`, `NOT RANKED`, `CONTINUE`, ตัดสินชนะถ้วย, บันทึกบิตปลดล็อกถ้วยใน `SETUP.CFG`) พร้อมเทสต์เส้นทาง `START → GOV` ทั้ง 4 ถ้วย
+2. **สร้าง `CREDITS` (`T05`) และ `ROLLING` + วงจรเดโม (`T06`, `T11`)**: เชื่อมจาก `GOV` หลังชนะ Pro เข้า `CREDITS` และเชื่อม idle timer จาก `START` เข้า `ROLLING → HISCORE → BIGI` พร้อมเทสต์
+3. **ขยายชุดเทสต์ Parity ของระบบที่มีโค้ดแล้ว (`T09`, `T07`, `T08`, `T20`, `T21`, `R02`–`R07`, `T23`)**: ทำสคริปต์ตรวจ `SETUP` ครบหมวด (ภาษา/ผังคีย์/กราฟิก/เสียง), `BIGI`/`FADE`/`SPLIT` timing, `ROAD` HUD 40 เคส, Audio 69 รายการ และชุดเทียบ matrix/boundary 16 สนาม
+4. **งานที่เลื่อนไว้ (`T22`)**: เพิ่มการรองรับและทดสอบจอยสติ๊กเมื่อพร้อมทำฝั่งอินพุตโฮสต์

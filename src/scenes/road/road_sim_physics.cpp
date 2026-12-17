@@ -682,28 +682,38 @@ void step_surfaces_and_laps(RaceSimulation& sim)
             ev.lateral = car.lateral;
             sim.events.push_back(ev);
         }
+        if (car.lap >= 1 && car.finish_rank < 0) {
+            ++car.race_ticks;
+            ++car.lap_ticks;
+        }
         const int lap = int(car.progress / sim.track.length());
         if (lap > car.lap) {
-            const unsigned duration = unsigned(sim.ticks) - car.lap_start;
-            if (car.lap && (car.best_lap == 0 || duration < car.best_lap)) car.best_lap = duration;
-            car.lap_start = sim.ticks;
+            if (car.lap >= 1 && car.finish_rank < 0 && (car.best_lap == 0 || car.lap_ticks < car.best_lap))
+                car.best_lap = car.lap_ticks;
+            car.lap_start = unsigned(sim.ticks);
+            car.lap_ticks = 0;
             car.lap = lap;
             car.last_bonus = UINT32_MAX;
+            if (lap > sim.limit && car.finish_rank < 0 && sim.finish_status != 2)
+                car.finish_rank = sim.finished_count++;
             if (i == sim.player) {
-                if (lap > sim.limit) sim.finished = true;
                 RaceEvent ev{};
                 ev.kind = RaceEventKind::lap_advance;
                 ev.tick = sim.ticks;
                 ev.id = unsigned(lap);
-                ev.flag = sim.finished;
+                ev.flag = (car.finish_rank >= 0);
                 sim.events.push_back(ev);
             }
         }
     }
     const Car& driver = sim.field[sim.player];
-    sim.rank = 1;
-    for (const auto& other : sim.field) {
-        if (other.progress > driver.progress) ++sim.rank;
+    if (driver.finish_rank >= 0) {
+        sim.rank = driver.finish_rank + 1;
+    } else {
+        sim.rank = 1;
+        for (const auto& other : sim.field) {
+            if (other.progress > driver.progress) ++sim.rank;
+        }
     }
 }
 

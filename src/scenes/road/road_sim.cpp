@@ -97,6 +97,7 @@ void RaceSimulation::init_opponents()
 // Run one 70 Hz game tick. Frame pacing and sound are independent of this clock.
 void RaceSimulation::step()
 {
+    ++race_clock;
     if (countdown) {
         const int before = countdown;
         camera.advance(track, field[player]);
@@ -127,9 +128,35 @@ void RaceSimulation::step()
     step_moving_objects(*this);
     const Car* other_car = resolve_collisions(*this, previous, speed_before_contact);
     step_surfaces_and_laps(*this);
+    evaluate_finish_gate();
     step_weapons_after_move(*this);
     camera.advance(track, field[player]);
     record_car_impact(*this, other_car, speed_before_contact);
+}
+
+void RaceSimulation::evaluate_finish_gate()
+{
+    if (finish_status != 0)
+        return;
+    int finished_cars = 0;
+    for (const auto& car : field) {
+        if (car.finish_rank >= 0)
+            ++finished_cars;
+    }
+    const bool player_finished = field[player].finish_rank >= 0;
+    if (finished_cars >= 3) {
+        if (race_clock >= kTimeoutTicks)
+            finish_status = 2;
+        if (player_finished)
+            finish_status = 1;
+    }
+    finished = (finish_status != 0);
+}
+
+void RaceSimulation::forfeit_race()
+{
+    finish_status = 2;
+    finished = true;
 }
 
 }  // namespace road

@@ -180,6 +180,8 @@ struct TrackData {
 
 struct Car {
     int id{}, lap{};
+    int32_t finish_rank{-1};
+    uint32_t race_ticks{0}, lap_ticks{0};
     bool alternate_color{};
     double steering_limit{1};
     double progress{}, lateral{}, steer{};
@@ -251,10 +253,13 @@ struct Camera {
 };
 
 struct RaceSimulation {
+    static constexpr uint32_t kTimeoutTicks = 42000u;
     TrackData track;
     Camera camera;
     std::array<Car, cars> field{};
-    int player{}, ticks{}, countdown{210}, limit{4}, rank{8}, credits{1};
+    int player{}, ticks{}, countdown{210}, limit{4}, rank{8}, credits{1}, finished_count{0};
+    uint32_t race_clock{0};
+    uint8_t finish_status{0};
     bool finished{};
     uint32_t input{};
     std::optional<CarImpact> car_impact;
@@ -273,5 +278,7 @@ struct RaceSimulation {
     void init_weapons();
     void init_opponents();
     void step();
+    void evaluate_finish_gate();
+    void forfeit_race();
 };
 }  // namespace road
