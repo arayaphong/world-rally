@@ -115,6 +115,74 @@ def compile_and_run_credits_rolling_headless(install: Path, tmp: Path):
     run_cmd([str(exe), str(install), str(saves), str(out)])
 
 
+def compile_and_run_road_hud_ai_rare_headless(install: Path, tmp: Path):
+    src = ROOT / "src"
+    scenes = src / "scenes"
+    common = scenes / "common"
+    road = scenes / "road"
+    includes = [f"-I{src / 'abi'}", f"-I{src / 'compat'}", f"-I{common}", f"-I{road}"]
+    c_flags = ["-std=c11", "-D_POSIX_C_SOURCE=200809L", "-O2", "-Wall", "-Wextra", "-Wpedantic", *includes]
+    cxx_flags = ["-std=c++17", "-O2", "-Wall", "-Wextra", "-Wpedantic", "-DHWY_SHARED_DEFINE", *includes]
+
+    objs = []
+    for c_src in (common / "indexed_png.c", common / "front_font.c", road / "road_physics.c"):
+        obj = tmp / f"hr_{c_src.stem}.o"
+        run_cmd(["cc", *c_flags, "-c", str(c_src), "-o", str(obj)])
+        objs.append(str(obj))
+
+    road_cpps = sorted(str(p) for p in road.glob("road*.cpp"))
+    exe = tmp / "verify_road_hud_ai_rare"
+    test_cpp = ROOT / "IMPLEMENTATION_LOG/evidence/2026-12-17-road-hud-ai-rare/verify_road_hud_ai_rare.cpp"
+    run_cmd([
+        "c++", *cxx_flags,
+        str(test_cpp), str(common / "simd_blit.cpp"), *road_cpps, *objs,
+        "-lpng", "-lhwy", "-lm", "-o", str(exe),
+    ])
+    out = tmp / "out_road_hud_ai_rare"
+    out.mkdir(parents=True, exist_ok=True)
+    run_cmd([str(exe), str(install), str(out)])
+
+
+def compile_and_run_front_full_headless(install: Path, tmp: Path):
+    exe = tmp / "verify_front_full_headless"
+    test_c = ROOT / "IMPLEMENTATION_LOG/evidence/2026-12-17-parity-expansion-1/verify_front_full_headless.c"
+    run_cmd([
+        "cc", "-O2", "-Wall", "-Wextra", "-Wpedantic",
+        f"-I{ROOT / 'src/abi'}", str(test_c), "-ldl", "-o", str(exe),
+    ])
+    saves = tmp / "front_full_saves"
+    saves.mkdir(parents=True, exist_ok=True)
+    run_cmd([str(exe), str(install), str(saves)])
+
+
+def compile_and_run_16courses_cups_audio(install: Path, tmp: Path):
+    src = ROOT / "src"
+    scenes = src / "scenes"
+    common = scenes / "common"
+    road = scenes / "road"
+    includes = [f"-I{src / 'abi'}", f"-I{src / 'compat'}", f"-I{common}", f"-I{road}"]
+    c_flags = ["-std=c11", "-D_POSIX_C_SOURCE=200809L", "-O2", "-Wall", "-Wextra", "-Wpedantic", *includes]
+    cxx_flags = ["-std=c++17", "-O2", "-Wall", "-Wextra", "-Wpedantic", "-DHWY_SHARED_DEFINE", *includes]
+
+    objs = []
+    for c_src in (common / "indexed_png.c", common / "front_font.c", road / "road_physics.c"):
+        obj = tmp / f"pe1_{c_src.stem}.o"
+        run_cmd(["cc", *c_flags, "-c", str(c_src), "-o", str(obj)])
+        objs.append(str(obj))
+
+    road_cpps = sorted(str(p) for p in road.glob("road*.cpp"))
+    exe = tmp / "verify_16courses_cups_audio"
+    test_cpp = ROOT / "IMPLEMENTATION_LOG/evidence/2026-12-17-parity-expansion-1/verify_16courses_cups_audio.cpp"
+    run_cmd([
+        "c++", *cxx_flags,
+        str(test_cpp), str(common / "simd_blit.cpp"), *road_cpps, *objs,
+        "-lpng", "-lhwy", "-ldl", "-lm", "-o", str(exe),
+    ])
+    saves = tmp / "pe1_saves"
+    saves.mkdir(parents=True, exist_ok=True)
+    run_cmd([str(exe), str(install), str(saves)])
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("install", nargs="?", type=Path, default=ROOT / "build/native-game",
@@ -155,6 +223,9 @@ def main():
             ("road_lifecycle_headless", lambda: compile_and_run_road_headless(clean_install, tmp)),
             ("post_race_headless", lambda: compile_and_run_post_race_headless(clean_install, tmp)),
             ("credits_rolling_headless", lambda: compile_and_run_credits_rolling_headless(clean_install, tmp)),
+            ("road_hud_ai_rare_headless", lambda: compile_and_run_road_hud_ai_rare_headless(clean_install, tmp)),
+            ("front_full_headless", lambda: compile_and_run_front_full_headless(clean_install, tmp)),
+            ("courses_cups_audio_headless", lambda: compile_and_run_16courses_cups_audio(clean_install, tmp)),
         ]
         if not args.fast:
             suites.append((

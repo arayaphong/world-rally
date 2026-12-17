@@ -1,0 +1,350 @@
+#define _POSIX_C_SOURCE 200809L
+#include "module_abi.h"
+#include "scene_ids.h"
+
+#include <dlfcn.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/stat.h>
+
+struct test_host {
+    const char *asset_root;
+    const char *save_root;
+    wrf_key_event queue[256];
+    unsigned q_head;
+    unsigned q_tail;
+    uint32_t last_track;
+    uint32_t last_vol;
+    int tracks_started;
+    int tracks_stopped;
+    int write_count;
+};
+
+static void mkdirs_for(const char *path)
+{
+    char buf[512];
+    snprintf(buf, sizeof(buf), "%s", path);
+    for (char *p = buf + 1; *p; ++p) {
+        if (*p == '/') {
+            *p = '\0';
+            mkdir(buf, 0755);
+            *p = '/';
+        }
+    }
+}
+
+static int32_t host_read(void *ctx, const char *path, uint64_t offset, uint8_t *out,
+                         uint32_t cap, uint32_t *got)
+{
+    struct test_host *h = ctx;
+    *got = 0;
+    char full[512];
+    snprintf(full, sizeof(full), "%s/%s", h->save_root, path);
+    FILE *f = fopen(full, "rb");
+    if (!f) {
+        snprintf(full, sizeof(full), "%s/%s", h->asset_root, path);
+        f = fopen(full, "rb");
+        if (!f) return -2;
+    }
+    if (fseeko(f, (off_t)offset, SEEK_SET) != 0) {
+        fclose(f);
+        return -1;
+    }
+    size_t n = cap ? fread(out, 1, cap, f) : 0;
+    fclose(f);
+    *got = (uint32_t)n;
+    return 0;
+}
+
+static int32_t host_write(void *ctx, const char *path, const uint8_t *data, uint32_t size)
+{
+    struct test_host *h = ctx;
+    char full[512];
+    snprintf(full, sizeof(full), "%s/%s", h->save_root, path);
+    mkdirs_for(full);
+    FILE *f = fopen(full, "wb");
+    if (!f) return -1;
+    size_t n = fwrite(data, 1, size, f);
+    fclose(f);
+    ++h->write_count;
+    return n == size ? 0 : -1;
+}
+
+static int32_t host_present(void *ctx, const uint8_t *idx, const uint8_t *pal)
+{
+    (void)ctx; (void)idx; (void)pal;
+    return 0;
+}
+
+static int32_t host_poll(void *ctx, wrf_key_event *ev)
+{
+    struct test_host *h = ctx;
+    if (h->q_head == h->q_tail) {
+        ev->key = WRF_KEY_NONE;
+        ev->pressed = 0;
+        return 0;
+    }
+    *ev = h->queue[h->q_head % 256];
+    ++h->q_head;
+    return 0;
+}
+
+static int32_t host_submit(void *ctx, uint32_t r, const uint8_t *s, uint32_t c)
+{
+    (void)ctx; (void)r; (void)s; (void)c;
+    return 0;
+}
+
+static int32_t host_track(void *ctx, uint32_t track, uint32_t vol)
+{
+    struct test_host *h = ctx;
+    h->last_track = track;
+    h->last_vol = vol;
+    if (track > 0)
+        ++h->tracks_started;
+    else
+        ++h->tracks_stopped;
+    return 0;
+}
+
+static int32_t host_engine(void *ctx, uint32_t s, uint32_t t)
+{
+    (void)ctx; (void)s; (void)t;
+    return 0;
+}
+
+static int32_t host_effect(void *ctx, uint32_t i)
+{
+    (void)ctx; (void)i;
+    return 0;
+}
+
+static void tap(struct test_host *h, wrf_key k)
+{
+    h->queue[h->q_tail % 256] = (wrf_key_event){k, 1};
+    ++h->q_tail;
+    h->queue[h->q_tail % 256] = (wrf_key_event){k, 0};
+    ++h->q_tail;
+}
+
+static wrf_result_v2 step(const wrf_scene_v3 *sc, void *inst, const wrf_host_v2 *host,
+                          wrf_state_v2 *st, int max_ticks, int *out_ticks);
+
+static void tap_front(const wrf_scene_v3 *sc, void *inst, const wrf_host_v2 *host,
+                      wrf_state_v2 *st, struct test_host *h, wrf_key k)
+{
+    tap(h, k);
+    step(sc, inst, host, st, 2, NULL);
+}
+
+static void reset_cfg(struct test_host *h)
+{
+    uint8_t cfg[68] = {
+        11, 0, 32, 2, 7, 1, 34, 86, 0, 64, 255, 4, 100,
+        72, 80, 75, 77, 28, 54,
+        [21] = 72, [22] = 80, [23] = 75, [24] = 77, [25] = 28, [26] = 54,
+        [45] = 4, [47] = 8, [49] = 1, [51] = 2, [53] = 16, [55] = 32,
+        [59] = 0, [60] = 2, [61] = 3, [62] = 1, [63] = 1, [64] = 1, [65] = 1,
+        [66] = 0, [67] = 0
+    };
+    host_write(h, "data/SETUP/SETUP.CFG", cfg, sizeof(cfg));
+    h->write_count = 0;
+}
+
+static wrf_result_v2 step(const wrf_scene_v3 *sc, void *inst, const wrf_host_v2 *host,
+                          wrf_state_v2 *st, int max_ticks, int *out_ticks)
+{
+    wrf_result_v2 res = {WRF_CONTINUE, 0};
+    int i = 0;
+    for (; i < max_ticks; ++i) {
+        if (sc->update(inst, host, st, &res) != 0) {
+            fprintf(stderr, "front update failed at tick %d\n", i);
+            exit(1);
+        }
+        if (res.action != WRF_CONTINUE)
+            break;
+    }
+    if (out_ticks)
+        *out_ticks = i + (res.action != WRF_CONTINUE ? 1 : 0);
+    return res;
+}
+
+#define CHECK(cond, msg) do { \
+    if (!(cond)) { \
+        fprintf(stderr, "FAIL: %s (%s:%d)\n", msg, __FILE__, __LINE__); \
+        return 1; \
+    } \
+} while (0)
+
+int main(int argc, char **argv)
+{
+    if (argc < 3) {
+        fprintf(stderr, "usage: %s <install_root> <save_tmp_root>\n", argv[0]);
+        return 2;
+    }
+    const char *install_root = argv[1];
+    const char *save_root = argv[2];
+
+    char so_path[512];
+    snprintf(so_path, sizeof(so_path), "%s/modules/front.so", install_root);
+    void *lib = dlopen(so_path, RTLD_NOW);
+    CHECK(lib != NULL, "dlopen front.so");
+    const wrf_scene_v3 *(*get_scene)(void) = NULL;
+    void *sym = dlsym(lib, "wrf_get_scene");
+    memcpy(&get_scene, &sym, sizeof(get_scene));
+    const wrf_scene_v3 *sc = get_scene();
+
+    struct test_host th = {0};
+    th.asset_root = install_root;
+    th.save_root = save_root;
+    wrf_host_v2 host = {
+        WRF_SCENE_ABI_V3, sizeof(wrf_host_v2), &th,
+        host_read, host_present, host_poll, host_submit, host_write,
+        host_track, host_engine, host_effect
+    };
+
+    wrf_state_v2 st;
+    void *inst = NULL;
+    wrf_result_v2 res;
+    int ran = 0;
+
+    /* T08: FADE natural + key skip, SPLIT natural + key skip */
+    reset_cfg(&th);
+    memset(&st, 0, sizeof(st));
+    th.q_head = th.q_tail = 0;
+    CHECK(sc->enter(&host, &st, WRF_SCENE_FADE, &inst) == 0, "enter FADE natural");
+    res = step(sc, inst, &host, &st, 700, &ran);
+    CHECK(res.action == WRF_RELOAD && res.next_scene == WRF_SCENE_SPLIT && ran == 542,
+          "FADE natural completes LOGO0+LOGO1 -> SPLIT");
+    sc->leave(inst, &host, &st);
+
+    const wrf_key skips[3] = {WRF_KEY_ENTER, WRF_KEY_SPACE, WRF_KEY_ESCAPE};
+    for (unsigned ki = 0; ki < 3; ++ki) {
+        wrf_key k = skips[ki];
+        th.q_head = th.q_tail = 0;
+        CHECK(sc->enter(&host, &st, WRF_SCENE_FADE, &inst) == 0, "enter FADE skip");
+        tap(&th, k);
+        step(sc, inst, &host, &st, 1, NULL);
+        tap(&th, k);
+        res = step(sc, inst, &host, &st, 5, NULL);
+        CHECK(res.action == WRF_RELOAD && res.next_scene == WRF_SCENE_SPLIT, "FADE skip -> SPLIT");
+        sc->leave(inst, &host, &st);
+    }
+
+    th.q_head = th.q_tail = 0;
+    CHECK(sc->enter(&host, &st, WRF_SCENE_SPLIT, &inst) == 0, "enter SPLIT natural");
+    res = step(sc, inst, &host, &st, 400, &ran);
+    CHECK(res.action == WRF_RELOAD && res.next_scene == WRF_SCENE_BIGI, "SPLIT natural -> BIGI");
+    sc->leave(inst, &host, &st);
+
+    th.q_head = th.q_tail = 0;
+    CHECK(sc->enter(&host, &st, WRF_SCENE_SPLIT, &inst) == 0, "enter SPLIT skip");
+    step(sc, inst, &host, &st, 10, NULL);
+    tap(&th, WRF_KEY_SPACE);
+    res = step(sc, inst, &host, &st, 100, NULL);
+    CHECK(res.action == WRF_RELOAD && res.next_scene == WRF_SCENE_BIGI, "SPLIT skip -> BIGI");
+    sc->leave(inst, &host, &st);
+    printf("[PASS] T08 (FADE natural + 3 key skips, SPLIT natural + key skip -> BIGI)\n");
+
+    /* T07: BIGI natural completion (7 phases, track 19 start/stop) + key skips */
+    memset(&st, 0, sizeof(st));
+    th.q_head = th.q_tail = 0;
+    th.tracks_started = th.tracks_stopped = 0;
+    CHECK(sc->enter(&host, &st, WRF_SCENE_BIGI, &inst) == 0, "enter BIGI natural");
+    CHECK(th.tracks_started == 1 && th.last_track == 19, "BIGI starts track 19");
+    res = step(sc, inst, &host, &st, 5000, &ran);
+    CHECK(res.action == WRF_RELOAD && res.next_scene == WRF_SCENE_START && st.fade_in_menu == 0,
+          "BIGI natural finishes -> START (fade_in_menu=0)");
+    sc->leave(inst, &host, &st);
+    CHECK(th.tracks_stopped >= 1 && th.last_track == 0, "BIGI stops track on leave");
+
+    for (unsigned ki = 0; ki < 3; ++ki) {
+        wrf_key k = skips[ki];
+        memset(&st, 0, sizeof(st));
+        th.q_head = th.q_tail = 0;
+        CHECK(sc->enter(&host, &st, WRF_SCENE_BIGI, &inst) == 0, "enter BIGI skip");
+        step(sc, inst, &host, &st, 10, NULL);
+        tap(&th, k);
+        res = step(sc, inst, &host, &st, 5, NULL);
+        CHECK(res.action == WRF_RELOAD && res.next_scene == WRF_SCENE_START && st.fade_in_menu == 1,
+              "BIGI skip -> START (fade_in_menu=1)");
+        sc->leave(inst, &host, &st);
+    }
+    printf("[PASS] T07 (BIGI 7-phase natural completion + key skips + audio start/stop)\n");
+
+    /* T09: SETUP Language (FRENCH.LNG), Keyboard (BE.KB), Sound, Graphics, Save vs Cancel, Reload */
+    reset_cfg(&th);
+    memset(&st, 0, sizeof(st));
+    th.q_head = th.q_tail = 0;
+    CHECK(sc->enter(&host, &st, WRF_SCENE_SETUP, &inst) == 0, "enter SETUP save run");
+
+    /* Toggle Language -> French (ROOT row 3 -> Down -> Enter) */
+    for (int i = 0; i < 3; ++i) tap_front(sc, inst, &host, &st, &th, WRF_KEY_DOWN);
+    tap_front(sc, inst, &host, &st, &th, WRF_KEY_ENTER);
+    tap_front(sc, inst, &host, &st, &th, WRF_KEY_DOWN); /* French */
+    tap_front(sc, inst, &host, &st, &th, WRF_KEY_ENTER);
+
+    /* Toggle Keyboard -> BE.KB (ROOT row 4 -> Down from row 3 -> Enter -> Down -> Enter) */
+    tap_front(sc, inst, &host, &st, &th, WRF_KEY_DOWN);
+    tap_front(sc, inst, &host, &st, &th, WRF_KEY_ENTER);
+    tap_front(sc, inst, &host, &st, &th, WRF_KEY_DOWN); /* BE */
+    tap_front(sc, inst, &host, &st, &th, WRF_KEY_ENTER);
+
+    /* Modify Sound -> Volume row 5 -> set choice 0 (0) -> Done (row 8) */
+    for (int i = 0; i < 3; ++i) tap_front(sc, inst, &host, &st, &th, WRF_KEY_DOWN); /* 4 -> 5 -> 6 -> 0 */
+    tap_front(sc, inst, &host, &st, &th, WRF_KEY_ENTER); /* enters SOUND */
+    for (int i = 0; i < 5; ++i) tap_front(sc, inst, &host, &st, &th, WRF_KEY_DOWN); /* VOLUME */
+    tap_front(sc, inst, &host, &st, &th, WRF_KEY_ENTER); /* CHOICES */
+    tap_front(sc, inst, &host, &st, &th, WRF_KEY_UP);    /* wraps choices */
+    tap_front(sc, inst, &host, &st, &th, WRF_KEY_ENTER);
+    for (int i = 0; i < 3; ++i) tap_front(sc, inst, &host, &st, &th, WRF_KEY_DOWN); /* row 5 -> row 8 Done */
+    tap_front(sc, inst, &host, &st, &th, WRF_KEY_ENTER); /* exit SOUND keeping changes */
+
+    /* Modify Graphics -> row 2 -> toggle row 3 (cfg[62]) -> Done (row 6) */
+    for (int i = 0; i < 2; ++i) tap_front(sc, inst, &host, &st, &th, WRF_KEY_DOWN); /* row 0 -> 2 (GRAPHICS) */
+    tap_front(sc, inst, &host, &st, &th, WRF_KEY_ENTER);
+    for (int i = 0; i < 3; ++i) tap_front(sc, inst, &host, &st, &th, WRF_KEY_DOWN); /* row 3 toggle */
+    tap_front(sc, inst, &host, &st, &th, WRF_KEY_ENTER);
+    for (int i = 0; i < 3; ++i) tap_front(sc, inst, &host, &st, &th, WRF_KEY_DOWN); /* row 6 Done */
+    tap_front(sc, inst, &host, &st, &th, WRF_KEY_ENTER);
+
+    /* Save on ROOT (row 2 -> 5 -> Enter) */
+    for (int i = 0; i < 3; ++i) tap_front(sc, inst, &host, &st, &th, WRF_KEY_DOWN);
+    tap(&th, WRF_KEY_ENTER);
+    res = step(sc, inst, &host, &st, 5, NULL);
+    CHECK(res.action == WRF_RELOAD && res.next_scene == WRF_SCENE_START && th.write_count == 1,
+          "SETUP Save wrote SETUP.CFG and transitions -> START");
+    sc->leave(inst, &host, &st);
+
+    uint8_t saved_cfg[68];
+    uint32_t rd = 0;
+    CHECK(host_read(&th, "data/SETUP/SETUP.CFG", 0, saved_cfg, 68, &rd) == 0 && rd == 68, "read saved cfg");
+    CHECK(saved_cfg[66] == 1 && saved_cfg[67] == 1 && saved_cfg[10] != 255 && saved_cfg[62] == 0,
+          "SETUP.CFG persisted French (66=1), BE.KB (67=1), Sound Volume, Graphics toggle");
+
+    /* Re-enter SETUP with French + BE.KB -> verify clean load, then Cancel -> verify unchanged */
+    th.write_count = 0;
+    th.q_head = th.q_tail = 0;
+    CHECK(sc->enter(&host, &st, WRF_SCENE_SETUP, &inst) == 0, "re-enter SETUP with FRENCH.LNG + BE.KB");
+    /* Change Language back in memory then Cancel (ROOT row 6) */
+    for (int i = 0; i < 3; ++i) tap_front(sc, inst, &host, &st, &th, WRF_KEY_DOWN);
+    tap_front(sc, inst, &host, &st, &th, WRF_KEY_ENTER);
+    tap_front(sc, inst, &host, &st, &th, WRF_KEY_DOWN);
+    tap_front(sc, inst, &host, &st, &th, WRF_KEY_ENTER);
+    for (int i = 0; i < 3; ++i) tap_front(sc, inst, &host, &st, &th, WRF_KEY_DOWN); /* row 3 -> 6 Cancel */
+    tap(&th, WRF_KEY_ENTER);
+    res = step(sc, inst, &host, &st, 5, NULL);
+    CHECK(res.action == WRF_RELOAD && res.next_scene == WRF_SCENE_START && th.write_count == 0,
+          "SETUP Cancel did NOT write SETUP.CFG");
+    sc->leave(inst, &host, &st);
+
+    uint8_t after_cancel[68];
+    CHECK(host_read(&th, "data/SETUP/SETUP.CFG", 0, after_cancel, 68, &rd) == 0, "read after cancel");
+    CHECK(memcmp(saved_cfg, after_cancel, 68) == 0, "Cancel kept saved SETUP.CFG intact");
+    printf("[PASS] T09 (SETUP French/BE.KB/Sound/Graphics Save + Reload + Cancel invariance)\n");
+
+    dlclose(lib);
+    return 0;
+}

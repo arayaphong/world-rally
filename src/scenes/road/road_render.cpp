@@ -234,7 +234,7 @@ void sprite_samples(std::vector<int>& result, int source, int target)
 }
 
 void sprite(Canvas& out, const Image& src, int cx, int cy, int w, int h,
-            int clip, int depth, bool blue_body=false, bool driver=false)
+            int clip, int depth, bool blue_body=false, bool driver=false, bool shield_flash=false)
 {
     int left=cx-w/2, top=cy-h/2;
     if (left>=width || left+w<=0 || top>=clip || top+h<=0) return;
@@ -261,7 +261,8 @@ void sprite(Canvas& out, const Image& src, int cx, int cy, int w, int h,
             uint8_t color=src.pixels[index];
             if (!color) continue;
             // +0x43990 subtracts 0x20202020 for the second paint ramp.
-            if (blue_body) color -= 32 + ((index&3)!=0 && src.pixels[index-1]<32);
+            if (shield_flash) color = 127;
+            else if (blue_body) color -= 32 + ((index&3)!=0 && src.pixels[index-1]<32);
             out.dot(x,y,color,reciprocal);
         }
     }
@@ -375,9 +376,10 @@ void vehicles(Canvas& canvas,const Projection& p)
         int body_height = size(body.h);
         // Keep the waterline at the original bottom of the projected tyres.
         int body_clip = sink ? std::min(clip, dry_y + (body_height + 1) / 2) : clip;
-        sprite(canvas,body,bx,dry_y+sink,size(body.w),body_height,body_clip,z,car.alternate_color);
+        const bool shield_flash = car.protection_ticks > 0 && ((sim.ticks & 1) == 0);
+        sprite(canvas,body,bx,dry_y+sink,size(body.w),body_height,body_clip,z,car.alternate_color,false,shield_flash);
         if (!player) driver_label(canvas.pixels,assets,sim,car,hx,hy,z);
-        sprite(canvas,driver,hx,hy+sink,size(driver.w),size(driver.h),body_clip,z,false,true);
+        sprite(canvas,driver,hx,hy+sink,size(driver.w),size(driver.h),body_clip,z,false,true,shield_flash);
 
         if (car.spray != TyreSpray::none && car.grounded && !car.recovering()) {
             unsigned kind = unsigned(car.spray);
