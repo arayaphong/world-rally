@@ -1,7 +1,0 @@
-13-b318-6: 5029/4950, 0 passed targets, clean
-13-b318-6 MATCH [(324, '0x1c80d4', [0, 6])] (0, 324, 0, 4800, 6, 4784, 90) [(324, 0, 4800), (324, 6, 4800), (351, 0, 5056)]
-13-b318-5: 5007/4950, 0 passed targets, clean
-13-b318-5 MISS [] (1, 324, 6, 4800, 0, 4801, -8) [(324, 6, 4800)]
-pairs 2 replay differences 0 []
-Search Counter({'MISS': 183, 'TIMEOUT': 26, 'REJECT': 13, 'NOT_STARTED': 8, 'MATCH': 1}) records 648 shared [('pace', '13-b318-6', [(324, 1867988)])]
-Verified LEVEL13 grid hit and one-unit miss, 2 car-pair replays, 15 object controls, 6 rejected mutations

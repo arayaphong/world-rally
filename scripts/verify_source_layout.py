@@ -9,7 +9,6 @@ from tempfile import TemporaryDirectory
 
 
 ROOT = Path(__file__).resolve().parents[1]
-EVIDENCE = ROOT / "IMPLEMENTATION_LOG/evidence"
 
 
 def run_python(script, *args, **options):
@@ -24,7 +23,7 @@ def verify(assets, output, with_hiscore=False):
         subprocess.run(["bash", ROOT / "scripts/build_native_game.sh", assets, native], check=True)
 
         with (output / "native-boundary.json").open("w") as report:
-            run_python(EVIDENCE / "2026-12-13-native-dos-boundary/check_native_boundary.py", native, stdout=report)
+            run_python("scripts/check_native_boundary.py", native, stdout=report)
         if with_hiscore:
             with (output / "front-scores.json").open("w") as report:
                 run_python("scripts/verify_front_scores.py", native, stdout=report)

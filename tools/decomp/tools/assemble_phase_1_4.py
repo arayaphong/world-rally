@@ -9,12 +9,11 @@ import shutil
 import subprocess
 import sys
 
-from audit_phase_1_4_builds import REFERENCE, TARGETS, audit, sha256 as hash_file
+from audit_phase_1_4_builds import CHECKPOINT, REFERENCE, TARGETS, audit, sha256 as hash_file
 
 
 SOURCE_ZIP = "World_Rally_Fever_-_Born_on_the_Road_1996.zip"
 ROOTS = b"C:\\WorldRal\r\nC:\\wrf\\\r\n"
-CHECKPOINT = TARGETS.with_name("build-audit.json")
 
 
 def write_json(path, data):

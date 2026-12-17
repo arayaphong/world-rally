@@ -16,9 +16,9 @@ from check_boink_dosbox_handoff import HandoffTimeout, RALLY, build_observed_ral
 from check_road_dosbox_baseline import CAPTURE_SECONDS, COURSE_ASSETS, frame_and_audio, hold_throttle
 
 
-EVIDENCE = Path(__file__).resolve().parents[3] / "IMPLEMENTATION_LOG/evidence"
-READY_CHECK = EVIDENCE / "2026-12-05-boink-dosbox-handoff/check_ready_frames.py"
-LAP_ONE = EVIDENCE / "2026-12-05-road-dosbox-baseline/scotland-driving.png"
+FIXTURES = Path(__file__).resolve().parents[1] / "tests/fixtures"
+READY_CHECK = Path(__file__).with_name("check_ready_frames.py")
+LAP_ONE = FIXTURES / "scotland-driving.png"
 TESTS = Path(__file__).resolve().parents[1] / "tests"
 
 

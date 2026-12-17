@@ -1,0 +1,288 @@
+{
+  "road_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+  "functions": {
+    "0x0": {
+      "label": "Protected-mode entry jump",
+      "entry_bytes": "e998280200"
+    },
+    "0x1d": {
+      "label": "DPMI memory information",
+      "entry_bytes": "c705590100000000000066b80005"
+    },
+    "0x1ba": {
+      "label": "Open a DOS file with a filename fallback",
+      "entry_bytes": "5052b8003d0000cd21"
+    },
+    "0x242": {
+      "label": "Close the saved DOS file handle",
+      "entry_bytes": "50538b1da0010000b8003e0000cd21"
+    },
+    "0x254": {
+      "label": "Get file size by seeking and restoring the cursor",
+      "entry_bytes": "5153528b1da001000066b80142"
+    },
+    "0x295": {
+      "label": "Read from the saved DOS file handle",
+      "entry_bytes": "5053b8003f00008b1da0010000cd21"
+    },
+    "0x2e1": {
+      "label": "DOS keyboard-buffer service from the startup exit path",
+      "entry_bytes": "66b8ff0ccd21c3",
+      "dosbox": [
+        {
+          "case": "forced_exit",
+          "marker_file_offset": "0xe0e1",
+          "exit": 94
+        },
+        {
+          "case": "bad_cfg",
+          "marker_file_offset": "0xe0e1",
+          "exit": 94
+        }
+      ]
+    },
+    "0x5cb": {
+      "label": "Check DOS read-write access before reading SETUP.CFG",
+      "entry_bytes": "5052b8023d0000cd21"
+    },
+    "0x142a5": {
+      "label": "Format a specified number of decimal digits and call the glyph renderer",
+      "entry_bytes": "b930303030beeb420100"
+    },
+    "0x1432d": {
+      "label": "Draw a string using the selected font table and 320-byte pitch",
+      "entry_bytes": "813df84401006d656c0060"
+    },
+    "0x2289d": {
+      "label": "ROAD initializer",
+      "entry_bytes": "fbfc1e07e877d7fdff"
+    },
+    "0x2336b": {
+      "label": "Read ROOTS.DIR and split the game and resource paths",
+      "entry_bytes": "60ba4d310200e844cefdff"
+    },
+    "0x233bb": {
+      "label": "Load setup and initialize startup settings",
+      "entry_bytes": "60e8aaffffff"
+    },
+    "0x23cad": {
+      "label": "Publish the player's cue when an opponent command is queued",
+      "entry_bytes": "5366bbac0166899d36010000"
+    },
+    "0x24207": {
+      "label": "Position and draw the optional player-car dust effect",
+      "entry_bytes": "813dfd41020060ffffff"
+    },
+    "0x245ca": {
+      "label": "Read the RALLY starting grid and car state from VGA",
+      "entry_bytes": "b80800000083f8080f854e030000"
+    },
+    "0x28bf9": {
+      "label": "Project and draw wall entries with sprite IDs at least 0x1000",
+      "entry_bytes": "66ad982d001000006bc0220305"
+    },
+    "0x2fec4": {
+      "label": "Set sky parallax parameters and draw the background into RAM",
+      "entry_bytes": "bb000a0000"
+    },
+    "0x3007c": {
+      "label": "Draw sky layers using the selected source rows and horizontal offsets",
+      "entry_bytes": "8b35480603008b1d60060300"
+    },
+    "0x344dc": {
+      "label": "Project and draw track object sprite IDs below 0x20",
+      "entry_bytes": "8b3d65060000"
+    },
+    "0x43234": {
+      "label": "Merge the depth-sorted car records into the scene drawing list",
+      "entry_bytes": "a100420100"
+    },
+    "0x435e0": {
+      "label": "Project and draw CARS.MAW body sprites",
+      "entry_bytes": "66c705283904000000"
+    },
+    "0x45a90": {
+      "label": "Draw the conditional color-index 0x3f car silhouette",
+      "entry_bytes": "66833dbd5b0400ff"
+    },
+    "0x46e20": {
+      "label": "Select the HERO sprite or effect table entry and project it",
+      "entry_bytes": "c7051c6e040000000000"
+    },
+    "0x4873b": {
+      "label": "Derive fixed-point rotation steps from SIN512 and generate a row sampler",
+      "entry_bytes": "8b0dd8910400d1e1"
+    },
+    "0x48816": {
+      "label": "Present resampled rows to VGA and interleave the HUD draws",
+      "entry_bytes": "8b35c4910400a1c89104"
+    },
+    "0x489b4": {
+      "label": "Advance the fixed-point source position and sample successive VGA rows",
+      "entry_bytes": "50515256c1f808"
+    },
+    "0x49729": {
+      "label": "Prepare queued notices and present the previous composed frame",
+      "entry_bytes": "833d6a26050000"
+    },
+    "0x49881": {
+      "label": "Draw rank, time readouts and the current command icon",
+      "entry_bytes": "8b3dd8840600"
+    },
+    "0x49dc9": {
+      "label": "Draw lap numbers, minimap and queued notices",
+      "entry_bytes": "5057c7058943010028460100"
+    },
+    "0x49ed2": {
+      "label": "Draw speed, credits and nearby-driver banners",
+      "entry_bytes": "60c7058943010074aa0100"
+    },
+    "0x4a0c2": {
+      "label": "Draw and consume the queued text and icon records",
+      "entry_bytes": "be8da104008b0d89a10400"
+    },
+    "0x4a20d": {
+      "label": "Draw the COD minimap and mark cars from the POS table",
+      "entry_bytes": "8b3dd8840600"
+    },
+    "0x4cda4": {
+      "label": "Raise type 9 stationary objects during track setup",
+      "entry_bytes": "bea47a060033c9"
+    },
+    "0x5266e": {
+      "label": "Copy and validate eight car templates",
+      "entry_bytes": "c7056a26050000000000"
+    },
+    "0x52779": {
+      "label": "Place cars at starting distances relative to the end of the course",
+      "entry_bytes": "a1f68406002dfe84060099"
+    },
+    "0x52954": {
+      "label": "Build the list of oscillating type 8 objects",
+      "entry_bytes": "66c705ca2905000000"
+    },
+    "0x531ff": {
+      "label": "Build projected road scanline records from the track",
+      "entry_bytes": "c7051843050038430500"
+    },
+    "0x53544": {
+      "label": "Draw projected road scanlines with textures or flat shading",
+      "entry_bytes": "bb384f05008b3d65060000"
+    },
+    "0x590d4": {
+      "label": "Collect visible moving objects and merge their sprite records by depth",
+      "entry_bytes": "b8b4700500668338ff"
+    },
+    "0x59295": {
+      "label": "Populate moving objects from track rows and compact stationary groups",
+      "entry_bytes": "c705806c0500b4700500"
+    },
+    "0x593e6": {
+      "label": "Read the race selector from VGA state",
+      "entry_bytes": "c605779e050000be00000a00",
+      "dosbox": [
+        {
+          "case": "valid_cfg",
+          "marker_file_offset": "0x671f8",
+          "exit": 93
+        }
+      ]
+    },
+    "0x59496": {
+      "label": "Select the course lap limit using the RALLY option byte",
+      "entry_bytes": "a1da930500f7d00fb6dc6bdb05"
+    },
+    "0x594c4": {
+      "label": "Read the current VGA DAC colors and run the 64-step entry fade",
+      "entry_bytes": "bfcc950500b900010000"
+    },
+    "0x59504": {
+      "label": "Clear both frame buffers and send the race palette to the VGA DAC",
+      "entry_bytes": "e86f6efaffbf00000a00"
+    },
+    "0x59554": {
+      "label": "Schedule the exit fade and publish the race result at tick 280",
+      "entry_bytes": "66833d52950500007501"
+    },
+    "0x5958e": {
+      "label": "Send the fade palette and decrement the RGB components for the next frame",
+      "entry_bytes": "2bedb900010000bac803"
+    },
+    "0x59bcc": {
+      "label": "Copy the installed race palette into the exit fade buffer",
+      "entry_bytes": "becc980500bfcc950500"
+    },
+    "0x5a112": {
+      "label": "Prepare course resource digits and table entries",
+      "entry_bytes": "a1da930500f7d00fb6dc"
+    },
+    "0x5ba37": {
+      "label": "Index type 6 triggers by track distance",
+      "entry_bytes": "66c7058bbb05000000"
+    },
+    "0x5beb4": {
+      "label": "Initialize opponent pace, event state and starting order",
+      "entry_bytes": "a1da930500f7d00fb6dc6bdb0502d8"
+    },
+    "0x5c285": {
+      "label": "Update race ranking and the player's place display",
+      "entry_bytes": "66833d52950500000f85d0000000"
+    },
+    "0x5c424": {
+      "label": "Dispatch a queued opponent command after its frame timer becomes negative",
+      "entry_bytes": "833d5dc4050000"
+    },
+    "0x5c469": {
+      "label": "Load the course opponent event delay",
+      "entry_bytes": "a1da930500f7d00fb6dc6bdb0502d8"
+    },
+    "0x5c486": {
+      "label": "Schedule a command for the opponent immediately ahead of the first human car",
+      "entry_bytes": "833d6cca0500007f0a"
+    },
+    "0x5c59a": {
+      "label": "Run the opponent command queue and adjust pace from ranked progress",
+      "entry_bytes": "e885feffffe8e2feffffe850030000"
+    },
+    "0x5c844": {
+      "label": "Set initial pace adjustment and opponent-only car fields",
+      "entry_bytes": "c7053cc8050000000000"
+    },
+    "0x5c88a": {
+      "label": "Reset the opponent order for the first leg or sort by incoming result value",
+      "entry_bytes": "a1da930500f7d03c007440"
+    },
+    "0x5c8f9": {
+      "label": "Copy each car's ranked progress into the opponent table",
+      "entry_bytes": "bfa4c30500b908000000"
+    },
+    "0x5c926": {
+      "label": "Break equal opponent values using ranked progress",
+      "entry_bytes": "bea4c30500b908000000"
+    },
+    "0x5c974": {
+      "label": "Initialize course pace factor and initial pace by opponent rank",
+      "entry_bytes": "a1da930500f7d00fb6dc6bdb05"
+    },
+    "0x64748": {
+      "label": "Draw an active IMPACT1.COD frame over the composed scene",
+      "entry_bytes": "833d14480600ff"
+    },
+    "0x64c16": {
+      "label": "Select clipping edges and dispatch height-filtered sprites by ID in each pass",
+      "entry_bytes": "a11843050083e804"
+    },
+    "0x67924": {
+      "label": "Collect stationary track objects into the visible drawing list",
+      "entry_bytes": "c705984c0600a44c0600"
+    },
+    "0x67a23": {
+      "label": "Index the sentinel-delimited OBJ groups",
+      "entry_bytes": "bfa47a0600b8cea50600ab"
+    },
+    "0x67ea8": {
+      "label": "Load MAP, COD, POS and OBJ and initialize track tables",
+      "entry_bytes": "c705ec0f030000000000"
+    }
+  }
+}

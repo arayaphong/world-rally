@@ -10,9 +10,10 @@ from pathlib import Path
 from le_image import load_le
 
 
-EVIDENCE = Path(__file__).resolve().parents[3] / "IMPLEMENTATION_LOG/evidence"
-SEED = EVIDENCE / "2026-12-05-modern-os-port-1-3-le/ROAD-procedures.csv"
-NOTES = EVIDENCE / "2026-12-06-road-le-functions/function-notes.json"
+ROOT = Path(__file__).resolve().parents[3]
+FIXTURES = ROOT / "tools/decomp/tests/fixtures"
+SEED = FIXTURES / "ROAD-procedures.csv"
+NOTES = FIXTURES / "function-notes.json"
 FIELDS = ("le_object", "object_offset", "file_offset", "kind", "function", "verification",
           "entry_bytes", "evidence", "dosbox_cases")
 
@@ -75,7 +76,7 @@ def main():
                 "function": note["label"] if note else "",
                 "verification": "dosbox" if cases else "static" if note else "candidate",
                 "entry_bytes": note["entry_bytes"] if note else "",
-                "evidence": note["evidence"] if note else "../2026-12-05-modern-os-port-1-3-le/ROAD-procedures.csv",
+                "evidence": str((NOTES if note else SEED).relative_to(ROOT)),
                 "dosbox_cases": " ".join(cases),
             })
 

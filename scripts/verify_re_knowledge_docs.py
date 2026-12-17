@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify a phase of the game documentation and optionally copy its pages."""
+"""Verify the game knowledge base and optionally copy its pages."""
 
 import argparse
 from collections import Counter
@@ -72,21 +72,20 @@ def read_page(path):
     return anchors, links
 
 
-def reject_extra_final_pages(root):
-    allowed = set(PHASE_PAGES[4])
-    for path in root.rglob("*"):
-        if path.suffix.lower() != ".md" or path.is_dir():
-            continue
-        if path.relative_to(root) not in allowed:
-            raise ValueError(f"{path}: unexpected Markdown page in the final edition")
+def page_list(root, phase):
+    required = PHASE_PAGES[phase]
+    if phase != 4:
+        return required
+    # Keep the original chapters mandatory and validate new chapters as they are added.
+    discovered = {p.relative_to(root) for p in root.rglob("*")
+                  if p.suffix.lower() == ".md" and not p.is_dir()}
+    return (*required, *sorted(discovered.difference(required)))
 
 
 def verify(root, phase):
     root = root.resolve()
-    if phase == 4:
-        reject_extra_final_pages(root)
     pages = {}
-    for page in PHASE_PAGES[phase]:
+    for page in page_list(root, phase):
         path = root / page
         if not path.resolve().is_relative_to(root):
             raise ValueError(f"{path}: page resolves outside the docs directory")
@@ -138,11 +137,14 @@ def verify(root, phase):
 
 def copy_pages(source, destination, phase):
     destination = destination.resolve()
+    pages = page_list(source, phase)
     if phase == 4:
         if source.resolve() in destination.parents:
             raise ValueError(f"{destination}: copying inside the source would duplicate its pages")
-        reject_extra_final_pages(destination)
-    for page in PHASE_PAGES[phase]:
+        extra = set(page_list(destination, phase)) - set(pages)
+        if extra:
+            raise ValueError(f"{destination}: unexpected Markdown pages: {sorted(extra)}")
+    for page in pages:
         path = destination / page
         if not path.resolve().is_relative_to(destination):
             raise ValueError(f"{path}: copy would leave the docs directory")
@@ -150,7 +152,7 @@ def copy_pages(source, destination, phase):
             raise ValueError(f"{path}: expected a file")
         if path.parent.exists() and not path.parent.is_dir():
             raise ValueError(f"{path.parent}: expected a directory")
-    for page in PHASE_PAGES[phase]:
+    for page in pages:
         path = destination / page
         data = (source / page).read_bytes()
         if path.is_file() and path.read_bytes() == data:
@@ -170,19 +172,13 @@ def copy_pages(source, destination, phase):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--phase", type=int, choices=PHASE_PAGES,
-                        help="check the selected edition (3, 5, 8 or 9 pages); "
-                             "default: the latest phase with any page present")
-    parser.add_argument("--docs", type=Path, default=PROJECT / "IMPLEMENTATION_LOG/docs")
+    parser.add_argument("--phase", type=int, choices=PHASE_PAGES, default=4,
+                        help="check the entire knowledge base (4, default) or a legacy edition (1-3)")
+    parser.add_argument("--docs", type=Path, default=PROJECT / "docs/knowledge")
     parser.add_argument("--copy-to", type=Path, metavar="DOCS",
                         help="copy the checked files here and verify them again")
     args = parser.parse_args()
     phase = args.phase
-    if phase is None:
-        phase = 1
-        for edition, additions in ((2, ROAD_PAGES), (3, MEDIA_PAGES), (4, (EVIDENCE,))):
-            if any((args.docs / page).exists() for page in additions):
-                phase = edition
     try:
         verify(args.docs, phase)
         if args.copy_to:

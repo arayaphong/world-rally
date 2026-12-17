@@ -18,7 +18,7 @@ from build_bigi import COPIES, HOOKS, REFERENCE_SHA256
 from le_image import load_le
 from patch_scene_copy import C_COPY
 
-INVENTORY = Path(__file__).resolve().parents[3] / "IMPLEMENTATION_LOG/evidence/2026-12-05-modern-os-port-1-3-le"
+INVENTORY = Path(__file__).resolve().parents[1] / "tests/fixtures"
 
 # Object 1 offsets. These are functions or entry points in the reference,
 # including runtime paths Ghidra's initial reachability pass did not find.

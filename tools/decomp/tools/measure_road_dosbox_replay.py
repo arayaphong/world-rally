@@ -18,9 +18,9 @@ from PIL import Image
 from measure_road_audio_onset import FRAME_BYTES, THRESHOLD, WIDTH, HEIGHT, ffmpeg
 
 
-EVIDENCE = Path(__file__).resolve().parents[3] / "IMPLEMENTATION_LOG/evidence"
-READY = EVIDENCE / "2026-12-06-road-c-entry/scotland-ready.png"
-LAP_ONE = EVIDENCE / "2026-12-05-road-dosbox-baseline/scotland-driving.png"
+FIXTURES = Path(__file__).resolve().parents[1] / "tests/fixtures"
+READY = FIXTURES / "scotland-ready.png"
+LAP_ONE = FIXTURES / "scotland-driving.png"
 SEGMENTS = ((7, 177), (13, 181), (13, 188), (7, 190), (2, 188), (2, 181), (7, 183))
 DIGITS = {frozenset("abcdef"): 0, frozenset("bc"): 1, frozenset("abdeg"): 2,
           frozenset("abcdg"): 3, frozenset("bcfg"): 4, frozenset("acdfg"): 5,
