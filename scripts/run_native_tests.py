@@ -256,6 +256,10 @@ def main():
                 clean_install, tmp, "symmetric_controller",
                 ROOT / "IMPLEMENTATION_LOG/evidence/2026-12-17-combat-symmetric-controller/verify_symmetric_controller.cpp",
             )),
+            ("road_camera_feedback_headless", lambda: compile_and_run_road_subsystem(
+                clean_install, tmp, "camera_feedback",
+                ROOT / "IMPLEMENTATION_LOG/evidence/2026-12-17-combat-camera-feedback/verify_camera_combat_feedback.cpp",
+            )),
             ("road_ai_pace_headless", lambda: compile_and_run_road_subsystem(
                 clean_install, tmp, "ai_pace",
                 ROOT / "IMPLEMENTATION_LOG/evidence/2026-12-15-road-ai-pace/verify_ai_pace_headless.cpp",

@@ -125,6 +125,11 @@ void CourseAssets::load(const wrf_host_v2& host, const CourseConfig& config, con
     font16 = load_strip(host, "assets/DATA/FON16X16.png", 16, 16, 43);
     outline = load_strip(host, config.minimap_png, 96, 96, 1);
     impact_sprites = load_strip(host, "assets/DATA/IMPACT1.png", CarImpact::size, CarImpact::size, CarImpact::frames);
+    for (int f = 0; f < CarImpact::frames; ++f) {
+        const size_t span = size_t(CarImpact::size * CarImpact::size);
+        const auto start = impact_sprites.begin() + ptrdiff_t(size_t(f) * span);
+        impact_frames[size_t(f)] = {unsigned(CarImpact::size), unsigned(CarImpact::size), Bytes(start, start + ptrdiff_t(span))};
+    }
     if (track.dust_enabled) {
         load_tyre_sprites(host, "assets/DATA/DUST.png", 176, 51, tyre_sprites[0]);
         load_tyre_sprites(host, "assets/DATA/DUST2.png", 152, 40, tyre_sprites[1]);

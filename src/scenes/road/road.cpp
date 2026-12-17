@@ -63,18 +63,36 @@ int32_t handle_events(const wrf_host_v2* host, const CourseAssets& assets, RaceS
             if (int32_t s = play(ev.id ? 30 : 31)) return s;
             if (!ev.id && trace()) std::fprintf(stderr, "road_green\n");
             break;
-        case RaceEventKind::car_impact:
+        case RaceEventKind::car_impact: {
+            const bool player_hit = (ev.attacker == sim.player || ev.victim == sim.player);
+            if (!player_hit && !sim.is_within_camera_hearing(ev.distance))
+                break;
             if (int32_t s = play(WRF_ROAD_CAR_IMPACT)) return s;
-            if (trace())
-                std::fprintf(stderr, "road_car_impact tick=%d x=%d y=%d visible=%d\n",
-                             ev.tick, ev.x, ev.y, int(ev.flag));
+            if (trace()) {
+                if (player_hit) {
+                    std::fprintf(stderr, "road_car_impact tick=%d x=%d y=%d visible=%d\n",
+                                 ev.tick, ev.x, ev.y, int(ev.flag));
+                } else {
+                    std::fprintf(stderr, "road_rival_car_impact tick=%d cars=%d,%d distance=%.2f lateral=%.2f\n",
+                                 ev.tick, int(ev.attacker), int(ev.victim), ev.distance, ev.lateral);
+                }
+            }
             break;
+        }
         case RaceEventKind::track_contact:
             if (int32_t s = play(object_sound_id(sim.track, ev.id))) return s;
             if (trace())
                 std::fprintf(stderr, "road_contact tick=%d object=%#x distance=%.2f lateral=%.2f speed=%u->%u\n",
                              ev.tick, ev.id, ev.distance, ev.lateral,
                              ev.speed_before / 0xdbd, ev.speed_after / 0xdbd);
+            break;
+        case RaceEventKind::rival_track_contact:
+            if (!sim.is_within_camera_hearing(ev.distance))
+                break;
+            if (int32_t s = play(object_sound_id(sim.track, ev.id))) return s;
+            if (trace())
+                std::fprintf(stderr, "road_rival_contact tick=%d car=%d object=%#x bump=%d distance=%.2f lateral=%.2f\n",
+                             ev.tick, int(ev.victim), ev.id, int(ev.flag), ev.distance, ev.lateral);
             break;
         case RaceEventKind::bump:
             if (int32_t s = play(object_sound_id(sim.track, ev.id))) return s;
@@ -104,12 +122,22 @@ int32_t handle_events(const wrf_host_v2* host, const CourseAssets& assets, RaceS
                 std::fprintf(stderr, "road_weapon_pickup tick=%d selector=%d box=%u distance=%.2f lateral=%.2f\n",
                              ev.tick, ev.value, ev.id, ev.distance, ev.lateral);
             break;
-        case RaceEventKind::weapon_use:
+        case RaceEventKind::weapon_use: {
+            const bool player_use = (ev.attacker == sim.player);
+            if (!player_use && !sim.is_within_camera_hearing(ev.distance))
+                break;
             if (int32_t s = play(WRF_ROAD_USE_WEAPON)) return s;
-            if (trace())
-                std::fprintf(stderr, "road_weapon_use tick=%d selector=%d distance=%.2f lateral=%.2f\n",
-                             ev.tick, ev.value, ev.distance, ev.lateral);
+            if (trace()) {
+                if (player_use) {
+                    std::fprintf(stderr, "road_weapon_use tick=%d selector=%d distance=%.2f lateral=%.2f\n",
+                                 ev.tick, ev.value, ev.distance, ev.lateral);
+                } else {
+                    std::fprintf(stderr, "road_rival_weapon_use tick=%d car=%d selector=%d distance=%.2f lateral=%.2f\n",
+                                 ev.tick, int(ev.attacker), ev.value, ev.distance, ev.lateral);
+                }
+            }
             break;
+        }
         case RaceEventKind::ai_weapon_warn:
             if (int32_t s = play(WRF_ROAD_AI_WEAPON)) return s;
             if (trace())
@@ -140,11 +168,29 @@ int32_t handle_events(const wrf_host_v2* host, const CourseAssets& assets, RaceS
                 std::fprintf(stderr, "road_recovery tick=%d distance=%.2f lateral=%.2f\n",
                              ev.tick, ev.distance, ev.lateral);
             break;
-        case RaceEventKind::moving_contact:
+        case RaceEventKind::moving_contact: {
+            const bool player_victim = (ev.victim == sim.player);
+            if (!player_victim && !sim.is_within_camera_hearing(ev.distance))
+                break;
+            if (int32_t s = play(object_sound_id(sim.track, ev.id))) return s;
+            if (trace()) {
+                if (player_victim) {
+                    std::fprintf(stderr, "road_moving_contact tick=%d id=%u shatter=%d distance=%.2f lateral=%.2f owner=%d\n",
+                                 ev.tick, ev.id, int(ev.flag), ev.distance, ev.lateral, int(ev.attacker));
+                } else {
+                    std::fprintf(stderr, "road_rival_moving_contact tick=%d car=%d id=%u shatter=%d distance=%.2f lateral=%.2f owner=%d\n",
+                                 ev.tick, int(ev.victim), ev.id, int(ev.flag), ev.distance, ev.lateral, int(ev.attacker));
+                }
+            }
+            break;
+        }
+        case RaceEventKind::bomb_explode:
+            if (!sim.is_within_camera_hearing(ev.distance))
+                break;
             if (int32_t s = play(object_sound_id(sim.track, ev.id))) return s;
             if (trace())
-                std::fprintf(stderr, "road_moving_contact tick=%d id=%u shatter=%d distance=%.2f lateral=%.2f owner=%d\n",
-                             ev.tick, ev.id, int(ev.flag), ev.distance, ev.lateral, int(ev.attacker));
+                std::fprintf(stderr, "road_bomb_explode tick=%d id=%u distance=%.2f lateral=%.2f owner=%d\n",
+                             ev.tick, ev.id, ev.distance, ev.lateral, int(ev.attacker));
             break;
         }
     }

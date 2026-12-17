@@ -28,6 +28,7 @@ struct CourseAssets {
     std::array<wrf_key, 6> bindings{};
     std::array<uint8_t, 6> binding_bytes{};
     std::vector<uint8_t> impact_sprites;
+    std::array<Image, CarImpact::frames> impact_frames{};
     uint8_t music_volume{};
     bool effects_enabled{};
     bool textured{true};
