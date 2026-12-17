@@ -41,7 +41,7 @@ def prepare(root, work):
         shutil.copytree(bundle.parent, work/"runtime"/bundle.parent.name)
     for name in ("WorldRal", "wrf"):
         shutil.copytree(root/name, work/name, ignore=shutil.ignore_patterns(
-            "WRF.bin", "WRF.BIN", "*.cue", "*.CUE", "DOSBOX", "IMPLEMENTATION_LOG"))
+            "WRF.bin", "WRF.BIN", "*.cue", "*.CUE", "DOSBOX"))
     if any(p.suffix.lower() == ".cue" or p.name.lower() == "wrf.bin" for p in work.rglob("*")):
         raise ValueError("Disc BIN/CUE present in test tree")
     cfg = work / CONFIG.name
@@ -353,7 +353,7 @@ def inspect_control(work, seen, reference):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--root", type=Path, default=ROOT / "game", help="prepared DOSBox game to copy")
-    p.add_argument("--output", type=Path, default=ROOT / "IMPLEMENTATION_LOG/logs", help="results directory")
+    p.add_argument("--output", type=Path, default=ROOT / "build/logs", help="results directory")
     args = p.parse_args()
     root = args.root.resolve()
     args.output.mkdir(parents=True, exist_ok=True)

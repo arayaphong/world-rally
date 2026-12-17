@@ -1,9 +1,0 @@
-duel 1788 replay differences 0 []
-combined 1788 exceptions 1788 ["('LEVEL01-227-M00000', 'trailing', 0, '0x3', '0x40003', 45, 45, (-1, -1), (-1, 147456))", "('LEVEL01-227-M00000', 'leading', 0, '0x3', '0x40003', 45, 45, (-1, -1), (-1, 311296))", "('LEVEL01-227-M00000', 'guard0', 0, '0x3', '0x3', 45, 45, (-1, -1), (-1, -1))"]
-Traceback (most recent call last):
-  File "/home/arme/Projects/world-rally/IMPLEMENTATION_LOG/evidence/2026-12-15-road-moving-rivals/chain.py", line 88, in <module>
-    require(not errors,name)
-    ~~~~~~~^^^^^^^^^^^^^^^^^
-  File "/home/arme/Projects/world-rally/IMPLEMENTATION_LOG/evidence/2026-12-15-road-contact-matrix/verify_matrix.py", line 18, in require
-    raise ValueError(label)
-ValueError: combined

@@ -396,6 +396,46 @@ void vehicles(Canvas& canvas,const Projection& p)
     }
 }
 
+void draw_car_impacts(Canvas& canvas, RoadFrame& world, const Projection& p)
+{
+    const RaceSimulation& sim = p.sim;
+    const TrackData& track = sim.track;
+    const CourseAssets& assets = p.assets;
+    constexpr int size = CarImpact::size;
+
+    for (const CarImpact& impact : sim.car_impacts) {
+        if (!impact.active || !impact.visible)
+            continue;
+        const int image = (sim.ticks - impact.start_tick) / CarImpact::ticks_per_frame;
+        if (image < 0 || image >= CarImpact::frames)
+            continue;
+        if (impact.car_a == sim.player || impact.car_b == sim.player) {
+            stamp(world, assets.impact_sprites.data() + size_t(image * size * size),
+                  size, size, impact.x, impact.y);
+            continue;
+        }
+        const int relative = int(std::remainder(impact.progress - double(p.origin), double(track.length())));
+        const int z = relative + section;
+        if (z < 48 || z >= view)
+            continue;
+        int z_near = z;
+        if (impact.car_a >= 0 && impact.car_a < cars && impact.car_b >= 0 && impact.car_b < cars) {
+            const double rel_a = std::remainder(sim.field[impact.car_a].progress - double(p.origin), double(track.length()));
+            const double rel_b = std::remainder(sim.field[impact.car_b].progress - double(p.origin), double(track.length()));
+            z_near = std::min(z, int(std::floor(std::min(rel_a, rel_b))) + section);
+        }
+        const int divisor = std::max(1, z - 8);
+        const int world_x = int(std::floor(impact.lateral)) + sim.camera.x + p.center(z + 16);
+        const int cx = 160 + world_x * 64 / z;
+        const int body_y = sim.camera.y - (impact.height_fp >> 16) - 27;
+        const int projected = int((z - section) * int64_t(sim.camera.slope + 0xe00) >> 10);
+        const int cy = 99 + (body_y * 64 + projected) / z;
+        const int dim = std::clamp(size * 96 / divisor, 8, size);
+        const int clip = p.clip_y(divisor);
+        sprite(canvas, assets.impact_frames[size_t(image)], cx, cy, dim, dim, clip, std::max(1, z_near - 2));
+    }
+}
+
 void time_text(const CourseAssets& assets,Frame& pixels,int row,unsigned ticks)
 {
     char text[16];
@@ -508,12 +548,7 @@ void RoadRenderer::draw(const RaceSimulation& sim, const CourseAssets& assets,
     scenery(canvas,view_of_race);
     draw_moving_objects(canvas,view_of_race);
     vehicles(canvas,view_of_race);
-    if (sim.car_impact && sim.car_impact->visible) {
-        constexpr int size = CarImpact::size;
-        int image = (sim.ticks - sim.car_impact->start_tick) / CarImpact::ticks_per_frame;
-        stamp(world, assets.impact_sprites.data() + image * size * size, size, size,
-              sim.car_impact->x, sim.car_impact->y);
-    }
+    draw_car_impacts(canvas, world, view_of_race);
     present_road_view(world,frame,assets,sim.field[sim.player].steer);
     hud(frame,sim,assets,overlay);
 }

@@ -16,8 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts"))
 from build_rally import build
 
 DECOMP = Path(__file__).resolve().parents[1]
-PREVIOUS_REFERENCE = (DECOMP.parent / "IMPLEMENTATION_LOG/evidence/2026-12-05-boink-av-parity/"
-                      "comparison.json")
+PREVIOUS_REFERENCE = DECOMP / "tests/fixtures/boink.json"
 ASSETS = (
     "WorldRal/ROOTS.DIR", "WorldRal/SETUP/SETUP.CFG",
     *(f"wrf/DATA/{name}.COD" for name in ("FONT8X82", "FONT8X16", "FON16X16", "SPD16X16", "FNT32X32")),

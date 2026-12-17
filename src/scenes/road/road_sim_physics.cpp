@@ -46,7 +46,7 @@ void start_fall(Car& car, uint16_t bounces)
 {
     car.bounces = bounces;
     car.arc_remaining = 0;
-    car.height_flags = (car.height_flags | kFlagDescending) & ~kFlagContact;
+    car.height_flags = (car.height_flags | HeightFlag::descending) & ~HeightFlag::contact;
 }
 
 bool past_crest(const TrackData& track, const Car& car)
@@ -82,19 +82,19 @@ void emit_event(std::vector<RaceEvent>& events, RaceEventKind kind, int tick, co
 void update_height_contact(const TrackData& track, Car& car, int tick, bool is_player,
                            std::vector<RaceEvent>& events)
 {
-    if (car.prev_height_flags & kFlagReturnOffset) {
+    if (has_any_flag(car.prev_height_flags, HeightFlag::return_offset)) {
         car.height = car.ground_height;
         return;
     }
     const int32_t effective = car.effective_height();
     const int32_t obstacle = car.object_height;
 
-    if (car.height_flags & kFlagDescending) {
+    if (has_any_flag(car.height_flags, HeightFlag::descending)) {
         if (obstacle != kNoObstacle) {
             if (effective > obstacle)
                 return;
             if (effective + 0x2e0000 >= obstacle) {
-                car.height_flags |= kFlagContact;
+                car.height_flags |= HeightFlag::contact;
                 land_at(car, obstacle);
                 return;
             }
@@ -105,22 +105,22 @@ void update_height_contact(const TrackData& track, Car& car, int tick, bool is_p
             return;
         if (car.vertical_effect) {
             if (effective <= car.vertical_effect) {
-                car.height_flags |= kFlagRecover | kFlagReturnOffset;
+                car.height_flags |= HeightFlag::recover | HeightFlag::return_offset;
                 if (is_player)
                     emit_event(events, RaceEventKind::recovery_start, tick, car, true);
             }
             return;
         }
-        car.height_flags |= kFlagContact;
+        car.height_flags |= HeightFlag::contact;
         land_at(car, car.ground_height);
         return;
     }
 
-    if (car.height_flags & kFlagAscending) {
+    if (has_any_flag(car.height_flags, HeightFlag::ascending)) {
         if (obstacle == kNoObstacle || effective + 0x3e0000 < obstacle)
             car.height += (car.ground_height - car.height) >> 2;
         else if (effective + 0x100000 <= obstacle)
-            car.height_flags |= kFlagContact;
+            car.height_flags |= HeightFlag::contact;
         return;
     }
 
@@ -201,7 +201,7 @@ void move_recovering_car(const TrackData& track, Car& car)
     const double target = double(track.segment_at(int(std::floor(target_dist / section))).recovery_lateral);
     if (car.lateral >= target - 2.0 && car.lateral <= target + 2.0 &&
         (car.recovery_distance >> 16) <= 0) {
-        car.height_flags &= ~(kFlagRecover | kFlagReturnOffset);
+        car.height_flags &= ~(HeightFlag::recover | HeightFlag::return_offset);
         car.recovery_blink = false;
         return;
     }
@@ -229,21 +229,23 @@ void update_ramp_and_recovery(const TrackData& track, Car& car, const Surface& a
     if (!car.recovering())
         return;
 
-    if (!(car.prev_height_flags & kFlagRecover)) {
+    if (!has_any_flag(car.prev_height_flags, HeightFlag::recover)) {
         begin_recovery(track, car);
-        if (is_player && !(car.height_flags & kFlagReturnOffset))
+        if (is_player && !has_any_flag(car.height_flags, HeightFlag::return_offset))
             emit_event(events, RaceEventKind::recovery_start, tick, car, false);
     }
 
-    if (car.height_flags & kFlagReturnOffset) {
-        if (!(car.prev_height_flags & kFlagReturnOffset)) {
+    if (has_any_flag(car.height_flags, HeightFlag::return_offset)) {
+        if (!has_any_flag(car.prev_height_flags, HeightFlag::return_offset)) {
             car.height_offset = 0;
             car.height_correction = -car.vertical_effect;
         }
         car.height_correction -= 2 << 16;
         if (car.height_correction <= 0)
             car.height_correction = 0;
-        car.height_flags = (car.height_flags & ~(kFlagAscending | kFlagDescending | kJump)) | kFlagContact;
+        car.height_flags =
+            (car.height_flags & ~(HeightFlag::ascending | HeightFlag::descending | HeightFlag::jump)) |
+            HeightFlag::contact;
         car.arc_remaining = 0;
     }
 
@@ -259,28 +261,29 @@ void update_air_and_jump(Car& car, uint32_t flags, const Surface& active,
                          int tick, bool is_player, std::vector<RaceEvent>& events)
 {
     constexpr int32_t kArcStep = 0x8000;
-    const uint32_t launch_flags = car.pending_launch;
-    car.pending_launch = 0;
+    const HeightFlag launch_flags = car.pending_launch;
+    car.pending_launch = HeightFlag::none;
 
-    if (car.height_flags & kFlagAscending) {
-        if (!(car.height_flags & kFlagContact)) {
+    if (has_any_flag(car.height_flags, HeightFlag::ascending)) {
+        if (!has_any_flag(car.height_flags, HeightFlag::contact)) {
             car.height_offset = arc_height(car.arc_initial) - arc_height(car.arc_remaining);
             car.arc_remaining -= kArcStep;
         }
-        if ((car.height_flags & kFlagContact) || car.arc_remaining < 0) {
+        if (has_any_flag(car.height_flags, HeightFlag::contact) || car.arc_remaining < 0) {
             car.arc_remaining = 0;
-            car.height_flags = (car.height_flags & ~(kFlagAscending | kFlagContact)) | kFlagDescending;
+            car.height_flags =
+                (car.height_flags & ~(HeightFlag::ascending | HeightFlag::contact)) | HeightFlag::descending;
         }
         return;
     }
 
-    if ((car.height_flags & (kFlagDescending | kFlagReturnOffset)) == kFlagDescending) {
-        if (!(car.height_flags & kFlagContact)) {
+    if ((car.height_flags & (HeightFlag::descending | HeightFlag::return_offset)) == HeightFlag::descending) {
+        if (!has_any_flag(car.height_flags, HeightFlag::contact)) {
             car.height_correction = arc_height(car.arc_remaining);
             car.arc_remaining += kArcStep;
             return;
         }
-        car.height_flags &= ~kFlagDescending;
+        car.height_flags &= ~HeightFlag::descending;
         land_at(car, car.effective_height());
         if (is_player)
             emit_event(events, RaceEventKind::jump_land, tick, car);
@@ -289,17 +292,18 @@ void update_air_and_jump(Car& car, uint32_t flags, const Surface& active,
         if (car.arc_remaining <= 0x180000 && car.bounces > 0)
             --car.bounces;
         if (!car.bounces) {
-            car.height_flags |= kFlagContact;
+            car.height_flags |= HeightFlag::contact;
             return;
         }
         const int32_t half = car.arc_remaining >> 1;
         car.arc_initial = car.arc_remaining = half - (half >> 2);
-        car.height_flags = (car.height_flags | kFlagAscending) & ~kFlagContact;
+        car.height_flags = (car.height_flags | HeightFlag::ascending) & ~HeightFlag::contact;
         return;
     }
 
-    const uint32_t launch = launch_flags & (kFlagLaunch | kFlagLowLaunch);
-    if ((launch || (flags & kJump)) && car.speed > 0) {
+    const HeightFlag launch = launch_flags & HeightFlag::launch_mask;
+    const bool has_launch = has_any_flag(launch, HeightFlag::launch_mask);
+    if ((has_launch || (flags & kJump)) && car.speed > 0) {
         const auto& spec = car_tuning(car.id);
         car.bounces = 3;
         const uint32_t top_ref = (is_player || car.ai_live_pace == 0) ? spec.top : car.ai_live_pace;
@@ -307,8 +311,8 @@ void update_air_and_jump(Car& car, uint32_t flags, const Surface& active,
         const uint32_t doubled = std::min(car.speed * 2u, top_ref);
         const int32_t ratio = int32_t(doubled / uint32_t(divisor));
         int32_t factor = int32_t(is_player ? spec.base_launch : kAiBaseLaunch);
-        if (launch) {
-            if ((launch & kFlagLowLaunch) && !(launch & kFlagLaunch)) {
+        if (has_launch) {
+            if (has_any_flag(launch, HeightFlag::low_launch) && !has_any_flag(launch, HeightFlag::launch)) {
                 factor >>= 2;
             } else {
                 car.speed >>= 1;
@@ -317,9 +321,9 @@ void update_air_and_jump(Car& car, uint32_t flags, const Surface& active,
         }
         clear_height_offsets(car);
         car.arc_initial = car.arc_remaining = fixed_mul(ratio, factor);
-        car.height_flags = (car.height_flags | kFlagAscending) & ~kFlagContact;
+        car.height_flags = (car.height_flags | HeightFlag::ascending) & ~HeightFlag::contact;
         if (is_player)
-            emit_event(events, RaceEventKind::jump_takeoff, tick, car, launch == 0);
+            emit_event(events, RaceEventKind::jump_takeoff, tick, car, !has_launch);
     }
 }
 
@@ -542,7 +546,7 @@ std::array<Position, cars> step_vehicles(RaceSimulation& sim)
     for (int i = 0; i < cars; ++i) {
         Car& car = sim.field[i];
         previous[i] = {car.lateral, car.progress};
-        const bool human = !sim.demo_mode && (i == sim.player);
+        const bool human = sim.is_human_car(i);
         const auto& spec = car_tuning(car.id);
 
         sample_ground(sim.track, car);
@@ -558,7 +562,7 @@ std::array<Position, cars> step_vehicles(RaceSimulation& sim)
         car.grounded = (effective - car.ground_height) < 0x20000;
         const Surface active = car.grounded ? ground_surf : TrackData::airborne_surface();
 
-        uint32_t flags = human ? sim.input : ai_input(sim, i);
+        uint32_t flags = human ? sim.human_buttons(i) : ai_input(sim, i);
         if (human && car.reverse_ticks > 0 && (flags & (kLeft | kRight)) != (kLeft | kRight)) {
             const uint32_t swapped = ((flags & kLeft) ? kRight : 0u) | ((flags & kRight) ? kLeft : 0u);
             flags = (flags & ~(kLeft | kRight)) | swapped;
@@ -583,7 +587,7 @@ std::array<Position, cars> step_vehicles(RaceSimulation& sim)
         const uint32_t limit_speed = uint32_t(std::max<int32_t>(65536, limit_fp));
         const uint32_t rate = uint32_t(std::max<int32_t>(128, rate_fp));
 
-        if (human) {
+        if (human && i == sim.player) {
             if (sim.start_boost_ticks > 0) --sim.start_boost_ticks;
             if (sim.start_slow_ticks > 0) --sim.start_slow_ticks;
             if (sim.start_preview >= 0xf000u) {
@@ -606,22 +610,23 @@ std::array<Position, cars> step_vehicles(RaceSimulation& sim)
         update_air_and_jump(car, flags, active, sim.ticks, human, sim.events);
 
         if (!car.recovering()) {
+            const DriverCommand cmd = sample_driver_command(sim, i, limit_speed);
             if (!was_airborne) {
-                if (!human && car.speed > limit_speed) {
+                if (!cmd.button_steering && car.speed > limit_speed) {
                     flags &= ~kAccelerate;
                 }
                 uint32_t speed_rate = rate;
-                if (human && (flags & kAccelerate)) {
+                if (cmd.button_steering && i == sim.player && (flags & kAccelerate)) {
                     if (sim.start_boost_ticks > 0) speed_rate <<= 2;
                     if (sim.start_slow_ticks > 0) speed_rate = std::max<uint32_t>(1u, speed_rate >> 2);
                 }
                 car.speed = road_next_speed(car.speed, speed_rate, limit_speed, flags);
 
-                if (human) {
+                if (cmd.button_steering) {
                     update_player_steering(car, flags, spec, active, limit_speed, rate);
                 }
             } else {
-                if (human) {
+                if (cmd.button_steering) {
                     if (car.speed < car.turn_drag) car.turn_drag = car.speed;
                     clear_turn_drag(car);
                     car.prev_input_flags = flags;
@@ -631,7 +636,7 @@ std::array<Position, cars> step_vehicles(RaceSimulation& sim)
                 }
             }
 
-            if (human) {
+            if (cmd.button_steering) {
                 const uint32_t net_speed = car.speed > car.turn_drag ? (car.speed - car.turn_drag) : 0u;
                 const double base_advance = net_speed / 65536.;
                 const double turn = std::remainder(sim.track.heading_at(car.progress + base_advance) -
@@ -642,8 +647,9 @@ std::array<Position, cars> step_vehicles(RaceSimulation& sim)
                 const uint32_t penalty = uint32_t((uint64_t(drift_abs) * uint64_t(net_speed >> 16)) >> 5);
                 const double advance = net_speed > penalty ? double(net_speed - penalty) / 65536.0 : 0.0;
                 double lat_move = double(steer_net_fp) / 65536.0;
+                const bool blocked = car.blocked_ahead || (i == sim.player && sim.collision.blocked_ahead);
                 // Keep steering effective while the obstacle holds the car at low speed.
-                if (!was_airborne && sim.collision.blocked_ahead && steer_direction(flags) &&
+                if (!was_airborne && blocked && steer_direction(flags) &&
                     (flags & kAccelerate) && std::abs(lat_move) < 2)
                     lat_move = steer_direction(flags) * 2.;
                 car.lateral = std::clamp(car.lateral + lat_move - turn * 94.,
@@ -653,7 +659,9 @@ std::array<Position, cars> step_vehicles(RaceSimulation& sim)
                 const double advance = car.speed / 65536.;
                 const double turn = std::remainder(sim.track.heading_at(car.progress + advance) -
                                                    sim.track.heading_at(car.progress), 6.283185307179586);
-                const double lat_step = ai_lateral_step(sim, i, limit_speed);
+                double lat_step = cmd.lateral_step;
+                if (car.reverse_ticks > 0)
+                    lat_step = -lat_step;
                 car.lateral = std::clamp(car.lateral + lat_step,
                                          -double(kLateralLimit), double(kLateralLimit));
                 car.steer = std::clamp(lat_step * 0.5 + turn * 12.0,

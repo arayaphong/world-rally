@@ -19,7 +19,7 @@ from install_native_game import SAVES
 from runner_x11 import RunnerWindow
 
 ROOT = Path(__file__).resolve().parents[1]
-REFERENCE = ROOT / "IMPLEMENTATION_LOG/evidence/2026-12-12-modern-os-port-phase-1-closure"
+REFERENCE = ROOT / "tests/native/fixtures"
 
 
 def require(ok, message):
@@ -152,7 +152,7 @@ def check_race_fields(state, checkpoint):
 def check_states(label, trace):
     phases = {"setup/setup.exe": 0, "logo/fade.exe": 1, "logo/split.exe": 2, "bigi/bigi.exe": 3,
               "start/start.exe": 4, "hiscore/hiscore.exe": 5, "go/boink.exe": 9, "road.exe": 10}
-    ref = json.loads((REFERENCE / label / "candidate-observed.json").read_text())["handoff"]
+    ref = json.loads((REFERENCE / label / "handoff.json").read_text())
     all_events = handoffs(trace)
     events = [(act, scene, state) for act, scene, state in all_events
               if scene not in (6, 7, 8) or (scene, act) in ((6, "enter"), (8, "leave"))]
@@ -332,8 +332,7 @@ def main():
                 # them only in the verification copy, leaving the player's save alone.
                 score_file = root / "data/HISCORE/HISCORE.DAT"
                 score_file.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copyfile(ROOT / "IMPLEMENTATION_LOG/evidence/2026-12-11-modern-os-port-1-4-3/inputs/HISCORE.DAT",
-                                score_file)
+                shutil.copyfile(REFERENCE / "high-scores/HISCORE.DAT", score_file)
             for obj in [root / "rally", *sorted((root / "modules").glob("*.so"))]:
                 dynamic = subprocess.check_output(["readelf", "-d", obj], text=True)
                 require("x86emu" not in dynamic, f"unexpected guest dependency in {obj.name}")

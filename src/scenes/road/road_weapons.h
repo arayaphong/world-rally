@@ -4,6 +4,52 @@
 
 namespace road {
 
+enum class WeaponDelivery : uint8_t {
+    none = 0,
+    rear_sliding_mine,
+    rear_wave_mine,
+    front_homing,
+    self_boost,
+    self_shield,
+    global_quake,
+    rear_sliding_burst,
+};
+
+enum class HazardContactAction : uint8_t {
+    none = 0,
+    shatter_and_recover,
+    homing_threshold_recover,
+    trigger_reverse_steer,
+};
+
+struct WeaponSpec {
+    WeaponSelector selector{WeaponSelector::none};
+    const char* name{"none"};
+    int hud_icon{8};
+    WeaponDelivery delivery{WeaponDelivery::none};
+    unsigned effect_sprite_offset{0};
+    int spawn_clearance{0};
+    uint8_t spawn_grace_ticks{0};
+    int16_t duration_ticks{0};
+    uint16_t max_race_uses{0};
+    int min_lock_gap{0};
+    int max_lock_gap{0};
+    bool skip_at_rank_two{false};
+    bool require_grounded{false};
+};
+
+struct WeaponHazardSpec {
+    WeaponHazardParam param{WeaponHazardParam::sliding_mine};
+    HazardContactAction action{HazardContactAction::none};
+    int16_t duration_ticks{0};
+    bool shatter_event_flag{false};
+};
+
+constexpr uint8_t kDefaultSpawnGraceTicks = 12;
+
+const WeaponSpec* find_weapon_spec(WeaponSelector selector) noexcept;
+const WeaponHazardSpec* find_weapon_hazard_spec(WeaponHazardParam param) noexcept;
+
 void init_weapons(RaceSimulation& sim);
 bool dispatch_weapon(RaceSimulation& sim, int car_index);
 bool try_pickup_bonus(RaceSimulation& sim, int car_index, uint32_t box_uid);

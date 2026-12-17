@@ -15,7 +15,7 @@ from build_hiscore import CALL_REDIRECTS, ENTRY_JUMPS, REFERENCE_SHA256
 from le_image import load_le
 
 
-INVENTORY = (Path(__file__).resolve().parents[3] / "IMPLEMENTATION_LOG/evidence/2026-12-05-modern-os-port-1-3-le")
+INVENTORY = Path(__file__).resolve().parents[1] / "tests/fixtures"
 DIRECT_CALL = re.compile(r"^[ \t]*([0-9a-f]+):[^\n]*\tcall[ \t]+0x([0-9a-f]+)(?:[ \t]+[^\n]*)?$", re.MULTILINE)
 DIRECT_BRANCH = re.compile(
     r"^[ \t]*([0-9a-f]+):[^\n]*\t(?:call|jmp)[ \t]+0x([0-9a-f]+)[ \t]*$", re.MULTILINE)

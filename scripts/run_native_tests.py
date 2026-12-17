@@ -11,7 +11,7 @@ from tempfile import TemporaryDirectory
 import time
 
 ROOT = Path(__file__).resolve().parent.parent
-CODEX_PYTHON = Path("/home/arme/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3")
+TESTS = ROOT / "tests/native"
 
 
 def run_cmd(cmd, env=None):
@@ -19,25 +19,27 @@ def run_cmd(cmd, env=None):
 
 
 def check_cases_csv():
-    csv_path = ROOT / "IMPLEMENTATION_LOG/evidence/native-parity-status/cases.csv"
+    csv_path = TESTS / "cases.csv"
     with csv_path.open(newline="", encoding="utf-8") as fh:
         rows = list(csv.DictReader(fh))
     if not rows:
         raise AssertionError("cases.csv is empty")
+    ids = set()
     missing = []
     for row in rows:
-        if None in row or not row["id"]:
+        if None in row or not all(row.get(k) for k in ("id", "title", "native_code", "native_test")):
             raise AssertionError(f"malformed row in cases.csv: {row}")
-        raw = (row.get("native_test") or "").strip()
-        if not raw or raw == "-":
-            continue
-        for entry in raw.split(";"):
-            p = ROOT / entry.strip()
-            if not p.exists():
-                missing.append(f"{row['id']}:{entry.strip()}")
+        if row["id"] in ids:
+            raise AssertionError(f"duplicate case ID: {row['id']}")
+        ids.add(row["id"])
+        for field in ("native_code", "native_test"):
+            for entry in row[field].split(";"):
+                p = (ROOT / entry.strip()).resolve()
+                if not p.is_relative_to(ROOT) or not p.is_file():
+                    missing.append(f"{row['id']}:{entry.strip()}")
     if missing:
-        raise AssertionError(f"missing test_files referenced by cases.csv: {missing}")
-    print(f"  verified {len(rows)} rows and test_files paths in cases.csv")
+        raise AssertionError(f"invalid source or test paths in cases.csv: {missing}")
+    print(f"  verified {len(rows)} rows and source and test paths in cases.csv")
 
 
 def prepare_clean_install(src_install: Path, dst_install: Path):
@@ -99,7 +101,7 @@ def build_road_harness(tmp: Path, name: str, test_cpp: Path, extra_srcs=(), extr
 def compile_and_run_road_headless(install: Path, tmp: Path):
     exe = build_road_harness(
         tmp, "verify_road_lifecycle_headless",
-        ROOT / "IMPLEMENTATION_LOG/evidence/2026-12-17-road-lifecycle/verify_road_lifecycle_headless.cpp",
+        TESTS / "verify_road_lifecycle_headless.cpp",
     )
     out = tmp / "out_road_headless"
     out.mkdir(parents=True, exist_ok=True)
@@ -108,7 +110,7 @@ def compile_and_run_road_headless(install: Path, tmp: Path):
 
 def compile_and_run_post_race_headless(install: Path, tmp: Path):
     exe = tmp / "verify_post_race_headless"
-    test_c = ROOT / "IMPLEMENTATION_LOG/evidence/2026-12-17-post-race-gov/verify_post_race_headless.c"
+    test_c = TESTS / "verify_post_race_headless.c"
     run_cmd([
         "cc", "-O2", "-Wall", "-Wextra", "-Wpedantic",
         f"-I{ROOT / 'src/abi'}", str(test_c), "-ldl", "-lz", "-o", str(exe),
@@ -122,7 +124,7 @@ def compile_and_run_post_race_headless(install: Path, tmp: Path):
 
 def compile_and_run_credits_rolling_headless(install: Path, tmp: Path):
     exe = tmp / "verify_credits_rolling_headless"
-    test_c = ROOT / "IMPLEMENTATION_LOG/evidence/2026-12-17-credits-rolling-attract/verify_credits_rolling_headless.c"
+    test_c = TESTS / "verify_credits_rolling_headless.c"
     run_cmd([
         "cc", "-O2", "-Wall", "-Wextra", "-Wpedantic",
         f"-I{ROOT / 'src/abi'}", str(test_c), "-ldl", "-lz", "-o", str(exe),
@@ -137,7 +139,7 @@ def compile_and_run_credits_rolling_headless(install: Path, tmp: Path):
 def compile_and_run_road_hud_ai_rare_headless(install: Path, tmp: Path):
     exe = build_road_harness(
         tmp, "verify_road_hud_ai_rare",
-        ROOT / "IMPLEMENTATION_LOG/evidence/2026-12-17-road-hud-ai-rare/verify_road_hud_ai_rare.cpp",
+        TESTS / "verify_road_hud_ai_rare.cpp",
     )
     out = tmp / "out_road_hud_ai_rare"
     out.mkdir(parents=True, exist_ok=True)
@@ -146,7 +148,7 @@ def compile_and_run_road_hud_ai_rare_headless(install: Path, tmp: Path):
 
 def compile_and_run_front_full_headless(install: Path, tmp: Path):
     exe = tmp / "verify_front_full_headless"
-    test_c = ROOT / "IMPLEMENTATION_LOG/evidence/2026-12-17-parity-expansion-1/verify_front_full_headless.c"
+    test_c = TESTS / "verify_front_full_headless.c"
     run_cmd([
         "cc", "-O2", "-Wall", "-Wextra", "-Wpedantic",
         f"-I{ROOT / 'src/abi'}", str(test_c), "-ldl", "-o", str(exe),
@@ -159,7 +161,7 @@ def compile_and_run_front_full_headless(install: Path, tmp: Path):
 def compile_and_run_16courses_cups_audio(install: Path, tmp: Path):
     exe = build_road_harness(
         tmp, "verify_16courses_cups_audio",
-        ROOT / "IMPLEMENTATION_LOG/evidence/2026-12-17-parity-expansion-1/verify_16courses_cups_audio.cpp",
+        TESTS / "verify_16courses_cups_audio.cpp",
     )
     saves = tmp / "pe1_saves"
     saves.mkdir(parents=True, exist_ok=True)
@@ -178,7 +180,7 @@ def compile_and_run_contact_render_audio(install: Path, tmp: Path):
     host_dir = ROOT / "src/host"
     exe = build_road_harness(
         tmp, "verify_contact_render_audio",
-        ROOT / "IMPLEMENTATION_LOG/evidence/2026-12-17-parity-expansion-2/verify_contact_render_audio.cpp",
+        TESTS / "verify_contact_render_audio.cpp",
         extra_srcs=[host_dir / "native_mixer.cpp", host_dir / "audio_output.cpp"],
         extra_inc=[f"-I{host_dir}"],
         extra_libs=["-lasound", "-lvorbisfile"],
@@ -206,7 +208,6 @@ def main():
     if not (src_install / "rally").is_file() or not (src_install / "modules/selection.so").is_file():
         raise SystemExit(f"Invalid native install (missing rally or modules/selection.so): {src_install}")
 
-    routes_py = str(CODEX_PYTHON) if CODEX_PYTHON.is_file() else sys.executable
     env = os.environ.copy()
     if args.heady:
         env.pop("WRF_HEADLESS", None)
@@ -233,24 +234,36 @@ def main():
             ("courses_cups_audio_headless", lambda: compile_and_run_16courses_cups_audio(clean_install, tmp)),
             ("road_steering_headless", lambda: compile_and_run_road_subsystem(
                 clean_install, tmp, "steering",
-                ROOT / "IMPLEMENTATION_LOG/evidence/2026-12-15-road-steering-rocket-start/verify_steering_rocket_headless.cpp",
+                TESTS / "verify_steering_rocket_headless.cpp",
                 shot_name="driver3_skid_turn.png",
             )),
             ("road_terrain_headless", lambda: compile_and_run_road_subsystem(
                 clean_install, tmp, "terrain",
-                ROOT / "IMPLEMENTATION_LOG/evidence/2026-12-15-road-surface-bridge-jump/verify_terrain_headless.cpp",
+                TESTS / "verify_terrain_headless.cpp",
             )),
             ("road_moving_headless", lambda: compile_and_run_road_subsystem(
                 clean_install, tmp, "moving",
-                ROOT / "IMPLEMENTATION_LOG/evidence/2026-12-15-road-moving-collision/verify_moving_collision_headless.cpp",
+                TESTS / "verify_moving_collision_headless.cpp",
             )),
             ("road_weapons_headless", lambda: compile_and_run_road_subsystem(
                 clean_install, tmp, "weapons",
-                ROOT / "IMPLEMENTATION_LOG/evidence/2026-12-15-road-weapons-bonus/verify_weapons_bonus_headless.cpp",
+                TESTS / "verify_weapons_bonus_headless.cpp",
+            )),
+            ("road_weapon_table_owner_headless", lambda: compile_and_run_road_subsystem(
+                clean_install, tmp, "weapon_table_owner",
+                TESTS / "verify_weapon_table_owner.cpp",
+            )),
+            ("road_symmetric_controller_headless", lambda: compile_and_run_road_subsystem(
+                clean_install, tmp, "symmetric_controller",
+                TESTS / "verify_symmetric_controller.cpp",
+            )),
+            ("road_camera_feedback_headless", lambda: compile_and_run_road_subsystem(
+                clean_install, tmp, "camera_feedback",
+                TESTS / "verify_camera_combat_feedback.cpp",
             )),
             ("road_ai_pace_headless", lambda: compile_and_run_road_subsystem(
                 clean_install, tmp, "ai_pace",
-                ROOT / "IMPLEMENTATION_LOG/evidence/2026-12-15-road-ai-pace/verify_ai_pace_headless.cpp",
+                TESTS / "verify_ai_pace_headless.cpp",
                 shot_name="tokyo_ai_pack.png",
             )),
             ("contact_render_audio_headless", lambda: compile_and_run_contact_render_audio(clean_install, tmp)),
@@ -260,7 +273,7 @@ def main():
                 "keybind_x11",
                 lambda: run_cmd([
                     sys.executable, "-B",
-                    str(ROOT / "IMPLEMENTATION_LOG/evidence/2026-12-17-native-setup-keybind/verify_keybind.py"),
+                    str(TESTS / "verify_keybind.py"),
                     str(clean_install), str(tmp / "out_keybind"),
                 ], env=env),
             ))
@@ -268,7 +281,7 @@ def main():
                 "road_lifecycle_x11",
                 lambda: run_cmd([
                     sys.executable, "-B",
-                    str(ROOT / "IMPLEMENTATION_LOG/evidence/2026-12-17-road-lifecycle/verify_road_lifecycle_x11.py"),
+                    str(TESTS / "verify_road_lifecycle_x11.py"),
                     str(clean_install), str(tmp / "out_road_x11"),
                 ], env=env),
             ))
@@ -276,12 +289,12 @@ def main():
                 "post_race_x11",
                 lambda: run_cmd([
                     sys.executable, "-B",
-                    str(ROOT / "IMPLEMENTATION_LOG/evidence/2026-12-17-post-race-gov/verify_post_race_x11.py"),
+                    str(TESTS / "verify_post_race_x11.py"),
                     str(clean_install), str(tmp / "out_post_race_x11"),
                 ], env=env),
             ))
             routes_cmd = [
-                routes_py, "-B", str(ROOT / "scripts/verify_native_routes.py"),
+                sys.executable, "-B", str(ROOT / "scripts/verify_native_routes.py"),
                 str(clean_install), str(tmp / "out_routes"),
             ]
             if args.with_hiscore:
@@ -291,7 +304,7 @@ def main():
                 "attract_cycle_headless",
                 lambda: run_cmd([
                     sys.executable, "-B",
-                    str(ROOT / "IMPLEMENTATION_LOG/evidence/2026-12-17-credits-rolling-attract/verify_attract_end2end.py"),
+                    str(TESTS / "verify_attract_end2end.py"),
                     str(clean_install), str(tmp / "out_attract"),
                 ], env=env),
             ))

@@ -151,7 +151,7 @@ def check_capture(directory, expected, output):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", type=Path, default=ROOT / "IMPLEMENTATION_LOG/logs/wav-probe-capture.wav")
+    parser.add_argument("--output", type=Path, default=ROOT / "build/logs/wav-probe-capture.wav")
     args = parser.parse_args()
     with TemporaryDirectory(prefix="wrf-wav-probe-") as tmp:
         path = Path(tmp)
@@ -161,6 +161,7 @@ def main():
         actual = (path / "MIX.U8").read_bytes()
         if actual != expected:
             raise ValueError(f"Finalizer output mismatch ({len(actual)} bytes)")
+        args.output.parent.mkdir(parents=True, exist_ok=True)
         scores = check_capture(path, expected, args.output)
         print(f"PASS: {len(actual)} mixer bytes, SHA-256 {sha256(actual).hexdigest()}")
         print(f"SDL capture correlation (WAV, engine, both): {scores}")

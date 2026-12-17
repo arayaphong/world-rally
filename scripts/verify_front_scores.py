@@ -15,8 +15,8 @@ import struct
 from indexed_png import zero_png_pixels
 
 ROOT = Path(__file__).resolve().parents[1]
-REFERENCE = ROOT / "IMPLEMENTATION_LOG/evidence/2026-12-12-modern-os-port-phase-1-closure/high-scores/comparison.json"
-FIXTURE = ROOT / "IMPLEMENTATION_LOG/evidence/2026-12-11-modern-os-port-1-4-3/inputs/HISCORE.DAT"
+REFERENCE = ROOT / "tests/native/fixtures/high-scores"
+FIXTURE = REFERENCE / "HISCORE.DAT"
 SCORES = "data/HISCORE/HISCORE.DAT"
 FLAG = "assets/HISCORE/FLG_TILE.png"
 
@@ -137,7 +137,7 @@ def verify(install):
     scene = library.wrf_get_scene().contents
     if scene.abi != 3 or scene.size < C.sizeof(Scene):
         raise ValueError(f"expected scene ABI 3, got {scene.abi}")
-    ref = json.loads(REFERENCE.read_text())["vga"]["reference-vga"]
+    ref = json.loads((REFERENCE / "vga.json").read_text())
     fixture = FIXTURE.read_bytes()
     defaults = b"".join(struct.pack("<B3sI", i, name, ticks) for i, (name, ticks) in
                         enumerate([(b"gin", 21000), (b"lem", 25200), (b"pat", 29400), (b"wrf", 8400)])) * 16

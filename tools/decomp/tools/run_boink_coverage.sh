@@ -11,7 +11,7 @@ GAME=$(realpath -- "$1")
 DOSBOX=$(realpath -- "$2")
 OUTPUT=$(realpath -m -- "$3")
 TOOLS="$ROOT/tools/decomp/tools"
-READY_CHECK="$ROOT/IMPLEMENTATION_LOG/evidence/2026-12-05-boink-dosbox-handoff/check_ready_frames.py"
+READY_CHECK="$TOOLS/check_ready_frames.py"
 export PYTHONPATH="$TOOLS${PYTHONPATH:+:$PYTHONPATH}"
 
 mkdir -- "$OUTPUT"

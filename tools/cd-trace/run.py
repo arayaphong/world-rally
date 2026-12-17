@@ -63,7 +63,7 @@ def decode(data, tracks):
 
 def capture(work, seconds, demo):
     shutil.copytree(ROOT / "game/WorldRal", work / "WorldRal", ignore=shutil.ignore_patterns(
-        "*.bin", "*.cue", "DOSBOX", "IMPLEMENTATION_LOG"))
+        "*.bin", "*.cue", "DOSBOX"))
     shutil.copytree(ROOT / "game/wrf", work / "wrf", ignore=shutil.ignore_patterns("MUSIC"))
     # The baseline must run the CD edition even after installing the WAV patch.
     patched = [p for p in (work / "WorldRal").rglob("*.EXE")
@@ -119,12 +119,13 @@ def main():
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     target = "ROLLING" if args.demo else "ROAD"
-    output = args.output or ROOT / f"IMPLEMENTATION_LOG/logs/cd-trace-{target.lower()}.csv"
+    output = args.output or ROOT / f"build/logs/cd-trace-{target.lower()}.csv"
     with TemporaryDirectory(prefix="wrf-track-") as tmp:
         data = capture(Path(tmp), args.seconds, args.demo)
     rows = decode(data, cue_tracks())
     if not any(owner == target and event == "play" for owner, event, *_ in rows):
         raise SystemExit(f"Missing {target} playback after {args.seconds}s: {rows}")
+    output.parent.mkdir(parents=True, exist_ok=True)
     with output.open("w", newline="") as out:
         writer = csv.writer(out)
         writer.writerow(("exe", "event", "track", "bin_sector", "length_sectors", "trailing_sectors", "return_ax_or_status"))

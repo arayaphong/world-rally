@@ -10,9 +10,10 @@ import sys
 
 
 ROOT = Path(__file__).resolve().parents[3]
-LOG = ROOT / "IMPLEMENTATION_LOG"
-TARGETS = LOG / "evidence/2026-12-12-intro2-closure/targets.json"
-REFERENCE = LOG / "evidence/2026-12-05-modern-os-port-1-1/inventory.json"
+FIXTURES = ROOT / "tools/decomp/tests/fixtures"
+CHECKPOINT = FIXTURES / "build-audit.json"
+TARGETS = FIXTURES / "targets.json"
+REFERENCE = FIXTURES / "inventory.json"
 
 
 def sha256(path):
@@ -39,10 +40,10 @@ def audit(game, output):
     targets = json.loads(TARGETS.read_text())
     if len(targets) != 10 or len({target["path"] for target in targets}) != 10:
         raise ValueError("The checkpoint 1.4.1 target list must contain ten unique EXE paths")
-    for target in targets:
-        evidence = [(LOG / path).read_text() for path in target["evidence"]]
-        if not any(target["evidence_sha256"] in document for document in evidence):
-            raise ValueError(f"Missing build hash in the checkpoint 1.3 evidence for {target['path']}")
+    builds = json.loads(CHECKPOINT.read_text())["builds"]
+    archived = {row["path"]: row["first"]["sha256"] for row in builds}
+    if archived != {target["path"]: target["evidence_sha256"] for target in targets}:
+        raise ValueError("Target list differs from the archived DOS build hashes")
     reference = json.loads(REFERENCE.read_text())
     expected = {path: entry["sha256"] for entry in reference["executables"] for path in entry["paths"]}
     paths = {row["path"] for row in targets} | {row["input"] for row in targets if "input" in row}
@@ -67,7 +68,7 @@ def audit(game, output):
             "input": target.get("input"),
             "input_sha256": references[target["input"]] if "input" in target else None,
             "evidence_sha256": target["evidence_sha256"],
-            "evidence": target["evidence"],
+            "evidence": [str(CHECKPOINT.relative_to(ROOT))],
             "first": {"file": first.relative_to(output).as_posix(), "sha256": first_hash},
             "repeat": {"file": repeat.relative_to(output).as_posix(), "sha256": repeat_hash},
             "bytes": first.stat().st_size,

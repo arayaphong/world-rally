@@ -20,8 +20,7 @@ from check_boink_c_dosbox import ASSETS, PREVIOUS_REFERENCE
 from le_image import load_le
 from scene_capture import VIDEO_HEADER, VIDEO_PLANE_SIZE
 
-ROOT = Path(__file__).resolve().parents[3]
-INVENTORY = ROOT / "IMPLEMENTATION_LOG/evidence/2026-12-05-modern-os-port-1-3-le"
+INVENTORY = Path(__file__).resolve().parents[1] / "tests/fixtures"
 RECORD = struct.Struct("<QIIIHBB")
 HEADER = b"WRFPC1\0\0"
 PREFIXES = frozenset({0x26, 0x2e, 0x36, 0x3e, 0x64, 0x65, 0x66, 0x67, 0xf0, 0xf2, 0xf3})
