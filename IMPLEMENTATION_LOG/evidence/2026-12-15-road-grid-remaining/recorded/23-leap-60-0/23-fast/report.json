@@ -1,0 +1,282 @@
+{
+  "case": {
+    "name": "23-fast",
+    "course": "23",
+    "profile": "fast",
+    "shoulder": 490,
+    "goal": 4928,
+    "mark": 4416,
+    "max_frame": 2500,
+    "speed_cap": 2147483647,
+    "corner_speed": 286720,
+    "corner_heading": 10000,
+    "capacity": 2600,
+    "coast": null,
+    "biases": [],
+    "fixed_contacts": true,
+    "leaps": [
+      [
+        60,
+        60
+      ]
+    ],
+    "retry_jump": true
+  },
+  "status": {
+    "dosbox_exit": 0,
+    "dos_child_exit": 0,
+    "illegal_access": false
+  },
+  "handoff_sha256": "0f41e0c7cfa6da76cce1684ac6802151e54d838e7f81c659460273a9e1bb2bc1",
+  "captures": {
+    "grid": {
+      "file": "grid.png",
+      "indexed_sha256": "9ac5ea8c9322faa541dce66104db3fcf09e0b7a256cd00ed991a77810dc78e6c",
+      "rgb_sha256": "b54bed6ebd391ec627c6fdde1d1a2a47b4723148d425ccf436ae072437344fc2"
+    },
+    "line": {
+      "file": "line.png",
+      "indexed_sha256": "9cb847d7a7ff2a72124e1cacd4f0cbc7abf9aa2aeb75aa266a6f40f5a0617330",
+      "rgb_sha256": "335868b248148a348a0a045d9946af6a3c78a92dff6e044f86afce30818748f1"
+    },
+    "mark": {
+      "file": "mark.png",
+      "indexed_sha256": "0bed0194a2b3ea89fb5c7ee5335c268226389c28d8d0f17d81ed324597d80425",
+      "rgb_sha256": "f35d8a18b462edaa6ec062943a5e8b41b1b7390ee2283fd8b8de274710329c37"
+    },
+    "goal": {
+      "file": "goal.png",
+      "indexed_sha256": "8734d0a4fbffe1b8b8a055d1161f38a862f0a451a8d077bebc84cb33ac6619d8",
+      "rgb_sha256": "af0f2059cc70125abcd3c517466edf3228702686e8390fec5edd445f9140f237"
+    },
+    "jump": {
+      "file": "jump.png",
+      "indexed_sha256": "2f0d2a9b0ab24a593636ca7c902843396ca2b0b7d6792a2d70a08f4c77dbccc3",
+      "rgb_sha256": "477be0a44c2f5d51f1881f2fa877a4820208b64fb9541edfda728ae8dd2b1bbf"
+    },
+    "gate": {
+      "file": "gate.png",
+      "indexed_sha256": "dce6ac05b180f8edb53eb32930a1b956abae9a1f559e663726c3d5bec47a0701",
+      "rgb_sha256": "8180fb404eaa6a8f718482ef3dee5a658d0c832ff3f94352a9032145bb9d34da"
+    }
+  },
+  "trace": {
+    "TRANS.OUT": {
+      "bytes": 107160,
+      "sha256": "3d38d6f73b16e3202281684a1732e3b86aa1b34f51e8adf3b89fa5e9d080ad15"
+    },
+    "LAND.OUT": {
+      "bytes": 140,
+      "sha256": "8dd25acb6386cd8b5a713ee4ef1dcb678b639b6be0ca1874db45bf399021f854"
+    },
+    "BONUS.OUT": {
+      "bytes": 840448,
+      "sha256": "91491c9157ede64e42bd28290e62529589596a39991f14b527b12129d56718f0"
+    },
+    "HITS.OUT": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "TERRAIN.OUT": {
+      "bytes": 308,
+      "sha256": "5d5cfef1e8c1afe13f928e92a77fc35496d5232fe29844806dd8f444fa0b4670"
+    },
+    "ROUTE.IN": {
+      "bytes": 4096,
+      "sha256": "3f9147b0c905ff24b70f2dad192fc6c856758600f0842fef475c878f590e5c8e"
+    },
+    "FIXED.OUT": {
+      "bytes": 96,
+      "sha256": "895a9ea5ce46d2720e372f8d61efa5e8d46a0d2f341dd9f1cc3e57fba8e5078f"
+    },
+    "GRID.VGA": {
+      "bytes": 64768,
+      "sha256": "c28a68fcca81ee0e34872740ba0a538099f3d0917f330d9feb2dbd2b828d99c4"
+    },
+    "LINE.VGA": {
+      "bytes": 64768,
+      "sha256": "615b5ac85a44449d304bd41acc306c1bc82a6d2bc176f0d57b16e7a54422c712"
+    },
+    "MARK.VGA": {
+      "bytes": 64768,
+      "sha256": "97f081c26a3481914324bfd2046dfbe20f70a6f29c9306d0f8757d4b428fdc0d"
+    },
+    "GOAL.VGA": {
+      "bytes": 64768,
+      "sha256": "9707434aaefb339f65181f0284292b35e1cf6e2576bd96b427bab99bd8477303"
+    },
+    "JUMP.VGA": {
+      "bytes": 64768,
+      "sha256": "b9a73689f51a869944de091e6704cff8a36716da2d2303a103dd4f3be14b7540"
+    },
+    "GATE.VGA": {
+      "bytes": 64768,
+      "sha256": "1998688f0c949dcfa1dc2b75162bb96f5a3c76a56094acbec40f02d14cd939ae"
+    }
+  },
+  "result": {
+    "problems": [],
+    "first_frame": 0,
+    "last_frame": 1071,
+    "green_frame": 179,
+    "grid_distance": 18968,
+    "grid_lateral": -128,
+    "line_frame": 326,
+    "max_distance": 4961,
+    "course_length": 19968,
+    "max_speed": 459760,
+    "tail": [
+      {
+        "frame": 1064,
+        "distance_after": 4923,
+        "lateral_after": 205,
+        "speed_after": 306768,
+        "flags_after": 2701131779
+      },
+      {
+        "frame": 1065,
+        "distance_after": 4928,
+        "lateral_after": 205,
+        "speed_after": 308304,
+        "flags_after": 2701131779
+      },
+      {
+        "frame": 1066,
+        "distance_after": 4937,
+        "lateral_after": 203,
+        "speed_after": 311376,
+        "flags_after": 2701131779
+      },
+      {
+        "frame": 1067,
+        "distance_after": 4941,
+        "lateral_after": 202,
+        "speed_after": 312913,
+        "flags_after": 2701131779
+      },
+      {
+        "frame": 1068,
+        "distance_after": 4946,
+        "lateral_after": 201,
+        "speed_after": 314450,
+        "flags_after": 2701131779
+      },
+      {
+        "frame": 1069,
+        "distance_after": 4951,
+        "lateral_after": 201,
+        "speed_after": 315988,
+        "flags_after": 2701131779
+      },
+      {
+        "frame": 1070,
+        "distance_after": 4956,
+        "lateral_after": 200,
+        "speed_after": 317526,
+        "flags_after": 2701131779
+      },
+      {
+        "frame": 1071,
+        "distance_after": 4961,
+        "lateral_after": 199,
+        "speed_after": 319064,
+        "flags_after": 2701131779
+      }
+    ],
+    "gate_count": 2,
+    "recovery_frames": 0,
+    "targets": {
+      "crest-23-69": {
+        "status": "SPEED_GATE",
+        "rows": [
+          69,
+          69
+        ],
+        "samples": 10,
+        "first_gate": {
+          "frame": 989,
+          "kind": 2,
+          "distance": 4466,
+          "lateral": 154,
+          "speed": 444720,
+          "map_floor": 93061120,
+          "object_floor": 2147483647,
+          "effective_height": 93061120,
+          "object_slope": 0,
+          "vertical_effect": 0,
+          "flags": 2701131779
+        },
+        "max_speed": 447798
+      },
+      "crest-23-69-slow": {
+        "status": "PASS",
+        "rows": [
+          69,
+          69
+        ],
+        "samples": 10,
+        "first_gate": {
+          "frame": 989,
+          "kind": 2,
+          "distance": 4466,
+          "lateral": 154,
+          "speed": 444720,
+          "map_floor": 93061120,
+          "object_floor": 2147483647,
+          "effective_height": 93061120,
+          "object_slope": 0,
+          "vertical_effect": 0,
+          "flags": 2701131779
+        },
+        "max_speed": 447798
+      },
+      "crest-23-69-458751": {
+        "status": "SPEED_GATE",
+        "rows": [
+          69,
+          69
+        ],
+        "samples": 10,
+        "first_gate": {
+          "frame": 989,
+          "kind": 2,
+          "distance": 4466,
+          "lateral": 154,
+          "speed": 444720,
+          "map_floor": 93061120,
+          "object_floor": 2147483647,
+          "effective_height": 93061120,
+          "object_slope": 0,
+          "vertical_effect": 0,
+          "flags": 2701131779
+        },
+        "max_speed": 447798
+      },
+      "crest-23-69-458752": {
+        "status": "SPEED_GATE",
+        "rows": [
+          69,
+          69
+        ],
+        "samples": 10,
+        "first_gate": {
+          "frame": 989,
+          "kind": 2,
+          "distance": 4466,
+          "lateral": 154,
+          "speed": 444720,
+          "map_floor": 93061120,
+          "object_floor": 2147483647,
+          "effective_height": 93061120,
+          "object_slope": 0,
+          "vertical_effect": 0,
+          "flags": 2701131779
+        },
+        "max_speed": 447798
+      }
+    },
+    "fixed_contacts": 2,
+    "fixed_near_targets": {}
+  },
+  "valid": true
+}

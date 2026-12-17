@@ -1,0 +1,345 @@
+{
+  "RALLY.EXE": {
+    "reference": "e6614aa36cd89bed24987dfe447ebcea744e5c6d7fa2463d992797cc16795b8b",
+    "experiment": "883bc387f289d2c5ccad0631a8c780cfd679b389372c3328f7424edb4b897168",
+    "patch": {
+      "edits": [
+        {
+          "file": "0x11e2",
+          "before": "c606f10402",
+          "after": "e87d049090"
+        },
+        {
+          "file": "0xc14",
+          "before": "b8004bcd21",
+          "after": "e949089090"
+        },
+        {
+          "file": "0x1209",
+          "before": "e896fa",
+          "after": "e89002"
+        },
+        {
+          "file": "0xffc",
+          "before": "e8fefa",
+          "after": "e89806"
+        },
+        {
+          "file": "0x2",
+          "before": "60000b00",
+          "after": "94000e00"
+        }
+      ],
+      "append": "17313100129aea9b497736cb4d756756bbf17bea068258003dc84c0af7b39ce9",
+      "observer_change": {
+        "file": "0x14c6",
+        "before": "04",
+        "after": "07"
+      }
+    }
+  },
+  "GO/GOV.EXE": {
+    "reference": "02afe34090944bc49358f0ff0342570ed6b0c39738de940d7fa2d9f8a65e7e77",
+    "experiment": "578097c1642678cdf93c8fe5be3dbcfce7274a0a71a8de90049d48965a82eb87",
+    "patch": {
+      "hooks": [
+        {
+          "object_offset": "0x50822",
+          "file_offset": "0x59e22",
+          "before": "e8492bfdff",
+          "after": "e8f9c61200",
+          "output_file_offset": "0x5ae22"
+        },
+        {
+          "object_offset": "0x50c0c",
+          "file_offset": "0x5a20c",
+          "before": "e8ebfaffff",
+          "after": "e845c31200",
+          "output_file_offset": "0x5b20c"
+        },
+        {
+          "object_offset": "0x50f65",
+          "file_offset": "0x5a565",
+          "before": "e82c24fdff",
+          "after": "e80ac11200",
+          "output_file_offset": "0x5b565"
+        }
+      ],
+      "append": {
+        "object_offset": "0x17cf20",
+        "file_offset": "0x187520",
+        "length": 2089492,
+        "sha256": "06bdf802a54a5fe33dd53879adf4301a6b58b7e89c02ca0dd50bdac83b75fee0",
+        "header_edits": [
+          {
+            "field": "module_pages",
+            "file_offset": "0x273c",
+            "before": "7d010000",
+            "after": "7c030000"
+          },
+          {
+            "field": "last_page_bytes",
+            "file_offset": "0x2754",
+            "before": "200f0000",
+            "after": "34010000"
+          },
+          {
+            "field": "fixup_bytes",
+            "file_offset": "0x2758",
+            "before": "77640000",
+            "after": "736c0000"
+          },
+          {
+            "field": "loader_bytes",
+            "file_offset": "0x2760",
+            "before": "a36a0000",
+            "after": "9b7a0000"
+          },
+          {
+            "field": "resource_table",
+            "file_offset": "0x2778",
+            "before": "e8060000",
+            "after": "e40e0000"
+          },
+          {
+            "field": "resident_names",
+            "file_offset": "0x2780",
+            "before": "e8060000",
+            "after": "e40e0000"
+          },
+          {
+            "field": "entry_table",
+            "file_offset": "0x2784",
+            "before": "ef060000",
+            "after": "eb0e0000"
+          },
+          {
+            "field": "fixup_pages",
+            "file_offset": "0x2790",
+            "before": "f0060000",
+            "after": "ec0e0000"
+          },
+          {
+            "field": "fixup_records",
+            "file_offset": "0x2794",
+            "before": "e80c0000",
+            "after": "e01c0000"
+          },
+          {
+            "field": "import_modules",
+            "file_offset": "0x2798",
+            "before": "666b0000",
+            "after": "5e7b0000"
+          },
+          {
+            "field": "import_procedures",
+            "file_offset": "0x27a0",
+            "before": "666b0000",
+            "after": "5e7b0000"
+          },
+          {
+            "field": "file_data",
+            "file_offset": "0x27a8",
+            "before": "00960000",
+            "after": "00a60000"
+          },
+          {
+            "field": "object_1_bytes",
+            "file_offset": "0x27ec",
+            "before": "20cf1700",
+            "after": "34b13700"
+          },
+          {
+            "field": "object_1_pages",
+            "file_offset": "0x27fc",
+            "before": "7d010000",
+            "after": "7c030000"
+          },
+          {
+            "field": "object_2_base",
+            "file_offset": "0x2808",
+            "before": "00001900",
+            "after": "00003900"
+          },
+          {
+            "field": "object_2_page_index",
+            "file_offset": "0x2810",
+            "before": "7e010000",
+            "after": "7d030000"
+          }
+        ],
+        "added_pages": 511
+      }
+    }
+  },
+  "CREDITS/CREDITS.EXE": {
+    "reference": "022249c24093a52e9acf5ba41a6f23ec60fa81ca99ffe77d06f3123517eb32f0",
+    "experiment": "37e577cfdc335a63789c5bde23771ac26bfc1f7dae65879f3da7032e568f8f8e",
+    "patch": {
+      "hooks": [
+        {
+          "object_offset": "0x3065e",
+          "file_offset": "0x3645e",
+          "before": "e8dcfcffff",
+          "after": "e892b10200",
+          "output_file_offset": "0x3645e"
+        }
+      ],
+      "append": {
+        "object_offset": "0x5b7f5",
+        "file_offset": "0x615f5",
+        "length": 1627,
+        "sha256": "acee31873f3a54818dfebcc7dfec4500618c15a7d98795444423922bdbf70eb1",
+        "header_edits": [
+          {
+            "field": "last_page_bytes",
+            "file_offset": "0x2754",
+            "before": "f5070000",
+            "after": "500e0000"
+          },
+          {
+            "field": "object_1_bytes",
+            "file_offset": "0x27ec",
+            "before": "f5b70500",
+            "after": "50be0500"
+          }
+        ],
+        "added_pages": 0
+      },
+      "inputs": [
+        [
+          0,
+          100,
+          100,
+          28
+        ],
+        [
+          1,
+          10,
+          10,
+          57
+        ]
+      ]
+    }
+  },
+  "START/START.EXE": {
+    "reference": "3b2648f67274d6ae5d551869c3db0b2a5ae24877bf7d4f56e449c4939acea52a",
+    "experiment": "bdde501f1470cf19106f9bd70ccdb9b02d5ca1d3ead23f1d4a49562cfaab56d7",
+    "patch": {
+      "hooks": [
+        {
+          "object_offset": "0x4fe70",
+          "file_offset": "0x56c70",
+          "before": "e9c34dfdff",
+          "after": "e9ab101000",
+          "output_file_offset": "0x56e70"
+        }
+      ],
+      "append": {
+        "object_offset": "0x150f20",
+        "file_offset": "0x157f20",
+        "length": 1064,
+        "sha256": "d84e1bd93743ccf33d8c3c96e3563bb777339d786de2a1644e1941773e99c26d",
+        "header_edits": [
+          {
+            "field": "module_pages",
+            "file_offset": "0x273c",
+            "before": "51010000",
+            "after": "52010000"
+          },
+          {
+            "field": "last_page_bytes",
+            "file_offset": "0x2754",
+            "before": "200f0000",
+            "after": "48030000"
+          },
+          {
+            "field": "fixup_bytes",
+            "file_offset": "0x2758",
+            "before": "de3d0000",
+            "after": "e23d0000"
+          },
+          {
+            "field": "loader_bytes",
+            "file_offset": "0x2760",
+            "before": "5c430000",
+            "after": "64430000"
+          },
+          {
+            "field": "resource_table",
+            "file_offset": "0x2778",
+            "before": "38060000",
+            "after": "3c060000"
+          },
+          {
+            "field": "resident_names",
+            "file_offset": "0x2780",
+            "before": "38060000",
+            "after": "3c060000"
+          },
+          {
+            "field": "entry_table",
+            "file_offset": "0x2784",
+            "before": "41060000",
+            "after": "45060000"
+          },
+          {
+            "field": "fixup_pages",
+            "file_offset": "0x2790",
+            "before": "42060000",
+            "after": "46060000"
+          },
+          {
+            "field": "fixup_records",
+            "file_offset": "0x2794",
+            "before": "8a0b0000",
+            "after": "920b0000"
+          },
+          {
+            "field": "import_modules",
+            "file_offset": "0x2798",
+            "before": "1f440000",
+            "after": "27440000"
+          },
+          {
+            "field": "import_procedures",
+            "file_offset": "0x27a0",
+            "before": "1f440000",
+            "after": "27440000"
+          },
+          {
+            "field": "file_data",
+            "file_offset": "0x27a8",
+            "before": "006e0000",
+            "after": "00700000"
+          },
+          {
+            "field": "object_1_bytes",
+            "file_offset": "0x27ec",
+            "before": "200f1500",
+            "after": "48131500"
+          },
+          {
+            "field": "object_1_pages",
+            "file_offset": "0x27fc",
+            "before": "51010000",
+            "after": "52010000"
+          },
+          {
+            "field": "object_2_page_index",
+            "file_offset": "0x2810",
+            "before": "52010000",
+            "after": "53010000"
+          }
+        ],
+        "added_pages": 1
+      }
+    }
+  },
+  "wrf/CREDITS/ENDINGF.RAW": {
+    "reference": "18abfd9eef6ee3bdbedd8c8651b52a47b129a74c3ca6b7824ee693077a3bc8b2"
+  },
+  "wrf/SPL/EXTRA.MOD": {
+    "reference": "6233484f25ca545cc27bd1a296d8f5996a1deb02a71d63d5d0704d928746e2d6"
+  }
+}

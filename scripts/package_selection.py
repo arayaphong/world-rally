@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Install the selection and Scotland prerace scenes' named external resources."""
+"""Install the selection and 16-course prerace scenes' named external resources."""
 import argparse
 from pathlib import Path
 import shutil
@@ -9,13 +9,19 @@ ART = [
     "CUPBCK", "DRVBCK", "MAP", *DRIVERS,
     *(f"CUP{i}" for i in range(1, 5)),
     *(f"FLAG{i}{phase}" for phase in "AB" for i in range(1, 5)),
-    "INTENGL", "INTCAR", "INTCAR2", "INTCAR3", "INTSMK", "INTSMK2", "INTSMK3", "INTSMK4",
+    "INTENGL", "INTBRAZ", "INTFRAN", "INTNY", "INTTOKY",
+    "INTUTAH", "INTHAWA", "INTKYOT", "INTITAL", "INTHIMA",
+    "INTCAR", "INTCAR2", "INTCAR3", "INTSMK", "INTSMK2", "INTSMK3", "INTSMK4",
 ]
 ASSETS = [
-    *(f"wrf/GO/{name}.RAW" for name in ART),
-    "WorldRal/SETUP/SETUP.CFG",
-    "wrf/DATA/FON16X16.COD", "wrf/DATA/FONT8X82.COD", "wrf/SPL/EXTRA.MOD",
-    "wrf/MUSIC/TRACK12.WAV", "wrf/MUSIC/TRACK15.WAV",
+    *(f"assets/GO/{name}.png" for name in ART),
+    "data/SETUP/SETUP.CFG",
+    "assets/DATA/FON16X16.png", "assets/DATA/FONT8X82.png",
+    "assets/HISCORE/PORT16.png",
+    "assets/SFX/select_appear.wav", "assets/SFX/select_whoosh.wav",
+    "assets/SFX/select_move.wav", "assets/SFX/select_confirm.wav",
+    "assets/SFX/select_bounce.wav",
+    "assets/MUSIC/TRACK12.ogg", "assets/MUSIC/TRACK15.ogg",
 ]
 
 

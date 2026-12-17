@@ -1,0 +1,1107 @@
+{
+  "options": {
+    "case": "gap-exact",
+    "start": "approach",
+    "delay": 6,
+    "launch_lane": null,
+    "after_use": 350,
+    "max_frame": 850,
+    "stage_gap": 24,
+    "stage_offset": 24,
+    "shield": 700,
+    "capture": true
+  },
+  "binary": {
+    "reference_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+    "experiment_sha256": "26165e929edf9775c0b7d83534d0fe52d46f8132a88f7ccaefda2061d0bfc459",
+    "hooks": [
+      {
+        "object_offset": "0x64696",
+        "file_offset": "0x72496",
+        "before": "e83dbafeff",
+        "after": "e885561300",
+        "output_file_offset": "0x72c96"
+      },
+      {
+        "object_offset": "0x646c3",
+        "file_offset": "0x724c3",
+        "before": "e8a67bfeff",
+        "after": "e848591300",
+        "output_file_offset": "0x72cc3"
+      },
+      {
+        "object_offset": "0x4c4ac",
+        "file_offset": "0x5a2ac",
+        "before": "e8e375fdff",
+        "after": "e8d5dd1400",
+        "output_file_offset": "0x5aaac"
+      },
+      {
+        "object_offset": "0x6472b",
+        "file_offset": "0x7252b",
+        "before": "e80bf0fbff",
+        "after": "e8d55b1300",
+        "output_file_offset": "0x72d2b"
+      },
+      {
+        "object_offset": "0x501d1",
+        "file_offset": "0x5dfd1",
+        "before": "e876280000",
+        "after": "e872fd2000",
+        "output_file_offset": "0x5e7d1"
+      }
+    ],
+    "append": {
+      "object_offset": "0x199d20",
+      "file_offset": "0x1a8320",
+      "length": 897276,
+      "sha256": "2b345d5264ea1ec31c1c18c2875f378893a894bee28b55ad68db7c1aca911143",
+      "header_edits": [
+        {
+          "field": "module_pages",
+          "file_offset": "0x2d0c",
+          "before": "9a010000",
+          "after": "75020000"
+        },
+        {
+          "field": "last_page_bytes",
+          "file_offset": "0x2d24",
+          "before": "200d0000",
+          "after": "1c0e0000"
+        },
+        {
+          "field": "fixup_bytes",
+          "file_offset": "0x2d28",
+          "before": "cea60000",
+          "after": "3aaa0000"
+        },
+        {
+          "field": "loader_bytes",
+          "file_offset": "0x2d30",
+          "before": "6fad0000",
+          "after": "47b40000"
+        },
+        {
+          "field": "resource_table",
+          "file_offset": "0x2d48",
+          "before": "5c070000",
+          "after": "c80a0000"
+        },
+        {
+          "field": "resident_names",
+          "file_offset": "0x2d50",
+          "before": "5c070000",
+          "after": "c80a0000"
+        },
+        {
+          "field": "entry_table",
+          "file_offset": "0x2d54",
+          "before": "64070000",
+          "after": "d00a0000"
+        },
+        {
+          "field": "fixup_pages",
+          "file_offset": "0x2d60",
+          "before": "65070000",
+          "after": "d10a0000"
+        },
+        {
+          "field": "fixup_records",
+          "file_offset": "0x2d64",
+          "before": "d10d0000",
+          "after": "a9140000"
+        },
+        {
+          "field": "import_modules",
+          "file_offset": "0x2d68",
+          "before": "32ae0000",
+          "after": "0ab50000"
+        },
+        {
+          "field": "import_procedures",
+          "file_offset": "0x2d70",
+          "before": "32ae0000",
+          "after": "0ab50000"
+        },
+        {
+          "field": "file_data",
+          "file_offset": "0x2d78",
+          "before": "00de0000",
+          "after": "00e60000"
+        },
+        {
+          "field": "object_1_bytes",
+          "file_offset": "0x2dbc",
+          "before": "209d1900",
+          "after": "1c4e2700"
+        },
+        {
+          "field": "object_1_pages",
+          "file_offset": "0x2dcc",
+          "before": "9a010000",
+          "after": "75020000"
+        },
+        {
+          "field": "object_2_base",
+          "file_offset": "0x2dd8",
+          "before": "00001b00",
+          "after": "00002900"
+        },
+        {
+          "field": "object_2_page_index",
+          "file_offset": "0x2de0",
+          "before": "9b010000",
+          "after": "76020000"
+        }
+      ],
+      "added_pages": 219
+    }
+  },
+  "status": {
+    "dosbox_exit": 0,
+    "dos_child_exit": 0,
+    "illegal_access": false
+  },
+  "raw_sha256": {
+    "BONUS.OUT": "4a1ac1ddee73e2c482ab958498024ab559e1caae8770007be3f0166c11976fee",
+    "HITS.OUT": "52b92dfa8b07b96f8933685f8d523ccd2ec602037c91ad7496ab8cad9a59d856",
+    "LOCK.OUT": "d8eb15ef8d1f61eda32329a96900f01e0d27ddb7ba1135e212a12afb9ffb6ea9",
+    "HOMING.OUT": "3d1fec54b2d5c9e16d946a1f29c8854446ae0c1183c8b616fee351a0dad0d29d",
+    "USEPOOL.OUT": "ad0da18c526782a0dedd26a1dc915c3880f1d9220cee75eca829ee3bdfcd3277"
+  },
+  "observations": {
+    "pickup": {
+      "frame": 191,
+      "slot": 0,
+      "item": 1,
+      "distance": 649,
+      "lateral": -150,
+      "bonus_x": 250,
+      "random": 375,
+      "table_index": 18
+    },
+    "consumed": {
+      "frame": 195,
+      "slot": 0,
+      "item": 1,
+      "distance": 668,
+      "item_sound": 51
+    },
+    "launch": {
+      "frame": 195,
+      "shooter": 0,
+      "distance": 668,
+      "lateral": 0,
+      "selector_before": 1,
+      "selector_after": -1,
+      "search_gap": 143,
+      "target": 1838992,
+      "configured_shield": 0,
+      "shield_before": -1,
+      "shield_after": -1,
+      "spaced_out": 0,
+      "linked_slot": 7,
+      "origin": 669,
+      "poses": [
+        {
+          "slot": 0,
+          "distance": 668,
+          "lateral": 0,
+          "unwrapped_gap": -1
+        },
+        {
+          "slot": 1,
+          "distance": 18405,
+          "lateral": 124,
+          "unwrapped_gap": 17736
+        },
+        {
+          "slot": 2,
+          "distance": 18341,
+          "lateral": -124,
+          "unwrapped_gap": 17672
+        },
+        {
+          "slot": 3,
+          "distance": 18277,
+          "lateral": 123,
+          "unwrapped_gap": 17608
+        },
+        {
+          "slot": 4,
+          "distance": 18213,
+          "lateral": -123,
+          "unwrapped_gap": 17544
+        },
+        {
+          "slot": 5,
+          "distance": 18149,
+          "lateral": 123,
+          "unwrapped_gap": 17480
+        },
+        {
+          "slot": 6,
+          "distance": 18085,
+          "lateral": -123,
+          "unwrapped_gap": 17416
+        },
+        {
+          "slot": 7,
+          "distance": 812,
+          "lateral": 0,
+          "unwrapped_gap": 143
+        }
+      ],
+      "object_before_motion": {
+        "id": 23,
+        "lateral": 400,
+        "height": -38,
+        "distance": 668,
+        "type": 4,
+        "parameter": 255,
+        "motion": 142,
+        "data": 26214423,
+        "link": 1838992,
+        "gap": 142,
+        "tail": 4294967258,
+        "linked_slot": 7,
+        "launch_height": -38
+      }
+    },
+    "contacts": [
+      {
+        "frame": 195,
+        "slot": 0,
+        "id": 23,
+        "lateral": 400,
+        "height": -42,
+        "distance": 675,
+        "type_and_parameter": 65284,
+        "motion": 142,
+        "link": 1838992,
+        "gap": 138,
+        "previous_flags": 553713667,
+        "flags_before": 553648131,
+        "linked_slot": 7,
+        "flags_after": 553648131,
+        "new_flags": "0x0",
+        "reverse_after": -1,
+        "car_distance_after": 668,
+        "contact_sound": 65535,
+        "protection": -1,
+        "recipient_this_frame": {
+          "distance": 668,
+          "lateral": 0,
+          "speed": 226791,
+          "flags": 553648131,
+          "protection": -1,
+          "reverse": -1
+        },
+        "recipient_next_frame": {
+          "distance": 675,
+          "lateral": 0,
+          "speed": 229951,
+          "flags": 553648131,
+          "protection": -1,
+          "reverse": -1
+        },
+        "object_after_contacts": {
+          "id": 23,
+          "lateral": 400,
+          "height": -42,
+          "distance": 675,
+          "type": 4,
+          "parameter": 255,
+          "motion": 142,
+          "data": 26214423,
+          "link": 1838992,
+          "gap": 138,
+          "tail": 4294967258,
+          "linked_slot": 7,
+          "launch_height": -38
+        },
+        "gap_threshold": 71
+      },
+      {
+        "frame": 196,
+        "slot": 0,
+        "id": 23,
+        "lateral": 400,
+        "height": -50,
+        "distance": 685,
+        "type_and_parameter": 65284,
+        "motion": 142,
+        "link": 1838992,
+        "gap": 130,
+        "previous_flags": 553648131,
+        "flags_before": 553648131,
+        "linked_slot": 7,
+        "flags_after": 553648131,
+        "new_flags": "0x0",
+        "reverse_after": -1,
+        "car_distance_after": 675,
+        "contact_sound": 65535,
+        "protection": -1,
+        "recipient_this_frame": {
+          "distance": 675,
+          "lateral": 0,
+          "speed": 229951,
+          "flags": 553648131,
+          "protection": -1,
+          "reverse": -1
+        },
+        "recipient_next_frame": {
+          "distance": 682,
+          "lateral": 0,
+          "speed": 233113,
+          "flags": 553648131,
+          "protection": -1,
+          "reverse": -1
+        },
+        "object_after_contacts": {
+          "id": 23,
+          "lateral": 400,
+          "height": -50,
+          "distance": 685,
+          "type": 4,
+          "parameter": 255,
+          "motion": 142,
+          "data": 26214423,
+          "link": 1838992,
+          "gap": 130,
+          "tail": 4294967258,
+          "linked_slot": 7,
+          "launch_height": -38
+        },
+        "gap_threshold": 71
+      },
+      {
+        "frame": 197,
+        "slot": 0,
+        "id": 23,
+        "lateral": 400,
+        "height": -57,
+        "distance": 695,
+        "type_and_parameter": 65284,
+        "motion": 142,
+        "link": 1838992,
+        "gap": 122,
+        "previous_flags": 553648131,
+        "flags_before": 553648131,
+        "linked_slot": 7,
+        "flags_after": 553648131,
+        "new_flags": "0x0",
+        "reverse_after": -1,
+        "car_distance_after": 682,
+        "contact_sound": 65535,
+        "protection": -1,
+        "recipient_this_frame": {
+          "distance": 682,
+          "lateral": 0,
+          "speed": 233113,
+          "flags": 553648131,
+          "protection": -1,
+          "reverse": -1
+        },
+        "recipient_next_frame": {
+          "distance": 685,
+          "lateral": 0,
+          "speed": 234695,
+          "flags": 553648131,
+          "protection": -1,
+          "reverse": -1
+        },
+        "object_after_contacts": {
+          "id": 23,
+          "lateral": 400,
+          "height": -57,
+          "distance": 695,
+          "type": 4,
+          "parameter": 255,
+          "motion": 142,
+          "data": 26214423,
+          "link": 1838992,
+          "gap": 122,
+          "tail": 4294967258,
+          "linked_slot": 7,
+          "launch_height": -38
+        },
+        "gap_threshold": 71
+      },
+      {
+        "frame": 198,
+        "slot": 0,
+        "id": 23,
+        "lateral": 400,
+        "height": -60,
+        "distance": 700,
+        "type_and_parameter": 65284,
+        "motion": 142,
+        "link": 1838992,
+        "gap": 118,
+        "previous_flags": 553648131,
+        "flags_before": 553648131,
+        "linked_slot": 7,
+        "flags_after": 553648131,
+        "new_flags": "0x0",
+        "reverse_after": -1,
+        "car_distance_after": 685,
+        "contact_sound": 65535,
+        "protection": -1,
+        "recipient_this_frame": {
+          "distance": 685,
+          "lateral": 0,
+          "speed": 234695,
+          "flags": 553648131,
+          "protection": -1,
+          "reverse": -1
+        },
+        "recipient_next_frame": {
+          "distance": 689,
+          "lateral": 0,
+          "speed": 236277,
+          "flags": 553648131,
+          "protection": -1,
+          "reverse": -1
+        },
+        "object_after_contacts": {
+          "id": 23,
+          "lateral": 400,
+          "height": -60,
+          "distance": 700,
+          "type": 4,
+          "parameter": 255,
+          "motion": 142,
+          "data": 26214423,
+          "link": 1838992,
+          "gap": 118,
+          "tail": 4294967258,
+          "linked_slot": 7,
+          "launch_height": -38
+        },
+        "gap_threshold": 71
+      },
+      {
+        "frame": 199,
+        "slot": 0,
+        "id": 23,
+        "lateral": 400,
+        "height": -62,
+        "distance": 706,
+        "type_and_parameter": 65284,
+        "motion": 142,
+        "link": 1838992,
+        "gap": 114,
+        "previous_flags": 553648131,
+        "flags_before": 553648131,
+        "linked_slot": 7,
+        "flags_after": 553648131,
+        "new_flags": "0x0",
+        "reverse_after": -1,
+        "car_distance_after": 689,
+        "contact_sound": 65535,
+        "protection": -1,
+        "recipient_this_frame": {
+          "distance": 689,
+          "lateral": 0,
+          "speed": 236277,
+          "flags": 553648131,
+          "protection": -1,
+          "reverse": -1
+        },
+        "recipient_next_frame": {
+          "distance": 693,
+          "lateral": 0,
+          "speed": 237860,
+          "flags": 553648131,
+          "protection": -1,
+          "reverse": -1
+        },
+        "object_after_contacts": {
+          "id": 23,
+          "lateral": 400,
+          "height": -62,
+          "distance": 706,
+          "type": 4,
+          "parameter": 255,
+          "motion": 142,
+          "data": 26214423,
+          "link": 1838992,
+          "gap": 114,
+          "tail": 4294967258,
+          "linked_slot": 7,
+          "launch_height": -38
+        },
+        "gap_threshold": 71
+      },
+      {
+        "frame": 200,
+        "slot": 0,
+        "id": 23,
+        "lateral": 400,
+        "height": -65,
+        "distance": 711,
+        "type_and_parameter": 65284,
+        "motion": 142,
+        "link": 1838992,
+        "gap": 110,
+        "previous_flags": 553648131,
+        "flags_before": 553648131,
+        "linked_slot": 7,
+        "flags_after": 553648131,
+        "new_flags": "0x0",
+        "reverse_after": -1,
+        "car_distance_after": 693,
+        "contact_sound": 65535,
+        "protection": -1,
+        "recipient_this_frame": {
+          "distance": 693,
+          "lateral": 0,
+          "speed": 237860,
+          "flags": 553648131,
+          "protection": -1,
+          "reverse": -1
+        },
+        "recipient_next_frame": {
+          "distance": 696,
+          "lateral": 0,
+          "speed": 239443,
+          "flags": 553648131,
+          "protection": -1,
+          "reverse": -1
+        },
+        "object_after_contacts": {
+          "id": 23,
+          "lateral": 400,
+          "height": -65,
+          "distance": 711,
+          "type": 4,
+          "parameter": 255,
+          "motion": 142,
+          "data": 26214423,
+          "link": 1838992,
+          "gap": 110,
+          "tail": 4294967258,
+          "linked_slot": 7,
+          "launch_height": -38
+        },
+        "gap_threshold": 71
+      },
+      {
+        "frame": 201,
+        "slot": 0,
+        "id": 23,
+        "lateral": 400,
+        "height": -67,
+        "distance": 716,
+        "type_and_parameter": 65284,
+        "motion": 142,
+        "link": 1838992,
+        "gap": 106,
+        "previous_flags": 553648131,
+        "flags_before": 553648131,
+        "linked_slot": 7,
+        "flags_after": 553648131,
+        "new_flags": "0x0",
+        "reverse_after": -1,
+        "car_distance_after": 696,
+        "contact_sound": 65535,
+        "protection": -1,
+        "recipient_this_frame": {
+          "distance": 696,
+          "lateral": 0,
+          "speed": 239443,
+          "flags": 553648131,
+          "protection": -1,
+          "reverse": -1
+        },
+        "recipient_next_frame": {
+          "distance": 704,
+          "lateral": 0,
+          "speed": 242609,
+          "flags": 553648131,
+          "protection": -1,
+          "reverse": -1
+        },
+        "object_after_contacts": {
+          "id": 23,
+          "lateral": 400,
+          "height": -67,
+          "distance": 716,
+          "type": 4,
+          "parameter": 255,
+          "motion": 142,
+          "data": 26214423,
+          "link": 1838992,
+          "gap": 106,
+          "tail": 4294967258,
+          "linked_slot": 7,
+          "launch_height": -38
+        },
+        "gap_threshold": 71
+      },
+      {
+        "frame": 202,
+        "slot": 0,
+        "id": 23,
+        "lateral": 400,
+        "height": -71,
+        "distance": 727,
+        "type_and_parameter": 65284,
+        "motion": 142,
+        "link": 1838992,
+        "gap": 98,
+        "previous_flags": 553648131,
+        "flags_before": 553648131,
+        "linked_slot": 7,
+        "flags_after": 553648131,
+        "new_flags": "0x0",
+        "reverse_after": -1,
+        "car_distance_after": 704,
+        "contact_sound": 65535,
+        "protection": -1,
+        "recipient_this_frame": {
+          "distance": 704,
+          "lateral": 0,
+          "speed": 242609,
+          "flags": 553648131,
+          "protection": -1,
+          "reverse": -1
+        },
+        "recipient_next_frame": {
+          "distance": 708,
+          "lateral": 0,
+          "speed": 244193,
+          "flags": 553648131,
+          "protection": -1,
+          "reverse": -1
+        },
+        "object_after_contacts": {
+          "id": 23,
+          "lateral": 400,
+          "height": -71,
+          "distance": 727,
+          "type": 4,
+          "parameter": 255,
+          "motion": 142,
+          "data": 26214423,
+          "link": 1838992,
+          "gap": 98,
+          "tail": 4294967258,
+          "linked_slot": 7,
+          "launch_height": -38
+        },
+        "gap_threshold": 71
+      },
+      {
+        "frame": 203,
+        "slot": 0,
+        "id": 23,
+        "lateral": 400,
+        "height": -73,
+        "distance": 732,
+        "type_and_parameter": 65284,
+        "motion": 142,
+        "link": 1838992,
+        "gap": 94,
+        "previous_flags": 553648131,
+        "flags_before": 553648131,
+        "linked_slot": 7,
+        "flags_after": 553648131,
+        "new_flags": "0x0",
+        "reverse_after": -1,
+        "car_distance_after": 708,
+        "contact_sound": 65535,
+        "protection": -1,
+        "recipient_this_frame": {
+          "distance": 708,
+          "lateral": 0,
+          "speed": 244193,
+          "flags": 553648131,
+          "protection": -1,
+          "reverse": -1
+        },
+        "recipient_next_frame": {
+          "distance": 711,
+          "lateral": 0,
+          "speed": 245778,
+          "flags": 553648131,
+          "protection": -1,
+          "reverse": -1
+        },
+        "object_after_contacts": {
+          "id": 23,
+          "lateral": 400,
+          "height": -73,
+          "distance": 732,
+          "type": 4,
+          "parameter": 255,
+          "motion": 142,
+          "data": 26214423,
+          "link": 1838992,
+          "gap": 94,
+          "tail": 4294967258,
+          "linked_slot": 7,
+          "launch_height": -38
+        },
+        "gap_threshold": 71
+      },
+      {
+        "frame": 204,
+        "slot": 0,
+        "id": 23,
+        "lateral": 400,
+        "height": -74,
+        "distance": 738,
+        "type_and_parameter": 65284,
+        "motion": 142,
+        "link": 1838992,
+        "gap": 90,
+        "previous_flags": 553648131,
+        "flags_before": 553648131,
+        "linked_slot": 7,
+        "flags_after": 553648131,
+        "new_flags": "0x0",
+        "reverse_after": -1,
+        "car_distance_after": 711,
+        "contact_sound": 65535,
+        "protection": -1,
+        "recipient_this_frame": {
+          "distance": 711,
+          "lateral": 0,
+          "speed": 245778,
+          "flags": 553648131,
+          "protection": -1,
+          "reverse": -1
+        },
+        "recipient_next_frame": {
+          "distance": 715,
+          "lateral": 0,
+          "speed": 247363,
+          "flags": 553648131,
+          "protection": -1,
+          "reverse": -1
+        },
+        "object_after_contacts": {
+          "id": 23,
+          "lateral": 400,
+          "height": -74,
+          "distance": 738,
+          "type": 4,
+          "parameter": 255,
+          "motion": 142,
+          "data": 26214423,
+          "link": 1838992,
+          "gap": 90,
+          "tail": 4294967258,
+          "linked_slot": 7,
+          "launch_height": -38
+        },
+        "gap_threshold": 71
+      },
+      {
+        "frame": 205,
+        "slot": 0,
+        "id": 23,
+        "lateral": 400,
+        "height": -75,
+        "distance": 743,
+        "type_and_parameter": 65284,
+        "motion": 142,
+        "link": 1838992,
+        "gap": 86,
+        "previous_flags": 553648131,
+        "flags_before": 553648131,
+        "linked_slot": 7,
+        "flags_after": 553648131,
+        "new_flags": "0x0",
+        "reverse_after": -1,
+        "car_distance_after": 715,
+        "contact_sound": 65535,
+        "protection": -1,
+        "recipient_this_frame": {
+          "distance": 715,
+          "lateral": 0,
+          "speed": 247363,
+          "flags": 553648131,
+          "protection": -1,
+          "reverse": -1
+        },
+        "recipient_next_frame": {
+          "distance": 719,
+          "lateral": 0,
+          "speed": 248949,
+          "flags": 553648131,
+          "protection": -1,
+          "reverse": -1
+        },
+        "object_after_contacts": {
+          "id": 23,
+          "lateral": 400,
+          "height": -75,
+          "distance": 743,
+          "type": 4,
+          "parameter": 255,
+          "motion": 142,
+          "data": 26214423,
+          "link": 1838992,
+          "gap": 86,
+          "tail": 4294967258,
+          "linked_slot": 7,
+          "launch_height": -38
+        },
+        "gap_threshold": 71
+      },
+      {
+        "frame": 218,
+        "slot": 1,
+        "id": 23,
+        "lateral": 400,
+        "height": -58,
+        "distance": 838,
+        "type_and_parameter": 65284,
+        "motion": 142,
+        "link": 1838992,
+        "gap": 71,
+        "previous_flags": 553648128,
+        "flags_before": 553648128,
+        "linked_slot": 7,
+        "flags_after": 562036736,
+        "new_flags": "0x800000",
+        "reverse_after": -1,
+        "car_distance_after": 814,
+        "contact_sound": 65535,
+        "protection": -1,
+        "recipient_this_frame": {
+          "distance": 814,
+          "lateral": 0,
+          "speed": 140800,
+          "flags": 562036736,
+          "protection": -1,
+          "reverse": -1
+        },
+        "recipient_next_frame": {
+          "distance": 814,
+          "lateral": -4,
+          "speed": 0,
+          "flags": 562036736,
+          "protection": 0,
+          "reverse": 0
+        },
+        "object_after_contacts": {
+          "id": 23,
+          "lateral": 400,
+          "height": -58,
+          "distance": 838,
+          "type": 4,
+          "parameter": 255,
+          "motion": 142,
+          "data": 26214423,
+          "link": 1838992,
+          "gap": 71,
+          "tail": 4294967258,
+          "linked_slot": 7,
+          "launch_height": -38
+        },
+        "gap_threshold": 71
+      },
+      {
+        "frame": 222,
+        "slot": 7,
+        "id": 23,
+        "lateral": 400,
+        "height": -35,
+        "distance": 876,
+        "type_and_parameter": 65284,
+        "motion": 142,
+        "link": 1838992,
+        "gap": -2,
+        "previous_flags": 553648128,
+        "flags_before": 553648128,
+        "linked_slot": 7,
+        "flags_after": 562036736,
+        "new_flags": "0x800000",
+        "reverse_after": -1,
+        "car_distance_after": 874,
+        "contact_sound": 65535,
+        "protection": -1,
+        "recipient_this_frame": {
+          "distance": 874,
+          "lateral": 0,
+          "speed": 158440,
+          "flags": 562036736,
+          "protection": -1,
+          "reverse": -1
+        },
+        "recipient_next_frame": {
+          "distance": 874,
+          "lateral": 0,
+          "speed": 0,
+          "flags": 562036736,
+          "protection": 0,
+          "reverse": 0
+        },
+        "object_after_contacts": {
+          "id": 23,
+          "lateral": 400,
+          "height": -35,
+          "distance": 876,
+          "type": 4,
+          "parameter": 255,
+          "motion": 142,
+          "data": 26214423,
+          "link": 1838992,
+          "gap": -2,
+          "tail": 4294967258,
+          "linked_slot": 7,
+          "launch_height": -38
+        },
+        "gap_threshold": 71
+      }
+    ],
+    "introduced_rival": {
+      "frame": 218,
+      "staged_frame": 218,
+      "staged_slot": 1,
+      "effect_before_contact": 0,
+      "effect_after_contact": 0,
+      "before_contact": {
+        "id": 23,
+        "lateral": 400,
+        "height": -58,
+        "distance": 838,
+        "type": 4,
+        "parameter": 255,
+        "motion": 142,
+        "data": 26214423,
+        "link": 1838992,
+        "gap": 71,
+        "tail": 4294967258,
+        "linked_slot": 7,
+        "launch_height": -38
+      },
+      "after_contact": {
+        "id": 23,
+        "lateral": 400,
+        "height": -58,
+        "distance": 838,
+        "type": 4,
+        "parameter": 255,
+        "motion": 142,
+        "data": 26214423,
+        "link": 1838992,
+        "gap": 71,
+        "tail": 4294967258,
+        "linked_slot": 7,
+        "launch_height": -38
+      }
+    },
+    "expiry": {
+      "frame": 223,
+      "staged_frame": 218,
+      "staged_slot": 1,
+      "effect_before_contact": 6,
+      "effect_after_contact": 6,
+      "before_contact": null,
+      "after_contact": null
+    },
+    "last_frame": 545,
+    "read_frames": 546,
+    "lifecycle_frames": 351,
+    "pool_at_use": {
+      "frame": 195,
+      "active_count": 1,
+      "objects": [
+        [
+          {
+            "id": 23,
+            "lateral": 400,
+            "height": -42,
+            "distance": 675,
+            "type": 4,
+            "parameter": 255,
+            "motion": 142,
+            "data": 26214423,
+            "link": 1838992,
+            "gap": 138,
+            "tail": 4294967258,
+            "linked_slot": 7
+          }
+        ],
+        []
+      ]
+    },
+    "staged_car_samples": {
+      "217": {
+        "distance": 18450,
+        "lateral": 87,
+        "speed": 138240,
+        "flags": 553648128,
+        "protection": -1,
+        "reverse": -1
+      },
+      "218": {
+        "distance": 814,
+        "lateral": 0,
+        "speed": 140800,
+        "flags": 562036736,
+        "protection": -1,
+        "reverse": -1
+      },
+      "219": {
+        "distance": 814,
+        "lateral": -4,
+        "speed": 0,
+        "flags": 562036736,
+        "protection": 0,
+        "reverse": 0
+      },
+      "220": {
+        "distance": 814,
+        "lateral": -4,
+        "speed": 0,
+        "flags": 562036736,
+        "protection": 0,
+        "reverse": 0
+      },
+      "221": {
+        "distance": 814,
+        "lateral": -4,
+        "speed": 0,
+        "flags": 562036736,
+        "protection": 0,
+        "reverse": 0
+      },
+      "222": {
+        "distance": 814,
+        "lateral": -4,
+        "speed": 0,
+        "flags": 562036736,
+        "protection": 0,
+        "reverse": 0
+      }
+    }
+  },
+  "images": {
+    "pickup": {
+      "file": "pickup.png",
+      "indexed_sha256": "9cfe28aad5aed031dc9b052067a8ec32e252e3fa19597035568e737d61ea6606",
+      "rgb_sha256": "d4ae965cd005b43e76e2536f749eeafe0eec54adcf66adaf1c8401ec4cadb287"
+    },
+    "use": {
+      "file": "use.png",
+      "indexed_sha256": "f3d00ea3afdab942e24adfc9b0636ba51653552cb9446dd91d9ecead8cc36e1a",
+      "rgb_sha256": "37dedd3486d34d99e718e340cd10b527d63fa59149123973cb95119666cc8701"
+    },
+    "hit": {
+      "file": "hit.png",
+      "indexed_sha256": "7622320d940fdf19a4cec2ce87cc1fb8463d7b6ca14b3562d445aba820ecb03f",
+      "rgb_sha256": "71fdc2932ffe398aaebe521304f8b3cf75655cf7aa3a70fb5299d35fc1b2a2c4"
+    },
+    "effect": {
+      "file": "effect.png",
+      "indexed_sha256": "3ba6fc7f318bb3fb7bddb6adc4c4538558e47c675b81a43024e910f75c958723",
+      "rgb_sha256": "7f3f4a8b2a0165763b29f15f34fd1a07d910c3661ea671568105c893a024f2f0"
+    }
+  }
+}

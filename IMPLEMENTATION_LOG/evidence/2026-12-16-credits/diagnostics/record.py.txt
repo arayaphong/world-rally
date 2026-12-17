@@ -1,0 +1,96 @@
+"""Launch the controlled Pro result under DOSBox, through credits and back to START."""
+from pathlib import Path
+import argparse,sys,struct
+from concurrent.futures import ThreadPoolExecutor
+HERE=Path(__file__).resolve().parent
+sys.path.insert(0,str(HERE.parent/"2026-12-16-cup-restart"))
+import profiles as prof
+from profiles import play,race,grid,raw,read,require,digest,events,CRED,GOV,RALLY,START,watch_assets
+ART="wrf/CREDITS/ENDINGF.RAW"
+MOD="wrf/SPL/EXTRA.MOD"
+SOURCE=prof.HERE/"recorded/save-f"
+def monitor(w,assets):
+    return watch_assets(w,assets+[ART,MOD]+["wrf/MUSIC/"+x.name for x in sorted((w/"wrf/MUSIC").glob("*.WAV"))])
+
+def build(root,out,mode):
+    out.mkdir(parents=True)
+    bins,manifest={},{}
+    for key in (RALLY,GOV,CRED,START):
+        src=(root/"game/WorldRal"/key).read_bytes()
+        require(digest(src)==play.REF[key],key)
+        if key==RALLY:
+            binary,patch=play.rally(src,out)
+            # Continue the dispatcher after GOV and CREDITS, stop after START's picture.
+            pos=len(src)+100
+            require(binary[pos:pos+5].hex()=="80fa047405","RALLY stage guard")
+            binary=binary[:pos+2]+b"\x07"+binary[pos+3:]
+            patch.update(observer_change=dict(file=hex(pos+2),before="04",after="07"),append=digest(binary[len(src):]))
+        elif key==CRED:
+            binary,patch=(src,{}) if mode=="stock" else instrument(src,out,mode)
+        else:
+            binary,patch=play.le(src,out,key,0)
+        bins[key]=binary
+        manifest[key]=dict(reference=digest(src),experiment=digest(binary),patch=patch)
+    for key in (ART,MOD):
+        manifest[key]=dict(reference=digest((root/"game"/key).read_bytes()))
+    grid.track.write_json(out/"patch.json",manifest)
+    return bins
+
+def run(a,key):
+    bins=build(a.root,a.root/"builds"/key,key)
+    cfg=raw(SOURCE,"BEFORE.CFG")
+    state=raw(SOURCE,"GOV.IN")
+    ok,chain=prof.launch(a.root,a.dosbox,key,bins,cfg,dict(mode=key),play.BATCH,a.cycles,state,
+                         a.timeout,watch=monitor)
+    require(ok and [x[4] for x in chain if not x[0]]==[GOV,CRED,START],key)
+    print(key,"BIOS ticks",(chain[3][3]-chain[2][3])%0x1800b0,flush=True)
+
+ROW=struct.Struct("<16I")
+# phase, first and last update in that phase, keyboard scan code
+CASES={
+    "idle":[],
+    "enter":[(0,100,100,28)],
+    "space":[(0,100,100,57)],
+    "escape":[(0,100,100,1)],
+    "right":[(0,100,100,77)],
+    "twice":[(0,100,100,28),(2,100,100,28)],
+    "hold":[(i,1,9999,28) for i in range(5)],
+    "early":[(0,1,1,57),(2,1,1,57)],
+}
+def instrument(src,out,mode):
+    layout=race.load_le(src)
+    require(layout.file_backed_bytes==len(layout.image),"LE")
+    lib=(grid.live.HERE/"live_bonus_probe.S").read_text()
+    actions="".join("    .long "+",".join(map(str,x))+"\n" for x in CASES[mode])
+    body=(lib[lib.index(".macro base"):lib.index(".macro emit")]+(HERE/"credits.S").read_text()+
+        actions+"    .long -1\n"+lib[lib.index(".Lpicture:"):lib.index(".Lread_options:")].replace("0x155","0xd12")+
+        lib[lib.index(".Lopen_output:"):lib.index(".balign 4\nmode:")]+
+        "\n.balign 4\nhandle: .long 0\npalette_bytes: .space 768\n")
+    f=out/"end.S"
+    f.write_text(body)
+    code,labels=race.assemble(f,"end",out,layout.file_backed_bytes,dict(flip=0x3033f,close_scene=0x24569))
+    edits=[]
+    for pos,old,label in [(0x3065e,"e8dcfcffff","shown"),(0x30991,"e8d33bffff","finished")]:
+        off=layout.data_file_offset+pos
+        edits.append((off,old,race.branch(b"\xe8",off,len(src)+labels[label])))
+    data,changes=race.patch_road(src,layout,edits)
+    binary,extra=race.append_payload(data,code)
+    for change in changes:
+        change["output_file_offset"]=hex(race.load_le(binary).data_file_offset+int(change["object_offset"],16))
+    return binary,dict(hooks=changes,append=extra,inputs=CASES[mode])
+
+def main():
+    parser=argparse.ArgumentParser()
+    parser.add_argument("root",type=lambda x:Path(x).resolve())
+    parser.add_argument("dosbox",type=lambda x:Path(x).resolve())
+    parser.add_argument("cases",nargs="+")
+    parser.add_argument("--jobs",type=int,default=5)
+    parser.add_argument("--cycles",type=int,default=41000)
+    parser.add_argument("--timeout",type=int,default=480)
+    a=parser.parse_args()
+    require(digest(a.dosbox.read_bytes())==prof.DOS,"DOSBox")
+    with ThreadPoolExecutor(a.jobs) as pool:
+        list(pool.map(lambda k:run(a,k),a.cases))
+
+if __name__=="__main__":
+    main()

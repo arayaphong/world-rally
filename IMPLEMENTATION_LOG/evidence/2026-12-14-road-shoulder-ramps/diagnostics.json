@@ -1,0 +1,3787 @@
+{
+  "purpose": "Keep unsuccessful shoulder approaches and the snapshot-only validation discrepancy searchable.",
+  "build_issue": {
+    "trial": "writer",
+    "status": "GNU as rejected a forward constant in IMUL",
+    "resolution": "Define record size before the instruction and replay in writer2."
+  },
+  "trials": [
+    {
+      "trial": "road-shoulder-hard-440-30-0x50000",
+      "case": {
+        "case": "shoulder-12-right-240",
+        "course": "12",
+        "mode": 2,
+        "lane": "right",
+        "start": 16190,
+        "lateral": 440,
+        "speed": 327680,
+        "turn_at": 15360,
+        "straighten_at": 18304,
+        "ramp": {
+          "first": 240,
+          "last": 285,
+          "height": 14,
+          "codes": [
+            12,
+            13
+          ]
+        },
+        "jump_timing": "charged",
+        "max_frame": 680
+      },
+      "passed": true,
+      "dosbox": {
+        "dosbox_exit": 0,
+        "dos_child_exit": 0,
+        "illegal_access": false
+      },
+      "probe_sha256": "7508b8af2136994f7d468ea1c2314a71c457f64ca26c6180613596f39b7c2240",
+      "problem_count": 0,
+      "problem_examples": [],
+      "first_frame": 355,
+      "end_pose": [
+        17158,
+        800
+      ],
+      "launch": {
+        "frame": 627,
+        "kind": 3,
+        "distance": 17053,
+        "lateral": 800,
+        "speed": 116764,
+        "bounces": 0,
+        "flags": 2835349507
+      },
+      "landing": {
+        "frame": 663,
+        "kind": 2,
+        "distance": 17121,
+        "lateral": 800,
+        "speed": 117820,
+        "bounces": 3,
+        "flags": 2734686211
+      },
+      "settled_frame": 664,
+      "ground_samples": 137,
+      "buildup_frames": 33,
+      "trace": {
+        "sha256": "22d58bfb899cdcde8bcd851a31937de17ecbf758b96729f05d5c3af13d40c3e6",
+        "bytes": 39120
+      }
+    },
+    {
+      "trial": "road-shoulder-hard-520-50-0x50000",
+      "case": {
+        "case": "shoulder-12-right-240",
+        "course": "12",
+        "mode": 2,
+        "lane": "right",
+        "start": 16766,
+        "lateral": 520,
+        "speed": 327680,
+        "turn_at": 15360,
+        "straighten_at": 18304,
+        "ramp": {
+          "first": 240,
+          "last": 285,
+          "height": 14,
+          "codes": [
+            12,
+            13
+          ]
+        },
+        "jump_timing": "charged",
+        "max_frame": 680
+      },
+      "passed": false,
+      "dosbox": {
+        "dosbox_exit": 0,
+        "dos_child_exit": 0,
+        "illegal_access": false
+      },
+      "probe_sha256": "7508b8af2136994f7d468ea1c2314a71c457f64ca26c6180613596f39b7c2240",
+      "problem_count": 2,
+      "problem_examples": [
+        "missing selected ground section, launch, or landing",
+        "capture list differs from observed checkpoints"
+      ],
+      "first_frame": 355,
+      "end_pose": [
+        17321,
+        800
+      ],
+      "launch": null,
+      "landing": null,
+      "settled_frame": null,
+      "ground_samples": 68,
+      "buildup_frames": null,
+      "trace": {
+        "sha256": "677bbc5508ecc2265abb297a053251b758e85343206219d990329361cd6da0fe",
+        "bytes": 39120
+      }
+    },
+    {
+      "trial": "road-shoulder-hard-525-15-0x62000",
+      "case": {
+        "case": "shoulder-12-right-240",
+        "course": "12",
+        "mode": 2,
+        "lane": "right",
+        "start": 15742,
+        "lateral": 525,
+        "speed": 401408,
+        "turn_at": 15360,
+        "straighten_at": 18304,
+        "ramp": {
+          "first": 240,
+          "last": 285,
+          "height": 14,
+          "codes": [
+            12,
+            13
+          ]
+        },
+        "jump_timing": "charged",
+        "max_frame": 680
+      },
+      "passed": true,
+      "dosbox": {
+        "dosbox_exit": 0,
+        "dos_child_exit": 0,
+        "illegal_access": false
+      },
+      "probe_sha256": "7508b8af2136994f7d468ea1c2314a71c457f64ca26c6180613596f39b7c2240",
+      "problem_count": 0,
+      "problem_examples": [],
+      "first_frame": 355,
+      "end_pose": [
+        16601,
+        698
+      ],
+      "launch": {
+        "frame": 591,
+        "kind": 3,
+        "distance": 16379,
+        "lateral": 798,
+        "speed": 142684,
+        "bounces": 0,
+        "flags": 2835349507
+      },
+      "landing": {
+        "frame": 633,
+        "kind": 2,
+        "distance": 16481,
+        "lateral": 785,
+        "speed": 143740,
+        "bounces": 3,
+        "flags": 2734686211
+      },
+      "settled_frame": 634,
+      "ground_samples": 154,
+      "buildup_frames": 56,
+      "trace": {
+        "sha256": "8b1722a4cd174f1447f91a4a1b86ab34702ca79efd3b3f59fb1495cdfea8282a",
+        "bytes": 39120
+      }
+    },
+    {
+      "trial": "road-shoulder-hard-525-25-0x50000",
+      "case": {
+        "case": "shoulder-12-right-240",
+        "course": "12",
+        "mode": 2,
+        "lane": "right",
+        "start": 16062,
+        "lateral": 525,
+        "speed": 327680,
+        "turn_at": 15360,
+        "straighten_at": 18304,
+        "ramp": {
+          "first": 240,
+          "last": 285,
+          "height": 14,
+          "codes": [
+            12,
+            13
+          ]
+        },
+        "jump_timing": "charged",
+        "max_frame": 680
+      },
+      "passed": false,
+      "dosbox": {
+        "dosbox_exit": 0,
+        "dos_child_exit": 0,
+        "illegal_access": false
+      },
+      "probe_sha256": "7508b8af2136994f7d468ea1c2314a71c457f64ca26c6180613596f39b7c2240",
+      "problem_count": 2,
+      "problem_examples": [
+        "missing selected ground section, launch, or landing",
+        "capture list differs from observed checkpoints"
+      ],
+      "first_frame": 355,
+      "end_pose": [
+        16828,
+        800
+      ],
+      "launch": null,
+      "landing": null,
+      "settled_frame": null,
+      "ground_samples": 72,
+      "buildup_frames": null,
+      "trace": {
+        "sha256": "e5375e03ed25082cbf8174f99f4ac390efb97bc261568c61e10b1bebfb083cf5",
+        "bytes": 39120
+      }
+    },
+    {
+      "trial": "road-shoulder-hard-590-60-0x50000",
+      "case": {
+        "case": "shoulder-12-right-240",
+        "course": "12",
+        "mode": 2,
+        "lane": "right",
+        "start": 17086,
+        "lateral": 590,
+        "speed": 327680,
+        "turn_at": 15360,
+        "straighten_at": 18304,
+        "ramp": {
+          "first": 240,
+          "last": 285,
+          "height": 14,
+          "codes": [
+            12,
+            13
+          ]
+        },
+        "jump_timing": "charged",
+        "max_frame": 680
+      },
+      "passed": true,
+      "dosbox": {
+        "dosbox_exit": 0,
+        "dos_child_exit": 0,
+        "illegal_access": false
+      },
+      "probe_sha256": "7508b8af2136994f7d468ea1c2314a71c457f64ca26c6180613596f39b7c2240",
+      "problem_count": 0,
+      "problem_examples": [],
+      "first_frame": 355,
+      "end_pose": [
+        17590,
+        672
+      ],
+      "launch": {
+        "frame": 506,
+        "kind": 3,
+        "distance": 17376,
+        "lateral": 650,
+        "speed": 101812,
+        "bounces": 0,
+        "flags": 2835349507
+      },
+      "landing": {
+        "frame": 538,
+        "kind": 2,
+        "distance": 17418,
+        "lateral": 686,
+        "speed": 804,
+        "bounces": 3,
+        "flags": 2739011587
+      },
+      "settled_frame": 539,
+      "ground_samples": 245,
+      "buildup_frames": 56,
+      "trace": {
+        "sha256": "97c17f120aabdf5e47a9372844dd98b093b1946a410ed290483e8afa43e02320",
+        "bytes": 39120
+      }
+    },
+    {
+      "trial": "road-shoulder-hard-675-35-0x50000",
+      "case": {
+        "case": "shoulder-12-right-240",
+        "course": "12",
+        "mode": 2,
+        "lane": "right",
+        "start": 16318,
+        "lateral": 675,
+        "speed": 327680,
+        "turn_at": 15360,
+        "straighten_at": 18304,
+        "ramp": {
+          "first": 240,
+          "last": 285,
+          "height": 14,
+          "codes": [
+            12,
+            13
+          ]
+        },
+        "jump_timing": "charged",
+        "max_frame": 680
+      },
+      "passed": true,
+      "dosbox": {
+        "dosbox_exit": 0,
+        "dos_child_exit": 0,
+        "illegal_access": false
+      },
+      "probe_sha256": "7508b8af2136994f7d468ea1c2314a71c457f64ca26c6180613596f39b7c2240",
+      "problem_count": 0,
+      "problem_examples": [],
+      "first_frame": 355,
+      "end_pose": [
+        16863,
+        786
+      ],
+      "launch": {
+        "frame": 448,
+        "kind": 3,
+        "distance": 16425,
+        "lateral": 466,
+        "speed": 59292,
+        "bounces": 0,
+        "flags": 1761607683
+      },
+      "landing": {
+        "frame": 468,
+        "kind": 2,
+        "distance": 16445,
+        "lateral": 459,
+        "speed": 60348,
+        "bounces": 3,
+        "flags": 1660944387
+      },
+      "settled_frame": 469,
+      "ground_samples": 263,
+      "buildup_frames": 55,
+      "trace": {
+        "sha256": "ab50bd7d9315a132df80a52bc54ad4414f0ab53ca9e66a32d89567ae10cf03a3",
+        "bytes": 39120
+      }
+    },
+    {
+      "trial": "road-shoulder-map-scout-490",
+      "case": {
+        "case": "shoulder-00-left-112",
+        "course": "00",
+        "mode": 2,
+        "lane": "left",
+        "start": 7166,
+        "lateral": -490,
+        "speed": 327680,
+        "turn_at": 7168,
+        "straighten_at": 7680,
+        "ramp": {
+          "first": 112,
+          "last": 119,
+          "height": 14,
+          "codes": [
+            12,
+            13
+          ]
+        },
+        "jump_timing": "charged",
+        "max_frame": 680
+      },
+      "passed": true,
+      "dosbox": {
+        "dosbox_exit": 0,
+        "dos_child_exit": 0,
+        "illegal_access": false
+      },
+      "probe_sha256": "7508b8af2136994f7d468ea1c2314a71c457f64ca26c6180613596f39b7c2240",
+      "problem_count": 0,
+      "problem_examples": [],
+      "first_frame": 179,
+      "end_pose": [
+        8712,
+        -500
+      ],
+      "launch": {
+        "frame": 259,
+        "kind": 3,
+        "distance": 7468,
+        "lateral": -490,
+        "speed": 223984,
+        "bounces": 0,
+        "flags": 687865859
+      },
+      "landing": {
+        "frame": 308,
+        "kind": 2,
+        "distance": 7725,
+        "lateral": -490,
+        "speed": 225040,
+        "bounces": 3,
+        "flags": 587202563
+      },
+      "settled_frame": 337,
+      "ground_samples": 54,
+      "buildup_frames": 45,
+      "trace": {
+        "sha256": "b295dbfbcea49b03a0e35a46e111f0c44aa5c7d3384964cb770bb5474a0e4b69",
+        "bytes": 60240
+      }
+    },
+    {
+      "trial": "road-shoulder-map-scout-490",
+      "case": {
+        "case": "shoulder-00-left-184",
+        "course": "00",
+        "mode": 2,
+        "lane": "left",
+        "start": 11774,
+        "lateral": -490,
+        "speed": 327680,
+        "turn_at": 11776,
+        "straighten_at": 12288,
+        "ramp": {
+          "first": 184,
+          "last": 191,
+          "height": 14,
+          "codes": [
+            12,
+            13
+          ]
+        },
+        "jump_timing": "charged",
+        "max_frame": 680
+      },
+      "passed": true,
+      "dosbox": {
+        "dosbox_exit": 0,
+        "dos_child_exit": 0,
+        "illegal_access": false
+      },
+      "probe_sha256": "7508b8af2136994f7d468ea1c2314a71c457f64ca26c6180613596f39b7c2240",
+      "problem_count": 0,
+      "problem_examples": [],
+      "first_frame": 179,
+      "end_pose": [
+        12840,
+        -393
+      ],
+      "launch": {
+        "frame": 349,
+        "kind": 3,
+        "distance": 12256,
+        "lateral": -490,
+        "speed": 159130,
+        "bounces": 0,
+        "flags": 687865859
+      },
+      "landing": {
+        "frame": 390,
+        "kind": 2,
+        "distance": 12385,
+        "lateral": -490,
+        "speed": 160190,
+        "bounces": 3,
+        "flags": 587202563
+      },
+      "settled_frame": 416,
+      "ground_samples": 118,
+      "buildup_frames": 55,
+      "trace": {
+        "sha256": "5cc7d59af7c741340144fab1caaacd90c0f758ace683ac4a11ff570f0d85534c",
+        "bytes": 60240
+      }
+    },
+    {
+      "trial": "road-shoulder-map-scout-490",
+      "case": {
+        "case": "shoulder-00-right-112",
+        "course": "00",
+        "mode": 2,
+        "lane": "right",
+        "start": 7166,
+        "lateral": 490,
+        "speed": 327680,
+        "turn_at": 7168,
+        "straighten_at": 7680,
+        "ramp": {
+          "first": 112,
+          "last": 119,
+          "height": 14,
+          "codes": [
+            12,
+            13
+          ]
+        },
+        "jump_timing": "charged",
+        "max_frame": 680
+      },
+      "passed": true,
+      "dosbox": {
+        "dosbox_exit": 0,
+        "dos_child_exit": 0,
+        "illegal_access": false
+      },
+      "probe_sha256": "7508b8af2136994f7d468ea1c2314a71c457f64ca26c6180613596f39b7c2240",
+      "problem_count": 0,
+      "problem_examples": [],
+      "first_frame": 179,
+      "end_pose": [
+        8222,
+        212
+      ],
+      "launch": {
+        "frame": 317,
+        "kind": 3,
+        "distance": 7639,
+        "lateral": 490,
+        "speed": 158720,
+        "bounces": 0,
+        "flags": 687865859
+      },
+      "landing": {
+        "frame": 354,
+        "kind": 2,
+        "distance": 7756,
+        "lateral": 525,
+        "speed": 4993,
+        "bounces": 3,
+        "flags": 591527939
+      },
+      "settled_frame": 377,
+      "ground_samples": 96,
+      "buildup_frames": 40,
+      "trace": {
+        "sha256": "699b62abff8569ddc4f59bd92a34e2c1dbf9662256de82dac490ce9c4667d3b3",
+        "bytes": 60240
+      }
+    },
+    {
+      "trial": "road-shoulder-map-scout-490",
+      "case": {
+        "case": "shoulder-00-right-184",
+        "course": "00",
+        "mode": 2,
+        "lane": "right",
+        "start": 11774,
+        "lateral": 490,
+        "speed": 327680,
+        "turn_at": 11776,
+        "straighten_at": 12288,
+        "ramp": {
+          "first": 184,
+          "last": 191,
+          "height": 14,
+          "codes": [
+            12,
+            13
+          ]
+        },
+        "jump_timing": "charged",
+        "max_frame": 680
+      },
+      "passed": true,
+      "dosbox": {
+        "dosbox_exit": 0,
+        "dos_child_exit": 0,
+        "illegal_access": false
+      },
+      "probe_sha256": "7508b8af2136994f7d468ea1c2314a71c457f64ca26c6180613596f39b7c2240",
+      "problem_count": 0,
+      "problem_examples": [],
+      "first_frame": 179,
+      "end_pose": [
+        12818,
+        365
+      ],
+      "launch": {
+        "frame": 227,
+        "kind": 3,
+        "distance": 12049,
+        "lateral": 490,
+        "speed": 315392,
+        "bounces": 0,
+        "flags": 687865859
+      },
+      "landing": {
+        "frame": 292,
+        "kind": 2,
+        "distance": 12360,
+        "lateral": 490,
+        "speed": 0,
+        "bounces": 3,
+        "flags": 58720259
+      },
+      "settled_frame": 494,
+      "ground_samples": 50,
+      "buildup_frames": 47,
+      "trace": {
+        "sha256": "5e2c6e8769b0d5c654b3ddd2a1b73146adf12741dd8c73a40b6cdcad1240038c",
+        "bytes": 60240
+      }
+    },
+    {
+      "trial": "road-shoulder-map-scout-490",
+      "case": {
+        "case": "shoulder-12-left-0",
+        "course": "12",
+        "mode": 2,
+        "lane": "left",
+        "start": 126,
+        "lateral": -490,
+        "speed": 327680,
+        "turn_at": 0,
+        "straighten_at": 2560,
+        "ramp": {
+          "first": 0,
+          "last": 39,
+          "height": 14,
+          "codes": [
+            12,
+            13
+          ]
+        },
+        "jump_timing": "charged",
+        "max_frame": 680
+      },
+      "passed": true,
+      "dosbox": {
+        "dosbox_exit": 0,
+        "dos_child_exit": 0,
+        "illegal_access": false
+      },
+      "probe_sha256": "7508b8af2136994f7d468ea1c2314a71c457f64ca26c6180613596f39b7c2240",
+      "problem_count": 0,
+      "problem_examples": [],
+      "first_frame": 355,
+      "end_pose": [
+        536,
+        -697
+      ],
+      "launch": {
+        "frame": 453,
+        "kind": 3,
+        "distance": 233,
+        "lateral": -602,
+        "speed": 59214,
+        "bounces": 0,
+        "flags": 1761607683
+      },
+      "landing": {
+        "frame": 473,
+        "kind": 2,
+        "distance": 254,
+        "lateral": -588,
+        "speed": 60270,
+        "bounces": 3,
+        "flags": 1660944387
+      },
+      "settled_frame": 474,
+      "ground_samples": 246,
+      "buildup_frames": 55,
+      "trace": {
+        "sha256": "25417675f542c662189729fc9760c3ebf67758343861e2fbfcd7a12518a48014",
+        "bytes": 39120
+      }
+    },
+    {
+      "trial": "road-shoulder-map-scout-490",
+      "case": {
+        "case": "shoulder-12-left-148",
+        "course": "12",
+        "mode": 2,
+        "lane": "left",
+        "start": 9470,
+        "lateral": -490,
+        "speed": 327680,
+        "turn_at": 9472,
+        "straighten_at": 14720,
+        "ramp": {
+          "first": 148,
+          "last": 229,
+          "height": 14,
+          "codes": [
+            12,
+            13
+          ]
+        },
+        "jump_timing": "charged",
+        "max_frame": 680
+      },
+      "passed": true,
+      "dosbox": {
+        "dosbox_exit": 0,
+        "dos_child_exit": 0,
+        "illegal_access": false
+      },
+      "probe_sha256": "7508b8af2136994f7d468ea1c2314a71c457f64ca26c6180613596f39b7c2240",
+      "problem_count": 0,
+      "problem_examples": [],
+      "first_frame": 355,
+      "end_pose": [
+        10105,
+        -372
+      ],
+      "launch": {
+        "frame": 475,
+        "kind": 3,
+        "distance": 9718,
+        "lateral": -800,
+        "speed": 142760,
+        "bounces": 0,
+        "flags": 1761607683
+      },
+      "landing": {
+        "frame": 517,
+        "kind": 2,
+        "distance": 9818,
+        "lateral": -800,
+        "speed": 143816,
+        "bounces": 3,
+        "flags": 1660944387
+      },
+      "settled_frame": 518,
+      "ground_samples": 210,
+      "buildup_frames": 56,
+      "trace": {
+        "sha256": "a46e3fbb1194d9fb255e76ab1990d48eaa331e380e7f2358a649f81e06a7a73a",
+        "bytes": 39120
+      }
+    },
+    {
+      "trial": "road-shoulder-map-scout-490",
+      "case": {
+        "case": "shoulder-12-left-240",
+        "course": "12",
+        "mode": 2,
+        "lane": "left",
+        "start": 15358,
+        "lateral": -490,
+        "speed": 327680,
+        "turn_at": 15360,
+        "straighten_at": 18304,
+        "ramp": {
+          "first": 240,
+          "last": 285,
+          "height": 14,
+          "codes": [
+            12,
+            13
+          ]
+        },
+        "jump_timing": "charged",
+        "max_frame": 680
+      },
+      "passed": true,
+      "dosbox": {
+        "dosbox_exit": 0,
+        "dos_child_exit": 0,
+        "illegal_access": false
+      },
+      "probe_sha256": "7508b8af2136994f7d468ea1c2314a71c457f64ca26c6180613596f39b7c2240",
+      "problem_count": 0,
+      "problem_examples": [],
+      "first_frame": 355,
+      "end_pose": [
+        15997,
+        -413
+      ],
+      "launch": {
+        "frame": 502,
+        "kind": 3,
+        "distance": 15640,
+        "lateral": -607,
+        "speed": 41197,
+        "bounces": 0,
+        "flags": 1761607683
+      },
+      "landing": {
+        "frame": 516,
+        "kind": 2,
+        "distance": 15651,
+        "lateral": -602,
+        "speed": 42253,
+        "bounces": 3,
+        "flags": 1660944387
+      },
+      "settled_frame": 517,
+      "ground_samples": 259,
+      "buildup_frames": 41,
+      "trace": {
+        "sha256": "bcf5f2acd02f90d2444c7abb79e4779742ca9e81091374c25460caad82185abb",
+        "bytes": 39120
+      }
+    },
+    {
+      "trial": "road-shoulder-map-scout-490",
+      "case": {
+        "case": "shoulder-12-right-0",
+        "course": "12",
+        "mode": 2,
+        "lane": "right",
+        "start": 126,
+        "lateral": 490,
+        "speed": 327680,
+        "turn_at": 0,
+        "straighten_at": 5632,
+        "ramp": {
+          "first": 0,
+          "last": 87,
+          "height": 14,
+          "codes": [
+            12,
+            13
+          ]
+        },
+        "jump_timing": "charged",
+        "max_frame": 680
+      },
+      "passed": true,
+      "dosbox": {
+        "dosbox_exit": 0,
+        "dos_child_exit": 0,
+        "illegal_access": false
+      },
+      "probe_sha256": "7508b8af2136994f7d468ea1c2314a71c457f64ca26c6180613596f39b7c2240",
+      "problem_count": 0,
+      "problem_examples": [],
+      "first_frame": 355,
+      "end_pose": [
+        502,
+        323
+      ],
+      "launch": {
+        "frame": 446,
+        "kind": 3,
+        "distance": 202,
+        "lateral": 619,
+        "speed": 59146,
+        "bounces": 0,
+        "flags": 2835349507
+      },
+      "landing": {
+        "frame": 466,
+        "kind": 2,
+        "distance": 223,
+        "lateral": 605,
+        "speed": 60202,
+        "bounces": 3,
+        "flags": 2734686211
+      },
+      "settled_frame": 467,
+      "ground_samples": 193,
+      "buildup_frames": 55,
+      "trace": {
+        "sha256": "6fe3384d0154c7b0aa0da0d36f38b7a26989f9a2ef1035f6dabde9b4b2a53b8c",
+        "bytes": 39120
+      }
+    },
+    {
+      "trial": "road-shoulder-map-scout-490",
+      "case": {
+        "case": "shoulder-12-right-148",
+        "course": "12",
+        "mode": 2,
+        "lane": "right",
+        "start": 9470,
+        "lateral": 490,
+        "speed": 327680,
+        "turn_at": 9472,
+        "straighten_at": 14720,
+        "ramp": {
+          "first": 148,
+          "last": 229,
+          "height": 14,
+          "codes": [
+            12,
+            13
+          ]
+        },
+        "jump_timing": "charged",
+        "max_frame": 680
+      },
+      "passed": false,
+      "dosbox": {
+        "dosbox_exit": 0,
+        "dos_child_exit": 0,
+        "illegal_access": false
+      },
+      "probe_sha256": "7508b8af2136994f7d468ea1c2314a71c457f64ca26c6180613596f39b7c2240",
+      "problem_count": 1,
+      "problem_examples": [
+        "missing ascending, descending, air descriptor, or settled state"
+      ],
+      "first_frame": 355,
+      "end_pose": [
+        10259,
+        800
+      ],
+      "launch": {
+        "frame": 638,
+        "kind": 3,
+        "distance": 10178,
+        "lateral": 800,
+        "speed": 142132,
+        "bounces": 0,
+        "flags": 2835349507
+      },
+      "landing": {
+        "frame": 680,
+        "kind": 2,
+        "distance": 10257,
+        "lateral": 800,
+        "speed": 143188,
+        "bounces": 3,
+        "flags": 2734686211
+      },
+      "settled_frame": null,
+      "ground_samples": 83,
+      "buildup_frames": 56,
+      "trace": {
+        "sha256": "06df34e9bf6acc48cc574f026521a225cc3c31b6c66039538a85dc1b94e5da50",
+        "bytes": 39120
+      }
+    },
+    {
+      "trial": "road-shoulder-map-scout-490",
+      "case": {
+        "case": "shoulder-12-right-240",
+        "course": "12",
+        "mode": 2,
+        "lane": "right",
+        "start": 15358,
+        "lateral": 490,
+        "speed": 327680,
+        "turn_at": 15360,
+        "straighten_at": 18304,
+        "ramp": {
+          "first": 240,
+          "last": 285,
+          "height": 14,
+          "codes": [
+            12,
+            13
+          ]
+        },
+        "jump_timing": "charged",
+        "max_frame": 680
+      },
+      "passed": false,
+      "dosbox": {
+        "dosbox_exit": 0,
+        "dos_child_exit": 0,
+        "illegal_access": false
+      },
+      "probe_sha256": "7508b8af2136994f7d468ea1c2314a71c457f64ca26c6180613596f39b7c2240",
+      "problem_count": 1,
+      "problem_examples": [
+        "missing ascending, descending, air descriptor, or settled state"
+      ],
+      "first_frame": 355,
+      "end_pose": [
+        15841,
+        261
+      ],
+      "launch": {
+        "frame": 490,
+        "kind": 3,
+        "distance": 15603,
+        "lateral": 655,
+        "speed": 31705,
+        "bounces": 0,
+        "flags": 2835349507
+      },
+      "landing": {
+        "frame": 502,
+        "kind": 2,
+        "distance": 15610,
+        "lateral": 665,
+        "speed": 32761,
+        "bounces": 3,
+        "flags": 2734686211
+      },
+      "settled_frame": 503,
+      "ground_samples": 225,
+      "buildup_frames": 56,
+      "trace": {
+        "sha256": "c3855f5c0375a74d6d82b3afc3f9e587576f6e707943157c8ae5e74d8d84ae12",
+        "bytes": 39120
+      },
+      "retained_evidence": "diagnostic-traces/map-scout-490-shoulder-12-right-240"
+    },
+    {
+      "trial": "road-shoulder-map-scout-490",
+      "case": {
+        "case": "shoulder-13-left-0",
+        "course": "13",
+        "mode": 2,
+        "lane": "left",
+        "start": 126,
+        "lateral": -490,
+        "speed": 327680,
+        "turn_at": 0,
+        "straighten_at": 16768,
+        "ramp": {
+          "first": 0,
+          "last": 261,
+          "height": 14,
+          "codes": [
+            12,
+            13,
+            14,
+            15
+          ]
+        },
+        "jump_timing": "charged",
+        "max_frame": 680
+      },
+      "passed": true,
+      "dosbox": {
+        "dosbox_exit": 0,
+        "dos_child_exit": 0,
+        "illegal_access": false
+      },
+      "probe_sha256": "7508b8af2136994f7d468ea1c2314a71c457f64ca26c6180613596f39b7c2240",
+      "problem_count": 0,
+      "problem_examples": [],
+      "first_frame": 355,
+      "end_pose": [
+        1897,
+        -468
+      ],
+      "launch": {
+        "frame": 401,
+        "kind": 3,
+        "distance": 375,
+        "lateral": -581,
+        "speed": 318796,
+        "bounces": 0,
+        "flags": 1761607683
+      },
+      "landing": {
+        "frame": 468,
+        "kind": 2,
+        "distance": 734,
+        "lateral": -502,
+        "speed": 316431,
+        "bounces": 3,
+        "flags": 50331651
+      },
+      "settled_frame": 469,
+      "ground_samples": 263,
+      "buildup_frames": 46,
+      "trace": {
+        "sha256": "b62df31007ce90ee746dd94fcff69a5b8e1efd33bfcbe223ce700129511c84f2",
+        "bytes": 39120
+      }
+    },
+    {
+      "trial": "road-shoulder-map-scout-490",
+      "case": {
+        "case": "shoulder-22-left-0",
+        "course": "22",
+        "mode": 2,
+        "lane": "left",
+        "start": 126,
+        "lateral": -490,
+        "speed": 327680,
+        "turn_at": 0,
+        "straighten_at": 17280,
+        "ramp": {
+          "first": 0,
+          "last": 269,
+          "height": 14,
+          "codes": [
+            12,
+            13,
+            14,
+            15
+          ]
+        },
+        "jump_timing": "charged",
+        "max_frame": 680
+      },
+      "passed": true,
+      "dosbox": {
+        "dosbox_exit": 0,
+        "dos_child_exit": 0,
+        "illegal_access": false
+      },
+      "probe_sha256": "7508b8af2136994f7d468ea1c2314a71c457f64ca26c6180613596f39b7c2240",
+      "problem_count": 0,
+      "problem_examples": [],
+      "first_frame": 328,
+      "end_pose": [
+        2009,
+        -688
+      ],
+      "launch": {
+        "frame": 375,
+        "kind": 3,
+        "distance": 390,
+        "lateral": -490,
+        "speed": 315392,
+        "bounces": 0,
+        "flags": 687865859
+      },
+      "landing": {
+        "frame": 441,
+        "kind": 2,
+        "distance": 745,
+        "lateral": -455,
+        "speed": 315392,
+        "bounces": 3,
+        "flags": 587202563
+      },
+      "settled_frame": 442,
+      "ground_samples": 290,
+      "buildup_frames": 47,
+      "trace": {
+        "sha256": "347d2e0127e6de05876e232226dfbe5f5f74d183e3a85ff6b560321d526cdda3",
+        "bytes": 42360
+      }
+    },
+    {
+      "trial": "road-shoulder-map-scout-490",
+      "case": {
+        "case": "shoulder-31-right-0",
+        "course": "31",
+        "mode": 2,
+        "lane": "right",
+        "start": 126,
+        "lateral": 490,
+        "speed": 327680,
+        "turn_at": 0,
+        "straighten_at": 1024,
+        "ramp": {
+          "first": 0,
+          "last": 15,
+          "height": 14,
+          "codes": [
+            12,
+            13
+          ]
+        },
+        "jump_timing": "charged",
+        "max_frame": 680
+      },
+      "passed": false,
+      "dosbox": {
+        "dosbox_exit": 0,
+        "dos_child_exit": 0,
+        "illegal_access": false
+      },
+      "probe_sha256": "7508b8af2136994f7d468ea1c2314a71c457f64ca26c6180613596f39b7c2240",
+      "problem_count": 1,
+      "problem_examples": [
+        "missing selected ground section, launch, or landing"
+      ],
+      "first_frame": 355,
+      "end_pose": [
+        1644,
+        460
+      ],
+      "launch": null,
+      "landing": null,
+      "settled_frame": null,
+      "ground_samples": 46,
+      "buildup_frames": null,
+      "trace": {
+        "sha256": "6c341cfc9c69512f833f8aa8a3aef2c0411d806ff384e0c46e85437c45f3b7fc",
+        "bytes": 39120
+      }
+    },
+    {
+      "trial": "road-shoulder-map-scout-490",
+      "case": {
+        "case": "shoulder-31-right-180",
+        "course": "31",
+        "mode": 2,
+        "lane": "right",
+        "start": 11518,
+        "lateral": 490,
+        "speed": 327680,
+        "turn_at": 11520,
+        "straighten_at": 13056,
+        "ramp": {
+          "first": 180,
+          "last": 203,
+          "height": 14,
+          "codes": [
+            12,
+            13
+          ]
+        },
+        "jump_timing": "charged",
+        "max_frame": 680
+      },
+      "passed": true,
+      "dosbox": {
+        "dosbox_exit": 0,
+        "dos_child_exit": 0,
+        "illegal_access": false
+      },
+      "probe_sha256": "7508b8af2136994f7d468ea1c2314a71c457f64ca26c6180613596f39b7c2240",
+      "problem_count": 0,
+      "problem_examples": [],
+      "first_frame": 354,
+      "end_pose": [
+        12778,
+        531
+      ],
+      "launch": {
+        "frame": 401,
+        "kind": 3,
+        "distance": 11748,
+        "lateral": 799,
+        "speed": 315648,
+        "bounces": 0,
+        "flags": 2835349507
+      },
+      "landing": {
+        "frame": 465,
+        "kind": 2,
+        "distance": 12081,
+        "lateral": 511,
+        "speed": 315680,
+        "bounces": 3,
+        "flags": 587202563
+      },
+      "settled_frame": 466,
+      "ground_samples": 266,
+      "buildup_frames": 46,
+      "trace": {
+        "sha256": "e24eafa6ae997c58a39e6abfcb19d4ac8bee9cbc97cd1796b530a7148116ac10",
+        "bytes": 39240
+      }
+    },
+    {
+      "trial": "road-shoulder-map-scout-490",
+      "case": {
+        "case": "shoulder-31-right-294",
+        "course": "31",
+        "mode": 2,
+        "lane": "right",
+        "start": 18814,
+        "lateral": 490,
+        "speed": 327680,
+        "turn_at": 18816,
+        "straighten_at": 20352,
+        "ramp": {
+          "first": 294,
+          "last": 317,
+          "height": 14,
+          "codes": [
+            12,
+            13
+          ]
+        },
+        "jump_timing": "charged",
+        "max_frame": 680
+      },
+      "passed": false,
+      "dosbox": {
+        "dosbox_exit": 0,
+        "dos_child_exit": 0,
+        "illegal_access": false
+      },
+      "probe_sha256": "7508b8af2136994f7d468ea1c2314a71c457f64ca26c6180613596f39b7c2240",
+      "problem_count": 1,
+      "problem_examples": [
+        "missing selected ground section, launch, or landing"
+      ],
+      "first_frame": 355,
+      "end_pose": [
+        19089,
+        -33
+      ],
+      "launch": null,
+      "landing": null,
+      "settled_frame": null,
+      "ground_samples": 75,
+      "buildup_frames": null,
+      "trace": {
+        "sha256": "96996f0cffaa3cb777ea5ebde51b5d5dcc418edb73c3a4d9a3b20ca542014381",
+        "bytes": 39120
+      }
+    },
+    {
+      "trial": "road-shoulder-map-scout-675",
+      "case": {
+        "case": "shoulder-00-left-112",
+        "course": "00",
+        "mode": 2,
+        "lane": "left",
+        "start": 7230,
+        "lateral": -675,
+        "speed": 327680,
+        "turn_at": 7168,
+        "straighten_at": 7680,
+        "ramp": {
+          "first": 112,
+          "last": 119,
+          "height": 14,
+          "codes": [
+            12,
+            13
+          ]
+        },
+        "jump_timing": "charged",
+        "max_frame": 680
+      },
+      "passed": true,
+      "dosbox": {
+        "dosbox_exit": 0,
+        "dos_child_exit": 0,
+        "illegal_access": false
+      },
+      "probe_sha256": "7508b8af2136994f7d468ea1c2314a71c457f64ca26c6180613596f39b7c2240",
+      "problem_count": 0,
+      "problem_examples": [],
+      "first_frame": 178,
+      "end_pose": [
+        8169,
+        -46
+      ],
+      "launch": {
+        "frame": 217,
+        "kind": 3,
+        "distance": 7487,
+        "lateral": -675,
+        "speed": 315392,
+        "bounces": 0,
+        "flags": 687865859
+      },
+      "landing": {
+        "frame": 258,
+        "kind": 2,
+        "distance": 7756,
+        "lateral": -675,
+        "speed": 0,
+        "bounces": 3,
+        "flags": 58720259
+      },
+      "settled_frame": 417,
+      "ground_samples": 42,
+      "buildup_frames": 39,
+      "trace": {
+        "sha256": "84f17786806e33569c028673984c498093a31eeefdf1f97fa352448206322e46",
+        "bytes": 60360
+      }
+    },
+    {
+      "trial": "road-shoulder-map-scout-675",
+      "case": {
+        "case": "shoulder-00-left-184",
+        "course": "00",
+        "mode": 2,
+        "lane": "left",
+        "start": 11838,
+        "lateral": -675,
+        "speed": 327680,
+        "turn_at": 11776,
+        "straighten_at": 12288,
+        "ramp": {
+          "first": 184,
+          "last": 191,
+          "height": 14,
+          "codes": [
+            12,
+            13
+          ]
+        },
+        "jump_timing": "charged",
+        "max_frame": 680
+      },
+      "passed": true,
+      "dosbox": {
+        "dosbox_exit": 0,
+        "dos_child_exit": 0,
+        "illegal_access": false
+      },
+      "probe_sha256": "7508b8af2136994f7d468ea1c2314a71c457f64ca26c6180613596f39b7c2240",
+      "problem_count": 0,
+      "problem_examples": [],
+      "first_frame": 179,
+      "end_pose": [
+        12845,
+        -415
+      ],
+      "launch": {
+        "frame": 225,
+        "kind": 3,
+        "distance": 12101,
+        "lateral": -675,
+        "speed": 315392,
+        "bounces": 0,
+        "flags": 687865859
+      },
+      "landing": {
+        "frame": 292,
+        "kind": 2,
+        "distance": 12470,
+        "lateral": -689,
+        "speed": 313472,
+        "bounces": 3,
+        "flags": 50331651
+      },
+      "settled_frame": 530,
+      "ground_samples": 49,
+      "buildup_frames": 46,
+      "trace": {
+        "sha256": "15d40ef980acc190f46fa7998c2c7623f651821409e29ffdeb10177fb4a6aabb",
+        "bytes": 60240
+      }
+    },
+    {
+      "trial": "road-shoulder-map-scout-675",
+      "case": {
+        "case": "shoulder-12-right-148",
+        "course": "12",
+        "mode": 2,
+        "lane": "right",
+        "start": 10238,
+        "lateral": 675,
+        "speed": 327680,
+        "turn_at": 9472,
+        "straighten_at": 14720,
+        "ramp": {
+          "first": 148,
+          "last": 229,
+          "height": 14,
+          "codes": [
+            12,
+            13
+          ]
+        },
+        "jump_timing": "charged",
+        "max_frame": 680
+      },
+      "passed": true,
+      "dosbox": {
+        "dosbox_exit": 0,
+        "dos_child_exit": 0,
+        "illegal_access": false
+      },
+      "probe_sha256": "7508b8af2136994f7d468ea1c2314a71c457f64ca26c6180613596f39b7c2240",
+      "problem_count": 0,
+      "problem_examples": [],
+      "first_frame": 355,
+      "end_pose": [
+        10898,
+        761
+      ],
+      "launch": {
+        "frame": 466,
+        "kind": 3,
+        "distance": 10443,
+        "lateral": 731,
+        "speed": 102208,
+        "bounces": 0,
+        "flags": 2835349507
+      },
+      "landing": {
+        "frame": 498,
+        "kind": 2,
+        "distance": 10499,
+        "lateral": 684,
+        "speed": 103264,
+        "bounces": 3,
+        "flags": 587202563
+      },
+      "settled_frame": 499,
+      "ground_samples": 251,
+      "buildup_frames": 55,
+      "trace": {
+        "sha256": "08d2cf9cf24d4eb203e594940213ae792da368ff6202458096a546d500e76616",
+        "bytes": 39120
+      }
+    },
+    {
+      "trial": "road-shoulder-map-scout-675",
+      "case": {
+        "case": "shoulder-31-right-0",
+        "course": "31",
+        "mode": 2,
+        "lane": "right",
+        "start": 126,
+        "lateral": 675,
+        "speed": 327680,
+        "turn_at": 0,
+        "straighten_at": 1024,
+        "ramp": {
+          "first": 0,
+          "last": 15,
+          "height": 14,
+          "codes": [
+            12,
+            13
+          ]
+        },
+        "jump_timing": "charged",
+        "max_frame": 680
+      },
+      "passed": true,
+      "dosbox": {
+        "dosbox_exit": 0,
+        "dos_child_exit": 0,
+        "illegal_access": false
+      },
+      "probe_sha256": "7508b8af2136994f7d468ea1c2314a71c457f64ca26c6180613596f39b7c2240",
+      "problem_count": 0,
+      "problem_examples": [],
+      "first_frame": 354,
+      "end_pose": [
+        1652,
+        450
+      ],
+      "launch": {
+        "frame": 401,
+        "kind": 3,
+        "distance": 378,
+        "lateral": 574,
+        "speed": 315003,
+        "bounces": 0,
+        "flags": 1761607683
+      },
+      "landing": {
+        "frame": 468,
+        "kind": 2,
+        "distance": 700,
+        "lateral": 235,
+        "speed": 314891,
+        "bounces": 3,
+        "flags": 1660944387
+      },
+      "settled_frame": 509,
+      "ground_samples": 50,
+      "buildup_frames": 47,
+      "trace": {
+        "sha256": "30c2931c59ca7d908e3deb6bd43d9a46befcbcc5f1e152dc5621aef6959b34af",
+        "bytes": 39240
+      }
+    },
+    {
+      "trial": "road-shoulder-map-scout-675",
+      "case": {
+        "case": "shoulder-31-right-294",
+        "course": "31",
+        "mode": 2,
+        "lane": "right",
+        "start": 19006,
+        "lateral": 675,
+        "speed": 327680,
+        "turn_at": 18816,
+        "straighten_at": 20352,
+        "ramp": {
+          "first": 294,
+          "last": 317,
+          "height": 14,
+          "codes": [
+            12,
+            13
+          ]
+        },
+        "jump_timing": "charged",
+        "max_frame": 680
+      },
+      "passed": true,
+      "dosbox": {
+        "dosbox_exit": 0,
+        "dos_child_exit": 0,
+        "illegal_access": false
+      },
+      "probe_sha256": "7508b8af2136994f7d468ea1c2314a71c457f64ca26c6180613596f39b7c2240",
+      "problem_count": 0,
+      "problem_examples": [],
+      "first_frame": 355,
+      "end_pose": [
+        20347,
+        747
+      ],
+      "launch": {
+        "frame": 402,
+        "kind": 3,
+        "distance": 19214,
+        "lateral": 469,
+        "speed": 315904,
+        "bounces": 0,
+        "flags": 1761607683
+      },
+      "landing": {
+        "frame": 469,
+        "kind": 2,
+        "distance": 19540,
+        "lateral": 447,
+        "speed": 315904,
+        "bounces": 3,
+        "flags": 1660944387
+      },
+      "settled_frame": 470,
+      "ground_samples": 263,
+      "buildup_frames": 47,
+      "trace": {
+        "sha256": "6050be7b851e425d3ae0993b83108f3203fca3fd884bdaa484fee0d88f252906",
+        "bytes": 39120
+      }
+    },
+    {
+      "trial": "road-shoulder-scout-490",
+      "case": {
+        "case": "shoulder-00-left-112",
+        "course": "00",
+        "mode": 2,
+        "lane": "left",
+        "start": 7166,
+        "lateral": -490,
+        "speed": 327680,
+        "turn_at": 7168,
+        "straighten_at": 7680,
+        "ramp": {
+          "first": 112,
+          "last": 119,
+          "height": 14,
+          "codes": [
+            12,
+            13
+          ]
+        },
+        "jump_timing": "charged",
+        "max_frame": 680
+      },
+      "passed": false,
+      "dosbox": {
+        "dosbox_exit": 0,
+        "dos_child_exit": 0,
+        "illegal_access": true
+      },
+      "probe_sha256": "fbbe3a6e6ac59adab58c5b80b8ce1a4de029f580b6082e9ea2ef4163c38d3955",
+      "problem_count": 0,
+      "problem_examples": [],
+      "first_frame": 179,
+      "end_pose": [
+        8726,
+        -536
+      ],
+      "launch": {
+        "frame": 254,
+        "kind": 3,
+        "distance": 7468,
+        "lateral": -490,
+        "speed": 222928,
+        "bounces": 0,
+        "flags": 687865859
+      },
+      "landing": {
+        "frame": 302,
+        "kind": 2,
+        "distance": 7723,
+        "lateral": -490,
+        "speed": 223984,
+        "bounces": 3,
+        "flags": 587202563
+      },
+      "settled_frame": 330,
+      "ground_samples": 53,
+      "buildup_frames": null,
+      "trace": {
+        "sha256": "954f5492630126b58b8169b3f57df57efab98403e2c487db938730c8903fb91b",
+        "bytes": 60240
+      },
+      "retained_evidence": "diagnostic-traces/scout-490-shoulder-00-left-112"
+    },
+    {
+      "trial": "road-shoulder-scout-490",
+      "case": {
+        "case": "shoulder-00-left-184",
+        "course": "00",
+        "mode": 2,
+        "lane": "left",
+        "start": 11774,
+        "lateral": -490,
+        "speed": 327680,
+        "turn_at": 11776,
+        "straighten_at": 12288,
+        "ramp": {
+          "first": 184,
+          "last": 191,
+          "height": 14,
+          "codes": [
+            12,
+            13
+          ]
+        },
+        "jump_timing": "charged",
+        "max_frame": 680
+      },
+      "passed": true,
+      "dosbox": {
+        "dosbox_exit": 0,
+        "dos_child_exit": 0,
+        "illegal_access": false
+      },
+      "probe_sha256": "fbbe3a6e6ac59adab58c5b80b8ce1a4de029f580b6082e9ea2ef4163c38d3955",
+      "problem_count": 0,
+      "problem_examples": [],
+      "first_frame": 179,
+      "end_pose": [
+        12830,
+        -391
+      ],
+      "launch": {
+        "frame": 351,
+        "kind": 3,
+        "distance": 12256,
+        "lateral": -490,
+        "speed": 159130,
+        "bounces": 0,
+        "flags": 687865859
+      },
+      "landing": {
+        "frame": 394,
+        "kind": 2,
+        "distance": 12389,
+        "lateral": -491,
+        "speed": 160190,
+        "bounces": 3,
+        "flags": 587202563
+      },
+      "settled_frame": 424,
+      "ground_samples": 120,
+      "buildup_frames": null,
+      "trace": {
+        "sha256": "75fc679c90701a3dc5904e3d1b63b3e52b27bbc547aafc4557ed312235f609b6",
+        "bytes": 60240
+      }
+    },
+    {
+      "trial": "road-shoulder-scout-490",
+      "case": {
+        "case": "shoulder-00-right-112",
+        "course": "00",
+        "mode": 2,
+        "lane": "right",
+        "start": 7166,
+        "lateral": 490,
+        "speed": 327680,
+        "turn_at": 7168,
+        "straighten_at": 7680,
+        "ramp": {
+          "first": 112,
+          "last": 119,
+          "height": 14,
+          "codes": [
+            12,
+            13
+          ]
+        },
+        "jump_timing": "charged",
+        "max_frame": 680
+      },
+      "passed": true,
+      "dosbox": {
+        "dosbox_exit": 0,
+        "dos_child_exit": 0,
+        "illegal_access": false
+      },
+      "probe_sha256": "fbbe3a6e6ac59adab58c5b80b8ce1a4de029f580b6082e9ea2ef4163c38d3955",
+      "problem_count": 0,
+      "problem_examples": [],
+      "first_frame": 179,
+      "end_pose": [
+        8187,
+        182
+      ],
+      "launch": {
+        "frame": 327,
+        "kind": 3,
+        "distance": 7647,
+        "lateral": 490,
+        "speed": 161624,
+        "bounces": 0,
+        "flags": 687865859
+      },
+      "landing": {
+        "frame": 366,
+        "kind": 2,
+        "distance": 7756,
+        "lateral": 559,
+        "speed": 636,
+        "bounces": 3,
+        "flags": 2739011587
+      },
+      "settled_frame": 394,
+      "ground_samples": 103,
+      "buildup_frames": null,
+      "trace": {
+        "sha256": "1e649c6ae47b5e30f61ae59e7ab37a00429fceba040dfe9a2647b86992a1e03e",
+        "bytes": 60240
+      }
+    },
+    {
+      "trial": "road-shoulder-scout-490",
+      "case": {
+        "case": "shoulder-00-right-184",
+        "course": "00",
+        "mode": 2,
+        "lane": "right",
+        "start": 11774,
+        "lateral": 490,
+        "speed": 327680,
+        "turn_at": 11776,
+        "straighten_at": 12288,
+        "ramp": {
+          "first": 184,
+          "last": 191,
+          "height": 14,
+          "codes": [
+            12,
+            13
+          ]
+        },
+        "jump_timing": "charged",
+        "max_frame": 680
+      },
+      "passed": true,
+      "dosbox": {
+        "dosbox_exit": 0,
+        "dos_child_exit": 0,
+        "illegal_access": false
+      },
+      "probe_sha256": "fbbe3a6e6ac59adab58c5b80b8ce1a4de029f580b6082e9ea2ef4163c38d3955",
+      "problem_count": 0,
+      "problem_examples": [],
+      "first_frame": 179,
+      "end_pose": [
+        12803,
+        404
+      ],
+      "launch": {
+        "frame": 227,
+        "kind": 3,
+        "distance": 12049,
+        "lateral": 490,
+        "speed": 315392,
+        "bounces": 0,
+        "flags": 687865859
+      },
+      "landing": {
+        "frame": 293,
+        "kind": 2,
+        "distance": 12361,
+        "lateral": 490,
+        "speed": 0,
+        "bounces": 3,
+        "flags": 58720259
+      },
+      "settled_frame": 501,
+      "ground_samples": 50,
+      "buildup_frames": null,
+      "trace": {
+        "sha256": "02d3a95fc1c4eba8cc2e858b2a53ec0cd89ef650936dc19c9fb3173a33aeefa1",
+        "bytes": 60240
+      }
+    },
+    {
+      "trial": "road-shoulder-scout-490",
+      "case": {
+        "case": "shoulder-12-left-0",
+        "course": "12",
+        "mode": 2,
+        "lane": "left",
+        "start": 126,
+        "lateral": -490,
+        "speed": 327680,
+        "turn_at": 0,
+        "straighten_at": 2560,
+        "ramp": {
+          "first": 0,
+          "last": 39,
+          "height": 14,
+          "codes": [
+            12,
+            13
+          ]
+        },
+        "jump_timing": "charged",
+        "max_frame": 680
+      },
+      "passed": true,
+      "dosbox": {
+        "dosbox_exit": 0,
+        "dos_child_exit": 0,
+        "illegal_access": false
+      },
+      "probe_sha256": "fbbe3a6e6ac59adab58c5b80b8ce1a4de029f580b6082e9ea2ef4163c38d3955",
+      "problem_count": 0,
+      "problem_examples": [],
+      "first_frame": 355,
+      "end_pose": [
+        536,
+        -697
+      ],
+      "launch": {
+        "frame": 453,
+        "kind": 3,
+        "distance": 233,
+        "lateral": -602,
+        "speed": 59214,
+        "bounces": 0,
+        "flags": 1761607683
+      },
+      "landing": {
+        "frame": 473,
+        "kind": 2,
+        "distance": 254,
+        "lateral": -588,
+        "speed": 60270,
+        "bounces": 3,
+        "flags": 1660944387
+      },
+      "settled_frame": 474,
+      "ground_samples": 246,
+      "buildup_frames": null,
+      "trace": {
+        "sha256": "25417675f542c662189729fc9760c3ebf67758343861e2fbfcd7a12518a48014",
+        "bytes": 39120
+      }
+    },
+    {
+      "trial": "road-shoulder-scout-490",
+      "case": {
+        "case": "shoulder-12-left-148",
+        "course": "12",
+        "mode": 2,
+        "lane": "left",
+        "start": 9470,
+        "lateral": -490,
+        "speed": 327680,
+        "turn_at": 9472,
+        "straighten_at": 14720,
+        "ramp": {
+          "first": 148,
+          "last": 229,
+          "height": 14,
+          "codes": [
+            12,
+            13
+          ]
+        },
+        "jump_timing": "charged",
+        "max_frame": 680
+      },
+      "passed": true,
+      "dosbox": {
+        "dosbox_exit": 0,
+        "dos_child_exit": 0,
+        "illegal_access": false
+      },
+      "probe_sha256": "fbbe3a6e6ac59adab58c5b80b8ce1a4de029f580b6082e9ea2ef4163c38d3955",
+      "problem_count": 0,
+      "problem_examples": [],
+      "first_frame": 355,
+      "end_pose": [
+        10105,
+        -372
+      ],
+      "launch": {
+        "frame": 475,
+        "kind": 3,
+        "distance": 9718,
+        "lateral": -800,
+        "speed": 142760,
+        "bounces": 0,
+        "flags": 1761607683
+      },
+      "landing": {
+        "frame": 517,
+        "kind": 2,
+        "distance": 9818,
+        "lateral": -800,
+        "speed": 143816,
+        "bounces": 3,
+        "flags": 1660944387
+      },
+      "settled_frame": 518,
+      "ground_samples": 210,
+      "buildup_frames": null,
+      "trace": {
+        "sha256": "a46e3fbb1194d9fb255e76ab1990d48eaa331e380e7f2358a649f81e06a7a73a",
+        "bytes": 39120
+      }
+    },
+    {
+      "trial": "road-shoulder-scout-490",
+      "case": {
+        "case": "shoulder-12-left-240",
+        "course": "12",
+        "mode": 2,
+        "lane": "left",
+        "start": 15358,
+        "lateral": -490,
+        "speed": 327680,
+        "turn_at": 15360,
+        "straighten_at": 18304,
+        "ramp": {
+          "first": 240,
+          "last": 285,
+          "height": 14,
+          "codes": [
+            12,
+            13
+          ]
+        },
+        "jump_timing": "charged",
+        "max_frame": 680
+      },
+      "passed": true,
+      "dosbox": {
+        "dosbox_exit": 0,
+        "dos_child_exit": 0,
+        "illegal_access": false
+      },
+      "probe_sha256": "fbbe3a6e6ac59adab58c5b80b8ce1a4de029f580b6082e9ea2ef4163c38d3955",
+      "problem_count": 0,
+      "problem_examples": [],
+      "first_frame": 355,
+      "end_pose": [
+        15997,
+        -413
+      ],
+      "launch": {
+        "frame": 502,
+        "kind": 3,
+        "distance": 15640,
+        "lateral": -607,
+        "speed": 41197,
+        "bounces": 0,
+        "flags": 1761607683
+      },
+      "landing": {
+        "frame": 516,
+        "kind": 2,
+        "distance": 15651,
+        "lateral": -602,
+        "speed": 42253,
+        "bounces": 3,
+        "flags": 1660944387
+      },
+      "settled_frame": 517,
+      "ground_samples": 259,
+      "buildup_frames": null,
+      "trace": {
+        "sha256": "bcf5f2acd02f90d2444c7abb79e4779742ca9e81091374c25460caad82185abb",
+        "bytes": 39120
+      }
+    },
+    {
+      "trial": "road-shoulder-scout-490",
+      "case": {
+        "case": "shoulder-12-right-0",
+        "course": "12",
+        "mode": 2,
+        "lane": "right",
+        "start": 126,
+        "lateral": 490,
+        "speed": 327680,
+        "turn_at": 0,
+        "straighten_at": 5632,
+        "ramp": {
+          "first": 0,
+          "last": 87,
+          "height": 14,
+          "codes": [
+            12,
+            13
+          ]
+        },
+        "jump_timing": "charged",
+        "max_frame": 680
+      },
+      "passed": true,
+      "dosbox": {
+        "dosbox_exit": 0,
+        "dos_child_exit": 0,
+        "illegal_access": false
+      },
+      "probe_sha256": "fbbe3a6e6ac59adab58c5b80b8ce1a4de029f580b6082e9ea2ef4163c38d3955",
+      "problem_count": 0,
+      "problem_examples": [],
+      "first_frame": 355,
+      "end_pose": [
+        502,
+        323
+      ],
+      "launch": {
+        "frame": 446,
+        "kind": 3,
+        "distance": 202,
+        "lateral": 619,
+        "speed": 59146,
+        "bounces": 0,
+        "flags": 2835349507
+      },
+      "landing": {
+        "frame": 466,
+        "kind": 2,
+        "distance": 223,
+        "lateral": 605,
+        "speed": 60202,
+        "bounces": 3,
+        "flags": 2734686211
+      },
+      "settled_frame": 467,
+      "ground_samples": 193,
+      "buildup_frames": null,
+      "trace": {
+        "sha256": "6fe3384d0154c7b0aa0da0d36f38b7a26989f9a2ef1035f6dabde9b4b2a53b8c",
+        "bytes": 39120
+      }
+    },
+    {
+      "trial": "road-shoulder-scout-490",
+      "case": {
+        "case": "shoulder-12-right-148",
+        "course": "12",
+        "mode": 2,
+        "lane": "right",
+        "start": 9470,
+        "lateral": 490,
+        "speed": 327680,
+        "turn_at": 9472,
+        "straighten_at": 14720,
+        "ramp": {
+          "first": 148,
+          "last": 229,
+          "height": 14,
+          "codes": [
+            12,
+            13
+          ]
+        },
+        "jump_timing": "charged",
+        "max_frame": 680
+      },
+      "passed": false,
+      "dosbox": {
+        "dosbox_exit": 0,
+        "dos_child_exit": 0,
+        "illegal_access": false
+      },
+      "probe_sha256": "fbbe3a6e6ac59adab58c5b80b8ce1a4de029f580b6082e9ea2ef4163c38d3955",
+      "problem_count": 1,
+      "problem_examples": [
+        "missing ascending, descending, air descriptor, or settled state"
+      ],
+      "first_frame": 355,
+      "end_pose": [
+        10259,
+        800
+      ],
+      "launch": {
+        "frame": 638,
+        "kind": 3,
+        "distance": 10178,
+        "lateral": 800,
+        "speed": 142132,
+        "bounces": 0,
+        "flags": 2835349507
+      },
+      "landing": {
+        "frame": 680,
+        "kind": 2,
+        "distance": 10257,
+        "lateral": 800,
+        "speed": 143188,
+        "bounces": 3,
+        "flags": 2734686211
+      },
+      "settled_frame": null,
+      "ground_samples": 83,
+      "buildup_frames": null,
+      "trace": {
+        "sha256": "06df34e9bf6acc48cc574f026521a225cc3c31b6c66039538a85dc1b94e5da50",
+        "bytes": 39120
+      }
+    },
+    {
+      "trial": "road-shoulder-scout-490",
+      "case": {
+        "case": "shoulder-12-right-240",
+        "course": "12",
+        "mode": 2,
+        "lane": "right",
+        "start": 15358,
+        "lateral": 490,
+        "speed": 327680,
+        "turn_at": 15360,
+        "straighten_at": 18304,
+        "ramp": {
+          "first": 240,
+          "last": 285,
+          "height": 14,
+          "codes": [
+            12,
+            13
+          ]
+        },
+        "jump_timing": "charged",
+        "max_frame": 680
+      },
+      "passed": false,
+      "dosbox": {
+        "dosbox_exit": 0,
+        "dos_child_exit": 0,
+        "illegal_access": false
+      },
+      "probe_sha256": "fbbe3a6e6ac59adab58c5b80b8ce1a4de029f580b6082e9ea2ef4163c38d3955",
+      "problem_count": 1,
+      "problem_examples": [
+        "missing ascending, descending, air descriptor, or settled state"
+      ],
+      "first_frame": 355,
+      "end_pose": [
+        15841,
+        261
+      ],
+      "launch": {
+        "frame": 490,
+        "kind": 3,
+        "distance": 15603,
+        "lateral": 655,
+        "speed": 31705,
+        "bounces": 0,
+        "flags": 2835349507
+      },
+      "landing": {
+        "frame": 502,
+        "kind": 2,
+        "distance": 15610,
+        "lateral": 665,
+        "speed": 32761,
+        "bounces": 3,
+        "flags": 2734686211
+      },
+      "settled_frame": 503,
+      "ground_samples": 225,
+      "buildup_frames": null,
+      "trace": {
+        "sha256": "c3855f5c0375a74d6d82b3afc3f9e587576f6e707943157c8ae5e74d8d84ae12",
+        "bytes": 39120
+      }
+    },
+    {
+      "trial": "road-shoulder-scout-490",
+      "case": {
+        "case": "shoulder-13-left-0",
+        "course": "13",
+        "mode": 2,
+        "lane": "left",
+        "start": 126,
+        "lateral": -490,
+        "speed": 327680,
+        "turn_at": 0,
+        "straighten_at": 16768,
+        "ramp": {
+          "first": 0,
+          "last": 261,
+          "height": 14,
+          "codes": [
+            12,
+            13,
+            14,
+            15
+          ]
+        },
+        "jump_timing": "charged",
+        "max_frame": 680
+      },
+      "passed": false,
+      "dosbox": {
+        "dosbox_exit": 0,
+        "dos_child_exit": 0,
+        "illegal_access": false
+      },
+      "probe_sha256": "fbbe3a6e6ac59adab58c5b80b8ce1a4de029f580b6082e9ea2ef4163c38d3955",
+      "problem_count": 150,
+      "problem_examples": [
+        [
+          358,
+          "surface selection",
+          [
+            316246,
+            45056,
+            0,
+            14,
+            true
+          ],
+          [
+            316278,
+            45056,
+            0,
+            14,
+            1
+          ]
+        ],
+        [
+          359,
+          "surface selection",
+          [
+            316246,
+            45056,
+            0,
+            14,
+            true
+          ],
+          [
+            316278,
+            45056,
+            0,
+            14,
+            1
+          ]
+        ],
+        [
+          360,
+          "surface selection",
+          [
+            316246,
+            45056,
+            0,
+            14,
+            true
+          ],
+          [
+            316278,
+            45056,
+            0,
+            14,
+            1
+          ]
+        ],
+        [
+          361,
+          "surface selection",
+          [
+            316246,
+            45056,
+            0,
+            14,
+            true
+          ],
+          [
+            316278,
+            45056,
+            0,
+            14,
+            1
+          ]
+        ]
+      ],
+      "first_frame": 355,
+      "end_pose": [
+        1897,
+        -468
+      ],
+      "launch": {
+        "frame": 401,
+        "kind": 3,
+        "distance": 375,
+        "lateral": -581,
+        "speed": 318796,
+        "bounces": 0,
+        "flags": 1761607683
+      },
+      "landing": {
+        "frame": 468,
+        "kind": 2,
+        "distance": 734,
+        "lateral": -502,
+        "speed": 316431,
+        "bounces": 3,
+        "flags": 50331651
+      },
+      "settled_frame": 469,
+      "ground_samples": 263,
+      "buildup_frames": null,
+      "trace": {
+        "sha256": "b62df31007ce90ee746dd94fcff69a5b8e1efd33bfcbe223ce700129511c84f2",
+        "bytes": 39120
+      },
+      "retained_evidence": "diagnostic-traces/scout-490-shoulder-13-left-0"
+    },
+    {
+      "trial": "road-shoulder-scout-490",
+      "case": {
+        "case": "shoulder-22-left-0",
+        "course": "22",
+        "mode": 2,
+        "lane": "left",
+        "start": 126,
+        "lateral": -490,
+        "speed": 327680,
+        "turn_at": 0,
+        "straighten_at": 17280,
+        "ramp": {
+          "first": 0,
+          "last": 269,
+          "height": 14,
+          "codes": [
+            12,
+            13,
+            14,
+            15
+          ]
+        },
+        "jump_timing": "charged",
+        "max_frame": 680
+      },
+      "passed": false,
+      "dosbox": {
+        "dosbox_exit": 0,
+        "dos_child_exit": 0,
+        "illegal_access": false
+      },
+      "probe_sha256": "fbbe3a6e6ac59adab58c5b80b8ce1a4de029f580b6082e9ea2ef4163c38d3955",
+      "problem_count": 141,
+      "problem_examples": [
+        [
+          353,
+          "surface selection",
+          [
+            316246,
+            45056,
+            0,
+            14,
+            true
+          ],
+          [
+            316278,
+            45056,
+            0,
+            14,
+            1
+          ]
+        ],
+        [
+          354,
+          "surface selection",
+          [
+            316246,
+            45056,
+            0,
+            14,
+            true
+          ],
+          [
+            316278,
+            45056,
+            0,
+            14,
+            1
+          ]
+        ],
+        [
+          355,
+          "surface selection",
+          [
+            316246,
+            45056,
+            0,
+            14,
+            true
+          ],
+          [
+            316278,
+            45056,
+            0,
+            14,
+            1
+          ]
+        ],
+        [
+          356,
+          "surface selection",
+          [
+            316246,
+            45056,
+            0,
+            14,
+            true
+          ],
+          [
+            316278,
+            45056,
+            0,
+            14,
+            1
+          ]
+        ]
+      ],
+      "first_frame": 349,
+      "end_pose": [
+        1899,
+        -746
+      ],
+      "launch": {
+        "frame": 396,
+        "kind": 3,
+        "distance": 390,
+        "lateral": -490,
+        "speed": 315392,
+        "bounces": 0,
+        "flags": 687865859
+      },
+      "landing": {
+        "frame": 462,
+        "kind": 2,
+        "distance": 745,
+        "lateral": -455,
+        "speed": 315392,
+        "bounces": 3,
+        "flags": 587202563
+      },
+      "settled_frame": 463,
+      "ground_samples": 269,
+      "buildup_frames": null,
+      "trace": {
+        "sha256": "8920c745722276d5e893ca02af685054713660c28e7d2ac8130da3eeba4211b4",
+        "bytes": 39840
+      }
+    },
+    {
+      "trial": "road-shoulder-scout-490",
+      "case": {
+        "case": "shoulder-31-right-0",
+        "course": "31",
+        "mode": 2,
+        "lane": "right",
+        "start": 126,
+        "lateral": 490,
+        "speed": 327680,
+        "turn_at": 0,
+        "straighten_at": 1024,
+        "ramp": {
+          "first": 0,
+          "last": 15,
+          "height": 14,
+          "codes": [
+            12,
+            13
+          ]
+        },
+        "jump_timing": "charged",
+        "max_frame": 680
+      },
+      "passed": false,
+      "dosbox": {
+        "dosbox_exit": 0,
+        "dos_child_exit": 0,
+        "illegal_access": false
+      },
+      "probe_sha256": "fbbe3a6e6ac59adab58c5b80b8ce1a4de029f580b6082e9ea2ef4163c38d3955",
+      "problem_count": 1,
+      "problem_examples": [
+        "missing selected ground section, launch, or landing"
+      ],
+      "first_frame": 355,
+      "end_pose": [
+        1645,
+        462
+      ],
+      "launch": null,
+      "landing": null,
+      "settled_frame": null,
+      "ground_samples": 46,
+      "buildup_frames": null,
+      "trace": {
+        "sha256": "d441e132621b969246eb27c8b5629c23259b747ac962ab935107a9abccb13ab7",
+        "bytes": 39120
+      }
+    },
+    {
+      "trial": "road-shoulder-scout-490",
+      "case": {
+        "case": "shoulder-31-right-180",
+        "course": "31",
+        "mode": 2,
+        "lane": "right",
+        "start": 11518,
+        "lateral": 490,
+        "speed": 327680,
+        "turn_at": 11520,
+        "straighten_at": 13056,
+        "ramp": {
+          "first": 180,
+          "last": 203,
+          "height": 14,
+          "codes": [
+            12,
+            13
+          ]
+        },
+        "jump_timing": "charged",
+        "max_frame": 680
+      },
+      "passed": true,
+      "dosbox": {
+        "dosbox_exit": 0,
+        "dos_child_exit": 0,
+        "illegal_access": false
+      },
+      "probe_sha256": "fbbe3a6e6ac59adab58c5b80b8ce1a4de029f580b6082e9ea2ef4163c38d3955",
+      "problem_count": 0,
+      "problem_examples": [],
+      "first_frame": 355,
+      "end_pose": [
+        12865,
+        500
+      ],
+      "launch": {
+        "frame": 403,
+        "kind": 3,
+        "distance": 11749,
+        "lateral": 800,
+        "speed": 315648,
+        "bounces": 0,
+        "flags": 2835349507
+      },
+      "landing": {
+        "frame": 467,
+        "kind": 2,
+        "distance": 12077,
+        "lateral": 516,
+        "speed": 315688,
+        "bounces": 3,
+        "flags": 587202563
+      },
+      "settled_frame": 468,
+      "ground_samples": 265,
+      "buildup_frames": null,
+      "trace": {
+        "sha256": "3b88637ad9a3c23b18f6bd575cd7c3e9acc48118013fd2047a855a238ad6bce5",
+        "bytes": 39120
+      }
+    },
+    {
+      "trial": "road-shoulder-scout-490",
+      "case": {
+        "case": "shoulder-31-right-294",
+        "course": "31",
+        "mode": 2,
+        "lane": "right",
+        "start": 18814,
+        "lateral": 490,
+        "speed": 327680,
+        "turn_at": 18816,
+        "straighten_at": 20352,
+        "ramp": {
+          "first": 294,
+          "last": 317,
+          "height": 14,
+          "codes": [
+            12,
+            13
+          ]
+        },
+        "jump_timing": "charged",
+        "max_frame": 680
+      },
+      "passed": false,
+      "dosbox": {
+        "dosbox_exit": 0,
+        "dos_child_exit": 0,
+        "illegal_access": false
+      },
+      "probe_sha256": "fbbe3a6e6ac59adab58c5b80b8ce1a4de029f580b6082e9ea2ef4163c38d3955",
+      "problem_count": 1,
+      "problem_examples": [
+        "missing selected ground section, launch, or landing"
+      ],
+      "first_frame": 355,
+      "end_pose": [
+        19079,
+        -35
+      ],
+      "launch": null,
+      "landing": null,
+      "settled_frame": null,
+      "ground_samples": 78,
+      "buildup_frames": null,
+      "trace": {
+        "sha256": "8b3374a18517f5307c446c48533a78a84ed40e4102ff983da80c379cb2dc40ba",
+        "bytes": 39120
+      }
+    },
+    {
+      "trial": "road-shoulder-scout-675",
+      "case": {
+        "case": "shoulder-00-left-112",
+        "course": "00",
+        "mode": 2,
+        "lane": "left",
+        "start": 7230,
+        "lateral": -675,
+        "speed": 327680,
+        "turn_at": 7168,
+        "straighten_at": 7680,
+        "ramp": {
+          "first": 112,
+          "last": 119,
+          "height": 14,
+          "codes": [
+            12,
+            13
+          ]
+        },
+        "jump_timing": "charged",
+        "max_frame": 680
+      },
+      "passed": true,
+      "dosbox": {
+        "dosbox_exit": 0,
+        "dos_child_exit": 0,
+        "illegal_access": false
+      },
+      "probe_sha256": "fbbe3a6e6ac59adab58c5b80b8ce1a4de029f580b6082e9ea2ef4163c38d3955",
+      "problem_count": 0,
+      "problem_examples": [],
+      "first_frame": 179,
+      "end_pose": [
+        8171,
+        -29
+      ],
+      "launch": {
+        "frame": 218,
+        "kind": 3,
+        "distance": 7487,
+        "lateral": -675,
+        "speed": 315392,
+        "bounces": 0,
+        "flags": 687865859
+      },
+      "landing": {
+        "frame": 261,
+        "kind": 2,
+        "distance": 7762,
+        "lateral": -675,
+        "speed": 0,
+        "bounces": 3,
+        "flags": 58720259
+      },
+      "settled_frame": 414,
+      "ground_samples": 42,
+      "buildup_frames": null,
+      "trace": {
+        "sha256": "276bf7e43f92bee77e342bffbe32c3bae784418ee98cda3ce73bb3618cd6bd94",
+        "bytes": 60240
+      }
+    },
+    {
+      "trial": "road-shoulder-scout-675",
+      "case": {
+        "case": "shoulder-00-left-184",
+        "course": "00",
+        "mode": 2,
+        "lane": "left",
+        "start": 11838,
+        "lateral": -675,
+        "speed": 327680,
+        "turn_at": 11776,
+        "straighten_at": 12288,
+        "ramp": {
+          "first": 184,
+          "last": 191,
+          "height": 14,
+          "codes": [
+            12,
+            13
+          ]
+        },
+        "jump_timing": "charged",
+        "max_frame": 680
+      },
+      "passed": true,
+      "dosbox": {
+        "dosbox_exit": 0,
+        "dos_child_exit": 0,
+        "illegal_access": false
+      },
+      "probe_sha256": "fbbe3a6e6ac59adab58c5b80b8ce1a4de029f580b6082e9ea2ef4163c38d3955",
+      "problem_count": 0,
+      "problem_examples": [],
+      "first_frame": 179,
+      "end_pose": [
+        12842,
+        -419
+      ],
+      "launch": {
+        "frame": 225,
+        "kind": 3,
+        "distance": 12101,
+        "lateral": -675,
+        "speed": 315392,
+        "bounces": 0,
+        "flags": 687865859
+      },
+      "landing": {
+        "frame": 291,
+        "kind": 2,
+        "distance": 12465,
+        "lateral": -688,
+        "speed": 313472,
+        "bounces": 3,
+        "flags": 50331651
+      },
+      "settled_frame": 531,
+      "ground_samples": 49,
+      "buildup_frames": null,
+      "trace": {
+        "sha256": "ea99ac97734ff47f99a4394d35412d5f0d41128aff8b72395b0ab00843571bc0",
+        "bytes": 60240
+      }
+    },
+    {
+      "trial": "road-shoulder-scout-675",
+      "case": {
+        "case": "shoulder-00-right-112",
+        "course": "00",
+        "mode": 2,
+        "lane": "right",
+        "start": 7230,
+        "lateral": 675,
+        "speed": 327680,
+        "turn_at": 7168,
+        "straighten_at": 7680,
+        "ramp": {
+          "first": 112,
+          "last": 119,
+          "height": 14,
+          "codes": [
+            12,
+            13
+          ]
+        },
+        "jump_timing": "charged",
+        "max_frame": 680
+      },
+      "passed": false,
+      "dosbox": {
+        "dosbox_exit": 0,
+        "dos_child_exit": 0,
+        "illegal_access": false
+      },
+      "probe_sha256": "fbbe3a6e6ac59adab58c5b80b8ce1a4de029f580b6082e9ea2ef4163c38d3955",
+      "problem_count": 2,
+      "problem_examples": [
+        "missing selected ground section, launch, or landing",
+        "capture list differs from observed checkpoints"
+      ],
+      "first_frame": 179,
+      "end_pose": [
+        8451,
+        758
+      ],
+      "launch": null,
+      "landing": null,
+      "settled_frame": null,
+      "ground_samples": 75,
+      "buildup_frames": null,
+      "trace": {
+        "sha256": "33de383de788169092ee428d97d7e0cecce41d0a9497a388e9a6f5a3efef6cc4",
+        "bytes": 60240
+      }
+    },
+    {
+      "trial": "road-shoulder-scout-675",
+      "case": {
+        "case": "shoulder-00-right-184",
+        "course": "00",
+        "mode": 2,
+        "lane": "right",
+        "start": 11838,
+        "lateral": 675,
+        "speed": 327680,
+        "turn_at": 11776,
+        "straighten_at": 12288,
+        "ramp": {
+          "first": 184,
+          "last": 191,
+          "height": 14,
+          "codes": [
+            12,
+            13
+          ]
+        },
+        "jump_timing": "charged",
+        "max_frame": 680
+      },
+      "passed": false,
+      "dosbox": {
+        "dosbox_exit": 0,
+        "dos_child_exit": 0,
+        "illegal_access": false
+      },
+      "probe_sha256": "fbbe3a6e6ac59adab58c5b80b8ce1a4de029f580b6082e9ea2ef4163c38d3955",
+      "problem_count": 2,
+      "problem_examples": [
+        "missing selected ground section, launch, or landing",
+        "capture list differs from observed checkpoints"
+      ],
+      "first_frame": 179,
+      "end_pose": [
+        12992,
+        275
+      ],
+      "launch": null,
+      "landing": null,
+      "settled_frame": null,
+      "ground_samples": 89,
+      "buildup_frames": null,
+      "trace": {
+        "sha256": "4a4bb9ff06129146d4e0b6836f0570abb333766eca6ee32298817ddb85fec60c",
+        "bytes": 60240
+      }
+    },
+    {
+      "trial": "road-shoulder-scout-675",
+      "case": {
+        "case": "shoulder-12-left-0",
+        "course": "12",
+        "mode": 2,
+        "lane": "left",
+        "start": 318,
+        "lateral": -675,
+        "speed": 327680,
+        "turn_at": 0,
+        "straighten_at": 2560,
+        "ramp": {
+          "first": 0,
+          "last": 39,
+          "height": 14,
+          "codes": [
+            12,
+            13
+          ]
+        },
+        "jump_timing": "charged",
+        "max_frame": 680
+      },
+      "passed": true,
+      "dosbox": {
+        "dosbox_exit": 0,
+        "dos_child_exit": 0,
+        "illegal_access": false
+      },
+      "probe_sha256": "fbbe3a6e6ac59adab58c5b80b8ce1a4de029f580b6082e9ea2ef4163c38d3955",
+      "problem_count": 0,
+      "problem_examples": [],
+      "first_frame": 355,
+      "end_pose": [
+        1113,
+        -625
+      ],
+      "launch": {
+        "frame": 507,
+        "kind": 3,
+        "distance": 739,
+        "lateral": -644,
+        "speed": 144848,
+        "bounces": 0,
+        "flags": 687865859
+      },
+      "landing": {
+        "frame": 551,
+        "kind": 2,
+        "distance": 847,
+        "lateral": -610,
+        "speed": 145904,
+        "bounces": 3,
+        "flags": 2734686211
+      },
+      "settled_frame": 552,
+      "ground_samples": 212,
+      "buildup_frames": null,
+      "trace": {
+        "sha256": "a2d5a3f4a14c2698344907e5da3cfe360de01bdada276ee72bc7864e7efcf5b7",
+        "bytes": 39120
+      }
+    },
+    {
+      "trial": "road-shoulder-scout-675",
+      "case": {
+        "case": "shoulder-12-left-148",
+        "course": "12",
+        "mode": 2,
+        "lane": "left",
+        "start": 10238,
+        "lateral": -675,
+        "speed": 327680,
+        "turn_at": 9472,
+        "straighten_at": 14720,
+        "ramp": {
+          "first": 148,
+          "last": 229,
+          "height": 14,
+          "codes": [
+            12,
+            13
+          ]
+        },
+        "jump_timing": "charged",
+        "max_frame": 680
+      },
+      "passed": true,
+      "dosbox": {
+        "dosbox_exit": 0,
+        "dos_child_exit": 0,
+        "illegal_access": false
+      },
+      "probe_sha256": "fbbe3a6e6ac59adab58c5b80b8ce1a4de029f580b6082e9ea2ef4163c38d3955",
+      "problem_count": 0,
+      "problem_examples": [],
+      "first_frame": 355,
+      "end_pose": [
+        10866,
+        -622
+      ],
+      "launch": {
+        "frame": 461,
+        "kind": 3,
+        "distance": 10448,
+        "lateral": -783,
+        "speed": 65890,
+        "bounces": 0,
+        "flags": 1761607683
+      },
+      "landing": {
+        "frame": 483,
+        "kind": 2,
+        "distance": 10473,
+        "lateral": -798,
+        "speed": 66946,
+        "bounces": 3,
+        "flags": 1660944387
+      },
+      "settled_frame": 484,
+      "ground_samples": 261,
+      "buildup_frames": null,
+      "trace": {
+        "sha256": "c7b3134595ff6a564b1f9611dea22ae5ae242975c8bbb7ecc7e2248b4c1d5fb8",
+        "bytes": 39120
+      }
+    },
+    {
+      "trial": "road-shoulder-scout-675",
+      "case": {
+        "case": "shoulder-12-left-240",
+        "course": "12",
+        "mode": 2,
+        "lane": "left",
+        "start": 15742,
+        "lateral": -675,
+        "speed": 327680,
+        "turn_at": 15360,
+        "straighten_at": 18304,
+        "ramp": {
+          "first": 240,
+          "last": 285,
+          "height": 14,
+          "codes": [
+            12,
+            13
+          ]
+        },
+        "jump_timing": "charged",
+        "max_frame": 680
+      },
+      "passed": true,
+      "dosbox": {
+        "dosbox_exit": 0,
+        "dos_child_exit": 0,
+        "illegal_access": false
+      },
+      "probe_sha256": "fbbe3a6e6ac59adab58c5b80b8ce1a4de029f580b6082e9ea2ef4163c38d3955",
+      "problem_count": 0,
+      "problem_examples": [],
+      "first_frame": 355,
+      "end_pose": [
+        16568,
+        -800
+      ],
+      "launch": {
+        "frame": 448,
+        "kind": 3,
+        "distance": 16032,
+        "lateral": -792,
+        "speed": 218224,
+        "bounces": 0,
+        "flags": 1761607683
+      },
+      "landing": {
+        "frame": 512,
+        "kind": 2,
+        "distance": 16261,
+        "lateral": -700,
+        "speed": 219280,
+        "bounces": 3,
+        "flags": 587202563
+      },
+      "settled_frame": 513,
+      "ground_samples": 207,
+      "buildup_frames": null,
+      "trace": {
+        "sha256": "13a7273288152d59c7fce883fe28c425fe51e32f1d805eb1846eb5647d9c7ddf",
+        "bytes": 39120
+      }
+    },
+    {
+      "trial": "road-shoulder-scout-675",
+      "case": {
+        "case": "shoulder-12-right-0",
+        "course": "12",
+        "mode": 2,
+        "lane": "right",
+        "start": 830,
+        "lateral": 675,
+        "speed": 327680,
+        "turn_at": 0,
+        "straighten_at": 5632,
+        "ramp": {
+          "first": 0,
+          "last": 87,
+          "height": 14,
+          "codes": [
+            12,
+            13
+          ]
+        },
+        "jump_timing": "charged",
+        "max_frame": 680
+      },
+      "passed": true,
+      "dosbox": {
+        "dosbox_exit": 0,
+        "dos_child_exit": 0,
+        "illegal_access": false
+      },
+      "probe_sha256": "fbbe3a6e6ac59adab58c5b80b8ce1a4de029f580b6082e9ea2ef4163c38d3955",
+      "problem_count": 0,
+      "problem_examples": [],
+      "first_frame": 355,
+      "end_pose": [
+        1521,
+        341
+      ],
+      "launch": {
+        "frame": 494,
+        "kind": 3,
+        "distance": 1150,
+        "lateral": 795,
+        "speed": 149768,
+        "bounces": 0,
+        "flags": 2835349507
+      },
+      "landing": {
+        "frame": 538,
+        "kind": 2,
+        "distance": 1253,
+        "lateral": 627,
+        "speed": 150824,
+        "bounces": 3,
+        "flags": 1660944387
+      },
+      "settled_frame": 539,
+      "ground_samples": 195,
+      "buildup_frames": null,
+      "trace": {
+        "sha256": "0fe375144c52a7a186d8b1fe4dc36bf220b5533f607913ef9af303fb51e3d48c",
+        "bytes": 39120
+      }
+    },
+    {
+      "trial": "road-shoulder-scout-675",
+      "case": {
+        "case": "shoulder-12-right-148",
+        "course": "12",
+        "mode": 2,
+        "lane": "right",
+        "start": 10238,
+        "lateral": 675,
+        "speed": 327680,
+        "turn_at": 9472,
+        "straighten_at": 14720,
+        "ramp": {
+          "first": 148,
+          "last": 229,
+          "height": 14,
+          "codes": [
+            12,
+            13
+          ]
+        },
+        "jump_timing": "charged",
+        "max_frame": 680
+      },
+      "passed": true,
+      "dosbox": {
+        "dosbox_exit": 0,
+        "dos_child_exit": 0,
+        "illegal_access": false
+      },
+      "probe_sha256": "fbbe3a6e6ac59adab58c5b80b8ce1a4de029f580b6082e9ea2ef4163c38d3955",
+      "problem_count": 0,
+      "problem_examples": [],
+      "first_frame": 355,
+      "end_pose": [
+        10898,
+        761
+      ],
+      "launch": {
+        "frame": 466,
+        "kind": 3,
+        "distance": 10443,
+        "lateral": 731,
+        "speed": 102208,
+        "bounces": 0,
+        "flags": 2835349507
+      },
+      "landing": {
+        "frame": 498,
+        "kind": 2,
+        "distance": 10499,
+        "lateral": 684,
+        "speed": 103264,
+        "bounces": 3,
+        "flags": 587202563
+      },
+      "settled_frame": 499,
+      "ground_samples": 251,
+      "buildup_frames": null,
+      "trace": {
+        "sha256": "08d2cf9cf24d4eb203e594940213ae792da368ff6202458096a546d500e76616",
+        "bytes": 39120
+      }
+    },
+    {
+      "trial": "road-shoulder-scout-675",
+      "case": {
+        "case": "shoulder-12-right-240",
+        "course": "12",
+        "mode": 2,
+        "lane": "right",
+        "start": 15742,
+        "lateral": 675,
+        "speed": 327680,
+        "turn_at": 15360,
+        "straighten_at": 18304,
+        "ramp": {
+          "first": 240,
+          "last": 285,
+          "height": 14,
+          "codes": [
+            12,
+            13
+          ]
+        },
+        "jump_timing": "charged",
+        "max_frame": 680
+      },
+      "passed": false,
+      "dosbox": {
+        "dosbox_exit": 0,
+        "dos_child_exit": 0,
+        "illegal_access": false
+      },
+      "probe_sha256": "fbbe3a6e6ac59adab58c5b80b8ce1a4de029f580b6082e9ea2ef4163c38d3955",
+      "problem_count": 1,
+      "problem_examples": [
+        "missing selected ground section, launch, or landing"
+      ],
+      "first_frame": 355,
+      "end_pose": [
+        15943,
+        -2
+      ],
+      "launch": null,
+      "landing": null,
+      "settled_frame": null,
+      "ground_samples": 96,
+      "buildup_frames": null,
+      "trace": {
+        "sha256": "5981c00299ee21e9d54a1bf2ba6a1f1d0ab6608dd2a51255e0cf2545327a4462",
+        "bytes": 39120
+      }
+    },
+    {
+      "trial": "road-shoulder-scout-675",
+      "case": {
+        "case": "shoulder-13-left-0",
+        "course": "13",
+        "mode": 2,
+        "lane": "left",
+        "start": 2494,
+        "lateral": -675,
+        "speed": 327680,
+        "turn_at": 0,
+        "straighten_at": 16768,
+        "ramp": {
+          "first": 0,
+          "last": 261,
+          "height": 14,
+          "codes": [
+            12,
+            13,
+            14,
+            15
+          ]
+        },
+        "jump_timing": "charged",
+        "max_frame": 680
+      },
+      "passed": false,
+      "dosbox": {
+        "dosbox_exit": 0,
+        "dos_child_exit": 0,
+        "illegal_access": false
+      },
+      "probe_sha256": "fbbe3a6e6ac59adab58c5b80b8ce1a4de029f580b6082e9ea2ef4163c38d3955",
+      "problem_count": 137,
+      "problem_examples": [
+        [
+          358,
+          "surface selection",
+          [
+            316246,
+            45056,
+            0,
+            14,
+            true
+          ],
+          [
+            316278,
+            45056,
+            0,
+            14,
+            1
+          ]
+        ],
+        [
+          359,
+          "surface selection",
+          [
+            316246,
+            45056,
+            0,
+            14,
+            true
+          ],
+          [
+            316278,
+            45056,
+            0,
+            14,
+            1
+          ]
+        ],
+        [
+          360,
+          "surface selection",
+          [
+            316246,
+            45056,
+            0,
+            14,
+            true
+          ],
+          [
+            316278,
+            45056,
+            0,
+            14,
+            1
+          ]
+        ],
+        [
+          361,
+          "surface selection",
+          [
+            316246,
+            45056,
+            0,
+            14,
+            true
+          ],
+          [
+            316278,
+            45056,
+            0,
+            14,
+            1
+          ]
+        ]
+      ],
+      "first_frame": 355,
+      "end_pose": [
+        4074,
+        -417
+      ],
+      "launch": {
+        "frame": 402,
+        "kind": 3,
+        "distance": 2742,
+        "lateral": -545,
+        "speed": 315392,
+        "bounces": 0,
+        "flags": 2835349507
+      },
+      "landing": {
+        "frame": 468,
+        "kind": 2,
+        "distance": 3092,
+        "lateral": -494,
+        "speed": 315392,
+        "bounces": 3,
+        "flags": 2734686211
+      },
+      "settled_frame": 469,
+      "ground_samples": 263,
+      "buildup_frames": null,
+      "trace": {
+        "sha256": "e29717794088b831c07e1b441df3e94c71f2fe31b0a8d31005c6666ba684b9f2",
+        "bytes": 39120
+      }
+    },
+    {
+      "trial": "road-shoulder-scout-675",
+      "case": {
+        "case": "shoulder-22-left-0",
+        "course": "22",
+        "mode": 2,
+        "lane": "left",
+        "start": 2558,
+        "lateral": -675,
+        "speed": 327680,
+        "turn_at": 0,
+        "straighten_at": 17280,
+        "ramp": {
+          "first": 0,
+          "last": 269,
+          "height": 14,
+          "codes": [
+            12,
+            13,
+            14,
+            15
+          ]
+        },
+        "jump_timing": "charged",
+        "max_frame": 680
+      },
+      "passed": false,
+      "dosbox": {
+        "dosbox_exit": 0,
+        "dos_child_exit": 0,
+        "illegal_access": false
+      },
+      "probe_sha256": "fbbe3a6e6ac59adab58c5b80b8ce1a4de029f580b6082e9ea2ef4163c38d3955",
+      "problem_count": 130,
+      "problem_examples": [
+        [
+          356,
+          "surface selection",
+          [
+            316246,
+            45056,
+            0,
+            14,
+            true
+          ],
+          [
+            316278,
+            45056,
+            0,
+            14,
+            1
+          ]
+        ],
+        [
+          357,
+          "surface selection",
+          [
+            316246,
+            45056,
+            0,
+            14,
+            true
+          ],
+          [
+            316278,
+            45056,
+            0,
+            14,
+            1
+          ]
+        ],
+        [
+          358,
+          "surface selection",
+          [
+            316246,
+            45056,
+            0,
+            14,
+            true
+          ],
+          [
+            316278,
+            45056,
+            0,
+            14,
+            1
+          ]
+        ],
+        [
+          359,
+          "surface selection",
+          [
+            316246,
+            45056,
+            0,
+            14,
+            true
+          ],
+          [
+            316278,
+            45056,
+            0,
+            14,
+            1
+          ]
+        ]
+      ],
+      "first_frame": 352,
+      "end_pose": [
+        3680,
+        -484
+      ],
+      "launch": {
+        "frame": 398,
+        "kind": 3,
+        "distance": 2801,
+        "lateral": -800,
+        "speed": 323072,
+        "bounces": 0,
+        "flags": 1761607683
+      },
+      "landing": {
+        "frame": 466,
+        "kind": 2,
+        "distance": 3173,
+        "lateral": -773,
+        "speed": 320908,
+        "bounces": 3,
+        "flags": 1124073475
+      },
+      "settled_frame": 467,
+      "ground_samples": 233,
+      "buildup_frames": null,
+      "trace": {
+        "sha256": "078436b46550293f6a3cd4b129cb733f0f7a72361c5515a8e06da37a6b272ea2",
+        "bytes": 39480
+      }
+    },
+    {
+      "trial": "road-shoulder-scout-675",
+      "case": {
+        "case": "shoulder-31-right-0",
+        "course": "31",
+        "mode": 2,
+        "lane": "right",
+        "start": 126,
+        "lateral": 675,
+        "speed": 327680,
+        "turn_at": 0,
+        "straighten_at": 1024,
+        "ramp": {
+          "first": 0,
+          "last": 15,
+          "height": 14,
+          "codes": [
+            12,
+            13
+          ]
+        },
+        "jump_timing": "charged",
+        "max_frame": 680
+      },
+      "passed": true,
+      "dosbox": {
+        "dosbox_exit": 0,
+        "dos_child_exit": 0,
+        "illegal_access": false
+      },
+      "probe_sha256": "fbbe3a6e6ac59adab58c5b80b8ce1a4de029f580b6082e9ea2ef4163c38d3955",
+      "problem_count": 0,
+      "problem_examples": [],
+      "first_frame": 355,
+      "end_pose": [
+        1651,
+        451
+      ],
+      "launch": {
+        "frame": 402,
+        "kind": 3,
+        "distance": 378,
+        "lateral": 574,
+        "speed": 315003,
+        "bounces": 0,
+        "flags": 1761607683
+      },
+      "landing": {
+        "frame": 469,
+        "kind": 2,
+        "distance": 700,
+        "lateral": 235,
+        "speed": 314891,
+        "bounces": 3,
+        "flags": 1660944387
+      },
+      "settled_frame": 510,
+      "ground_samples": 50,
+      "buildup_frames": null,
+      "trace": {
+        "sha256": "e2fd3c6b0e4a7949ef6324a76aaf2650ce26ac82cd415bc6b023fa99f1d8a875",
+        "bytes": 39120
+      }
+    },
+    {
+      "trial": "road-shoulder-scout-675",
+      "case": {
+        "case": "shoulder-31-right-180",
+        "course": "31",
+        "mode": 2,
+        "lane": "right",
+        "start": 11710,
+        "lateral": 675,
+        "speed": 327680,
+        "turn_at": 11520,
+        "straighten_at": 13056,
+        "ramp": {
+          "first": 180,
+          "last": 203,
+          "height": 14,
+          "codes": [
+            12,
+            13
+          ]
+        },
+        "jump_timing": "charged",
+        "max_frame": 680
+      },
+      "passed": true,
+      "dosbox": {
+        "dosbox_exit": 0,
+        "dos_child_exit": 0,
+        "illegal_access": false
+      },
+      "probe_sha256": "fbbe3a6e6ac59adab58c5b80b8ce1a4de029f580b6082e9ea2ef4163c38d3955",
+      "problem_count": 0,
+      "problem_examples": [],
+      "first_frame": 355,
+      "end_pose": [
+        13050,
+        498
+      ],
+      "launch": {
+        "frame": 401,
+        "kind": 3,
+        "distance": 11943,
+        "lateral": 765,
+        "speed": 315392,
+        "bounces": 0,
+        "flags": 2835349507
+      },
+      "landing": {
+        "frame": 459,
+        "kind": 2,
+        "distance": 12238,
+        "lateral": 491,
+        "speed": 157696,
+        "bounces": 3,
+        "flags": 1660944387
+      },
+      "settled_frame": 460,
+      "ground_samples": 271,
+      "buildup_frames": null,
+      "trace": {
+        "sha256": "83c1a61be5ed82a497e98bdd78d8be6c6b7967428efb3cce584284e0ebd0a2f2",
+        "bytes": 39120
+      }
+    },
+    {
+      "trial": "road-shoulder-scout-675",
+      "case": {
+        "case": "shoulder-31-right-294",
+        "course": "31",
+        "mode": 2,
+        "lane": "right",
+        "start": 19006,
+        "lateral": 675,
+        "speed": 327680,
+        "turn_at": 18816,
+        "straighten_at": 20352,
+        "ramp": {
+          "first": 294,
+          "last": 317,
+          "height": 14,
+          "codes": [
+            12,
+            13
+          ]
+        },
+        "jump_timing": "charged",
+        "max_frame": 680
+      },
+      "passed": true,
+      "dosbox": {
+        "dosbox_exit": 0,
+        "dos_child_exit": 0,
+        "illegal_access": false
+      },
+      "probe_sha256": "fbbe3a6e6ac59adab58c5b80b8ce1a4de029f580b6082e9ea2ef4163c38d3955",
+      "problem_count": 0,
+      "problem_examples": [],
+      "first_frame": 355,
+      "end_pose": [
+        20347,
+        747
+      ],
+      "launch": {
+        "frame": 402,
+        "kind": 3,
+        "distance": 19214,
+        "lateral": 469,
+        "speed": 315904,
+        "bounces": 0,
+        "flags": 1761607683
+      },
+      "landing": {
+        "frame": 469,
+        "kind": 2,
+        "distance": 19540,
+        "lateral": 447,
+        "speed": 315904,
+        "bounces": 3,
+        "flags": 1660944387
+      },
+      "settled_frame": 470,
+      "ground_samples": 263,
+      "buildup_frames": null,
+      "trace": {
+        "sha256": "6050be7b851e425d3ae0993b83108f3203fca3fd884bdaa484fee0d88f252906",
+        "bytes": 39120
+      }
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "key": "nested-340",
+  "status": 0,
+  "settings": [
+    "memsize=32",
+    "core=normal",
+    "cpu_cycles=30000",
+    "cpu_cycles_protected=21500",
+    "sbtype=sbpro2",
+    "sbbase=220",
+    "irq=7",
+    "dma=1",
+    "mididevice=none",
+    "joysticktype=none",
+    "output=surface"
+  ],
+  "dosbox": "95b7f058e626afc40f1d71e5d655d0f4a78423d0f0170adff23e90ba280d3f24",
+  "reads": [
+    "WorldRal/RALLY.EXE",
+    "WorldRal/ROAD.EXE",
+    "WorldRal/ROAD.EXE",
+    "wrf/MAP/LEVEL32.MAP",
+    "wrf/SPL/NEWYORK.MOD",
+    "wrf/MUSIC/TRACK04.WAV"
+  ],
+  "frames": {
+    "drive": {
+      "file": "drive.png",
+      "indexed_sha256": "6ca5fdb4fc5141e1bb93e037e034e6c1e7bc2899587f8d1c2ad98acd11a2cc43",
+      "rgb_sha256": "b5e3814185ba652e10bb434aecf9388aa384787c5707665d7c343eb029b582cf"
+    },
+    "green": {
+      "file": "green.png",
+      "indexed_sha256": "dc4ce0ec84b2afc438dcbb1991cf41bf244f7edc83202b5cbe7cb5c7eb4e3e44",
+      "rgb_sha256": "ba65019abbcf3fd782421292421a599e16f92c93957d7ac523ee3d154f403dfc"
+    },
+    "grid": {
+      "file": "grid.png",
+      "indexed_sha256": "286b1ded7b62eb8ef76e84549c52299cb09f487cdfeb71679544878615d4abaf",
+      "rgb_sha256": "6c72fb1174a4b8e1ac7b5c0050e6dc18a8bd5b3ba1c39bbcef23224241047706"
+    },
+    "lap0": {
+      "file": "lap0.png",
+      "indexed_sha256": "4f7988030a00d082fe445e00a2ac5dab502300ff1b80e8592dd569867b60ef74",
+      "rgb_sha256": "ea0787f65f73b0013d03b359490e3125211b28ad5c1502ffb1544c0ded4192f5"
+    },
+    "lap1": {
+      "file": "lap1.png",
+      "indexed_sha256": "4c490fb69bdea0217a0e822259517d0adcc4a1e96550747fd5054fa7c7c89cf5",
+      "rgb_sha256": "cdd247bdf356ce7f7506e823941ad688fec408b471059aeeaeeeebd1d5484ac7"
+    }
+  },
+  "sha256": {
+    "CHECK.BAT": "568175daeefccb0f4045e14a8f52027c566de94769947d25353123b65c1471eb",
+    "DRIVE.VGA": "24226a19b40d587225814c32c798a453bf4f536cd603ee7ad615c41233c6859a",
+    "FULL.BIN": "ff96c18b5ce004f00cf523fcc8239fa81e376ab65873b6d4e718570fa6510916",
+    "GREEN.VGA": "475bf4bd97b181e1dfd8d0e8c8a419491f266ba133195d2f7ffc20041b906a57",
+    "GRID.VGA": "27bcbfd5c2bdca1af5bf74834d22a97c383cf27ef2fb66b63d78e16895ca4b1a",
+    "GUEST.LOG": "99d1a45823fd06f535a7d17de4072167219cbb1eb293ec01b142ff5d98e4c2fa",
+    "JUMP.BIN": "5214351fdb15dddc4f5ddcfffe0541f383aba5074bda41a4677e7d12638e4bd8",
+    "LAP0.VGA": "9e238041841b9162f7942a6a6dd5dbf612ff3fe2e5acfd3935e3dd09236e8fb1",
+    "LAP1.VGA": "c1322693383d912a10d4ffdfabd927f6e8fe78fb2ed533599e7673a2dd00b732",
+    "PROBE.BIN": "da73de61793fa3510231e8803211b3c5ba0d5a9fedbfbebff3ab4803af149b1a",
+    "RALLY.OUT": "9d58138f657b07ebfd9811d7fef7409c3c47339003e6075d53f03ca038fbcd40",
+    "STAGES.OUT": "4ff712318d2b9a33e6bbf38a823e2f4e62808f6ada382a7b001366dcb78d57aa",
+    "STATE.BIN": "d0907f55b98755f996905299d8a4138e59fdf93e4d87e4d47c30217d67bb0cfc",
+    "STATUS.TXT": "39d7abfc0035fcf2d3aa432883b02e47668dd366171cfdc8e5fe5a9bab29efb0",
+    "TAIL.BIN": "d14cad8d7ee300bdbb91d0fc573fb7ce95b1b552695e536751a750d7205d1248",
+    "dosbox.log": "0a4ad2e3b4b39b86764a86be6ef66170ebebda780099ec36fb0ec977eeb74cb8"
+  }
+}

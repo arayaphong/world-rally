@@ -2,7 +2,7 @@
 #include "boink_video.h"
 #include "boink_audio.h"
 #include "dos_le.h"
-#include "../../../../src/shared/indexed_media.h"
+#include "indexed_media.h"
 
 /* BIOS calls can leave ES unrelated to the flat PMODE/W data selector. */
 #if defined(__i386__)

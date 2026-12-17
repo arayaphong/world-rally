@@ -1,0 +1,65 @@
+Prepared WAV ROAD LE image SHA-256 b8e2b7d0d5ddb63b19ae65b4a666061131239058f654099822ffe7fa5477ca94
+
+The input and player state hooks surround the original updates
+objdump -D -b binary -m i386 -Mintel --start-address=0x64696 --stop-address=0x646d2 build/road-transitions-original.le
+00064696 <.data+0x64696>:
+   64696:	e8 3d ba fe ff       	call   0x500d8
+   6469b:	e8 1c ea fe ff       	call   0x530bc
+   646a0:	e8 6f c5 fc ff       	call   0x30c14
+   646a5:	e8 ff ea fe ff       	call   0x531a9
+   646aa:	e8 01 c3 fc ff       	call   0x309b0
+   646af:	e8 e6 7e ff ff       	call   0x5c59a
+   646b4:	e8 db 1e ff ff       	call   0x56594
+   646b9:	e8 e8 d7 fe ff       	call   0x51ea6
+   646be:	e8 e3 88 fe ff       	call   0x4cfa6
+   646c3:	e8 a6 7b fe ff       	call   0x4c26e
+   646c8:	e8 53 01 00 00       	call   0x64820
+   646cd:	e8 2d eb fe ff       	call   0x531ff
+
+Original key channels, including jump
+objdump -D -b binary -m i386 -Mintel --start-address=0x50119 --stop-address=0x501b7 build/road-transitions-original.le
+00050119 <.data+0x50119>:
+   50119:	0f b6 1d 14 29 06 00 	movzx  ebx,BYTE PTR ds:0x62914
+   50120:	80 bb e3 05 01 00 00 	cmp    BYTE PTR [ebx+0x105e3],0x0
+   50127:	74 05                	je     0x5012e
+   50129:	0d 00 00 00 20       	or     eax,0x20000000
+   5012e:	0f b6 1d 15 29 06 00 	movzx  ebx,BYTE PTR ds:0x62915
+   50135:	80 bb e3 05 01 00 00 	cmp    BYTE PTR [ebx+0x105e3],0x0
+   5013c:	74 05                	je     0x50143
+   5013e:	0d 00 00 00 10       	or     eax,0x10000000
+   50143:	b9 00 00 00 80       	mov    ecx,0x80000000
+   50148:	ba 00 00 00 40       	mov    edx,0x40000000
+   5014d:	66 83 be 1a 01 00 00 	cmp    WORD PTR [esi+0x11a],0x0
+   50154:	00
+   50155:	7e 02                	jle    0x50159
+   50157:	87 ca                	xchg   edx,ecx
+   50159:	0f b6 1d 16 29 06 00 	movzx  ebx,BYTE PTR ds:0x62916
+   50160:	80 bb e3 05 01 00 00 	cmp    BYTE PTR [ebx+0x105e3],0x0
+   50167:	74 02                	je     0x5016b
+   50169:	0b c1                	or     eax,ecx
+   5016b:	0f b6 1d 17 29 06 00 	movzx  ebx,BYTE PTR ds:0x62917
+   50172:	80 bb e3 05 01 00 00 	cmp    BYTE PTR [ebx+0x105e3],0x0
+   50179:	74 02                	je     0x5017d
+   5017b:	0b c2                	or     eax,edx
+   5017d:	0f b6 1d 18 29 06 00 	movzx  ebx,BYTE PTR ds:0x62918
+   50184:	80 bb e3 05 01 00 00 	cmp    BYTE PTR [ebx+0x105e3],0x0
+   5018b:	74 0f                	je     0x5019c
+   5018d:	66 83 3d 50 95 06 00 	cmp    WORD PTR ds:0x69550,0x0
+   50194:	00
+   50195:	75 05                	jne    0x5019c
+   50197:	0d 00 00 00 08       	or     eax,0x8000000
+   5019c:	0f b6 1d 19 29 06 00 	movzx  ebx,BYTE PTR ds:0x62919
+   501a3:	80 bb e3 05 01 00 00 	cmp    BYTE PTR [ebx+0x105e3],0x0
+   501aa:	74 05                	je     0x501b1
+   501ac:	0d 00 00 01 00       	or     eax,0x10000
+   501b1:	89 86 cc 00 00 00    	mov    DWORD PTR [esi+0xcc],eax
+
+Presentation before the original frame increment
+objdump -D -b binary -m i386 -Mintel --start-address=0x6472b --stop-address=0x64741 build/road-transitions-original.le
+0006472b <.data+0x6472b>:
+   6472b:	e8 0b f0 fb ff       	call   0x2373b
+   64730:	be 98 f6 05 00       	mov    esi,0x5f698
+   64735:	ff 05 3c 47 07 00    	inc    DWORD PTR ds:0x7473c
+   6473b:	c3                   	ret
+   6473c:	00 00                	add    BYTE PTR [eax],al
+   6473e:	00 00                	add    BYTE PTR [eax],al

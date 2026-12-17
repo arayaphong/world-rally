@@ -1,0 +1,188 @@
+{
+  "case": {
+    "case": "crest-11-256",
+    "kind": "crest-long",
+    "mode": 2,
+    "course": "11",
+    "start": 16381,
+    "lateral": 0,
+    "speed": 483328,
+    "window": [
+      16384,
+      16448
+    ],
+    "max_frame": 555,
+    "candidate": {
+      "row": 256,
+      "heights": [
+        128,
+        129,
+        128,
+        125,
+        120,
+        114,
+        107,
+        99
+      ],
+      "first_non_drop": null
+    }
+  },
+  "run": {
+    "dosbox_exit": 0,
+    "dos_child_exit": 0,
+    "illegal_access": false
+  },
+  "handoff_sha256": "efca048ce8e14904b00f0e03ca2cf74584c773fd7659c08c033254a610808b81",
+  "trace": {
+    "TRANS.OUT": {
+      "bytes": 24120,
+      "sha256": "7234c521b629b714428fdfe9ac655e8119bce26a9cbccde8e95de71a3130b4ce"
+    },
+    "LAND.OUT": {
+      "bytes": 224,
+      "sha256": "0d78f5d381be2717e38c99763177d79e552b0c0500e3f04546e04755f8d0bd3f"
+    },
+    "BONUS.OUT": {
+      "bytes": 435904,
+      "sha256": "331a0e53f65ddd0e82979afd0a3b2bc13d3c22c0e7d34e3211872d5ff139e54b"
+    },
+    "HITS.OUT": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "TERRAIN.OUT": {
+      "bytes": 572,
+      "sha256": "9f136a91acb2ce1339cdb02b8970fd7c73ec3bc54bb8944b5ee733d17bd6e02a"
+    },
+    "SCAN.VGA": {
+      "bytes": 64768,
+      "sha256": "e1a55aa2fa9bffe2760477bb471118aaa0c12cab77d3eda59b9cbaeec9df341b"
+    }
+  },
+  "captures": {
+    "scan": {
+      "file": "scan.png",
+      "indexed_sha256": "bd83a3d4b1fd9e9eb88c08f0ec247de65ea433027490ee7fecb211f646324045",
+      "rgb_sha256": "0941a409497842bdc593546096e2829ae02ffee151b0f816c53cda495f0837a6",
+      "frame": 355
+    }
+  },
+  "result": {
+    "frames": 201,
+    "first_frame": 355,
+    "last_frame": 555,
+    "start_pose": [
+      16381,
+      0
+    ],
+    "end_pose": [
+      17205,
+      0
+    ],
+    "problems": [],
+    "events": [
+      {
+        "frame": 403,
+        "kind": 3,
+        "distance": 16752,
+        "lateral": 0,
+        "speed": 463168,
+        "bounces": 0,
+        "flags": 554172419
+      },
+      {
+        "frame": 441,
+        "kind": 2,
+        "distance": 16895,
+        "lateral": 0,
+        "speed": 233155,
+        "bounces": 3,
+        "flags": 587202563
+      },
+      {
+        "frame": 463,
+        "kind": 2,
+        "distance": 16978,
+        "lateral": 0,
+        "speed": 233155,
+        "bounces": 2,
+        "flags": 587202563
+      },
+      {
+        "frame": 480,
+        "kind": 2,
+        "distance": 17042,
+        "lateral": 0,
+        "speed": 233155,
+        "bounces": 1,
+        "flags": 587202563
+      },
+      {
+        "frame": 486,
+        "kind": 3,
+        "distance": 17065,
+        "lateral": 0,
+        "speed": 241028,
+        "bounces": 0,
+        "flags": 554172419
+      },
+      {
+        "frame": 523,
+        "kind": 2,
+        "distance": 17139,
+        "lateral": 0,
+        "speed": 122088,
+        "bounces": 3,
+        "flags": 587202563
+      },
+      {
+        "frame": 542,
+        "kind": 2,
+        "distance": 17177,
+        "lateral": 0,
+        "speed": 122088,
+        "bounces": 2,
+        "flags": 587202563
+      },
+      {
+        "frame": 555,
+        "kind": 2,
+        "distance": 17203,
+        "lateral": 0,
+        "speed": 122088,
+        "bounces": 1,
+        "flags": 587202563
+      }
+    ],
+    "terrain_event_counts": {
+      "1": 0,
+      "2": 0,
+      "3": 0,
+      "4": 0,
+      "5": 6,
+      "6": 0,
+      "7": 7
+    },
+    "scan": {
+      "frame": 355,
+      "kind": 7,
+      "distance": 16388,
+      "lateral": 0,
+      "speed": 480248,
+      "map_floor": 8376320,
+      "object_floor": 2147483647,
+      "effective_height": 8391680,
+      "object_slope": 0,
+      "vertical_effect": 0,
+      "flags": 16777219
+    },
+    "gate": null,
+    "fall": null,
+    "touch": null,
+    "capture_frames": {
+      "scan": 355
+    },
+    "gate_speeds": []
+  },
+  "passed": true
+}

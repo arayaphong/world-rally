@@ -1,0 +1,232 @@
+{
+  "case": {
+    "name": "13-x-5-r10605",
+    "course": "13",
+    "profile": "center",
+    "shoulder": 490,
+    "mark": 10792,
+    "goal": 10896,
+    "max_frame": 5680,
+    "capacity": 5700,
+    "fixed_contacts": true,
+    "special_descriptors": 94,
+    "biases": [
+      [
+        162,
+        172,
+        -5
+      ],
+      [
+        250,
+        250,
+        10605
+      ]
+    ],
+    "speed_cap": 2147483647,
+    "corner_speed": 286720,
+    "corner_heading": 56,
+    "protected_cycles": 5500,
+    "right_at": 10605
+  },
+  "status": {
+    "dosbox_exit": 0,
+    "dos_child_exit": 0,
+    "illegal_access": false
+  },
+  "handoff_sha256": "eb50d853741d39d5f754c91a8844a16b14d7ade830de16a288b9b8e146704be3",
+  "captures": {
+    "grid": {
+      "file": "grid.png",
+      "indexed_sha256": "86c249e1d36cc69b0eaf35486f999983b32025b8c0deeb15d4482efbfb45696e",
+      "rgb_sha256": "709cf5bb9d5a1a599aad0989312820972e393d31480124a6ced23bebf60cd5bb"
+    },
+    "line": {
+      "file": "line.png",
+      "indexed_sha256": "851989ece5275464a0f2973b00506dce259c789a610dc7572d28a33b3d9b2d4f",
+      "rgb_sha256": "706ec0e210e404cb45e1b25c3609c969faf64f9148b78fa98becccf388621138"
+    },
+    "mark": {
+      "file": "mark.png",
+      "indexed_sha256": "75ffd945aae934e335db4a6884401e12882dc1245e1db50eafe437c31c28616c",
+      "rgb_sha256": "e1a84f98a5bd23772a2031e5b8daefdac844299dd22c0bb2c936eb8fed734935"
+    },
+    "goal": {
+      "file": "goal.png",
+      "indexed_sha256": "95e3c2ecc36e5dfb083e1c20b915bf56f4ae7a12f824f7629400aca7625234e4",
+      "rgb_sha256": "10ff805e94a4f6b58c155678e3da849436da30e08c57da5a0820f785892553f3"
+    }
+  },
+  "trace": {
+    "TRANS.OUT": {
+      "bytes": 36960,
+      "sha256": "f78a2a989738da166bddd14b00ab3351d1b0f6b976404a801885eb004820a78d"
+    },
+    "LAND.OUT": {
+      "bytes": 560,
+      "sha256": "e6320c33e05ac4c28e424ffb00e48837632b21c04e9840253b42da2eaf7d8c5e"
+    },
+    "BONUS.OUT": {
+      "bytes": 260288,
+      "sha256": "dd8c27aab647017158ecc611b1d44404c4af7b3e8dc66e706c9a4727dabbade8"
+    },
+    "HITS.OUT": {
+      "bytes": 96,
+      "sha256": "c438682c349eadf49b41ffd4b376ab966f4defea49170e8b1c30fa731f82de5d"
+    },
+    "TERRAIN.OUT": {
+      "bytes": 660,
+      "sha256": "81cc0a4ff1e612cbbd3ffdffe292bba60aa451823cb27590aad3b9fdfdf86fc7"
+    },
+    "ROUTE.IN": {
+      "bytes": 4096,
+      "sha256": "51c61599083cdc7b4ae5a98be600b7fb0bca8002abc8d02ff32eb0e3173bbcbe"
+    },
+    "FIXED.OUT": {
+      "bytes": 1584,
+      "sha256": "e4016796bd597509e7cefcd8644327e01433dda8719a90f697fbad80862c927c"
+    },
+    "SPECIAL.OUT": {
+      "bytes": 3384,
+      "sha256": "0a07d27ebdc906f9c015b0b38aa9800251c4ff2b2c8d78676020186fccff2d31"
+    },
+    "GRID.VGA": {
+      "bytes": 64768,
+      "sha256": "133689194923cf8b01adfe5ef6a4a8d6a09f2a0c0bb71f8c3fa16a1ee941d885"
+    },
+    "LINE.VGA": {
+      "bytes": 64768,
+      "sha256": "3b17e64ec5c6f51c304243936f930c8f6ece0ca60178cef1cc117f2210841c59"
+    },
+    "MARK.VGA": {
+      "bytes": 64768,
+      "sha256": "e7a90435960b5d4392093d5e15e8ef793ed3764d7955b0f98487bdcc68559a7a"
+    },
+    "GOAL.VGA": {
+      "bytes": 64768,
+      "sha256": "aa14aa5f27737ec2d2bd2debb0442c5feed58bbf88fc8a845e378bac437615df"
+    }
+  },
+  "result": {
+    "problems": [],
+    "first_frame": 0,
+    "last_frame": 331,
+    "green_frame": 24,
+    "grid_distance": 15768,
+    "grid_lateral": -128,
+    "line_frame": 42,
+    "max_distance": 11262,
+    "course_length": 16768,
+    "max_speed": 466944,
+    "tail": [
+      {
+        "frame": 324,
+        "distance_after": 10839,
+        "lateral_after": -86,
+        "speed_after": 338432,
+        "flags_after": 1627389955
+      },
+      {
+        "frame": 325,
+        "distance_after": 10911,
+        "lateral_after": 61,
+        "speed_after": 364544,
+        "flags_after": 2703360003
+      },
+      {
+        "frame": 326,
+        "distance_after": 10961,
+        "lateral_after": -6,
+        "speed_after": 195328,
+        "flags_after": 2701131779
+      },
+      {
+        "frame": 327,
+        "distance_after": 11015,
+        "lateral_after": -11,
+        "speed_after": 219904,
+        "flags_after": 1627389955
+      },
+      {
+        "frame": 328,
+        "distance_after": 11069,
+        "lateral_after": -26,
+        "speed_after": 242944,
+        "flags_after": 553648131
+      },
+      {
+        "frame": 329,
+        "distance_after": 11131,
+        "lateral_after": 3,
+        "speed_after": 267520,
+        "flags_after": 1627389955
+      },
+      {
+        "frame": 330,
+        "distance_after": 11193,
+        "lateral_after": 8,
+        "speed_after": 289024,
+        "flags_after": 2701131779
+      },
+      {
+        "frame": 331,
+        "distance_after": 11262,
+        "lateral_after": -15,
+        "speed_after": 312064,
+        "flags_after": 2701131779
+      }
+    ],
+    "gate_count": 0,
+    "recovery_frames": 67,
+    "targets": {
+      "ramp-13-left-0": {
+        "status": "RAMP_SURFACE_ONLY",
+        "rows": [
+          0,
+          261
+        ],
+        "samples": 15,
+        "first": 309,
+        "max_charge": 917504
+      }
+    },
+    "fixed_contacts": 33,
+    "fixed_near_targets": {
+      "ramp-13-left-0": {
+        "sprites": {
+          "1": 5,
+          "2": 24,
+          "3": 4
+        },
+        "first": {
+          "frame": 95,
+          "descriptor_flags": 80,
+          "distance": 3950,
+          "lateral": 437,
+          "speed": 346624,
+          "flags_before": 2701131779,
+          "object_distance": 3952,
+          "object_lateral": 470,
+          "object_z": -78,
+          "sprite": 1,
+          "box_left": -57,
+          "box_right": 54
+        },
+        "last": {
+          "frame": 325,
+          "descriptor_flags": 80,
+          "distance": 10911,
+          "lateral": 61,
+          "speed": 364544,
+          "flags_before": 2701131779,
+          "object_distance": 10912,
+          "object_lateral": 124,
+          "object_z": -78,
+          "sprite": 1,
+          "box_left": -57,
+          "box_right": 54
+        }
+      }
+    }
+  },
+  "valid": true
+}

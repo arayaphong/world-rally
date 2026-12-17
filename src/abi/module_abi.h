@@ -1,0 +1,175 @@
+#ifndef WRF_MODULE_ABI_H
+#define WRF_MODULE_ABI_H
+
+#include <stdint.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+#define WRF_SCENE_ABI_V3 3u
+#define WRF_FRAME_WIDTH 320u
+#define WRF_FRAME_HEIGHT 200u
+#define WRF_PALETTE_BYTES 768u
+#define WRF_RACER_COUNT 8u
+
+enum wrf_course {
+    WRF_COURSE_NONE = 0,
+    WRF_COURSE_SCOTLAND = 1,   /* 1.1 LEVEL00 */
+    WRF_COURSE_RIO = 2,        /* 1.2 LEVEL01 */
+    WRF_COURSE_FRANCE = 3,     /* 1.3 LEVEL02 */
+    WRF_COURSE_NEW_YORK = 4,   /* 1.4 LEVEL03 */
+    WRF_COURSE_TOKYO = 5,      /* 2.1 LEVEL10 */
+    WRF_COURSE_UTAH = 6,       /* 2.2 LEVEL11 */
+    WRF_COURSE_SCOTLAND_2 = 7, /* 2.3 LEVEL12 */
+    WRF_COURSE_HAWAII = 8,     /* 2.4 LEVEL13 */
+    WRF_COURSE_UTAH_2 = 9,     /* 3.1 LEVEL20 */
+    WRF_COURSE_KYOTO = 10,     /* 3.2 LEVEL21 */
+    WRF_COURSE_HAWAII_2 = 11,  /* 3.3 LEVEL22 */
+    WRF_COURSE_ITALY = 12,     /* 3.4 LEVEL23 */
+    WRF_COURSE_FRANCE_2 = 13,  /* 4.1 LEVEL30 */
+    WRF_COURSE_KYOTO_2 = 14,   /* 4.2 LEVEL31 */
+    WRF_COURSE_NEW_YORK_2 = 15,/* 4.3 LEVEL32 */
+    WRF_COURSE_HIMALAYAS = 16, /* 4.4 LEVEL33 */
+    WRF_COURSE_COUNT = 16
+};
+
+typedef struct wrf_grid_entry_v2 {
+    uint32_t driver;
+    uint8_t is_player;
+    uint8_t alternate_color;
+} wrf_grid_entry_v2;
+
+typedef struct wrf_race_entry_v2 {
+    uint32_t driver;
+    int32_t finish_rank;      /* 0..7 or -1 for NOT RANKED */
+    uint32_t total_ticks;     /* 0 when unranked, else 70 Hz race ticks */
+    uint32_t best_lap_ticks;  /* best completed lap ticks, preserved on timeout/lose */
+    uint8_t is_player;
+    uint8_t alternate_color;
+} wrf_race_entry_v2;
+
+typedef struct wrf_race_result_v2 {
+    wrf_race_entry_v2 entries[WRF_RACER_COUNT];
+    uint32_t course;
+    uint8_t result_ready;     /* 1 on finish/timeout/lose, 0 on quit */
+    uint8_t finish_status;    /* 0=none, 1=normal finish, 2=timeout/lose */
+} wrf_race_result_v2;
+
+/* Owned by the runner for the lifetime of the session. Never serialized as a struct.
+   The name has exactly three characters. The grid is ordered from front to back. */
+typedef struct wrf_state_v2 {
+    wrf_grid_entry_v2 grid[WRF_RACER_COUNT];
+    uint32_t course;
+    uint32_t credits;
+    uint32_t lap_limit;
+    char driver_name[3];
+    uint8_t grid_ready;
+    uint8_t skip_setup;
+    uint8_t fade_in_menu;
+    wrf_race_result_v2 race_result;
+    uint32_t cup_points[WRF_RACER_COUNT];
+    uint8_t attract_index;
+    uint8_t rolling_index;
+} wrf_state_v2;
+
+typedef uint8_t wrf_key;
+enum wrf_key_code {
+    WRF_KEY_NONE = 0, WRF_KEY_UP, WRF_KEY_DOWN, WRF_KEY_LEFT, WRF_KEY_RIGHT,
+    WRF_KEY_ENTER, WRF_KEY_SPACE, WRF_KEY_ESCAPE, WRF_KEY_RSHIFT,
+    WRF_KEY_TAB, WRF_KEY_Q, WRF_KEY_W, WRF_KEY_E, WRF_KEY_R, WRF_KEY_T,
+    WRF_KEY_Y, WRF_KEY_U, WRF_KEY_I, WRF_KEY_O, WRF_KEY_P,
+    WRF_KEY_LBRACKET, WRF_KEY_RBRACKET, WRF_KEY_CTRL,
+    WRF_KEY_A, WRF_KEY_S, WRF_KEY_D, WRF_KEY_F, WRF_KEY_G, WRF_KEY_H,
+    WRF_KEY_J, WRF_KEY_K, WRF_KEY_L, WRF_KEY_SEMICOLON, WRF_KEY_APOSTROPHE,
+    WRF_KEY_GRAVE, WRF_KEY_LSHIFT,
+    WRF_KEY_Z, WRF_KEY_X, WRF_KEY_C, WRF_KEY_V, WRF_KEY_B, WRF_KEY_N,
+    WRF_KEY_M, WRF_KEY_COMMA, WRF_KEY_PERIOD, WRF_KEY_SLASH,
+    WRF_KEY_ALT, WRF_KEY_CAPSLOCK,
+    WRF_KEY_HOME, WRF_KEY_PAGEUP, WRF_KEY_END, WRF_KEY_PAGEDOWN,
+    WRF_KEY_INSERT, WRF_KEY_DELETE, WRF_KEY_BACKSLASH,
+    WRF_KEY_COUNT
+};
+
+typedef struct wrf_key_event {
+    wrf_key key;
+    uint8_t pressed;
+} wrf_key_event;
+
+enum wrf_scene_action {
+    WRF_CONTINUE = 0, WRF_RELOAD = 1, WRF_FINISH = 2
+};
+
+enum wrf_road_instrument {
+    WRF_ROAD_CAR_IMPACT = 10,
+    WRF_ROAD_LAP_BEEP = 0x23,
+    WRF_ROAD_LONG_FALL = 0x24,
+    WRF_ROAD_HIT_WALL = 0x25,
+    WRF_ROAD_JUMP_UP = 0x26,
+    WRF_ROAD_LANDING = 0x27,
+    WRF_ROAD_SKID_TURN = 0x28,
+    WRF_ROAD_SKID_BRAKE = 0x29,
+    WRF_ROAD_AI_WEAPON = 0x2b,
+    WRF_ROAD_CRASH_ROCK = 0x2c,
+    WRF_ROAD_CRASH_WOOD = 0x2d,
+    WRF_ROAD_CRASH_TREE = 0x2e,
+    WRF_ROAD_CRASH_POLE = 0x2f,
+    WRF_ROAD_CRASH_BUSH = 0x30,
+    WRF_ROAD_CRASH_IRON = 0x31,
+    WRF_ROAD_CRASH_SPECIAL = 0x32,
+    WRF_ROAD_USE_WEAPON = 0x33,
+    WRF_ROAD_HIT_CRATE = 0x34,
+    WRF_ROAD_BOMB_EXPLODE = 0x35,
+    WRF_ROAD_REVERSE_HIT = 0x36,
+    WRF_ROAD_COLLECT_WEAPON = 0x37,
+    WRF_ROAD_FINISH_BOO = 0x3c,
+    WRF_ROAD_FINISH_CHEER = 0x3d,
+    WRF_ROAD_SKID_STOP = 0x3e
+};
+
+typedef struct wrf_result_v2 {
+    uint32_t action;
+    uint32_t next_scene;
+} wrf_result_v2;
+
+/* Calls are synchronous on the scene thread. Data pointers are borrowed for
+   one call. Return 0 on success or a nonzero error code. Paths are relative
+   to the installation root. An EOF read succeeds with zero bytes. */
+typedef struct wrf_host_v2 {
+    uint32_t abi_version;
+    uint32_t struct_size;
+    void *context;
+    int32_t (*read_resource)(void *context, const char *path, uint64_t offset,
+                             uint8_t *out, uint32_t capacity, uint32_t *bytes_read);
+    /* 64,000 palette indices in row order and 256 RGB triplets in 0..255. */
+    int32_t (*present_frame)(void *context, const uint8_t *indices, const uint8_t *palette_rgb);
+    /* One complete press or release event, or WRF_KEY_NONE if the queue is empty. */
+    int32_t (*poll_key)(void *context, wrf_key_event *event);
+    int32_t (*submit_pcm)(void *context, uint32_t rate_hz,
+                          const uint8_t *mono_u8, uint32_t sample_count);
+    int32_t (*write_resource)(void *context, const char *path, const uint8_t *data, uint32_t size);
+    int32_t (*set_track)(void *context, uint32_t cd_track, uint32_t volume);
+    int32_t (*set_engine)(void *context, uint32_t speed_kmh, uint32_t throttle);
+    int32_t (*play_effect)(void *context, uint32_t mod_instrument);
+} wrf_host_v2;
+
+typedef struct wrf_scene_v3 {
+    uint32_t abi_version;
+    uint32_t struct_size;
+    int32_t (*enter)(const wrf_host_v2 *host, wrf_state_v2 *state, uint32_t scene_id, void **instance);
+    int32_t (*update)(void *instance, const wrf_host_v2 *host, wrf_state_v2 *state, wrf_result_v2 *result);
+    void (*leave)(void *instance, const wrf_host_v2 *host, wrf_state_v2 *state);
+} wrf_scene_v3;
+
+/* The descriptor and function addresses are valid until the runner unloads
+   the library. No scene may retain host or state pointers after leave.
+   The host owns the 70 Hz fixed-timestep loop and calls update once per tick
+   with the opaque instance pointer created by enter; scenes should not sleep
+   or store mutable global state across instances.
+   Module callbacks must not throw exceptions across the C ABI. */
+const wrf_scene_v3 *wrf_get_scene(void);
+
+#ifdef __cplusplus
+}
+#endif
+#endif

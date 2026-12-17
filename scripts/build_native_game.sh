@@ -6,12 +6,12 @@ if [[ $# != 2 ]]; then
     exit 2
 fi
 repo=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
-native=$repo/src/native
-scenes=$native/scenes
+src=$repo/src
+scenes=$src/scenes
 assets=$(cd -- "$1" && pwd -P)
 install_dir=$(realpath -m -- "$2")
 if [[ "$assets" == "$install_dir" || -e "$install_dir" && ! -d "$install_dir" ]] ||
-   [[ -d "$install_dir" && -n "$(ls -A -- "$install_dir")" && ! -f "$install_dir/modules/opening.so" ]]; then
+   [[ -d "$install_dir" && -n "$(ls -A -- "$install_dir")" && ! -f "$install_dir/modules/front.so" ]]; then
     echo "Use an empty destination or an existing native game installation: $install_dir" >&2
     exit 1
 fi
@@ -20,25 +20,36 @@ mkdir -p -- "$(dirname -- "$install_dir")"
 stage=$(mktemp -d -- "$(dirname -- "$install_dir")/.native-build.XXXXXX")
 trap 'rm -rf -- "$stage"' EXIT
 game=$stage/install
-mkdir -p -- "$game/modules" "$game/wrf/START"
+mkdir -p -- "$game/modules" "$game/assets/START"
 bash "$repo/scripts/build_native_host.sh" "$game/rally"
-includes=(-I"$native/abi" -I"$native/compat" -I"$scenes/common" -I"$repo/src/shared")
+includes=(-I"$src/abi" -I"$src/compat" -I"$scenes/common")
 cc_options=(-std=c11 -D_POSIX_C_SOURCE=200809L -O2 -Wall -Wextra -Wpedantic -fPIC "${includes[@]}")
+cxx_options=(-std=c++17 -O2 -Wall -Wextra -Wpedantic -fPIC "${includes[@]}")
 shared=(-shared -Wl,-z,defs)
-indexed="$repo/src/shared/indexed_media.c"
-font="$scenes/common/front_font.c"
+font="$stage/font.o"
+png="$stage/indexed_png.o"
+simd="$stage/simd_blit.o"
 front="$scenes/front"
 road="$scenes/road"
-"${CC:-cc}" "${cc_options[@]}" "${shared[@]}" "$scenes/opening/opening.c" "$indexed" -o "$game/modules/opening.so"
-"${CC:-cc}" "${cc_options[@]}" "${shared[@]}" "$front/front.c" "$front/front_bigi.c" "$font" \
-    "$front/front_scores.c" "$front/front_setup.c" "$indexed" -lm -o "$game/modules/front.so"
-"${CC:-cc}" "${cc_options[@]}" "${shared[@]}" "$scenes/selection/selection.c" "$font" \
-    "$indexed" -lm -o "$game/modules/selection.so"
-"${CC:-cc}" "${cc_options[@]}" -c "$font" -o "$stage/font.o"
+"${CC:-cc}" "${cc_options[@]}" -c "$scenes/common/indexed_png.c" -o "$png"
+"${CC:-cc}" "${cc_options[@]}" -c "$scenes/common/front_font.c" -o "$font"
+"${CXX:-c++}" "${cxx_options[@]}" -DHWY_SHARED_DEFINE -c "$scenes/common/simd_blit.cpp" -o "$simd"
+front_objs=()
+for src_file in "$front/front.c" "$front/front_bigi.c" "$front/front_credits.c" "$front/front_scores.c" "$front/front_setup.c"; do
+    obj="$stage/$(basename "$src_file" .c).o"
+    "${CC:-cc}" "${cc_options[@]}" -c "$src_file" -o "$obj"
+    front_objs+=("$obj")
+done
+"${CXX:-c++}" "${cxx_options[@]}" "${shared[@]}" "${front_objs[@]}" "$font" "$png" "$simd" \
+    -lpng -lhwy -lm -o "$game/modules/front.so"
+"${CC:-cc}" "${cc_options[@]}" -c "$scenes/selection/selection.c" -o "$stage/selection.o"
+"${CC:-cc}" "${cc_options[@]}" -c "$scenes/selection/post_race.c" -o "$stage/post_race.o"
+"${CXX:-c++}" "${cxx_options[@]}" "${shared[@]}" "$stage/selection.o" "$stage/post_race.o" "$font" "$png" "$simd" \
+    -lpng -lhwy -lm -o "$game/modules/selection.so"
 "${CC:-cc}" "${cc_options[@]}" -c "$road/road_physics.c" -o "$stage/physics.o"
-"${CXX:-c++}" -std=c++17 -O2 -Wall -Wextra -Wpedantic -fPIC "${shared[@]}" \
-    "${includes[@]}" "$road"/road*.cpp "$stage/font.o" "$stage/physics.o" \
-    -lm -o "$game/modules/road.so"
+"${CXX:-c++}" "${cxx_options[@]}" "${shared[@]}" \
+    "$road"/road*.cpp "$font" "$stage/physics.o" "$png" "$simd" \
+    -lpng -lhwy -lm -o "$game/modules/road.so"
 for component in front selection road; do
     python3 "$repo/scripts/package_$component.py" "$assets" "$game"
 done

@@ -1,0 +1,525 @@
+{
+  "RALLY.EXE": {
+    "reference": "e6614aa36cd89bed24987dfe447ebcea744e5c6d7fa2463d992797cc16795b8b",
+    "experiment": "7ca0d2cdc98e43212471beebacb67713eac359040a1fabcf465c46ec00e64e76",
+    "patch": {
+      "edits": [
+        {
+          "file": "0x11e2",
+          "before": "c606f10402",
+          "after": "c606f10401"
+        },
+        {
+          "file": "0xc14",
+          "before": "b8004bcd21",
+          "after": "e949089090"
+        },
+        {
+          "file": "0x1209",
+          "before": "e896fa",
+          "after": "e89002"
+        },
+        {
+          "file": "0xe99",
+          "before": "e861fc",
+          "after": "e8c107"
+        },
+        {
+          "file": "0x10ee",
+          "before": "e80cfa",
+          "after": "e86c05"
+        },
+        {
+          "file": "0x2",
+          "before": "60000b00",
+          "after": "4c000e00"
+        }
+      ],
+      "append": "8892b629d9f3a289d14d4d3338c3cdfcbb8f53beb21cf264c0250f753635239a"
+    }
+  },
+  "ROAD.EXE": {
+    "reference": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+    "experiment": "b96d6f532a4ea9bd7e57f013157c16f414cdc1fe54072e9876c6835bfb77a355",
+    "patch": {
+      "fixes": [],
+      "hooks": [
+        {
+          "object_offset": "0x64696",
+          "file_offset": "0x72496",
+          "before": "e83dbafeff",
+          "after": "e885561300",
+          "output_file_offset": "0x76296"
+        },
+        {
+          "object_offset": "0x51ad8",
+          "file_offset": "0x5f8d8",
+          "before": "6bc040394624",
+          "after": "e86083140090",
+          "output_file_offset": "0x636d8"
+        },
+        {
+          "object_offset": "0x51bc3",
+          "file_offset": "0x5f9c3",
+          "before": "8986e4000000",
+          "after": "e8bc82140090",
+          "output_file_offset": "0x637c3"
+        },
+        {
+          "object_offset": "0x646c3",
+          "file_offset": "0x724c3",
+          "before": "e8a67bfeff",
+          "after": "e8f5571300",
+          "output_file_offset": "0x762c3"
+        },
+        {
+          "object_offset": "0x6472b",
+          "file_offset": "0x7252b",
+          "before": "e80bf0fbff",
+          "after": "e892581300",
+          "output_file_offset": "0x7632b"
+        },
+        {
+          "object_offset": "0x59583",
+          "file_offset": "0x67383",
+          "before": "e895b1fcff",
+          "after": "e81b0b1400",
+          "output_file_offset": "0x6b183"
+        }
+      ],
+      "append": {
+        "object_offset": "0x199d20",
+        "file_offset": "0x1ab920",
+        "length": 8098444,
+        "sha256": "e3b381ff35abfc596c267f75eb6aaf7a952b80c441689900d6d472061fcb305c",
+        "header_edits": [
+          {
+            "field": "module_pages",
+            "file_offset": "0x2d0c",
+            "before": "9a010000",
+            "after": "53090000"
+          },
+          {
+            "field": "last_page_bytes",
+            "file_offset": "0x2d24",
+            "before": "200d0000",
+            "after": "ac0f0000"
+          },
+          {
+            "field": "fixup_bytes",
+            "file_offset": "0x2d28",
+            "before": "cea60000",
+            "after": "b2c50000"
+          },
+          {
+            "field": "loader_bytes",
+            "file_offset": "0x2d30",
+            "before": "6fad0000",
+            "after": "37eb0000"
+          },
+          {
+            "field": "resource_table",
+            "file_offset": "0x2d48",
+            "before": "5c070000",
+            "after": "40260000"
+          },
+          {
+            "field": "resident_names",
+            "file_offset": "0x2d50",
+            "before": "5c070000",
+            "after": "40260000"
+          },
+          {
+            "field": "entry_table",
+            "file_offset": "0x2d54",
+            "before": "64070000",
+            "after": "48260000"
+          },
+          {
+            "field": "fixup_pages",
+            "file_offset": "0x2d60",
+            "before": "65070000",
+            "after": "49260000"
+          },
+          {
+            "field": "fixup_records",
+            "file_offset": "0x2d64",
+            "before": "d10d0000",
+            "after": "994b0000"
+          },
+          {
+            "field": "import_modules",
+            "file_offset": "0x2d68",
+            "before": "32ae0000",
+            "after": "faeb0000"
+          },
+          {
+            "field": "import_procedures",
+            "file_offset": "0x2d70",
+            "before": "32ae0000",
+            "after": "faeb0000"
+          },
+          {
+            "field": "file_data",
+            "file_offset": "0x2d78",
+            "before": "00de0000",
+            "after": "001c0100"
+          },
+          {
+            "field": "object_1_bytes",
+            "file_offset": "0x2dbc",
+            "before": "209d1900",
+            "after": "ac2f9500"
+          },
+          {
+            "field": "object_1_pages",
+            "file_offset": "0x2dcc",
+            "before": "9a010000",
+            "after": "53090000"
+          },
+          {
+            "field": "object_2_base",
+            "file_offset": "0x2dd8",
+            "before": "00001b00",
+            "after": "00009700"
+          },
+          {
+            "field": "object_2_page_index",
+            "file_offset": "0x2de0",
+            "before": "9b010000",
+            "after": "54090000"
+          }
+        ],
+        "added_pages": 1977
+      }
+    }
+  },
+  "HISCORE/HISORT.EXE": {
+    "reference": "cdabc16d200fcd9650fc507ae98296151c43de67c7b7e4d5eb08130e75137e53",
+    "experiment": "a5d5cb26e287549ec0895450553fe30a3c9c22be37e94270d80e63f824724e28",
+    "patch": {
+      "fixes": [
+        {
+          "file": "0x2754",
+          "before": "b50a0000",
+          "after": "d40a0000",
+          "zero_fill": 31
+        }
+      ],
+      "hooks": [
+        {
+          "object_offset": "0x14831",
+          "file_offset": "0x17631",
+          "before": "e885fdffff",
+          "after": "e89e020000",
+          "output_file_offset": "0x17631"
+        },
+        {
+          "object_offset": "0x14a8d",
+          "file_offset": "0x1788d",
+          "before": "e84ffbffff",
+          "after": "e878000000",
+          "output_file_offset": "0x1788d"
+        }
+      ],
+      "append": {
+        "object_offset": "0x14ad4",
+        "file_offset": "0x178d4",
+        "length": 1056,
+        "sha256": "37fa20f1d13deda373e756ed62a346a5754b239b0622b3f6e0f6af3e3e33dbe4",
+        "header_edits": [
+          {
+            "field": "last_page_bytes",
+            "file_offset": "0x2754",
+            "before": "d40a0000",
+            "after": "f40e0000"
+          },
+          {
+            "field": "object_1_bytes",
+            "file_offset": "0x27ec",
+            "before": "d44a0100",
+            "after": "f44e0100"
+          }
+        ],
+        "added_pages": 0
+      }
+    }
+  },
+  "GO/GOV.EXE": {
+    "reference": "02afe34090944bc49358f0ff0342570ed6b0c39738de940d7fa2d9f8a65e7e77",
+    "experiment": "d504fdb6267f3e60199b00ac0bb24a1b0999671fb1d4b97ce2001f56500621b9",
+    "patch": {
+      "fixes": [],
+      "hooks": [
+        {
+          "object_offset": "0x50822",
+          "file_offset": "0x59e22",
+          "before": "e8492bfdff",
+          "after": "e8f9c61200",
+          "output_file_offset": "0x5a022"
+        },
+        {
+          "object_offset": "0x50c0c",
+          "file_offset": "0x5a20c",
+          "before": "e8ebfaffff",
+          "after": "e898c31200",
+          "output_file_offset": "0x5a40c"
+        }
+      ],
+      "append": {
+        "object_offset": "0x17cf20",
+        "file_offset": "0x186720",
+        "length": 1200,
+        "sha256": "52a7e805c3e4eaf53cb028cd97e207e485b4f93212ef4f1a593a646b5550acf9",
+        "header_edits": [
+          {
+            "field": "module_pages",
+            "file_offset": "0x273c",
+            "before": "7d010000",
+            "after": "7e010000"
+          },
+          {
+            "field": "last_page_bytes",
+            "file_offset": "0x2754",
+            "before": "200f0000",
+            "after": "d0030000"
+          },
+          {
+            "field": "fixup_bytes",
+            "file_offset": "0x2758",
+            "before": "77640000",
+            "after": "7b640000"
+          },
+          {
+            "field": "loader_bytes",
+            "file_offset": "0x2760",
+            "before": "a36a0000",
+            "after": "ab6a0000"
+          },
+          {
+            "field": "resource_table",
+            "file_offset": "0x2778",
+            "before": "e8060000",
+            "after": "ec060000"
+          },
+          {
+            "field": "resident_names",
+            "file_offset": "0x2780",
+            "before": "e8060000",
+            "after": "ec060000"
+          },
+          {
+            "field": "entry_table",
+            "file_offset": "0x2784",
+            "before": "ef060000",
+            "after": "f3060000"
+          },
+          {
+            "field": "fixup_pages",
+            "file_offset": "0x2790",
+            "before": "f0060000",
+            "after": "f4060000"
+          },
+          {
+            "field": "fixup_records",
+            "file_offset": "0x2794",
+            "before": "e80c0000",
+            "after": "f00c0000"
+          },
+          {
+            "field": "import_modules",
+            "file_offset": "0x2798",
+            "before": "666b0000",
+            "after": "6e6b0000"
+          },
+          {
+            "field": "import_procedures",
+            "file_offset": "0x27a0",
+            "before": "666b0000",
+            "after": "6e6b0000"
+          },
+          {
+            "field": "file_data",
+            "file_offset": "0x27a8",
+            "before": "00960000",
+            "after": "00980000"
+          },
+          {
+            "field": "object_1_bytes",
+            "file_offset": "0x27ec",
+            "before": "20cf1700",
+            "after": "d0d31700"
+          },
+          {
+            "field": "object_1_pages",
+            "file_offset": "0x27fc",
+            "before": "7d010000",
+            "after": "7e010000"
+          },
+          {
+            "field": "object_2_page_index",
+            "file_offset": "0x2810",
+            "before": "7e010000",
+            "after": "7f010000"
+          }
+        ],
+        "added_pages": 1
+      }
+    }
+  },
+  "START/START.EXE": {
+    "reference": "3b2648f67274d6ae5d551869c3db0b2a5ae24877bf7d4f56e449c4939acea52a",
+    "experiment": "9fb05f437d2db2c0037399d9c1486d6a8de28903d606d74cd49c137c2fbe023c",
+    "patch": {
+      "hooks": [
+        {
+          "object_offset": "0x4fe70",
+          "file_offset": "0x56c70",
+          "before": "e9c34dfdff",
+          "after": "e9ab101000",
+          "output_file_offset": "0x56e70"
+        }
+      ],
+      "append": {
+        "object_offset": "0x150f20",
+        "file_offset": "0x157f20",
+        "length": 1060,
+        "sha256": "012a22873a89a8320019343a19f7e49f7f5a22721a9c676a669040bb705c71b8",
+        "header_edits": [
+          {
+            "field": "module_pages",
+            "file_offset": "0x273c",
+            "before": "51010000",
+            "after": "52010000"
+          },
+          {
+            "field": "last_page_bytes",
+            "file_offset": "0x2754",
+            "before": "200f0000",
+            "after": "44030000"
+          },
+          {
+            "field": "fixup_bytes",
+            "file_offset": "0x2758",
+            "before": "de3d0000",
+            "after": "e23d0000"
+          },
+          {
+            "field": "loader_bytes",
+            "file_offset": "0x2760",
+            "before": "5c430000",
+            "after": "64430000"
+          },
+          {
+            "field": "resource_table",
+            "file_offset": "0x2778",
+            "before": "38060000",
+            "after": "3c060000"
+          },
+          {
+            "field": "resident_names",
+            "file_offset": "0x2780",
+            "before": "38060000",
+            "after": "3c060000"
+          },
+          {
+            "field": "entry_table",
+            "file_offset": "0x2784",
+            "before": "41060000",
+            "after": "45060000"
+          },
+          {
+            "field": "fixup_pages",
+            "file_offset": "0x2790",
+            "before": "42060000",
+            "after": "46060000"
+          },
+          {
+            "field": "fixup_records",
+            "file_offset": "0x2794",
+            "before": "8a0b0000",
+            "after": "920b0000"
+          },
+          {
+            "field": "import_modules",
+            "file_offset": "0x2798",
+            "before": "1f440000",
+            "after": "27440000"
+          },
+          {
+            "field": "import_procedures",
+            "file_offset": "0x27a0",
+            "before": "1f440000",
+            "after": "27440000"
+          },
+          {
+            "field": "file_data",
+            "file_offset": "0x27a8",
+            "before": "006e0000",
+            "after": "00700000"
+          },
+          {
+            "field": "object_1_bytes",
+            "file_offset": "0x27ec",
+            "before": "200f1500",
+            "after": "44131500"
+          },
+          {
+            "field": "object_1_pages",
+            "file_offset": "0x27fc",
+            "before": "51010000",
+            "after": "52010000"
+          },
+          {
+            "field": "object_2_page_index",
+            "file_offset": "0x2810",
+            "before": "52010000",
+            "after": "53010000"
+          }
+        ],
+        "added_pages": 1
+      }
+    }
+  },
+  "GO/INTRO2.EXE": {
+    "reference": "e69f7423bbf3c7fd56b0b49f57318ec12c67985db303c466792afd34cd9e518c",
+    "experiment": "e8ec0408503fc5bbf322b214b1b282fb1842cb23598fd1dd9319b84c68bb8886",
+    "patch": {
+      "hooks": [
+        {
+          "object_offset": "0x2f080",
+          "file_offset": "0x37e80",
+          "before": "e802fdffff",
+          "after": "e89bbf1200",
+          "output_file_offset": "0x37e80"
+        }
+      ],
+      "append": {
+        "object_offset": "0x15b020",
+        "file_offset": "0x163e20",
+        "length": 1256,
+        "sha256": "99d9cb4f9394f1b9b37b72725a02ace8ca50fb640dac791640c0339cdaa35faa",
+        "header_edits": [
+          {
+            "field": "last_page_bytes",
+            "file_offset": "0x2754",
+            "before": "20000000",
+            "after": "08050000"
+          },
+          {
+            "field": "object_1_bytes",
+            "file_offset": "0x27ec",
+            "before": "20b01500",
+            "after": "08b51500"
+          }
+        ],
+        "added_pages": 0
+      }
+    }
+  },
+  "GO/BOINK.EXE": {
+    "reference": "7025b024e38280c7ef7a44c66a5098c34e8b65b85ca62455c7ddb75b38a43a25",
+    "experiment": "7025b024e38280c7ef7a44c66a5098c34e8b65b85ca62455c7ddb75b38a43a25",
+    "patch": {}
+  }
+}

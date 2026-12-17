@@ -1,0 +1,27 @@
+case,binary,autotype_keys,runs,start_visits,mode,cols,errorlevel,directory,config,native
+up-enter,trace,up enter,1,1,3,80,0,C:\WORLDRAL,unchanged,not-run
+up-space,trace,up space,1,1,3,80,0,C:\WORLDRAL,unchanged,not-run
+down-enter,trace,down down down enter,1,1,3,80,0,C:\WORLDRAL,unchanged,not-run
+down-space,trace,down down down space,1,1,3,80,0,C:\WORLDRAL,unchanged,not-run
+esc-start,trace,esc,1,1,3,80,0,C:\WORLDRAL,unchanged,not-run
+esc-setup,trace,down esc,1,1,3,80,0,C:\WORLDRAL,unchanged,not-run
+esc-row2,trace,down down esc,1,1,3,80,0,C:\WORLDRAL,unchanged,not-run
+esc-quit,trace,up esc,1,1,3,80,0,C:\WORLDRAL,unchanged,not-run
+wrap-down,trace,up down up enter,1,1,3,80,0,C:\WORLDRAL,unchanged,not-run
+wrap-up,trace,down up up space,1,1,3,80,0,C:\WORLDRAL,unchanged,not-run
+ignore,trace,up a enter,1,1,3,80,0,C:\WORLDRAL,unchanged,not-run
+pause,trace,"up , , , , , , , , , , enter",1,1,3,80,0,C:\WORLDRAL,unchanged,not-run
+late-down,trace,up enter down,1,1,3,80,0,C:\WORLDRAL,unchanged,not-run
+late-enter,trace,esc enter,1,1,3,80,0,C:\WORLDRAL,unchanged,not-run
+setup,trace,"down enter , , , , esc , , , , , up enter",1,2,3,80,0,C:\WORLDRAL,unchanged,not-run
+setup-esc,trace,"down enter , , , , esc , , , , , esc",1,2,3,80,0,C:\WORLDRAL,unchanged,not-run
+again,trace,"up enter / esc , , , , , up enter",2,2,3,80,0,C:\WORLDRAL,unchanged,not-run
+mode1,trace,up enter,1,1,1,40,0,C:\WORLDRAL,unchanged,not-run
+mode2,trace,up enter,1,1,2,80,0,C:\WORLDRAL,unchanged,not-run
+mode3,trace,up enter,1,1,3,80,0,C:\WORLDRAL,unchanged,not-run
+stock-enter,original,up enter,1,1,3,80,0,C:\WORLDRAL,unchanged,not-run
+stock-space,original,down down down space,1,1,3,80,0,C:\WORLDRAL,unchanged,not-run
+stock-esc,original,esc,1,1,3,80,0,C:\WORLDRAL,unchanged,not-run
+stock-mode1,original,up enter,1,1,1,40,0,C:\WORLDRAL,unchanged,not-run
+stock-setup,original,"down enter , , , , esc , , , , , up enter",1,2,3,80,0,C:\WORLDRAL,unchanged,not-run
+stock-again,original,"up enter / esc , , , , , up enter",2,2,3,80,0,C:\WORLDRAL,unchanged,not-run

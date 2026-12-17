@@ -1,0 +1,736 @@
+{
+  "a12-4": {
+    "core": "normal",
+    "case": {
+      "name": "12-fast",
+      "course": "12",
+      "profile": "fast",
+      "shoulder": 490,
+      "goal": 16512,
+      "mark": 15104,
+      "max_frame": 11800,
+      "speed_cap": 2147483647,
+      "corner_speed": 286720,
+      "corner_heading": 10000,
+      "fixed_contacts": true,
+      "capacity": 12300,
+      "target_lap": 2,
+      "start_delay": 0,
+      "boost": [
+        14208,
+        14336
+      ],
+      "biases": [
+        [
+          227,
+          242,
+          25
+        ]
+      ],
+      "leaps": [
+        [
+          228,
+          231
+        ]
+      ],
+      "leap_distance": [
+        14682,
+        14694
+      ],
+      "retry_jump": true,
+      "zones": [
+        [
+          229,
+          241
+        ]
+      ],
+      "zone_speed": 153600,
+      "target_biases": [
+        [
+          218,
+          237,
+          -120
+        ]
+      ],
+      "target_zones": [],
+      "protected_cycles": 192000
+    },
+    "error": "subprocess.TimeoutExpired: Command '[PosixPath('/home/arme/Projects/world-rally/game/runtime/dosbox-staging-linux-x86_64-0.83.1-8888e/dosbox'), '--noprimaryconf', '--nolocalconf', '--set', 'memsize=32', '--set', 'core=normal', '--set', 'cpu_cycles=30000', '--set', 'cpu_cycles_protected=192000', '--set', 'sbtype=sbpro2', '--set', 'sbbase=220', '--set', 'irq=7', '--set', 'dma=1', '--set', 'mididevice=none', '--set', 'joysticktype=none', '--set', 'output=surface', '-c', 'mount c .', '-c', 'c:', '-c', 'call check.bat', '-c', 'exit']' timed out after 300 seconds"
+  },
+  "a12-6": {
+    "core": "normal",
+    "case": {
+      "name": "12-fast",
+      "course": "12",
+      "profile": "fast",
+      "shoulder": 490,
+      "goal": 16640,
+      "mark": 15104,
+      "max_frame": 11800,
+      "speed_cap": 2147483647,
+      "corner_speed": 286720,
+      "corner_heading": 10000,
+      "fixed_contacts": true,
+      "capacity": 12300,
+      "target_lap": 2,
+      "start_delay": 0,
+      "boost": [
+        14208,
+        14336
+      ],
+      "biases": [
+        [
+          227,
+          242,
+          25
+        ]
+      ],
+      "leaps": [
+        [
+          228,
+          231
+        ]
+      ],
+      "leap_distance": [
+        14682,
+        14694
+      ],
+      "retry_jump": true,
+      "zones": [
+        [
+          229,
+          241
+        ]
+      ],
+      "zone_speed": 153600,
+      "target_biases": [
+        [
+          218,
+          237,
+          -120
+        ]
+      ],
+      "target_zones": [],
+      "protected_cycles": 256000
+    },
+    "error": "subprocess.TimeoutExpired: Command '[PosixPath('/home/arme/Projects/world-rally/game/runtime/dosbox-staging-linux-x86_64-0.83.1-8888e/dosbox'), '--noprimaryconf', '--nolocalconf', '--set', 'memsize=32', '--set', 'core=normal', '--set', 'cpu_cycles=30000', '--set', 'cpu_cycles_protected=256000', '--set', 'sbtype=sbpro2', '--set', 'sbbase=220', '--set', 'irq=7', '--set', 'dma=1', '--set', 'mididevice=none', '--set', 'joysticktype=none', '--set', 'output=surface', '-c', 'mount c .', '-c', 'c:', '-c', 'call check.bat', '-c', 'exit']' timed out after 300 seconds"
+  },
+  "d12-2": {
+    "core": "dynamic",
+    "case": {
+      "name": "12-fast",
+      "course": "12",
+      "profile": "fast",
+      "shoulder": 490,
+      "goal": 16480,
+      "mark": 15104,
+      "max_frame": 11800,
+      "speed_cap": 2147483647,
+      "corner_speed": 286720,
+      "corner_heading": 10000,
+      "fixed_contacts": true,
+      "capacity": 12300,
+      "target_lap": 2,
+      "start_delay": 0,
+      "boost": [
+        14208,
+        14336
+      ],
+      "biases": [
+        [
+          226,
+          242,
+          20
+        ]
+      ],
+      "leaps": [
+        [
+          228,
+          231
+        ]
+      ],
+      "leap_distance": [
+        14682,
+        14696
+      ],
+      "retry_jump": true,
+      "zones": [
+        [
+          229,
+          241
+        ]
+      ],
+      "zone_speed": 69632,
+      "target_biases": [
+        [
+          218,
+          237,
+          -120
+        ]
+      ],
+      "target_zones": [],
+      "protected_cycles": 96000,
+      "pickup_hold": [
+        15387,
+        85
+      ]
+    },
+    "valid": false,
+    "status": {
+      "dosbox_exit": 0,
+      "dos_child_exit": 0,
+      "illegal_access": true
+    },
+    "observed": {
+      "status": "SECTION_ONLY",
+      "rows": [
+        236,
+        236
+      ],
+      "samples": 10
+    },
+    "pickups": [
+      {
+        "distance": 15399,
+        "lateral": 21,
+        "lap": 1,
+        "selector": 1,
+        "frame": 3944,
+        "draw_index": 105
+      }
+    ]
+  },
+  "d12-3": {
+    "core": "dynamic",
+    "case": {
+      "name": "12-fast",
+      "course": "12",
+      "profile": "fast",
+      "shoulder": 490,
+      "goal": 16480,
+      "mark": 15104,
+      "max_frame": 11800,
+      "speed_cap": 2147483647,
+      "corner_speed": 286720,
+      "corner_heading": 10000,
+      "fixed_contacts": true,
+      "capacity": 12300,
+      "target_lap": 2,
+      "start_delay": 0,
+      "boost": [
+        14208,
+        14336
+      ],
+      "biases": [
+        [
+          226,
+          242,
+          20
+        ]
+      ],
+      "leaps": [
+        [
+          228,
+          231
+        ]
+      ],
+      "leap_distance": [
+        14682,
+        14696
+      ],
+      "retry_jump": true,
+      "zones": [
+        [
+          229,
+          241
+        ]
+      ],
+      "zone_speed": 69632,
+      "target_biases": [
+        [
+          218,
+          237,
+          -120
+        ]
+      ],
+      "target_zones": [],
+      "protected_cycles": 60000,
+      "pickup_hold": [
+        15387,
+        85
+      ]
+    },
+    "valid": false,
+    "status": {
+      "dosbox_exit": 0,
+      "dos_child_exit": 0,
+      "illegal_access": true
+    },
+    "observed": {
+      "status": "SECTION_ONLY",
+      "rows": [
+        236,
+        236
+      ],
+      "samples": 9
+    },
+    "pickups": [
+      {
+        "distance": 15399,
+        "lateral": 33,
+        "lap": 1,
+        "selector": 1,
+        "frame": 4265,
+        "draw_index": 105
+      }
+    ]
+  },
+  "dh12-0": {
+    "core": "dynamic",
+    "case": {
+      "name": "12-fast",
+      "course": "12",
+      "profile": "fast",
+      "shoulder": 490,
+      "goal": 16480,
+      "mark": 15104,
+      "max_frame": 11800,
+      "speed_cap": 2147483647,
+      "corner_speed": 286720,
+      "corner_heading": 10000,
+      "fixed_contacts": true,
+      "capacity": 12300,
+      "target_lap": 2,
+      "start_delay": 0,
+      "boost": [
+        14208,
+        14336
+      ],
+      "biases": [
+        [
+          226,
+          242,
+          20
+        ]
+      ],
+      "leaps": [
+        [
+          228,
+          231
+        ]
+      ],
+      "leap_distance": [
+        14682,
+        14696
+      ],
+      "retry_jump": true,
+      "zones": [
+        [
+          229,
+          241
+        ]
+      ],
+      "zone_speed": 69632,
+      "target_biases": [
+        [
+          218,
+          237,
+          -120
+        ]
+      ],
+      "target_zones": [],
+      "protected_cycles": 110000,
+      "pickup_hold": [
+        15387,
+        85
+      ]
+    },
+    "valid": false,
+    "status": {
+      "dosbox_exit": 0,
+      "dos_child_exit": 0,
+      "illegal_access": true
+    },
+    "observed": {
+      "status": "SECTION_ONLY",
+      "rows": [
+        236,
+        236
+      ],
+      "samples": 10
+    },
+    "pickups": [
+      {
+        "distance": 15399,
+        "lateral": 21,
+        "lap": 1,
+        "selector": 1,
+        "frame": 3943,
+        "draw_index": 105
+      }
+    ]
+  },
+  "ds12-14651": {
+    "core": "dynamic",
+    "case": {
+      "name": "12-fast",
+      "course": "12",
+      "profile": "fast",
+      "shoulder": 490,
+      "goal": 16480,
+      "mark": 15104,
+      "max_frame": 11800,
+      "speed_cap": 2147483647,
+      "corner_speed": 286720,
+      "corner_heading": 10000,
+      "fixed_contacts": true,
+      "capacity": 12300,
+      "target_lap": 2,
+      "start_delay": 0,
+      "boost": [
+        14208,
+        14336
+      ],
+      "biases": [
+        [
+          226,
+          242,
+          20
+        ]
+      ],
+      "leaps": [
+        [
+          228,
+          231
+        ]
+      ],
+      "leap_distance": [
+        14651,
+        14665
+      ],
+      "retry_jump": true,
+      "zones": [
+        [
+          229,
+          241
+        ]
+      ],
+      "zone_speed": 69632,
+      "target_biases": [
+        [
+          218,
+          237,
+          -150
+        ]
+      ],
+      "target_zones": [],
+      "protected_cycles": 110000,
+      "pickup_hold": [
+        15387,
+        86
+      ]
+    },
+    "valid": false,
+    "status": {
+      "dosbox_exit": 0,
+      "dos_child_exit": 0,
+      "illegal_access": true
+    },
+    "observed": {
+      "status": "SECTION_ONLY",
+      "rows": [
+        236,
+        236
+      ],
+      "samples": 7
+    },
+    "pickups": [
+      {
+        "distance": 15399,
+        "lateral": 21,
+        "lap": 1,
+        "selector": 2,
+        "frame": 3944,
+        "draw_index": 106
+      }
+    ]
+  },
+  "l12-10700": {
+    "core": "normal",
+    "case": {
+      "name": "12-fast",
+      "course": "12",
+      "profile": "fast",
+      "shoulder": 490,
+      "goal": 16600,
+      "mark": 15104,
+      "max_frame": 11800,
+      "speed_cap": 2147483647,
+      "corner_speed": 286720,
+      "corner_heading": 10000,
+      "fixed_contacts": true,
+      "capacity": 12300,
+      "target_lap": 1,
+      "start_delay": 0,
+      "boost": null,
+      "biases": [],
+      "leaps": [],
+      "leap_distance": null,
+      "retry_jump": true,
+      "zones": [],
+      "zone_speed": 153600,
+      "target_biases": [
+        [
+          218,
+          237,
+          -120
+        ]
+      ],
+      "target_zones": null,
+      "protected_cycles": 10700
+    },
+    "error": "ValueError: target-lap steering overrides require lap 2"
+  },
+  "l12-5600": {
+    "core": "normal",
+    "case": {
+      "name": "12-fast",
+      "course": "12",
+      "profile": "fast",
+      "shoulder": 490,
+      "goal": 16600,
+      "mark": 15104,
+      "max_frame": 11800,
+      "speed_cap": 2147483647,
+      "corner_speed": 286720,
+      "corner_heading": 10000,
+      "fixed_contacts": true,
+      "capacity": 12300,
+      "target_lap": 1,
+      "start_delay": 0,
+      "boost": null,
+      "biases": [],
+      "leaps": [],
+      "leap_distance": null,
+      "retry_jump": true,
+      "zones": [],
+      "zone_speed": 153600,
+      "target_biases": [
+        [
+          218,
+          237,
+          -120
+        ]
+      ],
+      "target_zones": null,
+      "protected_cycles": 5600
+    },
+    "error": "ValueError: target-lap steering overrides require lap 2"
+  },
+  "l12-7000": {
+    "core": "normal",
+    "case": {
+      "name": "12-fast",
+      "course": "12",
+      "profile": "fast",
+      "shoulder": 490,
+      "goal": 16600,
+      "mark": 15104,
+      "max_frame": 11800,
+      "speed_cap": 2147483647,
+      "corner_speed": 286720,
+      "corner_heading": 10000,
+      "fixed_contacts": true,
+      "capacity": 12300,
+      "target_lap": 1,
+      "start_delay": 0,
+      "boost": null,
+      "biases": [],
+      "leaps": [],
+      "leap_distance": null,
+      "retry_jump": true,
+      "zones": [],
+      "zone_speed": 153600,
+      "target_biases": [
+        [
+          218,
+          237,
+          -120
+        ]
+      ],
+      "target_zones": null,
+      "protected_cycles": 7000
+    },
+    "error": "ValueError: target-lap steering overrides require lap 2"
+  },
+  "l12-8100": {
+    "core": "normal",
+    "case": {
+      "name": "12-fast",
+      "course": "12",
+      "profile": "fast",
+      "shoulder": 490,
+      "goal": 16600,
+      "mark": 15104,
+      "max_frame": 11800,
+      "speed_cap": 2147483647,
+      "corner_speed": 286720,
+      "corner_heading": 10000,
+      "fixed_contacts": true,
+      "capacity": 12300,
+      "target_lap": 1,
+      "start_delay": 0,
+      "boost": null,
+      "biases": [],
+      "leaps": [],
+      "leap_distance": null,
+      "retry_jump": true,
+      "zones": [],
+      "zone_speed": 153600,
+      "target_biases": [
+        [
+          218,
+          237,
+          -120
+        ]
+      ],
+      "target_zones": null,
+      "protected_cycles": 8100
+    },
+    "error": "ValueError: target-lap steering overrides require lap 2"
+  },
+  "l12-9200": {
+    "core": "normal",
+    "case": {
+      "name": "12-fast",
+      "course": "12",
+      "profile": "fast",
+      "shoulder": 490,
+      "goal": 16600,
+      "mark": 15104,
+      "max_frame": 11800,
+      "speed_cap": 2147483647,
+      "corner_speed": 286720,
+      "corner_heading": 10000,
+      "fixed_contacts": true,
+      "capacity": 12300,
+      "target_lap": 1,
+      "start_delay": 0,
+      "boost": null,
+      "biases": [],
+      "leaps": [],
+      "leap_distance": null,
+      "retry_jump": true,
+      "zones": [],
+      "zone_speed": 153600,
+      "target_biases": [
+        [
+          218,
+          237,
+          -120
+        ]
+      ],
+      "target_zones": null,
+      "protected_cycles": 9200
+    },
+    "error": "ValueError: target-lap steering overrides require lap 2"
+  },
+  "photo31-0": {
+    "core": "normal",
+    "case": {
+      "name": "31-right",
+      "course": "31",
+      "profile": "right",
+      "shoulder": 490,
+      "goal": 13440,
+      "mark": 12106,
+      "max_frame": 4500,
+      "capacity": 4700,
+      "aim": [
+        "ramp-31-right-180"
+      ],
+      "biases": [
+        [
+          166,
+          179,
+          0
+        ],
+        [
+          186,
+          208,
+          750
+        ]
+      ],
+      "strict_lane": true,
+      "retry_jump": true,
+      "zones": [],
+      "zone_speed": 155648,
+      "leaps": [],
+      "speed_cap": 2147483647,
+      "corner_speed": 286720,
+      "corner_heading": 56,
+      "fixed_contacts": true,
+      "boost": null,
+      "start_delay": 0,
+      "special_descriptors": 20,
+      "protected_cycles": 5500
+    },
+    "error": "subprocess.TimeoutExpired: Command '[PosixPath('/home/arme/Projects/world-rally/game/runtime/dosbox-staging-linux-x86_64-0.83.1-8888e/dosbox'), '--noprimaryconf', '--nolocalconf', '--set', 'memsize=32', '--set', 'core=normal', '--set', 'cpu_cycles=30000', '--set', 'cpu_cycles_protected=5500', '--set', 'sbtype=sbpro2', '--set', 'sbbase=220', '--set', 'irq=7', '--set', 'dma=1', '--set', 'mididevice=none', '--set', 'joysticktype=none', '--set', 'output=surface', '-c', 'mount c .', '-c', 'c:', '-c', 'call check.bat', '-c', 'exit']' timed out after 300 seconds"
+  },
+  "photo31-1": {
+    "core": "normal",
+    "case": {
+      "name": "31-right",
+      "course": "31",
+      "profile": "right",
+      "shoulder": 490,
+      "goal": 13440,
+      "mark": 12106,
+      "max_frame": 4500,
+      "capacity": 4700,
+      "aim": [
+        "ramp-31-right-180"
+      ],
+      "biases": [
+        [
+          166,
+          179,
+          0
+        ],
+        [
+          186,
+          208,
+          750
+        ]
+      ],
+      "strict_lane": true,
+      "retry_jump": true,
+      "zones": [],
+      "zone_speed": 155648,
+      "leaps": [],
+      "speed_cap": 2147483647,
+      "corner_speed": 286720,
+      "corner_heading": 56,
+      "fixed_contacts": true,
+      "boost": null,
+      "start_delay": 0,
+      "special_descriptors": 20,
+      "protected_cycles": 5500
+    },
+    "valid": false,
+    "status": {
+      "dosbox_exit": 0,
+      "dos_child_exit": 0,
+      "illegal_access": true
+    },
+    "observed": {
+      "status": "SECTION_ONLY",
+      "rows": [
+        180,
+        203
+      ],
+      "samples": 38
+    },
+    "pickups": []
+  }
+}

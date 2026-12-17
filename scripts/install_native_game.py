@@ -4,7 +4,21 @@ import json
 from pathlib import Path
 import sys
 
-SAVES = {"WorldRal/SETUP/SETUP.CFG", "WorldRal/HISCORE/HISCORE.DAT"}
+SAVES = {"data/SETUP/SETUP.CFG", "data/HISCORE/HISCORE.DAT"}
+LEGACY_SAVES = {
+    "WorldRal/SETUP/SETUP.CFG": "data/SETUP/SETUP.CFG",
+    "WorldRal/HISCORE/HISCORE.DAT": "data/HISCORE/HISCORE.DAT",
+}
+
+
+def _prune_empty_parents(path, stop):
+    parent = path.parent
+    while parent != stop:
+        try:
+            parent.rmdir()
+        except OSError:
+            break
+        parent = parent.parent
 
 
 def digest(path):
@@ -19,23 +33,43 @@ def superseded_entrypoints(target, manifest):
     previous = json.loads(previous_manifest.read_text())
     entries = []
     for name in previous.keys() - manifest.keys():
-        # Migrate managed root entrypoints only. Preserve local files, saves,
-        # and paths outside this installation.
-        if not name or Path(name).name != name:
+        # Migrate managed root entrypoints, native modules, and managed assets only.
+        # Preserve local files, saves, and paths outside this installation.
+        if not name:
             continue
-        path = target / name
-        if path.is_symlink() or not path.is_file() or not path.stat().st_mode & 0o111:
+        rel = Path(name)
+        is_root_entry = rel.parent == Path(".")
+        is_module = rel.parent == Path("modules") and rel.suffix == ".so"
+        is_managed_asset = rel.parts[0] in ("assets", "data", "wrf", "WorldRal") and name not in SAVES
+        if not (is_root_entry or is_module or is_managed_asset):
             continue
-        with path.open("rb") as source:
-            header = source.read(4)
-        if (header == b"\x7fELF" or (path.suffix == ".sh" and header.startswith(b"#!"))) and (
-            digest(path) == previous[name]
-        ):
+        path = target / rel
+        if path.is_symlink() or not path.is_file():
+            continue
+        if is_root_entry and not (path.stat().st_mode & 0o111):
+            continue
+        if is_managed_asset:
+            valid = True
+        else:
+            with path.open("rb") as source:
+                header = source.read(4)
+            if is_module:
+                valid = header == b"\x7fELF"
+            else:
+                valid = header == b"\x7fELF" or (path.suffix == ".sh" and header.startswith(b"#!"))
+        if valid and digest(path) == previous[name]:
             entries.append(path)
     return entries
 
 
 def publish(stage, target):
+    if target.exists():
+        for old_name, new_name in LEGACY_SAVES.items():
+            old_path, new_path = target / old_name, target / new_name
+            if old_path.is_file() and not old_path.is_symlink() and not new_path.exists():
+                new_path.parent.mkdir(parents=True, exist_ok=True)
+                old_path.replace(new_path)
+                _prune_empty_parents(old_path, target)
     manifest = {}
     files = sorted(path for path in stage.rglob("*") if path.is_file())
     for path in files:
@@ -62,6 +96,7 @@ def publish(stage, target):
         path.replace(dest)
     for path in superseded:
         path.unlink(missing_ok=True)
+        _prune_empty_parents(path, target)
 
 
 if __name__ == "__main__":

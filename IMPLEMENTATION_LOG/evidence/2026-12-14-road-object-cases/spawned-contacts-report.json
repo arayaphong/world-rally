@@ -1,0 +1,417 @@
+{
+  "dosbox": "dosbox-staging, version 0.83.1 (8888e)",
+  "implementation": "le",
+  "reference_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+  "object_contact_build": null,
+  "patch": {
+    "append": {
+      "object_offset": "0x199d20",
+      "file_offset": "0x1a7d20",
+      "length": 4232,
+      "sha256": "6f98f1cf43476d8ddb1115175f340f1c4ec6ece40dc464973306744fa9a7643c",
+      "header_edits": [
+        {
+          "field": "module_pages",
+          "file_offset": "0x2d0c",
+          "before": "9a010000",
+          "after": "9b010000"
+        },
+        {
+          "field": "last_page_bytes",
+          "file_offset": "0x2d24",
+          "before": "200d0000",
+          "after": "a80d0000"
+        },
+        {
+          "field": "fixup_bytes",
+          "file_offset": "0x2d28",
+          "before": "cea60000",
+          "after": "d2a60000"
+        },
+        {
+          "field": "loader_bytes",
+          "file_offset": "0x2d30",
+          "before": "6fad0000",
+          "after": "77ad0000"
+        },
+        {
+          "field": "resource_table",
+          "file_offset": "0x2d48",
+          "before": "5c070000",
+          "after": "60070000"
+        },
+        {
+          "field": "resident_names",
+          "file_offset": "0x2d50",
+          "before": "5c070000",
+          "after": "60070000"
+        },
+        {
+          "field": "entry_table",
+          "file_offset": "0x2d54",
+          "before": "64070000",
+          "after": "68070000"
+        },
+        {
+          "field": "fixup_pages",
+          "file_offset": "0x2d60",
+          "before": "65070000",
+          "after": "69070000"
+        },
+        {
+          "field": "fixup_records",
+          "file_offset": "0x2d64",
+          "before": "d10d0000",
+          "after": "d90d0000"
+        },
+        {
+          "field": "import_modules",
+          "file_offset": "0x2d68",
+          "before": "32ae0000",
+          "after": "3aae0000"
+        },
+        {
+          "field": "import_procedures",
+          "file_offset": "0x2d70",
+          "before": "32ae0000",
+          "after": "3aae0000"
+        },
+        {
+          "field": "file_data",
+          "file_offset": "0x2d78",
+          "before": "00de0000",
+          "after": "00e00000"
+        },
+        {
+          "field": "object_1_bytes",
+          "file_offset": "0x2dbc",
+          "before": "209d1900",
+          "after": "a8ad1900"
+        },
+        {
+          "field": "object_1_pages",
+          "file_offset": "0x2dcc",
+          "before": "9a010000",
+          "after": "9b010000"
+        },
+        {
+          "field": "object_2_page_index",
+          "file_offset": "0x2de0",
+          "before": "9b010000",
+          "after": "9c010000"
+        }
+      ],
+      "added_pages": 1
+    },
+    "hooks": [
+      {
+        "object_offset": "0x646c3",
+        "file_offset": "0x724c3",
+        "before": "e8a67bfeff",
+        "after": "e858561300",
+        "output_file_offset": "0x726c3"
+      }
+    ]
+  },
+  "run": {
+    "road_sha256": "f7d01f16d0f1d09d9756ed38105c0a61a6cbd409c9bda2ceb6d37db045579bf3",
+    "dosbox_exit": 0,
+    "dos_child_exit": 0,
+    "illegal_access": false,
+    "console": ""
+  },
+  "trace_bytes": 15325,
+  "cases": {
+    "selector_0_spawn_then_contact": {
+      "expected": {
+        "flags": 8388610,
+        "event": 427238
+      },
+      "actual": {
+        "distance": 64,
+        "speed": 163840,
+        "rate": 458752,
+        "lateral": 20,
+        "steering": 3,
+        "height": 5046272,
+        "object_slope": 0,
+        "lap": 1,
+        "contact_ticks": 0,
+        "flags": 8388610,
+        "previous": 0,
+        "object_height": 2147483647,
+        "bonus_timer": 7,
+        "last_bonus": -1,
+        "bonus": -1,
+        "reverse_ticks": 0,
+        "protected_ticks": 0,
+        "effect": 52,
+        "pitch": 360,
+        "pan": 0,
+        "level": 32,
+        "surface_state": 0,
+        "event": 427238,
+        "gate": 0,
+        "gate_heights": [
+          0,
+          200
+        ],
+        "palette": [
+          0,
+          0,
+          0
+        ],
+        "offset": 64,
+        "bonus_index": -1,
+        "impact": [
+          0,
+          120,
+          122
+        ],
+        "sound_pitch": 360,
+        "sound_pan": 0,
+        "moving": [
+          1,
+          0,
+          81920,
+          27525169
+        ]
+      },
+      "passed": true
+    },
+    "selector_1_spawn_then_contact": {
+      "expected": {
+        "flags": 2,
+        "event": 0,
+        "effect": 48879,
+        "pitch": 48879,
+        "pan": 48879,
+        "level": 48879
+      },
+      "actual": {
+        "distance": 64,
+        "speed": 163840,
+        "rate": 458752,
+        "lateral": 20,
+        "steering": 3,
+        "height": 1703936,
+        "object_slope": 0,
+        "lap": 1,
+        "contact_ticks": 0,
+        "flags": 2,
+        "previous": 0,
+        "object_height": 2147483647,
+        "bonus_timer": 7,
+        "last_bonus": -1,
+        "bonus": -1,
+        "reverse_ticks": 0,
+        "protected_ticks": 0,
+        "effect": 48879,
+        "pitch": 48879,
+        "pan": 48879,
+        "level": 48879,
+        "surface_state": 0,
+        "event": 0,
+        "gate": 0,
+        "gate_heights": [
+          0,
+          200
+        ],
+        "palette": [
+          0,
+          0,
+          0
+        ],
+        "offset": 64,
+        "bonus_index": -1,
+        "impact": [
+          0,
+          119,
+          162
+        ],
+        "sound_pitch": 360,
+        "sound_pan": 0,
+        "moving": [
+          4,
+          0,
+          800,
+          27525143
+        ]
+      },
+      "passed": true
+    },
+    "selector_3_spawn_then_contact": {
+      "expected": {
+        "flags": 2,
+        "reverse_ticks": 315
+      },
+      "actual": {
+        "distance": 64,
+        "speed": 163840,
+        "rate": 458752,
+        "lateral": 20,
+        "steering": 3,
+        "height": 2359296,
+        "object_slope": 0,
+        "lap": 1,
+        "contact_ticks": 0,
+        "flags": 2,
+        "previous": 0,
+        "object_height": 2147483647,
+        "bonus_timer": 7,
+        "last_bonus": -1,
+        "bonus": -1,
+        "reverse_ticks": 315,
+        "protected_ticks": 0,
+        "effect": 54,
+        "pitch": 360,
+        "pan": 0,
+        "level": 32,
+        "surface_state": 0,
+        "event": 0,
+        "gate": 0,
+        "gate_heights": [
+          0,
+          200
+        ],
+        "palette": [
+          0,
+          0,
+          0
+        ],
+        "offset": 64,
+        "bonus_index": -1,
+        "impact": [
+          0,
+          120,
+          154
+        ],
+        "sound_pitch": 360,
+        "sound_pan": 0,
+        "moving": [
+          5,
+          1,
+          65500,
+          0
+        ]
+      },
+      "passed": true
+    },
+    "selector_3_spawn_then_contact_during_protection": {
+      "expected": {
+        "flags": 2,
+        "reverse_ticks": 0,
+        "pitch": 170
+      },
+      "actual": {
+        "distance": 64,
+        "speed": 163840,
+        "rate": 458752,
+        "lateral": 20,
+        "steering": 3,
+        "height": 2359296,
+        "object_slope": 0,
+        "lap": 1,
+        "contact_ticks": 0,
+        "flags": 2,
+        "previous": 0,
+        "object_height": 2147483647,
+        "bonus_timer": 7,
+        "last_bonus": -1,
+        "bonus": -1,
+        "reverse_ticks": 0,
+        "protected_ticks": 1,
+        "effect": 54,
+        "pitch": 170,
+        "pan": 0,
+        "level": 32,
+        "surface_state": 0,
+        "event": 0,
+        "gate": 0,
+        "gate_heights": [
+          0,
+          200
+        ],
+        "palette": [
+          0,
+          0,
+          0
+        ],
+        "offset": 64,
+        "bonus_index": -1,
+        "impact": [
+          0,
+          120,
+          154
+        ],
+        "sound_pitch": 170,
+        "sound_pan": 0,
+        "moving": [
+          5,
+          1,
+          65500,
+          0
+        ]
+      },
+      "passed": true
+    },
+    "selector_1_advanced_to_half_span_then_contact": {
+      "expected": {
+        "flags": 8388610,
+        "event": 0
+      },
+      "actual": {
+        "distance": 64,
+        "speed": 163840,
+        "rate": 458752,
+        "lateral": 20,
+        "steering": 3,
+        "height": 83623936,
+        "object_slope": 0,
+        "lap": 1,
+        "contact_ticks": 0,
+        "flags": 8388610,
+        "previous": 0,
+        "object_height": 2147483647,
+        "bonus_timer": 7,
+        "last_bonus": -1,
+        "bonus": -1,
+        "reverse_ticks": 0,
+        "protected_ticks": 0,
+        "effect": 48879,
+        "pitch": 48879,
+        "pan": 48879,
+        "level": 48879,
+        "surface_state": 0,
+        "event": 0,
+        "gate": 0,
+        "gate_heights": [
+          0,
+          200
+        ],
+        "palette": [
+          0,
+          0,
+          0
+        ],
+        "offset": 64,
+        "bonus_index": -1,
+        "impact": [
+          0,
+          119,
+          -1088
+        ],
+        "sound_pitch": 360,
+        "sound_pan": 0,
+        "moving": [
+          4,
+          0,
+          800,
+          27525143
+        ]
+      },
+      "passed": true
+    }
+  },
+  "passed": true
+}

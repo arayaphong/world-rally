@@ -1,0 +1,79 @@
+{
+  "mode": "stock-7s",
+  "status": 0,
+  "pid": 17386,
+  "illegal": 0,
+  "settings": [
+    "memsize=32",
+    "core=normal",
+    "cpu_cycles=30000",
+    "cpu_cycles_protected=41000",
+    "sbtype=sbpro2",
+    "sbbase=220",
+    "irq=7",
+    "dma=1",
+    "mididevice=none",
+    "joysticktype=none",
+    "output=surface"
+  ],
+  "cycles": 41000,
+  "reads": [
+    "WorldRal/RALLY.EXE",
+    "WorldRal/GO/GOV.EXE",
+    "WorldRal/GO/GOV.EXE",
+    "WorldRal/SETUP/SETUP.CFG",
+    "wrf/SPL/EXTRA.MOD",
+    "wrf/MUSIC/TRACK16.WAV",
+    "wrf/MUSIC/TRACK17.WAV",
+    "WorldRal/CREDITS/CREDITS.EXE",
+    "WorldRal/CREDITS/CREDITS.EXE",
+    "WorldRal/SETUP/SETUP.CFG",
+    "wrf/CREDITS/ENDINGF.RAW",
+    "wrf/SPL/EXTRA.MOD",
+    "WorldRal/START/START.EXE",
+    "WorldRal/START/START.EXE",
+    "WorldRal/SETUP/SETUP.CFG",
+    "wrf/SPL/EXTRA.MOD"
+  ],
+  "dosbox": "95b7f058e626afc40f1d71e5d655d0f4a78423d0f0170adff23e90ba280d3f24",
+  "frames": {
+    "f": {
+      "file": "f.png",
+      "indexed_sha256": "36cbb771457701374f40ad7a3f8724a3f8a5f8e858b139f515452df48170a87d",
+      "rgb_sha256": "9b0481d5cfc11fcd937f02b1086a604183d85cbe172bc34d30a32b1d918d835d"
+    },
+    "next": {
+      "file": "next.png",
+      "indexed_sha256": "45e72b99e58fdd6feef8d8a09b6e048e027bb92a2c2c2ae906880fbfe15ece47",
+      "rgb_sha256": "7e668872a9118bd8bca42cdd1c5c130a3862b6ca2cf68f7d47fcfe7478076808"
+    },
+    "r": {
+      "file": "r.png",
+      "indexed_sha256": "d8623a2979c5fd0b5563b131611497c2ac4d6f8f1bc34e33656f034981663cd8",
+      "rgb_sha256": "92f137d45b82605f25528f0dac0c8bccc886cb58da1038e2513d664da4fecba9"
+    },
+    "w": {
+      "file": "w.png",
+      "indexed_sha256": "1abcda20021194f18240381a3f0d794fabc5b73a0363989c12e351141978524b",
+      "rgb_sha256": "fd40b8df5228e7f9ddbbab7157b3b37f9d2bb756239d13f1702ddd70f771fb62"
+    }
+  },
+  "sha256": {
+    "AFTER.CFG": "006f8c8ec0f09538f6bd70ec7075b152b462a41db6c309d5115127b7414f6a2f",
+    "BEFORE.CFG": "fccecbdb45d8bab920efab9c367fd2896c925a972c5496853a46027be3a4c8b3",
+    "F.VGA": "52e59ad1db8e52b7a5bc9bc157c3733140e136bb33eb6ea1e28b681759f9c9ef",
+    "GOV.IN": "657cb1a8710647772c75686fcfb00db7b3c7404e9c0b34d759284e9f77c42f21",
+    "GOV.OUT": "e3eab2ae33965de007138bf00623f9ad3867bf14e64f09bd509ce0dcc826d954",
+    "GUEST.LOG": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "HANDOFF.BIN": "291530faaa13d4178a94c513178c6a51e1809e97010a7c7396b8f928b02e407d",
+    "NEXT.VGA": "fc981f9c9545e50edf57956116abc554ef2300d718f2428d9141eab76e866e17",
+    "PLAY.BAT": "fecdf971d16c18a18017a08dbebc13bc677fa3bca7a034a0f678a76c9b9009ab",
+    "POST.OUT": "0e224b9ebbc0e864515307f456935268e9f492bb61ce6917a8024a7560be5bc2",
+    "R.VGA": "5f269616ec62915063e914bb08d78c9392b78ee17dff1d66d0c7308d6bb535ff",
+    "RALLY.OUT": "e3eab2ae33965de007138bf00623f9ad3867bf14e64f09bd509ce0dcc826d954",
+    "STATE.BIN": "657cb1a8710647772c75686fcfb00db7b3c7404e9c0b34d759284e9f77c42f21",
+    "STATUS.TXT": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "W.VGA": "2e6343001f71b03313a5cc3cc70bff1b0e617e730bb5018fffc33edfc6fad375",
+    "dosbox.log": "d65bda2c7d235aa2bc5cfbc1f221f2172687bfd9d916aac52d904f2f031747de"
+  }
+}

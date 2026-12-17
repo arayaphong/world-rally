@@ -1,0 +1,75 @@
+{
+  "course": "02",
+  "lane": 0,
+  "option": 1,
+  "wait": 0,
+  "cycles": 24000,
+  "status": 0,
+  "illegal": false,
+  "frames": {
+    "end": {
+      "file": "end.png",
+      "indexed_sha256": "59b1347b469600ecca8c7a9e5269918a17c29bc3fbb8744c0671ccba683974bf",
+      "rgb_sha256": "f079a7454ec02b0433a4e943dfc450c44e7c41441347f110a0fe8bc485429da6"
+    },
+    "lap0": {
+      "file": "lap0.png",
+      "indexed_sha256": "cb87ca6b3ce827827ee067341d19b2893222c3cbe4de94d04532e83b0475e631",
+      "rgb_sha256": "ea0787f65f73b0013d03b359490e3125211b28ad5c1502ffb1544c0ded4192f5"
+    },
+    "lap1": {
+      "file": "lap1.png",
+      "indexed_sha256": "57ebd7e57e2351b4ee96c0827c0716f6992fb8d5d80345a5cdda173e1ed38379",
+      "rgb_sha256": "a823db67f7e6bae0393913996ce59db23be51f2afb9243c2e6e5fa06e3168f87"
+    },
+    "lap2": {
+      "file": "lap2.png",
+      "indexed_sha256": "c16fcdab1a847ade7ac29d5a78d35f6d9f56e4da0193cd3599e991c92a09a0cf",
+      "rgb_sha256": "65c9a618ae1855798d286ae56a2db54d802cca01f78fed7b9013b52889508d67"
+    },
+    "lap3": {
+      "file": "lap3.png",
+      "indexed_sha256": "13345b8a44bfcd3459416f39c1ea5d55bba578931d2295b4bf6e70fe4bec49c0",
+      "rgb_sha256": "ff3d0e4a026885397f0df31e521398223cc3b4229713357bc6234900dfaf55d1"
+    },
+    "lap4": {
+      "file": "lap4.png",
+      "indexed_sha256": "e0a2203934e36da9a26b6f303f53f64c242e498d15f8b34170a4d63af68de938",
+      "rgb_sha256": "0b9a1df71dc8e8ae803952a93793d5003afe780920d3f39e470a11f9e9e578af"
+    },
+    "lap5": {
+      "file": "lap5.png",
+      "indexed_sha256": "07914190bc3df8090ff7d4627ec5080c62c50bd1bb30c0d8bfc913e710f9b03e",
+      "rgb_sha256": "96b8dbd4ae5b3b62e0f60b7f63f0c8f2617776513ad4fedfc3042c7f70a7401b"
+    },
+    "lap6": {
+      "file": "lap6.png",
+      "indexed_sha256": "13558c18dca6804d8523a85eb44117e3dc540c4f22c29d07d871c0c3a6e9dd2d",
+      "rgb_sha256": "6cfa0d9f71623d049c4aa970453441293579ac4c6a836c2020bb9b025bd4c284"
+    }
+  },
+  "sha256": {
+    "STATE.BIN": "f340d0c0836dc5163603fcd2e8363432d53e8c8612fd84aabbd873cb190f4bbc",
+    "RACE.OUT": "a3735ea277143d5c5199ab31a6084973a1b21c27d7ee164550bf00749d84e0f3",
+    "CARS.OUT": "f35494ac05a77e36f4553a4a13ec92e1b72a6c49b49a0543dd688d546e2395c6",
+    "ROAD.OUT": "ed1226ba55bfbef7ba094a712562f29ce3c5913d33f3d54fe1721a1270c13a3d",
+    "RALLY.OUT": "ed1226ba55bfbef7ba094a712562f29ce3c5913d33f3d54fe1721a1270c13a3d",
+    "HISORT.IN": "ed1226ba55bfbef7ba094a712562f29ce3c5913d33f3d54fe1721a1270c13a3d",
+    "HISORT.OUT": "cd63d57a0a386f3839329fcf86097e0ba310a4395716bfcdd735b5279fa1344a",
+    "AFTER.OUT": "cd63d57a0a386f3839329fcf86097e0ba310a4395716bfcdd735b5279fa1344a",
+    "GOV.IN": "cd63d57a0a386f3839329fcf86097e0ba310a4395716bfcdd735b5279fa1344a",
+    "STAGES.OUT": "bb15edb19f5bca9d376c4322790cf3488639530ad2cc07b1c7a216c2c4961012",
+    "GUEST.LOG": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "STATUS.TXT": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "dosbox.log": "f46be4c44def034a335e7d7f88df64666af04bbc51003db88c2c4beecd6c8e59",
+    "END.VGA": "5ddf97ee0210d563af10d2ed9826578355a087b1b473c87a627c7419a430dc4d",
+    "LAP0.VGA": "38fafbc7065934d685fa360cb2f0e3ceb374b3a051f07afb69fabd72a929f85f",
+    "LAP1.VGA": "b198ccec3512405816952e4feec31274cd67f9b2dcce63844da45529f7065499",
+    "LAP2.VGA": "b649a9d09d2afe1ad3fc1ce38a2c4921b3215318e3291e3b94c32d2068e7dd4b",
+    "LAP3.VGA": "f9066ddcf6e93c79c1bb2ed072a4627a4e239644c35b9719c39d7c8b1dbfa9bb",
+    "LAP4.VGA": "57babab072095a4fb42349a69f205697c719fcd9b9600837fc7ff5f25e2e6e20",
+    "LAP5.VGA": "fc555238c160e5956f5fecc6cd5cc6e9ef7b9742ce01eb0cb3f747a7a483fd07",
+    "LAP6.VGA": "6394fdf1f6e0eff8308262cc17d8b7d9882aa7d35f12bd09dba9b2a04c3b8854"
+  },
+  "complete": true
+}

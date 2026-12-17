@@ -1,0 +1,66 @@
+--- a/runner/protected_mode.cpp
++++ b/runner/protected_mode.cpp
+@@ -901,14 +901,15 @@
+         return;
+     }
+     const auto offset = x.R_CS_BASE + x.R_EIP - scene.object_base;
+-    if (offset == 0x45b23 && !scene.escape_seen) {
++    if ((offset == 0x45b23 || offset == 0x150cd7) && !scene.escape_seen) {
+         scene.escape_seen = true;
+         if (ctx.frontend && ctx.frontend->tracing()) {
+-            std::cout << "hiscore_dismiss=key=escape object_offset=45b23" << std::endl;
+-        }
+-    }
+-    // This is the instruction immediately after REP MOVSD to A0000h.
+-    if (scene.displayed || offset != 0x4e5d7 || x.R_ECX != 0 || ctx.video.mode != 0x13) {
++            std::cout << "hiscore_dismiss=key=escape object_offset=" << std::hex << offset << std::endl;
++        }
++    }
++    // Reference: after REP MOVSD. Candidate: after hiscore_present(), before clearing the render page.
++    const bool page_copied = (offset == 0x4e5d7 && x.R_ECX == 0) || offset == 0x150fcb;
++    if (scene.displayed || !page_copied || ctx.video.mode != 0x13) {
+         return;
+     }
+     constexpr auto screen_size = screen_width * screen_height;
+@@ -921,7 +922,7 @@
+         return;
+     }
+     scene.displayed = true;
+-    std::cout << "hiscore_frame=width=320 height=200 blit_return=4e5d7 pixels="
++    std::cout << "hiscore_frame=width=320 height=200 blit_return=" << std::hex << offset << " pixels="
+               << std::hex << byte_hash(pixels, screen_size)
+               << " rgb=" << byte_hash(rgb.data(), rgb.size()) << std::endl;
+     if (ctx.frontend) {
+@@ -1093,6 +1094,32 @@
+         }
+         if (scene.menu_drawn) {
+             capture_start_frame(ctx);
++        }
++    }
++    // Survey only: the certified LE2C START patches the WAV tail jump at
++    // 4FE70 to start_tick_abi. Watch its frame boundary without touching the guest.
++    if (scene.menu_drawn && offset == 0x4fe70 &&
++        x86emu_read_dword(emu, scene.object_base + offset + 1) == 0x001014b5) {
++        const auto base = scene.object_base;
++        const auto selection = x86emu_read_dword(emu, base + 0x69b);
++        const auto up = x86emu_read_byte(emu, base + 0xd0a);
++        const auto down = x86emu_read_byte(emu, base + 0xd12);
++        const auto leaving = x86emu_read_dword(emu, base + 0x68f);
++        const auto idle = x86emu_read_dword(emu, base + 0x67b);
++        if (scene.checkpoint == StartCheckpoint::interactive && ctx.frontend->tracing()) {
++            const auto rgb = vga_rgb(ctx.machine, ctx.video);
++            std::cout << std::dec << "menu_turn=" << ++scene.menu_turn
++                      << " selected=" << selection << " up=" << (up != 0)
++                      << " down=" << (down != 0) << std::hex
++                      << " rgb=" << byte_hash(rgb.data(), rgb.size()) << std::endl;
++            if (leaving == 1) {
++                std::cout << std::dec << "menu_activate=selected=" << selection << std::endl;
++            }
++        } else if (scene.checkpoint == StartCheckpoint::idle && !up && !down && !leaving && idle) {
++            std::cout << std::dec << "start_idle=round=" << ++scene.idle_rounds
++                      << " poll=c-menu-tick scan=0 timer_irqs=" << ctx.timer_interrupts
++                      << " demo_remaining=" << idle << std::endl;
++            return scene.idle_rounds == 2;
+         }
+     }
+     if (!scene.reference_layout) {

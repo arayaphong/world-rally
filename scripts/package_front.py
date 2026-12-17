@@ -5,19 +5,32 @@ import shutil
 from pathlib import Path
 
 
-LAYERS = [
+PAR_LAYERS = [
     *(f"ASIZ{i}.PAR" for i in range(1, 8)),
     "KOSHF.PAR", "MATF.PAR", "SMILSZ1.PAR", "SMILSZ2.PAR", "INTROP1.PAR",
-    "INTROP2.PAR", "INTROP3.RAW", "INTROBCK.RAW", "ASIZ9.RAW", "TITLE.RAW", "BI_BG1.RAW",
+    "INTROP2.PAR",
+]
+PAR_PALETTES = {
+    f"assets/BIGI/{Path(name).stem}.png": (
+        f"assets/BIGI/{name}",
+        "assets/BIGI/INTROP3.RAW" if name.startswith("INTROP") else "assets/BIGI/INTROBCK.RAW",
+    )
+    for name in PAR_LAYERS
+}
+LAYERS = [
+    *(f"{Path(name).stem}.png" for name in PAR_LAYERS),
+    "INTROP3.png", "INTROBCK.png", "ASIZ9.png", "TITLE.png", "BI_BG1.png",
 ]
 ASSETS = [
-    "WorldRal/SETUP/SETUP.CFG", "WorldRal/HISCORE/HISCORE.DAT", "WorldRal/LOGO/LOGO.DAT",
-    "wrf/LOGO/SPLIT.RAW", "wrf/START/BG_LOGO.RAW", "wrf/DATA/FONT8X82.COD",
-    "wrf/DATA/FON16X16.COD", "wrf/DATA/SETUP4.RAW", "wrf/HISCORE/FLG_TILE.RAW",
-    "wrf/HISCORE/PORT16.RAW", "wrf/MUSIC/TRACK16.WAV", "wrf/MUSIC/TRACK19.WAV",
-    "wrf/SPL/EXTRA.MOD", "wrf/SETUP/ENGLISH.LNG", "wrf/SETUP/FRENCH.LNG",
-    "wrf/SETUP/BE.KB", "wrf/SETUP/UK.KB",
-    *(f"wrf/BIGI/{name}" for name in LAYERS),
+    "data/SETUP/SETUP.CFG", "data/HISCORE/HISCORE.DAT",
+    "assets/LOGO/LOGO0.png", "assets/LOGO/LOGO1.png",
+    "assets/LOGO/SPLIT.png", "assets/START/BG_LOGO.png", "assets/DATA/FONT8X82.png",
+    "assets/DATA/FON16X16.png", "assets/DATA/SETUP4.png", "assets/HISCORE/FLG_TILE.png",
+    "assets/HISCORE/PORT16.png", "assets/MUSIC/TRACK16.ogg", "assets/MUSIC/TRACK19.ogg",
+    "assets/SFX/menu_click.wav", "assets/SFX/menu_select.wav",
+    "assets/SETUP/ENGLISH.LNG", "assets/SETUP/FRENCH.LNG",
+    "assets/SETUP/BE.KB", "assets/SETUP/UK.KB",
+    *(f"assets/BIGI/{name}" for name in LAYERS),
 ]
 
 

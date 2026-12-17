@@ -1,0 +1,4033 @@
+{
+  "dosbox": "dosbox-staging, version 0.83.1 (8888e)",
+  "reference_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+  "implementation": "le",
+  "build": {
+    "reference_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+    "base_sha256": "39829363dfeab4d1509de8791807ddc53818fef24f7f93e2b4190aa08aa99b11",
+    "road_sha256": "ce56373cab94c24293d99e466dbed36cacd1daec3fb3ba28eb04577cf590c3f0",
+    "integrated": true,
+    "observer": false,
+    "payload": {
+      "object_offset": "0x19dc6a",
+      "file_offset": "0x1ac46a",
+      "length": 1153,
+      "sha256": "a63945db3239b304b7a45bbbaacb90caa58bc9f071f4371241890544db74863c",
+      "header_edits": [
+        {
+          "field": "module_pages",
+          "file_offset": "0x2d0c",
+          "before": "9e010000",
+          "after": "9f010000"
+        },
+        {
+          "field": "last_page_bytes",
+          "file_offset": "0x2d24",
+          "before": "6a0c0000",
+          "after": "eb000000"
+        },
+        {
+          "field": "fixup_bytes",
+          "file_offset": "0x2d28",
+          "before": "dea60000",
+          "after": "e2a60000"
+        },
+        {
+          "field": "loader_bytes",
+          "file_offset": "0x2d30",
+          "before": "8fad0000",
+          "after": "97ad0000"
+        },
+        {
+          "field": "resource_table",
+          "file_offset": "0x2d48",
+          "before": "6c070000",
+          "after": "70070000"
+        },
+        {
+          "field": "resident_names",
+          "file_offset": "0x2d50",
+          "before": "6c070000",
+          "after": "70070000"
+        },
+        {
+          "field": "entry_table",
+          "file_offset": "0x2d54",
+          "before": "74070000",
+          "after": "78070000"
+        },
+        {
+          "field": "fixup_pages",
+          "file_offset": "0x2d60",
+          "before": "75070000",
+          "after": "79070000"
+        },
+        {
+          "field": "fixup_records",
+          "file_offset": "0x2d64",
+          "before": "f10d0000",
+          "after": "f90d0000"
+        },
+        {
+          "field": "import_modules",
+          "file_offset": "0x2d68",
+          "before": "52ae0000",
+          "after": "5aae0000"
+        },
+        {
+          "field": "import_procedures",
+          "file_offset": "0x2d70",
+          "before": "52ae0000",
+          "after": "5aae0000"
+        },
+        {
+          "field": "file_data",
+          "file_offset": "0x2d78",
+          "before": "00e60000",
+          "after": "00e80000"
+        },
+        {
+          "field": "object_1_bytes",
+          "file_offset": "0x2dbc",
+          "before": "6adc1900",
+          "after": "ebe01900"
+        },
+        {
+          "field": "object_1_pages",
+          "file_offset": "0x2dcc",
+          "before": "9e010000",
+          "after": "9f010000"
+        },
+        {
+          "field": "object_2_page_index",
+          "file_offset": "0x2de0",
+          "before": "9f010000",
+          "after": "a0010000"
+        }
+      ],
+      "added_pages": 1
+    },
+    "symbols": {
+      "road_track_elevation_abi": "0x19dcf7",
+      "road_track_groups_abi": "0x19dc8b",
+      "road_track_groups_error": "0x67a59",
+      "road_track_initial_moving": "0x19de32",
+      "road_track_initial_oscillators": "0x19e035",
+      "road_track_initial_triggers": "0x19df5c",
+      "road_track_map_format_error": "0x681a5",
+      "road_track_map_rows": "0x19dd2e",
+      "road_track_moving_abi": "0x19dcaa",
+      "road_track_moving_error": "0x5939f",
+      "road_track_object_groups": "0x19ddc6",
+      "road_track_oscillators_abi": "0x19dce0",
+      "road_track_raise_scenery": "0x19e0a6",
+      "road_track_rows_abi": "0x19dc6c",
+      "road_track_triggers_abi": "0x19dcc9"
+    },
+    "edits": [
+      {
+        "object_offset": "0x67fc5",
+        "file_offset": "0x765c5",
+        "before": "66833eff7405",
+        "after": "e9a25c130090",
+        "output_file_offset": "0x767c5"
+      },
+      {
+        "object_offset": "0x645f6",
+        "file_offset": "0x72bf6",
+        "before": "e828340000",
+        "after": "e890961300",
+        "output_file_offset": "0x72df6"
+      },
+      {
+        "object_offset": "0x645fb",
+        "file_offset": "0x72bfb",
+        "before": "e8954cffff",
+        "after": "e8aa961300",
+        "output_file_offset": "0x72dfb"
+      },
+      {
+        "object_offset": "0x64600",
+        "file_offset": "0x72c00",
+        "before": "e83274ffff",
+        "after": "e8c4961300",
+        "output_file_offset": "0x72e00"
+      },
+      {
+        "object_offset": "0x64605",
+        "file_offset": "0x72c05",
+        "before": "e89a87feff",
+        "after": "e8ed961300",
+        "output_file_offset": "0x72e05"
+      },
+      {
+        "object_offset": "0x52946",
+        "file_offset": "0x60f46",
+        "before": "e809000000",
+        "after": "e895b31400",
+        "output_file_offset": "0x61146"
+      }
+    ]
+  },
+  "fixtures": {
+    "normal": {
+      "append": {
+        "object_offset": "0x19e0eb",
+        "file_offset": "0x1ac8eb",
+        "length": 509,
+        "sha256": "0ecb489472e90173007c172f80857513d3f6ee44cd2a1a463133a80255d77974",
+        "header_edits": [
+          {
+            "field": "last_page_bytes",
+            "file_offset": "0x2d24",
+            "before": "eb000000",
+            "after": "e8020000"
+          },
+          {
+            "field": "object_1_bytes",
+            "file_offset": "0x2dbc",
+            "before": "ebe01900",
+            "after": "e8e21900"
+          }
+        ],
+        "added_pages": 0
+      },
+      "edits": [
+        {
+          "object_offset": "0x645d3",
+          "file_offset": "0x72dd3",
+          "before": "e8dc78ffff",
+          "after": "e8149b1300",
+          "output_file_offset": "0x72dd3"
+        },
+        {
+          "object_offset": "0x5272c",
+          "file_offset": "0x60f2c",
+          "before": "b800000000",
+          "after": "e9d4ba1400",
+          "output_file_offset": "0x60f2c"
+        },
+        {
+          "object_offset": "0x248ef",
+          "file_offset": "0x330ef",
+          "before": "b864000000",
+          "after": "e917991700",
+          "output_file_offset": "0x330ef"
+        }
+      ]
+    },
+    "bad_magic": {
+      "append": {
+        "object_offset": "0x19e0eb",
+        "file_offset": "0x1ac8eb",
+        "length": 549,
+        "sha256": "875e8bb05c3a4ad989393c4fc583a0c374008a1c22329b0dc881133d78e828c1",
+        "header_edits": [
+          {
+            "field": "last_page_bytes",
+            "file_offset": "0x2d24",
+            "before": "eb000000",
+            "after": "10030000"
+          },
+          {
+            "field": "object_1_bytes",
+            "file_offset": "0x2dbc",
+            "before": "ebe01900",
+            "after": "10e31900"
+          }
+        ],
+        "added_pages": 0
+      },
+      "edits": [
+        {
+          "object_offset": "0x645d3",
+          "file_offset": "0x72dd3",
+          "before": "e8dc78ffff",
+          "after": "e83f9b1300",
+          "output_file_offset": "0x72dd3"
+        },
+        {
+          "object_offset": "0x5272c",
+          "file_offset": "0x60f2c",
+          "before": "b800000000",
+          "after": "e9ffba1400",
+          "output_file_offset": "0x60f2c"
+        },
+        {
+          "object_offset": "0x248ef",
+          "file_offset": "0x330ef",
+          "before": "b864000000",
+          "after": "e942991700",
+          "output_file_offset": "0x330ef"
+        },
+        {
+          "object_offset": "0x645c4",
+          "file_offset": "0x72dc4",
+          "before": "e80100fcff",
+          "after": "e8239b1300",
+          "output_file_offset": "0x72dc4"
+        }
+      ]
+    },
+    "bad_template": {
+      "append": {
+        "object_offset": "0x19e0eb",
+        "file_offset": "0x1ac8eb",
+        "length": 509,
+        "sha256": "0ecb489472e90173007c172f80857513d3f6ee44cd2a1a463133a80255d77974",
+        "header_edits": [
+          {
+            "field": "last_page_bytes",
+            "file_offset": "0x2d24",
+            "before": "eb000000",
+            "after": "e8020000"
+          },
+          {
+            "field": "object_1_bytes",
+            "file_offset": "0x2dbc",
+            "before": "ebe01900",
+            "after": "e8e21900"
+          }
+        ],
+        "added_pages": 0
+      },
+      "edits": [
+        {
+          "object_offset": "0x645d3",
+          "file_offset": "0x72dd3",
+          "before": "e8dc78ffff",
+          "after": "e8149b1300",
+          "output_file_offset": "0x72dd3"
+        },
+        {
+          "object_offset": "0x5272c",
+          "file_offset": "0x60f2c",
+          "before": "b800000000",
+          "after": "e9d4ba1400",
+          "output_file_offset": "0x60f2c"
+        },
+        {
+          "object_offset": "0x248ef",
+          "file_offset": "0x330ef",
+          "before": "b864000000",
+          "after": "e917991700",
+          "output_file_offset": "0x330ef"
+        },
+        {
+          "object_offset": "0x4ed80",
+          "file_offset": "0x5d580",
+          "before": "6d656c00",
+          "after": "00000000",
+          "output_file_offset": "0x5d580"
+        }
+      ]
+    }
+  },
+  "cases": {
+    "LEVEL00_options_set": {
+      "road_sha256": "9429117564aca6e2d93e84b9eaa920b5a41a72983609a40561b3c5c189731348",
+      "dosbox_exit": 0,
+      "dos_child_exit": 0,
+      "illegal_access": false,
+      "console": "",
+      "rows": 296,
+      "laps": 4,
+      "options": 1,
+      "player_type": 0,
+      "cars_by_slot": [
+        {
+          "car": 1,
+          "distance": 18392,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 2,
+          "distance": 18328,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 3,
+          "distance": 18264,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 4,
+          "distance": 18200,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 5,
+          "distance": 18136,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 6,
+          "distance": 18072,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 7,
+          "distance": 18008,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 0,
+          "distance": 17944,
+          "lateral": -128,
+          "flags": 3,
+          "value": 0
+        }
+      ],
+      "car_record_checks": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "metadata_checks": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "snapshot_sha256": "be0650ee514a2b3b3fdfdcb5002d1badff968c80cc4d4a1a1dcb01aaed3232c7",
+      "expected_exit": 0,
+      "fixture": "",
+      "checks": {
+        "exit": true,
+        "road_sha256": true,
+        "no_illegal_memory_access": true,
+        "snapshot": true,
+        "loaded_track": true,
+        "lap_limit": true,
+        "driver": true,
+        "selection_options_and_consumed_magic": true,
+        "player_type_and_display": true,
+        "initial_globals": true,
+        "car_records": true,
+        "grid_offsets": true,
+        "grid_metadata": true
+      },
+      "passed": true
+    },
+    "LEVEL00_options_clear": {
+      "road_sha256": "9429117564aca6e2d93e84b9eaa920b5a41a72983609a40561b3c5c189731348",
+      "dosbox_exit": 0,
+      "dos_child_exit": 0,
+      "illegal_access": false,
+      "console": "",
+      "rows": 296,
+      "laps": 3,
+      "options": 0,
+      "player_type": 0,
+      "cars_by_slot": [
+        {
+          "car": 1,
+          "distance": 18392,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 2,
+          "distance": 18328,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 3,
+          "distance": 18264,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 4,
+          "distance": 18200,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 5,
+          "distance": 18136,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 6,
+          "distance": 18072,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 7,
+          "distance": 18008,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 0,
+          "distance": 17944,
+          "lateral": -128,
+          "flags": 3,
+          "value": 0
+        }
+      ],
+      "car_record_checks": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "metadata_checks": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "snapshot_sha256": "94fff3fa7bc5aa3eb10b4a88d844e5b14b1f9b1064f2c503413234980079e0b0",
+      "expected_exit": 0,
+      "fixture": "",
+      "checks": {
+        "exit": true,
+        "road_sha256": true,
+        "no_illegal_memory_access": true,
+        "snapshot": true,
+        "loaded_track": true,
+        "lap_limit": true,
+        "driver": true,
+        "selection_options_and_consumed_magic": true,
+        "player_type_and_display": true,
+        "initial_globals": true,
+        "car_records": true,
+        "grid_offsets": true,
+        "grid_metadata": true
+      },
+      "passed": true
+    },
+    "LEVEL01_options_set": {
+      "road_sha256": "9429117564aca6e2d93e84b9eaa920b5a41a72983609a40561b3c5c189731348",
+      "dosbox_exit": 0,
+      "dos_child_exit": 0,
+      "illegal_access": false,
+      "console": "",
+      "rows": 242,
+      "laps": 4,
+      "options": 1,
+      "player_type": 0,
+      "cars_by_slot": [
+        {
+          "car": 1,
+          "distance": 14936,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 2,
+          "distance": 14872,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 3,
+          "distance": 14808,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 4,
+          "distance": 14744,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 5,
+          "distance": 14680,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 6,
+          "distance": 14616,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 7,
+          "distance": 14552,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 0,
+          "distance": 14488,
+          "lateral": -128,
+          "flags": 3,
+          "value": 0
+        }
+      ],
+      "car_record_checks": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "metadata_checks": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "snapshot_sha256": "cc9b0a03a85514a480d54d06abb15aa79e6155c272735a5b2a38c2b4fb1e2630",
+      "expected_exit": 0,
+      "fixture": "",
+      "checks": {
+        "exit": true,
+        "road_sha256": true,
+        "no_illegal_memory_access": true,
+        "snapshot": true,
+        "loaded_track": true,
+        "lap_limit": true,
+        "driver": true,
+        "selection_options_and_consumed_magic": true,
+        "player_type_and_display": true,
+        "initial_globals": true,
+        "car_records": true,
+        "grid_offsets": true,
+        "grid_metadata": true
+      },
+      "passed": true
+    },
+    "LEVEL01_options_clear": {
+      "road_sha256": "9429117564aca6e2d93e84b9eaa920b5a41a72983609a40561b3c5c189731348",
+      "dosbox_exit": 0,
+      "dos_child_exit": 0,
+      "illegal_access": false,
+      "console": "",
+      "rows": 242,
+      "laps": 4,
+      "options": 0,
+      "player_type": 0,
+      "cars_by_slot": [
+        {
+          "car": 1,
+          "distance": 14936,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 2,
+          "distance": 14872,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 3,
+          "distance": 14808,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 4,
+          "distance": 14744,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 5,
+          "distance": 14680,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 6,
+          "distance": 14616,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 7,
+          "distance": 14552,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 0,
+          "distance": 14488,
+          "lateral": -128,
+          "flags": 3,
+          "value": 0
+        }
+      ],
+      "car_record_checks": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "metadata_checks": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "snapshot_sha256": "c7dcb934c3d5ec963e11f15c4df4a7ca38f9bfd72c0cdba65bacc27e09503c4b",
+      "expected_exit": 0,
+      "fixture": "",
+      "checks": {
+        "exit": true,
+        "road_sha256": true,
+        "no_illegal_memory_access": true,
+        "snapshot": true,
+        "loaded_track": true,
+        "lap_limit": true,
+        "driver": true,
+        "selection_options_and_consumed_magic": true,
+        "player_type_and_display": true,
+        "initial_globals": true,
+        "car_records": true,
+        "grid_offsets": true,
+        "grid_metadata": true
+      },
+      "passed": true
+    },
+    "LEVEL02_options_set": {
+      "road_sha256": "9429117564aca6e2d93e84b9eaa920b5a41a72983609a40561b3c5c189731348",
+      "dosbox_exit": 0,
+      "dos_child_exit": 0,
+      "illegal_access": false,
+      "console": "",
+      "rows": 290,
+      "laps": 5,
+      "options": 1,
+      "player_type": 0,
+      "cars_by_slot": [
+        {
+          "car": 1,
+          "distance": 18008,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 2,
+          "distance": 17944,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 3,
+          "distance": 17880,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 4,
+          "distance": 17816,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 5,
+          "distance": 17752,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 6,
+          "distance": 17688,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 7,
+          "distance": 17624,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 0,
+          "distance": 17560,
+          "lateral": -128,
+          "flags": 3,
+          "value": 0
+        }
+      ],
+      "car_record_checks": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "metadata_checks": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "snapshot_sha256": "ec88331a4abead97e2aebddb1ce8016aa551e6b48cf5934967b5fb9eee092af4",
+      "expected_exit": 0,
+      "fixture": "",
+      "checks": {
+        "exit": true,
+        "road_sha256": true,
+        "no_illegal_memory_access": true,
+        "snapshot": true,
+        "loaded_track": true,
+        "lap_limit": true,
+        "driver": true,
+        "selection_options_and_consumed_magic": true,
+        "player_type_and_display": true,
+        "initial_globals": true,
+        "car_records": true,
+        "grid_offsets": true,
+        "grid_metadata": true
+      },
+      "passed": true
+    },
+    "LEVEL02_options_clear": {
+      "road_sha256": "9429117564aca6e2d93e84b9eaa920b5a41a72983609a40561b3c5c189731348",
+      "dosbox_exit": 0,
+      "dos_child_exit": 0,
+      "illegal_access": false,
+      "console": "",
+      "rows": 290,
+      "laps": 5,
+      "options": 0,
+      "player_type": 0,
+      "cars_by_slot": [
+        {
+          "car": 1,
+          "distance": 18008,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 2,
+          "distance": 17944,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 3,
+          "distance": 17880,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 4,
+          "distance": 17816,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 5,
+          "distance": 17752,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 6,
+          "distance": 17688,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 7,
+          "distance": 17624,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 0,
+          "distance": 17560,
+          "lateral": -128,
+          "flags": 3,
+          "value": 0
+        }
+      ],
+      "car_record_checks": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "metadata_checks": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "snapshot_sha256": "782bb96a5828f69fbe181aee795998b9062e10522c27b71f0315763460a5ac5e",
+      "expected_exit": 0,
+      "fixture": "",
+      "checks": {
+        "exit": true,
+        "road_sha256": true,
+        "no_illegal_memory_access": true,
+        "snapshot": true,
+        "loaded_track": true,
+        "lap_limit": true,
+        "driver": true,
+        "selection_options_and_consumed_magic": true,
+        "player_type_and_display": true,
+        "initial_globals": true,
+        "car_records": true,
+        "grid_offsets": true,
+        "grid_metadata": true
+      },
+      "passed": true
+    },
+    "LEVEL03_options_set": {
+      "road_sha256": "9429117564aca6e2d93e84b9eaa920b5a41a72983609a40561b3c5c189731348",
+      "dosbox_exit": 0,
+      "dos_child_exit": 0,
+      "illegal_access": false,
+      "console": "",
+      "rows": 264,
+      "laps": 5,
+      "options": 1,
+      "player_type": 0,
+      "cars_by_slot": [
+        {
+          "car": 1,
+          "distance": 16344,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 2,
+          "distance": 16280,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 3,
+          "distance": 16216,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 4,
+          "distance": 16152,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 5,
+          "distance": 16088,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 6,
+          "distance": 16024,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 7,
+          "distance": 15960,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 0,
+          "distance": 15896,
+          "lateral": -128,
+          "flags": 3,
+          "value": 0
+        }
+      ],
+      "car_record_checks": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "metadata_checks": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "snapshot_sha256": "4c2aaa26ba1565b7f6e467cd160d5a17a737ba239616b389e92d937f9dde36e1",
+      "expected_exit": 0,
+      "fixture": "",
+      "checks": {
+        "exit": true,
+        "road_sha256": true,
+        "no_illegal_memory_access": true,
+        "snapshot": true,
+        "loaded_track": true,
+        "lap_limit": true,
+        "driver": true,
+        "selection_options_and_consumed_magic": true,
+        "player_type_and_display": true,
+        "initial_globals": true,
+        "car_records": true,
+        "grid_offsets": true,
+        "grid_metadata": true
+      },
+      "passed": true
+    },
+    "LEVEL03_options_clear": {
+      "road_sha256": "9429117564aca6e2d93e84b9eaa920b5a41a72983609a40561b3c5c189731348",
+      "dosbox_exit": 0,
+      "dos_child_exit": 0,
+      "illegal_access": false,
+      "console": "",
+      "rows": 264,
+      "laps": 5,
+      "options": 0,
+      "player_type": 0,
+      "cars_by_slot": [
+        {
+          "car": 1,
+          "distance": 16344,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 2,
+          "distance": 16280,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 3,
+          "distance": 16216,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 4,
+          "distance": 16152,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 5,
+          "distance": 16088,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 6,
+          "distance": 16024,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 7,
+          "distance": 15960,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 0,
+          "distance": 15896,
+          "lateral": -128,
+          "flags": 3,
+          "value": 0
+        }
+      ],
+      "car_record_checks": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "metadata_checks": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "snapshot_sha256": "3843e56cd264902853a9c64a8a480bcb625b8e033e516e1e3356c92ba20bd40c",
+      "expected_exit": 0,
+      "fixture": "",
+      "checks": {
+        "exit": true,
+        "road_sha256": true,
+        "no_illegal_memory_access": true,
+        "snapshot": true,
+        "loaded_track": true,
+        "lap_limit": true,
+        "driver": true,
+        "selection_options_and_consumed_magic": true,
+        "player_type_and_display": true,
+        "initial_globals": true,
+        "car_records": true,
+        "grid_offsets": true,
+        "grid_metadata": true
+      },
+      "passed": true
+    },
+    "LEVEL10_options_set": {
+      "road_sha256": "9429117564aca6e2d93e84b9eaa920b5a41a72983609a40561b3c5c189731348",
+      "dosbox_exit": 0,
+      "dos_child_exit": 0,
+      "illegal_access": false,
+      "console": "",
+      "rows": 290,
+      "laps": 4,
+      "options": 1,
+      "player_type": 0,
+      "cars_by_slot": [
+        {
+          "car": 1,
+          "distance": 18008,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 2,
+          "distance": 17944,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 3,
+          "distance": 17880,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 4,
+          "distance": 17816,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 5,
+          "distance": 17752,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 6,
+          "distance": 17688,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 7,
+          "distance": 17624,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 0,
+          "distance": 17560,
+          "lateral": -128,
+          "flags": 3,
+          "value": 0
+        }
+      ],
+      "car_record_checks": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "metadata_checks": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "snapshot_sha256": "c8e898213c47bbea272aa5531423f19894e270cb7a0cfcde15562a83d083ac1d",
+      "expected_exit": 0,
+      "fixture": "",
+      "checks": {
+        "exit": true,
+        "road_sha256": true,
+        "no_illegal_memory_access": true,
+        "snapshot": true,
+        "loaded_track": true,
+        "lap_limit": true,
+        "driver": true,
+        "selection_options_and_consumed_magic": true,
+        "player_type_and_display": true,
+        "initial_globals": true,
+        "car_records": true,
+        "grid_offsets": true,
+        "grid_metadata": true
+      },
+      "passed": true
+    },
+    "LEVEL10_options_clear": {
+      "road_sha256": "9429117564aca6e2d93e84b9eaa920b5a41a72983609a40561b3c5c189731348",
+      "dosbox_exit": 0,
+      "dos_child_exit": 0,
+      "illegal_access": false,
+      "console": "",
+      "rows": 290,
+      "laps": 5,
+      "options": 0,
+      "player_type": 0,
+      "cars_by_slot": [
+        {
+          "car": 1,
+          "distance": 18008,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 2,
+          "distance": 17944,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 3,
+          "distance": 17880,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 4,
+          "distance": 17816,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 5,
+          "distance": 17752,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 6,
+          "distance": 17688,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 7,
+          "distance": 17624,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 0,
+          "distance": 17560,
+          "lateral": -128,
+          "flags": 3,
+          "value": 0
+        }
+      ],
+      "car_record_checks": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "metadata_checks": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "snapshot_sha256": "626ed528faaf7f0dbc3bfda1320b2a64af85694ae828057d0be51104e6360a06",
+      "expected_exit": 0,
+      "fixture": "",
+      "checks": {
+        "exit": true,
+        "road_sha256": true,
+        "no_illegal_memory_access": true,
+        "snapshot": true,
+        "loaded_track": true,
+        "lap_limit": true,
+        "driver": true,
+        "selection_options_and_consumed_magic": true,
+        "player_type_and_display": true,
+        "initial_globals": true,
+        "car_records": true,
+        "grid_offsets": true,
+        "grid_metadata": true
+      },
+      "passed": true
+    },
+    "LEVEL11_options_set": {
+      "road_sha256": "9429117564aca6e2d93e84b9eaa920b5a41a72983609a40561b3c5c189731348",
+      "dosbox_exit": 0,
+      "dos_child_exit": 0,
+      "illegal_access": false,
+      "console": "",
+      "rows": 290,
+      "laps": 5,
+      "options": 1,
+      "player_type": 0,
+      "cars_by_slot": [
+        {
+          "car": 1,
+          "distance": 18008,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 2,
+          "distance": 17944,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 3,
+          "distance": 17880,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 4,
+          "distance": 17816,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 5,
+          "distance": 17752,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 6,
+          "distance": 17688,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 7,
+          "distance": 17624,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 0,
+          "distance": 17560,
+          "lateral": -128,
+          "flags": 3,
+          "value": 0
+        }
+      ],
+      "car_record_checks": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "metadata_checks": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "snapshot_sha256": "0913aad272f62b19dd80be5cc85cb5996a750627fa263f397a98e740e3e4d13d",
+      "expected_exit": 0,
+      "fixture": "",
+      "checks": {
+        "exit": true,
+        "road_sha256": true,
+        "no_illegal_memory_access": true,
+        "snapshot": true,
+        "loaded_track": true,
+        "lap_limit": true,
+        "driver": true,
+        "selection_options_and_consumed_magic": true,
+        "player_type_and_display": true,
+        "initial_globals": true,
+        "car_records": true,
+        "grid_offsets": true,
+        "grid_metadata": true
+      },
+      "passed": true
+    },
+    "LEVEL11_options_clear": {
+      "road_sha256": "9429117564aca6e2d93e84b9eaa920b5a41a72983609a40561b3c5c189731348",
+      "dosbox_exit": 0,
+      "dos_child_exit": 0,
+      "illegal_access": false,
+      "console": "",
+      "rows": 290,
+      "laps": 5,
+      "options": 0,
+      "player_type": 0,
+      "cars_by_slot": [
+        {
+          "car": 1,
+          "distance": 18008,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 2,
+          "distance": 17944,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 3,
+          "distance": 17880,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 4,
+          "distance": 17816,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 5,
+          "distance": 17752,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 6,
+          "distance": 17688,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 7,
+          "distance": 17624,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 0,
+          "distance": 17560,
+          "lateral": -128,
+          "flags": 3,
+          "value": 0
+        }
+      ],
+      "car_record_checks": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "metadata_checks": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "snapshot_sha256": "47059c9fde0cdfa96b3a7a864272abe75106e8b3a4061e3c861fc3b2ba04177c",
+      "expected_exit": 0,
+      "fixture": "",
+      "checks": {
+        "exit": true,
+        "road_sha256": true,
+        "no_illegal_memory_access": true,
+        "snapshot": true,
+        "loaded_track": true,
+        "lap_limit": true,
+        "driver": true,
+        "selection_options_and_consumed_magic": true,
+        "player_type_and_display": true,
+        "initial_globals": true,
+        "car_records": true,
+        "grid_offsets": true,
+        "grid_metadata": true
+      },
+      "passed": true
+    },
+    "LEVEL12_options_set": {
+      "road_sha256": "9429117564aca6e2d93e84b9eaa920b5a41a72983609a40561b3c5c189731348",
+      "dosbox_exit": 0,
+      "dos_child_exit": 0,
+      "illegal_access": false,
+      "console": "",
+      "rows": 286,
+      "laps": 5,
+      "options": 1,
+      "player_type": 0,
+      "cars_by_slot": [
+        {
+          "car": 1,
+          "distance": 17752,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 2,
+          "distance": 17688,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 3,
+          "distance": 17624,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 4,
+          "distance": 17560,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 5,
+          "distance": 17496,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 6,
+          "distance": 17432,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 7,
+          "distance": 17368,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 0,
+          "distance": 17304,
+          "lateral": -128,
+          "flags": 3,
+          "value": 0
+        }
+      ],
+      "car_record_checks": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "metadata_checks": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "snapshot_sha256": "7e9c2daa4b717c8ed96478bb171cb8485ad291439577c78dae782f8b4f6eba74",
+      "expected_exit": 0,
+      "fixture": "",
+      "checks": {
+        "exit": true,
+        "road_sha256": true,
+        "no_illegal_memory_access": true,
+        "snapshot": true,
+        "loaded_track": true,
+        "lap_limit": true,
+        "driver": true,
+        "selection_options_and_consumed_magic": true,
+        "player_type_and_display": true,
+        "initial_globals": true,
+        "car_records": true,
+        "grid_offsets": true,
+        "grid_metadata": true
+      },
+      "passed": true
+    },
+    "LEVEL12_options_clear": {
+      "road_sha256": "9429117564aca6e2d93e84b9eaa920b5a41a72983609a40561b3c5c189731348",
+      "dosbox_exit": 0,
+      "dos_child_exit": 0,
+      "illegal_access": false,
+      "console": "",
+      "rows": 286,
+      "laps": 5,
+      "options": 0,
+      "player_type": 0,
+      "cars_by_slot": [
+        {
+          "car": 1,
+          "distance": 17752,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 2,
+          "distance": 17688,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 3,
+          "distance": 17624,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 4,
+          "distance": 17560,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 5,
+          "distance": 17496,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 6,
+          "distance": 17432,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 7,
+          "distance": 17368,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 0,
+          "distance": 17304,
+          "lateral": -128,
+          "flags": 3,
+          "value": 0
+        }
+      ],
+      "car_record_checks": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "metadata_checks": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "snapshot_sha256": "8e2bd5e3bbd580480c5a72dcf2c2963db1563a37ff1335232ac5a947a4dd67f3",
+      "expected_exit": 0,
+      "fixture": "",
+      "checks": {
+        "exit": true,
+        "road_sha256": true,
+        "no_illegal_memory_access": true,
+        "snapshot": true,
+        "loaded_track": true,
+        "lap_limit": true,
+        "driver": true,
+        "selection_options_and_consumed_magic": true,
+        "player_type_and_display": true,
+        "initial_globals": true,
+        "car_records": true,
+        "grid_offsets": true,
+        "grid_metadata": true
+      },
+      "passed": true
+    },
+    "LEVEL13_options_set": {
+      "road_sha256": "9429117564aca6e2d93e84b9eaa920b5a41a72983609a40561b3c5c189731348",
+      "dosbox_exit": 0,
+      "dos_child_exit": 0,
+      "illegal_access": false,
+      "console": "",
+      "rows": 262,
+      "laps": 5,
+      "options": 1,
+      "player_type": 0,
+      "cars_by_slot": [
+        {
+          "car": 1,
+          "distance": 16216,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 2,
+          "distance": 16152,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 3,
+          "distance": 16088,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 4,
+          "distance": 16024,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 5,
+          "distance": 15960,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 6,
+          "distance": 15896,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 7,
+          "distance": 15832,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 0,
+          "distance": 15768,
+          "lateral": -128,
+          "flags": 3,
+          "value": 0
+        }
+      ],
+      "car_record_checks": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "metadata_checks": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "snapshot_sha256": "cf0b8f49286be949ffa4bf24f759cf2e285967521b4a77fc0daf6ac87cda4c3c",
+      "expected_exit": 0,
+      "fixture": "",
+      "checks": {
+        "exit": true,
+        "road_sha256": true,
+        "no_illegal_memory_access": true,
+        "snapshot": true,
+        "loaded_track": true,
+        "lap_limit": true,
+        "driver": true,
+        "selection_options_and_consumed_magic": true,
+        "player_type_and_display": true,
+        "initial_globals": true,
+        "car_records": true,
+        "grid_offsets": true,
+        "grid_metadata": true
+      },
+      "passed": true
+    },
+    "LEVEL13_options_clear": {
+      "road_sha256": "9429117564aca6e2d93e84b9eaa920b5a41a72983609a40561b3c5c189731348",
+      "dosbox_exit": 0,
+      "dos_child_exit": 0,
+      "illegal_access": false,
+      "console": "",
+      "rows": 262,
+      "laps": 5,
+      "options": 0,
+      "player_type": 0,
+      "cars_by_slot": [
+        {
+          "car": 1,
+          "distance": 16216,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 2,
+          "distance": 16152,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 3,
+          "distance": 16088,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 4,
+          "distance": 16024,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 5,
+          "distance": 15960,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 6,
+          "distance": 15896,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 7,
+          "distance": 15832,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 0,
+          "distance": 15768,
+          "lateral": -128,
+          "flags": 3,
+          "value": 0
+        }
+      ],
+      "car_record_checks": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "metadata_checks": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "snapshot_sha256": "eeba2e8c3105554bd1d5b287b9992794c6020db63cb3158a61ce0b9506a5b0db",
+      "expected_exit": 0,
+      "fixture": "",
+      "checks": {
+        "exit": true,
+        "road_sha256": true,
+        "no_illegal_memory_access": true,
+        "snapshot": true,
+        "loaded_track": true,
+        "lap_limit": true,
+        "driver": true,
+        "selection_options_and_consumed_magic": true,
+        "player_type_and_display": true,
+        "initial_globals": true,
+        "car_records": true,
+        "grid_offsets": true,
+        "grid_metadata": true
+      },
+      "passed": true
+    },
+    "LEVEL20_options_set": {
+      "road_sha256": "9429117564aca6e2d93e84b9eaa920b5a41a72983609a40561b3c5c189731348",
+      "dosbox_exit": 0,
+      "dos_child_exit": 0,
+      "illegal_access": false,
+      "console": "",
+      "rows": 276,
+      "laps": 5,
+      "options": 1,
+      "player_type": 0,
+      "cars_by_slot": [
+        {
+          "car": 1,
+          "distance": 17112,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 2,
+          "distance": 17048,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 3,
+          "distance": 16984,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 4,
+          "distance": 16920,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 5,
+          "distance": 16856,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 6,
+          "distance": 16792,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 7,
+          "distance": 16728,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 0,
+          "distance": 16664,
+          "lateral": -128,
+          "flags": 3,
+          "value": 0
+        }
+      ],
+      "car_record_checks": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "metadata_checks": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "snapshot_sha256": "d992a741b8d201cee72447a7f89c9560e4987b782239e5c4b0d9b07a70565fd0",
+      "expected_exit": 0,
+      "fixture": "",
+      "checks": {
+        "exit": true,
+        "road_sha256": true,
+        "no_illegal_memory_access": true,
+        "snapshot": true,
+        "loaded_track": true,
+        "lap_limit": true,
+        "driver": true,
+        "selection_options_and_consumed_magic": true,
+        "player_type_and_display": true,
+        "initial_globals": true,
+        "car_records": true,
+        "grid_offsets": true,
+        "grid_metadata": true
+      },
+      "passed": true
+    },
+    "LEVEL20_options_clear": {
+      "road_sha256": "9429117564aca6e2d93e84b9eaa920b5a41a72983609a40561b3c5c189731348",
+      "dosbox_exit": 0,
+      "dos_child_exit": 0,
+      "illegal_access": false,
+      "console": "",
+      "rows": 276,
+      "laps": 5,
+      "options": 0,
+      "player_type": 0,
+      "cars_by_slot": [
+        {
+          "car": 1,
+          "distance": 17112,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 2,
+          "distance": 17048,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 3,
+          "distance": 16984,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 4,
+          "distance": 16920,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 5,
+          "distance": 16856,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 6,
+          "distance": 16792,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 7,
+          "distance": 16728,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 0,
+          "distance": 16664,
+          "lateral": -128,
+          "flags": 3,
+          "value": 0
+        }
+      ],
+      "car_record_checks": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "metadata_checks": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "snapshot_sha256": "47c7cfb54d2abc77d3f30c0c03144aba3c07ad1b6913a2fd975b6ff978aa811d",
+      "expected_exit": 0,
+      "fixture": "",
+      "checks": {
+        "exit": true,
+        "road_sha256": true,
+        "no_illegal_memory_access": true,
+        "snapshot": true,
+        "loaded_track": true,
+        "lap_limit": true,
+        "driver": true,
+        "selection_options_and_consumed_magic": true,
+        "player_type_and_display": true,
+        "initial_globals": true,
+        "car_records": true,
+        "grid_offsets": true,
+        "grid_metadata": true
+      },
+      "passed": true
+    },
+    "LEVEL21_options_set": {
+      "road_sha256": "9429117564aca6e2d93e84b9eaa920b5a41a72983609a40561b3c5c189731348",
+      "dosbox_exit": 0,
+      "dos_child_exit": 0,
+      "illegal_access": false,
+      "console": "",
+      "rows": 304,
+      "laps": 5,
+      "options": 1,
+      "player_type": 0,
+      "cars_by_slot": [
+        {
+          "car": 1,
+          "distance": 18904,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 2,
+          "distance": 18840,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 3,
+          "distance": 18776,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 4,
+          "distance": 18712,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 5,
+          "distance": 18648,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 6,
+          "distance": 18584,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 7,
+          "distance": 18520,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 0,
+          "distance": 18456,
+          "lateral": -128,
+          "flags": 3,
+          "value": 0
+        }
+      ],
+      "car_record_checks": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "metadata_checks": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "snapshot_sha256": "3ab98ea18d01831c8924b6e942157bab471678e8b2b3aa4770674485e9b20dce",
+      "expected_exit": 0,
+      "fixture": "",
+      "checks": {
+        "exit": true,
+        "road_sha256": true,
+        "no_illegal_memory_access": true,
+        "snapshot": true,
+        "loaded_track": true,
+        "lap_limit": true,
+        "driver": true,
+        "selection_options_and_consumed_magic": true,
+        "player_type_and_display": true,
+        "initial_globals": true,
+        "car_records": true,
+        "grid_offsets": true,
+        "grid_metadata": true
+      },
+      "passed": true
+    },
+    "LEVEL21_options_clear": {
+      "road_sha256": "9429117564aca6e2d93e84b9eaa920b5a41a72983609a40561b3c5c189731348",
+      "dosbox_exit": 0,
+      "dos_child_exit": 0,
+      "illegal_access": false,
+      "console": "",
+      "rows": 304,
+      "laps": 5,
+      "options": 0,
+      "player_type": 0,
+      "cars_by_slot": [
+        {
+          "car": 1,
+          "distance": 18904,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 2,
+          "distance": 18840,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 3,
+          "distance": 18776,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 4,
+          "distance": 18712,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 5,
+          "distance": 18648,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 6,
+          "distance": 18584,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 7,
+          "distance": 18520,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 0,
+          "distance": 18456,
+          "lateral": -128,
+          "flags": 3,
+          "value": 0
+        }
+      ],
+      "car_record_checks": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "metadata_checks": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "snapshot_sha256": "023207eb119616103fd8fbce3e3a2491db4ffbc28fbc1231c805251bc89ff321",
+      "expected_exit": 0,
+      "fixture": "",
+      "checks": {
+        "exit": true,
+        "road_sha256": true,
+        "no_illegal_memory_access": true,
+        "snapshot": true,
+        "loaded_track": true,
+        "lap_limit": true,
+        "driver": true,
+        "selection_options_and_consumed_magic": true,
+        "player_type_and_display": true,
+        "initial_globals": true,
+        "car_records": true,
+        "grid_offsets": true,
+        "grid_metadata": true
+      },
+      "passed": true
+    },
+    "LEVEL22_options_set": {
+      "road_sha256": "9429117564aca6e2d93e84b9eaa920b5a41a72983609a40561b3c5c189731348",
+      "dosbox_exit": 0,
+      "dos_child_exit": 0,
+      "illegal_access": false,
+      "console": "",
+      "rows": 270,
+      "laps": 5,
+      "options": 1,
+      "player_type": 0,
+      "cars_by_slot": [
+        {
+          "car": 1,
+          "distance": 16728,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 2,
+          "distance": 16664,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 3,
+          "distance": 16600,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 4,
+          "distance": 16536,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 5,
+          "distance": 16472,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 6,
+          "distance": 16408,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 7,
+          "distance": 16344,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 0,
+          "distance": 16280,
+          "lateral": -128,
+          "flags": 3,
+          "value": 0
+        }
+      ],
+      "car_record_checks": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "metadata_checks": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "snapshot_sha256": "bdbdb2788e094af8fd22dc21c4e73fa3ceaf9822337c71ce390b4eb9e1e40955",
+      "expected_exit": 0,
+      "fixture": "",
+      "checks": {
+        "exit": true,
+        "road_sha256": true,
+        "no_illegal_memory_access": true,
+        "snapshot": true,
+        "loaded_track": true,
+        "lap_limit": true,
+        "driver": true,
+        "selection_options_and_consumed_magic": true,
+        "player_type_and_display": true,
+        "initial_globals": true,
+        "car_records": true,
+        "grid_offsets": true,
+        "grid_metadata": true
+      },
+      "passed": true
+    },
+    "LEVEL22_options_clear": {
+      "road_sha256": "9429117564aca6e2d93e84b9eaa920b5a41a72983609a40561b3c5c189731348",
+      "dosbox_exit": 0,
+      "dos_child_exit": 0,
+      "illegal_access": false,
+      "console": "",
+      "rows": 270,
+      "laps": 5,
+      "options": 0,
+      "player_type": 0,
+      "cars_by_slot": [
+        {
+          "car": 1,
+          "distance": 16728,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 2,
+          "distance": 16664,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 3,
+          "distance": 16600,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 4,
+          "distance": 16536,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 5,
+          "distance": 16472,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 6,
+          "distance": 16408,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 7,
+          "distance": 16344,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 0,
+          "distance": 16280,
+          "lateral": -128,
+          "flags": 3,
+          "value": 0
+        }
+      ],
+      "car_record_checks": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "metadata_checks": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "snapshot_sha256": "35dfb62d90df140e6b114ac0ec88ea2e1a5daabca7bbf5a7f6abec887272591f",
+      "expected_exit": 0,
+      "fixture": "",
+      "checks": {
+        "exit": true,
+        "road_sha256": true,
+        "no_illegal_memory_access": true,
+        "snapshot": true,
+        "loaded_track": true,
+        "lap_limit": true,
+        "driver": true,
+        "selection_options_and_consumed_magic": true,
+        "player_type_and_display": true,
+        "initial_globals": true,
+        "car_records": true,
+        "grid_offsets": true,
+        "grid_metadata": true
+      },
+      "passed": true
+    },
+    "LEVEL23_options_set": {
+      "road_sha256": "9429117564aca6e2d93e84b9eaa920b5a41a72983609a40561b3c5c189731348",
+      "dosbox_exit": 0,
+      "dos_child_exit": 0,
+      "illegal_access": false,
+      "console": "",
+      "rows": 312,
+      "laps": 5,
+      "options": 1,
+      "player_type": 0,
+      "cars_by_slot": [
+        {
+          "car": 1,
+          "distance": 19416,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 2,
+          "distance": 19352,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 3,
+          "distance": 19288,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 4,
+          "distance": 19224,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 5,
+          "distance": 19160,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 6,
+          "distance": 19096,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 7,
+          "distance": 19032,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 0,
+          "distance": 18968,
+          "lateral": -128,
+          "flags": 3,
+          "value": 0
+        }
+      ],
+      "car_record_checks": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "metadata_checks": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "snapshot_sha256": "34be9db1164a9b3f180974b1a4c9e3949788c5acfd326e1181ed7ab8d980670b",
+      "expected_exit": 0,
+      "fixture": "",
+      "checks": {
+        "exit": true,
+        "road_sha256": true,
+        "no_illegal_memory_access": true,
+        "snapshot": true,
+        "loaded_track": true,
+        "lap_limit": true,
+        "driver": true,
+        "selection_options_and_consumed_magic": true,
+        "player_type_and_display": true,
+        "initial_globals": true,
+        "car_records": true,
+        "grid_offsets": true,
+        "grid_metadata": true
+      },
+      "passed": true
+    },
+    "LEVEL23_options_clear": {
+      "road_sha256": "9429117564aca6e2d93e84b9eaa920b5a41a72983609a40561b3c5c189731348",
+      "dosbox_exit": 0,
+      "dos_child_exit": 0,
+      "illegal_access": false,
+      "console": "",
+      "rows": 312,
+      "laps": 5,
+      "options": 0,
+      "player_type": 0,
+      "cars_by_slot": [
+        {
+          "car": 1,
+          "distance": 19416,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 2,
+          "distance": 19352,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 3,
+          "distance": 19288,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 4,
+          "distance": 19224,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 5,
+          "distance": 19160,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 6,
+          "distance": 19096,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 7,
+          "distance": 19032,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 0,
+          "distance": 18968,
+          "lateral": -128,
+          "flags": 3,
+          "value": 0
+        }
+      ],
+      "car_record_checks": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "metadata_checks": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "snapshot_sha256": "1c659398bcc40bb14de094fd9327fef5cb7a0100e37d132f5d726e324e97990d",
+      "expected_exit": 0,
+      "fixture": "",
+      "checks": {
+        "exit": true,
+        "road_sha256": true,
+        "no_illegal_memory_access": true,
+        "snapshot": true,
+        "loaded_track": true,
+        "lap_limit": true,
+        "driver": true,
+        "selection_options_and_consumed_magic": true,
+        "player_type_and_display": true,
+        "initial_globals": true,
+        "car_records": true,
+        "grid_offsets": true,
+        "grid_metadata": true
+      },
+      "passed": true
+    },
+    "LEVEL30_options_set": {
+      "road_sha256": "9429117564aca6e2d93e84b9eaa920b5a41a72983609a40561b3c5c189731348",
+      "dosbox_exit": 0,
+      "dos_child_exit": 0,
+      "illegal_access": false,
+      "console": "",
+      "rows": 302,
+      "laps": 5,
+      "options": 1,
+      "player_type": 0,
+      "cars_by_slot": [
+        {
+          "car": 1,
+          "distance": 18776,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 2,
+          "distance": 18712,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 3,
+          "distance": 18648,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 4,
+          "distance": 18584,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 5,
+          "distance": 18520,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 6,
+          "distance": 18456,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 7,
+          "distance": 18392,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 0,
+          "distance": 18328,
+          "lateral": -128,
+          "flags": 3,
+          "value": 0
+        }
+      ],
+      "car_record_checks": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "metadata_checks": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "snapshot_sha256": "ed5abb10ccf372cad8af95d9fe9f654576414e11f21657118de5c372631286c5",
+      "expected_exit": 0,
+      "fixture": "",
+      "checks": {
+        "exit": true,
+        "road_sha256": true,
+        "no_illegal_memory_access": true,
+        "snapshot": true,
+        "loaded_track": true,
+        "lap_limit": true,
+        "driver": true,
+        "selection_options_and_consumed_magic": true,
+        "player_type_and_display": true,
+        "initial_globals": true,
+        "car_records": true,
+        "grid_offsets": true,
+        "grid_metadata": true
+      },
+      "passed": true
+    },
+    "LEVEL30_options_clear": {
+      "road_sha256": "9429117564aca6e2d93e84b9eaa920b5a41a72983609a40561b3c5c189731348",
+      "dosbox_exit": 0,
+      "dos_child_exit": 0,
+      "illegal_access": false,
+      "console": "",
+      "rows": 302,
+      "laps": 5,
+      "options": 0,
+      "player_type": 0,
+      "cars_by_slot": [
+        {
+          "car": 1,
+          "distance": 18776,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 2,
+          "distance": 18712,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 3,
+          "distance": 18648,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 4,
+          "distance": 18584,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 5,
+          "distance": 18520,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 6,
+          "distance": 18456,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 7,
+          "distance": 18392,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 0,
+          "distance": 18328,
+          "lateral": -128,
+          "flags": 3,
+          "value": 0
+        }
+      ],
+      "car_record_checks": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "metadata_checks": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "snapshot_sha256": "4ee9ef68c70604802a914cb1d342c4d30f4900602502378e715ff29169174e99",
+      "expected_exit": 0,
+      "fixture": "",
+      "checks": {
+        "exit": true,
+        "road_sha256": true,
+        "no_illegal_memory_access": true,
+        "snapshot": true,
+        "loaded_track": true,
+        "lap_limit": true,
+        "driver": true,
+        "selection_options_and_consumed_magic": true,
+        "player_type_and_display": true,
+        "initial_globals": true,
+        "car_records": true,
+        "grid_offsets": true,
+        "grid_metadata": true
+      },
+      "passed": true
+    },
+    "LEVEL31_options_set": {
+      "road_sha256": "9429117564aca6e2d93e84b9eaa920b5a41a72983609a40561b3c5c189731348",
+      "dosbox_exit": 0,
+      "dos_child_exit": 0,
+      "illegal_access": false,
+      "console": "",
+      "rows": 318,
+      "laps": 5,
+      "options": 1,
+      "player_type": 0,
+      "cars_by_slot": [
+        {
+          "car": 1,
+          "distance": 19800,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 2,
+          "distance": 19736,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 3,
+          "distance": 19672,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 4,
+          "distance": 19608,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 5,
+          "distance": 19544,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 6,
+          "distance": 19480,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 7,
+          "distance": 19416,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 0,
+          "distance": 19352,
+          "lateral": -128,
+          "flags": 3,
+          "value": 0
+        }
+      ],
+      "car_record_checks": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "metadata_checks": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "snapshot_sha256": "5ed8b1864c5de1a7d0570aa2a491181de3de8d8d87f00f2023ba73f6275c84f9",
+      "expected_exit": 0,
+      "fixture": "",
+      "checks": {
+        "exit": true,
+        "road_sha256": true,
+        "no_illegal_memory_access": true,
+        "snapshot": true,
+        "loaded_track": true,
+        "lap_limit": true,
+        "driver": true,
+        "selection_options_and_consumed_magic": true,
+        "player_type_and_display": true,
+        "initial_globals": true,
+        "car_records": true,
+        "grid_offsets": true,
+        "grid_metadata": true
+      },
+      "passed": true
+    },
+    "LEVEL31_options_clear": {
+      "road_sha256": "9429117564aca6e2d93e84b9eaa920b5a41a72983609a40561b3c5c189731348",
+      "dosbox_exit": 0,
+      "dos_child_exit": 0,
+      "illegal_access": false,
+      "console": "",
+      "rows": 318,
+      "laps": 5,
+      "options": 0,
+      "player_type": 0,
+      "cars_by_slot": [
+        {
+          "car": 1,
+          "distance": 19800,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 2,
+          "distance": 19736,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 3,
+          "distance": 19672,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 4,
+          "distance": 19608,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 5,
+          "distance": 19544,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 6,
+          "distance": 19480,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 7,
+          "distance": 19416,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 0,
+          "distance": 19352,
+          "lateral": -128,
+          "flags": 3,
+          "value": 0
+        }
+      ],
+      "car_record_checks": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "metadata_checks": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "snapshot_sha256": "6d2d0045ae1b4051ebc9b01f5799f3ace92f5c64c0e2607552c48a6149d93071",
+      "expected_exit": 0,
+      "fixture": "",
+      "checks": {
+        "exit": true,
+        "road_sha256": true,
+        "no_illegal_memory_access": true,
+        "snapshot": true,
+        "loaded_track": true,
+        "lap_limit": true,
+        "driver": true,
+        "selection_options_and_consumed_magic": true,
+        "player_type_and_display": true,
+        "initial_globals": true,
+        "car_records": true,
+        "grid_offsets": true,
+        "grid_metadata": true
+      },
+      "passed": true
+    },
+    "LEVEL32_options_set": {
+      "road_sha256": "9429117564aca6e2d93e84b9eaa920b5a41a72983609a40561b3c5c189731348",
+      "dosbox_exit": 0,
+      "dos_child_exit": 0,
+      "illegal_access": false,
+      "console": "",
+      "rows": 250,
+      "laps": 5,
+      "options": 1,
+      "player_type": 0,
+      "cars_by_slot": [
+        {
+          "car": 1,
+          "distance": 15448,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 2,
+          "distance": 15384,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 3,
+          "distance": 15320,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 4,
+          "distance": 15256,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 5,
+          "distance": 15192,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 6,
+          "distance": 15128,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 7,
+          "distance": 15064,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 0,
+          "distance": 15000,
+          "lateral": -128,
+          "flags": 3,
+          "value": 0
+        }
+      ],
+      "car_record_checks": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "metadata_checks": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "snapshot_sha256": "2a6feef6b72512e6983a08a5a13388a42dbde19abef28a80ba736da4fb03fed6",
+      "expected_exit": 0,
+      "fixture": "",
+      "checks": {
+        "exit": true,
+        "road_sha256": true,
+        "no_illegal_memory_access": true,
+        "snapshot": true,
+        "loaded_track": true,
+        "lap_limit": true,
+        "driver": true,
+        "selection_options_and_consumed_magic": true,
+        "player_type_and_display": true,
+        "initial_globals": true,
+        "car_records": true,
+        "grid_offsets": true,
+        "grid_metadata": true
+      },
+      "passed": true
+    },
+    "LEVEL32_options_clear": {
+      "road_sha256": "9429117564aca6e2d93e84b9eaa920b5a41a72983609a40561b3c5c189731348",
+      "dosbox_exit": 0,
+      "dos_child_exit": 0,
+      "illegal_access": false,
+      "console": "",
+      "rows": 250,
+      "laps": 5,
+      "options": 0,
+      "player_type": 0,
+      "cars_by_slot": [
+        {
+          "car": 1,
+          "distance": 15448,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 2,
+          "distance": 15384,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 3,
+          "distance": 15320,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 4,
+          "distance": 15256,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 5,
+          "distance": 15192,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 6,
+          "distance": 15128,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 7,
+          "distance": 15064,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 0,
+          "distance": 15000,
+          "lateral": -128,
+          "flags": 3,
+          "value": 0
+        }
+      ],
+      "car_record_checks": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "metadata_checks": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "snapshot_sha256": "f2d25cd8b120a37aa9d0cd936f5bcb8739e76b8d28471eb5ed5c6e8a342a1b31",
+      "expected_exit": 0,
+      "fixture": "",
+      "checks": {
+        "exit": true,
+        "road_sha256": true,
+        "no_illegal_memory_access": true,
+        "snapshot": true,
+        "loaded_track": true,
+        "lap_limit": true,
+        "driver": true,
+        "selection_options_and_consumed_magic": true,
+        "player_type_and_display": true,
+        "initial_globals": true,
+        "car_records": true,
+        "grid_offsets": true,
+        "grid_metadata": true
+      },
+      "passed": true
+    },
+    "LEVEL33_options_set": {
+      "road_sha256": "9429117564aca6e2d93e84b9eaa920b5a41a72983609a40561b3c5c189731348",
+      "dosbox_exit": 0,
+      "dos_child_exit": 0,
+      "illegal_access": false,
+      "console": "",
+      "rows": 260,
+      "laps": 5,
+      "options": 1,
+      "player_type": 0,
+      "cars_by_slot": [
+        {
+          "car": 1,
+          "distance": 16088,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 2,
+          "distance": 16024,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 3,
+          "distance": 15960,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 4,
+          "distance": 15896,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 5,
+          "distance": 15832,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 6,
+          "distance": 15768,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 7,
+          "distance": 15704,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 0,
+          "distance": 15640,
+          "lateral": -128,
+          "flags": 3,
+          "value": 0
+        }
+      ],
+      "car_record_checks": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "metadata_checks": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "snapshot_sha256": "f167e4050719a1719a75c7efe5e1fcfda563ad89df667ce8088589fb7649c6a6",
+      "expected_exit": 0,
+      "fixture": "",
+      "checks": {
+        "exit": true,
+        "road_sha256": true,
+        "no_illegal_memory_access": true,
+        "snapshot": true,
+        "loaded_track": true,
+        "lap_limit": true,
+        "driver": true,
+        "selection_options_and_consumed_magic": true,
+        "player_type_and_display": true,
+        "initial_globals": true,
+        "car_records": true,
+        "grid_offsets": true,
+        "grid_metadata": true
+      },
+      "passed": true
+    },
+    "LEVEL33_options_clear": {
+      "road_sha256": "9429117564aca6e2d93e84b9eaa920b5a41a72983609a40561b3c5c189731348",
+      "dosbox_exit": 0,
+      "dos_child_exit": 0,
+      "illegal_access": false,
+      "console": "",
+      "rows": 260,
+      "laps": 5,
+      "options": 0,
+      "player_type": 0,
+      "cars_by_slot": [
+        {
+          "car": 1,
+          "distance": 16088,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 2,
+          "distance": 16024,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 3,
+          "distance": 15960,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 4,
+          "distance": 15896,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 5,
+          "distance": 15832,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 6,
+          "distance": 15768,
+          "lateral": -128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 7,
+          "distance": 15704,
+          "lateral": 128,
+          "flags": 0,
+          "value": 0
+        },
+        {
+          "car": 0,
+          "distance": 15640,
+          "lateral": -128,
+          "flags": 3,
+          "value": 0
+        }
+      ],
+      "car_record_checks": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "metadata_checks": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "snapshot_sha256": "d7234ed9b33a441c735c4fbadad9f3fcbd41767971cfc16c2221915be78f4286",
+      "expected_exit": 0,
+      "fixture": "",
+      "checks": {
+        "exit": true,
+        "road_sha256": true,
+        "no_illegal_memory_access": true,
+        "snapshot": true,
+        "loaded_track": true,
+        "lap_limit": true,
+        "driver": true,
+        "selection_options_and_consumed_magic": true,
+        "player_type_and_display": true,
+        "initial_globals": true,
+        "car_records": true,
+        "grid_offsets": true,
+        "grid_metadata": true
+      },
+      "passed": true
+    },
+    "reordered_rally_grid": {
+      "road_sha256": "9429117564aca6e2d93e84b9eaa920b5a41a72983609a40561b3c5c189731348",
+      "dosbox_exit": 0,
+      "dos_child_exit": 0,
+      "illegal_access": false,
+      "console": "",
+      "rows": 296,
+      "laps": 4,
+      "options": 1,
+      "player_type": 5,
+      "cars_by_slot": [
+        {
+          "car": 5,
+          "distance": 18392,
+          "lateral": 128,
+          "flags": 3,
+          "value": 2166554624
+        },
+        {
+          "car": 3,
+          "distance": 18328,
+          "lateral": -128,
+          "flags": 0,
+          "value": 2166554643
+        },
+        {
+          "car": 2,
+          "distance": 18264,
+          "lateral": 128,
+          "flags": 0,
+          "value": 2166554662
+        },
+        {
+          "car": 4,
+          "distance": 18200,
+          "lateral": -128,
+          "flags": 0,
+          "value": 2166554681
+        },
+        {
+          "car": 7,
+          "distance": 18136,
+          "lateral": 128,
+          "flags": 0,
+          "value": 2166554700
+        },
+        {
+          "car": 1,
+          "distance": 18072,
+          "lateral": -128,
+          "flags": 0,
+          "value": 2166554719
+        },
+        {
+          "car": 0,
+          "distance": 18008,
+          "lateral": 128,
+          "flags": 0,
+          "value": 2166554738
+        },
+        {
+          "car": 6,
+          "distance": 17944,
+          "lateral": -128,
+          "flags": 0,
+          "value": 2166554757
+        }
+      ],
+      "car_record_checks": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "metadata_checks": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "snapshot_sha256": "16d07ba64151a34ce91b7f55ef5fffe1891977ee27c401a253038ae7aec479f1",
+      "expected_exit": 0,
+      "fixture": "",
+      "checks": {
+        "exit": true,
+        "road_sha256": true,
+        "no_illegal_memory_access": true,
+        "snapshot": true,
+        "loaded_track": true,
+        "lap_limit": true,
+        "driver": true,
+        "selection_options_and_consumed_magic": true,
+        "player_type_and_display": true,
+        "initial_globals": true,
+        "car_records": true,
+        "grid_offsets": true,
+        "grid_metadata": true
+      },
+      "passed": true
+    },
+    "rally_without_type_display_flag": {
+      "road_sha256": "9429117564aca6e2d93e84b9eaa920b5a41a72983609a40561b3c5c189731348",
+      "dosbox_exit": 0,
+      "dos_child_exit": 0,
+      "illegal_access": false,
+      "console": "",
+      "rows": 296,
+      "laps": 4,
+      "options": 1,
+      "player_type": 0,
+      "cars_by_slot": [
+        {
+          "car": 5,
+          "distance": 18392,
+          "lateral": 128,
+          "flags": 0,
+          "value": 2166554624
+        },
+        {
+          "car": 3,
+          "distance": 18328,
+          "lateral": -128,
+          "flags": 0,
+          "value": 2166554643
+        },
+        {
+          "car": 2,
+          "distance": 18264,
+          "lateral": 128,
+          "flags": 1,
+          "value": 2166554662
+        },
+        {
+          "car": 4,
+          "distance": 18200,
+          "lateral": -128,
+          "flags": 0,
+          "value": 2166554681
+        },
+        {
+          "car": 7,
+          "distance": 18136,
+          "lateral": 128,
+          "flags": 0,
+          "value": 2166554700
+        },
+        {
+          "car": 1,
+          "distance": 18072,
+          "lateral": -128,
+          "flags": 0,
+          "value": 2166554719
+        },
+        {
+          "car": 0,
+          "distance": 18008,
+          "lateral": 128,
+          "flags": 0,
+          "value": 2166554738
+        },
+        {
+          "car": 6,
+          "distance": 17944,
+          "lateral": -128,
+          "flags": 0,
+          "value": 2166554757
+        }
+      ],
+      "car_record_checks": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "metadata_checks": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "snapshot_sha256": "f0cf2724b8c16c39948727a746529852c75eb7b6e23098ddb8d66bbfc86aa7c6",
+      "expected_exit": 0,
+      "fixture": "",
+      "checks": {
+        "exit": true,
+        "road_sha256": true,
+        "no_illegal_memory_access": true,
+        "snapshot": true,
+        "loaded_track": true,
+        "lap_limit": true,
+        "driver": true,
+        "selection_options_and_consumed_magic": true,
+        "player_type_and_display": true,
+        "initial_globals": true,
+        "car_records": true,
+        "grid_offsets": true,
+        "grid_metadata": true
+      },
+      "passed": true
+    },
+    "bad_template": {
+      "road_sha256": "e65bcaeb5114f5ae9f080a2c3ea5b1f4e07d9b68e97f125564cb401ccbd43a25",
+      "dosbox_exit": 0,
+      "dos_child_exit": 115,
+      "illegal_access": false,
+      "console": "",
+      "expected_exit": 115,
+      "fixture": "bad_template",
+      "checks": {
+        "exit": true,
+        "road_sha256": true,
+        "no_illegal_memory_access": true,
+        "snapshot": true
+      },
+      "passed": true
+    },
+    "bad_rally_magic": {
+      "road_sha256": "22313671ade512cd003cf26dbcdfdc8306d6e28e8078978687e85fc1af37d55d",
+      "dosbox_exit": 0,
+      "dos_child_exit": 116,
+      "illegal_access": false,
+      "console": "",
+      "expected_exit": 116,
+      "fixture": "bad_magic",
+      "checks": {
+        "exit": true,
+        "road_sha256": true,
+        "no_illegal_memory_access": true,
+        "snapshot": true
+      },
+      "passed": true
+    }
+  },
+  "passed": true
+}

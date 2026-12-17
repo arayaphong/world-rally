@@ -1,0 +1,16 @@
+Pairs {'box_pairs': 24027, 'outside_800': 2116, 'wrap_boxes': 80, 'flags_changed': 10135, 'audio_only': 240, 'same_car': 13652, 'bonus_changed': 1, 'pairs': 23622, 'wrap_pairs': 80, 'unique_pair_points': 24027, 'pairs_changed': 9975, 'pairs_flags_changed': 9777, 'calls': 96108}
+Traceback (most recent call last):
+  File "/home/arme/Projects/world-rally/IMPLEMENTATION_LOG/evidence/2026-12-15-road-cross-row/verify_cross.py", line 201, in <module>
+    audit(args.output,args.repeat,args.edge_repeat)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/arme/Projects/world-rally/IMPLEMENTATION_LOG/evidence/2026-12-15-road-cross-row/verify_cross.py", line 172, in audit
+    additional=focused(groups['13'],read,output)
+  File "/home/arme/Projects/world-rally/IMPLEMENTATION_LOG/evidence/2026-12-15-road-cross-row/verify_cross.py", line 100, in focused
+    data,trace=read(name)
+               ~~~~^^^^^^
+  File "/home/arme/Projects/world-rally/IMPLEMENTATION_LOG/evidence/2026-12-15-road-cross-row/verify_cross.py", line 167, in read
+    require(read_block(path/name,info)==(data,trace,report),(name,'second run'))
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/arme/Projects/world-rally/IMPLEMENTATION_LOG/evidence/2026-12-15-road-contact-matrix/verify_matrix.py", line 18, in require
+    raise ValueError(label)
+ValueError: ('edges-0', 'second run')

@@ -1,0 +1,1425 @@
+{
+  "dosbox": "dosbox-staging, version 0.83.1 (8888e)",
+  "implementation": "le",
+  "reference_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+  "distance_build": null,
+  "patch": {
+    "append": {
+      "object_offset": "0x199d20",
+      "file_offset": "0x1a7d20",
+      "length": 788,
+      "sha256": "d1e9facc8a2e27d6d9204fb94228472af577181738318f97209f07f23278286d",
+      "header_edits": [
+        {
+          "field": "module_pages",
+          "file_offset": "0x2d0c",
+          "before": "9a010000",
+          "after": "9b010000"
+        },
+        {
+          "field": "last_page_bytes",
+          "file_offset": "0x2d24",
+          "before": "200d0000",
+          "after": "34000000"
+        },
+        {
+          "field": "fixup_bytes",
+          "file_offset": "0x2d28",
+          "before": "cea60000",
+          "after": "d2a60000"
+        },
+        {
+          "field": "loader_bytes",
+          "file_offset": "0x2d30",
+          "before": "6fad0000",
+          "after": "77ad0000"
+        },
+        {
+          "field": "resource_table",
+          "file_offset": "0x2d48",
+          "before": "5c070000",
+          "after": "60070000"
+        },
+        {
+          "field": "resident_names",
+          "file_offset": "0x2d50",
+          "before": "5c070000",
+          "after": "60070000"
+        },
+        {
+          "field": "entry_table",
+          "file_offset": "0x2d54",
+          "before": "64070000",
+          "after": "68070000"
+        },
+        {
+          "field": "fixup_pages",
+          "file_offset": "0x2d60",
+          "before": "65070000",
+          "after": "69070000"
+        },
+        {
+          "field": "fixup_records",
+          "file_offset": "0x2d64",
+          "before": "d10d0000",
+          "after": "d90d0000"
+        },
+        {
+          "field": "import_modules",
+          "file_offset": "0x2d68",
+          "before": "32ae0000",
+          "after": "3aae0000"
+        },
+        {
+          "field": "import_procedures",
+          "file_offset": "0x2d70",
+          "before": "32ae0000",
+          "after": "3aae0000"
+        },
+        {
+          "field": "file_data",
+          "file_offset": "0x2d78",
+          "before": "00de0000",
+          "after": "00e00000"
+        },
+        {
+          "field": "object_1_bytes",
+          "file_offset": "0x2dbc",
+          "before": "209d1900",
+          "after": "34a01900"
+        },
+        {
+          "field": "object_1_pages",
+          "file_offset": "0x2dcc",
+          "before": "9a010000",
+          "after": "9b010000"
+        },
+        {
+          "field": "object_2_page_index",
+          "file_offset": "0x2de0",
+          "before": "9b010000",
+          "after": "9c010000"
+        }
+      ],
+      "added_pages": 1
+    },
+    "hooks": [
+      {
+        "object_offset": "0x646c3",
+        "file_offset": "0x724c3",
+        "before": "e8a67bfeff",
+        "after": "e858561300",
+        "output_file_offset": "0x726c3"
+      },
+      {
+        "object_offset": "0x51ac6",
+        "file_offset": "0x5f8c6",
+        "before": "a1",
+        "after": "c3",
+        "output_file_offset": "0x5fac6"
+      }
+    ]
+  },
+  "run": {
+    "road_sha256": "ca43e20671ca4e442a72cfdabfbf3cc7e9084f89632a46a171dac58641b75ee5",
+    "dosbox_exit": 0,
+    "dos_child_exit": 0,
+    "illegal_access": false,
+    "console": ""
+  },
+  "trace_bytes": 10092,
+  "cases": {
+    "stopped_car_preserves_distance": {
+      "header": [
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "car": {
+        "distance": 100,
+        "fraction": 3758096384,
+        "speed": 0,
+        "limit": 196608,
+        "travel": 10
+      },
+      "expected": {
+        "distance": 100,
+        "fraction": 3758096384,
+        "travel": 10,
+        "eax": 10,
+        "ebx": 0,
+        "ecx": 1,
+        "edx": 0,
+        "live": 0
+      },
+      "actual": {
+        "curve": 0,
+        "distance": 100,
+        "fraction": 3758096384,
+        "speed": 0,
+        "limit": 196608,
+        "drag": 0,
+        "steering": 0,
+        "turn_force": 0,
+        "lateral_adjustment": 0,
+        "travel": 10,
+        "eax": 10,
+        "ebx": 0,
+        "ecx": 1,
+        "edx": 0,
+        "live": 0
+      },
+      "passed": true
+    },
+    "half_unit_fraction_is_retained": {
+      "header": [
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "car": {
+        "distance": 100,
+        "fraction": 0,
+        "speed": 98304,
+        "limit": 196608,
+        "travel": 10
+      },
+      "expected": {
+        "distance": 101,
+        "fraction": 2147483648,
+        "travel": 11,
+        "eax": 11,
+        "ebx": 1,
+        "ecx": 1,
+        "edx": 0,
+        "live": 0
+      },
+      "actual": {
+        "curve": 0,
+        "distance": 101,
+        "fraction": 2147483648,
+        "speed": 98304,
+        "limit": 196608,
+        "drag": 0,
+        "steering": 0,
+        "turn_force": 0,
+        "lateral_adjustment": 0,
+        "travel": 11,
+        "eax": 11,
+        "ebx": 1,
+        "ecx": 1,
+        "edx": 0,
+        "live": 0
+      },
+      "passed": true
+    },
+    "fraction_carry_moves_position_only": {
+      "header": [
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "car": {
+        "distance": 100,
+        "fraction": 3758096384,
+        "speed": 98304,
+        "limit": 196608,
+        "travel": 10
+      },
+      "expected": {
+        "distance": 102,
+        "fraction": 1610612736,
+        "travel": 11,
+        "eax": 11,
+        "ebx": 1,
+        "ecx": 1,
+        "edx": 0,
+        "live": 0
+      },
+      "actual": {
+        "curve": 0,
+        "distance": 102,
+        "fraction": 1610612736,
+        "speed": 98304,
+        "limit": 196608,
+        "drag": 0,
+        "steering": 0,
+        "turn_force": 0,
+        "lateral_adjustment": 0,
+        "travel": 11,
+        "eax": 11,
+        "ebx": 1,
+        "ecx": 1,
+        "edx": 0,
+        "live": 0
+      },
+      "passed": true
+    },
+    "exact_unsigned_fraction_wrap": {
+      "header": [
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "car": {
+        "distance": 100,
+        "fraction": 2147483648,
+        "speed": 98304,
+        "limit": 196608,
+        "travel": 10
+      },
+      "expected": {
+        "distance": 102,
+        "fraction": 0,
+        "travel": 11,
+        "eax": 11,
+        "ebx": 1,
+        "ecx": 1,
+        "edx": 0,
+        "live": 0
+      },
+      "actual": {
+        "curve": 0,
+        "distance": 102,
+        "fraction": 0,
+        "speed": 98304,
+        "limit": 196608,
+        "drag": 0,
+        "steering": 0,
+        "turn_force": 0,
+        "lateral_adjustment": 0,
+        "travel": 11,
+        "eax": 11,
+        "ebx": 1,
+        "ecx": 1,
+        "edx": 0,
+        "live": 0
+      },
+      "passed": true
+    },
+    "two_ticks_at_constant_speed": {
+      "header": [
+        0,
+        2,
+        0,
+        0,
+        0
+      ],
+      "car": {
+        "distance": 100,
+        "fraction": 0,
+        "speed": 98304,
+        "limit": 196608,
+        "travel": 10
+      },
+      "expected": {
+        "distance": 103,
+        "fraction": 0,
+        "travel": 13,
+        "eax": 13,
+        "ebx": 3,
+        "ecx": 2,
+        "edx": 0,
+        "live": 0
+      },
+      "actual": {
+        "curve": 0,
+        "distance": 103,
+        "fraction": 0,
+        "speed": 98304,
+        "limit": 196608,
+        "drag": 0,
+        "steering": 0,
+        "turn_force": 0,
+        "lateral_adjustment": 0,
+        "travel": 13,
+        "eax": 13,
+        "ebx": 3,
+        "ecx": 2,
+        "edx": 0,
+        "live": 0
+      },
+      "passed": true
+    },
+    "zero_ticks_no_travel": {
+      "header": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "car": {
+        "distance": 100,
+        "fraction": 0,
+        "speed": 98304,
+        "limit": 196608,
+        "travel": 10
+      },
+      "expected": {
+        "distance": 100,
+        "fraction": 0,
+        "travel": 10,
+        "eax": 10,
+        "ebx": 0,
+        "ecx": 0,
+        "edx": 0,
+        "live": 0
+      },
+      "actual": {
+        "curve": 0,
+        "distance": 100,
+        "fraction": 0,
+        "speed": 98304,
+        "limit": 196608,
+        "drag": 0,
+        "steering": 0,
+        "turn_force": 0,
+        "lateral_adjustment": 0,
+        "travel": 10,
+        "eax": 10,
+        "ebx": 0,
+        "ecx": 0,
+        "edx": 0,
+        "live": 0
+      },
+      "passed": true
+    },
+    "rolling_drag_reduces_net_speed": {
+      "header": [
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "car": {
+        "distance": 100,
+        "fraction": 0,
+        "speed": 98304,
+        "limit": 196608,
+        "travel": 10,
+        "drag": 16384
+      },
+      "expected": {
+        "distance": 101,
+        "fraction": 1073741824,
+        "travel": 11,
+        "eax": 11,
+        "ebx": 1,
+        "ecx": 1,
+        "edx": 0,
+        "live": 0
+      },
+      "actual": {
+        "curve": 0,
+        "distance": 101,
+        "fraction": 1073741824,
+        "speed": 98304,
+        "limit": 196608,
+        "drag": 16384,
+        "steering": 0,
+        "turn_force": 0,
+        "lateral_adjustment": 0,
+        "travel": 11,
+        "eax": 11,
+        "ebx": 1,
+        "ecx": 1,
+        "edx": 0,
+        "live": 0
+      },
+      "passed": true
+    },
+    "drag_can_cancel_speed": {
+      "header": [
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "car": {
+        "distance": 100,
+        "fraction": 0,
+        "speed": 98304,
+        "limit": 196608,
+        "travel": 10,
+        "drag": 98304
+      },
+      "expected": {
+        "distance": 100,
+        "fraction": 0,
+        "travel": 10,
+        "eax": 10,
+        "ebx": 0,
+        "ecx": 1,
+        "edx": 0,
+        "live": 0
+      },
+      "actual": {
+        "curve": 0,
+        "distance": 100,
+        "fraction": 0,
+        "speed": 98304,
+        "limit": 196608,
+        "drag": 98304,
+        "steering": 0,
+        "turn_force": 0,
+        "lateral_adjustment": 0,
+        "travel": 10,
+        "eax": 10,
+        "ebx": 0,
+        "ecx": 1,
+        "edx": 0,
+        "live": 0
+      },
+      "passed": true
+    },
+    "negative_net_speed_clamps_to_zero": {
+      "header": [
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "car": {
+        "distance": 100,
+        "fraction": 0,
+        "speed": 98304,
+        "limit": 196608,
+        "travel": 10,
+        "drag": 163840
+      },
+      "expected": {
+        "distance": 100,
+        "fraction": 0,
+        "travel": 10,
+        "eax": 10,
+        "ebx": 0,
+        "ecx": 1,
+        "edx": -1,
+        "live": 0
+      },
+      "actual": {
+        "curve": 0,
+        "distance": 100,
+        "fraction": 0,
+        "speed": 98304,
+        "limit": 196608,
+        "drag": 163840,
+        "steering": 0,
+        "turn_force": 0,
+        "lateral_adjustment": 0,
+        "travel": 10,
+        "eax": 10,
+        "ebx": 0,
+        "ecx": 1,
+        "edx": -1,
+        "live": 0
+      },
+      "passed": true
+    },
+    "curve_reduces_travel": {
+      "header": [
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "car": {
+        "distance": 100,
+        "fraction": 0,
+        "speed": 98304,
+        "limit": 196608,
+        "travel": 10,
+        "curve": 524288
+      },
+      "expected": {
+        "distance": 101,
+        "fraction": 1073741824,
+        "travel": 11,
+        "eax": 11,
+        "ebx": 1,
+        "ecx": 1,
+        "edx": 0,
+        "live": 0
+      },
+      "actual": {
+        "curve": 524288,
+        "distance": 101,
+        "fraction": 1073741824,
+        "speed": 98304,
+        "limit": 196608,
+        "drag": 0,
+        "steering": 0,
+        "turn_force": 0,
+        "lateral_adjustment": 0,
+        "travel": 11,
+        "eax": 11,
+        "ebx": 1,
+        "ecx": 1,
+        "edx": 0,
+        "live": 0
+      },
+      "passed": true
+    },
+    "subtracts_steering_terms_scaled_by_ticks": {
+      "header": [
+        0,
+        2,
+        0,
+        0,
+        0
+      ],
+      "car": {
+        "distance": 100,
+        "fraction": 0,
+        "speed": 98304,
+        "limit": 196608,
+        "travel": 10,
+        "turn_force": 65536,
+        "lateral_adjustment": 131072,
+        "steering": 65536
+      },
+      "expected": {
+        "distance": 102,
+        "fraction": 3221225472,
+        "travel": 12,
+        "eax": 12,
+        "ebx": 2,
+        "ecx": 2,
+        "edx": 0,
+        "live": 0
+      },
+      "actual": {
+        "curve": 0,
+        "distance": 102,
+        "fraction": 3221225472,
+        "speed": 98304,
+        "limit": 196608,
+        "drag": 0,
+        "steering": 65536,
+        "turn_force": 65536,
+        "lateral_adjustment": 131072,
+        "travel": 12,
+        "eax": 12,
+        "ebx": 2,
+        "ecx": 2,
+        "edx": 0,
+        "live": 0
+      },
+      "passed": true
+    },
+    "steering_compensates_curve": {
+      "header": [
+        0,
+        2,
+        0,
+        0,
+        0
+      ],
+      "car": {
+        "distance": 100,
+        "fraction": 0,
+        "speed": 98304,
+        "limit": 196608,
+        "travel": 10,
+        "curve": 524288,
+        "turn_force": 65536,
+        "lateral_adjustment": 131072,
+        "steering": 65536
+      },
+      "expected": {
+        "distance": 103,
+        "fraction": 0,
+        "travel": 13,
+        "eax": 13,
+        "ebx": 3,
+        "ecx": 2,
+        "edx": 0,
+        "live": 0
+      },
+      "actual": {
+        "curve": 524288,
+        "distance": 103,
+        "fraction": 0,
+        "speed": 98304,
+        "limit": 196608,
+        "drag": 0,
+        "steering": 65536,
+        "turn_force": 65536,
+        "lateral_adjustment": 131072,
+        "travel": 13,
+        "eax": 13,
+        "ebx": 3,
+        "ecx": 2,
+        "edx": 0,
+        "live": 0
+      },
+      "passed": true
+    },
+    "curve_penalty_uses_integer_net_speed": {
+      "header": [
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "car": {
+        "distance": 100,
+        "fraction": 0,
+        "speed": 65535,
+        "limit": 196608,
+        "travel": 10,
+        "curve": 4194304
+      },
+      "expected": {
+        "distance": 100,
+        "fraction": 4294901760,
+        "travel": 10,
+        "eax": 10,
+        "ebx": 0,
+        "ecx": 1,
+        "edx": 0,
+        "live": 0
+      },
+      "actual": {
+        "curve": 4194304,
+        "distance": 100,
+        "fraction": 4294901760,
+        "speed": 65535,
+        "limit": 196608,
+        "drag": 0,
+        "steering": 0,
+        "turn_force": 0,
+        "lateral_adjustment": 0,
+        "travel": 10,
+        "eax": 10,
+        "ebx": 0,
+        "ecx": 1,
+        "edx": 0,
+        "live": 0
+      },
+      "passed": true
+    },
+    "penalty_can_clamp_travel_to_zero": {
+      "header": [
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "car": {
+        "distance": 100,
+        "fraction": 536870912,
+        "speed": 98304,
+        "limit": 196608,
+        "travel": 10,
+        "curve": 4194304
+      },
+      "expected": {
+        "distance": 100,
+        "fraction": 536870912,
+        "travel": 10,
+        "eax": 10,
+        "ebx": 0,
+        "ecx": 1,
+        "edx": 0,
+        "live": 0
+      },
+      "actual": {
+        "curve": 4194304,
+        "distance": 100,
+        "fraction": 536870912,
+        "speed": 98304,
+        "limit": 196608,
+        "drag": 0,
+        "steering": 0,
+        "turn_force": 0,
+        "lateral_adjustment": 0,
+        "travel": 10,
+        "eax": 10,
+        "ebx": 0,
+        "ecx": 1,
+        "edx": 0,
+        "live": 0
+      },
+      "passed": true
+    },
+    "penalty_product_discards_high_dword": {
+      "header": [
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "car": {
+        "distance": 100,
+        "fraction": 0,
+        "speed": 2097152,
+        "limit": 196608,
+        "travel": 10,
+        "curve": 268435456
+      },
+      "expected": {
+        "distance": 132,
+        "fraction": 0,
+        "travel": 42,
+        "eax": 42,
+        "ebx": 32,
+        "ecx": 1,
+        "edx": 0,
+        "live": 0
+      },
+      "actual": {
+        "curve": 268435456,
+        "distance": 132,
+        "fraction": 0,
+        "speed": 2097152,
+        "limit": 196608,
+        "drag": 0,
+        "steering": 0,
+        "turn_force": 0,
+        "lateral_adjustment": 0,
+        "travel": 42,
+        "eax": 42,
+        "ebx": 32,
+        "ecx": 1,
+        "edx": 0,
+        "live": 0
+      },
+      "passed": true
+    },
+    "speed_delta_low_dword_can_be_zero": {
+      "header": [
+        0,
+        4,
+        0,
+        0,
+        0
+      ],
+      "car": {
+        "distance": 100,
+        "fraction": 0,
+        "speed": 1073741824,
+        "limit": 196608,
+        "travel": 10
+      },
+      "expected": {
+        "distance": 100,
+        "fraction": 0,
+        "travel": 10,
+        "eax": 10,
+        "ebx": 0,
+        "ecx": 4,
+        "edx": 1,
+        "live": 0
+      },
+      "actual": {
+        "curve": 0,
+        "distance": 100,
+        "fraction": 0,
+        "speed": 1073741824,
+        "limit": 196608,
+        "drag": 0,
+        "steering": 0,
+        "turn_force": 0,
+        "lateral_adjustment": 0,
+        "travel": 10,
+        "eax": 10,
+        "ebx": 0,
+        "ecx": 4,
+        "edx": 1,
+        "live": 0
+      },
+      "passed": true
+    },
+    "negative_wrapped_travel_clamps_to_zero": {
+      "header": [
+        0,
+        2,
+        0,
+        0,
+        0
+      ],
+      "car": {
+        "distance": 100,
+        "fraction": 0,
+        "speed": 2147418112,
+        "limit": 196608,
+        "travel": 10
+      },
+      "expected": {
+        "distance": 100,
+        "fraction": 0,
+        "travel": 10,
+        "eax": 10,
+        "ebx": 0,
+        "ecx": 2,
+        "edx": 0,
+        "live": 0
+      },
+      "actual": {
+        "curve": 0,
+        "distance": 100,
+        "fraction": 0,
+        "speed": 2147418112,
+        "limit": 196608,
+        "drag": 0,
+        "steering": 0,
+        "turn_force": 0,
+        "lateral_adjustment": 0,
+        "travel": 10,
+        "eax": 10,
+        "ebx": 0,
+        "ecx": 2,
+        "edx": 0,
+        "live": 0
+      },
+      "passed": true
+    },
+    "position_and_counter_wrap_independently": {
+      "header": [
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "car": {
+        "distance": 4294967295,
+        "fraction": 3758096384,
+        "speed": 98304,
+        "limit": 196608,
+        "travel": 4294967295
+      },
+      "expected": {
+        "distance": 1,
+        "fraction": 1610612736,
+        "travel": 0,
+        "eax": 0,
+        "ebx": 1,
+        "ecx": 1,
+        "edx": 0,
+        "live": 0
+      },
+      "actual": {
+        "curve": 0,
+        "distance": 1,
+        "fraction": 1610612736,
+        "speed": 98304,
+        "limit": 196608,
+        "drag": 0,
+        "steering": 0,
+        "turn_force": 0,
+        "lateral_adjustment": 0,
+        "travel": 0,
+        "eax": 0,
+        "ebx": 1,
+        "ecx": 1,
+        "edx": 0,
+        "live": 0
+      },
+      "passed": true
+    },
+    "rank_adjustment_requires_eligible_flag": {
+      "header": [
+        0,
+        1,
+        1,
+        144,
+        80
+      ],
+      "car": {
+        "distance": 100,
+        "fraction": 0,
+        "speed": 98304,
+        "limit": 0,
+        "travel": 10
+      },
+      "expected": {
+        "distance": 101,
+        "fraction": 2147483648,
+        "travel": 11,
+        "eax": 11,
+        "ebx": 1,
+        "ecx": 1,
+        "edx": 0,
+        "live": 0
+      },
+      "actual": {
+        "curve": 0,
+        "distance": 101,
+        "fraction": 2147483648,
+        "speed": 98304,
+        "limit": 0,
+        "drag": 0,
+        "steering": 0,
+        "turn_force": 0,
+        "lateral_adjustment": 0,
+        "travel": 11,
+        "eax": 11,
+        "ebx": 1,
+        "ecx": 1,
+        "edx": 0,
+        "live": 0
+      },
+      "passed": true
+    },
+    "rank_adjustment_requires_car_in_tail_slot": {
+      "header": [
+        1,
+        1,
+        0,
+        144,
+        80
+      ],
+      "car": {
+        "distance": 100,
+        "fraction": 0,
+        "speed": 98304,
+        "limit": 0,
+        "travel": 10
+      },
+      "expected": {
+        "distance": 101,
+        "fraction": 2147483648,
+        "travel": 11,
+        "eax": 11,
+        "ebx": 1,
+        "ecx": 1,
+        "edx": 0,
+        "live": 1
+      },
+      "actual": {
+        "curve": 0,
+        "distance": 101,
+        "fraction": 2147483648,
+        "speed": 98304,
+        "limit": 0,
+        "drag": 0,
+        "steering": 0,
+        "turn_force": 0,
+        "lateral_adjustment": 0,
+        "travel": 11,
+        "eax": 11,
+        "ebx": 1,
+        "ecx": 1,
+        "edx": 0,
+        "live": 1
+      },
+      "passed": true
+    },
+    "rank_gap_adds_fraction_after_base_calculation": {
+      "header": [
+        1,
+        1,
+        1,
+        144,
+        80
+      ],
+      "car": {
+        "distance": 100,
+        "fraction": 3758096384,
+        "speed": 98304,
+        "limit": 196608,
+        "travel": 10
+      },
+      "expected": {
+        "distance": 102,
+        "fraction": 1677721600,
+        "travel": 11,
+        "eax": 11,
+        "ebx": 1,
+        "ecx": 1024,
+        "edx": 0,
+        "live": 1
+      },
+      "actual": {
+        "curve": 0,
+        "distance": 102,
+        "fraction": 1677721600,
+        "speed": 98304,
+        "limit": 196608,
+        "drag": 0,
+        "steering": 0,
+        "turn_force": 0,
+        "lateral_adjustment": 0,
+        "travel": 11,
+        "eax": 11,
+        "ebx": 1,
+        "ecx": 1024,
+        "edx": 0,
+        "live": 1
+      },
+      "passed": true
+    },
+    "negative_rank_gap_clamps_to_zero": {
+      "header": [
+        1,
+        1,
+        1,
+        80,
+        81
+      ],
+      "car": {
+        "distance": 100,
+        "fraction": 0,
+        "speed": 98304,
+        "limit": 196608,
+        "travel": 10
+      },
+      "expected": {
+        "distance": 101,
+        "fraction": 2147483648,
+        "travel": 11,
+        "eax": 11,
+        "ebx": 1,
+        "ecx": 0,
+        "edx": 0,
+        "live": 1
+      },
+      "actual": {
+        "curve": 0,
+        "distance": 101,
+        "fraction": 2147483648,
+        "speed": 98304,
+        "limit": 196608,
+        "drag": 0,
+        "steering": 0,
+        "turn_force": 0,
+        "lateral_adjustment": 0,
+        "travel": 11,
+        "eax": 11,
+        "ebx": 1,
+        "ecx": 0,
+        "edx": 0,
+        "live": 1
+      },
+      "passed": true
+    },
+    "zero_rank_gap_adds_no_distance": {
+      "header": [
+        1,
+        1,
+        1,
+        80,
+        80
+      ],
+      "car": {
+        "distance": 100,
+        "fraction": 0,
+        "speed": 98304,
+        "limit": 196608,
+        "travel": 10
+      },
+      "expected": {
+        "distance": 101,
+        "fraction": 2147483648,
+        "travel": 11,
+        "eax": 11,
+        "ebx": 1,
+        "ecx": 0,
+        "edx": 0,
+        "live": 1
+      },
+      "actual": {
+        "curve": 0,
+        "distance": 101,
+        "fraction": 2147483648,
+        "speed": 98304,
+        "limit": 196608,
+        "drag": 0,
+        "steering": 0,
+        "turn_force": 0,
+        "lateral_adjustment": 0,
+        "travel": 11,
+        "eax": 11,
+        "ebx": 1,
+        "ecx": 0,
+        "edx": 0,
+        "live": 1
+      },
+      "passed": true
+    },
+    "rank_gap_is_limited_to_0x680": {
+      "header": [
+        1,
+        1,
+        1,
+        2100,
+        100
+      ],
+      "car": {
+        "distance": 100,
+        "fraction": 0,
+        "speed": 98304,
+        "limit": 98304,
+        "travel": 10
+      },
+      "expected": {
+        "distance": 102,
+        "fraction": 1342177280,
+        "travel": 12,
+        "eax": 12,
+        "ebx": 2,
+        "ecx": 53248,
+        "edx": 0,
+        "live": 1
+      },
+      "actual": {
+        "curve": 0,
+        "distance": 102,
+        "fraction": 1342177280,
+        "speed": 98304,
+        "limit": 98304,
+        "drag": 0,
+        "steering": 0,
+        "turn_force": 0,
+        "lateral_adjustment": 0,
+        "travel": 12,
+        "eax": 12,
+        "ebx": 2,
+        "ecx": 53248,
+        "edx": 0,
+        "live": 1
+      },
+      "passed": true
+    },
+    "rank_product_uses_full_width_and_exact_cap": {
+      "header": [
+        1,
+        1,
+        1,
+        1664,
+        0
+      ],
+      "car": {
+        "distance": 100,
+        "fraction": 0,
+        "speed": 131072,
+        "limit": 131072,
+        "travel": 10
+      },
+      "expected": {
+        "distance": 102,
+        "fraction": 3489660928,
+        "travel": 12,
+        "eax": 12,
+        "ebx": 2,
+        "ecx": 53248,
+        "edx": 0,
+        "live": 1
+      },
+      "actual": {
+        "curve": 0,
+        "distance": 102,
+        "fraction": 3489660928,
+        "speed": 131072,
+        "limit": 131072,
+        "drag": 0,
+        "steering": 0,
+        "turn_force": 0,
+        "lateral_adjustment": 0,
+        "travel": 12,
+        "eax": 12,
+        "ebx": 2,
+        "ecx": 53248,
+        "edx": 0,
+        "live": 1
+      },
+      "passed": true
+    },
+    "rank_division_preserves_signed_remainder": {
+      "header": [
+        1,
+        1,
+        1,
+        3,
+        0
+      ],
+      "car": {
+        "distance": 100,
+        "fraction": 0,
+        "speed": 65539,
+        "limit": 196608,
+        "travel": 10
+      },
+      "expected": {
+        "distance": 101,
+        "fraction": 2293760,
+        "travel": 11,
+        "eax": 11,
+        "ebx": 1,
+        "ecx": 32,
+        "edx": 288,
+        "live": 1
+      },
+      "actual": {
+        "curve": 0,
+        "distance": 101,
+        "fraction": 2293760,
+        "speed": 65539,
+        "limit": 196608,
+        "drag": 0,
+        "steering": 0,
+        "turn_force": 0,
+        "lateral_adjustment": 0,
+        "travel": 11,
+        "eax": 11,
+        "ebx": 1,
+        "ecx": 32,
+        "edx": 288,
+        "live": 1
+      },
+      "passed": true
+    },
+    "rank_adjustment_applies_after_net_speed_clamp": {
+      "header": [
+        1,
+        1,
+        1,
+        32,
+        0
+      ],
+      "car": {
+        "distance": 100,
+        "fraction": 0,
+        "speed": 65536,
+        "limit": 65536,
+        "travel": 10,
+        "drag": 65536
+      },
+      "expected": {
+        "distance": 100,
+        "fraction": 67108864,
+        "travel": 10,
+        "eax": 10,
+        "ebx": 0,
+        "ecx": 1024,
+        "edx": 0,
+        "live": 1
+      },
+      "actual": {
+        "curve": 0,
+        "distance": 100,
+        "fraction": 67108864,
+        "speed": 65536,
+        "limit": 65536,
+        "drag": 65536,
+        "steering": 0,
+        "turn_force": 0,
+        "lateral_adjustment": 0,
+        "travel": 10,
+        "eax": 10,
+        "ebx": 0,
+        "ecx": 1024,
+        "edx": 0,
+        "live": 1
+      },
+      "passed": true
+    },
+    "rank_adjustment_with_zero_ticks": {
+      "header": [
+        1,
+        0,
+        1,
+        32,
+        0
+      ],
+      "car": {
+        "distance": 100,
+        "fraction": 0,
+        "speed": 65536,
+        "limit": 65536,
+        "travel": 10
+      },
+      "expected": {
+        "distance": 100,
+        "fraction": 67108864,
+        "travel": 10,
+        "eax": 10,
+        "ebx": 0,
+        "ecx": 1024,
+        "edx": 0,
+        "live": 1
+      },
+      "actual": {
+        "curve": 0,
+        "distance": 100,
+        "fraction": 67108864,
+        "speed": 65536,
+        "limit": 65536,
+        "drag": 0,
+        "steering": 0,
+        "turn_force": 0,
+        "lateral_adjustment": 0,
+        "travel": 10,
+        "eax": 10,
+        "ebx": 0,
+        "ecx": 1024,
+        "edx": 0,
+        "live": 1
+      },
+      "passed": true
+    },
+    "signed_rank_divisor_can_yield_negative_advance": {
+      "header": [
+        1,
+        0,
+        1,
+        32,
+        0
+      ],
+      "car": {
+        "distance": 100,
+        "fraction": 0,
+        "speed": 65536,
+        "limit": -65536,
+        "travel": 10
+      },
+      "expected": {
+        "distance": 99,
+        "fraction": 4227858432,
+        "travel": 9,
+        "eax": 9,
+        "ebx": -1,
+        "ecx": -1024,
+        "edx": 0,
+        "live": 1
+      },
+      "actual": {
+        "curve": 0,
+        "distance": 99,
+        "fraction": 4227858432,
+        "speed": 65536,
+        "limit": 4294901760,
+        "drag": 0,
+        "steering": 0,
+        "turn_force": 0,
+        "lateral_adjustment": 0,
+        "travel": 9,
+        "eax": 9,
+        "ebx": -1,
+        "ecx": -1024,
+        "edx": 0,
+        "live": 1
+      },
+      "passed": true
+    }
+  },
+  "passed": true
+}

@@ -1,0 +1,2026 @@
+{
+  "runs": 2,
+  "cases": [
+    {
+      "case": "crest-02-31",
+      "same_configuration": true,
+      "passed_both": true,
+      "recorded": {
+        "events": {
+          "terrain_event_counts": {
+            "1": 0,
+            "2": 1,
+            "3": 1,
+            "4": 0,
+            "5": 2,
+            "6": 0,
+            "7": 1
+          },
+          "gate_speeds": [
+            480078
+          ],
+          "capture_frames": {
+            "fall": 355,
+            "touch": 380
+          },
+          "scan_frame": 355,
+          "gate_frame": 355,
+          "fall_frame": 355,
+          "touch_frame": 380,
+          "landing_callback_frame": 381,
+          "settled_frame": 403
+        },
+        "terrain_trace": {
+          "bytes": 220,
+          "sha256": "4c913472101a7f2eaab42b98ae41ba4837d089df77d877e8998620868abf7c91"
+        }
+      },
+      "replay": {
+        "events": {
+          "terrain_event_counts": {
+            "1": 0,
+            "2": 1,
+            "3": 1,
+            "4": 0,
+            "5": 2,
+            "6": 0,
+            "7": 1
+          },
+          "gate_speeds": [
+            480078
+          ],
+          "capture_frames": {
+            "fall": 355,
+            "touch": 380
+          },
+          "scan_frame": 355,
+          "gate_frame": 355,
+          "fall_frame": 355,
+          "touch_frame": 380,
+          "landing_callback_frame": 381,
+          "settled_frame": 403
+        },
+        "terrain_trace": {
+          "bytes": 220,
+          "sha256": "4c913472101a7f2eaab42b98ae41ba4837d089df77d877e8998620868abf7c91"
+        }
+      }
+    },
+    {
+      "case": "crest-02-272",
+      "same_configuration": true,
+      "passed_both": true,
+      "recorded": {
+        "events": {
+          "terrain_event_counts": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0,
+            "6": 0,
+            "7": 10
+          },
+          "gate_speeds": [],
+          "capture_frames": {
+            "scan": 355
+          },
+          "scan_frame": 355
+        },
+        "terrain_trace": {
+          "bytes": 440,
+          "sha256": "af7d4c794680af432da2f9a030c38e8caf46249415965d7b60b747ed8e95bf73"
+        }
+      },
+      "replay": {
+        "events": {
+          "terrain_event_counts": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0,
+            "6": 0,
+            "7": 10
+          },
+          "gate_speeds": [],
+          "capture_frames": {
+            "scan": 355
+          },
+          "scan_frame": 355
+        },
+        "terrain_trace": {
+          "bytes": 440,
+          "sha256": "af7d4c794680af432da2f9a030c38e8caf46249415965d7b60b747ed8e95bf73"
+        }
+      }
+    },
+    {
+      "case": "crest-03-83",
+      "same_configuration": true,
+      "passed_both": true,
+      "recorded": {
+        "events": {
+          "terrain_event_counts": {
+            "1": 0,
+            "2": 1,
+            "3": 1,
+            "4": 0,
+            "5": 3,
+            "6": 0,
+            "7": 1
+          },
+          "gate_speeds": [
+            480256
+          ],
+          "capture_frames": {
+            "fall": 355,
+            "touch": 408
+          },
+          "scan_frame": 355,
+          "gate_frame": 355,
+          "fall_frame": 355,
+          "touch_frame": 408,
+          "landing_callback_frame": 409,
+          "settled_frame": 473
+        },
+        "terrain_trace": {
+          "bytes": 264,
+          "sha256": "fb1ac720ae8835a6f543545bfc87acf87445cf6c91ace4910762de121bc3e3df"
+        }
+      },
+      "replay": {
+        "events": {
+          "terrain_event_counts": {
+            "1": 0,
+            "2": 1,
+            "3": 1,
+            "4": 0,
+            "5": 3,
+            "6": 0,
+            "7": 1
+          },
+          "gate_speeds": [
+            480256
+          ],
+          "capture_frames": {
+            "fall": 355,
+            "touch": 408
+          },
+          "scan_frame": 355,
+          "gate_frame": 355,
+          "fall_frame": 355,
+          "touch_frame": 408,
+          "landing_callback_frame": 409,
+          "settled_frame": 473
+        },
+        "terrain_trace": {
+          "bytes": 264,
+          "sha256": "fb1ac720ae8835a6f543545bfc87acf87445cf6c91ace4910762de121bc3e3df"
+        }
+      }
+    },
+    {
+      "case": "crest-03-149",
+      "same_configuration": true,
+      "passed_both": true,
+      "recorded": {
+        "events": {
+          "terrain_event_counts": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0,
+            "6": 0,
+            "7": 8
+          },
+          "gate_speeds": [],
+          "capture_frames": {
+            "scan": 355
+          },
+          "scan_frame": 355
+        },
+        "terrain_trace": {
+          "bytes": 352,
+          "sha256": "9c9a1baae0db6237f5e5388b2fcd92462ade3be8db4dbd44bedbf327a32c90aa"
+        }
+      },
+      "replay": {
+        "events": {
+          "terrain_event_counts": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0,
+            "6": 0,
+            "7": 8
+          },
+          "gate_speeds": [],
+          "capture_frames": {
+            "scan": 355
+          },
+          "scan_frame": 355
+        },
+        "terrain_trace": {
+          "bytes": 352,
+          "sha256": "9c9a1baae0db6237f5e5388b2fcd92462ade3be8db4dbd44bedbf327a32c90aa"
+        }
+      }
+    },
+    {
+      "case": "crest-11-9",
+      "same_configuration": true,
+      "passed_both": true,
+      "recorded": {
+        "events": {
+          "terrain_event_counts": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0,
+            "6": 0,
+            "7": 8
+          },
+          "gate_speeds": [],
+          "capture_frames": {
+            "scan": 355
+          },
+          "scan_frame": 355
+        },
+        "terrain_trace": {
+          "bytes": 352,
+          "sha256": "22423740b5cc94813db98bdcc69bee3967092645a718d6c2a2f311786a80d9a6"
+        }
+      },
+      "replay": {
+        "events": {
+          "terrain_event_counts": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0,
+            "6": 0,
+            "7": 8
+          },
+          "gate_speeds": [],
+          "capture_frames": {
+            "scan": 355
+          },
+          "scan_frame": 355
+        },
+        "terrain_trace": {
+          "bytes": 352,
+          "sha256": "22423740b5cc94813db98bdcc69bee3967092645a718d6c2a2f311786a80d9a6"
+        }
+      }
+    },
+    {
+      "case": "crest-11-216",
+      "same_configuration": true,
+      "passed_both": true,
+      "recorded": {
+        "events": {
+          "terrain_event_counts": {
+            "1": 0,
+            "2": 1,
+            "3": 1,
+            "4": 0,
+            "5": 2,
+            "6": 0,
+            "7": 15
+          },
+          "gate_speeds": [
+            480248
+          ],
+          "capture_frames": {
+            "fall": 355,
+            "touch": 378
+          },
+          "scan_frame": 355,
+          "gate_frame": 355,
+          "fall_frame": 355,
+          "touch_frame": 378,
+          "landing_callback_frame": 379,
+          "settled_frame": 397
+        },
+        "terrain_trace": {
+          "bytes": 836,
+          "sha256": "b9d44484f0153baf69c0432b8f26f8072c8aff17aa04e1f3103e505ff45c0658"
+        }
+      },
+      "replay": {
+        "events": {
+          "terrain_event_counts": {
+            "1": 0,
+            "2": 1,
+            "3": 1,
+            "4": 0,
+            "5": 2,
+            "6": 0,
+            "7": 15
+          },
+          "gate_speeds": [
+            480248
+          ],
+          "capture_frames": {
+            "fall": 355,
+            "touch": 378
+          },
+          "scan_frame": 355,
+          "gate_frame": 355,
+          "fall_frame": 355,
+          "touch_frame": 378,
+          "landing_callback_frame": 379,
+          "settled_frame": 397
+        },
+        "terrain_trace": {
+          "bytes": 836,
+          "sha256": "b9d44484f0153baf69c0432b8f26f8072c8aff17aa04e1f3103e505ff45c0658"
+        }
+      }
+    },
+    {
+      "case": "crest-11-229",
+      "same_configuration": true,
+      "passed_both": true,
+      "recorded": {
+        "events": {
+          "terrain_event_counts": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0,
+            "6": 0,
+            "7": 25
+          },
+          "gate_speeds": [],
+          "capture_frames": {
+            "scan": 355
+          },
+          "scan_frame": 355
+        },
+        "terrain_trace": {
+          "bytes": 1100,
+          "sha256": "658015312363e86e2200f5c1eaf28e642017527120ef090507f52066d5c21acc"
+        }
+      },
+      "replay": {
+        "events": {
+          "terrain_event_counts": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0,
+            "6": 0,
+            "7": 25
+          },
+          "gate_speeds": [],
+          "capture_frames": {
+            "scan": 355
+          },
+          "scan_frame": 355
+        },
+        "terrain_trace": {
+          "bytes": 1100,
+          "sha256": "658015312363e86e2200f5c1eaf28e642017527120ef090507f52066d5c21acc"
+        }
+      }
+    },
+    {
+      "case": "crest-11-242",
+      "same_configuration": true,
+      "passed_both": true,
+      "recorded": {
+        "events": {
+          "terrain_event_counts": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0,
+            "6": 0,
+            "7": 7
+          },
+          "gate_speeds": [],
+          "capture_frames": {
+            "scan": 355
+          },
+          "scan_frame": 355
+        },
+        "terrain_trace": {
+          "bytes": 308,
+          "sha256": "a86dc1a7389bc59268fc2c0f21663812f84f0263e50167923c9c41a68bfcebff"
+        }
+      },
+      "replay": {
+        "events": {
+          "terrain_event_counts": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0,
+            "6": 0,
+            "7": 7
+          },
+          "gate_speeds": [],
+          "capture_frames": {
+            "scan": 355
+          },
+          "scan_frame": 355
+        },
+        "terrain_trace": {
+          "bytes": 308,
+          "sha256": "a86dc1a7389bc59268fc2c0f21663812f84f0263e50167923c9c41a68bfcebff"
+        }
+      }
+    },
+    {
+      "case": "crest-11-256",
+      "same_configuration": true,
+      "passed_both": true,
+      "recorded": {
+        "events": {
+          "terrain_event_counts": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 6,
+            "6": 0,
+            "7": 7
+          },
+          "gate_speeds": [],
+          "capture_frames": {
+            "scan": 355
+          },
+          "scan_frame": 355
+        },
+        "terrain_trace": {
+          "bytes": 572,
+          "sha256": "9f136a91acb2ce1339cdb02b8970fd7c73ec3bc54bb8944b5ee733d17bd6e02a"
+        }
+      },
+      "replay": {
+        "events": {
+          "terrain_event_counts": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 6,
+            "6": 0,
+            "7": 7
+          },
+          "gate_speeds": [],
+          "capture_frames": {
+            "scan": 355
+          },
+          "scan_frame": 355
+        },
+        "terrain_trace": {
+          "bytes": 572,
+          "sha256": "9f136a91acb2ce1339cdb02b8970fd7c73ec3bc54bb8944b5ee733d17bd6e02a"
+        }
+      }
+    },
+    {
+      "case": "crest-12-236",
+      "same_configuration": true,
+      "passed_both": true,
+      "recorded": {
+        "events": {
+          "terrain_event_counts": {
+            "1": 0,
+            "2": 1,
+            "3": 1,
+            "4": 0,
+            "5": 6,
+            "6": 0,
+            "7": 1
+          },
+          "gate_speeds": [
+            480256
+          ],
+          "capture_frames": {
+            "fall": 355,
+            "touch": 419
+          },
+          "scan_frame": 355,
+          "gate_frame": 355,
+          "fall_frame": 355,
+          "touch_frame": 419,
+          "landing_callback_frame": 420,
+          "settled_frame": 494
+        },
+        "terrain_trace": {
+          "bytes": 396,
+          "sha256": "f98baccf22bab4bcb761fc0c28d8b5fb0205c80bd90bf5391ddeb9e68c1ce3b4"
+        }
+      },
+      "replay": {
+        "events": {
+          "terrain_event_counts": {
+            "1": 0,
+            "2": 1,
+            "3": 1,
+            "4": 0,
+            "5": 6,
+            "6": 0,
+            "7": 1
+          },
+          "gate_speeds": [
+            480256
+          ],
+          "capture_frames": {
+            "fall": 355,
+            "touch": 419
+          },
+          "scan_frame": 355,
+          "gate_frame": 355,
+          "fall_frame": 355,
+          "touch_frame": 419,
+          "landing_callback_frame": 420,
+          "settled_frame": 494
+        },
+        "terrain_trace": {
+          "bytes": 396,
+          "sha256": "f98baccf22bab4bcb761fc0c28d8b5fb0205c80bd90bf5391ddeb9e68c1ce3b4"
+        }
+      }
+    },
+    {
+      "case": "crest-20-58",
+      "same_configuration": true,
+      "passed_both": true,
+      "recorded": {
+        "events": {
+          "terrain_event_counts": {
+            "1": 0,
+            "2": 1,
+            "3": 1,
+            "4": 0,
+            "5": 2,
+            "6": 0,
+            "7": 1
+          },
+          "gate_speeds": [
+            480984
+          ],
+          "capture_frames": {
+            "fall": 355,
+            "touch": 363
+          },
+          "scan_frame": 355,
+          "gate_frame": 355,
+          "fall_frame": 355,
+          "touch_frame": 363,
+          "landing_callback_frame": 364,
+          "settled_frame": 377
+        },
+        "terrain_trace": {
+          "bytes": 220,
+          "sha256": "4af3432fcd992e961d9d954013f60567e92fb5d7a6f4ec1efa3200bacdcb081a"
+        }
+      },
+      "replay": {
+        "events": {
+          "terrain_event_counts": {
+            "1": 0,
+            "2": 1,
+            "3": 1,
+            "4": 0,
+            "5": 2,
+            "6": 0,
+            "7": 1
+          },
+          "gate_speeds": [
+            480984
+          ],
+          "capture_frames": {
+            "fall": 355,
+            "touch": 363
+          },
+          "scan_frame": 355,
+          "gate_frame": 355,
+          "fall_frame": 355,
+          "touch_frame": 363,
+          "landing_callback_frame": 364,
+          "settled_frame": 377
+        },
+        "terrain_trace": {
+          "bytes": 220,
+          "sha256": "4af3432fcd992e961d9d954013f60567e92fb5d7a6f4ec1efa3200bacdcb081a"
+        }
+      }
+    },
+    {
+      "case": "crest-20-226",
+      "same_configuration": true,
+      "passed_both": true,
+      "recorded": {
+        "events": {
+          "terrain_event_counts": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0,
+            "6": 0,
+            "7": 9
+          },
+          "gate_speeds": [],
+          "capture_frames": {
+            "scan": 355
+          },
+          "scan_frame": 355
+        },
+        "terrain_trace": {
+          "bytes": 396,
+          "sha256": "5d25b3cf421ab2185eb7a24940eda6e06ecc8e66c603efbfda8ca27c566c39c1"
+        }
+      },
+      "replay": {
+        "events": {
+          "terrain_event_counts": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0,
+            "6": 0,
+            "7": 9
+          },
+          "gate_speeds": [],
+          "capture_frames": {
+            "scan": 355
+          },
+          "scan_frame": 355
+        },
+        "terrain_trace": {
+          "bytes": 396,
+          "sha256": "5d25b3cf421ab2185eb7a24940eda6e06ecc8e66c603efbfda8ca27c566c39c1"
+        }
+      }
+    },
+    {
+      "case": "crest-21-55",
+      "same_configuration": true,
+      "passed_both": true,
+      "recorded": {
+        "events": {
+          "terrain_event_counts": {
+            "1": 0,
+            "2": 1,
+            "3": 1,
+            "4": 0,
+            "5": 2,
+            "6": 0,
+            "7": 1
+          },
+          "gate_speeds": [
+            480258
+          ],
+          "capture_frames": {
+            "fall": 321,
+            "touch": 323
+          },
+          "scan_frame": 321,
+          "gate_frame": 321,
+          "fall_frame": 321,
+          "touch_frame": 323,
+          "landing_callback_frame": 324,
+          "settled_frame": 326
+        },
+        "terrain_trace": {
+          "bytes": 220,
+          "sha256": "d962ac8c337a1d3a17e5f2c578ceb59c4d86883d4056d57edfc5bdc57745c372"
+        }
+      },
+      "replay": {
+        "events": {
+          "terrain_event_counts": {
+            "1": 0,
+            "2": 1,
+            "3": 1,
+            "4": 0,
+            "5": 2,
+            "6": 0,
+            "7": 1
+          },
+          "gate_speeds": [
+            480258
+          ],
+          "capture_frames": {
+            "fall": 321,
+            "touch": 323
+          },
+          "scan_frame": 321,
+          "gate_frame": 321,
+          "fall_frame": 321,
+          "touch_frame": 323,
+          "landing_callback_frame": 324,
+          "settled_frame": 326
+        },
+        "terrain_trace": {
+          "bytes": 220,
+          "sha256": "d962ac8c337a1d3a17e5f2c578ceb59c4d86883d4056d57edfc5bdc57745c372"
+        }
+      }
+    },
+    {
+      "case": "crest-23-69",
+      "same_configuration": true,
+      "passed_both": true,
+      "recorded": {
+        "events": {
+          "terrain_event_counts": {
+            "1": 0,
+            "2": 1,
+            "3": 1,
+            "4": 0,
+            "5": 2,
+            "6": 0,
+            "7": 1
+          },
+          "gate_speeds": [
+            478720
+          ],
+          "capture_frames": {
+            "fall": 179,
+            "touch": 181
+          },
+          "scan_frame": 179,
+          "gate_frame": 179,
+          "fall_frame": 179,
+          "touch_frame": 181,
+          "landing_callback_frame": 182,
+          "settled_frame": 188
+        },
+        "terrain_trace": {
+          "bytes": 220,
+          "sha256": "d4dab51c3abe1653fab7c93c68eb7e69afa351dcf993fe2f0efca8baac126a96"
+        }
+      },
+      "replay": {
+        "events": {
+          "terrain_event_counts": {
+            "1": 0,
+            "2": 1,
+            "3": 1,
+            "4": 0,
+            "5": 2,
+            "6": 0,
+            "7": 1
+          },
+          "gate_speeds": [
+            478720
+          ],
+          "capture_frames": {
+            "fall": 179,
+            "touch": 181
+          },
+          "scan_frame": 179,
+          "gate_frame": 179,
+          "fall_frame": 179,
+          "touch_frame": 181,
+          "landing_callback_frame": 182,
+          "settled_frame": 188
+        },
+        "terrain_trace": {
+          "bytes": 220,
+          "sha256": "d4dab51c3abe1653fab7c93c68eb7e69afa351dcf993fe2f0efca8baac126a96"
+        }
+      }
+    },
+    {
+      "case": "crest-30-38",
+      "same_configuration": true,
+      "passed_both": true,
+      "recorded": {
+        "events": {
+          "terrain_event_counts": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0,
+            "6": 0,
+            "7": 8
+          },
+          "gate_speeds": [],
+          "capture_frames": {
+            "scan": 179
+          },
+          "scan_frame": 179
+        },
+        "terrain_trace": {
+          "bytes": 352,
+          "sha256": "2d5655f05458b59914d1cfcfdaac333708ff7f5c970e84811ec6b8172dd75de5"
+        }
+      },
+      "replay": {
+        "events": {
+          "terrain_event_counts": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0,
+            "6": 0,
+            "7": 8
+          },
+          "gate_speeds": [],
+          "capture_frames": {
+            "scan": 179
+          },
+          "scan_frame": 179
+        },
+        "terrain_trace": {
+          "bytes": 352,
+          "sha256": "2d5655f05458b59914d1cfcfdaac333708ff7f5c970e84811ec6b8172dd75de5"
+        }
+      }
+    },
+    {
+      "case": "crest-31-291",
+      "same_configuration": true,
+      "passed_both": true,
+      "recorded": {
+        "events": {
+          "terrain_event_counts": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0,
+            "6": 0,
+            "7": 8
+          },
+          "gate_speeds": [],
+          "capture_frames": {
+            "scan": 355
+          },
+          "scan_frame": 355
+        },
+        "terrain_trace": {
+          "bytes": 352,
+          "sha256": "7a97895ab3f61517349734c9da7abede41b6dee607be15bb7fc9ecce2f725b54"
+        }
+      },
+      "replay": {
+        "events": {
+          "terrain_event_counts": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0,
+            "6": 0,
+            "7": 8
+          },
+          "gate_speeds": [],
+          "capture_frames": {
+            "scan": 355
+          },
+          "scan_frame": 355
+        },
+        "terrain_trace": {
+          "bytes": 352,
+          "sha256": "7a97895ab3f61517349734c9da7abede41b6dee607be15bb7fc9ecce2f725b54"
+        }
+      }
+    },
+    {
+      "case": "crest-32-155",
+      "same_configuration": true,
+      "passed_both": true,
+      "recorded": {
+        "events": {
+          "terrain_event_counts": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 1,
+            "5": 4,
+            "6": 0,
+            "7": 25
+          },
+          "gate_speeds": [],
+          "capture_frames": {
+            "scan": 309
+          },
+          "scan_frame": 309
+        },
+        "terrain_trace": {
+          "bytes": 1320,
+          "sha256": "4b50c5a289eec0eb3fd0caab4b675861bd62470fe89310ecd68e71d98219afda"
+        }
+      },
+      "replay": {
+        "events": {
+          "terrain_event_counts": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 1,
+            "5": 4,
+            "6": 0,
+            "7": 26
+          },
+          "gate_speeds": [],
+          "capture_frames": {
+            "scan": 315
+          },
+          "scan_frame": 315
+        },
+        "terrain_trace": {
+          "bytes": 1364,
+          "sha256": "6ad8ab4d86c50a76bd333f3515e8d38b0e70fac49da11a9f7d3813b810081f7d"
+        }
+      }
+    },
+    {
+      "case": "crest-32-166",
+      "same_configuration": true,
+      "passed_both": true,
+      "recorded": {
+        "events": {
+          "terrain_event_counts": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0,
+            "6": 0,
+            "7": 6
+          },
+          "gate_speeds": [],
+          "capture_frames": {
+            "scan": 339
+          },
+          "scan_frame": 339
+        },
+        "terrain_trace": {
+          "bytes": 264,
+          "sha256": "109f583f408a1b175114c935ffac8b51a38e626a293a500514b2c113c6ee81e0"
+        }
+      },
+      "replay": {
+        "events": {
+          "terrain_event_counts": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0,
+            "6": 0,
+            "7": 7
+          },
+          "gate_speeds": [],
+          "capture_frames": {
+            "scan": 315
+          },
+          "scan_frame": 315
+        },
+        "terrain_trace": {
+          "bytes": 308,
+          "sha256": "66cf52bd7eb128d7bd13a4ec4417bfb7b4428860cdb61cd8195deffb4137f6e9"
+        }
+      }
+    },
+    {
+      "case": "crest-32-200",
+      "same_configuration": true,
+      "passed_both": true,
+      "recorded": {
+        "events": {
+          "terrain_event_counts": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0,
+            "6": 0,
+            "7": 10
+          },
+          "gate_speeds": [],
+          "capture_frames": {
+            "scan": 314
+          },
+          "scan_frame": 314
+        },
+        "terrain_trace": {
+          "bytes": 440,
+          "sha256": "6ea4b513e375fc049b7d5276062c73daa68f6212d1bb1045e68f63966746c4b3"
+        }
+      },
+      "replay": {
+        "events": {
+          "terrain_event_counts": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0,
+            "6": 0,
+            "7": 10
+          },
+          "gate_speeds": [],
+          "capture_frames": {
+            "scan": 305
+          },
+          "scan_frame": 305
+        },
+        "terrain_trace": {
+          "bytes": 440,
+          "sha256": "1922739e0a3f3d4b09bd82390a8ef7f0d4ab538d56f2debd09d8ca61e46068e3"
+        }
+      }
+    },
+    {
+      "case": "crest-33-104",
+      "same_configuration": true,
+      "passed_both": true,
+      "recorded": {
+        "events": {
+          "terrain_event_counts": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0,
+            "6": 0,
+            "7": 7
+          },
+          "gate_speeds": [],
+          "capture_frames": {
+            "scan": 355
+          },
+          "scan_frame": 355
+        },
+        "terrain_trace": {
+          "bytes": 308,
+          "sha256": "6669de771fa8d8941e903313075dfa7ca8469154d1c93f841f0c8c619076ef1e"
+        }
+      },
+      "replay": {
+        "events": {
+          "terrain_event_counts": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0,
+            "6": 0,
+            "7": 7
+          },
+          "gate_speeds": [],
+          "capture_frames": {
+            "scan": 355
+          },
+          "scan_frame": 355
+        },
+        "terrain_trace": {
+          "bytes": 308,
+          "sha256": "6669de771fa8d8941e903313075dfa7ca8469154d1c93f841f0c8c619076ef1e"
+        }
+      }
+    },
+    {
+      "case": "crest-33-143",
+      "same_configuration": true,
+      "passed_both": true,
+      "recorded": {
+        "events": {
+          "terrain_event_counts": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0,
+            "6": 0,
+            "7": 5
+          },
+          "gate_speeds": [],
+          "capture_frames": {
+            "scan": 355
+          },
+          "scan_frame": 355
+        },
+        "terrain_trace": {
+          "bytes": 220,
+          "sha256": "83653603abe1570061bac68be9990630e1e625a20f86d53248e230611f9a9a06"
+        }
+      },
+      "replay": {
+        "events": {
+          "terrain_event_counts": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0,
+            "6": 0,
+            "7": 5
+          },
+          "gate_speeds": [],
+          "capture_frames": {
+            "scan": 355
+          },
+          "scan_frame": 355
+        },
+        "terrain_trace": {
+          "bytes": 220,
+          "sha256": "83653603abe1570061bac68be9990630e1e625a20f86d53248e230611f9a9a06"
+        }
+      }
+    },
+    {
+      "case": "crest-33-167",
+      "same_configuration": true,
+      "passed_both": true,
+      "recorded": {
+        "events": {
+          "terrain_event_counts": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0,
+            "6": 0,
+            "7": 7
+          },
+          "gate_speeds": [],
+          "capture_frames": {
+            "scan": 355
+          },
+          "scan_frame": 355
+        },
+        "terrain_trace": {
+          "bytes": 308,
+          "sha256": "af5daf1fdb2a3f7eede9c1eb7a9f635486faa6a9f9343b0319c45dc2b7992a31"
+        }
+      },
+      "replay": {
+        "events": {
+          "terrain_event_counts": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0,
+            "6": 0,
+            "7": 7
+          },
+          "gate_speeds": [],
+          "capture_frames": {
+            "scan": 355
+          },
+          "scan_frame": 355
+        },
+        "terrain_trace": {
+          "bytes": 308,
+          "sha256": "dafeef9487854c4b5de9b510166a7e9c8a9c4416c7ea7c1eacc5d30f3e5eafe0"
+        }
+      }
+    },
+    {
+      "case": "crest-33-234",
+      "same_configuration": true,
+      "passed_both": true,
+      "recorded": {
+        "events": {
+          "terrain_event_counts": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0,
+            "6": 0,
+            "7": 8
+          },
+          "gate_speeds": [],
+          "capture_frames": {
+            "scan": 355
+          },
+          "scan_frame": 355
+        },
+        "terrain_trace": {
+          "bytes": 352,
+          "sha256": "88e34cc6f87215aa1663e8fa281beb2f1c79b040e8ada31d5a2bf47c6c323c1f"
+        }
+      },
+      "replay": {
+        "events": {
+          "terrain_event_counts": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0,
+            "6": 0,
+            "7": 8
+          },
+          "gate_speeds": [],
+          "capture_frames": {
+            "scan": 355
+          },
+          "scan_frame": 355
+        },
+        "terrain_trace": {
+          "bytes": 352,
+          "sha256": "88e34cc6f87215aa1663e8fa281beb2f1c79b040e8ada31d5a2bf47c6c323c1f"
+        }
+      }
+    },
+    {
+      "case": "crest-02-31-slow",
+      "same_configuration": true,
+      "passed_both": true,
+      "recorded": {
+        "events": {
+          "terrain_event_counts": {
+            "1": 0,
+            "2": 10,
+            "3": 0,
+            "4": 0,
+            "5": 0,
+            "6": 0,
+            "7": 10
+          },
+          "gate_speeds": [
+            394841,
+            397927,
+            399482,
+            401042,
+            402608,
+            404181,
+            405760,
+            407345,
+            408936,
+            410533
+          ],
+          "capture_frames": {
+            "gate": 355
+          },
+          "scan_frame": 355,
+          "gate_frame": 355
+        },
+        "terrain_trace": {
+          "bytes": 880,
+          "sha256": "93c3dfac5685a23b88ba67324f1572a377995f43c95b17ce0f0a93c6d28eb340"
+        }
+      },
+      "replay": {
+        "events": {
+          "terrain_event_counts": {
+            "1": 0,
+            "2": 10,
+            "3": 0,
+            "4": 0,
+            "5": 0,
+            "6": 0,
+            "7": 10
+          },
+          "gate_speeds": [
+            394841,
+            397927,
+            399482,
+            401042,
+            402608,
+            404181,
+            405760,
+            407345,
+            408936,
+            410533
+          ],
+          "capture_frames": {
+            "gate": 355
+          },
+          "scan_frame": 355,
+          "gate_frame": 355
+        },
+        "terrain_trace": {
+          "bytes": 880,
+          "sha256": "93c3dfac5685a23b88ba67324f1572a377995f43c95b17ce0f0a93c6d28eb340"
+        }
+      }
+    },
+    {
+      "case": "crest-03-83-slow",
+      "same_configuration": true,
+      "passed_both": true,
+      "recorded": {
+        "events": {
+          "terrain_event_counts": {
+            "1": 0,
+            "2": 10,
+            "3": 0,
+            "4": 0,
+            "5": 0,
+            "6": 0,
+            "7": 10
+          },
+          "gate_speeds": [
+            394752,
+            397874,
+            399465,
+            401070,
+            402688,
+            404323,
+            405974,
+            407639,
+            409323,
+            411024
+          ],
+          "capture_frames": {
+            "gate": 355
+          },
+          "scan_frame": 355,
+          "gate_frame": 355
+        },
+        "terrain_trace": {
+          "bytes": 880,
+          "sha256": "c527eac08a427704f68215ef4f35f2a4e323a3dfd2c2735c71cffdf7050e41fb"
+        }
+      },
+      "replay": {
+        "events": {
+          "terrain_event_counts": {
+            "1": 0,
+            "2": 10,
+            "3": 0,
+            "4": 0,
+            "5": 0,
+            "6": 0,
+            "7": 10
+          },
+          "gate_speeds": [
+            394752,
+            397874,
+            399465,
+            401070,
+            402688,
+            404323,
+            405974,
+            407639,
+            409323,
+            411024
+          ],
+          "capture_frames": {
+            "gate": 355
+          },
+          "scan_frame": 355,
+          "gate_frame": 355
+        },
+        "terrain_trace": {
+          "bytes": 880,
+          "sha256": "c527eac08a427704f68215ef4f35f2a4e323a3dfd2c2735c71cffdf7050e41fb"
+        }
+      }
+    },
+    {
+      "case": "crest-11-216-slow",
+      "same_configuration": true,
+      "passed_both": true,
+      "recorded": {
+        "events": {
+          "terrain_event_counts": {
+            "1": 0,
+            "2": 9,
+            "3": 0,
+            "4": 0,
+            "5": 1,
+            "6": 0,
+            "7": 17
+          },
+          "gate_speeds": [
+            394756,
+            397934,
+            399526,
+            401120,
+            402715,
+            404312,
+            405911,
+            407511,
+            409113
+          ],
+          "capture_frames": {
+            "gate": 355
+          },
+          "scan_frame": 355,
+          "gate_frame": 355
+        },
+        "terrain_trace": {
+          "bytes": 1188,
+          "sha256": "f3759ee432eee2c4c1a1800b160ea018b93a5e298d74737e42d8d6a0dafcc3cc"
+        }
+      },
+      "replay": {
+        "events": {
+          "terrain_event_counts": {
+            "1": 0,
+            "2": 9,
+            "3": 0,
+            "4": 0,
+            "5": 1,
+            "6": 0,
+            "7": 17
+          },
+          "gate_speeds": [
+            394756,
+            397934,
+            399526,
+            401120,
+            402715,
+            404312,
+            405911,
+            407511,
+            409113
+          ],
+          "capture_frames": {
+            "gate": 355
+          },
+          "scan_frame": 355,
+          "gate_frame": 355
+        },
+        "terrain_trace": {
+          "bytes": 1188,
+          "sha256": "f3759ee432eee2c4c1a1800b160ea018b93a5e298d74737e42d8d6a0dafcc3cc"
+        }
+      }
+    },
+    {
+      "case": "crest-12-236-slow",
+      "same_configuration": true,
+      "passed_both": true,
+      "recorded": {
+        "events": {
+          "terrain_event_counts": {
+            "1": 0,
+            "2": 9,
+            "3": 0,
+            "4": 0,
+            "5": 0,
+            "6": 0,
+            "7": 9
+          },
+          "gate_speeds": [
+            394752,
+            397860,
+            399466,
+            401103,
+            402770,
+            404468,
+            406197,
+            407952,
+            409737
+          ],
+          "capture_frames": {
+            "gate": 355
+          },
+          "scan_frame": 355,
+          "gate_frame": 355
+        },
+        "terrain_trace": {
+          "bytes": 792,
+          "sha256": "c7e070ed6c669d7e912af7b7bd5569b4018375464eac414933d44d17a27adfcf"
+        }
+      },
+      "replay": {
+        "events": {
+          "terrain_event_counts": {
+            "1": 0,
+            "2": 9,
+            "3": 0,
+            "4": 0,
+            "5": 0,
+            "6": 0,
+            "7": 9
+          },
+          "gate_speeds": [
+            394752,
+            397860,
+            399466,
+            401103,
+            402770,
+            404468,
+            406197,
+            407952,
+            409737
+          ],
+          "capture_frames": {
+            "gate": 355
+          },
+          "scan_frame": 355,
+          "gate_frame": 355
+        },
+        "terrain_trace": {
+          "bytes": 792,
+          "sha256": "c7e070ed6c669d7e912af7b7bd5569b4018375464eac414933d44d17a27adfcf"
+        }
+      }
+    },
+    {
+      "case": "crest-20-58-slow",
+      "same_configuration": true,
+      "passed_both": true,
+      "recorded": {
+        "events": {
+          "terrain_event_counts": {
+            "1": 0,
+            "2": 9,
+            "3": 0,
+            "4": 0,
+            "5": 0,
+            "6": 0,
+            "7": 9
+          },
+          "gate_speeds": [
+            394388,
+            397478,
+            399023,
+            400569,
+            402115,
+            403662,
+            405209,
+            406756,
+            408304
+          ],
+          "capture_frames": {
+            "gate": 355
+          },
+          "scan_frame": 355,
+          "gate_frame": 355
+        },
+        "terrain_trace": {
+          "bytes": 792,
+          "sha256": "445aaf6445dc10cefd918ff36da82f7ce53b669cd408fb9ecdf38a51b03bb005"
+        }
+      },
+      "replay": {
+        "events": {
+          "terrain_event_counts": {
+            "1": 0,
+            "2": 9,
+            "3": 0,
+            "4": 0,
+            "5": 0,
+            "6": 0,
+            "7": 9
+          },
+          "gate_speeds": [
+            394388,
+            397478,
+            399023,
+            400569,
+            402115,
+            403662,
+            405209,
+            406756,
+            408304
+          ],
+          "capture_frames": {
+            "gate": 355
+          },
+          "scan_frame": 355,
+          "gate_frame": 355
+        },
+        "terrain_trace": {
+          "bytes": 792,
+          "sha256": "445aaf6445dc10cefd918ff36da82f7ce53b669cd408fb9ecdf38a51b03bb005"
+        }
+      }
+    },
+    {
+      "case": "crest-21-55-slow",
+      "same_configuration": true,
+      "passed_both": true,
+      "recorded": {
+        "events": {
+          "terrain_event_counts": {
+            "1": 0,
+            "2": 6,
+            "3": 0,
+            "4": 0,
+            "5": 0,
+            "6": 0,
+            "7": 6
+          },
+          "gate_speeds": [
+            394751,
+            397831,
+            399371,
+            400910,
+            403988,
+            407064
+          ],
+          "capture_frames": {
+            "gate": 323
+          },
+          "scan_frame": 323,
+          "gate_frame": 323
+        },
+        "terrain_trace": {
+          "bytes": 528,
+          "sha256": "5ec09466e89048a8ac68e6880dc6fa4d55560079f559dfd34843b229d801acee"
+        }
+      },
+      "replay": {
+        "events": {
+          "terrain_event_counts": {
+            "1": 0,
+            "2": 6,
+            "3": 0,
+            "4": 0,
+            "5": 0,
+            "6": 0,
+            "7": 6
+          },
+          "gate_speeds": [
+            394751,
+            397831,
+            399371,
+            400910,
+            403988,
+            407064
+          ],
+          "capture_frames": {
+            "gate": 320
+          },
+          "scan_frame": 320,
+          "gate_frame": 320
+        },
+        "terrain_trace": {
+          "bytes": 528,
+          "sha256": "8a8cb0bf1a1d70cad98ba0bcc2985c2a4e18ac9632a41e1fac034662cad79398"
+        }
+      }
+    },
+    {
+      "case": "crest-23-69-slow",
+      "same_configuration": true,
+      "passed_both": true,
+      "recorded": {
+        "events": {
+          "terrain_event_counts": {
+            "1": 0,
+            "2": 8,
+            "3": 0,
+            "4": 0,
+            "5": 0,
+            "6": 0,
+            "7": 8
+          },
+          "gate_speeds": [
+            396288,
+            399382,
+            400927,
+            402471,
+            404013,
+            405554,
+            407094,
+            408633
+          ],
+          "capture_frames": {
+            "gate": 180
+          },
+          "scan_frame": 180,
+          "gate_frame": 180
+        },
+        "terrain_trace": {
+          "bytes": 704,
+          "sha256": "bd56afeaa7e666b32dbd27dd6c12b7855ce54c670efdd1c5db22577a61d67289"
+        }
+      },
+      "replay": {
+        "events": {
+          "terrain_event_counts": {
+            "1": 0,
+            "2": 8,
+            "3": 0,
+            "4": 0,
+            "5": 0,
+            "6": 0,
+            "7": 8
+          },
+          "gate_speeds": [
+            396288,
+            399382,
+            400927,
+            402471,
+            404013,
+            405554,
+            407094,
+            408633
+          ],
+          "capture_frames": {
+            "gate": 179
+          },
+          "scan_frame": 179,
+          "gate_frame": 179
+        },
+        "terrain_trace": {
+          "bytes": 704,
+          "sha256": "a9817c48c9756a80bfc687aa3a8fe220e00d76452977a902ca84c71b4ea21311"
+        }
+      }
+    },
+    {
+      "case": "crest-23-69-at-cutoff",
+      "same_configuration": true,
+      "passed_both": true,
+      "recorded": {
+        "events": {
+          "terrain_event_counts": {
+            "1": 0,
+            "2": 1,
+            "3": 1,
+            "4": 0,
+            "5": 2,
+            "6": 0,
+            "7": 1
+          },
+          "gate_speeds": [
+            458752
+          ],
+          "capture_frames": {
+            "fall": 179,
+            "touch": 181
+          },
+          "scan_frame": 179,
+          "gate_frame": 179,
+          "fall_frame": 179,
+          "touch_frame": 181,
+          "landing_callback_frame": 182,
+          "settled_frame": 188
+        },
+        "terrain_trace": {
+          "bytes": 220,
+          "sha256": "b0cd0f2b8000881a0e94bdfd2439f81eed1e0068a9eb8ee830662bbe1a51ea21"
+        }
+      },
+      "replay": {
+        "events": {
+          "terrain_event_counts": {
+            "1": 0,
+            "2": 1,
+            "3": 1,
+            "4": 0,
+            "5": 2,
+            "6": 0,
+            "7": 1
+          },
+          "gate_speeds": [
+            458752
+          ],
+          "capture_frames": {
+            "fall": 179,
+            "touch": 181
+          },
+          "scan_frame": 179,
+          "gate_frame": 179,
+          "fall_frame": 179,
+          "touch_frame": 181,
+          "landing_callback_frame": 182,
+          "settled_frame": 188
+        },
+        "terrain_trace": {
+          "bytes": 220,
+          "sha256": "b0cd0f2b8000881a0e94bdfd2439f81eed1e0068a9eb8ee830662bbe1a51ea21"
+        }
+      }
+    },
+    {
+      "case": "crest-23-69-below-cutoff",
+      "same_configuration": true,
+      "passed_both": true,
+      "recorded": {
+        "events": {
+          "terrain_event_counts": {
+            "1": 0,
+            "2": 2,
+            "3": 1,
+            "4": 0,
+            "5": 2,
+            "6": 0,
+            "7": 2
+          },
+          "gate_speeds": [
+            458751,
+            460024
+          ],
+          "capture_frames": {
+            "gate": 179,
+            "fall": 180,
+            "touch": 181
+          },
+          "scan_frame": 179,
+          "gate_frame": 179,
+          "fall_frame": 180,
+          "touch_frame": 181,
+          "landing_callback_frame": 182,
+          "settled_frame": 184
+        },
+        "terrain_trace": {
+          "bytes": 308,
+          "sha256": "ecff9b80d0f57236f037967b3359a161f4b3607871673661ca75a53f97b8e309"
+        }
+      },
+      "replay": {
+        "events": {
+          "terrain_event_counts": {
+            "1": 0,
+            "2": 2,
+            "3": 1,
+            "4": 0,
+            "5": 2,
+            "6": 0,
+            "7": 2
+          },
+          "gate_speeds": [
+            458751,
+            460024
+          ],
+          "capture_frames": {
+            "gate": 179,
+            "fall": 180,
+            "touch": 181
+          },
+          "scan_frame": 179,
+          "gate_frame": 179,
+          "fall_frame": 180,
+          "touch_frame": 181,
+          "landing_callback_frame": 182,
+          "settled_frame": 184
+        },
+        "terrain_trace": {
+          "bytes": 308,
+          "sha256": "ecff9b80d0f57236f037967b3359a161f4b3607871673661ca75a53f97b8e309"
+        }
+      }
+    },
+    {
+      "case": "bridge-21-deck",
+      "same_configuration": true,
+      "passed_both": true,
+      "recorded": {
+        "events": {
+          "terrain_event_counts": {
+            "1": 114,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0,
+            "6": 0,
+            "7": 0
+          },
+          "support_span": [
+            {
+              "frame": 316,
+              "kind": 1,
+              "distance": 13064,
+              "lateral": 2,
+              "speed": 327095,
+              "map_floor": 0,
+              "object_floor": 352256,
+              "effective_height": 0,
+              "object_slope": 73728,
+              "vertical_effect": 0,
+              "flags": 16777219
+            },
+            {
+              "frame": 429,
+              "kind": 1,
+              "distance": 13942,
+              "lateral": 10,
+              "speed": 458752,
+              "map_floor": 0,
+              "object_floor": 278528,
+              "effective_height": 868352,
+              "object_slope": -73728,
+              "vertical_effect": 0,
+              "flags": 553648131
+            }
+          ],
+          "capture_frames": {
+            "deck": 320,
+            "clear": 444
+          },
+          "clear_frame": 444
+        },
+        "terrain_trace": {
+          "bytes": 5016,
+          "sha256": "39ed36534e1a84dce57a9012b4b13e26ace7cc9453f948eecd3117aa289e24c5"
+        }
+      },
+      "replay": {
+        "events": {
+          "terrain_event_counts": {
+            "1": 113,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0,
+            "6": 0,
+            "7": 0
+          },
+          "support_span": [
+            {
+              "frame": 319,
+              "kind": 1,
+              "distance": 13064,
+              "lateral": 2,
+              "speed": 327095,
+              "map_floor": 0,
+              "object_floor": 352256,
+              "effective_height": 0,
+              "object_slope": 73728,
+              "vertical_effect": 0,
+              "flags": 16777219
+            },
+            {
+              "frame": 431,
+              "kind": 1,
+              "distance": 13941,
+              "lateral": 10,
+              "speed": 458752,
+              "map_floor": 0,
+              "object_floor": 352256,
+              "effective_height": 868352,
+              "object_slope": -73728,
+              "vertical_effect": 0,
+              "flags": 553648131
+            }
+          ],
+          "capture_frames": {
+            "deck": 323,
+            "clear": 447
+          },
+          "clear_frame": 447
+        },
+        "terrain_trace": {
+          "bytes": 4972,
+          "sha256": "fccd44c8ca721ff85d24b9c7db8fbe583ad2904e50f61ca12157f73e09041b7d"
+        }
+      }
+    },
+    {
+      "case": "bridge-21-bypass",
+      "same_configuration": true,
+      "passed_both": true,
+      "recorded": {
+        "events": {
+          "terrain_event_counts": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0,
+            "6": 0,
+            "7": 0
+          },
+          "support_span": [],
+          "capture_frames": {
+            "clear": 485
+          },
+          "clear_frame": 485
+        },
+        "terrain_trace": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "replay": {
+        "events": {
+          "terrain_event_counts": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0,
+            "6": 0,
+            "7": 0
+          },
+          "support_span": [],
+          "capture_frames": {
+            "clear": 491
+          },
+          "clear_frame": 491
+        },
+        "terrain_trace": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      }
+    }
+  ],
+  "identical_terrain_traces": 27
+}

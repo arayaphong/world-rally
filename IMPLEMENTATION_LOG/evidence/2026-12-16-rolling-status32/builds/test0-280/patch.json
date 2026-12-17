@@ -1,0 +1,73 @@
+{
+  "RALLY.EXE": {
+    "original": "e6614aa36cd89bed24987dfe447ebcea744e5c6d7fa2463d992797cc16795b8b",
+    "patched": "cad5c0dd575ed4d1bbb69069e79c1dc6630cb0fc860fed4e6a723cbb2daf42ed",
+    "patch": {
+      "edits": [
+        {
+          "file": "0xc14",
+          "before": "b8004bcd21",
+          "after": "e949089090"
+        },
+        {
+          "file": "0x1209",
+          "before": "e896fa",
+          "after": "e88d02"
+        },
+        {
+          "file": "0x2",
+          "before": "60000b00",
+          "after": "8c000c00"
+        }
+      ],
+      "append": "e954f99b6861506040ac375232420e818dfd2a24b20da66c71fe8bfbb4c3c395"
+    }
+  },
+  "START/START.EXE": {
+    "original": "3b2648f67274d6ae5d551869c3db0b2a5ae24877bf7d4f56e449c4939acea52a",
+    "patched": "3b2648f67274d6ae5d551869c3db0b2a5ae24877bf7d4f56e449c4939acea52a",
+    "patch": {}
+  },
+  "ROLLING.EXE": {
+    "original": "dc9641c0929ada856063ff0be34acb9777292b53fca4f941a3c07198a13748c1",
+    "patched": "f25f558df57164d216827bf174a0d3d3c18ae8f4f2815abeb8ff99a0f977736c",
+    "patch": {
+      "mode": 0,
+      "frame": 280,
+      "hooks": [
+        {
+          "object_offset": "0x89ce4",
+          "file_offset": "0x97ae4",
+          "before": "8b6b108bd5",
+          "after": "e967001100"
+        }
+      ],
+      "append": {
+        "object_offset": "0x199d20",
+        "file_offset": "0x1a7b20",
+        "length": 244,
+        "sha256": "429734efa71c770767254e9fbfec7b15e3fb08ce57d11e923017cafb04524e00",
+        "header_edits": [
+          {
+            "field": "last_page_bytes",
+            "file_offset": "0x2d24",
+            "before": "200d0000",
+            "after": "140e0000"
+          },
+          {
+            "field": "object_1_bytes",
+            "file_offset": "0x2dbc",
+            "before": "209d1900",
+            "after": "149e1900"
+          }
+        ],
+        "added_pages": 0
+      },
+      "irq": {
+        "file": "0x96c1d",
+        "original": "fb",
+        "test": "fa"
+      }
+    }
+  }
+}

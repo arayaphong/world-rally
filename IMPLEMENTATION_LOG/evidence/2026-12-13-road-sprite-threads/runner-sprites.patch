@@ -1,0 +1,988 @@
+--- a/runner/protected_mode.cpp
++++ b/runner/protected_mode.cpp
+@@ -3,6 +3,8 @@
+ #include "frontend.h"
+ #include "mz.h"
+ #include "road_render_fast.h"
++#include "road_sprite_pixels.h"
++#include "road_sprite_wall.h"
+ #include "sound_blaster.h"
+ 
+ #include <x86emu.h>
+@@ -359,6 +361,12 @@
+     std::int64_t next_report_ms = 1000;
+     unsigned presented_frames = 0;
+     bool frame_pending = false;
++    std::unique_ptr<road_sprite::SpriteBands> sprites{};
++    x86emu_memio_handler_t before_sprites = nullptr;
++    x86emu_memio_handler_t sprite_ram_io = nullptr;
++    bool sprite_stats = false;
++    std::chrono::steady_clock::time_point pass_started{};
++    std::chrono::steady_clock::duration pass_time{};
+ 
+     bool checks_audio() const
+     {
+@@ -950,6 +958,111 @@
+ 
+ unsigned handle_road_memory_io(x86emu_t* emu, std::uint32_t addr, std::uint32_t* value, unsigned type);
+ 
++// Installed only while the sorted sprite pass owns the software backbuffer.
++// The normal guest path retains clipping, edge readers and register effects.
++// A read back from the buffer needs all earlier pixel commands to be visible.
++unsigned sprite_memory_io(x86emu_t* emu, std::uint32_t addr, std::uint32_t* value, unsigned type)
++{
++    auto& ctx = context(emu);
++    auto& road = *ctx.road;
++    auto& bands = *road.sprites;
++    const auto operation = type & 0xff00;
++    if (operation > X86EMU_MEMIO_X) {
++        // A DSP command can start a new DMA ring. Release the framebuffer if
++        // the device will read it directly before the next sprite boundary.
++        const auto status = road.before_sprites(emu, addr, value, type);
++        if (operation == X86EMU_MEMIO_O && addr == 0x22c && ctx.audio &&
++            ctx.audio->dma_overlaps(bands.base(), bands.size)) {
++            bands.end();
++            x86emu_set_memio_handler(emu, road.before_sprites);
++            road.before_sprites = nullptr;
++        }
++        return status;
++    }
++    // Most calls fetch instructions or read the guest stack. Bypass the
++    // ROAD port dispatcher for mapped RAM, including accesses far below the
++    // framebuffer. Three preceding bytes can overlap a 32-bit boundary.
++    if (addr - (bands.base() - 3u) >= road_sprite::SpriteBands::size + 3u)
++        return road.sprite_ram_io(emu, addr, value, type);
++    const auto format = type & 0xff;
++    const unsigned count = format == X86EMU_MEMIO_32 ? 4 : format == X86EMU_MEMIO_16 ? 2 : 1;
++    if (bands.overlaps(addr, count)) {
++        try {
++            if (operation == X86EMU_MEMIO_W && format <= X86EMU_MEMIO_32 && bands.contains(addr, count)) {
++                const std::uint8_t bytes[] = {std::uint8_t(*value), std::uint8_t(*value >> 8),
++                                              std::uint8_t(*value >> 16), std::uint8_t(*value >> 24)};
++                bands.write(addr, bytes, count);
++                return 0;
++            }
++            bands.flush();
++        } catch (...) {
++            ctx.failure = std::current_exception();
++            x86emu_stop(emu);
++            return 1;
++        }
++    }
++    return road.sprite_ram_io(emu, addr, value, type);
++}
++
++void sprite_stats(const RoadScene& road)
++{
++    const auto* bands = road.sprites.get();
++    std::cout << std::dec << "road_sprite_batches=" << (bands ? bands->batches : 0)
++              << " parallel=" << (bands ? bands->parallel_batches : 0)
++              << " wall_rows=" << (bands ? bands->wall_rows : 0)
++              << " scenery_rows=" << (bands ? bands->scenery_rows : 0)
++              << " wall_columns=" << (bands ? bands->wall_columns : 0)
++              << " cars=" << (bands ? bands->car_sprites : 0)
++              << " keyed_rows=" << (bands ? bands->keyed_rows : 0)
++              << " pass_ms=" << std::chrono::duration_cast<std::chrono::milliseconds>(road.pass_time).count()
++              << std::endl;
++}
++
++bool sprite_layout(const std::vector<std::uint8_t>& ram, std::uint32_t base)
++{
++    if (std::uint64_t{base} + 0x64720 >= ram.size()) return false;
++    const auto* data = ram.data() + base;
++    // Both callers set the pass byte (also JG/JL in the original code) and
++    // invoke the same dispatcher, in both the original and rebuilt LE.
++    for (const unsigned offset : {0x64701u, 0x64717u}) {
++        const auto* call = data + offset;
++        if (call[-7] != 0xc6 || call[-6] != 0x05 ||
++            road_render::read_dword(call - 5) != base + 0x64c5f ||
++            call[-1] != (offset == 0x64701 ? 0x7c : 0x7f) || call[0] != 0xe8) return false;
++    }
++    return 0x64701u + road_render::read_dword(data + 0x64702) ==
++           0x64717u + road_render::read_dword(data + 0x64718);
++}
++
++void sprite_boundary(x86emu_t* emu, Context& ctx, unsigned offset)
++{
++    auto& road = *ctx.road;
++    if (offset == 0x64701 || offset == 0x64717) {
++        if (road.sprite_stats) road.pass_started = std::chrono::steady_clock::now();
++        if (!road.sprites || road.before_sprites) return;
++        const auto& x = emu->x86;
++        const auto target = road_render::read_dword(ctx.machine.memory.data() + road.object_base + 0x665);
++        if ((x.R_CR0 & 0x80000001u) != 1 || x.R_DS_BASE || x.R_CS_BASE ||
++            target < 0x100000 || std::uint64_t{target} + road_sprite::SpriteBands::size > ctx.machine.memory.size() ||
++            (ctx.audio && ctx.audio->dma_overlaps(target, road_sprite::SpriteBands::size))) return;
++        road.sprites->begin(target, ctx.machine.memory.data() + target);
++        road.before_sprites = x86emu_set_memio_handler(emu, sprite_memory_io);
++        road.sprite_ram_io = road.before_sprites == handle_road_memory_io ? ctx.memory_io : road.before_sprites;
++    } else if (offset == 0x64706 || offset == 0x6471c) {
++        if (road.before_sprites) {
++            const auto batches = road.sprites->parallel_batches;
++            road.sprites->end();
++            x86emu_set_memio_handler(emu, road.before_sprites);
++            road.before_sprites = nullptr;
++            if (road.sprite_stats && !batches && road.sprites->parallel_batches) sprite_stats(road);
++        }
++        if (road.sprite_stats && road.pass_started != std::chrono::steady_clock::time_point{}) {
++            road.pass_time += std::chrono::steady_clock::now() - road.pass_started;
++            road.pass_started = {};
++        }
++    }
++}
++
+ bool observe_road_progress(x86emu_t* emu, Context& ctx)
+ {
+     auto& road = *ctx.road;
+@@ -958,6 +1071,36 @@
+         return false;
+     }
+     const auto offset = x.R_CS_BASE + x.R_EIP - road.object_base;
++    if (road.ready && offset - 0x64701u <= 0x1bu && (road.sprites || road.sprite_stats)) {
++        try {
++            sprite_boundary(emu, ctx, offset);
++        } catch (...) {
++            ctx.failure = std::current_exception();
++            return true;
++        }
++    }
++    if (road.before_sprites) {
++        try {
++            switch (offset) {
++            case road_sprite::scenery_rows_pc:
++            case road_sprite::hero_row_pc:
++            case road_sprite::car_rows_pc:
++                if (road_sprite::native_pixels(emu->x86, ctx.machine.memory, road.object_base, *road.sprites) &&
++                    offset == road_sprite::car_rows_pc) ++road.sprites->car_sprites;
++                break;
++            case road_sprite::wall_generated_offset:
++            case road_sprite::wall_forward_jump:
++            case road_sprite::wall_reverse_jump:
++            case road_sprite::wall_column_jump:
++            case road_sprite::wall_mirror_column_jump:
++                road_sprite::wall_pixels(emu->x86, ctx.machine.memory, road.object_base, *road.sprites);
++                break;
++            }
++        } catch (...) {
++            ctx.failure = std::current_exception();
++            return true;
++        }
++    }
+     if (offset == 0x64683 && road.ready) {
+         // Both ROAD builds call the frame presenter here, after composing the scene.
+         road.frame_pending = road.checkpoint == RoadCheckpoint::interactive &&
+@@ -973,6 +1116,7 @@
+                           << ctx.audio->presented_samples() - road.ready_samples << std::endl;
+                 std::cout << "road_";
+                 ctx.audio_output->print_trace(std::cout);
++                if (road.sprite_stats) sprite_stats(road);
+                 road.next_report_ms = (wall_ms / 1000 + 1) * 1000;
+             }
+         }
+@@ -1666,6 +1810,8 @@
+                         }
+                     }
+                 }
++                // DOS services can access guest RAM directly, outside memio.
++                if (ctx.road && ctx.road->before_sprites) ctx.road->sprites->flush();
+                 if (const auto status = ctx.dos.interrupt(ctx.machine, 0x21, device_tick(ctx, x.R_TSC))) {
+                     ctx.exit_status = *status;
+                     const char* name = "setup";
+@@ -2657,6 +2803,16 @@
+     const auto& x = emu->x86;
+     ctx.road = RoadScene{checkpoint, x.R_CS, *ctx.le->object_base};
+     ctx.road->report_frames = checkpoint == RoadCheckpoint::interactive && std::getenv("WRF_ROAD_STATS");
++    ctx.road->sprite_stats = ctx.road->report_frames || std::getenv("WRF_SPRITE_STATS");
++    if ((checkpoint == RoadCheckpoint::interactive || checkpoint == RoadCheckpoint::controls) &&
++        !emu->log.trace && sprite_layout(machine.memory, ctx.road->object_base)) {
++        const auto* option = std::getenv("WRF_SPRITE_RENDER");
++        const std::string_view mode = option ? option : "threaded";
++        if (mode != "guest" && mode != "threaded" && mode != "serial") {
++            throw std::runtime_error("WRF_SPRITE_RENDER must be guest, serial or threaded");
++        }
++        if (mode != "guest") ctx.road->sprites = std::make_unique<road_sprite::SpriteBands>(mode == "threaded");
++    }
+     ctx.sound_clock = SoundClock{x.R_CS, ctx.road->object_base + 0x88e24};
+     ctx.le.reset();
+     AudioOutput output;
+@@ -2680,6 +2836,7 @@
+         stop = run_guest(emu, ctx);
+         check_fault(ctx);
+         if (ctx.road->stop) {
++            if (ctx.road->sprite_stats) sprite_stats(*ctx.road);
+             drain_audio(ctx, x.R_TSC);
+             if (checkpoint == RoadCheckpoint::ready) {
+                 if (const auto* path = std::getenv("WRF_ROAD_READY_FRAME")) {
+--- a/runner/sound_blaster.h
++++ b/runner/sound_blaster.h
+@@ -20,6 +20,11 @@
+     unsigned sample_rate() const { return rate; }
+     unsigned sample_bytes() const { return width; }
+     unsigned dma_address() const { return started_address; }
++    bool dma_overlaps(std::uint32_t address, unsigned length) const
++    {
++        return active && started_address < std::uint64_t{address} + length &&
++               address < std::uint64_t{started_address} + started_size;
++    }
+     bool irq_requested() const { return irq_latched; }
+     unsigned completed_blocks() const { return blocks; }
+     std::uint64_t presented_samples() const { return speaker_bytes; }
+--- /dev/null
++++ b/runner/road_sprite_bands.h
+@@ -0,0 +1,282 @@
++#pragma once
++
++#include <algorithm>
++#include <array>
++#include <condition_variable>
++#include <cstdint>
++#include <cstring>
++#include <mutex>
++#include <thread>
++#include <vector>
++
++namespace road_sprite {
++
++// The guest owns the framebuffer. It lends it to two disjoint painters only
++// during flush(), and resumes after both bands have completed.
++class SpriteBands {
++public:
++    static constexpr unsigned width = 320, height = 200, size = width * height;
++    static constexpr unsigned split = size / 2;
++
++    explicit SpriteBands(bool threaded)
++    {
++        if (threaded) {
++            worker = std::thread(&SpriteBands::work, this);
++        }
++    }
++
++    ~SpriteBands()
++    {
++        if (worker.joinable()) {
++            {
++                std::lock_guard lock(mutex);
++                stopping = true;
++            }
++            changed.notify_one();
++            worker.join();
++        }
++    }
++
++    void begin(std::uint32_t address, std::uint8_t* pixels)
++    {
++        framebuffer = address;
++        surface = pixels;
++    }
++
++    void end()
++    {
++        flush();
++        framebuffer = 0;
++        surface = nullptr;
++    }
++
++    std::uint32_t base() const { return framebuffer; }
++
++    bool contains(std::uint32_t address, std::size_t bytes) const
++    {
++        return framebuffer && bytes <= size && address >= framebuffer &&
++               address - framebuffer <= size - bytes;
++    }
++
++    bool overlaps(std::uint32_t address, std::size_t bytes) const
++    {
++        return framebuffer && std::uint64_t{address} + bytes > framebuffer &&
++               address < std::uint64_t{framebuffer} + size;
++    }
++
++    // Callers validate the entire write against the currently borrowed buffer.
++    void write(std::uint32_t address, const std::uint8_t* pixels, std::size_t bytes)
++    {
++        make_room();
++        auto offset = address - framebuffer;
++        if (offset < split) {
++            const auto count = std::min<std::size_t>(bytes, split - offset);
++            bands[0].write(offset, pixels, count);
++            offset += count;
++            bytes -= count;
++            pixels += count;
++        }
++        if (bytes) {
++            bands[1].write(offset, pixels, bytes);
++        }
++    }
++
++    // Packed sprite rows have alternating transparent skips and literal runs.
++    // Source and clipping origin are captured while the guest owns the inputs.
++    void scenery_row(std::uint32_t address, int origin_x, const std::uint8_t* encoded, std::size_t bytes)
++    {
++        if (!bytes) return;
++        make_room();
++        ++scenery_rows;
++        const auto offset = address - framebuffer;
++        bands[offset >= split].append(Kind::scenery, offset, origin_x, encoded, bytes);
++    }
++
++    bool wall_row(std::uint32_t address, const std::uint8_t* texture, std::size_t length,
++                  const std::uint16_t* offsets, unsigned count, bool transparent = false)
++    {
++        if (!count || !contains(address, count) || !independent_texture(texture, length)) return false;
++        make_room();
++        const unsigned offset = address - framebuffer;
++        const unsigned top = offset < split ? std::min(count, split - offset) : 0;
++        const auto kind = transparent ? Kind::keyed : Kind::wall;
++        if (top) bands[0].sampled(offset, texture, length, offsets, top, kind);
++        if (top < count) bands[1].sampled(offset + top, texture, length, offsets + top, count - top, kind);
++        if (transparent) ++keyed_rows;
++        else ++wall_rows;
++        return true;
++    }
++
++    bool wall_column(std::uint32_t bottom, const std::uint8_t* texture, std::size_t length,
++                     const std::uint16_t* offsets, unsigned count)
++    {
++        if (!count || count > height || !contains(bottom, 1) || !independent_texture(texture, length))
++            return false;
++        const unsigned offset = bottom - framebuffer;
++        if (offset / width + 1 < count) return false;
++        make_room();
++        const unsigned lower = offset < split ? 0 : std::min(count, (offset - split) / width + 1);
++        if (lower) bands[1].sampled(offset, texture, length, offsets, lower, Kind::column);
++        if (lower < count)
++            bands[0].sampled(offset - width * lower, texture, length, offsets + lower, count - lower, Kind::column);
++        ++wall_columns;
++        return true;
++    }
++
++    void flush()
++    {
++        const bool top = !bands[0].commands.empty();
++        const bool bottom = !bands[1].commands.empty();
++        if (!top && !bottom) {
++            return;
++        }
++        ++batches;
++        if (worker.joinable() && top && bottom) {
++            {
++                std::lock_guard lock(mutex);
++                pending = true;
++            }
++            changed.notify_one();
++            bands[1].paint(surface);
++            std::unique_lock lock(mutex);
++            changed.wait(lock, [this] { return !pending; });
++            ++parallel_batches;
++        } else {
++            bands[0].paint(surface);
++            bands[1].paint(surface);
++        }
++    }
++
++    std::uint64_t batches = 0, parallel_batches = 0, wall_rows = 0, scenery_rows = 0, keyed_rows = 0;
++    std::uint64_t car_sprites = 0, wall_columns = 0;
++
++private:
++    enum class Kind { pixels, scenery, wall, keyed, column };
++    struct Command {
++        Kind kind;
++        unsigned offset, source, count;
++        int parameter;
++    };
++
++    struct Band {
++        std::vector<Command> commands;
++        std::vector<std::uint8_t> data;
++        std::vector<std::uint16_t> samples;
++
++        void sampled(unsigned offset, const std::uint8_t* texture, std::size_t length,
++                  const std::uint16_t* offsets, unsigned count, Kind kind)
++        {
++            commands.push_back({kind, offset, static_cast<unsigned>(data.size()), count,
++                                static_cast<int>(samples.size())});
++            samples.insert(samples.end(), offsets, offsets + count);
++            data.insert(data.end(), texture, texture + length);
++        }
++
++        void append(Kind kind, unsigned offset, int x, const std::uint8_t* bytes, std::size_t count)
++        {
++            commands.push_back({kind, offset, static_cast<unsigned>(data.size()), static_cast<unsigned>(count), x});
++            data.insert(data.end(), bytes, bytes + count);
++        }
++
++        void write(unsigned offset, const std::uint8_t* pixels, unsigned count)
++        {
++            if (!commands.empty()) {
++                auto& last = commands.back();
++                if (last.kind == Kind::pixels && last.offset + last.count == offset) {
++                    data.insert(data.end(), pixels, pixels + count);
++                    last.count += count;
++                    return;
++                }
++            }
++            append(Kind::pixels, offset, 0, pixels, count);
++        }
++
++        void paint(std::uint8_t* surface)
++        {
++            for (const auto& cmd : commands) {
++                const auto* source = data.data() + cmd.source;
++                auto* dest = surface + cmd.offset;
++                if (cmd.kind == Kind::pixels) {
++                    std::memcpy(dest, source, cmd.count);
++                } else if (cmd.kind == Kind::column) {
++                    const auto* indices = samples.data() + cmd.parameter;
++                    for (unsigned i = 0; i < cmd.count; ++i) {
++                        surface[cmd.offset - width * i] = source[indices[i]];
++                    }
++                } else if (cmd.kind == Kind::keyed) {
++                    const auto* indices = samples.data() + cmd.parameter;
++                    for (unsigned i = 0; i < cmd.count; ++i) {
++                        if (const auto color = source[indices[i]]) dest[i] = color;
++                    }
++                } else if (cmd.kind == Kind::wall) {
++                    const auto* indices = samples.data() + cmd.parameter;
++                    for (unsigned i = 0; i < cmd.count; ++i) dest[i] = source[indices[i]];
++                } else {
++                    const auto* end = source + cmd.count;
++                    int x = cmd.parameter;
++                    while (source < end) {
++                        x += *source++;
++                        if (source == end) break;
++                        const int length = *source++;
++                        const int first = std::max(0, x);
++                        const int last = std::min<int>(width, x + length);
++                        if (first < last) {
++                            std::memcpy(dest + first, source + (first - x), last - first);
++                        }
++                        source += length;
++                        x += length;
++                    }
++                }
++            }
++            commands.clear();
++            data.clear();
++            samples.clear();
++        }
++    };
++
++    bool independent_texture(const std::uint8_t* texture, std::size_t length) const
++    {
++        const auto source = reinterpret_cast<std::uintptr_t>(texture);
++        const auto target = reinterpret_cast<std::uintptr_t>(surface);
++        return length && (source >= target + size || (source <= target && length <= target - source));
++    }
++
++    // Retain capacity across ordinary passes. Unusually long lists can commit
++    // in smaller batches without changing any pixel's write order.
++    void make_room()
++    {
++        if (++submitted % 64 != 0) return;
++        for (const auto& band : bands) {
++            if (band.commands.size() >= 32768 || band.data.size() >= 4u * 1024 * 1024 ||
++                band.samples.size() >= 1024u * 1024) {
++                flush();
++                return;
++            }
++        }
++    }
++
++    void work()
++    {
++        std::unique_lock lock(mutex);
++        for (;;) {
++            changed.wait(lock, [this] { return pending || stopping; });
++            if (stopping) return;
++            lock.unlock();
++            bands[0].paint(surface);
++            lock.lock();
++            pending = false;
++            changed.notify_one();
++        }
++    }
++
++    std::array<Band, 2> bands;
++    unsigned submitted = 0;
++    std::uint32_t framebuffer = 0;
++    std::uint8_t* surface = nullptr;
++    std::mutex mutex;
++    std::condition_variable changed;
++    bool pending = false, stopping = false;
++    std::thread worker;
++};
++
++} // namespace road_sprite
+--- /dev/null
++++ b/runner/road_sprite_pixels.h
+@@ -0,0 +1,267 @@
++#pragma once
++
++#include "road_sprite_bands.h"
++
++#include <x86emu.h>
++#include <algorithm>
++#include <array>
++#include <cstddef>
++#include <cstdint>
++#include <cstring>
++#include <vector>
++
++namespace road_sprite {
++
++inline constexpr std::uint32_t scenery_rows_pc = 0x346d8;
++inline constexpr std::uint32_t car_rows_pc = 0x46115;
++inline constexpr std::uint32_t hero_row_pc = 0x473b4;
++
++namespace detail {
++
++inline std::uint32_t guest_dword(const std::uint8_t* p)
++{
++    std::uint32_t value;
++    std::memcpy(&value, p, sizeof(value));
++    return value;
++}
++
++inline std::uint16_t guest_word(const std::uint8_t* p)
++{
++    return std::uint16_t(p[0]) | (std::uint16_t(p[1]) << 8);
++}
++
++struct SpriteMemory {
++    const std::vector<std::uint8_t>& ram;
++    const x86emu_regs_t& x;
++    std::uint32_t frame;
++
++    bool valid() const
++    {
++        const auto normal_data = [](unsigned access) {
++            return ACC_S(access) && ACC_P(access) && !ACC_E(access) && !ACC_ED(access) && ACC_W(access);
++        };
++        const std::uint64_t end = std::uint64_t{frame} + 64000;
++        return (x.R_CR0 & 0x80000001u) == 1 && !(x.R_EFLG & 0x20500u) &&
++               !x.R_CS_BASE && !x.R_DS_BASE && !x.R_ES_BASE && !x.R_SS_BASE &&
++               ACC_S(x.R_CS_ACC) && ACC_P(x.R_CS_ACC) && ACC_E(x.R_CS_ACC) && ACC_D(x.R_CS_ACC) &&
++               normal_data(x.R_DS_ACC) && normal_data(x.R_ES_ACC) && normal_data(x.R_SS_ACC) &&
++               ACC_D(x.R_SS_ACC) && frame >= 0x100000 && end <= ram.size() && end - 1 <= x.R_ES_LIMIT &&
++               x.R_ESP >= 8 && x.R_ESP <= ram.size() && x.R_ESP - 1 <= x.R_SS_LIMIT &&
++               (x.R_ESP <= frame || x.R_ESP - 8 >= end);
++    }
++
++    // Only direct RAM disjoint from the framebuffer and the loop's two PUSH
++    // slots is immutable across the skipped row iterations.
++    bool input(std::uint32_t addr, std::size_t size, std::uint32_t limit) const
++    {
++        const std::uint64_t end = std::uint64_t{addr} + size;
++        return addr >= 0x100000 && end <= ram.size() && end <= std::uint64_t{limit} + 1 &&
++               (end <= frame || addr >= std::uint64_t{frame} + 64000) &&
++               (end <= x.R_ESP - 8 || addr >= x.R_ESP);
++    }
++
++    bool rows(std::uint32_t dest, unsigned count) const
++    {
++        return count >= 2 && count <= 200 && dest >= frame &&
++               std::uint64_t{dest} + (count - 1) * 320 < std::uint64_t{frame} + 64000;
++    }
++};
++
++// Full FNV-1a fingerprint of the scenery loop and POPAD/RET (0x346d8..348fb).
++// Canonicalize the LE's eighteen relocated dword operands to object offsets.
++inline bool scenery_code(const SpriteMemory& m, std::uint32_t base)
++{
++    constexpr unsigned length = 0x348fc - scenery_rows_pc;
++    constexpr unsigned fixups[] = {
++        0x01, 0x07, 0x0f, 0x15, 0x1f, 0x25, 0x80, 0x88, 0xea,
++        0xfa, 0x107, 0x131, 0x16d, 0x17d, 0x196, 0x1ab, 0x1b8, 0x1e6, length,
++    };
++    const auto pc = m.x.R_EIP;
++    if (!m.input(pc, length, m.x.R_CS_LIMIT))
++        return false;
++    const auto* code = m.ram.data() + pc;
++    std::uint64_t digest = 14695981039346656037ull;
++    const auto add = [&digest](std::uint8_t byte) { digest = (digest ^ byte) * 1099511628211ull; };
++    unsigned pos = 0;
++    for (const auto fixup : fixups) {
++        while (pos < fixup)
++            add(code[pos++]);
++        if (pos == length)
++            break;
++        auto relative = guest_dword(code + pos) - base;
++        for (unsigned i = 0; i < 4; ++i, relative >>= 8)
++            add(static_cast<std::uint8_t>(relative));
++        pos += 4;
++    }
++    return digest == 0xbe60222548d92396ull;
++}
++
++inline bool scenery_rows(x86emu_regs_t& x, const SpriteMemory& m, std::uint32_t base, SpriteBands& bands)
++{
++    if (!m.rows(x.R_EDI, x.R_ECX) || !m.input(base + 0x33eac, 24, x.R_DS_LIMIT) ||
++        !m.input(x.R_EBP, x.R_ECX * 4, x.R_SS_LIMIT) || !scenery_code(m, base))
++        return false;
++    const auto* geometry = m.ram.data() + base + 0x33eac;
++    const auto origin = static_cast<std::int32_t>(guest_dword(geometry));
++    const auto width = static_cast<std::int32_t>(guest_dword(geometry + 8));
++    if (origin < -32768 || origin >= 320 || width < 1 || width > 32767 || origin + width <= 0 ||
++        guest_dword(geometry + 16) != 0 || guest_dword(geometry + 20) != 320 ||
++        int((x.R_EDI - m.frame) % 320) != std::max(0, origin))
++        return false;
++
++    // Validate the complete batch before submitting any commands, so a bad
++    // pointer, packet or unexpected legacy clipping case can use x86 unchanged.
++    std::array<std::uint32_t, 200> starts;
++    starts[0] = x.R_ESI;
++    for (unsigned i = 1; i < x.R_ECX; ++i) {
++        const auto start = starts[i - 1];
++        const auto end = guest_dword(m.ram.data() + x.R_EBP + i * 4);
++        if (end <= start || !m.input(start, end - start, x.R_DS_LIMIT))
++            return false;
++        starts[i] = end;
++        int pixels = 0;
++        for (auto p = start; p < end;) {
++            pixels += m.ram[p++];
++            if (p == end)
++                break;
++            const auto n = m.ram[p++];
++            if (n > end - p)
++                return false;
++            pixels += n;
++            if (pixels > width)
++                return false;
++            p += n;
++        }
++        if (pixels != width)
++            return false;
++    }
++    const auto row0 = x.R_EDI - std::max(0, origin);
++    const auto skip = x.R_ECX - 1;
++    for (unsigned row = 0; row < skip; ++row)
++        bands.scenery_row(row0 + row * 320, origin, m.ram.data() + starts[row], starts[row + 1] - starts[row]);
++
++    // Run the final row through the guest branch and POPAD. This recreates
++    // the exact flags, saved stack words and restored registers for all clips.
++    x.R_ESI = starts[skip];
++    x.R_EBP += skip * 4;
++    x.R_EDI += skip * 320;
++    x.R_ECX = 1;
++    return true;
++}
++
++inline bool car_rows(x86emu_regs_t& x, const SpriteMemory& m, SpriteBands& bands)
++{
++    // Unclipped car body: per-row 16-bit leading transparent count, literal
++    // width and trailing transparent count. ESI advances across all three.
++    constexpr std::uint8_t loop[] = {
++        0x51, 0x57, 0x0f, 0xb7, 0x0b, 0x03, 0xf1, 0x03, 0xf9, 0x0f,
++        0xb7, 0x4b, 0x02, 0xc1, 0xe9, 0x02, 0xf3, 0xa5, 0x0f, 0xb7,
++        0x4b, 0x02, 0x83, 0xe1, 0x03, 0xf3, 0xa4, 0x0f, 0xb7, 0x4b,
++        0x04, 0x03, 0xf1, 0x83, 0xc3, 0x06, 0x5f, 0x81, 0xc7, 0x40,
++        0x01, 0x00, 0x00, 0x59, 0xe2, 0xd2,
++    };
++    if (!m.rows(x.R_EDI, x.R_ECX) || !m.input(x.R_EIP, sizeof(loop), x.R_CS_LIMIT) ||
++        std::memcmp(m.ram.data() + x.R_EIP, loop, sizeof(loop)) ||
++        !m.input(x.R_EBX, x.R_ECX * 6, x.R_DS_LIMIT))
++        return false;
++    const auto rows = x.R_ECX - 1;
++    const auto available = 320 - (x.R_EDI - m.frame) % 320;
++    auto source = x.R_ESI;
++    const auto* shapes = m.ram.data() + x.R_EBX;
++    for (unsigned i = 0; i < rows; ++i) {
++        const auto* shape = shapes + i * 6;
++        const unsigned stride = guest_word(shape) + guest_word(shape + 2) + guest_word(shape + 4);
++        if (stride > available || !m.input(source, stride, x.R_DS_LIMIT))
++            return false;
++        source += stride;
++    }
++    source = x.R_ESI;
++    for (unsigned i = 0; i < rows; ++i) {
++        const auto* shape = shapes + i * 6;
++        const auto lead = guest_word(shape);
++        const auto count = guest_word(shape + 2);
++        if (count)
++            bands.write(x.R_EDI + i * 320 + lead, m.ram.data() + source + lead, count);
++        source += lead + count + guest_word(shape + 4);
++    }
++    x.R_EBX += rows * 6;
++    x.R_ESI = source;
++    x.R_EDI += rows * 320;
++    x.R_ECX = 1;
++    return true;
++}
++
++// HERO builds this texture sampler for the projected width of each sprite.
++// Decode the actual generated sequence, including its optional left clip and
++// per-texel source increments. The workers sample the copied texture and skip
++// palette index zero. x86emu executes the last texel to supply AL and EFLAGS.
++inline bool hero_row(x86emu_regs_t& x, const SpriteMemory& m, std::uint32_t base, SpriteBands& bands)
++{
++    constexpr std::uint8_t pixel[] = {0xac, 0x0a, 0xc0, 0x74, 0x02, 0x88, 0x07, 0x47};
++    constexpr auto buffer_length = 0x48098 - hero_row_pc;
++    if (!m.input(x.R_EIP, buffer_length, x.R_CS_LIMIT) || !bands.contains(x.R_EDI, 1))
++        return false;
++    const auto* code = m.ram.data() + x.R_EIP;
++    const auto* end = code + buffer_length;
++    const auto* p = code;
++    auto source = x.R_ESI;
++    if (p[0] == 0x81 && p[1] == 0xc6) {
++        source += guest_dword(p + 2);
++        p += 6;
++    }
++    const auto available = 320 - (x.R_EDI - m.frame) % 320;
++    std::array<std::uint16_t, 320> texture_offsets;
++    unsigned count = 0;
++    std::uint32_t first_source = 0, resume_source = 0, resume_pc = 0;
++    while (p < end && *p != 0xc3) {
++        resume_pc = base + hero_row_pc + static_cast<std::uint32_t>(p - code);
++        resume_source = source;
++        if (*p == 0x46) {
++            ++source;
++            ++p;
++        } else if (end - p >= 2 && *p == 0x03 && (p[1] == 0xf3 || p[1] == 0xf2)) {
++            source += p[1] == 0xf3 ? x.R_EBX : x.R_EDX;
++            p += 2;
++        }
++        if (end - p < static_cast<std::ptrdiff_t>(sizeof(pixel)) || std::memcmp(p, pixel, sizeof(pixel)) ||
++            count == available || !m.input(source, 1, x.R_DS_LIMIT))
++            return false;
++        if (!count)
++            first_source = source;
++        const auto offset = source - first_source;
++        if (offset > UINT16_MAX || (count && offset < texture_offsets[count - 1]))
++            return false;
++        texture_offsets[count++] = static_cast<std::uint16_t>(offset);
++        ++source;
++        p += sizeof(pixel);
++    }
++    if (p == end || count < 2)
++        return false;
++    --count;
++    const unsigned length = texture_offsets[count - 1] + 1u;
++    if (!m.input(first_source, length, x.R_DS_LIMIT) ||
++        !bands.wall_row(x.R_EDI, m.ram.data() + first_source, length, texture_offsets.data(), count, true))
++        return false;
++    x.R_ESI = resume_source;
++    x.R_EDI += count;
++    x.R_EIP = resume_pc;
++    return true;
++}
++
++} // namespace detail
++
++inline bool native_pixels(x86emu_regs_t& x, std::vector<std::uint8_t>& ram,
++                          std::uint32_t base, SpriteBands& bands)
++{
++    const detail::SpriteMemory memory{ram, x, bands.base()};
++    if (!memory.valid() || std::uint64_t{base} + 0x348fc > ram.size())
++        return false;
++    const auto offset = x.R_EIP - base;
++    if (offset == scenery_rows_pc)
++        return detail::scenery_rows(x, memory, base, bands);
++    if (offset == car_rows_pc)
++        return detail::car_rows(x, memory, bands);
++    return offset == hero_row_pc && detail::hero_row(x, memory, base, bands);
++}
++
++} // namespace road_sprite
+--- /dev/null
++++ b/runner/road_sprite_wall.h
+@@ -0,0 +1,201 @@
++#pragma once
++
++#include "road_sprite_bands.h"
++
++#include <x86emu.h>
++
++#include <algorithm>
++#include <array>
++#include <cstdint>
++#include <cstring>
++#include <vector>
++
++namespace road_sprite {
++
++inline constexpr std::uint32_t wall_generated_offset = 0x24cd1;
++inline constexpr std::uint32_t wall_forward_jump = 0x259e5;
++inline constexpr std::uint32_t wall_reverse_jump = 0x263e1;
++inline constexpr std::uint32_t wall_column_jump = 0x270ab;
++inline constexpr std::uint32_t wall_mirror_column_jump = 0x27a74;
++
++namespace wall_detail {
++
++// ADD and ADC are the only flag-writing instructions in these pixel sequences.
++// All other architectural flags survive until the original return or row tail.
++inline std::uint32_t sum_flags(std::uint32_t lhs, std::uint32_t rhs, std::uint32_t result,
++                               bool carry_in)
++{
++    unsigned parity = (result ^ (result >> 4)) & 15;
++    return ((std::uint64_t{lhs} + rhs + carry_in) >> 32) |
++           (((0x9669u >> parity) & 1u) << 2) |
++           ((lhs ^ rhs ^ result) & 0x10u) |
++           (result == 0 ? 0x40u : 0u) |
++           ((result >> 24) & 0x80u) |
++           ((~(lhs ^ rhs) & (lhs ^ result) & 0x80000000u) >> 20);
++}
++
++struct Row {
++    std::array<std::uint32_t, 320> samples;
++    unsigned width = 0;
++    unsigned al = 320, ah = 320;
++    std::uint32_t source, fraction, flags;
++
++    bool submit(x86emu_regs_t& x, const std::vector<std::uint8_t>& ram, SpriteBands& bands,
++                std::uint32_t next, bool column = false) const
++    {
++        if (width < 4) return false;
++        const auto reach = column ? (width - 1) * SpriteBands::width : width - 1;
++        if (column && x.R_EDI < reach) return false;
++        const auto first = column ? x.R_EDI - reach : x.R_EDI;
++        if (std::uint64_t{first} + reach > x.R_ES_LIMIT || !bands.contains(first, reach + 1))
++            return false;
++        const auto bounds = std::minmax_element(samples.begin(), samples.begin() + width);
++        const auto low = *bounds.first, high = *bounds.second;
++        if (low < 0x100000 || high >= ram.size() || high > x.R_DS_LIMIT ||
++            high - low >= 4096 || bands.overlaps(low, high - low + 1)) return false;
++
++        std::array<std::uint16_t, 320> offsets;
++        for (unsigned i = 0; i < width; ++i)
++            offsets[i] = static_cast<std::uint16_t>(samples[i] - low);
++        const auto length = high - low + 1;
++        if (column) {
++            if (!bands.wall_column(x.R_EDI, ram.data() + low, length, offsets.data(), width))
++                return false;
++            x.R_EDI -= width * SpriteBands::width;
++            x.R_EAX = fraction;
++        } else {
++            if (!bands.wall_row(x.R_EDI, ram.data() + low, length, offsets.data(), width))
++                return false;
++            if (al < width) x.R_AL = ram[samples[al]];
++            if (ah < width) x.R_AH = ram[samples[ah]];
++            x.R_EDI += width;
++            x.R_ECX = fraction;
++        }
++        x.R_ESI = source;
++        x.R_EFLG = (x.R_EFLG & ~0x8d5u) | flags;
++        x.R_EIP = next;
++        return true;
++    }
++};
++
++inline bool ordinary_data(unsigned acc)
++{
++    return ACC_S(acc) && ACC_P(acc) && !ACC_E(acc) && !ACC_ED(acc) && ACC_W(acc);
++}
++
++// 0x25452 emits a small sampler for one clipped wall. Each row of that wall
++// reuses it. Inspect its live bytes since a later wall can choose other steps.
++inline bool generated(x86emu_regs_t& x, const std::vector<std::uint8_t>& ram, SpriteBands& bands)
++{
++    constexpr unsigned capacity = 0x25452 - wall_generated_offset;
++    const std::uint64_t end = std::uint64_t{x.R_EIP} + capacity;
++    if (end > ram.size() || end - 1 > x.R_CS_LIMIT || bands.overlaps(x.R_EIP, capacity))
++        return false;
++    Row row;
++    row.source = x.R_ESI;
++    row.fraction = x.R_ECX;
++    auto pc = x.R_EIP;
++    // A five-byte single-pixel group or a ten-byte two-pixel group. A pair
++    // preserves both texture advances, even when both samples have the same color.
++    while (pc + 10u <= end && ram[pc] != 0xc3) {
++        const auto* p = ram.data() + pc;
++        if (p[0] != 0x8a || p[1] != 0x06 || p[2] != 0x03 || (p[3] != 0xf2 && p[3] != 0xf3))
++            return false;
++        const bool single = p[4] == 0xaa;
++        if (!single && (p[4] != 0x8a || p[5] != 0x26 || p[6] != 0x03 ||
++                        (p[7] != 0xf2 && p[7] != 0xf3) || p[8] != 0x66 || p[9] != 0xab))
++            return false;
++        if (row.width + (single ? 1u : 2u) > row.samples.size()) return false;
++
++        row.al = row.width;
++        row.samples[row.width++] = row.source;
++        std::uint32_t last = row.source;
++        std::uint32_t step = p[3] == 0xf3 ? x.R_EBX : x.R_EDX;
++        row.source += step;
++        if (!single) {
++            row.ah = row.width;
++            row.samples[row.width++] = row.source;
++            last = row.source;
++            step = p[7] == 0xf3 ? x.R_EBX : x.R_EDX;
++            row.source += step;
++        }
++        pc += single ? 5 : 10;
++        if (pc < end && ram[pc] == 0xc3) {
++            row.flags = sum_flags(last, step, row.source, false);
++            return row.submit(x, ram, bands, pc);
++        }
++    }
++    return false;
++}
++
++// Sloped walls enter an unrolled sampler at a jump target chosen for the
++// clipped span. Both orientations use fractional carry to step the texture.
++template<bool column>
++inline bool fixed_point(x86emu_regs_t& x, const std::vector<std::uint8_t>& ram,
++                        std::uint32_t base, SpriteBands& bands, std::uint32_t offset)
++{
++    static constexpr auto group = [] {
++        if constexpr (column)
++            return std::array<std::uint8_t, 11>{0xa4,0x81,0xef,0x41,0x01,0x00,0x00,0x03,0xc3,0x13,0xf2};
++        else
++            return std::array<std::uint8_t, 14>{0x8a,0x06,0x03,0xcb,0x13,0xf2,
++                                                0x8a,0x26,0x03,0xcb,0x13,0xf2,0x66,0xab};
++    }();
++    static constexpr auto code = [] {
++        constexpr unsigned groups = column ? 200 : 160;
++        std::array<std::uint8_t, groups * group.size()> table{};
++        for (unsigned i = 0; i < table.size(); ++i) table[i] = group[i % group.size()];
++        return table;
++    }();
++    const std::uint64_t begin = std::uint64_t{base} + offset + 2;
++    const auto end = begin + code.size();
++    const auto entry = column ? x.R_ECX : x.R_EAX;
++    if (end >= ram.size() || end > x.R_CS_LIMIT || bands.overlaps(x.R_EIP, code.size() + 2) ||
++        ram[x.R_EIP] != 0xff || ram[x.R_EIP + 1] != (column ? 0xe1 : 0xe0) ||
++        entry < begin || entry >= end ||
++        (end - entry) % group.size() || std::memcmp(ram.data() + entry, code.data(), end - entry))
++        return false;
++
++    Row row;
++    row.source = x.R_ESI;
++    row.fraction = column ? x.R_EAX : x.R_ECX;
++    row.width = static_cast<unsigned>((end - entry) / group.size()) * (column ? 1 : 2);
++    if (!column) {
++        row.al = row.width - 2;
++        row.ah = row.width - 1;
++    }
++    for (unsigned i = 0; i < row.width; ++i) {
++        row.samples[i] = row.source;
++        row.fraction += x.R_EBX;
++        const bool carry = row.fraction < x.R_EBX;
++        // MOVSB advances ESI before ADC in the column loop.
++        const auto before_adc = row.source + (column ? 1u : 0u);
++        row.source = before_adc + x.R_EDX + carry;
++        if (i + 1 == row.width)
++            row.flags = sum_flags(before_adc, x.R_EDX, row.source, carry);
++    }
++    return row.submit(x, ram, bands, static_cast<std::uint32_t>(end), column);
++}
++
++} // namespace wall_detail
++
++inline bool wall_pixels(x86emu_regs_t& x, std::vector<std::uint8_t>& ram, std::uint32_t base,
++                        SpriteBands& bands)
++{
++    if ((x.R_CR0 & 0x80000001u) != 1 || (x.R_EFLG & 0x20500u) || x.R_CS_BASE ||
++        x.R_DS_BASE || x.R_ES_BASE || !ACC_D(x.R_CS_ACC) || !ACC_S(x.R_CS_ACC) ||
++        !ACC_E(x.R_CS_ACC) || !ACC_P(x.R_CS_ACC) ||
++        !wall_detail::ordinary_data(x.R_DS_ACC) || !wall_detail::ordinary_data(x.R_ES_ACC) ||
++        x.R_EIP < base)
++        return false;
++    const auto offset = x.R_EIP - base;
++    if (offset == wall_generated_offset)
++        return wall_detail::generated(x, ram, bands);
++    if (offset == wall_forward_jump || offset == wall_reverse_jump)
++        return wall_detail::fixed_point<false>(x, ram, base, bands, offset);
++    if (offset == wall_column_jump || offset == wall_mirror_column_jump)
++        return wall_detail::fixed_point<true>(x, ram, base, bands, offset);
++    return false;
++}
++
++} // namespace road_sprite

@@ -1,0 +1,69 @@
+{
+  "case": "stock-keyboard",
+  "visit": 1,
+  "keys": "deeecddddddeuuedddde",
+  "before_stat": [
+    54,
+    19416248,
+    68,
+    1797398231101298157
+  ],
+  "after_stat": [
+    54,
+    19416248,
+    68,
+    1797398362000000000
+  ],
+  "status": 0,
+  "pid": 118536,
+  "illegal": 0,
+  "settings": [
+    "memsize=32",
+    "core=normal",
+    "cpu_cycles=30000",
+    "cpu_cycles_protected=41000",
+    "sbtype=sbpro2",
+    "sbbase=220",
+    "irq=7",
+    "dma=1",
+    "mididevice=none",
+    "joysticktype=none",
+    "output=surface"
+  ],
+  "cycles": 41000,
+  "reads": [
+    "WorldRal/RALLY.EXE",
+    "WorldRal/SETUP/SETUP.EXE",
+    "WorldRal/SETUP/SETUP.EXE",
+    "WorldRal/SETUP/SETUP.CFG",
+    "WorldRal/LOGO/FADE.EXE",
+    "WorldRal/LOGO/SPLIT.EXE",
+    "WorldRal/LOGO/SPLIT.EXE",
+    "WorldRal/SETUP/SETUP.CFG",
+    "WorldRal/BIGI/BIGI.EXE",
+    "WorldRal/BIGI/BIGI.EXE",
+    "WorldRal/SETUP/SETUP.CFG",
+    "WorldRal/START/START.EXE",
+    "WorldRal/START/START.EXE",
+    "WorldRal/SETUP/SETUP.CFG",
+    "WorldRal/SETUP/SETUP.EXE",
+    "WorldRal/SETUP/SETUP.EXE",
+    "WorldRal/SETUP/SETUP.CFG",
+    "wrf/SETUP/ENGLISH.LNG",
+    "wrf/SETUP/UK.KB",
+    "WorldRal/START/START.EXE",
+    "WorldRal/START/START.EXE",
+    "WorldRal/SETUP/SETUP.CFG"
+  ],
+  "dosbox": "95b7f058e626afc40f1d71e5d655d0f4a78423d0f0170adff23e90ba280d3f24",
+  "frames": {},
+  "sha256": {
+    "AFTER.CFG": "bd70b63f6dfef273553904b5c294a6bb18e74524eb6098359f55b8fb845e8df0",
+    "BEFORE.CFG": "a4bed94be4759af62bb37078b74b90e6ace8c5b58961d48009daee80a8df5076",
+    "GUEST.LOG": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "HANDOFF.BIN": "e91fcf46300e36c00e7124cd5811bcbe7542cb63404334e24e75dca0615dd448",
+    "PLAY.BAT": "7aa428f2c47aae4d849c7bb3896c3cd0b04b0b487b4142699af3e4ce5668c36e",
+    "STATUS.TXT": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "dosbox.log": "fe901e907b201a53e4b6f57b4d3ae854f956c9ae55fbdb0ce0b557c9870044a8"
+  }
+}

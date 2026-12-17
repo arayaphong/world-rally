@@ -1,0 +1,41 @@
+id,run,trigger,checkpoints,frames,expected,dosbox,native
+straight-lights,straight,cross 200/130/60/0 and -70 ticks,0 1 2 3 8 9 4,76 110 144 174 175 176 206,"red, amber, amber, hold, green",PASS,UNTESTED
+straight-move,straight,accelerate on green,0 4 5,76 206 363,"lap 0 to 1, marker moves and speed rises",PASS,UNTESTED
+straight-pickup,straight,first natural pickup,5 6 7,363 364 365,icon changes two frames after inventory,PASS,UNTESTED
+straight-hold,straight,no USE,7 c d f,365 386 387 389,natural item remains visible,PASS,UNTESTED
+straight-pause,straight,"ESC, CONTINUE",i j k l m,406 407 411 425 434,"selection appears, clocks and cars freeze then restart",PASS,UNTESTED
+straight-impact,straight,first side contact,t x y z w,443 444 445 446 460,"impulse, speed loss, bottom border shifts then settles",PASS,UNTESTED
+straight-exit,straight,"ESC, UP, ENTER",v,815,QUIT selected and START returned,PASS,UNTESTED
+turn-lights,turn,cross 200/130/60/0 and -70 ticks,0 1 2 3 8 9 4,77 112 146 176 177 178 209,"red, amber, amber, hold, green",PASS,UNTESTED
+turn-move,turn,accelerate on green,0 4 5,77 209 366,"lap 0 to 1, marker moves and speed rises",PASS,UNTESTED
+turn-pickup,turn,first natural pickup,5 6 7,366 367 368,icon changes two frames after inventory,PASS,UNTESTED
+turn-hold,turn,no USE,7 c d f,368 389 390 392,natural item remains visible,PASS,UNTESTED
+turn-pause,turn,"ESC, CONTINUE",i j k l m,409 410 414 428 437,"selection appears, clocks and cars freeze then restart",PASS,UNTESTED
+turn-impact,turn,first side contact,t x y z w,406 407 408 409 455,"impulse, speed loss, bottom border shifts then settles",PASS,UNTESTED
+turn-exit,turn,"ESC, UP, ENTER",v,818,QUIT selected and START returned,PASS,UNTESTED
+boost-lights,boost,cross 200/130/60/0 and -70 ticks,0 1 2 3 8 9 4,76 111 145 174 175 176 207,"red, amber, amber, hold, green",PASS,UNTESTED
+boost-move,boost,accelerate on green,0 4 5,76 207 364,"lap 0 to 1, marker moves and speed rises",PASS,UNTESTED
+boost-pickup,boost,first natural pickup,5 6 7,364 365 366,icon changes two frames after inventory,PASS,UNTESTED
+boost-use,boost,press USE once with prepared inventory,c d e f,387 388 389 390,"slot clears at +2, effect active",PASS,UNTESTED
+boost-duration,boost,"pause, resume, keep driving",i k l m u,407 412 426 435 787,"timer freezes, resumes and later clears",PASS,UNTESTED
+boost-speed,boost,boost active,c f g h,387 390 395 402,speed rises above 140,PASS,UNTESTED
+boost-pause,boost,"ESC, CONTINUE",i j k l m,407 408 412 426 435,"selection appears, clocks and cars freeze then restart",PASS,UNTESTED
+boost-impact,boost,first side contact,t x y z w,440 441 442 443 457,"impulse, speed loss, bottom border shifts then settles",PASS,UNTESTED
+boost-exit,boost,"ESC, UP, ENTER",v,816,QUIT selected and START returned,PASS,UNTESTED
+shield-lights,shield,cross 200/130/60/0 and -70 ticks,0 1 2 3 8 9 4,76 110 145 174 175 176 208,"red, amber, amber, hold, green",PASS,UNTESTED
+shield-move,shield,accelerate on green,0 4 5,76 208 364,"lap 0 to 1, marker moves and speed rises",PASS,UNTESTED
+shield-pickup,shield,first natural pickup,5 6 7,364 365 366,icon changes two frames after inventory,PASS,UNTESTED
+shield-use,shield,press USE once with prepared inventory,c d e f,388 389 390 391,"slot clears at +2, effect active",PASS,UNTESTED
+shield-duration,shield,"pause, resume, keep driving",i k l m u,408 413 427 436 788,"timer freezes, resumes and later clears",PASS,UNTESTED
+shield-flash,shield,shield active,f g h i j k l m n x y z w u,391 396 403 408 409 413 427 436 440 445 446 447 460 788,white silhouette alternates with normal car,PASS,UNTESTED
+shield-pause,shield,"ESC, CONTINUE",i j k l m,408 409 413 427 436,"selection appears, clocks and cars freeze then restart",PASS,UNTESTED
+shield-impact,shield,first side contact,t x y z w,444 445 446 447 460,"impulse, speed loss, bottom border shifts then settles",PASS,UNTESTED
+shield-exit,shield,"ESC, UP, ENTER",v,817,QUIT selected and START returned,PASS,UNTESTED
+lap-1,c26500,crossing 1,pre1 lap1 post1 hud1,213 214 215 226,first lap,PASS,UNTESTED
+lap-2,c26500,crossing 2,pre2 lap2 post2 hud2,1534 1535 1536 1547,best lap flash,PASS,UNTESTED
+lap-3,c26500,crossing 3,pre3 lap3 post3 hud3,2930 2931 2932 2943,best lap restored,PASS,UNTESTED
+lap-4,c26500,crossing 4,pre4 lap4 post4 hud4,4538 4539 4540 4551,FINAL LAP,PASS,UNTESTED
+lap-5,c26500,crossing 5,pre5 lap5 post5 hud5 end,5912 5913 5914 5925 5928,YOU LOSE!,PASS,UNTESTED
+place-1,test2/00,prepared final lap,end,291,YOU WIN!,PASS,UNTESTED
+place-2,test7/00,prepared final lap,end,384,WELL DONE!,PASS,UNTESTED
+place-3,test3/00,prepared final lap,end,347,WELL DONE!,PASS,UNTESTED

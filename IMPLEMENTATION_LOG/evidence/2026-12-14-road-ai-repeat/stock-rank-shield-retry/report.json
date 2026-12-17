@@ -1,0 +1,633 @@
+{
+  "options": {
+    "drive": "center",
+    "throttle_delay": 0,
+    "lane": 0,
+    "arm_after": 0,
+    "index_before": 18,
+    "player_protection": 0,
+    "ai_cooldown": 0,
+    "max_frame": 13400,
+    "capture": true,
+    "trap_followup": null,
+    "queue_followup": "repeat",
+    "until_second_use": true,
+    "stock_rank": true
+  },
+  "binary": {
+    "reference_sha256": "3991acf05faca49bad627f7b64817d74924eba5485baf5e579a8bee165d0f31a",
+    "experiment_sha256": "db8d993d04138865f9cb7e350f49afd655d06a859a9f9a81c1df982945d00713",
+    "hooks": [
+      {
+        "object_offset": "0x64696",
+        "file_offset": "0x72496",
+        "before": "e83dbafeff",
+        "after": "e885561300",
+        "output_file_offset": "0x77a96"
+      },
+      {
+        "object_offset": "0x646c3",
+        "file_offset": "0x724c3",
+        "before": "e8a67bfeff",
+        "after": "e84d591300",
+        "output_file_offset": "0x77ac3"
+      },
+      {
+        "object_offset": "0x4c4ac",
+        "file_offset": "0x5a2ac",
+        "before": "e8e375fdff",
+        "after": "e8f8dd1400",
+        "output_file_offset": "0x5f8ac"
+      },
+      {
+        "object_offset": "0x6472b",
+        "file_offset": "0x7252b",
+        "before": "e80bf0fbff",
+        "after": "e8f85b1300",
+        "output_file_offset": "0x77b2b"
+      },
+      {
+        "object_offset": "0x646af",
+        "file_offset": "0x724af",
+        "before": "e8e67effff",
+        "after": "e86213b400",
+        "output_file_offset": "0x77aaf"
+      },
+      {
+        "object_offset": "0x501d1",
+        "file_offset": "0x5dfd1",
+        "before": "e876280000",
+        "after": "e8155ab500",
+        "output_file_offset": "0x635d1"
+      }
+    ],
+    "append": {
+      "object_offset": "0x199d20",
+      "file_offset": "0x1ad120",
+      "length": 11267036,
+      "sha256": "f300e2c689c4dee5b7418002a7d8018f8bc7083281ccd439903096cbd99f73a4",
+      "header_edits": [
+        {
+          "field": "module_pages",
+          "file_offset": "0x2d0c",
+          "before": "9a010000",
+          "after": "590c0000"
+        },
+        {
+          "field": "last_page_bytes",
+          "file_offset": "0x2d24",
+          "before": "200d0000",
+          "after": "fc080000"
+        },
+        {
+          "field": "fixup_bytes",
+          "file_offset": "0x2d28",
+          "before": "cea60000",
+          "after": "cad10000"
+        },
+        {
+          "field": "loader_bytes",
+          "file_offset": "0x2d30",
+          "before": "6fad0000",
+          "after": "67030100"
+        },
+        {
+          "field": "resource_table",
+          "file_offset": "0x2d48",
+          "before": "5c070000",
+          "after": "58320000"
+        },
+        {
+          "field": "resident_names",
+          "file_offset": "0x2d50",
+          "before": "5c070000",
+          "after": "58320000"
+        },
+        {
+          "field": "entry_table",
+          "file_offset": "0x2d54",
+          "before": "64070000",
+          "after": "60320000"
+        },
+        {
+          "field": "fixup_pages",
+          "file_offset": "0x2d60",
+          "before": "65070000",
+          "after": "61320000"
+        },
+        {
+          "field": "fixup_records",
+          "file_offset": "0x2d64",
+          "before": "d10d0000",
+          "after": "c9630000"
+        },
+        {
+          "field": "import_modules",
+          "file_offset": "0x2d68",
+          "before": "32ae0000",
+          "after": "2a040100"
+        },
+        {
+          "field": "import_procedures",
+          "file_offset": "0x2d70",
+          "before": "32ae0000",
+          "after": "2a040100"
+        },
+        {
+          "field": "file_data",
+          "file_offset": "0x2d78",
+          "before": "00de0000",
+          "after": "00340100"
+        },
+        {
+          "field": "object_1_bytes",
+          "file_offset": "0x2dbc",
+          "before": "209d1900",
+          "after": "fc88c500"
+        },
+        {
+          "field": "object_1_pages",
+          "file_offset": "0x2dcc",
+          "before": "9a010000",
+          "after": "590c0000"
+        },
+        {
+          "field": "object_2_base",
+          "file_offset": "0x2dd8",
+          "before": "00001b00",
+          "after": "0000c700"
+        },
+        {
+          "field": "object_2_page_index",
+          "file_offset": "0x2de0",
+          "before": "9b010000",
+          "after": "5a0c0000"
+        }
+      ],
+      "added_pages": 2751
+    }
+  },
+  "status": {
+    "dosbox_exit": 0,
+    "dos_child_exit": 0,
+    "illegal_access": false
+  },
+  "dosbox_mem_mb": 32,
+  "dosbox_timeout_sec": 536,
+  "checkpoint_events": [
+    {
+      "frame": 224,
+      "delay_before": -1,
+      "delay_after": 800,
+      "pending": 0,
+      "index": 0,
+      "timer_before": -1,
+      "timer_after": 35,
+      "shooter_le": 327568,
+      "item": 5,
+      "player_place": 7,
+      "gap": 129,
+      "ahead_le": 327568,
+      "armed_frame": 179,
+      "shooter": 7,
+      "ahead": 7
+    },
+    {
+      "frame": 242,
+      "delay_before": 798,
+      "delay_after": 798,
+      "pending": 0,
+      "index": 0,
+      "timer_before": 1,
+      "timer_after": -1,
+      "shooter_le": 327568,
+      "item": 5,
+      "player_place": 7,
+      "gap": 195,
+      "ahead_le": 327568,
+      "armed_frame": 179,
+      "shooter": 7,
+      "ahead": 7
+    },
+    {
+      "frame": 1073,
+      "delay_before": 700,
+      "delay_after": 700,
+      "pending": 0,
+      "index": 0,
+      "timer_before": -1,
+      "timer_after": -1,
+      "shooter_le": 327568,
+      "item": 5,
+      "player_place": 7,
+      "gap": 37,
+      "ahead_le": 327568,
+      "armed_frame": 179,
+      "shooter": 7,
+      "ahead": 7
+    },
+    {
+      "frame": 2203,
+      "delay_before": 600,
+      "delay_after": 600,
+      "pending": 0,
+      "index": 0,
+      "timer_before": -1,
+      "timer_after": -1,
+      "shooter_le": 327568,
+      "item": 5,
+      "player_place": 7,
+      "gap": 1263,
+      "ahead_le": 327568,
+      "armed_frame": 179,
+      "shooter": 7,
+      "ahead": 7
+    },
+    {
+      "frame": 3401,
+      "delay_before": 500,
+      "delay_after": 500,
+      "pending": 0,
+      "index": 0,
+      "timer_before": -1,
+      "timer_after": -1,
+      "shooter_le": 327568,
+      "item": 5,
+      "player_place": 7,
+      "gap": 1274,
+      "ahead_le": 327568,
+      "armed_frame": 179,
+      "shooter": 7,
+      "ahead": 7
+    },
+    {
+      "frame": 4480,
+      "delay_before": 400,
+      "delay_after": 400,
+      "pending": 0,
+      "index": 0,
+      "timer_before": -1,
+      "timer_after": -1,
+      "shooter_le": 327568,
+      "item": 5,
+      "player_place": 7,
+      "gap": 236,
+      "ahead_le": 327568,
+      "armed_frame": 179,
+      "shooter": 7,
+      "ahead": 7
+    },
+    {
+      "frame": 5835,
+      "delay_before": 300,
+      "delay_after": 300,
+      "pending": 0,
+      "index": 0,
+      "timer_before": -1,
+      "timer_after": -1,
+      "shooter_le": 327568,
+      "item": 5,
+      "player_place": 7,
+      "gap": 1264,
+      "ahead_le": 327568,
+      "armed_frame": 179,
+      "shooter": 7,
+      "ahead": 7
+    },
+    {
+      "frame": 6949,
+      "delay_before": 200,
+      "delay_after": 200,
+      "pending": 0,
+      "index": 0,
+      "timer_before": -1,
+      "timer_after": -1,
+      "shooter_le": 327568,
+      "item": 5,
+      "player_place": 7,
+      "gap": 640,
+      "ahead_le": 327568,
+      "armed_frame": 179,
+      "shooter": 7,
+      "ahead": 7
+    },
+    {
+      "frame": 8116,
+      "delay_before": 100,
+      "delay_after": 100,
+      "pending": 0,
+      "index": 0,
+      "timer_before": -1,
+      "timer_after": -1,
+      "shooter_le": 327568,
+      "item": 5,
+      "player_place": 6,
+      "gap": 1841,
+      "ahead_le": 327240,
+      "armed_frame": 179,
+      "shooter": 7,
+      "ahead": 6
+    },
+    {
+      "frame": 10412,
+      "delay_before": -76,
+      "delay_after": 800,
+      "pending": 0,
+      "index": 1,
+      "timer_before": -1,
+      "timer_after": 35,
+      "shooter_le": 327568,
+      "item": 3,
+      "player_place": 7,
+      "gap": 640,
+      "ahead_le": 327568,
+      "armed_frame": 179,
+      "shooter": 7,
+      "ahead": 7
+    },
+    {
+      "frame": 10440,
+      "delay_before": 796,
+      "delay_after": 796,
+      "pending": 0,
+      "index": 1,
+      "timer_before": 0,
+      "timer_after": -1,
+      "shooter_le": 327568,
+      "item": 3,
+      "player_place": 7,
+      "gap": 575,
+      "ahead_le": 327568,
+      "armed_frame": 179,
+      "shooter": 7,
+      "ahead": 7
+    }
+  ],
+  "checkpoint_sha256": "ce96ab71b77a6582b5027df7b168de5f728d9369a30171e8948d9c7ce7a83e8f",
+  "dispatch_checkpoints": [
+    {
+      "shooter": 7,
+      "before": {
+        "frame": 243,
+        "shooter_le": 327568,
+        "item": 5,
+        "flags": 553713664,
+        "cooldown": -1,
+        "distance": 18340,
+        "lateral": 0,
+        "sound": 34,
+        "boost": -1,
+        "protection": -1,
+        "first_object": null
+      },
+      "after": {
+        "item": -1,
+        "flags": 553648128,
+        "sound": 34,
+        "boost": -1,
+        "protection": 697,
+        "scheduled_slot": 65535,
+        "first_object": null
+      }
+    },
+    {
+      "shooter": 7,
+      "before": {
+        "frame": 10441,
+        "shooter_le": 327568,
+        "item": 3,
+        "flags": 16842752,
+        "cooldown": -1,
+        "distance": 18059,
+        "lateral": 0,
+        "sound": 34,
+        "boost": -1,
+        "protection": 0,
+        "first_object": null
+      },
+      "after": {
+        "item": -1,
+        "flags": 16777216,
+        "sound": 34,
+        "boost": -1,
+        "protection": 0,
+        "scheduled_slot": 65535,
+        "first_object": {
+          "id": 28,
+          "lateral": 400,
+          "height": -48,
+          "distance": 18058,
+          "type": 5,
+          "parameter": 0,
+          "motion": 65488,
+          "data": 4294967295,
+          "link": 4294967295,
+          "gap": -1,
+          "tail": 4294967295,
+          "linked_slot": null
+        }
+      }
+    }
+  ],
+  "dispatch_checkpoint_sha256": "3842b2443d0ecf558de5f4ba6dc5476e3b822e6ecaa6f004d2f0eec4b13dbb41",
+  "raw_sha256": {
+    "BONUS.OUT": "93498b7cf1555dfa336e3d33e634071b020cdeed3e01f2060c88d9fe6565bc04",
+    "AIQUEUE.OUT": "20c508a064372c56a069d8c42417041c4facc2c3dc17fb0960ae22850df70a40",
+    "AICALLS.OUT": "6abfc2245a35610437d3388e6b9fe1f29fadb036354953a9428ccddd8fb7465b",
+    "HITS.OUT": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "observations": {
+    "trace_frames": 10452,
+    "last_frame": 10451,
+    "last_queue_state": {
+      "frame": 10451,
+      "delay_before": 795,
+      "delay_after": 795,
+      "pending": 0,
+      "index": 1,
+      "timer_before": -1,
+      "timer_after": -1,
+      "shooter_le": 327568,
+      "item": 3,
+      "player_place": 7,
+      "gap": 550,
+      "ahead_le": 327568,
+      "armed_frame": 179,
+      "shooter": 7,
+      "ahead": 7
+    },
+    "last_player": {
+      "distance": 17567,
+      "lateral": 48,
+      "speed": 458752,
+      "flags": 2701131779,
+      "previous_flags": 2701131779,
+      "selector": 0,
+      "cooldown": 0,
+      "last_bonus": 4294967295,
+      "boost": 0,
+      "reverse": 0,
+      "protection": 0,
+      "item_sound": 7602210,
+      "contact_sound": 28114943,
+      "height": 79626240,
+      "ground": 79626240,
+      "height_offset": 0,
+      "height_correction": 0,
+      "lap": 3
+    },
+    "first_green": 179,
+    "initial_delay": 806,
+    "armed_frame": 179,
+    "scheduled": [
+      {
+        "frame": 224,
+        "delay_before": -1,
+        "delay_after": 800,
+        "pending": 0,
+        "index": 0,
+        "timer_before": -1,
+        "timer_after": 35,
+        "shooter_le": 327568,
+        "item": 5,
+        "player_place": 7,
+        "gap": 129,
+        "ahead_le": 327568,
+        "armed_frame": 179,
+        "shooter": 7,
+        "ahead": 7
+      },
+      {
+        "frame": 10412,
+        "delay_before": -76,
+        "delay_after": 800,
+        "pending": 0,
+        "index": 1,
+        "timer_before": -1,
+        "timer_after": 35,
+        "shooter_le": 327568,
+        "item": 3,
+        "player_place": 7,
+        "gap": 640,
+        "ahead_le": 327568,
+        "armed_frame": 179,
+        "shooter": 7,
+        "ahead": 7
+      }
+    ],
+    "issued": [
+      {
+        "frame": 242,
+        "delay_before": 798,
+        "delay_after": 798,
+        "pending": 0,
+        "index": 0,
+        "timer_before": 1,
+        "timer_after": -1,
+        "shooter_le": 327568,
+        "item": 5,
+        "player_place": 7,
+        "gap": 195,
+        "ahead_le": 327568,
+        "armed_frame": 179,
+        "shooter": 7,
+        "ahead": 7
+      },
+      {
+        "frame": 10440,
+        "delay_before": 796,
+        "delay_after": 796,
+        "pending": 0,
+        "index": 1,
+        "timer_before": 0,
+        "timer_after": -1,
+        "shooter_le": 327568,
+        "item": 3,
+        "player_place": 7,
+        "gap": 575,
+        "ahead_le": 327568,
+        "armed_frame": 179,
+        "shooter": 7,
+        "ahead": 7
+      }
+    ],
+    "dispatched": [
+      {
+        "shooter": 7,
+        "before": {
+          "frame": 243,
+          "shooter_le": 327568,
+          "item": 5,
+          "flags": 553713664,
+          "cooldown": -1,
+          "distance": 18340,
+          "lateral": 0,
+          "sound": 34,
+          "boost": -1,
+          "protection": -1,
+          "first_object": null
+        },
+        "after": {
+          "item": -1,
+          "flags": 553648128,
+          "sound": 34,
+          "boost": -1,
+          "protection": 697,
+          "scheduled_slot": 65535,
+          "first_object": null
+        }
+      },
+      {
+        "shooter": 7,
+        "before": {
+          "frame": 10441,
+          "shooter_le": 327568,
+          "item": 3,
+          "flags": 16842752,
+          "cooldown": -1,
+          "distance": 18059,
+          "lateral": 0,
+          "sound": 34,
+          "boost": -1,
+          "protection": 0,
+          "first_object": null
+        },
+        "after": {
+          "item": -1,
+          "flags": 16777216,
+          "sound": 34,
+          "boost": -1,
+          "protection": 0,
+          "scheduled_slot": 65535,
+          "first_object": {
+            "id": 28,
+            "lateral": 400,
+            "height": -48,
+            "distance": 18058,
+            "type": 5,
+            "parameter": 0,
+            "motion": 65488,
+            "data": 4294967295,
+            "link": 4294967295,
+            "gap": -1,
+            "tail": 4294967295,
+            "linked_slot": null
+          }
+        }
+      }
+    ],
+    "moving_contacts": []
+  },
+  "frames_captured": {
+    "aiuse": {
+      "file": "aiuse.png",
+      "indexed_sha256": "b5b2247153d435b4e19fc643b40c22facd5835e12f8b890da50d4b4d48faf6bd",
+      "rgb_sha256": "e1da7ad2019d37705731620581874cf00672a1aa947a9cd433354a2696243dea"
+    },
+    "aiuse2": {
+      "file": "aiuse2.png",
+      "indexed_sha256": "225b1cb3f56cd1effc2a74d598f5e60399b553085e8109115e54a9521a2572eb",
+      "rgb_sha256": "267551338c50357753424be15abc14d8eddbd0842fc0fdebfd01646b15ff575a"
+    }
+  }
+}

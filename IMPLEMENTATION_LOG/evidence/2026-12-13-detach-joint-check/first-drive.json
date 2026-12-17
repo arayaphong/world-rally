@@ -1,0 +1,53 @@
+{
+  "runner_sha256": "7884797e5be2c13526714917448a2627180fc30e18f69d237eec92dd16f7e3ed",
+  "road_sha256": "3944f6fdcbd8cd46d61cd93e9a4113f40f8ab273e4142be0fae4dd5da4c977c7",
+  "road_frames": 944,
+  "wall_seconds": 41.022,
+  "presents_per_second": 23.01,
+  "guest_seconds": 41.024,
+  "game_seconds_per_wall_second": 1.0,
+  "pcm_samples": 911674,
+  "pcm_seconds_at_22222_hz": 41.026,
+  "controls": [
+    {
+      "action": "accelerate",
+      "bits": "20000000",
+      "distance": 1,
+      "lane": -129
+    },
+    {
+      "action": "steer",
+      "bits": "60000000",
+      "distance": 1936,
+      "lane": -228
+    },
+    {
+      "action": "release",
+      "bits": "0",
+      "distance": 8271,
+      "lane": -2
+    }
+  ],
+  "monitor": {
+    "sha256": "eadbc54e2ac7d7c9e353a5b4225059cc436860652760a36a75bd9d2d32c10605",
+    "sample_rate": 48000,
+    "seconds": 39.59466666666667,
+    "rms": 0.06109651547396003,
+    "track_offset_seconds": 5.8806666666666665,
+    "offset_votes": 69,
+    "source_match": {
+      "track05_matching_windows": 144,
+      "track05_match_span_seconds": 37.75,
+      "track05_window_ncc_median": 0.4104,
+      "mixed_engine_ncc": 0.9773,
+      "joint_window_start_seconds": 32.142,
+      "joint_window_duration_ms": 73.33,
+      "joint_window_track05_rms": 0.026542,
+      "joint_window_engine_matched_rms": 0.054311,
+      "engine_sample_source_offset": 1800,
+      "engine_pitch_hz": 13438.1
+    }
+  },
+  "alsa_underruns_after_ready": 0,
+  "alsa_dropped_after_ready": 0
+}

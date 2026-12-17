@@ -1,0 +1,40 @@
+{
+  "runner_sha256": "0ceb66b5ee36369ef10ae4ff79fc788ca3e634bea5a21ad0d85409f0d9fa2846",
+  "road_sha256": "3944f6fdcbd8cd46d61cd93e9a4113f40f8ab273e4142be0fae4dd5da4c977c7",
+  "road_frames": 312,
+  "wall_seconds": 19.031,
+  "presents_per_second": 16.39,
+  "guest_seconds": 16.839,
+  "game_seconds_per_wall_second": 0.885,
+  "pcm_samples": 374042,
+  "pcm_seconds_at_22222_hz": 16.832,
+  "controls": [
+    {
+      "action": "accelerate",
+      "bits": "20000000",
+      "distance": 1,
+      "lane": -129
+    },
+    {
+      "action": "steer",
+      "bits": "60000000",
+      "distance": 1780,
+      "lane": -193
+    },
+    {
+      "action": "release",
+      "bits": "0",
+      "distance": 4117,
+      "lane": 800
+    }
+  ],
+  "monitor": {
+    "sha256": "2cc68c58bad04df8251cb33c4bc571a80de252a4f0f60fef82adaf8ff144dce0",
+    "sample_rate": 48000,
+    "seconds": 17.749333333333333,
+    "rms": 0.05781490879978528,
+    "track_offset_seconds": 5.8773333333333335,
+    "offset_votes": 4,
+    "source_check": "TRACK05 timeline not established (9 aligned windows)"
+  }
+}

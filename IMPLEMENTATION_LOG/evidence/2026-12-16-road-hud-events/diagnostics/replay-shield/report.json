@@ -1,0 +1,50 @@
+{
+  "course": "00",
+  "case": "shield",
+  "settings": [
+    "memsize=32",
+    "core=normal",
+    "cpu_cycles=30000",
+    "cpu_cycles_protected=38500",
+    "sbtype=sbpro2",
+    "sbbase=220",
+    "irq=7",
+    "dma=1",
+    "mididevice=none",
+    "joysticktype=none",
+    "output=surface"
+  ],
+  "cycles": 38500,
+  "status": 0,
+  "illegal": true,
+  "missing": [
+    "PAUSE.OUT",
+    "PRIOR.BIN",
+    "ROAD.OUT",
+    "START.VGA"
+  ],
+  "complete": false,
+  "sha256": {
+    "0.VGA": "be4c54d0119505b9a0ee5d66ce857e395f174a16e6ac26ee6652e81c2fa87e87",
+    "1.VGA": "4b6192aa9bfbd4b5d3287e017ef1d1ee410028a9f49474ff4badeb50cb45086a",
+    "GUEST.LOG": "989c6bd0ebfe651d195bb29733b70fc5f10684358116ff0a5aa49db98c42f2d5",
+    "PLAN.BIN": "67c438d09b8d4ee0f339b5d421dec906a2a20f919b17bf93e85fa8eac51e0a86",
+    "RALLY.OUT": "9d58138f657b07ebfd9811d7fef7409c3c47339003e6075d53f03ca038fbcd40",
+    "STAGES.OUT": "4ff712318d2b9a33e6bbf38a823e2f4e62808f6ada382a7b001366dcb78d57aa",
+    "STATE.BIN": "1b4f9352c2c3dff1e33fd8d5ed23ea5624c89455f36c0d381d65124d63d0fe2a",
+    "STATUS.TXT": "39d7abfc0035fcf2d3aa432883b02e47668dd366171cfdc8e5fe5a9bab29efb0",
+    "dosbox.log": "4d424b4ebe3d76ddf7f43969b85790711108844b2395b3bcd3b50c376da274bb"
+  },
+  "frames": {
+    "0": {
+      "file": "0.png",
+      "indexed_sha256": "f5efe76ed2107d57a75c61ae4de285186fcab3a4b80cc4e965468d20a48d7a30",
+      "rgb_sha256": "d826b11780eed5590b4629e7137f9d179facbd837b42d4229e24a9131731fbb2"
+    },
+    "1": {
+      "file": "1.png",
+      "indexed_sha256": "5985b08af43becf51a3257edb01870d3e157b0c1b460f290e0172a7043d72087",
+      "rgb_sha256": "231e2f3fb3a4cfd0accf445ff143f00ee8dbe8285ce24ac2ca16ed71ca8b3bc3"
+    }
+  }
+}

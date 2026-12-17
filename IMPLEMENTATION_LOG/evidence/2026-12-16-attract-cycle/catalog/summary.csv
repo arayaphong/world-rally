@@ -1,0 +1,13 @@
+case,source,command,menus,interludes,levels,last_pending,seconds,vga_count,config,native
+cold,trace,none,11,10,02-03-13-02,12,154.83,60,unchanged,not-run
+live,trace,autotype -w 15 -p 1 down,11,10,02-03-13-02,12,468.73,89,unchanged,not-run
+demo-esc,trace,"autotype -w 15 -p 1 down , , , , , , , , , , , , , , , , , esc",2,1,02,12,57.51,10,unchanged,not-run
+skip-chain,trace,"autotype -w 15 -p 1 down , , , , , , , , , , , , , , , , , esc , , , , , , , , , esc , , , , , , , , , , esc",4,3,02,13,94.58,25,unchanged,not-run
+advance,trace,"autotype -w 15 -p 1 down , , , , , , , , , , , , , , , , , space , , , , , , , , , enter , , , , , , , , , , , , , , , , space",4,3,02,13,105.13,28,unchanged,not-run
+wake,trace,autotype -w 30 -p 1 up,5,4,02-03,12,166.04,35,unchanged,not-run
+control-cold,control,none,11,10,02-03-13-02,12,154.23,0,unchanged,not-run
+control-live,control,autotype -w 15 -p 1 down,11,10,02-03-13-02,12,468.73,0,unchanged,not-run
+control-demo-esc,control,"autotype -w 15 -p 1 down , , , , , , , , , , , , , , , , , esc",2,1,02,12,57.62,0,unchanged,not-run
+control-skip-chain,control,"autotype -w 15 -p 1 down , , , , , , , , , , , , , , , , , esc , , , , , , , , , esc , , , , , , , , , , esc",4,3,02,13,94.42,0,unchanged,not-run
+control-advance,control,"autotype -w 15 -p 1 down , , , , , , , , , , , , , , , , , space , , , , , , , , , enter , , , , , , , , , , , , , , , , space",4,3,02,13,105.29,0,unchanged,not-run
+control-wake,control,autotype -w 30 -p 1 up,5,4,02-03,12,166.15,0,unchanged,not-run

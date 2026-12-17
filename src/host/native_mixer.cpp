@@ -1,0 +1,356 @@
+#include "native_mixer.h"
+#include "module_abi.h"
+#include <algorithm>
+#include <cstdlib>
+#include <cstring>
+#include <iostream>
+#include <stdexcept>
+
+namespace {
+unsigned le16(const std::uint8_t* p) { return p[0] | (p[1] << 8); }
+std::uint32_t le32(const std::uint8_t* p) { return le16(p) | (std::uint32_t(le16(p + 2)) << 16); }
+
+void read_exact(std::ifstream& input, void* target, std::size_t count)
+{
+    if (!input.read(static_cast<char*>(target), count)) throw std::runtime_error("short audio resource");
+}
+
+struct RoadSfxSpec {
+    unsigned id;
+    const char* filename;
+    unsigned hz;
+    unsigned gain;
+};
+
+constexpr RoadSfxSpec kRoadSfxSpecs[] = {
+    {WRF_ROAD_CAR_IMPACT,     "car_impact.wav",     0x372c00u / 0x1acu, 0x20u * 2},
+    {WRF_ROAD_LAP_BEEP,       "lap_beep.wav",       0x372c00u / 0x1acu, 0x1cu * 2},
+    {WRF_ROAD_LONG_FALL,      "long_fall.wav",      0x372c00u / 0x1acu, 0x1cu * 2},
+    {WRF_ROAD_HIT_WALL,       "hit_wall.wav",       0x372c00u / 0x168u, 0x20u * 2},
+    {WRF_ROAD_JUMP_UP,        "jump_up.wav",        0x372c00u / 0x1acu, 0x1cu * 2},
+    {WRF_ROAD_LANDING,        "landing.wav",        0x372c00u / 0x148u, 0x24u * 2},
+    {WRF_ROAD_SKID_TURN,      "skid_turn.wav",      0x372c00u / 0x12cu, 0x30u * 2},
+    {WRF_ROAD_SKID_BRAKE,     "skid_brake.wav",     0x372c00u / 0x118u, 0x30u * 2},
+    {WRF_ROAD_AI_WEAPON,      "ai_weapon.wav",      0x372c00u / 0x1acu, 0x20u * 2},
+    {WRF_ROAD_CRASH_ROCK,     "crash_rock.wav",     0x372c00u / 0x168u, 0x20u * 2},
+    {WRF_ROAD_CRASH_WOOD,     "crash_wood.wav",     0x372c00u / 0x168u, 0x20u * 2},
+    {WRF_ROAD_CRASH_TREE,     "crash_tree.wav",     0x372c00u / 0x168u, 0x20u * 2},
+    {WRF_ROAD_CRASH_POLE,     "crash_pole.wav",     0x372c00u / 0x168u, 0x20u * 2},
+    {WRF_ROAD_CRASH_BUSH,     "crash_bush.wav",     0x372c00u / 0x168u, 0x20u * 2},
+    {WRF_ROAD_CRASH_IRON,     "crash_iron.wav",     0x372c00u / 0x168u, 0x20u * 2},
+    {WRF_ROAD_CRASH_SPECIAL,  "crash_special.wav",  0x372c00u / 0x168u, 0x20u * 2},
+    {WRF_ROAD_USE_WEAPON,     "use_weapon.wav",     0x372c00u / 0x116u, 0x37u * 2},
+    {WRF_ROAD_HIT_CRATE,      "hit_crate.wav",      0x372c00u / 0x168u, 0x20u * 2},
+    {WRF_ROAD_BOMB_EXPLODE,   "bomb_explode.wav",   0x372c00u / 0x168u, 0x20u * 2},
+    {WRF_ROAD_REVERSE_HIT,    "reverse_hit.wav",    0x372c00u / 0x168u, 0x20u * 2},
+    {WRF_ROAD_COLLECT_WEAPON, "collect_weapon.wav", 0x372c00u / 0x168u, 0x20u * 2},
+    {WRF_ROAD_FINISH_BOO,     "finish_boo.wav",     0x372c00u / 0x15eu, 0x2cu * 2},
+    {WRF_ROAD_FINISH_CHEER,   "finish_cheer.wav",   0x372c00u / 0x15eu, 0x2cu * 2},
+};
+
+const RoadSfxSpec* find_road_sfx(unsigned instrument)
+{
+    for (const auto& spec : kRoadSfxSpecs) {
+        if (spec.id == instrument) return &spec;
+    }
+    return nullptr;
+}
+
+void trace_asset(const std::filesystem::path& path)
+{
+    if (std::getenv("WRF_TRACE")) std::cout << std::dec << "native_audio_asset=" << path.string() << std::endl;
+}
+} // namespace
+
+NativeMixer::NativeMixer(const std::filesystem::path& root) : root(root)
+{
+    if (const char* path = std::getenv("WRF_NATIVE_PCM_CAPTURE")) {
+        capture.open(path, std::ios::binary);
+        if (!capture) throw std::runtime_error("cannot create native PCM capture");
+        capture.exceptions(std::ios::badbit | std::ios::failbit);
+    }
+}
+
+NativeMixer::~NativeMixer()
+{
+    close_ogg();
+}
+
+void NativeMixer::close_ogg()
+{
+    if (ogg_open) {
+        ov_clear(&ogg);
+        ogg_open = false;
+    }
+}
+
+void NativeMixer::open_ogg(unsigned number)
+{
+    const auto file = std::string("TRACK") + char('0' + number / 10) + char('0' + number % 10) + ".ogg";
+    const auto path = root / "assets/MUSIC" / file;
+    if (ov_fopen(path.c_str(), &ogg) != 0) throw std::runtime_error("cannot open " + path.string());
+    ogg_open = true;
+    vorbis_info* info = ov_info(&ogg, -1);
+    if (!info || info->channels != 2 || info->rate != 44100) {
+        close_ogg();
+        throw std::runtime_error("expected 44100 Hz stereo Ogg Vorbis in " + file);
+    }
+    const ogg_int64_t total = ov_pcm_total(&ogg, -1);
+    const ogg_int64_t trim = number == 19 ? 0 : 88200;
+    if (total <= trim) {
+        close_ogg();
+        throw std::runtime_error("Ogg Vorbis track too short in " + file);
+    }
+    remaining_frames = static_cast<std::uint64_t>(total - trim);
+    trace_asset(path);
+}
+
+void NativeMixer::start_clock()
+{
+    if (epoch == Clock::time_point{}) epoch = Clock::now();
+}
+
+void NativeMixer::track(unsigned number, unsigned gain)
+{
+    if ((number && (number < 2 || number > 19)) || gain > 255)
+        throw std::runtime_error("invalid CD track or volume");
+    volume = gain;
+    if (number == current_track) return;
+    close_ogg();
+    remaining_frames = wave_phase = block_offset = block_end = 0;
+    motor = {};
+    skid_voice = {};
+    effect_voices = {};
+    if (number) open_ogg(number);
+    current_track = number;
+    start_clock();
+    if (std::getenv("WRF_TRACE"))
+        std::cout << std::dec << "native_track=" << number << " sample=" << total_samples << std::endl;
+}
+
+void NativeMixer::load_sample(unsigned slot, const char* filename)
+{
+    if (!samples[slot].bytes.empty()) return;
+    const auto path = root / "assets/SFX" / filename;
+    std::ifstream wav(path, std::ios::binary | std::ios::ate);
+    if (!wav) throw std::runtime_error("cannot open " + path.string());
+    const auto file_size = wav.tellg();
+    wav.seekg(0);
+    std::uint8_t header[16];
+    read_exact(wav, header, 12);
+    const auto size = le32(header + 4);
+    if (std::memcmp(header, "RIFF", 4) || std::memcmp(header + 8, "WAVE", 4) ||
+        size < 4 || std::uint64_t(size) + 8 > static_cast<std::uint64_t>(file_size))
+        throw std::runtime_error("invalid RIFF header in " + std::string(filename));
+    bool pcm = false, has_loop = false;
+    std::size_t loop_start = 0, loop_end = 0;
+    std::vector<std::int8_t> bytes;
+    std::uint64_t left = size - 4;
+    while (left >= 8) {
+        read_exact(wav, header, 8);
+        const auto length = le32(header + 4);
+        const auto padded = std::uint64_t(length) + (length & 1);
+        if (padded > left - 8) break;
+        left -= 8 + padded;
+        if (!std::memcmp(header, "fmt ", 4) && length >= 16) {
+            read_exact(wav, header, 16);
+            pcm = le16(header) == 1 && le16(header + 2) == 1 &&
+                  le16(header + 12) == 1 && le16(header + 14) == 8;
+            wav.seekg(padded - 16, std::ios::cur);
+        } else if (!std::memcmp(header, "data", 4)) {
+            if (length > 0) {
+                std::vector<std::uint8_t> raw(length);
+                read_exact(wav, raw.data(), length);
+                bytes.resize(length);
+                for (std::size_t i = 0; i < length; ++i)
+                    bytes[i] = static_cast<std::int8_t>(static_cast<int>(raw[i]) - 128);
+            }
+            if (length & 1) wav.seekg(1, std::ios::cur);
+        } else if (!std::memcmp(header, "smpl", 4) && length >= 60) {
+            std::uint8_t smpl[60];
+            read_exact(wav, smpl, 60);
+            if (le32(smpl + 28) >= 1) {
+                has_loop = true;
+                loop_start = le32(smpl + 44);
+                loop_end = std::size_t(le32(smpl + 48)) + 1;
+            }
+            wav.seekg(padded - 60, std::ios::cur);
+        } else {
+            wav.seekg(padded, std::ios::cur);
+        }
+    }
+    if (!pcm || bytes.empty())
+        throw std::runtime_error("missing 8-bit mono PCM in " + std::string(filename));
+    if (has_loop && (loop_start >= loop_end || loop_end > bytes.size()))
+        throw std::runtime_error("invalid WAV loop bounds in " + std::string(filename));
+    samples[slot] = {std::move(bytes), has_loop ? loop_start : 0, has_loop ? loop_end : 0, 64};
+    trace_asset(path);
+}
+
+void NativeMixer::engine(unsigned speed, bool throttle)
+{
+    load_sample(2, "engine.wav");
+    motor.sample = &samples[2];
+    motor.gain = throttle ? 92 : 62;
+    motor.hz = 8250 + std::min(240u, speed) * 35 + (throttle ? 1800 : 0);
+}
+
+void NativeMixer::preload_road_sfx()
+{
+    load_sample(2, "engine.wav");
+    load_sample(30, "countdown_red.wav");
+    load_sample(31, "countdown_green.wav");
+    for (const auto& spec : kRoadSfxSpecs) {
+        load_sample(spec.id, spec.filename);
+    }
+}
+
+void NativeMixer::start_voice(const Sample& sample, unsigned hz, unsigned gain)
+{
+    Voice* target = nullptr;
+    for (auto& v : effect_voices) {
+        if (!v.sample) {
+            target = &v;
+            break;
+        }
+    }
+    if (!target) {
+        for (auto& v : effect_voices) {
+            if (v.sample == &sample) {
+                target = &v;
+                break;
+            }
+        }
+    }
+    if (!target) {
+        target = &effect_voices[0];
+        for (auto& v : effect_voices) {
+            if (v.phase > target->phase) target = &v;
+        }
+    }
+    *target = {&sample, 0, hz, gain};
+}
+
+void NativeMixer::effect(unsigned instrument)
+{
+    if (instrument == WRF_ROAD_SKID_STOP) {
+        skid_voice = {};
+        return;
+    }
+    if (const RoadSfxSpec* spec = find_road_sfx(instrument)) {
+        load_sample(spec->id, spec->filename);
+        start_clock();
+        const auto& s = samples[spec->id];
+        if (instrument == WRF_ROAD_SKID_BRAKE || instrument == WRF_ROAD_SKID_TURN) {
+            if (skid_voice.sample != &s) skid_voice = {&s, 0, spec->hz, spec->gain};
+        } else {
+            start_voice(s, spec->hz, spec->gain);
+        }
+        if (std::getenv("WRF_TRACE"))
+            std::cout << std::dec << "native_effect=" << instrument << " sample=" << total_samples << std::endl;
+        return;
+    }
+
+    unsigned slot = instrument;
+    const char* filename = nullptr;
+    switch (instrument) {
+    case 33: filename = "menu_click.wav"; break;
+    case 34: filename = "menu_select.wav"; break;
+    case 3:  filename = "select_appear.wav"; break;
+    case 4:  filename = "select_whoosh.wav"; break;
+    case 5:  filename = "select_move.wav"; break;
+    case 6:  filename = "select_confirm.wav"; break;
+    case 7:  filename = "select_bounce.wav"; break;
+    case 1:  filename = "engine_startup.wav"; preload_road_sfx(); break;
+    case 30: filename = "countdown_red.wav"; break;
+    case 31: filename = "countdown_green.wav"; break;
+    default: throw std::runtime_error("unknown road sound effect");
+    }
+    load_sample(slot, filename);
+    start_clock();
+    const bool selection = instrument >= 3 && instrument <= 7;
+    const bool menu = instrument == 33 || instrument == 34 || selection;
+    const auto& s = samples[slot];
+    unsigned hz = menu ? 10432u : 8363u;
+    if (selection) hz = 0x372c00u / (instrument == 7 ? 0x1acu : 0x154u);
+    unsigned gain = menu ? s.volume * 2 : 96u;
+    start_voice(s, hz, gain);
+}
+
+int NativeMixer::Voice::next()
+{
+    if (!sample) return 0;
+    if (sample->end && phase >= sample->end * rate) {
+        const auto loop = (sample->end - sample->repeat) * rate;
+        phase = sample->repeat * rate + (phase - sample->end * rate) % loop;
+    }
+    if (phase / rate >= sample->bytes.size()) {
+        sample = nullptr;
+        return 0;
+    }
+    int value = sample->bytes[phase / rate] * static_cast<int>(gain) / 256;
+    phase += hz;
+    return value;
+}
+
+void NativeMixer::refill_music()
+{
+    const std::size_t want = std::min<std::size_t>(remaining_frames, block.size() / 4) * 4;
+    std::size_t got = 0;
+    while (got < want) {
+        int section = 0;
+        const long n = ov_read(&ogg, reinterpret_cast<char*>(block.data() + got),
+                               static_cast<int>(want - got), 0, 2, 1, &section);
+        if (n == OV_HOLE) continue;
+        if (n <= 0) throw std::runtime_error("unexpected end of Ogg Vorbis stream");
+        got += static_cast<std::size_t>(n);
+    }
+    block_end = want;
+    block_offset = 0;
+}
+
+int NativeMixer::next_music()
+{
+    int value = 0;
+    if (remaining_frames) {
+        if (block_offset == block_end) refill_music();
+        const auto* p = block.data() + block_offset;
+        const int sum = static_cast<std::int16_t>(le16(p)) + static_cast<std::int16_t>(le16(p + 2));
+        value = (sum * static_cast<int>(volume) / 1024) >> 8;
+        wave_phase += 44100;
+        while (wave_phase >= rate && remaining_frames) {
+            wave_phase -= rate;
+            --remaining_frames;
+            block_offset += 4;
+            if (block_offset == block_end && remaining_frames) refill_music();
+        }
+    }
+    return value;
+}
+
+void NativeMixer::pump(AudioOutput& output)
+{
+    if (epoch == Clock::time_point{}) return;
+    const auto elapsed = std::chrono::duration_cast<std::chrono::microseconds>(Clock::now() - epoch).count();
+    // Keep one 70 Hz game tick available across scene loads and silent menus.
+    auto target = static_cast<std::uint64_t>(elapsed) * rate / 1000000 + rate / 70;
+    if (target > produced_since_start + rate / 4) {
+        // A suspended desktop resumes at the current game state.
+        epoch = Clock::now();
+        produced_since_start = 0;
+        target = rate / 70;
+    }
+    std::uint8_t pcm[1024];
+    while (produced_since_start < target) {
+        const auto count = std::min<std::uint64_t>(sizeof pcm, target - produced_since_start);
+        for (unsigned i = 0; i < count; ++i) {
+            int mixed = 128 + next_music() + motor.next() + skid_voice.next();
+            for (auto& voice : effect_voices) mixed += voice.next();
+            pcm[i] = std::clamp(mixed, 0, 255);
+        }
+        if (capture.is_open()) capture.write(reinterpret_cast<char*>(pcm), count);
+        output.submit(rate, pcm, count);
+        produced_since_start += count;
+        total_samples += count;
+    }
+}

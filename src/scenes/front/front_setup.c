@@ -1,0 +1,337 @@
+#include "front.h"
+#include "setup_keys.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+/* Quoted strings in the LNG file follow fourteen descriptions, then the
+   140 menu labels. Option values/positions are from SETUP's menu tables. */
+enum page { ROOT, SOUND, CONTROLS, GRAPHICS, KEYS, CHOICES };
+enum { LANGUAGE, KEYBOARD, CARD, PORT, IRQ, DMA, RATE, VOLUME, VOICES, SFX, ROTATION, CAMERA, DEPTH };
+struct option {
+    unsigned offset, bytes, title, label, count;
+    uint16_t values[9];
+    uint8_t labels[9];
+};
+static const struct option options[] = {
+    {66,1,72,71,2,{0,1},{55,56}}, {67,1,125,124,2,{0,1},{127,126}},
+    {1,1,89,49,5,{0,16,32,33,34},{81,62,86,88,87}},
+    {2,2,94,82,8,{528,544,560,576,592,608,624,640},{17,18,19,20,21,22,23,24}},
+    {4,1,92,66,9,{2,3,5,7,9,10,11,12,15},{2,3,5,7,9,10,11,12,13}},
+    {5,1,90,54,6,{1,2,3,5,6,7},{1,2,3,5,6,7}},
+    {6,2,91,57,3,{11025,22050,44100},{14,15,16}},
+    {10,1,111,116,6,{0,51,102,153,204,255},{118,119,120,121,122,123}},
+    {11,1,103,102,4,{0,2,4,8},{81,2,4,8}},
+    {12,1,112,117,6,{0,20,40,60,80,100},{118,119,120,121,122,123}},
+    {59,1,61,84,4,{0,1,2,3},{81,64,63,65}}, {60,1,58,47,3,{1,2,3},{95,80,63}},
+    {61,1,104,105,4,{1,2,3,4},{95,106,80,63}}
+};
+static const unsigned bindings[] = {25,28,96,97,69,27};
+
+struct front_setup {
+    struct indexed_png tile;
+    char labels[140][41], keys[96][6];
+    struct {
+        enum page page;
+        unsigned row;
+        uint8_t saved[68];
+    } stack[4];
+    unsigned depth, option;
+    int rebinding, no_joystick;
+};
+
+static int load_text(struct front_ctx *ctx, const char *path, unsigned size, unsigned skip,
+                     char *out, unsigned count, unsigned stride)
+{
+    uint8_t text[5120];
+    uint32_t got;
+    if (size > sizeof(text) || ctx->host->read_resource(ctx->host->context, path, 0, text, size, &got))
+        return 2;
+    const uint8_t *pos = text, *end = text + got;
+    for (unsigned i = 0; i < count + skip; ++i) {
+        const uint8_t *begin = memchr(pos, '"', (size_t)(end - pos));
+        if (!begin)
+            return 2;
+        ++begin;
+        const uint8_t *close = memchr(begin, '"', (size_t)(end - begin));
+        if (!close)
+            return 2;
+        if (i >= skip) {
+            size_t n = (size_t)(close - begin);
+            if (n >= stride)
+                return 2;
+            memcpy(out, begin, n);
+            out[n] = 0;
+            out += stride;
+        }
+        pos = close + 1;
+    }
+    return 0;
+}
+static int locale(struct front_ctx *ctx, struct front_setup *su)
+{
+    return load_text(ctx, ctx->cfg[66] ? "assets/SETUP/FRENCH.LNG" : "assets/SETUP/ENGLISH.LNG",
+                     5120, 14, su->labels[0], 140, sizeof(*su->labels)) ||
+           load_text(ctx, ctx->cfg[67] ? "assets/SETUP/BE.KB" : "assets/SETUP/UK.KB",
+                     2048, 0, su->keys[0], 96, sizeof(*su->keys));
+}
+void front_setup_close(struct front_ctx *ctx)
+{
+    if (!ctx || !ctx->setup)
+        return;
+    indexed_png_free(&ctx->setup->tile);
+    free(ctx->setup);
+    ctx->setup = NULL;
+}
+
+int front_setup_open(struct front_ctx *ctx)
+{
+    struct front_setup *su = calloc(1, sizeof(*su));
+    if (!su)
+        return 2;
+    ctx->setup = su;
+    int s = front_png(ctx, "assets/DATA/SETUP4.png", &su->tile);
+    if (!s && (!su->tile.width || !su->tile.height))
+        s = 2;
+    if (s)
+        return s;
+    memcpy(ctx->palette, su->tile.palette, 768);
+    su->depth = 0;
+    su->stack[0].page = ROOT;
+    su->stack[0].row = 0;
+    su->rebinding = su->no_joystick = 0;
+    return locale(ctx, su);
+}
+
+static unsigned active_value(const struct front_ctx *ctx, unsigned id)
+{
+    const struct option *opt = &options[id];
+    unsigned value = ctx->cfg[opt->offset];
+    if (opt->bytes == 2)
+        value |= (unsigned)ctx->cfg[opt->offset + 1] << 8;
+    for (unsigned i = 0; i < opt->count; ++i)
+        if (opt->values[i] == value)
+            return i;
+    return opt->count;
+}
+static void push(const struct front_ctx *ctx, struct front_setup *su, enum page page)
+{
+    ++su->depth;
+    su->stack[su->depth].page = page;
+    su->stack[su->depth].row = 0;
+    memcpy(su->stack[su->depth].saved, ctx->cfg, 68);
+}
+static void choose(const struct front_ctx *ctx, struct front_setup *su, unsigned id)
+{
+    su->option = id;
+    push(ctx, su, CHOICES);
+    unsigned at = active_value(ctx, id);
+    if (at < options[id].count)
+        su->stack[su->depth].row = at;
+}
+static void set_value(struct front_ctx *ctx, const struct front_setup *su, unsigned choice)
+{
+    const struct option *opt = options + su->option;
+    unsigned value = opt->values[choice];
+    ctx->cfg[opt->offset] = (uint8_t)value;
+    if (opt->bytes == 2)
+        ctx->cfg[opt->offset + 1] = (uint8_t)(value >> 8);
+    if (su->option == CARD && value != 0) {
+        ctx->cfg[2] = 0x20;
+        ctx->cfg[3] = 2;
+        ctx->cfg[4] = value == 16 ? 7 : 5;
+        ctx->cfg[5] = 1;
+        unsigned hz = value == 16 ? 44100 : 22050;
+        ctx->cfg[6] = (uint8_t)hz;
+        ctx->cfg[7] = (uint8_t)(hz >> 8);
+    }
+}
+
+static unsigned rows(const struct front_setup *su, enum page page)
+{
+    static const unsigned counts[] = {7,10,4,8,8};
+    return page == CHOICES ? options[su->option].count : counts[page];
+}
+
+static uint8_t bound_key(const uint8_t cfg[68], uint16_t mask)
+{
+    for (unsigned i = 0; i < 6; ++i) {
+        uint16_t entry = (uint16_t)cfg[0x2d + i * 2] | ((uint16_t)cfg[0x2d + i * 2 + 1] << 8);
+        if (entry == mask)
+            return cfg[0x0d + i];
+    }
+    return 0;
+}
+
+static void encode_control_map(uint8_t cfg[68])
+{
+    cfg[0x17] = bound_key(cfg, 1u);
+    cfg[0x18] = bound_key(cfg, 2u);
+    cfg[0x15] = bound_key(cfg, 4u);
+    cfg[0x16] = bound_key(cfg, 8u);
+    for (unsigned i = 0; i < 4; ++i)
+        cfg[0x19 + i] = bound_key(cfg, (uint16_t)(1u << (i + 4)));
+}
+
+static int activate(struct front_ctx *ctx, struct front_setup *su, wrf_key key, int *done)
+{
+    enum page page = su->stack[su->depth].page;
+    unsigned *selected = &su->stack[su->depth].row;
+    unsigned count = rows(su, page);
+    if (key == WRF_KEY_NONE)
+        return 0;
+    if (su->no_joystick) {
+        su->no_joystick = 0;
+        return 0;
+    }
+    if (su->rebinding) {
+        uint8_t binding = setup_key_byte(key);
+        if (key == WRF_KEY_ESCAPE)
+            su->rebinding = 0;
+        else if (binding && (uint8_t)su->keys[binding][0] != 0x9c) {
+            ctx->cfg[13 + *selected] = binding;
+            su->rebinding = 0;
+        }
+        return 0;
+    }
+    if (key == WRF_KEY_UP || key == WRF_KEY_DOWN) {
+        *selected = (*selected + (key == WRF_KEY_UP ? count - 1 : 1)) % count;
+        return 0;
+    }
+    const int confirm = key == WRF_KEY_ENTER || key == WRF_KEY_SPACE;
+    if (key == WRF_KEY_ESCAPE || (confirm && page != CHOICES && *selected >= count - 2)) {
+        if (page == ROOT) {
+            *done = 1;
+            if (confirm && *selected == 5) {
+                encode_control_map(ctx->cfg);
+                return ctx->host->write_resource(ctx->host->context, "data/SETUP/SETUP.CFG",
+                                                 ctx->cfg, 68);
+            }
+        } else {
+            if (key == WRF_KEY_ESCAPE || *selected == count - 1)
+                memcpy(ctx->cfg, su->stack[su->depth].saved, 68);
+            --su->depth;
+        }
+        return 0;
+    }
+    if (!confirm)
+        return 0;
+    switch (page) {
+    case ROOT: {
+        static const enum page children[] = {SOUND, CONTROLS, GRAPHICS};
+        if (*selected < 3)
+            push(ctx, su, children[*selected]);
+        else
+            choose(ctx, su, *selected - 3);
+        break;
+    }
+    case SOUND: choose(ctx, su, CARD + *selected); break;
+    case GRAPHICS:
+        if (*selected < 3)
+            choose(ctx, su, ROTATION + *selected);
+        else
+            ctx->cfg[59 + *selected] ^= 1;
+        break;
+    case CONTROLS:
+        if (*selected == 0)
+            push(ctx, su, KEYS);
+        else
+            su->no_joystick = 1;
+        break;
+    case KEYS:
+        su->rebinding = 1;
+        break;
+    case CHOICES:
+        set_value(ctx, su, *selected);
+        --su->depth;
+        if (su->option == LANGUAGE || su->option == KEYBOARD)
+            return locale(ctx, su);
+        break;
+    }
+    return 0;
+}
+
+static int row_option(enum page page, unsigned i)
+{
+    if (page == ROOT && (i == 3 || i == 4))
+        return (int)i - 3;
+    if (page == SOUND && i < 8)
+        return CARD + (int)i;
+    if (page == GRAPHICS && i < 3)
+        return ROTATION + (int)i;
+    return -1;
+}
+static void draw_row(struct front_ctx *ctx, const char *label, int x, int y, int selected)
+{
+    if (x < 0)
+        x = 160 - (int)strlen(label) * 4;
+    front_label(ctx, label, x, y, 0);
+    if (selected) {
+        for (unsigned i = 0; i < 320 * 9; ++i) {
+            int at = (y - 1) * 320 + x + (int)i;
+            if (at >= 0 && at < 64000 && ctx->frame[at] >= 0xf0)
+                ctx->frame[at] -= 0x10;
+        }
+    }
+}
+
+int front_setup_tick(struct front_ctx *ctx, wrf_key key, unsigned tick, int *done)
+{
+    struct front_setup *su = ctx->setup;
+    int status = activate(ctx, su, key, done);
+    if (status)
+        return status;
+    for (unsigned y = 0; y < 200; ++y) {
+        const uint8_t *row = su->tile.pixels + (y + tick) % su->tile.height * su->tile.width;
+        for (unsigned x = 0; x < 320; ++x)
+            ctx->frame[y * 320 + x] = row[(x + tick) % su->tile.width];
+    }
+    static const unsigned titles[] = {73,93,51,60,53};
+    enum page page = su->stack[su->depth].page;
+    const char *title = su->labels[page == CHOICES ? options[su->option].title : titles[page]];
+    front_label(ctx, title, 160 - (int)strlen(title) * 8, 14, 1);
+    if (su->no_joystick) {
+        draw_row(ctx, su->labels[109], -1, 96, 0);
+        return 0;
+    }
+    for (unsigned i = 0; i < rows(su, page); ++i) {
+        const char *label;
+        char dynamic[41];
+        int id = row_option(page, i), x = -1, y = 70 + (int)i * 10;
+        if (id >= 0) {
+            const struct option *opt = &options[id];
+            const char *base = su->labels[opt->label], *cut = strchr(base, ':');
+            unsigned idx = active_value(ctx, (unsigned)id);
+            const char *val = idx < opt->count ? su->labels[opt->labels[idx]] : "?";
+            snprintf(dynamic, sizeof(dynamic), "%.*s %s", cut ? (int)(cut - base + 1) : 0, base, val);
+            label = dynamic;
+            if (page == SOUND)
+                y = i < 5 ? 50 + (int)i * 10 : 105 + ((int)i - 5) * 10;
+        } else if (page == CHOICES) {
+            label = su->labels[options[su->option].labels[i]];
+        } else if (i >= rows(su, page) - 2) {
+            unsigned n = i + 2 - rows(su, page);
+            y = (page == SOUND ? 160 : 150) + (int)n * 10;
+            label = su->labels[page == ROOT ? (n ? 83 : 85) : (n ? 48 : 26)];
+        } else if (page == ROOT) {
+            static const unsigned names[] = {93,50,59};
+            label = su->labels[names[i]];
+        } else if (page == GRAPHICS) {
+            label = su->labels[74 + (i - 3) * 2 + !!ctx->cfg[59 + i]];
+        } else if (page == CONTROLS) {
+            label = su->labels[i ? 67 : 53];
+            if (i == 1)
+                y += 10;
+        } else {
+            x = 176;
+            unsigned scan = ctx->cfg[13 + i];
+            label = scan < 96 ? su->keys[scan] : "?";
+            if (su->rebinding && i == su->stack[su->depth].row && tick / 10 % 2)
+                label = "?";
+            draw_row(ctx, su->labels[bindings[i]], 64, y, 0);
+        }
+        draw_row(ctx, label, x, y, su->stack[su->depth].row == i);
+    }
+    front_label(ctx, su->labels[107], 0, 188, 0);
+    return 0;
+}

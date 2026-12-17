@@ -1,0 +1,104 @@
+{
+  "key": "edge-2",
+  "status": 0,
+  "settings": [
+    "memsize=64",
+    "core=normal",
+    "cpu_cycles=30000",
+    "cpu_cycles_protected=22500",
+    "sbtype=sbpro2",
+    "sbbase=220",
+    "irq=7",
+    "dma=1",
+    "mididevice=none",
+    "joysticktype=none",
+    "output=surface"
+  ],
+  "dosbox": "95b7f058e626afc40f1d71e5d655d0f4a78423d0f0170adff23e90ba280d3f24",
+  "reads": [
+    "WorldRal/RALLY.EXE",
+    "WorldRal/ROAD.EXE",
+    "WorldRal/ROAD.EXE",
+    "wrf/MAP/LEVEL00.MAP",
+    "wrf/SPL/ENGLAND.MOD",
+    "wrf/MUSIC/TRACK05.WAV",
+    "WorldRal/ROAD.EXE",
+    "wrf/MUSIC/TRACK05.WAV"
+  ],
+  "frames": {
+    "drive": {
+      "file": "drive.png",
+      "indexed_sha256": "d2b3de9ce3d635ed5dcbb109aeffaa17fcf2432753824a79604e739007297701",
+      "rgb_sha256": "a5e409a365bc646d1f649856ad4ce22e18610e742655d87fc61217da0859fbf1"
+    },
+    "end": {
+      "file": "end.png",
+      "indexed_sha256": "10101b72ff2f18f8e2b199645859ef60999473f13ed1f4dc42d4f15717119d73",
+      "rgb_sha256": "af32521ca9f67ae0df7bab5e5007ddb7c2f4d723aaf894a5a256295b9b55ac2c"
+    },
+    "green": {
+      "file": "green.png",
+      "indexed_sha256": "1a25531b2964ec0711da7eea99be5b88094938e2f0ff6c4a1642878f83d843b1",
+      "rgb_sha256": "ff6871d822bd4c7ed579e059f97ba89d6956bebdba69088fbeb7a91e07adbc83"
+    },
+    "grid": {
+      "file": "grid.png",
+      "indexed_sha256": "3ed68faea313551cd05fbcc2871017329e387bced918541ba40f0ecaba353edd",
+      "rgb_sha256": "045c5a49d6a74db2c77d0eba28b17879a83afa60ab2411a0526b6fa06afbd597"
+    },
+    "lap0": {
+      "file": "lap0.png",
+      "indexed_sha256": "91d8628c7b04f5d698719f94e24cd208c3d2e9d7777f8af98e39602145b814a7",
+      "rgb_sha256": "ea0787f65f73b0013d03b359490e3125211b28ad5c1502ffb1544c0ded4192f5"
+    },
+    "lap1": {
+      "file": "lap1.png",
+      "indexed_sha256": "56e304c1512ea6e1663fce94bb427e67bbb09c3a142f29a926e839dd1611feb4",
+      "rgb_sha256": "6df5b66162854631f34c435f3a6c7545b8a465e802690362b776487ee08607ca"
+    },
+    "lap2": {
+      "file": "lap2.png",
+      "indexed_sha256": "0a4daaa0dcd63f97349787f077e6335e2431382959cbc2c5c859b345d7da9d50",
+      "rgb_sha256": "6bf7f4c35a295fd93c8a3cbef475bb78c689e6702b1ddc3a7fb756e401dfd410"
+    },
+    "lap3": {
+      "file": "lap3.png",
+      "indexed_sha256": "b91f68f63971134c77f2a4293f78c65fd116b87068a350e794e261decd144800",
+      "rgb_sha256": "5a6ab544e4468a8b56a22dba6d80450b7be6a08f7119dd63c5f1a51a9ceeb730"
+    },
+    "lap4": {
+      "file": "lap4.png",
+      "indexed_sha256": "7a03ae9a3cb8ead5c24b7c97e7d25bd63076652bd31bd5a9432edb08d77dfe80",
+      "rgb_sha256": "9c29e1746ed911237f588f764398b0b1a153f8bb8c934775f2c9b9c6a966fb3d"
+    },
+    "lap5": {
+      "file": "lap5.png",
+      "indexed_sha256": "7f9864f97ee207dfb0ef9ac41c145f27d9bb2d1cbcc57ab4eb94b2c3b9bbb683",
+      "rgb_sha256": "916f7044bd73485f98650f568f2bb8570cb96528f6e9c3cbb1048a79f7698b31"
+    }
+  },
+  "sha256": {
+    "CARS.OUT": "ab4fc46d9733e8b4af02cb1e3fe15075515c660e158cf9b11485659d705c940c",
+    "CHECK.BAT": "568175daeefccb0f4045e14a8f52027c566de94769947d25353123b65c1471eb",
+    "DRIVE.VGA": "a0544373def6a3365f766a03e988bdb898293773c55b38290d64289a30fcce6f",
+    "END.VGA": "f1861be5d9b18b36d7530c33a759aa965dba2c78e91b24118f7582cedb514194",
+    "GREEN.VGA": "fd317ec2df4e3d97885c2267073564db050867bc1d93f82c67c642df099c6dd9",
+    "GRID.VGA": "9b1224379ed59235002ec101580df394e5167dc0680981f50b557fe1ba9d00ef",
+    "GUEST.LOG": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "LAP0.VGA": "d144e5df1df36f4b1b70d762615b76278f1358d6e279dfc9c77cc65ad9a48696",
+    "LAP1.VGA": "5c40007974829eda07a496474f9887b12f860fd23a03d8fcf84319a379864fbe",
+    "LAP2.VGA": "b56099b3d1eb1ea55689d0eee9e9233b7fcac30d3333ea2f7719056a9ec8a546",
+    "LAP3.VGA": "80cd0f0a409598200047fd4fc75b446d6040feaefa0f7d77bfb578a32b9c6a94",
+    "LAP4.VGA": "014e28bd4a42131564d6bc5ee559126727deee90725c90ed099d6d19ef6a4671",
+    "LAP5.VGA": "b346ce447065ffaba8642170287faa6db6c0a850770c307dcd1ff0a49997fb64",
+    "RACE.OUT": "f71cecb7a98fd78233c7e84a3bb7ceeedac24e0d68200a2de0c914274a9b5414",
+    "RALLY.OUT": "55699f486785f96dc2309dceaaf3540186d9f8bfd2fd3032904c159ee30ce85d",
+    "READ.BIN": "4b5bc1d02242588e6d6cc8aa26347b3dfdc4d109c0987e7c3e272f23dc70a2e1",
+    "ROAD.OUT": "55699f486785f96dc2309dceaaf3540186d9f8bfd2fd3032904c159ee30ce85d",
+    "STAGES.OUT": "d406912bebabc06fb2a3b01d445ced424110d652317b3f6c2e4ea9874b150191",
+    "STATE.BIN": "1b4f9352c2c3dff1e33fd8d5ed23ea5624c89455f36c0d381d65124d63d0fe2a",
+    "STATUS.TXT": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "WRAP.BIN": "7683dc3a853a1115a67ee826d52621abce65447ba83d314e296526f4fcd8b5e1",
+    "dosbox.log": "7a62c19a2d1c566247778d7a0d8b0c7ee4f280f7db2818f6e37f26f050a7b502"
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "case": {
+    "case": "ramp-00-112",
+    "course": "00",
+    "mode": 2,
+    "start": 7040,
+    "lateral": 0,
+    "speed": 327680,
+    "turn_at": 0,
+    "straighten_at": 0,
+    "max_frame": 500,
+    "ramp": {
+      "first": 112,
+      "last": 119,
+      "height": 14,
+      "center_codes": [
+        12,
+        13
+      ]
+    }
+  },
+  "run": {
+    "dosbox_exit": 0,
+    "dos_child_exit": 0,
+    "illegal_access": false
+  },
+  "handoff_sha256": "1b4f9352c2c3dff1e33fd8d5ed23ea5624c89455f36c0d381d65124d63d0fe2a",
+  "trace": {
+    "TRANS.OUT": {
+      "sha256": "83df123b7a2cc451c6b0ff1b06e2bf9036a3c31615a4155cafd950b905f8274e",
+      "bytes": 38640
+    },
+    "LAND.OUT": {
+      "sha256": "4eb3b6d4822b24e9d090afc1c0dde3debe2577bca9d2baaa3cdb8b0e3ff4835b",
+      "bytes": 24
+    },
+    "BONUS.OUT": {
+      "sha256": "075d75a2e8bcad65ac3fa3ba4b0199f51f626d581d2b9aa7536e298efb1a8dfa",
+      "bytes": 392784
+    },
+    "HITS.OUT": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    }
+  },
+  "captures": {},
+  "result": {
+    "frames": 322,
+    "first_frame": 179,
+    "last_frame": 500,
+    "start_pose": [
+      7040,
+      0
+    ],
+    "end_pose": [
+      9157,
+      -100
+    ],
+    "problems": [
+      "missing loaded ramp, launch, or landing"
+    ],
+    "events": [
+      {
+        "frame": 263,
+        "kind": 2,
+        "distance": 7531,
+        "lateral": 0,
+        "speed": 158752,
+        "bounces": 3
+      }
+    ],
+    "ramp_frames": 75,
+    "launch": null,
+    "landing": null
+  },
+  "passed": false
+}

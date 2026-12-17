@@ -1,0 +1,50 @@
+{
+  "case": {
+    "name": "13-x0-r10720",
+    "course": "13",
+    "profile": "center",
+    "shoulder": 490,
+    "mark": 10792,
+    "goal": 10896,
+    "max_frame": 5680,
+    "capacity": 5700,
+    "fixed_contacts": true,
+    "special_descriptors": 94,
+    "biases": [
+      [
+        162,
+        172,
+        0
+      ],
+      [
+        250,
+        250,
+        10720
+      ]
+    ],
+    "speed_cap": 2147483647,
+    "corner_speed": 286720,
+    "corner_heading": 56,
+    "protected_cycles": 60000,
+    "right_at": 10720
+  },
+  "status": {
+    "dosbox_exit": 0,
+    "dos_child_exit": 32,
+    "illegal_access": true
+  },
+  "handoff_sha256": "eb50d853741d39d5f754c91a8844a16b14d7ade830de16a288b9b8e146704be3",
+  "captures": {},
+  "trace": {
+    "ROUTE.IN": {
+      "bytes": 4096,
+      "sha256": "6d933ad655517f196e395e17a272f5dff2c823631965edf976708743a8da72b3"
+    }
+  },
+  "result": {
+    "problems": [
+      "missing trace"
+    ]
+  },
+  "valid": false
+}

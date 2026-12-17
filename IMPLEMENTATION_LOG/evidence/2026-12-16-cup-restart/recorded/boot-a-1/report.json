@@ -1,0 +1,72 @@
+{
+  "parent": "a",
+  "cup": 1,
+  "status": 0,
+  "pid": 185472,
+  "illegal": 0,
+  "settings": [
+    "memsize=32",
+    "core=normal",
+    "cpu_cycles=30000",
+    "cpu_cycles_protected=41000",
+    "sbtype=sbpro2",
+    "sbbase=220",
+    "irq=7",
+    "dma=1",
+    "mididevice=none",
+    "joysticktype=none",
+    "output=surface"
+  ],
+  "cycles": 41000,
+  "reads": [
+    "WorldRal/RALLY.EXE",
+    "WorldRal/SETUP/SETUP.EXE",
+    "WorldRal/SETUP/SETUP.EXE",
+    "WorldRal/SETUP/SETUP.CFG",
+    "WorldRal/LOGO/FADE.EXE",
+    "WorldRal/LOGO/SPLIT.EXE",
+    "WorldRal/LOGO/SPLIT.EXE",
+    "WorldRal/SETUP/SETUP.CFG",
+    "WorldRal/BIGI/BIGI.EXE",
+    "WorldRal/BIGI/BIGI.EXE",
+    "WorldRal/SETUP/SETUP.CFG",
+    "WorldRal/START/START.EXE",
+    "WorldRal/START/START.EXE",
+    "WorldRal/SETUP/SETUP.CFG",
+    "WorldRal/GO/INTRO2.EXE",
+    "WorldRal/GO/INTRO2.EXE",
+    "WorldRal/SETUP/SETUP.CFG"
+  ],
+  "dosbox": "95b7f058e626afc40f1d71e5d655d0f4a78423d0f0170adff23e90ba280d3f24",
+  "frames": {
+    "cup": {
+      "file": "cup.png",
+      "indexed_sha256": "f0a9384b0ea499c4e1f19ca05e86f68d69e555f4fd6fe37a6bfdcb602d5eb071",
+      "rgb_sha256": "53ed53fb5409e1f2e7b8753f0917f225d6e2ba551b57ff25df28e77aae4353ed"
+    },
+    "driver": {
+      "file": "driver.png",
+      "indexed_sha256": "ed1b64fa107d10fe24fb8cd738a99e62ce918d58466482d4c91e189d5c3e62a1",
+      "rgb_sha256": "82808a0b6bb6577c54596c087eaaa11311c28127ee7b6e9c690be457a13e7f78"
+    },
+    "first": {
+      "file": "first.png",
+      "indexed_sha256": "03674b777e63ee0152664ec51b878c539e17d2016545ada9e549359c755bdeaa",
+      "rgb_sha256": "b2a2f0105be7dbb44cbc3a938174301524f03873370d3faa67d7fd7f7147e57b"
+    }
+  },
+  "sha256": {
+    "AFTER.CFG": "73c5d538f6cf46b023b791aec9a67159285bc0f7475e0d53150168a9f4a495ae",
+    "BEFORE.CFG": "73c5d538f6cf46b023b791aec9a67159285bc0f7475e0d53150168a9f4a495ae",
+    "CUP.VGA": "a55607a0a137533f23bf6413b827d083a8288aba47968a8973eb95ddc53f015a",
+    "CUPS.OUT": "d830a326c82e0586e39ce445485961b44438ef7d67a695e35af9cac735c48174",
+    "DRIVER.VGA": "3e4cd174c0b0b9d9d45d42e3b410b50e8dc12c5aeadd3954c93ce4511f73c593",
+    "FIRST.VGA": "69bd5eae871091dbc39c0d582f15f6a29ab71cbc9847ab795a0593da58f755a4",
+    "GUEST.LOG": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "HANDOFF.BIN": "12e7bd24b6c4533fdff1830f488d14f5a900149909add9aa4d7d5950d8e219c5",
+    "LOADED.CFG": "73c5d538f6cf46b023b791aec9a67159285bc0f7475e0d53150168a9f4a495ae",
+    "PLAY.BAT": "b5d3c6720aa16c53bb5e7e10910c0da2d0127c79e503cd75277a754382c35bfd",
+    "STATUS.TXT": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "dosbox.log": "bbde1e01a62f8492e27e2db82d5e7aac61f5ebf24137aaaf3f2616fd0daf0238"
+  }
+}

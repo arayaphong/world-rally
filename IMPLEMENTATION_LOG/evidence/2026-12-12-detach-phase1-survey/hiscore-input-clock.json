@@ -1,0 +1,44 @@
+{
+  "method": "Headless survey harness. Use previously observed START handoff, real RALLY and HISCORE binaries, observed first lit buffer as an epoch. From this point only in HISCORE, device=epoch+(cpu_instructions-epoch)/scale. Same 250ms Esc press, same 0.5s offset and 1,193,182 PIT ticks/s. No changes to guest code/input latch. Log each entry to hiscore_update using device ticks, and detect second START. Clock epoch is expected to be continuous. This checks a single pulse phase and route, not all keyboard input timings or real-time performance.",
+  "cases": {
+    "1": {
+      "epoch_cpu": 8379394,
+      "epoch_device": 8379394,
+      "press_device_tick": 602131,
+      "release_device_tick": 908941,
+      "frame_sample_count": 20,
+      "frames_observing_key": [],
+      "dos_exit_status": null,
+      "rally_requested_start_again": false,
+      "log_sha256": "8770e5635ddf25094594498bc8c1e75b865e6624568eff525a1aa3329db988d9"
+    },
+    "4": {
+      "epoch_cpu": 8379394,
+      "epoch_device": 8379394,
+      "press_device_tick": 602123,
+      "release_device_tick": 908933,
+      "frame_sample_count": 6,
+      "frames_observing_key": [
+        750732
+      ],
+      "dos_exit_status": 0,
+      "rally_requested_start_again": true,
+      "log_sha256": "416f69e7f5eea7fd6abc3e71f4916aed9f844fa978156e8d222b14741d7055b5"
+    },
+    "8": {
+      "epoch_cpu": 8379394,
+      "epoch_device": 8379394,
+      "press_device_tick": 602122,
+      "release_device_tick": 908932,
+      "frame_sample_count": 11,
+      "frames_observing_key": [
+        650159,
+        745223,
+        822499
+      ],
+      "dos_exit_status": 0,
+      "rally_requested_start_again": true,
+      "log_sha256": "c79d6bcea87c0902647bc54222c31998bd8a37abc0540fbb01f09233b7d71dfc"
+    }
+  }
+}

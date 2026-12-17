@@ -1,0 +1,116 @@
+[
+  {
+    "run": "stock-rank-shield",
+    "stock_rank": true,
+    "cycles": [
+      {
+        "scheduled_frame": 224,
+        "issued_frame": 242,
+        "used_frame": 243,
+        "shooter": 7,
+        "item": 5,
+        "table_index": 0,
+        "gap": 129,
+        "delay_before": -1,
+        "delay_reset": 800,
+        "ticks_queued": 36,
+        "effect": {
+          "protection_before": -1,
+          "protection_after": 697
+        }
+      },
+      {
+        "scheduled_frame": 9527,
+        "issued_frame": 9555,
+        "used_frame": 9556,
+        "shooter": 7,
+        "item": 3,
+        "table_index": 1,
+        "gap": 398,
+        "delay_before": 0,
+        "delay_reset": 800,
+        "ticks_queued": 36,
+        "effect": {
+          "object_id": 28,
+          "object_type": 5,
+          "object_distance": 12953
+        }
+      }
+    ],
+    "frames_between_schedules": 9303,
+    "logged_delay_milestones": [
+      700,
+      600,
+      500,
+      400,
+      300,
+      200,
+      100
+    ],
+    "delay_ready_frame": 9527,
+    "gap_at_delay_ready": 398,
+    "frames_pending_after_delay": 0,
+    "gap_before_second_schedule": 393,
+    "player_throttle_frames": 9388,
+    "last_frame": 9566,
+    "illegal_access_count": 313,
+    "first_illegal_access_le": "0x922d8"
+  },
+  {
+    "run": "stock-rank-shield-to-rear",
+    "stock_rank": true,
+    "cycles": [
+      {
+        "scheduled_frame": 224,
+        "issued_frame": 242,
+        "used_frame": 243,
+        "shooter": 7,
+        "item": 5,
+        "table_index": 12,
+        "gap": 129,
+        "delay_before": -1,
+        "delay_reset": 800,
+        "ticks_queued": 36,
+        "effect": {
+          "protection_before": -1,
+          "protection_after": 697
+        }
+      },
+      {
+        "scheduled_frame": 10894,
+        "issued_frame": 10912,
+        "used_frame": 10913,
+        "shooter": 7,
+        "item": 0,
+        "table_index": 13,
+        "gap": 640,
+        "delay_before": -97,
+        "delay_reset": 800,
+        "ticks_queued": 36,
+        "effect": {
+          "object_id": 19,
+          "object_type": 3,
+          "object_distance": 443
+        }
+      }
+    ],
+    "frames_between_schedules": 10670,
+    "logged_delay_milestones": [
+      700,
+      600,
+      500,
+      400,
+      300,
+      200,
+      100
+    ],
+    "delay_ready_frame": 9899,
+    "gap_at_delay_ready": 1827,
+    "frames_pending_after_delay": 995,
+    "gap_before_second_schedule": 645,
+    "player_throttle_frames": 10745,
+    "last_frame": 10923,
+    "illegal_access_count": 313,
+    "first_illegal_access_le": "0x922d8"
+  }
+]

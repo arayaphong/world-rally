@@ -1,0 +1,54 @@
+{
+  "runner_sha256": "2a37d01efd6440cb65668c580a8ba0abc9a81625d17d2ce7a6f8cad2e6f0058a",
+  "road_sha256": "3944f6fdcbd8cd46d61cd93e9a4113f40f8ab273e4142be0fae4dd5da4c977c7",
+  "road_frames": 948,
+  "wall_seconds": 41.006,
+  "presents_per_second": 23.12,
+  "guest_seconds": 41.009,
+  "game_seconds_per_wall_second": 1.0,
+  "pcm_samples": 911357,
+  "pcm_seconds_at_22222_hz": 41.011,
+  "controls": [
+    {
+      "action": "accelerate",
+      "bits": "20000000",
+      "distance": 1,
+      "lane": -129
+    },
+    {
+      "action": "steer",
+      "bits": "60000000",
+      "distance": 1896,
+      "lane": -219
+    },
+    {
+      "action": "release",
+      "bits": "0",
+      "distance": 7720,
+      "lane": -667
+    }
+  ],
+  "monitor": {
+    "sha256": "50a60683665f0a31ca69b02d32cda8ee0a70b5ed48260fea1c975d11a8de403c",
+    "sample_rate": 48000,
+    "seconds": 39.59466666666667,
+    "rms": 0.06180818295320426,
+    "track_offset_seconds": 5.859333333333334,
+    "offset_votes": 70,
+    "source_match": {
+      "track05_matching_windows": 144,
+      "track05_match_span_seconds": 38.0,
+      "track05_window_ncc_median": 0.419,
+      "mixed_engine_ncc": 0.9779,
+      "joint_window_start_seconds": 10.8937,
+      "joint_window_duration_ms": 73.33,
+      "joint_window_track05_rms": 0.021871,
+      "joint_window_engine_matched_rms": 0.055188,
+      "engine_sample_source_offset": 1800,
+      "engine_pitch_hz": 13438.1
+    }
+  },
+  "alsa_underruns_after_ready": 0,
+  "alsa_dropped_after_ready": 0
+}
+Presentation rate is below 30.0 FPS

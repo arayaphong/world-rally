@@ -1,10 +1,47 @@
 """Drive only the X11 window created by the runner under test."""
 
 import ctypes as c
+import os
+from pathlib import Path
+import socket
 import struct
 from threading import Lock
 import time
 import zlib
+
+HEADLESS_KEYS = {
+    "Up": 1, "KP_Up": 1,
+    "Down": 2, "KP_Down": 2,
+    "Left": 3, "KP_Left": 3,
+    "Right": 4, "KP_Right": 4,
+    "Return": 5, "KP_Enter": 5,
+    "space": 6,
+    "Escape": 7,
+    "Shift_R": 8,
+    "Tab": 9, "ISO_Left_Tab": 9,
+    "q": 10, "Q": 10, "w": 11, "W": 11, "e": 12, "E": 12, "r": 13, "R": 13,
+    "t": 14, "T": 14, "y": 15, "Y": 15, "u": 16, "U": 16, "i": 17, "I": 17,
+    "o": 18, "O": 18, "p": 19, "P": 19,
+    "bracketleft": 20, "bracketright": 21,
+    "Control_L": 22, "Control_R": 22,
+    "a": 23, "A": 23, "s": 24, "S": 24, "d": 25, "D": 25, "f": 26, "F": 26,
+    "g": 27, "G": 27, "h": 28, "H": 28, "j": 29, "J": 29, "k": 30, "K": 30,
+    "l": 31, "L": 31,
+    "semicolon": 32, "apostrophe": 33, "grave": 34,
+    "Shift_L": 35,
+    "z": 36, "Z": 36, "x": 37, "X": 37, "c": 38, "C": 38, "v": 39, "V": 39,
+    "b": 40, "B": 40, "n": 41, "N": 41, "m": 42, "M": 42,
+    "comma": 43, "period": 44, "slash": 45,
+    "Alt_L": 46, "Alt_R": 46, "ISO_Level3_Shift": 46,
+    "Caps_Lock": 47,
+    "Home": 48, "KP_Home": 48,
+    "Prior": 49, "KP_Prior": 49,
+    "End": 50, "KP_End": 50,
+    "Next": 51, "KP_Next": 51,
+    "Insert": 52, "KP_Insert": 52,
+    "Delete": 53, "KP_Delete": 53,
+    "backslash": 54, "less": 54,
+}
 
 
 class KeyEvent(c.Structure):
@@ -61,6 +98,18 @@ class XImage(c.Structure):
 class RunnerWindow:
     def __init__(self, window):
         self.window = window
+        sock_path = Path(f"/tmp/wrf-headless-{window}.sock")
+        if os.environ.get("WRF_HEADLESS") not in (None, "", "0") or sock_path.exists():
+            self.headless = True
+            self.sock_path = str(sock_path)
+            self.sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+            self.sock.settimeout(8.0)
+            self.sock.connect(self.sock_path)
+            self.xlib = None
+            self.display = None
+            return
+        self.headless = False
+        self.sock = None
         self.xlib = c.CDLL("libX11.so.6")
         for name, result, arguments in (
             ("XOpenDisplay", c.c_void_p, [c.c_char_p]),
@@ -90,7 +139,28 @@ class RunnerWindow:
         return self
 
     def __exit__(self, *_):
+        if self.headless:
+            if self.sock is not None:
+                try:
+                    self.sock.close()
+                except OSError:
+                    pass
+                self.sock = None
+            return
         self.xlib.XCloseDisplay(self.display)
+
+    def _hs_recv_exact(self, n):
+        buf = bytearray()
+        while len(buf) < n:
+            chunk = self.sock.recv(n - len(buf))
+            if not chunk:
+                raise ValueError("headless socket closed unexpectedly")
+            buf.extend(chunk)
+        return bytes(buf)
+
+    def _hs_read_rgb(self):
+        self.sock.sendall(b"R\n")
+        return self._hs_recv_exact(320 * 200 * 3)
 
     def send(self, event, mask=0):
         if not self.xlib.XSendEvent(self.display, self.window, 0, mask, c.byref(event)):
@@ -98,6 +168,12 @@ class RunnerWindow:
         self.xlib.XFlush(self.display)
 
     def key(self, name, pressed):
+        if self.headless:
+            code = HEADLESS_KEYS.get(name)
+            if not code:
+                raise ValueError(f"key absent from headless keyboard map: {name}")
+            self.sock.sendall(f"K {code} {1 if pressed else 0}\n".encode("ascii"))
+            return
         event = XEvent()
         event.key.type = 2 if pressed else 3  # KeyPress / KeyRelease
         event.key.display = self.display
@@ -112,6 +188,9 @@ class RunnerWindow:
         self.send(event, 1 if pressed else 2)  # KeyPressMask / KeyReleaseMask
 
     def focus_out(self):
+        if self.headless:
+            self.sock.sendall(b"F\n")
+            return
         event = XEvent()
         event.focus.type = 10  # FocusOut
         event.focus.display = self.display
@@ -119,6 +198,9 @@ class RunnerWindow:
         self.send(event, 1 << 21)  # FocusChangeMask
 
     def close(self):
+        if self.headless:
+            self.sock.sendall(b"C\n")
+            return
         event = XEvent()
         event.client.type = 33  # ClientMessage
         event.client.display = self.display
@@ -163,10 +245,23 @@ class RunnerWindow:
             time.sleep(.02)
 
     def wait_mapped(self, timeout=8):
+        if self.headless:
+            deadline = time.monotonic() + timeout
+            while time.monotonic() < deadline:
+                self.sock.sendall(b"M\n")
+                reply = self._hs_recv_exact(2)
+                if reply == b"1\n":
+                    return
+                time.sleep(.01)
+            raise ValueError(f"headless runner {self.window} did not paint a frame")
         image = self._read_image(0, 0, 1, 1, timeout)
         self.xlib.XDestroyImage(image)
 
     def pixel_rgb(self, x, y):
+        if self.headless:
+            rgb = self._hs_read_rgb()
+            off = (y * 320 + x) * 3
+            return (rgb[off], rgb[off + 1], rgb[off + 2])
         image = self._read_image(x, y, 1, 1)
         try:
             pixel = self.xlib.XGetPixel(image, 0, 0)
@@ -180,6 +275,19 @@ class RunnerWindow:
 
     def save_frame(self, path):
         width, height = 320, 200
+        if self.headless:
+            rgb = self._hs_read_rgb()
+            rows = bytearray()
+            stride = width * 3
+            for y in range(height):
+                rows.append(0)
+                rows.extend(rgb[y * stride:(y + 1) * stride])
+            def chunk(kind, data):
+                return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+            header = struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)
+            path.write_bytes(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header) +
+                             chunk(b"IDAT", zlib.compress(rows)) + chunk(b"IEND", b""))
+            return
         image = self._read_image(0, 0, width, height)
         try:
             masks = (image.contents.red_mask, image.contents.green_mask, image.contents.blue_mask)
@@ -208,6 +316,16 @@ class RunnerWindow:
                          chunk(b"IDAT", zlib.compress(rows)) + chunk(b"IEND", b""))
 
     def check_background(self, expected):
+        if self.headless:
+            rgb = self._hs_read_rgb()
+            for y in range(0, 120, 11):
+                for x in range(0, 320, 13):
+                    off = (y * 320 + x) * 3
+                    actual = rgb[off:off + 3]
+                    wanted = expected[off:off + 3]
+                    if actual != wanted:
+                        raise ValueError(f"headless pixel ({x},{y}) is {actual!r}, expected {wanted!r}")
+            return
         # Read only the runner's drawable. The top 120 logical rows contain BG_LOGO.RAW.
         root, x_origin, y_origin = c.c_ulong(), c.c_int(), c.c_int()
         width, height, border, depth = (c.c_uint() for _ in range(4))

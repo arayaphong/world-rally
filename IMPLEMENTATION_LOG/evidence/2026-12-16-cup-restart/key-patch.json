@@ -1,0 +1,88 @@
+{
+  "wrong": {
+    "reference": "e69f7423bbf3c7fd56b0b49f57318ec12c67985db303c466792afd34cd9e518c",
+    "experiment": "245e44d901decde7527f083afc2ab216cbc5d32bddeb56d51f11788d3db2037a",
+    "patch": {
+      "hooks": [
+        {
+          "object_offset": "0x2f080",
+          "file_offset": "0x37e80",
+          "before": "e802fdffff",
+          "after": "e89bbf1200",
+          "output_file_offset": "0x37e80"
+        },
+        {
+          "object_offset": "0x2df67",
+          "file_offset": "0x36d67",
+          "before": "e4600fbae007",
+          "after": "e804d7120090",
+          "output_file_offset": "0x36d67"
+        }
+      ],
+      "append": {
+        "object_offset": "0x15b020",
+        "file_offset": "0x163e20",
+        "length": 1720,
+        "sha256": "9f9b8e8d263253a663303b845847a94a269906a3aad4b6d34c06060dcbb5a1fc",
+        "header_edits": [
+          {
+            "field": "last_page_bytes",
+            "file_offset": "0x2754",
+            "before": "20000000",
+            "after": "d8060000"
+          },
+          {
+            "field": "object_1_bytes",
+            "file_offset": "0x27ec",
+            "before": "20b01500",
+            "after": "d8b61500"
+          }
+        ],
+        "added_pages": 0
+      }
+    }
+  },
+  "shortcut": {
+    "reference": "e69f7423bbf3c7fd56b0b49f57318ec12c67985db303c466792afd34cd9e518c",
+    "experiment": "24c1bee8941d612b5170d2d53f840bf4f031175f60bf099a7dc3cb4bd8962cc4",
+    "patch": {
+      "hooks": [
+        {
+          "object_offset": "0x2f080",
+          "file_offset": "0x37e80",
+          "before": "e802fdffff",
+          "after": "e89bbf1200",
+          "output_file_offset": "0x37e80"
+        },
+        {
+          "object_offset": "0x2df67",
+          "file_offset": "0x36d67",
+          "before": "e4600fbae007",
+          "after": "e804d7120090",
+          "output_file_offset": "0x36d67"
+        }
+      ],
+      "append": {
+        "object_offset": "0x15b020",
+        "file_offset": "0x163e20",
+        "length": 1720,
+        "sha256": "50c36e0fa7aa726ebc60de2bb45f6157eed7b1458f46737d21e4eb7914a3718d",
+        "header_edits": [
+          {
+            "field": "last_page_bytes",
+            "file_offset": "0x2754",
+            "before": "20000000",
+            "after": "d8060000"
+          },
+          {
+            "field": "object_1_bytes",
+            "file_offset": "0x27ec",
+            "before": "20b01500",
+            "after": "d8b61500"
+          }
+        ],
+        "added_pages": 0
+      }
+    }
+  }
+}

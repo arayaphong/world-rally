@@ -1,0 +1,15 @@
+03-x0: None/13400, 0 passed targets, ({'dosbox_exit': 0, 'dos_child_exit': 32, 'illegal_access': True}, ['missing trace'])
+01-x0: 13461/13400, 0 passed targets, ({'dosbox_exit': 0, 'dos_child_exit': 0, 'illegal_access': True}, [])
+02-x0: 13490/13400, 1 passed targets, clean
+02-x0 13 snapshots Counter({(0, 6): 8, (0, 5): 4, (3, 5): 1}) ['goal', 'grid', 'line', 'mark', 'moving']
+00-x0: 13448/13400, 0 passed targets, clean
+00-x0 2 snapshots Counter() ['goal', 'grid', 'line', 'mark', 'rival']
+11-x0: 13417/13400, 1 passed targets, clean
+11-x0 0 snapshots Counter() ['goal', 'grid', 'line', 'mark']
+20-x0: 13450/13400, 1 passed targets, clean
+20-x0 1 snapshots Counter({(0, 3): 1}) ['goal', 'grid', 'line', 'mark', 'moving']
+30-x0: 13435/13400, 1 passed targets, clean
+30-x0 0 snapshots Counter() ['goal', 'grid', 'line', 'mark']
+32-x0: 13422/13400, 1 passed targets, clean
+32-x0 0 snapshots Counter() ['fall', 'goal', 'grid', 'line', 'mark', 'touch']
+Clean 6 of 8

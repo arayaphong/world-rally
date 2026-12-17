@@ -1,0 +1,70 @@
+id,run,trigger,expected,observed,dosbox,native
+mix-motor,mix,accelerate after green,Engine NCC >= 0.77,0.8746,PASS,UNTESTED
+mix-track,mix,drive from grid,TRACK05 in 10+ windows,31,PASS,UNTESTED
+mix-21-1,mix,Engine startup,NCC >= 0.28,0.9047,PASS,UNTESTED
+mix-3e-1,mix,Countdown red,NCC >= 0.28,0.7267,PASS,UNTESTED
+mix-3e-2,mix,Countdown red,NCC >= 0.28,0.4476,PASS,UNTESTED
+mix-3e-3,mix,Countdown red,NCC >= 0.28,0.5897,PASS,UNTESTED
+mix-3f-1,mix,Countdown green,NCC >= 0.28,0.6853,PASS,UNTESTED
+mix-37-1,mix,Collect Weapon,NCC >= 0.28,0.5666,PASS,UNTESTED
+mix-33-1,mix,Use Weapon,NCC >= 0.28,0.452,PASS,UNTESTED
+mix-30-1,mix,Crash Bush,NCC >= 0.28,0.6408,PASS,UNTESTED
+mix-2f-1,mix,Crash start pole,NCC >= 0.28,0.4714,PASS,UNTESTED
+music-motor,music,accelerate after green,no qualified Engine match,0,PASS,UNTESTED
+music-track,music,drive from grid,TRACK05 in 10+ windows,52,PASS,UNTESTED
+engine-period,engine,accelerate to pickup,period falls as HUD speed rises,330 to 111,PASS,UNTESTED
+engine-motor,engine,accelerate after green,Engine NCC >= 0.77,0.8727,PASS,UNTESTED
+engine-track,engine,drive from grid,no TRACK05 consensus,2,PASS,UNTESTED
+engine-21-1,engine,Engine startup,NCC >= 0.6,0.9047,PASS,UNTESTED
+lights-track,lights,drive from grid,no TRACK05 consensus,2,PASS,UNTESTED
+lights-3e-1,lights,Countdown red,NCC >= 0.6,0.9308,PASS,UNTESTED
+lights-3e-2,lights,Countdown red,NCC >= 0.6,0.9834,PASS,UNTESTED
+lights-3e-3,lights,Countdown red,NCC >= 0.6,0.7779,PASS,UNTESTED
+lights-3f-1,lights,Countdown green,NCC >= 0.6,0.9746,PASS,UNTESTED
+pickup-track,pickup,drive from grid,no TRACK05 consensus,2,PASS,UNTESTED
+pickup-37-1,pickup,Collect Weapon,NCC >= 0.6,0.7803,PASS,UNTESTED
+use-track,use,drive from grid,no TRACK05 consensus,0,PASS,UNTESTED
+use-33-1,use,Use Weapon,NCC >= 0.4,0.7766,PASS,UNTESTED
+contact-track,contact,drive from grid,no TRACK05 consensus,1,PASS,UNTESTED
+contact-30-1,contact,Crash Bush,NCC >= 0.6,0.958,PASS,UNTESTED
+contact-2f-1,contact,Crash start pole,NCC >= 0.6,0.9696,PASS,UNTESTED
+silent-track,silent,drive from grid,no TRACK05 consensus,0,PASS,UNTESTED
+silent-21-1,silent,Engine startup,NCC < 0.28,0.0,PASS,UNTESTED
+silent-3e-1,silent,Countdown red,NCC < 0.28,0.0,PASS,UNTESTED
+silent-3e-2,silent,Countdown red,NCC < 0.28,0.0,PASS,UNTESTED
+silent-3e-3,silent,Countdown red,NCC < 0.28,0.1035,PASS,UNTESTED
+silent-3f-1,silent,Countdown green,NCC < 0.28,0.0,PASS,UNTESTED
+silent-37-1,silent,Collect Weapon,NCC < 0.28,0.0,PASS,UNTESTED
+silent-33-1,silent,Use Weapon,NCC < 0.28,0.0,PASS,UNTESTED
+silent-30-1,silent,Crash Bush,NCC < 0.28,0.0,PASS,UNTESTED
+silent-2f-1,silent,Crash start pole,NCC < 0.28,0.0,PASS,UNTESTED
+silent-floor,silent,muted sources,median below 5 and <10% active bins,0.0,PASS,UNTESTED
+half-motor,half,accelerate after green,Engine NCC >= 0.77,0.8414,PASS,UNTESTED
+half-track,half,drive from grid,TRACK05 in 10+ windows,53,PASS,UNTESTED
+zero-motor,zero,accelerate after green,no qualified Engine match,0,PASS,UNTESTED
+zero-track,zero,drive from grid,TRACK05 in 10+ windows,46,PASS,UNTESTED
+long-music-track,long-music,drive from grid,TRACK05 in 10+ windows,38,PASS,UNTESTED
+long-music-pause,long-music,ESC to CONTINUE,2+ s near silence bracketed by audio,3.39,PASS,UNTESTED
+long-engine-motor,long-engine,accelerate after green,Engine NCC >= 0.77,0.8673,PASS,UNTESTED
+long-engine-track,long-engine,drive from grid,no TRACK05 consensus,2,PASS,UNTESTED
+long-engine-pause,long-engine,ESC to CONTINUE,2+ s near silence bracketed by audio,3.51,PASS,UNTESTED
+long-mix-motor,long-mix,accelerate after green,Engine NCC >= 0.77,0.8708,PASS,UNTESTED
+long-mix-track,long-mix,drive from grid,TRACK05 in 10+ windows,40,PASS,UNTESTED
+long-mix-pause,long-mix,ESC to CONTINUE,2+ s near silence bracketed by audio,3.38,PASS,UNTESTED
+cd-half-motor,cd-half,accelerate after green,Engine NCC >= 0.77,0.8526,PASS,UNTESTED
+cd-zero-motor,cd-zero,accelerate after green,Engine NCC >= 0.77,0.857,PASS,UNTESTED
+cd-zero-track,cd-zero,drive from grid,no TRACK05 consensus,1,PASS,UNTESTED
+both-zero-track,both-zero,drive from grid,no TRACK05 consensus,2,PASS,UNTESTED
+both-zero-21-1,both-zero,Engine startup,NCC < 0.28,0.0,PASS,UNTESTED
+both-zero-3e-1,both-zero,Countdown red,NCC < 0.28,0.0,PASS,UNTESTED
+both-zero-3e-2,both-zero,Countdown red,NCC < 0.28,0.1028,PASS,UNTESTED
+both-zero-3e-3,both-zero,Countdown red,NCC < 0.28,0.1024,PASS,UNTESTED
+both-zero-3f-1,both-zero,Countdown green,NCC < 0.28,0.0732,PASS,UNTESTED
+both-zero-37-1,both-zero,Collect Weapon,NCC < 0.28,0.0,PASS,UNTESTED
+both-zero-33-1,both-zero,Use Weapon,NCC < 0.28,0.072,PASS,UNTESTED
+both-zero-30-1,both-zero,Crash Bush,NCC < 0.28,0.2129,PASS,UNTESTED
+both-zero-2f-1,both-zero,Crash start pole,NCC < 0.28,0.1616,PASS,UNTESTED
+both-zero-floor,both-zero,muted sources,median below 5 and <10% active bins,0.0,PASS,UNTESTED
+cd-half-only-track,cd-half-only,drive from grid,TRACK05 in 10+ windows,51,PASS,UNTESTED
+half-fx-gain,half,reduce fx,median RMS ratio 0.35 to 0.75,0.563,PASS,UNTESTED
+cd-half-only-cd-gain,cd-half-only,reduce cd,median RMS ratio 0.35 to 0.75,0.5,PASS,UNTESTED

@@ -1,0 +1,239 @@
+REA 6.10.1 / Ghidra 12.2 — FADE.EXE (unpacked DOS MZ, 16-bit real mode)
+SHA-256 716b4e9871d44d2fa617226e52ae45ccd9608c02e4096d68cf0b4987db3efdf4
+
+VGA palette write — image offset 0x026D, file offset 0x04AD
+Pseudocode evidence ev_ef6470ac1c75e3af5f0a49d895d67e1f69c8115a4ceb382a435e75a214f74797
+byte __cdecl16far FUN_1000_026d(byte *param_1,char param_2,int param_3)
+
+{
+  byte *pbVar1;
+  byte *pbVar2;
+  undefined2 uVar3;
+
+  uVar3 = (undefined2)((ulong)param_1 >> 0x10);
+  pbVar2 = (byte *)param_1;
+  out(0x3c6,0xff);
+  do {
+    out(0x3c8,param_2);
+    out(0x3c9,*pbVar2 >> 2);
+    pbVar1 = pbVar2 + 2;
+    out(0x3c9,pbVar2[1] >> 2);
+    pbVar2 = pbVar2 + 3;
+    out(0x3c9,*pbVar1 >> 2);
+    param_2 = param_2 + '\x01';
+    param_3 = param_3 + -1;
+  } while (param_3 != 0);
+  return *pbVar1 >> 2;
+}
+
+Assembly evidence ev_f09de78a8519f3d794a47c25089fc98169eeed4e2458fa1a214803d57f871a5d
+0x1026d: ENTER 0x0, 0x0
+0x10271: PUSH DS
+0x10272: PUSH SI
+0x10273: LDS SI, [BP + 0x6]
+0x10276: MOV DX, 0x3c6
+0x10279: MOV AL, 0xff
+0x1027b: OUT DX, AL
+0x1027c: MOV DL, 0xc8
+0x1027e: MOV CX, word ptr [BP + 0xc]
+0x10281: MOV BX, word ptr [BP + 0xa]
+0x10284: MOV AL, BL
+0x10286: OUT DX, AL
+0x10287: INC DX
+0x10288: LODSB SI
+0x10289: SHR AL, 0x2
+0x1028c: OUT DX, AL
+0x1028d: LODSB SI
+0x1028e: SHR AL, 0x2
+0x10291: OUT DX, AL
+0x10292: LODSB SI
+0x10293: SHR AL, 0x2
+0x10296: OUT DX, AL
+0x10297: DEC DX
+0x10298: INC BX
+0x10299: DEC CX
+0x1029a: JNZ 0x1000:0284
+0x1029c: POP SI
+0x1029d: POP DS
+0x1029e: LEAVE
+0x1029f: RETF
+
+Vertical retrace wait — image offset 0x02A0, file offset 0x04E0
+Pseudocode evidence ev_1a6d4170f2540455c408cad18083538fd9796f0ec4e9843cd80187a78a9b9bbf
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+
+undefined2 __cdecl16far FUN_1000_02a0(void)
+
+{
+  byte bVar1;
+  undefined2 in_AX;
+  undefined2 uVar2;
+
+  uVar2 = CONCAT11((char)((uint)_DAT_0000_0463 >> 8),(char)_DAT_0000_0463 + '\x06');
+  do {
+    bVar1 = in(uVar2);
+  } while ((bVar1 & 8) == 0);
+  do {
+    bVar1 = in(uVar2);
+  } while ((bVar1 & 8) != 0);
+  return in_AX;
+}
+
+Assembly evidence ev_4e88f66c671fc2cf34aa3707d5d1f9f9df17fd52a998df5edb2e1d1d76c215c0
+0x102a0: PUSH AX
+0x102a1: PUSH DX
+0x102a2: PUSH ES
+0x102a3: MOV AX, 0x40
+0x102a6: MOV ES, AX
+0x102a8: MOV DX, word ptr ES:[0x63]
+0x102ad: ADD DL, 0x6
+0x102b0: IN AL, DX
+0x102b1: TEST AL, 0x8
+0x102b3: JZ 0x1000:02b0
+0x102b5: IN AL, DX
+0x102b6: TEST AL, 0x8
+0x102b8: JNZ 0x1000:02b5
+0x102ba: POP ES
+0x102bb: POP DX
+0x102bc: POP AX
+0x102bd: RETF
+
+Caller of the retrace and palette routines — image offset 0x01A8, file offset 0x03E8
+Pseudocode evidence ev_57d1c66a78618815380feb8addb01f76ff7649ded42bb4d068034a440ffff973
+void __stdcall16far FUN_1000_01a8(void)
+
+{
+  code *pcVar1;
+  int in_AX;
+  undefined1 extraout_AH;
+  undefined2 *puVar2;
+  int iVar3;
+  int unaff_SS;
+  int in_stack_0000fce6;
+  undefined2 auStack_106 [128];
+
+  FUN_1000_02c5();
+  puVar2 = auStack_106 + 0x80;
+  while ((int)puVar2[-5] < (int)puVar2[5]) {
+    iVar3 = 0;
+    do {
+      puVar2[-2] = (uint)*(byte *)(puVar2[-4] + iVar3);
+      pcVar1 = (code *)swi(0x3b);
+      (*pcVar1)();
+      puVar2[-2] = CONCAT11(extraout_AH,*(undefined1 *)(in_AX + iVar3 + 1));
+      pcVar1 = (code *)swi(0x3b);
+      (*pcVar1)();
+      pcVar1 = (code *)swi(0x35);
+      (*pcVar1)();
+      pcVar1 = (code *)swi(0x34);
+      (*pcVar1)();
+      pcVar1 = (code *)swi(0x3b);
+      (*pcVar1)();
+      pcVar1 = (code *)swi(0x3b);
+      (*pcVar1)();
+      puVar2 = (undefined2 *)*puVar2;
+      pcVar1 = (code *)swi(0x34);
+      (*pcVar1)();
+      FUN_1000_0ca0();
+      pcVar1 = (code *)swi(0x3b);
+      (*pcVar1)();
+      pcVar1 = (code *)swi(0x3d);
+      (*pcVar1)();
+      *(undefined1 *)((int)puVar2 + in_stack_0000fce6 + -0x30e) = *(undefined1 *)(puVar2 + -2);
+      iVar3 = in_stack_0000fce6 + 1;
+    } while (iVar3 < 0x300);
+    FUN_1000_02a0();
+    FUN_1000_026d(puVar2 + -0x187);
+    puVar2[-5] = puVar2[-5] + 1;
+    in_stack_0000fce6 = unaff_SS;
+  }
+  return;
+}
+
+Assembly evidence ev_0a755de77a5a5cb5c6dc5fcb64863a8a8e5f0fe5e91d64824a3ccaf9512279fc
+0x101a8: PUSH AX
+0x101a9: MOV AX, 0x320
+0x101ac: PUSH CS
+0x101ad: CALL 0x1000:02c5
+0x101b0: NOP
+0x101b1: POP AX
+0x101b2: PUSH SI
+0x101b3: PUSH DI
+0x101b4: PUSH BP
+0x101b5: MOV BP, SP
+0x101b7: SUB SP, 0x30e
+0x101bb: MOV DI, AX
+0x101bd: MOV word ptr [BP + -0x6], DX
+0x101c0: MOV word ptr [BP + -0x8], BX
+0x101c3: MOV word ptr [BP + -0x2], CX
+0x101c6: MOV word ptr [BP + -0xa], 0x0
+0x101cb: JMP 0x1000:0246
+0x101cd: XOR SI, SI
+0x101cf: MOV DS, word ptr [BP + -0x2]
+0x101d2: MOV BX, word ptr [BP + -0x8]
+0x101d5: ADD BX, SI
+0x101d7: MOV AL, byte ptr [BX]
+0x101d9: XOR AH, AH
+0x101db: MOV word ptr [BP + -0x4], AX
+0x101de: INT 0x3b
+0x101e0: INC SI
+0x101e1: CLD
+0x101e2: MOV DS, word ptr [BP + -0x6]
+0x101e5: MOV BX, DI
+0x101e7: ADD BX, SI
+0x101e9: MOV AL, byte ptr [BX]
+0x101eb: MOV word ptr [BP + -0x4], AX
+0x101ee: INT 0x3b
+0x101f0: INC SI
+0x101f1: CLD
+0x101f2: INT 0x35
+0x101f4: POP SI
+0x101f5: INT 0x34
+0x101f8: INT 0x3b
+0x101fc: INC SI
+0x101fd: OR CL, CH
+0x101ff: CMP BH, CL
+0x10201: INT 0x3b
+0x10203: INC SI
+0x10204: TEST CH, 0x3a
+0x10207: LEAVE
+0x10208: INT 0x34
+0x1020a: INC SI
+0x1020b: PUSH CS
+0x1020d: CALL 0x1000:0ca0
+0x10210: NOP
+0x10211: INT 0x3b
+0x10213: POP SI
+0x10214: CLD
+0x10215: INT 0x3d
+0x10217: MOV AL, byte ptr [BP + -0x4]
+0x1021a: MOV byte ptr [BP + SI + 0xfcf2], AL
+0x1021e: INC SI
+0x1021f: CMP SI, 0x300
+0x10223: JL 0x1000:01cf
+0x10225: PUSH SS
+0x10226: POP DS
+0x10227: PUSH CS
+0x10228: CALL 0x1000:02a0
+0x1022c: MOV AX, 0x100
+0x1022f: PUSH AX
+0x10230: XOR AX, AX
+0x10232: PUSH AX
+0x10233: LEA BX, [BP + 0xfcf2]
+0x10237: PUSH SS
+0x10238: PUSH BX
+0x10239: PUSH SS
+0x1023a: POP DS
+0x1023b: PUSH CS
+0x1023c: CALL 0x1000:026d
+0x10240: ADD SP, 0x8
+0x10243: INC word ptr [BP + -0xa]
+0x10246: MOV AX, word ptr [BP + -0xa]
+0x10249: CMP AX, word ptr [BP + 0xa]
+0x1024c: JGE 0x1000:0251
+0x1024e: JMP 0x1000:01cd
+0x10251: MOV SP, BP
+0x10253: POP BP
+0x10254: POP DI
+0x10255: POP SI
+0x10256: RETF 0x2

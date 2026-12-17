@@ -1,0 +1,63 @@
+#ifndef WRF_SELECTION_POST_RACE_H
+#define WRF_SELECTION_POST_RACE_H
+
+#include "module_abi.h"
+#include "indexed_png.h"
+
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+
+enum {
+    SEL_WIDTH = 320,
+    SEL_HEIGHT = 200,
+    SEL_MAX_RAW = 800 + SEL_WIDTH * SEL_HEIGHT,
+};
+
+struct art {
+    struct indexed_png raw;
+};
+
+struct course_entry {
+    const char *bg;
+    const char *caption;
+    uint32_t lap_limit;
+};
+
+struct post_race_ctx;
+
+struct selection_ctx {
+    struct art bg, map, sprites[8], flags[8];
+    uint8_t frame[SEL_WIDTH * SEL_HEIGHT], palette[768], staging[SEL_MAX_RAW + 1];
+    uint8_t small_font[99 * 8 * 8], large_font[43 * 16 * 16];
+    uint32_t scene;
+    unsigned cup, stage, course_index, driver, name_slot, letter, ticks;
+    unsigned cheat_pos;
+    uint8_t cup_unlock;
+    bool pro_cheat;
+    char draft[4];
+    int angle, target_angle, car_x, car_y, dust_x, dust_tick, caption_x;
+    int32_t bounce_peak, bounce_position;
+    bool held[WRF_KEY_COUNT], trace, final_frame_reported;
+    uint8_t music_volume;
+    bool effects_enabled;
+    struct post_race_ctx *post;
+};
+
+extern const struct course_entry sel_course_info[WRF_COURSE_COUNT];
+
+size_t sel_read_file(struct selection_ctx *ctx, const wrf_host_v2 *host, const char *path);
+bool sel_load_art(struct selection_ctx *ctx, const wrf_host_v2 *host, struct art *dest, const char *name);
+int sel_play_effect(const struct selection_ctx *ctx, const wrf_host_v2 *host, unsigned instrument);
+void sel_set_palette(struct selection_ctx *ctx, const uint8_t *source);
+void sel_blit(struct selection_ctx *ctx, const struct art *a, int left, int top);
+void sel_text8(struct selection_ctx *ctx, int x, int y, const char *s);
+void sel_text16(struct selection_ctx *ctx, int x, int y, const char *s);
+void sel_tile_background(struct selection_ctx *ctx, bool reverse);
+void sel_reload(wrf_result_v2 *result, uint32_t next);
+
+int post_race_enter(struct selection_ctx *ctx, const wrf_host_v2 *host, wrf_state_v2 *state);
+int post_race_update(struct selection_ctx *ctx, const wrf_host_v2 *host, wrf_state_v2 *state, wrf_result_v2 *result);
+void post_race_leave(struct selection_ctx *ctx);
+
+#endif

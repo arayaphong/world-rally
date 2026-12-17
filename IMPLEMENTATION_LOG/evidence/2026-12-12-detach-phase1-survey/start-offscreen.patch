@@ -1,0 +1,69 @@
+--- a/runner/protected_mode.cpp
++++ b/runner/protected_mode.cpp
+@@ -8,6 +8,9 @@
+ 
+ #include <algorithm>
+ #include <cstdlib>
++#include <chrono>
++#include <ctime>
++#include <map>
+ #include <deque>
+ #include <exception>
+ #include <fstream>
+@@ -1086,6 +1089,47 @@
+     }
+     const auto offset = x.R_CS_BASE + x.R_EIP - scene.object_base;
+     const bool completed = scene.reference_layout ? offset == 0x2494f && x.R_ECX == 0 : scene.blit_complete;
++    // Measure successive real framebuffer copies, using the same guest's
++    // blit-return offset for both SHA-verified START binaries.
++    if (scene.checkpoint == StartCheckpoint::idle && scene.menu_drawn) {
++        static int blits = 0;
++        static std::chrono::steady_clock::time_point start;
++        static std::clock_t cpu_start;
++        static std::uint64_t first_tsc;
++        static unsigned first_irq;
++        static std::map<unsigned, unsigned> guest_pc;
++        if (blits >= 1 && x.R_TSC % 1021 == 0)
++            ++guest_pc[offset & ~0x3fu];
++        if (completed) {
++            ++blits;
++            if (blits == 1) {
++                start = std::chrono::steady_clock::now();
++                cpu_start = std::clock();
++                first_tsc = x.R_TSC;
++                first_irq = ctx.timer_interrupts;
++            }
++            if (blits == 49) {
++                std::cout << std::dec << "offscreen_measure=48 wall_ms="
++                          << std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now()-start).count()
++                          << " cpu_ms=" << 1000.0*(std::clock()-cpu_start)/CLOCKS_PER_SEC
++                          << " guest_instructions=" << (x.R_TSC-first_tsc)
++                          << " irqs=" << ctx.timer_interrupts-first_irq
++                          << " pit_frames=" << double(x.R_TSC-first_tsc)/vga_frame_ticks << '\n';
++                unsigned total = 0;
++                for (auto item : guest_pc) total += item.second;
++                for (unsigned i=0;i<10 && !guest_pc.empty();++i) {
++                    auto it = std::max_element(guest_pc.begin(), guest_pc.end(),
++                        [](const auto& a,const auto& b){return a.second < b.second;});
++                    std::cout << std::hex << "guest_pc_bucket=" << it->first << std::dec
++                              << " samples=" << it->second << "/" << total << '\n';
++                    guest_pc.erase(it);
++                }
++                scene.idle_rounds = 2;
++                return true;
++            }
++        }
++        return false;
++    }
+     if (completed) {
+         scene.blit_complete = false;
+         if (!scene.menu_drawn) {
+@@ -2186,7 +2230,7 @@
+     const auto& scene = *ctx.start;
+     x86emu_set_code_handler(emu, check_protected_progress);
+     emu->max_instr = checkpoint == StartCheckpoint::interactive ?
+-                     std::numeric_limits<std::uint64_t>::max() : x.R_TSC + 8'000'000;
++                     std::numeric_limits<std::uint64_t>::max() : x.R_TSC + 100'000'000;
+     unsigned stop;
+     for (;;) {
+         stop = run_guest(emu, ctx);

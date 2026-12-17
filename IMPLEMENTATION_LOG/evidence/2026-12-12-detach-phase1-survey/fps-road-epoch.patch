@@ -1,0 +1,343 @@
+--- a/runner/frontend.h
++++ b/runner/frontend.h
+@@ -11,6 +11,8 @@
+ 
+ RgbFrame vga_rgb(const RealMode& machine, const VideoBios& video);
+ 
++struct SurveyFps;
++
+ class Frontend {
+ public:
+     struct Closed {};
+@@ -20,7 +22,7 @@
+ 
+     bool has_window() const { return window != nullptr; }
+     bool tracing() const { return trace; }
+-    void refresh(const RealMode& machine, const VideoBios& video, bool pace = false);
++    void refresh(const RealMode& machine, const VideoBios& video, bool pace = false, SurveyFps* survey = nullptr);
+     void scene_ready(std::string_view name) { input_enabled = true; pending_scene = name; }
+     void pause_input();
+     bool keyboard_pending() const;
+--- a/runner/frontend.cpp
++++ b/runner/frontend.cpp
+@@ -1,4 +1,5 @@
+ #include "frontend.h"
++#include "survey_fps.h"
+ 
+ #include <X11/XKBlib.h>
+ #include <X11/Xutil.h>
+@@ -170,9 +171,10 @@
+         }
+     }
+ 
+-    void present(const RgbFrame& rgb)
++    void present(const RgbFrame& rgb, SurveyFps* survey)
+     {
+         if (!painted || rgb != last_frame) {
++            if (survey) ++survey->changed;
+             for (unsigned y = 0; y < screen_height; ++y) {
+                 for (unsigned x = 0; x < screen_width; ++x) {
+                     const auto* color = rgb.data() + (y * screen_width + x) * 3;
+@@ -187,6 +189,7 @@
+         }
+         if (redraw) {
+             auto* x = display.get();
++            if (survey) ++survey->puts;
+             XPutImage(x, id, DefaultGC(x, DefaultScreen(x)), image.get(), 0, 0, 0, 0,
+                       screen_width, screen_height);
+             XFlush(x);
+@@ -204,7 +207,7 @@
+ 
+ Frontend::~Frontend() = default;
+ 
+-void Frontend::refresh(const RealMode& machine, const VideoBios& video, bool pace)
++void Frontend::refresh(const RealMode& machine, const VideoBios& video, bool pace, SurveyFps* survey)
+ {
+     window->events(input_enabled);
+     const auto now = std::chrono::steady_clock::now();
+@@ -212,7 +215,7 @@
+     if (!paced && !window->redraw && now < window->next_refresh) {
+         return;
+     }
+-    window->present(vga_rgb(machine, video));
++    window->present(vga_rgb(machine, video), survey);
+     if (!pending_scene.empty()) {
+         if (trace) {
+             XSync(window->display.get(), False);
+@@ -222,7 +225,9 @@
+     }
+     // Pace retraces during input or playback so keyboard and PCM keep real time.
+     if (paced) {
++        const auto before = survey ? SurveyFps::Clock::now() : SurveyFps::Clock::time_point{};
+         std::this_thread::sleep_until(window->next_refresh);
++        if (survey) survey->sleep_ms += SurveyFps::ms(SurveyFps::Clock::now() - before);
+     }
+     window->next_refresh = std::max(now, window->next_refresh) + frame_duration;
+ }
+--- a/runner/protected_mode.cpp
++++ b/runner/protected_mode.cpp
+@@ -1,6 +1,7 @@
+ #include "protected_mode.h"
+ #include "audio_output.h"
+ #include "frontend.h"
++#include "survey_fps.h"
+ #include "mz.h"
+ #include "sound_blaster.h"
+ 
+@@ -317,6 +318,11 @@
+     std::uint64_t next_frontend_tick = 0;
+     AudioOutput* audio_output = nullptr;
+     std::ofstream* audio_capture = nullptr;
++    SurveyFps survey{};
++    unsigned cpu_shift = 0;
++    unsigned deferred_road_shift = 0;
++    std::uint64_t clock_epoch_cpu = 0;
++    std::uint64_t clock_epoch_pit = 0;
+ };
+ 
+ Context& context(x86emu_t* emu)
+@@ -324,13 +330,30 @@
+     return *static_cast<Context*>(emu->_private);
+ }
+ 
+-std::uint64_t device_tick(const Context& ctx, std::uint64_t cpu_tick)
+-{
+-    if (!ctx.sound_clock) {
+-        return cpu_tick;
+-    }
++unsigned survey_cpu_shift(const char* scene)
++{
++    const auto* selected = std::getenv("WRF_SURVEY_CLOCK_SCENE");
++    if (selected && std::string_view(selected) != scene) return 0;
++    const auto* factor = std::getenv("WRF_SURVEY_INSTR_PER_PIT");
++    if (!factor || std::string_view(factor) == "1") return 0;
++    if (std::string_view(factor) == "2") return 1;
++    if (std::string_view(factor) == "4") return 2;
++    if (std::string_view(factor) == "8") return 3;
++    throw std::runtime_error("WRF_SURVEY_INSTR_PER_PIT must be 1, 2, 4, or 8");
++}
++
++// This monotonic clock excludes the IRQ7 handler's CPU work even while the handler is active.
++std::uint64_t raw_device_clock(const Context& ctx, std::uint64_t cpu_tick)
++{
++    if (!ctx.sound_clock) return cpu_tick;
+     const auto& clock = *ctx.sound_clock;
+     return clock.enter_tick.value_or(cpu_tick) - clock.work_ticks;
++}
++
++std::uint64_t device_tick(const Context& ctx, std::uint64_t cpu_tick)
++{
++    const auto raw = raw_device_clock(ctx, cpu_tick);
++    return ctx.clock_epoch_pit + ((raw - ctx.clock_epoch_cpu) >> ctx.cpu_shift);
+ }
+ 
+ std::uint32_t byte_hash(const std::uint8_t* bytes, std::size_t count)
+@@ -368,15 +391,37 @@
+     for (;;) {
+         const auto cpu_tick = emu->x86.R_TSC;
+         const auto now = device_tick(ctx, cpu_tick);
++        auto& f = ctx.survey;
+         if (now >= ctx.next_frontend_tick) {
++            if (f.enabled) {
++                const auto label = ctx.start ? "START" : ctx.bigi && ctx.bigi->object_base ? "BIGI" :
++                    ctx.road ? "ROAD" : ctx.fade_scene ? "FADE" : ctx.split ? "SPLIT" : ctx.setup ? "SETUP" :
++                    ctx.scene && ctx.scene->object_base ?
++                        (ctx.scene->program == SceneProgram::boink ? "BOINK" :
++                         ctx.scene->program == SceneProgram::intro2 ? "INTRO2" : "HISCORE") : nullptr;
++                if (label) {
++                    f.part = ctx.scene && !ctx.scene->displayed_page.empty() ? ctx.scene->displayed_page.data() : "-";
++                    f.advance(label,cpu_tick,now);
++                }
++            }
++            const auto before_audio = f.scene ? SurveyFps::Clock::now() : SurveyFps::Clock::time_point{};
+             if (ctx.road || ctx.audio_output) {
+                 drain_audio(ctx, cpu_tick);
+             }
+-            ctx.frontend->refresh(ctx.machine, ctx.video, ctx.audio_output && ctx.audio->sample_rate());
++            const auto before_refresh = f.scene ? SurveyFps::Clock::now() : SurveyFps::Clock::time_point{};
++            ctx.frontend->refresh(ctx.machine, ctx.video, ctx.audio_output && ctx.audio->sample_rate(),
++                                  f.scene ? &f : nullptr);
++            if (f.scene) {
++                ++f.refresh;
++                f.audio_ms += SurveyFps::ms(before_refresh - before_audio);
++                f.refresh_ms += SurveyFps::ms(SurveyFps::Clock::now() - before_refresh);
++            }
+             ctx.next_frontend_tick = now + vga_frame_ticks;
+         }
+-        emu->max_instr = std::min(deadline, cpu_tick + ctx.next_frontend_tick - now);
++        emu->max_instr = std::min(deadline, cpu_tick + ((ctx.next_frontend_tick - now) << ctx.cpu_shift));
++        const auto before_emu = f.scene ? SurveyFps::Clock::now() : SurveyFps::Clock::time_point{};
+         const auto stop = x86emu_run(emu, X86EMU_RUN_MAX_INSTR);
++        if (f.scene) f.emu_ms += SurveyFps::ms(SurveyFps::Clock::now() - before_emu);
+         emu->max_instr = deadline;
+         if (stop != X86EMU_RUN_MAX_INSTR || emu->x86.R_TSC >= deadline) {
+             return stop;
+@@ -857,6 +902,21 @@
+             return false;
+         }
+         road.ready = true;
++        if (ctx.deferred_road_shift) {
++            const auto device_at_ready = device_tick(ctx, x.R_TSC);
++            ctx.clock_epoch_cpu = raw_device_clock(ctx, x.R_TSC);
++            ctx.clock_epoch_pit = device_at_ready;
++            ctx.cpu_shift = ctx.deferred_road_shift;
++            ctx.deferred_road_shift = 0;
++            if (device_tick(ctx, x.R_TSC) != device_at_ready) {
++                throw std::logic_error("ROAD survey clock jumped at readiness");
++            }
++            std::fprintf(stderr,
++                         "survey_road_epoch cpu=%llu raw_without_irq7=%llu pit=%llu factor=%u\n",
++                         static_cast<unsigned long long>(x.R_TSC),
++                         static_cast<unsigned long long>(ctx.clock_epoch_cpu),
++                         static_cast<unsigned long long>(ctx.clock_epoch_pit),1u << ctx.cpu_shift);
++        }
+         road.ready_tick = device_tick(ctx, x.R_TSC);
+         road.ready_samples = ctx.audio->presented_samples();
+         if (road.checks_audio()) {
+@@ -1148,6 +1208,7 @@
+         return;
+     }
+     ++scene.retrace_cycles;
++    if (ctx.survey.scene) ++ctx.survey.retraces;
+     if (scene.checkpoint == FadeCheckpoint::logo_read || scene.frames_complete()) {
+         return;
+     }
+@@ -1639,6 +1700,10 @@
+         return 1;
+     }
+     auto& ctx = context(emu);
++    if (ctx.survey.scene && operation == X86EMU_MEMIO_W && port >= 0xaf9fc && port < 0xafa00) {
++        const unsigned kind = type & 0xff;
++        if (kind <= X86EMU_MEMIO_32 && port + (1u << kind) == 0xafa00u) ++ctx.survey.vga_end;
++    }
+     if (ctx.bigi && operation == X86EMU_MEMIO_W && port >= 0xa0000 && port < 0xafa00) {
+         ctx.bigi->vga_written = true;
+     }
+@@ -1789,6 +1854,20 @@
+         sound->work_ticks += x.R_TSC - *sound->enter_tick;
+         sound->enter_tick.reset();
+     }
++    if (ctx.survey.scene && (x.R_CR0 & 1) && ACC_D(x.R_CS_ACC)) {
++        const auto ip = x.R_CS_BASE + x.R_EIP;
++        if (ctx.scene && x.R_CS == ctx.scene->code_segment) {
++            const auto offset=ip-ctx.scene->object_base;
++            if ((ctx.scene->program == SceneProgram::hiscore && (offset==0x4e5d7 || offset==0x150fcb)) ||
++                (ctx.scene->program == SceneProgram::intro2 && offset==0x2eda2) ||
++                (ctx.scene->program == SceneProgram::boink && offset==ctx.scene->rebuilt_blit_return.value_or(0x3dbcf))) ++ctx.survey.ticks;
++        }
++        if ((ctx.bigi && x.R_CS == ctx.bigi->code_segment && ip == ctx.bigi->object_base + 0x6c684) ||
++            (ctx.start && x.R_CS == ctx.start->code_segment && ip == ctx.start->object_base + 0x4fe70) ||
++            (ctx.road && x.R_CS == ctx.road->code_segment && ip == ctx.road->object_base + 0x64683)) {
++            ++ctx.survey.ticks;
++        }
++    }
+     if (ctx.setup) {
+         observe_setup_frame(ctx, x);
+     }
+@@ -1802,10 +1881,10 @@
+         if (ctx.bigi->stop_at_music && ctx.bigi->music_requested) {
+             return 1;
+         }
+-        observe_bigi_frame(ctx, x.R_TSC);
++        observe_bigi_frame(ctx, device_tick(ctx, x.R_TSC));
+         auto& scene = *ctx.bigi;
+         if (scene.timeline.output.is_open()) {
+-            observe_vga_timeline(scene.timeline, ctx, x.R_TSC);
++            observe_vga_timeline(scene.timeline, ctx, device_tick(ctx, x.R_TSC));
+             if (x.R_CS == scene.code_segment && (x.R_CR0 & 1) && ACC_D(x.R_CS_ACC)) {
+                 const auto offset = x.R_CS_BASE + x.R_EIP - scene.object_base;
+                 if ((offset == 0x6b85e || offset == 0x6b884) &&
+@@ -2092,6 +2171,7 @@
+ {
+     Context ctx{machine, dos, video, nullptr, {}, {}};
+     ctx.frontend = frontend;
++    if (playback) ctx.cpu_shift = survey_cpu_shift("BIGI");
+     auto& scene = ctx.bigi.emplace();
+     auto& audio = ctx.audio.emplace();
+     scene.stop_at_music = stop_at_music;
+@@ -2121,7 +2201,7 @@
+         frontend->scene_ready("bigi");
+     }
+     x86emu_set_code_handler(emu, check_protected_progress);
+-    emu->max_instr = x.R_TSC + 170'000'000;
++    emu->max_instr = x.R_TSC + (170'000'000ULL << ctx.cpu_shift);
+     unsigned stop;
+     for (;;) {
+         stop = run_guest(emu, ctx);
+@@ -2148,7 +2228,7 @@
+                 audio.write_dma_prefix(output);
+                 output.close();
+             }
+-            close_vga_timeline(scene.timeline, "bigi", x.R_TSC, audio);
++            close_vga_timeline(scene.timeline, "bigi", device_tick(ctx, x.R_TSC), audio);
+             if (playback) {
+                 frontend->pause_input();
+                 output.finish();
+@@ -2174,6 +2254,7 @@
+                                   StartCheckpoint checkpoint, Frontend* frontend)
+ {
+     Context ctx{machine, dos, video, nullptr, {}, {}};
++    if (checkpoint == StartCheckpoint::interactive) ctx.cpu_shift = survey_cpu_shift("START");
+     ctx.frontend = frontend;
+     ctx.audio.emplace();
+     const auto owner = start_pmode_child(ctx, true);
+@@ -2316,6 +2397,15 @@
+ int run_road(RealMode& machine, Dos& dos, VideoBios& video, RoadCheckpoint checkpoint, Frontend* frontend)
+ {
+     Context ctx{machine, dos, video, nullptr, {}, {}};
++    if (checkpoint == RoadCheckpoint::interactive) {
++        const char* defer = std::getenv("WRF_SURVEY_ROAD_AFTER_READY");
++        const auto shift = survey_cpu_shift("ROAD");
++        if (defer && std::string_view(defer) == "1") {
++            ctx.deferred_road_shift = shift;
++        } else {
++            ctx.cpu_shift = shift;
++        }
++    }
+     ctx.frontend = frontend;
+     auto& audio = ctx.audio.emplace();
+     audio.enable_output();
+--- /dev/null
++++ b/runner/survey_fps.h
+@@ -0,0 +1,41 @@
++#pragma once
++#include <chrono>
++#include <cstdio>
++#include <cstdlib>
++#include <cstdint>
++
++struct SurveyFps {
++    using Clock = std::chrono::steady_clock;
++    static double ms(Clock::duration d) {
++        return std::chrono::duration<double, std::milli>(d).count();
++    }
++    bool enabled = std::getenv("WRF_SURVEY_FPS") != nullptr;
++    const char* scene = nullptr;
++    const char* part = "-";
++    std::uint64_t last_cpu=0, last_dev=0;
++    unsigned retraces=0;
++    Clock::time_point start{};
++    std::uint64_t cpu_at = 0, device_at = 0;
++    unsigned refresh = 0, changed = 0, puts = 0, ticks = 0, vga_end = 0;
++    double emu_ms = 0, refresh_ms = 0, sleep_ms = 0, audio_ms = 0;
++    void advance(const char* name, std::uint64_t cpu, std::uint64_t device, bool final=false) {
++        last_cpu=cpu; last_dev=device;
++        const auto now = Clock::now();
++        if (!scene) {
++            scene = name; start=now; cpu_at=cpu; device_at=device;
++            return;
++        }
++        const double elapsed=ms(now - start);
++        if (elapsed < (final ? 50. : 1000.)) return;
++        const double sim_ms = static_cast<double>(device - device_at) / 1193.182;
++        std::fprintf(stderr, "survey_fps scene=%s part=%s final=%u retrace_edges=%u wall_ms=%.1f sim_ms=%.1f cpu_ticks=%llu "
++                     "refresh=%u changed=%u xput=%u game_ticks=%u vga_end=%u "
++                     "emu_ms=%.1f refresh_ms=%.1f sleep_ms=%.1f audio_drain_ms=%.1f\n",
++                     scene, part, unsigned(final), retraces, elapsed, sim_ms, static_cast<unsigned long long>(cpu-cpu_at),
++                     refresh, changed, puts, ticks, vga_end, emu_ms, refresh_ms, sleep_ms, audio_ms);
++        start=now; cpu_at=cpu; device_at=device;
++        retraces=refresh=changed=puts=ticks=vga_end=0;
++        emu_ms=refresh_ms=sleep_ms=audio_ms=0;
++    }
++    ~SurveyFps() { if (scene) advance(scene,last_cpu,last_dev,true); }
++};

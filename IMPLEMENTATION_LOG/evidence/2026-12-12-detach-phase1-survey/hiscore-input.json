@@ -1,0 +1,198 @@
+{
+  "method": "Headless scratch runner derived from surveyed combined candidate menu/score observer. No game binary edits. Open using --step 3.4 without a window; use the 219-byte previously recorded High Scores START handoff for first START; continue through actual RALLY, HISCORE, IRQ0 port 0x60 reads, update, fade, exit and second START request. Trigger first make 0.5 guest seconds after scene-ready and break 250 or 2500 ms after make on next real hardware reads. Stop after 16 guest seconds if still active. No ALSA/X11. This measures game-side input sampling under the original clock; not an end-to-end OS key test.",
+  "candidate_hiscore_sha256": "f324b2cebcadd1a47bd5b8a132d5100cf2d3edaf576a520b784e35d6ae0d35bc",
+  "candidate_rally_sha256": "50f4ceef079c5e9ab770bdb6e37f2746f9ef4461e2f9539745dc59c8d6131f59",
+  "copied_start_handoff_sha256": "fbb1e9ac8b60a19e585ebec3dbc81380d5fa33304048207b853f8b2a9d589d3f",
+  "tick_hz": 1193182,
+  "diagnostic_patch_sha256": "3c3baa3606207d91830db25f809e9671230ac44efc955f33b70b12aec0cbde4f",
+  "earlier_observer_patch_sha256": "11867958220d6e3308cfef77500caa6c60da0dd7a55b579b47dfb95f59829e06",
+  "scratch_invocation": "env -u DISPLAY WRF_SURVEY_HOLD_MS=2500 ./probe --step 3.4 game/WorldRal/RALLY.EXE",
+  "results": {
+    "250": {
+      "make_tick": 602131,
+      "break_tick": 908941,
+      "guest_returned_to_start": false,
+      "dos_exit": null,
+      "updates": [
+        {
+          "frame": 1,
+          "tick": 241635,
+          "held": 0,
+          "leaving": 0,
+          "fade": 0
+        },
+        {
+          "frame": 2,
+          "tick": 1138849,
+          "held": 0,
+          "leaving": 0,
+          "fade": 0
+        },
+        {
+          "frame": 3,
+          "tick": 1723113,
+          "held": 0,
+          "leaving": 0,
+          "fade": 0
+        },
+        {
+          "frame": 4,
+          "tick": 2865162,
+          "held": 0,
+          "leaving": 0,
+          "fade": 0
+        },
+        {
+          "frame": 5,
+          "tick": 3697920,
+          "held": 0,
+          "leaving": 0,
+          "fade": 0
+        },
+        {
+          "frame": 6,
+          "tick": 5157935,
+          "held": 0,
+          "leaving": 0,
+          "fade": 0
+        },
+        {
+          "frame": 7,
+          "tick": 6300046,
+          "held": 0,
+          "leaving": 0,
+          "fade": 0
+        },
+        {
+          "frame": 8,
+          "tick": 7123838,
+          "held": 0,
+          "leaving": 0,
+          "fade": 0
+        },
+        {
+          "frame": 9,
+          "tick": 8583997,
+          "held": 0,
+          "leaving": 0,
+          "fade": 0
+        },
+        {
+          "frame": 10,
+          "tick": 9788872,
+          "held": 0,
+          "leaving": 0,
+          "fade": 0
+        },
+        {
+          "frame": 11,
+          "tick": 10681072,
+          "held": 0,
+          "leaving": 0,
+          "fade": 0
+        },
+        {
+          "frame": 12,
+          "tick": 11187781,
+          "held": 0,
+          "leaving": 0,
+          "fade": 0
+        },
+        {
+          "frame": 13,
+          "tick": 12261052,
+          "held": 0,
+          "leaving": 0,
+          "fade": 0
+        },
+        {
+          "frame": 14,
+          "tick": 13026827,
+          "held": 0,
+          "leaving": 0,
+          "fade": 0
+        },
+        {
+          "frame": 15,
+          "tick": 14418664,
+          "held": 0,
+          "leaving": 0,
+          "fade": 0
+        },
+        {
+          "frame": 16,
+          "tick": 15507123,
+          "held": 0,
+          "leaving": 0,
+          "fade": 0
+        },
+        {
+          "frame": 17,
+          "tick": 16282424,
+          "held": 0,
+          "leaving": 0,
+          "fade": 0
+        },
+        {
+          "frame": 18,
+          "tick": 17674146,
+          "held": 0,
+          "leaving": 0,
+          "fade": 0
+        },
+        {
+          "frame": 19,
+          "tick": 18763973,
+          "held": 0,
+          "leaving": 0,
+          "fade": 0
+        },
+        {
+          "frame": 20,
+          "tick": 19536645,
+          "held": 0,
+          "leaving": 0,
+          "fade": 0
+        }
+      ],
+      "report_sha256": "d51b917fc58a29f332d08952a428d87ec9f88552acdb5bc206f54c128804045e"
+    },
+    "2500": {
+      "make_tick": 602131,
+      "break_tick": null,
+      "guest_returned_to_start": true,
+      "dos_exit": 0,
+      "updates": [
+        {
+          "frame": 1,
+          "tick": 241635,
+          "held": 0,
+          "leaving": 0,
+          "fade": 0
+        },
+        {
+          "frame": 2,
+          "tick": 1138849,
+          "held": 128,
+          "leaving": 0,
+          "fade": 0
+        },
+        {
+          "frame": 3,
+          "tick": 1738628,
+          "held": 128,
+          "leaving": 1,
+          "fade": 2
+        },
+        {
+          "frame": 4,
+          "tick": 2897694,
+          "held": 128,
+          "leaving": 1,
+          "fade": 0
+        }
+      ],
+      "report_sha256": "bd7c07e7cd966b6bf0e695fc26ef88c6ab1a09661dfd5113a8525355c2f67a48"
+    }
+  }
+}

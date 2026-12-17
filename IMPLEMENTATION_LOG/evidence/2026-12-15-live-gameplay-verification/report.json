@@ -1,0 +1,77 @@
+{
+  "pass": true,
+  "routes": {
+    "kyoto": {
+      "course": 10,
+      "name": "Kyoto",
+      "lap_limit": 5,
+      "music_track": 8,
+      "max_speed_kmh": 61,
+      "jumps_taken": 1,
+      "jumps_landed": 2,
+      "alsa_samples_accepted": 311564,
+      "screenshots": {
+        "cup": {
+          "file": "kyoto_cup.png",
+          "unique_bytes": 39
+        },
+        "prerace": {
+          "file": "kyoto_prerace.png",
+          "unique_bytes": 57
+        },
+        "jump": {
+          "file": "kyoto_jump.png",
+          "unique_bytes": 63
+        }
+      }
+    },
+    "new_york": {
+      "course": 4,
+      "name": "New York",
+      "lap_limit": 5,
+      "music_track": 4,
+      "max_speed_kmh": 61,
+      "jumps_taken": 1,
+      "jumps_landed": 1,
+      "alsa_samples_accepted": 313772,
+      "screenshots": {
+        "cup": {
+          "file": "new_york_cup.png",
+          "unique_bytes": 39
+        },
+        "prerace": {
+          "file": "new_york_prerace.png",
+          "unique_bytes": 48
+        },
+        "jump": {
+          "file": "new_york_jump.png",
+          "unique_bytes": 58
+        }
+      }
+    },
+    "himalayas": {
+      "course": 16,
+      "name": "Himalayas",
+      "lap_limit": 5,
+      "music_track": 10,
+      "max_speed_kmh": 68,
+      "jumps_taken": 1,
+      "jumps_landed": 1,
+      "alsa_samples_accepted": 310198,
+      "screenshots": {
+        "cup": {
+          "file": "himalayas_cup.png",
+          "unique_bytes": 39
+        },
+        "prerace": {
+          "file": "himalayas_prerace.png",
+          "unique_bytes": 50
+        },
+        "jump": {
+          "file": "himalayas_jump.png",
+          "unique_bytes": 63
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,11 @@
+--- a/runner/protected_mode.cpp
++++ b/runner/protected_mode.cpp
+@@ -2885,7 +2885,7 @@
+         ctx.audio_output = &output;
+     }
+     std::ofstream capture;
+-    if (ctx.road->checks_audio()) {
++    if (checkpoint == RoadCheckpoint::interactive || ctx.road->checks_audio()) {
+         if (const auto* path = std::getenv("WRF_ROAD_PCM")) {
+             capture.exceptions(std::ios::failbit | std::ios::badbit);
+             capture.open(path, std::ios::binary);

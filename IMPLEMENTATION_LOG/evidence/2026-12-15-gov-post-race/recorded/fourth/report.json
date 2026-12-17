@@ -1,0 +1,71 @@
+{
+  "case": {
+    "source": "retry8",
+    "action": 0
+  },
+  "settings": [
+    "memsize=32",
+    "core=normal",
+    "cpu_cycles=30000",
+    "cpu_cycles_protected=41000",
+    "sbtype=sbpro2",
+    "sbbase=220",
+    "irq=7",
+    "dma=1",
+    "mididevice=none",
+    "joysticktype=none",
+    "output=surface"
+  ],
+  "status": 0,
+  "illegal": 0,
+  "sha256": {
+    "AFTER.CFG": "a4bed94be4759af62bb37078b74b90e6ace8c5b58961d48009daee80a8df5076",
+    "BEFORE.CFG": "a4bed94be4759af62bb37078b74b90e6ace8c5b58961d48009daee80a8df5076",
+    "BOINK.VGA": "c6ed079d025bc209ee02b590a1019b93fb4696d897e54fa8988bfc58f30e006b",
+    "C.VGA": "7027b3a99ac9049cee021d0b4da426c4952a38f54dfd985997ab30fb4dd50905",
+    "GOV.IN": "dd7a4fe84a5fdec2d50b97acf6247ec9186ee372c75c9cb088a7897de928971b",
+    "GOV.OUT": "dd4aac3efa951b3ae8ebac34401161921bbac495ac0f731a2654bc8f20a2b814",
+    "GUEST.LOG": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "HANDOFF.BIN": "8a934f95fd17239b9a0cf8a19b9f3ec4f209d2397eae320c1f96b61b72a0cc6c",
+    "NEXT.VGA": "590f36f4a7eea0f4382a6fc6465ca8a37e80d3c037c6207a3499e769208a4a6b",
+    "PLAY.BAT": "568175daeefccb0f4045e14a8f52027c566de94769947d25353123b65c1471eb",
+    "POST.OUT": "845cbb42199da74879304f8178cc7f87afaf0b8d37f3dd6d6ac1644c83f26d3a",
+    "R.VGA": "cc7f44a150fbc7f94c1db78afed3b480f5c3cbd93d3bfafb7410cd3996304efa",
+    "RALLY.OUT": "dd4aac3efa951b3ae8ebac34401161921bbac495ac0f731a2654bc8f20a2b814",
+    "STATE.BIN": "dd7a4fe84a5fdec2d50b97acf6247ec9186ee372c75c9cb088a7897de928971b",
+    "STATUS.TXT": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "dosbox.log": "1142e19e1ab64dc1441880ccf413021a3ec6ff18e3b6a919040e950d426e3949"
+  },
+  "frames": {
+    "boink": {
+      "file": "boink.png",
+      "indexed_sha256": "bfe88b3d496fe386cb0b5bc8c5d41050202f3071dd6622e61def001e84bf360e",
+      "rgb_sha256": "940ac9afb543b6fbaf7875e5336675fcd07cd4c8c739250dfbefbb575b11e6ff"
+    },
+    "c": {
+      "file": "c.png",
+      "indexed_sha256": "3438d751250a8b33ca4255371f70765048802ffa070abbca774360902c291c09",
+      "rgb_sha256": "14b376799132fcd35431facfcb930f1b1384d4df9b79f285863a98224b71a037"
+    },
+    "next": {
+      "file": "next.png",
+      "indexed_sha256": "e462c119b239bd2d4c787185ef44e09c9a1037c4eb44c3c720c8e7406e9c8e72",
+      "rgb_sha256": "bf8877f2dd24fdf5458da7309a91b87f7167017568071bab2472bca92fc0e737"
+    },
+    "r": {
+      "file": "r.png",
+      "indexed_sha256": "5767689076816207a1d94162d05536084f8d323c9e5cb9325a07046562c6bdda",
+      "rgb_sha256": "46aaaa09d70ead7e62100afa73f23a00409f92800bd308eaddb44c468278947e"
+    }
+  },
+  "reads": [
+    "WorldRal/RALLY.EXE",
+    "WorldRal/GO/GOV.EXE",
+    "WorldRal/GO/BOINK.EXE",
+    "WorldRal/ROAD.EXE",
+    "wrf/MAP/LEVEL00.MAP"
+  ],
+  "complete": true,
+  "cycles": 41000,
+  "dosbox": "95b7f058e626afc40f1d71e5d655d0f4a78423d0f0170adff23e90ba280d3f24"
+}

@@ -1,0 +1,393 @@
+date       time         |
+2026-12-14 16:20:24.751 | arguments: /home/arme/Projects/world-rally/game/runtime/dosbox-staging-linux-x86_64-0.83.1-8888e/dosbox --noprimaryconf --nolocalconf --set memsize=32 --set core=normal --set cpu_cycles=30000 --set cpu_cycles_protected=60000 --set sbtype=sbpro2 --set sbbase=220 --set irq=7 --set dma=1 --set mididevice=none --set joysticktype=none --set output=surface -c mount\ c\ . -c c: -c call\ check.bat -c exit
+2026-12-14 16:20:24.751 | Current dir: /home/arme/Projects/world-rally/build/ai-second-use.gxyiwO/stock-rank-shield-to-rear/dosbox
+2026-12-14 16:20:24.751 | stderr verbosity: 0
+2026-12-14 16:20:24.751 | -----------------------------------
+2026-12-14 16:20:24.751 | dosbox-staging version 0.83.1 (8888e)
+2026-12-14 16:20:24.751 | ---
+2026-12-14 16:20:24.751 | Loguru version 2.1.0 initialised
+2026-12-14 16:20:24.753 | LOCALE: Using internal English language messages
+2026-12-14 16:20:24.753 | CONFIG: Deprecated 'output' setting: 'surface'; using 'opengl'
+2026-12-14 16:20:24.754 | SDL: Version 2.32.10 initialised
+2026-12-14 16:20:24.754 | SDL: offscreen video initialised
+2026-12-14 16:20:24.754 | VIDEO: Using the DOS video modes' refresh rate
+2026-12-14 16:20:24.754 | DOS: Setting hard disk disk speed to maximum
+2026-12-14 16:20:24.754 | DOS: Setting floppy disk speed to maximum
+2026-12-14 16:20:24.755 | MEMORY: Memory sizes above 31 MB aren't recommended for most DOS games
+2026-12-14 16:20:24.760 | MEMORY: Using 8192 DOS memory pages (32 MB) at address: 0x7fdd533ac010
+2026-12-14 16:20:24.760 | CPU: Setting fixed 30000 cycles. Try setting 'core = dynamic' for increased performance if you need more than 20000 cycles.
+2026-12-14 16:20:24.760 | VIDEO: Initialised S3 Trio64 VESA 2.0 compatible with 4 MB of FP DRAM supporting 89 modes
+2026-12-14 16:20:24.763 | VOODOO: Initialized with 4 MB of RAM, 16 threads, and bilinear filtering
+2026-12-14 16:20:24.764 | CAPTURE: Image capturer started
+2026-12-14 16:20:24.779 | SDL: dummy audio initialised
+2026-12-14 16:20:24.779 | MIXER: Initialised stereo 48000 Hz audio with 512 sample frame buffer
+2026-12-14 16:20:24.780 | MIXER: Reverb disabled
+2026-12-14 16:20:24.780 | MIXER: Master compressor enabled
+2026-12-14 16:20:24.780 | MPU-401: Running in intelligent mode on ports 330h and 331h
+2026-12-14 16:20:24.780 | MIDI: MIDI device set to 'none'; disabling MIDI output
+2026-12-14 16:20:24.780 | OPL: Operating at 49716 Hz and downsampling to the output rate
+2026-12-14 16:20:24.780 | OPL: Noise gate enabled
+2026-12-14 16:20:24.780 | OPL: Running OPL3 on ports 220h and 388h
+2026-12-14 16:20:24.780 | OPL: Sound Blaster Pro 2 OPL output filter enabled
+2026-12-14 16:20:24.780 | OPL: Low-pass filter enabled (6 dB/oct at 8000 Hz)
+2026-12-14 16:20:24.780 | DMA: Initialised primary controller
+2026-12-14 16:20:24.780 | SB: Operating at 22050 Hz and upsampling to the output rate
+2026-12-14 16:20:24.780 | SBPRO2: Modern DAC output filter enabled
+2026-12-14 16:20:24.780 | SBPRO2: Setting 'BLASTER' environment variable to 'A220 I7 D1 T4'
+2026-12-14 16:20:24.780 | SBPRO2: Running on port 220h, IRQ 7, and DMA 1
+2026-12-14 16:20:24.781 | PCSPEAKER: Operating at 32000 Hz and upsampling to the output rate
+2026-12-14 16:20:24.781 | PCSPEAKER: Initialised impulse model
+2026-12-14 16:20:24.781 | PCSPEAKER: High-pass filter enabled (18 dB/oct at 120 Hz)
+2026-12-14 16:20:24.781 | PCSPEAKER: Low-pass filter enabled (18 dB/oct at 4300 Hz)
+2026-12-14 16:20:24.782 | XMS: Initialised
+2026-12-14 16:20:24.782 | EMS: Initialised
+2026-12-14 16:20:24.782 | DOS: File locking set to auto
+2026-12-14 16:20:24.784 | LOCALE: Loading historic locale for country 1 - 'United States'
+2026-12-14 16:20:24.784 | LOCALE: Loaded keyboard layout 'us' - 'US (standard, QWERTY/national)'
+2026-12-14 16:20:24.784 | CONFIG: Loaded auto-mounted drive config file '/home/arme/Projects/world-rally/game/runtime/dosbox-staging-linux-x86_64-0.83.1-8888e/resources/drives/y.conf'
+2026-12-14 16:20:24.784 | DISPLAY: Using 758x569 window size in windowed mode on display-0
+2026-12-14 16:20:24.899 | OPENGL: Version: 3.3, GLSL version: 3.30 NVIDIA via Cg compiler, vendor: NVIDIA Corporation
+2026-12-14 16:20:24.899 | RENDER: Using adaptive CRT shader based on the graphics standard of the video mode
+2026-12-14 16:20:24.899 | RENDER: Auto-switched to shader 'crt/crt-hyllian:hercules'
+2026-12-14 16:20:24.901 | VGA: Double scanning VGA video modes enabled
+2026-12-14 16:20:24.901 | VGA: Pixel doubling enabled
+2026-12-14 16:20:24.901 | MOUSE: Will be captured after the first left or right button click
+2026-12-14 16:20:24.901 | MOUSE: Middle button will capture/release the mouse (clicks not sent to the game/program)
+2026-12-14 16:20:24.901 | RENDER: Deinterlacing disabled
+2026-12-14 16:20:24.901 | RENDER: Dedithering disabled
+2026-12-14 16:20:24.901 | MAPPER: Joystick subsystem disabled
+2026-12-14 16:20:24.901 | MAPPER: Loaded default key bindings
+2026-12-14 16:20:24.902 | RENDER: Auto-switched to P22 CRT color profile
+2026-12-14 16:20:24.902 | RENDER: Auto-switched to 7800K colour temperature
+2026-12-14 16:20:24.902 | RENDER: Auto-switched to shader 'interpolation/sharp'
+2026-12-14 16:20:24.902 | VGA: Forcing single scanning of double-scanned VGA video modes
+2026-12-14 16:20:24.902 | VGA: Forcing no pixel doubling
+2026-12-14 16:20:24.905 | DISPLAY: VGA 720x400 16-colour text mode 03h at 70.087 Hz, scaled to 758x569 pixels with 1:1.35 (20:27) pixel aspect ratio
+2026-12-14 16:20:24.905 | DISPLAY: Presenting at DOS rate without vsync
+2026-12-14 16:20:24.905 | MOUSE (DOS): Built-in driver is simulating a 2 buttons model
+2026-12-14 16:20:24.910 | DISPLAY: VGA 320x200 256-colour graphics mode 13h at 70.086 Hz, scaled to 758x569 pixels with 1:1.2 (5:6) pixel aspect ratio
+2026-12-14 16:20:24.910 | CPU: Setting fixed 60000 cycles. Try setting 'core = dynamic' for increased performance if you need more than 20000 cycles.
+2026-12-14 16:20:26.041 | SBPRO2: Resetting DSP
+2026-12-14 16:22:23.410 | Illegal read from cb22385, CS:IP      868:  2032d8
+2026-12-14 16:22:23.410 | Illegal read from 1859274f, CS:IP      868:  2032e6
+2026-12-14 16:22:23.410 | Illegal read from 24002b19, CS:IP      868:  2032f4
+2026-12-14 16:22:23.410 | Illegal read from 2fa72ee3, CS:IP      868:  203302
+2026-12-14 16:22:23.410 | Illegal read from 3b4e32ad, CS:IP      868:  203310
+2026-12-14 16:22:23.410 | Illegal read from 46f53677, CS:IP      868:  20331e
+2026-12-14 16:22:23.410 | Illegal read from 529c3a41, CS:IP      868:  20332c
+2026-12-14 16:22:23.410 | Illegal read from 5e433e0b, CS:IP      868:  20333a
+2026-12-14 16:22:23.410 | Illegal read from 69ea41d5, CS:IP      868:  203348
+2026-12-14 16:22:23.410 | Illegal read from 7591459f, CS:IP      868:  203356
+2026-12-14 16:22:23.410 | Illegal read from 81384969, CS:IP      868:  203364
+2026-12-14 16:22:23.410 | Illegal read from 8cdf4d33, CS:IP      868:  203372
+2026-12-14 16:22:23.410 | Illegal read from 988650fd, CS:IP      868:  203380
+2026-12-14 16:22:23.410 | Illegal read from a42d54c7, CS:IP      868:  20338e
+2026-12-14 16:22:23.410 | Illegal read from afd45891, CS:IP      868:  20339c
+2026-12-14 16:22:23.410 | Illegal read from bb7b5c5b, CS:IP      868:  2033aa
+2026-12-14 16:22:23.410 | Illegal read from c7226025, CS:IP      868:  2033b8
+2026-12-14 16:22:23.410 | Illegal read from d2c963ef, CS:IP      868:  2033c6
+2026-12-14 16:22:23.410 | Illegal read from de7067b9, CS:IP      868:  2033d4
+2026-12-14 16:22:23.410 | Illegal read from ea176b83, CS:IP      868:  2033e2
+2026-12-14 16:22:23.410 | Illegal read from f5be6f4d, CS:IP      868:  2033f0
+2026-12-14 16:22:23.410 | Illegal read from d0c76e1, CS:IP      868:  20340c
+2026-12-14 16:22:23.410 | Illegal read from 18b37aab, CS:IP      868:  20341a
+2026-12-14 16:22:23.410 | Illegal read from 245a7e75, CS:IP      868:  203428
+2026-12-14 16:22:23.410 | Illegal read from 3001823f, CS:IP      868:  203436
+2026-12-14 16:22:23.410 | Illegal read from 3ba88609, CS:IP      868:  203444
+2026-12-14 16:22:23.410 | Illegal read from 474f89d3, CS:IP      868:  203452
+2026-12-14 16:22:23.410 | Illegal read from 52f68d9d, CS:IP      868:  203460
+2026-12-14 16:22:23.410 | Illegal read from 5e9d9167, CS:IP      868:  20346e
+2026-12-14 16:22:23.410 | Illegal read from 6a449531, CS:IP      868:  20347c
+2026-12-14 16:22:23.410 | Illegal read from 75eb98fb, CS:IP      868:  20348a
+2026-12-14 16:22:23.410 | Illegal read from 81929cc5, CS:IP      868:  203498
+2026-12-14 16:22:23.410 | Illegal read from 8d39a08f, CS:IP      868:  2034a6
+2026-12-14 16:22:23.410 | Illegal read from 98e0a459, CS:IP      868:  2034b4
+2026-12-14 16:22:23.410 | Illegal read from a487a823, CS:IP      868:  2034c2
+2026-12-14 16:22:23.410 | Illegal read from b02eabed, CS:IP      868:  2034d0
+2026-12-14 16:22:23.410 | Illegal read from bbd5afb7, CS:IP      868:  2034de
+2026-12-14 16:22:23.410 | Illegal read from c77cb381, CS:IP      868:  2034ec
+2026-12-14 16:22:23.410 | Illegal read from d323b74b, CS:IP      868:  2034fa
+2026-12-14 16:22:23.410 | Illegal read from decabb15, CS:IP      868:  203508
+2026-12-14 16:22:23.410 | Illegal read from ea71bedf, CS:IP      868:  203516
+2026-12-14 16:22:23.410 | Illegal read from f618c2a9, CS:IP      868:  203524
+2026-12-14 16:22:23.411 | Illegal read from d66ca3d, CS:IP      868:  203540
+2026-12-14 16:22:23.411 | Illegal read from 190dce07, CS:IP      868:  20354e
+2026-12-14 16:22:23.411 | Illegal read from 24b4d1d1, CS:IP      868:  20355c
+2026-12-14 16:22:23.411 | Illegal read from 305bd59b, CS:IP      868:  20356a
+2026-12-14 16:22:23.411 | Illegal read from 3c02d965, CS:IP      868:  203578
+2026-12-14 16:22:23.411 | Illegal read from 47a9dd2f, CS:IP      868:  203586
+2026-12-14 16:22:23.411 | Illegal read from 5350e0f9, CS:IP      868:  203594
+2026-12-14 16:22:23.411 | Illegal read from 5ef7e4c3, CS:IP      868:  2035a2
+2026-12-14 16:22:23.411 | Illegal read from 6a9ee88d, CS:IP      868:  2035b0
+2026-12-14 16:22:23.411 | Illegal read from 7645ec57, CS:IP      868:  2035be
+2026-12-14 16:22:23.411 | Illegal read from 81ecf021, CS:IP      868:  2035cc
+2026-12-14 16:22:23.411 | Illegal read from 8d93f3eb, CS:IP      868:  2035da
+2026-12-14 16:22:23.411 | Illegal read from 993af7b5, CS:IP      868:  2035e8
+2026-12-14 16:22:23.411 | Illegal read from a4e1fb7f, CS:IP      868:  2035f6
+2026-12-14 16:22:23.411 | Illegal read from b088ff49, CS:IP      868:  203604
+2026-12-14 16:22:23.411 | Illegal read from bc300313, CS:IP      868:  203612
+2026-12-14 16:22:23.411 | Illegal read from c7d706dd, CS:IP      868:  203620
+2026-12-14 16:22:23.411 | Illegal read from d37e0aa7, CS:IP      868:  20362e
+2026-12-14 16:22:23.411 | Illegal read from df250e71, CS:IP      868:  20363c
+2026-12-14 16:22:23.411 | Illegal read from eacc123b, CS:IP      868:  20364a
+2026-12-14 16:22:23.411 | Illegal read from f6731605, CS:IP      868:  203658
+2026-12-14 16:22:23.411 | Illegal read from 21a19cf, CS:IP      868:  203666
+2026-12-14 16:22:23.411 | Illegal read from dc11d99, CS:IP      868:  203674
+2026-12-14 16:22:23.411 | Illegal read from 19682163, CS:IP      868:  203682
+2026-12-14 16:22:23.411 | Illegal read from 250f252d, CS:IP      868:  203690
+2026-12-14 16:22:23.411 | Illegal read from 30b628f7, CS:IP      868:  20369e
+2026-12-14 16:22:23.411 | Illegal read from 3c5d2cc1, CS:IP      868:  2036ac
+2026-12-14 16:22:23.411 | Illegal read from 4804308b, CS:IP      868:  2036ba
+2026-12-14 16:22:23.411 | Illegal read from 53ab3455, CS:IP      868:  2036c8
+2026-12-14 16:22:23.411 | Illegal read from 5f52381f, CS:IP      868:  2036d6
+2026-12-14 16:22:23.411 | Illegal read from 6af93be9, CS:IP      868:  2036e4
+2026-12-14 16:22:23.411 | Illegal read from 76a03fb3, CS:IP      868:  2036f2
+2026-12-14 16:22:23.411 | Illegal read from 8247437d, CS:IP      868:  203700
+2026-12-14 16:22:23.411 | Illegal read from 8dee4747, CS:IP      868:  20370e
+2026-12-14 16:22:23.411 | Illegal read from 99954b11, CS:IP      868:  20371c
+2026-12-14 16:22:23.411 | Illegal read from a53c4edb, CS:IP      868:  20372a
+2026-12-14 16:22:23.411 | Illegal read from b0e352a5, CS:IP      868:  203738
+2026-12-14 16:22:23.411 | Illegal read from bc8a566f, CS:IP      868:  203746
+2026-12-14 16:22:23.411 | Illegal read from c8315a39, CS:IP      868:  203754
+2026-12-14 16:22:23.411 | Illegal read from d3d85e03, CS:IP      868:  203762
+2026-12-14 16:22:23.411 | Illegal read from df7f61cd, CS:IP      868:  203770
+2026-12-14 16:22:23.411 | Illegal read from eb266597, CS:IP      868:  20377e
+2026-12-14 16:22:23.411 | Illegal read from f6cd6961, CS:IP      868:  20378c
+2026-12-14 16:22:23.411 | Illegal read from 2746d2b, CS:IP      868:  20379a
+2026-12-14 16:22:23.411 | Illegal read from e1b70f5, CS:IP      868:  2037a8
+2026-12-14 16:22:23.411 | Illegal read from 19c274bf, CS:IP      868:  2037b6
+2026-12-14 16:22:23.411 | Illegal read from 25697889, CS:IP      868:  2037c4
+2026-12-14 16:22:23.411 | Illegal read from 31107c53, CS:IP      868:  2037d2
+2026-12-14 16:22:23.411 | Illegal read from 3cb7801d, CS:IP      868:  2037e0
+2026-12-14 16:22:23.411 | Illegal read from 485e83e7, CS:IP      868:  2037ee
+2026-12-14 16:22:23.411 | Illegal read from 540587b1, CS:IP      868:  2037fc
+2026-12-14 16:22:23.411 | Illegal read from 5fac8b7b, CS:IP      868:  20380a
+2026-12-14 16:22:23.411 | Illegal read from 6b538f45, CS:IP      868:  203818
+2026-12-14 16:22:23.411 | Illegal read from 76fa930f, CS:IP      868:  203826
+2026-12-14 16:22:23.411 | Illegal read from 82a196d9, CS:IP      868:  203834
+2026-12-14 16:22:23.411 | Illegal read from 8e489aa3, CS:IP      868:  203842
+2026-12-14 16:22:23.411 | Illegal read from 99ef9e6d, CS:IP      868:  203850
+2026-12-14 16:22:23.411 | Illegal read from a596a237, CS:IP      868:  20385e
+2026-12-14 16:22:23.411 | Illegal read from b13da601, CS:IP      868:  20386c
+2026-12-14 16:22:23.411 | Illegal read from bce4a9cb, CS:IP      868:  20387a
+2026-12-14 16:22:23.411 | Illegal read from c88bad95, CS:IP      868:  203888
+2026-12-14 16:22:23.411 | Illegal read from d432b15f, CS:IP      868:  203896
+2026-12-14 16:22:23.411 | Illegal read from dfd9b529, CS:IP      868:  2038a4
+2026-12-14 16:22:23.411 | Illegal read from eb80b8f3, CS:IP      868:  2038b2
+2026-12-14 16:22:23.411 | Illegal read from f727bcbd, CS:IP      868:  2038c0
+2026-12-14 16:22:23.411 | Illegal read from 2cec087, CS:IP      868:  2038ce
+2026-12-14 16:22:23.411 | Illegal read from e75c451, CS:IP      868:  2038dc
+2026-12-14 16:22:23.411 | Illegal read from 1a1cc81b, CS:IP      868:  2038ea
+2026-12-14 16:22:23.411 | Illegal read from 25c3cbe5, CS:IP      868:  2038f8
+2026-12-14 16:22:23.411 | Illegal read from 316acfaf, CS:IP      868:  203906
+2026-12-14 16:22:23.411 | Illegal read from 3d11d379, CS:IP      868:  203914
+2026-12-14 16:22:23.411 | Illegal read from 48b8d743, CS:IP      868:  203922
+2026-12-14 16:22:23.411 | Illegal read from 545fdb0d, CS:IP      868:  203930
+2026-12-14 16:22:23.411 | Illegal read from 6006ded7, CS:IP      868:  20393e
+2026-12-14 16:22:23.411 | Illegal read from 6bade2a1, CS:IP      868:  20394c
+2026-12-14 16:22:23.411 | Illegal read from 7754e66b, CS:IP      868:  20395a
+2026-12-14 16:22:23.411 | Illegal read from 82fbea35, CS:IP      868:  203968
+2026-12-14 16:22:23.411 | Illegal read from 8ea2edff, CS:IP      868:  203976
+2026-12-14 16:22:23.411 | Illegal read from 9a49f1c9, CS:IP      868:  203984
+2026-12-14 16:22:23.411 | Illegal read from a5f0f593, CS:IP      868:  203992
+2026-12-14 16:22:23.411 | Illegal read from b197f95d, CS:IP      868:  2039a0
+2026-12-14 16:22:23.411 | Illegal read from bd3efd27, CS:IP      868:  2039ae
+2026-12-14 16:22:23.411 | Illegal read from c8e600f1, CS:IP      868:  2039bc
+2026-12-14 16:22:23.411 | Illegal read from d48d04bb, CS:IP      868:  2039ca
+2026-12-14 16:22:23.411 | Illegal read from e0340885, CS:IP      868:  2039d8
+2026-12-14 16:22:23.411 | Illegal read from ebdb0c4f, CS:IP      868:  2039e6
+2026-12-14 16:22:23.411 | Illegal read from f7821019, CS:IP      868:  2039f4
+2026-12-14 16:22:23.411 | Illegal read from 32913e3, CS:IP      868:  203a02
+2026-12-14 16:22:23.411 | Illegal read from ed017ad, CS:IP      868:  203a10
+2026-12-14 16:22:23.411 | Illegal read from 1a771b77, CS:IP      868:  203a1e
+2026-12-14 16:22:23.411 | Illegal read from 261e1f41, CS:IP      868:  203a2c
+2026-12-14 16:22:23.411 | Illegal read from 31c5230b, CS:IP      868:  203a3a
+2026-12-14 16:22:23.411 | Illegal read from 3d6c26d5, CS:IP      868:  203a48
+2026-12-14 16:22:23.411 | Illegal read from 49132a9f, CS:IP      868:  203a56
+2026-12-14 16:22:23.411 | Illegal read from 54ba2e69, CS:IP      868:  203a64
+2026-12-14 16:22:23.411 | Illegal read from 60613233, CS:IP      868:  203a72
+2026-12-14 16:22:23.411 | Illegal read from 6c0835fd, CS:IP      868:  203a80
+2026-12-14 16:22:23.411 | Illegal read from 77af39c7, CS:IP      868:  203a8e
+2026-12-14 16:22:23.411 | Illegal read from 83563d91, CS:IP      868:  203a9c
+2026-12-14 16:22:23.411 | Illegal read from 8efd415b, CS:IP      868:  203aaa
+2026-12-14 16:22:23.411 | Illegal read from 9aa44525, CS:IP      868:  203ab8
+2026-12-14 16:22:23.411 | Illegal read from a64b48ef, CS:IP      868:  203ac6
+2026-12-14 16:22:23.411 | Illegal read from b1f24cb9, CS:IP      868:  203ad4
+2026-12-14 16:22:23.411 | Illegal read from bd995083, CS:IP      868:  203ae2
+2026-12-14 16:22:23.411 | Illegal read from c940544d, CS:IP      868:  203af0
+2026-12-14 16:22:23.411 | Illegal read from d4e75817, CS:IP      868:  203afe
+2026-12-14 16:22:23.411 | Illegal read from e08e5be1, CS:IP      868:  203b0c
+2026-12-14 16:22:23.411 | Illegal read from ec355fab, CS:IP      868:  203b1a
+2026-12-14 16:22:23.411 | Illegal read from f7dc6375, CS:IP      868:  203b28
+2026-12-14 16:22:23.411 | Illegal read from 383673f, CS:IP      868:  203b36
+2026-12-14 16:22:23.411 | Illegal read from f2a6b09, CS:IP      868:  203b44
+2026-12-14 16:22:23.411 | Illegal read from 1ad16ed3, CS:IP      868:  203b52
+2026-12-14 16:22:23.411 | Illegal read from 2678729d, CS:IP      868:  203b60
+2026-12-14 16:22:23.411 | Illegal read from 321f7667, CS:IP      868:  203b6e
+2026-12-14 16:22:23.411 | Illegal read from 3dc67a31, CS:IP      868:  203b7c
+2026-12-14 16:22:23.411 | Illegal read from 496d7dfb, CS:IP      868:  203b8a
+2026-12-14 16:22:23.411 | Illegal read from 551481c5, CS:IP      868:  203b98
+2026-12-14 16:22:23.411 | Illegal read from 60bb858f, CS:IP      868:  203ba6
+2026-12-14 16:22:23.411 | Illegal read from 6c628959, CS:IP      868:  203bb4
+2026-12-14 16:22:23.411 | Illegal read from 78098d23, CS:IP      868:  203bc2
+2026-12-14 16:22:23.411 | Illegal read from 83b090ed, CS:IP      868:  203bd0
+2026-12-14 16:22:23.411 | Illegal read from 8f5794b7, CS:IP      868:  203bde
+2026-12-14 16:22:23.411 | Illegal read from 9afe9881, CS:IP      868:  203bec
+2026-12-14 16:22:23.411 | Illegal read from a6a59c4b, CS:IP      868:  203bfa
+2026-12-14 16:22:23.411 | Illegal read from b24ca015, CS:IP      868:  203c08
+2026-12-14 16:22:23.411 | Illegal read from bdf3a3df, CS:IP      868:  203c16
+2026-12-14 16:22:23.411 | Illegal read from c99aa7a9, CS:IP      868:  203c24
+2026-12-14 16:22:23.411 | Illegal read from d541ab73, CS:IP      868:  203c32
+2026-12-14 16:22:23.411 | Illegal read from e0e8af3d, CS:IP      868:  203c40
+2026-12-14 16:22:23.411 | Illegal read from ec8fb307, CS:IP      868:  203c4e
+2026-12-14 16:22:23.411 | Illegal read from f836b6d1, CS:IP      868:  203c5c
+2026-12-14 16:22:23.411 | Illegal read from 3ddba9b, CS:IP      868:  203c6a
+2026-12-14 16:22:23.411 | Illegal read from f84be65, CS:IP      868:  203c78
+2026-12-14 16:22:23.411 | Illegal read from 1b2bc22f, CS:IP      868:  203c86
+2026-12-14 16:22:23.411 | Illegal read from 26d2c5f9, CS:IP      868:  203c94
+2026-12-14 16:22:23.411 | Illegal read from 3279c9c3, CS:IP      868:  203ca2
+2026-12-14 16:22:23.411 | Illegal read from 3e20cd8d, CS:IP      868:  203cb0
+2026-12-14 16:22:23.411 | Illegal read from 49c7d157, CS:IP      868:  203cbe
+2026-12-14 16:22:23.411 | Illegal read from 556ed521, CS:IP      868:  203ccc
+2026-12-14 16:22:23.411 | Illegal read from 6115d8eb, CS:IP      868:  203cda
+2026-12-14 16:22:23.411 | Illegal read from 6cbcdcb5, CS:IP      868:  203ce8
+2026-12-14 16:22:23.411 | Illegal read from 7863e07f, CS:IP      868:  203cf6
+2026-12-14 16:22:23.411 | Illegal read from 840ae449, CS:IP      868:  203d04
+2026-12-14 16:22:23.411 | Illegal read from 8fb1e813, CS:IP      868:  203d12
+2026-12-14 16:22:23.411 | Illegal read from 9b58ebdd, CS:IP      868:  203d20
+2026-12-14 16:22:23.411 | Illegal read from a6ffefa7, CS:IP      868:  203d2e
+2026-12-14 16:22:23.411 | Illegal read from b2a6f371, CS:IP      868:  203d3c
+2026-12-14 16:22:23.411 | Illegal read from be4df73b, CS:IP      868:  203d4a
+2026-12-14 16:22:23.411 | Illegal read from c9f4fb05, CS:IP      868:  203d58
+2026-12-14 16:22:23.411 | Illegal read from d59bfecf, CS:IP      868:  203d66
+2026-12-14 16:22:23.411 | Illegal read from e1430299, CS:IP      868:  203d74
+2026-12-14 16:22:23.411 | Illegal read from ecea0663, CS:IP      868:  203d82
+2026-12-14 16:22:23.411 | Illegal read from f8910a2d, CS:IP      868:  203d90
+2026-12-14 16:22:23.411 | Illegal read from 4380df7, CS:IP      868:  203d9e
+2026-12-14 16:22:23.411 | Illegal read from fdf11c1, CS:IP      868:  203dac
+2026-12-14 16:22:23.411 | Illegal read from 1b86158b, CS:IP      868:  203dba
+2026-12-14 16:22:23.411 | Illegal read from 272d1955, CS:IP      868:  203dc8
+2026-12-14 16:22:23.411 | Illegal read from 32d41d1f, CS:IP      868:  203dd6
+2026-12-14 16:22:23.411 | Illegal read from 3e7b20e9, CS:IP      868:  203de4
+2026-12-14 16:22:23.411 | Illegal read from 4a2224b3, CS:IP      868:  203df2
+2026-12-14 16:22:23.411 | Illegal read from 55c9287d, CS:IP      868:  203e00
+2026-12-14 16:22:23.411 | Illegal read from 61702c47, CS:IP      868:  203e0e
+2026-12-14 16:22:23.411 | Illegal read from 6d173011, CS:IP      868:  203e1c
+2026-12-14 16:22:23.411 | Illegal read from 78be33db, CS:IP      868:  203e2a
+2026-12-14 16:22:23.411 | Illegal read from 846537a5, CS:IP      868:  203e38
+2026-12-14 16:22:23.411 | Illegal read from 900c3b6f, CS:IP      868:  203e46
+2026-12-14 16:22:23.411 | Illegal read from 9bb33f39, CS:IP      868:  203e54
+2026-12-14 16:22:23.411 | Illegal read from a75a4303, CS:IP      868:  203e62
+2026-12-14 16:22:23.411 | Illegal read from b30146cd, CS:IP      868:  203e70
+2026-12-14 16:22:23.411 | Illegal read from bea84a97, CS:IP      868:  203e7e
+2026-12-14 16:22:23.411 | Illegal read from ca4f4e61, CS:IP      868:  203e8c
+2026-12-14 16:22:23.411 | Illegal read from d5f6522b, CS:IP      868:  203e9a
+2026-12-14 16:22:23.411 | Illegal read from e19d55f5, CS:IP      868:  203ea8
+2026-12-14 16:22:23.411 | Illegal read from ed4459bf, CS:IP      868:  203eb6
+2026-12-14 16:22:23.411 | Illegal read from f8eb5d89, CS:IP      868:  203ec4
+2026-12-14 16:22:23.411 | Illegal read from 4926153, CS:IP      868:  203ed2
+2026-12-14 16:22:23.411 | Illegal read from 1039651d, CS:IP      868:  203ee0
+2026-12-14 16:22:23.411 | Illegal read from 1be068e7, CS:IP      868:  203eee
+2026-12-14 16:22:23.411 | Illegal read from 27876cb1, CS:IP      868:  203efc
+2026-12-14 16:22:23.411 | Illegal read from 332e707b, CS:IP      868:  203f0a
+2026-12-14 16:22:23.411 | Illegal read from 3ed57445, CS:IP      868:  203f18
+2026-12-14 16:22:23.411 | Illegal read from 4a7c780f, CS:IP      868:  203f26
+2026-12-14 16:22:23.411 | Illegal read from 56237bd9, CS:IP      868:  203f34
+2026-12-14 16:22:23.411 | Illegal read from 61ca7fa3, CS:IP      868:  203f42
+2026-12-14 16:22:23.411 | Illegal read from 6d71836d, CS:IP      868:  203f50
+2026-12-14 16:22:23.411 | Illegal read from 79188737, CS:IP      868:  203f5e
+2026-12-14 16:22:23.411 | Illegal read from 84bf8b01, CS:IP      868:  203f6c
+2026-12-14 16:22:23.411 | Illegal read from 90668ecb, CS:IP      868:  203f7a
+2026-12-14 16:22:23.411 | Illegal read from 9c0d9295, CS:IP      868:  203f88
+2026-12-14 16:22:23.411 | Illegal read from a7b4965f, CS:IP      868:  203f96
+2026-12-14 16:22:23.411 | Illegal read from b35b9a29, CS:IP      868:  203fa4
+2026-12-14 16:22:23.411 | Illegal read from bf029df3, CS:IP      868:  203fb2
+2026-12-14 16:22:23.411 | Illegal read from caa9a1bd, CS:IP      868:  203fc0
+2026-12-14 16:22:23.411 | Illegal read from d650a587, CS:IP      868:  203fce
+2026-12-14 16:22:23.411 | Illegal read from e1f7a951, CS:IP      868:  203fdc
+2026-12-14 16:22:23.411 | Illegal read from ed9ead1b, CS:IP      868:  203fea
+2026-12-14 16:22:23.411 | Illegal read from f945b0e5, CS:IP      868:  203ff8
+2026-12-14 16:22:23.411 | Illegal read from 4ecb4af, CS:IP      868:  204006
+2026-12-14 16:22:23.411 | Illegal read from 1093b879, CS:IP      868:  204014
+2026-12-14 16:22:23.411 | Illegal read from 1c3abc43, CS:IP      868:  204022
+2026-12-14 16:22:23.411 | Illegal read from 27e1c00d, CS:IP      868:  204030
+2026-12-14 16:22:23.411 | Illegal read from 3388c3d7, CS:IP      868:  20403e
+2026-12-14 16:22:23.411 | Illegal read from 3f2fc7a1, CS:IP      868:  20404c
+2026-12-14 16:22:23.411 | Illegal read from 4ad6cb6b, CS:IP      868:  20405a
+2026-12-14 16:22:23.411 | Illegal read from 567dcf35, CS:IP      868:  204068
+2026-12-14 16:22:23.411 | Illegal read from 6224d2ff, CS:IP      868:  204076
+2026-12-14 16:22:23.411 | Illegal read from 6dcbd6c9, CS:IP      868:  204084
+2026-12-14 16:22:23.411 | Illegal read from 7972da93, CS:IP      868:  204092
+2026-12-14 16:22:23.411 | Illegal read from 8519de5d, CS:IP      868:  2040a0
+2026-12-14 16:22:23.411 | Illegal read from 90c0e227, CS:IP      868:  2040ae
+2026-12-14 16:22:23.411 | Illegal read from 9c67e5f1, CS:IP      868:  2040bc
+2026-12-14 16:22:23.411 | Illegal read from a80ee9bb, CS:IP      868:  2040ca
+2026-12-14 16:22:23.411 | Illegal read from b3b5ed85, CS:IP      868:  2040d8
+2026-12-14 16:22:23.411 | Illegal read from bf5cf14f, CS:IP      868:  2040e6
+2026-12-14 16:22:23.411 | Illegal read from cb03f519, CS:IP      868:  2040f4
+2026-12-14 16:22:23.411 | Illegal read from d6aaf8e3, CS:IP      868:  204102
+2026-12-14 16:22:23.411 | Illegal read from e251fcad, CS:IP      868:  204110
+2026-12-14 16:22:23.411 | Illegal read from edf90077, CS:IP      868:  20411e
+2026-12-14 16:22:23.411 | Illegal read from f9a00441, CS:IP      868:  20412c
+2026-12-14 16:22:23.411 | Illegal read from 547080b, CS:IP      868:  20413a
+2026-12-14 16:22:23.411 | Illegal read from 10ee0bd5, CS:IP      868:  204148
+2026-12-14 16:22:23.411 | Illegal read from 1c950f9f, CS:IP      868:  204156
+2026-12-14 16:22:23.411 | Illegal read from 283c1369, CS:IP      868:  204164
+2026-12-14 16:22:23.411 | Illegal read from 33e31733, CS:IP      868:  204172
+2026-12-14 16:22:23.411 | Illegal read from 3f8a1afd, CS:IP      868:  204180
+2026-12-14 16:22:23.411 | Illegal read from 4b311ec7, CS:IP      868:  20418e
+2026-12-14 16:22:23.411 | Illegal read from 56d82291, CS:IP      868:  20419c
+2026-12-14 16:22:23.411 | Illegal read from 627f265b, CS:IP      868:  2041aa
+2026-12-14 16:22:23.411 | Illegal read from 6e262a25, CS:IP      868:  2041b8
+2026-12-14 16:22:23.411 | Illegal read from 79cd2def, CS:IP      868:  2041c6
+2026-12-14 16:22:23.411 | Illegal read from 857431b9, CS:IP      868:  2041d4
+2026-12-14 16:22:23.411 | Illegal read from 911b3583, CS:IP      868:  2041e2
+2026-12-14 16:22:23.411 | Illegal read from 9cc2394d, CS:IP      868:  2041f0
+2026-12-14 16:22:23.411 | Illegal read from a8693d17, CS:IP      868:  2041fe
+2026-12-14 16:22:23.411 | Illegal read from b41040e1, CS:IP      868:  20420c
+2026-12-14 16:22:23.411 | Illegal read from bfb744ab, CS:IP      868:  20421a
+2026-12-14 16:22:23.411 | Illegal read from cb5e4875, CS:IP      868:  204228
+2026-12-14 16:22:23.411 | Illegal read from d7054c3f, CS:IP      868:  204236
+2026-12-14 16:22:23.411 | Illegal read from e2ac5009, CS:IP      868:  204244
+2026-12-14 16:22:23.411 | Illegal read from ee5353d3, CS:IP      868:  204252
+2026-12-14 16:22:23.411 | Illegal read from f9fa579d, CS:IP      868:  204260
+2026-12-14 16:22:23.411 | Illegal read from 5a15b67, CS:IP      868:  20426e
+2026-12-14 16:22:23.411 | Illegal read from 11485f31, CS:IP      868:  20427c
+2026-12-14 16:22:23.411 | Illegal read from 1cef62fb, CS:IP      868:  20428a
+2026-12-14 16:22:23.411 | Illegal read from 289666c5, CS:IP      868:  204298
+2026-12-14 16:22:23.411 | Illegal read from 343d6a8f, CS:IP      868:  2042a6
+2026-12-14 16:22:23.411 | Illegal read from 3fe46e59, CS:IP      868:  2042b4
+2026-12-14 16:22:23.411 | Illegal read from 4b8b7223, CS:IP      868:  2042c2
+2026-12-14 16:22:23.411 | Illegal read from 573275ed, CS:IP      868:  2042d0
+2026-12-14 16:22:23.411 | Illegal read from 62d979b7, CS:IP      868:  2042de
+2026-12-14 16:22:23.411 | Illegal read from 6e807d81, CS:IP      868:  2042ec
+2026-12-14 16:22:23.411 | Illegal read from 7a27814b, CS:IP      868:  2042fa
+2026-12-14 16:22:23.411 | Illegal read from 85ce8515, CS:IP      868:  204308
+2026-12-14 16:22:23.411 | Illegal read from 917588df, CS:IP      868:  204316
+2026-12-14 16:22:23.411 | Illegal read from 9d1c8ca9, CS:IP      868:  204324
+2026-12-14 16:22:23.411 | Illegal read from a8c39073, CS:IP      868:  204332
+2026-12-14 16:22:23.411 | Illegal read from b46a943d, CS:IP      868:  204340
+2026-12-14 16:22:23.411 | Illegal read from cbb89bd1, CS:IP      868:  20435c
+2026-12-14 16:22:23.411 | Illegal read from d75f9f9b, CS:IP      868:  20436a
+2026-12-14 16:22:23.411 | Illegal read from e306a365, CS:IP      868:  204378
+2026-12-14 16:22:23.411 | Illegal read from eeada72f, CS:IP      868:  204386
+2026-12-14 16:22:23.411 | Illegal read from fa54aaf9, CS:IP      868:  204394
+2026-12-14 16:22:23.411 | Illegal read from 5fbaec3, CS:IP      868:  2043a2
+2026-12-14 16:22:23.411 | Illegal read from 11a2b28d, CS:IP      868:  2043b0
+2026-12-14 16:22:23.411 | Illegal read from 1d49b657, CS:IP      868:  2043be
+2026-12-14 16:22:23.411 | Illegal read from 28f0ba21, CS:IP      868:  2043cc
+2026-12-14 16:22:23.411 | Illegal read from 3497bdeb, CS:IP      868:  2043da
+2026-12-14 16:22:23.411 | Illegal read from 403ec1b5, CS:IP      868:  2043e8
+2026-12-14 16:22:23.411 | Illegal read from 4be5c57f, CS:IP      868:  2043f6
+2026-12-14 16:22:23.411 | Illegal read from 578cc949, CS:IP      868:  204404
+2026-12-14 16:22:23.411 | Illegal read from 6333cd13, CS:IP      868:  204412
+2026-12-14 16:24:07.079 | CPU: Setting fixed 30000 cycles. Try setting 'core = dynamic' for increased performance if you need more than 20000 cycles.
+2026-12-14 16:24:07.101 | EMS: Shutting down
+2026-12-14 16:24:07.101 | XMS: Shutting down
+2026-12-14 16:24:07.101 | PCSPEAKER: Shutting down impulse model
+2026-12-14 16:24:07.101 | OPL: Shutting down OPL3
+2026-12-14 16:24:07.101 | SBPRO2: Shutting down
+2026-12-14 16:24:07.101 | MPU-401: Shutting down
+2026-12-14 16:24:07.127 | CAPTURE: Image capturer shutting down
+2026-12-14 16:24:07.127 | DMA: Shutting down primary controller
+2026-12-14 16:24:07.178 | atexit

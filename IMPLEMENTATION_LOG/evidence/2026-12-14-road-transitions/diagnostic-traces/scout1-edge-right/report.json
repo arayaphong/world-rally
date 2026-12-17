@@ -1,0 +1,119 @@
+{
+  "case": {
+    "case": "edge-right",
+    "course": "00",
+    "mode": 0,
+    "start": 6464,
+    "lateral": 375,
+    "speed": 98304,
+    "turn_at": 403,
+    "straighten_at": 350,
+    "max_frame": 405
+  },
+  "run": {
+    "dosbox_exit": 0,
+    "dos_child_exit": 0,
+    "illegal_access": false
+  },
+  "handoff_sha256": "1b4f9352c2c3dff1e33fd8d5ed23ea5624c89455f36c0d381d65124d63d0fe2a",
+  "trace": {
+    "TRANS.OUT": {
+      "sha256": "8145c3e60de96b14cabb50acfd69da108aa9c483fb3f025637bd98a33e6de7ea",
+      "bytes": 27240
+    },
+    "LAND.OUT": {
+      "sha256": "3e2fbcc4661e24322e28cc4310c161724e67d2ece93404db6cb1a26d6973bea5",
+      "bytes": 144
+    },
+    "BONUS.OUT": {
+      "sha256": "17448238e9afc8f94096ff9c88227674aa59fbaa08674a3dd4d0ce941be1f0a5",
+      "bytes": 318304
+    },
+    "HITS.OUT": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "EDGE.VGA": {
+      "sha256": "a392fabdc25c5606f618fb8e5c32bdaf6eb2a07f4383022185ad126f4b723b2a",
+      "bytes": 64768
+    }
+  },
+  "captures": {
+    "edge": {
+      "file": "edge.png",
+      "indexed_sha256": "70db712342e5002f175a4fa56f05aedb5a8daa3ece51251486207a3c622dab00",
+      "rgb_sha256": "2386bf1f20a77ea010cac8466d455b96e7156dc834ebbf09fd57d26f5103af0d"
+    }
+  },
+  "result": {
+    "frames": 227,
+    "first_frame": 179,
+    "last_frame": 405,
+    "start_pose": [
+      6464,
+      375
+    ],
+    "end_pose": [
+      6954,
+      793
+    ],
+    "problems": [
+      "missing center → shoulder → center"
+    ],
+    "events": [
+      {
+        "frame": 267,
+        "kind": 2,
+        "distance": 6699,
+        "lateral": 542,
+        "speed": 105216,
+        "bounces": 3
+      },
+      {
+        "frame": 279,
+        "kind": 2,
+        "distance": 6725,
+        "lateral": 594,
+        "speed": 105216,
+        "bounces": 2
+      },
+      {
+        "frame": 287,
+        "kind": 2,
+        "distance": 6741,
+        "lateral": 626,
+        "speed": 105216,
+        "bounces": 1
+      },
+      {
+        "frame": 358,
+        "kind": 2,
+        "distance": 6920,
+        "lateral": 756,
+        "speed": 41664,
+        "bounces": 3
+      },
+      {
+        "frame": 369,
+        "kind": 2,
+        "distance": 6925,
+        "lateral": 800,
+        "speed": 20832,
+        "bounces": 2
+      },
+      {
+        "frame": 376,
+        "kind": 2,
+        "distance": 6929,
+        "lateral": 800,
+        "speed": 20832,
+        "bounces": 1
+      }
+    ],
+    "lateral_extrema": [
+      305,
+      800
+    ]
+  },
+  "passed": false
+}
