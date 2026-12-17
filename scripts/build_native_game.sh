@@ -35,7 +35,7 @@ road="$scenes/road"
 "${CC:-cc}" "${cc_options[@]}" -c "$scenes/common/front_font.c" -o "$font"
 "${CXX:-c++}" "${cxx_options[@]}" -DHWY_SHARED_DEFINE -c "$scenes/common/simd_blit.cpp" -o "$simd"
 front_objs=()
-for src_file in "$front/front.c" "$front/front_bigi.c" "$front/front_scores.c" "$front/front_setup.c"; do
+for src_file in "$front/front.c" "$front/front_bigi.c" "$front/front_credits.c" "$front/front_scores.c" "$front/front_setup.c"; do
     obj="$stage/$(basename "$src_file" .c).o"
     "${CC:-cc}" "${cc_options[@]}" -c "$src_file" -o "$obj"
     front_objs+=("$obj")

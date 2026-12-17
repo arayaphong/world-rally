@@ -442,6 +442,9 @@ void hud(Frame& f, const RaceSimulation& sim, const CourseAssets& c, const RoadO
     if (phase >= 0) {
         for(int i=0;i<4;++i) icon(i==phase?17+i:21,96+i*32,84);
     }
+    if (overlay.demonstration) {
+        small((width - 13 * 8) / 2, 40 + hud_y, "demonstration");
+    }
     if (overlay.paused||sim.finished) {
         for (int y=65;y<135;++y) for(int x=64;x<256;++x) if ((x+y)%2==0) f[y*width+x]=0;
         if(sim.finished) {
@@ -472,7 +475,8 @@ bool RoadRenderer::draw_if_changed(const RaceSimulation& sim, const CourseAssets
                            int(sim.field[sim.player].recovery_blink),
                            driver_label_phase(sim), engine_phase(sim), lamp_phase(sim),
                            sim.weapons.hud_icon,
-                           int(overlay.paused), overlay.pause_selection, int(sim.finished), int(sim.finish_status)};
+                           int(overlay.paused), overlay.pause_selection, int(overlay.demonstration),
+                           int(sim.finished), int(sim.finish_status)};
     if (drawn_state == state)
         return false;
     // During the countdown a state change can affect only clipped scenery or

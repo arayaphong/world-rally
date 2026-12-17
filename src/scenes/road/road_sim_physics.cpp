@@ -542,7 +542,7 @@ std::array<Position, cars> step_vehicles(RaceSimulation& sim)
     for (int i = 0; i < cars; ++i) {
         Car& car = sim.field[i];
         previous[i] = {car.lateral, car.progress};
-        const bool human = i == sim.player;
+        const bool human = !sim.demo_mode && (i == sim.player);
         const auto& spec = car_tuning(car.id);
 
         sample_ground(sim.track, car);

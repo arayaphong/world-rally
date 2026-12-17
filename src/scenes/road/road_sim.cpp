@@ -136,7 +136,7 @@ void RaceSimulation::step()
 
 void RaceSimulation::evaluate_finish_gate()
 {
-    if (finish_status != 0)
+    if (finish_status != 0 || demo_mode)
         return;
     int finished_cars = 0;
     for (const auto& car : field) {

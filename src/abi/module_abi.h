@@ -69,6 +69,8 @@ typedef struct wrf_state_v2 {
     uint8_t fade_in_menu;
     wrf_race_result_v2 race_result;
     uint32_t cup_points[WRF_RACER_COUNT];
+    uint8_t attract_index;
+    uint8_t rolling_index;
 } wrf_state_v2;
 
 typedef uint8_t wrf_key;

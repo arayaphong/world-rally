@@ -24,10 +24,10 @@
 | กลุ่มรายการ | จำนวน | `DONE` | `PARTIAL` | `MISSING` | `DEFERRED` | `DOS_ONLY` | `PASS` | `PARTIAL_PASS` | `UNTESTED` | `UNSUPPORTED` | `N/A` |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | ระบบ ROAD (`R01`–`R09`) | 9 | 9 | 0 | 0 | 0 | 0 | 0 | 9 | 0 | 0 | 0 |
-| รายการ 24 ข้อ (`T01`–`T24`) | 24 | 13 | 1 | 3 | 1 | 6 | 4 | 8 | 2 | 4 | 6 |
-| **รวมทั้งหมด** | **33** | **22** | **1** | **3** | **1** | **6** | **4** | **17** | **2** | **4** | **6** |
+| รายการ 24 ข้อ (`T01`–`T24`) | 24 | 16 | 1 | 0 | 1 | 6 | 7 | 8 | 2 | 1 | 6 |
+| **รวมทั้งหมด** | **33** | **25** | **1** | **0** | **1** | **6** | **7** | **17** | **2** | **1** | **6** |
 
-> นับเฉพาะงานที่ต้อง Implement/Test ฝั่ง Native จริง (หัก `DOS_ONLY` 6 ข้อ ออก เหลือ **27 รายการ**): Implement `DONE` **22/27**, `PARTIAL` **1/27**, `MISSING` **3/27**, `DEFERRED` **1/27**; Test `PASS` **4/27** (`T04`, `T10`, `T17`, `T19`), `PARTIAL_PASS` **17/27**, `UNTESTED` **2/27**, `UNSUPPORTED` **4/27**
+> นับเฉพาะงานที่ต้อง Implement/Test ฝั่ง Native จริง (หัก `DOS_ONLY` 6 ข้อ ออก เหลือ **27 รายการ**): Implement `DONE` **25/27**, `PARTIAL` **1/27**, `MISSING` **0/27**, `DEFERRED` **1/27**; Test `PASS` **7/27** (`T04`, `T05`, `T06`, `T10`, `T11`, `T17`, `T19`), `PARTIAL_PASS` **17/27**, `UNTESTED` **2/27**, `UNSUPPORTED` **1/27**
 
 ---
 
@@ -55,13 +55,13 @@
 | `T02` | 2 | `START → GOV` ในถ้วย Rookie (`LEVEL00` Scotland) | [3 รอบเต็ม](2026-12-15-menu-to-finish.md) | **`DONE`** | `PARTIAL_PASS` | เดินสาย `START → CUP → ROAD → LOSE → HISORT → GOV → CONTINUE → ROAD → GAME OVER → START` บน X11 แล้ว ([บันทึกผล](2026-12-17-post-race-gov.md)); เหลือวิ่งจบ 4 รอบจริง |
 | `T03` | 3 | `GOV` คะแนนถ้วย `CONTINUE` และการตัดสินผลหลังแข่ง | [35 แถว GOV](2026-12-15-gov-post-race.md) | **`DONE`** | `PARTIAL_PASS` | [post_race.c](../src/scenes/selection/post_race.c) ครบ `HISORT`, `GOV_RANK` (`3/2/1`), `CONTINUE` rollback + 4 ทางออก `GAME OVER`, `FINAL` tie-break, `WINNER` + `SETUP.CFG[0x39]` ([บันทึกผล](2026-12-17-post-race-gov.md)); เหลือถ้วย 4 สนามต่อเนื่องบน X11 |
 | `T04` | 4 | ปลดล็อกถ้วย 16 สถานะ × 4 ถ้วย และเปิดเกมใหม่ | [64 คู่สถานะ](2026-12-16-cup-restart.md) | **`DONE`** | **`PASS`** | [selection.c](../src/scenes/selection/selection.c) ผ่านครบ 64 คู่ (`0x00..0x0F × 4 ถ้วย`) + เครดิต `{1,2,3,3}` + `winner` / `cup not available` + สูตร `rftoscana` ใน RAM ([verify_post_race_headless.c](evidence/2026-12-17-post-race-gov/verify_post_race_headless.c)) |
-| `T05` | 5 | ฉากจบและ `CREDITS` หลังชนะ Pro | [37 เคส](2026-12-16-credits.md) | `MISSING` | `UNSUPPORTED` | ยังไม่มีฉาก `CREDITS` |
-| `T06` | 6 | เดโม `ROLLING` (หมดเวลา 700, วนสนาม, ออกด้วยปุ่ม) | [28 เคส](2026-12-16-rolling.md) | `MISSING` | `UNSUPPORTED` | ยังไม่มีฉาก `ROLLING` |
+| `T05` | 5 | ฉากจบและ `CREDITS` หลังชนะ Pro | [37 เคส](2026-12-16-credits.md) | **`DONE`** | **`PASS`** | [front_credits.c](../src/scenes/front/front_credits.c) + `Pro WINNER → CREDITS → START` ครบ 4 ช่วง (33t/700t/64t) ([บันทึกผล](2026-12-17-credits-rolling-attract.md)) |
+| `T06` | 6 | เดโม `ROLLING` (หมดเวลา 700, วนสนาม, ออกด้วยปุ่ม) | [28 เคส](2026-12-16-rolling.md) | **`DONE`** | **`PASS`** | [road.cpp](../src/scenes/road/road.cpp) รับ `WRF_SCENE_ROLLING` (AI 8 คัน + `DEMONSTRATION` + เฟดออก 100t/3500t) ([บันทึกผล](2026-12-17-credits-rolling-attract.md)) |
 | `T07` | 7 | ฉากเปิด `BIGI` (7 ช่วง กดข้าม และปล่อยจบเอง) | [28 เคส](2026-12-16-bigi-intro.md) | `DONE` | `PARTIAL_PASS` | [front_bigi.c](../src/scenes/front/front_bigi.c); ทดสอบกด Return ข้ามแล้วใน `verify_native_routes.py`, ยังไม่ตรวจปล่อยจบเองครบ 7 ช่วง |
 | `T08` | 8 | โลโก้เปิดเกม `FADE` และ `SPLIT` | [28 เคส](2026-12-16-logo-intro.md) | `DONE` | `PARTIAL_PASS` | [front.c](../src/scenes/front/front.c); รันตอนบูตใน `verify_native_routes.py`, ยังไม่ตรวจเวลา/กดข้ามทุกเคส |
 | `T09` | 9 | `SETUP` การบันทึก ยกเลิก และเปิดเกมใหม่ | [26 เคส](2026-12-16-setup-restart.md) | `DONE` | `PARTIAL_PASS` | [front_setup.c](../src/scenes/front/front_setup.c); ทดสอบปุ่ม `Accelerate` แล้วใน `T17`, ยังไม่ทดสอบภาษา/ผังคีย์/กราฟิก/เสียงครบ 26 เคส |
 | `T10` | 10 | `QUIT` จาก `START` และออกเกมด้วย exit code 0 | [26 เคส](2026-12-16-quit-dos.md) | `DONE` | **`PASS`** | [front.c](../src/scenes/front/front.c); ผ่าน `verify_native_routes.py` และ `verify_keybind.py` (`exit=0`) |
-| `T11` | 11 | วงจรเดโมอัตโนมัติเมื่อปล่อย `START` 700 หน่วย | [6 เส้นทาง](2026-12-16-attract-cycle.md) | `MISSING` | `UNSUPPORTED` | [front.c](../src/scenes/front/front.c) ยังไม่มี idle timer และยังไม่มี `ROLLING` |
+| `T11` | 11 | วงจรเดโมอัตโนมัติเมื่อปล่อย `START` 700 หน่วย | [6 เส้นทาง](2026-12-16-attract-cycle.md) | **`DONE`** | **`PASS`** | [front.c](../src/scenes/front/front.c) ครบ 700-tick idle timer + วน `ROLLING (02/03/13) → HISCORE → BIGI → START` ([บันทึกผล](2026-12-17-credits-rolling-attract.md)) |
 | `T12` | 12 | วินิจฉัย `ROLLING` คืน status 32 ใน DOSBox | [34 รอบ](2026-12-16-rolling-status32.md) | `DOS_ONLY` | `N/A` | บั๊กเฉพาะ DOS IRQ7 ซ้อน; มิกเซอร์ Native ไม่มี IRQ ซ้อน |
 | `T13` | 13 | วินิจฉัย `ROLLING` อ่านเสียง Engine เกินช่วงใน DOSBox | [23 รอบ](2026-12-16-rolling-reads.md) | `DOS_ONLY` | `N/A` | พฤติกรรมเฉพาะ mixer เกม DOS เดิม |
 | `T14` | 14 | วินิจฉัยตัวผสมเสียง `ROAD` ใน Scotland บน DOSBox | [15 รอบ](2026-12-16-road-mixer.md) | `DOS_ONLY` | `N/A` | พฤติกรรมเฉพาะ mixer เกม DOS เดิม |
@@ -85,18 +85,18 @@
 | ขั้น DOS | โปรแกรม DOS | โมดูล / Scene ID ใน Native | Impl | Test | หมายเหตุ |
 | ---: | --- | --- | --- | --- | --- |
 | 0 | `ROAD.EXE` | `road.so` (`WRF_SCENE_ROAD`) | **`DONE`** | `PARTIAL_PASS` | ขับครบ 16 สนาม, หมดเวลา 42,000 ticks, `LOSE`, 3-car gate, `wrf_race_result_v2`, และส่งต่อ `WRF_SCENE_HISORT` |
-| 1 | `START/START.EXE` | `front.so` (`WRF_SCENE_START`) | `PARTIAL` | `PARTIAL_PASS` | เมนู 4 ตัวเลือก + ออกเกม `PASS`; ขาด idle timer ไป `ROLLING` |
+| 1 | `START/START.EXE` | `front.so` (`WRF_SCENE_START`) | **`DONE`** | **`PASS`** | เมนู 4 ตัวเลือก + ออกเกม + idle timer 700 ticks วน `ROLLING → HISCORE → BIGI` |
 | 2 | `SETUP/SETUP.EXE` | `front.so` (`WRF_SCENE_SETUP`) | `DONE` | `PARTIAL_PASS` | ปิดข้อ 17 (`Define Keyboard`) แล้ว; ขาดเทสต์ภาษา/ผังคีย์/กราฟิก/เสียง และจอย (`T22`) |
 | 3 | `GO/INTRO2.EXE` | `selection.so` (`WRF_SCENE_CUP/DRIVER/NAME`) | **`DONE`** | `PARTIAL_PASS` | ครบ 4 ถ้วย × 4 สนาม + `SETUP.CFG[0x39]` ปลดล็อกถ้วย + สูตร `rftoscana` + เครดิตรายถ้วย `{1,2,3,3}` |
 | 4 | `GO/BOINK.EXE` | `selection.so` (`WRF_SCENE_PRERACE`) | `DONE` | `PARTIAL_PASS` | แสดงครบทั้ง 10 พื้นหลัง `INT*.png`; ตรวจจบช่วงใน `verify_native_routes.py` |
 | 5 | `BIGI/BIGI.EXE` | `front.so` (`WRF_SCENE_BIGI`) | `DONE` | `PARTIAL_PASS` | 7 ช่วงและกดข้าม; ยังไม่ตรวจปล่อยจบเอง |
 | 6 | `GO/GOV.EXE` | `selection.so` (`WRF_SCENE_GOV`) | **`DONE`** | `PARTIAL_PASS` | ครบ `RANK` (`3/2/1`), `CONTINUE`, `FINAL` tie-break, `WINNER` (`SETUP.CFG[0x39]`), `GAME OVER` |
-| 7 | `CREDITS/CREDITS.EXE` | *(ยังไม่มี)* | `MISSING` | `UNSUPPORTED` | ต้องสร้างฉาก `CREDITS` หลังชนะ Pro |
+| 7 | `CREDITS/CREDITS.EXE` | `front.so` (`WRF_SCENE_CREDITS`) | **`DONE`** | **`PASS`** | ฉากจบและรายชื่อหลังชนะ Pro (`scroll/33t grayscale/700t THE END/64t fade`) |
 | 8 | `LOGO/SPLIT.EXE` | `front.so` (`WRF_SCENE_SPLIT`) | `DONE` | `PARTIAL_PASS` | ผ่านระหว่างเปิดเกม |
 | 9–10 | `LOGO/FADE.EXE` | `front.so` (`WRF_SCENE_FADE`) | `DONE` | `PARTIAL_PASS` | ผ่านระหว่างเปิดเกม (`LOGO0` → `LOGO1` → `SPLIT`) |
 | 11 | `HISCORE/HISORT.EXE` | `selection.so` (`WRF_SCENE_HISORT`) | **`DONE`** | `PARTIAL_PASS` | อัปเดต `HISCORE.DAT` (Top-3 + Best Lap แม้ `total_ticks=0`) แล้วส่งต่อ `WRF_SCENE_GOV` |
 | 12 | `HISCORE/HISCORE.EXE` | `front.so` (`WRF_SCENE_HISCORE`) | `DONE` | `PASS` | ผ่าน [verify_front_scores.py](../scripts/verify_front_scores.py) และ `verify_native_routes.py --with-hiscore` (เข้าจากเมนู; ทางเดโมยังไม่เชื่อม) |
-| 13 | `ROLLING.EXE` | *(ยังไม่มี)* | `MISSING` | `UNSUPPORTED` | ต้องสร้างฉากเดโมเมื่อปล่อยเมนู `START` |
+| 13 | `ROLLING.EXE` | `road.so` (`WRF_SCENE_ROLLING`) | **`DONE`** | **`PASS`** | ฉากเดโม AI 8 คัน + `DEMONSTRATION` เมื่อปล่อยเมนู `START` 700 ticks (`LEVEL02/03/13`) |
 | 14–15 | `TRACKER/SCINIT/SCUNINIT.EXE` | *(ไม่พบในชุดติดตั้ง)* | `DOS_ONLY` | `N/A` | ใช้เสียง `.ogg`/`.wav` ผ่าน `native_mixer.cpp` แทน |
 
 ---

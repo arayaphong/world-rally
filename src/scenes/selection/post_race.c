@@ -727,8 +727,13 @@ int post_race_update(struct selection_ctx *ctx, const wrf_host_v2 *host, wrf_sta
         } else if ((pr->mode == GOV_WINNER || pr->mode == GOV_GAMEOVER) &&
                    (code == WRF_KEY_ENTER || code == WRF_KEY_SPACE || code == WRF_KEY_ESCAPE)) {
             sel_play_effect(ctx, host, 6);
-            state->fade_in_menu = 1;
-            exit_gov(ctx, result, WRF_SCENE_START);
+            if (pr->mode == GOV_WINNER && pr->cup == 3) {
+                state->fade_in_menu = 0;
+                exit_gov(ctx, result, WRF_SCENE_CREDITS);
+            } else {
+                state->fade_in_menu = 1;
+                exit_gov(ctx, result, WRF_SCENE_START);
+            }
             return 0;
         }
     }
@@ -747,8 +752,13 @@ int post_race_update(struct selection_ctx *ctx, const wrf_host_v2 *host, wrf_sta
         if (status)
             return status;
     } else if ((pr->mode == GOV_WINNER || pr->mode == GOV_GAMEOVER) && pr->timer >= GOV_END_TICKS) {
-        state->fade_in_menu = 1;
-        exit_gov(ctx, result, WRF_SCENE_START);
+        if (pr->mode == GOV_WINNER && pr->cup == 3) {
+            state->fade_in_menu = 0;
+            exit_gov(ctx, result, WRF_SCENE_CREDITS);
+        } else {
+            state->fade_in_menu = 1;
+            exit_gov(ctx, result, WRF_SCENE_START);
+        }
         return 0;
     }
 

@@ -261,6 +261,7 @@ struct RaceSimulation {
     uint32_t race_clock{0};
     uint8_t finish_status{0};
     bool finished{};
+    bool demo_mode{false};
     uint32_t input{};
     std::optional<CarImpact> car_impact;
     CollisionState collision;

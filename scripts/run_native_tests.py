@@ -101,6 +101,20 @@ def compile_and_run_post_race_headless(install: Path, tmp: Path):
     run_cmd([str(exe), str(install), str(saves), str(out)])
 
 
+def compile_and_run_credits_rolling_headless(install: Path, tmp: Path):
+    exe = tmp / "verify_credits_rolling_headless"
+    test_c = ROOT / "IMPLEMENTATION_LOG/evidence/2026-12-17-credits-rolling-attract/verify_credits_rolling_headless.c"
+    run_cmd([
+        "cc", "-O2", "-Wall", "-Wextra", "-Wpedantic",
+        f"-I{ROOT / 'src/abi'}", str(test_c), "-ldl", "-lz", "-o", str(exe),
+    ])
+    saves = tmp / "credits_rolling_saves"
+    out = tmp / "out_credits_rolling_headless"
+    saves.mkdir(parents=True, exist_ok=True)
+    out.mkdir(parents=True, exist_ok=True)
+    run_cmd([str(exe), str(install), str(saves), str(out)])
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("install", nargs="?", type=Path, default=ROOT / "build/native-game",
@@ -140,6 +154,7 @@ def main():
             ("cases_csv_check", check_cases_csv),
             ("road_lifecycle_headless", lambda: compile_and_run_road_headless(clean_install, tmp)),
             ("post_race_headless", lambda: compile_and_run_post_race_headless(clean_install, tmp)),
+            ("credits_rolling_headless", lambda: compile_and_run_credits_rolling_headless(clean_install, tmp)),
         ]
         if not args.fast:
             suites.append((
@@ -173,6 +188,14 @@ def main():
             if args.with_hiscore:
                 routes_cmd.append("--with-hiscore")
             suites.append(("native_routes_x11", lambda cmd=routes_cmd: run_cmd(cmd, env=env)))
+            suites.append((
+                "attract_cycle_headless",
+                lambda: run_cmd([
+                    sys.executable, "-B",
+                    str(ROOT / "IMPLEMENTATION_LOG/evidence/2026-12-17-credits-rolling-attract/verify_attract_end2end.py"),
+                    str(clean_install), str(tmp / "out_attract"),
+                ], env=env),
+            ))
             if not args.skip_gameplay:
                 suites.append((
                     "native_gameplay_x11",

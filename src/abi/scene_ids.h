@@ -14,6 +14,8 @@ enum wrf_native_scene {
     WRF_SCENE_PRERACE,
     WRF_SCENE_ROAD,
     WRF_SCENE_HISORT,
-    WRF_SCENE_GOV
+    WRF_SCENE_GOV,
+    WRF_SCENE_CREDITS,
+    WRF_SCENE_ROLLING
 };
 #endif

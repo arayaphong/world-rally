@@ -118,6 +118,7 @@ static void front_destroy(struct front_ctx *ctx)
     if (!ctx)
         return;
     front_bigi_close(ctx);
+    front_credits_close(ctx);
     front_scores_close(ctx);
     front_setup_close(ctx);
     indexed_png_free(&ctx->logos[0]);
@@ -175,6 +176,9 @@ static int32_t enter(const wrf_host_v2 *host, wrf_state_v2 *state, uint32_t id, 
         break;
     case WRF_SCENE_HISCORE:
         status = fonts(ctx) || front_scores_open(ctx);
+        break;
+    case WRF_SCENE_CREDITS:
+        status = fonts(ctx) || front_credits_open(ctx);
         break;
     default:
         status = 2;
@@ -245,13 +249,17 @@ static int fade_record(struct front_ctx *ctx, wrf_result_v2 *result, wrf_key key
     return 0;
 }
 
-static int menu(struct front_ctx *ctx, wrf_key key, wrf_result_v2 *result, unsigned *shade)
+static int menu(struct front_ctx *ctx, wrf_key key, wrf_state_v2 *state, wrf_result_v2 *result, unsigned *shade)
 {
     static const char *const labels[] = {"start", "setup", "high scores", "quit"};
     static const int x[] = {140,140,116,144}, y[] = {120,130,140,160};
     static const unsigned dest[] = {WRF_SCENE_CUP, WRF_SCENE_SETUP, WRF_SCENE_HISCORE};
+    static const uint32_t rolling_courses[3] = {
+        WRF_COURSE_FRANCE, WRF_COURSE_NEW_YORK, WRF_COURSE_HAWAII
+    };
     if (!ctx->skip_tick && (key == WRF_KEY_UP || key == WRF_KEY_DOWN)) {
         ctx->selection = (ctx->selection + (key == WRF_KEY_UP ? 3 : 1)) % 4;
+        ctx->idle_ticks = 0;
         if (ctx->cfg[1] && ctx->cfg[11] && ctx->host->play_effect(ctx->host->context, 33))
             return 2;
     }
@@ -261,6 +269,13 @@ static int menu(struct front_ctx *ctx, wrf_key key, wrf_result_v2 *result, unsig
         else if (ctx->cfg[1] && ctx->cfg[11] && ctx->host->play_effect(ctx->host->context, 34))
             return 2;
         ctx->skip_tick = ctx->tick + 1;
+    }
+    if (!ctx->skip_tick) {
+        ++ctx->idle_ticks;
+        if (ctx->idle_ticks >= 700) {
+            ctx->attract_trigger = 1;
+            ctx->skip_tick = ctx->tick + 1;
+        }
     }
     memcpy(ctx->frame, ctx->raw.pixels, 64000);
     memcpy(ctx->palette, ctx->raw.palette, 768);
@@ -279,10 +294,39 @@ static int menu(struct front_ctx *ctx, wrf_key key, wrf_result_v2 *result, unsig
     if (ctx->skip_tick && ctx->tick + 1 >= ctx->skip_tick + 10) {
         *shade = (ctx->tick + 1 - ctx->skip_tick - 10) * 4;
         if (*shade >= 63) {
-            if (ctx->selection == 3)
+            if (ctx->attract_trigger) {
+                unsigned slot = state->attract_index % 3u;
+                state->attract_index = (uint8_t)((slot + 1u) % 3u);
+                if (slot == 0) {
+                    uint32_t course = rolling_courses[state->rolling_index % 3u];
+                    state->rolling_index = (uint8_t)((state->rolling_index + 1u) % 3u);
+                    state->course = course;
+                    state->lap_limit = 5;
+                    state->credits = 1;
+                    memcpy(state->driver_name, "wrf", 3);
+                    for (unsigned i = 0; i < WRF_RACER_COUNT; ++i) {
+                        state->grid[i].driver = i;
+                        state->grid[i].is_player = (uint8_t)(i == WRF_RACER_COUNT - 1);
+                        state->grid[i].alternate_color = 0;
+                    }
+                    state->grid_ready = 1;
+                    reload(result, WRF_SCENE_ROLLING);
+                } else if (slot == 1) {
+                    reload(result, WRF_SCENE_HISCORE);
+                } else {
+                    reload(result, WRF_SCENE_BIGI);
+                }
+                if (ctx->trace) {
+                    fprintf(stderr, "native_start_attract next_scene=%u attract_index=%u rolling_course=%u\n",
+                            result->next_scene, (unsigned)state->attract_index,
+                            result->next_scene == WRF_SCENE_ROLLING ? state->course : 0u);
+                    fflush(stderr);
+                }
+            } else if (ctx->selection == 3) {
                 result->action = WRF_FINISH;
-            else
+            } else {
                 reload(result, dest[ctx->selection]);
+            }
         }
     }
     return 0;
@@ -336,10 +380,17 @@ static int32_t update(void *instance, const wrf_host_v2 *host, wrf_state_v2 *sta
         }
         break;
     case WRF_SCENE_START:
-        status = menu(ctx, key, result, &shade);
+        status = menu(ctx, key, state, result, &shade);
         break;
     case WRF_SCENE_HISCORE:
         status = front_scores_tick(ctx, ctx->tick, key, &done, &shade);
+        if (done) {
+            state->fade_in_menu = 1;
+            reload(result, WRF_SCENE_START);
+        }
+        break;
+    case WRF_SCENE_CREDITS:
+        status = front_credits_tick(ctx, key, &done, &shade);
         if (done) {
             state->fade_in_menu = 1;
             reload(result, WRF_SCENE_START);
@@ -369,7 +420,7 @@ static void leave(void *instance, const wrf_host_v2 *host, wrf_state_v2 *state)
     struct front_ctx *ctx = instance;
     if (!ctx)
         return;
-    if (ctx->scene == WRF_SCENE_BIGI || ctx->scene == WRF_SCENE_HISCORE)
+    if (ctx->scene == WRF_SCENE_BIGI || ctx->scene == WRF_SCENE_HISCORE || ctx->scene == WRF_SCENE_CREDITS)
         host->set_track(host->context, 0, 0);
     front_destroy(ctx);
 }

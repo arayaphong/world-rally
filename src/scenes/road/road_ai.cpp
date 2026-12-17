@@ -72,7 +72,7 @@ void init_opponents(RaceSimulation& sim)
         Car& car = sim.field[i];
         car.ai_weave = 0;
         car.ai_weave_dir = (i % 2) ? -1 : 1;
-        if (i == sim.player) {
+        if (!sim.demo_mode && i == sim.player) {
             car.ai_base_pace = 0;
             car.ai_live_pace = 0;
             continue;
@@ -92,7 +92,7 @@ void update_opponents_pace(RaceSimulation& sim)
     const uint32_t factor = sim.ai_pace_factor;
 
     for (int i = 0; i < cars; ++i) {
-        if (i == sim.player) {
+        if (!sim.demo_mode && i == sim.player) {
             continue;
         }
         Car& car = sim.field[i];

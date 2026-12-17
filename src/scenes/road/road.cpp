@@ -7,6 +7,7 @@
 #include <cstdlib>
 #include <memory>
 #include <stdexcept>
+#include <string>
 
 extern "C" uint32_t road_input(const wrf_key bindings[6], const uint8_t keys[WRF_KEY_COUNT]);
 
@@ -31,6 +32,8 @@ struct RoadSession {
     uint32_t active_skid_sfx{0};
     unsigned presented_frames{1};
     bool responded{false};
+    int demo_exit_ticks{0};
+    std::string demo_exit_reason;
 };
 
 uint32_t object_sound_id(const TrackData& track, unsigned obj_id)
@@ -151,7 +154,8 @@ int32_t handle_events(const wrf_host_v2* host, const CourseAssets& assets, RaceS
 int32_t enter(const wrf_host_v2* host, wrf_state_v2* state, uint32_t id, void** instance)
 {
     try {
-        if (!instance || id != WRF_SCENE_ROAD || host->abi_version != WRF_SCENE_ABI_V3 ||
+        if (!instance || (id != WRF_SCENE_ROAD && id != WRF_SCENE_ROLLING) ||
+            host->abi_version != WRF_SCENE_ABI_V3 ||
             host->struct_size < sizeof(*host) || !host->set_track || !host->set_engine || !host->play_effect)
             throw std::runtime_error("road requires host scene and audio services");
         *instance = nullptr;
@@ -159,6 +163,10 @@ int32_t enter(const wrf_host_v2* host, wrf_state_v2* state, uint32_t id, void** 
         if (!state->grid_ready || !config)
             throw std::runtime_error("expected a valid race course handoff");
         auto session = std::make_unique<RoadSession>();
+        if (id == WRF_SCENE_ROLLING) {
+            session->sim.demo_mode = true;
+            session->overlay.demonstration = true;
+        }
         session->sim.track.load(*host, *config);
         session->assets.load(*host, *config, session->sim.track);
         int seen = 0, players = 0;
@@ -197,6 +205,10 @@ int32_t enter(const wrf_host_v2* host, wrf_state_v2* state, uint32_t id, void** 
         state->grid_ready = 0;
         state->race_result = {};
         if (trace()) {
+            if (session->sim.demo_mode) {
+                std::fprintf(stderr, "rolling_enter course=%s id=%u\n",
+                             session->sim.track.name.c_str(), state->course);
+            }
             std::fprintf(stderr, "road_bindings cfg=%02x,%02x,%02x,%02x,%02x,%02x keys=%u,%u,%u,%u,%u,%u\n",
                          session->assets.binding_bytes[0], session->assets.binding_bytes[1],
                          session->assets.binding_bytes[2], session->assets.binding_bytes[3],
@@ -277,6 +289,13 @@ int32_t update(void* instance, const wrf_host_v2* host, wrf_state_v2* state, wrf
             if (event.key >= WRF_KEY_COUNT) continue;
             bool edge = event.pressed && !session.keys[event.key];
             session.keys[event.key] = event.pressed;
+            if (sim.demo_mode) {
+                if (edge && session.demo_exit_ticks == 0) {
+                    session.demo_exit_ticks = 1;
+                    session.demo_exit_reason = "key";
+                }
+                continue;
+            }
             if (edge && event.key == WRF_KEY_ESCAPE) {
                 if (sim.finished) {
                     if (state) {
@@ -337,14 +356,32 @@ int32_t update(void* instance, const wrf_host_v2* host, wrf_state_v2* state, wrf
                 session.responded = true;
                 first_response = true;
             }
-            if (!was_finished && sim.finished)
+            if (!was_finished && sim.finished && !sim.demo_mode)
                 write_race_result(sim, *state, state->race_result);
+            if (sim.demo_mode && session.demo_exit_ticks == 0 && sim.ticks >= 3500) {
+                session.demo_exit_ticks = 1;
+                session.demo_exit_reason = "timeout";
+            }
             if (int32_t s = handle_events(host, assets, sim)) return s;
             if (trace() && !sim.countdown && sim.ticks && sim.ticks % 70 == 0) report(sim);
         }
+        if (sim.demo_mode && session.demo_exit_ticks > 0) {
+            if (session.demo_exit_ticks >= 100) {
+                if (trace()) {
+                    std::fprintf(stderr, "rolling_exit reason=%s ticks=%d\n",
+                                 session.demo_exit_reason.c_str(), sim.ticks);
+                }
+                state->fade_in_menu = 1;
+                state->race_result = {};
+                result->action = WRF_RELOAD;
+                result->next_scene = WRF_SCENE_START;
+                return 0;
+            }
+            ++session.demo_exit_ticks;
+        }
         const Car& driver = sim.field[sim.player];
         uint32_t want_skid = 0;
-        if (!overlay.paused && !sim.finished && sim.countdown <= 0 &&
+        if (!overlay.paused && !sim.finished && !sim.demo_mode && sim.countdown <= 0 &&
             !driver.airborne() && !driver.recovering() && driver.speed > 0) {
             if (sim.input & kBrake) want_skid = WRF_ROAD_SKID_BRAKE;
             else if (driver.turn_force != 0) want_skid = WRF_ROAD_SKID_TURN;
@@ -356,9 +393,17 @@ int32_t update(void* instance, const wrf_host_v2* host, wrf_state_v2* state, wrf
                 if (int32_t s = host->play_effect(host->context, id)) return s;
             }
         }
-        if (session.renderer.draw_if_changed(sim, assets, overlay)) {
-            if (int32_t s = host->present_frame(host->context, session.renderer.frame.data(),
-                                                assets.palette.data()))
+        const bool demo_fading = sim.demo_mode && session.demo_exit_ticks >= 20;
+        if (session.renderer.draw_if_changed(sim, assets, overlay) || demo_fading) {
+            std::array<uint8_t, 768> faded_pal{};
+            const uint8_t* pal = assets.palette.data();
+            if (demo_fading) {
+                const unsigned scale = session.demo_exit_ticks >= 100 ? 0u : unsigned(100 - session.demo_exit_ticks);
+                for (size_t i = 0; i < faded_pal.size(); ++i)
+                    faded_pal[i] = uint8_t(assets.palette[i] * scale / 80u);
+                pal = faded_pal.data();
+            }
+            if (int32_t s = host->present_frame(host->context, session.renderer.frame.data(), pal))
                 return s;
             ++session.presented_frames;
         }
