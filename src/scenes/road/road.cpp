@@ -143,8 +143,8 @@ int32_t handle_events(const wrf_host_v2* host, const CourseAssets& assets, RaceS
         case RaceEventKind::moving_contact:
             if (int32_t s = play(object_sound_id(sim.track, ev.id))) return s;
             if (trace())
-                std::fprintf(stderr, "road_moving_contact tick=%d id=%u shatter=%d distance=%.2f lateral=%.2f\n",
-                             ev.tick, ev.id, int(ev.flag), ev.distance, ev.lateral);
+                std::fprintf(stderr, "road_moving_contact tick=%d id=%u shatter=%d distance=%.2f lateral=%.2f owner=%d\n",
+                             ev.tick, ev.id, int(ev.flag), ev.distance, ev.lateral, int(ev.attacker));
             break;
         }
     }
@@ -178,12 +178,16 @@ int32_t enter(const wrf_host_v2* host, wrf_state_v2* state, uint32_t id, void** 
             if (entry.is_player) { session->sim.player = i; ++players; }
             Car& car = session->sim.field[i];
             car.id = int(type);
+            car.controller = (!session->sim.demo_mode && entry.is_player)
+                                 ? ControllerKind::human
+                                 : ControllerKind::ai;
             car.steering_limit = car_tuning(int(type)).turn / 65536.;
             car.alternate_color = entry.alternate_color;
             car.progress = session->sim.track.length() - 1000 + (7 - i) * 64;
             car.lateral = i % 2 ? -128 : 128;
         }
         if (players != 1) throw std::runtime_error("race grid needs one selected driver");
+        session->sim.controllers_configured = true;
         session->sim.rank = session->sim.player + 1;
         session->sim.credits = int(state->credits);
         session->sim.limit = int(state->lap_limit);
@@ -342,7 +346,10 @@ int32_t update(void* instance, const wrf_host_v2* host, wrf_state_v2* state, wrf
                 }
             }
             uint32_t input = road_input(assets.bindings.data(), session.keys.data());
-            if (sim.input != input) { sim.input = input; if (trace()) report(sim); }
+            if (sim.input != input) {
+                sim.set_human_input(sim.player, input);
+                if (trace()) report(sim);
+            }
         }
         bool first_response = false;
         const bool was_finished = sim.finished;

@@ -280,7 +280,7 @@ void test_line_overtaking_weaving_and_jump(const wrf_host_v2& host, const fs::pa
 
     unsigned rock4_id = UINT32_MAX;
     for (unsigned id = 0; id < sim.track.object_descriptors.size(); ++id) {
-        if (sim.track.object_descriptors[id].kind == 4) { rock4_id = id; break; }
+        if (sim.track.object_descriptors[id].kind == road::ObjectKind::drifting_prop) { rock4_id = id; break; }
     }
     if (rock4_id != UINT32_MAX) {
         road::MovingObject mo{};

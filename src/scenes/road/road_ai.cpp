@@ -1,8 +1,11 @@
 #include "road_ai.h"
+#include "road_collision.h"
 #include "road_sim_physics.h"
+#include "road_weapons.h"
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <limits>
 #include <numeric>
 
 namespace road {
@@ -72,7 +75,7 @@ void init_opponents(RaceSimulation& sim)
         Car& car = sim.field[i];
         car.ai_weave = 0;
         car.ai_weave_dir = (i % 2) ? -1 : 1;
-        if (!sim.demo_mode && i == sim.player) {
+        if (sim.is_human_car(i)) {
             car.ai_base_pace = 0;
             car.ai_live_pace = 0;
             continue;
@@ -92,7 +95,7 @@ void update_opponents_pace(RaceSimulation& sim)
     const uint32_t factor = sim.ai_pace_factor;
 
     for (int i = 0; i < cars; ++i) {
-        if (!sim.demo_mode && i == sim.player) {
+        if (sim.is_human_car(i)) {
             continue;
         }
         Car& car = sim.field[i];
@@ -131,19 +134,135 @@ uint32_t ai_input(const RaceSimulation& sim, int index)
         if (!obj.alive || obj.id >= desc_count) {
             continue;
         }
-        if (sim.track.object_descriptors[obj.id].kind != 4) {
+        if (obj.owner_car == index && obj.spawn_grace_ticks > 0) {
+            continue;
+        }
+        const ObjectKind kind = sim.track.object_descriptors[obj.id].kind;
+        const bool is_prop = (kind == ObjectKind::drifting_prop);
+        const bool is_ground_hazard = (kind == ObjectKind::weapon_hazard) &&
+                                      (obj.type() == MovingObjectType::sliding_hazard ||
+                                       obj.type() == MovingObjectType::wave_mine);
+        if (!is_prop && !is_ground_hazard) {
             continue;
         }
         double rel = std::fmod(double(obj.distance) - std::floor(car.progress), double(track_len));
         if (rel < 0.0) {
             rel += track_len;
         }
-        if (rel >= 8.0 && rel <= 200.0 && std::abs(double(obj.lateral) - car.lateral) <= 57.0) {
+        const double max_dist = is_prop ? 200.0 : 140.0;
+        if (rel >= 8.0 && rel <= max_dist && std::abs(double(obj.lateral) - car.lateral) <= 57.0) {
             flags |= kJump;
             break;
         }
     }
     return flags;
+}
+
+bool ai_wants_fire(const RaceSimulation& sim, int index)
+{
+    const Car& car = sim.field[index];
+    if (car.ai_base_pace == 0 || car.recovering() || car.item_cooldown > 0 ||
+        car.item_selector == WeaponSelector::none)
+        return false;
+    const WeaponSpec* spec = find_weapon_spec(car.item_selector);
+    if (!spec)
+        return false;
+
+    const double len = double(sim.track.length());
+    if (len <= 0.0)
+        return false;
+
+    auto wrapped_ahead = [&](double from_p, double to_p) {
+        double d = std::fmod(to_p - from_p, len);
+        if (d < 0.0) d += len;
+        return d;
+    };
+
+    switch (spec->delivery) {
+    case WeaponDelivery::front_homing:
+        for (int j = 0; j < cars; ++j) {
+            if (j == index || sim.field[j].recovering()) continue;
+            const double gap = wrapped_ahead(car.progress, sim.field[j].progress);
+            if (gap >= double(spec->min_lock_gap) && gap <= double(spec->max_lock_gap) &&
+                std::abs(sim.field[j].lateral - car.lateral) <= 160.0)
+                return true;
+        }
+        return false;
+
+    case WeaponDelivery::rear_sliding_mine:
+    case WeaponDelivery::rear_wave_mine:
+    case WeaponDelivery::rear_sliding_burst: {
+        const double max_lat = (spec->delivery == WeaponDelivery::rear_sliding_burst) ? 360.0 : 240.0;
+        for (int j = 0; j < cars; ++j) {
+            if (j == index || sim.field[j].recovering()) continue;
+            const double behind_gap = wrapped_ahead(sim.field[j].progress, car.progress);
+            if (behind_gap >= 36.0 && behind_gap <= 480.0 &&
+                std::abs(sim.field[j].lateral - car.lateral) <= max_lat)
+                return true;
+        }
+        return false;
+    }
+
+    case WeaponDelivery::self_boost: {
+        if (!car.grounded || car.boost_ticks > 0)
+            return false;
+        const Segment& seg = sim.track.segment_at(int(std::floor(car.progress / section)));
+        return sim.track.surface_at(seg, car.lateral).speed_factor >= 0.95;
+    }
+
+    case WeaponDelivery::self_shield:
+        if (car.protection_ticks > 0)
+            return false;
+        for (const MovingObject& obj : sim.moving_objects) {
+            if (!obj.alive || obj.owner_car == index) continue;
+            if (const auto* hom = std::get_if<HomingProjectile>(&obj.state)) {
+                if (hom->target_car == index) return true;
+            }
+            if (obj.id < sim.track.object_descriptors.size() &&
+                sim.track.object_descriptors[obj.id].kind == ObjectKind::weapon_hazard) {
+                const double rel = wrapped_ahead(car.progress, double(obj.distance));
+                if (rel <= 180.0 && std::abs(double(obj.lateral) - car.lateral) <= 80.0)
+                    return true;
+            }
+        }
+        for (int j = 0; j < cars; ++j) {
+            if (j == index || sim.field[j].recovering()) continue;
+            const double gap_a = wrapped_ahead(car.progress, sim.field[j].progress);
+            const double gap_b = wrapped_ahead(sim.field[j].progress, car.progress);
+            if ((gap_a <= 220.0 || gap_b <= 220.0) &&
+                std::abs(sim.field[j].lateral - car.lateral) <= 180.0)
+                return true;
+        }
+        return false;
+
+    case WeaponDelivery::global_quake:
+        if (car.airborne() || sim.weapons.quake_owner >= 0)
+            return false;
+        for (int j = 0; j < cars; ++j) {
+            if (j != index && !sim.field[j].airborne() && !sim.field[j].recovering())
+                return true;
+        }
+        return false;
+
+    case WeaponDelivery::none:
+        return true;
+    }
+    return false;
+}
+
+void update_controllers(RaceSimulation& sim)
+{
+    for (int i = 0; i < cars; ++i) {
+        Car& car = sim.field[i];
+        if (sim.is_human_car(i)) {
+            car.controller_input = sim.human_buttons(i);
+        } else {
+            uint32_t flags = ai_input(sim, i);
+            if (ai_wants_fire(sim, i))
+                flags |= kFire;
+            car.controller_input = flags;
+        }
+    }
 }
 
 double ai_lateral_step(RaceSimulation& sim, int index, uint32_t speed_limit)
@@ -215,6 +334,85 @@ double ai_lateral_step(RaceSimulation& sim, int index, uint32_t speed_limit)
 
     const double max_step = speed_limit > 0 ? (8.0 * double(car.speed) / double(speed_limit)) : 0.0;
     return std::clamp(double(target) - car.lateral, -max_step, max_step);
+}
+
+DriverCommand sample_driver_command(RaceSimulation& sim, int index, uint32_t speed_limit)
+{
+    Car& car = sim.field[index];
+    if (sim.is_human_car(index)) {
+        return {car.controller_input, 0.0, true};
+    }
+
+    double step = ai_lateral_step(sim, index, speed_limit);
+    if (car.ai_base_pace > 0 && speed_limit > 0 && car.speed > 0 && !sim.track.rows.empty()) {
+        const double max_step = 8.0 * double(car.speed) / double(speed_limit);
+        const int base_row = int(std::floor(car.progress / section));
+        const int n_rows = int(sim.track.rows.size());
+        const double car_bottom = sim.track.elevation_at(car.progress) - (car.effective_height() / 65536.0);
+
+        double nearest_obs_dist = std::numeric_limits<double>::infinity();
+        double avoid_target = car.lateral;
+        bool need_avoid = false;
+
+        double nearest_box_dist = std::numeric_limits<double>::infinity();
+        double box_target = car.lateral;
+        bool found_box = false;
+
+        for (int dr = 0; dr <= 3; ++dr) {
+            const int row = base_row + dr;
+            const int row_wrapped = (row % n_rows + n_rows) % n_rows;
+            const auto& obs_list = sim.track.obstacles[sim.track.segment_at(row_wrapped).group];
+            for (size_t idx = 0; idx < obs_list.size(); ++idx) {
+                const Obstacle& obs = obs_list[idx];
+                const double near_d = double(row * section + obs.near) - car.progress;
+                const double far_d = double(row * section + obs.far) - car.progress;
+                if (far_d < 0.0 || near_d > 192.0)
+                    continue;
+                if (car_bottom < obs.top || car_bottom - kCarHeight > obs.bottom)
+                    continue;
+
+                if (obs.kind == ObjectKind::solid || obs.kind == ObjectKind::wall) {
+                    const double pad = double(kCarHalfWidth) + 16.0;
+                    if (car.lateral > double(obs.left) - pad && car.lateral < double(obs.right) + pad &&
+                        near_d < nearest_obs_dist) {
+                        nearest_obs_dist = near_d;
+                        const double pass_left = double(obs.left) - pad - 12.0;
+                        const double pass_right = double(obs.right) + pad + 12.0;
+                        const bool left_ok = pass_left >= -360.0;
+                        const bool right_ok = pass_right <= 360.0;
+                        if (left_ok && right_ok) {
+                            avoid_target = (std::abs(car.lateral - pass_left) <= std::abs(pass_right - car.lateral))
+                                               ? pass_left
+                                               : pass_right;
+                        } else if (left_ok) {
+                            avoid_target = pass_left;
+                        } else if (right_ok) {
+                            avoid_target = pass_right;
+                        } else {
+                            avoid_target = 0.0;
+                        }
+                        need_avoid = true;
+                    }
+                } else if (obs.kind == ObjectKind::bonus_box && car.item_selector == WeaponSelector::none) {
+                    const uint32_t box_uid = (uint32_t(row_wrapped) << 16) | uint32_t(idx);
+                    const double box_lat = 0.5 * double(obs.left + obs.right);
+                    if (box_uid != car.last_bonus && near_d >= 12.0 &&
+                        std::abs(box_lat - car.lateral) <= 140.0 && near_d < nearest_box_dist) {
+                        nearest_box_dist = near_d;
+                        box_target = box_lat;
+                        found_box = true;
+                    }
+                }
+            }
+        }
+
+        if (need_avoid) {
+            step = std::clamp(avoid_target - car.lateral, -max_step, max_step);
+        } else if (found_box) {
+            step = std::clamp(box_target - car.lateral, -max_step, max_step);
+        }
+    }
+    return {car.controller_input, step, false};
 }
 
 }  // namespace road

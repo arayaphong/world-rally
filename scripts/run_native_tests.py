@@ -248,6 +248,14 @@ def main():
                 clean_install, tmp, "weapons",
                 ROOT / "IMPLEMENTATION_LOG/evidence/2026-12-15-road-weapons-bonus/verify_weapons_bonus_headless.cpp",
             )),
+            ("road_weapon_table_owner_headless", lambda: compile_and_run_road_subsystem(
+                clean_install, tmp, "weapon_table_owner",
+                ROOT / "IMPLEMENTATION_LOG/evidence/2026-12-17-combat-weapon-table-owner/verify_weapon_table_owner.cpp",
+            )),
+            ("road_symmetric_controller_headless", lambda: compile_and_run_road_subsystem(
+                clean_install, tmp, "symmetric_controller",
+                ROOT / "IMPLEMENTATION_LOG/evidence/2026-12-17-combat-symmetric-controller/verify_symmetric_controller.cpp",
+            )),
             ("road_ai_pace_headless", lambda: compile_and_run_road_subsystem(
                 clean_install, tmp, "ai_pace",
                 ROOT / "IMPLEMENTATION_LOG/evidence/2026-12-15-road-ai-pace/verify_ai_pace_headless.cpp",

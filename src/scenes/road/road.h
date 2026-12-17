@@ -5,53 +5,198 @@
 #include <cstdint>
 #include <optional>
 #include <string>
+#include <variant>
 #include <vector>
 
 namespace road {
 constexpr int width = 320, height = 200, section = 64, cars = 8;
 using RoadFrame = std::array<uint8_t, width * height>;
 
+enum class ControllerKind : uint8_t {
+    ai = 0,
+    human = 1,
+};
+
+struct DriverCommand {
+    uint32_t buttons{};
+    double lateral_step{};
+    bool button_steering{true};
+};
+
+enum class ObjectKind : uint8_t {
+    solid = 0,
+    wall = 1,
+    bump = 2,
+    deck = 3,
+    drifting_prop = 4,
+    breakable_prop = 5,
+    decorative = 6,
+    weapon_hazard = 7,
+    bonus_box = 8,
+    low_launch = 9,
+    none = 0xff,
+};
+
+enum class WeaponHazardParam : uint8_t {
+    sliding_mine = 0,
+    homing_projectile = 1,
+    reverse_mine = 3,
+};
+
+enum class WeaponSelector : int8_t {
+    none = -1,
+    rear_mine = 0,
+    homing_missile = 1,
+    turbo_boost = 2,
+    reverse_mine = 3,
+    quake = 4,
+    shield = 5,
+    mine_burst = 6,
+    clear_slot = 7,
+};
+
+enum class MovingObjectType : uint8_t {
+    drifting_prop = 0,
+    shatter_pending = 1,
+    fragment = 2,
+    sliding_hazard = 3,
+    homing_projectile = 4,
+    wave_mine = 5,
+    explosion_fx = 6,
+    idle_prop = 0xff,
+};
+
+enum class HeightFlag : uint32_t {
+    none = 0u,
+    low_launch = 1u << 15,
+    launch = 1u << 19,
+    return_offset = 1u << 20,
+    recover = 1u << 23,
+    contact = 1u << 24,
+    descending = 1u << 25,
+    ascending = 1u << 26,
+    jump = 1u << 27,
+    airborne_mask = (1u << 25) | (1u << 26),
+    launch_mask = (1u << 15) | (1u << 19),
+};
+
+constexpr HeightFlag operator|(HeightFlag a, HeightFlag b) noexcept {
+    return static_cast<HeightFlag>(static_cast<uint32_t>(a) | static_cast<uint32_t>(b));
+}
+constexpr HeightFlag operator&(HeightFlag a, HeightFlag b) noexcept {
+    return static_cast<HeightFlag>(static_cast<uint32_t>(a) & static_cast<uint32_t>(b));
+}
+constexpr HeightFlag operator~(HeightFlag a) noexcept {
+    return static_cast<HeightFlag>(~static_cast<uint32_t>(a));
+}
+constexpr HeightFlag& operator|=(HeightFlag& a, HeightFlag b) noexcept {
+    return a = a | b;
+}
+constexpr HeightFlag& operator&=(HeightFlag& a, HeightFlag b) noexcept {
+    return a = a & b;
+}
+constexpr bool has_any_flag(HeightFlag flags, HeightFlag mask) noexcept {
+    return (static_cast<uint32_t>(flags) & static_cast<uint32_t>(mask)) != 0u;
+}
+
 struct ObjectBox {
     int left{}, top{}, right{}, bottom{};
 };
 struct ObjectDescriptor {
-    uint8_t kind{};
+    ObjectKind kind{ObjectKind::solid};
     uint8_t param{};
     uint8_t sound{};
     int depth{};
     int sprite_height{};
     std::vector<ObjectBox> boxes;
 };
-struct MovingObject {
-    unsigned id{};
-    int lateral{};
-    int height{};
-    int distance{};
-    uint8_t type{0xff};
-    uint8_t param{};
+
+struct IdleProp {};
+
+struct DriftingProp {
+    int32_t lateral_motion{};
+    int32_t forward_motion{};
+    uint16_t lateral_fraction{};
+    uint16_t forward_fraction{};
+};
+
+struct ShatterPending {
+    uint8_t pattern{};
+    int32_t impact_speed{};
+};
+
+struct Fragment {
     int32_t lateral_motion{};
     int32_t forward_motion{};
     uint16_t lateral_fraction{};
     uint16_t forward_fraction{};
     int16_t height_limit{};
     int16_t origin_height{};
+    uint8_t bounces_left{};
     uint8_t arc_span{};
     uint8_t arc_frame{};
     uint8_t hidden_ticks{};
     uint8_t visible_ticks{};
+};
+
+struct SlidingHazard {
+    int32_t vertical_speed{};
     int16_t half_height{};
     int16_t target_lateral{};
-    int target_car{-1};
+};
+
+struct HomingProjectile {
+    int32_t initial_gap{};
     int32_t gap{};
+    int16_t origin_height{};
+    int target_car{-1};
+};
+
+struct WaveMine {
     int16_t base_height{};
     uint16_t wave_phase{};
-    uint8_t effect_slot{};
+    bool triggered{};
+};
+
+struct ExplosionFx {
+    int16_t origin_lateral{};
+    int16_t origin_height{};
+    uint8_t slot{};
     uint8_t frames_left{};
     uint8_t anim_half{};
     uint8_t frame_ticks{};
-    int16_t effect_origin_lat{};
-    int16_t effect_origin_h{};
+};
+
+using MovingObjectState = std::variant<
+    IdleProp,
+    DriftingProp,
+    ShatterPending,
+    Fragment,
+    SlidingHazard,
+    HomingProjectile,
+    WaveMine,
+    ExplosionFx>;
+
+struct MovingObject {
+    unsigned id{};
+    int lateral{};
+    int height{};
+    int distance{};
+    int8_t owner_car{-1};
+    uint8_t spawn_grace_ticks{0};
+    MovingObjectState state{IdleProp{}};
     bool alive{true};
+
+    MovingObjectType type() const noexcept {
+        if (std::holds_alternative<DriftingProp>(state)) return MovingObjectType::drifting_prop;
+        if (std::holds_alternative<ShatterPending>(state)) return MovingObjectType::shatter_pending;
+        if (std::holds_alternative<Fragment>(state)) return MovingObjectType::fragment;
+        if (std::holds_alternative<SlidingHazard>(state)) return MovingObjectType::sliding_hazard;
+        if (std::holds_alternative<HomingProjectile>(state)) return MovingObjectType::homing_projectile;
+        if (std::holds_alternative<WaveMine>(state)) return MovingObjectType::wave_mine;
+        if (std::holds_alternative<ExplosionFx>(state)) return MovingObjectType::explosion_fx;
+        return MovingObjectType::idle_prop;
+    }
 };
 struct Object {
     unsigned id;
@@ -60,7 +205,7 @@ struct Object {
 struct Obstacle {
     unsigned id;
     int left, top, right, bottom, near, far;
-    uint8_t kind;  // 0=solid, 1=wall, 2=bump, 9=low_launch
+    ObjectKind kind{ObjectKind::solid};
 };
 enum class TyreSpray { none = -1, dust, water };
 struct Surface {
@@ -102,20 +247,26 @@ struct WeaponState {
     int32_t ai_event_timer{-1};
     int32_t ai_event_index{-1};
     int ai_event_target{-1};
-    int32_t ai_event_command{-1};
+    WeaponSelector ai_event_command{WeaponSelector::none};
     bool ai_event_pending{};
     int last_player_row{-1};
 };
 struct CarImpact {
     static constexpr int size = 24, frames = 4, ticks_per_frame = 4;
     int start_tick{};
+    int car_a{-1}, car_b{-1};
+    double progress{};
+    double lateral{};
+    int32_t height_fp{};
     int x{}, y{};
+    bool active{};
     bool visible{};
 };
 enum class RaceEventKind : uint8_t {
     countdown_light,
     car_impact,
     track_contact,
+    rival_track_contact,
     bump,
     tyre_spray,
     lap_advance,
@@ -126,7 +277,8 @@ enum class RaceEventKind : uint8_t {
     jump_takeoff,
     jump_land,
     recovery_start,
-    moving_contact
+    moving_contact,
+    bomb_explode
 };
 struct RaceEvent {
     RaceEventKind kind{};
@@ -136,6 +288,8 @@ struct RaceEvent {
     int x{}, y{};
     double distance{}, lateral{};
     uint32_t speed_before{}, speed_after{};
+    int8_t attacker{-1};
+    int8_t victim{-1};
     TyreSpray spray{TyreSpray::none};
     bool flag{};
 };
@@ -201,8 +355,8 @@ struct Car {
     int32_t arc_remaining{};        // 16.16 jump/fall progress (+0x80)
     int32_t vertical_effect{};      // 16.16 void abyss threshold (+0xc4)
     uint16_t bounces{};             // remaining landing bounces (+0x9c)
-    uint32_t height_flags{};        // vertical state bits (+0xcc)
-    uint32_t prev_height_flags{};
+    HeightFlag height_flags{HeightFlag::none};      // vertical state bits (+0xcc)
+    HeightFlag prev_height_flags{HeightFlag::none};
     bool grounded{true};
     int16_t recovery_delay{};       // +0xae
     int32_t recovery_distance{};    // 16.16 +0xfc
@@ -214,13 +368,22 @@ struct Car {
     double lateral_fraction{};
     double progress_fraction{};
     int16_t contact_ticks{};
-    uint32_t pending_launch{};
-    int32_t item_selector{-1};
+    bool blocked_ahead{};
+    bool on_bump{};
+    std::optional<unsigned> last_contact;
+    std::optional<unsigned> last_track_only_contact;
+    ControllerKind controller{ControllerKind::ai};
+    uint32_t controller_input{};
+    HeightFlag pending_launch{HeightFlag::none};
+    WeaponSelector item_selector{WeaponSelector::none};
     int32_t item_cooldown{};
     uint32_t last_bonus{UINT32_MAX};
     int16_t boost_ticks{};
     int16_t reverse_ticks{};
     int16_t protection_ticks{};
+    int8_t last_attacker{-1};
+    uint16_t weapon_hits_dealt{};
+    uint16_t weapon_hits_taken{};
     uint32_t ai_base_pace{};
     uint32_t ai_live_pace{};
     int16_t ai_weave{};
@@ -238,8 +401,8 @@ struct Car {
     int prev_surface_key{-1};
 
     int32_t effective_height() const { return height + height_offset - height_correction; }
-    bool airborne() const { return (height_flags & 0x06000000u) != 0; } // ascending | descending
-    bool recovering() const { return (height_flags & 0x00800000u) != 0; }
+    bool airborne() const { return has_any_flag(height_flags, HeightFlag::airborne_mask); }
+    bool recovering() const { return has_any_flag(height_flags, HeightFlag::recover); }
 };
 
 struct Camera {
@@ -254,6 +417,9 @@ struct Camera {
 
 struct RaceSimulation {
     static constexpr uint32_t kTimeoutTicks = 42000u;
+    static constexpr size_t kMaxCarImpacts = 8;
+    static constexpr double kCameraAudioBehind = -192.0;
+    static constexpr double kCameraAudioAhead = 1024.0;
     TrackData track;
     Camera camera;
     std::array<Car, cars> field{};
@@ -262,8 +428,9 @@ struct RaceSimulation {
     uint8_t finish_status{0};
     bool finished{};
     bool demo_mode{false};
+    bool controllers_configured{false};
     uint32_t input{};
-    std::optional<CarImpact> car_impact;
+    std::array<CarImpact, kMaxCarImpacts> car_impacts{};
     CollisionState collision;
     WeaponState weapons;
     std::vector<MovingObject> moving_objects;
@@ -281,5 +448,28 @@ struct RaceSimulation {
     void step();
     void evaluate_finish_gate();
     void forfeit_race();
+    bool is_within_camera_hearing(double world_distance) const noexcept;
+
+    bool is_human_car(int index) const noexcept {
+        if (demo_mode || index < 0 || index >= cars) return false;
+        return controllers_configured ? (field[index].controller == ControllerKind::human)
+                                      : (index == player);
+    }
+    uint32_t human_buttons(int index) const noexcept {
+        if (index < 0 || index >= cars) return 0u;
+        return controllers_configured ? field[index].controller_input : input;
+    }
+    void set_human_input(int index, uint32_t buttons) noexcept {
+        if (index < 0 || index >= cars) return;
+        if (!controllers_configured) {
+            for (int i = 0; i < cars; ++i)
+                field[i].controller = (!demo_mode && i == player) ? ControllerKind::human : ControllerKind::ai;
+            controllers_configured = true;
+        }
+        field[index].controller = ControllerKind::human;
+        field[index].controller_input = buttons;
+        if (index == player)
+            input = buttons;
+    }
 };
 }  // namespace road

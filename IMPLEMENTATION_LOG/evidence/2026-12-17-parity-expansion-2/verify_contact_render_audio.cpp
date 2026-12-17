@@ -124,7 +124,7 @@ void test_r04_contacts_16courses(const wrf_host_v2& host)
             for (size_t r = 8; r + 8 < track.rows.size() && wall_hit_tests == 0; ++r) {
                 const auto& obs_list = track.obstacles[track.rows[r].group];
                 for (const auto& obs : obs_list) {
-                    if (obs.kind != 1 || obs.id < 0x1000u) continue;
+                    if (obs.kind != road::ObjectKind::wall || obs.id < 0x1000u) continue;
                     const double mid_lat = 0.5 * (obs.left + obs.right);
                     if (mid_lat < -double(road::kLateralLimit) + 40.0 ||
                         mid_lat > double(road::kLateralLimit) - 40.0)
@@ -160,7 +160,7 @@ void test_r04_contacts_16courses(const wrf_host_v2& host)
             for (size_t r = 6; r + 6 < track.rows.size() && solid_hit_tests == 0; ++r) {
                 const auto& obs_list = track.obstacles[track.rows[r].group];
                 for (const auto& obs : obs_list) {
-                    if (obs.kind != 0 || obs.id >= 0x1000u) continue;
+                    if (obs.kind != road::ObjectKind::solid || obs.id >= 0x1000u) continue;
                     if (obs.top > 0 || obs.bottom < -46) continue;
                     const double mid_lat = 0.5 * (obs.left + obs.right);
                     if (std::abs(mid_lat) > 700.0) continue;
@@ -217,8 +217,8 @@ void test_r04_contacts_16courses(const wrf_host_v2& host)
             const size_t test_row = 20;
             const unsigned empty_same = add_group(sim_same.track, {});
             const unsigned grp_same = add_group(sim_same.track, {
-                {101u, -60, -100, 60, 100, 36, 48, 0},
-                {102u, -60, -100, 60, 100, 12, 24, 0},
+                {101u, -60, -100, 60, 100, 36, 48, road::ObjectKind::solid},
+                {102u, -60, -100, 60, 100, 12, 24, road::ObjectKind::solid},
             });
             sim_same.track.rows[test_row - 1].group = empty_same;
             sim_same.track.rows[test_row].group = grp_same;
@@ -241,8 +241,8 @@ void test_r04_contacts_16courses(const wrf_host_v2& host)
             road::RaceSimulation sim_cross;
             sim_cross.track = track;
             const unsigned empty_cross = add_group(sim_cross.track, {});
-            const unsigned g1 = add_group(sim_cross.track, {{201u, -60, -100, 60, 100, 44, 56, 0}});
-            const unsigned g2 = add_group(sim_cross.track, {{202u, -60, -100, 60, 100, 4, 16, 0}});
+            const unsigned g1 = add_group(sim_cross.track, {{201u, -60, -100, 60, 100, 44, 56, road::ObjectKind::solid}});
+            const unsigned g2 = add_group(sim_cross.track, {{202u, -60, -100, 60, 100, 4, 16, road::ObjectKind::solid}});
             sim_cross.track.rows[test_row - 1].group = empty_cross;
             sim_cross.track.rows[test_row].group = g1;
             sim_cross.track.rows[test_row + 1].group = g2;

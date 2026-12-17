@@ -47,7 +47,7 @@ std::vector<ObjectDescriptor> load_object_contacts(const wrf_host_v2& host, cons
         require(!(row >> trailing), "unexpected trailing token in contact row");
         require(id < count && kind >= 0 && kind <= 9 && left <= right,
                 "invalid object contact bounds");
-        table[id].kind = uint8_t(kind);
+        table[id].kind = static_cast<ObjectKind>(kind);
         table[id].param = uint8_t(param);
         table[id].depth = depth;
         table[id].boxes.push_back({left, top, right, bottom});
@@ -61,10 +61,10 @@ std::vector<Obstacle> wall_bounds(const Wall& wall, unsigned id)
     const auto& [first, second, third, fourth] = wall.v;
     if (first.x == second.x && first.x == third.x && first.x == fourth.x)
         return {{id, first.x - 4, std::min(first.y + 16, 0), third.x + 4, third.y,
-                 0, std::abs(first.z - second.z) / 2, 1}};
+                 0, std::abs(first.z - second.z) / 2, ObjectKind::wall}};
     if (first.y == second.y && first.y == third.y && first.y == fourth.y) return {};
     if (first.z == second.z && first.z == third.z && first.z == fourth.z)
-        return {{id, first.x, std::min(first.y + 48, 0), third.x, third.y, 0, 4, 1}};
+        return {{id, first.x, std::min(first.y + 48, 0), third.x, third.y, 0, 4, ObjectKind::wall}};
     return {};
 }
 }  // namespace
@@ -165,14 +165,14 @@ void TrackData::load(const wrf_host_v2& host, const CourseConfig& config)
             Object object{id, int16_t(le16(p + 2)) - 400, int16_t(le16(p + 4)), depth};
             if (id < 0x1000) {
                 const auto& desc = object_descriptors[id];
-                if (desc.kind == 4 || desc.kind == 5) {
+                if (desc.kind == ObjectKind::drifting_prop || desc.kind == ObjectKind::breakable_prop) {
                     moving_seeds.push_back({id, object.x, object.y, object.z});
                     start += 8;
                     continue;
                 }
-                if (desc.kind == 9) object.y += 200;
+                if (desc.kind == ObjectKind::low_launch) object.y += 200;
                 group.push_back(object);
-                if (desc.kind == 3) {
+                if (desc.kind == ObjectKind::deck) {
                     for (const auto& box : desc.boxes)
                         group_decks.push_back({object.x, object.y, object.z, box.left, box.right});
                 } else {

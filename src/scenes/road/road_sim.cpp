@@ -23,7 +23,7 @@ void Camera::advance(const TrackData& track, const Car& car)
     int ground_pitch = (rise * (section - sub) + next_rise * sub) * 16;
     slope += (ground_pitch - slope) >> 3;
     fly_in -= fly_in >> 5;
-    int ground = (car.height_flags & 0x06000000u) || car.object_height != std::numeric_limits<int32_t>::max()
+    int ground = car.airborne() || car.object_height != std::numeric_limits<int32_t>::max()
                      ? (car.height >> 16)
                      : row.elevation + ((next_rise * sub) >> 6);
     y = ground + 99 + (fly_in >> 16);
@@ -74,8 +74,8 @@ void RaceSimulation::init_car_heights()
         car.object_height = std::numeric_limits<int32_t>::max();
         car.object_slope = 0;
         car.grounded = true;
-        car.height_flags = kFlagContact;
-        car.prev_height_flags = kFlagContact;
+        car.height_flags = HeightFlag::contact;
+        car.prev_height_flags = HeightFlag::contact;
     }
 }
 
@@ -118,20 +118,28 @@ void RaceSimulation::step()
     }
 
     ++ticks;
-    if (car_impact && ticks - car_impact->start_tick >= CarImpact::frames * CarImpact::ticks_per_frame)
-        car_impact.reset();
+    for (CarImpact& impact : car_impacts) {
+        if (impact.active && ticks - impact.start_tick >= CarImpact::frames * CarImpact::ticks_per_frame) {
+            impact.active = false;
+            impact.visible = false;
+        }
+    }
 
-    const uint32_t speed_before_contact = field[player].speed;
+    std::array<uint32_t, cars> speeds_before{};
+    for (int i = 0; i < cars; ++i)
+        speeds_before[i] = field[i].speed;
+
     update_opponents_pace(*this);
+    update_controllers(*this);
     step_weapons_before_move(*this);
     const auto previous = step_vehicles(*this);
     step_moving_objects(*this);
-    const Car* other_car = resolve_collisions(*this, previous, speed_before_contact);
+    const auto colliding_pairs = resolve_collisions(*this, previous, speeds_before);
     step_surfaces_and_laps(*this);
     evaluate_finish_gate();
     step_weapons_after_move(*this);
     camera.advance(track, field[player]);
-    record_car_impact(*this, other_car, speed_before_contact);
+    record_car_impacts(*this, colliding_pairs, speeds_before);
 }
 
 void RaceSimulation::evaluate_finish_gate()
@@ -157,6 +165,15 @@ void RaceSimulation::forfeit_race()
 {
     finish_status = 2;
     finished = true;
+}
+
+bool RaceSimulation::is_within_camera_hearing(double world_distance) const noexcept
+{
+    const double len = double(track.length());
+    if (len <= 0.0)
+        return true;
+    const double rel = std::remainder(world_distance - field[player].progress, len);
+    return rel >= kCameraAudioBehind && rel <= kCameraAudioAhead;
 }
 
 }  // namespace road

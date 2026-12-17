@@ -133,10 +133,10 @@ int main(int argc, char** argv) {
             }
             require(saw_bump == expect_bump, std::string(label) + ": bump mismatch");
             if (expect_bump) {
-                require((env.sim.field[0].pending_launch & road::kFlagLaunch) != 0,
-                        std::string(label) + ": expected kFlagLaunch queued");
+                require(road::has_any_flag(env.sim.field[0].pending_launch, road::HeightFlag::launch),
+                        std::string(label) + ": expected HeightFlag::launch queued");
                 env.sim.step();
-                require((env.sim.field[0].height_flags & road::kFlagAscending) != 0 &&
+                require(road::has_any_flag(env.sim.field[0].height_flags, road::HeightFlag::ascending) &&
                         env.sim.field[0].speed < spd,
                         std::string(label) + ": expected half-speed launch on next tick");
             }
@@ -148,15 +148,15 @@ int main(int argc, char** argv) {
     {
         Env env_air, env_edge;
         env_air.setup(host, WRF_COURSE_SCOTLAND, 768.0, 475.0, 0x28000);
-        env_air.sim.field[0].height_flags |= road::kFlagAscending;
+        env_air.sim.field[0].height_flags |= road::HeightFlag::ascending;
         env_air.sim.step();
-        require((env_air.sim.field[0].pending_launch & road::kFlagLaunch) == 0,
+        require(!road::has_any_flag(env_air.sim.field[0].pending_launch, road::HeightFlag::launch),
                 "airborne car must suppress bump launch");
 
         env_edge.setup(host, WRF_COURSE_SCOTLAND, 768.0, 475.0, 0x28000);
         env_edge.sim.field[0].edge_timer = 10;
         env_edge.sim.step();
-        require((env_edge.sim.field[0].pending_launch & road::kFlagLaunch) == 0,
+        require(!road::has_any_flag(env_edge.sim.field[0].pending_launch, road::HeightFlag::launch),
                 "edge_timer > 0 must suppress bump launch");
         std::printf("PASS Case 2 (Airborne & edge_timer bump suppression): passed.\n");
     }
@@ -167,17 +167,17 @@ int main(int argc, char** argv) {
         hi.setup(host, WRF_COURSE_SCOTLAND_2, 235 * 64.0 - 4.0, 10.0, 0x30000);
         hi.sim.input = road::kAccelerate;
         hi.sim.step();
-        require((hi.sim.field[0].pending_launch & road::kFlagLowLaunch) != 0,
-                "LEVEL12 kind 9 at >=0x28000 must queue kFlagLowLaunch");
+        require(road::has_any_flag(hi.sim.field[0].pending_launch, road::HeightFlag::low_launch),
+                "LEVEL12 kind 9 at >=0x28000 must queue HeightFlag::low_launch");
         hi.sim.step();
-        require((hi.sim.field[0].height_flags & road::kFlagAscending) != 0 &&
+        require(road::has_any_flag(hi.sim.field[0].height_flags, road::HeightFlag::ascending) &&
                 hi.sim.field[0].speed >= 0x30000u,
                 "kind 9 low_launch must hop WITHOUT halving speed");
 
         lo.setup(host, WRF_COURSE_SCOTLAND_2, 235 * 64.0 - 4.0, 10.0, 0x20000);
         lo.sim.input = 0;
         lo.sim.step();
-        require((lo.sim.field[0].pending_launch & road::kFlagLowLaunch) == 0,
+        require(!road::has_any_flag(lo.sim.field[0].pending_launch, road::HeightFlag::low_launch),
                 "kind 9 below 0x28000 must stay grounded");
         std::printf("PASS Case 3 (Kind 9 low_launch LEVEL12 row 235): gate 0x28000 & full-speed hop verified.\n");
     }
@@ -204,9 +204,11 @@ int main(int argc, char** argv) {
         require(hit_fast, "must hit kind 4 moving prop in Utah 2");
         bool saw_moved = false;
         for (const auto& m : kick_fast.sim.moving_objects) {
-            if (m.distance > 4672 && (m.type == 0 || m.forward_motion == 0)) saw_moved = true;
+            if (m.distance > 4672 && (m.type() == road::MovingObjectType::drifting_prop ||
+                                      m.type() == road::MovingObjectType::idle_prop))
+                saw_moved = true;
         }
-        // Check speed < 0x18000 kicks prop WITHOUT setting kFlagLaunch
+        // Check speed < 0x18000 kicks prop WITHOUT setting HeightFlag::launch
         kick_slow.setup(host, WRF_COURSE_UTAH_2, 4672.0 - 12.0, -450.0, 0x10000);
         bool slow_hit = false;
         for (int t = 0; t < 15 && !slow_hit; ++t) {
@@ -217,7 +219,7 @@ int main(int argc, char** argv) {
             }
             kick_slow.sim.events.clear();
         }
-        require(slow_hit && (kick_slow.sim.field[0].pending_launch & road::kFlagLaunch) == 0 &&
+        require(slow_hit && !road::has_any_flag(kick_slow.sim.field[0].pending_launch, road::HeightFlag::launch) &&
                 !kick_slow.sim.field[0].airborne(),
                 "kind 4 at <0x18000 must kick prop without launching car");
         require(saw_moved, "drifting kind 4 prop must move forward");
@@ -249,7 +251,7 @@ int main(int argc, char** argv) {
         // After 160 ticks fragments around 6272 should have finished 4 bounces & despawned
         int remaining_type2 = 0;
         for (const auto& m : sh.sim.moving_objects) {
-            if (m.type == 2) ++remaining_type2;
+            if (m.type() == road::MovingObjectType::fragment) ++remaining_type2;
         }
         require(shattered && saw_8_frags && shot_saved && remaining_type2 == 0,
                 "kind 5 crate must shatter into 8 fragments and cleanly despawn after 4 bounces");
@@ -266,7 +268,7 @@ int main(int argc, char** argv) {
         road::Obstacle target_obs{};
         for (size_t r = 1; r < stuck.sim.track.rows.size() && target_row < 0; ++r) {
             for (const auto& obs : stuck.sim.track.obstacles[stuck.sim.track.rows[r].group]) {
-                if (obs.kind == 0 && obs.top <= -10 && obs.bottom >= -10) {
+                if (obs.kind == road::ObjectKind::solid && obs.top <= -10 && obs.bottom >= -10) {
                     target_row = int(r);
                     target_obs = obs;
                     break;

@@ -104,7 +104,7 @@ struct Env {
 std::pair<int, double> find_first_bonus_box(const road::TrackData& track, int min_row = 0) {
     for (int r = min_row; r < int(track.rows.size()); ++r) {
         for (const auto& obs : track.obstacles[track.segment_at(r).group]) {
-            if (obs.kind == 8) {
+            if (obs.kind == road::ObjectKind::bonus_box) {
                 return {int(r * road::section + (obs.near + obs.far) / 2),
                         0.5 * (obs.left + obs.right)};
             }
@@ -148,11 +148,11 @@ int main(int argc, char** argv) {
             }
             require(picked, "Scotland bonus box row 10 should trigger pickup");
             if (place == 1) {
-                require(e.sim.field[0].item_selector == 2 && e.sim.weapons.bonus_index == 16,
+                require(e.sim.field[0].item_selector == road::WeaponSelector::turbo_boost && e.sim.weapons.bonus_index == 16,
                         "1st place must pick boost selector 2 at index 16");
                 require(e.sim.weapons.hud_icon == 11, "HUD icon must update to selector + 9 (11)");
             } else {
-                require(e.sim.field[0].item_selector == 1 && e.sim.weapons.bonus_index == 18,
+                require(e.sim.field[0].item_selector == road::WeaponSelector::homing_missile && e.sim.weapons.bonus_index == 18,
                         "2nd place must skip selector 2 at indices 16..17 and pick 1 at 18");
             }
         }
@@ -163,7 +163,7 @@ int main(int argc, char** argv) {
         auto [b1_d, b1_lat] = find_first_bonus_box(refill.sim.track, 50);
         auto [b2_d, b2_lat] = find_first_bonus_box(refill.sim.track, (b1_d / road::section) + 20);
         refill.setup(host, WRF_COURSE_FRANCE_2, b2_d - 10.0, b2_lat, 0x20000);
-        refill.sim.field[0].item_selector = 0;
+        refill.sim.field[0].item_selector = road::WeaponSelector::rear_mine;
         refill.sim.field[0].last_bonus = 999999u;
         refill.sim.weapons.bonus_index = 0; // slot 1 = selector 2
         bool saw_use = false, saw_pickup = false;
@@ -176,18 +176,18 @@ int main(int argc, char** argv) {
                 if (ev.kind == road::RaceEventKind::weapon_pickup) saw_pickup = true;
             }
         }
-        require(saw_use && saw_pickup && refill.sim.field[0].item_selector >= 0,
+        require(saw_use && saw_pickup && refill.sim.field[0].item_selector != road::WeaponSelector::none,
                 "same-frame use while entering box 2 must consume and immediately refill");
 
         // Passing over same box again with empty hand must still be deduped until lap advances
         uint32_t seen_uid = refill.sim.field[0].last_bonus;
-        refill.sim.field[0].item_selector = -1;
+        refill.sim.field[0].item_selector = road::WeaponSelector::none;
         refill.sim.field[0].progress = b2_d - 6.0;
         refill.sim.events.clear();
         refill.sim.input = road::kAccelerate;
         refill.sim.step();
         refill.sim.step();
-        require(refill.sim.field[0].item_selector == -1 && refill.sim.field[0].last_bonus == seen_uid,
+        require(refill.sim.field[0].item_selector == road::WeaponSelector::none && refill.sim.field[0].last_bonus == seen_uid,
                 "same box on same lap must remain deduped");
         refill.sim.field[0].progress = double(refill.sim.track.length()) + 1.0;
         refill.sim.step();
@@ -196,17 +196,17 @@ int main(int argc, char** argv) {
         // Cooldown: item_cooldown = 3 -> tick 1 (3->2, blocked), tick 2 (2->1, blocked), tick 3 (1->0, fires!)
         Env cd;
         cd.setup(host, WRF_COURSE_SCOTLAND, 100.0, 0.0, 0x20000);
-        cd.sim.field[0].item_selector = 5;
+        cd.sim.field[0].item_selector = road::WeaponSelector::shield;
         cd.sim.field[0].item_cooldown = 3;
         cd.sim.input = road::kFire;
         cd.sim.step();
-        require(cd.sim.field[0].item_selector == 5 && cd.sim.field[0].item_cooldown == 2,
+        require(cd.sim.field[0].item_selector == road::WeaponSelector::shield && cd.sim.field[0].item_cooldown == 2,
                 "cooldown 3->2 must block fire");
         cd.sim.step();
-        require(cd.sim.field[0].item_selector == 5 && cd.sim.field[0].item_cooldown == 1,
+        require(cd.sim.field[0].item_selector == road::WeaponSelector::shield && cd.sim.field[0].item_cooldown == 1,
                 "cooldown 2->1 must block fire");
         cd.sim.step();
-        require(cd.sim.field[0].item_selector == -1 && cd.sim.field[0].protection_ticks > 0,
+        require(cd.sim.field[0].item_selector == road::WeaponSelector::none && cd.sim.field[0].protection_ticks > 0,
                 "cooldown 1->0 must allow dispatch");
         std::printf("PASS Case 1 (Bonus box pickup, rank-2 skip, same-frame refill, cooldown): passed.\n");
     }
@@ -215,13 +215,13 @@ int main(int argc, char** argv) {
     {
         Env rear;
         rear.setup(host, WRF_COURSE_SCOTLAND, 500.0, -50.0, 0x30000);
-        rear.sim.field[0].item_selector = 0;
+        rear.sim.field[0].item_selector = road::WeaponSelector::rear_mine;
         rear.sim.input = road::kAccelerate | road::kFire;
         rear.sim.step();
         double mine_d = 499.0;
         double mine_lat = -50.0;
         for (const auto& m : rear.sim.moving_objects) {
-            if (m.type == 3) { mine_d = m.distance; mine_lat = m.lateral; }
+            if (m.type() == road::MovingObjectType::sliding_hazard) { mine_d = m.distance; mine_lat = m.lateral; }
         }
         // Put AI 1 and AI 2 entering the rear mine on the same tick
         rear.sim.field[1].progress = mine_d - 10.0;
@@ -233,13 +233,13 @@ int main(int argc, char** argv) {
         rear.sim.input = road::kAccelerate;
         rear.sim.step();
         require(rear.sim.field[1].recovering() && rear.sim.field[2].recovering(),
-                "two AI cars overlapping type 3 mine on same tick must both enter kFlagRecover");
+                "two AI cars overlapping type 3 mine on same tick must both enter HeightFlag::recover");
 
         Env burst;
         burst.setup(host, WRF_COURSE_SCOTLAND, 640.0, 0.0, 0x30000);
         const size_t base_pool = burst.sim.moving_objects.size();
         for (int u = 1; u <= 5; ++u) {
-            burst.sim.field[0].item_selector = 6;
+            burst.sim.field[0].item_selector = road::WeaponSelector::mine_burst;
             burst.sim.input = road::kAccelerate | road::kFire;
             burst.sim.step();
             if (u == 1) {
@@ -247,7 +247,7 @@ int main(int argc, char** argv) {
                 Env view;
                 view.setup(host, WRF_COURSE_SCOTLAND, 520.0, 0.0, 0);
                 for (const auto& m : burst.sim.moving_objects) {
-                    if (m.type == 3) view.sim.moving_objects.push_back(m);
+                    if (m.type() == road::MovingObjectType::sliding_hazard) view.sim.moving_objects.push_back(m);
                 }
                 view.renderer.draw(view.sim, view.assets, view.overlay);
                 save_rgb_png(out_dir / "scotland_burst_mines.png", view.renderer.frame.data(),
@@ -255,9 +255,11 @@ int main(int argc, char** argv) {
             }
         }
         size_t type3_count = 0;
-        for (const auto& m : burst.sim.moving_objects) if (m.type == 3) ++type3_count;
+        for (const auto& m : burst.sim.moving_objects) {
+            if (m.type() == road::MovingObjectType::sliding_hazard) ++type3_count;
+        }
         require(type3_count == 28 && burst.sim.moving_objects.size() == base_pool + 28 &&
-                burst.sim.field[0].item_selector == -1,
+                burst.sim.field[0].item_selector == road::WeaponSelector::none,
                 "selector 6 must cap at 4 bursts (28 mines) and consume 5th without spawning");
         std::printf("PASS Case 2 (Selector 0 rear mine & Selector 6 4-use burst quota): passed.\n");
     }
@@ -272,14 +274,14 @@ int main(int argc, char** argv) {
         hom.sim.field[1].progress = track_len + 80.0; // wrapped 80 ahead across seam (gap=129)
         hom.sim.field[1].lateral = 0.0;
         hom.sim.field[1].speed = 0x30000;
-        hom.sim.field[0].item_selector = 1;
+        hom.sim.field[0].item_selector = road::WeaponSelector::homing_missile;
         hom.sim.input = road::kAccelerate | road::kFire;
         hom.sim.step();
         bool saw_type4 = false, saw_hit = false, saw_fx = false, saved_flight = false, saved_exp = false;
         for (const auto& m : hom.sim.moving_objects) {
-            if (m.type == 4) {
+            if (const auto* homing = std::get_if<road::HomingProjectile>(&m.state)) {
                 saw_type4 = true;
-                require(m.target_car == 1, "homing missile must lock AI 1 across track seam");
+                require(homing->target_car == 1, "homing missile must lock AI 1 across track seam");
             }
         }
         require(saw_type4, "must spawn type 4 homing missile");
@@ -294,7 +296,9 @@ int main(int argc, char** argv) {
             }
             if (hom.sim.field[1].recovering()) saw_hit = true;
             int fx_cnt = 0;
-            for (const auto& m : hom.sim.moving_objects) if (m.type == 6) ++fx_cnt;
+            for (const auto& m : hom.sim.moving_objects) {
+                if (m.type() == road::MovingObjectType::explosion_fx) ++fx_cnt;
+            }
             if (fx_cnt == 6) {
                 saw_fx = true;
                 if (!saved_exp) {
@@ -313,7 +317,7 @@ int main(int argc, char** argv) {
         swv.setup(host, WRF_COURSE_SCOTLAND, 1000.0, 0.0, 0x20000);
         swv.sim.field[1].progress = 1150.0;
         swv.sim.field[1].lateral = 0.0;
-        swv.sim.field[0].item_selector = 1;
+        swv.sim.field[0].item_selector = road::WeaponSelector::homing_missile;
         swv.sim.input = road::kFire;
         swv.sim.step();
         swv.sim.field[1].lateral = 220.0;
@@ -329,15 +333,21 @@ int main(int argc, char** argv) {
             thr.setup(host, WRF_COURSE_SCOTLAND, 1000.0, 0.0, 0);
             thr.sim.field[1].progress = 1065.0;
             thr.sim.field[1].lateral = 0.0;
-            thr.sim.field[0].item_selector = 1;
+            thr.sim.field[0].item_selector = road::WeaponSelector::homing_missile;
             thr.sim.input = road::kFire;
             thr.sim.step();
-            road::MovingObject* missile = nullptr;
-            for (auto& m : thr.sim.moving_objects) if (m.type == 4) missile = &m;
-            require(missile != nullptr, "expected missile");
+            road::MovingObject* missile_obj = nullptr;
+            road::HomingProjectile* missile = nullptr;
+            for (auto& m : thr.sim.moving_objects) {
+                if (auto* h = std::get_if<road::HomingProjectile>(&m.state)) {
+                    missile_obj = &m;
+                    missile = h;
+                }
+            }
+            require(missile_obj != nullptr && missile != nullptr, "expected missile");
             missile->target_car = -1;
-            missile->gap = (missile->lateral_motion >> 1) + offset + 4;
-            missile->distance = 1061;
+            missile->gap = (missile->initial_gap >> 1) + offset + 4;
+            missile_obj->distance = 1061;
             thr.sim.field[1].progress = 1065.0;
             thr.sim.field[1].lateral = 0.0;
             thr.sim.field[1].protection_ticks = shield;
@@ -349,24 +359,24 @@ int main(int argc, char** argv) {
         std::printf("PASS Case 3 (Selector 1 homing missile: seam, swerve, threshold, shield, 6-piece fx): passed.\n");
     }
 
-    // Case 4: Selector 2 boost (+450 stacking, >base speed cap, cleared on kFlagRecover)
+    // Case 4: Selector 2 boost (+450 stacking, >base speed cap, cleared on HeightFlag::recover)
     {
         Env bst;
         bst.setup(host, WRF_COURSE_SCOTLAND, 1000.0, 0.0, road::car_tuning(0).top);
-        bst.sim.field[0].item_selector = 2;
+        bst.sim.field[0].item_selector = road::WeaponSelector::turbo_boost;
         bst.sim.input = road::kAccelerate | road::kFire;
         bst.sim.step();
         require(bst.sim.field[0].boost_ticks == 449, "boost dispatch must add 450 and tick down 1");
-        bst.sim.field[0].item_selector = 2;
+        bst.sim.field[0].item_selector = road::WeaponSelector::turbo_boost;
         bst.sim.step();
         require(bst.sim.field[0].boost_ticks == 898, "second boost must stack +450");
         bst.sim.input = road::kAccelerate;
         for (int t = 0; t < 20; ++t) bst.sim.step();
         require(bst.sim.field[0].speed > road::car_tuning(0).top,
                 "active boost must exceed base top speed");
-        bst.sim.field[0].height_flags |= road::kFlagRecover;
+        bst.sim.field[0].height_flags |= road::HeightFlag::recover;
         bst.sim.step();
-        require(bst.sim.field[0].boost_ticks == 0, "entering kFlagRecover must clear boost_ticks to 0");
+        require(bst.sim.field[0].boost_ticks == 0, "entering HeightFlag::recover must clear boost_ticks to 0");
         std::printf("PASS Case 4 (Selector 2 boost stacking, top speed boost, recovery clear): passed.\n");
     }
 
@@ -374,18 +384,18 @@ int main(int argc, char** argv) {
     {
         Env rev;
         rev.setup(host, WRF_COURSE_SCOTLAND, 1000.0, 0.0, 0x20000);
-        rev.sim.field[0].item_selector = 3;
+        rev.sim.field[0].item_selector = road::WeaponSelector::reverse_mine;
         rev.sim.input = road::kAccelerate | road::kFire;
         rev.sim.step();
         double md = 999.0, mlat = 0.0;
         int h0 = 0, h1 = 0;
         for (const auto& m : rev.sim.moving_objects) {
-            if (m.type == 5) { md = m.distance; mlat = m.lateral; h0 = m.height; }
+            if (m.type() == road::MovingObjectType::wave_mine) { md = m.distance; mlat = m.lateral; h0 = m.height; }
         }
         rev.sim.input = road::kAccelerate;
         rev.sim.step();
         for (const auto& m : rev.sim.moving_objects) {
-            if (m.type == 5) h1 = m.height;
+            if (m.type() == road::MovingObjectType::wave_mine) h1 = m.height;
         }
         require(h1 != h0, "type 5 reverse mine height must bob");
 
@@ -417,11 +427,11 @@ int main(int argc, char** argv) {
     {
         Env qk;
         qk.setup(host, WRF_COURSE_SCOTLAND, 1000.0, 0.0, 0x40000);
-        qk.sim.field[0].height_flags = road::kFlagAscending;
-        qk.sim.field[0].item_selector = 4;
+        qk.sim.field[0].height_flags = road::HeightFlag::ascending;
+        qk.sim.field[0].item_selector = road::WeaponSelector::quake;
         qk.sim.input = road::kAccelerate | road::kFire;
         qk.sim.step();
-        require(qk.sim.field[0].item_selector == 4 && qk.sim.weapons.quake_owner == -1,
+        require(qk.sim.field[0].item_selector == road::WeaponSelector::quake && qk.sim.weapons.quake_owner == -1,
                 "airborne car must retain selector 4 without starting quake");
 
         Env qk2;
@@ -431,18 +441,18 @@ int main(int argc, char** argv) {
             qk2.sim.field[i].speed = 0x40000;
         }
         qk2.sim.init_car_heights();
-        qk2.sim.field[0].item_selector = 4;
+        qk2.sim.field[0].item_selector = road::WeaponSelector::quake;
         qk2.sim.input = road::kAccelerate | road::kFire;
         qk2.sim.step();
-        require(qk2.sim.field[0].item_selector == -1 && qk2.sim.weapons.quake_owner == 0 &&
+        require(qk2.sim.field[0].item_selector == road::WeaponSelector::none && qk2.sim.weapons.quake_owner == 0 &&
                 qk2.sim.weapons.quake_ticks == 119,
                 "grounded selector 4 must start 120-tick quake");
         for (int i = 1; i < road::cars; ++i) {
             require(qk2.sim.field[i].airborne(), "quake must launch all 7 other cars");
         }
         require(!qk2.sim.field[0].airborne(), "quake owner must stay grounded");
-        qk2.sim.field[1].item_selector = 4;
-        require(!road::dispatch_weapon(qk2.sim, 1) && qk2.sim.field[1].item_selector == 4,
+        qk2.sim.field[1].item_selector = road::WeaponSelector::quake;
+        require(!road::dispatch_weapon(qk2.sim, 1) && qk2.sim.field[1].item_selector == road::WeaponSelector::quake,
                 "second quake request while active must preserve selector 4");
         for (int t = 0; t < 120; ++t) qk2.sim.step();
         require(qk2.sim.weapons.quake_owner == -1, "quake must expire cleanly after 120 ticks");
@@ -450,7 +460,7 @@ int main(int argc, char** argv) {
         // Shield solo vs dual in car-vs-car contact
         Env sh;
         sh.setup(host, WRF_COURSE_SCOTLAND, 1000.0, 0.0, 0x40000);
-        sh.sim.field[0].item_selector = 5;
+        sh.sim.field[0].item_selector = road::WeaponSelector::shield;
         sh.sim.input = road::kAccelerate | road::kFire;
         sh.sim.step();
         require(sh.sim.field[0].protection_ticks == 699, "selector 5 must add 700 shield ticks");

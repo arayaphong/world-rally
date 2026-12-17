@@ -170,8 +170,8 @@ int main(int argc, char** argv) {
             jump_env.sim.events.clear();
             jump_env.sim.step();
             const auto& c = jump_env.sim.field[0];
-            if (c.height_flags & road::kFlagAscending) saw_ascend = true;
-            if (saw_ascend && !saw_descend && (c.height_flags & road::kFlagDescending)) {
+            if (road::has_any_flag(c.height_flags, road::HeightFlag::ascending)) saw_ascend = true;
+            if (saw_ascend && !saw_descend && road::has_any_flag(c.height_flags, road::HeightFlag::descending)) {
                 saw_descend = true;
                 apex_tick = t;
             }
@@ -202,7 +202,7 @@ int main(int argc, char** argv) {
         early_env.setup(host, WRF_COURSE_SCOTLAND_2, 172 * 64.0 + 4.0, 0.0, 350000);
         early_env.sim.input = road::kAccelerate | road::kJump;
         early_env.sim.step();
-        require(!(early_env.sim.field[0].height_flags & road::kFlagAscending),
+        require(!road::has_any_flag(early_env.sim.field[0].height_flags, road::HeightFlag::ascending),
                 "early kJump while water_depth < 14<<16 must be suppressed");
 
         ready_env.setup(host, WRF_COURSE_SCOTLAND_2, 172 * 64.0 + 4.0, 0.0, 350000);
@@ -214,7 +214,7 @@ int main(int argc, char** argv) {
             ready_env.sim.events.clear();
             ready_env.sim.step();
             const auto& c = ready_env.sim.field[0];
-            if (apex_tick < 0 && (c.height_flags & road::kFlagDescending)) apex_tick = t;
+            if (apex_tick < 0 && road::has_any_flag(c.height_flags, road::HeightFlag::descending)) apex_tick = t;
             for (const auto& ev : ready_env.sim.events) {
                 if (ev.kind == road::RaceEventKind::jump_land && land_tick < 0) {
                     land_tick = t;
@@ -275,13 +275,14 @@ int main(int argc, char** argv) {
         // Set speed to exact gate (no accelerate so speed stays exact 458752 vs 458751? No, check on first entry tick!)
         fast_env.sim.input = road::kAccelerate;
         fast_env.sim.step();
-        require((fast_env.sim.field[0].height_flags & road::kFlagDescending) && fast_env.sim.field[0].bounces == 2,
+        require(road::has_any_flag(fast_env.sim.field[0].height_flags, road::HeightFlag::descending) &&
+                fast_env.sim.field[0].bounces == 2,
                 "Italy row 69 at cutoff 458752 must trigger crest fall (bounces=2)");
 
         // With 0x70000 - 1 speed and no accelerate (actually rate reduces speed below cutoff on step)
         slow_env.sim.input = 0;
         slow_env.sim.step();
-        require(!(slow_env.sim.field[0].height_flags & road::kFlagDescending),
+        require(!road::has_any_flag(slow_env.sim.field[0].height_flags, road::HeightFlag::descending),
                 "Italy row 69 below cutoff (< 458752) must stay grounded");
 
         // Verify fast fall cleanly bounces & lands
@@ -315,7 +316,7 @@ int main(int argc, char** argv) {
                 env.sim.input = road::kAccelerate;
                 env.sim.step();
                 const auto& c = env.sim.field[0];
-                if ((c.height_flags & road::kFlagDescending) && c.vertical_effect < 0) fell = true;
+                if (road::has_any_flag(c.height_flags, road::HeightFlag::descending) && c.vertical_effect < 0) fell = true;
                 if (c.recovering()) {
                     recovered_started = true;
                     if (!saved && cid == WRF_COURSE_NEW_YORK && (c.effective_height() >> 16) < -10) {

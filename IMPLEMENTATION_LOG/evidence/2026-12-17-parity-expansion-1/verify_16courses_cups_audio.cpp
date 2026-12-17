@@ -390,7 +390,7 @@ void test_t21_scotland_audio_events(const wrf_scene_v3* sc_road, HostCtx& h, con
     sim.init_car_heights(); sim.init_moving_objects(); sim.init_weapons(); sim.init_opponents();
 
     road::try_pickup_bonus(sim, 0, 99);
-    sim.field[0].item_selector = 0;
+    sim.field[0].item_selector = road::WeaponSelector::rear_mine;
     road::dispatch_weapon(sim, 0);
     sim.field[1].progress = sim.field[0].progress + 200.0;
     sim.weapons.ai_event_delay = 0;
