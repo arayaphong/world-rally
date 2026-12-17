@@ -153,6 +153,26 @@ static unsigned rows(const struct front_setup *su, enum page page)
     return page == CHOICES ? options[su->option].count : counts[page];
 }
 
+static uint8_t bound_key(const uint8_t cfg[68], uint16_t mask)
+{
+    for (unsigned i = 0; i < 6; ++i) {
+        uint16_t entry = (uint16_t)cfg[0x2d + i * 2] | ((uint16_t)cfg[0x2d + i * 2 + 1] << 8);
+        if (entry == mask)
+            return cfg[0x0d + i];
+    }
+    return 0;
+}
+
+static void encode_control_map(uint8_t cfg[68])
+{
+    cfg[0x17] = bound_key(cfg, 1u);
+    cfg[0x18] = bound_key(cfg, 2u);
+    cfg[0x15] = bound_key(cfg, 4u);
+    cfg[0x16] = bound_key(cfg, 8u);
+    for (unsigned i = 0; i < 4; ++i)
+        cfg[0x19 + i] = bound_key(cfg, (uint16_t)(1u << (i + 4)));
+}
+
 static int activate(struct front_ctx *ctx, struct front_setup *su, wrf_key key, int *done)
 {
     enum page page = su->stack[su->depth].page;
@@ -182,9 +202,11 @@ static int activate(struct front_ctx *ctx, struct front_setup *su, wrf_key key, 
     if (key == WRF_KEY_ESCAPE || (confirm && page != CHOICES && *selected >= count - 2)) {
         if (page == ROOT) {
             *done = 1;
-            if (confirm && *selected == 5)
+            if (confirm && *selected == 5) {
+                encode_control_map(ctx->cfg);
                 return ctx->host->write_resource(ctx->host->context, "data/SETUP/SETUP.CFG",
                                                  ctx->cfg, 68);
+            }
         } else {
             if (key == WRF_KEY_ESCAPE || *selected == count - 1)
                 memcpy(ctx->cfg, su->stack[su->depth].saved, 68);

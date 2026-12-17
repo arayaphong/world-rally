@@ -26,6 +26,7 @@ struct CourseAssets {
     std::array<std::vector<Image>, cars> driver;
     std::array<uint8_t, 768> palette{};
     std::array<wrf_key, 6> bindings{};
+    std::array<uint8_t, 6> binding_bytes{};
     std::vector<uint8_t> impact_sprites;
     uint8_t music_volume{};
     bool effects_enabled{};

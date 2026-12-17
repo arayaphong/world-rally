@@ -77,6 +77,7 @@ void CourseAssets::load(const wrf_host_v2& host, const CourseConfig& config, con
     music_volume = setup[10];
     textured = setup[63] != 0;
     effects_enabled = setup[1] && setup[11];
+    std::copy_n(setup.begin() + 13, binding_bytes.size(), binding_bytes.begin());
     std::transform(setup.begin() + 13, setup.begin() + 13 + bindings.size(), bindings.begin(), setup_key);
 
     auto sine = read_course_asset(host, "assets/DATA/SIN512.BIN");

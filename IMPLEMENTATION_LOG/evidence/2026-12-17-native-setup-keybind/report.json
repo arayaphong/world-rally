@@ -1,0 +1,143 @@
+{
+  "pass": true,
+  "module_check": {
+    "road_input_c_pressed": "0x20000003",
+    "road_input_up_pressed": "0x3"
+  },
+  "cases": [
+    {
+      "case": "default",
+      "visit1_pid": 99962,
+      "visit2_pid": null,
+      "cfg_sha256": "a4bed94be4759af62bb37078b74b90e6ace8c5b58961d48009daee80a8df5076",
+      "cfg_0x0d": "48",
+      "cfg_0x15": "48",
+      "road_bindings": {
+        "cfg": "48,50,4b,4d,1c,36",
+        "keys": "1,2,3,4,5,8"
+      },
+      "inactive_key": "c",
+      "inactive_moved": false,
+      "active_key": "Up",
+      "first_response": {
+        "tick": 53,
+        "frame": 229,
+        "input": "0x20000003",
+        "throttle": 1,
+        "speed_fp": 1536,
+        "speed": 0,
+        "distance": 17944.0234
+      },
+      "idle_shot": null,
+      "driving_shot": null
+    },
+    {
+      "case": "save-c",
+      "visit1_pid": 100175,
+      "visit2_pid": 100312,
+      "cfg_sha256": "bd70b63f6dfef273553904b5c294a6bb18e74524eb6098359f55b8fb845e8df0",
+      "cfg_0x0d": "2e",
+      "cfg_0x15": "2e",
+      "road_bindings": {
+        "cfg": "2e,50,4b,4d,1c,36",
+        "keys": "38,2,3,4,5,8"
+      },
+      "inactive_key": "Up",
+      "inactive_moved": false,
+      "active_key": "c",
+      "first_response": {
+        "tick": 57,
+        "frame": 233,
+        "input": "0x20000003",
+        "throttle": 1,
+        "speed_fp": 1536,
+        "speed": 0,
+        "distance": 17944.0234
+      },
+      "idle_shot": {
+        "file": "saved-c-up-idle.png",
+        "sha256": "0a16d6d4452a7e0ddd7d1de8462d13508ce2a4de971be57eb9f43207c7703727",
+        "unique_bytes": 58
+      },
+      "driving_shot": {
+        "file": "saved-c-driving.png",
+        "sha256": "acbd1206a68e6558bc694ea7d9153b6d44e80ab6c59902c0b06f235b82d990c0",
+        "unique_bytes": 58
+      }
+    },
+    {
+      "case": "cancel-submenu",
+      "visit1_pid": 100563,
+      "visit2_pid": 100746,
+      "cfg_sha256": "a4bed94be4759af62bb37078b74b90e6ace8c5b58961d48009daee80a8df5076",
+      "cfg_0x0d": "48",
+      "cfg_0x15": "48",
+      "road_bindings": {
+        "cfg": "48,50,4b,4d,1c,36",
+        "keys": "1,2,3,4,5,8"
+      },
+      "inactive_key": "c",
+      "inactive_moved": false,
+      "active_key": "Up",
+      "first_response": {
+        "tick": 55,
+        "frame": 231,
+        "input": "0x20000003",
+        "throttle": 1,
+        "speed_fp": 1536,
+        "speed": 0,
+        "distance": 17944.0234
+      },
+      "idle_shot": null,
+      "driving_shot": null
+    },
+    {
+      "case": "cancel-root",
+      "visit1_pid": 100930,
+      "visit2_pid": 101060,
+      "cfg_sha256": "a4bed94be4759af62bb37078b74b90e6ace8c5b58961d48009daee80a8df5076",
+      "cfg_0x0d": "48",
+      "cfg_0x15": "48",
+      "road_bindings": {
+        "cfg": "48,50,4b,4d,1c,36",
+        "keys": "1,2,3,4,5,8"
+      },
+      "inactive_key": "c",
+      "inactive_moved": false,
+      "active_key": "Up",
+      "first_response": {
+        "tick": 54,
+        "frame": 230,
+        "input": "0x20000003",
+        "throttle": 1,
+        "speed_fp": 1536,
+        "speed": 0,
+        "distance": 17944.0234
+      },
+      "idle_shot": null,
+      "driving_shot": null
+    }
+  ],
+  "screenshots": {
+    "setup-accelerate-c": {
+      "file": "setup-accelerate-c.png",
+      "sha256": "4ffd82d1ec277e2b61aa32c10f7fa311506c0ea49e38f9ecac6bb9d6f7ba8baf",
+      "unique_bytes": 15
+    },
+    "setup-reopened-c": {
+      "file": "setup-reopened-c.png",
+      "sha256": "716d90b95dc556fe3f8275134c7489ecf83f1909b6f5c6f9eee4d9a7283de801",
+      "unique_bytes": 15
+    },
+    "saved-c-up-idle": {
+      "file": "saved-c-up-idle.png",
+      "sha256": "0a16d6d4452a7e0ddd7d1de8462d13508ce2a4de971be57eb9f43207c7703727",
+      "unique_bytes": 58
+    },
+    "saved-c-driving": {
+      "file": "saved-c-driving.png",
+      "sha256": "acbd1206a68e6558bc694ea7d9153b6d44e80ab6c59902c0b06f235b82d990c0",
+      "unique_bytes": 58
+    }
+  }
+}

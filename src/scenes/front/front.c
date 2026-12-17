@@ -98,6 +98,7 @@ static int load_config(struct front_ctx *ctx)
 {
     static const uint8_t defaults[68] = {
         11,0,32,2,7,1,34,86,0,64,255,4,100,72,80,75,77,28,54,
+        [21]=72,[22]=80,[23]=75,[24]=77,[25]=28,[26]=54,
         [45]=4,[47]=8,[49]=1,[51]=2,[53]=16,[55]=32,[60]=2,
         [61]=3,[62]=1,[63]=1,[64]=1,[65]=1
     };
@@ -195,6 +196,8 @@ static int input(struct front_ctx *ctx, wrf_key *key)
         int s = ctx->host->poll_key(ctx->host->context, &event);
         if (s || event.key == WRF_KEY_NONE)
             return s;
+        if (event.key >= WRF_KEY_COUNT)
+            continue;
         int pressed = event.pressed && !ctx->held[event.key];
         ctx->held[event.key] = event.pressed;
         if (pressed) {

@@ -34,14 +34,61 @@ struct IndexedFrame {
 wrf_key native_key(KeySym key)
 {
     switch (key) {
-    case XK_Up: return WRF_KEY_UP;
-    case XK_Down: return WRF_KEY_DOWN;
-    case XK_Left: return WRF_KEY_LEFT;
-    case XK_Right: return WRF_KEY_RIGHT;
-    case XK_Return: return WRF_KEY_ENTER;
+    case XK_Up: case XK_KP_Up: return WRF_KEY_UP;
+    case XK_Down: case XK_KP_Down: return WRF_KEY_DOWN;
+    case XK_Left: case XK_KP_Left: return WRF_KEY_LEFT;
+    case XK_Right: case XK_KP_Right: return WRF_KEY_RIGHT;
+    case XK_Return: case XK_KP_Enter: return WRF_KEY_ENTER;
     case XK_space: return WRF_KEY_SPACE;
     case XK_Escape: return WRF_KEY_ESCAPE;
     case XK_Shift_R: return WRF_KEY_RSHIFT;
+    case XK_Shift_L: return WRF_KEY_LSHIFT;
+    case XK_Tab: case XK_ISO_Left_Tab: return WRF_KEY_TAB;
+    case XK_Control_L: case XK_Control_R: return WRF_KEY_CTRL;
+    case XK_Alt_L: case XK_Alt_R: case XK_Meta_L: case XK_Meta_R:
+    case XK_ISO_Level3_Shift: return WRF_KEY_ALT;
+    case XK_Caps_Lock: return WRF_KEY_CAPSLOCK;
+    case XK_a: case XK_A: return WRF_KEY_A;
+    case XK_b: case XK_B: return WRF_KEY_B;
+    case XK_c: case XK_C: return WRF_KEY_C;
+    case XK_d: case XK_D: return WRF_KEY_D;
+    case XK_e: case XK_E: return WRF_KEY_E;
+    case XK_f: case XK_F: return WRF_KEY_F;
+    case XK_g: case XK_G: return WRF_KEY_G;
+    case XK_h: case XK_H: return WRF_KEY_H;
+    case XK_i: case XK_I: return WRF_KEY_I;
+    case XK_j: case XK_J: return WRF_KEY_J;
+    case XK_k: case XK_K: return WRF_KEY_K;
+    case XK_l: case XK_L: return WRF_KEY_L;
+    case XK_m: case XK_M: return WRF_KEY_M;
+    case XK_n: case XK_N: return WRF_KEY_N;
+    case XK_o: case XK_O: return WRF_KEY_O;
+    case XK_p: case XK_P: return WRF_KEY_P;
+    case XK_q: case XK_Q: return WRF_KEY_Q;
+    case XK_r: case XK_R: return WRF_KEY_R;
+    case XK_s: case XK_S: return WRF_KEY_S;
+    case XK_t: case XK_T: return WRF_KEY_T;
+    case XK_u: case XK_U: return WRF_KEY_U;
+    case XK_v: case XK_V: return WRF_KEY_V;
+    case XK_w: case XK_W: return WRF_KEY_W;
+    case XK_x: case XK_X: return WRF_KEY_X;
+    case XK_y: case XK_Y: return WRF_KEY_Y;
+    case XK_z: case XK_Z: return WRF_KEY_Z;
+    case XK_bracketleft: return WRF_KEY_LBRACKET;
+    case XK_bracketright: return WRF_KEY_RBRACKET;
+    case XK_semicolon: return WRF_KEY_SEMICOLON;
+    case XK_apostrophe: return WRF_KEY_APOSTROPHE;
+    case XK_grave: return WRF_KEY_GRAVE;
+    case XK_comma: return WRF_KEY_COMMA;
+    case XK_period: return WRF_KEY_PERIOD;
+    case XK_slash: return WRF_KEY_SLASH;
+    case XK_backslash: case XK_less: return WRF_KEY_BACKSLASH;
+    case XK_Home: case XK_KP_Home: return WRF_KEY_HOME;
+    case XK_Prior: case XK_KP_Prior: return WRF_KEY_PAGEUP;
+    case XK_End: case XK_KP_End: return WRF_KEY_END;
+    case XK_Next: case XK_KP_Next: return WRF_KEY_PAGEDOWN;
+    case XK_Insert: case XK_KP_Insert: return WRF_KEY_INSERT;
+    case XK_Delete: case XK_KP_Delete: return WRF_KEY_DELETE;
     default: return WRF_KEY_NONE;
     }
 }

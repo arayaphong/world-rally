@@ -29,6 +29,8 @@ struct RoadSession {
     RoadOverlay overlay;
     std::array<uint8_t, WRF_KEY_COUNT> keys{};
     uint32_t active_skid_sfx{0};
+    unsigned presented_frames{1};
+    bool responded{false};
 };
 
 uint32_t object_sound_id(const TrackData& track, unsigned obj_id)
@@ -194,6 +196,13 @@ int32_t enter(const wrf_host_v2* host, wrf_state_v2* state, uint32_t id, void** 
         }
         state->grid_ready = 0;
         if (trace()) {
+            std::fprintf(stderr, "road_bindings cfg=%02x,%02x,%02x,%02x,%02x,%02x keys=%u,%u,%u,%u,%u,%u\n",
+                         session->assets.binding_bytes[0], session->assets.binding_bytes[1],
+                         session->assets.binding_bytes[2], session->assets.binding_bytes[3],
+                         session->assets.binding_bytes[4], session->assets.binding_bytes[5],
+                         unsigned(session->assets.bindings[0]), unsigned(session->assets.bindings[1]),
+                         unsigned(session->assets.bindings[2]), unsigned(session->assets.bindings[3]),
+                         unsigned(session->assets.bindings[4]), unsigned(session->assets.bindings[5]));
             std::fprintf(stderr, "road_ready course=%s lap_limit=%d driver=%d name=%.3s\n",
                          session->sim.track.name.c_str(), session->sim.limit,
                          session->sim.field[session->sim.player].id, state->driver_name);
@@ -239,6 +248,7 @@ int32_t update(void* instance, const wrf_host_v2* host, wrf_state_v2* state, wrf
             wrf_key_event event;
             if (int32_t status = host->poll_key(host->context, &event)) return status;
             if (event.key == WRF_KEY_NONE) break;
+            if (event.key >= WRF_KEY_COUNT) continue;
             bool edge = event.pressed && !session.keys[event.key];
             session.keys[event.key] = event.pressed;
             if (edge && event.key == WRF_KEY_ESCAPE) {
@@ -255,8 +265,17 @@ int32_t update(void* instance, const wrf_host_v2* host, wrf_state_v2* state, wrf
             uint32_t input = road_input(assets.bindings.data(), session.keys.data());
             if (sim.input != input) { sim.input = input; if (trace()) report(sim); }
         }
+        bool first_response = false;
         if (!overlay.paused && !sim.finished) {
+            const Car& player_car = sim.field[sim.player];
+            const uint32_t speed_before = player_car.speed;
+            const double progress_before = player_car.progress;
             sim.step();
+            if (!session.responded && sim.countdown <= 0 &&
+                (player_car.speed != speed_before || player_car.progress != progress_before)) {
+                session.responded = true;
+                first_response = true;
+            }
             if (int32_t s = handle_events(host, assets, sim)) return s;
             if (trace() && !sim.countdown && sim.ticks && sim.ticks % 70 == 0) report(sim);
         }
@@ -278,6 +297,13 @@ int32_t update(void* instance, const wrf_host_v2* host, wrf_state_v2* state, wrf
             if (int32_t s = host->present_frame(host->context, session.renderer.frame.data(),
                                                 assets.palette.data()))
                 return s;
+            ++session.presented_frames;
+        }
+        if (first_response && trace()) {
+            const Car& player_car = sim.field[sim.player];
+            std::fprintf(stderr, "road_first_response tick=%d frame=%u input=%#x throttle=%d speed_fp=%u speed=%u distance=%.4f\n",
+                         sim.ticks, session.presented_frames, sim.input, int(bool(sim.input & kAccelerate)),
+                         player_car.speed, player_car.speed / 0xdbd, player_car.progress);
         }
         if (assets.effects_enabled && (old_speed != engine_speed() || old_throttle != engine_throttle())) {
             if (int32_t s = host->set_engine(host->context, engine_speed(), engine_throttle())) return s;

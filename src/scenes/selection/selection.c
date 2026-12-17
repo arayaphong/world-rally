@@ -421,6 +421,8 @@ static int key(struct selection_ctx *ctx, const wrf_host_v2 *host, wrf_state_v2 
                wrf_result_v2 *result, wrf_key_event event)
 {
     wrf_key code = event.key;
+    if (code >= WRF_KEY_COUNT)
+        return 0;
     bool pressed = event.pressed && !ctx->held[code];
     ctx->held[code] = event.pressed;
     if (!pressed || ctx->scene == WRF_SCENE_PRERACE)
