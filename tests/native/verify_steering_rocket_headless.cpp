@@ -80,7 +80,7 @@ void setup_flat(const wrf_host_v2& host, road::RaceSimulation& sim, int driver_i
     sim.track.obstacles.assign(sim.track.groups.size(), {});
     sim.moving_objects.clear();
     sim.player = 7;
-    sim.countdown = 0;
+    sim.race.countdown = 0;
     for (int i = 0; i < road::cars; ++i) {
         road::Car& c = sim.field[i];
         c.id = (i == sim.player) ? driver_id : ((i == driver_id) ? 7 : i);
@@ -97,17 +97,17 @@ void test_rocket_start_sweet_spot(const wrf_host_v2& host)
 {
     road::RaceSimulation sim;
     setup_flat(host, sim, 0, 1);  // driver 0: rate=0x600 (1536)
-    sim.countdown = 43;
+    sim.race.countdown = 43;
     sim.camera.fly_in = 0;  // already at grid
     sim.input = road::kAccelerate;
     // 43 ticks * 1536 = 0x10200 (inside [0xf000, 0x12000])
     for (int t = 0; t < 43; ++t) sim.step();
-    require(sim.countdown == 0 && sim.start_preview == 0x10200u, "countdown ended preserving preview 0x10200");
+    require(sim.race.countdown == 0 && sim.field[sim.player].start.preview == 0x10200u, "countdown ended preserving preview 0x10200");
 
     sim.input = road::kAccelerate;
     sim.step();  // tick 1 at green
-    require(sim.start_boost_ticks == 200 && sim.start_slow_ticks == 0, "boost timer active");
-    require(sim.start_preview == 0, "preview cleared");
+    require(sim.field[sim.player].start.boost_ticks == 200 && sim.field[sim.player].start.slow_ticks == 0, "boost timer active");
+    require(sim.field[sim.player].start.preview == 0, "preview cleared");
     require(sim.field[sim.player].speed == 1536u * 4u, "4x acceleration rate on green");
     bool saw_boost = false;
     for (const auto& ev : sim.events) {
@@ -126,24 +126,24 @@ void test_overrev_stall_and_underrev(const wrf_host_v2& host)
     setup_flat(host, sim, 0, 1);
 
     // Under-rev (< 0xf000): normal 1x rate
-    sim.countdown = 20;
+    sim.race.countdown = 20;
     sim.camera.fly_in = 0;
     sim.input = road::kAccelerate;
     for (int t = 0; t < 20; ++t) sim.step();  // 20 * 1536 = 0x7800 < 0xf000
-    require(sim.countdown == 0 && sim.start_preview == 0x7800u, "under-rev preview");
+    require(sim.race.countdown == 0 && sim.field[sim.player].start.preview == 0x7800u, "under-rev preview");
     sim.step();
-    require(sim.start_boost_ticks == 0 && sim.start_slow_ticks == 0, "under-rev no timers");
+    require(sim.field[sim.player].start.boost_ticks == 0 && sim.field[sim.player].start.slow_ticks == 0, "under-rev no timers");
     require(sim.field[sim.player].speed == 1536u, "under-rev 1x rate");
 
     // Over-rev (> 0x12000): 200-tick stall, 1/4x accelerate rate (brake unaffected)
     setup_flat(host, sim, 0, 1);
-    sim.countdown = 55;
+    sim.race.countdown = 55;
     sim.camera.fly_in = 0;
     sim.input = road::kAccelerate;
     for (int t = 0; t < 55; ++t) sim.step();  // 55 * 1536 = 0x14a00 > 0x12000
-    require(sim.countdown == 0 && sim.start_preview == 0x14a00u, "over-rev preview");
+    require(sim.race.countdown == 0 && sim.field[sim.player].start.preview == 0x14a00u, "over-rev preview");
     sim.step();
-    require(sim.start_slow_ticks == 200 && sim.start_boost_ticks == 0, "stall timer active");
+    require(sim.field[sim.player].start.slow_ticks == 200 && sim.field[sim.player].start.boost_ticks == 0, "stall timer active");
     require(sim.field[sim.player].speed == (1536u >> 2), "stall 1/4x accelerate rate");
     bool saw_stall = false;
     for (const auto& ev : sim.events) {
@@ -245,8 +245,8 @@ void test_surface_slide_and_drift_penalty(const wrf_host_v2& host, const fs::pat
     vis.track.load(host, *cfg);
     assets.load(host, *cfg, vis.track);
     vis.player = 7;
-    vis.limit = 4;
-    vis.countdown = 0;
+    vis.race.lap_limit = 4;
+    vis.race.countdown = 0;
     for (int i = 0; i < road::cars; ++i) {
         road::Car& c = vis.field[i];
         c.id = (i == 7) ? 3 : ((i == 3) ? 7 : i);

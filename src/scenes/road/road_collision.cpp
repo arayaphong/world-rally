@@ -101,16 +101,6 @@ void scan_first_trigger(const TrackData& track, const Car& car, Position from,
     trigger_id = best_id;
 }
 
-void record_weapon_hit(RaceSimulation& sim, int8_t attacker, int victim)
-{
-    Car& target = sim.field[victim];
-    ++target.weapon_hits_taken;
-    target.last_attacker = attacker;
-    if (attacker >= 0 && attacker < cars && attacker != victim) {
-        ++sim.field[attacker].weapon_hits_dealt;
-    }
-}
-
 void resolve_moving_contacts(RaceSimulation& sim)
 {
     const double len = sim.track.length();
@@ -149,7 +139,7 @@ void resolve_moving_contacts(RaceSimulation& sim)
             const WeaponHazardSpec* hazard_spec = nullptr;
             bool emit_contact = true;
             if (desc.kind == ObjectKind::drifting_prop) {
-                if (c.protection_ticks <= 0 && c.speed >= 0x18000u)
+                if (c.items.protection_ticks <= 0 && c.speed >= 0x18000u)
                     c.pending_launch |= HeightFlag::launch;
                 obj.owner_car = static_cast<int8_t>(i);
                 obj.spawn_grace_ticks = kDefaultSpawnGraceTicks;
@@ -160,7 +150,7 @@ void resolve_moving_contacts(RaceSimulation& sim)
                     0,
                 };
             } else if (desc.kind == ObjectKind::breakable_prop) {
-                if (c.protection_ticks <= 0)
+                if (c.items.protection_ticks <= 0)
                     c.pending_launch |= HeightFlag::launch;
                 obj.owner_car = static_cast<int8_t>(i);
                 obj.state = ShatterPending{desc.param, int32_t(c.speed)};
@@ -171,9 +161,9 @@ void resolve_moving_contacts(RaceSimulation& sim)
                 switch (action) {
                 case HazardContactAction::shatter_and_recover:
                     obj.state = ShatterPending{0, int32_t(c.speed >> 1)};
-                    if (c.protection_ticks <= 0) {
+                    if (c.items.protection_ticks <= 0) {
                         c.height_flags |= HeightFlag::recover;
-                        record_weapon_hit(sim, obj.owner_car, i);
+                        record_weapon_hit(sim.field, obj.owner_car, i);
                     }
                     break;
                 case HazardContactAction::homing_threshold_recover:
@@ -182,9 +172,9 @@ void resolve_moving_contacts(RaceSimulation& sim)
                         const int32_t threshold = homing->initial_gap >> 1;
                         if (homing->gap <= threshold) {
                             emit_contact = true;
-                            if (c.protection_ticks <= 0) {
+                            if (c.items.protection_ticks <= 0) {
                                 c.height_flags |= HeightFlag::recover;
-                                record_weapon_hit(sim, obj.owner_car, i);
+                                record_weapon_hit(sim.field, obj.owner_car, i);
                             }
                         }
                     }
@@ -192,9 +182,9 @@ void resolve_moving_contacts(RaceSimulation& sim)
                 case HazardContactAction::trigger_reverse_steer:
                     if (auto* mine = std::get_if<WaveMine>(&obj.state))
                         mine->triggered = true;
-                    if (c.protection_ticks <= 0) {
-                        c.reverse_ticks = hazard_spec->duration_ticks;
-                        record_weapon_hit(sim, obj.owner_car, i);
+                    if (c.items.protection_ticks <= 0) {
+                        c.items.reverse_ticks = hazard_spec->duration_ticks;
+                        record_weapon_hit(sim.field, obj.owner_car, i);
                     }
                     break;
                 case HazardContactAction::none:
@@ -205,7 +195,7 @@ void resolve_moving_contacts(RaceSimulation& sim)
             if (emit_contact) {
                 RaceEvent ev{};
                 ev.kind = RaceEventKind::moving_contact;
-                ev.tick = sim.ticks;
+                ev.tick = sim.race.ticks;
                 ev.id = obj.id;
                 ev.distance = obj.distance;
                 ev.lateral = obj.lateral;
@@ -299,8 +289,8 @@ bool resolve_car(const TrackData& track, Position start, Car& driver, Position o
         driver.lateral = std::clamp(driver.lateral + correction / 2,
                                     -double(kLateralLimit), double(kLateralLimit));
         other.lateral = driver.lateral - crossing.boundary;
-        if (driver.protection_ticks <= 0) driver.speed -= driver.speed / 8;
-        if (other.protection_ticks <= 0) other.speed -= other.speed / 8;
+        if (driver.items.protection_ticks <= 0) driver.speed -= driver.speed / 8;
+        if (other.items.protection_ticks <= 0) other.speed -= other.speed / 8;
     } else {
         const bool driver_behind = crossing.boundary < 0;
         Car& behind = driver_behind ? driver : other;
@@ -309,11 +299,11 @@ bool resolve_car(const TrackData& track, Position start, Car& driver, Position o
         const uint32_t behind_speed = behind.speed;
         const uint32_t ahead_speed = ahead.speed;
         const uint32_t closing_speed = behind_speed - std::min(behind_speed, ahead_speed);
-        if (behind.protection_ticks <= 0) {
-            behind.speed = ahead.protection_ticks > 0 ? 0u : (std::min(behind_speed, ahead_speed) * 3 / 4);
+        if (behind.items.protection_ticks <= 0) {
+            behind.speed = ahead.items.protection_ticks > 0 ? 0u : (std::min(behind_speed, ahead_speed) * 3 / 4);
         }
-        if (ahead.protection_ticks <= 0) {
-            ahead.speed = behind.protection_ticks > 0 ? (ahead_speed >> 1) : (ahead_speed + closing_speed / 4);
+        if (ahead.items.protection_ticks <= 0) {
+            ahead.speed = behind.items.protection_ticks > 0 ? (ahead_speed >> 1) : (ahead_speed + closing_speed / 4);
         }
     }
     return true;
@@ -324,15 +314,14 @@ CollidingPairList resolve_collisions(RaceSimulation& sim, const std::array<Posit
                                      const std::array<uint32_t, cars>& speeds_before)
 {
     resolve_moving_contacts(sim);
+    // Keep just the previous player contact while resolving track and car hits.
+    Car& driver = sim.field[sim.player];
+    const auto previous_contact = driver.contact.last;
 
     for (int i = 0; i < cars; ++i) {
         Car& car = sim.field[i];
         if (car.recovering()) {
-            car.blocked_ahead = false;
-            car.on_bump = false;
-            car.last_contact.reset();
-            car.last_track_only_contact.reset();
-            car.contact_ticks = 0;
+            car.contact = {};
             continue;
         }
         if (sim.is_human_car(i) || car.ai_base_pace > 0)
@@ -341,47 +330,38 @@ CollidingPairList resolve_collisions(RaceSimulation& sim, const std::array<Posit
         bool bump = false, low_launch = false;
         unsigned trigger_id = 0;
         scan_first_trigger(sim.track, car, previous[i], bump, low_launch, trigger_id);
-        const bool was_on_bump = car.on_bump || (i == sim.player && sim.collision.on_bump);
         const bool triggered_bump =
-            bump && !was_on_bump && car.edge_timer <= 0 &&
+            bump && !car.contact.on_bump && car.edge_timer <= 0 &&
             car.speed >= 0x28000 && !car.airborne();
         const bool triggered_low =
             low_launch && car.speed >= 0x28000 && !car.airborne();
-        car.on_bump = bump;
-
+        if (triggered_bump || triggered_low) {
+            car.contact = {};
+            car.pending_launch |= triggered_bump ? HeightFlag::launch : HeightFlag::low_launch;
+        }
+        car.contact.on_bump = bump;
         if (triggered_bump) {
-            car.pending_launch |= HeightFlag::launch;
-            car.contact_ticks = 0;
-            car.blocked_ahead = false;
-            car.last_contact.reset();
-            car.last_track_only_contact.reset();
             RaceEvent ev{};
             ev.kind = (i == sim.player) ? RaceEventKind::bump : RaceEventKind::rival_track_contact;
-            ev.tick = sim.ticks;
+            ev.tick = sim.race.ticks;
             ev.id = trigger_id;
             ev.distance = car.progress;
             ev.lateral = car.lateral;
             ev.victim = static_cast<int8_t>(i);
             ev.flag = true;
             sim.events.push_back(ev);
-        } else if (triggered_low) {
-            car.pending_launch |= HeightFlag::low_launch;
-            car.contact_ticks = 0;
-            car.blocked_ahead = false;
-            car.last_contact.reset();
-            car.last_track_only_contact.reset();
-        } else {
+        } else if (!triggered_low) {
             std::optional<unsigned> track_contact =
-                resolve_track(sim.track, previous[i], car, car.blocked_ahead);
+                resolve_track(sim.track, previous[i], car, car.contact.blocked_ahead);
             if (track_contact) {
-                if (++car.contact_ticks >= 16) {
+                if (++car.contact.ticks >= 16) {
                     car.height_flags |= HeightFlag::recover;
-                    car.contact_ticks = 0;
+                    car.contact.ticks = 0;
                 }
-                if (i != sim.player && track_contact != car.last_track_only_contact) {
+                if (i != sim.player && track_contact != car.contact.last) {
                     RaceEvent ev{};
                     ev.kind = RaceEventKind::rival_track_contact;
-                    ev.tick = sim.ticks;
+                    ev.tick = sim.race.ticks;
                     ev.id = *track_contact;
                     ev.distance = car.progress;
                     ev.lateral = car.lateral;
@@ -391,19 +371,14 @@ CollidingPairList resolve_collisions(RaceSimulation& sim, const std::array<Posit
                     sim.events.push_back(ev);
                 }
             } else {
-                car.contact_ticks = 0;
+                car.contact.ticks = 0;
             }
-            car.last_track_only_contact = track_contact;
-            car.last_contact = track_contact;
+            car.contact.last = track_contact;
         }
     }
 
     CollidingPairList colliding_pairs{};
-    Car& driver = sim.field[sim.player];
-    sim.collision.blocked_ahead = driver.blocked_ahead;
-    sim.collision.on_bump = driver.on_bump;
-
-    std::optional<unsigned> player_contact = driver.last_contact;
+    std::optional<unsigned> player_contact = driver.contact.last;
     if (!driver.recovering()) {
         for (int i = 0; i < cars; ++i) {
             if (i != sim.player && !sim.field[i].recovering() &&
@@ -413,7 +388,7 @@ CollidingPairList resolve_collisions(RaceSimulation& sim, const std::array<Posit
             }
         }
     } else {
-        sim.collision.last_contact.reset();
+        driver.contact.last.reset();
     }
 
     for (int i = 0; i < cars; ++i) {
@@ -427,10 +402,10 @@ CollidingPairList resolve_collisions(RaceSimulation& sim, const std::array<Posit
     }
 
     if (!driver.recovering()) {
-        if (player_contact && player_contact != sim.collision.last_contact) {
+        if (player_contact && player_contact != previous_contact) {
             RaceEvent ev{};
             ev.kind = RaceEventKind::track_contact;
-            ev.tick = sim.ticks;
+            ev.tick = sim.race.ticks;
             ev.id = *player_contact;
             ev.distance = driver.progress;
             ev.lateral = driver.lateral;
@@ -439,8 +414,7 @@ CollidingPairList resolve_collisions(RaceSimulation& sim, const std::array<Posit
             ev.victim = static_cast<int8_t>(sim.player);
             sim.events.push_back(ev);
         }
-        driver.last_contact = player_contact;
-        sim.collision.last_contact = player_contact;
+        driver.contact.last = player_contact;
     }
     return colliding_pairs;
 }
@@ -472,7 +446,7 @@ void record_car_impacts(RaceSimulation& sim, const CollidingPairList& pairs,
                     [](const CarImpact& lhs, const CarImpact& rhs) { return lhs.start_tick < rhs.start_tick; });
             }
             *slot = CarImpact{};
-            slot->start_tick = sim.ticks;
+            slot->start_tick = sim.race.ticks;
             slot->car_a = a;
             slot->car_b = b;
             slot->active = true;
@@ -500,7 +474,7 @@ void record_car_impacts(RaceSimulation& sim, const CollidingPairList& pairs,
         if (started) {
             RaceEvent ev{};
             ev.kind = RaceEventKind::car_impact;
-            ev.tick = sim.ticks;
+            ev.tick = sim.race.ticks;
             ev.x = slot->x;
             ev.y = slot->y;
             ev.distance = slot->progress;

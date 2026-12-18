@@ -119,8 +119,8 @@ void setup_sim(const wrf_host_v2& host, road::RaceSimulation& sim, road::CourseA
     sim.track.obstacles.assign(sim.track.groups.size(), {});
     sim.moving_objects.clear();
     sim.player = 0;
-    sim.limit = 4;
-    sim.countdown = 0;
+    sim.race.lap_limit = 4;
+    sim.race.countdown = 0;
     const double len = sim.track.length();
     for (int i = 0; i < road::cars; ++i) {
         road::Car& c = sim.field[i];
@@ -134,54 +134,83 @@ void setup_sim(const wrf_host_v2& host, road::RaceSimulation& sim, road::CourseA
     sim.init_opponents();
 }
 
-void test_lap_and_best_lap(const wrf_host_v2& host)
+void test_lap_and_best_lap()
 {
-    road::RaceSimulation sim;
-    road::CourseAssets assets;
-    setup_sim(host, sim, assets);
-    const double len = sim.track.length();
+    road::CarField field{};
+    road::RaceProgress race;
+    constexpr int len = 1000;
+    auto& car = field[0];
+    const auto& timing = car.timing;
+    const auto tick = [&] { return race.update_laps(field, 0, len); };
 
     // Advance across start line (lap 0 -> 1): race_ticks starts at 0, best_lap stays 0.
-    sim.field[0].progress = len + 10.0;
-    road::step_surfaces_and_laps(sim);
-    require(sim.field[0].lap == 1, "expected lap 1 after crossing start");
-    require(sim.field[0].race_ticks == 0 && sim.field[0].lap_ticks == 0,
+    car.progress = len + 10.0;
+    tick();
+    require(timing.lap == 1, "expected lap 1 after crossing start");
+    require(timing.race_ticks == 0 && timing.lap_ticks == 0,
             "race_ticks/lap_ticks start at 0 on crossing 0->1");
-    require(sim.field[0].best_lap == 0, "best_lap must stay 0 after lap 0->1");
+    require(timing.best_lap == 0, "best_lap must stay 0 after lap 0->1");
 
     // Simulate 100 ticks in lap 1, then cross to lap 2.
-    for (int t = 0; t < 100; ++t) road::step_surfaces_and_laps(sim);
-    require(sim.field[0].race_ticks == 100 && sim.field[0].lap_ticks == 100, "lap 1 ticks == 100");
-    sim.field[0].progress = len * 2.0 + 10.0;
-    road::step_surfaces_and_laps(sim);
-    require(sim.field[0].lap == 2, "expected lap 2");
-    require(sim.field[0].best_lap == 101 && sim.field[0].lap_ticks == 0 && sim.field[0].race_ticks == 101,
+    for (int t = 0; t < 100; ++t) tick();
+    require(timing.race_ticks == 100 && timing.lap_ticks == 100, "lap 1 ticks == 100");
+    car.progress = len * 2.0 + 10.0;
+    tick();
+    require(timing.lap == 2, "expected lap 2");
+    require(timing.best_lap == 101 && timing.lap_ticks == 0 && timing.race_ticks == 101,
             "best_lap recorded on 1->2");
 
     // Simulate slower lap (150 ticks), best_lap must remain 101.
-    for (int t = 0; t < 150; ++t) road::step_surfaces_and_laps(sim);
-    sim.field[0].progress = len * 3.0 + 10.0;
-    road::step_surfaces_and_laps(sim);
-    require(sim.field[0].lap == 3 && sim.field[0].best_lap == 101, "slower lap must not overwrite best_lap");
+    for (int t = 0; t < 150; ++t) tick();
+    car.progress = len * 3.0 + 10.0;
+    tick();
+    require(timing.lap == 3 && timing.best_lap == 101, "slower lap must not overwrite best_lap");
 
     // Simulate faster lap (80 ticks), best_lap must update to 81.
-    for (int t = 0; t < 80; ++t) road::step_surfaces_and_laps(sim);
-    sim.field[0].progress = len * 4.0 + 10.0;
-    road::step_surfaces_and_laps(sim);
-    require(sim.field[0].lap == 4 && sim.field[0].best_lap == 81, "faster lap must update best_lap");
+    for (int t = 0; t < 80; ++t) tick();
+    car.progress = len * 4.0 + 10.0;
+    tick();
+    require(timing.lap == 4 && timing.best_lap == 81, "faster lap must update best_lap");
 
     // Finish line (4 -> 5) and extra crossing (5 -> 6): finish_rank assigned once, race_ticks frozen.
-    for (int t = 0; t < 90; ++t) road::step_surfaces_and_laps(sim);
-    sim.field[0].progress = len * 5.0 + 10.0;
-    road::step_surfaces_and_laps(sim);
-    const uint32_t frozen_total = sim.field[0].race_ticks;
-    require(sim.field[0].finish_rank == 0 && sim.field[0].best_lap == 81, "finish rank 0 and best lap preserved");
-    for (int t = 0; t < 20; ++t) road::step_surfaces_and_laps(sim);
-    sim.field[0].progress = len * 6.0 + 10.0;
-    road::step_surfaces_and_laps(sim);
-    require(sim.field[0].finish_rank == 0 && sim.field[0].race_ticks == frozen_total && sim.field[0].best_lap == 81,
+    for (int t = 0; t < 90; ++t) tick();
+    car.progress = len * 5.0 + 10.0;
+    tick();
+    const uint32_t frozen_total = timing.race_ticks;
+    require(timing.finish_rank == 0 && timing.best_lap == 81, "finish rank 0 and best lap preserved");
+    for (int t = 0; t < 20; ++t) tick();
+    car.progress = len * 6.0 + 10.0;
+    tick();
+    require(timing.finish_rank == 0 && timing.race_ticks == frozen_total && timing.best_lap == 81,
             "extra lap crossing after finish must not overwrite finish_rank, race_ticks, or best_lap");
     std::printf("Case 1 (per-car race_ticks, best_lap, single finish_rank): PASS\n");
+}
+
+
+void test_same_tick_finish()
+{
+    road::CarField field{};
+    road::RaceProgress race;
+    constexpr int player = 5;
+    race.elapsed = road::RaceProgress::kTimeoutTicks;
+    for (int i : {1, 3, player}) {
+        field[i].timing.lap = race.lap_limit;
+        field[i].progress = 5001.0 + i;
+        field[i].items.last_bonus = 123;
+    }
+    field[2].items.last_bonus = 456;
+    require(race.update_laps(field, player, 1000), "player lap crossing");
+    require(field[1].timing.finish_rank == 0 && field[3].timing.finish_rank == 1 &&
+            field[player].timing.finish_rank == 2 && race.player_rank == 3,
+            "same-tick finish uses grid order even when player travels farthest");
+    require(field[1].items.last_bonus == UINT32_MAX && field[player].items.last_bonus == UINT32_MAX &&
+            field[2].items.last_bonus == 456, "only crossing cars can collect the same bonus again");
+    race.evaluate_finish_gate(field, player, true);
+    require(!race.finished(), "demo ignores the three-car gate");
+    race.evaluate_finish_gate(field, player, false);
+    require(race.finish == road::RaceFinish::completed, "ranked finish takes precedence over timeout");
+    require(!race.update_laps(field, player, 1000) && field[player].timing.total_ticks() == 1,
+            "same position must not repeat a crossing or advance final time");
 }
 
 void test_three_car_gate_and_banners(const wrf_host_v2& host, const fs::path& out_dir)
@@ -192,27 +221,27 @@ void test_three_car_gate_and_banners(const wrf_host_v2& host, const fs::path& ou
     const double len = sim.track.length();
 
     // Player finishes 1st alone: gate waits until 3 cars finish (test2/00).
-    sim.field[0].lap = 4;
-    sim.field[0].race_ticks = 1200;
+    sim.field[0].timing.lap = 4;
+    sim.field[0].timing.race_ticks = 1200;
     sim.field[0].progress = len * 5.0 + 5.0;
-    road::step_surfaces_and_laps(sim);
-    sim.evaluate_finish_gate();
-    require(sim.field[0].finish_rank == 0 && !sim.finished && sim.finish_status == 0,
+    sim.race.update_laps(sim.field, sim.player, sim.track.length());
+    sim.race.evaluate_finish_gate(sim.field, sim.player, sim.demo_mode);
+    require(sim.field[0].timing.finish_rank == 0 && !sim.race.finished() && sim.race.finish == road::RaceFinish::running,
             "1 finished car must not end the race yet");
 
     // 2nd car finishes: still waiting for 3rd.
-    sim.field[1].lap = 4;
+    sim.field[1].timing.lap = 4;
     sim.field[1].progress = len * 5.0 + 5.0;
-    road::step_surfaces_and_laps(sim);
-    sim.evaluate_finish_gate();
-    require(sim.field[1].finish_rank == 1 && !sim.finished, "2 finished cars must not end the race yet");
+    sim.race.update_laps(sim.field, sim.player, sim.track.length());
+    sim.race.evaluate_finish_gate(sim.field, sim.player, sim.demo_mode);
+    require(sim.field[1].timing.finish_rank == 1 && !sim.race.finished(), "2 finished cars must not end the race yet");
 
     // 3rd car finishes: now gate closes with status 1 ("you win!").
-    sim.field[2].lap = 4;
+    sim.field[2].timing.lap = 4;
     sim.field[2].progress = len * 5.0 + 5.0;
-    road::step_surfaces_and_laps(sim);
-    sim.evaluate_finish_gate();
-    require(sim.field[2].finish_rank == 2 && sim.finished && sim.finish_status == 1,
+    sim.race.update_laps(sim.field, sim.player, sim.track.length());
+    sim.race.evaluate_finish_gate(sim.field, sim.player, sim.demo_mode);
+    require(sim.field[2].timing.finish_rank == 2 && sim.race.finished() && sim.race.finish == road::RaceFinish::completed,
             "3rd finished car closes race with status 1");
 
     road::RoadRenderer renderer;
@@ -224,16 +253,15 @@ void test_three_car_gate_and_banners(const wrf_host_v2& host, const fs::path& ou
     road::RaceSimulation sim2;
     setup_sim(host, sim2, assets);
     for (int i = 0; i < 3; ++i) {
-        sim2.field[i].finish_rank = i;
-        sim2.field[i].lap = 5;
+        sim2.field[i].timing.finish_rank = i;
+        sim2.field[i].timing.lap = 5;
     }
-    sim2.finished_count = 3;
     std::swap(sim2.field[0], sim2.field[1]);  // player index 0 now has finish_rank=1
-    sim2.evaluate_finish_gate();
-    require(sim2.finished && sim2.finish_status == 1, "2nd place finished");
+    sim2.race.evaluate_finish_gate(sim2.field, sim2.player, sim2.demo_mode);
+    require(sim2.race.finished() && sim2.race.finish == road::RaceFinish::completed, "2nd place finished");
     renderer.draw(sim2, assets, overlay);
     const auto frame_well_done = renderer.frame;
-    sim2.field[0].finish_rank = 3;  // 4th place -> "you lose!"
+    sim2.field[0].timing.finish_rank = 3;  // 4th place -> "you lose!"
     renderer.draw(sim2, assets, overlay);
     require(renderer.frame != frame_well_done, "2nd place and 4th place finish banners must differ");
 
@@ -251,57 +279,54 @@ void test_timeout_42000_cases(const wrf_host_v2& host, const fs::path& out_dir)
 
     // test6: clock >= 42000 with only 2 finished cars stays running until 3rd finishes.
     setup_sim(host, sim, assets);
-    sim.race_clock = 42020;
-    sim.field[1].finish_rank = 0;
-    sim.field[2].finish_rank = 1;
-    sim.finished_count = 2;
-    sim.evaluate_finish_gate();
-    require(!sim.finished && sim.finish_status == 0, "test6: <3 finished cars must not trigger timeout");
-    sim.field[3].lap = 4;
+    sim.race.elapsed = 42020;
+    sim.field[1].timing.finish_rank = 0;
+    sim.field[2].timing.finish_rank = 1;
+    sim.race.evaluate_finish_gate(sim.field, sim.player, sim.demo_mode);
+    require(!sim.race.finished() && sim.race.finish == road::RaceFinish::running, "test6: <3 finished cars must not trigger timeout");
+    sim.field[3].timing.lap = 4;
     sim.field[3].progress = len * 5.0 + 5.0;
-    road::step_surfaces_and_laps(sim);
-    sim.evaluate_finish_gate();
-    require(sim.finished && sim.finish_status == 2 && sim.field[0].finish_rank == -1,
+    sim.race.update_laps(sim.field, sim.player, sim.track.length());
+    sim.race.evaluate_finish_gate(sim.field, sim.player, sim.demo_mode);
+    require(sim.race.finished() && sim.race.finish == road::RaceFinish::lost && sim.field[0].timing.finish_rank == -1,
             "test6: 3rd car at >=42000 closes with status 2 and player unranked");
 
     // test4: 3 AI finished, clock 41999 -> still running; clock 42000 -> timeout status 2.
     setup_sim(host, sim, assets);
-    sim.field[1].finish_rank = 0;
-    sim.field[2].finish_rank = 1;
-    sim.field[3].finish_rank = 2;
-    sim.finished_count = 3;
-    sim.race_clock = 41999;
-    sim.evaluate_finish_gate();
-    require(!sim.finished && sim.finish_status == 0, "test4: 41999 must not timeout");
-    sim.race_clock = 42000;
-    sim.evaluate_finish_gate();
-    require(sim.finished && sim.finish_status == 2 && sim.field[0].finish_rank == -1,
+    sim.field[1].timing.finish_rank = 0;
+    sim.field[2].timing.finish_rank = 1;
+    sim.field[3].timing.finish_rank = 2;
+    sim.race.elapsed = 41999;
+    sim.race.evaluate_finish_gate(sim.field, sim.player, sim.demo_mode);
+    require(!sim.race.finished() && sim.race.finish == road::RaceFinish::running, "test4: 41999 must not timeout");
+    sim.race.elapsed = 42000;
+    sim.race.evaluate_finish_gate(sim.field, sim.player, sim.demo_mode);
+    require(sim.race.finished() && sim.race.finish == road::RaceFinish::lost && sim.field[0].timing.finish_rank == -1,
             "test4: 42000 must trigger timeout status 2");
 
     // c2: player completed lap 1 (best_lap=3312) and timed out in lap 2 -> total=0, best_lap preserved.
-    sim.field[0].lap = 2;
-    sim.field[0].race_ticks = 41352;
-    sim.field[0].best_lap = 3312;
+    sim.field[0].timing.lap = 2;
+    sim.field[0].timing.race_ticks = 41352;
+    sim.field[0].timing.best_lap = 3312;
     road::RoadRenderer renderer;
     road::RoadOverlay overlay{};
     renderer.draw(sim, assets, overlay);
     save_rgb_png(out_dir / "finish-timeout-lose.png", renderer.frame.data(), assets.palette.data());
-    const uint32_t out_total = sim.field[0].finish_rank >= 0 ? sim.field[0].race_ticks : 0u;
-    require(out_total == 0 && sim.field[0].best_lap == 3312,
+    const uint32_t out_total = sim.field[0].timing.total_ticks();
+    require(out_total == 0 && sim.field[0].timing.best_lap == 3312,
             "c2: unranked timeout sets total_ticks=0 while preserving best_lap");
 
     // test5: player crosses finish line at exact tick 42000 -> status 1 (ranked).
     setup_sim(host, sim, assets);
-    sim.field[1].finish_rank = 0;
-    sim.field[2].finish_rank = 1;
-    sim.finished_count = 2;
-    sim.race_clock = 42000;
-    sim.field[0].lap = 4;
-    sim.field[0].race_ticks = 41600;
+    sim.field[1].timing.finish_rank = 0;
+    sim.field[2].timing.finish_rank = 1;
+    sim.race.elapsed = 42000;
+    sim.field[0].timing.lap = 4;
+    sim.field[0].timing.race_ticks = 41600;
     sim.field[0].progress = len * 5.0 + 5.0;
-    road::step_surfaces_and_laps(sim);
-    sim.evaluate_finish_gate();
-    require(sim.finished && sim.finish_status == 1 && sim.field[0].finish_rank == 2,
+    sim.race.update_laps(sim.field, sim.player, sim.track.length());
+    sim.race.evaluate_finish_gate(sim.field, sim.player, sim.demo_mode);
+    require(sim.race.finished() && sim.race.finish == road::RaceFinish::completed && sim.field[0].timing.finish_rank == 2,
             "test5: player finishing at 42000 gets status 1 and rank 2");
 
     std::printf("Case 3 (timeout 42000: test4, test5, test6, c2 unranked+best_lap): PASS\n");
@@ -407,7 +432,8 @@ int main(int argc, char** argv)
     ctx.root = install_dir;
     wrf_host_v2 host{WRF_SCENE_ABI_V3, sizeof(wrf_host_v2), &ctx,
                      read_res, present_res, poll_res, submit_res, write_res, track_res, engine_res, effect_res};
-    test_lap_and_best_lap(host);
+    test_lap_and_best_lap();
+    test_same_tick_finish();
     test_three_car_gate_and_banners(host, out_dir);
     test_timeout_42000_cases(host, out_dir);
     test_road_so_pause_and_lose(install_dir, out_dir);

@@ -85,8 +85,8 @@ struct Env {
         sim.track.load(host, *cfg);
         assets.load(host, *cfg, sim.track);
         sim.player = 0;
-        sim.countdown = 0;
-        sim.limit = 4;
+        sim.race.countdown = 0;
+        sim.race.lap_limit = 4;
         for (int i = 0; i < road::cars; ++i) {
             auto& c = sim.field[i];
             c.id = i;
@@ -137,7 +137,7 @@ int main(int argc, char** argv)
                 "both human cars must have zero AI pace");
         require(env.sim.field[2].ai_base_pace > 0, "remaining cars stay AI-paced");
 
-        env.sim.field[1].item_selector = road::WeaponSelector::rear_mine;
+        env.sim.field[1].items.selector = road::WeaponSelector::rear_mine;
         for (int t = 0; t < 15; ++t) {
             env.sim.set_human_input(0, road::kAccelerate | road::kLeft);
             env.sim.set_human_input(1, road::kAccelerate | road::kRight | (t == 0 ? road::kFire : 0u));
@@ -150,7 +150,7 @@ int main(int argc, char** argv)
             if (m.owner_car == 1 && m.type() == road::MovingObjectType::sliding_hazard)
                 saw_p2_mine = true;
         }
-        require(saw_p2_mine && env.sim.field[1].item_selector == road::WeaponSelector::none,
+        require(saw_p2_mine && env.sim.field[1].items.selector == road::WeaponSelector::none,
                 "human car 1 must dispatch its own weapon via controller_input");
         std::printf("PASS Case 1 (Multi-human ControllerKind separation & independent weapon fire): passed.\n");
     }
@@ -185,7 +185,7 @@ int main(int argc, char** argv)
                 if (ev.kind == road::RaceEventKind::weapon_pickup)
                     false_player_pickup_ev = true;
             }
-            if (env.sim.field[1].item_selector != road::WeaponSelector::none) {
+            if (env.sim.field[1].items.selector != road::WeaponSelector::none) {
                 ai_picked_box = true;
                 break;
             }
@@ -200,8 +200,8 @@ int main(int argc, char** argv)
         env.sim.field[1].progress = 1800.0;
         env.sim.field[1].lateral = 0.0;
         env.sim.field[1].speed = 0x34000u;
-        env.sim.field[1].item_selector = road::WeaponSelector::homing_missile;
-        env.sim.field[1].item_cooldown = 0;
+        env.sim.field[1].items.selector = road::WeaponSelector::homing_missile;
+        env.sim.field[1].items.cooldown = 0;
         env.sim.field[2].progress = 1940.0;
         env.sim.field[2].lateral = 0.0;
         env.sim.field[2].speed = 0x2e000u;
@@ -223,12 +223,12 @@ int main(int argc, char** argv)
                              env.renderer.frame.data(), env.assets.palette.data());
                 shot_saved = true;
             }
-            if (env.sim.field[2].recovering() && env.sim.field[2].last_attacker == 1) {
+            if (env.sim.field[2].recovering() && env.sim.field[2].items.last_attacker == 1) {
                 ai2_hit_by_ai1 = true;
             }
         }
         require(ai_fired_homing && ai2_hit_by_ai1 && shot_saved &&
-                env.sim.field[1].weapon_hits_dealt >= 1,
+                env.sim.field[1].items.hits_dealt >= 1,
                 "AI 1 must autonomously fire homing missile at AI 2 and score AI-vs-AI hit credit");
 
         // Also verify AI ahead autonomously drops rear_mine against trailing AI, and trailing AI jumps hazard
@@ -236,8 +236,8 @@ int main(int argc, char** argv)
         trap.setup(host);
         trap.sim.field[3].progress = 2400.0;
         trap.sim.field[3].lateral = 40.0;
-        trap.sim.field[3].item_selector = road::WeaponSelector::rear_mine;
-        trap.sim.field[3].item_cooldown = 0;
+        trap.sim.field[3].items.selector = road::WeaponSelector::rear_mine;
+        trap.sim.field[3].items.cooldown = 0;
         trap.sim.field[4].progress = 2300.0; // AI 4 trailing 100 behind AI 3 (no player nearby!)
         trap.sim.field[4].lateral = 40.0;
         trap.sim.step();
@@ -338,7 +338,7 @@ int main(int argc, char** argv)
             e->sim.field[1].speed = 0x48000u;
             e->sim.init_car_heights();
         }
-        cursed_ai.sim.field[1].reverse_ticks = 60;
+        cursed_ai.sim.field[1].items.reverse_ticks = 60;
         for (int t = 0; t < 8; ++t) {
             normal_ai.sim.step();
             cursed_ai.sim.step();

@@ -110,8 +110,8 @@ struct Env {
         sim.track.load(host, *cfg);
         assets.load(host, *cfg, sim.track);
         sim.player = 0;
-        sim.countdown = 0;
-        sim.limit = 4;
+        sim.race.countdown = 0;
+        sim.race.lap_limit = 4;
         for (int i = 0; i < road::cars; ++i) {
             auto& c = sim.field[i];
             c.id = i;
@@ -169,7 +169,7 @@ int main(int argc, char** argv)
         env.sim.field[4].lateral = 110.0;
         env.sim.field[4].speed = 0x20000u;
 
-        env.sim.ticks = 120; // past starting lamps overlay so 3D combat feedback is unobstructed
+        env.sim.race.ticks = 120; // past starting lamps overlay so 3D combat feedback is unobstructed
         env.sim.init_car_heights();
         env.sim.camera.advance(env.sim.track, env.sim.field[0]);
         env.sim.events.clear();
@@ -243,8 +243,8 @@ int main(int argc, char** argv)
         env.sim.field[1].progress = 380.0;
         env.sim.field[1].lateral = 0.0;
         env.sim.field[1].speed = 0x34000u;
-        env.sim.field[1].item_selector = road::WeaponSelector::homing_missile;
-        env.sim.field[1].item_cooldown = 0;
+        env.sim.field[1].items.selector = road::WeaponSelector::homing_missile;
+        env.sim.field[1].items.cooldown = 0;
         env.sim.field[2].progress = 480.0;
         env.sim.field[2].lateral = 0.0;
         env.sim.field[2].speed = 0x2e000u;
@@ -255,7 +255,7 @@ int main(int argc, char** argv)
         env.sim.field[4].progress = 741.5;
         env.sim.field[4].lateral = -110.0;
         env.sim.field[4].speed = 0x22000u;
-        env.sim.ticks = 120; // past starting lamps overlay so 3D combat feedback is unobstructed
+        env.sim.race.ticks = 120; // past starting lamps overlay so 3D combat feedback is unobstructed
         env.sim.init_car_heights();
         env.sim.camera.advance(env.sim.track, env.sim.field[0]);
 

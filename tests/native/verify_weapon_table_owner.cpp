@@ -84,8 +84,8 @@ struct Env {
         sim.track.load(host, *cfg);
         assets.load(host, *cfg, sim.track);
         sim.player = 0;
-        sim.countdown = 0;
-        sim.limit = 4;
+        sim.race.countdown = 0;
+        sim.race.lap_limit = 4;
         for (int i = 0; i < road::cars; ++i) {
             auto& c = sim.field[i];
             c.id = i;
@@ -156,7 +156,7 @@ int main(int argc, char** argv)
     {
         Env env;
         env.setup(host, 1200.0, 0.0, 0);
-        env.sim.field[0].item_selector = road::WeaponSelector::rear_mine;
+        env.sim.field[0].items.selector = road::WeaponSelector::rear_mine;
         require(road::dispatch_weapon(env.sim, 0), "dispatch rear_mine");
         const auto& spawned = env.sim.moving_objects.back();
         require(spawned.owner_car == 0 && spawned.spawn_grace_ticks == road::kDefaultSpawnGraceTicks,
@@ -170,7 +170,7 @@ int main(int argc, char** argv)
             env.sim.field[0].speed = 0;
             env.sim.input = 0;
             env.sim.step();
-            require(!env.sim.field[0].recovering() && env.sim.field[0].weapon_hits_taken == 0,
+            require(!env.sim.field[0].recovering() && env.sim.field[0].items.hits_taken == 0,
                     "owner must be immune while spawn_grace_ticks > 0 on tick " + std::to_string(t));
         }
         require(env.sim.moving_objects.back().spawn_grace_ticks == 0, "grace ticks must reach 0 after 12 steps");
@@ -181,9 +181,9 @@ int main(int argc, char** argv)
         env.sim.field[0].speed = 0;
         env.sim.step();
         require(env.sim.field[0].recovering() &&
-                env.sim.field[0].last_attacker == 0 &&
-                env.sim.field[0].weapon_hits_taken == 1 &&
-                env.sim.field[0].weapon_hits_dealt == 0,
+                env.sim.field[0].items.last_attacker == 0 &&
+                env.sim.field[0].items.hits_taken == 1 &&
+                env.sim.field[0].items.hits_dealt == 0,
                 "expired grace must allow self-hit without awarding weapon_hits_dealt");
         env.sim.step(); // split_object spawns fragments
         int owned_frags = 0;
@@ -201,7 +201,7 @@ int main(int argc, char** argv)
         env.sim.field[3].progress = 1440.0;
         env.sim.field[3].lateral = -40.0;
         env.sim.field[3].speed = 0x28000u;
-        env.sim.field[3].item_selector = road::WeaponSelector::reverse_mine;
+        env.sim.field[3].items.selector = road::WeaponSelector::reverse_mine;
         require(road::dispatch_weapon(env.sim, 3), "AI 3 dispatches reverse_mine");
         require(env.sim.moving_objects.back().owner_car == 3, "reverse_mine owner must be AI 3");
 
@@ -226,26 +226,26 @@ int main(int argc, char** argv)
             if (player_hit) break;
         }
         require(player_hit && shot_saved &&
-                env.sim.field[0].reverse_ticks > 0 &&
-                env.sim.field[0].last_attacker == 3 &&
-                env.sim.field[0].weapon_hits_taken == 1 &&
-                env.sim.field[3].weapon_hits_dealt == 1,
+                env.sim.field[0].items.reverse_ticks > 0 &&
+                env.sim.field[0].items.last_attacker == 3 &&
+                env.sim.field[0].items.hits_taken == 1 &&
+                env.sim.field[3].items.hits_dealt == 1,
                 "AI 3 reverse_mine hit on Player 0 must credit AI 3 and mark last_attacker=3");
 
         // Shielded car blocks hit attribution
         Env sh;
         sh.setup(host, 1000.0, 0.0, 0x30000u);
-        sh.sim.field[0].item_selector = road::WeaponSelector::rear_mine;
+        sh.sim.field[0].items.selector = road::WeaponSelector::rear_mine;
         road::dispatch_weapon(sh.sim, 0);
         const auto& mine = sh.sim.moving_objects.back();
         sh.sim.field[2].progress = double(mine.distance) - 4.0;
         sh.sim.field[2].lateral = double(mine.lateral);
         sh.sim.field[2].speed = 0x30000u;
-        sh.sim.field[2].protection_ticks = 100;
+        sh.sim.field[2].items.protection_ticks = 100;
         sh.sim.step();
         require(!sh.sim.field[2].recovering() &&
-                sh.sim.field[2].weapon_hits_taken == 0 &&
-                sh.sim.field[0].weapon_hits_dealt == 0,
+                sh.sim.field[2].items.hits_taken == 0 &&
+                sh.sim.field[0].items.hits_dealt == 0,
                 "shielded target must not increment weapon_hits_taken or weapon_hits_dealt");
         std::printf("PASS Case 3 (AI->Player reverse_mine attribution, RaceEvent attacker/victim, shield block): passed.\n");
     }
@@ -257,7 +257,7 @@ int main(int argc, char** argv)
         hom.sim.field[1].progress = 1930.0;
         hom.sim.field[1].lateral = 0.0;
         hom.sim.field[1].speed = 0x2c000u;
-        hom.sim.field[0].item_selector = road::WeaponSelector::homing_missile;
+        hom.sim.field[0].items.selector = road::WeaponSelector::homing_missile;
         hom.sim.input = road::kAccelerate | road::kFire;
         hom.sim.step();
         require(hom.sim.moving_objects.back().owner_car == 0, "homing missile must record owner_car=0");
@@ -279,21 +279,21 @@ int main(int argc, char** argv)
             }
         }
         require(saw_explosion &&
-                hom.sim.field[1].last_attacker == 0 &&
-                hom.sim.field[1].weapon_hits_taken >= 1 &&
-                hom.sim.field[0].weapon_hits_dealt >= 1,
+                hom.sim.field[1].items.last_attacker == 0 &&
+                hom.sim.field[1].items.hits_taken >= 1 &&
+                hom.sim.field[0].items.hits_dealt >= 1,
                 "homing strike must credit owner_car=0 and propagate owner_car to 6 ExplosionFx sprites");
 
         // Quake global attribution: 6 grounded rivals credited, 1 airborne rival skipped
         Env qk;
         qk.setup(host, 2000.0, 0.0, 0x30000u);
         qk.sim.field[5].height_flags = road::HeightFlag::ascending; // airborne rival
-        qk.sim.field[4].item_selector = road::WeaponSelector::quake;
+        qk.sim.field[4].items.selector = road::WeaponSelector::quake;
         require(road::dispatch_weapon(qk.sim, 4), "AI 4 dispatches quake");
-        require(qk.sim.field[4].weapon_hits_dealt == 6, "quake must credit 6 grounded rivals");
-        require(qk.sim.field[5].weapon_hits_taken == 0 && qk.sim.field[5].last_attacker == -1,
+        require(qk.sim.field[4].items.hits_dealt == 6, "quake must credit 6 grounded rivals");
+        require(qk.sim.field[5].items.hits_taken == 0 && qk.sim.field[5].items.last_attacker == -1,
                 "already-airborne rival must not be credited as hit by quake");
-        require(qk.sim.field[0].last_attacker == 4 && qk.sim.field[0].weapon_hits_taken == 1,
+        require(qk.sim.field[0].items.last_attacker == 4 && qk.sim.field[0].items.hits_taken == 1,
                 "grounded player must record last_attacker=4 from quake");
         std::printf("PASS Case 4 (HomingProjectile & ExplosionFx ownership + Quake attribution): passed.\n");
     }

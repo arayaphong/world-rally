@@ -22,8 +22,7 @@ const CarTuning& car_tuning(int driver_id);
 int steer_direction(uint32_t input);
 void sample_ground(const TrackData& track, Car& car);
 void sample_object_surface(const TrackData& track, Car& car);
-void step_countdown_preview(RaceSimulation& sim);
 std::array<Position, cars> step_vehicles(RaceSimulation& sim);
-void step_surfaces_and_laps(RaceSimulation& sim);
+void step_surfaces(RaceSimulation& sim);
 
 }  // namespace road

@@ -175,9 +175,7 @@ void begin_recovery(const TrackData& track, Car& car)
     car.recovery_delay = 80;
     car.recovery_cycle = 0;
     car.recovery_blink = false;
-    car.boost_ticks = 0;
-    car.reverse_ticks = 0;
-    car.protection_ticks = 0;
+    car.items.clear_effects();
     car.turn_drag = 0;
     car.turn_ticks = 0;
     car.turn_force = 0;
@@ -464,10 +462,29 @@ int steer_direction(uint32_t input)
     return int(bool(input & kRight)) - int(bool(input & kLeft));
 }
 
-void step_countdown_preview(RaceSimulation& sim)
+void StartState::rev(int driver_id, uint32_t input)
 {
-    const auto& spec = car_tuning(sim.field[sim.player].id);
-    sim.start_preview = road_next_speed(sim.start_preview, spec.rate, spec.top, sim.input);
+    const auto& spec = car_tuning(driver_id);
+    preview = road_next_speed(preview, spec.rate, spec.top, input);
+}
+
+uint32_t StartState::launch()
+{
+    if (boost_ticks > 0) --boost_ticks;
+    if (slow_ticks > 0) --slow_ticks;
+    const auto revs = preview;
+    preview = 0;
+    if (revs < 0xf000u) return 0;
+    if (revs <= 0x12000u) boost_ticks = 200;
+    else slow_ticks = 200;
+    return revs;
+}
+
+uint32_t StartState::acceleration(uint32_t rate) const
+{
+    if (boost_ticks > 0) rate <<= 2;
+    if (slow_ticks > 0) rate = std::max<uint32_t>(1u, rate >> 2);
+    return rate;
 }
 
 void sample_ground(const TrackData& track, Car& car)
@@ -550,7 +567,7 @@ std::array<Position, cars> step_vehicles(RaceSimulation& sim)
         const auto& spec = car_tuning(car.id);
 
         sample_ground(sim.track, car);
-        update_height_contact(sim.track, car, sim.ticks, human, sim.events);
+        update_height_contact(sim.track, car, sim.race.ticks, human, sim.events);
 
         const int segment_index = int(std::floor(car.progress / section));
         const Segment& row = sim.track.segment_at(segment_index);
@@ -563,7 +580,7 @@ std::array<Position, cars> step_vehicles(RaceSimulation& sim)
         const Surface active = car.grounded ? ground_surf : TrackData::airborne_surface();
 
         uint32_t flags = human ? sim.human_buttons(i) : ai_input(sim, i);
-        if (human && car.reverse_ticks > 0 && (flags & (kLeft | kRight)) != (kLeft | kRight)) {
+        if (human && car.items.reverse_ticks > 0 && (flags & (kLeft | kRight)) != (kLeft | kRight)) {
             const uint32_t swapped = ((flags & kLeft) ? kRight : 0u) | ((flags & kRight) ? kLeft : 0u);
             flags = (flags & ~(kLeft | kRight)) | swapped;
         }
@@ -575,7 +592,7 @@ std::array<Position, cars> step_vehicles(RaceSimulation& sim)
         const double factor = active.speed_factor;
         int32_t limit_fp = int32_t((int64_t(int32_t(factor * 65536.0)) * int32_t(base_top)) >> 16);
         int32_t rate_fp = int32_t((int64_t(int32_t(factor * 65536.0)) * int32_t(base_rate)) >> 16);
-        if (car.boost_ticks > 0) {
+        if (car.items.boost_ticks > 0) {
             limit_fp += limit_fp >> 2;
             rate_fp += rate_fp;
         }
@@ -588,26 +605,19 @@ std::array<Position, cars> step_vehicles(RaceSimulation& sim)
         const uint32_t rate = uint32_t(std::max<int32_t>(128, rate_fp));
 
         if (human && i == sim.player) {
-            if (sim.start_boost_ticks > 0) --sim.start_boost_ticks;
-            if (sim.start_slow_ticks > 0) --sim.start_slow_ticks;
-            if (sim.start_preview >= 0xf000u) {
-                const uint32_t prev_val = sim.start_preview;
-                const bool is_boost = prev_val <= 0x12000u;
-                if (is_boost) sim.start_boost_ticks = 200;
-                else sim.start_slow_ticks = 200;
+            if (const auto revs = car.start.launch()) {
                 RaceEvent ev{};
                 ev.kind = RaceEventKind::rocket_start;
-                ev.tick = sim.ticks;
-                ev.id = prev_val;
-                ev.flag = is_boost;
+                ev.tick = sim.race.ticks;
+                ev.id = revs;
+                ev.flag = car.start.boost_ticks > 0;
                 sim.events.push_back(ev);
             }
-            sim.start_preview = 0;
         }
 
         const bool was_airborne = car.airborne();
-        update_ramp_and_recovery(sim.track, car, active, flags, sim.ticks, human, sim.events);
-        update_air_and_jump(car, flags, active, sim.ticks, human, sim.events);
+        update_ramp_and_recovery(sim.track, car, active, flags, sim.race.ticks, human, sim.events);
+        update_air_and_jump(car, flags, active, sim.race.ticks, human, sim.events);
 
         if (!car.recovering()) {
             const DriverCommand cmd = sample_driver_command(sim, i, limit_speed);
@@ -617,8 +627,7 @@ std::array<Position, cars> step_vehicles(RaceSimulation& sim)
                 }
                 uint32_t speed_rate = rate;
                 if (cmd.button_steering && i == sim.player && (flags & kAccelerate)) {
-                    if (sim.start_boost_ticks > 0) speed_rate <<= 2;
-                    if (sim.start_slow_ticks > 0) speed_rate = std::max<uint32_t>(1u, speed_rate >> 2);
+                    speed_rate = car.start.acceleration(rate);
                 }
                 car.speed = road_next_speed(car.speed, speed_rate, limit_speed, flags);
 
@@ -647,7 +656,7 @@ std::array<Position, cars> step_vehicles(RaceSimulation& sim)
                 const uint32_t penalty = uint32_t((uint64_t(drift_abs) * uint64_t(net_speed >> 16)) >> 5);
                 const double advance = net_speed > penalty ? double(net_speed - penalty) / 65536.0 : 0.0;
                 double lat_move = double(steer_net_fp) / 65536.0;
-                const bool blocked = car.blocked_ahead || (i == sim.player && sim.collision.blocked_ahead);
+                const bool blocked = car.contact.blocked_ahead;
                 // Keep steering effective while the obstacle holds the car at low speed.
                 if (!was_airborne && blocked && steer_direction(flags) &&
                     (flags & kAccelerate) && std::abs(lat_move) < 2)
@@ -660,7 +669,7 @@ std::array<Position, cars> step_vehicles(RaceSimulation& sim)
                 const double turn = std::remainder(sim.track.heading_at(car.progress + advance) -
                                                    sim.track.heading_at(car.progress), 6.283185307179586);
                 double lat_step = cmd.lateral_step;
-                if (car.reverse_ticks > 0)
+                if (car.items.reverse_ticks > 0)
                     lat_step = -lat_step;
                 car.lateral = std::clamp(car.lateral + lat_step,
                                          -double(kLateralLimit), double(kLateralLimit));
@@ -675,7 +684,7 @@ std::array<Position, cars> step_vehicles(RaceSimulation& sim)
     return previous;
 }
 
-void step_surfaces_and_laps(RaceSimulation& sim)
+void step_surfaces(RaceSimulation& sim)
 {
     for (int i = 0; i < cars; ++i) {
         Car& car = sim.field[i];
@@ -684,43 +693,11 @@ void step_surfaces_and_laps(RaceSimulation& sim)
         if (i == sim.player && car.spray != TyreSpray::none && car.spray != before_spray) {
             RaceEvent ev{};
             ev.kind = RaceEventKind::tyre_spray;
-            ev.tick = sim.ticks;
+            ev.tick = sim.race.ticks;
             ev.spray = car.spray;
             ev.distance = car.progress;
             ev.lateral = car.lateral;
             sim.events.push_back(ev);
-        }
-        if (car.lap >= 1 && car.finish_rank < 0) {
-            ++car.race_ticks;
-            ++car.lap_ticks;
-        }
-        const int lap = int(car.progress / sim.track.length());
-        if (lap > car.lap) {
-            if (car.lap >= 1 && car.finish_rank < 0 && (car.best_lap == 0 || car.lap_ticks < car.best_lap))
-                car.best_lap = car.lap_ticks;
-            car.lap_start = unsigned(sim.ticks);
-            car.lap_ticks = 0;
-            car.lap = lap;
-            car.last_bonus = UINT32_MAX;
-            if (lap > sim.limit && car.finish_rank < 0 && sim.finish_status != 2)
-                car.finish_rank = sim.finished_count++;
-            if (i == sim.player) {
-                RaceEvent ev{};
-                ev.kind = RaceEventKind::lap_advance;
-                ev.tick = sim.ticks;
-                ev.id = unsigned(lap);
-                ev.flag = (car.finish_rank >= 0);
-                sim.events.push_back(ev);
-            }
-        }
-    }
-    const Car& driver = sim.field[sim.player];
-    if (driver.finish_rank >= 0) {
-        sim.rank = driver.finish_rank + 1;
-    } else {
-        sim.rank = 1;
-        for (const auto& other : sim.field) {
-            if (other.progress > driver.progress) ++sim.rank;
         }
     }
 }

@@ -150,19 +150,6 @@ void launch_front(RaceSimulation& sim, int car_index, const WeaponSpec& spec)
     sim.moving_objects.push_back(obj);
 }
 
-int car_rank(const RaceSimulation& sim, int car_index)
-{
-    const Car& car = sim.field[car_index];
-    if (car.finish_rank >= 0)
-        return car.finish_rank + 1;
-    int rank = 1;
-    for (int i = 0; i < cars; ++i) {
-        if (i != car_index && sim.field[i].progress > car.progress)
-            ++rank;
-    }
-    return rank;
-}
-
 void launch_burst(RaceSimulation& sim, int car_index, const WeaponSpec& spec)
 {
     if (spec.max_race_uses > 0 && sim.weapons.burst_uses >= spec.max_race_uses)
@@ -198,25 +185,26 @@ void init_weapons(RaceSimulation& sim)
 {
     sim.weapons = WeaponState{};
     sim.weapons.ai_event_delay = sim.track.ai.weapon_delay + int32_t(sim.track.rows.size()) - 10;
-    for (Car& car : sim.field) {
-        car.item_selector = WeaponSelector::none;
-        car.item_cooldown = 0;
-        car.last_bonus = UINT32_MAX;
-        car.boost_ticks = 0;
-        car.reverse_ticks = 0;
-        car.protection_ticks = 0;
-        car.last_attacker = -1;
-        car.weapon_hits_dealt = 0;
-        car.weapon_hits_taken = 0;
+    for (Car& car : sim.field)
+        car.items = {};
+}
+
+void record_weapon_hit(CarField& field, int8_t attacker, int victim)
+{
+    Car& target = field[victim];
+    ++target.items.hits_taken;
+    target.items.last_attacker = attacker;
+    if (attacker >= 0 && attacker < cars && attacker != victim) {
+        ++field[attacker].items.hits_dealt;
     }
 }
 
 bool dispatch_weapon(RaceSimulation& sim, int car_index)
 {
     Car& car = sim.field[car_index];
-    if (car.item_cooldown > 0)
+    if (car.items.cooldown > 0)
         return false;
-    const WeaponSelector selector = car.item_selector;
+    const WeaponSelector selector = car.items.selector;
     if (static_cast<int8_t>(selector) < 0)
         return false;
     const WeaponSpec* spec = find_weapon_spec(selector);
@@ -226,7 +214,7 @@ bool dispatch_weapon(RaceSimulation& sim, int car_index)
             return false;
         }
     }
-    car.item_selector = WeaponSelector::none;
+    car.items.selector = WeaponSelector::none;
 
     if (spec) {
         switch (spec->delivery) {
@@ -238,10 +226,10 @@ bool dispatch_weapon(RaceSimulation& sim, int car_index)
             launch_front(sim, car_index, *spec);
             break;
         case WeaponDelivery::self_boost:
-            car.boost_ticks = int16_t(car.boost_ticks + spec->duration_ticks);
+            car.items.boost_ticks = int16_t(car.items.boost_ticks + spec->duration_ticks);
             break;
         case WeaponDelivery::self_shield:
-            car.protection_ticks = int16_t(car.protection_ticks + spec->duration_ticks);
+            car.items.protection_ticks = int16_t(car.items.protection_ticks + spec->duration_ticks);
             break;
         case WeaponDelivery::global_quake:
             sim.weapons.quake_owner = car_index;
@@ -251,9 +239,7 @@ bool dispatch_weapon(RaceSimulation& sim, int car_index)
                     continue;
                 Car& rival = sim.field[j];
                 if (!rival.airborne() && !rival.recovering()) {
-                    rival.last_attacker = static_cast<int8_t>(car_index);
-                    ++rival.weapon_hits_taken;
-                    ++car.weapon_hits_dealt;
+                    record_weapon_hit(sim.field, static_cast<int8_t>(car_index), j);
                 }
             }
             break;
@@ -267,7 +253,7 @@ bool dispatch_weapon(RaceSimulation& sim, int car_index)
 
     RaceEvent ev{};
     ev.kind = RaceEventKind::weapon_use;
-    ev.tick = sim.ticks;
+    ev.tick = sim.race.ticks;
     ev.value = static_cast<int32_t>(selector);
     ev.attacker = static_cast<int8_t>(car_index);
     ev.distance = car.progress;
@@ -281,32 +267,34 @@ bool try_pickup_bonus(RaceSimulation& sim, int car_index, uint32_t box_uid)
     if (car_index < 0 || car_index >= cars)
         return false;
     Car& car = sim.field[car_index];
-    if (car.last_bonus == box_uid || car.item_selector != WeaponSelector::none)
+    if (car.items.last_bonus == box_uid || car.items.selector != WeaponSelector::none)
         return false;
 
     const bool human = sim.is_human_car(car_index);
-    car.item_cooldown = human ? 0 : 24;
-    car.last_bonus = box_uid;
-    const int rank = (car_index == sim.player && sim.ticks == 0) ? sim.rank : car_rank(sim, car_index);
+    car.items.cooldown = human ? 0 : 24;
+    car.items.last_bonus = box_uid;
+    const int rank = (car_index == sim.player && sim.race.ticks == 0)
+                         ? sim.race.player_rank
+                         : RaceProgress::rank_of(sim.field, car_index);
     const WeaponSpec* spec = nullptr;
     do {
         int32_t index = sim.weapons.bonus_index;
         if (index < 0)
-            index = sim.ticks & 0xff;
+            index = sim.race.ticks & 0xff;
         ++index;
         if (index >= int32_t(kBonusTable.size()))
             index = 0;
         sim.weapons.bonus_index = index;
-        car.item_selector = static_cast<WeaponSelector>(kBonusTable[size_t(index)]);
-        spec = find_weapon_spec(car.item_selector);
+        car.items.selector = static_cast<WeaponSelector>(kBonusTable[size_t(index)]);
+        spec = find_weapon_spec(car.items.selector);
     } while (rank == 2 && spec && spec->skip_at_rank_two);
 
     if (car_index == sim.player) {
         RaceEvent ev{};
         ev.kind = RaceEventKind::weapon_pickup;
-        ev.tick = sim.ticks;
+        ev.tick = sim.race.ticks;
         ev.id = box_uid;
-        ev.value = static_cast<int32_t>(car.item_selector);
+        ev.value = static_cast<int32_t>(car.items.selector);
         ev.attacker = static_cast<int8_t>(car_index);
         ev.distance = car.progress;
         ev.lateral = car.lateral;
@@ -318,8 +306,8 @@ bool try_pickup_bonus(RaceSimulation& sim, int car_index, uint32_t box_uid)
 void step_weapons_before_move(RaceSimulation& sim)
 {
     for (Car& car : sim.field) {
-        if (car.item_cooldown > 0)
-            --car.item_cooldown;
+        if (car.items.cooldown > 0)
+            --car.items.cooldown;
     }
     for (int i = 0; i < cars; ++i) {
         const uint32_t buttons = sim.is_human_car(i) ? sim.human_buttons(i) : sim.field[i].controller_input;
@@ -331,7 +319,7 @@ void step_weapons_before_move(RaceSimulation& sim)
         --sim.weapons.ai_event_timer;
         if (sim.weapons.ai_event_timer < 0 && sim.weapons.ai_event_target >= 0) {
             const int target = sim.weapons.ai_event_target;
-            sim.field[target].item_selector = sim.weapons.ai_event_command;
+            sim.field[target].items.selector = sim.weapons.ai_event_command;
             dispatch_weapon(sim, target);
             sim.weapons.ai_event_target = -1;
         }
@@ -344,11 +332,8 @@ void step_weapons_after_move(RaceSimulation& sim)
         if (obj.alive && obj.spawn_grace_ticks > 0)
             --obj.spawn_grace_ticks;
     }
-    for (Car& car : sim.field) {
-        if (car.boost_ticks > 0) --car.boost_ticks;
-        if (car.reverse_ticks > 0) --car.reverse_ticks;
-        if (car.protection_ticks > 0) --car.protection_ticks;
-    }
+    for (Car& car : sim.field)
+        car.items.tick_effects();
     if (sim.weapons.quake_owner >= 0) {
         --sim.weapons.quake_ticks;
         if (sim.weapons.quake_ticks <= 0) {
@@ -366,7 +351,7 @@ void step_weapons_after_move(RaceSimulation& sim)
     if (sim.weapons.ai_event_delay <= 0)
         sim.weapons.ai_event_pending = true;
 
-    if (sim.weapons.ai_event_pending && !sim.finished && sim.rank > 1) {
+    if (sim.weapons.ai_event_pending && !sim.race.finished() && sim.race.player_rank > 1) {
         std::array<int, cars> order{};
         std::iota(order.begin(), order.end(), 0);
         std::sort(order.begin(), order.end(), [&](int a, int b) {
@@ -380,7 +365,7 @@ void step_weapons_after_move(RaceSimulation& sim)
             const double gap = sim.field[ahead_idx].progress - player.progress;
             if (gap >= 128.0 && gap <= 640.0) {
                 int32_t next = sim.weapons.ai_event_index < 0
-                                   ? (sim.ticks & 15)
+                                   ? (sim.race.ticks & 15)
                                    : sim.weapons.ai_event_index;
                 if (++next >= 19) next = 0;
                 sim.weapons.ai_event_index = next;
@@ -392,7 +377,7 @@ void step_weapons_after_move(RaceSimulation& sim)
                 sim.weapons.ai_event_delay = sim.track.ai.weapon_delay;
                 RaceEvent ev{};
                 ev.kind = RaceEventKind::ai_weapon_warn;
-                ev.tick = sim.ticks;
+                ev.tick = sim.race.ticks;
                 ev.id = unsigned(ahead_idx);
                 ev.value = static_cast<int32_t>(sim.weapons.ai_event_command);
                 ev.attacker = static_cast<int8_t>(ahead_idx);
@@ -403,10 +388,10 @@ void step_weapons_after_move(RaceSimulation& sim)
         }
     }
 
-    if (player.item_cooldown > 0) {
-        sim.weapons.hud_icon = 8 + ((sim.ticks * 3 + int(std::floor(player.progress))) & 7);
+    if (player.items.cooldown > 0) {
+        sim.weapons.hud_icon = 8 + ((sim.race.ticks * 3 + int(std::floor(player.progress))) & 7);
     } else {
-        const WeaponSpec* spec = find_weapon_spec(player.item_selector);
+        const WeaponSpec* spec = find_weapon_spec(player.items.selector);
         sim.weapons.hud_icon = spec ? spec->hud_icon : 8;
     }
 }

@@ -209,7 +209,7 @@ void emit_effect(size_t index, RaceSimulation& sim)
 
     RaceEvent ev{};
     ev.kind = RaceEventKind::bomb_explode;
-    ev.tick = sim.ticks;
+    ev.tick = sim.race.ticks;
     ev.id = base_id;
     ev.distance = src.distance;
     ev.lateral = src.lateral;

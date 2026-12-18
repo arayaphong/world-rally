@@ -71,8 +71,8 @@ void init_flat_car(road::RaceSimulation& sim, double progress, double lateral, u
         sim.field[i].lateral = i % 2 ? -120.0 : 120.0;
     }
     sim.player = 0;
-    sim.countdown = 0;
-    sim.limit = 4;
+    sim.race.countdown = 0;
+    sim.race.lap_limit = 4;
     sim.field[0].progress = progress;
     sim.field[0].lateral = lateral;
     sim.field[0].speed = speed;
@@ -236,6 +236,18 @@ void test_r04_contacts_16courses(const wrf_host_v2& host)
                 }
             }
             require(same_hit && *same_hit == 102u, "same-row must hit earliest near (id=102) regardless of order");
+
+            // Staying against a solid obstacle must not replay the contact sound.
+            const auto& contact = sim_same.field[sim_same.player].contact;
+            require(contact.blocked_ahead && contact.last == 102u, "driver owns the front contact");
+            sim_same.events.clear();
+            sim_same.step();
+            require(contact.blocked_ahead && contact.last == 102u, "front contact persists");
+            for (const auto& ev : sim_same.events)
+                require(ev.kind != road::RaceEventKind::track_contact, "continued contact emitted twice");
+            sim_same.field[sim_same.player].progress -= 40;
+            sim_same.step();
+            require(!contact.blocked_ahead && !contact.last, "separating clears the contact");
 
             /* Cross-row: row r has id=201 near end, row r+1 has id=202 near start -> must hit row r (201) */
             road::RaceSimulation sim_cross;

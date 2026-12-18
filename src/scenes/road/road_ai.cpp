@@ -35,7 +35,7 @@ void init_opponents(RaceSimulation& sim)
     sim.ai_pace_factor = ai.pace_factor;
 
     uint32_t pace = ai.lead_pace;
-    if (sim.limit < ai.full_pace_laps) {
+    if (sim.race.lap_limit < ai.full_pace_laps) {
         pace -= 0x8000u;
     }
 
@@ -60,7 +60,7 @@ void init_opponents(RaceSimulation& sim)
 void update_opponents_pace(RaceSimulation& sim)
 {
     const uint32_t origin = uint32_t(sim.track.length() - 1000);
-    const int32_t elapsed = sim.ticks;
+    const int32_t elapsed = sim.race.ticks;
     const uint32_t factor = sim.ai_pace_factor;
 
     for (int i = 0; i < cars; ++i) {
@@ -80,7 +80,7 @@ void update_opponents_pace(RaceSimulation& sim)
         if (pace < 0x30000) {
             pace = 0x30000;
         }
-        if (sim.finished) {
+        if (sim.race.finished()) {
             pace += 0x50000;
         }
         car.ai_live_pace = uint32_t(pace);
@@ -130,10 +130,10 @@ uint32_t ai_input(const RaceSimulation& sim, int index)
 bool ai_wants_fire(const RaceSimulation& sim, int index)
 {
     const Car& car = sim.field[index];
-    if (car.ai_base_pace == 0 || car.recovering() || car.item_cooldown > 0 ||
-        car.item_selector == WeaponSelector::none)
+    if (car.ai_base_pace == 0 || car.recovering() || car.items.cooldown > 0 ||
+        car.items.selector == WeaponSelector::none)
         return false;
-    const WeaponSpec* spec = find_weapon_spec(car.item_selector);
+    const WeaponSpec* spec = find_weapon_spec(car.items.selector);
     if (!spec)
         return false;
 
@@ -173,14 +173,14 @@ bool ai_wants_fire(const RaceSimulation& sim, int index)
     }
 
     case WeaponDelivery::self_boost: {
-        if (!car.grounded || car.boost_ticks > 0)
+        if (!car.grounded || car.items.boost_ticks > 0)
             return false;
         const Segment& seg = sim.track.segment_at(int(std::floor(car.progress / section)));
         return sim.track.surface_at(seg, car.lateral).speed_factor >= 0.95;
     }
 
     case WeaponDelivery::self_shield:
-        if (car.protection_ticks > 0)
+        if (car.items.protection_ticks > 0)
             return false;
         for (const MovingObject& obj : sim.moving_objects) {
             if (!obj.alive || obj.owner_car == index) continue;
@@ -362,10 +362,10 @@ DriverCommand sample_driver_command(RaceSimulation& sim, int index, uint32_t spe
                         }
                         need_avoid = true;
                     }
-                } else if (obs.kind == ObjectKind::bonus_box && car.item_selector == WeaponSelector::none) {
+                } else if (obs.kind == ObjectKind::bonus_box && car.items.selector == WeaponSelector::none) {
                     const uint32_t box_uid = (uint32_t(row_wrapped) << 16) | uint32_t(idx);
                     const double box_lat = 0.5 * double(obs.left + obs.right);
-                    if (box_uid != car.last_bonus && near_d >= 12.0 &&
+                    if (box_uid != car.items.last_bonus && near_d >= 12.0 &&
                         std::abs(box_lat - car.lateral) <= 140.0 && near_d < nearest_box_dist) {
                         nearest_box_dist = near_d;
                         box_target = box_lat;
