@@ -92,6 +92,7 @@ void setup_sim(const wrf_host_v2& host, road::RaceSimulation& sim, road::CourseA
         sim.field[i].lateral = (i % 2) ? -128 : 128;
     }
     sim.player = 0;
+    sim.player_controls().assign(road::ControllerKind::human);
     sim.race.player_rank = 1;
     sim.race.countdown = 0;
     sim.race.lap_limit = 4;
@@ -196,7 +197,7 @@ void test_t23_rare_items_and_pool(const wrf_host_v2& host)
     require(sim.weapons.ai_event_target == 1 && sim.weapons.ai_event_timer == 35,
             "natural AI queue scheduled 35-tick timer");
     for (int t = 0; t < 36; ++t) {
-        road::step_weapons_before_move(sim);
+        road::step_weapons_before_move(sim, {});
     }
     require(sim.weapons.ai_event_target == -1 && sim.field[1].items.selector == road::WeaponSelector::none,
             "natural AI queue dispatched and cleared");
@@ -302,7 +303,7 @@ void test_t20_scotland_hud_and_shield(const wrf_host_v2& host, const fs::path& o
     /* 2. Pickup & use HUD icon + boost speedometer */
     setup_sim(host, sim, assets);
     require(sim.weapons.hud_icon == 8, "initial HUD icon is X (8)");
-    sim.input = road::kAccelerate;
+    sim.player_controls().set_buttons(road::kAccelerate);
     for (int t = 0; t < 260; ++t) sim.step();
     const uint32_t normal_speed = sim.field[0].speed;
     require(road::try_pickup_bonus(sim, 0, 1), "player pickup");
@@ -311,10 +312,10 @@ void test_t20_scotland_hud_and_shield(const wrf_host_v2& host, const fs::path& o
     require(sim.weapons.hud_icon == 9 + picked, "HUD icon reflects picked selector");
 
     sim.field[0].items.selector = road::WeaponSelector::turbo_boost; /* boost */
-    sim.input = road::kAccelerate | road::kFire;
+    sim.player_controls().set_buttons(road::kAccelerate | road::kFire);
     sim.step();
     require(sim.field[0].items.boost_ticks > 0 && sim.field[0].items.selector == road::WeaponSelector::none, "boost consumed");
-    sim.input = road::kAccelerate;
+    sim.player_controls().set_buttons(road::kAccelerate);
     for (int t = 0; t < 40; ++t) sim.step();
     require(sim.field[0].speed > normal_speed, "boost increases speed above normal top speed");
     renderer.draw(sim, assets, overlay);
@@ -322,10 +323,10 @@ void test_t20_scotland_hud_and_shield(const wrf_host_v2& host, const fs::path& o
 
     /* 3. Shield white flash alternating ticks (index 127 in car box [95..225, 120..195]) */
     sim.field[0].items.selector = road::WeaponSelector::shield;
-    sim.input = road::kAccelerate | road::kFire;
+    sim.player_controls().set_buttons(road::kAccelerate | road::kFire);
     sim.step();
     require(sim.field[0].items.protection_ticks > 0, "shield activated");
-    sim.input = road::kAccelerate;
+    sim.player_controls().set_buttons(road::kAccelerate);
 
     sim.race.ticks = 10; /* even -> white flash (127) */
     renderer.draw(sim, assets, overlay);

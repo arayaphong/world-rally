@@ -1,6 +1,7 @@
 #include "road.h"
 #include "road_ai.h"
 #include "road_collision.h"
+#include "road_controller.h"
 #include "road_moving.h"
 #include "road_sim_physics.h"
 #include "road_weapons.h"
@@ -48,7 +49,7 @@ void RaceSimulation::step()
         if (camera.at_grid()) {
             --race.countdown;
             Car& driver = field[player];
-            driver.start.rev(driver.id, input);
+            driver.start.rev(driver.id, driver.controls.buttons());
         }
         const bool first_red = before == 210 && race.countdown == 209;
         if (first_red || (before != race.countdown && race.countdown % 70 == 0)) {
@@ -75,8 +76,8 @@ void RaceSimulation::step()
         speeds_before[i] = field[i].speed;
 
     update_opponents_pace(*this);
-    update_controllers(*this);
-    step_weapons_before_move(*this);
+    const auto fire = sample_fire_requests(*this);
+    step_weapons_before_move(*this, fire);
     const auto previous = step_vehicles(*this);
     step_moving_objects(*this);
     const auto colliding_pairs = resolve_collisions(*this, previous, speeds_before);

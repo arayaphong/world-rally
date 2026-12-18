@@ -388,7 +388,9 @@ void test_t21_scotland_audio_events(const wrf_scene_v3* sc_road, HostCtx& h, con
         sim.field[i].steering_limit = road::car_tuning(i).turn / 65536.;
         sim.field[i].progress = sim.track.length() - 1000 + (7 - i) * 64;
     }
-    sim.player = 0; sim.race.player_rank = 2; sim.race.lap_limit = 4; sim.race.countdown = 0;
+    sim.player = 0;
+    sim.player_controls().assign(road::ControllerKind::human);
+    sim.race.player_rank = 2; sim.race.lap_limit = 4; sim.race.countdown = 0;
     sim.init_car_heights(); sim.init_moving_objects(); sim.init_weapons(); sim.init_opponents();
 
     road::try_pickup_bonus(sim, 0, 99);

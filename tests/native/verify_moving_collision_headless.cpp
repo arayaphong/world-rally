@@ -83,6 +83,7 @@ struct Env {
         sim.track.load(host, *cfg);
         assets.load(host, *cfg, sim.track);
         sim.player = 0;
+        sim.player_controls().assign(road::ControllerKind::human);
         sim.race.countdown = 0;
         for (int i = 0; i < road::cars; ++i) {
             auto& c = sim.field[i];
@@ -125,7 +126,7 @@ int main(int argc, char** argv) {
             Env env;
             // Start cleanly at distance 768 (row 12, object 9 at z=0, x=420, right=14 -> +41 = 475)
             env.setup(host, WRF_COURSE_SCOTLAND, 768.0, lat, spd);
-            env.sim.input = road::kAccelerate;
+            env.sim.player_controls().set_buttons(road::kAccelerate);
             env.sim.step();
             bool saw_bump = false;
             for (const auto& ev : env.sim.events) {
@@ -165,7 +166,7 @@ int main(int argc, char** argv) {
     {
         Env hi, lo;
         hi.setup(host, WRF_COURSE_SCOTLAND_2, 235 * 64.0 - 4.0, 10.0, 0x30000);
-        hi.sim.input = road::kAccelerate;
+        hi.sim.player_controls().set_buttons(road::kAccelerate);
         hi.sim.step();
         require(road::has_any_flag(hi.sim.field[0].pending_launch, road::HeightFlag::low_launch),
                 "LEVEL12 kind 9 at >=0x28000 must queue HeightFlag::low_launch");
@@ -175,7 +176,7 @@ int main(int argc, char** argv) {
                 "kind 9 low_launch must hop WITHOUT halving speed");
 
         lo.setup(host, WRF_COURSE_SCOTLAND_2, 235 * 64.0 - 4.0, 10.0, 0x20000);
-        lo.sim.input = 0;
+        lo.sim.player_controls().set_buttons(0);
         lo.sim.step();
         require(!road::has_any_flag(lo.sim.field[0].pending_launch, road::HeightFlag::low_launch),
                 "kind 9 below 0x28000 must stay grounded");
@@ -189,7 +190,7 @@ int main(int argc, char** argv) {
         kick_fast.setup(host, WRF_COURSE_UTAH_2, 4672.0 - 16.0, -450.0, 0x20000);
         bool hit_fast = false;
         for (int t = 0; t < 20; ++t) {
-            kick_fast.sim.input = 0;
+            kick_fast.sim.player_controls().set_buttons(0);
             kick_fast.sim.step();
             for (const auto& ev : kick_fast.sim.events) {
                 if (ev.kind == road::RaceEventKind::moving_contact && !ev.flag) hit_fast = true;
@@ -212,7 +213,7 @@ int main(int argc, char** argv) {
         kick_slow.setup(host, WRF_COURSE_UTAH_2, 4672.0 - 12.0, -450.0, 0x10000);
         bool slow_hit = false;
         for (int t = 0; t < 15 && !slow_hit; ++t) {
-            kick_slow.sim.input = 0;
+            kick_slow.sim.player_controls().set_buttons(0);
             kick_slow.sim.step();
             for (const auto& ev : kick_slow.sim.events) {
                 if (ev.kind == road::RaceEventKind::moving_contact) slow_hit = true;
@@ -233,7 +234,7 @@ int main(int argc, char** argv) {
         const size_t initial_pool = sh.sim.moving_objects.size();
         bool shattered = false, saw_8_frags = false, shot_saved = false;
         for (int t = 1; t <= 320; ++t) {
-            sh.sim.input = shattered ? road::kBrake : road::kAccelerate;
+            sh.sim.player_controls().set_buttons(shattered ? road::kBrake : road::kAccelerate);
             sh.sim.events.clear();
             sh.sim.step();
             for (const auto& ev : sh.sim.events) {
@@ -281,7 +282,7 @@ int main(int argc, char** argv) {
         stuck.setup(host, WRF_COURSE_SCOTLAND, front_d, mid_lat, 0x30000);
         bool entered_recover = false;
         for (int t = 1; t <= 20; ++t) {
-            stuck.sim.input = road::kAccelerate;
+            stuck.sim.player_controls().set_buttons(road::kAccelerate);
             stuck.sim.step();
             if (stuck.sim.field[0].recovering()) {
                 entered_recover = true;

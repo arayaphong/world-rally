@@ -15,7 +15,8 @@ namespace fs = std::filesystem;
 
 NativeServices::NativeServices(fs::path installation_root)
     : root(fs::absolute(installation_root)),
-      callbacks{WRF_SCENE_ABI_V3, sizeof(wrf_host_v2), this, read, present, poll, submit, write, track, engine, effect}, mixer(root)
+      callbacks{{WRF_SCENE_ABI_V3, sizeof(wrf_host_with_keys), this, read, present, poll,
+                 submit, write, track, engine, effect}, {}}, mixer(root)
 {
 }
 
@@ -167,7 +168,11 @@ std::int32_t NativeServices::poll(void* context, wrf_key_event* event) noexcept
         if (!event) {
             throw std::invalid_argument("key poll requires an event output");
         }
-        if (service.frontend && service.frontend->poll(*event) && std::getenv("WRF_TRACE")) {
+        if (!service.frontend || !service.frontend->poll(*event))
+            return;
+        if (event->key > WRF_KEY_NONE && event->key < WRF_KEY_COUNT)
+            service.callbacks.held[event->key] = event->pressed;
+        if (std::getenv("WRF_TRACE")) {
             std::cout << "native_key=" << unsigned(event->key)
                       << " pressed=" << unsigned(event->pressed) << std::endl;
         }

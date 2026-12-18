@@ -1,6 +1,7 @@
 #include "road.h"
 #include "road_course_config.h"
 #include "road_render.h"
+#include "road_input.h"
 #include "road_sim_physics.h"
 #include "scene_ids.h"
 #include <cstdio>
@@ -9,8 +10,6 @@
 #include <stdexcept>
 #include <string>
 
-extern "C" uint32_t road_input(const wrf_key bindings[6], const uint8_t keys[WRF_KEY_COUNT]);
-
 namespace road {
 namespace {
 bool trace() { return std::getenv("WRF_TRACE") != nullptr; }
@@ -18,9 +17,10 @@ bool trace() { return std::getenv("WRF_TRACE") != nullptr; }
 void report(const RaceSimulation& sim)
 {
     const auto& car = sim.field[sim.player];
+    const auto input = car.controls.buttons();
     std::fprintf(stderr, "road_state tick=%d speed=%u distance=%lld lateral=%d lap=%d throttle=%d steer=%d\n",
                  sim.race.ticks, car.speed / 0xdbd, (long long)car.progress, int(car.lateral),
-                 car.timing.lap, int(bool(sim.input & kAccelerate)), steer_direction(sim.input));
+                 car.timing.lap, int(bool(input & kAccelerate)), steer_direction(input));
 }
 
 struct RoadSession {
@@ -28,7 +28,7 @@ struct RoadSession {
     CourseAssets assets;
     RoadRenderer renderer;
     RoadOverlay overlay;
-    std::array<uint8_t, WRF_KEY_COUNT> keys{};
+    RoadKeyboard keyboard;
     uint32_t active_skid_sfx{0};
     unsigned presented_frames{1};
     bool responded{false};
@@ -224,16 +224,17 @@ int32_t enter(const wrf_host_v2* host, wrf_state_v2* state, uint32_t id, void** 
             if (entry.is_player) { session->sim.player = i; ++players; }
             Car& car = session->sim.field[i];
             car.id = int(type);
-            car.controller = (!session->sim.demo_mode && entry.is_player)
-                                 ? ControllerKind::human
-                                 : ControllerKind::ai;
+            if (!session->sim.demo_mode && entry.is_player)
+                car.controls.assign(ControllerKind::human);
             car.steering_limit = car_tuning(int(type)).turn / 65536.;
             car.alternate_color = entry.alternate_color;
             car.progress = session->sim.track.length() - 1000 + (7 - i) * 64;
             car.lateral = i % 2 ? -128 : 128;
         }
         if (players != 1) throw std::runtime_error("race grid needs one selected driver");
-        session->sim.controllers_configured = true;
+        session->keyboard.restore(*host, session->assets.bindings);
+        auto& controls = session->sim.player_controls();
+        controls.set_buttons(session->keyboard.buttons(session->assets.bindings));
         session->sim.race.player_rank = session->sim.player + 1;
         session->sim.credits = int(state->credits);
         session->sim.race.lap_limit = int(state->lap_limit);
@@ -249,7 +250,7 @@ int32_t enter(const wrf_host_v2* host, wrf_state_v2* state, uint32_t id, void** 
         if ((result = host->set_track(host->context, session->assets.music_track, session->assets.music_volume)))
             return result;
         if (session->assets.effects_enabled) {
-            if ((result = host->set_engine(host->context, 0, false))) return result;
+            if ((result = host->set_engine(host->context, 0, bool(controls.buttons() & kAccelerate)))) return result;
             if ((result = host->play_effect(host->context, 1))) return result;
         }
         state->grid_ready = 0;
@@ -318,6 +319,7 @@ int32_t update(void* instance, const wrf_host_v2* host, wrf_state_v2* state, wrf
         if (!instance) return 1;
         RoadSession& session = *static_cast<RoadSession*>(instance);
         RaceSimulation& sim = session.sim;
+        auto& controls = sim.player_controls();
         const CourseAssets& assets = session.assets;
         RoadOverlay& overlay = session.overlay;
         result->action = WRF_CONTINUE;
@@ -328,7 +330,7 @@ int32_t update(void* instance, const wrf_host_v2* host, wrf_state_v2* state, wrf
             return driver.speed / 0xdbd;
         };
         const auto engine_throttle = [&] {
-            return !overlay.paused && !sim.race.finished() && (sim.input & kAccelerate);
+            return !overlay.paused && !sim.race.finished() && (controls.buttons() & kAccelerate);
         };
         const auto old_speed = engine_speed();
         const bool old_throttle = engine_throttle();
@@ -337,8 +339,7 @@ int32_t update(void* instance, const wrf_host_v2* host, wrf_state_v2* state, wrf
             if (int32_t status = host->poll_key(host->context, &event)) return status;
             if (event.key == WRF_KEY_NONE) break;
             if (event.key >= WRF_KEY_COUNT) continue;
-            bool edge = event.pressed && !session.keys[event.key];
-            session.keys[event.key] = event.pressed;
+            const bool edge = session.keyboard.apply(event);
             if (sim.demo_mode) {
                 if (edge && session.demo_exit_ticks == 0) {
                     session.demo_exit_ticks = 1;
@@ -391,9 +392,9 @@ int32_t update(void* instance, const wrf_host_v2* host, wrf_state_v2* state, wrf
                     return 0;
                 }
             }
-            uint32_t input = road_input(assets.bindings.data(), session.keys.data());
-            if (sim.input != input) {
-                sim.set_human_input(sim.player, input);
+            const uint32_t input = session.keyboard.buttons(assets.bindings);
+            if (controls.buttons() != input) {
+                controls.set_buttons(input);
                 if (trace()) report(sim);
             }
         }
@@ -435,7 +436,7 @@ int32_t update(void* instance, const wrf_host_v2* host, wrf_state_v2* state, wrf
         uint32_t want_skid = 0;
         if (!overlay.paused && !sim.race.finished() && !sim.demo_mode && sim.race.countdown <= 0 &&
             !driver.airborne() && !driver.recovering() && driver.speed > 0) {
-            if (sim.input & kBrake) want_skid = WRF_ROAD_SKID_BRAKE;
+            if (controls.buttons() & kBrake) want_skid = WRF_ROAD_SKID_BRAKE;
             else if (driver.turn_force != 0) want_skid = WRF_ROAD_SKID_TURN;
         }
         if (want_skid != session.active_skid_sfx) {
@@ -462,7 +463,7 @@ int32_t update(void* instance, const wrf_host_v2* host, wrf_state_v2* state, wrf
         if (first_response && trace()) {
             const Car& player_car = sim.field[sim.player];
             std::fprintf(stderr, "road_first_response tick=%d frame=%u input=%#x throttle=%d speed_fp=%u speed=%u distance=%.4f\n",
-                         sim.race.ticks, session.presented_frames, sim.input, int(bool(sim.input & kAccelerate)),
+                         sim.race.ticks, session.presented_frames, controls.buttons(), int(bool(controls.buttons() & kAccelerate)),
                          player_car.speed, player_car.speed / 0xdbd, player_car.progress);
         }
         if (assets.effects_enabled && (old_speed != engine_speed() || old_throttle != engine_throttle())) {

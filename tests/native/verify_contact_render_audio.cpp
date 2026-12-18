@@ -71,6 +71,7 @@ void init_flat_car(road::RaceSimulation& sim, double progress, double lateral, u
         sim.field[i].lateral = i % 2 ? -120.0 : 120.0;
     }
     sim.player = 0;
+    sim.player_controls().assign(road::ControllerKind::human);
     sim.race.countdown = 0;
     sim.race.lap_limit = 4;
     sim.field[0].progress = progress;
@@ -136,7 +137,7 @@ void test_r04_contacts_16courses(const wrf_host_v2& host)
                     (void)elev;
                     init_flat_car(sim, p_start, mid_lat, 0x50000u);
                     if (obs.top > 0 || obs.bottom < 0) continue;
-                    sim.input = road::kAccelerate;
+                    sim.player_controls().set_buttons(road::kAccelerate);
                     bool hit_wall = false;
                     for (int t = 0; t < 30; ++t) {
                         sim.step();
@@ -169,7 +170,7 @@ void test_r04_contacts_16courses(const wrf_host_v2& host)
                     road::RaceSimulation sim_hit;
                     sim_hit.track = track;
                     init_flat_car(sim_hit, p_start, mid_lat, 0x50000u);
-                    sim_hit.input = road::kAccelerate;
+                    sim_hit.player_controls().set_buttons(road::kAccelerate);
                     bool saw_hit = false;
                     for (int t = 0; t < 25; ++t) {
                         sim_hit.step();
@@ -185,7 +186,7 @@ void test_r04_contacts_16courses(const wrf_host_v2& host)
                     road::RaceSimulation sim_miss;
                     sim_miss.track = track;
                     init_flat_car(sim_miss, p_start, clear_lat, 0x50000u);
-                    sim_miss.input = road::kAccelerate;
+                    sim_miss.player_controls().set_buttons(road::kAccelerate);
                     bool saw_miss_hit = false;
                     for (int t = 0; t < 15; ++t) {
                         sim_miss.step();
@@ -224,7 +225,7 @@ void test_r04_contacts_16courses(const wrf_host_v2& host)
             sim_same.track.rows[test_row].group = grp_same;
             sim_same.track.rows[test_row + 1].group = empty_same;
             init_flat_car(sim_same, double(test_row) * road::section - 30.0, 0.0, 0x50000u);
-            sim_same.input = road::kAccelerate;
+            sim_same.player_controls().set_buttons(road::kAccelerate);
             std::optional<unsigned> same_hit;
             for (int t = 0; t < 20 && !same_hit; ++t) {
                 sim_same.step();
@@ -259,7 +260,7 @@ void test_r04_contacts_16courses(const wrf_host_v2& host)
             sim_cross.track.rows[test_row].group = g1;
             sim_cross.track.rows[test_row + 1].group = g2;
             init_flat_car(sim_cross, double(test_row) * road::section + 10.0, 0.0, 0x50000u);
-            sim_cross.input = road::kAccelerate;
+            sim_cross.player_controls().set_buttons(road::kAccelerate);
             std::optional<unsigned> cross_hit;
             for (int t = 0; t < 25 && !cross_hit; ++t) {
                 sim_cross.step();

@@ -563,7 +563,8 @@ std::array<Position, cars> step_vehicles(RaceSimulation& sim)
     for (int i = 0; i < cars; ++i) {
         Car& car = sim.field[i];
         previous[i] = {car.lateral, car.progress};
-        const bool human = sim.is_human_car(i);
+        const auto cmd = sample_driver_command(sim, i);
+        const bool human = cmd.button_steering;
         const auto& spec = car_tuning(car.id);
 
         sample_ground(sim.track, car);
@@ -579,14 +580,7 @@ std::array<Position, cars> step_vehicles(RaceSimulation& sim)
         car.grounded = (effective - car.ground_height) < 0x20000;
         const Surface active = car.grounded ? ground_surf : TrackData::airborne_surface();
 
-        uint32_t flags = human ? sim.human_buttons(i) : ai_input(sim, i);
-        if (human && car.items.reverse_ticks > 0 && (flags & (kLeft | kRight)) != (kLeft | kRight)) {
-            const uint32_t swapped = ((flags & kLeft) ? kRight : 0u) | ((flags & kRight) ? kLeft : 0u);
-            flags = (flags & ~(kLeft | kRight)) | swapped;
-        }
-        if (sim.weapons.quake_owner >= 0 && i != sim.weapons.quake_owner)
-            flags |= kJump;
-
+        uint32_t flags = cmd.buttons;
         const uint32_t base_top = (human || car.ai_live_pace == 0) ? spec.top : car.ai_live_pace;
         const uint32_t base_rate = human ? spec.rate : kAiBaseRate;
         const double factor = active.speed_factor;
@@ -620,22 +614,23 @@ std::array<Position, cars> step_vehicles(RaceSimulation& sim)
         update_air_and_jump(car, flags, active, sim.race.ticks, human, sim.events);
 
         if (!car.recovering()) {
-            const DriverCommand cmd = sample_driver_command(sim, i, limit_speed);
+            // AI steering depends on height after jumps and speed before acceleration.
+            const double lateral_step = human ? 0.0 : sample_lateral_step(sim, i, limit_speed);
             if (!was_airborne) {
-                if (!cmd.button_steering && car.speed > limit_speed) {
+                if (!human && car.speed > limit_speed) {
                     flags &= ~kAccelerate;
                 }
                 uint32_t speed_rate = rate;
-                if (cmd.button_steering && i == sim.player && (flags & kAccelerate)) {
+                if (human && i == sim.player && (flags & kAccelerate)) {
                     speed_rate = car.start.acceleration(rate);
                 }
                 car.speed = road_next_speed(car.speed, speed_rate, limit_speed, flags);
 
-                if (cmd.button_steering) {
+                if (human) {
                     update_player_steering(car, flags, spec, active, limit_speed, rate);
                 }
             } else {
-                if (cmd.button_steering) {
+                if (human) {
                     if (car.speed < car.turn_drag) car.turn_drag = car.speed;
                     clear_turn_drag(car);
                     car.prev_input_flags = flags;
@@ -645,7 +640,7 @@ std::array<Position, cars> step_vehicles(RaceSimulation& sim)
                 }
             }
 
-            if (cmd.button_steering) {
+            if (human) {
                 const uint32_t net_speed = car.speed > car.turn_drag ? (car.speed - car.turn_drag) : 0u;
                 const double base_advance = net_speed / 65536.;
                 const double turn = std::remainder(sim.track.heading_at(car.progress + base_advance) -
@@ -668,12 +663,9 @@ std::array<Position, cars> step_vehicles(RaceSimulation& sim)
                 const double advance = car.speed / 65536.;
                 const double turn = std::remainder(sim.track.heading_at(car.progress + advance) -
                                                    sim.track.heading_at(car.progress), 6.283185307179586);
-                double lat_step = cmd.lateral_step;
-                if (car.items.reverse_ticks > 0)
-                    lat_step = -lat_step;
-                car.lateral = std::clamp(car.lateral + lat_step,
+                car.lateral = std::clamp(car.lateral + lateral_step,
                                          -double(kLateralLimit), double(kLateralLimit));
-                car.steer = std::clamp(lat_step * 0.5 + turn * 12.0,
+                car.steer = std::clamp(lateral_step * 0.5 + turn * 12.0,
                                        -car.steering_limit, car.steering_limit);
                 car.progress += advance;
             }

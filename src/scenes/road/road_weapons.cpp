@@ -270,7 +270,7 @@ bool try_pickup_bonus(RaceSimulation& sim, int car_index, uint32_t box_uid)
     if (car.items.last_bonus == box_uid || car.items.selector != WeaponSelector::none)
         return false;
 
-    const bool human = sim.is_human_car(car_index);
+    const bool human = car.controls.is_human();
     car.items.cooldown = human ? 0 : 24;
     car.items.last_bonus = box_uid;
     const int rank = (car_index == sim.player && sim.race.ticks == 0)
@@ -303,15 +303,14 @@ bool try_pickup_bonus(RaceSimulation& sim, int car_index, uint32_t box_uid)
     return true;
 }
 
-void step_weapons_before_move(RaceSimulation& sim)
+void step_weapons_before_move(RaceSimulation& sim, const FireRequests& fire)
 {
     for (Car& car : sim.field) {
         if (car.items.cooldown > 0)
             --car.items.cooldown;
     }
     for (int i = 0; i < cars; ++i) {
-        const uint32_t buttons = sim.is_human_car(i) ? sim.human_buttons(i) : sim.field[i].controller_input;
-        if (buttons & kFire)
+        if (fire[i])
             dispatch_weapon(sim, i);
     }
 
@@ -319,9 +318,12 @@ void step_weapons_before_move(RaceSimulation& sim)
         --sim.weapons.ai_event_timer;
         if (sim.weapons.ai_event_timer < 0 && sim.weapons.ai_event_target >= 0) {
             const int target = sim.weapons.ai_event_target;
-            sim.field[target].items.selector = sim.weapons.ai_event_command;
-            dispatch_weapon(sim, target);
+            // The driver may have changed during the warning interval.
             sim.weapons.ai_event_target = -1;
+            if (!sim.field[target].controls.is_human()) {
+                sim.field[target].items.selector = sim.weapons.ai_event_command;
+                dispatch_weapon(sim, target);
+            }
         }
     }
 }
@@ -363,7 +365,7 @@ void step_weapons_after_move(RaceSimulation& sim)
         if (pos > 0) {
             const int ahead_idx = order[pos - 1];
             const double gap = sim.field[ahead_idx].progress - player.progress;
-            if (gap >= 128.0 && gap <= 640.0) {
+            if (!sim.field[ahead_idx].controls.is_human() && gap >= 128.0 && gap <= 640.0) {
                 int32_t next = sim.weapons.ai_event_index < 0
                                    ? (sim.race.ticks & 15)
                                    : sim.weapons.ai_event_index;

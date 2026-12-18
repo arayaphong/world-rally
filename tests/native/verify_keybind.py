@@ -198,7 +198,7 @@ def configure_accelerate_c(g, *, action, shot_path=None):
     return shot
 
 
-def enter_scotland(g):
+def enter_scotland(g, held=None):
     g.tap("Return")
     for scene in (6, 7, 8):
         g.wait(fr"^module_load=selection scene={scene}$")
@@ -206,10 +206,39 @@ def enter_scotland(g):
         g.tap("Return")
     g.tap("Return")
     g.tap("Return")
+    if held:
+        key, code = held
+        g.wait(r"^native_track=15 ")
+        g.window.key(key, True)
+        g.wait(rf"^native_key={code} pressed=1$")
+        g.wait(r"^native_prerace_final=1$")
     bind_match = g.wait(r"^road_bindings cfg=([0-9a-f,]+) keys=([0-9,]+)$")
     g.wait(r"^road_ready\b")
     g.wait(r"^road_green$")
     return {"cfg": bind_match[1], "keys": bind_match[2]}
+
+
+def verify_held_start(inst, work, out_dir, key, code):
+    # Press only once during PRERACE, then remove focus without a physical key-up.
+    with launch(inst, work, out_dir / f"held-{key}.log") as g:
+        boot_to_start(g)
+        bindings = enter_scotland(g, held=(key, code))
+        first = g.wait(r"^road_first_response tick=(\d+) .*throttle=1 speed_fp=(\d+)", timeout=4)
+        require(int(first[1]) == 1 and int(first[2]) > 0, f"held {key} failed at green: {first[0]}")
+        g.wait(r"^road_state tick=70 .*throttle=1 ")
+        shot = g.frame(out_dir / f"held-{key}.png")
+        g.window.focus_out()
+        g.wait(rf"^native_key={code} pressed=0$")
+        g.wait(r"^road_state .*throttle=0 ")
+        g.wait(r"^road_state tick=140 .*throttle=0 ")
+        g.window.key(key, True)
+        g.wait(rf"^native_key={code} pressed=1$")
+        g.wait(r"^road_state .*throttle=1 ")
+        g.window.key(key, False)
+        g.wait(rf"^native_key={code} pressed=0$")
+        g.wait(r"^road_state .*throttle=0 ")
+        return {"key": key, "bindings": bindings, "first_tick": int(first[1]),
+                "speed_fp": int(first[2]), "focus_release": True, "shot": shot}
 
 
 def drive_and_verify(g, *, inactive_key, inactive_code, active_key, active_code,
@@ -290,6 +319,7 @@ def run_suite(source_install, out_dir):
     out_dir.mkdir(parents=True, exist_ok=True)
     shots = {}
     results = []
+    held_starts = []
 
     with TemporaryDirectory(prefix="wrf-keybind-") as tmp:
         # 1. default (Up=0x48): C must do nothing, Up must accelerate
@@ -315,6 +345,8 @@ def run_suite(source_install, out_dir):
             "road_bindings": bindings,
             **drive,
         })
+
+        held_starts.append(verify_held_start(inst, work, out_dir, "Up", WRF_KEY_UP))
 
         # 2. save-c: bind Accelerate=C -> Save -> cold restart -> verify UI + Up idle + C drives
         inst, work = stage_install(source_install, tmp, "save-c")
@@ -367,6 +399,8 @@ def run_suite(source_install, out_dir):
             "road_bindings": bindings,
             **drive,
         })
+
+        held_starts.append(verify_held_start(inst, work, out_dir, "c", WRF_KEY_C))
 
         # 3 & 4. cancel-submenu and cancel-root: bind C then cancel -> cold restart -> Up still drives
         for case in ("cancel-submenu", "cancel-root"):
@@ -432,6 +466,7 @@ def run_suite(source_install, out_dir):
         "pass": True,
         "module_check": check_road_module(source_install),
         "cases": results,
+        "held_starts": held_starts,
         "screenshots": shots,
     }
     (out_dir / "report.json").write_text(json.dumps(report, indent=2) + "\n")

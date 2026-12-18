@@ -324,7 +324,7 @@ CollidingPairList resolve_collisions(RaceSimulation& sim, const std::array<Posit
             car.contact = {};
             continue;
         }
-        if (sim.is_human_car(i) || car.ai_base_pace > 0)
+        if (car.controls.is_human() || car.ai_base_pace > 0)
             resolve_bonus_pickup(sim, i, previous[i]);
 
         bool bump = false, low_launch = false;

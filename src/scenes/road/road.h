@@ -14,12 +14,6 @@ namespace road {
 constexpr int width = 320, height = 200, section = 64;
 using RoadFrame = std::array<uint8_t, width * height>;
 
-struct DriverCommand {
-    uint32_t buttons{};
-    double lateral_step{};
-    bool button_steering{true};
-};
-
 enum class ObjectKind : uint8_t {
     solid = 0,
     wall = 1,
@@ -309,8 +303,6 @@ struct RaceSimulation {
     RaceProgress race;
     int player{}, credits{1};
     bool demo_mode{false};
-    bool controllers_configured{false};
-    uint32_t input{};
     std::array<CarImpact, kMaxCarImpacts> car_impacts{};
     WeaponState weapons;
     std::vector<MovingObject> moving_objects;
@@ -325,26 +317,7 @@ struct RaceSimulation {
     void step();
     bool is_within_camera_hearing(double world_distance) const noexcept;
 
-    bool is_human_car(int index) const noexcept {
-        if (demo_mode || index < 0 || index >= cars) return false;
-        return controllers_configured ? (field[index].controller == ControllerKind::human)
-                                      : (index == player);
-    }
-    uint32_t human_buttons(int index) const noexcept {
-        if (index < 0 || index >= cars) return 0u;
-        return controllers_configured ? field[index].controller_input : input;
-    }
-    void set_human_input(int index, uint32_t buttons) noexcept {
-        if (index < 0 || index >= cars) return;
-        if (!controllers_configured) {
-            for (int i = 0; i < cars; ++i)
-                field[i].controller = (!demo_mode && i == player) ? ControllerKind::human : ControllerKind::ai;
-            controllers_configured = true;
-        }
-        field[index].controller = ControllerKind::human;
-        field[index].controller_input = buttons;
-        if (index == player)
-            input = buttons;
-    }
+    DriverController& player_controls() noexcept { return field[player].controls; }
+    const DriverController& player_controls() const noexcept { return field[player].controls; }
 };
 }  // namespace road

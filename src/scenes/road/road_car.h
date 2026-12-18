@@ -11,6 +11,23 @@ enum class ControllerKind : uint8_t {
     human = 1,
 };
 
+class DriverController {
+public:
+    void assign(ControllerKind kind) noexcept {
+        kind_ = kind;
+        buttons_ = 0;
+    }
+    bool is_human() const noexcept { return kind_ == ControllerKind::human; }
+    void set_buttons(uint32_t buttons) noexcept {
+        if (is_human()) buttons_ = buttons;
+    }
+    uint32_t buttons() const noexcept { return buttons_; }
+
+private:
+    ControllerKind kind_{ControllerKind::ai};
+    uint32_t buttons_{};
+};
+
 enum class WeaponSelector : int8_t {
     none = -1,
     rear_mine = 0,
@@ -137,8 +154,7 @@ struct Car {
     int32_t edge_timer{};
     int32_t edge_phase{};
     bool edge_pulse{};
-    ControllerKind controller{ControllerKind::ai};
-    uint32_t controller_input{};
+    DriverController controls;
     HeightFlag pending_launch{HeightFlag::none};
     uint32_t ai_base_pace{};
     uint32_t ai_live_pace{};

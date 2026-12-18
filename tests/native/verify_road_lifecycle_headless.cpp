@@ -119,6 +119,7 @@ void setup_sim(const wrf_host_v2& host, road::RaceSimulation& sim, road::CourseA
     sim.track.obstacles.assign(sim.track.groups.size(), {});
     sim.moving_objects.clear();
     sim.player = 0;
+    sim.player_controls().assign(road::ControllerKind::human);
     sim.race.lap_limit = 4;
     sim.race.countdown = 0;
     const double len = sim.track.length();

@@ -110,19 +110,18 @@ struct Env {
         sim.track.load(host, *cfg);
         assets.load(host, *cfg, sim.track);
         sim.player = 0;
+        sim.player_controls().assign(road::ControllerKind::human);
         sim.race.countdown = 0;
         sim.race.lap_limit = 4;
         for (int i = 0; i < road::cars; ++i) {
             auto& c = sim.field[i];
             c.id = i;
-            c.controller = (i == 0) ? road::ControllerKind::human : road::ControllerKind::ai;
             c.steering_limit = road::car_tuning(i).turn / 65536.;
             c.alternate_color = (i == 0);
             c.progress = 5000.0 + i * 300.0;
             c.lateral = 0.0;
             c.speed = 0x30000u;
         }
-        sim.controllers_configured = true;
         sim.init_car_heights();
         sim.init_moving_objects();
         sim.init_weapons();
@@ -173,7 +172,7 @@ int main(int argc, char** argv)
         env.sim.init_car_heights();
         env.sim.camera.advance(env.sim.track, env.sim.field[0]);
         env.sim.events.clear();
-        env.sim.set_human_input(0, road::kAccelerate);
+        env.sim.player_controls().set_buttons(road::kAccelerate);
         env.sim.step();
 
         int active_impacts = 0;
@@ -262,7 +261,7 @@ int main(int argc, char** argv)
         bool saw_ai_weapon_use = false, saw_rival_moving_hit = false, saw_bomb_explode = false, saved_combo = false;
         for (int t = 1; t <= 70; ++t) {
             env.sim.events.clear();
-            env.sim.set_human_input(0, road::kAccelerate);
+            env.sim.player_controls().set_buttons(road::kAccelerate);
             env.sim.step();
             for (const auto& ev : env.sim.events) {
                 if (ev.kind == road::RaceEventKind::weapon_use && ev.attacker == 1)

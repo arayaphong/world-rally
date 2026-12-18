@@ -74,6 +74,7 @@ void setup_course(const wrf_host_v2& host, road::RaceSimulation& sim, uint32_t c
     sim = road::RaceSimulation{};
     sim.track.load(host, *cfg);
     sim.player = player_slot;
+    sim.player_controls().assign(road::ControllerKind::human);
     sim.race.lap_limit = lap_limit;
     sim.race.countdown = 0;
     for (int i = 0; i < road::cars; ++i) {
@@ -307,7 +308,7 @@ void test_line_overtaking_weaving_and_jump(const wrf_host_v2& host, const fs::pa
     vis.track.load(host, *cfg);
     assets.load(host, *cfg, vis.track);
     setup_course(host, vis, WRF_COURSE_TOKYO, 7, 5);
-    vis.input = road::kAccelerate;
+    vis.player_controls().set_buttons(road::kAccelerate);
     for (int t = 0; t < 180; ++t) vis.step();
     vis.camera.advance(vis.track, vis.field[vis.player]);
     renderer.draw_if_changed(vis, assets, overlay);

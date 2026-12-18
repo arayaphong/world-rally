@@ -1,16 +1,11 @@
 #pragma once
 #include "road.h"
+#include "road_controller.h"
 #include <array>
 #include <cstdint>
 
 namespace road {
 
-constexpr uint32_t kAccelerate = 0x20000000u;
-constexpr uint32_t kBrake = 0x10000000u;
-constexpr uint32_t kLeft = 0x80000000u;
-constexpr uint32_t kRight = 0x40000000u;
-constexpr uint32_t kJump = 0x08000000u;
-constexpr uint32_t kFire = 0x00010000u;
 constexpr int kLateralLimit = 800;
 
 struct CarTuning {

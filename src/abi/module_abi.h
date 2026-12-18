@@ -153,6 +153,13 @@ typedef struct wrf_host_v2 {
     int32_t (*play_effect)(void *context, uint32_t mod_instrument);
 } wrf_host_v2;
 
+/* Optional v3 host extension. Keys reflect events already returned by poll_key,
+   including those delivered to a previous scene. Unread events stay in order. */
+typedef struct wrf_host_with_keys {
+    wrf_host_v2 base;
+    uint8_t held[WRF_KEY_COUNT];
+} wrf_host_with_keys;
+
 typedef struct wrf_scene_v3 {
     uint32_t abi_version;
     uint32_t struct_size;

@@ -84,6 +84,7 @@ struct Env {
         sim.track.load(host, *cfg);
         assets.load(host, *cfg, sim.track);
         sim.player = 0;
+        sim.player_controls().assign(road::ControllerKind::human);
         sim.race.countdown = 0;
         sim.race.lap_limit = 4;
         for (int i = 0; i < road::cars; ++i) {
@@ -168,7 +169,7 @@ int main(int argc, char** argv)
             env.sim.field[0].progress = double(mine_dist) - 2.0;
             env.sim.field[0].lateral = double(mine_lat);
             env.sim.field[0].speed = 0;
-            env.sim.input = 0;
+            env.sim.player_controls().set_buttons(0);
             env.sim.step();
             require(!env.sim.field[0].recovering() && env.sim.field[0].items.hits_taken == 0,
                     "owner must be immune while spawn_grace_ticks > 0 on tick " + std::to_string(t));
@@ -208,7 +209,7 @@ int main(int argc, char** argv)
         bool player_hit = false, shot_saved = false;
         for (int t = 1; t <= 30; ++t) {
             env.sim.events.clear();
-            env.sim.input = road::kAccelerate;
+            env.sim.player_controls().set_buttons(road::kAccelerate);
             env.sim.step();
             if (!shot_saved && t == 3) {
                 env.renderer.draw(env.sim, env.assets, env.overlay);
@@ -258,13 +259,13 @@ int main(int argc, char** argv)
         hom.sim.field[1].lateral = 0.0;
         hom.sim.field[1].speed = 0x2c000u;
         hom.sim.field[0].items.selector = road::WeaponSelector::homing_missile;
-        hom.sim.input = road::kAccelerate | road::kFire;
+        hom.sim.player_controls().set_buttons(road::kAccelerate | road::kFire);
         hom.sim.step();
         require(hom.sim.moving_objects.back().owner_car == 0, "homing missile must record owner_car=0");
 
         bool saw_explosion = false;
         for (int t = 1; t <= 60; ++t) {
-            hom.sim.input = road::kAccelerate;
+            hom.sim.player_controls().set_buttons(road::kAccelerate);
             hom.sim.step();
             int owned_fx = 0;
             for (const auto& m : hom.sim.moving_objects) {

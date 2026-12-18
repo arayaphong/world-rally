@@ -19,7 +19,7 @@ public:
     NativeServices(const NativeServices&) = delete;
     NativeServices& operator=(const NativeServices&) = delete;
 
-    const wrf_host_v2& host() const { return callbacks; }
+    const wrf_host_v2& host() const { return callbacks.base; }
     bool closed() const;
     void finish();
     void pump_audio() { mixer.pump(audio); }
@@ -27,7 +27,7 @@ public:
 
 private:
     std::filesystem::path root;
-    wrf_host_v2 callbacks;
+    wrf_host_with_keys callbacks;
     std::unordered_map<std::string, std::vector<std::uint8_t>> resource_cache;
     std::unique_ptr<NativeFrontend> frontend;
     AudioOutput audio;

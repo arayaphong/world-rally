@@ -76,6 +76,7 @@ struct Env {
         sim.track.load(host, *cfg);
         assets.load(host, *cfg, sim.track);
         sim.player = 0;
+        sim.player_controls().assign(road::ControllerKind::human);
         sim.race.countdown = 0;
         for (int i = 0; i < road::cars; ++i) {
             auto& c = sim.field[i];
@@ -138,7 +139,7 @@ int main(int argc, char** argv) {
             e.sim.weapons.bonus_index = 15;
             bool picked = false;
             for (int t = 0; t < 25; ++t) {
-                e.sim.input = road::kAccelerate;
+                e.sim.player_controls().set_buttons(road::kAccelerate);
                 e.sim.events.clear();
                 e.sim.step();
                 for (const auto& ev : e.sim.events) {
@@ -169,7 +170,7 @@ int main(int argc, char** argv) {
         bool saw_use = false, saw_pickup = false;
         for (int t = 0; t < 15 && !(saw_use && saw_pickup); ++t) {
             refill.sim.events.clear();
-            refill.sim.input = road::kAccelerate | (t == 3 ? road::kFire : 0u);
+            refill.sim.player_controls().set_buttons(road::kAccelerate | (t == 3 ? road::kFire : 0u));
             refill.sim.step();
             for (const auto& ev : refill.sim.events) {
                 if (ev.kind == road::RaceEventKind::weapon_use) saw_use = true;
@@ -184,7 +185,7 @@ int main(int argc, char** argv) {
         refill.sim.field[0].items.selector = road::WeaponSelector::none;
         refill.sim.field[0].progress = b2_d - 6.0;
         refill.sim.events.clear();
-        refill.sim.input = road::kAccelerate;
+        refill.sim.player_controls().set_buttons(road::kAccelerate);
         refill.sim.step();
         refill.sim.step();
         require(refill.sim.field[0].items.selector == road::WeaponSelector::none && refill.sim.field[0].items.last_bonus == seen_uid,
@@ -198,7 +199,7 @@ int main(int argc, char** argv) {
         cd.setup(host, WRF_COURSE_SCOTLAND, 100.0, 0.0, 0x20000);
         cd.sim.field[0].items.selector = road::WeaponSelector::shield;
         cd.sim.field[0].items.cooldown = 3;
-        cd.sim.input = road::kFire;
+        cd.sim.player_controls().set_buttons(road::kFire);
         cd.sim.step();
         require(cd.sim.field[0].items.selector == road::WeaponSelector::shield && cd.sim.field[0].items.cooldown == 2,
                 "cooldown 3->2 must block fire");
@@ -216,7 +217,7 @@ int main(int argc, char** argv) {
         Env rear;
         rear.setup(host, WRF_COURSE_SCOTLAND, 500.0, -50.0, 0x30000);
         rear.sim.field[0].items.selector = road::WeaponSelector::rear_mine;
-        rear.sim.input = road::kAccelerate | road::kFire;
+        rear.sim.player_controls().set_buttons(road::kAccelerate | road::kFire);
         rear.sim.step();
         double mine_d = 499.0;
         double mine_lat = -50.0;
@@ -230,7 +231,7 @@ int main(int argc, char** argv) {
         rear.sim.field[2].progress = mine_d - 10.0;
         rear.sim.field[2].lateral = mine_lat;
         rear.sim.field[2].speed = 0x40000;
-        rear.sim.input = road::kAccelerate;
+        rear.sim.player_controls().set_buttons(road::kAccelerate);
         rear.sim.step();
         require(rear.sim.field[1].recovering() && rear.sim.field[2].recovering(),
                 "two AI cars overlapping type 3 mine on same tick must both enter HeightFlag::recover");
@@ -240,7 +241,7 @@ int main(int argc, char** argv) {
         const size_t base_pool = burst.sim.moving_objects.size();
         for (int u = 1; u <= 5; ++u) {
             burst.sim.field[0].items.selector = road::WeaponSelector::mine_burst;
-            burst.sim.input = road::kAccelerate | road::kFire;
+            burst.sim.player_controls().set_buttons(road::kAccelerate | road::kFire);
             burst.sim.step();
             if (u == 1) {
                 // Place camera slightly behind mines to capture all 7 spread mines clearly
@@ -275,7 +276,7 @@ int main(int argc, char** argv) {
         hom.sim.field[1].lateral = 0.0;
         hom.sim.field[1].speed = 0x30000;
         hom.sim.field[0].items.selector = road::WeaponSelector::homing_missile;
-        hom.sim.input = road::kAccelerate | road::kFire;
+        hom.sim.player_controls().set_buttons(road::kAccelerate | road::kFire);
         hom.sim.step();
         bool saw_type4 = false, saw_hit = false, saw_fx = false, saved_flight = false, saved_exp = false;
         for (const auto& m : hom.sim.moving_objects) {
@@ -286,7 +287,7 @@ int main(int argc, char** argv) {
         }
         require(saw_type4, "must spawn type 4 homing missile");
         for (int t = 1; t <= 60; ++t) {
-            hom.sim.input = road::kAccelerate;
+            hom.sim.player_controls().set_buttons(road::kAccelerate);
             hom.sim.step();
             if (!saved_flight && t == 8) {
                 hom.renderer.draw(hom.sim, hom.assets, hom.overlay);
@@ -318,7 +319,7 @@ int main(int argc, char** argv) {
         swv.sim.field[1].progress = 1150.0;
         swv.sim.field[1].lateral = 0.0;
         swv.sim.field[0].items.selector = road::WeaponSelector::homing_missile;
-        swv.sim.input = road::kFire;
+        swv.sim.player_controls().set_buttons(road::kFire);
         swv.sim.step();
         swv.sim.field[1].lateral = 220.0;
         for (int t = 0; t < 45; ++t) swv.sim.step();
@@ -334,7 +335,7 @@ int main(int argc, char** argv) {
             thr.sim.field[1].progress = 1065.0;
             thr.sim.field[1].lateral = 0.0;
             thr.sim.field[0].items.selector = road::WeaponSelector::homing_missile;
-            thr.sim.input = road::kFire;
+            thr.sim.player_controls().set_buttons(road::kFire);
             thr.sim.step();
             road::MovingObject* missile_obj = nullptr;
             road::HomingProjectile* missile = nullptr;
@@ -351,7 +352,7 @@ int main(int argc, char** argv) {
             thr.sim.field[1].progress = 1065.0;
             thr.sim.field[1].lateral = 0.0;
             thr.sim.field[1].items.protection_ticks = shield;
-            thr.sim.input = 0;
+            thr.sim.player_controls().set_buttons(0);
             thr.sim.step();
             require(thr.sim.field[1].recovering() == expect_recover,
                     "homing gap threshold / shield boundary mismatch");
@@ -364,13 +365,13 @@ int main(int argc, char** argv) {
         Env bst;
         bst.setup(host, WRF_COURSE_SCOTLAND, 1000.0, 0.0, road::car_tuning(0).top);
         bst.sim.field[0].items.selector = road::WeaponSelector::turbo_boost;
-        bst.sim.input = road::kAccelerate | road::kFire;
+        bst.sim.player_controls().set_buttons(road::kAccelerate | road::kFire);
         bst.sim.step();
         require(bst.sim.field[0].items.boost_ticks == 449, "boost dispatch must add 450 and tick down 1");
         bst.sim.field[0].items.selector = road::WeaponSelector::turbo_boost;
         bst.sim.step();
         require(bst.sim.field[0].items.boost_ticks == 898, "second boost must stack +450");
-        bst.sim.input = road::kAccelerate;
+        bst.sim.player_controls().set_buttons(road::kAccelerate);
         for (int t = 0; t < 20; ++t) bst.sim.step();
         require(bst.sim.field[0].speed > road::car_tuning(0).top,
                 "active boost must exceed base top speed");
@@ -385,14 +386,14 @@ int main(int argc, char** argv) {
         Env rev;
         rev.setup(host, WRF_COURSE_SCOTLAND, 1000.0, 0.0, 0x20000);
         rev.sim.field[0].items.selector = road::WeaponSelector::reverse_mine;
-        rev.sim.input = road::kAccelerate | road::kFire;
+        rev.sim.player_controls().set_buttons(road::kAccelerate | road::kFire);
         rev.sim.step();
         double md = 999.0, mlat = 0.0;
         int h0 = 0, h1 = 0;
         for (const auto& m : rev.sim.moving_objects) {
             if (m.type() == road::MovingObjectType::wave_mine) { md = m.distance; mlat = m.lateral; h0 = m.height; }
         }
-        rev.sim.input = road::kAccelerate;
+        rev.sim.player_controls().set_buttons(road::kAccelerate);
         rev.sim.step();
         for (const auto& m : rev.sim.moving_objects) {
             if (m.type() == road::MovingObjectType::wave_mine) h1 = m.height;
@@ -413,7 +414,7 @@ int main(int argc, char** argv) {
         Env steer_rev;
         steer_rev.setup(host, WRF_COURSE_SCOTLAND, 1000.0, 0.0, 0x30000);
         steer_rev.sim.field[0].items.reverse_ticks = 1;
-        steer_rev.sim.input = road::kAccelerate | road::kLeft;
+        steer_rev.sim.player_controls().set_buttons(road::kAccelerate | road::kLeft);
         steer_rev.sim.step();
         require(steer_rev.sim.field[0].steer > 0.0 && steer_rev.sim.field[0].items.reverse_ticks == 0,
                 "reverse_ticks==1 must still reverse Left->Right on that tick, then expire to 0");
@@ -429,7 +430,7 @@ int main(int argc, char** argv) {
         qk.setup(host, WRF_COURSE_SCOTLAND, 1000.0, 0.0, 0x40000);
         qk.sim.field[0].height_flags = road::HeightFlag::ascending;
         qk.sim.field[0].items.selector = road::WeaponSelector::quake;
-        qk.sim.input = road::kAccelerate | road::kFire;
+        qk.sim.player_controls().set_buttons(road::kAccelerate | road::kFire);
         qk.sim.step();
         require(qk.sim.field[0].items.selector == road::WeaponSelector::quake && qk.sim.weapons.quake_owner == -1,
                 "airborne car must retain selector 4 without starting quake");
@@ -442,7 +443,7 @@ int main(int argc, char** argv) {
         }
         qk2.sim.init_car_heights();
         qk2.sim.field[0].items.selector = road::WeaponSelector::quake;
-        qk2.sim.input = road::kAccelerate | road::kFire;
+        qk2.sim.player_controls().set_buttons(road::kAccelerate | road::kFire);
         qk2.sim.step();
         require(qk2.sim.field[0].items.selector == road::WeaponSelector::none && qk2.sim.weapons.quake_owner == 0 &&
                 qk2.sim.weapons.quake_ticks == 119,
@@ -461,7 +462,7 @@ int main(int argc, char** argv) {
         Env sh;
         sh.setup(host, WRF_COURSE_SCOTLAND, 1000.0, 0.0, 0x40000);
         sh.sim.field[0].items.selector = road::WeaponSelector::shield;
-        sh.sim.input = road::kAccelerate | road::kFire;
+        sh.sim.player_controls().set_buttons(road::kAccelerate | road::kFire);
         sh.sim.step();
         require(sh.sim.field[0].items.protection_ticks == 699, "selector 5 must add 700 shield ticks");
         sh.sim.field[1].progress = sh.sim.field[0].progress - 20.5;
@@ -488,7 +489,7 @@ int main(int argc, char** argv) {
         aiq.sim.field[1].progress = 1200.0; // gap = 200 (< 256 -> CLOSE_COMMANDS)
         aiq.sim.field[1].speed = 0x30000;
         aiq.sim.weapons.ai_event_delay = 0;
-        aiq.sim.input = road::kAccelerate;
+        aiq.sim.player_controls().set_buttons(road::kAccelerate);
         aiq.sim.step();
         require(aiq.sim.weapons.ai_event_target == 1 && aiq.sim.weapons.ai_event_timer == 35,
                 "AI ahead in gap [128..640] must schedule weapon event when delay reaches 0");

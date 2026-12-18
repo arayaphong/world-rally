@@ -44,7 +44,7 @@ void init_opponents(RaceSimulation& sim)
         Car& car = sim.field[i];
         car.ai_weave = 0;
         car.ai_weave_dir = (i % 2) ? -1 : 1;
-        if (sim.is_human_car(i)) {
+        if (car.controls.is_human()) {
             car.ai_base_pace = 0;
             car.ai_live_pace = 0;
             continue;
@@ -64,7 +64,7 @@ void update_opponents_pace(RaceSimulation& sim)
     const uint32_t factor = sim.ai_pace_factor;
 
     for (int i = 0; i < cars; ++i) {
-        if (sim.is_human_car(i)) {
+        if (sim.field[i].controls.is_human()) {
             continue;
         }
         Car& car = sim.field[i];
@@ -219,21 +219,6 @@ bool ai_wants_fire(const RaceSimulation& sim, int index)
     return false;
 }
 
-void update_controllers(RaceSimulation& sim)
-{
-    for (int i = 0; i < cars; ++i) {
-        Car& car = sim.field[i];
-        if (sim.is_human_car(i)) {
-            car.controller_input = sim.human_buttons(i);
-        } else {
-            uint32_t flags = ai_input(sim, i);
-            if (ai_wants_fire(sim, i))
-                flags |= kFire;
-            car.controller_input = flags;
-        }
-    }
-}
-
 double ai_lateral_step(RaceSimulation& sim, int index, uint32_t speed_limit)
 {
     Car& car = sim.field[index];
@@ -305,13 +290,9 @@ double ai_lateral_step(RaceSimulation& sim, int index, uint32_t speed_limit)
     return std::clamp(double(target) - car.lateral, -max_step, max_step);
 }
 
-DriverCommand sample_driver_command(RaceSimulation& sim, int index, uint32_t speed_limit)
+double ai_steering_step(RaceSimulation& sim, int index, uint32_t speed_limit)
 {
-    Car& car = sim.field[index];
-    if (sim.is_human_car(index)) {
-        return {car.controller_input, 0.0, true};
-    }
-
+    const Car& car = sim.field[index];
     double step = ai_lateral_step(sim, index, speed_limit);
     if (car.ai_base_pace > 0 && speed_limit > 0 && car.speed > 0 && !sim.track.rows.empty()) {
         const double max_step = 8.0 * double(car.speed) / double(speed_limit);
@@ -381,7 +362,7 @@ DriverCommand sample_driver_command(RaceSimulation& sim, int index, uint32_t spe
             step = std::clamp(box_target - car.lateral, -max_step, max_step);
         }
     }
-    return {car.controller_input, step, false};
+    return step;
 }
 
 }  // namespace road
