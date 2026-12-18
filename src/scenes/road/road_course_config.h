@@ -28,6 +28,7 @@ struct CourseConfig {
     const Wall* walls{};
     size_t wall_count{};
     std::array<Surface, 8> surfaces{};
+    CourseAi ai;
 };
 
 const CourseConfig* find_course_config(uint32_t course_id);

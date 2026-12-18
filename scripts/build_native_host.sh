@@ -3,7 +3,7 @@ set -euo pipefail
 root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 src=$root/src
 "${CXX:-c++}" -std=c++17 -O2 -Wall -Wextra -Wpedantic -pthread -DHWY_SHARED_DEFINE \
-    -I"$src/abi" -I"$src/scenes/common" \
+    -I"$src/abi" -I"$src/compat" -I"$src/scenes/common" \
     "$src/host/native_main.cpp" "$src/host/module_loader.cpp" "$src/host/module_services.cpp" \
     "$src/host/native_mixer.cpp" "$src/host/native_frontend.cpp" "$src/host/audio_output.cpp" \
     "$src/scenes/common/simd_blit.cpp" \

@@ -2,6 +2,7 @@
 #define WRF_FRONT_H
 #include "indexed_png.h"
 #include "module_abi.h"
+#include "setup_config.h"
 #include <stddef.h>
 
 struct front_bigi;
@@ -11,7 +12,7 @@ struct front_setup;
 
 struct front_ctx {
     const wrf_host_v2 *host;
-    uint8_t frame[64000], palette[768], cfg[68];
+    uint8_t frame[64000], palette[768], cfg[SETUP_SIZE];
     uint8_t small_font[99 * 8 * 8], large_font[43 * 16 * 16];
     unsigned scene, tick, selection, skip_tick, record_tick, idle_ticks;
     int boot_setup, menu_fade, previous_selection, trace, attract_trigger;

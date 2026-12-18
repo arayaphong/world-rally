@@ -1,4 +1,5 @@
 #include "front.h"
+#include "course_catalog.h"
 #include "front_font.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -59,10 +60,6 @@ static void tile(struct front_scores *sc, uint8_t *frame, unsigned x, unsigned y
 static void compose(struct front_ctx *ctx, struct front_scores *sc)
 {
     static const char *const titles[] = {"rookie", "amateur", "pro am", "pro"};
-    static const char *const stages[] = {
-        "scotland", "rio", "france", "new-york", "tokyo", "utah", "scotland", "hawaii",
-        "utah", "kyoto", "hawaii", "italy", "france", "kyoto", "new-york", "himalayas"
-    };
     memset(sc->pages, 0, sizeof(sc->pages));
     for (unsigned p = 0; p < 4; ++p) {
         uint8_t *page = sc->pages[p];
@@ -75,7 +72,7 @@ static void compose(struct front_ctx *ctx, struct front_scores *sc)
         tile(sc, page, 276, 4, 13);
         for (unsigned panel = 0; panel < 4; ++panel) {
             unsigned x = 8 + panel % 2 * 160, y = 28 + panel / 2 * 88;
-            front_text(page, ctx->small_font, 8, 8, 99, x + 30, y, stages[4 * p + panel]);
+            front_text(page, ctx->small_font, 8, 8, 99, x + 30, y, course_info[4 * p + panel].label);
             for (unsigned rank = 0; rank < 4; ++rank) {
                 unsigned line = y + 16 + rank * 16 + (rank == 3 ? 4 : 0);
                 const uint8_t *r = sc->scores + ((4 * p + panel) * 4 + rank) * 8;
@@ -156,7 +153,7 @@ int front_scores_open(struct front_ctx *ctx)
     memcpy(ctx->palette, sc->faces.palette, 768);
     sc->top = sc->fade_tick = 0;
     sc->left = sc->hold = 700;
-    return ctx->host->set_track(ctx->host->context, 16, ctx->cfg[10]);
+    return ctx->host->set_track(ctx->host->context, 16, ctx->cfg[SETUP_MUSIC_VOLUME]);
 }
 
 int front_scores_tick(struct front_ctx *ctx, unsigned tick, wrf_key key, int *done, unsigned *shade)
@@ -196,7 +193,7 @@ int front_scores_tick(struct front_ctx *ctx, unsigned tick, wrf_key key, int *do
     if (elapsed < 16)
         return 0;
     unsigned fade = (elapsed - 16) * 3;
-    unsigned volume = ctx->cfg[10] > fade ? ctx->cfg[10] - fade : 0;
+    unsigned volume = ctx->cfg[SETUP_MUSIC_VOLUME] > fade ? ctx->cfg[SETUP_MUSIC_VOLUME] - fade : 0;
     *done = volume == 0;
     return ctx->host->set_track(ctx->host->context, 16, volume);
 }

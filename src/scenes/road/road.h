@@ -1,5 +1,6 @@
 #pragma once
 #include "module_abi.h"
+#include "setup_config.h"
 #include "road_walls.h"
 #include <array>
 #include <cstdint>
@@ -297,7 +298,17 @@ struct RaceEvent {
 struct CourseConfig;
 std::vector<uint8_t> read_course_asset(const wrf_host_v2& host, const std::string& path);
 
+struct CourseAi {
+    int full_pace_laps{};
+    uint32_t lead_pace{};
+    uint32_t pace_factor{};
+    uint8_t tactics{};
+    int32_t weapon_delay{};
+};
+
 struct TrackData {
+    CourseAi ai;
+    std::array<uint8_t, SETUP_SIZE> setup{};
     std::string name;
     uint32_t course_id{WRF_COURSE_SCOTLAND};
     std::vector<Segment> rows;

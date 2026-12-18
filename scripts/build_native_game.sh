@@ -29,8 +29,10 @@ shared=(-shared -Wl,-z,defs)
 font="$stage/font.o"
 png="$stage/indexed_png.o"
 simd="$stage/simd_blit.o"
+setup="$stage/setup_config.o"
 front="$scenes/front"
 road="$scenes/road"
+"${CC:-cc}" "${cc_options[@]}" -c "$src/compat/setup_config.c" -o "$setup"
 "${CC:-cc}" "${cc_options[@]}" -c "$scenes/common/indexed_png.c" -o "$png"
 "${CC:-cc}" "${cc_options[@]}" -c "$scenes/common/front_font.c" -o "$font"
 "${CXX:-c++}" "${cxx_options[@]}" -DHWY_SHARED_DEFINE -c "$scenes/common/simd_blit.cpp" -o "$simd"
@@ -41,15 +43,15 @@ for src_file in "$front/front.c" "$front/front_bigi.c" "$front/front_credits.c" 
     front_objs+=("$obj")
 done
 "${CXX:-c++}" "${cxx_options[@]}" "${shared[@]}" "${front_objs[@]}" "$font" "$png" "$simd" \
-    -lpng -lhwy -lm -o "$game/modules/front.so"
+    "$setup" -lpng -lhwy -lm -o "$game/modules/front.so"
 "${CC:-cc}" "${cc_options[@]}" -c "$scenes/selection/selection.c" -o "$stage/selection.o"
 "${CC:-cc}" "${cc_options[@]}" -c "$scenes/selection/post_race.c" -o "$stage/post_race.o"
 "${CXX:-c++}" "${cxx_options[@]}" "${shared[@]}" "$stage/selection.o" "$stage/post_race.o" "$font" "$png" "$simd" \
-    -lpng -lhwy -lm -o "$game/modules/selection.so"
+    "$setup" -lpng -lhwy -lm -o "$game/modules/selection.so"
 "${CC:-cc}" "${cc_options[@]}" -c "$road/road_physics.c" -o "$stage/physics.o"
 "${CXX:-c++}" "${cxx_options[@]}" "${shared[@]}" \
     "$road"/road*.cpp "$font" "$stage/physics.o" "$png" "$simd" \
-    -lpng -lhwy -lm -o "$game/modules/road.so"
+    "$setup" -lpng -lhwy -lm -o "$game/modules/road.so"
 for component in front selection road; do
     python3 "$repo/scripts/package_$component.py" "$assets" "$game"
 done

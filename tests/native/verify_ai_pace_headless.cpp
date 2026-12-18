@@ -121,6 +121,12 @@ void test_init_opponents(const wrf_host_v2& host)
     setup_course(host, sim, WRF_COURSE_SCOTLAND, 7, 3);
     require(sim.field[0].ai_base_pace == 0x57000u - 0x8000u, "Scotland short pace");
 
+    // Selection sends four laps for both courses, below the full-pace threshold.
+    setup_course(host, sim, WRF_COURSE_RIO, 7, 4);
+    require(sim.field[0].ai_base_pace == 0x5e000u, "Rio four-lap pace");
+    setup_course(host, sim, WRF_COURSE_TOKYO, 7, 4);
+    require(sim.field[0].ai_base_pace == 0x56000u, "Tokyo four-lap pace");
+
     // Rio (course 2, 5 laps)
     setup_course(host, sim, WRF_COURSE_RIO, 7, 5);
     require(sim.field[0].ai_base_pace == 0x66000u && sim.ai_pace_factor == 0x15eu && sim.ai_tactics == 0,

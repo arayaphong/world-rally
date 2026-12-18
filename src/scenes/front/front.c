@@ -1,4 +1,5 @@
 #include "front.h"
+#include "course_catalog.h"
 #include "front_font.h"
 #include "scene_ids.h"
 #include <stdio.h>
@@ -94,25 +95,6 @@ void front_label(struct front_ctx *ctx, const char *text, int x, int y, int larg
         front_text(ctx->frame, ctx->small_font, 8, 8, 99, x, y, text);
 }
 
-static int load_config(struct front_ctx *ctx)
-{
-    static const uint8_t defaults[68] = {
-        11,0,32,2,7,1,34,86,0,64,255,4,100,72,80,75,77,28,54,
-        [21]=72,[22]=80,[23]=75,[24]=77,[25]=28,[26]=54,
-        [45]=4,[47]=8,[49]=1,[51]=2,[53]=16,[55]=32,[60]=2,
-        [61]=3,[62]=1,[63]=1,[64]=1,[65]=1
-    };
-    memcpy(ctx->cfg, defaults, 68);
-    uint32_t count = 0;
-    int status = ctx->host->read_resource(ctx->host->context, "data/SETUP/SETUP.CFG",
-                                          0, ctx->cfg, 68, &count);
-    if (status == -2)
-        return ctx->host->write_resource(ctx->host->context, "data/SETUP/SETUP.CFG", ctx->cfg, 68);
-    if (status)
-        return status;
-    return ctx->cfg[0] == 11 ? 0 : 2;
-}
-
 static void front_destroy(struct front_ctx *ctx)
 {
     if (!ctx)
@@ -139,7 +121,7 @@ static int32_t enter(const wrf_host_v2 *host, wrf_state_v2 *state, uint32_t id, 
     ctx->scene = id;
     ctx->previous_selection = -1;
     ctx->trace = getenv("WRF_TRACE") != NULL;
-    int status = load_config(ctx);
+    int status = setup_load(host, ctx->cfg);
     if (status) {
         front_destroy(ctx);
         return status;
@@ -260,13 +242,13 @@ static int menu(struct front_ctx *ctx, wrf_key key, wrf_state_v2 *state, wrf_res
     if (!ctx->skip_tick && (key == WRF_KEY_UP || key == WRF_KEY_DOWN)) {
         ctx->selection = (ctx->selection + (key == WRF_KEY_UP ? 3 : 1)) % 4;
         ctx->idle_ticks = 0;
-        if (ctx->cfg[1] && ctx->cfg[11] && ctx->host->play_effect(ctx->host->context, 33))
+        if (setup_effects_enabled(ctx->cfg) && ctx->host->play_effect(ctx->host->context, 33))
             return 2;
     }
     if (!ctx->skip_tick && (key == WRF_KEY_ENTER || key == WRF_KEY_SPACE || key == WRF_KEY_ESCAPE)) {
         if (key == WRF_KEY_ESCAPE)
             ctx->selection = 3;
-        else if (ctx->cfg[1] && ctx->cfg[11] && ctx->host->play_effect(ctx->host->context, 34))
+        else if (setup_effects_enabled(ctx->cfg) && ctx->host->play_effect(ctx->host->context, 34))
             return 2;
         ctx->skip_tick = ctx->tick + 1;
     }
@@ -301,7 +283,7 @@ static int menu(struct front_ctx *ctx, wrf_key key, wrf_state_v2 *state, wrf_res
                     uint32_t course = rolling_courses[state->rolling_index % 3u];
                     state->rolling_index = (uint8_t)((state->rolling_index + 1u) % 3u);
                     state->course = course;
-                    state->lap_limit = 5;
+                    state->lap_limit = course_info[course - 1].lap_limit;
                     state->credits = 1;
                     memcpy(state->driver_name, "wrf", 3);
                     for (unsigned i = 0; i < WRF_RACER_COUNT; ++i) {

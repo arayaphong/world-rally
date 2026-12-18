@@ -11,7 +11,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 BUILD_FILES = (
     "build_native_game.sh", "build_native_host.sh", "install_native_game.py",
-    "package_front.py", "package_selection.py", "package_road.py",
+    "package_front.py", "package_selection.py", "package_road.py", "course_catalog.py",
 )
 DOS_SYMBOL = re.compile(r"x86emu|\bRealMode\b|\bVideoBios\b|\bSoundBlaster\b|\bvga_rgb\b|\bDos::")
 

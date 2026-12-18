@@ -48,14 +48,6 @@ constexpr std::array<WeaponSelector, 19> kCloseCommands{{
     kReverse, kShield, kShield, kReverse, kReverse, kShield, kReverse, kReverse, kRear,
 }};
 
-// ROAD.EXE LE 0x5ca70 course AI delay table.
-constexpr std::array<int32_t, 20> kCourseDelay{{
-    800, 600, 600, 600, 0,
-    400, 200, 400, 800, 0,
-    150, 250, 400, 200, 0,
-    200, 200, 200, 200, 0,
-}};
-
 constexpr std::array<WeaponSpec, 8> kWeaponSpecs{{
     {WeaponSelector::rear_mine,      "rear_mine",      9,  WeaponDelivery::rear_sliding_mine,  0, 40, kDefaultSpawnGraceTicks, 0,     0, 0,    0,     false, false},
     {WeaponSelector::homing_missile, "homing_missile", 10, WeaponDelivery::front_homing,       4, 15, kDefaultSpawnGraceTicks, 0,     0, 0x30, 0x320, false, false},
@@ -77,12 +69,6 @@ int wrap_distance(int d, int track_len)
 {
     if (track_len <= 0) return d;
     return (d % track_len + track_len) % track_len;
-}
-
-unsigned course_delay_index(uint32_t course_id)
-{
-    const uint32_t zero_based = std::clamp<uint32_t>(course_id, 1, 16) - 1;
-    return (zero_based / 4u) * 5u + (zero_based % 4u);
 }
 
 int16_t half_object_height(const TrackData& track, unsigned id)
@@ -211,8 +197,7 @@ const WeaponHazardSpec* find_weapon_hazard_spec(WeaponHazardParam param) noexcep
 void init_weapons(RaceSimulation& sim)
 {
     sim.weapons = WeaponState{};
-    const unsigned idx = course_delay_index(sim.track.course_id);
-    sim.weapons.ai_event_delay = kCourseDelay[idx] + int32_t(sim.track.rows.size()) - 10;
+    sim.weapons.ai_event_delay = sim.track.ai.weapon_delay + int32_t(sim.track.rows.size()) - 10;
     for (Car& car : sim.field) {
         car.item_selector = WeaponSelector::none;
         car.item_cooldown = 0;
@@ -404,7 +389,7 @@ void step_weapons_after_move(RaceSimulation& sim)
                 sim.weapons.ai_event_target = ahead_idx;
                 sim.weapons.ai_event_timer = 35;
                 sim.weapons.ai_event_pending = false;
-                sim.weapons.ai_event_delay = kCourseDelay[course_delay_index(sim.track.course_id)];
+                sim.weapons.ai_event_delay = sim.track.ai.weapon_delay;
                 RaceEvent ev{};
                 ev.kind = RaceEventKind::ai_weapon_warn;
                 ev.tick = sim.ticks;

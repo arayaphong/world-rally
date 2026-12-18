@@ -11,40 +11,10 @@
 namespace road {
 namespace {
 
-// ROAD.EXE LE 0x5c9e8 (opponent defensive/blocking tactics per course slot).
-constexpr std::array<uint8_t, 20> kCourseTactics{{
-    0, 0, 0, 0, 0,
-    1, 1, 1, 1, 1,
-    1, 1, 1, 1, 1,
-    1, 1, 1, 1, 1,
-}};
-
-// ROAD.EXE LE 0x5ca00 (lead opponent base pace per course slot).
-constexpr std::array<uint32_t, 20> kCoursePace{{
-    0x57000, 0x66000, 0x5c000, 0x58000, 0,
-    0x5e000, 0x5d000, 0x5c000, 0x5d000, 0,
-    0x5f000, 0x5f000, 0x5e000, 0x5e000, 0,
-    0x60000, 0x5e000, 0x60000, 0x60000, 0,
-}};
-
-// ROAD.EXE LE 0x5cac5 (lead time/distance factor per course slot).
-constexpr std::array<uint32_t, 20> kCoursePaceFactor{{
-    0x1ea, 0x15e, 0x15e, 0x15e, 0,
-    0xd2,  0x15e, 0x348, 0xd2,  0,
-    0x8c,  0x8c,  0x8c,  0x46,  0,
-    0x0,   0x0,   0x8c,  0x8c,  0,
-}};
-
 // ROAD.EXE LE 0x5ca50 (grid-rank pace drops across the 7 AI opponents).
 constexpr std::array<uint32_t, 7> kPaceDrops{{
     0x2d00, 0x2400, 0x1f00, 0x3000, 0x2600, 0x3100, 0x2100,
 }};
-
-unsigned course_table_index(uint32_t course_id)
-{
-    const uint32_t z = std::clamp<uint32_t>(course_id, 1, 16) - 1;
-    return (z / 4u) * 5u + (z % 4u);
-}
 
 std::array<int, cars> sorted_order(const RaceSimulation& sim)
 {
@@ -60,13 +30,12 @@ std::array<int, cars> sorted_order(const RaceSimulation& sim)
 
 void init_opponents(RaceSimulation& sim)
 {
-    const unsigned idx = course_table_index(sim.track.course_id);
-    sim.ai_tactics = kCourseTactics[idx];
-    sim.ai_pace_factor = kCoursePaceFactor[idx];
+    const auto& ai = sim.track.ai;
+    sim.ai_tactics = ai.tactics;
+    sim.ai_pace_factor = ai.pace_factor;
 
-    const int normal_laps = (sim.track.course_id == WRF_COURSE_SCOTLAND) ? 4 : 5;
-    uint32_t pace = kCoursePace[idx];
-    if (sim.limit < normal_laps) {
+    uint32_t pace = ai.lead_pace;
+    if (sim.limit < ai.full_pace_laps) {
         pace -= 0x8000u;
     }
 
@@ -299,7 +268,7 @@ double ai_lateral_step(RaceSimulation& sim, int index, uint32_t speed_limit)
                 target = 250;
             }
         }
-        const uint32_t course_parity = ((std::clamp<uint32_t>(sim.track.course_id, 1, 16) - 1) % 4u) & 1u;
+        const uint32_t course_parity = (sim.track.course_id - 1) & 1u;
         if (((unsigned(car.id) ^ course_parity) & 1u) != 0) {
             target = -target;
         }

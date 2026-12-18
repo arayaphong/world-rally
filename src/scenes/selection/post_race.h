@@ -1,7 +1,7 @@
 #ifndef WRF_SELECTION_POST_RACE_H
 #define WRF_SELECTION_POST_RACE_H
 
-#include "module_abi.h"
+#include "course_catalog.h"
 #include "indexed_png.h"
 
 #include <stdbool.h>
@@ -16,12 +16,6 @@ enum {
 
 struct art {
     struct indexed_png raw;
-};
-
-struct course_entry {
-    const char *bg;
-    const char *caption;
-    uint32_t lap_limit;
 };
 
 struct post_race_ctx;
@@ -43,8 +37,6 @@ struct selection_ctx {
     bool effects_enabled;
     struct post_race_ctx *post;
 };
-
-extern const struct course_entry sel_course_info[WRF_COURSE_COUNT];
 
 size_t sel_read_file(struct selection_ctx *ctx, const wrf_host_v2 *host, const char *path);
 bool sel_load_art(struct selection_ctx *ctx, const wrf_host_v2 *host, struct art *dest, const char *name);

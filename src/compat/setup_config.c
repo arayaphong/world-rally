@@ -1,0 +1,50 @@
+#include "setup_config.h"
+#include <stdio.h>
+#include <string.h>
+
+static const uint8_t defaults[SETUP_SIZE] = {
+    SETUP_VERSION, 0, 32, 2, 7, 1, 34, 86, 0, 64, 255, 4, 100,
+    [SETUP_BINDINGS] = 72, 80, 75, 77, 28, 54,
+    [SETUP_CONTROL_MAP] = 72, 80, 75, 77, 28, 54,
+    [SETUP_ACTION_MASKS] = 4, 0, 8, 0, 1, 0, 2, 0, 16, 0, 32, 0,
+    [SETUP_CAMERA] = 2, 3, 1, 1, 1, 1
+};
+
+int32_t setup_save(const wrf_host_v2 *host, const uint8_t cfg[SETUP_SIZE])
+{
+    if (!host->write_resource || cfg[0] != SETUP_VERSION)
+        return 2;
+    return host->write_resource(host->context, WRF_SETUP_PATH, cfg, SETUP_SIZE);
+}
+
+int32_t setup_load(const wrf_host_v2 *host, uint8_t cfg[SETUP_SIZE])
+{
+    /* Read one byte past the record to distinguish a longer file from EOF. */
+    uint8_t buffer[SETUP_SIZE + 1];
+    uint32_t used = 0;
+    while (used < sizeof(buffer)) {
+        uint32_t count = 0;
+        int32_t status = host->read_resource(host->context, WRF_SETUP_PATH, used,
+                                             buffer + used, sizeof(buffer) - used, &count);
+        if (status == -2 && used == 0) {
+            memcpy(cfg, defaults, SETUP_SIZE);
+            return setup_save(host, cfg);
+        }
+        if (status)
+            return status;
+        if (!count)
+            break;
+        used += count;
+    }
+    if (used != SETUP_SIZE) {
+        fprintf(stderr, WRF_SETUP_PATH ": expected %d bytes, read %u%s\n",
+                SETUP_SIZE, used, used > SETUP_SIZE ? " or more" : "");
+        return 2;
+    }
+    if (buffer[0] != SETUP_VERSION) {
+        fprintf(stderr, WRF_SETUP_PATH ": expected version %d, got %u\n", SETUP_VERSION, buffer[0]);
+        return 2;
+    }
+    memcpy(cfg, buffer, SETUP_SIZE);
+    return 0;
+}

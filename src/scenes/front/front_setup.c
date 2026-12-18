@@ -14,17 +14,17 @@ struct option {
     uint8_t labels[9];
 };
 static const struct option options[] = {
-    {66,1,72,71,2,{0,1},{55,56}}, {67,1,125,124,2,{0,1},{127,126}},
-    {1,1,89,49,5,{0,16,32,33,34},{81,62,86,88,87}},
-    {2,2,94,82,8,{528,544,560,576,592,608,624,640},{17,18,19,20,21,22,23,24}},
-    {4,1,92,66,9,{2,3,5,7,9,10,11,12,15},{2,3,5,7,9,10,11,12,13}},
-    {5,1,90,54,6,{1,2,3,5,6,7},{1,2,3,5,6,7}},
-    {6,2,91,57,3,{11025,22050,44100},{14,15,16}},
-    {10,1,111,116,6,{0,51,102,153,204,255},{118,119,120,121,122,123}},
-    {11,1,103,102,4,{0,2,4,8},{81,2,4,8}},
-    {12,1,112,117,6,{0,20,40,60,80,100},{118,119,120,121,122,123}},
-    {59,1,61,84,4,{0,1,2,3},{81,64,63,65}}, {60,1,58,47,3,{1,2,3},{95,80,63}},
-    {61,1,104,105,4,{1,2,3,4},{95,106,80,63}}
+    {SETUP_LANGUAGE,1,72,71,2,{0,1},{55,56}}, {SETUP_KEYBOARD,1,125,124,2,{0,1},{127,126}},
+    {SETUP_CARD,1,89,49,5,{0,16,32,33,34},{81,62,86,88,87}},
+    {SETUP_PORT,2,94,82,8,{528,544,560,576,592,608,624,640},{17,18,19,20,21,22,23,24}},
+    {SETUP_IRQ,1,92,66,9,{2,3,5,7,9,10,11,12,15},{2,3,5,7,9,10,11,12,13}},
+    {SETUP_DMA,1,90,54,6,{1,2,3,5,6,7},{1,2,3,5,6,7}},
+    {SETUP_RATE,2,91,57,3,{11025,22050,44100},{14,15,16}},
+    {SETUP_MUSIC_VOLUME,1,111,116,6,{0,51,102,153,204,255},{118,119,120,121,122,123}},
+    {SETUP_VOICES,1,103,102,4,{0,2,4,8},{81,2,4,8}},
+    {SETUP_EFFECT_VOLUME,1,112,117,6,{0,20,40,60,80,100},{118,119,120,121,122,123}},
+    {SETUP_ROTATION,1,61,84,4,{0,1,2,3},{81,64,63,65}}, {SETUP_CAMERA,1,58,47,3,{1,2,3},{95,80,63}},
+    {SETUP_DEPTH,1,104,105,4,{1,2,3,4},{95,106,80,63}}
 };
 static const unsigned bindings[] = {25,28,96,97,69,27};
 
@@ -34,7 +34,7 @@ struct front_setup {
     struct {
         enum page page;
         unsigned row;
-        uint8_t saved[68];
+        uint8_t saved[SETUP_SIZE];
     } stack[4];
     unsigned depth, option;
     int rebinding, no_joystick;
@@ -70,9 +70,9 @@ static int load_text(struct front_ctx *ctx, const char *path, unsigned size, uns
 }
 static int locale(struct front_ctx *ctx, struct front_setup *su)
 {
-    return load_text(ctx, ctx->cfg[66] ? "assets/SETUP/FRENCH.LNG" : "assets/SETUP/ENGLISH.LNG",
+    return load_text(ctx, ctx->cfg[SETUP_LANGUAGE] ? "assets/SETUP/FRENCH.LNG" : "assets/SETUP/ENGLISH.LNG",
                      5120, 14, su->labels[0], 140, sizeof(*su->labels)) ||
-           load_text(ctx, ctx->cfg[67] ? "assets/SETUP/BE.KB" : "assets/SETUP/UK.KB",
+           load_text(ctx, ctx->cfg[SETUP_KEYBOARD] ? "assets/SETUP/BE.KB" : "assets/SETUP/UK.KB",
                      2048, 0, su->keys[0], 96, sizeof(*su->keys));
 }
 void front_setup_close(struct front_ctx *ctx)
@@ -119,7 +119,7 @@ static void push(const struct front_ctx *ctx, struct front_setup *su, enum page 
     ++su->depth;
     su->stack[su->depth].page = page;
     su->stack[su->depth].row = 0;
-    memcpy(su->stack[su->depth].saved, ctx->cfg, 68);
+    memcpy(su->stack[su->depth].saved, ctx->cfg, SETUP_SIZE);
 }
 static void choose(const struct front_ctx *ctx, struct front_setup *su, unsigned id)
 {
@@ -137,13 +137,13 @@ static void set_value(struct front_ctx *ctx, const struct front_setup *su, unsig
     if (opt->bytes == 2)
         ctx->cfg[opt->offset + 1] = (uint8_t)(value >> 8);
     if (su->option == CARD && value != 0) {
-        ctx->cfg[2] = 0x20;
-        ctx->cfg[3] = 2;
-        ctx->cfg[4] = value == 16 ? 7 : 5;
-        ctx->cfg[5] = 1;
+        ctx->cfg[SETUP_PORT] = 0x20;
+        ctx->cfg[SETUP_PORT + 1] = 2;
+        ctx->cfg[SETUP_IRQ] = value == 16 ? 7 : 5;
+        ctx->cfg[SETUP_DMA] = 1;
         unsigned hz = value == 16 ? 44100 : 22050;
-        ctx->cfg[6] = (uint8_t)hz;
-        ctx->cfg[7] = (uint8_t)(hz >> 8);
+        ctx->cfg[SETUP_RATE] = (uint8_t)hz;
+        ctx->cfg[SETUP_RATE + 1] = (uint8_t)(hz >> 8);
     }
 }
 
@@ -153,24 +153,24 @@ static unsigned rows(const struct front_setup *su, enum page page)
     return page == CHOICES ? options[su->option].count : counts[page];
 }
 
-static uint8_t bound_key(const uint8_t cfg[68], uint16_t mask)
+static uint8_t bound_key(const uint8_t cfg[SETUP_SIZE], uint16_t mask)
 {
     for (unsigned i = 0; i < 6; ++i) {
-        uint16_t entry = (uint16_t)cfg[0x2d + i * 2] | ((uint16_t)cfg[0x2d + i * 2 + 1] << 8);
+        uint16_t entry = (uint16_t)cfg[SETUP_ACTION_MASKS + i * 2] | ((uint16_t)cfg[SETUP_ACTION_MASKS + i * 2 + 1] << 8);
         if (entry == mask)
-            return cfg[0x0d + i];
+            return cfg[SETUP_BINDINGS + i];
     }
     return 0;
 }
 
-static void encode_control_map(uint8_t cfg[68])
+static void encode_control_map(uint8_t cfg[SETUP_SIZE])
 {
-    cfg[0x17] = bound_key(cfg, 1u);
-    cfg[0x18] = bound_key(cfg, 2u);
-    cfg[0x15] = bound_key(cfg, 4u);
-    cfg[0x16] = bound_key(cfg, 8u);
+    cfg[SETUP_CONTROL_MAP + 2] = bound_key(cfg, 1u);
+    cfg[SETUP_CONTROL_MAP + 3] = bound_key(cfg, 2u);
+    cfg[SETUP_CONTROL_MAP] = bound_key(cfg, 4u);
+    cfg[SETUP_CONTROL_MAP + 1] = bound_key(cfg, 8u);
     for (unsigned i = 0; i < 4; ++i)
-        cfg[0x19 + i] = bound_key(cfg, (uint16_t)(1u << (i + 4)));
+        cfg[SETUP_CONTROL_MAP + 4 + i] = bound_key(cfg, (uint16_t)(1u << (i + 4)));
 }
 
 static int activate(struct front_ctx *ctx, struct front_setup *su, wrf_key key, int *done)
@@ -189,7 +189,7 @@ static int activate(struct front_ctx *ctx, struct front_setup *su, wrf_key key, 
         if (key == WRF_KEY_ESCAPE)
             su->rebinding = 0;
         else if (binding && (uint8_t)su->keys[binding][0] != 0x9c) {
-            ctx->cfg[13 + *selected] = binding;
+            ctx->cfg[SETUP_BINDINGS + *selected] = binding;
             su->rebinding = 0;
         }
         return 0;
@@ -204,12 +204,11 @@ static int activate(struct front_ctx *ctx, struct front_setup *su, wrf_key key, 
             *done = 1;
             if (confirm && *selected == 5) {
                 encode_control_map(ctx->cfg);
-                return ctx->host->write_resource(ctx->host->context, "data/SETUP/SETUP.CFG",
-                                                 ctx->cfg, 68);
+                return setup_save(ctx->host, ctx->cfg);
             }
         } else {
             if (key == WRF_KEY_ESCAPE || *selected == count - 1)
-                memcpy(ctx->cfg, su->stack[su->depth].saved, 68);
+                memcpy(ctx->cfg, su->stack[su->depth].saved, SETUP_SIZE);
             --su->depth;
         }
         return 0;
@@ -230,7 +229,7 @@ static int activate(struct front_ctx *ctx, struct front_setup *su, wrf_key key, 
         if (*selected < 3)
             choose(ctx, su, ROTATION + *selected);
         else
-            ctx->cfg[59 + *selected] ^= 1;
+            ctx->cfg[SETUP_ROTATION + *selected] ^= 1;
         break;
     case CONTROLS:
         if (*selected == 0)
@@ -317,14 +316,14 @@ int front_setup_tick(struct front_ctx *ctx, wrf_key key, unsigned tick, int *don
             static const unsigned names[] = {93,50,59};
             label = su->labels[names[i]];
         } else if (page == GRAPHICS) {
-            label = su->labels[74 + (i - 3) * 2 + !!ctx->cfg[59 + i]];
+            label = su->labels[74 + (i - 3) * 2 + !!ctx->cfg[SETUP_ROTATION + i]];
         } else if (page == CONTROLS) {
             label = su->labels[i ? 67 : 53];
             if (i == 1)
                 y += 10;
         } else {
             x = 176;
-            unsigned scan = ctx->cfg[13 + i];
+            unsigned scan = ctx->cfg[SETUP_BINDINGS + i];
             label = scan < 96 ? su->keys[scan] : "?";
             if (su->rebinding && i == su->stack[su->depth].row && tick / 10 % 2)
                 label = "?";

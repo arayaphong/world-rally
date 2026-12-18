@@ -71,14 +71,13 @@ void CourseAssets::load(const wrf_host_v2& host, const CourseConfig& config, con
 {
     music_track = config.music_track;
 
-    auto setup = read_course_asset(host, "data/SETUP/SETUP.CFG");
-    require(setup.size() == 68, "invalid SETUP.CFG");
-    graphics_mode = std::min<unsigned>(setup[59], 3);
-    music_volume = setup[10];
-    textured = setup[63] != 0;
-    effects_enabled = setup[1] && setup[11];
-    std::copy_n(setup.begin() + 13, binding_bytes.size(), binding_bytes.begin());
-    std::transform(setup.begin() + 13, setup.begin() + 13 + bindings.size(), bindings.begin(), setup_key);
+    const auto& setup = track.setup;
+    graphics_mode = std::min<unsigned>(setup[SETUP_ROTATION], 3);
+    music_volume = setup[SETUP_MUSIC_VOLUME];
+    textured = setup[SETUP_ROAD_MAPPING] != 0;
+    effects_enabled = setup_effects_enabled(setup.data());
+    std::copy_n(setup.begin() + SETUP_BINDINGS, binding_bytes.size(), binding_bytes.begin());
+    std::transform(binding_bytes.begin(), binding_bytes.end(), bindings.begin(), setup_key);
 
     auto sine = read_course_asset(host, "assets/DATA/SIN512.BIN");
     require(sine.size() == 1280, "invalid road view sine table");

@@ -140,25 +140,24 @@ wrf_result_v2 step(const wrf_scene_v3* sc, void* inst, const wrf_host_v2* host, 
     return res;
 }
 
-void test_all_16_courses_road(const wrf_scene_v3* sc_road, HostCtx& h, const wrf_host_v2& host)
+using RaceGrids = std::array<wrf_state_v2, WRF_COURSE_COUNT>;
+
+void test_all_16_courses_road(const wrf_scene_v3* sc_road, HostCtx& h, const wrf_host_v2& host,
+                             const RaceGrids& grids)
 {
-    for (uint32_t course = 1; course <= 16; ++course) {
-        wrf_state_v2 st{};
-        st.course = course;
-        st.credits = 2;
-        st.lap_limit = (course == 1 || course == 5) ? 4 : 5;
-        std::memcpy(st.driver_name, "arm", 3);
-        st.grid_ready = 1;
-        for (uint32_t i = 0; i < WRF_RACER_COUNT; ++i) {
-            st.grid[i] = {i, uint8_t(i == 0), 0};
-        }
+    constexpr unsigned music[] = {5, 11, 3, 4, 2, 7, 5, 6, 7, 8, 6, 9, 3, 8, 4, 10};
+    for (uint32_t course = 1; course <= WRF_COURSE_COUNT; ++course) {
+        wrf_state_v2 st = grids[course - 1];
+        const bool four_laps = course == WRF_COURSE_SCOTLAND || course == WRF_COURSE_RIO ||
+                               course == WRF_COURSE_TOKYO;
+        require(st.lap_limit == (four_laps ? 4u : 5u), "lap limit from selection");
 
         /* 1) Enter -> drive -> Pause CONTINUE -> drive -> Pause QUIT -> START */
         h.keys.clear();
         h.tracks.clear();
         void* inst = nullptr;
         require(sc_road->enter(&host, &st, WRF_SCENE_ROAD, &inst) == 0, "road enter course failed");
-        require(!h.tracks.empty() && h.tracks.front().first > 0, "course music track started");
+        require(!h.tracks.empty() && h.tracks.front().first == music[course - 1], "course music track");
         step(sc_road, inst, &host, &st, 356); /* fly-in + countdown -> green */
         h.keys.push_back({WRF_KEY_UP, 1});
         step(sc_road, inst, &host, &st, 80); /* accelerate past ticks >= 70 */
@@ -198,8 +197,9 @@ void test_all_16_courses_road(const wrf_scene_v3* sc_road, HostCtx& h, const wrf
     std::printf("[PASS] R01+R08+T01: All 16 courses load, drive, pause CONTINUE/QUIT/LOSE -> HISORT\n");
 }
 
-void test_all_4_cups_full_playthrough(const wrf_scene_v3* sc_sel, HostCtx& h, const wrf_host_v2& host)
+RaceGrids test_all_4_cups_full_playthrough(const wrf_scene_v3* sc_sel, HostCtx& h, const wrf_host_v2& host)
 {
+    RaceGrids grids{};
     reset_saves(h, 0x00);
     static const uint8_t expected_masks[4] = {0x01, 0x03, 0x07, 0x0F};
     static const uint32_t expected_credits[4] = {1, 2, 3, 3};
@@ -245,6 +245,7 @@ void test_all_4_cups_full_playthrough(const wrf_scene_v3* sc_sel, HostCtx& h, co
             res = step(sc_sel, inst, &host, &st, 400);
             require(res.action == WRF_RELOAD && res.next_scene == WRF_SCENE_ROAD, "PRERACE -> ROAD");
             sc_sel->leave(inst, &host, &st);
+            grids[expected_course - 1] = st;
 
             /* Simulate winning stage finish -> HISORT -> GOV */
             st.race_result.course = expected_course;
@@ -299,6 +300,7 @@ void test_all_4_cups_full_playthrough(const wrf_scene_v3* sc_sel, HostCtx& h, co
         require(top_t == 16000 + (c + 1) * 10, "all 16 courses recorded winner time in HISCORE.DAT");
     }
     std::printf("[PASS] T02+T03+T18: All 4 cups (16 continuous stages) -> unlock 0x01..0x0F -> HISCORE -> CREDITS\n");
+    return grids;
 }
 
 void test_t21_scotland_audio_events(const wrf_scene_v3* sc_road, HostCtx& h, const wrf_host_v2& host)
@@ -438,8 +440,8 @@ int main(int argc, char** argv)
     const wrf_scene_v3* sc_road = load_so(h.asset_root, "road", &lib_road);
     const wrf_scene_v3* sc_sel = load_so(h.asset_root, "selection", &lib_sel);
 
-    test_all_16_courses_road(sc_road, h, host);
-    test_all_4_cups_full_playthrough(sc_sel, h, host);
+    const auto grids = test_all_4_cups_full_playthrough(sc_sel, h, host);
+    test_all_16_courses_road(sc_road, h, host, grids);
     test_t21_scotland_audio_events(sc_road, h, host);
 
     dlclose(lib_road);
