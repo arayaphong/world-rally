@@ -1,6 +1,7 @@
 #include "module_loader.h"
 #include "module_abi.h"
 #include "module_services.h"
+#include "module_resources.h"
 #include "scene_ids.h"
 
 #include <dlfcn.h>
@@ -78,17 +79,21 @@ struct LibraryCloser {
 };
 
 struct LoadedModule {
+    // Destruction order matters: the release callback lives in the library.
     std::unique_ptr<void, LibraryCloser> handle;
-    const wrf_scene_v3* scene{};
+    ModuleResources resources;
+
+    LoadedModule(std::unique_ptr<void, LibraryCloser> library, const wrf_scene_v3* scene)
+        : handle(std::move(library)), resources(scene) {}
 };
 
 class ModuleCache {
 public:
-    const wrf_scene_v3* load(const std::filesystem::path& path)
+    ModuleResources& load(const std::filesystem::path& path)
     {
         const std::string key = path.string();
         if (const auto it = cache.find(key); it != cache.end()) {
-            return it->second.scene;
+            return it->second.resources;
         }
         std::unique_ptr<void, LibraryCloser> library(dlopen(path.c_str(), RTLD_NOW | RTLD_LOCAL));
         if (!library) {
@@ -117,22 +122,22 @@ public:
         if (!scene->enter || !scene->update || !scene->leave) {
             throw std::runtime_error("scene descriptor requires enter, update and leave callbacks");
         }
-        cache.emplace(key, LoadedModule{std::move(library), scene});
-        return scene;
+        return cache.try_emplace(key, std::move(library), scene).first->second.resources;
     }
 
 private:
     std::unordered_map<std::string, LoadedModule> cache;
 };
 
-wrf_result_v2 run_scene(const wrf_scene_v3* scene, std::string_view name,
+wrf_result_v2 run_scene(ModuleResources& module, std::string_view name,
                         NativeServices& services, wrf_state_v2& state, std::uint32_t scene_id)
 {
     std::cout << std::dec << "module_load=" << name << " scene=" << scene_id << std::endl;
     const auto* host = &services.host();
+    const auto* scene = module.scene();
     void* instance = nullptr;
     trace_state("enter", scene_id, state);
-    check_status(scene->enter(host, &state, scene_id, &instance), "enter", services);
+    check_status(module.enter(host, &state, scene_id, &instance), "enter", services);
     const auto leave = [&] {
         scene->leave(instance, host, &state);
         trace_state("leave", scene_id, state);

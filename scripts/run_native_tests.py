@@ -159,10 +159,24 @@ def compile_and_run_front_full_headless(install: Path, tmp: Path):
     run_cmd([str(exe), str(install), str(saves)])
 
 
+def compile_and_run_resource_cache(tmp: Path):
+    exe = tmp / "verify_resource_cache"
+    run_cmd([
+        "c++", "-std=c++17", "-O2", "-Wall", "-Wextra", "-Wpedantic", "-pthread",
+        "-DHWY_SHARED_DEFINE", "-Isrc/host", "-Isrc/abi", "-Isrc/compat", "-Isrc/scenes/common",
+        str(TESTS / "verify_resource_cache.cpp"), "src/host/module_services.cpp",
+        "src/host/native_mixer.cpp", "src/host/native_frontend.cpp", "src/host/audio_output.cpp",
+        "src/scenes/common/simd_blit.cpp", "-lX11", "-lasound", "-lvorbisfile", "-lhwy", "-ldl",
+        "-o", str(exe),
+    ])
+    run_cmd([str(exe), str(tmp / "cache")])
+
+
 def compile_and_run_16courses_cups_audio(install: Path, tmp: Path):
     exe = build_road_harness(
         tmp, "verify_16courses_cups_audio",
         TESTS / "verify_16courses_cups_audio.cpp",
+        extra_inc=[f"-I{ROOT / 'src/host'}"],
     )
     saves = tmp / "pe1_saves"
     saves.mkdir(parents=True, exist_ok=True)
@@ -227,6 +241,7 @@ def main():
 
         suites = [
             ("cases_csv_check", check_cases_csv),
+            ("resource_cache_headless", lambda: compile_and_run_resource_cache(tmp)),
             ("road_lifecycle_headless", lambda: compile_and_run_road_headless(clean_install, tmp)),
             ("post_race_headless", lambda: compile_and_run_post_race_headless(clean_install, tmp)),
             ("credits_rolling_headless", lambda: compile_and_run_credits_rolling_headless(clean_install, tmp)),

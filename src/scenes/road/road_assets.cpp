@@ -6,6 +6,7 @@
 #include <cstdio>
 #include <stdexcept>
 #include <string>
+#include <utility>
 
 namespace road {
 namespace {
@@ -51,11 +52,12 @@ Bytes load_strip(const wrf_host_v2& host, const char* path, unsigned w, unsigned
 {
     Image image = load_png(host, path);
     require(image.w == w && image.h == h * count, path);
-    return image.pixels;
+    return std::move(image.pixels);
 }
 
-void load_tyre_sprites(const wrf_host_v2& host, const char* path, unsigned w, unsigned h,
-                       std::array<Image, 18>& frames)
+template<size_t Count>
+void load_sprites(const wrf_host_v2& host, const char* path, unsigned w, unsigned h,
+                  std::array<Image, Count>& frames)
 {
     auto raster = load_strip(host, path, w, h, frames.size());
     auto start = raster.begin();
@@ -67,30 +69,12 @@ void load_tyre_sprites(const wrf_host_v2& host, const char* path, unsigned w, un
 }
 }  // namespace
 
-void CourseAssets::load(const wrf_host_v2& host, const CourseConfig& config, const TrackData& track)
+CommonAssets::CommonAssets(const wrf_host_v2& host)
 {
-    music_track = config.music_track;
-
-    const auto& setup = track.setup;
-    graphics_mode = std::min<unsigned>(setup[SETUP_ROTATION], 3);
-    music_volume = setup[SETUP_MUSIC_VOLUME];
-    textured = setup[SETUP_ROAD_MAPPING] != 0;
-    effects_enabled = setup_effects_enabled(setup.data());
-    std::copy_n(setup.begin() + SETUP_BINDINGS, binding_bytes.size(), binding_bytes.begin());
-    std::transform(binding_bytes.begin(), binding_bytes.end(), bindings.begin(), setup_key);
-
     auto sine = read_course_asset(host, "assets/DATA/SIN512.BIN");
     require(sine.size() == 1280, "invalid road view sine table");
     for (size_t i = 0; i < view_sine.size(); ++i)
         view_sine[i] = int16_t(le16(sine.data() + 2 * i));
-
-    ground = load_png(host, config.ground_png, &palette);
-    require(ground.w == config.ground_w && ground.h == config.ground_h, track.name + ": invalid ground tiles");
-    sky = load_png(host, config.sky_png);
-    skyline = load_png(host, config.skyline_png);
-    require(sky.w == track.sky_width && skyline.w == track.skyline_width &&
-            sky.h == config.sky_h && skyline.h == config.skyline_h,
-            track.name + ": invalid sky dimensions");
 
     body = load_frames(host, "assets/DATA/CARS/base/", 27);
     for (unsigned tyre = 0; tyre < 2; ++tyre) {
@@ -102,12 +86,55 @@ void CourseAssets::load(const wrf_host_v2& host, const CourseConfig& config, con
     }
     for (int i = 0; i < cars; ++i)
         driver[i] = load_frames(host, "assets/DATA/HERO" + std::to_string(i) + "/", 27);
+    font8 = load_strip(host, "assets/DATA/FONT8X82.png", 8, 8, 99);
+    lap_digits = load_strip(host, "assets/DATA/FONT8X16.png", 8, 16, 11);
+    speed_digits = load_strip(host, "assets/DATA/SPD16X16.png", 16, 16, 11);
+    icons = load_strip(host, "assets/DATA/FNT32X32.png", 32, 32, 22);
+    font16 = load_strip(host, "assets/DATA/FON16X16.png", 16, 16, 43);
+    load_sprites(host, "assets/DATA/IMPACT1.png", CarImpact::size, CarImpact::size, impact_frames);
+}
+
+TyreSprites::TyreSprites(const wrf_host_v2& host)
+{
+    load_sprites(host, "assets/DATA/DUST.png", 176, 51, frames[0]);
+    load_sprites(host, "assets/DATA/DUST2.png", 152, 40, frames[1]);
+}
+
+void CourseAssets::load(const wrf_host_v2& host, const CourseConfig& config, const TrackData& track,
+                        RoadResources* cache)
+{
+    music_track = config.music_track;
+
+    const auto& setup = track.setup;
+    graphics_mode = std::min<unsigned>(setup[SETUP_ROTATION], 3);
+    music_volume = setup[SETUP_MUSIC_VOLUME];
+    textured = setup[SETUP_ROAD_MAPPING] != 0;
+    effects_enabled = setup_effects_enabled(setup.data());
+    std::copy_n(setup.begin() + SETUP_BINDINGS, binding_bytes.size(), binding_bytes.begin());
+    std::transform(binding_bytes.begin(), binding_bytes.end(), bindings.begin(), setup_key);
+
+    shared = cache ? *cache : RoadResources{};
+    if (!shared.common)
+        shared.common = std::make_shared<CommonAssets>(host);
+    if (track.dust_enabled && !shared.spray)
+        shared.spray = std::make_shared<TyreSprites>(host);
+
+    ground = load_png(host, config.ground_png, &palette);
+    require(ground.w == config.ground_w && ground.h == config.ground_h, track.name + ": invalid ground tiles");
+    sky = load_png(host, config.sky_png);
+    skyline = load_png(host, config.skyline_png);
+    require(sky.w == track.sky_width && skyline.w == track.skyline_width &&
+            sky.h == config.sky_h && skyline.h == config.skyline_h,
+            track.name + ": invalid sky dimensions");
+
     objects = load_frames(host, config.objects_prefix, config.object_count);
     require(objects.size() == config.object_count, track.name + ": unexpected object count");
     // +0x343d8 retains the preceding object size until its longer dimension shrinks by four.
     object_sizes.clear();
+    object_sizes.reserve(objects.size());
     for (const Image& image : objects) {
         auto& sizes = object_sizes.emplace_back();
+        sizes.reserve((2624 - 64) / 4 + 1);
         std::array<int, 2> previous{int(image.w), int(image.h)};
         for (int z = 64; z <= 2624; z += 4) {
             const std::array<int, 2> next{std::max(1, int(image.w) * 64 / z), std::max(1, int(image.h) * 64 / z)};
@@ -117,24 +144,11 @@ void CourseAssets::load(const wrf_host_v2& host, const CourseConfig& config, con
         }
     }
     textures = load_frames(host, config.textures_prefix, config.texture_count);
-    font8 = load_strip(host, "assets/DATA/FONT8X82.png", 8, 8, 99);
-    lap_digits = load_strip(host, "assets/DATA/FONT8X16.png", 8, 16, 11);
-    speed_digits = load_strip(host, "assets/DATA/SPD16X16.png", 16, 16, 11);
-    icons = load_strip(host, "assets/DATA/FNT32X32.png", 32, 32, 22);
-    font16 = load_strip(host, "assets/DATA/FON16X16.png", 16, 16, 43);
     outline = load_strip(host, config.minimap_png, 96, 96, 1);
-    impact_sprites = load_strip(host, "assets/DATA/IMPACT1.png", CarImpact::size, CarImpact::size, CarImpact::frames);
-    for (int f = 0; f < CarImpact::frames; ++f) {
-        const size_t span = size_t(CarImpact::size * CarImpact::size);
-        const auto start = impact_sprites.begin() + ptrdiff_t(size_t(f) * span);
-        impact_frames[size_t(f)] = {unsigned(CarImpact::size), unsigned(CarImpact::size), Bytes(start, start + ptrdiff_t(span))};
-    }
-    if (track.dust_enabled) {
-        load_tyre_sprites(host, "assets/DATA/DUST.png", 176, 51, tyre_sprites[0]);
-        load_tyre_sprites(host, "assets/DATA/DUST2.png", 152, 40, tyre_sprites[1]);
-    }
     minimap_positions = read_course_asset(host, config.pos_path);
     require(minimap_positions.size() >= track.rows.size() * 2, "truncated minimap points");
+
+    if (cache) *cache = shared;
 }
 
 }  // namespace road

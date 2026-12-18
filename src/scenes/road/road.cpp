@@ -197,7 +197,8 @@ int32_t handle_events(const wrf_host_v2* host, const CourseAssets& assets, RaceS
     return 0;
 }
 
-int32_t enter(const wrf_host_v2* host, wrf_state_v2* state, uint32_t id, void** instance)
+int32_t enter_cached(const wrf_host_v2* host, wrf_state_v2* state, uint32_t id, void** instance,
+                     void** resources)
 {
     try {
         if (!instance || (id != WRF_SCENE_ROAD && id != WRF_SCENE_ROLLING) ||
@@ -214,7 +215,8 @@ int32_t enter(const wrf_host_v2* host, wrf_state_v2* state, uint32_t id, void** 
             session->overlay.demonstration = true;
         }
         session->sim.track.load(*host, *config);
-        session->assets.load(*host, *config, session->sim.track);
+        auto* cache = resources ? static_cast<RoadResources*>(*resources) : nullptr;
+        session->assets.load(*host, *config, session->sim.track, cache);
         int seen = 0, players = 0;
         for (int i = 0; i < cars; ++i) {
             const auto& entry = state->grid[i];
@@ -272,12 +274,24 @@ int32_t enter(const wrf_host_v2* host, wrf_state_v2* state, uint32_t id, void** 
                          session->sim.field[session->sim.player].id, state->driver_name);
             report(session->sim);
         }
+        if (resources && !cache)
+            *resources = new RoadResources(session->assets.shared);
         *instance = session.release();
         return 0;
     } catch (const std::exception& e) {
         std::fprintf(stderr, "road: %s\n", e.what());
         return 1;
     }
+}
+
+int32_t enter(const wrf_host_v2* host, wrf_state_v2* state, uint32_t id, void** instance)
+{
+    return enter_cached(host, state, id, instance, nullptr);
+}
+
+void release_resources(void* resources)
+{
+    delete static_cast<RoadResources*>(resources);
 }
 
 void write_race_result(const RaceSimulation& sim, const wrf_state_v2& state_in, wrf_race_result_v2& out)
@@ -486,7 +500,9 @@ void leave(void* instance, const wrf_host_v2* host, wrf_state_v2*)
 
 extern "C" const wrf_scene_v3* wrf_get_scene()
 {
-    static const wrf_scene_v3 scene{WRF_SCENE_ABI_V3, sizeof(wrf_scene_v3),
-                                    road::enter, road::update, road::leave};
-    return &scene;
+    static const wrf_scene_with_resources scene{
+        {WRF_SCENE_ABI_V3, sizeof(wrf_scene_with_resources), road::enter, road::update, road::leave},
+        road::enter_cached, road::release_resources
+    };
+    return &scene.base;
 }

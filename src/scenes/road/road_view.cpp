@@ -52,8 +52,8 @@ void present_road_view(RoadFrame& world, RoadFrame& displayed, const CourseAsset
     const int limit = int(assets.graphics_mode) * 3;
     const int angle = std::clamp(int(std::floor(steering * 2)), -limit, limit);
     repair_corners(world, assets.graphics_mode, angle);
-    const int dx = assets.view_sine[(angle + 128) & 511] * 250 / 256;
-    const int dy = assets.view_sine[angle & 511] * 250 / 256;
+    const int dx = assets.shared.common->view_sine[(angle + 128) & 511] * 250 / 256;
+    const int dy = assets.shared.common->view_sine[angle & 511] * 250 / 256;
     std::array<int, width> column;
     for (int x = 0; x < width; ++x)
         column[x] = (((x+1)*dx) >> 8) + (((x+1)*dy) >> 8) * width;

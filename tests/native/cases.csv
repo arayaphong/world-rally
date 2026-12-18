@@ -1,5 +1,5 @@
 id,title,native_code,native_test
-R01,โหลดสนามและทรัพยากรครบทั้ง 16 สนาม (LEVEL00..LEVEL33),src/scenes/road/road_course_config.cpp;src/scenes/road/road_track.cpp;src/scenes/selection/selection.c,scripts/verify_native_gameplay.py;scripts/verify_native_routes.py;tests/native/verify_16courses_cups_audio.cpp
+R01,โหลดสนามและทรัพยากรครบทั้ง 16 สนาม (LEVEL00..LEVEL33),src/host/resource_cache.h;src/host/module_resources.h;src/host/module_services.cpp;src/scenes/road/road_assets.cpp;src/scenes/road/road_course_config.cpp;src/scenes/road/road_track.cpp;src/scenes/selection/selection.c,tests/native/verify_resource_cache.cpp;scripts/verify_native_gameplay.py;scripts/verify_native_routes.py;tests/native/verify_16courses_cups_audio.cpp
 R02,ควบคุมรถ พวงมาลัย turn_drag/slide และ Rocket Start/Stall,src/scenes/road/road_physics.c;src/scenes/road/road_sim_physics.cpp,tests/native/verify_steering_rocket_headless.cpp;scripts/verify_native_routes.py
 R03,พื้นผิว สะพาน LEVEL21 สันเนิน ทางลาด และกระโดด,src/scenes/road/road_sim_physics.cpp;src/scenes/road/road_track.cpp,scripts/verify_native_gameplay.py;tests/native/verify_terrain_headless.cpp
 R04,กรอบชนวัตถุประจำที่ กำแพง และลำดับชนแถว/ข้ามแถว,src/scenes/road/road_collision.cpp;src/scenes/road/road_walls.inc,tests/native/verify_contact_render_audio.cpp

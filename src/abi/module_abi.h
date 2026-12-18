@@ -168,6 +168,17 @@ typedef struct wrf_scene_v3 {
     void (*leave)(void *instance, const wrf_host_v2 *host, wrf_state_v2 *state);
 } wrf_scene_v3;
 
+/* Optional v3 extension. One opaque resource slot per loaded module and runner.
+   The slot starts null. Only fully initialized resources may be published.
+   The runner calls release_resources after the last leave and before dlclose.
+   enter remains usable without a persistent slot. */
+typedef struct wrf_scene_with_resources {
+    wrf_scene_v3 base;
+    int32_t (*enter_cached)(const wrf_host_v2 *host, wrf_state_v2 *state, uint32_t scene_id,
+                            void **instance, void **resources);
+    void (*release_resources)(void *resources);
+} wrf_scene_with_resources;
+
 /* The descriptor and function addresses are valid until the runner unloads
    the library. No scene may retain host or state pointers after leave.
    The host owns the 70 Hz fixed-timestep loop and calls update once per tick

@@ -56,13 +56,13 @@ std::int32_t NativeServices::read(void* context, const char* path, std::uint64_t
             throw std::invalid_argument("invalid resource read arguments");
         }
         const auto relative = fs::path(path).lexically_normal();
-        if (relative.is_absolute() || *relative.begin() == "..") {
+        if (relative.empty() || relative.is_absolute() || *relative.begin() == "..") {
             throw std::invalid_argument("resource path must be relative to the installation root");
         }
         const auto key = relative.generic_string();
         const auto file = service.root / relative;
-        auto it = service.resource_cache.find(key);
-        if (it == service.resource_cache.end()) {
+        const auto* data = service.resource_cache.find(key);
+        if (!data) {
             if (!fs::exists(file)) {
                 missing = true;
                 throw std::runtime_error("resource does not exist: " + file.string());
@@ -75,20 +75,29 @@ std::int32_t NativeServices::read(void* context, const char* path, std::uint64_t
             if (size < 0) {
                 throw std::runtime_error("cannot open resource: " + file.string());
             }
-            std::vector<std::uint8_t> loaded(static_cast<std::size_t>(size));
-            if (size > 0) {
-                input.seekg(0);
-                input.read(reinterpret_cast<char*>(loaded.data()), size);
-                if (!input) {
-                    throw std::runtime_error("cannot read resource: " + file.string());
+            const auto length = static_cast<std::uint64_t>(size);
+            if (length > ResourceCache::byte_limit) {
+                // Read only the requested slice, without evicting the working set.
+                if (capacity && offset < length) {
+                    const auto count = std::min<std::uint64_t>(capacity, length - offset);
+                    input.seekg(static_cast<std::streamoff>(offset));
+                    input.read(reinterpret_cast<char*>(out), static_cast<std::streamsize>(count));
+                    if (!input) throw std::runtime_error("cannot read resource: " + file.string());
+                    *bytes_read = static_cast<std::uint32_t>(count);
                 }
+            } else {
+                ResourceCache::Bytes loaded(static_cast<std::size_t>(length));
+                if (length) {
+                    input.seekg(0);
+                    input.read(reinterpret_cast<char*>(loaded.data()), size);
+                    if (!input) throw std::runtime_error("cannot read resource: " + file.string());
+                }
+                data = &service.resource_cache.insert(key, std::move(loaded));
             }
-            it = service.resource_cache.emplace(key, std::move(loaded)).first;
         }
-        const auto& data = it->second;
-        if (capacity && offset < data.size()) {
-            const auto count = std::min<std::size_t>(capacity, data.size() - static_cast<std::size_t>(offset));
-            std::memcpy(out, data.data() + static_cast<std::size_t>(offset), count);
+        if (data && capacity && offset < data->size()) {
+            const auto count = std::min<std::size_t>(capacity, data->size() - static_cast<std::size_t>(offset));
+            std::memcpy(out, data->data() + static_cast<std::size_t>(offset), count);
             *bytes_read = static_cast<std::uint32_t>(count);
         }
         if (std::getenv("WRF_TRACE")) {
@@ -130,7 +139,7 @@ std::int32_t NativeServices::write(void* context, const char* path, const std::u
             std::remove(temp.c_str());
             throw std::runtime_error("cannot save " + name);
         }
-        service.resource_cache[fs::path(name).lexically_normal().generic_string()].assign(data, data + size);
+        service.resource_cache.erase(name);
     });
 }
 
