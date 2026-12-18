@@ -7,6 +7,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <memory>
+#include <optional>
 #include <stdexcept>
 #include <string>
 
@@ -30,8 +31,12 @@ struct RoadSession {
     RoadOverlay overlay;
     RoadKeyboard keyboard;
     uint32_t active_skid_sfx{0};
-    unsigned presented_frames{1};
+    unsigned presented_frames{};
+    bool frame_pending{true};
     bool responded{false};
+    // The first response can precede presentation by several simulation ticks.
+    struct Response { int tick; uint32_t input, speed; double progress; };
+    std::optional<Response> pending_response;
     int demo_exit_ticks{0};
     std::string demo_exit_reason;
 };
@@ -197,6 +202,44 @@ int32_t handle_events(const wrf_host_v2* host, const CourseAssets& assets, RaceS
     return 0;
 }
 
+int32_t render(void* instance, const wrf_host_v2* host)
+{
+    try {
+        if (!instance) return 1;
+        auto& session = *static_cast<RoadSession*>(instance);
+        if (!session.frame_pending) return 0;
+        const auto& sim = session.sim;
+        const auto& assets = session.assets;
+        const auto& overlay = session.overlay;
+        const bool demo_fading = sim.demo_mode && session.demo_exit_ticks >= 20;
+        if (session.renderer.draw_if_changed(sim, assets, overlay) || demo_fading) {
+            std::array<uint8_t, 768> faded_pal{};
+            const uint8_t* pal = assets.palette.data();
+            if (demo_fading) {
+                const unsigned scale = session.demo_exit_ticks >= 100 ? 0u : unsigned(100 - session.demo_exit_ticks);
+                for (size_t i = 0; i < faded_pal.size(); ++i)
+                    faded_pal[i] = uint8_t(assets.palette[i] * scale / 80u);
+                pal = faded_pal.data();
+            }
+            if (int32_t s = host->present_frame(host->context, session.renderer.frame.data(), pal))
+                return s;
+            ++session.presented_frames;
+            if (session.pending_response) {
+                const auto& r = *session.pending_response;
+                std::fprintf(stderr, "road_first_response tick=%d frame=%u input=%#x throttle=%d speed_fp=%u speed=%u distance=%.4f\n",
+                             r.tick, session.presented_frames, r.input, int(bool(r.input & kAccelerate)),
+                             r.speed, r.speed / 0xdbd, r.progress);
+                session.pending_response.reset();
+            }
+        }
+        session.frame_pending = false;
+        return 0;
+    } catch (const std::exception& e) {
+        std::fprintf(stderr, "road render: %s\n", e.what());
+        return 1;
+    }
+}
+
 int32_t enter_cached(const wrf_host_v2* host, wrf_state_v2* state, uint32_t id, void** instance,
                      void** resources)
 {
@@ -245,9 +288,7 @@ int32_t enter_cached(const wrf_host_v2* host, wrf_state_v2* state, uint32_t id, 
         session->sim.init_weapons();
         session->sim.init_opponents();
         session->sim.camera.advance(session->sim.track, session->sim.field[session->sim.player]);
-        session->renderer.draw_if_changed(session->sim, session->assets, session->overlay);
-        int32_t result = host->present_frame(host->context, session->renderer.frame.data(),
-                                             session->assets.palette.data());
+        int32_t result = render(session.get(), host);
         if (result) return result;
         if ((result = host->set_track(host->context, session->assets.music_track, session->assets.music_volume)))
             return result;
@@ -327,7 +368,7 @@ void quit(wrf_state_v2* state, wrf_result_v2* result)
     if (trace()) std::fprintf(stderr, "road_quit transition=1\n");
 }
 
-int32_t update(void* instance, const wrf_host_v2* host, wrf_state_v2* state, wrf_result_v2* result)
+int32_t advance(void* instance, const wrf_host_v2* host, wrf_state_v2* state, wrf_result_v2* result)
 {
     try {
         if (!instance) return 1;
@@ -412,7 +453,6 @@ int32_t update(void* instance, const wrf_host_v2* host, wrf_state_v2* state, wrf
                 if (trace()) report(sim);
             }
         }
-        bool first_response = false;
         if (!overlay.paused && !sim.race.finished()) {
             const Car& player_car = sim.field[sim.player];
             const uint32_t speed_before = player_car.speed;
@@ -421,7 +461,9 @@ int32_t update(void* instance, const wrf_host_v2* host, wrf_state_v2* state, wrf
             if (!session.responded && sim.race.countdown <= 0 &&
                 (player_car.speed != speed_before || player_car.progress != progress_before)) {
                 session.responded = true;
-                first_response = true;
+                if (trace())
+                    session.pending_response = RoadSession::Response{
+                        sim.race.ticks, controls.buttons(), player_car.speed, player_car.progress};
             }
             if (sim.race.finished() && !sim.demo_mode)
                 write_race_result(sim, *state, state->race_result);
@@ -460,26 +502,7 @@ int32_t update(void* instance, const wrf_host_v2* host, wrf_state_v2* state, wrf
                 if (int32_t s = host->play_effect(host->context, id)) return s;
             }
         }
-        const bool demo_fading = sim.demo_mode && session.demo_exit_ticks >= 20;
-        if (session.renderer.draw_if_changed(sim, assets, overlay) || demo_fading) {
-            std::array<uint8_t, 768> faded_pal{};
-            const uint8_t* pal = assets.palette.data();
-            if (demo_fading) {
-                const unsigned scale = session.demo_exit_ticks >= 100 ? 0u : unsigned(100 - session.demo_exit_ticks);
-                for (size_t i = 0; i < faded_pal.size(); ++i)
-                    faded_pal[i] = uint8_t(assets.palette[i] * scale / 80u);
-                pal = faded_pal.data();
-            }
-            if (int32_t s = host->present_frame(host->context, session.renderer.frame.data(), pal))
-                return s;
-            ++session.presented_frames;
-        }
-        if (first_response && trace()) {
-            const Car& player_car = sim.field[sim.player];
-            std::fprintf(stderr, "road_first_response tick=%d frame=%u input=%#x throttle=%d speed_fp=%u speed=%u distance=%.4f\n",
-                         sim.race.ticks, session.presented_frames, controls.buttons(), int(bool(controls.buttons() & kAccelerate)),
-                         player_car.speed, player_car.speed / 0xdbd, player_car.progress);
-        }
+        session.frame_pending = true;
         if (assets.effects_enabled && (old_speed != engine_speed() || old_throttle != engine_throttle())) {
             if (int32_t s = host->set_engine(host->context, engine_speed(), engine_throttle())) return s;
         }
@@ -488,6 +511,12 @@ int32_t update(void* instance, const wrf_host_v2* host, wrf_state_v2* state, wrf
         std::fprintf(stderr, "road: %s\n", e.what());
         return 1;
     }
+}
+
+int32_t update(void* instance, const wrf_host_v2* host, wrf_state_v2* state, wrf_result_v2* result)
+{
+    if (int32_t status = advance(instance, host, state, result)) return status;
+    return render(instance, host);
 }
 
 void leave(void* instance, const wrf_host_v2* host, wrf_state_v2*)
@@ -500,9 +529,10 @@ void leave(void* instance, const wrf_host_v2* host, wrf_state_v2*)
 
 extern "C" const wrf_scene_v3* wrf_get_scene()
 {
-    static const wrf_scene_with_resources scene{
-        {WRF_SCENE_ABI_V3, sizeof(wrf_scene_with_resources), road::enter, road::update, road::leave},
-        road::enter_cached, road::release_resources
+    static const wrf_scene_with_render scene{
+        {{WRF_SCENE_ABI_V3, sizeof(wrf_scene_with_render), road::enter, road::update, road::leave},
+         road::enter_cached, road::release_resources},
+        road::advance, road::render
     };
-    return &scene.base;
+    return &scene.base.base;
 }

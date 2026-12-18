@@ -1,4 +1,5 @@
 #include "module_abi.h"
+#include "scene_ticks.h"
 #include "scene_ids.h"
 #include "road.h"
 #include "road_course_config.h"
@@ -27,6 +28,8 @@ struct HostCtx {
     std::array<uint8_t, WRF_FRAME_WIDTH * WRF_FRAME_HEIGHT> last_frame{};
     std::array<uint8_t, WRF_PALETTE_BYTES> last_palette{};
     bool has_frame{false};
+    unsigned frames{};
+    std::vector<std::array<uint32_t, 3>> audio;
 };
 
 int32_t read_res(void* ctx, const char* path, uint64_t offset, uint8_t* out, uint32_t cap, uint32_t* got)
@@ -51,6 +54,7 @@ int32_t present_res(void* ctx, const uint8_t* idx, const uint8_t* pal)
     std::copy_n(idx, h->last_frame.size(), h->last_frame.begin());
     std::copy_n(pal, h->last_palette.size(), h->last_palette.begin());
     h->has_frame = true;
+    ++h->frames;
     return 0;
 }
 
@@ -69,8 +73,16 @@ int32_t poll_res(void* ctx, wrf_key_event* ev)
 int32_t submit_res(void*, uint32_t, const uint8_t*, uint32_t) { return 0; }
 int32_t write_res(void*, const char*, const uint8_t*, uint32_t) { return 0; }
 int32_t track_res(void*, uint32_t, uint32_t) { return 0; }
-int32_t engine_res(void*, uint32_t, uint32_t) { return 0; }
-int32_t effect_res(void*, uint32_t) { return 0; }
+int32_t engine_res(void* ctx, uint32_t speed, uint32_t throttle)
+{
+    static_cast<HostCtx*>(ctx)->audio.push_back({0, speed, throttle});
+    return 0;
+}
+int32_t effect_res(void* ctx, uint32_t id)
+{
+    static_cast<HostCtx*>(ctx)->audio.push_back({1, id, 0});
+    return 0;
+}
 
 void save_rgb_png(const fs::path& path, const uint8_t* idx, const uint8_t* pal)
 {
@@ -333,6 +345,93 @@ void test_timeout_42000_cases(const wrf_host_v2& host, const fs::path& out_dir)
     std::printf("Case 3 (timeout 42000: test4, test5, test6, c2 unranked+best_lap): PASS\n");
 }
 
+struct TestServices {
+    wrf_host_v2 callbacks;
+    const wrf_host_v2& host() const { return callbacks; }
+    bool closed() const { return false; }
+    std::string error() const { return {}; }
+};
+
+void test_catchup(const wrf_scene_v3& scene, const wrf_host_v2& host, wrf_state_v2 initial,
+                  uint32_t id, const fs::path& out_dir)
+{
+    HostCtx single{}, batch{};
+    single.root = batch.root = static_cast<HostCtx*>(host.context)->root;
+    TestServices reference{host}, services{host};
+    reference.callbacks.context = &single;
+    services.callbacks.context = &batch;
+    auto old_state = initial;
+    auto state = initial;
+    void *a = nullptr, *b = nullptr;
+    require(scene.enter(&reference.host(), &old_state, id, &a) == 0, "enter single tick");
+    require(scene.enter(&services.host(), &state, id, &b) == 0, "enter catch-up");
+
+    // The reference only exposes the original combined update callback.
+    auto legacy = scene;
+    legacy.struct_size = sizeof(legacy);
+    std::chrono::steady_clock::time_point next{}, next_single{};
+    auto run = [&](int due) {
+        const auto now = next + (due - 1) * scene_tick_period;
+        const auto previous = batch.frames;
+        const auto result = run_scene_ticks(scene, b, services, state, next, now);
+        const auto expected = run_scene_ticks(legacy, a, reference, old_state, next_single, now);
+        require(next == next_single && result.action == expected.action &&
+                result.next_scene == expected.next_scene, "same scene transition and tick count");
+        require(batch.frames - previous <= 1, "at most one present per batch");
+        require(single.last_palette == batch.last_palette, "same palette after catch-up");
+        if (result.action == WRF_CONTINUE || id == WRF_SCENE_ROAD)
+            require(single.last_frame == batch.last_frame, "same final pixels after catch-up");
+        require(single.audio == batch.audio, "same ordered engine and effect callbacks");
+        return result;
+    };
+    auto input = [&](std::initializer_list<wrf_key_event> events) {
+        single.keys.insert(single.keys.end(), events);
+        batch.keys.insert(batch.keys.end(), events);
+    };
+
+    run(0);
+    require(batch.frames == 1 && next == std::chrono::steady_clock::time_point{}, "no tick due");
+    // A NONE event ends polling for one tick, so the throttle changes inside the batch.
+    if (id == WRF_SCENE_ROAD) {
+        for (int i = 0; i < 90; ++i) run(5);
+        input({{WRF_KEY_NONE, 0}, {WRF_KEY_UP, 1}, {WRF_KEY_NONE, 0}, {WRF_KEY_UP, 0}});
+        const auto start = next;
+        const auto before = batch.frames;
+        const auto before_single = single.frames;
+        run(9);
+        require(next == start + 5 * scene_tick_period && batch.keys.empty(), "five-tick limit and input");
+        require(batch.frames == before + 1 && single.frames == before_single + 5, "five draws reduced to one");
+        input({{WRF_KEY_UP, 1}});
+        for (int i = 0; i < 35; ++i) run(3);
+        save_rgb_png(out_dir / "catchup.png", batch.last_frame.data(), batch.last_palette.data());
+        input({{WRF_KEY_ESCAPE, 1}, {WRF_KEY_ESCAPE, 0}});
+        run(5);
+        const auto paused = batch.frames;
+        run(5);
+        require(batch.frames == paused, "unchanged pause screen skipped");
+        input({{WRF_KEY_DOWN, 1}, {WRF_KEY_ENTER, 1}, {WRF_KEY_ENTER, 0},
+               {WRF_KEY_NONE, 0}, {WRF_KEY_ENTER, 1}});
+        const auto finish = next;
+        const auto result = run(5);
+        require(result.action == WRF_RELOAD && result.next_scene == WRF_SCENE_HISORT &&
+                next == finish + 2 * scene_tick_period && state.race_result.finish_status == 2,
+                "stop immediately after LOSE and confirmation");
+    } else {
+        input({{WRF_KEY_ENTER, 1}});
+        run(2);
+        for (int i = 0; i < 19; ++i) run(5);
+        const auto result = run(5);
+        require(result.action == WRF_RELOAD && result.next_scene == WRF_SCENE_START &&
+                next.time_since_epoch() == 100 * scene_tick_period, "demo ends mid-batch");
+        require(std::all_of(batch.last_palette.begin(), batch.last_palette.end(),
+                            [](uint8_t c) { return c == 0; }), "flush final black fade before leave");
+    }
+    scene.leave(a, &reference.host(), &old_state);
+    scene.leave(b, &services.host(), &state);
+    std::printf("Catch-up scene %u: %u single-tick frames -> %u batched, %zu audio events: PASS\n",
+                id, single.frames, batch.frames, batch.audio.size());
+}
+
 void test_road_so_pause_and_lose(const fs::path& install_dir, const fs::path& out_dir)
 {
     void* lib = dlopen((install_dir / "modules/road.so").c_str(), RTLD_NOW | RTLD_LOCAL);
@@ -357,6 +456,10 @@ void test_road_so_pause_and_lose(const fs::path& install_dir, const fs::path& ou
     }
 
     void* instance = nullptr;
+    test_catchup(*scene, host, state, WRF_SCENE_ROAD, out_dir);
+    auto demo = state;
+    demo.course = WRF_COURSE_FRANCE;
+    test_catchup(*scene, host, demo, WRF_SCENE_ROLLING, out_dir);
     require(scene->enter(&host, &state, WRF_SCENE_ROAD, &instance) == 0, "road enter failed");
     wrf_result_v2 res{};
 

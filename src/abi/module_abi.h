@@ -179,9 +179,20 @@ typedef struct wrf_scene_with_resources {
     void (*release_resources)(void *resources);
 } wrf_scene_with_resources;
 
+/* Optional v3 extension after the resource slots (which may both be null).
+   advance consumes one tick, including input, audio events and transitions.
+   render flushes pending visuals once per successful batch, before leave even
+   on a transition. It must not advance the game or replay events.
+   The original update remains a complete single tick for older hosts. */
+typedef struct wrf_scene_with_render {
+    wrf_scene_with_resources base;
+    int32_t (*advance)(void *instance, const wrf_host_v2 *host, wrf_state_v2 *state, wrf_result_v2 *result);
+    int32_t (*render)(void *instance, const wrf_host_v2 *host);
+} wrf_scene_with_render;
+
 /* The descriptor and function addresses are valid until the runner unloads
    the library. No scene may retain host or state pointers after leave.
-   The host owns the 70 Hz fixed-timestep loop and calls update once per tick
+   The host owns the 70 Hz fixed-timestep loop and calls update or advance once per tick
    with the opaque instance pointer created by enter; scenes should not sleep
    or store mutable global state across instances.
    Module callbacks must not throw exceptions across the C ABI. */

@@ -2,6 +2,7 @@
 #include "module_abi.h"
 #include "module_services.h"
 #include "module_resources.h"
+#include "scene_ticks.h"
 #include "scene_ids.h"
 
 #include <dlfcn.h>
@@ -57,18 +58,6 @@ bool valid_name(std::string_view name)
 {
     return !name.empty() && name.find_first_not_of(
         "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-") == std::string_view::npos;
-}
-
-void check_status(std::int32_t status, const char* callback, const NativeServices& services)
-{
-    if (status) {
-        auto message = std::string(callback) + " returned " + std::to_string(status);
-        const auto detail = services.error();
-        if (!detail.empty()) {
-            message += ": " + detail;
-        }
-        throw std::runtime_error(message);
-    }
 }
 
 struct LibraryCloser {
@@ -137,7 +126,7 @@ wrf_result_v2 run_scene(ModuleResources& module, std::string_view name,
     const auto* scene = module.scene();
     void* instance = nullptr;
     trace_state("enter", scene_id, state);
-    check_status(module.enter(host, &state, scene_id, &instance), "enter", services);
+    check_scene_status(module.enter(host, &state, scene_id, &instance), "enter", services);
     const auto leave = [&] {
         scene->leave(instance, host, &state);
         trace_state("leave", scene_id, state);
@@ -145,41 +134,17 @@ wrf_result_v2 run_scene(ModuleResources& module, std::string_view name,
     };
     wrf_result_v2 result{WRF_CONTINUE, 0};
     using Clock = std::chrono::steady_clock;
-    constexpr auto tick_period = std::chrono::nanoseconds(1000000000 / 70);
-    constexpr int max_catchup_ticks = 5;
     auto next_tick = Clock::now();
     try {
         do {
-            if (services.closed()) {
-                result.action = WRF_FINISH;
-                break;
-            }
             const auto now = Clock::now();
-            int stepped = 0;
-            while (result.action == WRF_CONTINUE && next_tick <= now && stepped < max_catchup_ticks) {
-                if (services.closed()) {
-                    result.action = WRF_FINISH;
-                    break;
-                }
-                result = {UINT32_MAX, 0};
-                const auto status = scene->update(instance, host, &state, &result);
-                if (services.closed()) {
-                    result.action = WRF_FINISH;
-                    break;
-                }
-                check_status(status, "update", services);
-                if (result.action != WRF_CONTINUE && result.action != WRF_RELOAD && result.action != WRF_FINISH) {
-                    throw std::runtime_error("invalid scene action " + std::to_string(result.action));
-                }
-                next_tick += tick_period;
-                ++stepped;
-            }
+            result = run_scene_ticks(*scene, instance, services, state, next_tick, now);
             services.pump_audio();
             if (result.action != WRF_CONTINUE) {
                 break;
             }
             if (next_tick <= now) {
-                next_tick = Clock::now() + tick_period;
+                next_tick = Clock::now() + scene_tick_period;
             }
             std::this_thread::sleep_until(next_tick);
         } while (result.action == WRF_CONTINUE);

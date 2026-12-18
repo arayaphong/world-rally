@@ -103,6 +103,7 @@ def compile_and_run_road_headless(install: Path, tmp: Path):
     exe = build_road_harness(
         tmp, "verify_road_lifecycle_headless",
         TESTS / "verify_road_lifecycle_headless.cpp",
+        extra_inc=[f"-I{ROOT / 'src/host'}"],
     )
     out = tmp / "out_road_headless"
     out.mkdir(parents=True, exist_ok=True)
