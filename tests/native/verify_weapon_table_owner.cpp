@@ -125,35 +125,7 @@ int main(int argc, char** argv)
                                  : fs::path("build/native-tests/combat-weapon-table-owner");
     fs::create_directories(out_dir);
 
-    // 1. Verify WeaponSpec and WeaponHazardSpec data tables
-    {
-        require(road::find_weapon_spec(road::WeaponSelector::none) == nullptr, "none has no WeaponSpec");
-        for (int s = 0; s <= 7; ++s) {
-            const auto sel = static_cast<road::WeaponSelector>(s);
-            const road::WeaponSpec* spec = road::find_weapon_spec(sel);
-            require(spec != nullptr, "missing WeaponSpec for selector " + std::to_string(s));
-            require(spec->selector == sel, "WeaponSpec selector mismatch");
-            require(spec->hud_icon == 9 + s, "WeaponSpec HUD icon mismatch");
-        }
-        require(road::find_weapon_spec(road::WeaponSelector::turbo_boost)->skip_at_rank_two,
-                "turbo_boost must skip at rank 2");
-        require(road::find_weapon_spec(road::WeaponSelector::quake)->require_grounded,
-                "quake must require grounded car");
-        require(road::find_weapon_spec(road::WeaponSelector::mine_burst)->max_race_uses == 4,
-                "mine_burst must cap at 4 uses");
-        require(road::find_weapon_hazard_spec(road::WeaponHazardParam::sliding_mine)->action ==
-                    road::HazardContactAction::shatter_and_recover,
-                "sliding_mine action mismatch");
-        require(road::find_weapon_hazard_spec(road::WeaponHazardParam::homing_projectile)->action ==
-                    road::HazardContactAction::homing_threshold_recover,
-                "homing_projectile action mismatch");
-        require(road::find_weapon_hazard_spec(road::WeaponHazardParam::reverse_mine)->action ==
-                    road::HazardContactAction::trigger_reverse_steer,
-                "reverse_mine action mismatch");
-        std::printf("PASS Case 1 (WeaponSpec & WeaponHazardSpec table invariants): passed.\n");
-    }
-
-    // 2. Verify owner_car & spawn_grace_ticks self-hit immunity during launch, then post-grace self-hit
+    // 1. Verify owner_car & spawn_grace_ticks self-hit immunity during launch, then post-grace self-hit
     {
         Env env;
         env.setup(host, 1200.0, 0.0, 0);
@@ -192,10 +164,10 @@ int main(int argc, char** argv)
             if (m.type() == road::MovingObjectType::fragment && m.owner_car == 0) ++owned_frags;
         }
         require(owned_frags == 8, "shattered mine fragments must inherit owner_car=0");
-        std::printf("PASS Case 2 (owner_car & 12-tick spawn_grace_ticks immunity + post-grace self-hit): passed.\n");
+        std::printf("PASS Case 1 (owner_car & 12-tick spawn_grace_ticks immunity + post-grace self-hit): passed.\n");
     }
 
-    // 3. Verify AI -> Player reverse_mine attribution + RaceEvent attacker/victim + shielded block + screenshot
+    // 2. Verify AI -> Player reverse_mine attribution + RaceEvent attacker/victim + shielded block + screenshot
     {
         Env env;
         env.setup(host, 1400.0, -40.0, 0x30000u);
@@ -248,10 +220,10 @@ int main(int argc, char** argv)
                 sh.sim.field[2].items.hits_taken == 0 &&
                 sh.sim.field[0].items.hits_dealt == 0,
                 "shielded target must not increment weapon_hits_taken or weapon_hits_dealt");
-        std::printf("PASS Case 3 (AI->Player reverse_mine attribution, RaceEvent attacker/victim, shield block): passed.\n");
+        std::printf("PASS Case 2 (AI->Player reverse_mine attribution, RaceEvent attacker/victim, shield block): passed.\n");
     }
 
-    // 4. Verify HomingProjectile owner credit, ExplosionFx owner propagation, and Quake global attribution
+    // 3. Verify HomingProjectile owner credit, ExplosionFx owner propagation, and Quake global attribution
     {
         Env hom;
         hom.setup(host, 1800.0, 0.0, 0x30000u);
@@ -296,9 +268,9 @@ int main(int argc, char** argv)
                 "already-airborne rival must not be credited as hit by quake");
         require(qk.sim.field[0].items.last_attacker == 4 && qk.sim.field[0].items.hits_taken == 1,
                 "grounded player must record last_attacker=4 from quake");
-        std::printf("PASS Case 4 (HomingProjectile & ExplosionFx ownership + Quake attribution): passed.\n");
+        std::printf("PASS Case 3 (HomingProjectile & ExplosionFx ownership + Quake attribution): passed.\n");
     }
 
-    std::printf("ALL 4 WEAPON TABLE & OWNERSHIP SUITES PASSED!\n");
+    std::printf("ALL 3 WEAPON OWNERSHIP CASES PASSED!\n");
     return 0;
 }

@@ -5,7 +5,6 @@
 #include "road_course_config.h"
 #include "road_render.h"
 #include "road_sim_physics.h"
-#include "simd_blit.h"
 
 #include <algorithm>
 #include <array>
@@ -13,7 +12,6 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
-#include <cstring>
 #include <filesystem>
 #include <fstream>
 #include <numeric>
@@ -285,53 +283,9 @@ void test_r04_contacts_16courses(const wrf_host_v2& host)
                 total_rows, total_obstacles);
 }
 
-void test_r09_simd_render_mixer(const fs::path& game_root, const wrf_host_v2& host, const fs::path& tmp_dir)
+void test_r09_render_mixer(const fs::path& game_root, const wrf_host_v2& host, const fs::path& tmp_dir)
 {
-    /* 1. Highway SIMD parity across all edge/tail lengths and unaligned offsets */
-    const char* simd_name = wrf_simd_target_name();
-    require(simd_name != nullptr && std::strlen(simd_name) > 0, "Highway SIMD target non-empty");
-
-    std::array<uint32_t, 256> lut{};
-    for (size_t i = 0; i < 256; ++i)
-        lut[i] = uint32_t(0xff000000u | ((i * 3u & 0xffu) << 16) | ((i * 7u & 0xffu) << 8) | (i ^ 0x5au));
-
-    const size_t lengths[] = {0, 1, 7, 15, 16, 17, 31, 32, 33, 63, 64, 65, 320, 64000};
-    std::vector<uint8_t> src(64016), back(64016), dst_simd(64016), dst_ref(64016);
-    std::vector<uint32_t> u32_simd(64016), u32_ref(64016);
-    for (size_t i = 0; i < src.size(); ++i) {
-        src[i] = (i % 5 == 0) ? 0u : uint8_t((i * 19u + 3u) & 0xffu);
-        back[i] = uint8_t((i * 11u + 7u) & 0xffu);
-    }
-
-    for (size_t off : {size_t(0), size_t(1), size_t(3)}) {
-        for (size_t len : lengths) {
-            std::fill(dst_simd.begin(), dst_simd.end(), 0x2au);
-            std::fill(dst_ref.begin(), dst_ref.end(), 0x2au);
-            wrf_simd_blit_masked_u8(dst_simd.data() + off, src.data() + off, len);
-            for (size_t i = 0; i < len; ++i)
-                if (src[off + i] != 0) dst_ref[off + i] = src[off + i];
-            require(std::memcmp(dst_simd.data(), dst_ref.data(), off + len + 4) == 0,
-                    "wrf_simd_blit_masked_u8 scalar parity");
-
-            std::fill(dst_simd.begin(), dst_simd.end(), 0u);
-            std::fill(dst_ref.begin(), dst_ref.end(), 0u);
-            wrf_simd_blend_sky_u8(dst_simd.data() + off, src.data() + off, back.data() + off, len);
-            for (size_t i = 0; i < len; ++i)
-                dst_ref[off + i] = src[off + i] ? src[off + i] : back[off + i];
-            require(std::memcmp(dst_simd.data(), dst_ref.data(), off + len + 4) == 0,
-                    "wrf_simd_blend_sky_u8 scalar parity");
-
-            std::fill(u32_simd.begin(), u32_simd.end(), 0u);
-            std::fill(u32_ref.begin(), u32_ref.end(), 0u);
-            wrf_simd_palette_u8_to_u32(u32_simd.data() + off, back.data() + off, lut.data(), len);
-            for (size_t i = 0; i < len; ++i)
-                u32_ref[off + i] = lut[back[off + i]];
-            require(std::memcmp(u32_simd.data(), u32_ref.data(), (off + len + 4) * sizeof(uint32_t)) == 0,
-                    "wrf_simd_palette_u8_to_u32 scalar parity");
-        }
-    }
-
-    /* 2. RoadRenderer textured vs flat rendering + dust flag + present_road_view */
+    /* 1. RoadRenderer textured vs flat rendering + dust flag + present_road_view */
     const auto* cfg = road::find_course_config(WRF_COURSE_SCOTLAND);
     road::RaceSimulation sim;
     sim.track.load(host, *cfg);
@@ -362,7 +316,7 @@ void test_r09_simd_render_mixer(const fs::path& game_root, const wrf_host_v2& ho
     require(std::count_if(displayed.begin(), displayed.end(), [](uint8_t p) { return p != 0; }) > 20000,
             "present_road_view produced 320x200 displayed frame");
 
-    /* 3. NativeMixer + AudioOutput capture under WRF_AUDIO_DEVICE=null */
+    /* 2. NativeMixer + AudioOutput capture under WRF_AUDIO_DEVICE=null */
     const fs::path pcm_path = tmp_dir / "r09_mixer_capture.u8";
     fs::remove(pcm_path);
     setenv("WRF_AUDIO_DEVICE", "null", 1);
@@ -394,8 +348,8 @@ void test_r09_simd_render_mixer(const fs::path& game_root, const wrf_host_v2& ho
     const bool has_audio_energy = std::any_of(samples.begin(), samples.end(), [](uint8_t s) { return s != 128; });
     require(has_audio_energy, "NativeMixer captured PCM must contain non-silent samples");
 
-    std::printf("[PASS] R09: Highway SIMD (%s) scalar parity, textured/flat 320x200 render, NativeMixer capture (%zu U8 samples)\n",
-                simd_name, samples.size());
+    std::printf("[PASS] R09: textured/flat 320x200 render, NativeMixer capture (%zu U8 samples)\n",
+                samples.size());
 }
 }  // namespace
 
@@ -414,7 +368,7 @@ int main(int argc, char** argv)
                      read_res, present_res, poll_res, submit_res, write_res, track_res, engine_res, effect_res};
 
     test_r04_contacts_16courses(host);
-    test_r09_simd_render_mixer(game_root, host, tmp_dir);
-    std::printf("ALL R04 CONTACT AND R09 SIMD/RENDER/MIXER TESTS PASSED\n");
+    test_r09_render_mixer(game_root, host, tmp_dir);
+    std::printf("ALL R04 CONTACT AND R09 RENDER/MIXER TESTS PASSED\n");
     return 0;
 }

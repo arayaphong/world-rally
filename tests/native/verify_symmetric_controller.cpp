@@ -2,7 +2,6 @@
 #include "road.h"
 #include "road_ai.h"
 #include "road_controller.h"
-#include "road_input.h"
 #include "road_course_config.h"
 #include "road_render.h"
 #include "road_sim_physics.h"
@@ -122,28 +121,6 @@ int main(int argc, char** argv)
                                  ? fs::path(argv[2])
                                  : fs::path("build/native-tests/combat-symmetric-controller");
     fs::create_directories(out_dir);
-
-    // Only continuous controls cross scene boundaries. A host without the
-    // extension starts empty and continues to deliver ordinary key events.
-    {
-        wrf_host_with_keys extended{};
-        extended.base.struct_size = sizeof(extended);
-        const road::RoadKeyboard::Bindings bindings{
-            WRF_KEY_C, WRF_KEY_DOWN, WRF_KEY_LEFT, WRF_KEY_RIGHT, WRF_KEY_ENTER, WRF_KEY_RSHIFT
-        };
-        for (auto key : bindings) extended.held[key] = 1;
-        road::RoadKeyboard keyboard;
-        keyboard.restore(extended.base, bindings);
-        require(keyboard.buttons(bindings) ==
-                    (3u | road::kAccelerate | road::kBrake | road::kLeft | road::kRight),
-                "restore remapped driving keys without inheriting jump or fire");
-        require(!keyboard.apply({WRF_KEY_C, 1}), "repeated press is not an edge");
-        require(!keyboard.apply({WRF_KEY_C, 0}) && keyboard.apply({WRF_KEY_C, 1}),
-                "press after release must be a new edge");
-        keyboard.restore(host, bindings);
-        require(keyboard.buttons(bindings) == 3u && keyboard.apply({WRF_KEY_ENTER, 1}) &&
-                (keyboard.buttons(bindings) & road::kJump), "event-only host fallback");
-    }
 
     // AI weapon warnings must never take over a human driver's item slot.
     {

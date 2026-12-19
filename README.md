@@ -36,12 +36,19 @@
 - `src/` เก็บซอร์ส native ทั้งหมด (`abi/`, `compat/`, `host/`, `scenes/`)
 - `scripts/` เก็บขั้นตอนเตรียม บิลด์ และทดสอบชุด native
 - `tools/` เก็บการตั้งค่า DOSBox เครื่องมือทดสอบเทียบ และงานถอดโค้ดใน `tools/decomp/`
-- `tests/native/` เก็บซอร์สทดสอบ [ดัชนีกรณีทดสอบ](tests/native/cases.csv) และข้อมูลอ้างอิง
+- `tests/native/` เก็บ[คู่มือเลือกชุดทดสอบ](tests/native/README.md) ซอร์สทดสอบ [ดัชนีกรณีทดสอบ](tests/native/cases.csv) และข้อมูลอ้างอิง
 - `docs/knowledge/` เก็บ [คู่มือเกม](docs/knowledge/README.md) ทั้งกลไกสนาม รูปแบบไฟล์ และผลเทียบกับ DOS
 
 ## ตรวจงาน
 
-ตรวจลิงก์และสารบัญด้วย `python3 scripts/verify_re_knowledge_docs.py` หลังบิลด์เกมแล้วใช้คำสั่งต่อไปนี้จากรากโปรเจกต์ การทดสอบต้องใช้ Python ที่มี Pillow และ NumPy รวมถึง binutils และแพ็กเกจพัฒนา zlib
+ตรวจลิงก์และสารบัญด้วย `python3 scripts/verify_re_knowledge_docs.py` ดู[หมวดและขอบเขตการทดสอบ](tests/native/README.md) หรือใช้คำสั่งต่อไปนี้ได้ก่อนบิลด์เกม
+
+```sh
+python3 scripts/run_native_tests.py --list
+python3 scripts/run_native_tests.py --category unit
+```
+
+หลังบิลด์เกมแล้ว ใช้ `--fast` เพื่อตรวจดัชนีและรัน Unit กับ Integration ส่วน E2E ที่เปิดเกมจริงเลือกด้วย `--category e2e` หรือระบุชื่อชุดด้วย `--suite` การทดสอบเต็มชุดต้องใช้ Python ที่มี Pillow และ NumPy รวมถึง binutils และแพ็กเกจพัฒนา zlib
 
 ```sh
 python3 scripts/run_native_tests.py --fast

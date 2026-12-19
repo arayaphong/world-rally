@@ -2,6 +2,10 @@
 """Unified repeatable regression test runner for native World Rally Fever."""
 import argparse
 import csv
+from collections import Counter, defaultdict
+from collections.abc import Callable
+from dataclasses import dataclass
+from functools import partial
 import os
 from pathlib import Path
 import shutil
@@ -18,12 +22,22 @@ def run_cmd(cmd, env=None):
     subprocess.run(cmd, cwd=ROOT, env=env, check=True)
 
 
-def check_cases_csv():
+@dataclass(frozen=True)
+class Suite:
+    category: str
+    name: str
+    source: Path
+    run: Callable[[], None]
+    needs_install: bool = True
+
+
+def case_index(suites):
     csv_path = TESTS / "cases.csv"
     with csv_path.open(newline="", encoding="utf-8") as fh:
         rows = list(csv.DictReader(fh))
     if not rows:
         raise AssertionError("cases.csv is empty")
+    coverage = defaultdict(list)
     ids = set()
     missing = []
     for row in rows:
@@ -37,9 +51,22 @@ def check_cases_csv():
                 p = (ROOT / entry.strip()).resolve()
                 if not p.is_relative_to(ROOT) or not p.is_file():
                     missing.append(f"{row['id']}:{entry.strip()}")
+                if field == "native_test":
+                    coverage[p].append(row["id"])
     if missing:
         raise AssertionError(f"invalid source or test paths in cases.csv: {missing}")
-    print(f"  verified {len(rows)} rows and source and test paths in cases.csv")
+    sources = [s.source for s in suites if s.category != "check"]
+    if len(set(sources)) != len(sources) or len({s.name for s in suites}) != len(suites):
+        raise AssertionError("duplicate suite name or test source")
+    mismatch = set(sources) ^ coverage.keys()
+    if mismatch:
+        raise AssertionError(f"suite registry and cases.csv disagree: {sorted(map(str, mismatch))}")
+    return coverage, len(ids)
+
+
+def check_cases_csv(suites):
+    coverage, count = case_index(suites)
+    print(f"  verified {count} case IDs and {len(coverage)} test sources in cases.csv")
 
 
 def prepare_clean_install(src_install: Path, dst_install: Path):
@@ -99,73 +126,36 @@ def build_road_harness(tmp: Path, name: str, test_cpp: Path, extra_srcs=(), extr
     return exe
 
 
-def compile_and_run_road_headless(install: Path, tmp: Path):
-    exe = build_road_harness(
-        tmp, "verify_road_lifecycle_headless",
-        TESTS / "verify_road_lifecycle_headless.cpp",
-        extra_inc=[f"-I{ROOT / 'src/host'}"],
-    )
-    out = tmp / "out_road_headless"
-    out.mkdir(parents=True, exist_ok=True)
-    run_cmd([str(exe), str(install), str(out)])
+def run_unit(tmp: Path, source: Path, *link_args):
+    # Only link the code under test. No game installation or scene harness is needed.
+    _, _, _, flags = road_compile_env()
+    exe = tmp / source.stem
+    run_cmd(["c++", *flags, "-Isrc/host", str(source), *link_args, "-o", str(exe)])
+    run_cmd([str(exe)])
 
 
-def compile_and_run_post_race_headless(install: Path, tmp: Path):
-    exe = tmp / "verify_post_race_headless"
-    test_c = TESTS / "verify_post_race_headless.c"
+def run_c_scene(install: Path, tmp: Path, source: Path, *, capture=True):
+    exe = tmp / source.stem
     run_cmd([
-        "cc", "-O2", "-Wall", "-Wextra", "-Wpedantic",
-        f"-I{ROOT / 'src/abi'}", str(test_c), "-ldl", "-lz", "-o", str(exe),
+        "cc", "-O2", "-Wall", "-Wextra", "-Wpedantic", f"-I{ROOT / 'src/abi'}",
+        str(source), "-ldl", *(["-lz"] if capture else []), "-o", str(exe),
     ])
-    saves = tmp / "post_race_saves"
-    out = tmp / "out_post_race_headless"
-    saves.mkdir(parents=True, exist_ok=True)
-    out.mkdir(parents=True, exist_ok=True)
-    run_cmd([str(exe), str(install), str(saves), str(out)])
+    saves = tmp / f"{source.stem}_saves"
+    saves.mkdir()
+    cmd = [str(exe), str(install), str(saves)]
+    if capture:
+        out = tmp / f"{source.stem}_out"
+        out.mkdir()
+        cmd.append(str(out))
+    run_cmd(cmd)
 
 
-def compile_and_run_credits_rolling_headless(install: Path, tmp: Path):
-    exe = tmp / "verify_credits_rolling_headless"
-    test_c = TESTS / "verify_credits_rolling_headless.c"
-    run_cmd([
-        "cc", "-O2", "-Wall", "-Wextra", "-Wpedantic",
-        f"-I{ROOT / 'src/abi'}", str(test_c), "-ldl", "-lz", "-o", str(exe),
-    ])
-    saves = tmp / "credits_rolling_saves"
-    out = tmp / "out_credits_rolling_headless"
-    saves.mkdir(parents=True, exist_ok=True)
-    out.mkdir(parents=True, exist_ok=True)
-    run_cmd([str(exe), str(install), str(saves), str(out)])
-
-
-def compile_and_run_road_hud_ai_rare_headless(install: Path, tmp: Path):
-    exe = build_road_harness(
-        tmp, "verify_road_hud_ai_rare",
-        TESTS / "verify_road_hud_ai_rare.cpp",
-    )
-    out = tmp / "out_road_hud_ai_rare"
-    out.mkdir(parents=True, exist_ok=True)
-    run_cmd([str(exe), str(install), str(out)])
-
-
-def compile_and_run_front_full_headless(install: Path, tmp: Path):
-    exe = tmp / "verify_front_full_headless"
-    test_c = TESTS / "verify_front_full_headless.c"
-    run_cmd([
-        "cc", "-O2", "-Wall", "-Wextra", "-Wpedantic",
-        f"-I{ROOT / 'src/abi'}", str(test_c), "-ldl", "-o", str(exe),
-    ])
-    saves = tmp / "front_full_saves"
-    saves.mkdir(parents=True, exist_ok=True)
-    run_cmd([str(exe), str(install), str(saves)])
-
-
-def compile_and_run_resource_cache(tmp: Path):
+def run_resource_cache(tmp: Path, source: Path):
     exe = tmp / "verify_resource_cache"
     run_cmd([
         "c++", "-std=c++17", "-O2", "-Wall", "-Wextra", "-Wpedantic", "-pthread",
         "-DHWY_SHARED_DEFINE", "-Isrc/host", "-Isrc/abi", "-Isrc/compat", "-Isrc/scenes/common",
-        str(TESTS / "verify_resource_cache.cpp"), "src/host/module_services.cpp",
+        str(source), "src/host/module_services.cpp",
         "src/host/native_mixer.cpp", "src/host/native_frontend.cpp", "src/host/audio_output.cpp",
         "src/scenes/common/simd_blit.cpp", "-lX11", "-lasound", "-lvorbisfile", "-lhwy", "-ldl",
         "-o", str(exe),
@@ -173,45 +163,94 @@ def compile_and_run_resource_cache(tmp: Path):
     run_cmd([str(exe), str(tmp / "cache")])
 
 
-def compile_and_run_16courses_cups_audio(install: Path, tmp: Path):
+def run_road(install: Path, tmp: Path, source: Path, *, shot="", mixer=False):
+    host = ROOT / "src/host"
     exe = build_road_harness(
-        tmp, "verify_16courses_cups_audio",
-        TESTS / "verify_16courses_cups_audio.cpp",
-        extra_inc=[f"-I{ROOT / 'src/host'}"],
+        tmp, source.stem, source,
+        extra_inc=[f"-I{host}"],
+        extra_srcs=[host / "native_mixer.cpp", host / "audio_output.cpp"] if mixer else [],
+        extra_libs=["-lasound", "-lvorbisfile"] if mixer else [],
     )
-    saves = tmp / "pe1_saves"
-    saves.mkdir(parents=True, exist_ok=True)
-    run_cmd([str(exe), str(install), str(saves)])
+    out = tmp / f"{source.stem}_out"
+    out.mkdir()
+    run_cmd([str(exe), str(install), str(out / shot)])
 
 
-def compile_and_run_road_subsystem(install: Path, tmp: Path, suite_name: str, test_cpp: Path, shot_name: str = ""):
-    exe = build_road_harness(tmp, f"verify_{suite_name}", test_cpp)
-    out = tmp / f"out_{suite_name}"
-    out.mkdir(parents=True, exist_ok=True)
-    arg2 = str(out / shot_name) if shot_name else str(out)
-    run_cmd([str(exe), str(install), arg2])
+def collect_suites(tmp, install, env, with_hiscore):
+    suites = []
+    suites.append(Suite("check", "cases_csv_check", TESTS / "cases.csv",
+                        partial(check_cases_csv, suites), needs_install=False))
+
+    def unit(name, *link_args):
+        path = TESTS / "unit" / f"{name}.cpp"
+        suites.append(Suite("unit", name, path, partial(run_unit, tmp, path, *link_args),
+                            needs_install=False))
+
+    unit("resource_cache")
+    unit("race_progress", "src/scenes/road/road_progress.cpp")
+    unit("road_input", "src/scenes/road/road_input.cpp")
+    # Discard the simulation code in the same translation unit as the weapon tables.
+    unit("weapon_specs", "-ffunction-sections", "src/scenes/road/road_weapons.cpp", "-Wl,--gc-sections")
+    unit("simd_blit", "src/scenes/common/simd_blit.cpp", "-lhwy")
+
+    def integration(name, filename, runner=run_road, **kwargs):
+        path = TESTS / filename
+        suites.append(Suite("integration", name, path, partial(runner, install, tmp, path, **kwargs)))
+
+    cache = TESTS / "verify_resource_cache.cpp"
+    suites.append(Suite("integration", "resource_cache_headless", cache,
+                        partial(run_resource_cache, tmp, cache), needs_install=False))
+    integration("road_lifecycle_headless", "verify_road_lifecycle_headless.cpp")
+    integration("post_race_headless", "verify_post_race_headless.c", run_c_scene)
+    integration("credits_rolling_headless", "verify_credits_rolling_headless.c", run_c_scene)
+    integration("road_hud_ai_rare_headless", "verify_road_hud_ai_rare.cpp")
+    integration("front_full_headless", "verify_front_full_headless.c", run_c_scene, capture=False)
+    integration("courses_cups_audio_headless", "verify_16courses_cups_audio.cpp")
+    integration("road_steering_headless", "verify_steering_rocket_headless.cpp", shot="driver3_skid_turn.png")
+    integration("road_terrain_headless", "verify_terrain_headless.cpp")
+    integration("road_moving_headless", "verify_moving_collision_headless.cpp")
+    integration("road_weapons_headless", "verify_weapons_bonus_headless.cpp")
+    integration("road_weapon_table_owner_headless", "verify_weapon_table_owner.cpp")
+    integration("road_symmetric_controller_headless", "verify_symmetric_controller.cpp")
+    integration("road_camera_feedback_headless", "verify_camera_combat_feedback.cpp")
+    integration("road_ai_pace_headless", "verify_ai_pace_headless.cpp", shot="tokyo_ai_pack.png")
+    integration("contact_render_audio_headless", "verify_contact_render_audio.cpp", mixer=True)
+
+    def e2e(name, path, *extra):
+        cmd = [sys.executable, "-B", str(path), str(install), str(tmp / f"out_{name}"), *extra]
+        suites.append(Suite("e2e", name, path, partial(run_cmd, cmd, env=env)))
+
+    e2e("keybind_x11", TESTS / "verify_keybind.py")
+    e2e("road_lifecycle_x11", TESTS / "verify_road_lifecycle_x11.py")
+    e2e("post_race_x11", TESTS / "verify_post_race_x11.py")
+    e2e("native_routes_x11", ROOT / "scripts/verify_native_routes.py",
+        *(["--with-hiscore"] if with_hiscore else []))
+    e2e("attract_cycle_headless", TESTS / "verify_attract_end2end.py")
+    e2e("native_gameplay_x11", ROOT / "scripts/verify_native_gameplay.py")
+    return suites
 
 
-def compile_and_run_contact_render_audio(install: Path, tmp: Path):
-    host_dir = ROOT / "src/host"
-    exe = build_road_harness(
-        tmp, "verify_contact_render_audio",
-        TESTS / "verify_contact_render_audio.cpp",
-        extra_srcs=[host_dir / "native_mixer.cpp", host_dir / "audio_output.cpp"],
-        extra_inc=[f"-I{host_dir}"],
-        extra_libs=["-lasound", "-lvorbisfile"],
-    )
-    out = tmp / "out_contact_render_audio"
-    out.mkdir(parents=True, exist_ok=True)
-    run_cmd([str(exe), str(install), str(out)])
+def select_suites(suites, args):
+    return [s for s in suites
+            if (not args.fast or s.category != "e2e")
+            and (not args.skip_gameplay or s.name != "native_gameplay_x11")
+            and (not args.category or s.category in args.category)
+            and (not args.suite or s.name == args.suite)]
+
+
+def counts(suites):
+    return ", ".join(f"{name}={n}" for name, n in Counter(s.category for s in suites).items())
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("install", nargs="?", type=Path, default=ROOT / "build/native-game",
                         help="native game install directory (default: build/native-game)")
-    parser.add_argument("--fast", action="store_true",
-                        help="run only cases.csv integrity and headless suites (no X11)")
+    parser.add_argument("--list", action="store_true", help="list selected suites and case IDs without a build")
+    parser.add_argument("--category", choices=("check", "unit", "integration", "e2e"), action="append",
+                        help="select a test category (repeatable)")
+    parser.add_argument("--suite", help="select one suite by name from --list")
+    parser.add_argument("--fast", action="store_true", help="run checks, unit and integration suites only")
     parser.add_argument("--with-hiscore", action="store_true",
                         help="also run the high-scores route in verify_native_routes.py")
     parser.add_argument("--skip-gameplay", action="store_true",
@@ -220,142 +259,57 @@ def main():
                         help="run frontend/audio suites on real X11 + ALSA speakers instead of headless silent mode")
     args = parser.parse_args()
 
-    src_install = args.install.resolve()
-    if not (src_install / "rally").is_file() or not (src_install / "modules/selection.so").is_file():
-        raise SystemExit(f"Invalid native install (missing rally or modules/selection.so): {src_install}")
-
     env = os.environ.copy()
     if args.heady:
         env.pop("WRF_HEADLESS", None)
         env.pop("WRF_AUDIO_DEVICE", None)
         if not env.get("DISPLAY") and Path("/tmp/.X11-unix/X0").exists():
             env["DISPLAY"] = ":0"
-    elif not args.fast:
+    else:
         env["WRF_HEADLESS"] = "1"
         env["WRF_AUDIO_DEVICE"] = "null"
 
-    results = []
     with TemporaryDirectory(prefix="wrf-tests-") as tmp_str:
         tmp = Path(tmp_str)
         clean_install = tmp / "game"
-        prepare_clean_install(src_install, clean_install)
+        registry = collect_suites(tmp, clean_install, env, args.with_hiscore)
+        suites = select_suites(registry, args)
+        if not suites:
+            parser.error("no suites match the selection (see --list)")
+        print(f"Selected {len(suites)} suites ({counts(suites)})", flush=True)
+        if args.list:
+            coverage, _ = case_index(registry)
+            print(f"{'CATEGORY':12} {'SUITE':40} {'CASE IDs':32} SOURCE")
+            for s in suites:
+                ids = ",".join(coverage.get(s.source, [])) or "-"
+                print(f"{s.category:12} {s.name:40} {ids:32} {s.source.relative_to(ROOT)}")
+            return
 
-        suites = [
-            ("cases_csv_check", check_cases_csv),
-            ("resource_cache_headless", lambda: compile_and_run_resource_cache(tmp)),
-            ("road_lifecycle_headless", lambda: compile_and_run_road_headless(clean_install, tmp)),
-            ("post_race_headless", lambda: compile_and_run_post_race_headless(clean_install, tmp)),
-            ("credits_rolling_headless", lambda: compile_and_run_credits_rolling_headless(clean_install, tmp)),
-            ("road_hud_ai_rare_headless", lambda: compile_and_run_road_hud_ai_rare_headless(clean_install, tmp)),
-            ("front_full_headless", lambda: compile_and_run_front_full_headless(clean_install, tmp)),
-            ("courses_cups_audio_headless", lambda: compile_and_run_16courses_cups_audio(clean_install, tmp)),
-            ("road_steering_headless", lambda: compile_and_run_road_subsystem(
-                clean_install, tmp, "steering",
-                TESTS / "verify_steering_rocket_headless.cpp",
-                shot_name="driver3_skid_turn.png",
-            )),
-            ("road_terrain_headless", lambda: compile_and_run_road_subsystem(
-                clean_install, tmp, "terrain",
-                TESTS / "verify_terrain_headless.cpp",
-            )),
-            ("road_moving_headless", lambda: compile_and_run_road_subsystem(
-                clean_install, tmp, "moving",
-                TESTS / "verify_moving_collision_headless.cpp",
-            )),
-            ("road_weapons_headless", lambda: compile_and_run_road_subsystem(
-                clean_install, tmp, "weapons",
-                TESTS / "verify_weapons_bonus_headless.cpp",
-            )),
-            ("road_weapon_table_owner_headless", lambda: compile_and_run_road_subsystem(
-                clean_install, tmp, "weapon_table_owner",
-                TESTS / "verify_weapon_table_owner.cpp",
-            )),
-            ("road_symmetric_controller_headless", lambda: compile_and_run_road_subsystem(
-                clean_install, tmp, "symmetric_controller",
-                TESTS / "verify_symmetric_controller.cpp",
-            )),
-            ("road_camera_feedback_headless", lambda: compile_and_run_road_subsystem(
-                clean_install, tmp, "camera_feedback",
-                TESTS / "verify_camera_combat_feedback.cpp",
-            )),
-            ("road_ai_pace_headless", lambda: compile_and_run_road_subsystem(
-                clean_install, tmp, "ai_pace",
-                TESTS / "verify_ai_pace_headless.cpp",
-                shot_name="tokyo_ai_pack.png",
-            )),
-            ("contact_render_audio_headless", lambda: compile_and_run_contact_render_audio(clean_install, tmp)),
-        ]
-        if not args.fast:
-            suites.append((
-                "keybind_x11",
-                lambda: run_cmd([
-                    sys.executable, "-B",
-                    str(TESTS / "verify_keybind.py"),
-                    str(clean_install), str(tmp / "out_keybind"),
-                ], env=env),
-            ))
-            suites.append((
-                "road_lifecycle_x11",
-                lambda: run_cmd([
-                    sys.executable, "-B",
-                    str(TESTS / "verify_road_lifecycle_x11.py"),
-                    str(clean_install), str(tmp / "out_road_x11"),
-                ], env=env),
-            ))
-            suites.append((
-                "post_race_x11",
-                lambda: run_cmd([
-                    sys.executable, "-B",
-                    str(TESTS / "verify_post_race_x11.py"),
-                    str(clean_install), str(tmp / "out_post_race_x11"),
-                ], env=env),
-            ))
-            routes_cmd = [
-                sys.executable, "-B", str(ROOT / "scripts/verify_native_routes.py"),
-                str(clean_install), str(tmp / "out_routes"),
-            ]
-            if args.with_hiscore:
-                routes_cmd.append("--with-hiscore")
-            suites.append(("native_routes_x11", lambda cmd=routes_cmd: run_cmd(cmd, env=env)))
-            suites.append((
-                "attract_cycle_headless",
-                lambda: run_cmd([
-                    sys.executable, "-B",
-                    str(TESTS / "verify_attract_end2end.py"),
-                    str(clean_install), str(tmp / "out_attract"),
-                ], env=env),
-            ))
-            if not args.skip_gameplay:
-                suites.append((
-                    "native_gameplay_x11",
-                    lambda: run_cmd([
-                        sys.executable, "-B", str(ROOT / "scripts/verify_native_gameplay.py"),
-                        str(clean_install), str(tmp / "out_gameplay"),
-                    ], env=env),
-                ))
+        if any(s.needs_install for s in suites):
+            src = args.install.resolve()
+            if not (src / "rally").is_file() or not (src / "modules/selection.so").is_file():
+                parser.error(f"invalid native install: {src} (run ./run_native.py --build all --version)")
+            prepare_clean_install(src, clean_install)
 
-        for name, fn in suites:
-            print(f"==> Running {name} ...")
+        results = []
+        for suite in suites:
+            label = f"[{suite.category}] {suite.name}"
+            print(f"==> Running {label} ...", flush=True)
             t0 = time.monotonic()
             try:
-                fn()
+                suite.run()
             except Exception as exc:
-                dt = time.monotonic() - t0
-                results.append((name, False, dt, str(exc)))
-                print(f"[FAIL] {name} ({dt:.2f}s): {exc}", file=sys.stderr)
+                results.append((suite, False, time.monotonic() - t0))
+                print(f"[FAIL] {label}: {exc}", file=sys.stderr)
                 break
-            dt = time.monotonic() - t0
-            results.append((name, True, dt, ""))
-            print(f"[PASS] {name} ({dt:.2f}s)")
+            results.append((suite, True, time.monotonic() - t0))
 
     print("\n=== Summary ===")
-    failed = 0
-    for name, ok, dt, err in results:
-        tag = "PASS" if ok else "FAIL"
-        print(f"  {tag:4s} {name:24s} {dt:6.2f}s" + (f" ({err})" if err else ""))
-        if not ok:
-            failed += 1
-    sys.exit(1 if failed else 0)
+    for suite, ok, dt in results:
+        print(f"  {'PASS' if ok else 'FAIL'} {suite.category:12} {suite.name:40} {dt:6.2f}s")
+    passed = sum(ok for _, ok, _ in results)
+    print(f"{passed}/{len(suites)} passed, {len(suites) - len(results)} not run")
+    sys.exit(0 if passed == len(suites) else 1)
 
 
 if __name__ == "__main__":

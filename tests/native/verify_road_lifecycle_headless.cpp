@@ -147,85 +147,6 @@ void setup_sim(const wrf_host_v2& host, road::RaceSimulation& sim, road::CourseA
     sim.init_opponents();
 }
 
-void test_lap_and_best_lap()
-{
-    road::CarField field{};
-    road::RaceProgress race;
-    constexpr int len = 1000;
-    auto& car = field[0];
-    const auto& timing = car.timing;
-    const auto tick = [&] { return race.update_laps(field, 0, len); };
-
-    // Advance across start line (lap 0 -> 1): race_ticks starts at 0, best_lap stays 0.
-    car.progress = len + 10.0;
-    tick();
-    require(timing.lap == 1, "expected lap 1 after crossing start");
-    require(timing.race_ticks == 0 && timing.lap_ticks == 0,
-            "race_ticks/lap_ticks start at 0 on crossing 0->1");
-    require(timing.best_lap == 0, "best_lap must stay 0 after lap 0->1");
-
-    // Simulate 100 ticks in lap 1, then cross to lap 2.
-    for (int t = 0; t < 100; ++t) tick();
-    require(timing.race_ticks == 100 && timing.lap_ticks == 100, "lap 1 ticks == 100");
-    car.progress = len * 2.0 + 10.0;
-    tick();
-    require(timing.lap == 2, "expected lap 2");
-    require(timing.best_lap == 101 && timing.lap_ticks == 0 && timing.race_ticks == 101,
-            "best_lap recorded on 1->2");
-
-    // Simulate slower lap (150 ticks), best_lap must remain 101.
-    for (int t = 0; t < 150; ++t) tick();
-    car.progress = len * 3.0 + 10.0;
-    tick();
-    require(timing.lap == 3 && timing.best_lap == 101, "slower lap must not overwrite best_lap");
-
-    // Simulate faster lap (80 ticks), best_lap must update to 81.
-    for (int t = 0; t < 80; ++t) tick();
-    car.progress = len * 4.0 + 10.0;
-    tick();
-    require(timing.lap == 4 && timing.best_lap == 81, "faster lap must update best_lap");
-
-    // Finish line (4 -> 5) and extra crossing (5 -> 6): finish_rank assigned once, race_ticks frozen.
-    for (int t = 0; t < 90; ++t) tick();
-    car.progress = len * 5.0 + 10.0;
-    tick();
-    const uint32_t frozen_total = timing.race_ticks;
-    require(timing.finish_rank == 0 && timing.best_lap == 81, "finish rank 0 and best lap preserved");
-    for (int t = 0; t < 20; ++t) tick();
-    car.progress = len * 6.0 + 10.0;
-    tick();
-    require(timing.finish_rank == 0 && timing.race_ticks == frozen_total && timing.best_lap == 81,
-            "extra lap crossing after finish must not overwrite finish_rank, race_ticks, or best_lap");
-    std::printf("Case 1 (per-car race_ticks, best_lap, single finish_rank): PASS\n");
-}
-
-
-void test_same_tick_finish()
-{
-    road::CarField field{};
-    road::RaceProgress race;
-    constexpr int player = 5;
-    race.elapsed = road::RaceProgress::kTimeoutTicks;
-    for (int i : {1, 3, player}) {
-        field[i].timing.lap = race.lap_limit;
-        field[i].progress = 5001.0 + i;
-        field[i].items.last_bonus = 123;
-    }
-    field[2].items.last_bonus = 456;
-    require(race.update_laps(field, player, 1000), "player lap crossing");
-    require(field[1].timing.finish_rank == 0 && field[3].timing.finish_rank == 1 &&
-            field[player].timing.finish_rank == 2 && race.player_rank == 3,
-            "same-tick finish uses grid order even when player travels farthest");
-    require(field[1].items.last_bonus == UINT32_MAX && field[player].items.last_bonus == UINT32_MAX &&
-            field[2].items.last_bonus == 456, "only crossing cars can collect the same bonus again");
-    race.evaluate_finish_gate(field, player, true);
-    require(!race.finished(), "demo ignores the three-car gate");
-    race.evaluate_finish_gate(field, player, false);
-    require(race.finish == road::RaceFinish::completed, "ranked finish takes precedence over timeout");
-    require(!race.update_laps(field, player, 1000) && field[player].timing.total_ticks() == 1,
-            "same position must not repeat a crossing or advance final time");
-}
-
 void test_three_car_gate_and_banners(const wrf_host_v2& host, const fs::path& out_dir)
 {
     road::RaceSimulation sim;
@@ -278,7 +199,7 @@ void test_three_car_gate_and_banners(const wrf_host_v2& host, const fs::path& ou
     renderer.draw(sim2, assets, overlay);
     require(renderer.frame != frame_well_done, "2nd place and 4th place finish banners must differ");
 
-    std::printf("Case 2 (3-car finish gate + YOU WIN / WELL DONE / YOU LOSE banners): PASS\n");
+    std::printf("Case 1 (3-car finish gate + YOU WIN / WELL DONE / YOU LOSE banners): PASS\n");
 }
 
 void test_timeout_42000_cases(const wrf_host_v2& host, const fs::path& out_dir)
@@ -342,7 +263,7 @@ void test_timeout_42000_cases(const wrf_host_v2& host, const fs::path& out_dir)
     require(sim.race.finished() && sim.race.finish == road::RaceFinish::completed && sim.field[0].timing.finish_rank == 2,
             "test5: player finishing at 42000 gets status 1 and rank 2");
 
-    std::printf("Case 3 (timeout 42000: test4, test5, test6, c2 unranked+best_lap): PASS\n");
+    std::printf("Case 2 (timeout 42000: test4, test5, test6, c2 unranked+best_lap): PASS\n");
 }
 
 struct TestServices {
@@ -518,7 +439,7 @@ void test_road_so_pause_and_lose(const fs::path& install_dir, const fs::path& ou
 
     scene->leave(instance, &host, &state);
     dlclose(lib);
-    std::printf("Case 4 (road.so ABI pause 3-options, Esc guard <70, freeze, LOSE->race_result): PASS\n");
+    std::printf("Case 3 (road.so ABI pause 3-options, Esc guard <70, freeze, LOSE->race_result): PASS\n");
 }
 }  // namespace
 
@@ -536,8 +457,6 @@ int main(int argc, char** argv)
     ctx.root = install_dir;
     wrf_host_v2 host{WRF_SCENE_ABI_V3, sizeof(wrf_host_v2), &ctx,
                      read_res, present_res, poll_res, submit_res, write_res, track_res, engine_res, effect_res};
-    test_lap_and_best_lap();
-    test_same_tick_finish();
     test_three_car_gate_and_banners(host, out_dir);
     test_timeout_42000_cases(host, out_dir);
     test_road_so_pause_and_lose(install_dir, out_dir);
