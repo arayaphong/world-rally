@@ -14,7 +14,8 @@ from indexed_png import (
     par_to_png, raw_to_png,
 )
 from package_front import ASSETS as FRONT_ASSETS, PAR_PALETTES
-from package_road import ASSETS as ROAD_ASSETS, COURSES
+from course_catalog import COURSES
+from package_road import ASSETS as ROAD_ASSETS
 from package_selection import ASSETS as SELECTION_ASSETS
 from rip_wrf_audio import rip
 
@@ -138,15 +139,16 @@ def prepare(archive, target):
         for cod_src, (dest_name, w, h, count, pal_src) in cod_targets.items():
             _write_bytes(game / dest_name, cod_to_png(blobs[cod_src], w, h, count, palettes[pal_src]))
 
-        for code, obj_count, tex_count, _ in COURSES:
+        for course in COURSES:
+            code = course.level
             pal = palettes[f"assets/BACK/BLOX{code}.RAW"]
             _write_frames(game, f"assets/OBJS/OBJS{code}",
-                          maw_indexed_frames(blobs[f"assets/OBJS/OBJS{code}.MAW"], obj_count, 120, 800),
+                          maw_indexed_frames(blobs[f"assets/OBJS/OBJS{code}.MAW"], course.objects, 120, 800),
                           pal, transparent_zero=True)
             _write_bytes(game / f"assets/OBJS/OBJS{code}_contacts.txt",
-                         maw_object_contacts_text(blobs[f"assets/OBJS/OBJS{code}.MAW"], obj_count).encode("ascii"))
+                         maw_object_contacts_text(blobs[f"assets/OBJS/OBJS{code}.MAW"], course.objects).encode("ascii"))
             _write_frames(game, f"assets/TEXT/TEXT{code}",
-                          maw_indexed_frames(blobs[f"assets/TEXT/TEXT{code}.MAW"], tex_count, 408, 72),
+                          maw_indexed_frames(blobs[f"assets/TEXT/TEXT{code}.MAW"], course.textures, 408, 72),
                           pal, transparent_zero=False)
         road_pal = palettes["assets/BACK/BLOX00.RAW"]
         body = maw_motion_frames(blobs["assets/DATA/CARS.MAW"], is_body=True)

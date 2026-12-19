@@ -4,14 +4,13 @@
 #include "module_abi.h"
 #include "native_frontend.h"
 #include "native_mixer.h"
+#include "resource_cache.h"
 
 #include <chrono>
 #include <exception>
 #include <filesystem>
 #include <memory>
 #include <string>
-#include <unordered_map>
-#include <vector>
 
 class NativeServices {
 public:
@@ -19,7 +18,7 @@ public:
     NativeServices(const NativeServices&) = delete;
     NativeServices& operator=(const NativeServices&) = delete;
 
-    const wrf_host_v2& host() const { return callbacks; }
+    const wrf_host_v2& host() const { return callbacks.base; }
     bool closed() const;
     void finish();
     void pump_audio() { mixer.pump(audio); }
@@ -27,8 +26,8 @@ public:
 
 private:
     std::filesystem::path root;
-    wrf_host_v2 callbacks;
-    std::unordered_map<std::string, std::vector<std::uint8_t>> resource_cache;
+    wrf_host_with_keys callbacks;
+    ResourceCache resource_cache;
     std::unique_ptr<NativeFrontend> frontend;
     AudioOutput audio;
     NativeMixer mixer;

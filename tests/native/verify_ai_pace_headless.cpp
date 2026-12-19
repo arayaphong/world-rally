@@ -74,8 +74,9 @@ void setup_course(const wrf_host_v2& host, road::RaceSimulation& sim, uint32_t c
     sim = road::RaceSimulation{};
     sim.track.load(host, *cfg);
     sim.player = player_slot;
-    sim.limit = lap_limit;
-    sim.countdown = 0;
+    sim.player_controls().assign(road::ControllerKind::human);
+    sim.race.lap_limit = lap_limit;
+    sim.race.countdown = 0;
     for (int i = 0; i < road::cars; ++i) {
         road::Car& c = sim.field[i];
         c.id = i;
@@ -121,6 +122,12 @@ void test_init_opponents(const wrf_host_v2& host)
     setup_course(host, sim, WRF_COURSE_SCOTLAND, 7, 3);
     require(sim.field[0].ai_base_pace == 0x57000u - 0x8000u, "Scotland short pace");
 
+    // Selection sends four laps for both courses, below the full-pace threshold.
+    setup_course(host, sim, WRF_COURSE_RIO, 7, 4);
+    require(sim.field[0].ai_base_pace == 0x5e000u, "Rio four-lap pace");
+    setup_course(host, sim, WRF_COURSE_TOKYO, 7, 4);
+    require(sim.field[0].ai_base_pace == 0x56000u, "Tokyo four-lap pace");
+
     // Rio (course 2, 5 laps)
     setup_course(host, sim, WRF_COURSE_RIO, 7, 5);
     require(sim.field[0].ai_base_pace == 0x66000u && sim.ai_pace_factor == 0x15eu && sim.ai_tactics == 0,
@@ -145,9 +152,9 @@ void test_rubber_banding(const wrf_host_v2& host)
     road::RaceSimulation sim;
     setup_course(host, sim, WRF_COURSE_SCOTLAND, 7, 4);
     const uint32_t origin = uint32_t(sim.track.length() - 1000);
-    sim.ticks = 100;
+    sim.race.ticks = 100;
 
-    const uint64_t prod0 = uint64_t(sim.field[0].ai_base_pace) * uint64_t(sim.ticks);
+    const uint64_t prod0 = uint64_t(sim.field[0].ai_base_pace) * uint64_t(sim.race.ticks);
     const uint32_t pred0 = origin + 7 * 64 + uint32_t(prod0 >> 16) +
                            uint32_t((uint64_t(sim.ai_pace_factor) * sim.field[0].ai_base_pace) >> 16);
 
@@ -162,7 +169,7 @@ void test_rubber_banding(const wrf_host_v2& host)
     require(sim.field[0].ai_live_pace == 0x57000u - 0x20000u, "rubber-band -0x20000 slowdown clamp");
 
     // Floor at 0x30000 for tail car (base=0x47900, 0x47900 - 0x20000 = 0x27900 < 0x30000)
-    const uint64_t prod6 = uint64_t(sim.field[6].ai_base_pace) * uint64_t(sim.ticks);
+    const uint64_t prod6 = uint64_t(sim.field[6].ai_base_pace) * uint64_t(sim.race.ticks);
     const uint32_t pred6 = origin + 64 + uint32_t(prod6 >> 16) +
                            uint32_t((uint64_t(sim.ai_pace_factor) * sim.field[6].ai_base_pace) >> 16);
     sim.field[6].progress = double(pred6) + 300.0;
@@ -171,7 +178,7 @@ void test_rubber_banding(const wrf_host_v2& host)
 
     // Post-finish +0x50000 boost
     sim.field[0].progress = double(pred0);
-    sim.finished = true;
+    sim.race.forfeit();
     road::update_opponents_pace(sim);
     require(sim.field[0].ai_live_pace == 0x57000u + 0x50000u, "post-finish +0x50000 boost");
     std::printf("Case 2 (rubber-banding clamps, floor & post-finish): PASS\n");
@@ -301,7 +308,7 @@ void test_line_overtaking_weaving_and_jump(const wrf_host_v2& host, const fs::pa
     vis.track.load(host, *cfg);
     assets.load(host, *cfg, vis.track);
     setup_course(host, vis, WRF_COURSE_TOKYO, 7, 5);
-    vis.input = road::kAccelerate;
+    vis.player_controls().set_buttons(road::kAccelerate);
     for (int t = 0; t < 180; ++t) vis.step();
     vis.camera.advance(vis.track, vis.field[vis.player]);
     renderer.draw_if_changed(vis, assets, overlay);

@@ -83,7 +83,8 @@ struct Env {
         sim.track.load(host, *cfg);
         assets.load(host, *cfg, sim.track);
         sim.player = 0;
-        sim.countdown = 0;
+        sim.player_controls().assign(road::ControllerKind::human);
+        sim.race.countdown = 0;
         for (int i = 0; i < road::cars; ++i) {
             auto& c = sim.field[i];
             c.id = i;
@@ -120,13 +121,13 @@ int main(int argc, char** argv) {
         Env env;
         // Center lane at straight flat row 103 (progress=6592, lateral=0) -> top speed 458752 (factor 1.0)
         env.setup(host, WRF_COURSE_SCOTLAND, 6592.0, 0.0, 458752);
-        env.sim.input = road::kAccelerate;
+        env.sim.player_controls().set_buttons(road::kAccelerate);
         env.sim.step();
         require(env.sim.field[0].speed == 458752, "center road should maintain 1.0 speed factor (458752)");
 
         // Left shoulder (lateral=-420 < -400): factor 0.625 -> limit 286720, rate 960
         env.setup(host, WRF_COURSE_SCOTLAND, 6592.0, -420.0, 458752);
-        env.sim.input = road::kAccelerate;
+        env.sim.player_controls().set_buttons(road::kAccelerate);
         env.sim.step();
         require(env.sim.field[0].speed == 458752 - 960,
                 "left shoulder must decelerate by 960 (0.625 * 1536) from overspeed");
@@ -135,7 +136,7 @@ int main(int argc, char** argv) {
         for (double lat : {-420.0, 420.0}) {
             env.setup(host, WRF_COURSE_SCOTLAND, 6592.0, lat, 280000);
             for (int t = 0; t < 12; ++t) {
-                env.sim.input = road::kAccelerate;
+                env.sim.player_controls().set_buttons(road::kAccelerate);
                 env.sim.step();
             }
             require(!env.sim.field[0].recovering() && !env.sim.field[0].airborne(),
@@ -146,7 +147,7 @@ int main(int argc, char** argv) {
 
         // Return to center lane -> recovers above 286720 by 1536/tick
         env.sim.field[0].lateral = 0.0;
-        env.sim.input = road::kAccelerate;
+        env.sim.player_controls().set_buttons(road::kAccelerate);
         env.sim.step();
         require(env.sim.field[0].speed == 286720 + 1536,
                 "returning inside [-400,400] must immediately restore 1.0 rate (1536)");
@@ -162,11 +163,11 @@ int main(int argc, char** argv) {
         int apex_tick = -1, land_tick = -1, max_lift = 0;
         bool saw_ascend = false, saw_descend = false;
         for (int t = 1; t <= 120; ++t) {
-            ctrl_env.sim.input = road::kAccelerate;
+            ctrl_env.sim.player_controls().set_buttons(road::kAccelerate);
             ctrl_env.sim.step();
             require(!ctrl_env.sim.field[0].airborne(), "control run must stay grounded");
 
-            jump_env.sim.input = road::kAccelerate | (t == 1 ? road::kJump : 0);
+            jump_env.sim.player_controls().set_buttons(road::kAccelerate | (t == 1 ? road::kJump : 0));
             jump_env.sim.events.clear();
             jump_env.sim.step();
             const auto& c = jump_env.sim.field[0];
@@ -200,7 +201,7 @@ int main(int argc, char** argv) {
         Env early_env, ready_env;
         // Row 172 start = 172 * 64 = 11008; wait until water fills (14<<16) in ready_env.
         early_env.setup(host, WRF_COURSE_SCOTLAND_2, 172 * 64.0 + 4.0, 0.0, 350000);
-        early_env.sim.input = road::kAccelerate | road::kJump;
+        early_env.sim.player_controls().set_buttons(road::kAccelerate | road::kJump);
         early_env.sim.step();
         require(!road::has_any_flag(early_env.sim.field[0].height_flags, road::HeightFlag::ascending),
                 "early kJump while water_depth < 14<<16 must be suppressed");
@@ -210,7 +211,7 @@ int main(int argc, char** argv) {
         int launch_tick = 1, apex_tick = -1, land_tick = -1;
         uint16_t post_land_bounces = 99;
         for (int t = 1; t <= 100; ++t) {
-            ready_env.sim.input = road::kAccelerate | (t == 1 ? road::kJump : 0);
+            ready_env.sim.player_controls().set_buttons(road::kAccelerate | (t == 1 ? road::kJump : 0));
             ready_env.sim.events.clear();
             ready_env.sim.step();
             const auto& c = ready_env.sim.field[0];
@@ -238,7 +239,7 @@ int main(int argc, char** argv) {
         int deck_frames = 0, airborne_flag_frames = 0, max_deck_height = 0;
         bool drew_deck = false;
         for (int t = 1; t <= 160; ++t) {
-            deck_env.sim.input = road::kAccelerate;
+            deck_env.sim.player_controls().set_buttons(road::kAccelerate);
             deck_env.sim.step();
             const auto& d = deck_env.sim.field[0];
             if (d.object_height != std::numeric_limits<int32_t>::max()) {
@@ -253,7 +254,7 @@ int main(int argc, char** argv) {
                 drew_deck = true;
             }
 
-            bypass_env.sim.input = road::kAccelerate;
+            bypass_env.sim.player_controls().set_buttons(road::kAccelerate);
             bypass_env.sim.step();
             require(bypass_env.sim.field[0].object_height == std::numeric_limits<int32_t>::max(),
                     "bypass lane lateral=240 must stay off bridge deck");
@@ -273,21 +274,21 @@ int main(int argc, char** argv) {
         slow_env.setup(host, WRF_COURSE_ITALY, 69 * 64.0 + 4.0, 0.0, 458751);
 
         // Set speed to exact gate (no accelerate so speed stays exact 458752 vs 458751? No, check on first entry tick!)
-        fast_env.sim.input = road::kAccelerate;
+        fast_env.sim.player_controls().set_buttons(road::kAccelerate);
         fast_env.sim.step();
         require(road::has_any_flag(fast_env.sim.field[0].height_flags, road::HeightFlag::descending) &&
                 fast_env.sim.field[0].bounces == 2,
                 "Italy row 69 at cutoff 458752 must trigger crest fall (bounces=2)");
 
         // With 0x70000 - 1 speed and no accelerate (actually rate reduces speed below cutoff on step)
-        slow_env.sim.input = 0;
+        slow_env.sim.player_controls().set_buttons(0);
         slow_env.sim.step();
         require(!road::has_any_flag(slow_env.sim.field[0].height_flags, road::HeightFlag::descending),
                 "Italy row 69 below cutoff (< 458752) must stay grounded");
 
         // Verify fast fall cleanly bounces & lands
         for (int t = 0; t < 100; ++t) {
-            fast_env.sim.input = road::kAccelerate;
+            fast_env.sim.player_controls().set_buttons(road::kAccelerate);
             fast_env.sim.step();
         }
         require(!fast_env.sim.field[0].airborne(), "Italy crest fall must land and finish bouncing");
@@ -313,7 +314,7 @@ int main(int argc, char** argv) {
 
             bool fell = false, recovered_started = false, recovered_done = false, saved = false;
             for (int t = 1; t <= 400; ++t) {
-                env.sim.input = road::kAccelerate;
+                env.sim.player_controls().set_buttons(road::kAccelerate);
                 env.sim.step();
                 const auto& c = env.sim.field[0];
                 if (road::has_any_flag(c.height_flags, road::HeightFlag::descending) && c.vertical_effect < 0) fell = true;
@@ -341,6 +342,6 @@ int main(int argc, char** argv) {
         }
     }
 
-    std::printf("ALL 6 HEADLESS DOSBOX TERRAIN COMPARISON SUITES PASSED!\n");
+    std::printf("All 6 terrain cases passed.\n");
     return 0;
 }

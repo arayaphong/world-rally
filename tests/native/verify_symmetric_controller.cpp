@@ -1,6 +1,7 @@
 #include "module_abi.h"
 #include "road.h"
 #include "road_ai.h"
+#include "road_controller.h"
 #include "road_course_config.h"
 #include "road_render.h"
 #include "road_sim_physics.h"
@@ -85,19 +86,18 @@ struct Env {
         sim.track.load(host, *cfg);
         assets.load(host, *cfg, sim.track);
         sim.player = 0;
-        sim.countdown = 0;
-        sim.limit = 4;
+        sim.player_controls().assign(road::ControllerKind::human);
+        sim.race.countdown = 0;
+        sim.race.lap_limit = 4;
         for (int i = 0; i < road::cars; ++i) {
             auto& c = sim.field[i];
             c.id = i;
-            c.controller = (i == 0) ? road::ControllerKind::human : road::ControllerKind::ai;
             c.steering_limit = road::car_tuning(i).turn / 65536.;
             c.alternate_color = (i == 0);
             c.progress = 1000.0 + (road::cars - 1 - i) * 120.0;
             c.lateral = 0.0;
             c.speed = 0x30000u;
         }
-        sim.controllers_configured = true;
         sim.init_car_heights();
         sim.init_moving_objects();
         sim.init_weapons();
@@ -122,6 +122,35 @@ int main(int argc, char** argv)
                                  : fs::path("build/native-tests/combat-symmetric-controller");
     fs::create_directories(out_dir);
 
+    // AI weapon warnings must never take over a human driver's item slot.
+    {
+        Env env;
+        env.setup(host);
+        auto& sim = env.sim;
+        auto& ahead = sim.field[1];
+        ahead.progress = sim.field[0].progress + 200;
+        sim.race.player_rank = 2;
+        sim.weapons.ai_event_delay = 0;
+        road::step_weapons_after_move(sim);
+        require(sim.weapons.ai_event_target == 1, "AI was selected before controller switch");
+        ahead.controls.assign(road::ControllerKind::human);
+        ahead.controls.set_buttons(road::kLeft);
+        ahead.items.selector = road::WeaponSelector::shield;
+        sim.init_opponents();
+        for (int tick = 0; tick < 36; ++tick)
+            road::step_weapons_before_move(sim, road::sample_fire_requests(sim));
+        require(sim.weapons.ai_event_target == -1 && ahead.items.selector == road::WeaponSelector::shield,
+                "switching to human cancels a queued AI weapon");
+        sim.weapons.ai_event_delay = 0;
+        road::step_weapons_after_move(sim);
+        require(sim.weapons.ai_event_target == -1, "human ahead must not receive an AI weapon warning");
+        ahead.controls.assign(road::ControllerKind::ai);
+        ahead.controls.set_buttons(road::kBrake);
+        sim.init_opponents();
+        require(!ahead.controls.buttons() && (road::sample_driver_command(sim, 1).buttons & road::kAccelerate),
+                "AI takeover clears held buttons and ignores human input");
+    }
+
     // Case 1: Multi-human ControllerKind::human separation (2 independent human drivers + 6 AI drivers)
     {
         Env env;
@@ -130,17 +159,18 @@ int main(int argc, char** argv)
         env.sim.field[1].progress = 1300.0;
         for (int i = 2; i < road::cars; ++i)
             env.sim.field[i].progress = 3000.0 + i * 200.0;
-        env.sim.set_human_input(0, road::kAccelerate | road::kLeft);
-        env.sim.set_human_input(1, road::kAccelerate | road::kRight | road::kFire);
+        env.sim.player_controls().set_buttons(road::kAccelerate | road::kLeft);
+        env.sim.field[1].controls.assign(road::ControllerKind::human);
+        env.sim.field[1].controls.set_buttons(road::kAccelerate | road::kRight | road::kFire);
         env.sim.init_opponents();
         require(env.sim.field[0].ai_base_pace == 0 && env.sim.field[1].ai_base_pace == 0,
                 "both human cars must have zero AI pace");
         require(env.sim.field[2].ai_base_pace > 0, "remaining cars stay AI-paced");
 
-        env.sim.field[1].item_selector = road::WeaponSelector::rear_mine;
+        env.sim.field[1].items.selector = road::WeaponSelector::rear_mine;
         for (int t = 0; t < 15; ++t) {
-            env.sim.set_human_input(0, road::kAccelerate | road::kLeft);
-            env.sim.set_human_input(1, road::kAccelerate | road::kRight | (t == 0 ? road::kFire : 0u));
+            env.sim.player_controls().set_buttons(road::kAccelerate | road::kLeft);
+            env.sim.field[1].controls.set_buttons(road::kAccelerate | road::kRight | (t == 0 ? road::kFire : 0u));
             env.sim.step();
         }
         require(env.sim.field[0].lateral < -5.0 && env.sim.field[1].lateral > 5.0,
@@ -150,8 +180,8 @@ int main(int argc, char** argv)
             if (m.owner_car == 1 && m.type() == road::MovingObjectType::sliding_hazard)
                 saw_p2_mine = true;
         }
-        require(saw_p2_mine && env.sim.field[1].item_selector == road::WeaponSelector::none,
-                "human car 1 must dispatch its own weapon via controller_input");
+        require(saw_p2_mine && env.sim.field[1].items.selector == road::WeaponSelector::none,
+                "human car 1 must dispatch its own weapon via its controller");
         std::printf("PASS Case 1 (Multi-human ControllerKind separation & independent weapon fire): passed.\n");
     }
 
@@ -178,14 +208,14 @@ int main(int argc, char** argv)
         bool ai_picked_box = false;
         bool false_player_pickup_ev = false;
         for (int t = 0; t < 25; ++t) {
-            env.sim.set_human_input(0, 0); // keep player behind box
+            env.sim.player_controls().set_buttons(0); // keep player behind box
             env.sim.events.clear();
             env.sim.step();
             for (const auto& ev : env.sim.events) {
                 if (ev.kind == road::RaceEventKind::weapon_pickup)
                     false_player_pickup_ev = true;
             }
-            if (env.sim.field[1].item_selector != road::WeaponSelector::none) {
+            if (env.sim.field[1].items.selector != road::WeaponSelector::none) {
                 ai_picked_box = true;
                 break;
             }
@@ -200,8 +230,8 @@ int main(int argc, char** argv)
         env.sim.field[1].progress = 1800.0;
         env.sim.field[1].lateral = 0.0;
         env.sim.field[1].speed = 0x34000u;
-        env.sim.field[1].item_selector = road::WeaponSelector::homing_missile;
-        env.sim.field[1].item_cooldown = 0;
+        env.sim.field[1].items.selector = road::WeaponSelector::homing_missile;
+        env.sim.field[1].items.cooldown = 0;
         env.sim.field[2].progress = 1940.0;
         env.sim.field[2].lateral = 0.0;
         env.sim.field[2].speed = 0x2e000u;
@@ -209,7 +239,7 @@ int main(int argc, char** argv)
 
         bool ai_fired_homing = false, ai2_hit_by_ai1 = false, shot_saved = false;
         for (int t = 1; t <= 65; ++t) {
-            env.sim.set_human_input(0, road::kAccelerate);
+            env.sim.player_controls().set_buttons(road::kAccelerate);
             env.sim.step();
             for (const auto& m : env.sim.moving_objects) {
                 if (const auto* hom = std::get_if<road::HomingProjectile>(&m.state)) {
@@ -223,12 +253,12 @@ int main(int argc, char** argv)
                              env.renderer.frame.data(), env.assets.palette.data());
                 shot_saved = true;
             }
-            if (env.sim.field[2].recovering() && env.sim.field[2].last_attacker == 1) {
+            if (env.sim.field[2].recovering() && env.sim.field[2].items.last_attacker == 1) {
                 ai2_hit_by_ai1 = true;
             }
         }
         require(ai_fired_homing && ai2_hit_by_ai1 && shot_saved &&
-                env.sim.field[1].weapon_hits_dealt >= 1,
+                env.sim.field[1].items.hits_dealt >= 1,
                 "AI 1 must autonomously fire homing missile at AI 2 and score AI-vs-AI hit credit");
 
         // Also verify AI ahead autonomously drops rear_mine against trailing AI, and trailing AI jumps hazard
@@ -236,8 +266,8 @@ int main(int argc, char** argv)
         trap.setup(host);
         trap.sim.field[3].progress = 2400.0;
         trap.sim.field[3].lateral = 40.0;
-        trap.sim.field[3].item_selector = road::WeaponSelector::rear_mine;
-        trap.sim.field[3].item_cooldown = 0;
+        trap.sim.field[3].items.selector = road::WeaponSelector::rear_mine;
+        trap.sim.field[3].items.cooldown = 0;
         trap.sim.field[4].progress = 2300.0; // AI 4 trailing 100 behind AI 3 (no player nearby!)
         trap.sim.field[4].lateral = 40.0;
         trap.sim.step();
@@ -247,8 +277,8 @@ int main(int argc, char** argv)
                 ai3_dropped_mine = true;
         }
         require(ai3_dropped_mine, "AI 3 must autonomously drop rear_mine when trailed by AI 4");
-        require((road::ai_input(trap.sim, 4) & road::kJump) != 0,
-                "trailing AI 4 must trigger kJump to leap over weapon hazard ahead");
+        require(trap.sim.field[4].airborne(),
+                "trailing AI 4 must jump in the same tick that AI 3 drops a mine");
         std::printf("PASS Case 2 (AI bonus pickup, AI-vs-AI homing strike, AI rear trap & hazard jump): passed.\n");
     }
 
@@ -290,8 +320,8 @@ int main(int argc, char** argv)
         avoid_env.sim.field[1].lateral = 10.0;
         avoid_env.sim.field[1].speed = 0x40000u;
         avoid_env.sim.init_car_heights();
-        const road::DriverCommand dodge_cmd = road::sample_driver_command(avoid_env.sim, 1, 0x50000u);
-        require(dodge_cmd.lateral_step > 1.0,
+        const double dodge_step = road::sample_lateral_step(avoid_env.sim, 1, 0x50000u);
+        require(dodge_step > 1.0,
                 "AI controller must steer right around centered solid obstacle ahead");
 
         // Wide unavoidable wall -> AI stops against wall (no ghosting) and recovers after 16 ticks
@@ -338,7 +368,7 @@ int main(int argc, char** argv)
             e->sim.field[1].speed = 0x48000u;
             e->sim.init_car_heights();
         }
-        cursed_ai.sim.field[1].reverse_ticks = 60;
+        cursed_ai.sim.field[1].items.reverse_ticks = 60;
         for (int t = 0; t < 8; ++t) {
             normal_ai.sim.step();
             cursed_ai.sim.step();

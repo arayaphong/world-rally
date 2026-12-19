@@ -1,8 +1,8 @@
 """Publish the staged modules and data after all compilation and packaging succeeds."""
+import argparse
 import hashlib
 import json
 from pathlib import Path
-import sys
 
 SAVES = {"data/SETUP/SETUP.CFG", "data/HISCORE/HISCORE.DAT"}
 LEGACY_SAVES = {
@@ -26,11 +26,7 @@ def digest(path):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
-def superseded_entrypoints(target, manifest):
-    previous_manifest = target / "manifest.json"
-    if not previous_manifest.is_file():
-        return []
-    previous = json.loads(previous_manifest.read_text())
+def superseded_entrypoints(target, previous, manifest):
     entries = []
     for name in previous.keys() - manifest.keys():
         # Migrate managed root entrypoints, native modules, and managed assets only.
@@ -62,8 +58,13 @@ def superseded_entrypoints(target, manifest):
     return entries
 
 
-def publish(stage, target):
-    if target.exists():
+def publish(stage, target, mode="all"):
+    previous_manifest = target / "manifest.json"
+    previous = {}
+    if mode != "all" or previous_manifest.is_file():
+        previous = json.loads(previous_manifest.read_text())
+
+    if target.exists() and mode != "code":
         for old_name, new_name in LEGACY_SAVES.items():
             old_path, new_path = target / old_name, target / new_name
             if old_path.is_file() and not old_path.is_symlink() and not new_path.exists():
@@ -71,6 +72,12 @@ def publish(stage, target):
                 old_path.replace(new_path)
                 _prune_empty_parents(old_path, target)
     manifest = {}
+    if mode != "all":
+        # Retain the untouched half so it cannot be pruned as superseded.
+        for name, sha in previous.items():
+            component = "assets" if name.startswith(("assets/", "data/")) else "code"
+            if component != mode:
+                manifest[name] = sha
     files = sorted(path for path in stage.rglob("*") if path.is_file())
     for path in files:
         name = path.relative_to(stage).as_posix()
@@ -82,11 +89,11 @@ def publish(stage, target):
             raise ValueError(f"invalid ELF {name}")
         dest = target / name
         manifest[name] = digest(dest if name in SAVES and dest.is_file() else path)
-    (stage / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
+    (stage / "manifest.json").write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n")
     if not target.exists():
         stage.rename(target)
         return
-    superseded = superseded_entrypoints(target, manifest)
+    superseded = superseded_entrypoints(target, previous, manifest)
     for path in files + [stage / "manifest.json"]:
         name = path.relative_to(stage).as_posix()
         dest = target / name
@@ -100,4 +107,9 @@ def publish(stage, target):
 
 
 if __name__ == "__main__":
-    publish(*map(Path, sys.argv[1:]))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("stage", type=Path)
+    parser.add_argument("target", type=Path)
+    parser.add_argument("mode", choices=("code", "assets", "all"), nargs="?", default="all")
+    args = parser.parse_args()
+    publish(args.stage, args.target, args.mode)

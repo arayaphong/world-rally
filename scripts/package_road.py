@@ -4,40 +4,22 @@ import argparse
 import shutil
 from pathlib import Path
 
-# (level_code, object_count, texture_count, music_track)
-COURSES = (
-    ("00", 29, 20, 5),   # 1.1 scotland
-    ("01", 25, 37, 11),  # 1.2 rio
-    ("02", 24, 12, 3),   # 1.3 france
-    ("03", 28, 19, 4),   # 1.4 new york
-    ("10", 22, 70, 2),   # 2.1 tokyo
-    ("11", 28, 9, 7),    # 2.2 utah
-    ("12", 29, 20, 5),   # 2.3 scotland
-    ("13", 26, 6, 6),    # 2.4 hawaii
-    ("20", 28, 9, 7),    # 3.1 utah
-    ("21", 28, 14, 8),   # 3.2 kyoto
-    ("22", 26, 6, 6),    # 3.3 hawaii
-    ("23", 21, 91, 9),   # 3.4 italy
-    ("30", 24, 12, 3),   # 4.1 france
-    ("31", 28, 14, 8),   # 4.2 kyoto
-    ("32", 28, 19, 4),   # 4.3 new york
-    ("33", 20, 37, 10),  # 4.4 himalayas
-)
+from course_catalog import COURSES
 
 ASSETS = [
     *(asset
-      for code, obj_count, tex_count, _ in COURSES
+      for course in COURSES
       for asset in (
-          f"assets/BACK/BLOX{code}.png",
-          f"assets/BACK/SKY{code}AP1.png",
-          f"assets/BACK/SKY{code}AP2.png",
-          *(f"assets/OBJS/OBJS{code}/{i:02d}.png" for i in range(obj_count)),
-          f"assets/OBJS/OBJS{code}_contacts.txt",
-          *(f"assets/TEXT/TEXT{code}/{i:02d}.png" for i in range(tex_count)),
-          f"assets/MAP/LEVEL{code}.png",
-          *(f"assets/MAP/LEVEL{code}.{ext}" for ext in ("MAP", "OBJ", "POS")),
+          f"assets/BACK/BLOX{course.level}.png",
+          f"assets/BACK/SKY{course.level}AP1.png",
+          f"assets/BACK/SKY{course.level}AP2.png",
+          *(f"assets/OBJS/OBJS{course.level}/{i:02d}.png" for i in range(course.objects)),
+          f"assets/OBJS/OBJS{course.level}_contacts.txt",
+          *(f"assets/TEXT/TEXT{course.level}/{i:02d}.png" for i in range(course.textures)),
+          f"assets/MAP/LEVEL{course.level}.png",
+          *(f"assets/MAP/LEVEL{course.level}.{ext}" for ext in ("MAP", "OBJ", "POS")),
       )),
-    *(f"assets/MUSIC/TRACK{track:02d}.ogg" for track in sorted({track for *_, track in COURSES})),
+    *(f"assets/MUSIC/TRACK{track:02d}.ogg" for track in sorted({course.music for course in COURSES})),
     "assets/SFX/engine_startup.wav", "assets/SFX/engine.wav", "assets/SFX/lap_beep.wav",
     "assets/SFX/long_fall.wav", "assets/SFX/hit_wall.wav", "assets/SFX/jump_up.wav",
     "assets/SFX/landing.wav", "assets/SFX/skid_turn.wav", "assets/SFX/skid_brake.wav", "assets/SFX/car_impact.wav",

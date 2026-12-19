@@ -210,6 +210,19 @@ int main(int argc, char **argv)
     wrf_result_v2 res;
     int ran = 0;
 
+    /* Reject malformed saves at boot, before START can hand them to selection. */
+    uint8_t malformed[69] = {11};
+    const unsigned sizes[] = {0, 67, 69, 68};
+    for (unsigned i = 0; i < sizeof(sizes) / sizeof(sizes[0]); ++i) {
+        malformed[0] = sizes[i] == 68 ? 12 : 11;
+        CHECK(host_write(&th, "data/SETUP/SETUP.CFG", malformed, sizes[i]) == 0, "write invalid config");
+        th.write_count = 0;
+        memset(&st, 0, sizeof(st));
+        st.skip_setup = 1;
+        CHECK(sc->enter(&host, &st, WRF_SCENE_SETUP, &inst) != 0 && !inst && th.write_count == 0,
+              "bad SETUP.CFG size/version must fail without overwriting the save");
+    }
+
     /* T08: FADE natural + key skip, SPLIT natural + key skip */
     reset_cfg(&th);
     memset(&st, 0, sizeof(st));

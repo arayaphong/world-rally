@@ -26,14 +26,14 @@ int driver_label_phase(const RaceSimulation& sim)
 
 int engine_phase(const RaceSimulation& sim)
 {
-    return (210 - sim.countdown + sim.ticks) / 4 & 1;
+    return (210 - sim.race.countdown + sim.race.ticks) / 4 & 1;
 }
 
 int lamp_phase(const RaceSimulation& sim)
 {
-    if (!sim.camera.at_grid() || (!sim.countdown && sim.ticks >= 55))
+    if (!sim.camera.at_grid() || (!sim.race.countdown && sim.race.ticks >= 55))
         return -1;
-    return sim.countdown ? std::min(2, (210 - sim.countdown) / 70) : 3;
+    return sim.race.countdown ? std::min(2, (210 - sim.race.countdown) / 70) : 3;
 }
 
 int sky_front_x(const Camera& camera)
@@ -58,8 +58,8 @@ void driver_label(Frame& frame, const CourseAssets& assets, const RaceSimulation
     static constexpr char labels[cars][6] = {
         "ABCDE", "UVWXY", "Z_&@#", "~\1\2\3\4", "^{}*=", "PQRST", "FGHIJ", "KLMNO"
     };
-    front_text(frame.data(), assets.font8.data(), 8, 8, 99, x, y, labels[car.id]);
-    front_text(frame.data(), assets.font8.data(), 8, 8, 99, x + 12, y + 8, "<>");
+    front_text(frame.data(), assets.shared.common->font8.data(), 8, 8, 99, x, y, labels[car.id]);
+    front_text(frame.data(), assets.shared.common->font8.data(), 8, 8, 99, x + 12, y + 8, "<>");
 }
 
 void stamp(Frame& frame, const uint8_t* pixels, int w, int h, int x, int y)
@@ -331,8 +331,9 @@ void vehicles(Canvas& canvas,const Projection& p)
     const RaceSimulation& sim=p.sim;
     const TrackData& track=sim.track;
     const CourseAssets& assets=p.assets;
+    const auto& common = *assets.shared.common;
     // The alternate image switches every five ticks, independently of the car pose.
-    int spray_phase = (sim.ticks / 5) & 1;
+    int spray_phase = (sim.race.ticks / 5) & 1;
     for (int i=0; i<cars; ++i) {
         const Car& car=sim.field[i];
         if (car.recovery_blink) continue;
@@ -363,9 +364,9 @@ void vehicles(Canvas& canvas,const Projection& p)
         int divisor=z-8;
         int tyre = (int(car.progress) - (track.length()-1000+(7-i)*64)) / 8 & 1;
         int engine = engine_phase(sim);
-        const auto& body=(z<=100 ? assets.body_with_engine[2*tyre+engine] :
-                          z<=300 ? assets.body_with_tyres[tyre] : assets.body)[pose];
-        const auto& driver=assets.driver[car.id][pose];
+        const auto& body=(z<=100 ? common.body_with_engine[2*tyre+engine] :
+                          z<=300 ? common.body_with_tyres[tyre] : common.body)[pose];
+        const auto& driver=common.driver[car.id][pose];
         int bx=160+body_x*64/z;
         int dry_y=99+(body_y*64+projected)/z+std::min(4,(256*65536/divisor+32768)>>16);
         int hx=160+(body_x+a.driver_x)*64/z;
@@ -376,14 +377,14 @@ void vehicles(Canvas& canvas,const Projection& p)
         int body_height = size(body.h);
         // Keep the waterline at the original bottom of the projected tyres.
         int body_clip = sink ? std::min(clip, dry_y + (body_height + 1) / 2) : clip;
-        const bool shield_flash = car.protection_ticks > 0 && ((sim.ticks & 1) == 0);
+        const bool shield_flash = car.items.protection_ticks > 0 && ((sim.race.ticks & 1) == 0);
         sprite(canvas,body,bx,dry_y+sink,size(body.w),body_height,body_clip,z,car.alternate_color,false,shield_flash);
         if (!player) driver_label(canvas.pixels,assets,sim,car,hx,hy,z);
         sprite(canvas,driver,hx,hy+sink,size(driver.w),size(driver.h),body_clip,z,false,true,shield_flash);
 
-        if (car.spray != TyreSpray::none && car.grounded && !car.recovering()) {
+        if (track.dust_enabled && car.spray != TyreSpray::none && car.grounded && !car.recovering()) {
             unsigned kind = unsigned(car.spray);
-            const auto& spray = assets.tyre_sprites[kind][2 * yaw + spray_phase];
+            const auto& spray = assets.shared.spray->frames[kind][2 * yaw + spray_phase];
             const auto& offset = spray_offsets[kind][pose][spray_phase];
             int scale_depth = std::max(z, section);
             int w = std::max(1, int(spray.w) * 64 / scale_depth);
@@ -406,11 +407,11 @@ void draw_car_impacts(Canvas& canvas, RoadFrame& world, const Projection& p)
     for (const CarImpact& impact : sim.car_impacts) {
         if (!impact.active || !impact.visible)
             continue;
-        const int image = (sim.ticks - impact.start_tick) / CarImpact::ticks_per_frame;
+        const int image = (sim.race.ticks - impact.start_tick) / CarImpact::ticks_per_frame;
         if (image < 0 || image >= CarImpact::frames)
             continue;
         if (impact.car_a == sim.player || impact.car_b == sim.player) {
-            stamp(world, assets.impact_sprites.data() + size_t(image * size * size),
+            stamp(world, assets.shared.common->impact_frames[size_t(image)].pixels.data(),
                   size, size, impact.x, impact.y);
             continue;
         }
@@ -432,7 +433,7 @@ void draw_car_impacts(Canvas& canvas, RoadFrame& world, const Projection& p)
         const int cy = 99 + (body_y * 64 + projected) / z;
         const int dim = std::clamp(size * 96 / divisor, 8, size);
         const int clip = p.clip_y(divisor);
-        sprite(canvas, assets.impact_frames[size_t(image)], cx, cy, dim, dim, clip, std::max(1, z_near - 2));
+        sprite(canvas, assets.shared.common->impact_frames[size_t(image)], cx, cy, dim, dim, clip, std::max(1, z_near - 2));
     }
 }
 
@@ -440,30 +441,31 @@ void time_text(const CourseAssets& assets,Frame& pixels,int row,unsigned ticks)
 {
     char text[16];
     std::snprintf(text,sizeof(text),"%02u[%02u]%02u",(ticks/4200)%100,(ticks/70)%60,((ticks%70)*0x16db6u)>>16);
-    front_text(pixels.data(),assets.font8.data(),8,8,99,4,row,text);
+    front_text(pixels.data(),assets.shared.common->font8.data(),8,8,99,4,row,text);
 }
 
 void hud(Frame& f, const RaceSimulation& sim, const CourseAssets& c, const RoadOverlay& overlay)
 {
     const Car& car=sim.field[sim.player];
+    const auto& common = *c.shared.common;
     // Mode 0 draws these instruments two rows into the buffer, then shifts the scene up four.
     const int hud_y = c.graphics_mode ? 0 : -2;
     const auto small=[&](int x,int y,const char* text) {
-        front_text(f.data(),c.font8.data(),8,8,99,x,y,text);
+        front_text(f.data(),common.font8.data(),8,8,99,x,y,text);
     };
     const auto big=[&](int x,int y,const char* text) {
-        front_text(f.data(),c.font16.data(),16,16,43,x,y,text);
+        front_text(f.data(),common.font16.data(),16,16,43,x,y,text);
     };
-    const auto icon=[&](int n,int x,int y){stamp(f,c.icons.data()+n*1024,32,32,x,y);};
-    icon(sim.rank-1,269,6+hud_y);
+    const auto icon=[&](int n,int x,int y){stamp(f,common.icons.data()+n*1024,32,32,x,y);};
+    icon(sim.race.player_rank-1,269,6+hud_y);
     icon(sim.weapons.hud_icon,144,3+hud_y);
     small(4,6+hud_y,"  time"); small(4,25+hud_y,"lap time"); small(4,43+hud_y,"best lap");
-    time_text(c,f,16+hud_y,car.race_ticks);time_text(c,f,34+hud_y,car.lap_ticks);time_text(c,f,52+hud_y,car.best_lap);
+    time_text(c,f,16+hud_y,car.timing.race_ticks);time_text(c,f,34+hud_y,car.timing.lap_ticks);time_text(c,f,52+hud_y,car.timing.best_lap);
     small(24,74+hud_y,"lap");
-    const int lap=std::clamp(car.lap,0,sim.limit);
-    stamp(f,c.lap_digits.data()+128*lap,8,16,24,83+hud_y);
-    stamp(f,c.lap_digits.data()+1280,8,16,32,83+hud_y);
-    stamp(f,c.lap_digits.data()+128*sim.limit,8,16,40,83+hud_y);
+    const int lap=std::clamp(car.timing.lap,0,sim.race.lap_limit);
+    stamp(f,common.lap_digits.data()+128*lap,8,16,24,83+hud_y);
+    stamp(f,common.lap_digits.data()+1280,8,16,32,83+hud_y);
+    stamp(f,common.lap_digits.data()+128*sim.race.lap_limit,8,16,40,83+hud_y);
     stamp(f,c.outline.data(),96,96,224,60+hud_y);
     auto dot=[&](int i) {
         int index=(int(sim.field[i].progress)/section)%int(sim.track.rows.size());
@@ -474,10 +476,10 @@ void hud(Frame& f, const RaceSimulation& sim, const CourseAssets& c, const RoadO
     dot(sim.player);
     unsigned speed=car.speed/0xdbd;
     for(int i=2;i>=0;--i) {
-        stamp(f,c.speed_digits.data()+(speed%10)*256,16,16,248+16*i,176+hud_y);
+        stamp(f,common.speed_digits.data()+(speed%10)*256,16,16,248+16*i,176+hud_y);
         speed/=10;
     }
-    stamp(f,c.speed_digits.data()+10*256,16,16,298,176+hud_y);
+    stamp(f,common.speed_digits.data()+10*256,16,16,298,176+hud_y);
     small(8,181+hud_y,"\357`|$;");
     char credit[2]={char('0'+std::clamp(sim.credits,0,9)),0};small(44,180+hud_y,credit);
     const int phase = lamp_phase(sim);
@@ -487,11 +489,11 @@ void hud(Frame& f, const RaceSimulation& sim, const CourseAssets& c, const RoadO
     if (overlay.demonstration) {
         small((width - 13 * 8) / 2, 40 + hud_y, "demonstration");
     }
-    if (overlay.paused||sim.finished) {
+    if (overlay.paused||sim.race.finished()) {
         for (int y=65;y<135;++y) for(int x=64;x<256;++x) if ((x+y)%2==0) f[y*width+x]=0;
-        if(sim.finished) {
-            const char* banner = (sim.finish_status == 1 && car.finish_rank == 0) ? "you win!"
-                               : (sim.finish_status == 1 && (car.finish_rank == 1 || car.finish_rank == 2)) ? "well done!"
+        if(sim.race.finished()) {
+            const char* banner = (sim.race.finish == RaceFinish::completed && car.timing.finish_rank == 0) ? "you win!"
+                               : (sim.race.finish == RaceFinish::completed && (car.timing.finish_rank == 1 || car.timing.finish_rank == 2)) ? "well done!"
                                : "you lose!";
             const int banner_x = (width - int(std::strlen(banner)) * 16) / 2;
             big(banner_x, 78, banner);
@@ -511,20 +513,20 @@ void hud(Frame& f, const RaceSimulation& sim, const CourseAssets& c, const RoadO
 bool RoadRenderer::draw_if_changed(const RaceSimulation& sim, const CourseAssets& assets,
                                    const RoadOverlay& overlay)
 {
-    const std::array state{sim.ticks, sim.camera.x, sim.camera.y, sim.camera.slope, sim.camera.yaw,
+    const std::array state{sim.race.ticks, sim.camera.x, sim.camera.y, sim.camera.slope, sim.camera.yaw,
                            sky_front_x(sim.camera), sky_back_x(sim.camera),
                            sim.field[sim.player].effective_height(),
                            int(sim.field[sim.player].recovery_blink),
                            driver_label_phase(sim), engine_phase(sim), lamp_phase(sim),
                            sim.weapons.hud_icon,
                            int(overlay.paused), overlay.pause_selection, int(overlay.demonstration),
-                           int(sim.finished), int(sim.finish_status)};
+                           int(sim.race.finish)};
     if (drawn_state == state)
         return false;
     // During the countdown a state change can affect only clipped scenery or
     // an animation frame with identical pixels. The running clock always
     // changes the HUD during driving.
-    if (drawn_state && sim.countdown) {
+    if (drawn_state && sim.race.countdown) {
         const auto previous = frame;
         draw(sim, assets, overlay);
         drawn_state = state;

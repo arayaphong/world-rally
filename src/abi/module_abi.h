@@ -153,6 +153,13 @@ typedef struct wrf_host_v2 {
     int32_t (*play_effect)(void *context, uint32_t mod_instrument);
 } wrf_host_v2;
 
+/* Optional v3 host extension. Keys reflect events already returned by poll_key,
+   including those delivered to a previous scene. Unread events stay in order. */
+typedef struct wrf_host_with_keys {
+    wrf_host_v2 base;
+    uint8_t held[WRF_KEY_COUNT];
+} wrf_host_with_keys;
+
 typedef struct wrf_scene_v3 {
     uint32_t abi_version;
     uint32_t struct_size;
@@ -161,9 +168,31 @@ typedef struct wrf_scene_v3 {
     void (*leave)(void *instance, const wrf_host_v2 *host, wrf_state_v2 *state);
 } wrf_scene_v3;
 
+/* Optional v3 extension. One opaque resource slot per loaded module and runner.
+   The slot starts null. Only fully initialized resources may be published.
+   The runner calls release_resources after the last leave and before dlclose.
+   enter remains usable without a persistent slot. */
+typedef struct wrf_scene_with_resources {
+    wrf_scene_v3 base;
+    int32_t (*enter_cached)(const wrf_host_v2 *host, wrf_state_v2 *state, uint32_t scene_id,
+                            void **instance, void **resources);
+    void (*release_resources)(void *resources);
+} wrf_scene_with_resources;
+
+/* Optional v3 extension after the resource slots (which may both be null).
+   advance consumes one tick, including input, audio events and transitions.
+   render flushes pending visuals once per successful batch, before leave even
+   on a transition. It must not advance the game or replay events.
+   The original update remains a complete single tick for older hosts. */
+typedef struct wrf_scene_with_render {
+    wrf_scene_with_resources base;
+    int32_t (*advance)(void *instance, const wrf_host_v2 *host, wrf_state_v2 *state, wrf_result_v2 *result);
+    int32_t (*render)(void *instance, const wrf_host_v2 *host);
+} wrf_scene_with_render;
+
 /* The descriptor and function addresses are valid until the runner unloads
    the library. No scene may retain host or state pointers after leave.
-   The host owns the 70 Hz fixed-timestep loop and calls update once per tick
+   The host owns the 70 Hz fixed-timestep loop and calls update or advance once per tick
    with the opaque instance pointer created by enter; scenes should not sleep
    or store mutable global state across instances.
    Module callbacks must not throw exceptions across the C ABI. */

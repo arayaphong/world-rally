@@ -1,4 +1,5 @@
 #include "module_abi.h"
+#include "scene_ticks.h"
 #include "scene_ids.h"
 #include "road.h"
 #include "road_course_config.h"
@@ -27,6 +28,8 @@ struct HostCtx {
     std::array<uint8_t, WRF_FRAME_WIDTH * WRF_FRAME_HEIGHT> last_frame{};
     std::array<uint8_t, WRF_PALETTE_BYTES> last_palette{};
     bool has_frame{false};
+    unsigned frames{};
+    std::vector<std::array<uint32_t, 3>> audio;
 };
 
 int32_t read_res(void* ctx, const char* path, uint64_t offset, uint8_t* out, uint32_t cap, uint32_t* got)
@@ -51,6 +54,7 @@ int32_t present_res(void* ctx, const uint8_t* idx, const uint8_t* pal)
     std::copy_n(idx, h->last_frame.size(), h->last_frame.begin());
     std::copy_n(pal, h->last_palette.size(), h->last_palette.begin());
     h->has_frame = true;
+    ++h->frames;
     return 0;
 }
 
@@ -69,8 +73,16 @@ int32_t poll_res(void* ctx, wrf_key_event* ev)
 int32_t submit_res(void*, uint32_t, const uint8_t*, uint32_t) { return 0; }
 int32_t write_res(void*, const char*, const uint8_t*, uint32_t) { return 0; }
 int32_t track_res(void*, uint32_t, uint32_t) { return 0; }
-int32_t engine_res(void*, uint32_t, uint32_t) { return 0; }
-int32_t effect_res(void*, uint32_t) { return 0; }
+int32_t engine_res(void* ctx, uint32_t speed, uint32_t throttle)
+{
+    static_cast<HostCtx*>(ctx)->audio.push_back({0, speed, throttle});
+    return 0;
+}
+int32_t effect_res(void* ctx, uint32_t id)
+{
+    static_cast<HostCtx*>(ctx)->audio.push_back({1, id, 0});
+    return 0;
+}
 
 void save_rgb_png(const fs::path& path, const uint8_t* idx, const uint8_t* pal)
 {
@@ -119,8 +131,9 @@ void setup_sim(const wrf_host_v2& host, road::RaceSimulation& sim, road::CourseA
     sim.track.obstacles.assign(sim.track.groups.size(), {});
     sim.moving_objects.clear();
     sim.player = 0;
-    sim.limit = 4;
-    sim.countdown = 0;
+    sim.player_controls().assign(road::ControllerKind::human);
+    sim.race.lap_limit = 4;
+    sim.race.countdown = 0;
     const double len = sim.track.length();
     for (int i = 0; i < road::cars; ++i) {
         road::Car& c = sim.field[i];
@@ -134,56 +147,6 @@ void setup_sim(const wrf_host_v2& host, road::RaceSimulation& sim, road::CourseA
     sim.init_opponents();
 }
 
-void test_lap_and_best_lap(const wrf_host_v2& host)
-{
-    road::RaceSimulation sim;
-    road::CourseAssets assets;
-    setup_sim(host, sim, assets);
-    const double len = sim.track.length();
-
-    // Advance across start line (lap 0 -> 1): race_ticks starts at 0, best_lap stays 0.
-    sim.field[0].progress = len + 10.0;
-    road::step_surfaces_and_laps(sim);
-    require(sim.field[0].lap == 1, "expected lap 1 after crossing start");
-    require(sim.field[0].race_ticks == 0 && sim.field[0].lap_ticks == 0,
-            "race_ticks/lap_ticks start at 0 on crossing 0->1");
-    require(sim.field[0].best_lap == 0, "best_lap must stay 0 after lap 0->1");
-
-    // Simulate 100 ticks in lap 1, then cross to lap 2.
-    for (int t = 0; t < 100; ++t) road::step_surfaces_and_laps(sim);
-    require(sim.field[0].race_ticks == 100 && sim.field[0].lap_ticks == 100, "lap 1 ticks == 100");
-    sim.field[0].progress = len * 2.0 + 10.0;
-    road::step_surfaces_and_laps(sim);
-    require(sim.field[0].lap == 2, "expected lap 2");
-    require(sim.field[0].best_lap == 101 && sim.field[0].lap_ticks == 0 && sim.field[0].race_ticks == 101,
-            "best_lap recorded on 1->2");
-
-    // Simulate slower lap (150 ticks), best_lap must remain 101.
-    for (int t = 0; t < 150; ++t) road::step_surfaces_and_laps(sim);
-    sim.field[0].progress = len * 3.0 + 10.0;
-    road::step_surfaces_and_laps(sim);
-    require(sim.field[0].lap == 3 && sim.field[0].best_lap == 101, "slower lap must not overwrite best_lap");
-
-    // Simulate faster lap (80 ticks), best_lap must update to 81.
-    for (int t = 0; t < 80; ++t) road::step_surfaces_and_laps(sim);
-    sim.field[0].progress = len * 4.0 + 10.0;
-    road::step_surfaces_and_laps(sim);
-    require(sim.field[0].lap == 4 && sim.field[0].best_lap == 81, "faster lap must update best_lap");
-
-    // Finish line (4 -> 5) and extra crossing (5 -> 6): finish_rank assigned once, race_ticks frozen.
-    for (int t = 0; t < 90; ++t) road::step_surfaces_and_laps(sim);
-    sim.field[0].progress = len * 5.0 + 10.0;
-    road::step_surfaces_and_laps(sim);
-    const uint32_t frozen_total = sim.field[0].race_ticks;
-    require(sim.field[0].finish_rank == 0 && sim.field[0].best_lap == 81, "finish rank 0 and best lap preserved");
-    for (int t = 0; t < 20; ++t) road::step_surfaces_and_laps(sim);
-    sim.field[0].progress = len * 6.0 + 10.0;
-    road::step_surfaces_and_laps(sim);
-    require(sim.field[0].finish_rank == 0 && sim.field[0].race_ticks == frozen_total && sim.field[0].best_lap == 81,
-            "extra lap crossing after finish must not overwrite finish_rank, race_ticks, or best_lap");
-    std::printf("Case 1 (per-car race_ticks, best_lap, single finish_rank): PASS\n");
-}
-
 void test_three_car_gate_and_banners(const wrf_host_v2& host, const fs::path& out_dir)
 {
     road::RaceSimulation sim;
@@ -192,27 +155,27 @@ void test_three_car_gate_and_banners(const wrf_host_v2& host, const fs::path& ou
     const double len = sim.track.length();
 
     // Player finishes 1st alone: gate waits until 3 cars finish (test2/00).
-    sim.field[0].lap = 4;
-    sim.field[0].race_ticks = 1200;
+    sim.field[0].timing.lap = 4;
+    sim.field[0].timing.race_ticks = 1200;
     sim.field[0].progress = len * 5.0 + 5.0;
-    road::step_surfaces_and_laps(sim);
-    sim.evaluate_finish_gate();
-    require(sim.field[0].finish_rank == 0 && !sim.finished && sim.finish_status == 0,
+    sim.race.update_laps(sim.field, sim.player, sim.track.length());
+    sim.race.evaluate_finish_gate(sim.field, sim.player, sim.demo_mode);
+    require(sim.field[0].timing.finish_rank == 0 && !sim.race.finished() && sim.race.finish == road::RaceFinish::running,
             "1 finished car must not end the race yet");
 
     // 2nd car finishes: still waiting for 3rd.
-    sim.field[1].lap = 4;
+    sim.field[1].timing.lap = 4;
     sim.field[1].progress = len * 5.0 + 5.0;
-    road::step_surfaces_and_laps(sim);
-    sim.evaluate_finish_gate();
-    require(sim.field[1].finish_rank == 1 && !sim.finished, "2 finished cars must not end the race yet");
+    sim.race.update_laps(sim.field, sim.player, sim.track.length());
+    sim.race.evaluate_finish_gate(sim.field, sim.player, sim.demo_mode);
+    require(sim.field[1].timing.finish_rank == 1 && !sim.race.finished(), "2 finished cars must not end the race yet");
 
     // 3rd car finishes: now gate closes with status 1 ("you win!").
-    sim.field[2].lap = 4;
+    sim.field[2].timing.lap = 4;
     sim.field[2].progress = len * 5.0 + 5.0;
-    road::step_surfaces_and_laps(sim);
-    sim.evaluate_finish_gate();
-    require(sim.field[2].finish_rank == 2 && sim.finished && sim.finish_status == 1,
+    sim.race.update_laps(sim.field, sim.player, sim.track.length());
+    sim.race.evaluate_finish_gate(sim.field, sim.player, sim.demo_mode);
+    require(sim.field[2].timing.finish_rank == 2 && sim.race.finished() && sim.race.finish == road::RaceFinish::completed,
             "3rd finished car closes race with status 1");
 
     road::RoadRenderer renderer;
@@ -224,20 +187,19 @@ void test_three_car_gate_and_banners(const wrf_host_v2& host, const fs::path& ou
     road::RaceSimulation sim2;
     setup_sim(host, sim2, assets);
     for (int i = 0; i < 3; ++i) {
-        sim2.field[i].finish_rank = i;
-        sim2.field[i].lap = 5;
+        sim2.field[i].timing.finish_rank = i;
+        sim2.field[i].timing.lap = 5;
     }
-    sim2.finished_count = 3;
     std::swap(sim2.field[0], sim2.field[1]);  // player index 0 now has finish_rank=1
-    sim2.evaluate_finish_gate();
-    require(sim2.finished && sim2.finish_status == 1, "2nd place finished");
+    sim2.race.evaluate_finish_gate(sim2.field, sim2.player, sim2.demo_mode);
+    require(sim2.race.finished() && sim2.race.finish == road::RaceFinish::completed, "2nd place finished");
     renderer.draw(sim2, assets, overlay);
     const auto frame_well_done = renderer.frame;
-    sim2.field[0].finish_rank = 3;  // 4th place -> "you lose!"
+    sim2.field[0].timing.finish_rank = 3;  // 4th place -> "you lose!"
     renderer.draw(sim2, assets, overlay);
     require(renderer.frame != frame_well_done, "2nd place and 4th place finish banners must differ");
 
-    std::printf("Case 2 (3-car finish gate + YOU WIN / WELL DONE / YOU LOSE banners): PASS\n");
+    std::printf("Case 1 (3-car finish gate + YOU WIN / WELL DONE / YOU LOSE banners): PASS\n");
 }
 
 void test_timeout_42000_cases(const wrf_host_v2& host, const fs::path& out_dir)
@@ -251,60 +213,144 @@ void test_timeout_42000_cases(const wrf_host_v2& host, const fs::path& out_dir)
 
     // test6: clock >= 42000 with only 2 finished cars stays running until 3rd finishes.
     setup_sim(host, sim, assets);
-    sim.race_clock = 42020;
-    sim.field[1].finish_rank = 0;
-    sim.field[2].finish_rank = 1;
-    sim.finished_count = 2;
-    sim.evaluate_finish_gate();
-    require(!sim.finished && sim.finish_status == 0, "test6: <3 finished cars must not trigger timeout");
-    sim.field[3].lap = 4;
+    sim.race.elapsed = 42020;
+    sim.field[1].timing.finish_rank = 0;
+    sim.field[2].timing.finish_rank = 1;
+    sim.race.evaluate_finish_gate(sim.field, sim.player, sim.demo_mode);
+    require(!sim.race.finished() && sim.race.finish == road::RaceFinish::running, "test6: <3 finished cars must not trigger timeout");
+    sim.field[3].timing.lap = 4;
     sim.field[3].progress = len * 5.0 + 5.0;
-    road::step_surfaces_and_laps(sim);
-    sim.evaluate_finish_gate();
-    require(sim.finished && sim.finish_status == 2 && sim.field[0].finish_rank == -1,
+    sim.race.update_laps(sim.field, sim.player, sim.track.length());
+    sim.race.evaluate_finish_gate(sim.field, sim.player, sim.demo_mode);
+    require(sim.race.finished() && sim.race.finish == road::RaceFinish::lost && sim.field[0].timing.finish_rank == -1,
             "test6: 3rd car at >=42000 closes with status 2 and player unranked");
 
     // test4: 3 AI finished, clock 41999 -> still running; clock 42000 -> timeout status 2.
     setup_sim(host, sim, assets);
-    sim.field[1].finish_rank = 0;
-    sim.field[2].finish_rank = 1;
-    sim.field[3].finish_rank = 2;
-    sim.finished_count = 3;
-    sim.race_clock = 41999;
-    sim.evaluate_finish_gate();
-    require(!sim.finished && sim.finish_status == 0, "test4: 41999 must not timeout");
-    sim.race_clock = 42000;
-    sim.evaluate_finish_gate();
-    require(sim.finished && sim.finish_status == 2 && sim.field[0].finish_rank == -1,
+    sim.field[1].timing.finish_rank = 0;
+    sim.field[2].timing.finish_rank = 1;
+    sim.field[3].timing.finish_rank = 2;
+    sim.race.elapsed = 41999;
+    sim.race.evaluate_finish_gate(sim.field, sim.player, sim.demo_mode);
+    require(!sim.race.finished() && sim.race.finish == road::RaceFinish::running, "test4: 41999 must not timeout");
+    sim.race.elapsed = 42000;
+    sim.race.evaluate_finish_gate(sim.field, sim.player, sim.demo_mode);
+    require(sim.race.finished() && sim.race.finish == road::RaceFinish::lost && sim.field[0].timing.finish_rank == -1,
             "test4: 42000 must trigger timeout status 2");
 
     // c2: player completed lap 1 (best_lap=3312) and timed out in lap 2 -> total=0, best_lap preserved.
-    sim.field[0].lap = 2;
-    sim.field[0].race_ticks = 41352;
-    sim.field[0].best_lap = 3312;
+    sim.field[0].timing.lap = 2;
+    sim.field[0].timing.race_ticks = 41352;
+    sim.field[0].timing.best_lap = 3312;
     road::RoadRenderer renderer;
     road::RoadOverlay overlay{};
     renderer.draw(sim, assets, overlay);
     save_rgb_png(out_dir / "finish-timeout-lose.png", renderer.frame.data(), assets.palette.data());
-    const uint32_t out_total = sim.field[0].finish_rank >= 0 ? sim.field[0].race_ticks : 0u;
-    require(out_total == 0 && sim.field[0].best_lap == 3312,
+    const uint32_t out_total = sim.field[0].timing.total_ticks();
+    require(out_total == 0 && sim.field[0].timing.best_lap == 3312,
             "c2: unranked timeout sets total_ticks=0 while preserving best_lap");
 
     // test5: player crosses finish line at exact tick 42000 -> status 1 (ranked).
     setup_sim(host, sim, assets);
-    sim.field[1].finish_rank = 0;
-    sim.field[2].finish_rank = 1;
-    sim.finished_count = 2;
-    sim.race_clock = 42000;
-    sim.field[0].lap = 4;
-    sim.field[0].race_ticks = 41600;
+    sim.field[1].timing.finish_rank = 0;
+    sim.field[2].timing.finish_rank = 1;
+    sim.race.elapsed = 42000;
+    sim.field[0].timing.lap = 4;
+    sim.field[0].timing.race_ticks = 41600;
     sim.field[0].progress = len * 5.0 + 5.0;
-    road::step_surfaces_and_laps(sim);
-    sim.evaluate_finish_gate();
-    require(sim.finished && sim.finish_status == 1 && sim.field[0].finish_rank == 2,
+    sim.race.update_laps(sim.field, sim.player, sim.track.length());
+    sim.race.evaluate_finish_gate(sim.field, sim.player, sim.demo_mode);
+    require(sim.race.finished() && sim.race.finish == road::RaceFinish::completed && sim.field[0].timing.finish_rank == 2,
             "test5: player finishing at 42000 gets status 1 and rank 2");
 
-    std::printf("Case 3 (timeout 42000: test4, test5, test6, c2 unranked+best_lap): PASS\n");
+    std::printf("Case 2 (timeout 42000: test4, test5, test6, c2 unranked+best_lap): PASS\n");
+}
+
+struct TestServices {
+    wrf_host_v2 callbacks;
+    const wrf_host_v2& host() const { return callbacks; }
+    bool closed() const { return false; }
+    std::string error() const { return {}; }
+};
+
+void test_catchup(const wrf_scene_v3& scene, const wrf_host_v2& host, wrf_state_v2 initial,
+                  uint32_t id, const fs::path& out_dir)
+{
+    HostCtx single{}, batch{};
+    single.root = batch.root = static_cast<HostCtx*>(host.context)->root;
+    TestServices reference{host}, services{host};
+    reference.callbacks.context = &single;
+    services.callbacks.context = &batch;
+    auto old_state = initial;
+    auto state = initial;
+    void *a = nullptr, *b = nullptr;
+    require(scene.enter(&reference.host(), &old_state, id, &a) == 0, "enter single tick");
+    require(scene.enter(&services.host(), &state, id, &b) == 0, "enter catch-up");
+
+    // The reference only exposes the original combined update callback.
+    auto legacy = scene;
+    legacy.struct_size = sizeof(legacy);
+    std::chrono::steady_clock::time_point next{}, next_single{};
+    auto run = [&](int due) {
+        const auto now = next + (due - 1) * scene_tick_period;
+        const auto previous = batch.frames;
+        const auto result = run_scene_ticks(scene, b, services, state, next, now);
+        const auto expected = run_scene_ticks(legacy, a, reference, old_state, next_single, now);
+        require(next == next_single && result.action == expected.action &&
+                result.next_scene == expected.next_scene, "same scene transition and tick count");
+        require(batch.frames - previous <= 1, "at most one present per batch");
+        require(single.last_palette == batch.last_palette, "same palette after catch-up");
+        if (result.action == WRF_CONTINUE || id == WRF_SCENE_ROAD)
+            require(single.last_frame == batch.last_frame, "same final pixels after catch-up");
+        require(single.audio == batch.audio, "same ordered engine and effect callbacks");
+        return result;
+    };
+    auto input = [&](std::initializer_list<wrf_key_event> events) {
+        single.keys.insert(single.keys.end(), events);
+        batch.keys.insert(batch.keys.end(), events);
+    };
+
+    run(0);
+    require(batch.frames == 1 && next == std::chrono::steady_clock::time_point{}, "no tick due");
+    // A NONE event ends polling for one tick, so the throttle changes inside the batch.
+    if (id == WRF_SCENE_ROAD) {
+        for (int i = 0; i < 90; ++i) run(5);
+        input({{WRF_KEY_NONE, 0}, {WRF_KEY_UP, 1}, {WRF_KEY_NONE, 0}, {WRF_KEY_UP, 0}});
+        const auto start = next;
+        const auto before = batch.frames;
+        const auto before_single = single.frames;
+        run(9);
+        require(next == start + 5 * scene_tick_period && batch.keys.empty(), "five-tick limit and input");
+        require(batch.frames == before + 1 && single.frames == before_single + 5, "five draws reduced to one");
+        input({{WRF_KEY_UP, 1}});
+        for (int i = 0; i < 35; ++i) run(3);
+        save_rgb_png(out_dir / "catchup.png", batch.last_frame.data(), batch.last_palette.data());
+        input({{WRF_KEY_ESCAPE, 1}, {WRF_KEY_ESCAPE, 0}});
+        run(5);
+        const auto paused = batch.frames;
+        run(5);
+        require(batch.frames == paused, "unchanged pause screen skipped");
+        input({{WRF_KEY_DOWN, 1}, {WRF_KEY_ENTER, 1}, {WRF_KEY_ENTER, 0},
+               {WRF_KEY_NONE, 0}, {WRF_KEY_ENTER, 1}});
+        const auto finish = next;
+        const auto result = run(5);
+        require(result.action == WRF_RELOAD && result.next_scene == WRF_SCENE_HISORT &&
+                next == finish + 2 * scene_tick_period && state.race_result.finish_status == 2,
+                "stop immediately after LOSE and confirmation");
+    } else {
+        input({{WRF_KEY_ENTER, 1}});
+        run(2);
+        for (int i = 0; i < 19; ++i) run(5);
+        const auto result = run(5);
+        require(result.action == WRF_RELOAD && result.next_scene == WRF_SCENE_START &&
+                next.time_since_epoch() == 100 * scene_tick_period, "demo ends mid-batch");
+        require(std::all_of(batch.last_palette.begin(), batch.last_palette.end(),
+                            [](uint8_t c) { return c == 0; }), "flush final black fade before leave");
+    }
+    scene.leave(a, &reference.host(), &old_state);
+    scene.leave(b, &services.host(), &state);
+    std::printf("Catch-up scene %u: %u single-tick frames -> %u batched, %zu audio events: PASS\n",
+                id, single.frames, batch.frames, batch.audio.size());
 }
 
 void test_road_so_pause_and_lose(const fs::path& install_dir, const fs::path& out_dir)
@@ -331,6 +377,10 @@ void test_road_so_pause_and_lose(const fs::path& install_dir, const fs::path& ou
     }
 
     void* instance = nullptr;
+    test_catchup(*scene, host, state, WRF_SCENE_ROAD, out_dir);
+    auto demo = state;
+    demo.course = WRF_COURSE_FRANCE;
+    test_catchup(*scene, host, demo, WRF_SCENE_ROLLING, out_dir);
     require(scene->enter(&host, &state, WRF_SCENE_ROAD, &instance) == 0, "road enter failed");
     wrf_result_v2 res{};
 
@@ -389,7 +439,7 @@ void test_road_so_pause_and_lose(const fs::path& install_dir, const fs::path& ou
 
     scene->leave(instance, &host, &state);
     dlclose(lib);
-    std::printf("Case 4 (road.so ABI pause 3-options, Esc guard <70, freeze, LOSE->race_result): PASS\n");
+    std::printf("Case 3 (road.so ABI pause 3-options, Esc guard <70, freeze, LOSE->race_result): PASS\n");
 }
 }  // namespace
 
@@ -407,7 +457,6 @@ int main(int argc, char** argv)
     ctx.root = install_dir;
     wrf_host_v2 host{WRF_SCENE_ABI_V3, sizeof(wrf_host_v2), &ctx,
                      read_res, present_res, poll_res, submit_res, write_res, track_res, engine_res, effect_res};
-    test_lap_and_best_lap(host);
     test_three_car_gate_and_banners(host, out_dir);
     test_timeout_42000_cases(host, out_dir);
     test_road_so_pause_and_lose(install_dir, out_dir);

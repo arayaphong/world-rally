@@ -1,4 +1,6 @@
 #include "module_abi.h"
+#include "module_resources.h"
+#include "setup_config.h"
 #include "scene_ids.h"
 #include "road.h"
 #include "road_course_config.h"
@@ -18,6 +20,7 @@
 #include <set>
 #include <stdexcept>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace fs = std::filesystem;
@@ -30,6 +33,8 @@ struct HostCtx {
     std::vector<std::pair<uint32_t, uint32_t>> tracks;
     std::vector<std::pair<uint32_t, uint32_t>> engines;
     std::set<uint32_t> effects;
+    unsigned vehicle_reads{}, dust_reads{}, setup_reads{};
+    std::array<uint8_t, 320 * 200 + 768> frame{};
 };
 
 int32_t read_res(void* ctx, const char* path, uint64_t offset, uint8_t* out, uint32_t cap, uint32_t* got)
@@ -46,6 +51,13 @@ int32_t read_res(void* ctx, const char* path, uint64_t offset, uint8_t* out, uin
     const uint32_t n = uint32_t(std::min<uint64_t>(cap, sz - offset));
     in.seekg(offset);
     in.read(reinterpret_cast<char*>(out), n);
+    if (offset == 0) {
+        const std::string_view name(path);
+        if (name.find("assets/DATA/CARS/") == 0 || name.find("assets/DATA/HERO") == 0)
+            ++h->vehicle_reads;
+        if (name.find("assets/DATA/DUST") == 0) ++h->dust_reads;
+        if (name == WRF_SETUP_PATH) ++h->setup_reads;
+    }
     *got = n;
     return 0;
 }
@@ -61,7 +73,13 @@ int32_t write_res(void* ctx, const char* path, const uint8_t* data, uint32_t siz
     return out ? 0 : -1;
 }
 
-int32_t present_res(void*, const uint8_t*, const uint8_t*) { return 0; }
+int32_t present_res(void* ctx, const uint8_t* indices, const uint8_t* palette)
+{
+    auto& frame = static_cast<HostCtx*>(ctx)->frame;
+    std::copy_n(indices, 320 * 200, frame.begin());
+    std::copy_n(palette, 768, frame.begin() + 320 * 200);
+    return 0;
+}
 
 int32_t poll_res(void* ctx, wrf_key_event* ev)
 {
@@ -106,7 +124,7 @@ void require(bool cond, const char* msg)
     }
 }
 
-void reset_saves(HostCtx& h, uint8_t unlock_mask)
+void reset_saves(HostCtx& h, uint8_t unlock_mask, bool dust = true)
 {
     fs::remove(h.save_root / "data/HISCORE/HISCORE.DAT");
     uint8_t cfg[68] = {};
@@ -115,7 +133,7 @@ void reset_saves(HostCtx& h, uint8_t unlock_mask)
     cfg[13] = 72; cfg[14] = 80; cfg[15] = 75; cfg[16] = 77; cfg[17] = 28; cfg[18] = 54;
     cfg[21] = 72; cfg[22] = 80; cfg[23] = 75; cfg[24] = 77; cfg[25] = 28; cfg[26] = 54;
     cfg[45] = 4; cfg[47] = 8; cfg[49] = 1; cfg[51] = 2; cfg[53] = 16; cfg[55] = 32;
-    cfg[60] = 2; cfg[61] = 3; cfg[62] = 1; cfg[63] = 1; cfg[64] = 1; cfg[65] = 1;
+    cfg[60] = 2; cfg[61] = 3; cfg[62] = 1; cfg[63] = 1; cfg[SETUP_DUST] = dust; cfg[65] = 1;
     cfg[0x39] = unlock_mask;
     require(write_res(&h, "data/SETUP/SETUP.CFG", cfg, sizeof(cfg)) == 0, "write default SETUP.CFG");
 }
@@ -140,26 +158,30 @@ wrf_result_v2 step(const wrf_scene_v3* sc, void* inst, const wrf_host_v2* host, 
     return res;
 }
 
-void test_all_16_courses_road(const wrf_scene_v3* sc_road, HostCtx& h, const wrf_host_v2& host)
+using RaceGrids = std::array<wrf_state_v2, WRF_COURSE_COUNT>;
+
+void test_all_16_courses_road(const wrf_scene_v3* sc_road, HostCtx& h, const wrf_host_v2& host,
+                             const RaceGrids& grids)
 {
-    for (uint32_t course = 1; course <= 16; ++course) {
-        wrf_state_v2 st{};
-        st.course = course;
-        st.credits = 2;
-        st.lap_limit = (course == 1 || course == 5) ? 4 : 5;
-        std::memcpy(st.driver_name, "arm", 3);
-        st.grid_ready = 1;
-        for (uint32_t i = 0; i < WRF_RACER_COUNT; ++i) {
-            st.grid[i] = {i, uint8_t(i == 0), 0};
-        }
+    ModuleResources resources(sc_road);
+    h.vehicle_reads = h.dust_reads = h.setup_reads = 0;
+    reset_saves(h, 0, false);
+    constexpr unsigned music[] = {5, 11, 3, 4, 2, 7, 5, 6, 7, 8, 6, 9, 3, 8, 4, 10};
+    for (uint32_t course = 1; course <= WRF_COURSE_COUNT; ++course) {
+        wrf_state_v2 st = grids[course - 1];
+        const bool four_laps = course == WRF_COURSE_SCOTLAND || course == WRF_COURSE_RIO ||
+                               course == WRF_COURSE_TOKYO;
+        require(st.lap_limit == (four_laps ? 4u : 5u), "lap limit from selection");
 
         /* 1) Enter -> drive -> Pause CONTINUE -> drive -> Pause QUIT -> START */
         h.keys.clear();
         h.tracks.clear();
         void* inst = nullptr;
-        require(sc_road->enter(&host, &st, WRF_SCENE_ROAD, &inst) == 0, "road enter course failed");
-        require(!h.tracks.empty() && h.tracks.front().first > 0, "course music track started");
+        require(resources.enter(&host, &st, WRF_SCENE_ROAD, &inst) == 0, "road enter course failed");
+        require(h.dust_reads == (course == 1 ? 0u : 2u), "load dust only when enabled");
+        require(!h.tracks.empty() && h.tracks.front().first == music[course - 1], "course music track");
         step(sc_road, inst, &host, &st, 356); /* fly-in + countdown -> green */
+        const auto first_frame = h.frame;
         h.keys.push_back({WRF_KEY_UP, 1});
         step(sc_road, inst, &host, &st, 80); /* accelerate past ticks >= 70 */
         h.keys.push_back({WRF_KEY_UP, 0});
@@ -177,9 +199,13 @@ void test_all_16_courses_road(const wrf_scene_v3* sc_road, HostCtx& h, const wrf
 
         /* 2) Enter -> drive past 70 -> Pause LOSE -> Enter -> HISORT */
         st.grid_ready = 1;
+        if (course == 1) reset_saves(h, 0, true);
         h.keys.clear();
-        require(sc_road->enter(&host, &st, WRF_SCENE_ROAD, &inst) == 0, "road enter LOSE test failed");
+        require(resources.enter(&host, &st, WRF_SCENE_ROAD, &inst) == 0, "road enter LOSE test failed");
+        require(h.vehicle_reads == 405 && h.dust_reads == 2, "reuse car, driver and spray sprites");
+        require(h.setup_reads == 2 * course, "reload setup on every race");
         step(sc_road, inst, &host, &st, 356);
+        require(h.frame == first_frame, "repeat race frame and palette at green");
         h.keys.push_back({WRF_KEY_UP, 1});
         step(sc_road, inst, &host, &st, 80);
         h.keys.push_back({WRF_KEY_UP, 0});
@@ -198,8 +224,9 @@ void test_all_16_courses_road(const wrf_scene_v3* sc_road, HostCtx& h, const wrf
     std::printf("[PASS] R01+R08+T01: All 16 courses load, drive, pause CONTINUE/QUIT/LOSE -> HISORT\n");
 }
 
-void test_all_4_cups_full_playthrough(const wrf_scene_v3* sc_sel, HostCtx& h, const wrf_host_v2& host)
+RaceGrids test_all_4_cups_full_playthrough(const wrf_scene_v3* sc_sel, HostCtx& h, const wrf_host_v2& host)
 {
+    RaceGrids grids{};
     reset_saves(h, 0x00);
     static const uint8_t expected_masks[4] = {0x01, 0x03, 0x07, 0x0F};
     static const uint32_t expected_credits[4] = {1, 2, 3, 3};
@@ -245,6 +272,7 @@ void test_all_4_cups_full_playthrough(const wrf_scene_v3* sc_sel, HostCtx& h, co
             res = step(sc_sel, inst, &host, &st, 400);
             require(res.action == WRF_RELOAD && res.next_scene == WRF_SCENE_ROAD, "PRERACE -> ROAD");
             sc_sel->leave(inst, &host, &st);
+            grids[expected_course - 1] = st;
 
             /* Simulate winning stage finish -> HISORT -> GOV */
             st.race_result.course = expected_course;
@@ -299,6 +327,7 @@ void test_all_4_cups_full_playthrough(const wrf_scene_v3* sc_sel, HostCtx& h, co
         require(top_t == 16000 + (c + 1) * 10, "all 16 courses recorded winner time in HISCORE.DAT");
     }
     std::printf("[PASS] T02+T03+T18: All 4 cups (16 continuous stages) -> unlock 0x01..0x0F -> HISCORE -> CREDITS\n");
+    return grids;
 }
 
 void test_t21_scotland_audio_events(const wrf_scene_v3* sc_road, HostCtx& h, const wrf_host_v2& host)
@@ -386,11 +415,13 @@ void test_t21_scotland_audio_events(const wrf_scene_v3* sc_road, HostCtx& h, con
         sim.field[i].steering_limit = road::car_tuning(i).turn / 65536.;
         sim.field[i].progress = sim.track.length() - 1000 + (7 - i) * 64;
     }
-    sim.player = 0; sim.rank = 2; sim.limit = 4; sim.countdown = 0;
+    sim.player = 0;
+    sim.player_controls().assign(road::ControllerKind::human);
+    sim.race.player_rank = 2; sim.race.lap_limit = 4; sim.race.countdown = 0;
     sim.init_car_heights(); sim.init_moving_objects(); sim.init_weapons(); sim.init_opponents();
 
     road::try_pickup_bonus(sim, 0, 99);
-    sim.field[0].item_selector = road::WeaponSelector::rear_mine;
+    sim.field[0].items.selector = road::WeaponSelector::rear_mine;
     road::dispatch_weapon(sim, 0);
     sim.field[1].progress = sim.field[0].progress + 200.0;
     sim.weapons.ai_event_delay = 0;
@@ -438,8 +469,8 @@ int main(int argc, char** argv)
     const wrf_scene_v3* sc_road = load_so(h.asset_root, "road", &lib_road);
     const wrf_scene_v3* sc_sel = load_so(h.asset_root, "selection", &lib_sel);
 
-    test_all_16_courses_road(sc_road, h, host);
-    test_all_4_cups_full_playthrough(sc_sel, h, host);
+    const auto grids = test_all_4_cups_full_playthrough(sc_sel, h, host);
+    test_all_16_courses_road(sc_road, h, host, grids);
     test_t21_scotland_audio_events(sc_road, h, host);
 
     dlclose(lib_road);

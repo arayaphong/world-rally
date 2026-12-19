@@ -121,6 +121,7 @@ void TrackData::load(const wrf_host_v2& host, const CourseConfig& config)
 {
     name = config.name;
     course_id = config.id;
+    ai = config.ai;
     surfaces = config.surfaces;
     walls.assign(config.walls, config.walls + config.wall_count);
     groups.clear();
@@ -133,10 +134,9 @@ void TrackData::load(const wrf_host_v2& host, const CourseConfig& config)
     sky_width = width;
     skyline_width = width;
 
-    auto setup = read_course_asset(host, "data/SETUP/SETUP.CFG");
-    require(setup.size() == 68, "invalid SETUP.CFG");
-    steering_view = setup[60];
-    dust_enabled = setup[64] != 0;
+    require(setup_load(&host, setup.data()) == 0, "cannot load " WRF_SETUP_PATH);
+    steering_view = setup[SETUP_CAMERA];
+    dust_enabled = setup[SETUP_DUST] != 0;
 
     object_descriptors = load_object_contacts(host, config.object_contacts_path, config.object_count);
     std::vector<std::vector<Obstacle>> wall_contacts;

@@ -12,17 +12,20 @@
 
 ## เล่นชุด native
 
-ติดตั้ง C11, C++17, Python 3.11 ขึ้นไป, ffmpeg และแพ็กเกจพัฒนาของ X11, ALSA, libpng, libvorbis (vorbisfile) กับ libhwy (Google Highway) แล้วรันคำสั่งเดียวจากรากโปรเจกต์
+ติดตั้ง C11, C++17, Python 3.11 ขึ้นไป, ffmpeg และแพ็กเกจพัฒนาของ X11, ALSA, libpng, libvorbis (vorbisfile) กับ libhwy (Google Highway) แล้วรันจากรากโปรเจกต์ ครั้งแรกใช้ `--build all`
 
-```sh
-./run_native.py
-```
+| คำสั่ง | การทำงานก่อนเปิดเกม |
+| --- | --- |
+| `./run_native.py --build all` | เตรียมทรัพยากรจาก ZIP และบิลด์โค้ดทั้งหมด |
+| `./run_native.py --build code` | คอมไพล์ตัวรันและโมดูลทั้งหมด ใช้ทรัพยากรที่ติดตั้งไว้ |
+| `./run_native.py --build assets` | เตรียมทรัพยากรจาก ZIP ใหม่ ใช้ตัวรันและโมดูลเดิม |
+| `./run_native.py` | เปิดบิลด์ล่าสุดใน `build/native-game/` ทันที |
 
-สคริปต์สกัดทรัพยากรที่ตัวบิลด์ต้องใช้จาก ZIP ลงโฟลเดอร์ชั่วคราว บิลด์ลง `build/native-game/` แล้วเปิด `rally` หากจะเปิดชุดที่บิลด์ไว้แล้ว ให้เรียก `./build/native-game/rally` โดยตรง
+เลือกโหมดบิลด์เองเมื่อเปลี่ยนซอร์สหรือทรัพยากร สคริปต์ไม่ตรวจการเปลี่ยนแปลงอัตโนมัติ การเปิดบิลด์ล่าสุดและการบิลด์เฉพาะโค้ดไม่ต้องใช้ ZIP ทุกโหมดเก็บเซฟและค่าตั้งเดิมไว้ เพิ่ม `--version` ท้ายคำสั่งเพื่อให้ตัวรันแสดงเวอร์ชันแล้วจบแทนการเข้าเกม
 
 กด Enter ข้าม BIGI แล้วเลือก START → Rookie → นักขับ → ชื่อสามตัว กด Enter สามครั้งในหน้าชื่อเพื่อใช้ AAA ใน Scotland ใช้ ↑ เร่ง ←/→ เลี้ยว และ ↓ เบรก กด Esc เพื่อพัก กด ↑ เลือก QUIT แล้ว Enter เพื่อกลับหน้า START เลือก QUIT อีกครั้งเพื่อปิดเกม ชุดนี้ย้ายทั้งโฟลเดอร์ไปเล่นที่อื่นได้
 
-ใช้ `./build/native-game/rally --module INSTALL_ROOT MODULE_NAME` เมื่อต้องการตรวจการโหลดโมดูล `.so` โดยตรง ตัวรันและโมดูลใช้ ABI รุ่น 3 ให้บิลด์ทั้งชุดด้วยคำสั่งข้างต้นเมื่ออัปเดตจากรุ่นเก่า
+ใช้ `./build/native-game/rally --module INSTALL_ROOT MODULE_NAME` เมื่อต้องการตรวจการโหลดโมดูล `.so` โดยตรง ตัวรันและโมดูลใช้ ABI รุ่น 3 ให้ใช้ `./run_native.py --build all` เมื่ออัปเดตจากรุ่นเก่า
 
 ซอร์สเกมอยู่ใน [`src/`](src/) โดยมี ABI ใน `abi/` ตัวรันใน `host/` โค้ดฉากใน `scenes/` และตัวแปลงค่าเดิมใน `compat/` ดู [วงจรของฉากและการตรวจบิลด์](docs/knowledge/architecture/native-runtime.md)
 
@@ -33,12 +36,19 @@
 - `src/` เก็บซอร์ส native ทั้งหมด (`abi/`, `compat/`, `host/`, `scenes/`)
 - `scripts/` เก็บขั้นตอนเตรียม บิลด์ และทดสอบชุด native
 - `tools/` เก็บการตั้งค่า DOSBox เครื่องมือทดสอบเทียบ และงานถอดโค้ดใน `tools/decomp/`
-- `tests/native/` เก็บซอร์สทดสอบ [ดัชนีกรณีทดสอบ](tests/native/cases.csv) และข้อมูลอ้างอิง
+- `tests/native/` เก็บ[คู่มือเลือกชุดทดสอบ](tests/native/README.md) ซอร์สทดสอบ [ดัชนีกรณีทดสอบ](tests/native/cases.csv) และข้อมูลอ้างอิง
 - `docs/knowledge/` เก็บ [คู่มือเกม](docs/knowledge/README.md) ทั้งกลไกสนาม รูปแบบไฟล์ และผลเทียบกับ DOS
 
 ## ตรวจงาน
 
-ตรวจลิงก์และสารบัญด้วย `python3 scripts/verify_re_knowledge_docs.py` หลังบิลด์เกมแล้วใช้คำสั่งต่อไปนี้จากรากโปรเจกต์ การทดสอบต้องใช้ Python ที่มี Pillow และ NumPy รวมถึง binutils และแพ็กเกจพัฒนา zlib
+ตรวจลิงก์และสารบัญด้วย `python3 scripts/verify_re_knowledge_docs.py` ดู[หมวดและขอบเขตการทดสอบ](tests/native/README.md) หรือใช้คำสั่งต่อไปนี้ได้ก่อนบิลด์เกม
+
+```sh
+python3 scripts/run_native_tests.py --list
+python3 scripts/run_native_tests.py --category unit
+```
+
+หลังบิลด์เกมแล้ว ใช้ `--fast` เพื่อตรวจดัชนีและรัน Unit กับ Integration ส่วน E2E ที่เปิดเกมจริงเลือกด้วย `--category e2e` หรือระบุชื่อชุดด้วย `--suite` การทดสอบเต็มชุดต้องใช้ Python ที่มี Pillow และ NumPy รวมถึง binutils และแพ็กเกจพัฒนา zlib
 
 ```sh
 python3 scripts/run_native_tests.py --fast

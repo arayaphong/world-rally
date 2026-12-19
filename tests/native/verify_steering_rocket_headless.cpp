@@ -80,7 +80,8 @@ void setup_flat(const wrf_host_v2& host, road::RaceSimulation& sim, int driver_i
     sim.track.obstacles.assign(sim.track.groups.size(), {});
     sim.moving_objects.clear();
     sim.player = 7;
-    sim.countdown = 0;
+    sim.player_controls().assign(road::ControllerKind::human);
+    sim.race.countdown = 0;
     for (int i = 0; i < road::cars; ++i) {
         road::Car& c = sim.field[i];
         c.id = (i == sim.player) ? driver_id : ((i == driver_id) ? 7 : i);
@@ -97,17 +98,17 @@ void test_rocket_start_sweet_spot(const wrf_host_v2& host)
 {
     road::RaceSimulation sim;
     setup_flat(host, sim, 0, 1);  // driver 0: rate=0x600 (1536)
-    sim.countdown = 43;
+    sim.race.countdown = 43;
     sim.camera.fly_in = 0;  // already at grid
-    sim.input = road::kAccelerate;
+    sim.player_controls().set_buttons(road::kAccelerate);
     // 43 ticks * 1536 = 0x10200 (inside [0xf000, 0x12000])
     for (int t = 0; t < 43; ++t) sim.step();
-    require(sim.countdown == 0 && sim.start_preview == 0x10200u, "countdown ended preserving preview 0x10200");
+    require(sim.race.countdown == 0 && sim.field[sim.player].start.preview == 0x10200u, "countdown ended preserving preview 0x10200");
 
-    sim.input = road::kAccelerate;
+    sim.player_controls().set_buttons(road::kAccelerate);
     sim.step();  // tick 1 at green
-    require(sim.start_boost_ticks == 200 && sim.start_slow_ticks == 0, "boost timer active");
-    require(sim.start_preview == 0, "preview cleared");
+    require(sim.field[sim.player].start.boost_ticks == 200 && sim.field[sim.player].start.slow_ticks == 0, "boost timer active");
+    require(sim.field[sim.player].start.preview == 0, "preview cleared");
     require(sim.field[sim.player].speed == 1536u * 4u, "4x acceleration rate on green");
     bool saw_boost = false;
     for (const auto& ev : sim.events) {
@@ -126,24 +127,24 @@ void test_overrev_stall_and_underrev(const wrf_host_v2& host)
     setup_flat(host, sim, 0, 1);
 
     // Under-rev (< 0xf000): normal 1x rate
-    sim.countdown = 20;
+    sim.race.countdown = 20;
     sim.camera.fly_in = 0;
-    sim.input = road::kAccelerate;
+    sim.player_controls().set_buttons(road::kAccelerate);
     for (int t = 0; t < 20; ++t) sim.step();  // 20 * 1536 = 0x7800 < 0xf000
-    require(sim.countdown == 0 && sim.start_preview == 0x7800u, "under-rev preview");
+    require(sim.race.countdown == 0 && sim.field[sim.player].start.preview == 0x7800u, "under-rev preview");
     sim.step();
-    require(sim.start_boost_ticks == 0 && sim.start_slow_ticks == 0, "under-rev no timers");
+    require(sim.field[sim.player].start.boost_ticks == 0 && sim.field[sim.player].start.slow_ticks == 0, "under-rev no timers");
     require(sim.field[sim.player].speed == 1536u, "under-rev 1x rate");
 
     // Over-rev (> 0x12000): 200-tick stall, 1/4x accelerate rate (brake unaffected)
     setup_flat(host, sim, 0, 1);
-    sim.countdown = 55;
+    sim.race.countdown = 55;
     sim.camera.fly_in = 0;
-    sim.input = road::kAccelerate;
+    sim.player_controls().set_buttons(road::kAccelerate);
     for (int t = 0; t < 55; ++t) sim.step();  // 55 * 1536 = 0x14a00 > 0x12000
-    require(sim.countdown == 0 && sim.start_preview == 0x14a00u, "over-rev preview");
+    require(sim.race.countdown == 0 && sim.field[sim.player].start.preview == 0x14a00u, "over-rev preview");
     sim.step();
-    require(sim.start_slow_ticks == 200 && sim.start_boost_ticks == 0, "stall timer active");
+    require(sim.field[sim.player].start.slow_ticks == 200 && sim.field[sim.player].start.boost_ticks == 0, "stall timer active");
     require(sim.field[sim.player].speed == (1536u >> 2), "stall 1/4x accelerate rate");
     bool saw_stall = false;
     for (const auto& ev : sim.events) {
@@ -163,7 +164,7 @@ void test_steering_drag_and_drift(const wrf_host_v2& host)
     setup_flat(host, sim, 3, 1);  // surface 1 = dry road (0xc000, 0x3000)
     road::Car& car3 = sim.field[sim.player];
     car3.speed = road::car_tuning(3).top;  // 0x74000
-    sim.input = road::kAccelerate | road::kRight;
+    sim.player_controls().set_buttons(road::kAccelerate | road::kRight);
     int ticks_to_drift = 0;
     for (int t = 0; t < 150; ++t) {
         sim.step();
@@ -179,7 +180,7 @@ void test_steering_drag_and_drift(const wrf_host_v2& host)
 
     // Releasing steering deducts turn_drag from speed once and clears drift fields
     const uint32_t expected_speed_after = car3.speed - car3.turn_drag;
-    sim.input = road::kAccelerate;
+    sim.player_controls().set_buttons(road::kAccelerate);
     sim.step();
     require(car3.turn_force == 0 && car3.turn_drag == 0 && car3.turn_ticks == 0, "drift cleared on release");
     require(car3.speed <= expected_speed_after + road::car_tuning(3).rate &&
@@ -190,7 +191,7 @@ void test_steering_drag_and_drift(const wrf_host_v2& host)
     setup_flat(host, sim, 0, 1);
     road::Car& car0 = sim.field[sim.player];
     car0.speed = road::car_tuning(0).top;
-    sim.input = road::kAccelerate | road::kRight;
+    sim.player_controls().set_buttons(road::kAccelerate | road::kRight);
     for (int t = 0; t < 180; ++t) {
         sim.step();
         if (car0.turn_force != 0) break;
@@ -208,8 +209,8 @@ void test_surface_slide_and_drift_penalty(const wrf_host_v2& host, const fs::pat
     setup_flat(host, wet_sim, 3, 7);
     dry_sim.field[dry_sim.player].speed = 0x50000u;
     wet_sim.field[wet_sim.player].speed = 0x50000u;
-    dry_sim.input = road::kAccelerate | road::kRight;
-    wet_sim.input = road::kAccelerate | road::kRight;
+    dry_sim.player_controls().set_buttons(road::kAccelerate | road::kRight);
+    wet_sim.player_controls().set_buttons(road::kAccelerate | road::kRight);
     dry_sim.step();
     wet_sim.step();
     // On first direction tick, lateral_timer was set then checked next tick; both started with 0x5a000 vs 0x1e0000
@@ -223,8 +224,8 @@ void test_surface_slide_and_drift_penalty(const wrf_host_v2& host, const fs::pat
     const uint32_t top = road::car_tuning(3).top;
     s_straight.field[s_straight.player].speed = top;
     s_drift.field[s_drift.player].speed = top;
-    s_straight.input = road::kAccelerate;
-    s_drift.input = road::kAccelerate | road::kRight;
+    s_straight.player_controls().set_buttons(road::kAccelerate);
+    s_drift.player_controls().set_buttons(road::kAccelerate | road::kRight);
     const double p0_s = s_straight.field[s_straight.player].progress;
     const double p0_d = s_drift.field[s_drift.player].progress;
     for (int t = 0; t < 80; ++t) {
@@ -245,8 +246,9 @@ void test_surface_slide_and_drift_penalty(const wrf_host_v2& host, const fs::pat
     vis.track.load(host, *cfg);
     assets.load(host, *cfg, vis.track);
     vis.player = 7;
-    vis.limit = 4;
-    vis.countdown = 0;
+    vis.player_controls().assign(road::ControllerKind::human);
+    vis.race.lap_limit = 4;
+    vis.race.countdown = 0;
     for (int i = 0; i < road::cars; ++i) {
         road::Car& c = vis.field[i];
         c.id = (i == 7) ? 3 : ((i == 3) ? 7 : i);
@@ -260,7 +262,7 @@ void test_surface_slide_and_drift_penalty(const wrf_host_v2& host, const fs::pat
     vis.init_weapons();
     vis.init_opponents();
     vis.field[vis.player].speed = road::car_tuning(3).top;
-    vis.input = road::kAccelerate | road::kRight;
+    vis.player_controls().set_buttons(road::kAccelerate | road::kRight);
     for (int t = 0; t < 75; ++t) vis.step();
     vis.camera.advance(vis.track, vis.field[vis.player]);
     renderer.draw_if_changed(vis, assets, overlay);

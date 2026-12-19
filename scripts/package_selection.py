@@ -4,13 +4,14 @@ import argparse
 from pathlib import Path
 import shutil
 
+from course_catalog import COURSES
+
 DRIVERS = "DEWEYDEL KOSHIRO HAMADA AMBROISE MATHIAS CHUCKIE ROSEMARY BANNER".split()
 ART = [
     "CUPBCK", "DRVBCK", "MAP", *DRIVERS,
     *(f"CUP{i}" for i in range(1, 5)),
     *(f"FLAG{i}{phase}" for phase in "AB" for i in range(1, 5)),
-    "INTENGL", "INTBRAZ", "INTFRAN", "INTNY", "INTTOKY",
-    "INTUTAH", "INTHAWA", "INTKYOT", "INTITAL", "INTHIMA",
+    *dict.fromkeys(course.background for course in COURSES),
     "INTCAR", "INTCAR2", "INTCAR3", "INTSMK", "INTSMK2", "INTSMK3", "INTSMK4",
 ]
 ASSETS = [

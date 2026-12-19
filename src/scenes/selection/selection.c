@@ -3,6 +3,7 @@
 #include "scene_ids.h"
 #include "front_font.h"
 #include "simd_blit.h"
+#include "setup_config.h"
 
 #include <math.h>
 #include <stdbool.h>
@@ -13,43 +14,22 @@
 #define WIDTH SEL_WIDTH
 #define HEIGHT SEL_HEIGHT
 #define MAX_RAW SEL_MAX_RAW
-#define course_info sel_course_info
+
 struct flag_site {
     int x, y, label_dx, label_dy;
-    const char *name;
 };
 
 /* INTRO2 object 1 tables at 0x2cebd, 0x2d074 and 0x2d0f4. */
 static const struct flag_site sites[4][4] = {
-    {{129,65,36,26,"scotland"}, {99,131,-4,34,"rio"}, {136,74,16,30,"france"}, {74,78,-12,34,"new-york"}},
-    {{247,83,-12,34,"tokyo"}, {45,83,-4,34,"utah"}, {129,65,-16,34,"scotland"}, {2,102,0,34,"hawaii"}},
-    {{45,83,-4,34,"utah"}, {239,85,0,34,"kyoto"}, {2,102,0,34,"hawaii"}, {145,80,16,26,"italy"}},
-    {{136,74,-12,34,"france"}, {239,85,12,34,"kyoto"}, {74,78,-32,34,"new-york"}, {200,86,-32,34,"himalayas"}},
+    {{129,65,36,26}, {99,131,-4,34}, {136,74,16,30}, {74,78,-12,34}},
+    {{247,83,-12,34}, {45,83,-4,34}, {129,65,-16,34}, {2,102,0,34}},
+    {{45,83,-4,34}, {239,85,0,34}, {2,102,0,34}, {145,80,16,26}},
+    {{136,74,-12,34}, {239,85,12,34}, {74,78,-32,34}, {200,86,-32,34}},
 };
 static const char *const drivers[] = {
     "DEWEYDEL","KOSHIRO","HAMADA","AMBROISE","MATHIAS","CHUCKIE","ROSEMARY","BANNER",
 };
 static const char alphabet[] = "abcdefghijklmnopqrstuvwxyz 0123456789-.!?";
-
-/* Prerace backgrounds/captions from BOINK.EXE (+0x30fa6, +0x3106a) and lap limits from ROAD.EXE (+0x5cb15). */
-const struct course_entry sel_course_info[WRF_COURSE_COUNT] = {
-    {"INTENGL", "1.1 scotland",  4},
-    {"INTBRAZ", "1.2 rio",       4},
-    {"INTFRAN", "1.3 france",    5},
-    {"INTNY",   "1.4 new york",  5},
-    {"INTTOKY", "2.1 tokyo",     4},
-    {"INTUTAH", "2.2 utah",      5},
-    {"INTENGL", "2.3 scotland",  5},
-    {"INTHAWA", "2.4 hawaii",    5},
-    {"INTUTAH", "3.1 utah",      5},
-    {"INTKYOT", "3.2 kyoto",     5},
-    {"INTHAWA", "3.3 hawaii",    5},
-    {"INTITAL", "3.4 italy",     5},
-    {"INTFRAN", "4.1 france",    5},
-    {"INTKYOT", "4.2 kyoto",     5},
-    {"INTNY",   "4.3 new york",  5},
-    {"INTHIMA", "4.4 himalayas", 5},
-};
 
 static size_t read_file(struct selection_ctx *ctx, const wrf_host_v2 *host, const char *path)
 {
@@ -202,7 +182,7 @@ static void draw_cup(struct selection_ctx *ctx)
     for (unsigned i = 0; i < 4; ++i) {
         const struct flag_site *p = &sites[ctx->cup][i];
         blit(ctx, &ctx->flags[(ctx->ticks / 8 % 2) * 4 + i], p->x, p->y);
-        text8(ctx, p->x + p->label_dx, p->y + p->label_dy, p->name);
+        text8(ctx, p->x + p->label_dx, p->y + p->label_dy, course_info[ctx->cup * 4 + i].label);
     }
     text16(ctx, 40, 14, "select cup");
     if (ctx->cup_unlock & (1u << ctx->cup))
@@ -379,16 +359,18 @@ static int32_t enter(const wrf_host_v2 *host, wrf_state_v2 *state, uint32_t id, 
         return 1;
     ctx->scene = id;
     ctx->trace = getenv("WRF_TRACE") != NULL;
-    if (read_file(ctx, host, "data/SETUP/SETUP.CFG") != 68 || ctx->staging[0] != 11) {
+    uint8_t cfg[SETUP_SIZE];
+    int status = setup_load(host, cfg);
+    if (status) {
         leave(ctx, host, state);
-        return 1;
+        return status;
     }
-    ctx->music_volume = ctx->staging[10];
-    ctx->effects_enabled = ctx->staging[1] && ctx->staging[11] && ctx->staging[12];
-    ctx->cup_unlock = ctx->staging[0x39];
-    int status = (id == WRF_SCENE_HISORT || id == WRF_SCENE_GOV)
-                     ? post_race_enter(ctx, host, state)
-                     : load_scene(ctx, host, state);
+    ctx->music_volume = cfg[SETUP_MUSIC_VOLUME];
+    ctx->effects_enabled = setup_effects_enabled(cfg) && cfg[SETUP_EFFECT_VOLUME];
+    ctx->cup_unlock = cfg[SETUP_CUP_UNLOCK];
+    status = (id == WRF_SCENE_HISORT || id == WRF_SCENE_GOV)
+                 ? post_race_enter(ctx, host, state)
+                 : load_scene(ctx, host, state);
     if (!status && id != WRF_SCENE_HISORT && id != WRF_SCENE_GOV)
         status = render(ctx, host);
     if (status) {

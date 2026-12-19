@@ -1,6 +1,8 @@
 #include "module_loader.h"
 #include "module_abi.h"
 #include "module_services.h"
+#include "module_resources.h"
+#include "scene_ticks.h"
 #include "scene_ids.h"
 
 #include <dlfcn.h>
@@ -58,18 +60,6 @@ bool valid_name(std::string_view name)
         "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-") == std::string_view::npos;
 }
 
-void check_status(std::int32_t status, const char* callback, const NativeServices& services)
-{
-    if (status) {
-        auto message = std::string(callback) + " returned " + std::to_string(status);
-        const auto detail = services.error();
-        if (!detail.empty()) {
-            message += ": " + detail;
-        }
-        throw std::runtime_error(message);
-    }
-}
-
 struct LibraryCloser {
     void operator()(void* handle) const noexcept
     {
@@ -78,17 +68,21 @@ struct LibraryCloser {
 };
 
 struct LoadedModule {
+    // Destruction order matters: the release callback lives in the library.
     std::unique_ptr<void, LibraryCloser> handle;
-    const wrf_scene_v3* scene{};
+    ModuleResources resources;
+
+    LoadedModule(std::unique_ptr<void, LibraryCloser> library, const wrf_scene_v3* scene)
+        : handle(std::move(library)), resources(scene) {}
 };
 
 class ModuleCache {
 public:
-    const wrf_scene_v3* load(const std::filesystem::path& path)
+    ModuleResources& load(const std::filesystem::path& path)
     {
         const std::string key = path.string();
         if (const auto it = cache.find(key); it != cache.end()) {
-            return it->second.scene;
+            return it->second.resources;
         }
         std::unique_ptr<void, LibraryCloser> library(dlopen(path.c_str(), RTLD_NOW | RTLD_LOCAL));
         if (!library) {
@@ -117,22 +111,22 @@ public:
         if (!scene->enter || !scene->update || !scene->leave) {
             throw std::runtime_error("scene descriptor requires enter, update and leave callbacks");
         }
-        cache.emplace(key, LoadedModule{std::move(library), scene});
-        return scene;
+        return cache.try_emplace(key, std::move(library), scene).first->second.resources;
     }
 
 private:
     std::unordered_map<std::string, LoadedModule> cache;
 };
 
-wrf_result_v2 run_scene(const wrf_scene_v3* scene, std::string_view name,
+wrf_result_v2 run_scene(ModuleResources& module, std::string_view name,
                         NativeServices& services, wrf_state_v2& state, std::uint32_t scene_id)
 {
     std::cout << std::dec << "module_load=" << name << " scene=" << scene_id << std::endl;
     const auto* host = &services.host();
+    const auto* scene = module.scene();
     void* instance = nullptr;
     trace_state("enter", scene_id, state);
-    check_status(scene->enter(host, &state, scene_id, &instance), "enter", services);
+    check_scene_status(module.enter(host, &state, scene_id, &instance), "enter", services);
     const auto leave = [&] {
         scene->leave(instance, host, &state);
         trace_state("leave", scene_id, state);
@@ -140,41 +134,17 @@ wrf_result_v2 run_scene(const wrf_scene_v3* scene, std::string_view name,
     };
     wrf_result_v2 result{WRF_CONTINUE, 0};
     using Clock = std::chrono::steady_clock;
-    constexpr auto tick_period = std::chrono::nanoseconds(1000000000 / 70);
-    constexpr int max_catchup_ticks = 5;
     auto next_tick = Clock::now();
     try {
         do {
-            if (services.closed()) {
-                result.action = WRF_FINISH;
-                break;
-            }
             const auto now = Clock::now();
-            int stepped = 0;
-            while (result.action == WRF_CONTINUE && next_tick <= now && stepped < max_catchup_ticks) {
-                if (services.closed()) {
-                    result.action = WRF_FINISH;
-                    break;
-                }
-                result = {UINT32_MAX, 0};
-                const auto status = scene->update(instance, host, &state, &result);
-                if (services.closed()) {
-                    result.action = WRF_FINISH;
-                    break;
-                }
-                check_status(status, "update", services);
-                if (result.action != WRF_CONTINUE && result.action != WRF_RELOAD && result.action != WRF_FINISH) {
-                    throw std::runtime_error("invalid scene action " + std::to_string(result.action));
-                }
-                next_tick += tick_period;
-                ++stepped;
-            }
+            result = run_scene_ticks(*scene, instance, services, state, next_tick, now);
             services.pump_audio();
             if (result.action != WRF_CONTINUE) {
                 break;
             }
             if (next_tick <= now) {
-                next_tick = Clock::now() + tick_period;
+                next_tick = Clock::now() + scene_tick_period;
             }
             std::this_thread::sleep_until(next_tick);
         } while (result.action == WRF_CONTINUE);

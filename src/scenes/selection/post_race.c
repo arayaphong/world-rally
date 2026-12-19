@@ -1,5 +1,6 @@
 #include "post_race.h"
 #include "scene_ids.h"
+#include "setup_config.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -304,7 +305,7 @@ static void draw_gov_rank(struct selection_ctx *ctx, const struct post_race_ctx 
     sel_tile_background(ctx, false);
     sel_text16(ctx, 128, 8, "rank");
     unsigned idx = pr->cup * 4 + pr->stage;
-    const char *cap = sel_course_info[idx].caption;
+    const char *cap = course_info[idx].caption;
     sel_text8(ctx, (SEL_WIDTH - (int)strlen(cap) * 8) / 2, 28, cap);
 
     for (unsigned pos = 0; pos < WRF_RACER_COUNT; ++pos) {
@@ -455,17 +456,19 @@ static int render_gov(struct selection_ctx *ctx, const wrf_host_v2 *host, const 
 
 static int unlock_cup_win(struct selection_ctx *ctx, struct post_race_ctx *pr, const wrf_host_v2 *host)
 {
-    uint8_t cfg[68];
-    uint32_t bytes_read = 0;
-    int status = host->read_resource(host->context, "data/SETUP/SETUP.CFG", 0, cfg, sizeof(cfg), &bytes_read);
-    if (status || bytes_read != sizeof(cfg) || cfg[0] != 11)
-        return 1;
-    cfg[0x39] |= (uint8_t)(1u << (pr->cup & 3u));
-    pr->cup_unlock = cfg[0x39];
+    uint8_t cfg[SETUP_SIZE];
+    int status = setup_load(host, cfg);
+    if (status)
+        return status;
+    cfg[SETUP_CUP_UNLOCK] |= (uint8_t)(1u << (pr->cup & 3u));
+    status = setup_save(host, cfg);
+    if (status)
+        return status;
+    pr->cup_unlock = cfg[SETUP_CUP_UNLOCK];
     if (ctx->trace) {
         fprintf(stderr, "gov_cup_unlock=0x%02x cup=%u\n", pr->cup_unlock, pr->cup);
     }
-    return host->write_resource ? host->write_resource(host->context, "data/SETUP/SETUP.CFG", cfg, sizeof(cfg)) : 0;
+    return 0;
 }
 
 static void enter_mode(const struct selection_ctx *ctx, struct post_race_ctx *pr,
@@ -510,7 +513,7 @@ static int advance_from_rank(struct selection_ctx *ctx, const wrf_host_v2 *host,
     if (pr->player_qualified) {
         if (pr->stage < 3) {
             state->course += 1;
-            state->lap_limit = sel_course_info[state->course - WRF_COURSE_SCOTLAND].lap_limit;
+            state->lap_limit = course_info[state->course - WRF_COURSE_SCOTLAND].lap_limit;
             state->grid_ready = 1;
             memset(&state->race_result, 0, sizeof(state->race_result));
             exit_gov(ctx, result, WRF_SCENE_PRERACE);
@@ -558,7 +561,7 @@ int post_race_enter(struct selection_ctx *ctx, const wrf_host_v2 *host, wrf_stat
 
     pr->cup = (state->course - WRF_COURSE_SCOTLAND) / 4;
     pr->stage = (state->course - WRF_COURSE_SCOTLAND) % 4;
-    pr->cup_unlock = ctx->staging[0x39];
+    pr->cup_unlock = ctx->cup_unlock;
 
     if (!sel_load_art(ctx, host, &ctx->map, "MAP") ||
         !sel_load_art(ctx, host, &ctx->bg, "DRVBCK"))

@@ -1,0 +1,20 @@
+// One row per ABI course in cup order. Keep the level code as two digits.
+// ID, level, objects, textures, music, background, trace name, map label, caption, laps, sky height,
+// AI full-pace threshold (laps), lead pace, pace factor, tactics, weapon delay.
+// BOINK +0x30fa6/+0x3106a, ROAD LE +0x5cb15 (laps), +0x5ca00/+0x5cac5/+0x5c9e8/+0x5ca70 (AI).
+WRF_COURSE(SCOTLAND,    00, 29, 20,  5, "INTENGL", "Scotland", "scotland", "1.1 scotland", 4, 100, 4, 0x57000, 0x1ea, 0, 800)
+WRF_COURSE(RIO,         01, 25, 37, 11, "INTBRAZ", "Rio", "rio", "1.2 rio", 4, 100, 5, 0x66000, 0x15e, 0, 600)
+WRF_COURSE(FRANCE,      02, 24, 12,  3, "INTFRAN", "France", "france", "1.3 france", 5, 100, 5, 0x5c000, 0x15e, 0, 600)
+WRF_COURSE(NEW_YORK,    03, 28, 19,  4, "INTNY", "New York", "new-york", "1.4 new york", 5, 200, 5, 0x58000, 0x15e, 0, 600)
+WRF_COURSE(TOKYO,       10, 22, 70,  2, "INTTOKY", "Tokyo", "tokyo", "2.1 tokyo", 4, 100, 5, 0x5e000, 0x0d2, 1, 400)
+WRF_COURSE(UTAH,        11, 28,  9,  7, "INTUTAH", "Utah", "utah", "2.2 utah", 5, 100, 5, 0x5d000, 0x15e, 1, 200)
+WRF_COURSE(SCOTLAND_2,  12, 29, 20,  5, "INTENGL", "Scotland 2", "scotland", "2.3 scotland", 5, 100, 5, 0x5c000, 0x348, 1, 400)
+WRF_COURSE(HAWAII,      13, 26,  6,  6, "INTHAWA", "Hawaii", "hawaii", "2.4 hawaii", 5, 100, 5, 0x5d000, 0x0d2, 1, 800)
+WRF_COURSE(UTAH_2,      20, 28,  9,  7, "INTUTAH", "Utah 2", "utah", "3.1 utah", 5, 100, 5, 0x5f000, 0x08c, 1, 150)
+WRF_COURSE(KYOTO,       21, 28, 14,  8, "INTKYOT", "Kyoto", "kyoto", "3.2 kyoto", 5, 100, 5, 0x5f000, 0x08c, 1, 250)
+WRF_COURSE(HAWAII_2,    22, 26,  6,  6, "INTHAWA", "Hawaii 2", "hawaii", "3.3 hawaii", 5, 100, 5, 0x5e000, 0x08c, 1, 400)
+WRF_COURSE(ITALY,       23, 21, 91,  9, "INTITAL", "Italy", "italy", "3.4 italy", 5, 100, 5, 0x5e000, 0x046, 1, 200)
+WRF_COURSE(FRANCE_2,    30, 24, 12,  3, "INTFRAN", "France 2", "france", "4.1 france", 5, 100, 5, 0x60000, 0x000, 1, 200)
+WRF_COURSE(KYOTO_2,     31, 28, 14,  8, "INTKYOT", "Kyoto 2", "kyoto", "4.2 kyoto", 5, 100, 5, 0x5e000, 0x000, 1, 200)
+WRF_COURSE(NEW_YORK_2,  32, 28, 19,  4, "INTNY", "New York 2", "new-york", "4.3 new york", 5, 200, 5, 0x60000, 0x08c, 1, 200)
+WRF_COURSE(HIMALAYAS,   33, 20, 37, 10, "INTHIMA", "Himalayas", "himalayas", "4.4 himalayas", 5, 200, 5, 0x60000, 0x08c, 1, 200)

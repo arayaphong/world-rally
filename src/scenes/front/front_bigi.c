@@ -77,7 +77,7 @@ int front_bigi_open(struct front_ctx *ctx)
     b->right_x = 320 * ONE;
     b->smile_x = -360 * ONE;
     b->smile_y = 360 * ONE;
-    return ctx->host->set_track(ctx->host->context, 19, ctx->cfg[10]);
+    return ctx->host->set_track(ctx->host->context, 19, ctx->cfg[SETUP_MUSIC_VOLUME]);
 }
 
 static void par(struct front_ctx *ctx, unsigned which, int x, int y)
