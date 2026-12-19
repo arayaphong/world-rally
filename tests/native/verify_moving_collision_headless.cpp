@@ -307,6 +307,6 @@ int main(int argc, char** argv) {
         std::printf("PASS Case 6 (Stuck recovery >=16 ticks & AI-vs-AI collision): passed.\n");
     }
 
-    std::printf("ALL 6 HEADLESS DOSBOX MOVING & COLLISION SUITES PASSED!\n");
+    std::printf("All 6 movement and collision cases passed.\n");
     return 0;
 }

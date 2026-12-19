@@ -502,6 +502,6 @@ int main(int argc, char** argv) {
         std::printf("PASS Case 7 (AI opponent weapon queue & 35-tick dispatch): passed.\n");
     }
 
-    std::printf("ALL 7 HEADLESS DOSBOX WEAPON & BONUS SUITES PASSED!\n");
+    std::printf("All 7 weapon and bonus cases passed.\n");
     return 0;
 }

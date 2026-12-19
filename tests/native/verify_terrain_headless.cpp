@@ -342,6 +342,6 @@ int main(int argc, char** argv) {
         }
     }
 
-    std::printf("ALL 6 HEADLESS DOSBOX TERRAIN COMPARISON SUITES PASSED!\n");
+    std::printf("All 6 terrain cases passed.\n");
     return 0;
 }
