@@ -364,12 +364,43 @@ static void draw_sound_row(struct front_ctx *ctx, unsigned row, int selected)
         highlight(ctx, LABEL_X, y);
 }
 
+/* The START menu sounds: one for moving between rows, one for confirming. Escape is silent there too. */
+static unsigned menu_sound(const struct front_setup *su, wrf_key key)
+{
+    enum { MOVE = 33, SELECT = 34 };
+    const enum page page = su->stack[su->depth].page;
+    const unsigned row = su->stack[su->depth].row;
+    const int confirm = key == WRF_KEY_ENTER || key == WRF_KEY_SPACE;
+    if (su->rebinding) {
+        uint8_t binding = setup_key_byte(key);
+        return key != WRF_KEY_ESCAPE && binding && (uint8_t)su->keys[binding][0] != 0x9c ? SELECT : 0;
+    }
+    if (su->no_joystick)
+        return confirm ? SELECT : 0;
+    if (key == WRF_KEY_UP || key == WRF_KEY_DOWN)
+        return MOVE;
+    if (page == SOUND) {
+        if (row == SFX_LEVEL || row == MUSIC_LEVEL)
+            return 0;
+        if ((row == SFX || row == MUSIC) && (key == WRF_KEY_LEFT || key == WRF_KEY_RIGHT))
+            return SELECT;
+    }
+    return confirm ? SELECT : 0;
+}
+
 int front_setup_tick(struct front_ctx *ctx, wrf_key key, unsigned tick, int *done)
 {
     struct front_setup *su = ctx->setup;
+    const unsigned sound = key == WRF_KEY_NONE ? 0 : menu_sound(su, key);
     int status = activate(ctx, su, key, done);
     if (!status)
         status = preview_sound(ctx, su);
+    /* After the preview, because changing the track cuts off effects. */
+    if (!status && sound && setup_effects_enabled(ctx->cfg)) {
+        status = setup_apply_effect_volume(ctx->host, ctx->cfg);
+        if (!status)
+            status = ctx->host->play_effect(ctx->host->context, sound);
+    }
     if (status)
         return status;
     for (unsigned y = 0; y < 200; ++y) {

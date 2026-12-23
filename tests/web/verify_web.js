@@ -176,7 +176,21 @@ async function soundMenu(browser, url) {
   await page.locator('#play').tap();
   await phone.reach(START, 4);
   await page.waitForTimeout(500);
-  for (const action of [1, 4, 4, 1]) await phone.tap(action); // SETUP, SOUND, SFX level
+  for (const action of [1, 4]) await phone.tap(action); // SETUP
+  await page.waitForTimeout(1200);
+  const idle = (await phone.stats()).peak;
+  const click = async action => { // loudest level reported during the second after a tap
+    await phone.tap(action, 0);
+    let peak = 0;
+    for (let i = 0; i < 5; ++i) {
+      await page.waitForTimeout(200);
+      peak = Math.max(peak, (await phone.stats()).peak);
+    }
+    return peak;
+  };
+  const move = await click(1), select = (await phone.tap(0, 1200), await click(4)); // SOUND
+  assert(idle < 0.02 && move > 0.02 && select > 0.02, `SETUP menu sounds: ${idle} ${move} ${select}`);
+  await phone.tap(1); // SFX level
   await page.waitForTimeout(1000);
   await phone.frame('sfx-level');
   const peaks = [];
@@ -185,11 +199,12 @@ async function soundMenu(browser, url) {
     peaks.push((await phone.stats()).peak);
   }
   await phone.tap(0, 1200);
+  await page.waitForTimeout(1000); // the move sound ends
   const silent = (await phone.stats()).peak;
   await context.close();
   assert(Math.min(...peaks) > 0.02, `the engine sample stops: ${peaks.map(p => p.toFixed(3))}`);
   assert(silent < 0.02, `sound continues after leaving the row: ${silent}`);
-  return { lowest_peak: Math.min(...peaks), highest_peak: Math.max(...peaks), after_leaving: silent };
+  return { menu_move: move, menu_select: select, lowest_peak: Math.min(...peaks), highest_peak: Math.max(...peaks), after_leaving: silent };
 }
 
 async function main() {

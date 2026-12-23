@@ -21,6 +21,7 @@ struct test_host {
     int tracks_stopped;
     int write_count;
     uint32_t effect_volume;
+    int moves, selects; /* menu effects 33 and 34 */
     int engine_starts;
     int hide_asset_cfg;
 };
@@ -122,7 +123,9 @@ static int32_t host_engine(void *ctx, uint32_t s, uint32_t t)
 
 static int32_t host_effect(void *ctx, uint32_t i)
 {
-    (void)ctx; (void)i;
+    struct test_host *h = ctx;
+    h->moves += i == 33;
+    h->selects += i == 34;
     return 0;
 }
 
@@ -338,14 +341,17 @@ int main(int argc, char **argv)
     /* Sound: SFX on, level 100 -> 80, music off. The disabled music level is skipped. */
     for (int i = 0; i < 3; ++i) tap_front(sc, inst, &host, &st, &th, WRF_KEY_DOWN); /* 4 -> 5 -> 6 -> 0 */
     tap_front(sc, inst, &host, &st, &th, WRF_KEY_ENTER); /* enters SOUND on SFX, which starts off */
+    CHECK(th.moves == 0 && th.selects == 0, "SETUP is silent while SFX is off");
     th.engine_starts = th.tracks_started = 0;
     tap_front(sc, inst, &host, &st, &th, WRF_KEY_ENTER); /* SFX on */
+    CHECK(th.selects == 1, "switching SFX on plays the select sound");
     CHECK(th.engine_starts == 0, "the SFX switch is silent");
     tap_front(sc, inst, &host, &st, &th, WRF_KEY_DOWN);  /* SFX level */
     CHECK(th.engine_starts == 1 && th.effect_volume == 100, "SFX level row starts the engine");
     tap_front(sc, inst, &host, &st, &th, WRF_KEY_RIGHT); /* already at the top */
     for (int i = 0; i < 2; ++i) tap_front(sc, inst, &host, &st, &th, WRF_KEY_LEFT);
     CHECK(th.engine_starts == 1 && th.effect_volume == 80, "the running engine follows the SFX level");
+    CHECK(th.moves == 1 && th.selects == 1, "changing the level plays only the sample");
     th.tracks_stopped = 0;
     tap_front(sc, inst, &host, &st, &th, WRF_KEY_DOWN);  /* MUSIC */
     CHECK(th.tracks_stopped == 1 && th.tracks_started == 0, "leaving the SFX level stops the engine");
@@ -358,7 +364,9 @@ int main(int argc, char **argv)
     CHECK(th.last_track == 0, "leaving the music level stops the music");
     tap_front(sc, inst, &host, &st, &th, WRF_KEY_RIGHT); /* music off */
     tap_front(sc, inst, &host, &st, &th, WRF_KEY_DOWN);  /* skips the level -> Accept */
-    CHECK(th.last_track == 0 && th.engine_starts == 1, "Accept row is silent");
+    CHECK(th.last_track == 0 && th.engine_starts == 1, "Accept row has no sample");
+    CHECK(th.moves == 5 && th.selects == 2, "SOUND rows play the move and select sounds");
+    th.moves = th.selects = 0;
     tap_front(sc, inst, &host, &st, &th, WRF_KEY_ENTER);
 
     /* Modify Graphics -> row 2 -> toggle row 3 (cfg[62]) -> Done (row 6) */
@@ -368,6 +376,8 @@ int main(int argc, char **argv)
     tap_front(sc, inst, &host, &st, &th, WRF_KEY_ENTER);
     for (int i = 0; i < 3; ++i) tap_front(sc, inst, &host, &st, &th, WRF_KEY_DOWN); /* row 6 Done */
     tap_front(sc, inst, &host, &st, &th, WRF_KEY_ENTER);
+
+    CHECK(th.moves == 8 && th.selects == 4, "Accept and the GRAPHICS page play the menu sounds");
 
     /* Save on ROOT (row 2 -> 5 -> Enter) */
     for (int i = 0; i < 3; ++i) tap_front(sc, inst, &host, &st, &th, WRF_KEY_DOWN);
