@@ -27,6 +27,7 @@ std::array<bool, WRF_KEY_COUNT> held{};
 std::array<std::vector<wrf_key>, WEB_ACTION_COUNT> action_keys;
 std::array<std::uint8_t, 6> bindings{};
 bool driving = false;
+double slider = 0, stick = 0; // -1 to 1
 
 struct CodeKey {
     std::string_view code;
@@ -82,8 +83,19 @@ void web_send_key(wrf_key key, bool pressed)
 
 void web_release_keys()
 {
+    slider = 0;
     for (auto& keys : action_keys) keys.clear();
     for (unsigned key = 0; key < WRF_KEY_COUNT; ++key) web_send_key(static_cast<wrf_key>(key), false);
+}
+
+void web_set_slider(double position)
+{
+    slider = std::clamp(position, -1., 1.);
+}
+
+std::int32_t web_steering()
+{
+    return static_cast<std::int32_t>(std::lround((slider != 0 ? slider : stick) * WRF_STEERING_FULL));
 }
 
 void web_use_bindings(const std::uint8_t* setup_bindings)
@@ -121,6 +133,7 @@ void web_poll_gamepad()
 {
     static std::array<bool, WEB_ACTION_COUNT> previous{};
     std::array<bool, WEB_ACTION_COUNT> now{};
+    stick = 0;
     if (emscripten_sample_gamepad_data() == EMSCRIPTEN_RESULT_SUCCESS) {
         const int count = emscripten_get_num_gamepads();
         for (int i = 0; i < count; ++i) {
@@ -132,8 +145,11 @@ void web_poll_gamepad()
             const bool menu = !driving;
             now[WEB_UP] = down(12) || (menu ? axis(1) < -.5 : down(0) || down(7));
             now[WEB_DOWN] = down(13) || (menu ? axis(1) > .5 : down(2) || down(6));
-            now[WEB_LEFT] = down(14) || axis(0) < -.35;
-            now[WEB_RIGHT] = down(15) || axis(0) > .35;
+            now[WEB_LEFT] = down(14) || (menu && axis(0) < -.5);
+            now[WEB_RIGHT] = down(15) || (menu && axis(0) > .5);
+            // Ignore a stick that does not rest at zero, and reach full lock before its rim.
+            const double lean = axis(0), travel = (std::abs(lean) - .12) / (.95 - .12);
+            if (!menu && travel > 0) stick = std::copysign(std::min(travel, 1.), lean);
             now[WEB_CONFIRM] = menu ? down(0) : down(1) || down(5);
             now[WEB_WEAPON] = !menu && (down(3) || down(4));
             now[WEB_PAUSE] = down(9) || (menu && down(1));

@@ -180,6 +180,37 @@ function press(id, button) {
 function buttonAt(event) {
   return document.elementFromPoint(event.clientX, event.clientY)?.closest('[data-action]') ?? null;
 }
+// ---- steering slider, shown while driving
+let wheelFinger = null;
+function steer(event) {
+  let position = 0;
+  if (event) {
+    const box = $('wheel').getBoundingClientRect();
+    const offset = (event.clientX - box.left - box.width / 2) / (box.width / 2);
+    // A small rest zone in the middle, and full lock a little before the end.
+    position = Math.sign(offset) * Math.min(1, Math.max(0, (Math.abs(offset) - 0.08) / 0.77));
+  }
+  $('wheel').classList.toggle('on', !!event);
+  $('wheel').setAttribute('aria-valuenow', Math.round(position * 100));
+  $('knob').style.left = `${50 + position * 36}%`;
+  Module.setSlider?.(position);
+}
+$('wheel').addEventListener('pointerdown', event => {
+  if (wheelFinger !== null) return;
+  event.preventDefault();
+  wheelFinger = event.pointerId;
+  $('wheel').setPointerCapture(wheelFinger); // the finger may leave the strip
+  steer(event);
+});
+$('wheel').addEventListener('pointermove', event => { if (event.pointerId === wheelFinger) steer(event); });
+for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+  $('wheel').addEventListener(type, event => {
+    if (event.pointerId !== wheelFinger) return;
+    wheelFinger = null;
+    steer(null);
+  });
+}
+
 $('game').addEventListener('pointerdown', event => {
   wake();
   const button = event.target.closest('[data-action]');
@@ -199,6 +230,8 @@ for (const type of ['pointerup', 'pointercancel']) {
 function releaseAll() {
   for (const id of [...fingers.keys()]) press(id, null);
   fingers.clear();
+  wheelFinger = null;
+  steer(null);
   Module.releaseKeys?.();
 }
 addEventListener('contextmenu', event => event.preventDefault());
@@ -239,7 +272,12 @@ var Module = {
     audio.port.postMessage({ rate, samples }, [samples]);
   },
   loadTrack,
-  sceneChanged(scene) { Module.scene = scene; },
+  sceneChanged(scene) {
+    Module.scene = scene;
+    $('game').classList.toggle('driving', scene === 10); // WRF_SCENE_ROAD
+    wheelFinger = null;
+    steer(null);
+  },
   gameFailed(message) {
     console.error(message);
     fail('เกมหยุดทำงาน: ' + message);

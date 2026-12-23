@@ -454,6 +454,12 @@ int32_t advance(void* instance, const wrf_host_v2* host, wrf_state_v2* state, wr
                 if (trace()) report(sim);
             }
         }
+        if (host->struct_size >= sizeof(wrf_host_with_steering)) {
+            int32_t position = 0;
+            const auto* wheel = reinterpret_cast<const wrf_host_with_steering*>(host);
+            if (int32_t status = wheel->read_steering(host->context, &position)) return status;
+            controls.set_steering(position);
+        }
         if (!overlay.paused && !sim.race.finished()) {
             const Car& player_car = sim.field[sim.player];
             const uint32_t speed_before = player_car.speed;

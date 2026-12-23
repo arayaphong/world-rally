@@ -14,6 +14,9 @@
     <button data-action="2" aria-label="เลี้ยวซ้าย"><svg viewBox="0 0 24 24"><path d="M16 4 6 12l10 8z"/></svg></button>
     <button data-action="3" aria-label="เลี้ยวขวา"><svg viewBox="0 0 24 24"><path d="m8 4 10 8-10 8z"/></svg></button>
   </div>
+  <div class="pad" id="wheel" role="slider" aria-label="เลี้ยว" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0">
+    <svg viewBox="0 0 24 24"><path d="M16 4 6 12l10 8z"/></svg><i id="knob"></i><svg viewBox="0 0 24 24"><path d="m8 4 10 8-10 8z"/></svg>
+  </div>
   <div class="pad right" data-pad>
     <button class="jump" data-action="4">ตกลง<small>กระโดด</small></button>
     <button class="gas" data-action="0"><svg viewBox="0 0 24 24"><path d="m4 16 8-10 8 10z"/></svg><small>เร่ง</small></button>
@@ -29,7 +32,7 @@
     <progress id="bar" max="1" value="0" aria-label="ความคืบหน้าการโหลด"></progress>
     <p id="status" role="status">กำลังโหลดเกม</p>
     <button id="play" hidden>แตะเพื่อเริ่ม</button>
-    <p id="hint">ปุ่มตกลงใช้เลือกเมนูและกระโดดในสนาม<br>หมุนโทรศัพท์แนวนอนเพื่อให้จอใหญ่ขึ้น<br>บนคอมพิวเตอร์ใช้ลูกศร, Enter, Shift ขวา และ Esc</p>
+    <p id="hint">ปุ่มตกลงใช้เลือกเมนูและกระโดดในสนาม ในสนามให้เลื่อนนิ้วบนแถบซ้ายเพื่อเลี้ยว ยิ่งเลื่อนไกลยิ่งเลี้ยวมาก<br>หมุนโทรศัพท์แนวนอนเพื่อให้จอใหญ่ขึ้น<br>บนคอมพิวเตอร์ใช้ลูกศร, Enter, Shift ขวา และ Esc</p>
   </div>
   <p id="notice" role="alert" hidden></p>
 </main>

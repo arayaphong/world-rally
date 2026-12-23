@@ -167,6 +167,15 @@ typedef struct wrf_host_with_effect_volume {
     int32_t (*set_effect_volume)(void *context, uint32_t percent);
 } wrf_host_with_effect_volume;
 
+/* Optional v3 host extension. Reads the wheel position of a stick or slider:
+   -WRF_STEERING_FULL is full left, WRF_STEERING_FULL full right. Zero means
+   centred or absent. Held steering keys take precedence. */
+enum { WRF_STEERING_FULL = 65536 };
+typedef struct wrf_host_with_steering {
+    wrf_host_with_effect_volume base;
+    int32_t (*read_steering)(void *context, int32_t *position);
+} wrf_host_with_steering;
+
 typedef struct wrf_scene_v3 {
     uint32_t abi_version;
     uint32_t struct_size;

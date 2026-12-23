@@ -19,17 +19,20 @@ public:
     NativeServices(const NativeServices&) = delete;
     NativeServices& operator=(const NativeServices&) = delete;
 
-    const wrf_host_v2& host() const { return callbacks.base.base; }
+    const wrf_host_v2& host() const { return callbacks.base.base.base; }
     bool closed() const;
     void finish();
     void pump_audio() { mixer.pump(audio); }
     void set_track_loader(std::function<void(unsigned)> loader) { mixer.set_track_loader(std::move(loader)); }
     void track_ready(unsigned number) { mixer.track_ready(number); }
+    // Wheel position reported to the scenes until the next call, see wrf_host_with_steering.
+    void set_steering(std::int32_t position) { steering = position; }
     std::string error() const;
 
 private:
     std::filesystem::path root;
-    wrf_host_with_effect_volume callbacks;
+    wrf_host_with_steering callbacks;
+    std::int32_t steering = 0;
     ResourceCache resource_cache;
     std::unique_ptr<NativeFrontend> frontend;
     AudioOutput audio;
@@ -47,6 +50,7 @@ private:
     static std::int32_t engine(void*, std::uint32_t, std::uint32_t) noexcept;
     static std::int32_t effect(void*, std::uint32_t) noexcept;
     static std::int32_t effect_volume(void*, std::uint32_t) noexcept;
+    static std::int32_t read_steering(void*, std::int32_t*) noexcept;
     static std::int32_t present(void*, const std::uint8_t*, const std::uint8_t*) noexcept;
     static std::int32_t poll(void*, wrf_key_event*) noexcept;
     static std::int32_t submit(void*, std::uint32_t, const std::uint8_t*, std::uint32_t) noexcept;

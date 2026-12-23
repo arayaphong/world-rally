@@ -356,7 +356,7 @@ void clear_turn_drag(Car& car)
 }
 
 void update_player_steering(Car& car, uint32_t& flags, const CarTuning& spec,
-                            const Surface& active, uint32_t limit_speed, uint32_t rate)
+                            const Surface& active, uint32_t limit_speed, uint32_t rate, int32_t amount)
 {
     const int32_t ratio = int32_t((int64_t(car.speed) << 16) / int32_t(spec.top));
     int32_t limit = int32_t(spec.turn);
@@ -413,7 +413,14 @@ void update_player_steering(Car& car, uint32_t& flags, const CarTuning& spec,
         int32_t steering = car.steering_fp;
         int32_t steer_limit = car.turn_limit;
         bool past_limit = false;
-        if (direction == kLeft) {
+        if (amount < WRF_STEERING_FULL) {
+            // A stick chooses where the wheel stops. It turns there no faster than a key would,
+            // and only full lock builds up the drag and drift below.
+            const int32_t target = fixed_mul(car.turn_limit, amount);
+            const int32_t now = std::abs(steering);
+            const int32_t next = now > target ? std::max(target, now - step) : std::min(target, now + step);
+            steering = direction == kLeft ? -next : next;
+        } else if (direction == kLeft) {
             steering -= step;
             steer_limit = -steer_limit;
             past_limit = steering < steer_limit;
@@ -627,7 +634,7 @@ std::array<Position, cars> step_vehicles(RaceSimulation& sim)
                 car.speed = road_next_speed(car.speed, speed_rate, limit_speed, flags);
 
                 if (human) {
-                    update_player_steering(car, flags, spec, active, limit_speed, rate);
+                    update_player_steering(car, flags, spec, active, limit_speed, rate, cmd.steer_amount);
                 }
             } else {
                 if (human) {

@@ -271,6 +271,47 @@ void test_surface_slide_and_drift_penalty(const wrf_host_v2& host, const fs::pat
 }
 }  // namespace
 
+void test_analog_steering(const wrf_host_v2& host)
+{
+    const auto drive = [&](road::RaceSimulation& sim, uint32_t buttons, int32_t wheel, int ticks) -> const road::Car& {
+        road::Car& car = sim.field[sim.player];
+        sim.player_controls().set_buttons(road::kAccelerate | buttons);
+        sim.player_controls().set_steering(wheel);
+        for (int t = 0; t < ticks; ++t) {
+            car.speed = road::car_tuning(car.id).top;
+            car.lateral = 0;
+            sim.step();
+        }
+        return car;
+    };
+    const int32_t lock = int32_t(road::car_tuning(0).turn);
+    road::RaceSimulation keys, stick;
+    setup_flat(host, keys, 0, 1);
+    setup_flat(host, stick, 0, 1);
+    for (int t = 0; t < 150; ++t) {
+        const auto& a = drive(keys, road::kRight, 0, 1);
+        const auto& b = drive(stick, 0, WRF_STEERING_FULL, 1);
+        require(a.steering_fp == b.steering_fp && a.turn_force == b.turn_force && a.turn_drag == b.turn_drag,
+                "a full stick equals a held key");
+    }
+    setup_flat(host, keys, 0, 1);
+    setup_flat(host, stick, 0, 1);
+    require(drive(stick, 0, WRF_STEERING_FULL / 2, 10).steering_fp == drive(keys, road::kRight, 0, 10).steering_fp,
+            "a half stick turns the wheel no faster than a key");
+    require(drive(stick, 0, WRF_STEERING_FULL / 2, 150).steering_fp == lock / 2, "a half stick holds half lock");
+    require(stick.field[stick.player].turn_force == 0 && stick.field[stick.player].turn_drag == 0,
+            "half lock does not build up drift");
+    const auto& eased = drive(stick, 0, WRF_STEERING_FULL / 4, 1);
+    require(eased.steering_fp < lock / 2 && eased.steering_fp > lock / 4, "easing the stick unwinds gradually");
+    require(drive(stick, 0, WRF_STEERING_FULL / 4, 100).steering_fp == lock / 4, "a quarter stick holds quarter lock");
+    require(drive(stick, 0, -WRF_STEERING_FULL / 4, 100).steering_fp == -(lock / 4), "the stick steers left");
+    require(drive(stick, road::kRight, -WRF_STEERING_FULL, 1).steering_fp > 0, "a held key overrides the stick");
+    require(drive(stick, 0, 0, 100).steering_fp == 0, "a centred stick straightens the wheel");
+    stick.field[stick.player].items.reverse_ticks = 50;
+    require(drive(stick, 0, WRF_STEERING_FULL / 2, 5).steering_fp < 0, "the reverse mine swaps the stick");
+    std::printf("Case 5 (Analog steering): PASS\n");
+}
+
 int main(int argc, char** argv)
 {
     if (argc != 3) {
@@ -288,6 +329,7 @@ int main(int argc, char** argv)
     test_overrev_stall_and_underrev(host);
     test_steering_drag_and_drift(host);
     test_surface_slide_and_drift_penalty(host, fs::path(argv[2]));
-    std::printf("ALL 4 HEADLESS STEERING/ROCKET-START TESTS PASSED\n");
+    test_analog_steering(host);
+    std::printf("ALL 5 HEADLESS STEERING/ROCKET-START TESTS PASSED\n");
     return 0;
 }

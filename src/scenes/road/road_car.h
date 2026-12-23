@@ -16,16 +16,23 @@ public:
     void assign(ControllerKind kind) noexcept {
         kind_ = kind;
         buttons_ = 0;
+        steering_ = 0;
     }
     bool is_human() const noexcept { return kind_ == ControllerKind::human; }
     void set_buttons(uint32_t buttons) noexcept {
         if (is_human()) buttons_ = buttons;
     }
     uint32_t buttons() const noexcept { return buttons_; }
+    // Wheel position from -WRF_STEERING_FULL to WRF_STEERING_FULL. Used when no steering key is held.
+    void set_steering(int32_t position) noexcept {
+        if (is_human()) steering_ = position;
+    }
+    int32_t steering() const noexcept { return steering_; }
 
 private:
     ControllerKind kind_{ControllerKind::ai};
     uint32_t buttons_{};
+    int32_t steering_{};
 };
 
 enum class WeaponSelector : int8_t {

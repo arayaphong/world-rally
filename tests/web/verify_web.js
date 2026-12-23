@@ -29,9 +29,18 @@ async function open(context, url, log) {
       points.set(id, { x: box.x + box.width / 2, y: box.y + box.height / 2, id });
       await send('touchStart');
     },
+    // Put a finger on the steering strip. offset runs from -1 (left end) to 1 (right end).
+    async steer(offset, id = 'wheel') {
+      const box = await page.locator('#wheel').boundingBox();
+      const type = points.has(id) ? 'touchMove' : 'touchStart';
+      points.set(id, { x: box.x + box.width / 2 * (1 + offset), y: box.y + box.height / 2, id: 9 });
+      await send(type);
+    },
+    wheel: () => page.evaluate(() => Number(document.getElementById('wheel').getAttribute('aria-valuenow'))),
     async up(id) {
+      const lifted = points.get(id);
       points.delete(id);
-      await send('touchEnd');
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [lifted] }); // lists the lifted finger
     },
     async tap(action, wait = 350) {
       await phone.down(action);
@@ -107,17 +116,48 @@ async function drive(browser, url) {
       resolve({ frames: gaps.length, median: gaps[gaps.length >> 1], p99: gaps[Math.floor(gaps.length * .99)] });
     });
   }));
+  measure.catch(() => {}); // reported below unless the drive fails first
   await phone.down(0, 1); // two fingers: accelerate and steer
   await page.waitForTimeout(6000);
   await phone.frame('drive');
   const straight = await phone.frame();
-  await phone.down(3, 2);
+  assert(!await page.locator('.pad.left').isVisible(), 'the arrow buttons stay beside the slider');
+  await phone.steer(0.5);
+  const half = await phone.wheel();
+  assert(half > 40 && half < 70, `half a slide gives ${half}%`);
+  assert.strictEqual(await page.locator('.gas.on').count(), 1, 'steering releases the throttle');
   await page.waitForTimeout(700);
-  assert.deepStrictEqual(await page.locator('.on').evaluateAll(all => all.map(e => e.dataset.action).sort()), ['0', '3']);
-  await phone.up(2);
+  assert.strictEqual(await page.evaluate(() => Module.steering()), Math.round((0.5 - 0.08) / 0.77 * 65536));
+  await phone.steer(-1.5); // past the end of the strip
+  assert.strictEqual(await phone.wheel(), -100);
+  await page.waitForTimeout(1200);
+  await phone.frame('steer-left');
+  await phone.steer(0.5);
+  await page.waitForTimeout(700);
   assert.notStrictEqual(await phone.frame(), straight, 'the car does not move');
   await page.screenshot({ path: path.join(out, 'phone-landscape.png') });
-  await page.waitForTimeout(3000);
+  const screen = page.viewportSize();
+  await page.setViewportSize({ width: screen.height, height: screen.width });
+  for (const box of [await page.locator('#wheel').boundingBox(), await page.locator('.pad.right').boundingBox()])
+    assert(box.x >= 0 && box.x + box.width <= screen.height && box.y + box.height <= screen.width, 'controls leave the upright screen');
+  await page.screenshot({ path: path.join(out, 'phone-upright-driving.png') });
+  await page.setViewportSize(screen);
+  await phone.up('wheel');
+  assert.strictEqual(await phone.wheel(), 0, 'the slider does not return to the centre');
+  assert.strictEqual(await page.locator('.gas.on').count(), 1, 'lifting the steering finger releases the throttle');
+  await page.waitForTimeout(2000);
+  // A pretend gamepad: the stick is proportional, the D-pad is all or nothing.
+  const pad = (axis, pressed = []) => page.evaluate(async ([axis, pressed]) => {
+    const button = i => ({ pressed: pressed.includes(i), touched: false, value: pressed.includes(i) ? 1 : 0 });
+    navigator.getGamepads = () => [{ index: 0, id: 'test', mapping: 'standard', connected: true, timestamp: 1,
+      axes: [axis, 0, 0, 0], buttons: Array.from({ length: 17 }, (_, i) => button(i)) }];
+    await new Promise(r => setTimeout(r, 200));
+    return Module.steering() / 65536;
+  }, [axis, pressed]);
+  report.stick = { rest: await pad(0.08), half: await pad(0.5), left: await pad(-1), dpad: await pad(0, [14]) };
+  await page.evaluate(() => { navigator.getGamepads = () => []; });
+  assert(report.stick.rest === 0 && Math.abs(report.stick.half - 0.458) < 0.01 && report.stick.left === -1 && report.stick.dpad === 0,
+         `gamepad steering: ${JSON.stringify(report.stick)}`);
   report.audio = await phone.stats();
   await phone.up(1);
   assert.strictEqual(await page.locator('.on').count(), 0);

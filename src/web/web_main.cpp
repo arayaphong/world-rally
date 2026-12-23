@@ -65,6 +65,7 @@ void frame()
     try {
         web_poll_gamepad();
         if (!game) game = std::make_unique<Game>();
+        game->services.set_steering(web_steering());
         if (!game->runner.step()) {
             // Quit has nowhere to return to in a page, so begin again from the intro.
             game.reset();
@@ -121,6 +122,8 @@ EMSCRIPTEN_BINDINGS(world_rally)
 {
     emscripten::function("start", &start);
     emscripten::function("setAction", &web_set_action);
+    emscripten::function("setSlider", &web_set_slider);
+    emscripten::function("steering", &web_steering); // read by the tests
     emscripten::function("releaseKeys", &web_release_keys);
     emscripten::function("openSheet", &open_sheet);
     emscripten::function("saveTile", &save_tile);
