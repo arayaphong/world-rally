@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Install the pinned Android SDK, NDK and Gradle under build/. Needs Java 17 or newer.
+# Install the pinned Android SDK, NDK, Gradle and library sources under build/. Needs Java 17 or newer.
 # Using these packages accepts the licence at https://developer.android.com/studio/terms.
 # The archives come straight from the SDK repository because sdkmanager is deprecated and
 # its replacement reports usage data.
@@ -43,6 +43,14 @@ install_zip "$sdk/ndk/30.0.16248370" "$google/android-ndk-r30-linux.zip" \
     sha1sum 5107f898313790e449e87eee2183d9a20602dee9 & pids+=($!)
 install_zip "$root/build/gradle-$gradle_version" "https://services.gradle.org/distributions/gradle-$gradle_version-bin.zip" \
     sha256sum b2e9488498a2495d12f499d55c9a16fc48b1961ef051d384e13276e333de9f9b & pids+=($!)
+# Library sources compiled into the game.
+github=https://codeload.github.com
+libs=$root/build/android-libs
+install_zip "$libs/png" "$github/pnggroup/libpng/zip/refs/tags/v1.6.50" sha256sum f6bb2544d2cf5465af3a695dee0b7eacff82f11a50aa4672ef0e19df6e16d455 & pids+=($!)
+install_zip "$libs/ogg" "$github/xiph/ogg/zip/refs/tags/v1.3.6" sha256sum 71899c3d546e466d969794c93b6fa439cf1b19b9c6d80526b2a54bdf0e0cbedc & pids+=($!)
+install_zip "$libs/vorbis" "$github/xiph/vorbis/zip/refs/tags/v1.3.7" sha256sum 0580e02b3a3e566fb2178c5536d7e47e04ea2e90ac47c742d152afc32324bef4 & pids+=($!)
+# The web build uses the same copy.
+install_zip "$root/build/highway" "$github/google/highway/zip/refs/tags/1.0.7" sha256sum 2eb48f87c099a95123dc13a9f243bd3b74d67fe1d887942903d09a211593da97 & pids+=($!)
 for pid in "${pids[@]}"; do wait "$pid"; done
 # The build plugin reads minor API levels only from the description that sdkmanager would write.
 cat > "$sdk/platforms/android-37.2/package.xml" <<'XML'

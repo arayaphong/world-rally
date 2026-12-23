@@ -1,6 +1,6 @@
 # แผนพอร์ต World Rally Fever ไปเล่นบนแอนดรอยด์
 
-สถานะ: ข้อ 1–2 ผ่านแล้ว ต่อไปข้อ 3 · ศึกษาจาก `main` ที่ `ca54227d` · เครื่องเป้าหมาย Pixel 11 Pro XL, Android 17
+สถานะ: ข้อ 1–3 ผ่านแล้ว ต่อไปข้อ 4 · ศึกษาจาก `main` ที่ `ca54227d` · เครื่องเป้าหมาย Pixel 11 Pro XL, Android 17
 
 ## เป้าหมาย
 
@@ -148,6 +148,7 @@ GameActivity (Java บาง ๆ: เต็มจอ, Back, ป้ายปุ�
 | `src/android/gl_renderer.{h,cpp}` | ภาพเกมและปุ่มด้วย OpenGL ES 3 |
 | `src/android/touch_layout.{h,cpp}` | ตำแหน่งปุ่มและการจับคู่นิ้ว ไม่ผูกกับแอนดรอยด์ |
 | `src/android/android_audio.cpp` | `AudioOutput` ด้วย AAudio และ ring buffer |
+| `src/android/game.cmake` | ตัวเกมและไลบรารีที่แอปกับชุดทดสอบ ARM64 ใช้ร่วมกัน |
 | `src/android/app/` | Gradle, CMake, manifest, `RallyActivity.java`, ไอคอน |
 | `scripts/setup_android_sdk.sh` | ติดตั้ง SDK, NDK และซอร์สไลบรารีลง `build/` |
 | `scripts/build_android.sh` | สร้าง `build/android/world-rally.apk` จากทรัพยากรที่เตรียมแล้ว |
@@ -167,8 +168,10 @@ GameActivity (Java บาง ๆ: เต็มจอ, Back, ป้ายปุ�
 - [x] **2. แยกส่วนที่ใช้ร่วม** — `game_files` และ `controller_input` โดย native กับเว็บทำงานเท่าเดิม
   - รับงาน: `run_native_tests.py --fast` และเส้นทาง Scotland ผ่าน, `verify_web.js` ผ่าน
   - ผล: ผ่านครบก่อนและหลังแก้ เพิ่ม unit test `controller_input` และเสียงผสมของเพลง 2, 9, 19 พร้อมเอฟเฟกต์ราว 9 วินาทีตรงกับโค้ดเดิมทุกไบต์
-- [ ] **3. แกนเกมบน ARM64** — คอมไพล์ด้วย NDK แล้วรันใน `qemu-user-static`
+- [x] **3. แกนเกมบน ARM64** — คอมไพล์ด้วย NDK แล้วรันใน `qemu-user-static`
   - รับงาน: ขับ Scotland ด้วยอินพุตชุดเดียวกัน 60 วินาที สถานะรถทุกคันตรงกับ x86-64 ทุก tick, ภาพ 320×200 ตรงทุกพิกเซล, `simd_blit` ผ่านด้วย NEON
+  - ผล: `python3 -B tests/android/verify_arm64.py build/native-assets build/verify-arm64` ผ่านใน 50 วินาที Scotland 4,200 tick และอีก 15 สนาม สนามละ 1,050 tick ตรงกันทุกบิตทั้ง 568 ค่าต่อ tick รวมค่าแฮชของภาพ unit test 5 ชุดผ่านบน ARM64
+  - ตัวเทียบจับความต่าง 1 บิตของตำแหน่งรถคันเดียวได้ เมื่อเปิด FMA คอมไพเลอร์สร้างคำสั่งนี้ 15 จุดในโค้ดสนาม แต่ผลยังตรงกันในชุดทดสอบนี้ คงปิดไว้เพราะยังไม่ได้พิสูจน์กรณีอื่น
 - [ ] **4. ภาพและการสลับแอป** — เดินจาก FADE ถึง START บนโทรศัพท์
   - รับงาน: ภาพ START ที่วาดผ่าน Mesa ตรงกับสีของเฟรม 320×200 ณ กึ่งกลางทุกพิกเซล ที่ 2992×1344 และ 2404×1080, บนเครื่องจริงสลับแอปและล็อกจอ 10 ครั้งแล้วภาพกลับมา
 - [ ] **5. ปุ่มบนจอ** — แถบเลี้ยว ปุ่มขวา พัก และ Back
