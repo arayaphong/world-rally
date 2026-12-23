@@ -107,7 +107,7 @@ void CourseAssets::load(const wrf_host_v2& host, const CourseConfig& config, con
 
     const auto& setup = track.setup;
     graphics_mode = std::min<unsigned>(setup[SETUP_ROTATION], 3);
-    music_volume = setup[SETUP_MUSIC_VOLUME];
+    music_volume = setup_music_volume(setup.data());
     textured = setup[SETUP_ROAD_MAPPING] != 0;
     effects_enabled = setup_effects_enabled(setup.data());
     std::copy_n(setup.begin() + SETUP_BINDINGS, binding_bytes.size(), binding_bytes.begin());

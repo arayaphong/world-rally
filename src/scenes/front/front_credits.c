@@ -100,7 +100,7 @@ int front_credits_open(struct front_ctx *ctx)
         fprintf(stderr, "credits_enter=1\ncredits_phase=0\n");
         fflush(stderr);
     }
-    return ctx->host->set_track(ctx->host->context, 16, ctx->cfg[SETUP_MUSIC_VOLUME]);
+    return ctx->host->set_track(ctx->host->context, 16, setup_music_volume(ctx->cfg));
 }
 
 int front_credits_tick(struct front_ctx *ctx, wrf_key key, int *done, unsigned *shade)

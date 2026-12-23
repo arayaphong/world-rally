@@ -260,6 +260,7 @@ int32_t enter_cached(const wrf_host_v2* host, wrf_state_v2* state, uint32_t id, 
         session->sim.track.load(*host, *config);
         auto* cache = resources ? static_cast<RoadResources*>(*resources) : nullptr;
         session->assets.load(*host, *config, session->sim.track, cache);
+        if (int32_t status = setup_apply_effect_volume(host, session->sim.track.setup.data())) return status;
         int seen = 0, players = 0;
         for (int i = 0; i < cars; ++i) {
             const auto& entry = state->grid[i];

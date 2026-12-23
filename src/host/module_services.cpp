@@ -15,8 +15,8 @@ namespace fs = std::filesystem;
 
 NativeServices::NativeServices(fs::path installation_root)
     : root(fs::absolute(installation_root)),
-      callbacks{{WRF_SCENE_ABI_V3, sizeof(wrf_host_with_keys), this, read, present, poll,
-                 submit, write, track, engine, effect}, {}}, mixer(root)
+      callbacks{{{WRF_SCENE_ABI_V3, sizeof(wrf_host_with_effect_volume), this, read, present, poll,
+                  submit, write, track, engine, effect}, {}}, effect_volume}, mixer(root)
 {
 }
 
@@ -155,6 +155,10 @@ std::int32_t NativeServices::effect(void* ctx, std::uint32_t instrument) noexcep
 {
     return invoke(ctx, [&](NativeServices& s) { s.mixer.effect(instrument); });
 }
+std::int32_t NativeServices::effect_volume(void* ctx, std::uint32_t percent) noexcept
+{
+    return invoke(ctx, [&](NativeServices& s) { s.mixer.set_effect_volume(percent); });
+}
 
 std::int32_t NativeServices::present(void* context, const std::uint8_t* indices,
                                      const std::uint8_t* palette_rgb) noexcept
@@ -180,7 +184,7 @@ std::int32_t NativeServices::poll(void* context, wrf_key_event* event) noexcept
         if (!service.frontend || !service.frontend->poll(*event))
             return;
         if (event->key > WRF_KEY_NONE && event->key < WRF_KEY_COUNT)
-            service.callbacks.held[event->key] = event->pressed;
+            service.callbacks.base.held[event->key] = event->pressed;
         if (std::getenv("WRF_TRACE")) {
             std::cout << "native_key=" << unsigned(event->key)
                       << " pressed=" << unsigned(event->pressed) << std::endl;

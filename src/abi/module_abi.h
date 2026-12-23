@@ -160,6 +160,13 @@ typedef struct wrf_host_with_keys {
     uint8_t held[WRF_KEY_COUNT];
 } wrf_host_with_keys;
 
+/* Optional v3 host extension. The volume (0..100) scales the engine, skid and
+   play_effect voices and stays in force until the next call. */
+typedef struct wrf_host_with_effect_volume {
+    wrf_host_with_keys base;
+    int32_t (*set_effect_volume)(void *context, uint32_t percent);
+} wrf_host_with_effect_volume;
+
 typedef struct wrf_scene_v3 {
     uint32_t abi_version;
     uint32_t struct_size;

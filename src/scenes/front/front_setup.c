@@ -7,24 +7,17 @@
 /* Quoted strings in the LNG file follow fourteen descriptions, then the
    140 menu labels. Option values/positions are from SETUP's menu tables. */
 enum page { ROOT, SOUND, CONTROLS, GRAPHICS, KEYS, CHOICES };
-enum { LANGUAGE, KEYBOARD, CARD, PORT, IRQ, DMA, RATE, VOLUME, VOICES, SFX, ROTATION, CAMERA, DEPTH };
+enum { LANGUAGE, KEYBOARD, ROTATION, CAMERA, DEPTH };
+enum sound_row { SFX, SFX_LEVEL, MUSIC, MUSIC_LEVEL };
+enum { LEVEL_STEPS = 10 };
 struct option {
-    unsigned offset, bytes, title, label, count;
-    uint16_t values[9];
-    uint8_t labels[9];
+    unsigned offset, title, label, count;
+    uint8_t values[4], labels[4];
 };
 static const struct option options[] = {
-    {SETUP_LANGUAGE,1,72,71,2,{0,1},{55,56}}, {SETUP_KEYBOARD,1,125,124,2,{0,1},{127,126}},
-    {SETUP_CARD,1,89,49,5,{0,16,32,33,34},{81,62,86,88,87}},
-    {SETUP_PORT,2,94,82,8,{528,544,560,576,592,608,624,640},{17,18,19,20,21,22,23,24}},
-    {SETUP_IRQ,1,92,66,9,{2,3,5,7,9,10,11,12,15},{2,3,5,7,9,10,11,12,13}},
-    {SETUP_DMA,1,90,54,6,{1,2,3,5,6,7},{1,2,3,5,6,7}},
-    {SETUP_RATE,2,91,57,3,{11025,22050,44100},{14,15,16}},
-    {SETUP_MUSIC_VOLUME,1,111,116,6,{0,51,102,153,204,255},{118,119,120,121,122,123}},
-    {SETUP_VOICES,1,103,102,4,{0,2,4,8},{81,2,4,8}},
-    {SETUP_EFFECT_VOLUME,1,112,117,6,{0,20,40,60,80,100},{118,119,120,121,122,123}},
-    {SETUP_ROTATION,1,61,84,4,{0,1,2,3},{81,64,63,65}}, {SETUP_CAMERA,1,58,47,3,{1,2,3},{95,80,63}},
-    {SETUP_DEPTH,1,104,105,4,{1,2,3,4},{95,106,80,63}}
+    {SETUP_LANGUAGE,72,71,2,{0,1},{55,56}}, {SETUP_KEYBOARD,125,124,2,{0,1},{127,126}},
+    {SETUP_ROTATION,61,84,4,{0,1,2,3},{81,64,63,65}}, {SETUP_CAMERA,58,47,3,{1,2,3},{95,80,63}},
+    {SETUP_DEPTH,104,105,4,{1,2,3,4},{95,106,80,63}}
 };
 static const unsigned bindings[] = {25,28,96,97,69,27};
 
@@ -106,11 +99,8 @@ int front_setup_open(struct front_ctx *ctx)
 static unsigned active_value(const struct front_ctx *ctx, unsigned id)
 {
     const struct option *opt = &options[id];
-    unsigned value = ctx->cfg[opt->offset];
-    if (opt->bytes == 2)
-        value |= (unsigned)ctx->cfg[opt->offset + 1] << 8;
     for (unsigned i = 0; i < opt->count; ++i)
-        if (opt->values[i] == value)
+        if (opt->values[i] == ctx->cfg[opt->offset])
             return i;
     return opt->count;
 }
@@ -132,24 +122,60 @@ static void choose(const struct front_ctx *ctx, struct front_setup *su, unsigned
 static void set_value(struct front_ctx *ctx, const struct front_setup *su, unsigned choice)
 {
     const struct option *opt = options + su->option;
-    unsigned value = opt->values[choice];
-    ctx->cfg[opt->offset] = (uint8_t)value;
-    if (opt->bytes == 2)
-        ctx->cfg[opt->offset + 1] = (uint8_t)(value >> 8);
-    if (su->option == CARD && value != 0) {
-        ctx->cfg[SETUP_PORT] = 0x20;
-        ctx->cfg[SETUP_PORT + 1] = 2;
-        ctx->cfg[SETUP_IRQ] = value == 16 ? 7 : 5;
-        ctx->cfg[SETUP_DMA] = 1;
-        unsigned hz = value == 16 ? 44100 : 22050;
-        ctx->cfg[SETUP_RATE] = (uint8_t)hz;
-        ctx->cfg[SETUP_RATE + 1] = (uint8_t)(hz >> 8);
+    ctx->cfg[opt->offset] = opt->values[choice];
+}
+
+static int sound_on(const uint8_t cfg[SETUP_SIZE], int music)
+{
+    return music ? setup_music_volume(cfg) != 0 : setup_effects_enabled(cfg);
+}
+/* Bars shown for the stored level, which is kept while the sound is off. */
+static unsigned sound_level(const uint8_t cfg[SETUP_SIZE], int music)
+{
+    unsigned full = music ? 255 : 100;
+    unsigned level = (cfg[music ? SETUP_MUSIC_VOLUME : SETUP_EFFECT_VOLUME] * LEVEL_STEPS + full / 2) / full;
+    return level < 1 ? 1 : level > LEVEL_STEPS ? LEVEL_STEPS : level;
+}
+static void set_sound_level(uint8_t cfg[SETUP_SIZE], int music, unsigned level)
+{
+    unsigned full = music ? 255 : 100;
+    cfg[music ? SETUP_MUSIC_VOLUME : SETUP_EFFECT_VOLUME] = (uint8_t)((level * full + LEVEL_STEPS / 2) / LEVEL_STEPS);
+}
+static void toggle_sound(uint8_t cfg[SETUP_SIZE], int music)
+{
+    int on = !sound_on(cfg, music);
+    if (music) {
+        cfg[SETUP_MUSIC_MUTED] = !on;
+    } else {
+        cfg[SETUP_VOICES] = on ? 8 : 0;
+        if (on && !cfg[SETUP_CARD])
+            cfg[SETUP_CARD] = 33;
+    }
+    /* Files from the old menu can hold a level of zero. */
+    if (on && !cfg[music ? SETUP_MUSIC_VOLUME : SETUP_EFFECT_VOLUME])
+        set_sound_level(cfg, music, 1);
+}
+static int sound_row_disabled(const uint8_t cfg[SETUP_SIZE], unsigned row)
+{
+    return (row == SFX_LEVEL && !sound_on(cfg, 0)) || (row == MUSIC_LEVEL && !sound_on(cfg, 1));
+}
+static void change_sound(uint8_t cfg[SETUP_SIZE], unsigned row, wrf_key key)
+{
+    int music = row >= MUSIC;
+    if (row == SFX || row == MUSIC) {
+        toggle_sound(cfg, music);
+    } else if (key == WRF_KEY_LEFT || key == WRF_KEY_RIGHT) {
+        unsigned level = sound_level(cfg, music);
+        if (key == WRF_KEY_LEFT && level > 1)
+            set_sound_level(cfg, music, level - 1);
+        else if (key == WRF_KEY_RIGHT && level < LEVEL_STEPS)
+            set_sound_level(cfg, music, level + 1);
     }
 }
 
 static unsigned rows(const struct front_setup *su, enum page page)
 {
-    static const unsigned counts[] = {7,10,4,8,8};
+    static const unsigned counts[] = {7,6,4,8,8};
     return page == CHOICES ? options[su->option].count : counts[page];
 }
 
@@ -195,7 +221,13 @@ static int activate(struct front_ctx *ctx, struct front_setup *su, wrf_key key, 
         return 0;
     }
     if (key == WRF_KEY_UP || key == WRF_KEY_DOWN) {
-        *selected = (*selected + (key == WRF_KEY_UP ? count - 1 : 1)) % count;
+        do
+            *selected = (*selected + (key == WRF_KEY_UP ? count - 1 : 1)) % count;
+        while (page == SOUND && sound_row_disabled(ctx->cfg, *selected));
+        return 0;
+    }
+    if (page == SOUND && *selected <= MUSIC_LEVEL && (key == WRF_KEY_LEFT || key == WRF_KEY_RIGHT)) {
+        change_sound(ctx->cfg, *selected, key);
         return 0;
     }
     const int confirm = key == WRF_KEY_ENTER || key == WRF_KEY_SPACE;
@@ -224,7 +256,7 @@ static int activate(struct front_ctx *ctx, struct front_setup *su, wrf_key key, 
             choose(ctx, su, *selected - 3);
         break;
     }
-    case SOUND: choose(ctx, su, CARD + *selected); break;
+    case SOUND: change_sound(ctx->cfg, *selected, key); break;
     case GRAPHICS:
         if (*selected < 3)
             choose(ctx, su, ROTATION + *selected);
@@ -254,24 +286,58 @@ static int row_option(enum page page, unsigned i)
 {
     if (page == ROOT && (i == 3 || i == 4))
         return (int)i - 3;
-    if (page == SOUND && i < 8)
-        return CARD + (int)i;
     if (page == GRAPHICS && i < 3)
         return ROTATION + (int)i;
     return -1;
+}
+static void highlight(struct front_ctx *ctx, int x, int y)
+{
+    for (unsigned i = 0; i < 320 * 9; ++i) {
+        int at = (y - 1) * 320 + x + (int)i;
+        if (at >= 0 && at < 64000 && ctx->frame[at] >= 0xf0)
+            ctx->frame[at] -= 0x10;
+    }
 }
 static void draw_row(struct front_ctx *ctx, const char *label, int x, int y, int selected)
 {
     if (x < 0)
         x = 160 - (int)strlen(label) * 4;
     front_label(ctx, label, x, y, 0);
-    if (selected) {
-        for (unsigned i = 0; i < 320 * 9; ++i) {
-            int at = (y - 1) * 320 + x + (int)i;
-            if (at >= 0 && at < 64000 && ctx->frame[at] >= 0xf0)
-                ctx->frame[at] -= 0x10;
+    if (selected)
+        highlight(ctx, x, y);
+}
+static void draw_sound_row(struct front_ctx *ctx, unsigned row, int selected)
+{
+    enum { LABEL_X = 72, VALUE_X = 168, OUTLINE = 0xf4, FILL = 0xfb, DIM = 1 };
+    static const char *const labels[2][4] = {
+        {"sfx", "sfx vol", "music", "music vol"}, {"effets", "vol effets", "musique", "vol musique"}
+    };
+    static const char *const states[2][2] = {{"off", "on"}, {"non", "oui"}};
+    static const int ys[] = {60, 72, 94, 106};
+    const int french = ctx->cfg[SETUP_LANGUAGE] != 0, music = row >= MUSIC, y = ys[row];
+    front_label(ctx, labels[french][row], LABEL_X, y, 0);
+    if (row == SFX || row == MUSIC) {
+        front_label(ctx, states[french][sound_on(ctx->cfg, music)], VALUE_X, y, 0);
+    } else {
+        const int disabled = sound_row_disabled(ctx->cfg, row);
+        const unsigned level = disabled ? 0 : sound_level(ctx->cfg, music);
+        for (unsigned bar = 0; bar < LEVEL_STEPS; ++bar) {
+            uint8_t *at = ctx->frame + y * 320 + VALUE_X + bar * 8;
+            for (unsigned py = 0; py < 8; ++py)
+                for (unsigned px = 0; px < 6; ++px) {
+                    if (py == 0 || py == 7 || px == 0 || px == 5)
+                        at[py * 320 + px] = OUTLINE;
+                    else if (bar < level)
+                        at[py * 320 + px] = FILL;
+                }
         }
+        if (disabled)
+            for (int i = y * 320; i < (y + 8) * 320; ++i)
+                if (ctx->frame[i] > OUTLINE)
+                    ctx->frame[i] = DIM;
     }
+    if (selected)
+        highlight(ctx, LABEL_X, y);
 }
 
 int front_setup_tick(struct front_ctx *ctx, wrf_key key, unsigned tick, int *done)
@@ -297,6 +363,10 @@ int front_setup_tick(struct front_ctx *ctx, wrf_key key, unsigned tick, int *don
         const char *label;
         char dynamic[41];
         int id = row_option(page, i), x = -1, y = 70 + (int)i * 10;
+        if (page == SOUND && i <= MUSIC_LEVEL) {
+            draw_sound_row(ctx, i, su->stack[su->depth].row == i);
+            continue;
+        }
         if (id >= 0) {
             const struct option *opt = &options[id];
             const char *base = su->labels[opt->label], *cut = strchr(base, ':');
@@ -304,13 +374,11 @@ int front_setup_tick(struct front_ctx *ctx, wrf_key key, unsigned tick, int *don
             const char *val = idx < opt->count ? su->labels[opt->labels[idx]] : "?";
             snprintf(dynamic, sizeof(dynamic), "%.*s %s", cut ? (int)(cut - base + 1) : 0, base, val);
             label = dynamic;
-            if (page == SOUND)
-                y = i < 5 ? 50 + (int)i * 10 : 105 + ((int)i - 5) * 10;
         } else if (page == CHOICES) {
             label = su->labels[options[su->option].labels[i]];
         } else if (i >= rows(su, page) - 2) {
             unsigned n = i + 2 - rows(su, page);
-            y = (page == SOUND ? 160 : 150) + (int)n * 10;
+            y = 150 + (int)n * 10;
             label = su->labels[page == ROOT ? (n ? 83 : 85) : (n ? 48 : 26)];
         } else if (page == ROOT) {
             static const unsigned names[] = {93,50,59};

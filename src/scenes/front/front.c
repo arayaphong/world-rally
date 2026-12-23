@@ -122,6 +122,8 @@ static int32_t enter(const wrf_host_v2 *host, wrf_state_v2 *state, uint32_t id, 
     ctx->previous_selection = -1;
     ctx->trace = getenv("WRF_TRACE") != NULL;
     int status = setup_load(host, ctx->cfg);
+    if (!status)
+        status = setup_apply_effect_volume(host, ctx->cfg);
     if (status) {
         front_destroy(ctx);
         return status;

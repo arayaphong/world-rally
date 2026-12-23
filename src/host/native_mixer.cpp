@@ -231,6 +231,12 @@ void NativeMixer::start_voice(const Sample& sample, unsigned hz, unsigned gain)
     *target = {&sample, 0, hz, gain};
 }
 
+void NativeMixer::set_effect_volume(unsigned percent)
+{
+    if (percent > 100) throw std::runtime_error("invalid effect volume");
+    effect_volume = percent;
+}
+
 void NativeMixer::effect(unsigned instrument)
 {
     if (instrument == WRF_ROAD_SKID_STOP) {
@@ -344,8 +350,9 @@ void NativeMixer::pump(AudioOutput& output)
     while (produced_since_start < target) {
         const auto count = std::min<std::uint64_t>(sizeof pcm, target - produced_since_start);
         for (unsigned i = 0; i < count; ++i) {
-            int mixed = 128 + next_music() + motor.next() + skid_voice.next();
-            for (auto& voice : effect_voices) mixed += voice.next();
+            int effects = motor.next() + skid_voice.next();
+            for (auto& voice : effect_voices) effects += voice.next();
+            const int mixed = 128 + next_music() + effects * static_cast<int>(effect_volume) / 100;
             pcm[i] = std::clamp(mixed, 0, 255);
         }
         if (capture.is_open()) capture.write(reinterpret_cast<char*>(pcm), count);

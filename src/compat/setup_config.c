@@ -17,6 +17,14 @@ int32_t setup_save(const wrf_host_v2 *host, const uint8_t cfg[SETUP_SIZE])
     return host->write_resource(host->context, WRF_SETUP_PATH, cfg, SETUP_SIZE);
 }
 
+int32_t setup_apply_effect_volume(const wrf_host_v2 *host, const uint8_t cfg[SETUP_SIZE])
+{
+    if (host->struct_size < sizeof(wrf_host_with_effect_volume))
+        return 0;
+    const uint8_t volume = cfg[SETUP_EFFECT_VOLUME];
+    return ((const wrf_host_with_effect_volume *)host)->set_effect_volume(host->context, volume > 100 ? 100 : volume);
+}
+
 int32_t setup_load(const wrf_host_v2 *host, uint8_t cfg[SETUP_SIZE])
 {
     /* Read one byte past the record to distinguish a longer file from EOF. */

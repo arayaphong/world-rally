@@ -348,6 +348,33 @@ void test_r09_render_mixer(const fs::path& game_root, const wrf_host_v2& host, c
     const bool has_audio_energy = std::any_of(samples.begin(), samples.end(), [](uint8_t s) { return s != 128; });
     require(has_audio_energy, "NativeMixer captured PCM must contain non-silent samples");
 
+    /* The SFX level scales the engine and effects; music is silent here. */
+    const auto effects_peak = [&](unsigned percent) {
+        fs::remove(pcm_path);
+        setenv("WRF_NATIVE_PCM_CAPTURE", pcm_path.c_str(), 1);
+        {
+            NativeMixer mixer(game_root);
+            AudioOutput out;
+            mixer.set_effect_volume(percent);
+            mixer.track(5, 0);
+            mixer.engine(120, true);
+            for (int i = 0; i < 4; ++i) {
+                std::this_thread::sleep_for(std::chrono::milliseconds(45));
+                mixer.pump(out);
+            }
+            out.finish();
+        }
+        unsetenv("WRF_NATIVE_PCM_CAPTURE");
+        std::ifstream input(pcm_path, std::ios::binary);
+        int peak = 0;
+        for (std::istreambuf_iterator<char> it(input), end; it != end; ++it)
+            peak = std::max(peak, std::abs(int(uint8_t(*it)) - 128));
+        return peak;
+    };
+    const int loud = effects_peak(100), half = effects_peak(50), silent = effects_peak(0);
+    require(loud > 10 && silent == 0 && std::abs(half * 2 - loud) <= loud / 4 + 2,
+            "SFX level must scale engine output");
+
     std::printf("[PASS] R09: textured/flat 320x200 render, NativeMixer capture (%zu U8 samples)\n",
                 samples.size());
 }

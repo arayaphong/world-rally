@@ -19,6 +19,7 @@ enum {
     SETUP_EFFECT_VOLUME = 12,
     SETUP_BINDINGS = 13,
     SETUP_CONTROL_MAP = 21,
+    SETUP_MUSIC_MUTED = 43, /* native only; zero in the retail file */
     SETUP_ACTION_MASKS = 45,
     SETUP_CUP_UNLOCK = 57,
     SETUP_ROTATION = 59,
@@ -32,13 +33,21 @@ enum {
 
 static inline int setup_effects_enabled(const uint8_t cfg[SETUP_SIZE])
 {
-    return cfg[SETUP_CARD] && cfg[SETUP_VOICES];
+    return cfg[SETUP_CARD] && cfg[SETUP_VOICES] && cfg[SETUP_EFFECT_VOLUME];
+}
+
+/* Music level to play, 0..255. The stored level survives switching music off. */
+static inline uint8_t setup_music_volume(const uint8_t cfg[SETUP_SIZE])
+{
+    return cfg[SETUP_MUSIC_MUTED] ? 0 : cfg[SETUP_MUSIC_VOLUME];
 }
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 int32_t setup_load(const wrf_host_v2 *host, uint8_t cfg[SETUP_SIZE]);
+/* Hosts without the effect volume extension keep playing at full level. */
+int32_t setup_apply_effect_volume(const wrf_host_v2 *host, const uint8_t cfg[SETUP_SIZE]);
 int32_t setup_save(const wrf_host_v2 *host, const uint8_t cfg[SETUP_SIZE]);
 #ifdef __cplusplus
 }

@@ -153,7 +153,7 @@ int front_scores_open(struct front_ctx *ctx)
     memcpy(ctx->palette, sc->faces.palette, 768);
     sc->top = sc->fade_tick = 0;
     sc->left = sc->hold = 700;
-    return ctx->host->set_track(ctx->host->context, 16, ctx->cfg[SETUP_MUSIC_VOLUME]);
+    return ctx->host->set_track(ctx->host->context, 16, setup_music_volume(ctx->cfg));
 }
 
 int front_scores_tick(struct front_ctx *ctx, unsigned tick, wrf_key key, int *done, unsigned *shade)
@@ -193,7 +193,8 @@ int front_scores_tick(struct front_ctx *ctx, unsigned tick, wrf_key key, int *do
     if (elapsed < 16)
         return 0;
     unsigned fade = (elapsed - 16) * 3;
-    unsigned volume = ctx->cfg[SETUP_MUSIC_VOLUME] > fade ? ctx->cfg[SETUP_MUSIC_VOLUME] - fade : 0;
+    unsigned level = setup_music_volume(ctx->cfg);
+    unsigned volume = level > fade ? level - fade : 0;
     *done = volume == 0;
     return ctx->host->set_track(ctx->host->context, 16, volume);
 }

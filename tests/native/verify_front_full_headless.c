@@ -20,6 +20,7 @@ struct test_host {
     int tracks_started;
     int tracks_stopped;
     int write_count;
+    uint32_t effect_volume;
 };
 
 static void mkdirs_for(const char *path)
@@ -121,6 +122,12 @@ static int32_t host_effect(void *ctx, uint32_t i)
     return 0;
 }
 
+static int32_t host_effect_volume(void *ctx, uint32_t percent)
+{
+    ((struct test_host *)ctx)->effect_volume = percent;
+    return 0;
+}
+
 static void tap(struct test_host *h, wrf_key k)
 {
     h->queue[h->q_tail % 256] = (wrf_key_event){k, 1};
@@ -199,11 +206,12 @@ int main(int argc, char **argv)
     struct test_host th = {0};
     th.asset_root = install_root;
     th.save_root = save_root;
-    wrf_host_v2 host = {
-        WRF_SCENE_ABI_V3, sizeof(wrf_host_v2), &th,
+    const wrf_host_with_effect_volume full_host = {{{
+        WRF_SCENE_ABI_V3, sizeof(full_host), &th,
         host_read, host_present, host_poll, host_submit, host_write,
         host_track, host_engine, host_effect
-    };
+    }, {0}}, host_effect_volume};
+#define host (full_host.base.base)
 
     wrf_state_v2 st;
     void *inst = NULL;
@@ -305,15 +313,17 @@ int main(int argc, char **argv)
     tap_front(sc, inst, &host, &st, &th, WRF_KEY_DOWN); /* BE */
     tap_front(sc, inst, &host, &st, &th, WRF_KEY_ENTER);
 
-    /* Modify Sound -> Volume row 5 -> set choice 0 (0) -> Done (row 8) */
+    /* Sound: SFX on, level 100 -> 80, music off. The disabled music level is skipped. */
     for (int i = 0; i < 3; ++i) tap_front(sc, inst, &host, &st, &th, WRF_KEY_DOWN); /* 4 -> 5 -> 6 -> 0 */
-    tap_front(sc, inst, &host, &st, &th, WRF_KEY_ENTER); /* enters SOUND */
-    for (int i = 0; i < 5; ++i) tap_front(sc, inst, &host, &st, &th, WRF_KEY_DOWN); /* VOLUME */
-    tap_front(sc, inst, &host, &st, &th, WRF_KEY_ENTER); /* CHOICES */
-    tap_front(sc, inst, &host, &st, &th, WRF_KEY_UP);    /* wraps choices */
+    tap_front(sc, inst, &host, &st, &th, WRF_KEY_ENTER); /* enters SOUND on SFX, which starts off */
+    tap_front(sc, inst, &host, &st, &th, WRF_KEY_ENTER); /* SFX on */
+    tap_front(sc, inst, &host, &st, &th, WRF_KEY_DOWN);  /* SFX level */
+    tap_front(sc, inst, &host, &st, &th, WRF_KEY_RIGHT); /* already at the top */
+    for (int i = 0; i < 2; ++i) tap_front(sc, inst, &host, &st, &th, WRF_KEY_LEFT);
+    tap_front(sc, inst, &host, &st, &th, WRF_KEY_DOWN);  /* MUSIC */
+    tap_front(sc, inst, &host, &st, &th, WRF_KEY_RIGHT); /* music off */
+    tap_front(sc, inst, &host, &st, &th, WRF_KEY_DOWN);  /* skips the level -> Accept */
     tap_front(sc, inst, &host, &st, &th, WRF_KEY_ENTER);
-    for (int i = 0; i < 3; ++i) tap_front(sc, inst, &host, &st, &th, WRF_KEY_DOWN); /* row 5 -> row 8 Done */
-    tap_front(sc, inst, &host, &st, &th, WRF_KEY_ENTER); /* exit SOUND keeping changes */
 
     /* Modify Graphics -> row 2 -> toggle row 3 (cfg[62]) -> Done (row 6) */
     for (int i = 0; i < 2; ++i) tap_front(sc, inst, &host, &st, &th, WRF_KEY_DOWN); /* row 0 -> 2 (GRAPHICS) */
@@ -334,8 +344,31 @@ int main(int argc, char **argv)
     uint8_t saved_cfg[68];
     uint32_t rd = 0;
     CHECK(host_read(&th, "data/SETUP/SETUP.CFG", 0, saved_cfg, 68, &rd) == 0 && rd == 68, "read saved cfg");
-    CHECK(saved_cfg[66] == 1 && saved_cfg[67] == 1 && saved_cfg[10] != 255 && saved_cfg[62] == 0,
-          "SETUP.CFG persisted French (66=1), BE.KB (67=1), Sound Volume, Graphics toggle");
+    CHECK(saved_cfg[66] == 1 && saved_cfg[67] == 1 && saved_cfg[62] == 0,
+          "SETUP.CFG persisted French (66=1), BE.KB (67=1), Graphics toggle");
+    CHECK(saved_cfg[1] == 33 && saved_cfg[11] == 8 && saved_cfg[12] == 80, "SFX on at 80%");
+    CHECK(saved_cfg[43] == 1 && saved_cfg[10] == 255, "music off keeps its stored level");
+
+    /* The next scenes receive the saved levels. */
+    CHECK(sc->enter(&host, &st, WRF_SCENE_BIGI, &inst) == 0, "enter BIGI with music off");
+    CHECK(th.last_vol == 0 && th.effect_volume == 80, "BIGI applies music off and SFX 80%");
+    sc->leave(inst, &host, &st);
+
+    /* With both sounds off, both levels are skipped. */
+    th.write_count = 0;
+    th.q_head = th.q_tail = 0;
+    CHECK(sc->enter(&host, &st, WRF_SCENE_SETUP, &inst) == 0, "re-enter SETUP for SFX off");
+    tap_front(sc, inst, &host, &st, &th, WRF_KEY_ENTER); /* SOUND */
+    tap_front(sc, inst, &host, &st, &th, WRF_KEY_LEFT);  /* SFX off */
+    for (int i = 0; i < 2; ++i) tap_front(sc, inst, &host, &st, &th, WRF_KEY_DOWN); /* MUSIC -> Accept */
+    tap_front(sc, inst, &host, &st, &th, WRF_KEY_ENTER);
+    for (int i = 0; i < 5; ++i) tap_front(sc, inst, &host, &st, &th, WRF_KEY_DOWN); /* Save */
+    tap(&th, WRF_KEY_ENTER);
+    res = step(sc, inst, &host, &st, 5, NULL);
+    CHECK(res.action == WRF_RELOAD && th.write_count == 1, "save SFX off");
+    sc->leave(inst, &host, &st);
+    CHECK(host_read(&th, "data/SETUP/SETUP.CFG", 0, saved_cfg, 68, &rd) == 0 && rd == 68, "read SFX off cfg");
+    CHECK(saved_cfg[11] == 0 && saved_cfg[12] == 80 && saved_cfg[43] == 1, "SFX off keeps its stored level");
 
     /* Re-enter SETUP with French + BE.KB -> verify clean load, then Cancel -> verify unchanged */
     th.write_count = 0;

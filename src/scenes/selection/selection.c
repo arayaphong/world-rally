@@ -361,12 +361,14 @@ static int32_t enter(const wrf_host_v2 *host, wrf_state_v2 *state, uint32_t id, 
     ctx->trace = getenv("WRF_TRACE") != NULL;
     uint8_t cfg[SETUP_SIZE];
     int status = setup_load(host, cfg);
+    if (!status)
+        status = setup_apply_effect_volume(host, cfg);
     if (status) {
         leave(ctx, host, state);
         return status;
     }
-    ctx->music_volume = cfg[SETUP_MUSIC_VOLUME];
-    ctx->effects_enabled = setup_effects_enabled(cfg) && cfg[SETUP_EFFECT_VOLUME];
+    ctx->music_volume = setup_music_volume(cfg);
+    ctx->effects_enabled = setup_effects_enabled(cfg);
     ctx->cup_unlock = cfg[SETUP_CUP_UNLOCK];
     status = (id == WRF_SCENE_HISORT || id == WRF_SCENE_GOV)
                  ? post_race_enter(ctx, host, state)

@@ -20,6 +20,7 @@ public:
     void track(unsigned number, unsigned volume);
     void engine(unsigned speed, bool throttle);
     void effect(unsigned instrument);
+    void set_effect_volume(unsigned percent);
     void pump(AudioOutput& output);
 
 private:
@@ -41,7 +42,7 @@ private:
     OggVorbis_File ogg{};
     bool ogg_open = false;
     std::ofstream capture;
-    unsigned current_track = 0, volume = 0, wave_phase = 0;
+    unsigned current_track = 0, volume = 0, wave_phase = 0, effect_volume = 100;
     std::uint64_t remaining_frames = 0;
     std::array<std::uint8_t, 16384> block{};
     std::size_t block_offset = 0, block_end = 0;
