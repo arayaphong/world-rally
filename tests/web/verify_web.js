@@ -1,0 +1,189 @@
+#!/usr/bin/env node
+// Play the web build with touch in an emulated phone: verify_web.js OUTPUT_DIR
+// Needs build/web from scripts/build_web.sh. Writes report.json and checkpoint images.
+'use strict';
+const { chromium, devices } = require('playwright');
+const { execFileSync, spawn } = require('node:child_process');
+const assert = require('node:assert');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const out = path.resolve(process.argv[2] ?? 'build/verify-web');
+const root = path.resolve(__dirname, '../..');
+const ROAD = 10, START = 4;
+fs.mkdirSync(out, { recursive: true });
+
+async function open(context, url, log) {
+  const page = await context.newPage();
+  page.on('console', message => log.push(message.text()));
+  page.on('pageerror', error => log.push('PAGEERROR ' + error.message));
+  await page.goto(url);
+  await page.locator('#play').waitFor({ timeout: 20000 });
+  const cdp = await context.newCDPSession(page);
+  const points = new Map();
+  const send = type => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: [...points.values()] });
+  const phone = {
+    page,
+    async down(action, id = action) {
+      const box = await page.locator(`[data-action="${action}"]`).boundingBox();
+      points.set(id, { x: box.x + box.width / 2, y: box.y + box.height / 2, id });
+      await send('touchStart');
+    },
+    async up(id) {
+      points.delete(id);
+      await send('touchEnd');
+    },
+    async tap(action, wait = 350) {
+      await phone.down(action);
+      await page.waitForTimeout(70);
+      await phone.up(action);
+      await page.waitForTimeout(wait);
+    },
+    scene: () => page.evaluate(() => Module.scene),
+    stats: () => page.evaluate(() => ({ ...audio.stats, kind: audio.kind, state: audio.context?.state })),
+    // The 320x200 game frame, read back from the enlarged canvas.
+    async frame(name) {
+      const data = await page.evaluate(() => {
+        const from = document.getElementById('screen'), to = document.createElement('canvas');
+        to.width = 320; to.height = 200;
+        const c = to.getContext('2d');
+        c.imageSmoothingEnabled = false;
+        c.drawImage(from, 0, 0, 320, 200);
+        return to.toDataURL();
+      });
+      const bytes = Buffer.from(data.split(',')[1], 'base64');
+      if (name) fs.writeFileSync(path.join(out, name + '.png'), bytes);
+      return data;
+    },
+    async reach(scene, action, limit = 40000) {
+      const end = Date.now() + limit;
+      while (await phone.scene() !== scene) {
+        assert(Date.now() < end, `scene ${scene} not reached, at ${await phone.scene()}`);
+        await phone.tap(action);
+      }
+    },
+  };
+  return phone;
+}
+
+async function drive(browser, url) {
+  const log = [], context = await browser.newContext(devices['Pixel 7 landscape']);
+  const phone = await open(context, url, log), { page } = phone;
+  const report = { isolated: await page.evaluate(() => crossOriginIsolated), saved: await page.evaluate(() => Module.saved) };
+  await page.screenshot({ path: path.join(out, 'cover-landscape.png') });
+  // Keep the files the page rebuilt from its sheets so that the caller can compare them.
+  const rebuilt = await page.evaluate(() => {
+    const all = {};
+    (function walk(dir) {
+      for (const name of Module.FS.readdir(dir)) {
+        if (name === '.' || name === '..') continue;
+        const at = `${dir}/${name}`;
+        if (Module.FS.isDir(Module.FS.stat(at).mode)) walk(at);
+        else if (!at.includes('/MUSIC/')) all[at] = btoa(Array.from(Module.FS.readFile(at), c => String.fromCharCode(c)).join(''));
+      }
+    })('/assets');
+    return all;
+  });
+  for (const [name, data] of Object.entries(rebuilt)) {
+    const file = path.join(out, 'files', name);
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, Buffer.from(data, 'base64'));
+  }
+  report.compared_files = Number(execFileSync('python3', ['-B', path.join(__dirname, 'compare_assets.py'), path.join(root, 'build/native-assets'), path.join(out, 'files')], { encoding: 'utf8' }));
+  await page.locator('#play').tap();
+  await phone.reach(START, 4);
+  await page.waitForTimeout(800);
+  await phone.frame('start');
+  await phone.reach(ROAD, 4);
+  await page.waitForTimeout(1000);
+  await phone.frame('ready');
+  const measure = page.evaluate(() => new Promise(resolve => {
+    const gaps = []; let last = performance.now();
+    const end = last + 15000;
+    requestAnimationFrame(function step(now) {
+      gaps.push(now - last); last = now;
+      if (now < end) return requestAnimationFrame(step);
+      gaps.sort((a, b) => a - b);
+      resolve({ frames: gaps.length, median: gaps[gaps.length >> 1], p99: gaps[Math.floor(gaps.length * .99)] });
+    });
+  }));
+  await phone.down(0, 1); // two fingers: accelerate and steer
+  await page.waitForTimeout(6000);
+  await phone.frame('drive');
+  const straight = await phone.frame();
+  await phone.down(3, 2);
+  await page.waitForTimeout(700);
+  assert.deepStrictEqual(await page.locator('.on').evaluateAll(all => all.map(e => e.dataset.action).sort()), ['0', '3']);
+  await phone.up(2);
+  assert.notStrictEqual(await phone.frame(), straight, 'the car does not move');
+  await page.screenshot({ path: path.join(out, 'phone-landscape.png') });
+  await page.waitForTimeout(3000);
+  report.audio = await phone.stats();
+  await phone.up(1);
+  assert.strictEqual(await page.locator('.on').count(), 0);
+  report.frame_ms = await measure;
+  report.tracks = await page.evaluate(() => [...tracks.keys()]);
+  await phone.tap(6, 500);
+  await phone.frame('paused');
+  const paused = await phone.frame();
+  await page.waitForTimeout(500);
+  assert.strictEqual(await phone.frame(), paused, 'pause does not hold the picture');
+  await phone.tap(4);
+  await context.close();
+  report.errors = log.filter(line => /error|exception|abort|refused|violat/i.test(line));
+  assert.deepStrictEqual(report.errors, []);
+  assert.strictEqual(report.audio.kind, 'worklet');
+  assert.strictEqual(report.audio.state, 'running');
+  assert(report.audio.played > 200000 && report.audio.peak > 0.01, 'no sound');
+  assert(report.audio.underruns <= 1, `audio underruns: ${report.audio.underruns}`);
+  return report;
+}
+
+async function saves(browser, url) {
+  const log = [], context = await browser.newContext(devices['iPhone 14']);
+  let phone = await open(context, url, log), { page } = phone;
+  await page.locator('#play').tap();
+  await phone.reach(START, 4);
+  await page.waitForTimeout(800);
+  await page.screenshot({ path: path.join(out, 'phone-portrait.png') });
+  // Change a byte of SETUP.CFG as the menu does, then reload the page.
+  await page.evaluate(() => {
+    const file = '/data/SETUP/SETUP.CFG';
+    const bytes = Module.FS.analyzePath(file).exists ? Module.FS.readFile(file) : new Uint8Array(64);
+    bytes[43] = 1;
+    Module.FS.mkdirTree('/data/SETUP');
+    Module.FS.writeFile(file, bytes);
+  });
+  await page.waitForTimeout(800);
+  await page.close();
+  phone = await open(context, url, log);
+  const kept = await phone.page.evaluate(() => Module.FS.readFile('/data/SETUP/SETUP.CFG')[43]);
+  assert.strictEqual(kept, 1, 'settings lost after reload');
+  // A failed music download must not stop the game.
+  await context.route('**/music/*', route => route.abort());
+  phone = await open(context, url, []);
+  await phone.page.locator('#play').tap();
+  await phone.reach(START, 4);
+  assert(await phone.page.locator('#notice').textContent(), 'no notice about missing music');
+  await context.close();
+  return { settings_kept: true, plays_without_music: true };
+}
+
+async function main() {
+  const server = spawn('python3', ['-B', path.join(root, 'run_web.py'), '--strict', '--port', '0'], { stdio: ['ignore', 'pipe', 'inherit'] });
+  const browser = await chromium.launch({ args: ['--autoplay-policy=user-gesture-required'] });
+  try {
+    const url = await new Promise((resolve, reject) => {
+      server.stdout.once('data', data => resolve(String(data).trim()));
+      server.once('exit', code => reject(new Error(`server exited: ${code}`)));
+    });
+    const [played, saved] = await Promise.all([drive(browser, url), saves(browser, url)]);
+    const report = { drive: played, saves: saved };
+    fs.writeFileSync(path.join(out, 'report.json'), JSON.stringify(report, null, 2) + '\n');
+    console.log(JSON.stringify(report, null, 2));
+  } finally {
+    await browser.close();
+    server.kill();
+  }
+}
+main().catch(error => { console.error(error); process.exitCode = 1; });

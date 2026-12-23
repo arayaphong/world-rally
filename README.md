@@ -27,6 +27,10 @@
 
 ใช้ `./build/native-game/rally --module INSTALL_ROOT MODULE_NAME` เมื่อต้องการตรวจการโหลดโมดูล `.so` โดยตรง ตัวรันและโมดูลใช้ ABI รุ่น 3 ให้ใช้ `./run_native.py --build all` เมื่ออัปเดตจากรุ่นเก่า
 
+## เล่นบนเว็บ
+
+`./run_web.py --build` ติดตั้ง Emscripten ลง `build/emsdk/` บิลด์ `build/web/` จาก ZIP แล้วเปิดที่ `http://localhost:8080` ครั้งต่อไปใช้ `./run_web.py` หน้าเว็บมีปุ่มสัมผัสสำหรับโทรศัพท์ `build/web/` มีข้อมูลเกมที่มีลิขสิทธิ์ ให้โฮสต์แบบส่วนตัวเท่านั้น ดู [ตัวรันบนเว็บ](docs/knowledge/architecture/web-runtime.md)
+
 ซอร์สเกมอยู่ใน [`src/`](src/) โดยมี ABI ใน `abi/` ตัวรันใน `host/` โค้ดฉากใน `scenes/` และตัวแปลงค่าเดิมใน `compat/` ดู [วงจรของฉากและการตรวจบิลด์](docs/knowledge/architecture/native-runtime.md)
 
 ## โฟลเดอร์ใน checkout

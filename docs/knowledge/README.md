@@ -10,6 +10,7 @@
 | --- | --- |
 | ตัวรัน โมดูล และจังหวะเกม | [ABI และเวลา 70 Hz](architecture/native-runtime.md) · [วิธีตรวจบิลด์และภาพ](architecture/native-runtime.md#verification) |
 | เปิดเกม เลือกนักขับ และเดโม | [ลำดับฉาก](scenes/README.md) · [ปุ่มข้ามฉาก เมนูว่าง และเครดิต](scenes/menu-and-demo.md) |
+| เล่นบนเว็บและโทรศัพท์ | [ตัวรันบนเว็บ](architecture/web-runtime.md) |
 | การตั้งค่า คะแนน และผลถ้วย | [เซฟและการส่งผลหลังแข่ง](scenes/saves-and-results.md) |
 | การแข่งและจังหวะจบสนาม | [วงจร ROAD](scenes/road/README.md) · [การจำลองรถและนับรอบ](scenes/road/simulation.md) |
 | ทางโค้ง พื้นผิว สะพาน และกรอบชน | [ไฟล์สนามและระดับพื้น](scenes/road/track.md) · [การชน อาวุธ และ AI](scenes/road/combat.md) |

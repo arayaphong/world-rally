@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>World Rally Fever</title>
+<meta name="claude:search" content="Playable World Rally Fever, a 1996 arcade rally racing game, running in the browser with WebAssembly. It has touch buttons for phones and also takes a keyboard or gamepad. Pixel-art graphics on a dark cabinet-style page with Thai labels.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="game">
+  <canvas id="screen" width="320" height="200" aria-label="จอเกม World Rally Fever"></canvas>
+  <div class="pad left" data-pad>
+    <button data-action="2" aria-label="เลี้ยวซ้าย"><svg viewBox="0 0 24 24"><path d="M16 4 6 12l10 8z"/></svg></button>
+    <button data-action="3" aria-label="เลี้ยวขวา"><svg viewBox="0 0 24 24"><path d="m8 4 10 8-10 8z"/></svg></button>
+  </div>
+  <div class="pad right" data-pad>
+    <button class="jump" data-action="4">ตกลง<small>กระโดด</small></button>
+    <button class="gas" data-action="0"><svg viewBox="0 0 24 24"><path d="m4 16 8-10 8 10z"/></svg><small>เร่ง</small></button>
+    <button class="fire" data-action="5">อาวุธ</button>
+    <button class="brake" data-action="1"><svg viewBox="0 0 24 24"><path d="m4 8 8 10 8-10z"/></svg><small>เบรก</small></button>
+  </div>
+  <div class="top">
+    <button data-action="6" data-pad>พัก / กลับ</button>
+    <button id="full" hidden>เต็มจอ</button>
+  </div>
+  <div id="cover">
+    <h1>World Rally Fever</h1>
+    <progress id="bar" max="1" value="0" aria-label="ความคืบหน้าการโหลด"></progress>
+    <p id="status" role="status">กำลังโหลดเกม</p>
+    <button id="play" hidden>แตะเพื่อเริ่ม</button>
+    <p id="hint">ปุ่มตกลงใช้เลือกเมนูและกระโดดในสนาม<br>หมุนโทรศัพท์แนวนอนเพื่อให้จอใหญ่ขึ้น<br>บนคอมพิวเตอร์ใช้ลูกศร, Enter, Shift ขวา และ Esc</p>
+  </div>
+  <p id="notice" role="alert" hidden></p>
+</main>
+<script src="app.js"></script>
+<script src="rally.js"></script>
+</body>
+</html>
