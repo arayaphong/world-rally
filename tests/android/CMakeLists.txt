@@ -30,3 +30,7 @@ target_include_directories(sound_queue PRIVATE ${src}/android ${repository}/test
 add_executable(android_audio android_audio.cpp ${src}/android/android_audio.cpp)
 target_include_directories(android_audio PRIVATE ${src}/android ${repository}/tests/native/unit)
 target_link_libraries(android_audio PRIVATE game)
+add_executable(saves saves.cpp ${src}/android/asset_files.cpp ${src}/android/android_frontend.cpp
+    ${src}/android/android_audio.cpp)
+target_include_directories(saves PRIVATE ${src}/android ${repository}/tests/native/unit)
+target_link_libraries(saves PRIVATE game)

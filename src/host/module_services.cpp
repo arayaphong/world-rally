@@ -121,7 +121,9 @@ std::int32_t NativeServices::write(void* context, const char* path, const std::u
             if (written <= 0) break;
             done += written;
         }
-        if (::close(fd) || done != size || std::rename(temp.c_str(), target.c_str())) {
+        // Reach the storage before the name changes, or a dead battery could leave an empty save.
+        const bool stored = done == size && !::fsync(fd);
+        if (::close(fd) || !stored || std::rename(temp.c_str(), target.c_str())) {
             std::remove(temp.c_str());
             throw std::runtime_error("cannot save " + name);
         }
