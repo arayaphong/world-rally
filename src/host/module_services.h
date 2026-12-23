@@ -9,6 +9,7 @@
 #include <chrono>
 #include <exception>
 #include <filesystem>
+#include <functional>
 #include <memory>
 #include <string>
 
@@ -22,6 +23,8 @@ public:
     bool closed() const;
     void finish();
     void pump_audio() { mixer.pump(audio); }
+    void set_track_loader(std::function<void(unsigned)> loader) { mixer.set_track_loader(std::move(loader)); }
+    void track_ready(unsigned number) { mixer.track_ready(number); }
     std::string error() const;
 
 private:

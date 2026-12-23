@@ -7,6 +7,7 @@
 #include <cstdint>
 #include <filesystem>
 #include <fstream>
+#include <functional>
 #include <vector>
 #define OV_EXCLUDE_STATIC_CALLBACKS
 #include <vorbis/vorbisfile.h>
@@ -21,6 +22,9 @@ public:
     void engine(unsigned speed, bool throttle);
     void effect(unsigned instrument);
     void set_effect_volume(unsigned percent);
+    // Hosts that download music supply a loader. Playback then waits for track_ready.
+    void set_track_loader(std::function<void(unsigned)> loader) { track_loader = std::move(loader); }
+    void track_ready(unsigned number);
     void pump(AudioOutput& output);
 
 private:
@@ -40,7 +44,8 @@ private:
 
     std::filesystem::path root;
     OggVorbis_File ogg{};
-    bool ogg_open = false;
+    std::function<void(unsigned)> track_loader;
+    bool ogg_open = false, awaiting_track = false;
     std::ofstream capture;
     unsigned current_track = 0, volume = 0, wave_phase = 0, effect_volume = 100;
     std::uint64_t remaining_frames = 0;
@@ -54,6 +59,7 @@ private:
 
     void start_clock();
     void close_ogg();
+    std::filesystem::path track_path(unsigned number) const;
     void open_ogg(unsigned number);
     void refill_music();
     void load_sample(unsigned slot, const char* filename);

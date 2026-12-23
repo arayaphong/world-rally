@@ -84,10 +84,22 @@ void NativeMixer::close_ogg()
     }
 }
 
+std::filesystem::path NativeMixer::track_path(unsigned number) const
+{
+    return root / "assets/MUSIC" / (std::string("TRACK") + char('0' + number / 10) + char('0' + number % 10) + ".ogg");
+}
+
+void NativeMixer::track_ready(unsigned number)
+{
+    if (!awaiting_track || number != current_track) return;
+    awaiting_track = false;
+    open_ogg(number);
+}
+
 void NativeMixer::open_ogg(unsigned number)
 {
-    const auto file = std::string("TRACK") + char('0' + number / 10) + char('0' + number % 10) + ".ogg";
-    const auto path = root / "assets/MUSIC" / file;
+    const auto path = track_path(number);
+    const auto file = path.filename().string();
     if (ov_fopen(path.c_str(), &ogg) != 0) throw std::runtime_error("cannot open " + path.string());
     ogg_open = true;
     vorbis_info* info = ov_info(&ogg, -1);
@@ -125,8 +137,10 @@ void NativeMixer::track(unsigned number, unsigned gain)
     motor = {};
     skid_voice = {};
     effect_voices = {};
-    if (number) open_ogg(number);
+    awaiting_track = number && track_loader && !std::filesystem::exists(track_path(number));
+    if (number && !awaiting_track) open_ogg(number);
     current_track = number;
+    if (awaiting_track) track_loader(number);
     start_clock();
     if (std::getenv("WRF_TRACE"))
         std::cout << std::dec << "native_track=" << number << " sample=" << total_samples << std::endl;

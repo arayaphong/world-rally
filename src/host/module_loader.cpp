@@ -2,57 +2,19 @@
 #include "module_abi.h"
 #include "module_services.h"
 #include "module_resources.h"
-#include "scene_ticks.h"
-#include "scene_ids.h"
+#include "scene_runner.h"
 
 #include <dlfcn.h>
 
-#include <chrono>
-#include <cstdint>
 #include <cstdlib>
 #include <iostream>
 #include <memory>
-#include <sstream>
 #include <stdexcept>
 #include <string>
 #include <thread>
 #include <unordered_map>
 
 namespace {
-
-std::string_view game_module(std::uint32_t scene)
-{
-    switch (scene) {
-    case WRF_SCENE_SETUP: case WRF_SCENE_FADE: case WRF_SCENE_SPLIT:
-    case WRF_SCENE_BIGI: case WRF_SCENE_START: case WRF_SCENE_HISCORE:
-    case WRF_SCENE_CREDITS: return "front";
-    case WRF_SCENE_CUP: case WRF_SCENE_DRIVER: case WRF_SCENE_NAME:
-    case WRF_SCENE_PRERACE: case WRF_SCENE_HISORT: case WRF_SCENE_GOV: return "selection";
-    case WRF_SCENE_ROAD: case WRF_SCENE_ROLLING: return "road";
-    default: throw std::runtime_error("unknown game scene " + std::to_string(scene));
-    }
-}
-
-void trace_state(const char* event, std::uint32_t scene, const wrf_state_v2& state)
-{
-    if (!std::getenv("WRF_TRACE")) return;
-    static constexpr char hex[] = "0123456789abcdef";
-    std::ostringstream line;
-    line << "native_handoff=" << event << " scene=" << scene << " skip_setup=" << unsigned(state.skip_setup)
-         << " fade_in_menu=" << unsigned(state.fade_in_menu) << " course=" << state.course
-         << " credits=" << state.credits << " lap_limit=" << state.lap_limit
-         << " grid_ready=" << unsigned(state.grid_ready) << " name_hex=";
-    for (unsigned char byte : state.driver_name) {
-        line << hex[byte >> 4] << hex[byte & 15];
-    }
-    line << " grid=";
-    const char* separator = "";
-    for (const auto& entry : state.grid) {
-        line << separator << entry.driver << ':' << unsigned(entry.is_player) << ':' << unsigned(entry.alternate_color);
-        separator = ",";
-    }
-    std::cout << line.str() << std::endl;
-}
 
 bool valid_name(std::string_view name)
 {
@@ -118,44 +80,6 @@ private:
     std::unordered_map<std::string, LoadedModule> cache;
 };
 
-wrf_result_v2 run_scene(ModuleResources& module, std::string_view name,
-                        NativeServices& services, wrf_state_v2& state, std::uint32_t scene_id)
-{
-    std::cout << std::dec << "module_load=" << name << " scene=" << scene_id << std::endl;
-    const auto* host = &services.host();
-    const auto* scene = module.scene();
-    void* instance = nullptr;
-    trace_state("enter", scene_id, state);
-    check_scene_status(module.enter(host, &state, scene_id, &instance), "enter", services);
-    const auto leave = [&] {
-        scene->leave(instance, host, &state);
-        trace_state("leave", scene_id, state);
-        std::cout << std::dec << "module_leave=" << name << " scene=" << scene_id << std::endl;
-    };
-    wrf_result_v2 result{WRF_CONTINUE, 0};
-    using Clock = std::chrono::steady_clock;
-    auto next_tick = Clock::now();
-    try {
-        do {
-            const auto now = Clock::now();
-            result = run_scene_ticks(*scene, instance, services, state, next_tick, now);
-            services.pump_audio();
-            if (result.action != WRF_CONTINUE) {
-                break;
-            }
-            if (next_tick <= now) {
-                next_tick = Clock::now() + scene_tick_period;
-            }
-            std::this_thread::sleep_until(next_tick);
-        } while (result.action == WRF_CONTINUE);
-    } catch (...) {
-        leave();
-        throw;
-    }
-    leave();
-    return result;
-}
-
 } // namespace
 
 void run_native_module(const std::filesystem::path& install_root, std::string_view module_name)
@@ -166,28 +90,15 @@ void run_native_module(const std::filesystem::path& install_root, std::string_vi
     }
     const auto root = std::filesystem::absolute(install_root).lexically_normal();
     std::filesystem::path path;
-    const bool game = module_name == "front";
     try {
         NativeServices services(root);
         ModuleCache modules;
-        wrf_state_v2 state{};
-        std::uint32_t scene_id = WRF_SCENE_SETUP;
-        if (game) {
-            state.skip_setup = 1;
-        }
-        for (;;) {
-            path = root / "modules" / (std::string(module_name) + ".so");
-            const auto result = run_scene(modules.load(path), module_name, services, state, scene_id);
-            if (result.action == WRF_FINISH) {
-                services.finish();
-                std::cout << std::dec << "module_finish=" << module_name << " scene=" << scene_id << std::endl;
-                return;
-            }
-            if (game) {
-                module_name = game_module(result.next_scene);
-            }
-            scene_id = result.next_scene;
-            std::cout << std::dec << "module_reload=" << module_name << " scene=" << scene_id << std::endl;
+        SceneRunner runner(services, [&](std::string_view name) -> ModuleResources& {
+            path = root / "modules" / (std::string(name) + ".so");
+            return modules.load(path);
+        }, module_name);
+        while (runner.step()) {
+            std::this_thread::sleep_until(runner.next_tick());
         }
     } catch (const std::exception& error) {
         const auto prefix = path.string() + ": ";
