@@ -21,6 +21,9 @@ struct test_host {
     int tracks_stopped;
     int write_count;
     uint32_t effect_volume;
+    uint32_t last_effect;
+    int effects_played;
+    int hide_asset_cfg;
 };
 
 static void mkdirs_for(const char *path)
@@ -45,6 +48,7 @@ static int32_t host_read(void *ctx, const char *path, uint64_t offset, uint8_t *
     snprintf(full, sizeof(full), "%s/%s", h->save_root, path);
     FILE *f = fopen(full, "rb");
     if (!f) {
+        if (h->hide_asset_cfg && !strcmp(path, "data/SETUP/SETUP.CFG")) return -2;
         snprintf(full, sizeof(full), "%s/%s", h->asset_root, path);
         f = fopen(full, "rb");
         if (!f) return -2;
@@ -118,7 +122,9 @@ static int32_t host_engine(void *ctx, uint32_t s, uint32_t t)
 
 static int32_t host_effect(void *ctx, uint32_t i)
 {
-    (void)ctx; (void)i;
+    struct test_host *h = ctx;
+    h->last_effect = i;
+    ++h->effects_played;
     return 0;
 }
 
@@ -295,6 +301,24 @@ int main(int argc, char **argv)
     }
     printf("[PASS] T07 (BIGI 7-phase natural completion + key skips + audio start/stop)\n");
 
+    /* A missing SETUP.CFG is recreated with SFX and music on. */
+    {
+        char missing[512];
+        uint8_t created[68];
+        uint32_t size = 0;
+        snprintf(missing, sizeof(missing), "%s/data/SETUP/SETUP.CFG", save_root);
+        CHECK(remove(missing) == 0, "remove SETUP.CFG");
+        th.hide_asset_cfg = 1;
+        th.last_vol = th.effect_volume = 0;
+        CHECK(sc->enter(&host, &st, WRF_SCENE_BIGI, &inst) == 0, "enter BIGI without SETUP.CFG");
+        CHECK(th.last_vol == 255 && th.effect_volume == 100, "defaults play music and SFX at full level");
+        sc->leave(inst, &host, &st);
+        CHECK(host_read(&th, "data/SETUP/SETUP.CFG", 0, created, 68, &size) == 0 && size == 68, "read created cfg");
+        CHECK(created[1] && created[11] && created[12] == 100 && created[10] == 255 && created[43] == 0,
+              "default SETUP.CFG has SFX and music on");
+        th.hide_asset_cfg = 0;
+    }
+
     /* T09: SETUP Language (FRENCH.LNG), Keyboard (BE.KB), Sound, Graphics, Save vs Cancel, Reload */
     reset_cfg(&th);
     memset(&st, 0, sizeof(st));
@@ -316,13 +340,26 @@ int main(int argc, char **argv)
     /* Sound: SFX on, level 100 -> 80, music off. The disabled music level is skipped. */
     for (int i = 0; i < 3; ++i) tap_front(sc, inst, &host, &st, &th, WRF_KEY_DOWN); /* 4 -> 5 -> 6 -> 0 */
     tap_front(sc, inst, &host, &st, &th, WRF_KEY_ENTER); /* enters SOUND on SFX, which starts off */
+    th.effects_played = 0;
     tap_front(sc, inst, &host, &st, &th, WRF_KEY_ENTER); /* SFX on */
+    CHECK(th.effects_played == 1 && th.last_effect == 33 && th.effect_volume == 100, "SFX on plays a sample");
     tap_front(sc, inst, &host, &st, &th, WRF_KEY_DOWN);  /* SFX level */
     tap_front(sc, inst, &host, &st, &th, WRF_KEY_RIGHT); /* already at the top */
     for (int i = 0; i < 2; ++i) tap_front(sc, inst, &host, &st, &th, WRF_KEY_LEFT);
+    CHECK(th.effects_played == 4 && th.effect_volume == 80, "SFX level plays samples at the new level");
     tap_front(sc, inst, &host, &st, &th, WRF_KEY_DOWN);  /* MUSIC */
+    tap_front(sc, inst, &host, &st, &th, WRF_KEY_DOWN);  /* music level */
+    th.last_track = 0;
+    tap_front(sc, inst, &host, &st, &th, WRF_KEY_LEFT);
+    CHECK(th.last_track == 12 && th.last_vol == 230, "music level plays a sample at 90%");
+    tap_front(sc, inst, &host, &st, &th, WRF_KEY_RIGHT);
+    CHECK(th.last_track == 12 && th.last_vol == 255, "music sample follows the level");
+    tap_front(sc, inst, &host, &st, &th, WRF_KEY_UP);    /* MUSIC */
+    CHECK(th.last_track == 12, "music sample continues on the music rows");
     tap_front(sc, inst, &host, &st, &th, WRF_KEY_RIGHT); /* music off */
+    CHECK(th.last_vol == 0, "music off silences the sample");
     tap_front(sc, inst, &host, &st, &th, WRF_KEY_DOWN);  /* skips the level -> Accept */
+    CHECK(th.last_track == 0 && th.effects_played == 4, "leaving the music rows stops the sample");
     tap_front(sc, inst, &host, &st, &th, WRF_KEY_ENTER);
 
     /* Modify Graphics -> row 2 -> toggle row 3 (cfg[62]) -> Done (row 6) */

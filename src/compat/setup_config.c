@@ -3,7 +3,8 @@
 #include <string.h>
 
 static const uint8_t defaults[SETUP_SIZE] = {
-    SETUP_VERSION, 0, 32, 2, 7, 1, 34, 86, 0, 64, 255, 4, 100,
+    /* Sound Blaster Pro and eight voices: SFX and music both start on. */
+    SETUP_VERSION, 33, 32, 2, 7, 1, 34, 86, 0, 64, 255, 8, 100,
     [SETUP_BINDINGS] = 72, 80, 75, 77, 28, 54,
     [SETUP_CONTROL_MAP] = 72, 80, 75, 77, 28, 54,
     [SETUP_ACTION_MASKS] = 4, 0, 8, 0, 1, 0, 2, 0, 16, 0, 32, 0,
