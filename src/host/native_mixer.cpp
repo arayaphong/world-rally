@@ -355,7 +355,11 @@ int NativeMixer::next_music()
 void NativeMixer::pump(AudioOutput& output)
 {
     if (epoch == Clock::time_point{}) return;
-    const auto elapsed = std::chrono::duration_cast<std::chrono::microseconds>(Clock::now() - epoch).count();
+    const auto now = Clock::now();
+    const auto gap = now - last_pump;
+    last_pump = now;
+    const unsigned underruns = output.underrun_count();
+    const auto elapsed = std::chrono::duration_cast<std::chrono::microseconds>(now - epoch).count();
     // Keep one 70 Hz game tick available across scene loads and silent menus.
     auto target = static_cast<std::uint64_t>(elapsed) * rate / 1000000 + rate / 70;
     if (target > produced_since_start + rate / 4) {
@@ -363,6 +367,12 @@ void NativeMixer::pump(AudioOutput& output)
         epoch = Clock::now();
         produced_since_start = 0;
         target = rate / 70;
+    }
+    if (const long queued = output.queued(); queued >= 0) {
+        // A real device sets the pace: top its queue up instead of following the wall clock.
+        // The sound then stays on time after a stall and however fast the device runs.
+        const auto missing = static_cast<std::uint64_t>(std::max(0l, queue_goal - queued));
+        produced_since_start = target > missing ? target - missing : 0;
     }
     std::uint8_t pcm[1024];
     while (produced_since_start < target) {
@@ -378,4 +388,7 @@ void NativeMixer::pump(AudioOutput& output)
         produced_since_start += count;
         total_samples += count;
     }
+    // Running dry without a stall in the game means the device takes larger bites. Hold more.
+    if (output.underrun_count() != underruns && gap < std::chrono::milliseconds(25))
+        queue_goal = std::min<long>(queue_goal + rate / 200, std::max<long>(queue_goal, output.capacity()));
 }

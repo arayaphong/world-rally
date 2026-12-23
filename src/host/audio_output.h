@@ -13,6 +13,10 @@ public:
     ~AudioOutput();
 
     void submit(unsigned rate, const std::uint8_t* samples, std::size_t count);
+    // Samples waiting to be heard, or -1 when there is no device to ask.
+    long queued();
+    unsigned underrun_count() const { return underruns; }
+    unsigned long capacity() const { return buffer_frames; }
     void finish();
     void print_trace(std::ostream& output) const;
 

@@ -53,7 +53,7 @@ void move_with_drag(MovingObject& obj, MotionState& motion, int32_t forward_limi
     motion.lateral_motion -= lateral_step;
     motion.forward_motion -= forward_step;
 
-    const int64_t lat_fp = (int64_t(obj.lateral) << 16) | motion.lateral_fraction;
+    const int64_t lat_fp = int64_t(obj.lateral) * 65536 + motion.lateral_fraction;
     const int64_t next_lat = lat_fp + lateral_step;
     obj.lateral = int(next_lat >> 16);
     motion.lateral_fraction = uint16_t(next_lat & 0xffff);

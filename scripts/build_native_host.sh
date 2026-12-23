@@ -7,4 +7,4 @@ src=$root/src
     "$src/host/native_main.cpp" "$src/host/module_loader.cpp" "$src/host/scene_runner.cpp" "$src/host/module_services.cpp" \
     "$src/host/native_mixer.cpp" "$src/host/native_frontend.cpp" "$src/host/audio_output.cpp" \
     "$src/scenes/common/simd_blit.cpp" \
-    -lX11 -lasound -lvorbisfile -lhwy -ldl -o "${1:?specify output executable}"
+    -lX11 -lXext -lasound -lvorbisfile -lhwy -ldl -o "${1:?specify output executable}"

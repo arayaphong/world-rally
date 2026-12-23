@@ -5,9 +5,12 @@
 #include <X11/XKBlib.h>
 #include <X11/Xutil.h>
 #include <X11/keysym.h>
+#include <X11/extensions/XShm.h>
 #include <fcntl.h>
 #include <poll.h>
 #include <sys/eventfd.h>
+#include <sys/ipc.h>
+#include <sys/shm.h>
 #include <sys/socket.h>
 #include <sys/un.h>
 #include <unistd.h>
@@ -110,10 +113,21 @@ struct ImageDeleter {
     void operator()(XImage* image) const { XDestroyImage(image); }
 };
 
+// Set while the window thread tries to share memory with the X server.
+bool shm_refused;
+
+int note_shm_error(Display*, XErrorEvent*)
+{
+    shm_refused = true;
+    return 0;
+}
+
 struct DrawWindow {
     std::unique_ptr<Display, decltype(&XCloseDisplay)> display{XOpenDisplay(nullptr), &XCloseDisplay};
     ::Window id{};
     Atom protocols{}, delete_window{};
+    XShmSegmentInfo shared{};
+    bool uses_shm{};
     std::unique_ptr<XImage, ImageDeleter> image;
     bool painted{}, redraw{}, detectable_repeat{};
     std::set<wrf_key> held;
@@ -143,13 +157,52 @@ struct DrawWindow {
         XkbSetDetectableAutoRepeat(x, True, &supported);
         detectable_repeat = supported;
 
-        image.reset(XCreateImage(x, visual, DefaultDepth(x, screen), ZPixmap, 0, nullptr,
-                                 width, height, 32, 0));
-        if (!image) throw std::runtime_error("cannot create the X11 frame buffer");
-        image->data = static_cast<char*>(std::calloc(image->bytes_per_line, height));
-        if (!image->data) throw std::bad_alloc();
+        if (!share_image(visual, screen)) {
+            image.reset(XCreateImage(x, visual, DefaultDepth(x, screen), ZPixmap, 0, nullptr,
+                                     width, height, 32, 0));
+            if (!image) throw std::runtime_error("cannot create the X11 frame buffer");
+            image->data = static_cast<char*>(std::calloc(image->bytes_per_line, height));
+            if (!image->data) throw std::bad_alloc();
+        }
         XMapWindow(x, id);
         XFlush(x);
+    }
+
+    ~DrawWindow()
+    {
+        if (!uses_shm) return;
+        XShmDetach(display.get(), &shared);
+        image.reset();
+        shmdt(shared.shmaddr);
+    }
+
+    // Let a local X server read the frame directly instead of copying it through the socket.
+    // A remote server cannot attach the segment, so the caller then falls back.
+    bool share_image(Visual* visual, int screen)
+    {
+        auto* x = display.get();
+        if (!XShmQueryExtension(x)) return false;
+        std::unique_ptr<XImage, ImageDeleter> candidate(
+            XShmCreateImage(x, visual, DefaultDepth(x, screen), ZPixmap, nullptr, &shared, width, height));
+        if (!candidate) return false;
+        shared.shmid = shmget(IPC_PRIVATE, static_cast<std::size_t>(candidate->bytes_per_line) * height,
+                              IPC_CREAT | 0600);
+        if (shared.shmid < 0) return false;
+        void* memory = shmat(shared.shmid, nullptr, 0);
+        if (memory != reinterpret_cast<void*>(-1)) {
+            shared.shmaddr = candidate->data = static_cast<char*>(memory);
+            shared.readOnly = True;
+            shm_refused = false;
+            XSync(x, False);
+            const auto previous = XSetErrorHandler(note_shm_error);
+            uses_shm = XShmAttach(x, &shared) && XSync(x, False) && !shm_refused;
+            XSetErrorHandler(previous);
+            if (!uses_shm) shmdt(memory);
+        }
+        // Both sides hold it now. The system frees it once they have gone, even after a crash.
+        shmctl(shared.shmid, IPC_RMID, nullptr);
+        if (uses_shm) image = std::move(candidate);
+        return uses_shm;
     }
 
     template <class SendKey>
@@ -217,8 +270,15 @@ struct DrawWindow {
     {
         if (!redraw || !painted) return;
         auto* x = display.get();
-        XPutImage(x, id, DefaultGC(x, DefaultScreen(x)), image.get(), 0, 0, 0, 0, width, height);
-        XFlush(x);
+        auto* gc = DefaultGC(x, DefaultScreen(x));
+        if (uses_shm) {
+            // Wait for the server to finish reading before the next frame overwrites the image.
+            XShmPutImage(x, id, gc, image.get(), 0, 0, 0, 0, width, height, False);
+            XSync(x, False);
+        } else {
+            XPutImage(x, id, gc, image.get(), 0, 0, 0, 0, width, height);
+            XFlush(x);
+        }
         redraw = false;
     }
 };
@@ -383,6 +443,7 @@ struct NativeFrontend::Window {
         }
         try {
             DrawWindow x11;
+            if (std::getenv("WRF_TRACE")) std::cerr << "x11_shared_memory=" << x11.uses_shm << std::endl;
             {
                 std::lock_guard lock(mutex);
                 id = x11.id;

@@ -54,7 +54,9 @@ private:
     std::array<Sample, 64> samples{};
     Voice motor{}, skid_voice{};
     std::array<Voice, 8> effect_voices{};
-    Clock::time_point epoch{};
+    Clock::time_point epoch{}, last_pump{};
+    // Samples kept queued on a real device, see pump.
+    long queue_goal = rate * 2 / 70;
     std::uint64_t produced_since_start = 0, total_samples = 0;
 
     void start_clock();

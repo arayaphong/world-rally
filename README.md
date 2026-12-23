@@ -12,7 +12,7 @@
 
 ## เล่นชุด native
 
-ติดตั้ง C11, C++17, Python 3.11 ขึ้นไป, ffmpeg และแพ็กเกจพัฒนาของ X11, ALSA, libpng, libvorbis (vorbisfile) กับ libhwy (Google Highway) แล้วรันจากรากโปรเจกต์ ครั้งแรกใช้ `--build all`
+ติดตั้ง C11, C++17, Python 3.11 ขึ้นไป, ffmpeg และแพ็กเกจพัฒนาของ X11, Xext, ALSA, libpng, libvorbis (vorbisfile) กับ libhwy (Google Highway) แล้วรันจากรากโปรเจกต์ ครั้งแรกใช้ `--build all`
 
 | คำสั่ง | การทำงานก่อนเปิดเกม |
 | --- | --- |

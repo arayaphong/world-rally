@@ -390,12 +390,13 @@ int32_t advance(void* instance, const wrf_host_v2* host, wrf_state_v2* state, wr
         };
         const auto old_speed = engine_speed();
         const bool old_throttle = engine_throttle();
+        uint32_t taps = 0;
         for (;;) {
             wrf_key_event event;
             if (int32_t status = host->poll_key(host->context, &event)) return status;
             if (event.key == WRF_KEY_NONE) break;
             if (event.key >= WRF_KEY_COUNT) continue;
-            const bool edge = session.keyboard.apply(event);
+            const bool edge = session.keyboard.apply(event), was_paused = overlay.paused;
             if (sim.demo_mode) {
                 if (edge && session.demo_exit_ticks == 0) {
                     session.demo_exit_ticks = 1;
@@ -449,11 +450,14 @@ int32_t advance(void* instance, const wrf_host_v2* host, wrf_state_v2* state, wr
                 }
             }
             const uint32_t input = session.keyboard.buttons(assets.bindings);
+            if (edge && !was_paused) taps |= input & (kJump | kFire);
             if (controls.buttons() != input) {
                 controls.set_buttons(input);
                 if (trace()) report(sim);
             }
         }
+        // Give a jump or fire key pressed and released between two ticks one full tick.
+        if (!sim.demo_mode) controls.set_buttons(session.keyboard.buttons(assets.bindings) | taps);
         if (host->struct_size >= sizeof(wrf_host_with_steering)) {
             int32_t position = 0;
             const auto* wheel = reinterpret_cast<const wrf_host_with_steering*>(host);

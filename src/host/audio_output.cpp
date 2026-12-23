@@ -128,6 +128,17 @@ void AudioOutput::submit(unsigned rate, const std::uint8_t* samples, std::size_t
     write_pending();
 }
 
+long AudioOutput::queued()
+{
+    if (!device || device->silent) return -1;
+    write_pending();
+    // Count the buffer itself. snd_pcm_delay may add a sound server's own latency,
+    // which cannot be reduced by writing less. An error means that the buffer ran dry.
+    const auto free_frames = snd_pcm_avail(device->pcm);
+    const long held = free_frames < 0 ? 0 : std::max(0l, static_cast<long>(buffer_frames) - static_cast<long>(free_frames));
+    return static_cast<long>(pending.size()) + held;
+}
+
 void AudioOutput::write_pending()
 {
     if (device && device->silent) {

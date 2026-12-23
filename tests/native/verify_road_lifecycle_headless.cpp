@@ -324,6 +324,15 @@ void test_catchup(const wrf_scene_v3& scene, const wrf_host_v2& host, wrf_state_
         require(batch.frames == before + 1 && single.frames == before_single + 5, "five draws reduced to one");
         input({{WRF_KEY_UP, 1}});
         for (int i = 0; i < 35; ++i) run(3);
+        const auto jumps = [&] {
+            return std::count(batch.audio.begin(), batch.audio.end(),
+                              std::array<uint32_t, 3>{1, WRF_ROAD_JUMP_UP, 0});
+        };
+        const auto jumped = jumps();
+        input({{WRF_KEY_ENTER, 1}, {WRF_KEY_ENTER, 0}});
+        run(5);
+        require(jumps() == jumped + 1, "a tap within one tick jumps once");
+        for (int i = 0; i < 35; ++i) run(3);
         save_rgb_png(out_dir / "catchup.png", batch.last_frame.data(), batch.last_palette.data());
         input({{WRF_KEY_ESCAPE, 1}, {WRF_KEY_ESCAPE, 0}});
         run(5);

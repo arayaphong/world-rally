@@ -157,7 +157,7 @@ def run_resource_cache(tmp: Path, source: Path):
         "-DHWY_SHARED_DEFINE", "-Isrc/host", "-Isrc/abi", "-Isrc/compat", "-Isrc/scenes/common",
         str(source), "src/host/module_services.cpp",
         "src/host/native_mixer.cpp", "src/host/native_frontend.cpp", "src/host/audio_output.cpp",
-        "src/scenes/common/simd_blit.cpp", "-lX11", "-lasound", "-lvorbisfile", "-lhwy", "-ldl",
+        "src/scenes/common/simd_blit.cpp", "-lX11", "-lXext", "-lasound", "-lvorbisfile", "-lhwy", "-ldl",
         "-o", str(exe),
     ])
     run_cmd([str(exe), str(tmp / "cache")])
@@ -191,6 +191,7 @@ def collect_suites(tmp, install, env, with_hiscore):
     unit("road_input", "src/scenes/road/road_input.cpp")
     # Discard the simulation code in the same translation unit as the weapon tables.
     unit("weapon_specs", "-ffunction-sections", "src/scenes/road/road_weapons.cpp", "-Wl,--gc-sections")
+    unit("audio_queue", "src/host/audio_output.cpp", "src/host/native_mixer.cpp", "-lvorbisfile")
     unit("simd_blit", "src/scenes/common/simd_blit.cpp", "-lhwy")
 
     def integration(name, filename, runner=run_road, **kwargs):
