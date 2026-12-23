@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# Build the signed Android game: WRF_KEYSTORE=KEY_FILE build_android.sh OUTPUT_DIR
+# Run setup_android_sdk.sh first. Create the key once and keep it, because Android installs
+# an update over the old game, with its saves, only when both have the same key:
+#   keytool -genkeypair -keystore KEY_FILE -alias rally -keyalg RSA -keysize 4096 \
+#       -validity 20000 -storepass "$WRF_KEYSTORE_PASSWORD" -dname 'CN=World Rally'
+set -euo pipefail
+if [[ $# != 1 || -z ${WRF_KEYSTORE:-} ]]; then
+    echo 'Usage: WRF_KEYSTORE=KEY_FILE build_android.sh OUTPUT_DIR' >&2
+    exit 2
+fi
+root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
+out=$(realpath -m -- "$1")
+WRF_KEYSTORE=$(realpath -e -- "$WRF_KEYSTORE")
+# The key file itself is the secret. The password only satisfies its format.
+WRF_KEYSTORE_PASSWORD=${WRF_KEYSTORE_PASSWORD:-world-rally}
+export WRF_KEYSTORE WRF_KEYSTORE_PASSWORD
+case $WRF_KEYSTORE in
+    "$root"/build/* | "$root"/game/*) ;;
+    "$root"/*) echo "Keep the key outside the repository: $WRF_KEYSTORE" >&2; exit 1 ;;
+esac
+export ANDROID_HOME=${ANDROID_SDK_DIR:-$root/build/android-sdk}
+work=$root/build/android-gradle
+# Android refuses to replace a newer version, so number the builds by the hour in UTC.
+"$root/build/gradle-9.9.4/bin/gradle" --project-dir "$root/src/android/app" --project-cache-dir "$work/cache" \
+    --console=plain --quiet assembleRelease \
+    -Prally.versionCode="$(date -u +%y%m%d%H)" \
+    -Prally.versionName="$(git -C "$root" describe --always --dirty)"
+mkdir -p "$out"
+cp "$work/app/outputs/apk/release/world-rally-release.apk" "$out/world-rally.apk"
+echo "Android build: $out/world-rally.apk ($(du -h "$out/world-rally.apk" | cut -f1))"
