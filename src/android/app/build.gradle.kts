@@ -22,7 +22,7 @@ android {
         targetSdk = 37
         versionCode = providers.gradleProperty("rally.versionCode").get().toInt()
         versionName = providers.gradleProperty("rally.versionName").get()
-        ndk { abiFilters += "arm64-v8a" }
+        ndk { abiFilters += providers.gradleProperty("rally.abi").getOrElse("arm64-v8a") }
         externalNativeBuild {
             cmake { arguments += listOf("-DANDROID_STL=c++_static", "-DANDROID_WEAK_API_DEFS=ON") }
         }

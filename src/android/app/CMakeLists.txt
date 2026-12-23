@@ -11,6 +11,8 @@ add_compile_options(-O2 -ffp-contract=off -fsigned-char -Wall -Wextra)
 
 find_package(game-activity REQUIRED CONFIG)
 add_library(rally SHARED "${src}/android/android_main.cpp")
-target_link_libraries(rally PRIVATE game-activity::game-activity_static android log EGL GLESv3)
+# nativewindow comes before android: phones find ANativeWindow_setFrameRate only there, and
+# because that call is optional on old versions, a missing library shows up as a null call.
+target_link_libraries(rally PRIVATE game-activity::game-activity_static nativewindow android log EGL GLESv3)
 # The Java class looks this symbol up by name.
 target_link_options(rally PRIVATE -u Java_com_google_androidgamesdk_GameActivity_initializeNativeCode -Wl,--no-undefined)

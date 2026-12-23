@@ -74,7 +74,9 @@ def check_libraries(apk, out):
                 "needed": re.findall(r"\(NEEDED\).*\[(.+)\]", run(READELF, "-d", file)),
                 "starts": "GameActivity_initializeNativeCode" in symbols,
             }
-    assert libraries["lib/arm64-v8a/librally.so"]["starts"], "Java cannot find the native entry point"
+    rally = libraries["lib/arm64-v8a/librally.so"]
+    assert rally["starts"], "Java cannot find the native entry point"
+    assert "libnativewindow.so" in rally["needed"], "ANativeWindow_setFrameRate would be null on the phone"
     return libraries
 
 
