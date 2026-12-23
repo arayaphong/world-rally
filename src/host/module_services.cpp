@@ -6,17 +6,17 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
-#include <fstream>
 #include <unistd.h>
 #include <iostream>
 #include <stdexcept>
 
 namespace fs = std::filesystem;
 
-NativeServices::NativeServices(fs::path installation_root)
+NativeServices::NativeServices(fs::path installation_root, std::unique_ptr<GameFiles> game_files)
     : root(fs::absolute(installation_root)),
+      files(game_files ? std::move(game_files) : std::make_unique<FolderFiles>(root)),
       callbacks{{{{WRF_SCENE_ABI_V3, sizeof(wrf_host_with_steering), this, read, present, poll,
-                   submit, write, track, engine, effect}, {}}, effect_volume}, read_steering}, mixer(root)
+                   submit, write, track, engine, effect}, {}}, effect_volume}, read_steering}, mixer(*files)
 {
 }
 
@@ -60,38 +60,24 @@ std::int32_t NativeServices::read(void* context, const char* path, std::uint64_t
             throw std::invalid_argument("resource path must be relative to the installation root");
         }
         const auto key = relative.generic_string();
-        const auto file = service.root / relative;
         const auto* data = service.resource_cache.find(key);
         if (!data) {
-            if (!fs::exists(file)) {
+            const auto file = service.files->open(key);
+            if (!file) {
                 missing = true;
-                throw std::runtime_error("resource does not exist: " + file.string());
+                throw std::runtime_error("resource does not exist: " + service.files->name(key));
             }
-            if (!fs::is_regular_file(file)) {
-                throw std::runtime_error("resource is not a regular file: " + file.string());
-            }
-            std::ifstream input(file, std::ios::binary | std::ios::ate);
-            const auto size = input.tellg();
-            if (size < 0) {
-                throw std::runtime_error("cannot open resource: " + file.string());
-            }
-            const auto length = static_cast<std::uint64_t>(size);
+            const auto length = file->size();
             if (length > ResourceCache::byte_limit) {
                 // Read only the requested slice, without evicting the working set.
                 if (capacity && offset < length) {
                     const auto count = std::min<std::uint64_t>(capacity, length - offset);
-                    input.seekg(static_cast<std::streamoff>(offset));
-                    input.read(reinterpret_cast<char*>(out), static_cast<std::streamsize>(count));
-                    if (!input) throw std::runtime_error("cannot read resource: " + file.string());
+                    file->read(offset, out, static_cast<std::size_t>(count));
                     *bytes_read = static_cast<std::uint32_t>(count);
                 }
             } else {
                 ResourceCache::Bytes loaded(static_cast<std::size_t>(length));
-                if (length) {
-                    input.seekg(0);
-                    input.read(reinterpret_cast<char*>(loaded.data()), size);
-                    if (!input) throw std::runtime_error("cannot read resource: " + file.string());
-                }
+                file->read(0, loaded.data(), loaded.size());
                 data = &service.resource_cache.insert(key, std::move(loaded));
             }
         }
@@ -101,7 +87,7 @@ std::int32_t NativeServices::read(void* context, const char* path, std::uint64_t
             *bytes_read = static_cast<std::uint32_t>(count);
         }
         if (std::getenv("WRF_TRACE")) {
-            std::cout << "native_asset_read=" << file.string() << " offset=" << std::dec << offset
+            std::cout << "native_asset_read=" << service.files->name(key) << " offset=" << std::dec << offset
                       << " bytes=" << *bytes_read << std::endl;
         }
         const auto now = std::chrono::steady_clock::now();

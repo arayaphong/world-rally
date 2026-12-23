@@ -49,7 +49,7 @@ struct Game {
         scene = runner.scene_id();
         const bool race = scene == WRF_SCENE_ROAD;
         std::uint8_t cfg[SETUP_SIZE];
-        web_use_bindings(race && setup_load(&services.host(), cfg) == 0 ? cfg + SETUP_BINDINGS : nullptr);
+        web_controls.use_bindings(race && setup_load(&services.host(), cfg) == 0 ? cfg + SETUP_BINDINGS : nullptr);
         const auto course = runner.state().course;
         // Fetch the race music while the player looks at the course introduction.
         if (scene == WRF_SCENE_PRERACE && course >= 1 && course <= WRF_COURSE_COUNT)
@@ -65,7 +65,7 @@ void frame()
     try {
         web_poll_gamepad();
         if (!game) game = std::make_unique<Game>();
-        game->services.set_steering(web_steering());
+        game->services.set_steering(web_controls.steering());
         if (!game->runner.step()) {
             // Quit has nowhere to return to in a page, so begin again from the intro.
             game.reset();
@@ -121,10 +121,10 @@ void save_tile(unsigned x, unsigned y, unsigned width, unsigned height, const st
 EMSCRIPTEN_BINDINGS(world_rally)
 {
     emscripten::function("start", &start);
-    emscripten::function("setAction", &web_set_action);
-    emscripten::function("setSlider", &web_set_slider);
-    emscripten::function("steering", &web_steering); // read by the tests
-    emscripten::function("releaseKeys", &web_release_keys);
+    emscripten::function("setAction", +[](int action, bool pressed) { web_controls.set_action(action, pressed); });
+    emscripten::function("setSlider", +[](double position) { web_controls.set_slider(position); });
+    emscripten::function("steering", +[] { return web_controls.steering(); }); // read by the tests
+    emscripten::function("releaseKeys", +[] { web_controls.release_keys(); });
     emscripten::function("openSheet", &open_sheet);
     emscripten::function("saveTile", &save_tile);
     emscripten::function("trackReady", &track_ready);

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "audio_output.h"
+#include "game_files.h"
 #include "module_abi.h"
 #include "native_frontend.h"
 #include "native_mixer.h"
@@ -15,7 +16,8 @@
 
 class NativeServices {
 public:
-    explicit NativeServices(std::filesystem::path root);
+    // The game writes its saves under root. It reads from there too, unless given other files.
+    explicit NativeServices(std::filesystem::path root, std::unique_ptr<GameFiles> files = nullptr);
     NativeServices(const NativeServices&) = delete;
     NativeServices& operator=(const NativeServices&) = delete;
 
@@ -31,6 +33,7 @@ public:
 
 private:
     std::filesystem::path root;
+    std::unique_ptr<GameFiles> files;
     wrf_host_with_steering callbacks;
     std::int32_t steering = 0;
     ResourceCache resource_cache;

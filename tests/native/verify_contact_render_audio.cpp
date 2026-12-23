@@ -322,7 +322,8 @@ void test_r09_render_mixer(const fs::path& game_root, const wrf_host_v2& host, c
     setenv("WRF_AUDIO_DEVICE", "null", 1);
     setenv("WRF_NATIVE_PCM_CAPTURE", pcm_path.c_str(), 1);
     {
-        NativeMixer mixer(game_root);
+        const FolderFiles files(game_root);
+        NativeMixer mixer(files);
         AudioOutput out;
         mixer.track(5, 64);
         mixer.engine(120, true);
@@ -353,7 +354,8 @@ void test_r09_render_mixer(const fs::path& game_root, const wrf_host_v2& host, c
         fs::remove(pcm_path);
         setenv("WRF_NATIVE_PCM_CAPTURE", pcm_path.c_str(), 1);
         {
-            NativeMixer mixer(game_root);
+            const FolderFiles files(game_root);
+            NativeMixer mixer(files);
             AudioOutput out;
             mixer.set_effect_volume(percent);
             mixer.track(5, 0);
@@ -374,7 +376,8 @@ void test_r09_render_mixer(const fs::path& game_root, const wrf_host_v2& host, c
     {
         fs::remove(pcm_path);
         setenv("WRF_NATIVE_PCM_CAPTURE", pcm_path.c_str(), 1);
-        NativeMixer mixer(game_root);
+        const FolderFiles files(game_root);
+        NativeMixer mixer(files);
         AudioOutput out;
         mixer.track(5, 0);
         mixer.track(0, 0);

@@ -1,20 +1,23 @@
 #pragma once
 
 #include "audio_output.h"
+#include "game_files.h"
 #include <array>
 #include <chrono>
 #include <cstddef>
 #include <cstdint>
-#include <filesystem>
 #include <fstream>
 #include <functional>
+#include <memory>
+#include <string>
 #include <vector>
 #define OV_EXCLUDE_STATIC_CALLBACKS
 #include <vorbis/vorbisfile.h>
 
 class NativeMixer {
 public:
-    explicit NativeMixer(const std::filesystem::path& root);
+    // The files must outlive the mixer.
+    explicit NativeMixer(const GameFiles& files);
     ~NativeMixer();
     NativeMixer(const NativeMixer&) = delete;
     NativeMixer& operator=(const NativeMixer&) = delete;
@@ -42,7 +45,9 @@ private:
         int next();
     };
 
-    std::filesystem::path root;
+    const GameFiles& files;
+    std::unique_ptr<GameFile> ogg_file;
+    ogg_int64_t ogg_position = 0;
     OggVorbis_File ogg{};
     std::function<void(unsigned)> track_loader;
     bool ogg_open = false, awaiting_track = false;
@@ -61,7 +66,6 @@ private:
 
     void start_clock();
     void close_ogg();
-    std::filesystem::path track_path(unsigned number) const;
     void open_ogg(unsigned number);
     void refill_music();
     void load_sample(unsigned slot, const char* filename);

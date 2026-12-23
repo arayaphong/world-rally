@@ -1,6 +1,8 @@
 #include "native_mixer.h"
 #include "module_abi.h"
 #include <algorithm>
+#include <cerrno>
+#include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <iostream>
@@ -10,10 +12,17 @@ namespace {
 unsigned le16(const std::uint8_t* p) { return p[0] | (p[1] << 8); }
 std::uint32_t le32(const std::uint8_t* p) { return le16(p) | (std::uint32_t(le16(p + 2)) << 16); }
 
-void read_exact(std::ifstream& input, void* target, std::size_t count)
-{
-    if (!input.read(static_cast<char*>(target), count)) throw std::runtime_error("short audio resource");
-}
+struct Bytes {
+    std::vector<std::uint8_t> data;
+    std::size_t at = 0;
+
+    const std::uint8_t* take(std::size_t count)
+    {
+        if (at > data.size() || count > data.size() - at) throw std::runtime_error("short audio resource");
+        at += count;
+        return data.data() + at - count;
+    }
+};
 
 struct RoadSfxSpec {
     unsigned id;
@@ -56,13 +65,18 @@ const RoadSfxSpec* find_road_sfx(unsigned instrument)
     return nullptr;
 }
 
-void trace_asset(const std::filesystem::path& path)
+void trace_asset(const std::string& name)
 {
-    if (std::getenv("WRF_TRACE")) std::cout << std::dec << "native_audio_asset=" << path.string() << std::endl;
+    if (std::getenv("WRF_TRACE")) std::cout << std::dec << "native_audio_asset=" << name << std::endl;
+}
+
+std::string track_path(unsigned number)
+{
+    return std::string("assets/MUSIC/TRACK") + char('0' + number / 10) + char('0' + number % 10) + ".ogg";
 }
 } // namespace
 
-NativeMixer::NativeMixer(const std::filesystem::path& root) : root(root)
+NativeMixer::NativeMixer(const GameFiles& files) : files(files)
 {
     if (const char* path = std::getenv("WRF_NATIVE_PCM_CAPTURE")) {
         capture.open(path, std::ios::binary);
@@ -82,11 +96,7 @@ void NativeMixer::close_ogg()
         ov_clear(&ogg);
         ogg_open = false;
     }
-}
-
-std::filesystem::path NativeMixer::track_path(unsigned number) const
-{
-    return root / "assets/MUSIC" / (std::string("TRACK") + char('0' + number / 10) + char('0' + number % 10) + ".ogg");
+    ogg_file.reset();
 }
 
 void NativeMixer::track_ready(unsigned number)
@@ -98,9 +108,36 @@ void NativeMixer::track_ready(unsigned number)
 
 void NativeMixer::open_ogg(unsigned number)
 {
-    const auto path = track_path(number);
-    const auto file = path.filename().string();
-    if (ov_fopen(path.c_str(), &ogg) != 0) throw std::runtime_error("cannot open " + path.string());
+    const auto file = track_path(number);
+    ogg_file = files.open(file);
+    ogg_position = 0;
+    // The decoder is C code, so read errors return to it as errno instead of an exception.
+    ov_callbacks callbacks{};
+    callbacks.read_func = [](void* out, std::size_t size, std::size_t count, void* self) -> std::size_t {
+        auto& mixer = *static_cast<NativeMixer*>(self);
+        const auto left = static_cast<std::uint64_t>(mixer.ogg_file->size() - mixer.ogg_position);
+        const auto bytes = static_cast<std::size_t>(std::min<std::uint64_t>(size * count, left));
+        try {
+            mixer.ogg_file->read(mixer.ogg_position, out, bytes);
+        } catch (const std::exception&) {
+            errno = EIO;
+            return 0;
+        }
+        errno = 0;
+        mixer.ogg_position += bytes;
+        return bytes / size;
+    };
+    callbacks.seek_func = [](void* self, ogg_int64_t offset, int whence) {
+        auto& mixer = *static_cast<NativeMixer*>(self);
+        const auto size = static_cast<ogg_int64_t>(mixer.ogg_file->size());
+        const auto target = offset + (whence == SEEK_CUR ? mixer.ogg_position : whence == SEEK_END ? size : 0);
+        if (target < 0 || target > size) return -1;
+        mixer.ogg_position = target;
+        return 0;
+    };
+    callbacks.tell_func = [](void* self) { return static_cast<long>(static_cast<NativeMixer*>(self)->ogg_position); };
+    if (!ogg_file || ov_open_callbacks(this, &ogg, nullptr, 0, callbacks) != 0)
+        throw std::runtime_error("cannot open " + files.name(file));
     ogg_open = true;
     vorbis_info* info = ov_info(&ogg, -1);
     if (!info || info->channels != 2 || info->rate != 44100) {
@@ -114,7 +151,7 @@ void NativeMixer::open_ogg(unsigned number)
         throw std::runtime_error("Ogg Vorbis track too short in " + file);
     }
     remaining_frames = static_cast<std::uint64_t>(total - trim);
-    trace_asset(path);
+    trace_asset(files.name(file));
 }
 
 void NativeMixer::start_clock()
@@ -137,7 +174,7 @@ void NativeMixer::track(unsigned number, unsigned gain)
     motor = {};
     skid_voice = {};
     effect_voices = {};
-    awaiting_track = number && track_loader && !std::filesystem::exists(track_path(number));
+    awaiting_track = number && track_loader && !files.open(track_path(number));
     if (number && !awaiting_track) open_ogg(number);
     current_track = number;
     if (awaiting_track) track_loader(number);
@@ -149,52 +186,44 @@ void NativeMixer::track(unsigned number, unsigned gain)
 void NativeMixer::load_sample(unsigned slot, const char* filename)
 {
     if (!samples[slot].bytes.empty()) return;
-    const auto path = root / "assets/SFX" / filename;
-    std::ifstream wav(path, std::ios::binary | std::ios::ate);
-    if (!wav) throw std::runtime_error("cannot open " + path.string());
-    const auto file_size = wav.tellg();
-    wav.seekg(0);
-    std::uint8_t header[16];
-    read_exact(wav, header, 12);
+    const auto path = std::string("assets/SFX/") + filename;
+    const auto file = files.open(path);
+    if (!file) throw std::runtime_error("cannot open " + files.name(path));
+    Bytes wav{std::vector<std::uint8_t>(static_cast<std::size_t>(file->size()))};
+    file->read(0, wav.data.data(), wav.data.size());
+    const auto* header = wav.take(12);
     const auto size = le32(header + 4);
     if (std::memcmp(header, "RIFF", 4) || std::memcmp(header + 8, "WAVE", 4) ||
-        size < 4 || std::uint64_t(size) + 8 > static_cast<std::uint64_t>(file_size))
+        size < 4 || std::uint64_t(size) + 8 > wav.data.size())
         throw std::runtime_error("invalid RIFF header in " + std::string(filename));
     bool pcm = false, has_loop = false;
     std::size_t loop_start = 0, loop_end = 0;
     std::vector<std::int8_t> bytes;
     std::uint64_t left = size - 4;
     while (left >= 8) {
-        read_exact(wav, header, 8);
+        header = wav.take(8);
         const auto length = le32(header + 4);
         const auto padded = std::uint64_t(length) + (length & 1);
         if (padded > left - 8) break;
         left -= 8 + padded;
         if (!std::memcmp(header, "fmt ", 4) && length >= 16) {
-            read_exact(wav, header, 16);
-            pcm = le16(header) == 1 && le16(header + 2) == 1 &&
-                  le16(header + 12) == 1 && le16(header + 14) == 8;
-            wav.seekg(padded - 16, std::ios::cur);
+            const auto* format = wav.take(padded);
+            pcm = le16(format) == 1 && le16(format + 2) == 1 &&
+                  le16(format + 12) == 1 && le16(format + 14) == 8;
         } else if (!std::memcmp(header, "data", 4)) {
-            if (length > 0) {
-                std::vector<std::uint8_t> raw(length);
-                read_exact(wav, raw.data(), length);
-                bytes.resize(length);
-                for (std::size_t i = 0; i < length; ++i)
-                    bytes[i] = static_cast<std::int8_t>(static_cast<int>(raw[i]) - 128);
-            }
-            if (length & 1) wav.seekg(1, std::ios::cur);
+            const auto* raw = wav.take(padded);
+            bytes.resize(length);
+            for (std::size_t i = 0; i < length; ++i)
+                bytes[i] = static_cast<std::int8_t>(static_cast<int>(raw[i]) - 128);
         } else if (!std::memcmp(header, "smpl", 4) && length >= 60) {
-            std::uint8_t smpl[60];
-            read_exact(wav, smpl, 60);
+            const auto* smpl = wav.take(padded);
             if (le32(smpl + 28) >= 1) {
                 has_loop = true;
                 loop_start = le32(smpl + 44);
                 loop_end = std::size_t(le32(smpl + 48)) + 1;
             }
-            wav.seekg(padded - 60, std::ios::cur);
         } else {
-            wav.seekg(padded, std::ios::cur);
+            wav.take(padded);
         }
     }
     if (!pcm || bytes.empty())
@@ -202,7 +231,7 @@ void NativeMixer::load_sample(unsigned slot, const char* filename)
     if (has_loop && (loop_start >= loop_end || loop_end > bytes.size()))
         throw std::runtime_error("invalid WAV loop bounds in " + std::string(filename));
     samples[slot] = {std::move(bytes), has_loop ? loop_start : 0, has_loop ? loop_end : 0, 64};
-    trace_asset(path);
+    trace_asset(files.name(path));
 }
 
 void NativeMixer::engine(unsigned speed, bool throttle)

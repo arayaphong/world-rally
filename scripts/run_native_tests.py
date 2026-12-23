@@ -156,7 +156,7 @@ def run_resource_cache(tmp: Path, source: Path):
         "c++", "-std=c++17", "-O2", "-Wall", "-Wextra", "-Wpedantic", "-pthread",
         "-DHWY_SHARED_DEFINE", "-Isrc/host", "-Isrc/abi", "-Isrc/compat", "-Isrc/scenes/common",
         str(source), "src/host/module_services.cpp",
-        "src/host/native_mixer.cpp", "src/host/native_frontend.cpp", "src/host/audio_output.cpp",
+        "src/host/game_files.cpp", "src/host/native_mixer.cpp", "src/host/native_frontend.cpp", "src/host/audio_output.cpp",
         "src/scenes/common/simd_blit.cpp", "-lX11", "-lXext", "-lasound", "-lvorbisfile", "-lhwy", "-ldl",
         "-o", str(exe),
     ])
@@ -168,7 +168,7 @@ def run_road(install: Path, tmp: Path, source: Path, *, shot="", mixer=False):
     exe = build_road_harness(
         tmp, source.stem, source,
         extra_inc=[f"-I{host}"],
-        extra_srcs=[host / "native_mixer.cpp", host / "audio_output.cpp"] if mixer else [],
+        extra_srcs=[host / "game_files.cpp", host / "native_mixer.cpp", host / "audio_output.cpp"] if mixer else [],
         extra_libs=["-lasound", "-lvorbisfile"] if mixer else [],
     )
     out = tmp / f"{source.stem}_out"
@@ -191,7 +191,9 @@ def collect_suites(tmp, install, env, with_hiscore):
     unit("road_input", "src/scenes/road/road_input.cpp")
     # Discard the simulation code in the same translation unit as the weapon tables.
     unit("weapon_specs", "-ffunction-sections", "src/scenes/road/road_weapons.cpp", "-Wl,--gc-sections")
-    unit("audio_queue", "src/host/audio_output.cpp", "src/host/native_mixer.cpp", "-lvorbisfile")
+    unit("audio_queue", "src/host/audio_output.cpp", "src/host/native_mixer.cpp",
+         "src/host/game_files.cpp", "-lvorbisfile")
+    unit("controller_input", "src/host/controller_input.cpp")
     unit("simd_blit", "src/scenes/common/simd_blit.cpp", "-lhwy")
 
     def integration(name, filename, runner=run_road, **kwargs):

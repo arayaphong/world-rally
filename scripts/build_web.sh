@@ -44,7 +44,7 @@ export -f compile
     printf 'selection %s\n' "$scenes"/selection/*.c
     printf 'road %s\n' "$scenes"/road/*.cpp "$scenes"/road/*.c
     printf 'shared %s\n' "$scenes"/common/*.c "$scenes"/common/*.cpp "$src"/compat/*.c "$src"/web/*.cpp \
-        "$src"/host/{native_mixer,module_services,scene_runner}.cpp
+        "$src"/host/{controller_input,game_files,native_mixer,module_services,scene_runner}.cpp
 } > "$stage/sources"
 pids=()
 jobs=$(nproc)

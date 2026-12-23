@@ -102,7 +102,8 @@ Result play(const std::filesystem::path& root, double speed, double bite, int st
     card.bite = bite;
     setenv("WRF_AUDIO_DEVICE", "pretend", 1);
     setenv("WRF_NATIVE_PCM_CAPTURE", (root / "out.u8").c_str(), 1);
-    NativeMixer mixer(root);
+    const FolderFiles files(root);
+    NativeMixer mixer(files);
     AudioOutput output;
     mixer.effect(33);
     const auto begin = Clock::now();
