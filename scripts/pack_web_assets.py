@@ -4,6 +4,7 @@
 Images that share a palette go into one indexed PNG sheet. Effects are joined into one WAV.
 SITE_DIR receives sheets/*.png, sfx.wav and assets.json, which tells the page how to split them.
 """
+import base64
 import json
 from pathlib import Path
 import sys
@@ -57,22 +58,24 @@ def main():
                     raise SystemExit(f"pixels changed in {name}: {tile['paths'][0]}")
         sheets.append({"file": name, "tiles": [[*t["at"], *t["image"].size, t["paths"]] for t in tiles]})
 
-    effects, sound, params = [], b"", None
+    # Each effect keeps the bytes around its samples, which hold the rate and the loop points.
+    effects, sound = [], b""
     for path in sorted((root / "assets/SFX").glob("*.wav")):
         with wave.open(str(path)) as source:
-            current, rate = source.getparams()[:2], source.getframerate()
+            if source.getparams()[:2] != (1, 1):
+                raise SystemExit(f"expected 8-bit mono WAV: {path}")
             data = source.readframes(source.getnframes())
-        if params not in (None, current):
-            raise SystemExit(f"different WAV format: {path}")
-        params = current
-        effects.append([path.relative_to(root).as_posix(), len(sound), len(data), rate])
+        whole = path.read_bytes()
+        start = whole.index(data, whole.index(b"data") + 8)
+        around = [base64.b64encode(part).decode() for part in (whole[:start], whole[start + len(data):])]
+        effects.append([path.relative_to(root).as_posix(), len(sound), len(data), *around])
         sound += data
     with wave.open(str(site / "sfx.wav"), "wb") as output:
-        output.setnchannels(params[0])
-        output.setsampwidth(params[1])
-        output.setframerate(11025)  # each effect keeps its own rate in assets.json
+        output.setnchannels(1)
+        output.setsampwidth(1)
+        output.setframerate(11025)
         output.writeframes(sound)
-    layout = {"sheets": sheets, "effects": effects, "channels": params[0], "bytes": params[1]}
+    layout = {"sheets": sheets, "effects": effects}
     (site / "assets.json").write_text(json.dumps(layout, separators=(",", ":")))
     print(f"{sum(map(len, palettes.values()))} images in {len(sheets)} sheets, {len(effects)} effects")
 

@@ -1,7 +1,6 @@
 """Check that the files rebuilt in the browser equal the prepared ones: compare_assets.py GAME_ROOT REBUILT"""
 from pathlib import Path
 import sys
-import wave
 
 from PIL import Image
 
@@ -10,9 +9,6 @@ def content(path):
     if path.suffix == ".png":
         with Image.open(path) as image:
             return image.mode, image.size, bytes(image.getpalette()), image.tobytes()
-    if path.suffix == ".wav":
-        with wave.open(str(path)) as sound:
-            return sound.getparams(), sound.readframes(sound.getnframes())
     return path.read_bytes()
 
 

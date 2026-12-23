@@ -169,6 +169,29 @@ async function saves(browser, url) {
   return { settings_kept: true, plays_without_music: true };
 }
 
+// The effect level row in SETUP must keep the engine sample running, not play it once.
+async function soundMenu(browser, url) {
+  const context = await browser.newContext(devices['Pixel 7 landscape']);
+  const phone = await open(context, url, []), { page } = phone;
+  await page.locator('#play').tap();
+  await phone.reach(START, 4);
+  await page.waitForTimeout(500);
+  for (const action of [1, 4, 4, 1]) await phone.tap(action); // SETUP, SOUND, SFX level
+  await page.waitForTimeout(1000);
+  await phone.frame('sfx-level');
+  const peaks = [];
+  for (let i = 0; i < 16; ++i) { // eight seconds; the sample itself lasts about one
+    await page.waitForTimeout(500);
+    peaks.push((await phone.stats()).peak);
+  }
+  await phone.tap(0, 1200);
+  const silent = (await phone.stats()).peak;
+  await context.close();
+  assert(Math.min(...peaks) > 0.02, `the engine sample stops: ${peaks.map(p => p.toFixed(3))}`);
+  assert(silent < 0.02, `sound continues after leaving the row: ${silent}`);
+  return { lowest_peak: Math.min(...peaks), highest_peak: Math.max(...peaks), after_leaving: silent };
+}
+
 async function main() {
   const server = spawn('python3', ['-B', path.join(root, 'run_web.py'), '--strict', '--port', '0'], { stdio: ['ignore', 'pipe', 'inherit'] });
   const browser = await chromium.launch({ args: ['--autoplay-policy=user-gesture-required'] });
@@ -177,8 +200,10 @@ async function main() {
       server.stdout.once('data', data => resolve(String(data).trim()));
       server.once('exit', code => reject(new Error(`server exited: ${code}`)));
     });
-    const [played, saved] = await Promise.all([drive(browser, url), saves(browser, url)]);
-    const report = { drive: played, saves: saved };
+    const names = ['drive', 'saves', 'sound_menu'];
+    const results = await Promise.allSettled([drive(browser, url), saves(browser, url), soundMenu(browser, url)]);
+    const report = Object.fromEntries(results.map((r, i) => [names[i], r.status === 'fulfilled' ? r.value : { failed: r.reason.message }]));
+    if (results.some(r => r.status === 'rejected')) process.exitCode = 1;
     fs.writeFileSync(path.join(out, 'report.json'), JSON.stringify(report, null, 2) + '\n');
     console.log(JSON.stringify(report, null, 2));
   } finally {

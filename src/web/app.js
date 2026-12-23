@@ -100,17 +100,7 @@ async function get(path) {
   if (!response.ok) throw new Error(`${path}: ${response.status}`);
   return response;
 }
-function wavFile(data, rate, { channels, bytes }) {
-  const file = new Uint8Array(44 + data.length), view = new DataView(file.buffer);
-  const text = (at, value) => [...value].forEach((c, i) => { file[at + i] = c.charCodeAt(0); });
-  text(0, 'RIFF'); view.setUint32(4, 36 + data.length, true); text(8, 'WAVEfmt ');
-  view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, channels, true);
-  view.setUint32(24, rate, true); view.setUint32(28, rate * channels * bytes, true);
-  view.setUint16(32, channels * bytes, true); view.setUint16(34, bytes * 8, true);
-  text(36, 'data'); view.setUint32(40, data.length, true);
-  file.set(data, 44);
-  return file;
-}
+const decode = text => Uint8Array.from(atob(text), c => c.charCodeAt(0));
 async function loadAssets() {
   const { FS } = Module;
   const layout = await (await get('assets.json')).json();
@@ -133,7 +123,10 @@ async function loadAssets() {
     (async () => {
       const sound = new Uint8Array(await (await get('sfx.wav')).arrayBuffer(), 44);
       FS.mkdirTree('/assets/SFX');
-      for (const [path, at, size, rate] of layout.effects) FS.writeFile(`/${path}`, wavFile(sound.subarray(at, at + size), rate, layout));
+      for (const [path, at, size, head, tail] of layout.effects) {
+        const parts = [decode(head), sound.subarray(at, at + size), decode(tail)];
+        FS.writeFile(`/${path}`, new Uint8Array(await new Blob(parts).arrayBuffer()));
+      }
       step();
     })(),
   ]);
