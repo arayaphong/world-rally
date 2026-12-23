@@ -6,6 +6,7 @@
 #include "scene_ids.h"
 #include "scene_runner.h"
 #include "setup_config.h"
+#include "touch_layout.h"
 
 #include <EGL/egl.h>
 #include <android/choreographer.h>
@@ -14,6 +15,7 @@
 #include <game-activity/GameActivity.h>
 #include <game-activity/native_app_glue/android_native_app_glue.h>
 
+#include <atomic>
 #include <cstdint>
 #include <memory>
 #include <stdexcept>
@@ -29,19 +31,52 @@ namespace {
 
 constexpr float drawn_frames_per_second = 60;
 
-// Show why the game cannot go on. The phone has no other place to read it.
-void show_error(const android_app* android, const char* message)
-{
-    __android_log_print(ANDROID_LOG_ERROR, "rally", "%s", message);
-    const auto* activity = android->activity;
+std::atomic<int> back_presses{0}; // counted by the user interface thread
+
+// Calls RallyActivity.java from the game thread.
+class Java {
+public:
+    explicit Java(const GameActivity* activity) : vm(activity->vm), object(activity->javaGameActivity)
+    {
+        vm->AttachCurrentThread(&env, nullptr);
+    }
+    ~Java() { vm->DetachCurrentThread(); }
+    Java(const Java&) = delete;
+    Java& operator=(const Java&) = delete;
+
+    // Show why the game cannot go on. The phone has no other place to read it.
+    void show_error(const char* message)
+    {
+        __android_log_print(ANDROID_LOG_ERROR, "rally", "%s", message);
+        env->ExceptionClear();
+        env->PushLocalFrame(8);
+        env->CallVoidMethod(object, method("showError", "(Ljava/lang/String;)V"), env->NewStringUTF(message));
+        env->PopLocalFrame(nullptr);
+    }
+    // Pass the pixels of a control to use(), see GlRenderer::set_control.
+    template <class Use> void draw_control(int control, const Area& area, float dp, Use use)
+    {
+        env->PushLocalFrame(8);
+        const auto pixels = env->CallObjectMethod(object, method("drawControl", "(IIIF)Ljava/nio/ByteBuffer;"),
+                                                  control, area.width, area.height, static_cast<jdouble>(dp));
+        if (env->ExceptionCheck()) {
+            env->ExceptionDescribe();
+            throw std::runtime_error("cannot draw the controls");
+        }
+        use(env->GetDirectBufferAddress(pixels));
+        env->PopLocalFrame(nullptr);
+    }
+
+private:
+    JavaVM* vm;
+    jobject object;
     JNIEnv* env = nullptr;
-    const bool attached = activity->vm->GetEnv(reinterpret_cast<void**>(&env), JNI_VERSION_1_6) == JNI_OK;
-    if (!attached && activity->vm->AttachCurrentThread(&env, nullptr) != JNI_OK) return;
-    const auto type = env->GetObjectClass(activity->javaGameActivity);
-    const auto method = env->GetMethodID(type, "showError", "(Ljava/lang/String;)V");
-    env->CallVoidMethod(activity->javaGameActivity, method, env->NewStringUTF(message));
-    if (!attached) activity->vm->DetachCurrentThread();
-}
+
+    jmethodID method(const char* name, const char* signature)
+    {
+        return env->GetMethodID(env->GetObjectClass(object), name, signature);
+    }
+};
 
 // One window with everything drawn into it. A new window gets a new one, and so does a lost
 // context, because the latest picture stays in android_frontend.
@@ -61,18 +96,22 @@ public:
     Screen& operator=(const Screen&) = delete;
 
     // Returns false when the graphics driver has lost the context.
-    bool show()
+    bool show(const std::vector<ControlSprite>& controls)
     {
         auto& frontend = android_frontend;
         if (frontend.changed) renderer->set_picture(frontend.indices.data(), frontend.palette.data());
         frontend.changed = false;
-        renderer->draw(measure(EGL_WIDTH), measure(EGL_HEIGHT));
+        renderer->draw(width(), height(), controls);
         if (eglSwapBuffers(display, surface)) return true;
         const EGLint error = eglGetError();
         // The window can disappear between two callbacks. Its close command follows.
         __android_log_print(ANDROID_LOG_WARN, "rally", "eglSwapBuffers: 0x%x", error);
         return error != EGL_CONTEXT_LOST;
     }
+
+    int width() const { return measure(EGL_WIDTH); }
+    int height() const { return measure(EGL_HEIGHT); }
+    GlRenderer& gl() { return *renderer; }
 
 private:
     EGLDisplay display = EGL_NO_DISPLAY;
@@ -128,12 +167,13 @@ struct Game {
     }, "front"};
     std::uint32_t scene = UINT32_MAX;
 
-    explicit Game(const GameActivity* activity)
+    TouchLayout& touch;
+
+    Game(const GameActivity* activity, TouchLayout& touch)
         : services(activity->internalDataPath,
-                   std::make_unique<AssetFiles>(activity->assetManager, activity->internalDataPath))
+                   std::make_unique<AssetFiles>(activity->assetManager, activity->internalDataPath)),
+          touch(touch)
     {
-        // The process can outlive the previous game.
-        android_frontend = {};
     }
 
     // Returns false when the player quits.
@@ -148,6 +188,7 @@ struct Game {
         std::uint8_t cfg[SETUP_SIZE];
         const bool driving = scene == WRF_SCENE_ROAD && setup_load(&services.host(), cfg) == 0;
         controls.use_bindings(driving ? cfg + SETUP_BINDINGS : nullptr);
+        touch.set_driving(scene == WRF_SCENE_ROAD);
         return true;
     }
 
@@ -155,18 +196,29 @@ struct Game {
     void pause_race()
     {
         if (scene != WRF_SCENE_ROAD) return;
-        android_frontend.controls.key(WRF_KEY_ESCAPE, true);
-        android_frontend.controls.key(WRF_KEY_ESCAPE, false);
+        press_pause();
+    }
+    static void press_pause()
+    {
+        android_frontend.controls.set_action(ACTION_PAUSE, true);
+        android_frontend.controls.set_action(ACTION_PAUSE, false);
     }
 };
 
 struct App {
     android_app* android;
+    Java java;
+    TouchLayout touch{android_frontend.controls};
     std::unique_ptr<Screen> screen;
     std::unique_ptr<Game> game;
     bool resumed = false, frame_requested = false, stopped = false;
 
-    explicit App(android_app* android) : android(android) {}
+    explicit App(android_app* android) : android(android), java(android->activity)
+    {
+        // The process can outlive the previous game.
+        android_frontend = {};
+        back_presses = 0;
+    }
 
     bool can_run() const { return resumed && !stopped && screen; }
     void request_frame()
@@ -189,47 +241,99 @@ struct App {
             work();
         } catch (const std::exception& error) {
             stopped = true;
-            show_error(android, error.what());
+            java.show_error(error.what());
         }
     }
 
     void run_frame()
     {
-        if (auto* input = android_app_swap_input_buffers(android)) {
-            android_app_clear_motion_events(input);
-            android_app_clear_key_events(input);
-        }
-        if (!game) game = std::make_unique<Game>(android->activity);
+        place_controls(false);
+        read_input();
+        if (!game) game = std::make_unique<Game>(android->activity, touch);
         if (!game->step()) {
             stopped = true;
             game.reset();
             GameActivity_finish(android->activity);
             return;
         }
+        android_frontend.changed |= touch.take_changed();
         if (android_frontend.changed) show();
+    }
+
+    // The camera changes sides when the phone turns over.
+    void place_controls(bool new_screen)
+    {
+        ScreenShape shape{screen->width(), screen->height()};
+        ARect cutout{};
+        GameActivity_getWindowInsets(android->activity, GAMECOMMON_INSETS_TYPE_DISPLAY_CUTOUT, &cutout);
+        shape.left = cutout.left;
+        shape.top = cutout.top;
+        shape.right = cutout.right;
+        shape.bottom = cutout.bottom;
+        shape.dp = static_cast<float>(AConfiguration_getDensity(android->config)) / ACONFIGURATION_DENSITY_MEDIUM;
+        if (!touch.set_screen(shape) && !new_screen) return;
+        for (int control = 0; control < CONTROL_COUNT; ++control) {
+            const auto& area = touch.area(control);
+            java.draw_control(control, area, shape.dp, [&](const void* pixels) {
+                screen->gl().set_control(control, area.width, area.height, pixels);
+            });
+        }
+    }
+
+    void read_input()
+    {
+        for (int count = back_presses.exchange(0); count > 0; --count) Game::press_pause();
+        auto* input = android_app_swap_input_buffers(android);
+        if (!input) return;
+        for (std::uint64_t i = 0; i < input->motionEventsCount; ++i) {
+            const auto& event = input->motionEvents[i];
+            const int action = event.action & AMOTION_EVENT_ACTION_MASK;
+            const auto& changed = event.pointers[(event.action & AMOTION_EVENT_ACTION_POINTER_INDEX_MASK)
+                                                 >> AMOTION_EVENT_ACTION_POINTER_INDEX_SHIFT];
+            const auto x = [](const auto& p) { return GameActivityPointerAxes_getX(&p); };
+            const auto y = [](const auto& p) { return GameActivityPointerAxes_getY(&p); };
+            switch (action) {
+            case AMOTION_EVENT_ACTION_DOWN: touch.release_all(); [[fallthrough]];
+            case AMOTION_EVENT_ACTION_POINTER_DOWN: touch.down(changed.id, x(changed), y(changed)); break;
+            case AMOTION_EVENT_ACTION_MOVE:
+                for (std::uint32_t p = 0; p < event.pointerCount; ++p)
+                    touch.move(event.pointers[p].id, x(event.pointers[p]), y(event.pointers[p]));
+                break;
+            case AMOTION_EVENT_ACTION_POINTER_UP: touch.up(changed.id); break;
+            case AMOTION_EVENT_ACTION_UP:
+            case AMOTION_EVENT_ACTION_CANCEL: touch.release_all(); break;
+            default: break;
+            }
+        }
+        android_app_clear_motion_events(input);
+        android_app_clear_key_events(input);
     }
 
     void show()
     {
-        if (screen->show()) return;
+        if (screen->show(touch.sprites())) return;
+        open_screen();
+        screen->show(touch.sprites());
+    }
+
+    void open_screen()
+    {
         screen.reset(); // its surface must go before the window can have another
         screen = std::make_unique<Screen>(android->window);
-        screen->show();
+        place_controls(true);
     }
 
     void command(std::int32_t code)
     {
         switch (code) {
-        case APP_CMD_INIT_WINDOW:
-            screen.reset();
-            screen = std::make_unique<Screen>(android->window);
-            break;
+        case APP_CMD_INIT_WINDOW: open_screen(); break;
         case APP_CMD_TERM_WINDOW: screen.reset(); break;
         case APP_CMD_WINDOW_RESIZED:
         case APP_CMD_WINDOW_REDRAW_NEEDED: android_frontend.changed = true; break;
         case APP_CMD_RESUME: resumed = true; break;
         case APP_CMD_PAUSE:
             resumed = false;
+            touch.release_all();
             android_frontend.controls.release_keys();
             if (game) game->pause_race();
             break;
@@ -240,6 +344,11 @@ struct App {
 };
 
 } // namespace
+
+extern "C" JNIEXPORT void JNICALL Java_io_github_arayaphong_worldrally_RallyActivity_pressBack(JNIEnv*, jclass)
+{
+    ++back_presses;
+}
 
 void android_main(android_app* android)
 {

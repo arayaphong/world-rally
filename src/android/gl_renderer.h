@@ -1,17 +1,12 @@
 #pragma once
 
+#include "touch_layout.h"
+
 #include <GLES3/gl3.h>
 
 #include <cstdint>
 
-struct Area {
-    int x, y, width, height; // y runs down from the top
-};
-
-// The picture keeps the 4:3 shape of a CRT, centred between the two control panels.
-Area picture_area(int width, int height);
-
-// Draws the 320x200 picture with OpenGL ES 3. Create it with a current context and destroy it
+// Draws the 320x200 picture and the on-screen controls with OpenGL ES 3. Create it with a current context and destroy it
 // before that context. It calls nothing from Android, so tests/android runs it on a PC.
 class GlRenderer {
 public:
@@ -22,10 +17,13 @@ public:
 
     // Palette indices and the 256 RGB colours they stand for.
     void set_picture(const std::uint8_t* indices, const std::uint8_t* palette);
-    // Fill a screen of this size: the picture in the middle and black around it.
-    void draw(int width, int height) const;
+    // The images of a control side by side, idle then pressed, each width by height.
+    // They are RGBA with the colours already multiplied by alpha.
+    void set_control(int control, int width, int height, const void* pixels);
+    // Fill a screen of this size: the picture in the middle, black around it and the controls on top.
+    void draw(int width, int height, const std::vector<ControlSprite>& controls = {}) const;
 
 private:
-    GLuint program = 0, vertices = 0, textures[2]{};
-    GLint area = -1;
+    GLuint picture_program = 0, control_program = 0, vertices = 0, textures[2]{}, control_textures[CONTROL_COUNT]{};
+    GLint picture_place = -1, control_place = -1, opacity = -1;
 };

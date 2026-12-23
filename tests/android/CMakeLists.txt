@@ -5,8 +5,8 @@ include(${CMAKE_CURRENT_SOURCE_DIR}/../../src/android/game.cmake)
 
 if(NOT ANDROID)
     # Real OpenGL ES from Mesa, see verify_renderer.py.
-    add_executable(start_screen start_screen.cpp ${src}/android/gl_renderer.cpp ${src}/android/android_frontend.cpp
-        ${src}/android/android_audio.cpp)
+    add_executable(start_screen start_screen.cpp ${src}/android/gl_renderer.cpp ${src}/android/touch_layout.cpp
+        ${src}/android/android_frontend.cpp ${src}/android/android_audio.cpp)
     target_include_directories(start_screen PRIVATE ${src}/android)
     target_link_libraries(start_screen PRIVATE game EGL GLESv2)
     return()
@@ -21,3 +21,6 @@ foreach(test simd_blit race_progress road_input controller_input resource_cache)
     target_link_libraries(${test} PRIVATE game)
     target_include_directories(${test} PRIVATE ${src}/scenes/road)
 endforeach()
+add_executable(touch_layout touch_layout.cpp ${src}/android/touch_layout.cpp)
+target_include_directories(touch_layout PRIVATE ${src}/android ${repository}/tests/native/unit)
+target_link_libraries(touch_layout PRIVATE game)

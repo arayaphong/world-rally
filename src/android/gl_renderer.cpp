@@ -1,7 +1,6 @@
 #include "gl_renderer.h"
 #include "module_abi.h"
 
-#include <algorithm>
 #include <stdexcept>
 #include <string>
 
@@ -42,6 +41,20 @@ void main()
 }
 )";
 
+constexpr char control_source[] = R"(#version 300 es
+precision highp float;
+uniform lowp sampler2D image;
+uniform vec4 place; // left and top of the image, with y up as in gl_FragCoord
+uniform float opacity;
+out vec4 color;
+
+void main()
+{
+    ivec2 at = ivec2(gl_FragCoord.x - place.x, place.y - gl_FragCoord.y);
+    color = texelFetch(image, at, 0) * opacity;
+}
+)";
+
 GLuint compile(GLenum type, const char* source)
 {
     const GLuint shader = glCreateShader(type);
@@ -57,18 +70,10 @@ GLuint compile(GLenum type, const char* source)
     return shader;
 }
 
-} // namespace
-
-Area picture_area(int width, int height)
+GLuint link(const char* source)
 {
-    const int shown_width = std::min(width, height * 4 / 3), shown_height = std::min(height, width * 3 / 4);
-    return {(width - shown_width) / 2, (height - shown_height) / 2, shown_width, shown_height};
-}
-
-GlRenderer::GlRenderer()
-{
-    program = glCreateProgram();
-    for (const auto shader : {compile(GL_VERTEX_SHADER, vertex_source), compile(GL_FRAGMENT_SHADER, fragment_source)}) {
+    const GLuint program = glCreateProgram();
+    for (const auto shader : {compile(GL_VERTEX_SHADER, vertex_source), compile(GL_FRAGMENT_SHADER, source)}) {
         glAttachShader(program, shader);
         glDeleteShader(shader);
     }
@@ -76,10 +81,25 @@ GlRenderer::GlRenderer()
     GLint ok = 0;
     glGetProgramiv(program, GL_LINK_STATUS, &ok);
     if (!ok) throw std::runtime_error("cannot link the shaders");
-    glUseProgram(program);
-    glUniform1i(glGetUniformLocation(program, "picture"), 0);
-    glUniform1i(glGetUniformLocation(program, "palette"), 1);
-    area = glGetUniformLocation(program, "area");
+    return program;
+}
+
+void sample_exactly()
+{
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+}
+
+} // namespace
+
+GlRenderer::GlRenderer() : picture_program(link(fragment_source)), control_program(link(control_source))
+{
+    glUseProgram(picture_program);
+    glUniform1i(glGetUniformLocation(picture_program, "picture"), 0);
+    glUniform1i(glGetUniformLocation(picture_program, "palette"), 1);
+    picture_place = glGetUniformLocation(picture_program, "area");
+    control_place = glGetUniformLocation(control_program, "place");
+    opacity = glGetUniformLocation(control_program, "opacity");
     glGenVertexArrays(1, &vertices);
     glGenTextures(2, textures);
     const struct {
@@ -89,16 +109,17 @@ GlRenderer::GlRenderer()
     for (int i = 0; i < 2; ++i) {
         glBindTexture(GL_TEXTURE_2D, textures[i]);
         glTexStorage2D(GL_TEXTURE_2D, 1, layouts[i].format, layouts[i].width, layouts[i].height);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+        sample_exactly();
     }
 }
 
 GlRenderer::~GlRenderer()
 {
     glDeleteTextures(2, textures);
+    glDeleteTextures(CONTROL_COUNT, control_textures);
     glDeleteVertexArrays(1, &vertices);
-    glDeleteProgram(program);
+    glDeleteProgram(picture_program);
+    glDeleteProgram(control_program);
 }
 
 void GlRenderer::set_picture(const std::uint8_t* indices, const std::uint8_t* palette)
@@ -110,7 +131,18 @@ void GlRenderer::set_picture(const std::uint8_t* indices, const std::uint8_t* pa
     glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, 256, 1, GL_RGB, GL_UNSIGNED_BYTE, palette);
 }
 
-void GlRenderer::draw(int width, int height) const
+void GlRenderer::set_control(int control, int width, int height, const void* pixels)
+{
+    auto& texture = control_textures[control];
+    glDeleteTextures(1, &texture);
+    glGenTextures(1, &texture);
+    glBindTexture(GL_TEXTURE_2D, texture);
+    glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, width * 2, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, pixels);
+    sample_exactly();
+}
+
+void GlRenderer::draw(int width, int height, const std::vector<ControlSprite>& controls) const
 {
     const auto shown = picture_area(width, height);
     const int bottom = height - shown.y - shown.height;
@@ -118,12 +150,27 @@ void GlRenderer::draw(int width, int height) const
     glClearColor(0, 0, 0, 1);
     glClear(GL_COLOR_BUFFER_BIT);
     glViewport(shown.x, bottom, shown.width, shown.height);
-    glUseProgram(program);
-    glUniform4f(area, float(shown.x), float(bottom + shown.height), float(shown.width), float(shown.height));
+    glUseProgram(picture_program);
+    glUniform4f(picture_place, float(shown.x), float(bottom + shown.height), float(shown.width), float(shown.height));
     for (int i = 0; i < 2; ++i) {
         glActiveTexture(GL_TEXTURE0 + i);
         glBindTexture(GL_TEXTURE_2D, textures[i]);
     }
     glBindVertexArray(vertices);
     glDrawArrays(GL_TRIANGLES, 0, 3);
+
+    glUseProgram(control_program);
+    glActiveTexture(GL_TEXTURE0);
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
+    for (const auto& control : controls) {
+        const auto& at = control.area;
+        if (!control_textures[control.control]) continue;
+        glViewport(at.x, height - at.y - at.height, at.width, at.height);
+        glBindTexture(GL_TEXTURE_2D, control_textures[control.control]);
+        glUniform4f(control_place, float(at.x - (control.pressed ? at.width : 0)), float(height - at.y), 0, 0);
+        glUniform1f(opacity, control.over_picture ? .6f : 1.f);
+        glDrawArrays(GL_TRIANGLES, 0, 3);
+    }
+    glDisable(GL_BLEND);
 }

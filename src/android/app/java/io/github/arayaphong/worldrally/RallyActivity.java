@@ -1,15 +1,20 @@
 package io.github.arayaphong.worldrally;
 
 import android.app.AlertDialog;
+import android.graphics.Rect;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.WindowManager;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 
 import com.google.androidgamesdk.GameActivity;
+
+import java.nio.ByteBuffer;
+import java.util.List;
 
 /** Opens the game full screen. Everything else runs in librally.so. */
 public final class RallyActivity extends GameActivity {
@@ -29,6 +34,25 @@ public final class RallyActivity extends GameActivity {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         WindowCompat.setDecorFitsSystemWindows(window, false);
         hideSystemBars();
+        // The steering strip is where a swipe from the edge would mean Back.
+        final var view = window.getDecorView();
+        view.addOnLayoutChangeListener((v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) ->
+                v.setSystemGestureExclusionRects(List.of(new Rect(0, 0, right - left, bottom - top))));
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                pressBack();
+            }
+        });
+    }
+
+    /** The game reads Back as its pause button. */
+    private static native void pressBack();
+
+    /** Called by android_main.cpp from the game thread. */
+    @SuppressWarnings("unused")
+    private ByteBuffer drawControl(int control, int width, int height, float dp) {
+        return ControlArt.draw(control, width, height, dp);
     }
 
     @Override

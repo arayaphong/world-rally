@@ -42,6 +42,10 @@ android {
         }
     }
     buildFeatures { prefab = true }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
     signingConfigs {
         create("rally") {
             storeFile = file(providers.environmentVariable("WRF_KEYSTORE").get())
