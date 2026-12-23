@@ -1,4 +1,5 @@
 // Android entry point: owns the window, runs the game once per display refresh and shows its picture.
+#include "android_audio.h"
 #include "android_frontend.h"
 #include "asset_files.h"
 #include "gl_renderer.h"
@@ -333,6 +334,7 @@ struct App {
         case APP_CMD_RESUME: resumed = true; break;
         case APP_CMD_PAUSE:
             resumed = false;
+            suspend_audio();
             touch.release_all();
             android_frontend.controls.release_keys();
             if (game) game->pause_race();

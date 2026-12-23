@@ -1,6 +1,6 @@
 # แผนพอร์ต World Rally Fever ไปเล่นบนแอนดรอยด์
 
-สถานะ: ข้อ 1–4 ผ่านแล้ว ข้อ 5 ผ่านบนเครื่องจำลอง รอผู้ใช้ยืนยันบน Pixel · ศึกษาจาก `main` ที่ `ca54227d` · เครื่องเป้าหมาย Pixel 11 Pro XL, Android 17
+สถานะ: ข้อ 1–4 ผ่านแล้ว ข้อ 5 เล่นได้แล้ว ผู้ใช้จะกลับมาปรับปุ่มภายหลัง · ข้อ 6 ผ่านชุดทดสอบ รอผู้ใช้ฟังบน Pixel · ศึกษาจาก `main` ที่ `ca54227d` · เครื่องเป้าหมาย Pixel 11 Pro XL, Android 17
 
 ## เป้าหมาย
 
@@ -113,7 +113,7 @@ GameActivity (Java บาง ๆ: เต็มจอ, Back, ป้ายปุ�
 
 - เปิด AAudio แบบ low latency ขอ exclusive ก่อน ถ้าไม่ได้ให้ใช้ shared อัตราและจำนวนช่องใช้ตามอุปกรณ์
 - เธรดเกมเขียน ring buffer แบบผู้เขียนหนึ่งผู้อ่านหนึ่ง callback อ่านแล้วแปลง 22,222 Hz เป็นอัตราของเครื่อง ใน callback ไม่มีล็อก การจองหน่วยความจำ ไฟล์ หรือ log
-- `queued()` คืนจำนวนที่ค้างใน ring buffer มิกเซอร์จึงคุมคิวและเพิ่มเป้าหมายเมื่อขาดช่วงด้วยโค้ดเดิม
+- `queued()` คืนจำนวนที่ค้างใน ring buffer มิกเซอร์จึงคุมคิวและเพิ่มเป้าหมายเมื่อขาดช่วงด้วยโค้ดเดิม โดยหักสำรองหนึ่งเฟรมของจอ 60 Hz ออกก่อน เสียงจึงไม่ขาดเมื่อภาพตกหนึ่งเฟรม
 - เมื่อหูฟังหลุดหรือ Bluetooth เปลี่ยน callback ข้อผิดพลาดตั้งธงไว้ แล้วเธรดเกมปิดและเปิดสตรีมใหม่
 
 ### ไฟล์และเซฟ
@@ -149,7 +149,8 @@ GameActivity (Java บาง ๆ: เต็มจอ, Back, ป้ายปุ�
 | `src/android/gl_renderer.{h,cpp}` | ภาพเกมและปุ่มด้วย OpenGL ES 3 |
 | `src/android/app/java/…/ControlArt.java` | วาดภาพปุ่มและป้ายไทย |
 | `src/android/touch_layout.{h,cpp}` | ตำแหน่งปุ่มและการจับคู่นิ้ว ไม่ผูกกับแอนดรอยด์ |
-| `src/android/android_audio.cpp` | `AudioOutput` ด้วย AAudio และ ring buffer |
+| `src/android/android_audio.{h,cpp}` | `AudioOutput` ด้วย AAudio และการเปลี่ยนอุปกรณ์ |
+| `src/android/sound_queue.h` | ring buffer และการแปลงอัตราเสียง ไม่ผูกกับแอนดรอยด์ |
 | `src/android/game.cmake` | ตัวเกมและไลบรารีที่แอปกับชุดทดสอบ ARM64 ใช้ร่วมกัน |
 | `src/android/app/` | Gradle, CMake, manifest, `RallyActivity.java`, ไอคอน |
 | `scripts/setup_android_sdk.sh` | ติดตั้ง SDK, NDK และซอร์สไลบรารีลง `build/` |

@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SDK = Path(os.environ.get("ANDROID_SDK_DIR", ROOT / "build/android-sdk"))
 CMAKE = SDK / "cmake/3.31.6/bin"
 QEMU = "qemu-aarch64-static"
-UNIT_TESTS = ("simd_blit", "race_progress", "road_input", "controller_input", "resource_cache", "touch_layout")
+UNIT_TESTS = ("simd_blit", "race_progress", "road_input", "controller_input", "resource_cache", "touch_layout", "sound_queue", "android_audio")
 SCOTLAND, COURSES, HZ = 1, range(1, 17), 70
 
 
@@ -99,6 +99,12 @@ out.mkdir(parents=True, exist_ok=True)
 start = time.monotonic()
 arm, pc = build_arm64(ROOT / "build/android-tests"), build_pc(ROOT / "build/android-tests-pc")
 report = {"unit_tests": {}, "courses": {}}
+# ThreadSanitizer watches the queue between the game and the audio callback. It needs the PC build.
+race_check = ROOT / "build/android-tests-pc/sound_queue"
+run("c++", "-std=c++17", "-O1", "-g", "-fsanitize=thread", "-Wall", "-Wextra", "-Isrc/android", "-Itests/native/unit",
+    "tests/android/sound_queue.cpp", "-o", race_check)
+run("setarch", "-R", race_check)
+report["unit_tests"]["sound_queue_threads"] = "pass"
 for test in UNIT_TESTS:
     run(QEMU, arm.with_name(test))
     report["unit_tests"][test] = "pass"

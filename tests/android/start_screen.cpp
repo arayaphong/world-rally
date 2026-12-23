@@ -24,6 +24,15 @@ const wrf_scene_v3* selection_get_scene(void);
 const wrf_scene_v3* road_get_scene(void);
 }
 
+// Silence, because this test is about the picture.
+struct AudioOutput::Device {};
+AudioOutput::AudioOutput() = default;
+AudioOutput::~AudioOutput() = default;
+void AudioOutput::submit(unsigned, const std::uint8_t*, std::size_t) {}
+long AudioOutput::queued() { return -1; }
+void AudioOutput::finish() {}
+void AudioOutput::print_trace(std::ostream&) const {}
+
 namespace {
 
 void require(bool ok, const char* action)

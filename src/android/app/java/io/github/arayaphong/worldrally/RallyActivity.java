@@ -2,6 +2,7 @@ package io.github.arayaphong.worldrally;
 
 import android.app.AlertDialog;
 import android.graphics.Rect;
+import android.media.AudioManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.WindowManager;
@@ -34,6 +35,7 @@ public final class RallyActivity extends GameActivity {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         WindowCompat.setDecorFitsSystemWindows(window, false);
         hideSystemBars();
+        setVolumeControlStream(AudioManager.STREAM_MUSIC);
         // The steering strip is where a swipe from the edge would mean Back.
         final var view = window.getDecorView();
         view.addOnLayoutChangeListener((v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) ->

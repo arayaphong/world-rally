@@ -6,7 +6,7 @@ include(${CMAKE_CURRENT_SOURCE_DIR}/../../src/android/game.cmake)
 if(NOT ANDROID)
     # Real OpenGL ES from Mesa, see verify_renderer.py.
     add_executable(start_screen start_screen.cpp ${src}/android/gl_renderer.cpp ${src}/android/touch_layout.cpp
-        ${src}/android/android_frontend.cpp ${src}/android/android_audio.cpp)
+        ${src}/android/android_frontend.cpp)
     target_include_directories(start_screen PRIVATE ${src}/android)
     target_link_libraries(start_screen PRIVATE game EGL GLESv2)
     return()
@@ -24,3 +24,9 @@ endforeach()
 add_executable(touch_layout touch_layout.cpp ${src}/android/touch_layout.cpp)
 target_include_directories(touch_layout PRIVATE ${src}/android ${repository}/tests/native/unit)
 target_link_libraries(touch_layout PRIVATE game)
+add_executable(sound_queue sound_queue.cpp)
+target_include_directories(sound_queue PRIVATE ${src}/android ${repository}/tests/native/unit)
+# android_audio.cpp and the mixer play into the pretend AAudio device inside this test.
+add_executable(android_audio android_audio.cpp ${src}/android/android_audio.cpp)
+target_include_directories(android_audio PRIVATE ${src}/android ${repository}/tests/native/unit)
+target_link_libraries(android_audio PRIVATE game)
