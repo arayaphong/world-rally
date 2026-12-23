@@ -80,6 +80,20 @@ def check_libraries(apk, out):
     return libraries
 
 
+def check_game_files(apk):
+    # The game reads these in place, and a compressed track could not be streamed.
+    prefix = "assets/"
+    with zipfile.ZipFile(apk) as archive:
+        entries = [entry for entry in archive.infolist() if entry.filename.startswith((prefix + "assets/", prefix + "data/"))]
+    names = {entry.filename[len(prefix):] for entry in entries}
+    packed = [entry.filename for entry in entries
+              if entry.filename.endswith((".png", ".ogg", ".wav")) and entry.compress_type != zipfile.ZIP_STORED]
+    assert not packed, packed[:5]
+    assert {"assets/SFX/engine.wav", "data/SETUP/SETUP.CFG"} <= names
+    assert sum(name.startswith("assets/MUSIC/TRACK") for name in names) == 14
+    return {"files": len(entries), "bytes": sum(entry.file_size for entry in entries)}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("apk", type=Path)
@@ -89,6 +103,7 @@ def main():
     report = check_package(args.apk)
     report["bytes"] = args.apk.stat().st_size
     report["libraries"] = check_libraries(args.apk, args.output)
+    report["game_files"] = check_game_files(args.apk)
     signature = run(TOOLS / "apksigner", "verify", "--verbose", "--print-certs", args.apk)
     assert re.search(r"v2 scheme.*: true", signature), signature
     report["certificate"] = value(r"certificate SHA-256 digest: (\w+)", signature)

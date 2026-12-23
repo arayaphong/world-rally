@@ -1,6 +1,6 @@
 # แผนพอร์ต World Rally Fever ไปเล่นบนแอนดรอยด์
 
-สถานะ: ข้อ 1–3 ผ่านแล้ว ต่อไปข้อ 4 · ศึกษาจาก `main` ที่ `ca54227d` · เครื่องเป้าหมาย Pixel 11 Pro XL, Android 17
+สถานะ: ข้อ 1–3 ผ่านแล้ว ข้อ 4 ผ่านบนเครื่องจำลอง รอผู้ใช้ยืนยันบน Pixel · ศึกษาจาก `main` ที่ `ca54227d` · เครื่องเป้าหมาย Pixel 11 Pro XL, Android 17
 
 ## เป้าหมาย
 
@@ -126,7 +126,7 @@ GameActivity (Java บาง ๆ: เต็มจอ, Back, ป้ายปุ�
 
 - เมื่อออกจากแอป ปล่อยทุกปุ่ม หยุด `step()` หยุดเสียงและล้างคิว เมื่อกลับมาให้สร้าง surface ใหม่ ถ้าอยู่ใน ROAD ส่ง Esc หนึ่งครั้งก่อน tick แรกเพื่อเปิดเมนูพัก
 - เกมรับการพักหลังออกตัวแล้ว 70 tick เท่านั้น ถ้าสลับแอประหว่างนับถอยหลัง เกมจะนับต่อเมื่อกลับมา
-- ถ้าเสีย EGL context ให้สร้างเท็กซ์เจอร์และ shader ใหม่จากภาพล่าสุดที่เก็บไว้
+- สร้าง EGL context, shader และเท็กซ์เจอร์ใหม่ทุกครั้งที่ได้หน้าต่างใหม่ จากภาพล่าสุดที่เก็บไว้ ถ้าไดรเวอร์ทำ context หายก็ใช้เส้นทางเดียวกัน
 
 ### การบิลด์
 
@@ -145,6 +145,7 @@ GameActivity (Java บาง ๆ: เต็มจอ, Back, ป้ายปุ�
 | `src/host/{module_services,native_mixer}.cpp` | เปลี่ยนไปอ่านผ่าน `game_files` |
 | `src/android/android_main.cpp` | ลูปหลัก, วงจรชีวิตแอป, Choreographer |
 | `src/android/android_frontend.cpp` | `NativeFrontend` สำหรับแอนดรอยด์ |
+| `src/android/asset_files.{h,cpp}` | อ่านไฟล์เกมจาก APK และให้เซฟในเครื่องมาก่อนค่าเริ่มต้น |
 | `src/android/gl_renderer.{h,cpp}` | ภาพเกมและปุ่มด้วย OpenGL ES 3 |
 | `src/android/touch_layout.{h,cpp}` | ตำแหน่งปุ่มและการจับคู่นิ้ว ไม่ผูกกับแอนดรอยด์ |
 | `src/android/android_audio.cpp` | `AudioOutput` ด้วย AAudio และ ring buffer |

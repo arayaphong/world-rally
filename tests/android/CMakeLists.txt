@@ -1,7 +1,16 @@
-# Command line programs that qemu-aarch64-static runs on a PC, see verify_arm64.py.
+# Command line programs for a PC. The ones for ARM64 run in qemu-aarch64-static, see verify_arm64.py.
 cmake_minimum_required(VERSION 3.31)
 project(rally_tests C CXX)
 include(${CMAKE_CURRENT_SOURCE_DIR}/../../src/android/game.cmake)
+
+if(NOT ANDROID)
+    # Real OpenGL ES from Mesa, see verify_renderer.py.
+    add_executable(start_screen start_screen.cpp ${src}/android/gl_renderer.cpp ${src}/android/android_frontend.cpp
+        ${src}/android/android_audio.cpp)
+    target_include_directories(start_screen PRIVATE ${src}/android)
+    target_link_libraries(start_screen PRIVATE game EGL GLESv2)
+    return()
+endif()
 add_link_options(-static)
 
 add_executable(race_trace race_trace.cpp)

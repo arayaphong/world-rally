@@ -31,6 +31,8 @@ android {
         manifest.srcFile("AndroidManifest.xml")
         java.directories.add("java")
         res.directories.add("res")
+        // assets/ and data/ of the prepared game, copied there by scripts/build_android.sh.
+        assets.directories.add(output.resolve("game").path)
     }
     externalNativeBuild {
         cmake {

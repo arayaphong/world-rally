@@ -23,6 +23,8 @@ public:
 
     // Returns false once the game has finished. A failed scene is left before the error is thrown.
     bool step();
+    // Leave the running scene, for hosts that end without the game finishing.
+    void stop() { if (module) leave(); }
     Clock::time_point next_tick() const { return deadline; }
     std::uint32_t scene_id() const { return scene; }
     const wrf_state_v2& state() const { return handoff; }

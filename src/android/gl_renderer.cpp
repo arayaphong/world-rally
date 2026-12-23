@@ -1,0 +1,129 @@
+#include "gl_renderer.h"
+#include "module_abi.h"
+
+#include <algorithm>
+#include <stdexcept>
+#include <string>
+
+namespace {
+
+constexpr char vertex_source[] = R"(#version 300 es
+// One triangle that covers the viewport.
+void main()
+{
+    gl_Position = vec4(gl_VertexID == 1 ? 3. : -1., gl_VertexID == 2 ? 3. : -1., 0, 1);
+}
+)";
+
+// Each game pixel keeps its exact colour. Only a seam between two of them that falls inside a
+// screen pixel is mixed, so uneven scales such as 5.6 show no thick and thin columns.
+constexpr char fragment_source[] = R"(#version 300 es
+precision highp float;
+precision highp int;
+uniform lowp sampler2D picture, palette;
+uniform vec4 area; // left, top, width and height, with y up as in gl_FragCoord
+out vec4 color;
+
+vec3 pixel(ivec2 at)
+{
+    at = clamp(at, ivec2(0), textureSize(picture, 0) - 1);
+    return texelFetch(palette, ivec2(int(texelFetch(picture, at, 0).r * 255. + .5), 0), 0).rgb;
+}
+
+void main()
+{
+    vec2 size = vec2(textureSize(picture, 0));
+    vec2 at = vec2(gl_FragCoord.x - area.x, area.y - gl_FragCoord.y) * size / area.zw;
+    vec2 seam = floor(at + .5);
+    vec2 mixing = clamp((at - seam) * area.zw / size + .5, 0., 1.);
+    ivec2 after = ivec2(seam), before = after - 1;
+    color = vec4(mix(mix(pixel(before), pixel(ivec2(after.x, before.y)), mixing.x),
+                     mix(pixel(ivec2(before.x, after.y)), pixel(after), mixing.x), mixing.y), 1);
+}
+)";
+
+GLuint compile(GLenum type, const char* source)
+{
+    const GLuint shader = glCreateShader(type);
+    glShaderSource(shader, 1, &source, nullptr);
+    glCompileShader(shader);
+    GLint ok = 0;
+    glGetShaderiv(shader, GL_COMPILE_STATUS, &ok);
+    if (!ok) {
+        char log[1024]{};
+        glGetShaderInfoLog(shader, sizeof log, nullptr, log);
+        throw std::runtime_error(std::string("shader: ") + log);
+    }
+    return shader;
+}
+
+} // namespace
+
+Area picture_area(int width, int height)
+{
+    const int shown_width = std::min(width, height * 4 / 3), shown_height = std::min(height, width * 3 / 4);
+    return {(width - shown_width) / 2, (height - shown_height) / 2, shown_width, shown_height};
+}
+
+GlRenderer::GlRenderer()
+{
+    program = glCreateProgram();
+    for (const auto shader : {compile(GL_VERTEX_SHADER, vertex_source), compile(GL_FRAGMENT_SHADER, fragment_source)}) {
+        glAttachShader(program, shader);
+        glDeleteShader(shader);
+    }
+    glLinkProgram(program);
+    GLint ok = 0;
+    glGetProgramiv(program, GL_LINK_STATUS, &ok);
+    if (!ok) throw std::runtime_error("cannot link the shaders");
+    glUseProgram(program);
+    glUniform1i(glGetUniformLocation(program, "picture"), 0);
+    glUniform1i(glGetUniformLocation(program, "palette"), 1);
+    area = glGetUniformLocation(program, "area");
+    glGenVertexArrays(1, &vertices);
+    glGenTextures(2, textures);
+    const struct {
+        GLint format;
+        GLsizei width, height;
+    } layouts[] = {{GL_R8, WRF_FRAME_WIDTH, WRF_FRAME_HEIGHT}, {GL_RGB8, 256, 1}};
+    for (int i = 0; i < 2; ++i) {
+        glBindTexture(GL_TEXTURE_2D, textures[i]);
+        glTexStorage2D(GL_TEXTURE_2D, 1, layouts[i].format, layouts[i].width, layouts[i].height);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+    }
+}
+
+GlRenderer::~GlRenderer()
+{
+    glDeleteTextures(2, textures);
+    glDeleteVertexArrays(1, &vertices);
+    glDeleteProgram(program);
+}
+
+void GlRenderer::set_picture(const std::uint8_t* indices, const std::uint8_t* palette)
+{
+    glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+    glBindTexture(GL_TEXTURE_2D, textures[0]);
+    glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, WRF_FRAME_WIDTH, WRF_FRAME_HEIGHT, GL_RED, GL_UNSIGNED_BYTE, indices);
+    glBindTexture(GL_TEXTURE_2D, textures[1]);
+    glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, 256, 1, GL_RGB, GL_UNSIGNED_BYTE, palette);
+}
+
+void GlRenderer::draw(int width, int height) const
+{
+    const auto shown = picture_area(width, height);
+    const int bottom = height - shown.y - shown.height;
+    glViewport(0, 0, width, height);
+    glClearColor(0, 0, 0, 1);
+    glClear(GL_COLOR_BUFFER_BIT);
+    glViewport(shown.x, bottom, shown.width, shown.height);
+    glUseProgram(program);
+    glUniform4f(area, float(shown.x), float(bottom + shown.height), float(shown.width), float(shown.height));
+    for (int i = 0; i < 2; ++i) {
+        glActiveTexture(GL_TEXTURE0 + i);
+        glBindTexture(GL_TEXTURE_2D, textures[i]);
+    }
+    glBindVertexArray(vertices);
+    glDrawArrays(GL_TRIANGLES, 0, 3);
+}
