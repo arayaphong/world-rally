@@ -115,7 +115,11 @@ void NativeMixer::track(unsigned number, unsigned gain)
     if ((number && (number < 2 || number > 19)) || gain > 255)
         throw std::runtime_error("invalid CD track or volume");
     volume = gain;
-    if (number == current_track) return;
+    if (number == current_track) {
+        // Silence also ends the looping voices when no music was playing.
+        if (!number) motor = skid_voice = {};
+        return;
+    }
     close_ogg();
     remaining_frames = wave_phase = block_offset = block_end = 0;
     motor = {};

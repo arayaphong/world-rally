@@ -371,6 +371,24 @@ void test_r09_render_mixer(const fs::path& game_root, const wrf_host_v2& host, c
             peak = std::max(peak, std::abs(int(uint8_t(*it)) - 128));
         return peak;
     };
+    {
+        fs::remove(pcm_path);
+        setenv("WRF_NATIVE_PCM_CAPTURE", pcm_path.c_str(), 1);
+        NativeMixer mixer(game_root);
+        AudioOutput out;
+        mixer.track(5, 0);
+        mixer.track(0, 0);
+        mixer.engine(120, true);
+        mixer.track(0, 0);
+        std::this_thread::sleep_for(std::chrono::milliseconds(45));
+        mixer.pump(out);
+        out.finish();
+        unsetenv("WRF_NATIVE_PCM_CAPTURE");
+    }
+    std::ifstream stopped(pcm_path, std::ios::binary);
+    const std::vector<uint8_t> quiet((std::istreambuf_iterator<char>(stopped)), std::istreambuf_iterator<char>());
+    require(!quiet.empty() && std::all_of(quiet.begin(), quiet.end(), [](uint8_t s) { return s == 128; }),
+            "track 0 must stop the engine even without music");
     const int loud = effects_peak(100), half = effects_peak(50), silent = effects_peak(0);
     require(loud > 10 && silent == 0 && std::abs(half * 2 - loud) <= loud / 4 + 2,
             "SFX level must scale engine output");

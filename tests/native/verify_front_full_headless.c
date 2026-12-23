@@ -21,8 +21,7 @@ struct test_host {
     int tracks_stopped;
     int write_count;
     uint32_t effect_volume;
-    uint32_t last_effect;
-    int effects_played;
+    int engine_starts;
     int hide_asset_cfg;
 };
 
@@ -116,15 +115,14 @@ static int32_t host_track(void *ctx, uint32_t track, uint32_t vol)
 
 static int32_t host_engine(void *ctx, uint32_t s, uint32_t t)
 {
-    (void)ctx; (void)s; (void)t;
+    (void)s; (void)t;
+    ++((struct test_host *)ctx)->engine_starts;
     return 0;
 }
 
 static int32_t host_effect(void *ctx, uint32_t i)
 {
-    struct test_host *h = ctx;
-    h->last_effect = i;
-    ++h->effects_played;
+    (void)ctx; (void)i;
     return 0;
 }
 
@@ -340,26 +338,27 @@ int main(int argc, char **argv)
     /* Sound: SFX on, level 100 -> 80, music off. The disabled music level is skipped. */
     for (int i = 0; i < 3; ++i) tap_front(sc, inst, &host, &st, &th, WRF_KEY_DOWN); /* 4 -> 5 -> 6 -> 0 */
     tap_front(sc, inst, &host, &st, &th, WRF_KEY_ENTER); /* enters SOUND on SFX, which starts off */
-    th.effects_played = 0;
+    th.engine_starts = th.tracks_started = 0;
     tap_front(sc, inst, &host, &st, &th, WRF_KEY_ENTER); /* SFX on */
-    CHECK(th.effects_played == 1 && th.last_effect == 33 && th.effect_volume == 100, "SFX on plays a sample");
+    CHECK(th.engine_starts == 0, "the SFX switch is silent");
     tap_front(sc, inst, &host, &st, &th, WRF_KEY_DOWN);  /* SFX level */
+    CHECK(th.engine_starts == 1 && th.effect_volume == 100, "SFX level row starts the engine");
     tap_front(sc, inst, &host, &st, &th, WRF_KEY_RIGHT); /* already at the top */
     for (int i = 0; i < 2; ++i) tap_front(sc, inst, &host, &st, &th, WRF_KEY_LEFT);
-    CHECK(th.effects_played == 4 && th.effect_volume == 80, "SFX level plays samples at the new level");
+    CHECK(th.engine_starts == 1 && th.effect_volume == 80, "the running engine follows the SFX level");
+    th.tracks_stopped = 0;
     tap_front(sc, inst, &host, &st, &th, WRF_KEY_DOWN);  /* MUSIC */
+    CHECK(th.tracks_stopped == 1 && th.tracks_started == 0, "leaving the SFX level stops the engine");
     tap_front(sc, inst, &host, &st, &th, WRF_KEY_DOWN);  /* music level */
-    th.last_track = 0;
+    CHECK(th.last_track == 12 && th.last_vol == 255, "music level row starts the music");
     tap_front(sc, inst, &host, &st, &th, WRF_KEY_LEFT);
-    CHECK(th.last_track == 12 && th.last_vol == 230, "music level plays a sample at 90%");
+    CHECK(th.last_track == 12 && th.last_vol == 230, "music follows the level");
     tap_front(sc, inst, &host, &st, &th, WRF_KEY_RIGHT);
-    CHECK(th.last_track == 12 && th.last_vol == 255, "music sample follows the level");
     tap_front(sc, inst, &host, &st, &th, WRF_KEY_UP);    /* MUSIC */
-    CHECK(th.last_track == 12, "music sample continues on the music rows");
+    CHECK(th.last_track == 0, "leaving the music level stops the music");
     tap_front(sc, inst, &host, &st, &th, WRF_KEY_RIGHT); /* music off */
-    CHECK(th.last_vol == 0, "music off silences the sample");
     tap_front(sc, inst, &host, &st, &th, WRF_KEY_DOWN);  /* skips the level -> Accept */
-    CHECK(th.last_track == 0 && th.effects_played == 4, "leaving the music rows stops the sample");
+    CHECK(th.last_track == 0 && th.engine_starts == 1, "Accept row is silent");
     tap_front(sc, inst, &host, &st, &th, WRF_KEY_ENTER);
 
     /* Modify Graphics -> row 2 -> toggle row 3 (cfg[62]) -> Done (row 6) */

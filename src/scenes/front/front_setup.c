@@ -9,7 +9,7 @@
 enum page { ROOT, SOUND, CONTROLS, GRAPHICS, KEYS, CHOICES };
 enum { LANGUAGE, KEYBOARD, ROTATION, CAMERA, DEPTH };
 enum sound_row { SFX, SFX_LEVEL, MUSIC, MUSIC_LEVEL };
-enum { LEVEL_STEPS = 10, PREVIEW_EFFECT = 33, PREVIEW_TRACK = 12 };
+enum { LEVEL_STEPS = 10, PREVIEW_SPEED = 120, PREVIEW_TRACK = 12 };
 struct option {
     unsigned offset, title, label, count;
     uint8_t values[4], labels[4];
@@ -30,7 +30,8 @@ struct front_setup {
         uint8_t saved[SETUP_SIZE];
     } stack[4];
     unsigned depth, option;
-    int rebinding, no_joystick, music_preview;
+    int rebinding, no_joystick;
+    unsigned preview_row, preview_level; /* row SFX means silent */
 };
 
 static int load_text(struct front_ctx *ctx, const char *path, unsigned size, unsigned skip,
@@ -159,9 +160,8 @@ static int sound_row_disabled(const uint8_t cfg[SETUP_SIZE], unsigned row)
 {
     return (row == SFX_LEVEL && !sound_on(cfg, 0)) || (row == MUSIC_LEVEL && !sound_on(cfg, 1));
 }
-static int change_sound(struct front_ctx *ctx, struct front_setup *su, unsigned row, wrf_key key)
+static void change_sound(uint8_t cfg[SETUP_SIZE], unsigned row, wrf_key key)
 {
-    uint8_t *cfg = ctx->cfg;
     int music = row >= MUSIC;
     if (row == SFX || row == MUSIC) {
         toggle_sound(cfg, music);
@@ -171,26 +171,30 @@ static int change_sound(struct front_ctx *ctx, struct front_setup *su, unsigned 
             set_sound_level(cfg, music, level - 1);
         else if (key == WRF_KEY_RIGHT && level < LEVEL_STEPS)
             set_sound_level(cfg, music, level + 1);
-    } else {
-        return 0;
     }
-    /* Let the player hear the new setting. Music stays until the cursor leaves its rows. */
-    if (music) {
-        su->music_preview = 1;
-        return ctx->host->set_track(ctx->host->context, PREVIEW_TRACK, setup_music_volume(cfg));
-    }
-    if (!setup_effects_enabled(cfg))
-        return 0;
-    int status = setup_apply_effect_volume(ctx->host, cfg);
-    return status ? status : ctx->host->play_effect(ctx->host->context, PREVIEW_EFFECT);
 }
-static int stop_music_preview(struct front_ctx *ctx, struct front_setup *su)
+/* The level rows play a sample for as long as the cursor stays on them. */
+static int preview_sound(struct front_ctx *ctx, struct front_setup *su)
 {
-    unsigned row = su->stack[su->depth].row;
-    if (!su->music_preview || (su->stack[su->depth].page == SOUND && (row == MUSIC || row == MUSIC_LEVEL)))
+    const wrf_host_v2 *host = ctx->host;
+    unsigned row = su->stack[su->depth].row, level = 0;
+    if (su->stack[su->depth].page != SOUND || (row != SFX_LEVEL && row != MUSIC_LEVEL))
+        row = SFX;
+    else
+        level = sound_level(ctx->cfg, row == MUSIC_LEVEL);
+    if (row == su->preview_row && level == su->preview_level)
         return 0;
-    su->music_preview = 0;
-    return ctx->host->set_track(ctx->host->context, 0, 0);
+    int started = row != su->preview_row, status = 0;
+    if (started && su->preview_row != SFX)
+        status = host->set_track(host->context, 0, 0);
+    su->preview_row = row;
+    su->preview_level = level;
+    if (status || row == SFX)
+        return status;
+    if (row == MUSIC_LEVEL)
+        return host->set_track(host->context, PREVIEW_TRACK, setup_music_volume(ctx->cfg));
+    status = setup_apply_effect_volume(host, ctx->cfg);
+    return status || !started ? status : host->set_engine(host->context, PREVIEW_SPEED, 1);
 }
 
 static unsigned rows(const struct front_setup *su, enum page page)
@@ -246,8 +250,10 @@ static int activate(struct front_ctx *ctx, struct front_setup *su, wrf_key key, 
         while (page == SOUND && sound_row_disabled(ctx->cfg, *selected));
         return 0;
     }
-    if (page == SOUND && *selected <= MUSIC_LEVEL && (key == WRF_KEY_LEFT || key == WRF_KEY_RIGHT))
-        return change_sound(ctx, su, *selected, key);
+    if (page == SOUND && *selected <= MUSIC_LEVEL && (key == WRF_KEY_LEFT || key == WRF_KEY_RIGHT)) {
+        change_sound(ctx->cfg, *selected, key);
+        return 0;
+    }
     const int confirm = key == WRF_KEY_ENTER || key == WRF_KEY_SPACE;
     if (key == WRF_KEY_ESCAPE || (confirm && page != CHOICES && *selected >= count - 2)) {
         if (page == ROOT) {
@@ -274,7 +280,7 @@ static int activate(struct front_ctx *ctx, struct front_setup *su, wrf_key key, 
             choose(ctx, su, *selected - 3);
         break;
     }
-    case SOUND: return change_sound(ctx, su, *selected, key);
+    case SOUND: change_sound(ctx->cfg, *selected, key); break;
     case GRAPHICS:
         if (*selected < 3)
             choose(ctx, su, ROTATION + *selected);
@@ -363,7 +369,7 @@ int front_setup_tick(struct front_ctx *ctx, wrf_key key, unsigned tick, int *don
     struct front_setup *su = ctx->setup;
     int status = activate(ctx, su, key, done);
     if (!status)
-        status = stop_music_preview(ctx, su);
+        status = preview_sound(ctx, su);
     if (status)
         return status;
     for (unsigned y = 0; y < 200; ++y) {
