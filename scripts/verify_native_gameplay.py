@@ -86,6 +86,7 @@ class Game:
 
 @contextmanager
 def launch(root, work, out, label):
+    (root / "data/profile.ini").unlink(missing_ok=True)  # so that the game asks for the name
     trace = out / f"{label}.log"
     with trace.open("wb") as log:
         child = subprocess.Popen(

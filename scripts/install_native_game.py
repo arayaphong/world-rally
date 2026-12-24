@@ -4,7 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 
-SAVES = {"data/SETUP/SETUP.CFG", "data/HISCORE/HISCORE.DAT"}
+SAVES = {"data/SETUP/SETUP.CFG", "data/HISCORE/HISCORE.DAT", "data/profile.ini"}
 LEGACY_SAVES = {
     "WorldRal/SETUP/SETUP.CFG": "data/SETUP/SETUP.CFG",
     "WorldRal/HISCORE/HISCORE.DAT": "data/HISCORE/HISCORE.DAT",

@@ -88,6 +88,7 @@ def prepare_clean_install(src_install: Path, dst_install: Path):
     hiscore = dst_install / "data/HISCORE/HISCORE.DAT"
     if hiscore.exists():
         hiscore.unlink()
+    (dst_install / "data/profile.ini").unlink(missing_ok=True)
 
 
 def road_compile_env():

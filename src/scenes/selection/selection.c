@@ -426,6 +426,39 @@ static void reload(wrf_result_v2 *result, uint32_t next)
     *result = (wrf_result_v2){WRF_RELOAD, next};
 }
 
+/* Read "name=abc" from the profile. Players may edit the file, so anything the
+   name page could not have written counts as no name. */
+static bool load_name(struct selection_ctx *ctx, const wrf_host_v2 *host, char name[3])
+{
+    size_t size = read_file(ctx, host, WRF_PROFILE_PATH);
+    if (!size || size >= sizeof(ctx->staging))
+        return false;
+    ctx->staging[size] = 0;
+    const char *line = strstr((const char *)ctx->staging, "\nname=");
+    if (!line)
+        return false;
+    line += 6;
+    size_t length = strcspn(line, "\r\n");
+    if (!length || length > 3)
+        return false;
+    memset(name, ' ', 3); /* editors may strip the spaces at the end */
+    for (size_t i = 0; i < length; ++i) {
+        name[i] = line[i] >= 'A' && line[i] <= 'Z' ? line[i] - 'A' + 'a' : line[i];
+        if (!strchr(alphabet, name[i]))
+            return false;
+    }
+    return true;
+}
+
+static int save_name(const wrf_host_v2 *host, const char name[3])
+{
+    if (!host->write_resource)
+        return 0;
+    char text[32];
+    int size = snprintf(text, sizeof(text), "[player]\nname=%.3s\n", name);
+    return host->write_resource(host->context, WRF_PROFILE_PATH, (const uint8_t *)text, (uint32_t)size);
+}
+
 static void lineup(const struct selection_ctx *ctx, wrf_state_v2 *state)
 {
     for (unsigned i = 0; i < WRF_RACER_COUNT; ++i) {
@@ -512,10 +545,20 @@ static int key(struct selection_ctx *ctx, const wrf_host_v2 *host, wrf_state_v2 
         if (ctx->angle != ctx->target_angle)
             return 0;
         lineup(ctx, state);
-        reload(result, WRF_SCENE_NAME);
+        char name[3];
+        if (load_name(ctx, host, name)) {
+            memcpy(state->driver_name, name, sizeof(name));
+            state->grid_ready = 1;
+            reload(result, WRF_SCENE_PRERACE);
+        } else {
+            reload(result, WRF_SCENE_NAME);
+        }
     } else if (++ctx->name_slot == 3) {
         memcpy(state->driver_name, ctx->draft, sizeof(state->driver_name));
         state->grid_ready = 1;
+        int status = save_name(host, ctx->draft);
+        if (status)
+            return status;
         reload(result, WRF_SCENE_PRERACE);
     } else {
         ctx->letter = 0;

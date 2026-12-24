@@ -29,6 +29,7 @@ work=$root/build/android-gradle
 rm -rf -- "$work/game"
 mkdir -p "$work/game"
 cp -r "$game/assets" "$game/data" "$work/game/"
+rm -f "$work/game/data/profile.ini" # the name of whoever played this copy
 # Android refuses to replace a newer version, so number the builds by the hour in UTC.
 "$root/build/gradle-9.9.4/bin/gradle" --project-dir "$root/src/android/app" --project-cache-dir "$work/cache" \
     --console=plain --quiet assembleRelease \

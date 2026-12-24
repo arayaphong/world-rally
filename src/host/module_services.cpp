@@ -117,7 +117,8 @@ std::int32_t NativeServices::write(void* context, const char* path, const std::u
     return invoke(context, [&](NativeServices& service) {
         const std::string name = path ? path : "";
         if (!data || !((name == WRF_SETUP_PATH && size == SETUP_SIZE) ||
-                       (name == "data/HISCORE/HISCORE.DAT" && size == 512))) {
+                       (name == "data/HISCORE/HISCORE.DAT" && size == 512) ||
+                       (name == WRF_PROFILE_PATH && size <= 64))) {
             throw std::runtime_error("invalid game save " + name);
         }
         const auto target = service.root / name;

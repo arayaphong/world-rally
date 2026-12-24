@@ -82,6 +82,8 @@ int main()
         require(setup_save(&host, cfg) == 0, "save settings");
         require(setup_load(&host, cfg) == 0 && cfg[SETUP_MUSIC_VOLUME] == 100, "used at once");
         require(host.write_resource(host.context, scores, table.data(), 512) == 0, "save scores");
+        require(host.write_resource(host.context, WRF_PROFILE_PATH, table.data(), 22) == 0, "save the name");
+        require(host.write_resource(host.context, WRF_PROFILE_PATH, table.data(), 65) != 0, "a name is short");
         require(host.write_resource(host.context, "data/other", table.data(), 512) != 0, "nothing else is written");
     }
     {
@@ -92,9 +94,11 @@ int main()
         require(setup_load(&host, cfg) == 0 && cfg[SETUP_MUSIC_VOLUME] == 100, "settings after a restart");
         require(host.read_resource(host.context, scores, 0, read_back.data(), 512, &count) == 0 && read_back == table,
                 "scores after a restart");
+        require(host.read_resource(host.context, WRF_PROFILE_PATH, 0, read_back.data(), 512, &count) == 0 && count == 22,
+                "name after a restart");
     }
     int files = 0;
     for (const auto& entry : fs::recursive_directory_iterator(root)) files += entry.is_regular_file();
-    require(files == 2, "no temporary files left");
+    require(files == 3, "no temporary files left");
     fs::remove_all(root);
 }

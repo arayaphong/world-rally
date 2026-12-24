@@ -79,6 +79,7 @@ class Game:
 
 @contextmanager
 def launch(install, work, log_path):
+    (install / "data/profile.ini").unlink(missing_ok=True)  # so that the game asks for the name
     with log_path.open("wb") as log:
         child = subprocess.Popen(
             [install / "rally"],

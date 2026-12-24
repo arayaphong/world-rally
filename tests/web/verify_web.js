@@ -10,7 +10,7 @@ const path = require('node:path');
 
 const out = path.resolve(process.argv[2] ?? 'build/verify-web');
 const root = path.resolve(__dirname, '../..');
-const ROAD = 10, START = 4;
+const ROAD = 10, START = 4, DRIVER = 7, NAME = 8;
 fs.mkdirSync(out, { recursive: true });
 
 async function open(context, url, log) {
@@ -65,11 +65,13 @@ async function open(context, url, log) {
       return data;
     },
     async reach(scene, action, limit = 40000) {
-      const end = Date.now() + limit;
+      const end = Date.now() + limit, passed = new Set();
       while (await phone.scene() !== scene) {
+        passed.add(await phone.scene());
         assert(Date.now() < end, `scene ${scene} not reached, at ${await phone.scene()}`);
         await phone.tap(action);
       }
+      return passed;
     },
   };
   return phone;
@@ -104,6 +106,8 @@ async function drive(browser, url) {
   await page.waitForTimeout(800);
   await phone.frame('start');
   await phone.reach(ROAD, 4);
+  const profile = await page.evaluate(() => Module.FS.readFile('/data/profile.ini', { encoding: 'utf8' }));
+  assert.strictEqual(profile, '[player]\nname=aaa\n', 'the name is not kept');
   await page.waitForTimeout(1000);
   await phone.frame('ready');
   const measure = page.evaluate(() => new Promise(resolve => {
@@ -193,12 +197,18 @@ async function saves(browser, url) {
     bytes[43] = 1;
     Module.FS.mkdirTree('/data/SETUP');
     Module.FS.writeFile(file, bytes);
+    Module.FS.writeFile('/data/profile.ini', '[player]\nname=arm\n');
   });
   await page.waitForTimeout(800);
   await page.close();
   phone = await open(context, url, log);
   const kept = await phone.page.evaluate(() => Module.FS.readFile('/data/SETUP/SETUP.CFG')[43]);
   assert.strictEqual(kept, 1, 'settings lost after reload');
+  await phone.page.locator('#play').tap();
+  await phone.reach(START, 4);
+  const passed = await phone.reach(ROAD, 4);
+  assert(passed.has(DRIVER) && !passed.has(NAME), `asked for the name again: ${[...passed]}`);
+  await phone.page.close();
   // A failed music download must not stop the game.
   await context.route('**/music/*', route => route.abort());
   phone = await open(context, url, []);

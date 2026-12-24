@@ -58,6 +58,7 @@ for pid in "${pids[@]}"; do wait "$pid"; done
 # All of them load before the game starts.
 mkdir -p "$stage/files/defaults"
 cp -r "$game/data" "$stage/files/defaults/"
+rm -f "$stage/files/defaults/data/profile.ini" # the name of whoever played this copy
 mv "$stage/files/defaults/data"/* "$stage/files/defaults/" && rmdir "$stage/files/defaults/data"
 python3 -B "$root/scripts/pack_web_assets.py" "$game" "$stage/site"
 tar -C "$game" --exclude=assets/MUSIC --exclude='*.png' --exclude='*.wav' -cf - assets | tar -C "$stage/files" -xf -

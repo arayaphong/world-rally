@@ -4,6 +4,8 @@
 #include "module_abi.h"
 
 #define WRF_SETUP_PATH "data/SETUP/SETUP.CFG"
+/* The player's name. Without this file the game asks for it. */
+#define WRF_PROFILE_PATH "data/profile.ini"
 
 /* Offsets in the version 11 file. Keep unused bytes intact when saving. */
 enum {

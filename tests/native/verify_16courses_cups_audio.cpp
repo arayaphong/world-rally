@@ -127,6 +127,7 @@ void require(bool cond, const char* msg)
 void reset_saves(HostCtx& h, uint8_t unlock_mask, bool dust = true)
 {
     fs::remove(h.save_root / "data/HISCORE/HISCORE.DAT");
+    fs::remove(h.save_root / WRF_PROFILE_PATH);
     uint8_t cfg[68] = {};
     cfg[0] = 11; cfg[1] = 1; cfg[2] = 32; cfg[3] = 2; cfg[4] = 7; cfg[5] = 1;
     cfg[6] = 34; cfg[7] = 86; cfg[9] = 64; cfg[10] = 64; cfg[11] = 4; cfg[12] = 100;
@@ -224,6 +225,52 @@ void test_all_16_courses_road(const wrf_scene_v3* sc_road, HostCtx& h, const wrf
     std::printf("[PASS] R01+R08+T01: All 16 courses load, drive, pause CONTINUE/QUIT/LOSE -> HISORT\n");
 }
 
+void test_name_once(const wrf_scene_v3* sc_sel, HostCtx& h, const wrf_host_v2& host)
+{
+    const auto file = h.save_root / WRF_PROFILE_PATH;
+    const auto play = [&](uint32_t scene, std::initializer_list<wrf_key> keys, wrf_state_v2& st) {
+        void* inst = nullptr;
+        h.keys.clear();
+        require(sc_sel->enter(&host, &st, scene, &inst) == 0, "enter name scene");
+        for (const auto k : keys) tap(h, k);
+        const auto res = step(sc_sel, inst, &host, &st, 5);
+        sc_sel->leave(inst, &host, &st);
+        require(res.action == WRF_RELOAD, "leave name scene");
+        return res.next_scene;
+    };
+    /* The name that DRIVER goes on with, or "" when it asks. */
+    const auto known = [&](const char* text) {
+        fs::remove(file);
+        if (text) {
+            fs::create_directories(file.parent_path());
+            std::ofstream(file, std::ios::binary) << text;
+        }
+        wrf_state_v2 st{};
+        st.course = WRF_COURSE_SCOTLAND;
+        const auto next = play(WRF_SCENE_DRIVER, {WRF_KEY_ENTER}, st);
+        require((next == WRF_SCENE_PRERACE && st.grid_ready) || (next == WRF_SCENE_NAME && !st.grid_ready), "after DRIVER");
+        return next == WRF_SCENE_NAME ? std::string() : std::string(st.driver_name, 3);
+    };
+    require(known(nullptr).empty(), "ask without a profile");
+
+    wrf_state_v2 st{};
+    st.course = WRF_COURSE_SCOTLAND;
+    play(WRF_SCENE_DRIVER, {WRF_KEY_ENTER}, st);
+    require(play(WRF_SCENE_NAME, {WRF_KEY_ESCAPE}, st) == WRF_SCENE_START && !fs::exists(file), "Escape saves nothing");
+    play(WRF_SCENE_DRIVER, {WRF_KEY_ENTER}, st);
+    play(WRF_SCENE_NAME, {WRF_KEY_RIGHT, WRF_KEY_ENTER, WRF_KEY_ENTER, WRF_KEY_LEFT, WRF_KEY_ENTER}, st);
+    std::ifstream input(file, std::ios::binary);
+    const std::string saved{std::istreambuf_iterator<char>(input), {}};
+    require(saved == "[player]\nname=ba?\n", "profile.ini");
+    require(known(saved.c_str()) == "ba?", "the saved name is used");
+
+    require(known("[player]\r\nname=ARM\r\n") == "arm" && known("[player]\nname=jo") == "jo ", "edited by hand");
+    for (const char* bad : {"", "[player]\n", "[player]\nname=\n", "[player]\nname=long\n", "[player]\nname=a/b\n"})
+        require(known(bad).empty(), "ask again after a broken profile");
+    fs::remove(file);
+    std::printf("[PASS] T25: name asked once, kept in profile.ini, asked again without it\n");
+}
+
 RaceGrids test_all_4_cups_full_playthrough(const wrf_scene_v3* sc_sel, HostCtx& h, const wrf_host_v2& host)
 {
     RaceGrids grids{};
@@ -251,17 +298,20 @@ RaceGrids test_all_4_cups_full_playthrough(const wrf_scene_v3* sc_sel, HostCtx& 
         require(sc_sel->enter(&host, &st, WRF_SCENE_DRIVER, &inst) == 0, "enter DRIVER");
         tap(h, WRF_KEY_ENTER);
         res = step(sc_sel, inst, &host, &st, 5);
-        require(res.action == WRF_RELOAD && res.next_scene == WRF_SCENE_NAME, "DRIVER -> NAME");
         sc_sel->leave(inst, &host, &st);
 
-        /* NAME -> Enter x3 -> PRERACE */
-        h.keys.clear();
-        require(sc_sel->enter(&host, &st, WRF_SCENE_NAME, &inst) == 0, "enter NAME");
-        for (int k = 0; k < 3; ++k) tap(h, WRF_KEY_ENTER);
-        res = step(sc_sel, inst, &host, &st, 5);
-        require(res.action == WRF_RELOAD && res.next_scene == WRF_SCENE_PRERACE && st.grid_ready == 1,
-                "NAME -> PRERACE");
-        sc_sel->leave(inst, &host, &st);
+        /* The first cup asks for the name: Enter x3 -> PRERACE */
+        if (cup == 0) {
+            require(res.action == WRF_RELOAD && res.next_scene == WRF_SCENE_NAME, "DRIVER -> NAME");
+            h.keys.clear();
+            require(sc_sel->enter(&host, &st, WRF_SCENE_NAME, &inst) == 0, "enter NAME");
+            for (int k = 0; k < 3; ++k) tap(h, WRF_KEY_ENTER);
+            res = step(sc_sel, inst, &host, &st, 5);
+            sc_sel->leave(inst, &host, &st);
+        }
+        require(res.action == WRF_RELOAD && res.next_scene == WRF_SCENE_PRERACE && st.grid_ready == 1 &&
+                std::memcmp(st.driver_name, "aaa", 3) == 0,
+                "PRERACE with the name");
 
         /* Play all 4 stages continuously */
         for (unsigned stage = 0; stage < 4; ++stage) {
@@ -469,6 +519,7 @@ int main(int argc, char** argv)
     const wrf_scene_v3* sc_road = load_so(h.asset_root, "road", &lib_road);
     const wrf_scene_v3* sc_sel = load_so(h.asset_root, "selection", &lib_sel);
 
+    test_name_once(sc_sel, h, host);
     const auto grids = test_all_4_cups_full_playthrough(sc_sel, h, host);
     test_all_16_courses_road(sc_road, h, host, grids);
     test_t21_scotland_audio_events(sc_road, h, host);

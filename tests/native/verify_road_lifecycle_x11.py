@@ -97,19 +97,20 @@ def launch(install, work, log_path):
                 child.wait(timeout=5)
 
 
-def enter_scotland(g):
+def enter_scotland(g, scenes):
     g.wait(r"^module_load=front scene=3$")
     g.wait(r"^native_track=19 ")
     time.sleep(0.16)
     g.tap("Return")
     g.wait(r"^native_start_selection=0$")
     g.tap("Return")
-    for scene in (6, 7, 8):
+    for scene in scenes:
         g.wait(fr"^module_load=selection scene={scene}$")
         time.sleep(0.24)
         g.tap("Return")
-    g.tap("Return")
-    g.tap("Return")
+        if scene == 8:
+            g.tap("Return")
+            g.tap("Return")
     g.wait(r"^road_ready\b")
     g.wait(r"^road_green$")
 
@@ -122,12 +123,13 @@ def run_suite(source_install, out_dir):
         work = Path(tmp) / "work"
         work.mkdir()
         shutil.copytree(source_install, install, symlinks=True)
+        (install / "data/profile.ini").unlink(missing_ok=True)
 
         # Run 1: Drive past tick 70, pause, Esc again stays paused (distance frozen),
         # CONTINUE resumes driving, then pause -> Down -> LOSE -> Enter returns to START.
         log1 = Path(tmp) / "continue_lose.log"
         with launch(install, work, log1) as g:
-            enter_scotland(g)
+            enter_scotland(g, (6, 7, 8))
             g.window.key("Up", True)
             g.wait(r"^road_state tick=140\b")
             g.window.key("Up", False)
@@ -185,7 +187,7 @@ def run_suite(source_install, out_dir):
         # Run 2: Pause -> Up wraps from CONTINUE to QUIT -> Return quits cleanly.
         log2 = Path(tmp) / "quit.log"
         with launch(install, work, log2) as g:
-            enter_scotland(g)
+            enter_scotland(g, (6, 7))  # the name is known now
             g.window.key("Up", True)
             g.wait(r"^road_state tick=140\b")
             g.window.key("Up", False)
