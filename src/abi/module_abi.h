@@ -192,6 +192,12 @@ typedef struct wrf_host_with_steering {
     int32_t (*read_steering)(void *context, int32_t *position);
 } wrf_host_with_steering;
 
+/* Optional v3 host extension. Trigger a short pulse (1..100), or stop it (0). */
+typedef struct wrf_host_with_rumble {
+    wrf_host_with_steering base;
+    int32_t (*rumble)(void *context, uint32_t percent);
+} wrf_host_with_rumble;
+
 typedef struct wrf_scene_v3 {
     uint32_t abi_version;
     uint32_t struct_size;

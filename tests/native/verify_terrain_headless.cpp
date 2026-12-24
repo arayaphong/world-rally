@@ -1,5 +1,6 @@
 #include "road.h"
 #include "road_course_config.h"
+#include "road_input.h"
 #include "road_render.h"
 #include "road_sim_physics.h"
 #include <png.h>
@@ -161,6 +162,7 @@ int main(int argc, char** argv) {
         ctrl_env.setup(host, WRF_COURSE_SCOTLAND, 6144.0, 0.0, 294912);
 
         int apex_tick = -1, land_tick = -1, max_lift = 0;
+        road::RoadRumble rumble;
         bool saw_ascend = false, saw_descend = false;
         for (int t = 1; t <= 120; ++t) {
             ctrl_env.sim.player_controls().set_buttons(road::kAccelerate);
@@ -187,6 +189,8 @@ int main(int argc, char** argv) {
             for (const auto& ev : jump_env.sim.events) {
                 if (ev.kind == road::RaceEventKind::jump_land && land_tick < 0) land_tick = t;
             }
+            require((rumble.strength(jump_env.sim) > 0) == (t == land_tick),
+                    "only the first landing should rumble, not takeoff or subsequent bounces");
         }
         // Check exact launch tick speed (294912 + 1536 = 296448), apex (33 ticks after launch), and flat parabola landing (step 68 at 70 Hz delta=1).
         require(saw_ascend && saw_descend && apex_tick == 34, "flat jump apex expected at step 34 (33 ticks after launch, got " + std::to_string(apex_tick) + ")");
@@ -314,11 +318,13 @@ int main(int argc, char** argv) {
 
             bool fell = false, recovered_started = false, recovered_done = false, saved = false;
             for (int t = 1; t <= 400; ++t) {
+                env.sim.events.clear();
                 env.sim.player_controls().set_buttons(road::kAccelerate);
                 env.sim.step();
                 const auto& c = env.sim.field[0];
                 if (road::has_any_flag(c.height_flags, road::HeightFlag::descending) && c.vertical_effect < 0) fell = true;
                 if (c.recovering()) {
+                    require(!road::RoadRumble{}.strength(env.sim), "a fall is not a collision stop");
                     recovered_started = true;
                     if (!saved && cid == WRF_COURSE_NEW_YORK && (c.effective_height() >> 16) < -10) {
                         env.renderer.draw(env.sim, env.assets, env.overlay);

@@ -5,6 +5,16 @@
 
 namespace road {
 
+struct RaceSimulation;
+
+class RoadRumble {
+public:
+    unsigned strength(const RaceSimulation& sim);
+
+private:
+    bool awaiting_landing{};
+};
+
 class RoadKeyboard {
 public:
     using Bindings = std::array<wrf_key, 6>;

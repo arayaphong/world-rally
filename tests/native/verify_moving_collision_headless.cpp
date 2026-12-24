@@ -1,5 +1,6 @@
 #include "road.h"
 #include "road_course_config.h"
+#include "road_input.h"
 #include "road_render.h"
 #include "road_sim_physics.h"
 #include <png.h>
@@ -193,7 +194,10 @@ int main(int argc, char** argv) {
             kick_fast.sim.player_controls().set_buttons(0);
             kick_fast.sim.step();
             for (const auto& ev : kick_fast.sim.events) {
-                if (ev.kind == road::RaceEventKind::moving_contact && !ev.flag) hit_fast = true;
+                if (ev.kind == road::RaceEventKind::moving_contact && !ev.flag) {
+                    require(road::RoadRumble{}.strength(kick_fast.sim) == 70, "a launch is not a forced stop");
+                    hit_fast = true;
+                }
             }
             if (t == 6 && hit_fast) {
                 kick_fast.renderer.draw(kick_fast.sim, kick_fast.assets, kick_fast.overlay);
@@ -216,7 +220,10 @@ int main(int argc, char** argv) {
             kick_slow.sim.player_controls().set_buttons(0);
             kick_slow.sim.step();
             for (const auto& ev : kick_slow.sim.events) {
-                if (ev.kind == road::RaceEventKind::moving_contact) slow_hit = true;
+                if (ev.kind == road::RaceEventKind::moving_contact) {
+                    require(!road::RoadRumble{}.strength(kick_slow.sim), "harmless prop contact must not rumble");
+                    slow_hit = true;
+                }
             }
             kick_slow.sim.events.clear();
         }
@@ -281,15 +288,48 @@ int main(int argc, char** argv) {
         double mid_lat = 0.5 * (target_obs.left + target_obs.right);
         stuck.setup(host, WRF_COURSE_SCOTLAND, front_d, mid_lat, 0x30000);
         bool entered_recover = false;
+        road::RoadRumble rumble;
         for (int t = 1; t <= 20; ++t) {
+            stuck.sim.events.clear();
             stuck.sim.player_controls().set_buttons(road::kAccelerate);
             stuck.sim.step();
+            const auto strength = rumble.strength(stuck.sim);
+            if (t == 1) {
+                const auto& car = stuck.sim.field[0];
+                require(car.contact.blocked_ahead && car.speed > 0 && strength == 100,
+                        "a front block at low speed must rumble fully despite residual speed");
+                std::printf("Scotland front block: residual speed=%u, rumble=%u\n", car.speed, strength);
+            } else {
+                require(strength == 0, "holding throttle against the same obstacle must not replay the impact");
+            }
             if (stuck.sim.field[0].recovering()) {
                 entered_recover = true;
                 break;
             }
         }
         require(entered_recover, "16 consecutive ticks pushing a solid obstacle must trigger recovery");
+
+        // Scrape the left wall on the Scotland starting straight until recovery stops the car.
+        Env scrape;
+        scrape.setup(host, WRF_COURSE_SCOTLAND, 18485.0, -474.0, 0x30000);
+        auto& driver = scrape.sim.field[0];
+        bool glanced = false;
+        for (int t = 0; t < 40 && !driver.recovering(); ++t) {
+            scrape.sim.events.clear();
+            scrape.sim.player_controls().set_buttons(road::kAccelerate | road::kLeft);
+            scrape.sim.step();
+            const auto strength = rumble.strength(scrape.sim);
+            if (driver.recovering()) {
+                require(strength == 100, "a sustained scrape forcing recovery must give full rumble");
+            } else {
+                require(strength < 100, "a glancing hit must not signal a stop");
+                if (strength) glanced = true;
+            }
+        }
+        require(glanced && driver.recovering(), "Scotland wall must slow the car before forcing a stop");
+        scrape.sim.events.clear();
+        scrape.sim.step();
+        require(driver.speed == 0 && !rumble.strength(scrape.sim), "recovery must stop without repeating rumble");
 
         // AI-vs-AI converging side collision: gap closes 83.0 -> 79.8 across 2*kCarHalfWidth (82)
         Env ai;
@@ -301,6 +341,7 @@ int main(int argc, char** argv) {
         ai.sim.field[2].lateral = 0.0;
         ai.sim.field[2].speed = 200000;
         ai.sim.step();
+        require(!road::RoadRumble{}.strength(ai.sim), "AI-only collisions must not rumble");
         require(std::abs(ai.sim.field[1].lateral - ai.sim.field[2].lateral) >= 82.0 - 1e-6 &&
                 ai.sim.field[1].speed < 200000 && ai.sim.field[2].speed < 200000,
                 "converging AI cars must collide, separate laterally >= 82, and lose speed");

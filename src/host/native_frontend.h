@@ -17,6 +17,7 @@ public:
     void present(const std::uint8_t* indices, const std::uint8_t* palette);
     bool poll(wrf_key_event& event);
     std::int32_t update_gamepad(GamepadMode mode);
+    void rumble(unsigned percent);
     void check() const;
 
 private:

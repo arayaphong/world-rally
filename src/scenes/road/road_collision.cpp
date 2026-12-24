@@ -136,6 +136,8 @@ void resolve_moving_contacts(RaceSimulation& sim)
                 break;
             }
             if (!hit) continue;
+            const auto previous_launch = c.pending_launch;
+            const auto previous_reverse = c.items.reverse_ticks;
             const WeaponHazardSpec* hazard_spec = nullptr;
             bool emit_contact = true;
             if (desc.kind == ObjectKind::drifting_prop) {
@@ -201,6 +203,8 @@ void resolve_moving_contacts(RaceSimulation& sim)
                 ev.lateral = obj.lateral;
                 ev.attacker = obj.owner_car;
                 ev.victim = static_cast<int8_t>(i);
+                ev.penalized = c.recovering() || c.pending_launch != previous_launch ||
+                               c.items.reverse_ticks > previous_reverse;
                 ev.flag = (desc.kind == ObjectKind::breakable_prop ||
                            (hazard_spec && hazard_spec->shatter_event_flag));
                 sim.events.push_back(ev);
@@ -313,10 +317,13 @@ bool resolve_car(const TrackData& track, Position start, Car& driver, Position o
 CollidingPairList resolve_collisions(RaceSimulation& sim, const std::array<Position, cars>& previous,
                                      const std::array<uint32_t, cars>& speeds_before)
 {
-    resolve_moving_contacts(sim);
-    // Keep just the previous player contact while resolving track and car hits.
     Car& driver = sim.field[sim.player];
     const auto previous_contact = driver.contact.last;
+    const bool was_blocked = driver.contact.blocked_ahead;
+    // Sample after normal acceleration/braking, immediately before resolving hits.
+    const uint32_t player_speed = driver.speed;
+    const bool moving = player_speed != 0 && !driver.recovering();
+    resolve_moving_contacts(sim);
 
     for (int i = 0; i < cars; ++i) {
         Car& car = sim.field[i];
@@ -409,12 +416,24 @@ CollidingPairList resolve_collisions(RaceSimulation& sim, const std::array<Posit
             ev.id = *player_contact;
             ev.distance = driver.progress;
             ev.lateral = driver.lateral;
-            ev.speed_before = speeds_before[sim.player];
+            ev.speed_before = player_speed;
             ev.speed_after = driver.speed;
             ev.victim = static_cast<int8_t>(sim.player);
             sim.events.push_back(ev);
         }
         driver.contact.last = player_contact;
+    }
+    // A front block retains 1/4 speed; forced recovery zeros it next tick.
+    // Holding the throttle against the same stopped car isn't another impact.
+    const bool stopped = driver.speed == 0 && (player_contact != previous_contact || speeds_before[sim.player] != 0);
+    if (moving && !was_blocked && (stopped || driver.contact.blocked_ahead || driver.recovering())) {
+        RaceEvent ev{};
+        ev.kind = RaceEventKind::collision_stop;
+        ev.tick = sim.race.ticks;
+        ev.victim = static_cast<int8_t>(sim.player);
+        ev.speed_before = player_speed;
+        ev.speed_after = driver.speed;
+        sim.events.push_back(ev);
     }
     return colliding_pairs;
 }

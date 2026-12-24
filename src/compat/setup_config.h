@@ -21,6 +21,7 @@ enum {
     SETUP_CONTROL_MAP = 21,
     SETUP_PAD_BINDINGS = 29, /* native only */
     SETUP_MUSIC_MUTED = 43, /* native only; zero in the retail file */
+    SETUP_RUMBLE_DISABLED = 44, /* zero keeps rumble on for existing saves */
     SETUP_ACTION_MASKS = 45,
     SETUP_CUP_UNLOCK = 57,
     SETUP_ROTATION = 59,

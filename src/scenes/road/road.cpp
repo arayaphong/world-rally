@@ -30,6 +30,7 @@ struct RoadSession {
     RoadRenderer renderer;
     RoadOverlay overlay;
     RoadKeyboard keyboard;
+    RoadRumble rumble;
     uint32_t active_skid_sfx{0};
     unsigned presented_frames{};
     bool frame_pending{true};
@@ -40,6 +41,13 @@ struct RoadSession {
     int demo_exit_ticks{0};
     std::string demo_exit_reason;
 };
+
+int32_t rumble(const wrf_host_v2* host, unsigned percent)
+{
+    if (host->struct_size < sizeof(wrf_host_with_rumble)) return 0;
+    const auto* pad = reinterpret_cast<const wrf_host_with_rumble*>(host);
+    return pad->rumble(host->context, percent);
+}
 
 uint32_t object_sound_id(const TrackData& track, unsigned obj_id)
 {
@@ -90,6 +98,11 @@ int32_t handle_events(const wrf_host_v2* host, const CourseAssets& assets, RaceS
                 std::fprintf(stderr, "road_contact tick=%d object=%#x distance=%.2f lateral=%.2f speed=%u->%u\n",
                              ev.tick, ev.id, ev.distance, ev.lateral,
                              ev.speed_before / 0xdbd, ev.speed_after / 0xdbd);
+            break;
+        case RaceEventKind::collision_stop:
+            if (trace())
+                std::fprintf(stderr, "road_collision_stop tick=%d speed=%u->%u\n",
+                             ev.tick, ev.speed_before / 0xdbd, ev.speed_after / 0xdbd);
             break;
         case RaceEventKind::rival_track_contact:
             if (!sim.is_within_camera_hearing(ev.distance))
@@ -421,6 +434,7 @@ int32_t advance(void* instance, const wrf_host_v2* host, wrf_state_v2* state, wr
                        sim.race.countdown == 0 && sim.race.ticks >= 70) {
                 overlay.paused = true;
                 overlay.pause_selection = 0;
+                if (int32_t s = rumble(host, 0)) return s;
                 if (trace()) std::fprintf(stderr, "road_pause active=1\n");
             } else if (overlay.paused && edge && (event.key == WRF_KEY_UP || event.key == WRF_KEY_DOWN ||
                                                   event.key == WRF_PAD_UP || event.key == WRF_PAD_DOWN)) {
@@ -476,6 +490,10 @@ int32_t advance(void* instance, const wrf_host_v2* host, wrf_state_v2* state, wr
             if (sim.demo_mode && session.demo_exit_ticks == 0 && sim.race.ticks >= 3500) {
                 session.demo_exit_ticks = 1;
                 session.demo_exit_reason = "timeout";
+            }
+            if (const unsigned strength = session.rumble.strength(sim)) {
+                if (trace()) std::fprintf(stderr, "road_rumble tick=%d strength=%u\n", sim.race.ticks, strength);
+                if (int32_t s = rumble(host, strength)) return s;
             }
             if (int32_t s = handle_events(host, assets, sim)) return s;
             if (trace() && !sim.race.countdown && sim.race.ticks && sim.race.ticks % 70 == 0) report(sim);

@@ -1,6 +1,8 @@
 #include "module_abi.h"
 #include "road.h"
+#include "road_collision.h"
 #include "road_course_config.h"
+#include "road_input.h"
 #include "road_render.h"
 #include "road_sim_physics.h"
 #include "road_weapons.h"
@@ -185,6 +187,7 @@ int main(int argc, char** argv)
         }
         require(active_impacts == 2 && impact_events == 2,
                 "two simultaneous AI-vs-AI collisions must activate 2 CarImpact slots and 2 car_impact events");
+        require(!road::RoadRumble{}.strength(env.sim), "nearby AI collisions must not shake the player's pad");
 
         // Verify 3D projected rival sparks visibly alter rendered 320x200 pixels
         env.renderer.draw(env.sim, env.assets, env.overlay);
@@ -217,6 +220,53 @@ int main(int argc, char** argv)
         require(still_active == 0, "CarImpact slots must expire after 16 ticks");
         std::printf("PASS Case 1 (Multi-pair CarImpact pool, 3D spark rendering [%zu px] & 16t expiry): passed.\n",
                     spark_pixels);
+    }
+
+    // The player has already braked from 0x60000 to 0x30000 before contact.
+    {
+        Env env;
+        env.setup(host);
+        auto& sim = env.sim;
+        sim.track.obstacles.assign(sim.track.groups.size(), {});
+        sim.moving_objects.clear();
+        auto& player = sim.field[0];
+        auto& ai = sim.field[1];
+        enum class Hit { rear, side, front };
+        const auto collide = [&](Hit hit, bool ai_shield, bool player_shield, unsigned expected_speed) {
+            player.contact = {};
+            player.progress = 1900;
+            player.lateral = 0;
+            player.speed = 0x30000;
+            player.items.protection_ticks = player_shield ? 10 : 0;
+            ai.progress = hit == Hit::side ? 1900 : hit == Hit::front ? 1921 : 1879;
+            ai.lateral = hit == Hit::side ? 83 : 0;
+            ai.speed = hit == Hit::front ? 0 : 0x50000;
+            ai.items.protection_ticks = ai_shield ? 10 : 0;
+            sim.init_car_heights();
+            sim.events.clear();
+            std::array<road::Position, road::cars> previous{};
+            for (int i = 0; i < road::cars; ++i)
+                previous[i] = {sim.field[i].lateral, sim.field[i].progress};
+            player.progress += 3;
+            ai.progress += ai.speed / 65536.;
+            if (hit == Hit::side) ai.lateral -= 2;
+            const auto pairs = road::resolve_collisions(sim, previous, {0x60000, ai.speed});
+            require(pairs.count == 1 && player.speed == expected_speed, "unexpected AI collision outcome");
+            const auto strength = road::RoadRumble{}.strength(sim);
+            std::printf("Car collision: speed 196608 -> %u, rumble=%u\n", player.speed, strength);
+            return strength;
+        };
+        require(!collide(Hit::rear, false, false, 0x38000), "helpful rear push must not rumble even while braking");
+        require(!collide(Hit::rear, false, true, 0x30000), "protected player takes no penalty");
+        const auto hard_hit = collide(Hit::rear, true, false, 0x18000);
+        const auto side_hit = collide(Hit::side, false, false, 0x2a000);
+        require(side_hit == 36 && hard_hit == 57, "partial collisions must rumble in proportion to speed lost");
+        require(collide(Hit::front, false, false, 0) == 100, "hitting a stationary car must give full rumble");
+        sim.track.setup[SETUP_RUMBLE_DISABLED] = 1;
+        require(!road::RoadRumble{}.strength(sim), "disabled rumble suppresses a damaging impact");
+        sim.track.setup[SETUP_RUMBLE_DISABLED] = 0;
+        sim.demo_mode = true;
+        require(!road::RoadRumble{}.strength(sim), "no rumble in attract mode");
     }
 
     // Case 2: Camera hearing window (including lap-seam wraparound) + bomb_explode & rival moving_contact events

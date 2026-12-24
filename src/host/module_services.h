@@ -19,7 +19,7 @@ public:
     NativeServices(const NativeServices&) = delete;
     NativeServices& operator=(const NativeServices&) = delete;
 
-    const wrf_host_v2& host() const { return callbacks.base.base.base; }
+    const wrf_host_v2& host() const { return callbacks.base.base.base.base; }
     bool closed() const;
     void finish();
     void pump_audio() { mixer.pump(audio); }
@@ -32,7 +32,7 @@ public:
 
 private:
     std::filesystem::path root;
-    wrf_host_with_steering callbacks;
+    wrf_host_with_rumble callbacks;
     std::int32_t steering = 0;
     ResourceCache resource_cache;
     std::unique_ptr<NativeFrontend> frontend;

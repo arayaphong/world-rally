@@ -1,6 +1,7 @@
 #include "module_abi.h"
 #include "road.h"
 #include "road_course_config.h"
+#include "road_input.h"
 #include "road_render.h"
 #include "road_sim_physics.h"
 #include "road_weapons.h"
@@ -151,14 +152,17 @@ int main(int argc, char** argv)
         // Next tick (post-grace, e.g. next lap): owner CAN hit their own hazard, without awarding hits_dealt
         env.sim.field[0].progress = double(mine_dist) - 2.0;
         env.sim.field[0].lateral = double(mine_lat);
-        env.sim.field[0].speed = 0;
+        env.sim.field[0].speed = 0x10000;
+        env.sim.events.clear();
         env.sim.step();
         require(env.sim.field[0].recovering() &&
                 env.sim.field[0].items.last_attacker == 0 &&
                 env.sim.field[0].items.hits_taken == 1 &&
                 env.sim.field[0].items.hits_dealt == 0,
                 "expired grace must allow self-hit without awarding weapon_hits_dealt");
+        require(road::RoadRumble{}.strength(env.sim) == 100, "a mine forcing a stop must give full rumble");
         env.sim.step(); // split_object spawns fragments
+        require(env.sim.field[0].speed == 0, "forced recovery must stop the car");
         int owned_frags = 0;
         for (const auto& m : env.sim.moving_objects) {
             if (m.type() == road::MovingObjectType::fragment && m.owner_car == 0) ++owned_frags;

@@ -1,4 +1,5 @@
 #include "road_input.h"
+#include "road.h"
 #include "road_controller.h"
 #include <algorithm>
 #include <cstddef>
@@ -6,6 +7,34 @@
 namespace road {
 namespace {
 constexpr std::array<uint32_t, 6> actions{kAccelerate, kBrake, kLeft, kRight, kJump, kFire};
+}
+
+unsigned RoadRumble::strength(const RaceSimulation& sim)
+{
+    if (sim.demo_mode || sim.track.setup[SETUP_RUMBLE_DISABLED] || sim.race.countdown)
+        return 0;
+
+    unsigned peak = 0;
+    for (const auto& ev : sim.events) {
+        // track_contact reports the player's net speed change for walls AND car pairs.
+        // car_impact also fires for beneficial rear pushes and for nearby AI pairs.
+        if (ev.kind == RaceEventKind::track_contact && ev.victim == sim.player && ev.speed_after < ev.speed_before) {
+            const unsigned lost_kmh = (ev.speed_before - ev.speed_after) / 0xdbd;
+            peak = std::max(peak, std::min(100u, 30u + lost_kmh));
+        } else if (ev.kind == RaceEventKind::collision_stop && ev.victim == sim.player) {
+            peak = 100;
+        } else if (ev.kind == RaceEventKind::moving_contact && ev.victim == sim.player && ev.penalized) {
+            peak = std::max(peak, 70u);
+        } else if (ev.kind == RaceEventKind::jump_takeoff) {
+            awaiting_landing = true;
+        } else if (ev.kind == RaceEventKind::jump_land && awaiting_landing) {
+            peak = std::max(peak, 55u);
+            awaiting_landing = false;
+        } else if (ev.kind == RaceEventKind::recovery_start) {
+            awaiting_landing = false;
+        }
+    }
+    return peak;
 }
 
 // Keep the binding conversion available to C callers and the native keybind test.

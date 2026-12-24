@@ -9,6 +9,7 @@
 enum page { ROOT, SOUND, CONTROLS, GRAPHICS, KEYS, JOYSTICK, CHOICES };
 enum { LANGUAGE, KEYBOARD, ROTATION, CAMERA, DEPTH };
 enum sound_row { SFX, SFX_LEVEL, MUSIC, MUSIC_LEVEL };
+enum { RUMBLE = SETUP_PAD_COUNT };
 enum { LEVEL_STEPS = 10, PREVIEW_SPEED = 120, PREVIEW_TRACK = 12 };
 struct option {
     unsigned offset, title, label, count;
@@ -199,7 +200,7 @@ static int preview_sound(struct front_ctx *ctx, struct front_setup *su)
 
 static unsigned rows(const struct front_setup *su, enum page page)
 {
-    static const unsigned counts[] = {7,6,4,8,8,SETUP_PAD_COUNT + 2};
+    static const unsigned counts[] = {7,6,4,8,8,RUMBLE + 3};
 #ifdef __EMSCRIPTEN__
     /* The browser sends keyboard actions rather than physical pad buttons. */
     if (page == CONTROLS)
@@ -287,6 +288,10 @@ static int activate(struct front_ctx *ctx, struct front_setup *su, wrf_key key, 
         return 0;
     }
     const int confirm = key == WRF_KEY_ENTER || key == WRF_KEY_SPACE;
+    if (page == JOYSTICK && *selected == RUMBLE && (confirm || key == WRF_KEY_LEFT || key == WRF_KEY_RIGHT)) {
+        ctx->cfg[SETUP_RUMBLE_DISABLED] = !ctx->cfg[SETUP_RUMBLE_DISABLED];
+        return 0;
+    }
     if (key == WRF_KEY_ESCAPE || (confirm && page != CHOICES && *selected >= count - 2)) {
         if (page == ROOT) {
             *done = 1;
@@ -409,6 +414,8 @@ static unsigned menu_sound(const struct front_setup *su, wrf_key key)
     }
     if (key == WRF_KEY_UP || key == WRF_KEY_DOWN)
         return MOVE;
+    if (page == JOYSTICK && row == RUMBLE && (key == WRF_KEY_LEFT || key == WRF_KEY_RIGHT))
+        return SELECT;
     if (page == SOUND) {
         if (row == SFX_LEVEL || row == MUSIC_LEVEL)
             return 0;
@@ -475,12 +482,18 @@ int front_setup_tick(struct front_ctx *ctx, wrf_key key, unsigned tick, int *don
                 y += 10;
         } else if (page == JOYSTICK) {
             x = 208;
-            y = 54 + (int)i * 14;
-            draw_row(ctx, su->labels[pad_labels[i]], 80, y, 0);
-            const wrf_key button = setup_pad_bindings(ctx->cfg)[i];
-            label = button == SETUP_PAD_UNBOUND ? "-" : setup_pad_label(button);
-            if (su->rebinding && i == su->stack[su->depth].row)
-                label = "?";
+            y = 48 + (int)i * 14;
+            if (i == RUMBLE) {
+                const int french = ctx->cfg[SETUP_LANGUAGE] != 0;
+                draw_row(ctx, french ? "vibration:" : "rumble:", 80, y, 0);
+                label = ctx->cfg[SETUP_RUMBLE_DISABLED] ? (french ? "non" : "off") : (french ? "oui" : "on");
+            } else {
+                draw_row(ctx, su->labels[pad_labels[i]], 80, y, 0);
+                const wrf_key button = setup_pad_bindings(ctx->cfg)[i];
+                label = button == SETUP_PAD_UNBOUND ? "-" : setup_pad_label(button);
+                if (su->rebinding && i == su->stack[su->depth].row)
+                    label = "?";
+            }
         } else {
             x = 176;
             unsigned scan = ctx->cfg[SETUP_BINDINGS + i];

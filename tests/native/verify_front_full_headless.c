@@ -447,6 +447,7 @@ int main(int argc, char **argv)
         WRF_PAD_A, WRF_PAD_START, WRF_PAD_LB,
         WRF_PAD_DOWN, WRF_PAD_A, WRF_PAD_BACK, WRF_PAD_RB,
         WRF_PAD_DOWN, WRF_PAD_A, WRF_PAD_B, WRF_PAD_B,
+        WRF_PAD_DOWN, WRF_PAD_A, /* Rumble off */
         WRF_PAD_DOWN, WRF_PAD_A, WRF_PAD_DOWN, WRF_PAD_A,
         WRF_PAD_UP, WRF_PAD_UP, WRF_PAD_UP, WRF_PAD_A
     };
@@ -458,15 +459,17 @@ int main(int argc, char **argv)
     saved_cfg[30] = WRF_PAD_A;
     saved_cfg[31] = 0xff;
     saved_cfg[32] = WRF_PAD_B;
+    saved_cfg[44] = 1;
     CHECK(host_read(&th, "data/SETUP/SETUP.CFG", 0, after_cancel, 68, &rd) == 0 &&
           rd == 68 && memcmp(saved_cfg, after_cancel, 68) == 0,
-          "moving a button clears its old row, B binds only during capture, other settings unchanged");
+          "moving buttons and disabling rumble leave other settings unchanged");
 
     th.q_head = th.q_tail = 0;
     CHECK(sc->enter(&host, &st, WRF_SCENE_SETUP, &inst) == 0, "reopen joystick settings");
     const wrf_key cancel_pad[] = {
         WRF_KEY_DOWN, WRF_KEY_ENTER, WRF_KEY_DOWN, WRF_KEY_ENTER,
-        WRF_KEY_ENTER, WRF_PAD_LB, WRF_PAD_START,
+        WRF_KEY_ENTER, WRF_PAD_LB,
+        WRF_PAD_DOWN, WRF_PAD_DOWN, WRF_PAD_DOWN, WRF_PAD_DOWN, WRF_PAD_RIGHT, WRF_PAD_START,
         WRF_PAD_DOWN, WRF_PAD_A, WRF_PAD_UP, WRF_PAD_UP, WRF_PAD_UP, WRF_PAD_A
     };
     for (unsigned i = 0; i < sizeof(cancel_pad) / sizeof(cancel_pad[0]); ++i) tap(&th, cancel_pad[i]);
@@ -474,7 +477,7 @@ int main(int argc, char **argv)
     CHECK(res.action == WRF_RELOAD && th.write_count == 2, "save after cancelling joystick submenu");
     sc->leave(inst, &host, &st);
     CHECK(host_read(&th, "data/SETUP/SETUP.CFG", 0, after_cancel, 68, &rd) == 0 &&
-          rd == 68 && memcmp(saved_cfg, after_cancel, 68) == 0, "Start restores the saved unbound rows");
+          rd == 68 && memcmp(saved_cfg, after_cancel, 68) == 0, "Start restores the saved unbound rows and rumble setting");
 
     const wrf_key invalid[] = {WRF_PAD_START, WRF_PAD_BACK, WRF_PAD_A};
     for (unsigned i = 0; i < sizeof(invalid) / sizeof(invalid[0]); ++i) {
@@ -484,7 +487,7 @@ int main(int argc, char **argv)
         CHECK(sc->enter(&host, &st, WRF_SCENE_SETUP, &inst) != 0 && !inst && !th.write_count,
               "reject reserved or duplicate pad buttons without overwriting the save");
     }
-    printf("[PASS] T09 (joystick capture, unbound rows, Start/Back cancellation and persistence)\n");
+    printf("[PASS] T09 (joystick capture, unbound rows, rumble, Start/Back cancellation and persistence)\n");
 
     dlclose(lib);
     return 0;
