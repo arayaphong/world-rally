@@ -359,10 +359,10 @@ struct App {
             const auto y = [](const auto& p) { return GameActivityPointerAxes_getY(&p); };
             switch (action) {
             case AMOTION_EVENT_ACTION_DOWN: touch.release_all(); [[fallthrough]];
-            case AMOTION_EVENT_ACTION_POINTER_DOWN: touch.down(changed.id, x(changed), y(changed)); break;
+            case AMOTION_EVENT_ACTION_POINTER_DOWN: touch.down(changed.id, x(changed), y(changed), event.eventTime); break;
             case AMOTION_EVENT_ACTION_MOVE:
                 for (std::uint32_t p = 0; p < event.pointerCount; ++p)
-                    touch.move(event.pointers[p].id, x(event.pointers[p]), y(event.pointers[p]));
+                    touch.move(event.pointers[p].id, x(event.pointers[p]), y(event.pointers[p]), event.eventTime);
                 break;
             case AMOTION_EVENT_ACTION_POINTER_UP: touch.up(changed.id); break;
             case AMOTION_EVENT_ACTION_UP:

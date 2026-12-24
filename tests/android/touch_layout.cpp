@@ -3,6 +3,8 @@
 
 #include <cmath>
 #include <string>
+#include <utility>
+#include <vector>
 
 // Everything queued so far, such as "+5 -5".
 static std::string drain(ControllerInput& input)
@@ -25,8 +27,31 @@ struct Phone {
         touch.set_screen(shape);
         touch.set_driving(driving);
     }
-    void press(int finger, int control) { touch.down(finger, mid_x(touch.area(control)), mid_y(touch.area(control))); }
-    void slide(int finger, int control) { touch.move(finger, mid_x(touch.area(control)), mid_y(touch.area(control))); }
+    std::int64_t clock = 0; // milliseconds
+    void down(int finger, float x, float y) { touch.down(finger, x, y, clock); }
+    // Get there after this many milliseconds.
+    void move(int finger, float x, float y, int after = 16) { touch.move(finger, x, y, clock += after); }
+    // Get there from another point at an even speed, with an event every 8 ms as on a real screen.
+    void drag(int finger, float x0, float y0, float x1, float y1, int duration)
+    {
+        for (int t = 8; t < duration; t += 8)
+            move(finger, x0 + (x1 - x0) * t / duration, y0 + (y1 - y0) * t / duration, 8);
+        move(finger, x1, y1, 8);
+    }
+    void press(int finger, int control) { down(finger, mid_x(touch.area(control)), mid_y(touch.area(control))); }
+    void slide(int finger, int control) { move(finger, mid_x(touch.area(control)), mid_y(touch.area(control))); }
+    // The middle of the floating pad, or a point off the screen without one.
+    std::pair<int, int> pad() const
+    {
+        for (const auto& s : touch.sprites())
+            if (s.control == CONTROL_GAS) return {s.area.x + s.area.width / 2, s.area.y + s.area.height / 2};
+        return {-1, -1};
+    }
+    bool lit(int control) const
+    {
+        for (const auto& s : touch.sprites()) if (s.control == control) return s.pressed;
+        return false;
+    }
 };
 
 static void check_places(const ScreenShape& shape, bool beside_picture)
@@ -34,25 +59,28 @@ static void check_places(const ScreenShape& shape, bool beside_picture)
     const Phone phone(shape);
     const auto picture = picture_area(shape.width, shape.height);
     const int smallest = static_cast<int>(48 * shape.dp);
-    for (int control = 0; control < CONTROL_KNOB; ++control) {
-        const auto& a = phone.touch.area(control);
-        require(a.width >= smallest && a.height >= smallest, "at least 48 dp");
-        require(a.x >= shape.left && a.y >= shape.top && a.x + a.width <= shape.width - shape.right &&
-                a.y + a.height <= shape.height - shape.bottom, "clear of the camera and on the screen");
-        const bool beside = a.x + a.width <= picture.x || a.x >= picture.x + picture.width;
-        require(beside || !beside_picture, "beside the picture");
-        for (int other = 0; other < CONTROL_KNOB; ++other) {
-            const auto& b = phone.touch.area(other);
-            // The menu arrows share the strip. The parts of the pad lie under its middle.
-            const auto on_pad = [](int c) {
-                return c == ACTION_UP || c == ACTION_DOWN || c == ACTION_CONFIRM || c == ACTION_WEAPON || c > CONTROL_WHEEL;
-            };
-            const bool same_place = control == other || control == CONTROL_WHEEL || other == CONTROL_WHEEL ||
-                                    (on_pad(control) && on_pad(other));
-            require(same_place || a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y ||
-                    b.y + b.height <= a.y, "buttons apart");
+    const std::vector<int> menu{ACTION_PAUSE, ACTION_LEFT, ACTION_RIGHT, ACTION_UP, ACTION_DOWN, ACTION_CONFIRM};
+    const std::vector<int> race{ACTION_PAUSE, CONTROL_WHEEL, CONTROL_BRAKE};
+    for (const auto& controls : {menu, race}) {
+        for (const int control : controls) {
+            const auto& a = phone.touch.area(control);
+            require(a.width >= smallest && a.height >= smallest, "at least 48 dp");
+            require(a.x >= shape.left && a.y >= shape.top && a.x + a.width <= shape.width - shape.right &&
+                    a.y + a.height <= shape.height - shape.bottom, "clear of the camera and on the screen");
+            const bool beside = a.x + a.width <= picture.x || a.x >= picture.x + picture.width;
+            require(beside || !beside_picture, "beside the picture");
+            for (const int other : controls) {
+                const auto& b = phone.touch.area(other);
+                // Confirm covers the inner ends of up and down.
+                const bool same_place = control == other || control == ACTION_CONFIRM || other == ACTION_CONFIRM;
+                require(same_place || a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y ||
+                        b.y + b.height <= a.y, "buttons apart");
+            }
         }
     }
+    const auto &brake = phone.touch.area(CONTROL_BRAKE), &pause = phone.touch.area(ACTION_PAUSE);
+    require(shape.width - shape.right - brake.x - brake.width == pause.x - shape.left &&
+            shape.height - shape.bottom - brake.y - brake.height == pause.y - shape.top, "opposite corners");
 }
 
 int main()
@@ -75,7 +103,7 @@ int main()
         phone.touch.up(1);
         require(drain(phone.input) == down(WRF_KEY_LEFT) + up(WRF_KEY_LEFT) + down(WRF_KEY_RIGHT) + up(WRF_KEY_RIGHT),
                 "slide between the menu arrows");
-        phone.touch.down(1, 1496, 672);
+        phone.down(1, 1496, 672);
         phone.slide(1, ACTION_UP);
         require(drain(phone.input).empty(), "a finger from the picture presses nothing");
         // Two fingers on one button: the first to leave does not release it.
@@ -87,93 +115,145 @@ int main()
         require(drain(phone.input) == up(WRF_KEY_UP), "last finger releases");
     }
     {
+        // Steering, over the full height of the screen.
         Phone phone(turned, true);
         const auto strip = phone.touch.area(CONTROL_WHEEL);
         const auto at = [&](double share) { return static_cast<float>(strip.x + strip.width * (1 + share) / 2); };
-        phone.press(1, CONTROL_GAS);
-        phone.touch.down(2, at(.07), mid_y(strip));
-        require(phone.input.steering() == 0, "rest zone");
-        phone.touch.move(2, at(-.86), mid_y(strip));
-        require(phone.input.steering() == -WRF_STEERING_FULL, "full lock before the end");
-        require(drain(phone.input) == down(WRF_KEY_UP), "steer while accelerating");
-        phone.touch.move(2, 1500, 20);
+        for (const float y : {250.f, mid_y(strip), 1340.f}) {
+            phone.down(2, at(.07), y);
+            require(phone.input.steering() == 0, "rest zone");
+            phone.move(2, at(-.86), y);
+            require(phone.input.steering() == -WRF_STEERING_FULL, "full lock before the end");
+            phone.touch.up(2);
+            require(phone.input.steering() == 0, "straight on");
+        }
+        // The strip follows the thumb up and down, and its centre stays. A sweep across it changes sides at once.
+        const auto shown = [&] {
+            for (const auto& s : phone.touch.sprites()) if (s.control == CONTROL_WHEEL) return s.area;
+            return Area{};
+        };
+        phone.down(2, at(-.9), 700);
+        const int before = shown().y;
+        phone.drag(2, at(-.9), 700, at(.9), 600, 80);
+        require(phone.input.steering() == WRF_STEERING_FULL, "sweep from left to right");
+        require(shown().y == before - 100 && shown().x == strip.x, "up and down only");
+        phone.touch.up(2);
+        require(shown().y == before - 100, "it stays where the thumb was");
+        for (const float y : {0.f, 1343.f}) {
+            phone.down(2, at(.5), std::max(y, 250.f));
+            phone.move(2, at(.5), y);
+            const auto a = shown(), pause = phone.touch.area(ACTION_PAUSE);
+            require(a.y >= pause.y + pause.height && a.y + a.height <= turned.height, "on the screen and off the pause button");
+            phone.touch.up(2);
+        }
+        phone.down(1, 2400, 600);
+        phone.down(2, at(.86), 1300);
+        phone.move(2, at(.86), 60);
+        require(drain(phone.input) == down(WRF_KEY_UP), "steering across the pause button does not pause");
+        phone.move(2, 1500, 20);
         require(phone.input.steering() == WRF_STEERING_FULL, "the finger keeps the strip outside it");
-        phone.touch.down(3, at(-.86), mid_y(strip));
+        phone.down(3, at(-.86), mid_y(strip));
         require(phone.input.steering() == WRF_STEERING_FULL, "a second finger cannot take it");
-        phone.slide(1, CONTROL_BRAKE);
-        require(drain(phone.input) == up(WRF_KEY_UP) + down(WRF_KEY_DOWN), "drag from accelerate to brake");
-        phone.press(4, CONTROL_GAS);
-        drain(phone.input);
         phone.touch.release_all();
-        require(drain(phone.input) == up(WRF_KEY_UP) + up(WRF_KEY_DOWN) && phone.input.steering() == 0,
+        require(drain(phone.input) == up(WRF_KEY_UP) && phone.input.steering() == 0,
                 "a cancelled gesture lets go of everything");
-        phone.slide(1, ACTION_UP);
+        phone.move(1, 2400, 700);
         require(drain(phone.input).empty(), "until the finger lands again");
+        phone.down(1, mid_x(phone.touch.area(ACTION_PAUSE)), mid_y(phone.touch.area(ACTION_PAUSE)));
+        require(drain(phone.input) == down(WRF_KEY_ESCAPE) && phone.input.steering() == 0, "pause does not steer");
+    }
+    const auto jump = down(WRF_KEY_ENTER) + up(WRF_KEY_ENTER), fire = down(WRF_KEY_RSHIFT) + up(WRF_KEY_RSHIFT);
+    {
+        // A touch anywhere on the right half accelerates at once, except on the brake.
+        Phone phone(pixel, true);
+        const auto brake = phone.touch.area(CONTROL_BRAKE);
+        require(phone.pad().first == -1, "no pad without a thumb");
+        for (int y = 0; y < pixel.height; y += 8) {
+            for (int x = pixel.width / 2; x < pixel.width; x += 8) {
+                const bool on_brake = x >= brake.x && x < brake.x + brake.width && y >= brake.y && y < brake.y + brake.height;
+                phone.down(1, static_cast<float>(x), static_cast<float>(y));
+                require(drain(phone.input) == down(on_brake ? WRF_KEY_DOWN : WRF_KEY_UP), "gas or brake");
+                require(on_brake || phone.pad() == std::make_pair(x, y), "the pad is under the thumb");
+                phone.touch.up(1);
+                require(drain(phone.input) == up(on_brake ? WRF_KEY_DOWN : WRF_KEY_UP) && phone.pad().first == -1, "lifted");
+            }
+        }
+        phone.down(1, 1400, 600);
+        require(drain(phone.input).empty(), "nothing on the left half of the picture");
     }
     {
-        // Driving without lifting the thumb. dp is 3, so a drag acts after 90 pixels and ends below 54.
+        // dp is 3, so a push covers 72 pixels within 80 ms.
         Phone phone(pixel, true);
-        const auto middle = phone.touch.area(CONTROL_GAS);
-        const float x = mid_x(middle) + 40, y = mid_y(middle) - 60; // off centre, as real thumbs land
-        const auto jump = down(WRF_KEY_ENTER) + up(WRF_KEY_ENTER), fire = down(WRF_KEY_RSHIFT) + up(WRF_KEY_RSHIFT);
-        phone.touch.down(1, x, y);
-        require(drain(phone.input) == down(WRF_KEY_UP), "the middle accelerates");
-        phone.touch.move(1, x + 30, y + 80);
-        phone.touch.move(1, x + 200, y);
-        require(drain(phone.input).empty(), "a small drift or a drag to the right changes nothing");
-        phone.touch.move(1, x + 10, y - 95);
-        phone.touch.move(1, x + 10, y - 200);
-        require(drain(phone.input) == jump, "a drag up jumps once and keeps accelerating");
-        phone.touch.move(1, x, y - 60);
-        phone.touch.move(1, x, y - 95);
-        require(drain(phone.input).empty(), "trembling does not jump again");
-        phone.touch.move(1, x, y - 40);
-        phone.touch.move(1, x, y - 95);
-        require(drain(phone.input) == jump, "coming back does");
-        phone.touch.move(1, x, y);
-        phone.touch.move(1, x - 95, y + 20);
-        require(drain(phone.input) == fire, "a drag to the left fires");
-        phone.touch.move(1, x, y + 95);
-        require(drain(phone.input) == up(WRF_KEY_UP) + down(WRF_KEY_DOWN), "a drag down brakes instead of accelerating");
-        phone.touch.move(1, x, y);
-        require(drain(phone.input) == up(WRF_KEY_DOWN) + down(WRF_KEY_UP), "and accelerates again");
+        phone.down(1, 2200, 700);
+        drain(phone.input);
+        phone.drag(1, 2200, 700, 2300, 200, 1500);
+        phone.drag(1, 2300, 200, 1700, 900, 1500);
+        phone.move(1, 1702, 898, 4000);
+        require(drain(phone.input).empty() && phone.pad() == std::make_pair(1702, 898), "the pad follows a slow thumb");
+
+        phone.drag(1, 1702, 898, 1710, 700, 90);
+        require(drain(phone.input) == jump && phone.lit(CONTROL_JUMP), "a fast push up jumps once and keeps accelerating");
+        require(phone.pad().second > 860, "and the pad stays");
+        phone.drag(1, 1710, 700, 1640, 600, 60);
+        phone.move(1, 1640, 604, 2000);
+        require(drain(phone.input).empty() && phone.lit(CONTROL_JUMP), "still the same push");
+        phone.drag(1, 1640, 604, 1690, 890, 60);
+        require(drain(phone.input).empty() && !phone.lit(CONTROL_JUMP) && phone.pad() == std::make_pair(1690, 890),
+                "coming back fast ends it, does nothing else, and the pad follows again");
+        for (int i = 0; i < 3; ++i) {
+            phone.drag(1, 1690, 890, 1690, 750, 50);
+            phone.drag(1, 1690, 750, 1690, 890, 50);
+        }
+        require(drain(phone.input) == jump + jump + jump, "jump again and again without lifting");
+
+        phone.drag(1, 1690, 890, 1500, 860, 80);
+        require(drain(phone.input) == fire && phone.lit(ACTION_WEAPON), "a fast push to the left fires, also past the middle");
+        phone.drag(1, 1500, 860, 1690, 890, 80);
+        require(!phone.lit(ACTION_WEAPON), "and back");
+        phone.drag(1, 1690, 890, 1690, 1200, 60);
+        phone.drag(1, 1690, 1200, 2100, 1210, 60);
+        require(drain(phone.input).empty() && phone.pad() == std::make_pair(2100, 1210), "down and right only move the pad");
+        const auto brake = phone.touch.area(CONTROL_BRAKE);
+        phone.drag(1, 2100, 1210, mid_x(brake), mid_y(brake), 200);
+        require(drain(phone.input).empty(), "a thumb that slides onto the brake does not brake");
         phone.touch.up(1);
         require(drain(phone.input) == up(WRF_KEY_UP), "lifting lets the car roll");
 
-        phone.press(1, CONTROL_JUMP);
-        require(drain(phone.input) == jump, "a touch above only jumps");
-        phone.touch.up(1);
-        phone.touch.down(1, phone.touch.area(ACTION_WEAPON).x + 20, mid_y(middle));
-        require(drain(phone.input) == fire, "a touch on the left only fires");
-        phone.touch.up(1);
-        phone.touch.down(1, mid_x(middle), phone.touch.area(CONTROL_BRAKE).y + phone.touch.area(CONTROL_BRAKE).height - 5);
-        require(drain(phone.input) == down(WRF_KEY_DOWN), "a touch below brakes");
-        for (int step = 0; step < 40; ++step)
-            phone.touch.move(1, mid_x(middle), mid_y(middle) + middle.width / 2.f + 60 - 6 * step);
-        require(drain(phone.input) == up(WRF_KEY_DOWN) + down(WRF_KEY_UP), "and slides up to accelerate, without a jump");
+        // The speed counts, not the number of events: one late event after a dropped frame, or a push after a rest.
+        phone.down(1, 2200, 700);
+        drain(phone.input);
+        phone.move(1, 2200, 600, 40);
+        require(drain(phone.input) == jump, "a push in a single event");
+        phone.move(1, 2200, 700);
+        phone.move(1, 2200, 701, 3000);
+        phone.drag(1, 2200, 701, 2200, 601, 64);
+        require(drain(phone.input) == jump, "a push after a rest");
         phone.touch.release_all();
         drain(phone.input);
 
-        // Resting anywhere beside the round button, even at its rim, a trembling finger must not start to accelerate.
-        for (int degrees = 5; degrees < 360; degrees += 5) {
-            const double angle = degrees * 3.14159265 / 180, radius = middle.width / 2. + 2;
-            const float rim_x = static_cast<float>(mid_x(middle) + radius * std::cos(angle));
-            const float rim_y = static_cast<float>(mid_y(middle) + radius * std::sin(angle));
-            phone.touch.down(1, rim_x, rim_y);
-            const auto first = drain(phone.input);
-            phone.touch.move(1, rim_x + 3, rim_y - 3);
-            phone.touch.move(1, rim_x - 3, rim_y + 3);
-            require(!first.empty() && drain(phone.input).empty(), "steady at the rim");
-            phone.touch.up(1);
-            drain(phone.input);
-        }
-
-        // The pause menu and the result take the pad over. The thumb that was driving chooses nothing.
-        phone.press(1, CONTROL_GAS);
+        // A thumb trembling or rolling on the glass is not a push.
+        phone.down(1, 2200, 700);
         drain(phone.input);
+        for (int i = 0; i < 100; ++i) phone.move(1, 2200.f + i % 3 * 12, 700.f + i % 5 * 12, 8);
+        require(drain(phone.input).empty(), "trembling");
+        phone.touch.release_all();
+        drain(phone.input);
+    }
+    {
+        // The brake under another finger wins, and gives way to the thumb that still accelerates.
+        Phone phone(pixel, true);
+        phone.down(1, 2200, 700);
+        phone.press(2, CONTROL_BRAKE);
+        phone.move(2, 2300, 900);
+        require(drain(phone.input) == down(WRF_KEY_UP) + up(WRF_KEY_UP) + down(WRF_KEY_DOWN), "brake");
+        phone.touch.up(2);
+        require(drain(phone.input) == up(WRF_KEY_DOWN) + down(WRF_KEY_UP), "accelerate again");
+
+        // The pause menu and the result take over. The thumb that was driving chooses nothing.
         phone.touch.set_driving(false);
-        phone.touch.move(1, x, y - 200);
-        require(drain(phone.input) == up(WRF_KEY_UP), "the driving thumb lets go");
+        phone.move(1, 2200, 400);
+        phone.slide(1, ACTION_CONFIRM);
+        require(drain(phone.input) == up(WRF_KEY_UP) && phone.pad().first == -1, "the driving thumb lets go");
         phone.touch.up(1);
         phone.press(1, ACTION_DOWN);
         phone.slide(1, ACTION_CONFIRM);
@@ -182,25 +262,16 @@ int main()
         require(drain(phone.input) == down(WRF_KEY_DOWN) + up(WRF_KEY_DOWN) + down(WRF_KEY_ENTER), "menus do not drag");
         phone.touch.set_driving(true);
         require(drain(phone.input) == up(WRF_KEY_ENTER) + down(WRF_KEY_UP), "and a thumb left there drives on");
+        const auto confirm = phone.touch.area(ACTION_CONFIRM);
+        phone.move(1, mid_x(confirm) + 2, mid_y(confirm), 5000);
+        phone.drag(1, mid_x(confirm) + 2, mid_y(confirm), mid_x(confirm), mid_y(confirm) - 200, 60);
+        require(drain(phone.input) == jump, "and can jump");
         phone.touch.release_all();
-        drain(phone.input);
         phone.touch.set_driving(false);
-        phone.touch.down(1, phone.touch.area(ACTION_WEAPON).x + 20, mid_y(middle));
-        require(drain(phone.input).empty(), "no weapons in menus");
-    }
-    {
-        // Every point of the pad does something, so a thumb never lands in a gap.
-        Phone phone(pixel, true);
-        const auto weapon = phone.touch.area(ACTION_WEAPON), top = phone.touch.area(CONTROL_JUMP),
-                   last = phone.touch.area(CONTROL_BRAKE);
-        for (int y = top.y; y < last.y + last.height; y += 3) {
-            for (int x = weapon.x; x < last.x + last.width; x += 3) {
-                phone.touch.down(1, static_cast<float>(x), static_cast<float>(y));
-                require(!drain(phone.input).empty(), "no gap");
-                phone.touch.up(1);
-                drain(phone.input);
-            }
-        }
+        const auto brake = phone.touch.area(CONTROL_BRAKE);
+        phone.down(1, mid_x(brake), mid_y(brake));
+        phone.touch.set_driving(true);
+        require(!phone.touch.holding(ACTION_DOWN) && !phone.touch.holding(ACTION_UP), "but does not start with the brake");
     }
     {
         Phone phone(pixel);

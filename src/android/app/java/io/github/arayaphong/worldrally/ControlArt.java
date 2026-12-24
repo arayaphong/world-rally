@@ -1,6 +1,7 @@
 package io.github.arayaphong.worldrally;
 
 import android.graphics.Bitmap;
+import android.graphics.BlendMode;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Path;
@@ -57,23 +58,46 @@ final class ControlArt {
             return;
         }
         final int ink = pressed ? DARK : INK;
-        if (control == GAS || control == CONFIRM) {
-            disc(pressed ? YELLOW : control == GAS ? RED : PANEL, pressed ? YELLOW : LINE);
-            text(control == GAS ? "เร่ง" : "ตกลง", height / 2 + 7 * dp, 22, true, ink);
+        if (control == CONFIRM) {
+            disc(BLACK, pressed ? YELLOW : PANEL, pressed ? YELLOW : LINE);
+            text("ตกลง", height / 2 + 7 * dp, 22, true, ink);
             return;
         }
-        box(pressed ? YELLOW : control == WEAPON ? BLUE : PANEL, pressed ? YELLOW : LINE);
+        if (control == GAS || control == JUMP || control == WEAPON) {
+            pad(control, pressed);
+            return;
+        }
+        box(pressed ? YELLOW : PANEL, pressed ? YELLOW : LINE);
         // The round button covers the inner end of these.
         switch (control) {
             case UP -> arrow(width / 2, height * .39f, 16 * dp, UP, ink);
             case DOWN -> arrow(width / 2, height * .61f, 16 * dp, DOWN, ink);
-            case JUMP -> text("กระโดด", height * .39f + 6 * dp, 17, true, ink);
-            case BRAKE -> text("เบรก", height * .61f + 6 * dp, 17, true, ink);
+            case BRAKE -> text("เบรก", height / 2 + 6 * dp, 16, true, ink);
             case LEFT, RIGHT -> arrow(width / 2, height / 2, 17 * dp, control, ink);
-            case WEAPON -> text("อาวุธ", width * .35f, height / 2 + 6 * dp, width * .7f, 17, true, ink);
             case PAUSE -> text("พัก / กลับ", height / 2 + 5 * dp, 15, true, ink);
             default -> throw new IllegalArgumentException("control " + control);
         }
+    }
+
+    /** The parts of the floating pad, see-through because they appear over the race. Sizes as in touch_layout.cpp. */
+    private void pad(int control, boolean pressed) {
+        final int ink = pressed ? DARK : INK;
+        if (control == GAS) {
+            disc(faint(BLACK), faint(pressed ? YELLOW : RED), faint(pressed ? YELLOW : INK));
+            text("เร่ง", height / 2 + 7 * dp, 22, true, ink);
+            return;
+        }
+        box(faint(pressed ? YELLOW : control == WEAPON ? BLUE : PANEL), pressed ? faint(YELLOW) : LINE);
+        paint.setBlendMode(BlendMode.CLEAR);
+        if (control == JUMP) canvas.drawCircle(width / 2, 125 * dp, 61 * dp, paint);
+        else canvas.drawCircle(114 * dp, height / 2, 61 * dp, paint);
+        paint.setBlendMode(null);
+        if (control == JUMP) text("กระโดด", 38 * dp, 17, true, ink);
+        else text("อาวุธ", 27 * dp, height / 2 + 6 * dp, 54 * dp, 17, true, ink);
+    }
+
+    private static int faint(int color) {
+        return color & 0xffffff | 0x80000000;
     }
 
     private void box(int fill, int border) {
@@ -88,10 +112,13 @@ final class ControlArt {
     }
 
     /** A round button with a dark ring around it, see middle_ring in touch_layout.cpp. */
-    private void disc(int fill, int border) {
+    private void disc(int ring, int fill, int border) {
         final float centre = width / 2, radius = centre - 5 * dp;
-        paint.setColor(BLACK);
-        canvas.drawCircle(centre, centre, centre, paint);
+        paint.setStyle(Paint.Style.STROKE);
+        paint.setStrokeWidth(5 * dp);
+        paint.setColor(ring);
+        canvas.drawCircle(centre, centre, radius + 2.5f * dp, paint);
+        paint.setStyle(Paint.Style.FILL);
         paint.setColor(fill);
         canvas.drawCircle(centre, centre, radius, paint);
         paint.setStyle(Paint.Style.STROKE);

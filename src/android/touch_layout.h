@@ -4,6 +4,7 @@
 
 #include <array>
 #include <cstdint>
+#include <deque>
 #include <map>
 #include <vector>
 
@@ -14,8 +15,8 @@ struct Area {
 // The picture keeps the 4:3 shape of a CRT, centred between the two control panels.
 Area picture_area(int width, int height);
 
-// What can be drawn: a button for each controller_action, the steering strip, the pad as it looks while driving
-// and the knob of the strip.
+// What can be drawn: a button for each controller_action, the steering strip and its knob, the brake button, and the
+// floating pad, whose third part is ACTION_WEAPON.
 enum { CONTROL_WHEEL = ACTION_COUNT, CONTROL_GAS, CONTROL_JUMP, CONTROL_BRAKE, CONTROL_KNOB, CONTROL_COUNT };
 
 struct ControlSprite {
@@ -39,57 +40,64 @@ struct ScreenShape {
 
 // Places the on-screen controls beside the picture and turns fingers into game input.
 //
-// The right thumb rests on the middle of the pad and seldom lifts. While driving, the middle accelerates. From there a
-// short drag up jumps and one to the left fires, both still accelerating, and a drag down brakes instead.
-// Touching those parts of the pad directly does the same without accelerating. In menus the pad is up, confirm and down.
+// The player watches the road, so the controls come to the thumbs. While driving, a touch anywhere on the right half
+// accelerates and shows a pad around the thumb. The pad follows a thumb that drifts. A fast push up jumps and one to
+// the left fires. The pad then stays where the push began until the thumb comes back. Braking is rare and costly by
+// mistake, so it needs a new touch on a small button. The left side steers over the full height of the screen.
+// Its strip follows the thumb up and down only: with the centre fixed, a tap on either side and a sweep across both
+// steer at once. Menus have fixed buttons.
 class TouchLayout {
 public:
     explicit TouchLayout(ControllerInput& input) : input(input) {}
 
     // Returns true when the controls moved. Fingers on them are let go.
     bool set_screen(const ScreenShape& shape);
-    // Driving has the steering strip where the menus have left and right, and another pad.
+    // Driving has the steering strip where the menus have left and right, and the floating pad and the brake for the
+    // buttons on the right.
     void set_driving(bool on);
 
-    void down(std::int32_t finger, float x, float y);
-    void move(std::int32_t finger, float x, float y);
+    // Times are in milliseconds from any fixed start, like eventTime in GameActivity. Only its history has nanoseconds.
+    void down(std::int32_t finger, float x, float y, std::int64_t time);
+    void move(std::int32_t finger, float x, float y, std::int64_t time);
     void up(std::int32_t finger);
     void release_all();
 
     bool holding(int action) const { return pressed[action]; }
+    // The parts of the floating pad are placed relative to its middle.
     const Area& area(int control) const { return areas[control]; }
     std::vector<ControlSprite> sprites() const;
     // True once after anything that changes sprites().
     bool take_changed();
 
 private:
-    enum class Owner { none, pause, left, wheel, pad };
-    enum class Zone { none, middle, up, left, down };
+    enum class Owner { none, pause, arrows, menu, wheel, pad, brake };
+    enum class Push { none, up, left };
+    struct Sample {
+        float x, y;
+        std::int64_t time;
+    };
     struct Finger {
         Owner owner;
         int action; // held down in the game, or -1
         float x, y;
-        // On the pad: the zone, where drags are measured from and how far they must go.
-        Zone zone = Zone::none;
-        float from_x = 0, from_y = 0, reach = 0;
-        bool gas = false; // has been in the middle
+        // On the floating pad: its middle, the push under way with the farthest it got, and the latest movement.
+        Push push = Push::none;
+        float middle_x = 0, middle_y = 0, farthest = 0;
+        std::deque<Sample> trail{};
     };
 
     ControllerInput& input;
     ScreenShape screen;
     std::array<Area, CONTROL_COUNT> areas{};
-    Area pad{};
     std::map<std::int32_t, Finger> fingers;
-    std::array<bool, 5> lit{}; // zones with a finger
     std::array<bool, ACTION_COUNT> pressed{};
     double wheel = 0;
+    int strip_y = 0; // where the steering strip was last used
     bool driving = false, changed = true;
 
     Finger find(float x, float y) const;
     int action_at(Owner owner, float x, float y, float slack) const;
-    Zone zone_at(float x, float y) const;
-    void drag(Finger& finger) const;
-    int pad_action(const Finger& finger) const;
-    void tap(const Finger& finger);
+    void follow(Finger& finger, std::int64_t time);
+    void raise_strip(float y);
     void apply();
 };
