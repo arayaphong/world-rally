@@ -21,4 +21,11 @@ void NativeFrontend::present(const std::uint8_t* indices, const std::uint8_t* pa
 
 bool NativeFrontend::poll(wrf_key_event& event) { return android_frontend.controls.next(event); }
 
+// Several ticks can run before the phone gets the pulse. The strongest one counts.
+void NativeFrontend::rumble(unsigned percent)
+{
+    auto& wanted = android_frontend.rumble;
+    wanted = percent ? std::max(wanted, static_cast<int>(percent)) : 0;
+}
+
 void NativeFrontend::check() const {}

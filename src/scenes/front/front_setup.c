@@ -6,9 +6,10 @@
 
 /* Quoted strings in the LNG file follow fourteen descriptions, then the
    140 menu labels. Option values/positions are from SETUP's menu tables. */
-enum page { ROOT, SOUND, CONTROLS, GRAPHICS, KEYS, CHOICES };
+enum page { ROOT, SOUND, CONTROLS, GRAPHICS, KEYS, JOYSTICK, CHOICES };
 enum { LANGUAGE, KEYBOARD, ROTATION, CAMERA, DEPTH };
 enum sound_row { SFX, SFX_LEVEL, MUSIC, MUSIC_LEVEL };
+enum { RUMBLE = SETUP_PAD_COUNT };
 enum { LEVEL_STEPS = 10, PREVIEW_SPEED = 120, PREVIEW_TRACK = 12 };
 struct option {
     unsigned offset, title, label, count;
@@ -20,6 +21,7 @@ static const struct option options[] = {
     {SETUP_DEPTH,104,105,4,{1,2,3,4},{95,106,80,63}}
 };
 static const unsigned bindings[] = {25,28,96,97,69,27};
+static const unsigned pad_labels[SETUP_PAD_COUNT] = {25,28,69,27};
 
 struct front_setup {
     struct indexed_png tile;
@@ -30,7 +32,7 @@ struct front_setup {
         uint8_t saved[SETUP_SIZE];
     } stack[4];
     unsigned depth, option;
-    int rebinding, no_joystick;
+    int rebinding;
     unsigned preview_row, preview_level; /* row SFX means silent */
 };
 
@@ -93,7 +95,6 @@ int front_setup_open(struct front_ctx *ctx)
     su->depth = 0;
     su->stack[0].page = ROOT;
     su->stack[0].row = 0;
-    su->rebinding = su->no_joystick = 0;
     return locale(ctx, su);
 }
 
@@ -199,7 +200,12 @@ static int preview_sound(struct front_ctx *ctx, struct front_setup *su)
 
 static unsigned rows(const struct front_setup *su, enum page page)
 {
-    static const unsigned counts[] = {7,6,4,8,8};
+    static const unsigned counts[] = {7,6,4,8,8,RUMBLE + 3};
+#ifdef __EMSCRIPTEN__
+    /* The browser sends keyboard actions rather than physical pad buttons. */
+    if (page == CONTROLS)
+        return 3;
+#endif
     return page == CHOICES ? options[su->option].count : counts[page];
 }
 
@@ -223,6 +229,46 @@ static void encode_control_map(uint8_t cfg[SETUP_SIZE])
         cfg[SETUP_CONTROL_MAP + 4 + i] = bound_key(cfg, (uint16_t)(1u << (i + 4)));
 }
 
+static wrf_key setup_input(const struct front_setup *su, wrf_key key)
+{
+    if (key == WRF_PAD_START || key == WRF_PAD_BACK)
+        return WRF_KEY_ESCAPE;
+    if (su->rebinding && su->stack[su->depth].page == JOYSTICK)
+        return key == WRF_KEY_ESCAPE || setup_pad_label(key) ? key : WRF_KEY_NONE;
+    switch (key) {
+    case WRF_PAD_UP: return WRF_KEY_UP;
+    case WRF_PAD_DOWN: return WRF_KEY_DOWN;
+    case WRF_PAD_LEFT: return WRF_KEY_LEFT;
+    case WRF_PAD_RIGHT: return WRF_KEY_RIGHT;
+    case WRF_PAD_A: return WRF_KEY_ENTER;
+    default: return key;
+    }
+}
+
+static void bind_pad(uint8_t cfg[SETUP_SIZE], unsigned row, wrf_key key)
+{
+    wrf_key buttons[SETUP_PAD_COUNT];
+    memcpy(buttons, setup_pad_bindings(cfg), sizeof(buttons));
+    if (buttons[row] == key)
+        return;
+    for (unsigned i = 0; i < SETUP_PAD_COUNT; ++i)
+        if (buttons[i] == key)
+            buttons[i] = SETUP_PAD_UNBOUND;
+    buttons[row] = key;
+    memcpy(cfg + SETUP_PAD_BINDINGS, buttons, sizeof(buttons));
+}
+
+/* Where the rumble switch is. Android has no gamepad support yet, so its phone
+   vibration takes the place of the joystick page. */
+static int is_rumble(enum page page, unsigned row)
+{
+#ifdef __ANDROID__
+    return page == CONTROLS && row == 1;
+#else
+    return page == JOYSTICK && row == RUMBLE;
+#endif
+}
+
 static int activate(struct front_ctx *ctx, struct front_setup *su, wrf_key key, int *done)
 {
     enum page page = su->stack[su->depth].page;
@@ -230,18 +276,16 @@ static int activate(struct front_ctx *ctx, struct front_setup *su, wrf_key key, 
     unsigned count = rows(su, page);
     if (key == WRF_KEY_NONE)
         return 0;
-    if (su->no_joystick) {
-        su->no_joystick = 0;
-        return 0;
-    }
     if (su->rebinding) {
-        uint8_t binding = setup_key_byte(key);
-        if (key == WRF_KEY_ESCAPE)
-            su->rebinding = 0;
-        else if (binding && (uint8_t)su->keys[binding][0] != 0x9c) {
+        if (key != WRF_KEY_ESCAPE && page == JOYSTICK) {
+            bind_pad(ctx->cfg, *selected, key);
+        } else if (key != WRF_KEY_ESCAPE) {
+            uint8_t binding = setup_key_byte(key);
+            if (!binding || (uint8_t)su->keys[binding][0] == 0x9c)
+                return 0;
             ctx->cfg[SETUP_BINDINGS + *selected] = binding;
-            su->rebinding = 0;
         }
+        su->rebinding = 0;
         return 0;
     }
     if (key == WRF_KEY_UP || key == WRF_KEY_DOWN) {
@@ -255,6 +299,10 @@ static int activate(struct front_ctx *ctx, struct front_setup *su, wrf_key key, 
         return 0;
     }
     const int confirm = key == WRF_KEY_ENTER || key == WRF_KEY_SPACE;
+    if (is_rumble(page, *selected) && (confirm || key == WRF_KEY_LEFT || key == WRF_KEY_RIGHT)) {
+        ctx->cfg[SETUP_RUMBLE_DISABLED] = !ctx->cfg[SETUP_RUMBLE_DISABLED];
+        return 0;
+    }
     if (key == WRF_KEY_ESCAPE || (confirm && page != CHOICES && *selected >= count - 2)) {
         if (page == ROOT) {
             *done = 1;
@@ -288,12 +336,10 @@ static int activate(struct front_ctx *ctx, struct front_setup *su, wrf_key key, 
             ctx->cfg[SETUP_ROTATION + *selected] ^= 1;
         break;
     case CONTROLS:
-        if (*selected == 0)
-            push(ctx, su, KEYS);
-        else
-            su->no_joystick = 1;
+        push(ctx, su, *selected == 0 ? KEYS : JOYSTICK);
         break;
     case KEYS:
+    case JOYSTICK:
         su->rebinding = 1;
         break;
     case CHOICES:
@@ -372,13 +418,15 @@ static unsigned menu_sound(const struct front_setup *su, wrf_key key)
     const unsigned row = su->stack[su->depth].row;
     const int confirm = key == WRF_KEY_ENTER || key == WRF_KEY_SPACE;
     if (su->rebinding) {
+        if (page == JOYSTICK)
+            return key == WRF_KEY_ESCAPE ? 0 : SELECT;
         uint8_t binding = setup_key_byte(key);
         return key != WRF_KEY_ESCAPE && binding && (uint8_t)su->keys[binding][0] != 0x9c ? SELECT : 0;
     }
-    if (su->no_joystick)
-        return confirm ? SELECT : 0;
     if (key == WRF_KEY_UP || key == WRF_KEY_DOWN)
         return MOVE;
+    if (is_rumble(page, row) && (key == WRF_KEY_LEFT || key == WRF_KEY_RIGHT))
+        return SELECT;
     if (page == SOUND) {
         if (row == SFX_LEVEL || row == MUSIC_LEVEL)
             return 0;
@@ -391,6 +439,7 @@ static unsigned menu_sound(const struct front_setup *su, wrf_key key)
 int front_setup_tick(struct front_ctx *ctx, wrf_key key, unsigned tick, int *done)
 {
     struct front_setup *su = ctx->setup;
+    key = setup_input(su, key);
     const unsigned sound = key == WRF_KEY_NONE ? 0 : menu_sound(su, key);
     int status = activate(ctx, su, key, done);
     if (!status)
@@ -408,14 +457,10 @@ int front_setup_tick(struct front_ctx *ctx, wrf_key key, unsigned tick, int *don
         for (unsigned x = 0; x < 320; ++x)
             ctx->frame[y * 320 + x] = row[(x + tick) % su->tile.width];
     }
-    static const unsigned titles[] = {73,93,51,60,53};
+    static const unsigned titles[] = {73,93,51,60,53,52};
     enum page page = su->stack[su->depth].page;
     const char *title = su->labels[page == CHOICES ? options[su->option].title : titles[page]];
     front_label(ctx, title, 160 - (int)strlen(title) * 8, 14, 1);
-    if (su->no_joystick) {
-        draw_row(ctx, su->labels[109], -1, 96, 0);
-        return 0;
-    }
     for (unsigned i = 0; i < rows(su, page); ++i) {
         const char *label;
         char dynamic[41];
@@ -442,10 +487,30 @@ int front_setup_tick(struct front_ctx *ctx, wrf_key key, unsigned tick, int *don
             label = su->labels[names[i]];
         } else if (page == GRAPHICS) {
             label = su->labels[74 + (i - 3) * 2 + !!ctx->cfg[SETUP_ROTATION + i]];
+        } else if (page == CONTROLS && is_rumble(page, i)) {
+            const int french = ctx->cfg[SETUP_LANGUAGE] != 0, off = ctx->cfg[SETUP_RUMBLE_DISABLED];
+            snprintf(dynamic, sizeof(dynamic), "%s %s", french ? "vibration:" : "rumble:",
+                     off ? (french ? "non" : "off") : (french ? "oui" : "on"));
+            label = dynamic;
+            y += 10;
         } else if (page == CONTROLS) {
-            label = su->labels[i ? 67 : 53];
+            label = su->labels[i ? 52 : 53];
             if (i == 1)
                 y += 10;
+        } else if (page == JOYSTICK) {
+            x = 208;
+            y = 48 + (int)i * 14;
+            if (i == RUMBLE) {
+                const int french = ctx->cfg[SETUP_LANGUAGE] != 0;
+                draw_row(ctx, french ? "vibration:" : "rumble:", 80, y, 0);
+                label = ctx->cfg[SETUP_RUMBLE_DISABLED] ? (french ? "non" : "off") : (french ? "oui" : "on");
+            } else {
+                draw_row(ctx, su->labels[pad_labels[i]], 80, y, 0);
+                const wrf_key button = setup_pad_bindings(ctx->cfg)[i];
+                label = button == SETUP_PAD_UNBOUND ? "-" : setup_pad_label(button);
+                if (su->rebinding && i == su->stack[su->depth].row)
+                    label = "?";
+            }
         } else {
             x = 176;
             unsigned scan = ctx->cfg[SETUP_BINDINGS + i];
@@ -456,6 +521,15 @@ int front_setup_tick(struct front_ctx *ctx, wrf_key key, unsigned tick, int *don
         }
         draw_row(ctx, label, x, y, su->stack[su->depth].row == i);
     }
-    front_label(ctx, su->labels[107], 0, 188, 0);
+    if (page == JOYSTICK) {
+        const int french = ctx->cfg[SETUP_LANGUAGE] != 0;
+        const char *fixed = french ? "fixes: d-pad l-stick start back" : "fixed: d-pad l-stick start back";
+        const char *prompt = french ? "pressez un bouton  start/back: annuler" : "press a button  start/back: cancel";
+        const char *help = french ? "a/ret: changer  start/back: annuler" : "a/ret: change  start/back: cancel";
+        draw_row(ctx, su->rebinding ? "a  b  x  y  lb  rb  lt  rt" : fixed, -1, 122, 0);
+        draw_row(ctx, su->rebinding ? prompt : help, -1, 188, 0);
+    } else {
+        front_label(ctx, su->labels[107], 0, 188, 0);
+    }
     return 0;
 }

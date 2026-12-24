@@ -1,5 +1,7 @@
 #include "native_frontend.h"
+#include "native_gamepad.h"
 #include "module_abi.h"
+#include "scene_ticks.h"
 #include "simd_blit.h"
 
 #include <X11/XKBlib.h>
@@ -7,8 +9,10 @@
 #include <X11/keysym.h>
 #include <X11/extensions/XShm.h>
 #include <fcntl.h>
+#include <glob.h>
 #include <poll.h>
 #include <sys/eventfd.h>
+#include <sys/ioctl.h>
 #include <sys/ipc.h>
 #include <sys/shm.h>
 #include <sys/socket.h>
@@ -18,6 +22,7 @@
 #include <algorithm>
 #include <array>
 #include <cerrno>
+#include <chrono>
 #include <condition_variable>
 #include <cstdio>
 #include <cstdlib>
@@ -129,7 +134,7 @@ struct DrawWindow {
     XShmSegmentInfo shared{};
     bool uses_shm{};
     std::unique_ptr<XImage, ImageDeleter> image;
-    bool painted{}, redraw{}, detectable_repeat{};
+    bool painted{}, redraw{}, detectable_repeat{}, focused{};
     std::set<wrf_key> held;
 
     DrawWindow()
@@ -217,7 +222,9 @@ struct DrawWindow {
                  event.xclient.format == 32 && Atom(event.xclient.data.l[0]) == delete_window))
                 throw NativeFrontend::Closed{};
             if (event.type == Expose) redraw = true;
+            if (event.type == FocusIn) focused = true;
             if (event.type == FocusOut) {
+                focused = false;
                 for (auto key : held) send(wrf_key_event{key, false});
                 held.clear();
             }
@@ -396,7 +403,161 @@ struct HeadlessSocket {
         rx.clear();
     }
 };
-}
+
+class LinuxRumble {
+    using Clock = std::chrono::steady_clock;
+    int fd = -1;
+    bool attempted = false;
+    ff_effect effect{};
+    Clock::time_point start{};
+    unsigned strength = 0, slice = 0;
+
+    void fail(const char* operation, int error)
+    {
+        std::cerr << "joystick rumble: " << operation << ": " << std::strerror(error) << '\n';
+        if (fd >= 0) close(fd);
+        fd = -1;
+        strength = 0;
+    }
+
+    void connect()
+    {
+        attempted = true;
+        // jsN and eventN numbers are independent; only use js0's own evdev node.
+        glob_t nodes{};
+        const int result = glob("/sys/class/input/js0/device/event[0-9]*", 0, nullptr, &nodes);
+        if (result || nodes.gl_pathc != 1) {
+            globfree(&nodes);
+            std::cerr << "joystick rumble: cannot identify the evdev node for js0\n";
+            return;
+        }
+        const std::string path = std::string("/dev/input") + std::strrchr(nodes.gl_pathv[0], '/');
+        globfree(&nodes);
+        fd = open(path.c_str(), O_RDWR | O_NONBLOCK | O_CLOEXEC);
+        if (fd < 0) return fail(path.c_str(), errno);
+        constexpr unsigned bits = sizeof(unsigned long) * 8;
+        unsigned long supported[(FF_CNT + bits - 1) / bits]{};
+        if (ioctl(fd, EVIOCGBIT(EV_FF, sizeof(supported)), supported) < 0)
+            return fail("EVIOCGBIT", errno);
+        if (!(supported[FF_RUMBLE / bits] & (1ul << (FF_RUMBLE % bits))))
+            return fail(path.c_str(), EOPNOTSUPP);
+        effect.type = FF_RUMBLE;
+        effect.id = -1;
+        effect.replay.length = 45; // Self-stop even when the next 29 ms slice is delayed.
+    }
+
+    void play(bool on)
+    {
+        input_event event{};
+        event.type = EV_FF;
+        event.code = effect.id;
+        event.value = on;
+        const auto n = write(fd, &event, sizeof(event));
+        if (n != sizeof(event)) fail("EV_FF", n < 0 ? errno : EIO);
+    }
+
+public:
+    ~LinuxRumble() { reset(); }
+
+    void reset()
+    {
+        if (fd >= 0) close(fd); // evdev also removes any effects owned by this fd.
+        fd = -1;
+        attempted = false;
+        strength = 0;
+    }
+
+    void trigger(unsigned percent)
+    {
+        if (!percent) {
+            if (strength) play(false);
+            strength = 0;
+            return;
+        }
+        if (!attempted) connect();
+        if (fd < 0) return;
+        strength = percent;
+        start = Clock::now();
+        slice = 0;
+        update();
+    }
+
+    void update()
+    {
+        if (!strength) return;
+        // Tapered RMS of skid_turn.wav, two game ticks per slice.
+        constexpr std::array<unsigned, 7> envelope{100, 72, 56, 50, 31, 19, 13};
+        const auto index = std::size_t((Clock::now() - start) / (2 * scene_tick_period));
+        if (index < slice) return;
+        if (index >= envelope.size()) return trigger(0);
+        slice = index + 1;
+        const unsigned level = strength * envelope[index] * 65535u / 10000;
+        effect.u.rumble.strong_magnitude = level;
+        effect.u.rumble.weak_magnitude = strength == 100 ? level : level / 2;
+        if (ioctl(fd, EVIOCSFF, &effect) < 0) return fail("EVIOCSFF", errno);
+        play(true);
+    }
+};
+
+class LinuxGamepad {
+    int fd = -1;
+    std::chrono::steady_clock::time_point retry{};
+    std::array<unsigned char, ABS_CNT> axes{};
+    std::array<unsigned short, KEY_MAX - BTN_MISC + 1> buttons{};
+    int last_error = 0;
+
+    void disconnect(int error)
+    {
+        if (error != last_error && error != ENOENT && error != ENODEV)
+            std::cerr << "/dev/input/js0: " << std::strerror(error) << '\n';
+        last_error = error;
+        rumble.reset();
+        if (fd >= 0) close(fd);
+        fd = -1;
+        state = {};
+        retry = std::chrono::steady_clock::now() + std::chrono::seconds(1);
+    }
+
+public:
+    GamepadState state;
+    LinuxRumble rumble;
+    bool connected() const { return fd >= 0; }
+    ~LinuxGamepad() { if (fd >= 0) close(fd); }
+
+    template<class Changed>
+    void read_events(Changed changed)
+    {
+        if (fd < 0) {
+            if (std::chrono::steady_clock::now() < retry) return;
+            fd = open("/dev/input/js0", O_RDONLY | O_NONBLOCK | O_CLOEXEC);
+            if (fd < 0 || ioctl(fd, JSIOCGAXMAP, axes.data()) < 0 ||
+                ioctl(fd, JSIOCGBTNMAP, buttons.data()) < 0) {
+                disconnect(errno);
+                return;
+            }
+            last_error = 0;
+            if (std::getenv("WRF_TRACE")) std::cerr << "native_gamepad=/dev/input/js0\n";
+        }
+        for (;;) {
+            js_event event{};
+            const auto n = read(fd, &event, sizeof(event));
+            if (n < 0 && errno == EINTR) continue;
+            if (n < 0 && errno == EAGAIN) return;
+            if (n != sizeof(event)) {
+                disconnect(n < 0 ? errno : EIO);
+                return;
+            }
+            const auto type = event.type & ~JS_EVENT_INIT;
+            if (type == JS_EVENT_AXIS && event.number < axes.size() && axes[event.number] < ABS_CNT)
+                state.axes[axes[event.number]] = event.value;
+            if (type == JS_EVENT_BUTTON && buttons[event.number] < KEY_CNT)
+                state.buttons[buttons[event.number]] = event.value;
+            if (!(event.type & JS_EVENT_INIT)) changed();
+        }
+    }
+};
+
+} // namespace
 
 struct NativeFrontend::Window {
     Wake wake;
@@ -404,6 +565,10 @@ struct NativeFrontend::Window {
     std::condition_variable started;
     std::exception_ptr failure;
     std::deque<wrf_key_event> keys;
+    LinuxGamepad gamepad;
+    GamepadState::Keys pad_keys{}, keyboard{}, blocked{};
+    GamepadMode mode = GamepadMode::Menu;
+    bool focused{}, was_focused{};
     IndexedFrame pending{};
     ::Window id{};
     bool has_frame{}, stopping{};
@@ -453,11 +618,13 @@ struct NativeFrontend::Window {
             for (;;) {
                 x11.events([this](wrf_key_event event) {
                     std::lock_guard lock(mutex);
-                    keys.push_back(event);
+                    keyboard[event.key] = event.pressed;
+                    if (!pad_keys[event.key]) keys.push_back(event);
                 });
                 bool paint;
                 {
                     std::lock_guard lock(mutex);
+                    focused = x11.focused;
                     paint = has_frame && (!x11.painted || frame.pixels != pending.pixels ||
                                           frame.palette != pending.palette);
                     if (!paint && stopping) return;
@@ -581,7 +748,7 @@ struct NativeFrontend::Window {
                         } else if (cmd[0] == 'K') {
                             unsigned code = 0, pressed_val = 0;
                             if (std::sscanf(cmd.c_str(), "K %u %u", &code, &pressed_val) == 2 &&
-                                code > WRF_KEY_NONE && code < WRF_KEY_COUNT) {
+                                ((code > WRF_KEY_NONE && code < WRF_KEY_COUNT) || wrf_is_pad_key(code))) {
                                 const auto k = static_cast<wrf_key>(code);
                                 const bool pressed = pressed_val != 0;
                                 if (pressed ? hs.held.insert(k).second : hs.held.erase(k) != 0) {
@@ -609,6 +776,55 @@ NativeFrontend::NativeFrontend(bool trace) : window(std::make_unique<Window>())
 }
 
 NativeFrontend::~NativeFrontend() = default;
+
+std::int32_t NativeFrontend::update_gamepad(GamepadMode mode)
+{
+    auto& w = *window;
+    std::lock_guard lock(w.mutex);
+    if (!w.focused && !w.was_focused) return 0;
+    const auto sync = [&](bool entering = false) {
+        auto now = w.focused ? w.gamepad.state.keys(mode) : GamepadState::Keys{};
+        if (entering)
+            w.blocked = mode == GamepadMode::Race ? GamepadState::Keys{} : now;
+        for (wrf_key key = 1; key < WRF_PAD_END; ++key) {
+            if (!now[key]) w.blocked[key] = false;
+            if (w.blocked[key]) now[key] = false;
+            if (now[key] == w.pad_keys[key] || w.keyboard[key]) continue;
+            if (key >= WRF_PAD_UP && mode == GamepadMode::Menu) continue;
+            wrf_key_event event{key, now[key]};
+            if (entering && now[key]) event.pressed = WRF_PAD_HELD;
+            w.keys.push_back(event);
+        }
+        w.pad_keys = now;
+    };
+    if (!w.was_focused || mode != w.mode) {
+        // Do not replay menu presses across a mode or focus change. ROAD alone
+        // knows which held buttons are now bound to the throttle and brake.
+        if (mode == GamepadMode::Menu)
+            w.keys.erase(std::remove_if(w.keys.begin(), w.keys.end(),
+                [](wrf_key_event e) { return wrf_is_pad_key(e.key); }), w.keys.end());
+        w.gamepad.read_events([] {});
+        sync(true);
+    } else {
+        w.gamepad.read_events(sync);
+        sync();
+    }
+    w.mode = mode;
+    w.was_focused = w.focused;
+    if (w.focused && mode == GamepadMode::Race)
+        w.gamepad.rumble.update();
+    else
+        w.gamepad.rumble.trigger(0);
+    return w.focused && mode == GamepadMode::Race ? w.gamepad.state.steering() : 0;
+}
+
+void NativeFrontend::rumble(unsigned percent)
+{
+    auto& w = *window;
+    std::lock_guard lock(w.mutex);
+    if (w.focused && w.mode == GamepadMode::Race && w.gamepad.connected())
+        w.gamepad.rumble.trigger(percent);
+}
 
 void NativeFrontend::present(const std::uint8_t* indices, const std::uint8_t* palette)
 {

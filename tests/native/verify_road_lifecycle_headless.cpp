@@ -427,11 +427,22 @@ void test_road_so_pause_and_lose(const fs::path& install_dir, const fs::path& ou
     }
     require(hctx.last_frame == paused_frame, "repeated Escape must stay paused with frozen simulation");
 
-    // Down -> LOSE, Enter -> sets finish_status=2 and writes race_result.
+    push_tap(WRF_PAD_B);
+    require(scene->update(instance, &host, &state, &res) == 0 && hctx.last_frame == paused_frame,
+            "B must not close the pause menu");
+    push_tap(WRF_PAD_START);
+    require(scene->update(instance, &host, &state, &res) == 0 && hctx.last_frame != paused_frame,
+            "Start resumes the race");
+    const auto running_frame = hctx.last_frame;
+    push_tap(WRF_PAD_START);
+    require(scene->update(instance, &host, &state, &res) == 0 && hctx.last_frame != running_frame,
+            "Start opens the pause menu");
+
+    // Down -> LOSE, A -> sets finish_status=2 and writes race_result.
     push_tap(WRF_KEY_DOWN);
     require(scene->update(instance, &host, &state, &res) == 0, "pause Down failed");
     require(hctx.last_frame != paused_frame, "pause cursor did not move to LOSE");
-    push_tap(WRF_KEY_ENTER);
+    push_tap(WRF_PAD_A);
     require(scene->update(instance, &host, &state, &res) == 0, "pause LOSE confirm failed");
     require(res.action == WRF_CONTINUE, "LOSE must show banner before Enter returns");
     require(state.race_result.result_ready == 1 && state.race_result.finish_status == 2,
@@ -439,7 +450,10 @@ void test_road_so_pause_and_lose(const fs::path& install_dir, const fs::path& ou
     require(state.race_result.entries[0].finish_rank == -1 && state.race_result.entries[0].total_ticks == 0,
             "LOSE must leave player unranked with total_ticks=0");
 
-    // Enter again exits finished screen to HISORT while keeping race_result.
+    push_tap(WRF_PAD_B);
+    require(scene->update(instance, &host, &state, &res) == 0 && res.action == WRF_CONTINUE,
+            "B must not dismiss the finish banner");
+    // Enter exits the finished screen to HISORT while keeping race_result.
     push_tap(WRF_KEY_ENTER);
     require(scene->update(instance, &host, &state, &res) == 0, "exit after LOSE failed");
     require(res.action == WRF_RELOAD && res.next_scene == WRF_SCENE_HISORT, "Enter after LOSE must reload HISORT");

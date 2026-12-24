@@ -21,7 +21,7 @@ public:
     NativeServices(const NativeServices&) = delete;
     NativeServices& operator=(const NativeServices&) = delete;
 
-    const wrf_host_v2& host() const { return callbacks.base.base.base.base; }
+    const wrf_host_v2& host() const { return callbacks.base.base.base.base.base; }
     bool closed() const;
     void finish();
     void pump_audio() { mixer.pump(audio); }
@@ -31,6 +31,7 @@ public:
     void set_steering(std::int32_t position) { steering = position; }
     // Whether the race shows its pause menu or its result, see wrf_host_with_menu.
     bool race_menu_open() const { return race_menu; }
+    void update_gamepad(GamepadMode mode) { if (frontend) steering = frontend->update_gamepad(mode); }
     std::string error() const;
 
 private:

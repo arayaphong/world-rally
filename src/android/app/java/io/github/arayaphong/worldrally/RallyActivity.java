@@ -3,9 +3,12 @@ package io.github.arayaphong.worldrally;
 import android.app.AlertDialog;
 import android.content.pm.PackageManager;
 import android.graphics.Rect;
+import android.media.AudioAttributes;
 import android.media.AudioManager;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.VibrationAttributes;
+import android.os.Vibrator;
 import android.view.WindowManager;
 import android.widget.TextView;
 
@@ -52,6 +55,21 @@ public final class RallyActivity extends GameActivity {
 
     /** The game reads Back as its pause button. */
     private static native void pressBack();
+
+    /** Called by android_main.cpp from the game thread, which must not wait for the vibration service. */
+    @SuppressWarnings("unused")
+    private void rumble(int percent) {
+        runOnUiThread(() -> {
+            final var vibrator = getSystemService(Vibrator.class);
+            if (percent == 0) {
+                vibrator.cancel();
+            } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                vibrator.vibrate(Rumble.pulse(percent), VibrationAttributes.createForUsage(VibrationAttributes.USAGE_MEDIA));
+            } else {
+                vibrator.vibrate(Rumble.pulse(percent), new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME).build());
+            }
+        });
+    }
 
     /** Called by android_main.cpp from the game thread. */
     @SuppressWarnings("unused")

@@ -1,4 +1,5 @@
 #include "setup_config.h"
+#include "setup_keys.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -53,6 +54,16 @@ int32_t setup_load(const wrf_host_v2 *host, uint8_t cfg[SETUP_SIZE])
     if (buffer[0] != SETUP_VERSION) {
         fprintf(stderr, WRF_SETUP_PATH ": expected version %d, got %u\n", SETUP_VERSION, buffer[0]);
         return 2;
+    }
+    const wrf_key *pad = setup_pad_bindings(buffer);
+    for (unsigned i = 0; i < SETUP_PAD_COUNT; ++i) {
+        if (pad[i] == SETUP_PAD_UNBOUND)
+            continue;
+        if (!setup_pad_label(pad[i]) || memchr(pad, pad[i], i)) {
+            fprintf(stderr, WRF_SETUP_PATH ": invalid or duplicate joystick button %u at row %u\n",
+                    pad[i], i + 1);
+            return 2;
+        }
     }
     memcpy(cfg, buffer, SETUP_SIZE);
     return 0;

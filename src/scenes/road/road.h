@@ -207,6 +207,7 @@ enum class RaceEventKind : uint8_t {
     countdown_light,
     car_impact,
     track_contact,
+    collision_stop,
     rival_track_contact,
     bump,
     tyre_spray,
@@ -233,6 +234,7 @@ struct RaceEvent {
     int8_t victim{-1};
     TyreSpray spray{TyreSpray::none};
     bool flag{};
+    bool penalized{};  // Moving contact changed the victim's driving state.
 };
 
 struct CourseConfig;

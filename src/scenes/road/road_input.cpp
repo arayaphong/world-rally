@@ -1,10 +1,40 @@
 #include "road_input.h"
+#include "road.h"
 #include "road_controller.h"
+#include <algorithm>
 #include <cstddef>
 
 namespace road {
 namespace {
 constexpr std::array<uint32_t, 6> actions{kAccelerate, kBrake, kLeft, kRight, kJump, kFire};
+}
+
+unsigned RoadRumble::strength(const RaceSimulation& sim)
+{
+    if (sim.demo_mode || sim.track.setup[SETUP_RUMBLE_DISABLED] || sim.race.countdown)
+        return 0;
+
+    unsigned peak = 0;
+    for (const auto& ev : sim.events) {
+        // track_contact reports the player's net speed change for walls AND car pairs.
+        // car_impact also fires for beneficial rear pushes and for nearby AI pairs.
+        if (ev.kind == RaceEventKind::track_contact && ev.victim == sim.player && ev.speed_after < ev.speed_before) {
+            const unsigned lost_kmh = (ev.speed_before - ev.speed_after) / 0xdbd;
+            peak = std::max(peak, std::min(100u, 30u + lost_kmh));
+        } else if (ev.kind == RaceEventKind::collision_stop && ev.victim == sim.player) {
+            peak = 100;
+        } else if (ev.kind == RaceEventKind::moving_contact && ev.victim == sim.player && ev.penalized) {
+            peak = std::max(peak, 70u);
+        } else if (ev.kind == RaceEventKind::jump_takeoff) {
+            awaiting_landing = true;
+        } else if (ev.kind == RaceEventKind::jump_land && awaiting_landing) {
+            peak = std::max(peak, 55u);
+            awaiting_landing = false;
+        } else if (ev.kind == RaceEventKind::recovery_start) {
+            awaiting_landing = false;
+        }
+    }
+    return peak;
 }
 
 // Keep the binding conversion available to C callers and the native keybind test.
@@ -19,9 +49,10 @@ extern "C" uint32_t road_input(const wrf_key bindings[6], const uint8_t key_down
     return flags;
 }
 
-void RoadKeyboard::restore(const wrf_host_v2& host, const Bindings& bindings)
+void RoadKeyboard::restore(const wrf_host_v2& host, const Bindings& bindings, const uint8_t cfg[SETUP_SIZE])
 {
     down.fill(0);
+    std::copy_n(setup_pad_bindings(cfg), pad.size(), pad.begin());
     if (host.struct_size < sizeof(wrf_host_with_keys))
         return;
     const auto& keys = reinterpret_cast<const wrf_host_with_keys&>(host);
@@ -38,8 +69,12 @@ void RoadKeyboard::restore(const wrf_host_v2& host, const Bindings& bindings)
 
 bool RoadKeyboard::apply(wrf_key_event event)
 {
-    if (event.key == WRF_KEY_NONE || event.key >= WRF_KEY_COUNT)
+    if (event.key == WRF_KEY_NONE || (event.key >= WRF_KEY_COUNT && !wrf_is_pad_key(event.key)))
         return false;
+    if (wrf_is_pad_key(event.key) && event.pressed == WRF_PAD_HELD) {
+        down[event.key] = event.key == pad[SETUP_PAD_ACCELERATE] || event.key == pad[SETUP_PAD_BRAKE];
+        return false;
+    }
     const bool pressed = event.pressed && !down[event.key];
     down[event.key] = event.pressed;
     return pressed;
@@ -47,7 +82,18 @@ bool RoadKeyboard::apply(wrf_key_event event)
 
 uint32_t RoadKeyboard::buttons(const Bindings& bindings) const
 {
-    return road_input(bindings.data(), down.data());
+    const auto pad_down = [this](std::size_t action) {
+        const wrf_key key = pad[action];
+        return wrf_is_pad_key(key) && down[key];
+    };
+    uint32_t flags = road_input(bindings.data(), down.data());
+    if (down[WRF_PAD_UP] || pad_down(SETUP_PAD_ACCELERATE)) flags |= kAccelerate;
+    if (down[WRF_PAD_DOWN] || pad_down(SETUP_PAD_BRAKE)) flags |= kBrake;
+    if (down[WRF_PAD_LEFT]) flags |= kLeft;
+    if (down[WRF_PAD_RIGHT]) flags |= kRight;
+    if (pad_down(SETUP_PAD_JUMP)) flags |= kJump;
+    if (pad_down(SETUP_PAD_WEAPON)) flags |= kFire;
+    return flags;
 }
 
 }  // namespace road

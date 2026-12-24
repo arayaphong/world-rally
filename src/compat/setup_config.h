@@ -19,7 +19,9 @@ enum {
     SETUP_EFFECT_VOLUME = 12,
     SETUP_BINDINGS = 13,
     SETUP_CONTROL_MAP = 21,
+    SETUP_PAD_BINDINGS = 29, /* native only */
     SETUP_MUSIC_MUTED = 43, /* native only; zero in the retail file */
+    SETUP_RUMBLE_DISABLED = 44, /* zero keeps rumble on for existing saves */
     SETUP_ACTION_MASKS = 45,
     SETUP_CUP_UNLOCK = 57,
     SETUP_ROTATION = 59,
@@ -30,6 +32,17 @@ enum {
     SETUP_LANGUAGE = 66,
     SETUP_KEYBOARD = 67
 };
+
+enum { SETUP_PAD_ACCELERATE, SETUP_PAD_BRAKE, SETUP_PAD_JUMP, SETUP_PAD_WEAPON, SETUP_PAD_COUNT };
+/* An empty first slot must still mark this as a native map. */
+enum { SETUP_PAD_UNBOUND = 0xff };
+
+static inline const wrf_key *setup_pad_bindings(const uint8_t cfg[SETUP_SIZE])
+{
+    static const wrf_key defaults[SETUP_PAD_COUNT] = {WRF_PAD_RT, WRF_PAD_LT, WRF_PAD_A, WRF_PAD_X};
+    /* DOS GrIP stores Set 1 scan codes here. Only native maps have bit 7 set. */
+    return cfg[SETUP_PAD_BINDINGS] & 0x80 ? cfg + SETUP_PAD_BINDINGS : defaults;
+}
 
 static inline int setup_effects_enabled(const uint8_t cfg[SETUP_SIZE])
 {

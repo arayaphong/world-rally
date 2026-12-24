@@ -62,6 +62,12 @@ public:
         show("showError", message);
     }
     void show_report(const std::string& text) { show("showReport", text.c_str()); }
+    void rumble(int percent)
+    {
+        env->PushLocalFrame(8);
+        env->CallVoidMethod(object, method("rumble", "(I)V"), percent);
+        env->PopLocalFrame(nullptr);
+    }
     // Pass the pixels of a control to use(), see GlRenderer::set_control.
     template <class Use> void draw_control(int control, const Area& area, float dp, Use use)
     {
@@ -288,6 +294,8 @@ struct App {
             GameActivity_finish(android->activity);
             return;
         }
+        if (android_frontend.rumble >= 0) java.rumble(android_frontend.rumble);
+        android_frontend.rumble = -1;
         android_frontend.changed |= touch.take_changed();
         if (android_frontend.changed) show();
         measure(vsync, now_ns() - start - handover, raced);

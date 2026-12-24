@@ -81,6 +81,8 @@ def prepare_clean_install(src_install: Path, dst_install: Path):
     cfg[0x12] = 0x36  # Key Set 1 Fire = RShift
     cfg[0x19] = 0x1C  # Key Set 2 Jump = Return
     cfg[0x1A] = 0x36  # Key Set 2 Fire = RShift
+    cfg[0x1D:0x21] = bytes(4)  # Default joystick bindings
+    cfg[0x2C] = 0  # Rumble on
     cfg[0x39] = 0x00  # Stock cup unlock mask
     cfg_path.write_bytes(cfg)
     hiscore = dst_install / "data/HISCORE/HISCORE.DAT"

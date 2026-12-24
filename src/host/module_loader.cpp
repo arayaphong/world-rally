@@ -3,6 +3,7 @@
 #include "module_services.h"
 #include "module_resources.h"
 #include "scene_runner.h"
+#include "scene_ids.h"
 
 #include <dlfcn.h>
 
@@ -99,6 +100,9 @@ void run_native_module(const std::filesystem::path& install_root, std::string_vi
         }, module_name);
         while (runner.step()) {
             std::this_thread::sleep_until(runner.next_tick());
+            const auto scene = runner.scene_id();
+            services.update_gamepad(scene == WRF_SCENE_ROAD ? GamepadMode::Race :
+                                    scene == WRF_SCENE_SETUP ? GamepadMode::Setup : GamepadMode::Menu);
         }
     } catch (const std::exception& error) {
         const auto prefix = path.string() + ": ";

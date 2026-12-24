@@ -17,7 +17,7 @@ struct front_ctx {
     unsigned scene, tick, selection, skip_tick, record_tick, idle_ticks;
     int boot_setup, menu_fade, previous_selection, trace, attract_trigger;
     size_t record;
-    uint8_t held[WRF_KEY_COUNT];
+    uint8_t held[WRF_PAD_END];
     struct indexed_png raw, logos[2];
     struct front_bigi *bigi;
     struct front_credits *credits;

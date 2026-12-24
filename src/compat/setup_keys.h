@@ -28,4 +28,20 @@ static inline wrf_key setup_key(uint8_t byte)
     return WRF_KEY_NONE;
 }
 
+/* Only buttons with a label may be assigned to a driving action. */
+static inline const char *setup_pad_label(wrf_key key)
+{
+    switch (key) {
+    case WRF_PAD_A: return "a";
+    case WRF_PAD_B: return "b";
+    case WRF_PAD_X: return "x";
+    case WRF_PAD_Y: return "y";
+    case WRF_PAD_LB: return "lb";
+    case WRF_PAD_RB: return "rb";
+    case WRF_PAD_LT: return "lt";
+    case WRF_PAD_RT: return "rt";
+    default: return 0;
+    }
+}
+
 #endif

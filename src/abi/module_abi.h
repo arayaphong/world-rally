@@ -91,9 +91,25 @@ enum wrf_key_code {
     WRF_KEY_COUNT
 };
 
+/* Physical buttons in SETUP and ROAD. Saved button codes must remain stable. */
+enum wrf_pad_code {
+    WRF_PAD_UP = 128, WRF_PAD_DOWN, WRF_PAD_LEFT, WRF_PAD_RIGHT,
+    WRF_PAD_A, WRF_PAD_X, WRF_PAD_RT, WRF_PAD_LT, WRF_PAD_START, WRF_PAD_B,
+    WRF_PAD_Y, WRF_PAD_LB, WRF_PAD_RB, WRF_PAD_BACK,
+    WRF_PAD_END
+};
+
+static inline int wrf_is_pad_key(unsigned key)
+{
+    return key >= WRF_PAD_UP && key < WRF_PAD_END;
+}
+
+/* On entering ROAD, report buttons already down separately from fresh presses. */
+enum { WRF_PAD_HELD = 2 };
+
 typedef struct wrf_key_event {
     wrf_key key;
-    uint8_t pressed;
+    uint8_t pressed; /* 0 released, 1 pressed, or WRF_PAD_HELD */
 } wrf_key_event;
 
 enum wrf_scene_action {
@@ -176,10 +192,16 @@ typedef struct wrf_host_with_steering {
     int32_t (*read_steering)(void *context, int32_t *position);
 } wrf_host_with_steering;
 
+/* Optional v3 host extension. Trigger a short pulse (1..100), or stop it (0). */
+typedef struct wrf_host_with_rumble {
+    wrf_host_with_steering base;
+    int32_t (*rumble)(void *context, uint32_t percent);
+} wrf_host_with_rumble;
+
 /* Optional v3 host extension. ROAD tells every tick whether it reads menu keys,
    in its pause menu and after the finish, so that on-screen controls can follow. */
 typedef struct wrf_host_with_menu {
-    wrf_host_with_steering base;
+    wrf_host_with_rumble base;
     int32_t (*set_menu_open)(void *context, uint32_t open);
 } wrf_host_with_menu;
 

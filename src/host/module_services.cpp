@@ -15,9 +15,20 @@ namespace fs = std::filesystem;
 NativeServices::NativeServices(fs::path installation_root, std::unique_ptr<GameFiles> game_files)
     : root(fs::absolute(installation_root)),
       files(game_files ? std::move(game_files) : std::make_unique<FolderFiles>(root)),
-      callbacks{{{{{WRF_SCENE_ABI_V3, sizeof(wrf_host_with_menu), this, read, present, poll,
-                    submit, write, track, engine, effect}, {}}, effect_volume}, read_steering}, menu_open}, mixer(*files)
+      callbacks{}, mixer(*files)
 {
+    callbacks.base.base = {{{{WRF_SCENE_ABI_V3, sizeof(wrf_host_with_steering), this, read, present, poll,
+                              submit, write, track, engine, effect}, {}}, effect_volume}, read_steering};
+#ifndef __EMSCRIPTEN__
+    callbacks.base.base.base.base.base.struct_size = sizeof(callbacks);
+    callbacks.set_menu_open = menu_open;
+    callbacks.base.rumble = [](void* ctx, uint32_t percent) noexcept {
+        return invoke(ctx, [&](NativeServices& s) {
+            if (percent > 100) throw std::invalid_argument("invalid rumble strength");
+            if (s.frontend) s.frontend->rumble(percent);
+        });
+    };
+#endif
 }
 
 template<class Operation>
@@ -181,7 +192,7 @@ std::int32_t NativeServices::poll(void* context, wrf_key_event* event) noexcept
         if (!service.frontend || !service.frontend->poll(*event))
             return;
         if (event->key > WRF_KEY_NONE && event->key < WRF_KEY_COUNT)
-            service.callbacks.base.base.base.held[event->key] = event->pressed;
+            service.callbacks.base.base.base.base.held[event->key] = event->pressed;
         if (std::getenv("WRF_TRACE")) {
             std::cout << "native_key=" << unsigned(event->key)
                       << " pressed=" << unsigned(event->pressed) << std::endl;

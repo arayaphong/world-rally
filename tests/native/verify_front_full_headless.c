@@ -437,6 +437,58 @@ int main(int argc, char **argv)
     CHECK(memcmp(saved_cfg, after_cancel, 68) == 0, "Cancel kept saved SETUP.CFG intact");
     printf("[PASS] T09 (SETUP French/BE.KB/Sound/Graphics Save + Reload + Cancel invariance)\n");
 
+    /* Move A from Jump to Accelerate, then to Brake. Leave both previous rows empty. */
+    th.q_head = th.q_tail = 0;
+    CHECK(sc->enter(&host, &st, WRF_SCENE_SETUP, &inst) == 0, "enter SETUP for joystick");
+    const wrf_key remap[] = {
+        WRF_PAD_DOWN, WRF_PAD_A, WRF_PAD_DOWN, WRF_PAD_A,
+        WRF_PAD_A, WRF_PAD_DOWN, WRF_KEY_C, WRF_PAD_A,
+        WRF_PAD_DOWN, WRF_PAD_A, WRF_PAD_A,
+        WRF_PAD_A, WRF_PAD_START, WRF_PAD_LB,
+        WRF_PAD_DOWN, WRF_PAD_A, WRF_PAD_BACK, WRF_PAD_RB,
+        WRF_PAD_DOWN, WRF_PAD_A, WRF_PAD_B, WRF_PAD_B,
+        WRF_PAD_DOWN, WRF_PAD_A, /* Rumble off */
+        WRF_PAD_DOWN, WRF_PAD_A, WRF_PAD_DOWN, WRF_PAD_A,
+        WRF_PAD_UP, WRF_PAD_UP, WRF_PAD_UP, WRF_PAD_A
+    };
+    for (unsigned i = 0; i < sizeof(remap) / sizeof(remap[0]); ++i) tap(&th, remap[i]);
+    res = step(sc, inst, &host, &st, 40, NULL);
+    CHECK(res.action == WRF_RELOAD && th.write_count == 1, "save four joystick actions");
+    sc->leave(inst, &host, &st);
+    saved_cfg[29] = 0xff;
+    saved_cfg[30] = WRF_PAD_A;
+    saved_cfg[31] = 0xff;
+    saved_cfg[32] = WRF_PAD_B;
+    saved_cfg[44] = 1;
+    CHECK(host_read(&th, "data/SETUP/SETUP.CFG", 0, after_cancel, 68, &rd) == 0 &&
+          rd == 68 && memcmp(saved_cfg, after_cancel, 68) == 0,
+          "moving buttons and disabling rumble leave other settings unchanged");
+
+    th.q_head = th.q_tail = 0;
+    CHECK(sc->enter(&host, &st, WRF_SCENE_SETUP, &inst) == 0, "reopen joystick settings");
+    const wrf_key cancel_pad[] = {
+        WRF_KEY_DOWN, WRF_KEY_ENTER, WRF_KEY_DOWN, WRF_KEY_ENTER,
+        WRF_KEY_ENTER, WRF_PAD_LB,
+        WRF_PAD_DOWN, WRF_PAD_DOWN, WRF_PAD_DOWN, WRF_PAD_DOWN, WRF_PAD_RIGHT, WRF_PAD_START,
+        WRF_PAD_DOWN, WRF_PAD_A, WRF_PAD_UP, WRF_PAD_UP, WRF_PAD_UP, WRF_PAD_A
+    };
+    for (unsigned i = 0; i < sizeof(cancel_pad) / sizeof(cancel_pad[0]); ++i) tap(&th, cancel_pad[i]);
+    res = step(sc, inst, &host, &st, 30, NULL);
+    CHECK(res.action == WRF_RELOAD && th.write_count == 2, "save after cancelling joystick submenu");
+    sc->leave(inst, &host, &st);
+    CHECK(host_read(&th, "data/SETUP/SETUP.CFG", 0, after_cancel, 68, &rd) == 0 &&
+          rd == 68 && memcmp(saved_cfg, after_cancel, 68) == 0, "Start restores the saved unbound rows and rumble setting");
+
+    const wrf_key invalid[] = {WRF_PAD_START, WRF_PAD_BACK, WRF_PAD_A};
+    for (unsigned i = 0; i < sizeof(invalid) / sizeof(invalid[0]); ++i) {
+        saved_cfg[29] = invalid[i];
+        CHECK(host_write(&th, "data/SETUP/SETUP.CFG", saved_cfg, 68) == 0, "write invalid pad map");
+        th.write_count = 0;
+        CHECK(sc->enter(&host, &st, WRF_SCENE_SETUP, &inst) != 0 && !inst && !th.write_count,
+              "reject reserved or duplicate pad buttons without overwriting the save");
+    }
+    printf("[PASS] T09 (joystick capture, unbound rows, rumble, Start/Back cancellation and persistence)\n");
+
     dlclose(lib);
     return 0;
 }

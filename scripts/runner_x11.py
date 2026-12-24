@@ -10,6 +10,9 @@ import time
 import zlib
 
 HEADLESS_KEYS = {
+    "PadUp": 128, "PadDown": 129, "PadLeft": 130, "PadRight": 131,
+    "PadA": 132, "PadX": 133, "PadRT": 134, "PadLT": 135, "PadStart": 136, "PadB": 137,
+    "PadY": 138, "PadLB": 139, "PadRB": 140, "PadBack": 141,
     "Up": 1, "KP_Up": 1,
     "Down": 2, "KP_Down": 2,
     "Left": 3, "KP_Left": 3,

@@ -5,6 +5,7 @@
 #include "road.h"
 #include "road_controller.h"
 #include "road_course_config.h"
+#include "road_input.h"
 #include "road_render.h"
 #include "road_sim_physics.h"
 
@@ -128,7 +129,7 @@ void record(Trace& trace, const road::RaceSimulation& sim, const std::vector<roa
         MovingHash{effects}.all(hit.start_tick, hit.car_a, hit.car_b, hit.height_fp, hit.x, hit.y, hit.active, hit.visible);
     for (const auto& event : events)
         MovingHash{effects}.all(event.kind, event.tick, event.id, event.value, event.x, event.y,
-                                event.attacker, event.victim, event.spray, event.flag);
+                                event.attacker, event.victim, event.spray, event.flag, event.penalized);
     trace.add("events.count", events.size());
     trace.add("effects.hash", effects.value);
 }
@@ -174,6 +175,7 @@ int main(int argc, char** argv)
     road::RaceSimulation sim;
     road::CourseAssets assets;
     road::RoadRenderer renderer;
+    road::RoadRumble rumble;
     const road::RoadOverlay overlay;
     sim.track.load(host, *config);
     assets.load(host, *config, sim.track);
@@ -198,11 +200,13 @@ int main(int argc, char** argv)
     for (int left = std::atoi(argv[3]); left > 0; --left) {
         drive(sim);
         sim.step();
+        const auto strength = rumble.strength(sim);
         const auto events = std::move(sim.events);
         sim.events.clear();
         renderer.draw_if_changed(sim, assets, overlay);
         Trace trace;
         record(trace, sim, events);
+        trace.add("rumble", strength);
         Hash picture;
         for (const auto pixel : renderer.frame) picture.add(pixel);
         trace.add("picture", picture.value);
