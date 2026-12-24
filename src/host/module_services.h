@@ -21,7 +21,7 @@ public:
     NativeServices(const NativeServices&) = delete;
     NativeServices& operator=(const NativeServices&) = delete;
 
-    const wrf_host_v2& host() const { return callbacks.base.base.base; }
+    const wrf_host_v2& host() const { return callbacks.base.base.base.base; }
     bool closed() const;
     void finish();
     void pump_audio() { mixer.pump(audio); }
@@ -29,13 +29,16 @@ public:
     void track_ready(unsigned number) { mixer.track_ready(number); }
     // Wheel position reported to the scenes until the next call, see wrf_host_with_steering.
     void set_steering(std::int32_t position) { steering = position; }
+    // Whether the race shows its pause menu or its result, see wrf_host_with_menu.
+    bool race_menu_open() const { return race_menu; }
     std::string error() const;
 
 private:
     std::filesystem::path root;
     std::unique_ptr<GameFiles> files;
-    wrf_host_with_steering callbacks;
+    wrf_host_with_menu callbacks;
     std::int32_t steering = 0;
+    bool race_menu = false;
     ResourceCache resource_cache;
     std::unique_ptr<NativeFrontend> frontend;
     AudioOutput audio;
@@ -54,6 +57,7 @@ private:
     static std::int32_t effect(void*, std::uint32_t) noexcept;
     static std::int32_t effect_volume(void*, std::uint32_t) noexcept;
     static std::int32_t read_steering(void*, std::int32_t*) noexcept;
+    static std::int32_t menu_open(void*, std::uint32_t) noexcept;
     static std::int32_t present(void*, const std::uint8_t*, const std::uint8_t*) noexcept;
     static std::int32_t poll(void*, wrf_key_event*) noexcept;
     static std::int32_t submit(void*, std::uint32_t, const std::uint8_t*, std::uint32_t) noexcept;

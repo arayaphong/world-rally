@@ -464,6 +464,11 @@ int32_t advance(void* instance, const wrf_host_v2* host, wrf_state_v2* state, wr
             if (int32_t status = wheel->read_steering(host->context, &position)) return status;
             controls.set_steering(position);
         }
+        if (host->struct_size >= sizeof(wrf_host_with_menu)) {
+            const bool open = !sim.demo_mode && (overlay.paused || sim.race.finished());
+            const auto* menu = reinterpret_cast<const wrf_host_with_menu*>(host);
+            if (int32_t status = menu->set_menu_open(host->context, open)) return status;
+        }
         if (!overlay.paused && !sim.race.finished()) {
             const Car& player_car = sim.field[sim.player];
             const uint32_t speed_before = player_car.speed;

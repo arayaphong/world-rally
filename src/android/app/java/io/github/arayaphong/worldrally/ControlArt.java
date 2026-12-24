@@ -11,9 +11,10 @@ import java.nio.ByteBuffer;
 /** Draws the on-screen controls in the colours of the web version. */
 final class ControlArt {
     // The order of controller_action, then the extra controls of touch_layout.h.
-    private static final int UP = 0, DOWN = 1, LEFT = 2, RIGHT = 3, CONFIRM = 4, WEAPON = 5, PAUSE = 6, WHEEL = 7, KNOB = 8;
+    private static final int UP = 0, DOWN = 1, LEFT = 2, RIGHT = 3, CONFIRM = 4, WEAPON = 5, PAUSE = 6, WHEEL = 7,
+            GAS = 8, JUMP = 9, BRAKE = 10, KNOB = 11;
     private static final int PANEL = 0xff2a1d16, INK = 0xfffff4e3, RED = 0xffd8231c, YELLOW = 0xffffd84a,
-            BLUE = 0xff2438c8, DARK = 0xff1a1208, LINE = 0x38ffffff, FAINT = 0x80ffffff;
+            BLUE = 0xff2438c8, BLACK = 0xff000000, DARK = 0xff1a1208, LINE = 0x38ffffff, FAINT = 0x80ffffff;
 
     private final Canvas canvas;
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -55,18 +56,21 @@ final class ControlArt {
             arrow(width - 18 * dp, height / 2, size, RIGHT, FAINT);
             return;
         }
-        final int back = control == UP ? RED : control == WEAPON ? BLUE : PANEL;
-        box(pressed ? YELLOW : back, pressed ? YELLOW : LINE);
         final int ink = pressed ? DARK : INK;
+        if (control == GAS || control == CONFIRM) {
+            disc(pressed ? YELLOW : control == GAS ? RED : PANEL, pressed ? YELLOW : LINE);
+            text(control == GAS ? "เร่ง" : "ตกลง", height / 2 + 7 * dp, 22, true, ink);
+            return;
+        }
+        box(pressed ? YELLOW : control == WEAPON ? BLUE : PANEL, pressed ? YELLOW : LINE);
+        // The round button covers the inner end of these.
         switch (control) {
-            case UP -> labelled(UP, "เร่ง", ink);
-            case DOWN -> labelled(DOWN, "เบรก", ink);
+            case UP -> arrow(width / 2, height * .39f, 16 * dp, UP, ink);
+            case DOWN -> arrow(width / 2, height * .61f, 16 * dp, DOWN, ink);
+            case JUMP -> text("กระโดด", height * .39f + 6 * dp, 17, true, ink);
+            case BRAKE -> text("เบรก", height * .61f + 6 * dp, 17, true, ink);
             case LEFT, RIGHT -> arrow(width / 2, height / 2, 17 * dp, control, ink);
-            case CONFIRM -> {
-                text("ตกลง", height / 2 - 4 * dp, 17, true, ink);
-                text("กระโดด", height / 2 + 17 * dp, 13, false, ink);
-            }
-            case WEAPON -> text("อาวุธ", height / 2 + 6 * dp, 17, true, ink);
+            case WEAPON -> text("อาวุธ", width * .35f, height / 2 + 6 * dp, width * .7f, 17, true, ink);
             case PAUSE -> text("พัก / กลับ", height / 2 + 5 * dp, 15, true, ink);
             default -> throw new IllegalArgumentException("control " + control);
         }
@@ -83,19 +87,32 @@ final class ControlArt {
         paint.setStyle(Paint.Style.FILL);
     }
 
-    private void labelled(int direction, String label, int color) {
-        arrow(width / 2, height / 2 - 9 * dp, 15 * dp, direction, color);
-        text(label, height / 2 + 24 * dp, 13, false, color);
+    /** A round button with a dark ring around it, see middle_ring in touch_layout.cpp. */
+    private void disc(int fill, int border) {
+        final float centre = width / 2, radius = centre - 5 * dp;
+        paint.setColor(BLACK);
+        canvas.drawCircle(centre, centre, centre, paint);
+        paint.setColor(fill);
+        canvas.drawCircle(centre, centre, radius, paint);
+        paint.setStyle(Paint.Style.STROKE);
+        paint.setStrokeWidth(2 * dp);
+        paint.setColor(border);
+        canvas.drawCircle(centre, centre, radius - dp, paint);
+        paint.setStyle(Paint.Style.FILL);
     }
 
     private void text(String text, float baseline, float size, boolean bold, int color) {
+        text(text, width / 2, baseline, width, size, bold, color);
+    }
+
+    private void text(String text, float x, float baseline, float space, float size, boolean bold, int color) {
         paint.setColor(color);
         paint.setTypeface(bold ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
         paint.setTextAlign(Paint.Align.CENTER);
         paint.setTextSize(size * dp);
-        final float room = width - 10 * dp, wanted = paint.measureText(text);
+        final float room = space - 10 * dp, wanted = paint.measureText(text);
         if (wanted > room) paint.setTextSize(size * dp * room / wanted);
-        canvas.drawText(text, width / 2, baseline, paint);
+        canvas.drawText(text, x, baseline, paint);
     }
 
     /** A triangle that fits a square of twice the size. */

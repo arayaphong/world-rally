@@ -186,6 +186,7 @@ struct Game {
         return name == "road" ? road : name == "selection" ? selection : front;
     }, "front"};
     std::uint32_t scene = UINT32_MAX;
+    bool driving = false;
 
     TouchLayout& touch;
 
@@ -202,13 +203,17 @@ struct Game {
         auto& controls = android_frontend.controls;
         services.set_steering(controls.steering());
         if (!runner.step()) return false;
-        if (scene == runner.scene_id()) return true;
-        scene = runner.scene_id();
-        __android_log_print(ANDROID_LOG_INFO, "rally", "scene %u", scene);
+        if (scene != runner.scene_id()) {
+            scene = runner.scene_id();
+            __android_log_print(ANDROID_LOG_INFO, "rally", "scene %u", scene);
+        }
+        const bool now_driving = scene == WRF_SCENE_ROAD && !services.race_menu_open();
+        if (driving == now_driving) return true;
+        driving = now_driving;
         std::uint8_t cfg[SETUP_SIZE];
-        const bool driving = scene == WRF_SCENE_ROAD && setup_load(&services.host(), cfg) == 0;
-        controls.use_bindings(driving ? cfg + SETUP_BINDINGS : nullptr);
-        touch.set_driving(scene == WRF_SCENE_ROAD);
+        const bool bound = driving && setup_load(&services.host(), cfg) == 0;
+        controls.use_bindings(bound ? cfg + SETUP_BINDINGS : nullptr);
+        touch.set_driving(driving);
         return true;
     }
 

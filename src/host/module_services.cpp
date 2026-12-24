@@ -15,8 +15,8 @@ namespace fs = std::filesystem;
 NativeServices::NativeServices(fs::path installation_root, std::unique_ptr<GameFiles> game_files)
     : root(fs::absolute(installation_root)),
       files(game_files ? std::move(game_files) : std::make_unique<FolderFiles>(root)),
-      callbacks{{{{WRF_SCENE_ABI_V3, sizeof(wrf_host_with_steering), this, read, present, poll,
-                   submit, write, track, engine, effect}, {}}, effect_volume}, read_steering}, mixer(*files)
+      callbacks{{{{{WRF_SCENE_ABI_V3, sizeof(wrf_host_with_menu), this, read, present, poll,
+                    submit, write, track, engine, effect}, {}}, effect_volume}, read_steering}, menu_open}, mixer(*files)
 {
 }
 
@@ -152,6 +152,10 @@ std::int32_t NativeServices::read_steering(void* ctx, std::int32_t* position) no
     if (!position) return -1;
     return invoke(ctx, [&](NativeServices& s) { *position = s.steering; });
 }
+std::int32_t NativeServices::menu_open(void* ctx, std::uint32_t open) noexcept
+{
+    return invoke(ctx, [&](NativeServices& s) { s.race_menu = open != 0; });
+}
 
 std::int32_t NativeServices::present(void* context, const std::uint8_t* indices,
                                      const std::uint8_t* palette_rgb) noexcept
@@ -177,7 +181,7 @@ std::int32_t NativeServices::poll(void* context, wrf_key_event* event) noexcept
         if (!service.frontend || !service.frontend->poll(*event))
             return;
         if (event->key > WRF_KEY_NONE && event->key < WRF_KEY_COUNT)
-            service.callbacks.base.base.held[event->key] = event->pressed;
+            service.callbacks.base.base.base.held[event->key] = event->pressed;
         if (std::getenv("WRF_TRACE")) {
             std::cout << "native_key=" << unsigned(event->key)
                       << " pressed=" << unsigned(event->pressed) << std::endl;

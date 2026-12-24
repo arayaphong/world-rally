@@ -176,6 +176,13 @@ typedef struct wrf_host_with_steering {
     int32_t (*read_steering)(void *context, int32_t *position);
 } wrf_host_with_steering;
 
+/* Optional v3 host extension. ROAD tells every tick whether it reads menu keys,
+   in its pause menu and after the finish, so that on-screen controls can follow. */
+typedef struct wrf_host_with_menu {
+    wrf_host_with_steering base;
+    int32_t (*set_menu_open)(void *context, uint32_t open);
+} wrf_host_with_menu;
+
 typedef struct wrf_scene_v3 {
     uint32_t abi_version;
     uint32_t struct_size;
