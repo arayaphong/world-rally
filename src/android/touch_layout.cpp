@@ -21,6 +21,8 @@ constexpr float weapon_width = 80, weapon_height = 88, weapon_left = 114;
 // Drifting thumbs are slow and deliberate pushes are fast: about 4 mm within the time of five frames.
 constexpr float push_distance = 24;
 constexpr std::int64_t push_time = 80; // milliseconds
+// How far past the diagonal a sweep changes the button, so that a thumb resting there does not fire and jump in turn.
+constexpr float sweep_margin = 1.3f;
 
 bool inside(const Area& area, float x, float y, float slack)
 {
@@ -142,10 +144,16 @@ TouchLayout::Finger TouchLayout::find(float x, float y) const
 void TouchLayout::follow(Finger& finger, std::int64_t time)
 {
     if (finger.push != Push::none) {
-        const float out = finger.push == Push::up ? finger.middle_y - finger.y : finger.middle_x - finger.x;
+        const float up = finger.middle_y - finger.y, left = finger.middle_x - finger.x;
+        const bool jumping = finger.push == Push::up;
+        const float here = jumping ? up : left, other = jumping ? left : up;
+        const float enough = push_distance * screen.dp;
+        if (other >= enough && other > here * sweep_margin) return push(finger, jumping ? Push::left : Push::up);
+        const float out = std::max(up, left);
         finger.farthest = std::max(finger.farthest, out);
-        // Thumbs seldom return the whole way, so half of it counts.
-        if (out > finger.farthest / 2) return;
+        // Thumbs seldom return the whole way, so half of it counts. A sweep to the other button may cut the corner.
+        const bool sweeping = other > here * .4f;
+        if (out > (sweeping ? std::min(finger.farthest / 2, enough) : finger.farthest / 2)) return;
         finger.push = Push::none;
         finger.trail.clear();
     }
@@ -157,14 +165,19 @@ void TouchLayout::follow(Finger& finger, std::int64_t time)
     finger.middle_y = finger.y;
     const float up = trail.front().y - finger.y, left = trail.front().x - finger.x;
     const float right_or_left = std::abs(left), down_or_up = std::abs(up);
-    if (up >= push_distance * screen.dp && up >= right_or_left) finger.push = Push::up;
-    else if (left >= push_distance * screen.dp && left > down_or_up) finger.push = Push::left;
-    else return;
+    const bool jumps = up >= push_distance * screen.dp && up >= right_or_left;
+    if (!jumps && (left < push_distance * screen.dp || left <= down_or_up)) return;
     finger.middle_x = trail.front().x;
     finger.middle_y = trail.front().y;
-    finger.farthest = finger.push == Push::up ? up : left;
-    // Jump or fire once. A held key would jump again at every landing. The race keeps a short press for a whole tick.
-    const int action = finger.push == Push::up ? ACTION_CONFIRM : ACTION_WEAPON;
+    push(finger, jumps ? Push::up : Push::left);
+}
+
+// Jump or fire once. A held key would jump again at every landing. The race keeps a short press for a whole tick.
+void TouchLayout::push(Finger& finger, Push button)
+{
+    finger.push = button;
+    finger.farthest = std::max(finger.middle_y - finger.y, finger.middle_x - finger.x);
+    const int action = button == Push::up ? ACTION_CONFIRM : ACTION_WEAPON;
     input.set_action(action, true);
     input.set_action(action, false);
 }

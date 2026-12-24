@@ -240,6 +240,57 @@ int main()
         drain(phone.input);
     }
     {
+        // Sweeping from one button to the other, at any speed and without the way back to the middle.
+        Phone phone(pixel, true);
+        const auto start = [&](float dx, float dy) {
+            phone.touch.release_all();
+            phone.down(1, 2200, 700);
+            drain(phone.input);
+            phone.drag(1, 2200, 700, 2200 + dx, 700 + dy, 60);
+        };
+        const auto arc = [&](double from, double to, float radius, int duration) { // degrees above the left
+            for (int t = 8; t <= duration; t += 8) {
+                const double angle = (from + (to - from) * t / duration) * 3.14159265358979 / 180;
+                phone.move(1, 2200 - radius * std::cos(angle), 700 - radius * std::sin(angle), 8);
+            }
+        };
+        for (const int duration : {80, 1600}) {
+            start(-200, 0);
+            require(drain(phone.input) == fire && phone.lit(ACTION_WEAPON), "fire first");
+            arc(0, 90, 200, duration);
+            require(drain(phone.input) == jump && phone.lit(CONTROL_JUMP) && !phone.lit(ACTION_WEAPON), "then sweep up to jump");
+            require(phone.pad() == std::make_pair(2200, 700), "the pad stays during a sweep");
+            phone.move(1, 2200, 500, 3000);
+            require(drain(phone.input).empty(), "resting on a button does nothing more");
+            arc(90, 0, 200, duration);
+            require(drain(phone.input) == fire && phone.lit(ACTION_WEAPON), "sweep back to fire again");
+            arc(0, 90, 200, duration);
+            require(drain(phone.input) == jump, "and to jump again");
+            phone.drag(1, 2200, 500, 2200, 700, duration);
+            require(drain(phone.input).empty() && !phone.lit(CONTROL_JUMP), "the middle ends it");
+        }
+        // Straight across, past the middle at less than half of the way out.
+        start(-300, 0);
+        phone.drag(1, 1900, 700, 2200, 580, 300);
+        require(drain(phone.input) == fire + jump, "a sweep that cuts the corner");
+        start(0, -300);
+        phone.drag(1, 2200, 400, 2080, 700, 300);
+        require(drain(phone.input) == jump + fire, "and the other way");
+        // A thumb on the diagonal between the two.
+        start(-200, 0);
+        for (int i = 0; i < 50; ++i) arc(i % 2 ? 50 : 40, i % 2 ? 40 : 50, 200, 40);
+        require(drain(phone.input) == fire, "trembling between the buttons stays on the first");
+        arc(40, 60, 200, 40);
+        for (int i = 0; i < 50; ++i) arc(i % 2 ? 50 : 40, i % 2 ? 40 : 50, 200, 40);
+        require(drain(phone.input) == jump, "and on the second");
+        // Returning a little above or beside the middle is still only returning.
+        start(-200, 0);
+        phone.drag(1, 2000, 700, 2200, 650, 200);
+        phone.drag(1, 2200, 650, 2200, 700, 200);
+        require(drain(phone.input) == fire && !phone.lit(ACTION_WEAPON) && !phone.lit(CONTROL_JUMP), "a loose return");
+        require(phone.touch.holding(ACTION_UP), "accelerating all the time");
+    }
+    {
         // The brake under another finger wins, and gives way to the thumb that still accelerates.
         Phone phone(pixel, true);
         phone.down(1, 2200, 700);

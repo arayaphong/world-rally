@@ -42,7 +42,8 @@ struct ScreenShape {
 //
 // The player watches the road, so the controls come to the thumbs. While driving, a touch anywhere on the right half
 // accelerates and shows a pad around the thumb. The pad follows a thumb that drifts. A fast push up jumps and one to
-// the left fires. The pad then stays where the push began until the thumb comes back. Braking is rare and costly by
+// the left fires. The pad then stays where the push began until the thumb comes back. Until then the thumb can sweep
+// from one of these buttons to the other at any speed, since the road may ask for a jump right after a shot. Braking is rare and costly by
 // mistake, so it needs a new touch on a small button. The left side steers over the full height of the screen.
 // Its strip follows the thumb up and down only: with the centre fixed, a tap on either side and a sweep across both
 // steer at once. Menus have fixed buttons.
@@ -98,6 +99,7 @@ private:
     Finger find(float x, float y) const;
     int action_at(Owner owner, float x, float y, float slack) const;
     void follow(Finger& finger, std::int64_t time);
+    void push(Finger& finger, Push button);
     void raise_strip(float y);
     void apply();
 };
