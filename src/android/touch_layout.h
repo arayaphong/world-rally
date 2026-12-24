@@ -51,6 +51,7 @@ public:
     void up(std::int32_t finger);
     void release_all();
 
+    bool holding(int action) const { return pressed[action]; }
     const Area& area(int control) const { return areas[control]; }
     std::vector<ControlSprite> sprites() const;
     // True once after anything that changes sprites().

@@ -21,7 +21,8 @@ ROOT = Path(__file__).resolve().parents[2]
 SDK = Path(os.environ.get("ANDROID_SDK_DIR", ROOT / "build/android-sdk"))
 CMAKE = SDK / "cmake/3.31.6/bin"
 QEMU = "qemu-aarch64-static"
-UNIT_TESTS = ("simd_blit", "race_progress", "road_input", "controller_input", "resource_cache", "touch_layout", "sound_queue", "android_audio", "saves")
+UNIT_TESTS = ("simd_blit", "race_progress", "road_input", "controller_input", "resource_cache", "touch_layout", "sound_queue", "android_audio", "saves",
+              "frame_stats")
 SCOTLAND, COURSES, HZ = 1, range(1, 17), 70
 
 

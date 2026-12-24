@@ -24,6 +24,8 @@ endforeach()
 add_executable(touch_layout touch_layout.cpp ${src}/android/touch_layout.cpp)
 target_include_directories(touch_layout PRIVATE ${src}/android ${repository}/tests/native/unit)
 target_link_libraries(touch_layout PRIVATE game)
+add_executable(frame_stats frame_stats.cpp)
+target_include_directories(frame_stats PRIVATE ${src}/android ${repository}/tests/native/unit)
 add_executable(sound_queue sound_queue.cpp)
 target_include_directories(sound_queue PRIVATE ${src}/android ${repository}/tests/native/unit)
 # android_audio.cpp and the mixer play into the pretend AAudio device inside this test.

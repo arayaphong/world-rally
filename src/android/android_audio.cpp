@@ -7,6 +7,7 @@
 #include <android/log.h>
 
 #include <chrono>
+#include <cstdio>
 #include <ostream>
 
 namespace {
@@ -25,6 +26,7 @@ struct Stream {
     Clock::time_point retry_at{};
     // Set before the stream starts, then used by the data callback.
     int channels = 0, burst = 0, device_underruns = 0;
+    int earlier_underruns = 0; // in devices closed since
     double step = 0;
     std::atomic<bool> lost{false}; // set when headphones are unplugged or the route changes
 
@@ -88,6 +90,7 @@ struct Stream {
         AAudioStream_requestStop(stream);
         __android_log_print(ANDROID_LOG_INFO, "rally", "audio close: %u underruns so far, %d in the device",
                             queue.underruns(), AAudioStream_getXRunCount(stream));
+        earlier_underruns += std::max(0, AAudioStream_getXRunCount(stream));
         AAudioStream_close(stream);
         stream = nullptr;
     }
@@ -159,4 +162,28 @@ void suspend_audio()
         stream->close();
         stream->retry_at = {};
     }
+}
+
+unsigned audio_underruns()
+{
+    const auto* device = Stream::current;
+    if (!device) return 0;
+    const int here = device->stream ? std::max(0, AAudioStream_getXRunCount(device->stream)) : 0;
+    return device->queue.underruns() + device->earlier_underruns + here;
+}
+
+std::string describe_audio()
+{
+    const auto* device = Stream::current;
+    if (!device || !device->stream) return "ไม่ได้เปิดอุปกรณ์เสียง\n";
+    auto* stream = device->stream;
+    const int rate = AAudioStream_getSampleRate(stream);
+    char text[512];
+    std::snprintf(text, sizeof text, "เสียง %d Hz %d ช่อง burst %d %s, %s\nคิวเกม %.1f ms คิวเครื่อง %.1f ms\n", rate,
+                  device->channels, device->burst,
+                  AAudioStream_getPerformanceMode(stream) == AAUDIO_PERFORMANCE_MODE_LOW_LATENCY ? "low latency" : "ปกติ",
+                  AAudioStream_getSharingMode(stream) == AAUDIO_SHARING_MODE_EXCLUSIVE ? "exclusive" : "shared",
+                  device->queue.queued() * 1000. / device->rate,
+                  AAudioStream_getBufferSizeInFrames(stream) * 1000. / rate);
+    return text;
 }

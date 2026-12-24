@@ -1,11 +1,13 @@
 package io.github.arayaphong.worldrally;
 
 import android.app.AlertDialog;
+import android.content.pm.PackageManager;
 import android.graphics.Rect;
 import android.media.AudioManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.WindowManager;
+import android.widget.TextView;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.core.view.WindowCompat;
@@ -72,6 +74,28 @@ public final class RallyActivity extends GameActivity {
                 .setCancelable(false)
                 .setPositiveButton(android.R.string.ok, (dialog, button) -> finish())
                 .show());
+    }
+
+    /** Called by android_main.cpp from the game thread, which goes on behind the dialog. */
+    @SuppressWarnings("unused")
+    private void showReport(String report) {
+        runOnUiThread(() -> {
+            final var dialog = new AlertDialog.Builder(this)
+                    .setTitle(Build.MODEL + " · Android " + Build.VERSION.RELEASE + " · " + version())
+                    .setMessage(report.trim())
+                    .setPositiveButton(android.R.string.ok, null)
+                    .show();
+            // Small enough for one screenshot to hold it all.
+            dialog.<TextView>findViewById(android.R.id.message).setTextSize(12);
+        });
+    }
+
+    private String version() {
+        try {
+            return getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+        } catch (PackageManager.NameNotFoundException impossible) {
+            throw new AssertionError(impossible);
+        }
     }
 
     private void hideSystemBars() {

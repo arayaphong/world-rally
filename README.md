@@ -31,6 +31,20 @@
 
 `./run_web.py --build` ติดตั้ง Emscripten ลง `build/emsdk/` บิลด์ `build/web/` จาก ZIP แล้วเปิดที่ `http://localhost:8080` ครั้งต่อไปใช้ `./run_web.py` หน้าเว็บมีปุ่มสัมผัสสำหรับโทรศัพท์ `build/web/` มีข้อมูลเกมที่มีลิขสิทธิ์ ให้โฮสต์แบบส่วนตัวเท่านั้น ดู [ตัวรันบนเว็บ](docs/knowledge/architecture/web-runtime.md)
 
+## เล่นบนแอนดรอยด์
+
+เตรียม `build/native-assets/` จาก ZIP ก่อน แล้วติดตั้งเครื่องมือและสร้าง APK ลง `build/android/world-rally.apk` ต้องมี JDK 17 ขึ้นไป
+
+```sh
+python3 -B scripts/prepare_native_resources.py game/World_Rally_Fever_-_Born_on_the_Road_1996.zip build/native-assets
+bash scripts/setup_android_sdk.sh
+WRF_KEYSTORE=build/world-rally.jks bash scripts/build_android.sh build/native-assets build/android
+```
+
+ครั้งแรกสร้างกุญแจเซ็นด้วยคำสั่ง `keytool` ที่หัวไฟล์ `scripts/build_android.sh` แล้วเก็บสำเนาไว้ ถ้ากุญแจหายจะติดตั้งทับไม่ได้ ต้องถอนแอปเดิมและเซฟจะหาย
+
+แอปใช้กับ Android 10 ขึ้นไปบน ARM64 เล่นแนวนอนด้วยปุ่มบนจอ แถบซ้ายเลี้ยว ปุ่มขวาเร่ง เบรก กระโดด และใช้อาวุธ กดปุ่มพักค้าง 3 วินาทีระหว่างแข่งเพื่อดูหน้าวัดผล APK มีข้อมูลเกมที่มีลิขสิทธิ์ ให้ใช้ส่วนตัวเท่านั้น ดู [ตัวรันบนแอนดรอยด์](docs/knowledge/architecture/android-runtime.md)
+
 ซอร์สเกมอยู่ใน [`src/`](src/) โดยมี ABI ใน `abi/` ตัวรันใน `host/` โค้ดฉากใน `scenes/` และตัวแปลงค่าเดิมใน `compat/` ดู [วงจรของฉากและการตรวจบิลด์](docs/knowledge/architecture/native-runtime.md)
 
 ## โฟลเดอร์ใน checkout

@@ -183,10 +183,13 @@ int main()
         require(device.opened == 3 && player.output.queued() >= 0, "and finds the next one");
         suspend_audio();
         require(device.open_now == 0, "lets go of the device while away");
+        require(describe_audio().find("Hz") == std::string::npos, "and says so");
         player.mixer.effect(33);
         loudest = 0;
         player.run(.3);
         require(device.opened == 4 && loudest > .1, "and plays again after");
+        std::fputs(describe_audio().c_str(), stdout);
+        require(describe_audio().find("48000 Hz") != std::string::npos, "describes the device");
         player.output.finish();
         require(device.open_now == 0, "finish");
     }
