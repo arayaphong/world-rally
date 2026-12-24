@@ -26,12 +26,12 @@ unsigned RoadRumble::strength(const RaceSimulation& sim)
         } else if (ev.kind == RaceEventKind::moving_contact && ev.victim == sim.player && ev.penalized) {
             peak = std::max(peak, 70u);
         } else if (ev.kind == RaceEventKind::jump_takeoff) {
-            awaiting_landing = true;
-        } else if (ev.kind == RaceEventKind::jump_land && awaiting_landing) {
+            jumping = true;
+        } else if (ev.kind == RaceEventKind::jump_land && jumping) {
             peak = std::max(peak, 55u);
-            awaiting_landing = false;
+            jumping = sim.field[sim.player].airborne(); // it bounces again
         } else if (ev.kind == RaceEventKind::recovery_start) {
-            awaiting_landing = false;
+            jumping = false;
         }
     }
     return peak;

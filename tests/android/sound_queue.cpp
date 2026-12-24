@@ -1,6 +1,7 @@
 #include "require.h"
 #include "sound_queue.h"
 
+#include <atomic>
 #include <cmath>
 #include <thread>
 #include <vector>
@@ -52,6 +53,7 @@ int main()
         // Two threads. Every sample arrives once and in order.
         SoundQueue queue;
         constexpr int total = 400000;
+        std::atomic<bool> sent_all{false};
         std::thread game([&] {
             std::uint8_t block[317];
             for (int sent = 0; sent < total;) {
@@ -60,11 +62,12 @@ int main()
                 sent += static_cast<int>(fitted);
                 if (fitted < 317) std::this_thread::yield();
             }
+            sent_all = true;
         });
         int expected = 0;
         bool in_order = true;
         while (expected < total - 1) {
-            if (queue.queued() < 400 && expected < total - 4096) {
+            if (!sent_all && queue.queued() < 400) {
                 std::this_thread::yield();
                 continue;
             }

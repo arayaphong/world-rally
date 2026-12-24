@@ -12,7 +12,7 @@ public:
     unsigned strength(const RaceSimulation& sim);
 
 private:
-    bool awaiting_landing{};
+    bool jumping{}; // from the takeoff until the last bounce
 };
 
 class RoadKeyboard {

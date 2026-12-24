@@ -162,6 +162,7 @@ int main(int argc, char** argv) {
         ctrl_env.setup(host, WRF_COURSE_SCOTLAND, 6144.0, 0.0, 294912);
 
         int apex_tick = -1, land_tick = -1, max_lift = 0;
+        std::vector<int> landings;
         road::RoadRumble rumble;
         bool saw_ascend = false, saw_descend = false;
         for (int t = 1; t <= 120; ++t) {
@@ -187,15 +188,20 @@ int main(int argc, char** argv) {
                              jump_env.assets.palette.data());
             }
             for (const auto& ev : jump_env.sim.events) {
-                if (ev.kind == road::RaceEventKind::jump_land && land_tick < 0) land_tick = t;
+                if (ev.kind != road::RaceEventKind::jump_land) continue;
+                if (land_tick < 0) land_tick = t;
+                landings.push_back(t);
             }
-            require((rumble.strength(jump_env.sim) > 0) == (t == land_tick),
-                    "only the first landing should rumble, not takeoff or subsequent bounces");
+            const bool landed = !landings.empty() && landings.back() == t;
+            require(rumble.strength(jump_env.sim) == (landed ? 55u : 0u),
+                    "every landing of a jump should rumble, bounces included, but not the takeoff");
         }
         // Check exact launch tick speed (294912 + 1536 = 296448), apex (33 ticks after launch), and flat parabola landing (step 68 at 70 Hz delta=1).
         require(saw_ascend && saw_descend && apex_tick == 34, "flat jump apex expected at step 34 (33 ticks after launch, got " + std::to_string(apex_tick) + ")");
         require(land_tick == 68, "flat jump landing expected at step 68, got " + std::to_string(land_tick));
         require(!jump_env.sim.field[0].airborne(), "flat jump must finish all bounces and return to ground");
+        require(landings.size() == 3, "a flat jump should land three times, got " + std::to_string(landings.size()));
+        std::printf("Landings at steps %d, %d, %d.\n", landings[0], landings[1], landings[2]);
         std::printf("PASS Case 2 (Flat jump vs control): apex_step=%d land_step=%d max_lift=%dpx.\n",
                     apex_tick, land_tick, max_lift >> 16);
     }
