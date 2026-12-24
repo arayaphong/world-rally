@@ -98,8 +98,7 @@ void web_poll_gamepad(GamepadMode mode)
             }
             if (pad.numAxes > 0) state.x = pad.axis[0];
             if (pad.numAxes > 1) state.y = pad.axis[1];
-            if (state.steering() || std::any_of(state.buttons.begin(), state.buttons.end(), [](bool on) { return on; }))
-                played_pad = i;
+            if (state.in_use()) played_pad = i;
             web_controls.set_gamepad(&state, mode);
             return;
         }

@@ -1,6 +1,7 @@
 // Android entry point: owns the window, runs the game once per display refresh and shows its picture.
 #include "android_audio.h"
 #include "android_frontend.h"
+#include "android_gamepad.h"
 #include "asset_files.h"
 #include "frame_stats.h"
 #include "gl_renderer.h"
@@ -35,7 +36,9 @@ namespace {
 constexpr float drawn_frames_per_second = 60;
 constexpr std::int64_t report_hold_ns = 3'000'000'000; // on the pause button
 
-std::atomic<int> back_presses{0}; // counted by the user interface thread
+// Set by the user interface thread.
+std::atomic<int> back_presses{0};
+std::atomic<bool> device_removed{false};
 
 // The clock of Choreographer.
 std::int64_t now_ns()
@@ -62,11 +65,19 @@ public:
         show("showError", message);
     }
     void show_report(const std::string& text) { show("showReport", text.c_str()); }
-    void rumble(int percent)
+    // Shake this gamepad, or the phone for AndroidGamepad::none.
+    void rumble(int percent, int device)
     {
         env->PushLocalFrame(8);
-        env->CallVoidMethod(object, method("rumble", "(I)V"), percent);
+        env->CallVoidMethod(object, method("rumble", "(II)V"), percent, device);
         env->PopLocalFrame(nullptr);
+    }
+    bool connected(int device)
+    {
+        env->PushLocalFrame(8);
+        const bool found = env->CallBooleanMethod(object, method("connected", "(I)Z"), device);
+        env->PopLocalFrame(nullptr);
+        return found;
     }
     // Pass the pixels of a control to use(), see GlRenderer::set_control.
     template <class Use> void draw_control(int control, const Area& area, float dp, Use use)
@@ -240,6 +251,8 @@ struct App {
     android_app* android;
     Java java;
     TouchLayout touch{android_frontend.controls};
+    AndroidGamepad pad;
+    bool playing_with_pad = false; // or with the on-screen controls, which hide meanwhile
     std::unique_ptr<Screen> screen;
     std::unique_ptr<Game> game;
     bool resumed = false, frame_requested = false, stopped = false;
@@ -253,6 +266,14 @@ struct App {
         // The process can outlive the previous game.
         android_frontend = {};
         back_presses = 0;
+        device_removed = false;
+        AndroidGamepad::enable_axes();
+        android_app_set_key_event_filter(android, [](const GameActivityKeyEvent* event) {
+            return AndroidGamepad::reads(*event);
+        });
+        android_app_set_motion_event_filter(android, [](const GameActivityMotionEvent* event) {
+            return event->source == AINPUT_SOURCE_TOUCHSCREEN || AndroidGamepad::reads(*event);
+        });
     }
 
     bool can_run() const { return resumed && !stopped && screen; }
@@ -294,7 +315,7 @@ struct App {
             GameActivity_finish(android->activity);
             return;
         }
-        if (android_frontend.rumble >= 0) java.rumble(android_frontend.rumble);
+        if (android_frontend.rumble >= 0) java.rumble(android_frontend.rumble, playing_with_pad ? pad.device() : AndroidGamepad::none);
         android_frontend.rumble = -1;
         android_frontend.changed |= touch.take_changed();
         if (android_frontend.changed) show();
@@ -356,10 +377,19 @@ struct App {
     void read_input()
     {
         for (int count = back_presses.exchange(0); count > 0; --count) Game::press_pause();
+        if (device_removed.exchange(false) && pad.device() != AndroidGamepad::none && !java.connected(pad.device()))
+            unplug_pad();
+        apply_pad(); // the scene may have changed
         auto* input = android_app_swap_input_buffers(android);
         if (!input) return;
+        for (std::uint64_t i = 0; i < input->keyEventsCount; ++i) play_with_pad(pad.handle(input->keyEvents[i]));
         for (std::uint64_t i = 0; i < input->motionEventsCount; ++i) {
             const auto& event = input->motionEvents[i];
+            if (AndroidGamepad::reads(event)) {
+                play_with_pad(pad.handle(event));
+                continue;
+            }
+            show_controls(true);
             const int action = event.action & AMOTION_EVENT_ACTION_MASK;
             const auto& changed = event.pointers[(event.action & AMOTION_EVENT_ACTION_POINTER_INDEX_MASK)
                                                  >> AMOTION_EVENT_ACTION_POINTER_INDEX_SHIFT];
@@ -382,11 +412,36 @@ struct App {
         android_app_clear_key_events(input);
     }
 
+    // Called for every event, so that a button pressed and released within one frame counts.
+    void apply_pad()
+    {
+        const auto controls = pad.controls();
+        android_frontend.controls.set_gamepad(&controls, gamepad_mode(game ? game->scene : WRF_SCENE_FADE));
+    }
+    void play_with_pad(bool used)
+    {
+        apply_pad();
+        if (used) show_controls(false);
+    }
+    void show_controls(bool on)
+    {
+        if (playing_with_pad != on) return;
+        playing_with_pad = !on;
+        android_frontend.changed = true;
+    }
+    void unplug_pad()
+    {
+        pad.unplug();
+        if (playing_with_pad && game) game->pause_race();
+        show_controls(true);
+    }
+
     void show()
     {
-        if (screen->show(touch.sprites(), handover)) return;
+        const auto controls = playing_with_pad ? std::vector<ControlSprite>{} : touch.sprites();
+        if (screen->show(controls, handover)) return;
         open_screen();
-        screen->show(touch.sprites(), handover);
+        screen->show(controls, handover);
     }
 
     void open_screen()
@@ -411,6 +466,8 @@ struct App {
             race_frames.interrupt();
             touch.release_all();
             android_frontend.controls.release_keys();
+            pad.release();
+            apply_pad();
             if (game) game->pause_race();
             break;
         default: return;
@@ -424,6 +481,11 @@ struct App {
 extern "C" JNIEXPORT void JNICALL Java_io_github_arayaphong_worldrally_RallyActivity_pressBack(JNIEnv*, jclass)
 {
     ++back_presses;
+}
+
+extern "C" JNIEXPORT void JNICALL Java_io_github_arayaphong_worldrally_RallyActivity_deviceRemoved(JNIEnv*, jclass)
+{
+    device_removed = true;
 }
 
 void android_main(android_app* android)

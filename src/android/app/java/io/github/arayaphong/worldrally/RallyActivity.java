@@ -3,12 +3,14 @@ package io.github.arayaphong.worldrally;
 import android.app.AlertDialog;
 import android.content.pm.PackageManager;
 import android.graphics.Rect;
+import android.hardware.input.InputManager;
 import android.media.AudioAttributes;
 import android.media.AudioManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.VibrationAttributes;
 import android.os.Vibrator;
+import android.view.InputDevice;
 import android.view.WindowManager;
 import android.widget.TextView;
 
@@ -27,6 +29,19 @@ public final class RallyActivity extends GameActivity {
     static {
         System.loadLibrary("rally");
     }
+
+    private final InputManager.InputDeviceListener devices = new InputManager.InputDeviceListener() {
+        @Override
+        public void onInputDeviceAdded(int device) {}
+
+        @Override
+        public void onInputDeviceChanged(int device) {}
+
+        @Override
+        public void onInputDeviceRemoved(int device) {
+            deviceRemoved();
+        }
+    };
 
     @Override
     protected void onCreate(Bundle state) {
@@ -53,13 +68,33 @@ public final class RallyActivity extends GameActivity {
         });
     }
 
+    @Override
+    protected void onStart() {
+        super.onStart();
+        getSystemService(InputManager.class).registerInputDeviceListener(devices, null);
+        deviceRemoved(); // perhaps while the game was away
+    }
+
+    @Override
+    protected void onStop() {
+        getSystemService(InputManager.class).unregisterInputDeviceListener(devices);
+        super.onStop();
+    }
+
+    private static native void deviceRemoved();
+
     /** The game reads Back as its pause button. */
     private static native void pressBack();
 
     /** Called by android_main.cpp from the game thread, which must not wait for the vibration service. */
     @SuppressWarnings("unused")
-    private void rumble(int percent) {
+    private void rumble(int percent, int device) {
         runOnUiThread(() -> {
+            final var gamepad = InputDevice.getDevice(device); // null for the phone
+            if (gamepad != null) {
+                Rumble.shake(gamepad, percent);
+                return;
+            }
             final var vibrator = getSystemService(Vibrator.class);
             if (percent == 0) {
                 vibrator.cancel();
@@ -69,6 +104,12 @@ public final class RallyActivity extends GameActivity {
                 vibrator.vibrate(Rumble.pulse(percent), new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME).build());
             }
         });
+    }
+
+    /** Called by android_main.cpp from the game thread. */
+    @SuppressWarnings("unused")
+    private boolean connected(int device) {
+        return InputDevice.getDevice(device) != null;
     }
 
     /** Called by android_main.cpp from the game thread. */

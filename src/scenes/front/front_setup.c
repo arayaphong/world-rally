@@ -253,15 +253,9 @@ static void bind_pad(uint8_t cfg[SETUP_SIZE], unsigned row, wrf_key key)
     memcpy(cfg + SETUP_PAD_BINDINGS, buttons, sizeof(buttons));
 }
 
-/* Where the rumble switch is. Android has no gamepad support yet, so its phone
-   vibration takes the place of the joystick page. */
 static int is_rumble(enum page page, unsigned row)
 {
-#ifdef __ANDROID__
-    return page == CONTROLS && row == 1;
-#else
     return page == JOYSTICK && row == RUMBLE;
-#endif
 }
 
 static int activate(struct front_ctx *ctx, struct front_setup *su, wrf_key key, int *done)
@@ -482,12 +476,6 @@ int front_setup_tick(struct front_ctx *ctx, wrf_key key, unsigned tick, int *don
             label = su->labels[names[i]];
         } else if (page == GRAPHICS) {
             label = su->labels[74 + (i - 3) * 2 + !!ctx->cfg[SETUP_ROTATION + i]];
-        } else if (page == CONTROLS && is_rumble(page, i)) {
-            const int french = ctx->cfg[SETUP_LANGUAGE] != 0, off = ctx->cfg[SETUP_RUMBLE_DISABLED];
-            snprintf(dynamic, sizeof(dynamic), "%s %s", french ? "vibration:" : "rumble:",
-                     off ? (french ? "non" : "off") : (french ? "oui" : "on"));
-            label = dynamic;
-            y += 10;
         } else if (page == CONTROLS) {
             label = su->labels[i ? 52 : 53];
             if (i == 1)

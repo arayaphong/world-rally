@@ -20,6 +20,13 @@ struct GamepadControls {
         return static_cast<std::int32_t>(std::lround(std::copysign(travel * WRF_STEERING_FULL, x)));
     }
 
+    // False for a pad that lies on the table, whose stick may be a little off.
+    bool in_use() const
+    {
+        return steering() || std::abs(y) > .5 ||
+               std::any_of(buttons.begin(), buttons.end(), [](bool held) { return held; });
+    }
+
     // Menus read keyboard keys. SETUP and ROAD read the buttons themselves.
     Keys keys(GamepadMode mode) const
     {
