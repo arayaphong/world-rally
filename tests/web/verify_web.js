@@ -10,7 +10,7 @@ const path = require('node:path');
 
 const out = path.resolve(process.argv[2] ?? 'build/verify-web');
 const root = path.resolve(__dirname, '../..');
-const ROAD = 10, START = 4, DRIVER = 7, NAME = 8;
+const SETUP = 0, ROAD = 10, START = 4, CUP = 6, DRIVER = 7, NAME = 8;
 fs.mkdirSync(out, { recursive: true });
 
 async function open(context, url, log) {
@@ -219,6 +219,77 @@ async function saves(browser, url) {
   return { settings_kept: true, plays_without_music: true };
 }
 
+// The gamepad has the buttons of the Linux game, in menus, SETUP and the race.
+async function gamepad(browser, url) {
+  const log = [], context = await browser.newContext({ viewport: { width: 960, height: 640 } });
+  await context.addInitScript(() => {
+    const held = window.padHeld = new Set();
+    const button = i => ({ pressed: held.has(i), touched: false, value: held.has(i) ? 1 : 0 });
+    navigator.getGamepads = () => [{ index: 0, id: 'test', mapping: 'standard', connected: true, timestamp: performance.now(),
+      axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, (_, i) => button(i)) }];
+  });
+  const game = await open(context, url, log), { page } = game;
+  const A = 0, B = 1, X = 2, RT = 7, BACK = 8, BEGIN = 9, UP = 12, DOWN = 13;
+  const hold = (i, on) => page.evaluate(([i, on]) => { on ? padHeld.add(i) : padHeld.delete(i); }, [i, on]);
+  const tap = async (i, wait = 400) => {
+    await hold(i, true);
+    await page.waitForTimeout(80);
+    await hold(i, false);
+    await page.waitForTimeout(wait);
+  };
+  const reach = async (scene, i) => {
+    for (const end = Date.now() + 40000; await game.scene() !== scene; await tap(i))
+      assert(Date.now() < end, `scene ${scene} not reached with button ${i}, at ${await game.scene()}`);
+  };
+  const setup = () => page.evaluate(() => [...Module.FS.readFile('/data/SETUP/SETUP.CFG').slice(0x1d, 0x21)]);
+  const RB_KEY = 140; // WRF_PAD_RB
+  await page.locator('#play').click();
+  await reach(START, A);
+  await page.waitForTimeout(800);
+  await tap(B, 800);
+  assert.strictEqual(await game.scene(), START, 'B acts in a menu');
+  await tap(DOWN);
+  await reach(SETUP, A);
+  await page.waitForTimeout(1200);
+  for (const i of [DOWN, A, DOWN, A, DOWN, DOWN]) await tap(i); // CONTROLS, DEFINE JOYSTICK, jump
+  await game.frame('joystick');
+  await tap(A);
+  await tap(5); // RB
+  await game.frame('joystick-rb');
+  for (const i of [DOWN, DOWN, A]) await tap(i); // ACCEPT
+  for (const i of [DOWN, A]) await tap(i); // ACCEPT in CONTROLS
+  for (const i of [UP, UP, UP, A]) await tap(i, 500); // SAVE, from CONTROLS
+  await reach(START, 15);
+  assert.strictEqual((await setup())[2], RB_KEY, `jump is not on RB: ${await setup()}`);
+  await page.waitForTimeout(800);
+  await reach(DRIVER, A);
+  await tap(BACK, 1000);
+  assert.strictEqual(await game.scene(), CUP, 'Back does not leave the driver page');
+  await reach(ROAD, A);
+  await hold(RT, true);
+  await page.waitForTimeout(9000);
+  await game.frame('gamepad-drive');
+  await tap(BEGIN);
+  const paused = await game.frame('gamepad-paused');
+  await tap(B);
+  assert.strictEqual(await game.frame(), paused, 'B acts in the pause menu');
+  await tap(A); // CONTINUE
+  const driving = await game.frame();
+  assert.notStrictEqual(driving, paused, 'A does not confirm CONTINUE');
+  await page.waitForTimeout(500);
+  assert.notStrictEqual(await game.frame(), driving, 'the race does not go on');
+  await tap(BEGIN);
+  await tap(DOWN);
+  await tap(A, 800); // LOSE
+  await tap(X);
+  assert.strictEqual(await game.scene(), ROAD, 'X leaves the result');
+  await tap(A, 800);
+  assert.notStrictEqual(await game.scene(), ROAD, 'A does not leave the result');
+  await context.close();
+  assert.deepStrictEqual(log.filter(line => /error|exception|abort/i.test(line)), []);
+  return { menus: true, rebound: true, race: true };
+}
+
 // The effect level row in SETUP must keep the engine sample running, not play it once.
 async function soundMenu(browser, url) {
   const context = await browser.newContext(devices['Pixel 7 landscape']);
@@ -265,8 +336,8 @@ async function main() {
       server.stdout.once('data', data => resolve(String(data).trim()));
       server.once('exit', code => reject(new Error(`server exited: ${code}`)));
     });
-    const names = ['drive', 'saves', 'sound_menu'];
-    const results = await Promise.allSettled([drive(browser, url), saves(browser, url), soundMenu(browser, url)]);
+    const names = ['drive', 'saves', 'sound_menu', 'gamepad'];
+    const results = await Promise.allSettled([drive(browser, url), saves(browser, url), soundMenu(browser, url), gamepad(browser, url)]);
     const report = Object.fromEntries(results.map((r, i) => [names[i], r.status === 'fulfilled' ? r.value : { failed: r.reason.message }]));
     if (results.some(r => r.status === 'rejected')) process.exitCode = 1;
     fs.writeFileSync(path.join(out, 'report.json'), JSON.stringify(report, null, 2) + '\n');

@@ -100,9 +100,7 @@ void run_native_module(const std::filesystem::path& install_root, std::string_vi
         }, module_name);
         while (runner.step()) {
             std::this_thread::sleep_until(runner.next_tick());
-            const auto scene = runner.scene_id();
-            services.update_gamepad(scene == WRF_SCENE_ROAD ? GamepadMode::Race :
-                                    scene == WRF_SCENE_SETUP ? GamepadMode::Setup : GamepadMode::Menu);
+            services.update_gamepad(gamepad_mode(runner.scene_id()));
         }
     } catch (const std::exception& error) {
         const auto prefix = path.string() + ": ";

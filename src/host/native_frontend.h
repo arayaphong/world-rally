@@ -1,11 +1,17 @@
 #pragma once
 
 #include "module_abi.h"
+#include "scene_ids.h"
 
 #include <cstdint>
 #include <memory>
 
 enum class GamepadMode { Menu, Setup, Race };
+constexpr GamepadMode gamepad_mode(std::uint32_t scene)
+{
+    return scene == WRF_SCENE_ROAD ? GamepadMode::Race :
+           scene == WRF_SCENE_SETUP ? GamepadMode::Setup : GamepadMode::Menu;
+}
 
 class NativeFrontend {
 public:

@@ -65,23 +65,33 @@ bool on_blur(int, const EmscriptenFocusEvent*, void*)
 
 ControllerInput web_controls;
 
-void web_poll_gamepad()
+// Buttons in the order of the W3C standard gamepad.
+constexpr wrf_key pad_buttons[] = {
+    WRF_PAD_A, WRF_PAD_B, WRF_PAD_X, WRF_PAD_Y, WRF_PAD_LB, WRF_PAD_RB, WRF_PAD_LT, WRF_PAD_RT, WRF_PAD_BACK,
+    WRF_PAD_START, WRF_KEY_NONE, WRF_KEY_NONE, WRF_PAD_UP, WRF_PAD_DOWN, WRF_PAD_LEFT, WRF_PAD_RIGHT
+};
+
+void web_poll_gamepad(GamepadMode mode)
 {
     if (emscripten_sample_gamepad_data() == EMSCRIPTEN_RESULT_SUCCESS) {
         const int count = emscripten_get_num_gamepads();
         for (int i = 0; i < count; ++i) {
             EmscriptenGamepadEvent pad;
             if (emscripten_get_gamepad_status(i, &pad) != EMSCRIPTEN_RESULT_SUCCESS || !pad.connected) continue;
-            GamepadState state;
-            for (int button = 0; button < std::min<int>(pad.numButtons, state.buttons.size()); ++button)
-                state.buttons[button] = pad.digitalButton[button];
+            GamepadControls state;
+            for (int i = 0; i < std::min<int>(pad.numButtons, std::size(pad_buttons)); ++i) {
+                const auto key = pad_buttons[i];
+                const bool trigger = key == WRF_PAD_LT || key == WRF_PAD_RT;
+                if (key != WRF_KEY_NONE)
+                    state.buttons[key] = trigger ? pad.analogButton[i] > .5 : pad.digitalButton[i];
+            }
             if (pad.numAxes > 0) state.x = pad.axis[0];
             if (pad.numAxes > 1) state.y = pad.axis[1];
-            web_controls.set_gamepad(&state);
+            web_controls.set_gamepad(&state, mode);
             return;
         }
     }
-    web_controls.set_gamepad(nullptr);
+    web_controls.set_gamepad(nullptr, mode);
 }
 
 void web_install_keyboard()

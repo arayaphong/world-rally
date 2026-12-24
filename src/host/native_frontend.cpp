@@ -566,7 +566,8 @@ struct NativeFrontend::Window {
     std::exception_ptr failure;
     std::deque<wrf_key_event> keys;
     LinuxGamepad gamepad;
-    GamepadState::Keys pad_keys{}, keyboard{}, blocked{};
+    GamepadKeys pad_keys;
+    GamepadState::Keys keyboard{};
     GamepadMode mode = GamepadMode::Menu;
     bool focused{}, was_focused{};
     IndexedFrame pending{};
@@ -619,7 +620,7 @@ struct NativeFrontend::Window {
                 x11.events([this](wrf_key_event event) {
                     std::lock_guard lock(mutex);
                     keyboard[event.key] = event.pressed;
-                    if (!pad_keys[event.key]) keys.push_back(event);
+                    if (!pad_keys.holds(event.key)) keys.push_back(event);
                 });
                 bool paint;
                 {
@@ -783,19 +784,10 @@ std::int32_t NativeFrontend::update_gamepad(GamepadMode mode)
     std::lock_guard lock(w.mutex);
     if (!w.focused && !w.was_focused) return 0;
     const auto sync = [&](bool entering = false) {
-        auto now = w.focused ? w.gamepad.state.keys(mode) : GamepadState::Keys{};
-        if (entering)
-            w.blocked = mode == GamepadMode::Race ? GamepadState::Keys{} : now;
-        for (wrf_key key = 1; key < WRF_PAD_END; ++key) {
-            if (!now[key]) w.blocked[key] = false;
-            if (w.blocked[key]) now[key] = false;
-            if (now[key] == w.pad_keys[key] || w.keyboard[key]) continue;
-            if (key >= WRF_PAD_UP && mode == GamepadMode::Menu) continue;
-            wrf_key_event event{key, now[key]};
-            if (entering && now[key]) event.pressed = WRF_PAD_HELD;
-            w.keys.push_back(event);
-        }
-        w.pad_keys = now;
+        const auto now = w.focused ? w.gamepad.state.keys(mode) : GamepadState::Keys{};
+        w.pad_keys.update(now, mode, entering, [&](wrf_key_event event) {
+            if (!w.keyboard[event.key]) w.keys.push_back(event);
+        });
     };
     if (!w.was_focused || mode != w.mode) {
         // Do not replay menu presses across a mode or focus change. ROAD alone

@@ -5,5 +5,5 @@
 extern ControllerInput web_controls;
 
 // Read the first connected gamepad. Call once per animation frame.
-void web_poll_gamepad();
+void web_poll_gamepad(GamepadMode mode);
 void web_install_keyboard();

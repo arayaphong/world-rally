@@ -202,9 +202,8 @@ static unsigned rows(const struct front_setup *su, enum page page)
 {
     static const unsigned counts[] = {7,6,4,8,8,RUMBLE + 3};
 #ifdef __EMSCRIPTEN__
-    /* The browser sends keyboard actions rather than physical pad buttons. */
-    if (page == CONTROLS)
-        return 3;
+    if (page == JOYSTICK)
+        return RUMBLE + 2;
 #endif
     return page == CHOICES ? options[su->option].count : counts[page];
 }
@@ -259,11 +258,14 @@ static void bind_pad(uint8_t cfg[SETUP_SIZE], unsigned row, wrf_key key)
 }
 
 /* Where the rumble switch is. Android has no gamepad support yet, so its phone
-   vibration takes the place of the joystick page. */
+   vibration takes the place of the joystick page. The browser has no rumble. */
 static int is_rumble(enum page page, unsigned row)
 {
 #ifdef __ANDROID__
     return page == CONTROLS && row == 1;
+#elif defined(__EMSCRIPTEN__)
+    (void)page, (void)row;
+    return 0;
 #else
     return page == JOYSTICK && row == RUMBLE;
 #endif
@@ -500,7 +502,7 @@ int front_setup_tick(struct front_ctx *ctx, wrf_key key, unsigned tick, int *don
         } else if (page == JOYSTICK) {
             x = 208;
             y = 48 + (int)i * 14;
-            if (i == RUMBLE) {
+            if (is_rumble(page, i)) {
                 const int french = ctx->cfg[SETUP_LANGUAGE] != 0;
                 draw_row(ctx, french ? "vibration:" : "rumble:", 80, y, 0);
                 label = ctx->cfg[SETUP_RUMBLE_DISABLED] ? (french ? "non" : "off") : (french ? "oui" : "on");

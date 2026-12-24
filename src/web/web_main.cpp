@@ -63,8 +63,8 @@ std::unique_ptr<Game> game;
 void frame()
 {
     try {
-        web_poll_gamepad();
         if (!game) game = std::make_unique<Game>();
+        web_poll_gamepad(gamepad_mode(game->runner.scene_id()));
         game->services.set_steering(web_controls.steering());
         if (!game->runner.step()) {
             // Quit has nowhere to return to in a page, so begin again from the intro.
