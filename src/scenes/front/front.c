@@ -184,7 +184,7 @@ static int input(struct front_ctx *ctx, wrf_key *key)
         int s = ctx->host->poll_key(ctx->host->context, &event);
         if (s || event.key == WRF_KEY_NONE)
             return s;
-        if (event.key >= WRF_KEY_COUNT)
+        if (event.key >= WRF_KEY_COUNT && !(ctx->setup && wrf_is_pad_key(event.key)))
             continue;
         int pressed = event.pressed && !ctx->held[event.key];
         ctx->held[event.key] = event.pressed;

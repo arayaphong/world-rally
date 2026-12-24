@@ -278,7 +278,7 @@ int32_t enter_cached(const wrf_host_v2* host, wrf_state_v2* state, uint32_t id, 
             car.lateral = i % 2 ? -128 : 128;
         }
         if (players != 1) throw std::runtime_error("race grid needs one selected driver");
-        session->keyboard.restore(*host, session->assets.bindings);
+        session->keyboard.restore(*host, session->assets.bindings, session->sim.track.setup.data());
         auto& controls = session->sim.player_controls();
         controls.set_buttons(session->keyboard.buttons(session->assets.bindings));
         session->sim.race.player_rank = session->sim.player + 1;
@@ -395,7 +395,7 @@ int32_t advance(void* instance, const wrf_host_v2* host, wrf_state_v2* state, wr
             wrf_key_event event;
             if (int32_t status = host->poll_key(host->context, &event)) return status;
             if (event.key == WRF_KEY_NONE) break;
-            if (event.key >= WRF_KEY_COUNT) continue;
+            if (event.key >= WRF_KEY_COUNT && !wrf_is_pad_key(event.key)) continue;
             const bool edge = session.keyboard.apply(event), was_paused = overlay.paused;
             if (sim.demo_mode) {
                 if (edge && session.demo_exit_ticks == 0) {
@@ -404,37 +404,32 @@ int32_t advance(void* instance, const wrf_host_v2* host, wrf_state_v2* state, wr
                 }
                 continue;
             }
-            if (edge && event.key == WRF_KEY_ESCAPE) {
-                if (sim.race.finished()) {
-                    if (state) {
-                        write_race_result(sim, *state, state->race_result);
-                    }
-                    result->action = WRF_RELOAD;
-                    result->next_scene = WRF_SCENE_HISORT;
-                    if (trace()) {
-                        std::fprintf(stderr, "road_hisort transition=1\n");
-                    }
-                    return 0;
-                }
-                if (!overlay.paused && !sim.race.finished() && sim.race.countdown == 0 && sim.race.ticks >= 70) {
-                    overlay.paused = true;
-                    overlay.pause_selection = 0;
-                    if (trace()) std::fprintf(stderr, "road_pause active=1\n");
-                }
-            } else if (overlay.paused && edge && (event.key == WRF_KEY_UP || event.key == WRF_KEY_DOWN)) {
-                overlay.pause_selection = (overlay.pause_selection + (event.key == WRF_KEY_UP ? 2 : 1)) % 3;
-            } else if (edge && event.key == WRF_KEY_ENTER && (overlay.paused || sim.race.finished())) {
-                if (sim.race.finished()) {
-                    if (state) {
-                        write_race_result(sim, *state, state->race_result);
-                    }
-                    result->action = WRF_RELOAD;
-                    result->next_scene = WRF_SCENE_HISORT;
-                    if (trace()) {
-                        std::fprintf(stderr, "road_hisort transition=1\n");
-                    }
-                    return 0;
-                }
+            const bool pad_back = event.key == WRF_PAD_START || event.key == WRF_PAD_BACK;
+            const bool confirm = event.key == WRF_KEY_ENTER || event.key == WRF_PAD_A;
+            if (edge && sim.race.finished() && (confirm || pad_back || event.key == WRF_KEY_ESCAPE)) {
+                if (state)
+                    write_race_result(sim, *state, state->race_result);
+                result->action = WRF_RELOAD;
+                result->next_scene = WRF_SCENE_HISORT;
+                if (trace()) std::fprintf(stderr, "road_hisort transition=1\n");
+                return 0;
+            }
+            if (edge && overlay.paused && pad_back) {
+                overlay.paused = false;
+                if (trace()) std::fprintf(stderr, "road_pause active=0\n");
+            } else if (edge && !overlay.paused && (event.key == WRF_KEY_ESCAPE || event.key == WRF_PAD_START) &&
+                       sim.race.countdown == 0 && sim.race.ticks >= 70) {
+                overlay.paused = true;
+                overlay.pause_selection = 0;
+                if (trace()) std::fprintf(stderr, "road_pause active=1\n");
+            } else if (overlay.paused && edge && (event.key == WRF_KEY_UP || event.key == WRF_KEY_DOWN ||
+                                                  event.key == WRF_PAD_UP || event.key == WRF_PAD_DOWN)) {
+                const bool up = event.key == WRF_KEY_UP || event.key == WRF_PAD_UP;
+                overlay.pause_selection = (overlay.pause_selection + (up ? 2 : 1)) % 3;
+            } else if (edge && overlay.paused && confirm) {
+                // Confirming with A must not trigger its racing action on resume.
+                if (event.key == WRF_PAD_A)
+                    session.keyboard.apply({event.key, false});
                 if (overlay.pause_selection == 0) {
                     overlay.paused = false;
                     if (trace()) std::fprintf(stderr, "road_pause active=0\n");

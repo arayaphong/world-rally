@@ -27,6 +27,7 @@ public:
     void track_ready(unsigned number) { mixer.track_ready(number); }
     // Wheel position reported to the scenes until the next call, see wrf_host_with_steering.
     void set_steering(std::int32_t position) { steering = position; }
+    void update_gamepad(GamepadMode mode) { if (frontend) steering = frontend->update_gamepad(mode); }
     std::string error() const;
 
 private:
