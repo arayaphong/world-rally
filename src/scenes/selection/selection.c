@@ -321,8 +321,11 @@ static int load_scene(struct selection_ctx *ctx, const wrf_host_v2 *host, wrf_st
                     return 1;
             }
         }
-        ctx->cup = 0;
-        ctx->stage = 0;
+        /* What was chosen before going back from the driver. */
+        const unsigned chosen = state->course >= WRF_COURSE_SCOTLAND && state->course <= WRF_COURSE_COUNT
+                                    ? state->course - WRF_COURSE_SCOTLAND : 0;
+        ctx->cup = chosen / 4;
+        ctx->stage = chosen % 4;
         ctx->pro_cheat = false;
         ctx->cheat_pos = 0;
         int status = host->set_track(host->context, 12, ctx->music_volume);
@@ -334,8 +337,10 @@ static int load_scene(struct selection_ctx *ctx, const wrf_host_v2 *host, wrf_st
         if (!load_art(ctx, host, &ctx->sprites[i], drivers[i]))
             return 1;
     if (ctx->scene == WRF_SCENE_DRIVER) {
-        ctx->driver = 0;
-        ctx->target_angle = ctx->angle = 0;
+        /* The cup clears the grid, so a player in it means going back from the name. */
+        const wrf_grid_entry_v2 *player = &state->grid[WRF_RACER_COUNT - 1];
+        ctx->driver = player->is_player ? player->driver % WRF_RACER_COUNT : 0;
+        ctx->target_angle = ctx->angle = -(int)ctx->driver * 45;
         return play_effect(ctx, host, 4);
     }
     ctx->driver = state->grid[WRF_RACER_COUNT - 1].driver;
@@ -478,8 +483,8 @@ static int key(struct selection_ctx *ctx, const wrf_host_v2 *host, wrf_state_v2 
     if (!pressed || ctx->scene == WRF_SCENE_PRERACE)
         return 0;
     if (code == WRF_KEY_ESCAPE) {
-        state->fade_in_menu = 1;
-        reload(result, WRF_SCENE_START);
+        state->fade_in_menu = ctx->scene == WRF_SCENE_CUP;
+        reload(result, ctx->scene == WRF_SCENE_CUP ? WRF_SCENE_START : ctx->scene - 1);
         return 0;
     }
     if (ctx->scene == WRF_SCENE_CUP) {
@@ -538,6 +543,7 @@ static int key(struct selection_ctx *ctx, const wrf_host_v2 *host, wrf_state_v2 
         state->credits = cup_credits[ctx->cup];
         state->lap_limit = course_info[idx].lap_limit;
         state->grid_ready = 0;
+        memset(state->grid, 0, sizeof(state->grid));
         memset(&state->race_result, 0, sizeof(state->race_result));
         memset(state->cup_points, 0, sizeof(state->cup_points));
         reload(result, WRF_SCENE_DRIVER);

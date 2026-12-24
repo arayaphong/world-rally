@@ -226,8 +226,8 @@ struct Game {
     // The race waits in its pause menu when the player comes back.
     void pause_race()
     {
-        if (scene != WRF_SCENE_ROAD) return;
-        press_pause();
+        // The same button would leave the pause menu again.
+        if (scene == WRF_SCENE_ROAD && !services.race_menu_open()) press_pause();
     }
     static void press_pause()
     {

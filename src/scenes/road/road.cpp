@@ -427,7 +427,7 @@ int32_t advance(void* instance, const wrf_host_v2* host, wrf_state_v2* state, wr
                 if (trace()) std::fprintf(stderr, "road_hisort transition=1\n");
                 return 0;
             }
-            if (edge && overlay.paused && pad_back) {
+            if (edge && overlay.paused && (pad_back || event.key == WRF_KEY_ESCAPE)) {
                 overlay.paused = false;
                 if (trace()) std::fprintf(stderr, "road_pause active=0\n");
             } else if (edge && !overlay.paused && (event.key == WRF_KEY_ESCAPE || event.key == WRF_PAD_START) &&

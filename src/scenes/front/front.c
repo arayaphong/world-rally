@@ -309,6 +309,7 @@ static int menu(struct front_ctx *ctx, wrf_key key, wrf_state_v2 *state, wrf_res
             } else if (ctx->selection == 3) {
                 result->action = WRF_FINISH;
             } else {
+                state->course = 0; /* SELECT CUP keeps the course only when the player comes back to it */
                 reload(result, dest[ctx->selection]);
             }
         }

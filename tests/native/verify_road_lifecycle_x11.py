@@ -139,13 +139,17 @@ def run_suite(source_install, out_dir):
             g.wait(r"^road_pause active=1$")
             pause_shot = g.frame(out_dir / "x11-pause.png")
 
-            # Pressing Escape again must NOT close the pause menu or advance road_state.
+            # The race must not advance in the pause menu.
             mark = len(log1.read_text(errors="replace"))
-            g.tap("Escape")
             time.sleep(1.1)
             during_pause = log1.read_text(errors="replace")[mark:]
-            require("road_pause active=0" not in during_pause, "Escape closed pause menu unexpectedly")
             require("road_state " not in during_pause, "simulation advanced while paused")
+
+            # Escape goes back to the race, and pauses again.
+            g.tap("Escape")
+            g.wait(r"^road_pause active=0$")
+            g.tap("Escape")
+            g.wait(r"^road_pause active=1$")
 
             # Return confirms CONTINUE (row 0) and car accelerates again.
             g.tap("Return")

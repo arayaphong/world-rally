@@ -88,4 +88,4 @@
 
 DOS เปิดเมนูพักเมื่อค่าตัวนับไฟลงถึง −70 ทดลองที่ −69 ยังเปิดไม่ได้ เริ่มที่ CONTINUE กดขึ้นครั้งเดียววนไป QUIT ระหว่างพัก รถทั้งแปด อันดับ เวลารอบ บูสต์และโล่ค้างอยู่ ในรอบที่พัก 301 เฟรม เมื่อปล่อย Enter รถกลับมาเดินด้วย delta 1
 
-Native ตรวจ Esc หลังผ่านไฟเขียวอย่างน้อย 70 tick และยืนยันด้วยการกด Enter เลือก CONTINUE เพื่อเดินเกมต่อ เลือก LOSE เพื่อให้สถานะ 2 ทันทีแล้วส่งผลเข้า HISORT เมื่อยืนยันหน้าจบ ส่วน QUIT ล้าง `result_ready` แล้วกลับเมนู ตรวจด้วย `road_lifecycle_headless` และ `road_steering_headless` ใน `scripts/run_native_tests.py`
+Native ตรวจ Esc หลังผ่านไฟเขียวอย่างน้อย 70 tick และยืนยันด้วยการกด Enter เลือก CONTINUE หรือกด Esc ซ้ำเพื่อเดินเกมต่อ เลือก LOSE เพื่อให้สถานะ 2 ทันทีแล้วส่งผลเข้า HISORT เมื่อยืนยันหน้าจบ ส่วน QUIT ล้าง `result_ready` แล้วกลับเมนู ตรวจด้วย `road_lifecycle_headless` และ `road_steering_headless` ใน `scripts/run_native_tests.py`

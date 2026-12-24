@@ -225,6 +225,42 @@ void test_all_16_courses_road(const wrf_scene_v3* sc_road, HostCtx& h, const wrf
     std::printf("[PASS] R01+R08+T01: All 16 courses load, drive, pause CONTINUE/QUIT/LOSE -> HISORT\n");
 }
 
+/* Back leads to the page before, which still shows what was chosen. */
+void test_back(const wrf_scene_v3* sc_sel, HostCtx& h, const wrf_host_v2& host)
+{
+    wrf_state_v2 st{};
+    const auto play = [&](uint32_t scene, std::initializer_list<wrf_key> keys) {
+        void* inst = nullptr;
+        h.keys.clear();
+        require(sc_sel->enter(&host, &st, scene, &inst) == 0, "enter menu");
+        wrf_result_v2 res{WRF_CONTINUE, 0};
+        for (const auto k : keys) {
+            tap(h, k);
+            res = step(sc_sel, inst, &host, &st, 60); /* the carousel turns 45 degrees in 23 ticks */
+        }
+        const auto frame = h.frame;
+        sc_sel->leave(inst, &host, &st);
+        require(keys.size() == 0 || res.action == WRF_RELOAD, "leave menu");
+        return std::make_pair(res.next_scene, frame);
+    };
+    fs::remove(h.save_root / WRF_PROFILE_PATH);
+    require(play(WRF_SCENE_CUP, {WRF_KEY_RIGHT, WRF_KEY_DOWN, WRF_KEY_ENTER}).first == WRF_SCENE_DRIVER, "CUP -> DRIVER");
+    const auto course = st.course;
+    require(course == 6, "second course of the second cup");
+    require(play(WRF_SCENE_DRIVER, {WRF_KEY_LEFT, WRF_KEY_LEFT, WRF_KEY_ENTER}).first == WRF_SCENE_NAME, "DRIVER -> NAME");
+    const auto driver = st.grid[WRF_RACER_COUNT - 1].driver;
+    require(driver == 2, "third driver");
+    require(play(WRF_SCENE_NAME, {WRF_KEY_ENTER, WRF_KEY_ESCAPE}).first == WRF_SCENE_DRIVER, "NAME -> back to DRIVER");
+    require(play(WRF_SCENE_DRIVER, {WRF_KEY_ENTER}).first == WRF_SCENE_NAME &&
+            st.grid[WRF_RACER_COUNT - 1].driver == driver, "DRIVER keeps the driver");
+    require(play(WRF_SCENE_DRIVER, {WRF_KEY_ESCAPE}).first == WRF_SCENE_CUP && !st.fade_in_menu, "DRIVER -> back to CUP");
+    require(play(WRF_SCENE_CUP, {WRF_KEY_ENTER}).first == WRF_SCENE_DRIVER && st.course == course, "CUP keeps the course");
+    require(play(WRF_SCENE_DRIVER, {WRF_KEY_ENTER}).first == WRF_SCENE_NAME &&
+            st.grid[WRF_RACER_COUNT - 1].driver == 0, "a new cup starts with the first driver");
+    require(play(WRF_SCENE_CUP, {WRF_KEY_ESCAPE}).first == WRF_SCENE_START && st.fade_in_menu, "CUP -> back to START");
+    std::printf("[PASS] T26: Escape leads from NAME to DRIVER to CUP to START, with the choices kept\n");
+}
+
 void test_name_once(const wrf_scene_v3* sc_sel, HostCtx& h, const wrf_host_v2& host)
 {
     const auto file = h.save_root / WRF_PROFILE_PATH;
@@ -256,7 +292,7 @@ void test_name_once(const wrf_scene_v3* sc_sel, HostCtx& h, const wrf_host_v2& h
     wrf_state_v2 st{};
     st.course = WRF_COURSE_SCOTLAND;
     play(WRF_SCENE_DRIVER, {WRF_KEY_ENTER}, st);
-    require(play(WRF_SCENE_NAME, {WRF_KEY_ESCAPE}, st) == WRF_SCENE_START && !fs::exists(file), "Escape saves nothing");
+    require(play(WRF_SCENE_NAME, {WRF_KEY_ESCAPE}, st) == WRF_SCENE_DRIVER && !fs::exists(file), "Escape saves nothing");
     play(WRF_SCENE_DRIVER, {WRF_KEY_ENTER}, st);
     play(WRF_SCENE_NAME, {WRF_KEY_RIGHT, WRF_KEY_ENTER, WRF_KEY_ENTER, WRF_KEY_LEFT, WRF_KEY_ENTER}, st);
     std::ifstream input(file, std::ios::binary);
@@ -519,6 +555,7 @@ int main(int argc, char** argv)
     const wrf_scene_v3* sc_road = load_so(h.asset_root, "road", &lib_road);
     const wrf_scene_v3* sc_sel = load_so(h.asset_root, "selection", &lib_sel);
 
+    test_back(sc_sel, h, host);
     test_name_once(sc_sel, h, host);
     const auto grids = test_all_4_cups_full_playthrough(sc_sel, h, host);
     test_all_16_courses_road(sc_road, h, host, grids);

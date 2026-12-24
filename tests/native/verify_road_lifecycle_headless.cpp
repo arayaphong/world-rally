@@ -414,29 +414,31 @@ void test_road_so_pause_and_lose(const fs::path& install_dir, const fs::path& ou
     hctx.keys.push_back({WRF_KEY_UP, 0});
     require(scene->update(instance, &host, &state, &res) == 0, "key release update failed");
 
-    // Now ticks >= 70: Escape opens 3-option pause menu; repeated Escape must keep it paused.
+    // Now ticks >= 70: Escape opens 3-option pause menu; the next one resumes the race.
     push_tap(WRF_KEY_ESCAPE);
     require(scene->update(instance, &host, &state, &res) == 0, "pause open failed");
     require(hctx.has_frame, "missing pause frame");
     save_rgb_png(out_dir / "pause-3options.png", hctx.last_frame.data(), hctx.last_palette.data());
     const auto paused_frame = hctx.last_frame;
 
-    push_tap(WRF_KEY_ESCAPE);
     for (int i = 0; i < 30; ++i) {
         require(scene->update(instance, &host, &state, &res) == 0, "update during pause failed");
     }
-    require(hctx.last_frame == paused_frame, "repeated Escape must stay paused with frozen simulation");
+    require(hctx.last_frame == paused_frame, "the simulation must stay frozen");
 
     push_tap(WRF_PAD_B);
     require(scene->update(instance, &host, &state, &res) == 0 && hctx.last_frame == paused_frame,
             "B must not close the pause menu");
-    push_tap(WRF_PAD_START);
-    require(scene->update(instance, &host, &state, &res) == 0 && hctx.last_frame != paused_frame,
-            "Start resumes the race");
-    const auto running_frame = hctx.last_frame;
-    push_tap(WRF_PAD_START);
-    require(scene->update(instance, &host, &state, &res) == 0 && hctx.last_frame != running_frame,
-            "Start opens the pause menu");
+    for (const wrf_key back : std::initializer_list<wrf_key>{WRF_KEY_ESCAPE, WRF_PAD_START}) {
+        const auto menu_frame = hctx.last_frame;
+        push_tap(back);
+        require(scene->update(instance, &host, &state, &res) == 0 && res.action == WRF_CONTINUE &&
+                hctx.last_frame != menu_frame, "Escape and Start resume the race");
+        const auto running_frame = hctx.last_frame;
+        push_tap(back);
+        require(scene->update(instance, &host, &state, &res) == 0 && hctx.last_frame != running_frame,
+                "Escape and Start open the pause menu");
+    }
 
     // Down -> LOSE, A -> sets finish_status=2 and writes race_result.
     push_tap(WRF_KEY_DOWN);
