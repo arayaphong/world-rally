@@ -31,10 +31,12 @@ struct ScreenShape {
     int width = 0, height = 0;
     int left = 0, top = 0, right = 0, bottom = 0; // taken by the camera
     float dp = 1;                                 // pixels per density-independent pixel
+    Area picture{};                               // picture_area() unless given
     bool operator==(const ScreenShape& o) const
     {
         return width == o.width && height == o.height && left == o.left && top == o.top && right == o.right &&
-               bottom == o.bottom && dp == o.dp;
+               bottom == o.bottom && dp == o.dp && picture.x == o.picture.x && picture.y == o.picture.y &&
+               picture.width == o.picture.width && picture.height == o.picture.height;
     }
 };
 
@@ -46,7 +48,7 @@ struct ScreenShape {
 // from one of these buttons to the other at any speed, since the road may ask for a jump right after a shot. Braking is rare and costly by
 // mistake, so it needs a new touch on a small button. The left side steers over the full height of the screen.
 // Its strip follows the thumb up and down only: with the centre fixed, a tap on either side and a sweep across both
-// steer at once. Menus have fixed buttons.
+// steer at once. Menus have fixed buttons. On an upright screen all of this moves below the picture.
 class TouchLayout {
 public:
     explicit TouchLayout(ControllerInput& input) : input(input) {}
@@ -93,6 +95,7 @@ private:
     std::map<std::int32_t, Finger> fingers;
     std::array<bool, ACTION_COUNT> pressed{};
     double wheel = 0;
+    int zone_top = 0; // fingers above this do nothing in a race
     int strip_y = 0; // where the steering strip was last used
     bool driving = false, changed = true;
 

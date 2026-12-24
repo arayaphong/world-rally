@@ -197,6 +197,7 @@ def collect_suites(tmp, install, env, with_hiscore):
     unit("audio_queue", "src/host/audio_output.cpp", "src/host/native_mixer.cpp",
          "src/host/game_files.cpp", "-lvorbisfile")
     unit("controller_input", "src/host/controller_input.cpp")
+    unit("touch_layout", "src/host/touch_layout.cpp", "src/host/controller_input.cpp")
     unit("simd_blit", "src/scenes/common/simd_blit.cpp", "-lhwy")
 
     def integration(name, filename, runner=run_road, **kwargs):

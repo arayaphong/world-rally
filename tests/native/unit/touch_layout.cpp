@@ -57,7 +57,8 @@ struct Phone {
 static void check_places(const ScreenShape& shape, bool beside_picture)
 {
     const Phone phone(shape);
-    const auto picture = picture_area(shape.width, shape.height);
+    const auto picture = shape.picture.width ? shape.picture : picture_area(shape.width, shape.height);
+    const bool upright = shape.height > shape.width;
     const int smallest = static_cast<int>(48 * shape.dp);
     const std::vector<int> menu{ACTION_PAUSE, ACTION_LEFT, ACTION_RIGHT, ACTION_UP, ACTION_DOWN, ACTION_CONFIRM};
     const std::vector<int> race{ACTION_PAUSE, CONTROL_WHEEL, CONTROL_BRAKE};
@@ -67,7 +68,8 @@ static void check_places(const ScreenShape& shape, bool beside_picture)
             require(a.width >= smallest && a.height >= smallest, "at least 48 dp");
             require(a.x >= shape.left && a.y >= shape.top && a.x + a.width <= shape.width - shape.right &&
                     a.y + a.height <= shape.height - shape.bottom, "clear of the camera and on the screen");
-            const bool beside = a.x + a.width <= picture.x || a.x >= picture.x + picture.width;
+            const bool beside = a.x + a.width <= picture.x || a.x >= picture.x + picture.width ||
+                                a.y >= picture.y + picture.height;
             require(beside || !beside_picture, "beside the picture");
             for (const int other : controls) {
                 const auto& b = phone.touch.area(other);
@@ -80,7 +82,7 @@ static void check_places(const ScreenShape& shape, bool beside_picture)
     }
     const auto &brake = phone.touch.area(CONTROL_BRAKE), &pause = phone.touch.area(ACTION_PAUSE);
     require(shape.width - shape.right - brake.x - brake.width == pause.x - shape.left &&
-            shape.height - shape.bottom - brake.y - brake.height == pause.y - shape.top, "opposite corners");
+            shape.height - shape.bottom - brake.y - brake.height == pause.y - (upright ? picture.y + picture.height : shape.top), "opposite corners");
 }
 
 int main()
@@ -92,7 +94,22 @@ int main()
     check_places({2404, 1080, 0, 0, 0, 0, 2.625f}, true);
     check_places({1280, 720, 0, 0, 0, 0, 2}, false);
     check_places({2560, 1600, 0, 0, 0, 0, 2}, false);
+    // Browsers show the picture wider, and at the top of an upright phone.
+    check_places({2745, 1236, 0, 0, 0, 0, 3, {384, 0, 1978, 1236}}, true);
+    check_places({1179, 1992, 0, 0, 0, 0, 3, {0, 0, 1179, 737}}, true);
+    check_places({2360, 1640, 0, 0, 0, 0, 2, {0, 82, 2360, 1475}}, false);
 
+    {
+        Phone phone({1179, 1992, 0, 0, 0, 0, 3, {0, 0, 1179, 737}}, true);
+        phone.down(1, 900, 700);
+        phone.down(2, 200, 700);
+        require(drain(phone.input).empty() && phone.pad().first < 0 && phone.input.steering() == 0,
+                "the picture is no button on an upright phone");
+        phone.down(1, 900, 800);
+        phone.down(2, 100, 1500);
+        require(drain(phone.input) == down(WRF_KEY_UP) && phone.pad().second == 800 && phone.input.steering() < 0,
+                "below it both thumbs drive");
+    }
     {
         Phone phone(pixel);
         phone.press(1, ACTION_CONFIRM);

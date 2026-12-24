@@ -3,6 +3,7 @@
 #include "scene_ids.h"
 #include "scene_runner.h"
 #include "setup_config.h"
+#include "touch_layout.h"
 #include "web_input.h"
 
 #include <emscripten.h>
@@ -14,6 +15,7 @@
 #include <memory>
 #include <stdexcept>
 #include <string>
+#include <vector>
 
 extern "C" {
 const wrf_scene_v3* front_get_scene(void);
@@ -34,6 +36,17 @@ void load_track(unsigned number)
     emscripten::val::module_property("loadTrack")(number);
 }
 
+TouchLayout touch{web_controls};
+
+// Seven numbers for each part to draw, see drawControls in controls.js.
+void draw_controls()
+{
+    std::vector<int> parts;
+    for (const auto& s : touch.sprites())
+        parts.insert(parts.end(), {s.control, s.area.x, s.area.y, s.area.width, s.area.height, s.pressed, s.over_picture});
+    emscripten::val::module_property("drawControls")(emscripten::val::array(parts));
+}
+
 struct Game {
     ModuleResources front{front_get_scene()}, selection{selection_get_scene()}, road{road_get_scene()};
     NativeServices services{"/"};
@@ -41,20 +54,30 @@ struct Game {
         return name == "road" ? road : name == "selection" ? selection : front;
     }, "front"};
     std::uint32_t scene = UINT32_MAX;
+    bool driving = false;
 
     Game() { services.set_track_loader(load_track); }
 
     void scene_changed()
     {
         scene = runner.scene_id();
-        const bool race = scene == WRF_SCENE_ROAD;
-        std::uint8_t cfg[SETUP_SIZE];
-        web_controls.use_bindings(race && setup_load(&services.host(), cfg) == 0 ? cfg + SETUP_BINDINGS : nullptr);
         const auto course = runner.state().course;
         // Fetch the race music while the player looks at the course introduction.
         if (scene == WRF_SCENE_PRERACE && course >= 1 && course <= WRF_COURSE_COUNT)
             load_track(course_tracks[course - 1]);
         emscripten::val::module_property("sceneChanged")(scene);
+    }
+
+    // The pause menu and the result use the menu buttons, as on Android.
+    void follow_race()
+    {
+        const bool now_driving = scene == WRF_SCENE_ROAD && !services.race_menu_open();
+        if (driving == now_driving) return;
+        driving = now_driving;
+        std::uint8_t cfg[SETUP_SIZE];
+        const bool bound = driving && setup_load(&services.host(), cfg) == 0;
+        web_controls.use_bindings(bound ? cfg + SETUP_BINDINGS : nullptr);
+        touch.set_driving(driving);
     }
 };
 
@@ -72,6 +95,8 @@ void frame()
             return;
         }
         if (game->scene != game->runner.scene_id()) game->scene_changed();
+        game->follow_race();
+        if (touch.take_changed()) draw_controls();
     } catch (const std::exception& error) {
         emscripten_cancel_main_loop();
         emscripten::val::module_property("gameFailed")(std::string(error.what()));
@@ -122,7 +147,15 @@ EMSCRIPTEN_BINDINGS(world_rally)
 {
     emscripten::function("start", &start);
     emscripten::function("setAction", +[](int action, bool pressed) { web_controls.set_action(action, pressed); });
-    emscripten::function("setSlider", +[](double position) { web_controls.set_slider(position); });
+    // Sizes and places are in canvas pixels, dp of them to a CSS pixel.
+    emscripten::function("setScreen", +[](int width, int height, float dp, int x, int y, int w, int h) {
+        touch.set_screen({width, height, 0, 0, 0, 0, dp, {x, y, w, h}});
+        draw_controls(); // resizing the canvas has cleared it
+    });
+    emscripten::function("touchDown", +[](int finger, float x, float y, double time) { touch.down(finger, x, y, time); });
+    emscripten::function("touchMove", +[](int finger, float x, float y, double time) { touch.move(finger, x, y, time); });
+    emscripten::function("touchUp", +[](int finger) { touch.up(finger); });
+    emscripten::function("releaseTouches", +[] { touch.release_all(); });
     emscripten::function("steering", +[] { return web_controls.steering(); }); // read by the tests
     emscripten::function("releaseKeys", +[] { web_controls.release_keys(); });
     emscripten::function("openSheet", &open_sheet);

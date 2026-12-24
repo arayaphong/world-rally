@@ -19,7 +19,6 @@ NativeServices::NativeServices(fs::path installation_root, std::unique_ptr<GameF
 {
     callbacks.base.base = {{{{WRF_SCENE_ABI_V3, sizeof(wrf_host_with_steering), this, read, present, poll,
                               submit, write, track, engine, effect}, {}}, effect_volume}, read_steering};
-#ifndef __EMSCRIPTEN__
     callbacks.base.base.base.base.base.struct_size = sizeof(callbacks);
     callbacks.set_menu_open = menu_open;
     callbacks.base.rumble = [](void* ctx, uint32_t percent) noexcept {
@@ -28,7 +27,6 @@ NativeServices::NativeServices(fs::path installation_root, std::unique_ptr<GameF
             if (s.frontend) s.frontend->rumble(percent);
         });
     };
-#endif
 }
 
 template<class Operation>

@@ -11,6 +11,8 @@ const path = require('node:path');
 const out = path.resolve(process.argv[2] ?? 'build/verify-web');
 const root = path.resolve(__dirname, '../..');
 const SETUP = 0, ROAD = 10, START = 4, CUP = 6, DRIVER = 7, NAME = 8;
+// Controls in the order of src/host/touch_layout.h.
+const OK = 4, WEAPON = 5, PAUSE = 6, WHEEL = 7, GAS = 8, JUMP = 9, BRAKE = 10, THUMB = 20;
 fs.mkdirSync(out, { recursive: true });
 
 async function open(context, url, log) {
@@ -24,21 +26,29 @@ async function open(context, url, log) {
   const send = type => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: [...points.values()] });
   const phone = {
     page,
-    async down(action, id = action) {
-      const box = await page.locator(`[data-action="${action}"]`).boundingBox();
-      points.set(id, { x: box.x + box.width / 2, y: box.y + box.height / 2, id });
-      await send('touchStart');
-    },
-    // Put a finger on the steering strip. offset runs from -1 (left end) to 1 (right end).
-    async steer(offset, id = 'wheel') {
-      const box = await page.locator('#wheel').boundingBox();
+    // Where the game drew a control last, in CSS pixels.
+    part: control => page.evaluate(control => {
+      const part = drawn.find(p => p.control === control);
+      return part && { x: part.x / dp, y: part.y / dp, width: part.w / dp, height: part.h / dp, on: part.on };
+    }, control),
+    async at(id, x, y) {
       const type = points.has(id) ? 'touchMove' : 'touchStart';
-      points.set(id, { x: box.x + box.width / 2 * (1 + offset), y: box.y + box.height / 2, id: 9 });
+      points.set(id, { x, y, id });
       await send(type);
     },
-    wheel: () => page.evaluate(() => Number(document.getElementById('wheel').getAttribute('aria-valuenow'))),
+    async down(control) {
+      const box = await phone.part(control);
+      if (box) await phone.at(control, box.x + box.width / 2, box.y + box.height / 2);
+    },
+    // Put a finger on the steering strip. offset runs from -1 (left end) to 1 (right end).
+    async steer(offset, y) {
+      const box = await phone.part(WHEEL);
+      await phone.at(WHEEL, box.x + box.width / 2 * (1 + offset), y ?? box.y + box.height / 2);
+    },
+    wheel: () => page.evaluate(() => Module.steering() / 65536),
     async up(id) {
       const lifted = points.get(id);
+      if (!lifted) return;
       points.delete(id);
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [lifted] }); // lists the lifted finger
     },
@@ -121,35 +131,53 @@ async function drive(browser, url) {
     });
   }));
   measure.catch(() => {}); // reported below unless the drive fails first
-  await phone.down(0, 1); // two fingers: accelerate and steer
+  const screen = page.viewportSize(), thumb = [screen.width * .8, screen.height * .6];
+  const middle = async () => { const g = await phone.part(GAS); return g && [g.x + g.width / 2, g.y + g.height / 2]; };
+  const near = (a, b) => a && Math.hypot(a[0] - b[0], a[1] - b[1]) < 2;
+  assert(!await phone.part(GAS) && !await phone.part(OK) && await phone.part(BRAKE), 'the race shows the menu buttons');
+  await phone.at(THUMB, ...thumb); // anywhere on the right accelerates
   await page.waitForTimeout(6000);
   await phone.frame('drive');
+  assert(near(await middle(), thumb) && (await phone.part(GAS)).on, 'the pad is not under the thumb');
   const straight = await phone.frame();
-  assert(!await page.locator('.pad.left').isVisible(), 'the arrow buttons stay beside the slider');
   await phone.steer(0.5);
+  await page.waitForTimeout(100);
   const half = await phone.wheel();
-  assert(half > 40 && half < 70, `half a slide gives ${half}%`);
-  assert.strictEqual(await page.locator('.gas.on').count(), 1, 'steering releases the throttle');
-  await page.waitForTimeout(700);
-  assert.strictEqual(await page.evaluate(() => Module.steering()), Math.round((0.5 - 0.08) / 0.77 * 65536));
-  await phone.steer(-1.5); // past the end of the strip
-  assert.strictEqual(await phone.wheel(), -100);
+  assert(half > .4 && half < .7, `half a slide gives ${half}`);
+  assert((await phone.part(GAS)).on, 'steering releases the throttle');
+  await phone.steer(-1.5, 60); // past the end of the strip, which follows the finger up
+  await page.waitForTimeout(100);
+  assert.strictEqual(await phone.wheel(), -1);
+  assert((await phone.part(WHEEL)).y < screen.height * .3, 'the strip does not follow the finger up');
   await page.waitForTimeout(1200);
   await phone.frame('steer-left');
   await phone.steer(0.5);
   await page.waitForTimeout(700);
   assert.notStrictEqual(await phone.frame(), straight, 'the car does not move');
+  // A slow drift takes the pad along. A fast push to the left fires and leaves it, and a sweep up from there jumps.
+  for (let i = 1; i <= 10; ++i) { await phone.at(THUMB, thumb[0] - 4 * i, thumb[1]); await page.waitForTimeout(60); }
+  const from = [thumb[0] - 40, thumb[1]];
+  await page.waitForTimeout(200);
+  assert(near(await middle(), from), 'the pad does not follow a slow thumb');
+  await phone.at(THUMB, from[0] - 45, from[1]);
+  await page.waitForTimeout(100);
+  assert(near(await middle(), from) && (await phone.part(WEAPON)).on, 'a fast push to the left does not fire');
+  await page.screenshot({ path: path.join(out, 'phone-weapon.png') });
+  await phone.at(THUMB, from[0], from[1] - 60);
+  await page.waitForTimeout(100);
+  assert((await phone.part(JUMP)).on && !(await phone.part(WEAPON)).on, 'a sweep does not jump');
+  assert((await phone.part(GAS)).on, 'jumping releases the throttle');
   await page.screenshot({ path: path.join(out, 'phone-landscape.png') });
-  const screen = page.viewportSize();
-  await page.setViewportSize({ width: screen.height, height: screen.width });
-  for (const box of [await page.locator('#wheel').boundingBox(), await page.locator('.pad.right').boundingBox()])
-    assert(box.x >= 0 && box.x + box.width <= screen.height && box.y + box.height <= screen.width, 'controls leave the upright screen');
-  await page.screenshot({ path: path.join(out, 'phone-upright-driving.png') });
-  await page.setViewportSize(screen);
-  await phone.up('wheel');
-  assert.strictEqual(await phone.wheel(), 0, 'the slider does not return to the centre');
-  assert.strictEqual(await page.locator('.gas.on').count(), 1, 'lifting the steering finger releases the throttle');
-  await page.waitForTimeout(2000);
+  await phone.at(THUMB, ...from);
+  await phone.down(BRAKE);
+  await page.waitForTimeout(100);
+  assert((await phone.part(BRAKE)).on && !(await phone.part(GAS)).on, 'the brake does not win');
+  await phone.up(BRAKE);
+  await phone.up(WHEEL);
+  await page.waitForTimeout(100);
+  assert.strictEqual(await phone.wheel(), 0, 'the strip does not return to the centre');
+  assert((await phone.part(GAS)).on, 'lifting the steering finger releases the throttle');
+  await page.waitForTimeout(1000);
   // A pretend gamepad: the stick is proportional, the D-pad is all or nothing.
   const pad = (axis, pressed = []) => page.evaluate(async ([axis, pressed]) => {
     const button = i => ({ pressed: pressed.includes(i), touched: false, value: pressed.includes(i) ? 1 : 0 });
@@ -163,8 +191,9 @@ async function drive(browser, url) {
   assert(report.stick.rest === 0 && Math.abs(report.stick.half - 0.458) < 0.01 && report.stick.left === -1 && report.stick.dpad === 0,
          `gamepad steering: ${JSON.stringify(report.stick)}`);
   report.audio = await phone.stats();
-  await phone.up(1);
-  assert.strictEqual(await page.locator('.on').count(), 0);
+  await phone.up(THUMB);
+  await page.waitForTimeout(100);
+  assert(!await phone.part(GAS), 'the pad stays without a thumb');
   report.frame_ms = await measure;
   report.tracks = await page.evaluate(() => [...tracks.keys()]);
   await phone.tap(6, 500);
@@ -172,7 +201,22 @@ async function drive(browser, url) {
   const paused = await phone.frame();
   await page.waitForTimeout(500);
   assert.strictEqual(await phone.frame(), paused, 'pause does not hold the picture');
-  await phone.tap(4);
+  assert(await phone.part(OK) && !await phone.part(BRAKE), 'the pause menu has no menu buttons');
+  await page.screenshot({ path: path.join(out, 'phone-paused.png') });
+  await page.setViewportSize({ width: screen.height, height: screen.width });
+  await page.waitForTimeout(300);
+  const below = (await page.locator('#screen').boundingBox()).height;
+  await phone.tap(OK); // CONTINUE
+  assert(await phone.part(WHEEL), 'the race does not go on');
+  for (const control of [PAUSE, WHEEL, BRAKE]) {
+    const box = await phone.part(control);
+    assert(box.x >= 0 && box.x + box.width <= screen.height && box.y >= below && box.y + box.height <= screen.width,
+           'controls leave the upright screen');
+  }
+  await phone.at(THUMB, screen.height * .75, screen.width * .75);
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: path.join(out, 'phone-upright-driving.png') });
+  await phone.up(THUMB);
   await context.close();
   report.errors = log.filter(line => /error|exception|abort|refused|violat/i.test(line));
   assert.deepStrictEqual(report.errors, []);

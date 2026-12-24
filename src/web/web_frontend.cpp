@@ -157,4 +157,7 @@ bool NativeFrontend::poll(wrf_key_event& event)
     return web_controls.next(event);
 }
 
+// SETUP hides the rumble switch in the browser.
+void NativeFrontend::rumble(unsigned) {}
+
 void NativeFrontend::check() const {}

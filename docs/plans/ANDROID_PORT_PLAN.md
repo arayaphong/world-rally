@@ -152,7 +152,7 @@ GameActivity (Java บาง ๆ: เต็มจอ, Back, ป้ายปุ�
 | `src/android/asset_files.{h,cpp}` | อ่านไฟล์เกมจาก APK และให้เซฟในเครื่องมาก่อนค่าเริ่มต้น |
 | `src/android/gl_renderer.{h,cpp}` | ภาพเกมและปุ่มด้วย OpenGL ES 3 |
 | `src/android/app/java/…/ControlArt.java` | วาดภาพปุ่มและป้ายไทย |
-| `src/android/touch_layout.{h,cpp}` | ตำแหน่งปุ่มและการจับคู่นิ้ว ไม่ผูกกับแอนดรอยด์ |
+| `src/host/touch_layout.{h,cpp}` | ตำแหน่งปุ่มและการจับคู่นิ้ว ไม่ผูกกับแอนดรอยด์ |
 | `src/android/android_audio.{h,cpp}` | `AudioOutput` ด้วย AAudio และการเปลี่ยนอุปกรณ์ |
 | `src/android/sound_queue.h` | ring buffer และการแปลงอัตราเสียง ไม่ผูกกับแอนดรอยด์ |
 | `src/android/frame_stats.h` | สถิติเวลาต่อเฟรมและ vsync ที่พลาด สำหรับหน้าวัดผล |

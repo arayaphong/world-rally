@@ -14,7 +14,8 @@ constexpr float middle_size = 112, middle_ring = 5; // the round button and the 
 constexpr float weapon_room = 52; // what the round button leaves beside it on narrow panels
 constexpr float brake_width = 64, brake_height = 48;
 
-// The floating pad has the same size on every screen. ControlArt.java cuts the round button out of the other parts.
+// The floating pad has the same size on every screen. ControlArt.java and controls.js cut the round button out of
+// the other parts.
 constexpr float pad_ring = 61, jump_width = 116, jump_height = 80, jump_top = 125;
 constexpr float weapon_width = 80, weapon_height = 88, weapon_left = 114;
 
@@ -43,20 +44,25 @@ Area picture_area(int width, int height)
     return {(width - shown_width) / 2, (height - shown_height) / 2, shown_width, shown_height};
 }
 
-bool TouchLayout::set_screen(const ScreenShape& shape)
+bool TouchLayout::set_screen(const ScreenShape& wanted)
 {
+    ScreenShape shape = wanted;
+    if (!shape.picture.width) shape.picture = picture_area(shape.width, shape.height);
     if (shape == screen) return false;
     release_all();
     screen = shape;
     changed = true;
     const auto px = [&](float dp) { return static_cast<int>(std::lround(dp * shape.dp)); };
-    const auto picture = picture_area(shape.width, shape.height);
+    const auto& picture = shape.picture;
+    const int beside_right = shape.width - picture.x - picture.width, below = picture.y + picture.height;
+    const bool upright = shape.height - below > shape.width / 2; // a tablet only has a strip there
+    zone_top = upright ? below : 0;
     const auto panel_width = [&](int room) {
         return std::clamp(room - px(margin) - px(gap), px(narrowest_panel), px(widest_panel));
     };
-    const int left_width = panel_width(picture.x - shape.left);
-    const int right_width = panel_width(shape.width - picture.x - picture.width - shape.right);
-    const int left = shape.left + px(margin), top = shape.top + px(margin);
+    const int left_width = panel_width((upright ? shape.width / 2 : picture.x) - shape.left);
+    const int right_width = panel_width((upright ? shape.width / 2 : beside_right) - shape.right);
+    const int left = shape.left + px(margin), top = (upright ? below : shape.top) + px(margin);
     const int right = shape.width - shape.right - px(margin) - right_width;
     const int bottom = shape.height - shape.bottom - px(bottom_margin);
     const int height = std::min(px(tallest_panel), (bottom - top) * 3 / 4);
@@ -131,6 +137,7 @@ TouchLayout::Finger TouchLayout::find(float x, float y) const
             if (const int action = action_at(owner, x, y, landing_slack); action >= 0) return {owner, action, x, y};
         return {Owner::none, -1, x, y};
     }
+    if (y < zone_top) return {Owner::none, -1, x, y};
     if (inside(areas[CONTROL_BRAKE], x, y, 0)) return {Owner::brake, ACTION_DOWN, x, y};
     if (x >= screen.width / 2.f) return {Owner::pad, ACTION_UP, x, y, Push::none, x, y};
     const auto& strip = areas[CONTROL_WHEEL];
@@ -246,7 +253,7 @@ void TouchLayout::apply()
         if (finger.owner != Owner::wheel) continue;
         const auto& strip = areas[CONTROL_WHEEL];
         const double offset = (finger.x - strip.x - strip.width / 2.) / (strip.width / 2.);
-        // A small rest zone in the middle, and full lock a little before the end, as on the web.
+        // A small rest zone in the middle, and full lock a little before the end.
         position = std::copysign(std::clamp((std::abs(offset) - .08) / .77, 0., 1.), offset);
     }
     // Another finger may brake while the thumb still accelerates.
@@ -264,9 +271,8 @@ void TouchLayout::apply()
 std::vector<ControlSprite> TouchLayout::sprites() const
 {
     std::vector<ControlSprite> result;
-    const auto picture = picture_area(screen.width, screen.height);
     const auto add = [&](int control, const Area& area, bool on) {
-        result.push_back({control, area, on, overlaps(area, picture)});
+        result.push_back({control, area, on, overlaps(area, screen.picture)});
     };
     const auto button = [&](int action) { add(action, areas[action], pressed[action]); };
     button(ACTION_PAUSE);

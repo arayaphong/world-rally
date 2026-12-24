@@ -69,6 +69,6 @@ foreach(scene front selection road)
 endforeach()
 file(GLOB common CONFIGURE_DEPENDS ${src}/scenes/common/*.c ${src}/scenes/common/*.cpp ${src}/compat/*.c)
 add_game_part(shared ${common} ${src}/host/controller_input.cpp ${src}/host/game_files.cpp
-    ${src}/host/module_services.cpp ${src}/host/native_mixer.cpp ${src}/host/scene_runner.cpp)
+    ${src}/host/module_services.cpp ${src}/host/native_mixer.cpp ${src}/host/scene_runner.cpp ${src}/host/touch_layout.cpp)
 target_include_directories(game INTERFACE ${src}/abi ${src}/compat ${src}/scenes/common ${src}/host)
 target_link_libraries(game INTERFACE png vorbis hwy)
