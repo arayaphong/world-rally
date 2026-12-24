@@ -61,9 +61,20 @@ bool on_blur(int, const EmscriptenFocusEvent*, void*)
     return false;
 }
 
+int played_pad = -1;     // the gamepad in the hands of the player
+int wanted_rumble = -1; // percent, or -1 for no change
+
 } // namespace
 
 ControllerInput web_controls;
+
+void web_touch_used() { played_pad = -1; }
+
+void web_play_rumble()
+{
+    if (wanted_rumble >= 0) val::module_property("rumble")(wanted_rumble, played_pad);
+    wanted_rumble = -1;
+}
 
 // Buttons in the order of the W3C standard gamepad.
 constexpr wrf_key pad_buttons[] = {
@@ -79,18 +90,21 @@ void web_poll_gamepad(GamepadMode mode)
             EmscriptenGamepadEvent pad;
             if (emscripten_get_gamepad_status(i, &pad) != EMSCRIPTEN_RESULT_SUCCESS || !pad.connected) continue;
             GamepadControls state;
-            for (int i = 0; i < std::min<int>(pad.numButtons, std::size(pad_buttons)); ++i) {
-                const auto key = pad_buttons[i];
+            for (int button = 0; button < std::min<int>(pad.numButtons, std::size(pad_buttons)); ++button) {
+                const auto key = pad_buttons[button];
                 const bool trigger = key == WRF_PAD_LT || key == WRF_PAD_RT;
                 if (key != WRF_KEY_NONE)
-                    state.buttons[key] = trigger ? pad.analogButton[i] > .5 : pad.digitalButton[i];
+                    state.buttons[key] = trigger ? pad.analogButton[button] > .5 : pad.digitalButton[button];
             }
             if (pad.numAxes > 0) state.x = pad.axis[0];
             if (pad.numAxes > 1) state.y = pad.axis[1];
+            if (state.steering() || std::any_of(state.buttons.begin(), state.buttons.end(), [](bool on) { return on; }))
+                played_pad = i;
             web_controls.set_gamepad(&state, mode);
             return;
         }
     }
+    played_pad = -1;
     web_controls.set_gamepad(nullptr, mode);
 }
 
@@ -157,7 +171,10 @@ bool NativeFrontend::poll(wrf_key_event& event)
     return web_controls.next(event);
 }
 
-// SETUP hides the rumble switch in the browser.
-void NativeFrontend::rumble(unsigned) {}
+// Several ticks can run in one frame. The strongest pulse counts.
+void NativeFrontend::rumble(unsigned percent)
+{
+    wanted_rumble = percent ? std::max(wanted_rumble, static_cast<int>(percent)) : 0;
+}
 
 void NativeFrontend::check() const {}

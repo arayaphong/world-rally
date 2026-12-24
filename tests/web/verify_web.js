@@ -17,6 +17,10 @@ fs.mkdirSync(out, { recursive: true });
 
 async function open(context, url, log) {
   const page = await context.newPage();
+  await page.addInitScript(() => {
+    window.shakes = []; // of the phone, in milliseconds
+    navigator.vibrate = time => { if (time) shakes.push(time); return true; };
+  });
   page.on('console', message => log.push(message.text()));
   page.on('pageerror', error => log.push('PAGEERROR ' + error.message));
   await page.goto(url);
@@ -140,6 +144,11 @@ async function drive(browser, url) {
   await phone.frame('drive');
   assert(near(await middle(), thumb) && (await phone.part(GAS)).on, 'the pad is not under the thumb');
   const straight = await phone.frame();
+  await phone.at(THUMB, thumb[0], thumb[1] - 60); // jump
+  await page.waitForTimeout(1500);
+  report.shakes = await page.evaluate(() => shakes);
+  assert(report.shakes.includes(110), `landing does not shake the phone: ${report.shakes}`);
+  await phone.at(THUMB, ...thumb);
   await phone.steer(0.5);
   await page.waitForTimeout(100);
   const half = await phone.wheel();
@@ -269,8 +278,13 @@ async function gamepad(browser, url) {
   await context.addInitScript(() => {
     const held = window.padHeld = new Set();
     const button = i => ({ pressed: held.has(i), touched: false, value: held.has(i) ? 1 : 0 });
+    const effects = window.effects = [];
+    const vibrationActuator = {
+      async playEffect(type, effect) { effects.push({ type, at: performance.now(), ...effect }); return 'complete'; },
+      async reset() { return 'complete'; },
+    };
     navigator.getGamepads = () => [{ index: 0, id: 'test', mapping: 'standard', connected: true, timestamp: performance.now(),
-      axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, (_, i) => button(i)) }];
+      vibrationActuator, axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, (_, i) => button(i)) }];
   });
   const game = await open(context, url, log), { page } = game;
   const A = 0, B = 1, X = 2, RT = 7, BACK = 8, BEGIN = 9, UP = 12, DOWN = 13;
@@ -300,7 +314,7 @@ async function gamepad(browser, url) {
   await tap(A);
   await tap(5); // RB
   await game.frame('joystick-rb');
-  for (const i of [DOWN, DOWN, A]) await tap(i); // ACCEPT
+  for (const i of [DOWN, DOWN, DOWN, A]) await tap(i); // past the weapon and RUMBLE to ACCEPT
   for (const i of [DOWN, A]) await tap(i); // ACCEPT in CONTROLS
   for (const i of [UP, UP, UP, A]) await tap(i, 500); // SAVE, from CONTROLS
   await reach(START, 15);
@@ -313,6 +327,16 @@ async function gamepad(browser, url) {
   await hold(RT, true);
   await page.waitForTimeout(9000);
   await game.frame('gamepad-drive');
+  await page.evaluate(() => { effects.length = shakes.length = 0; });
+  await tap(5, 1500); // jump with the button chosen above
+  const { effects, shakes } = await page.evaluate(() => ({ effects, shakes }));
+  const landing = effects.findIndex(e => e.strongMagnitude === .55);
+  const levels = effects.slice(landing, landing + 7).map(e => Math.round(e.strongMagnitude * 100 / .55));
+  assert.deepStrictEqual(levels, [100, 72, 56, 50, 31, 19, 13], `landing does not shake the gamepad: ${levels}`);
+  assert.strictEqual(effects[landing].weakMagnitude, .275);
+  const took = effects[landing + 6].at - effects[landing].at;
+  assert(took > 150 && took < 260, `the pulse takes ${took} ms`);
+  assert.deepStrictEqual(shakes, [], 'the phone shakes along with the gamepad');
   await tap(BEGIN);
   const paused = await game.frame('gamepad-paused');
   await tap(B);
@@ -331,7 +355,7 @@ async function gamepad(browser, url) {
   assert.notStrictEqual(await game.scene(), ROAD, 'A does not leave the result');
   await context.close();
   assert.deepStrictEqual(log.filter(line => /error|exception|abort/i.test(line)), []);
-  return { menus: true, rebound: true, race: true };
+  return { menus: true, rebound: true, race: true, pulse_ms: Math.round(took) };
 }
 
 // The effect level row in SETUP must keep the engine sample running, not play it once.

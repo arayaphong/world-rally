@@ -169,6 +169,7 @@ $('game').addEventListener('pointerdown', wake);
 $('pause').addEventListener('pointerdown', () => Module.setAction?.(6, true));
 for (const type of ['pointerup', 'pointercancel']) addEventListener(type, () => Module.setAction?.(6, false));
 function releaseAll() {
+  stopRumble();
   Module.releaseTouches?.();
   Module.releaseKeys?.();
 }
@@ -211,6 +212,7 @@ var Module = {
   },
   loadTrack,
   drawControls,
+  rumble,
   sceneChanged(scene) {
     Module.scene = scene;
   },

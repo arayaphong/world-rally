@@ -96,6 +96,7 @@ void frame()
         }
         if (game->scene != game->runner.scene_id()) game->scene_changed();
         game->follow_race();
+        web_play_rumble();
         if (touch.take_changed()) draw_controls();
     } catch (const std::exception& error) {
         emscripten_cancel_main_loop();
@@ -152,7 +153,10 @@ EMSCRIPTEN_BINDINGS(world_rally)
         touch.set_screen({width, height, 0, 0, 0, 0, dp, {x, y, w, h}});
         draw_controls(); // resizing the canvas has cleared it
     });
-    emscripten::function("touchDown", +[](int finger, float x, float y, double time) { touch.down(finger, x, y, time); });
+    emscripten::function("touchDown", +[](int finger, float x, float y, double time) {
+        web_touch_used();
+        touch.down(finger, x, y, time);
+    });
     emscripten::function("touchMove", +[](int finger, float x, float y, double time) { touch.move(finger, x, y, time); });
     emscripten::function("touchUp", +[](int finger) { touch.up(finger); });
     emscripten::function("releaseTouches", +[] { touch.release_all(); });

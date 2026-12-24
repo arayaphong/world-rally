@@ -7,6 +7,9 @@ const overlay = document.getElementById('controls'), view = overlay.getContext('
 const art = new Map(); // one picture for each control, idle or pressed
 let dp = 1, drawn = [], shown = false;
 
+// The game may still be loading.
+const call = (name, ...values) => window.Module?.[name]?.(...values);
+
 // Draw one control in CSS pixels.
 function paint(c, control, w, h, on) {
   const ink = on ? DARK : INK, faint = color => color + '80';
@@ -99,7 +102,7 @@ function drawControls(parts) {
 // Tell the layout where the picture is. Phones turn, and fullscreen changes the size too.
 function placeControls() {
   const all = overlay.getBoundingClientRect(), game = document.getElementById('screen').getBoundingClientRect();
-  shown = !!Module.setScreen && all.width > 0;
+  shown = !!window.Module?.setScreen && all.width > 0;
   if (!shown) return;
   dp = devicePixelRatio || 1;
   const px = length => Math.round(length * dp);
@@ -117,10 +120,10 @@ const at = event => {
 };
 overlay.addEventListener('pointerdown', event => {
   event.preventDefault();
-  if (event.isPrimary) Module.releaseTouches?.(); // the first finger down, so none can be left over
+  if (event.isPrimary) call('releaseTouches'); // the first finger down, so none can be left over
   overlay.setPointerCapture(event.pointerId);
-  Module.touchDown?.(...at(event));
+  call('touchDown', ...at(event));
 });
-overlay.addEventListener('pointermove', event => Module.touchMove?.(...at(event)));
+overlay.addEventListener('pointermove', event => call('touchMove', ...at(event)));
 for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'])
-  overlay.addEventListener(type, event => Module.touchUp?.(event.pointerId));
+  overlay.addEventListener(type, event => call('touchUp', event.pointerId));

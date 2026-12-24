@@ -201,10 +201,6 @@ static int preview_sound(struct front_ctx *ctx, struct front_setup *su)
 static unsigned rows(const struct front_setup *su, enum page page)
 {
     static const unsigned counts[] = {7,6,4,8,8,RUMBLE + 3};
-#ifdef __EMSCRIPTEN__
-    if (page == JOYSTICK)
-        return RUMBLE + 2;
-#endif
     return page == CHOICES ? options[su->option].count : counts[page];
 }
 
@@ -258,14 +254,11 @@ static void bind_pad(uint8_t cfg[SETUP_SIZE], unsigned row, wrf_key key)
 }
 
 /* Where the rumble switch is. Android has no gamepad support yet, so its phone
-   vibration takes the place of the joystick page. The browser has no rumble. */
+   vibration takes the place of the joystick page. */
 static int is_rumble(enum page page, unsigned row)
 {
 #ifdef __ANDROID__
     return page == CONTROLS && row == 1;
-#elif defined(__EMSCRIPTEN__)
-    (void)page, (void)row;
-    return 0;
 #else
     return page == JOYSTICK && row == RUMBLE;
 #endif
