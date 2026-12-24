@@ -22,12 +22,23 @@ def run(*command, **options):
     return subprocess.run([str(part) for part in command], check=True, cwd=ROOT, text=True, **options)
 
 
-def axis(length, pixels):
-    """For each screen pixel: the two game pixels it may mix and the share of the second."""
-    at = (np.arange(length) + .5) * pixels / length
-    seam = np.floor(at + .5)
-    share = np.clip((at - seam) * length / pixels + .5, 0, 1)
-    return np.clip(seam - 1, 0, pixels - 1).astype(int), np.clip(seam, 0, pixels - 1).astype(int), share
+def crt(picture, width, height):
+    """The CRT look: beams spread sideways, wider where they are brighter, behind colour stripes."""
+    light = (picture / 255) ** 2.2
+    at = (np.arange(width) + .5) * 320 / width - .5
+    before = np.floor(at).astype(int)
+    weights = np.stack([np.exp(-.5 * ((at - before - i) / .42) ** 2) for i in range(-1, 3)])
+    weights /= weights.sum(axis=0)
+    rows = sum(light[:, np.clip(before + i, 0, 319)] * w[None, :, None] for i, w in zip(range(-1, 3), weights))
+    at = (np.arange(height) + .5) * 200 / height - .5
+    nearest = np.floor(at + .5).astype(int)
+    total = np.zeros((height, width, 3))
+    for i in range(-1, 2):
+        row = rows[np.clip(nearest + i, 0, 199)]
+        spread = .27 + .13 * np.sqrt(row)
+        total += row * np.exp(-.5 * ((at - nearest - i)[:, None, None] / spread) ** 2) / (spread * np.sqrt(2 * np.pi))
+    stripes = np.where(np.arange(width)[:, None] % 3 == np.arange(3), 1.24, .88)
+    return 255 * np.minimum(total * stripes, 1) ** (1 / 2.2)
 
 
 def check(width, height, picture, out):
@@ -36,19 +47,13 @@ def check(width, height, picture, out):
     shown_width, shown_height = min(width, height * 4 // 3), min(height, width * 3 // 4)
     left, top = (width - shown_width) // 2, (height - shown_height) // 2
     shown = screen[top:top + shown_height, left:left + shown_width]
-    x0, x1, x = axis(shown_width, 320)
-    y0, y1, y = axis(shown_height, 200)
-    x, y = x[None, :, None], y[:, None, None]
-    wanted = ((picture[y0][:, x0] * (1 - x) + picture[y0][:, x1] * x) * (1 - y)
-              + (picture[y1][:, x0] * (1 - x) + picture[y1][:, x1] * x) * y)
-    centres = shown[((np.arange(200) + .5) * shown_height / 200).astype(int)][
-        :, ((np.arange(320) + .5) * shown_width / 320).astype(int)]
+    wanted = crt(picture, shown_width, shown_height)
     around = screen.copy()
     around[top:top + shown_height, left:left + shown_width] = 0
     return {
         "picture": [left, top, shown_width, shown_height],
-        "wrong_centres": int((centres != picture).any(axis=2).sum()),
         "largest_error": float(np.abs(shown - wanted).max()),
+        "light_kept": float(((shown / 255) ** 2.2).mean() / ((picture / 255) ** 2.2).mean()),
         "black_around": not around.any(),
     }
 
@@ -70,7 +75,7 @@ picture = palette[frame[:64000].reshape(200, 320)]
 assert len(np.unique(frame[:64000])) > 16, "the START picture is empty"
 report = {"scenes": [line for line in log.splitlines() if line.startswith("scene ")],
           "sizes": {f"{w}x{h}": check(w, h, picture, out) for w, h in SIZES}}
-report["pass"] = all(size["wrong_centres"] == 0 and size["largest_error"] <= 2 and size["black_around"]
+report["pass"] = all(size["largest_error"] <= 2 and .9 < size["light_kept"] < 1.1 and size["black_around"]
                      for size in report["sizes"].values())
 (out / "report.json").write_text(json.dumps(report, indent=2) + "\n")
 print(json.dumps(report, indent=2))

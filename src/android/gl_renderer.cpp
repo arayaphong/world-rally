@@ -14,30 +14,54 @@ void main()
 }
 )";
 
-// Each game pixel keeps its exact colour. Only a seam between two of them that falls inside a
-// screen pixel is mixed, so uneven scales such as 5.6 show no thick and thin columns.
-constexpr char fragment_source[] = R"(#version 300 es
+// The picture looks like an old CRT. The first pass spreads each game row sideways, as wide as
+// the picture on the screen and still 200 rows high. It holds the square root of the light.
+constexpr char rows_source[] = R"(#version 300 es
 precision highp float;
 precision highp int;
 uniform lowp sampler2D picture, palette;
-uniform vec4 area; // left, top, width and height, with y up as in gl_FragCoord
-out vec4 color;
-
-vec3 pixel(ivec2 at)
-{
-    at = clamp(at, ivec2(0), textureSize(picture, 0) - 1);
-    return texelFetch(palette, ivec2(int(texelFetch(picture, at, 0).r * 255. + .5), 0), 0).rgb;
-}
+uniform float width;
+out vec4 light;
 
 void main()
 {
-    vec2 size = vec2(textureSize(picture, 0));
-    vec2 at = vec2(gl_FragCoord.x - area.x, area.y - gl_FragCoord.y) * size / area.zw;
-    vec2 seam = floor(at + .5);
-    vec2 mixing = clamp((at - seam) * area.zw / size + .5, 0., 1.);
-    ivec2 after = ivec2(seam), before = after - 1;
-    color = vec4(mix(mix(pixel(before), pixel(ivec2(after.x, before.y)), mixing.x),
-                     mix(pixel(ivec2(before.x, after.y)), pixel(after), mixing.x), mixing.y), 1);
+    ivec2 size = textureSize(picture, 0);
+    float at = gl_FragCoord.x * float(size.x) / width - .5, before = floor(at);
+    vec3 sum = vec3(0);
+    float weights = 0.;
+    for (int i = -1; i <= 2; ++i) {
+        ivec2 from = ivec2(clamp(int(before) + i, 0, size.x - 1), int(gl_FragCoord.y));
+        vec3 rgb = texelFetch(palette, ivec2(int(texelFetch(picture, from, 0).r * 255. + .5), 0), 0).rgb;
+        float away = (at - before - float(i)) / .42, weight = exp(-.5 * away * away);
+        sum += pow(rgb, vec3(2.2)) * weight;
+        weights += weight;
+    }
+    light = vec4(sqrt(sum / weights), 1);
+}
+)";
+
+// The second pass draws each row as a beam that is wider where it is brighter, with dark gaps
+// between the rows, through stripes of red, green and blue. The average brightness stays.
+constexpr char beam_source[] = R"(#version 300 es
+precision highp float;
+precision highp int;
+uniform highp sampler2D rows;
+uniform vec4 area; // left, top, width and height, with y up as in gl_FragCoord
+out vec4 color;
+
+void main()
+{
+    int last = textureSize(rows, 0).y - 1, column = int(gl_FragCoord.x - area.x);
+    float at = (area.y - gl_FragCoord.y) * float(last + 1) / area.w - .5, nearest = floor(at + .5);
+    vec3 sum = vec3(0);
+    for (int i = -1; i <= 1; ++i) {
+        vec3 root = texelFetch(rows, ivec2(column, clamp(int(nearest) + i, 0, last)), 0).rgb;
+        vec3 spread = .27 + .13 * root, away = (at - nearest - float(i)) / spread;
+        sum += root * root * exp(-.5 * away * away) / (spread * 2.5066283);
+    }
+    vec3 stripe = vec3(.88);
+    stripe[column % 3] = 1.24;
+    color = vec4(pow(min(sum * stripe, 1.), vec3(1. / 2.2)), 1);
 }
 )";
 
@@ -92,12 +116,13 @@ void sample_exactly()
 
 } // namespace
 
-GlRenderer::GlRenderer() : picture_program(link(fragment_source)), control_program(link(control_source))
+GlRenderer::GlRenderer() : rows_program(link(rows_source)), beam_program(link(beam_source)), control_program(link(control_source))
 {
-    glUseProgram(picture_program);
-    glUniform1i(glGetUniformLocation(picture_program, "picture"), 0);
-    glUniform1i(glGetUniformLocation(picture_program, "palette"), 1);
-    picture_place = glGetUniformLocation(picture_program, "area");
+    glUseProgram(rows_program);
+    glUniform1i(glGetUniformLocation(rows_program, "picture"), 0);
+    glUniform1i(glGetUniformLocation(rows_program, "palette"), 1);
+    rows_wide = glGetUniformLocation(rows_program, "width");
+    picture_place = glGetUniformLocation(beam_program, "area");
     control_place = glGetUniformLocation(control_program, "place");
     opacity = glGetUniformLocation(control_program, "opacity");
     glGenVertexArrays(1, &vertices);
@@ -111,14 +136,18 @@ GlRenderer::GlRenderer() : picture_program(link(fragment_source)), control_progr
         glTexStorage2D(GL_TEXTURE_2D, 1, layouts[i].format, layouts[i].width, layouts[i].height);
         sample_exactly();
     }
+    glGenFramebuffers(1, &rows_target);
 }
 
 GlRenderer::~GlRenderer()
 {
+    glDeleteFramebuffers(1, &rows_target);
+    glDeleteTextures(1, &rows);
     glDeleteTextures(2, textures);
     glDeleteTextures(CONTROL_COUNT, control_textures);
     glDeleteVertexArrays(1, &vertices);
-    glDeleteProgram(picture_program);
+    glDeleteProgram(rows_program);
+    glDeleteProgram(beam_program);
     glDeleteProgram(control_program);
 }
 
@@ -142,25 +171,51 @@ void GlRenderer::set_control(int control, int width, int height, const void* pix
     sample_exactly();
 }
 
-void GlRenderer::draw(int width, int height, const std::vector<ControlSprite>& controls) const
+// The texture between the two passes follows the width of the picture on the screen.
+void GlRenderer::size_rows(int width)
+{
+    if (width == rows_width) return;
+    rows_width = width;
+    glDeleteTextures(1, &rows);
+    glGenTextures(1, &rows);
+    glBindTexture(GL_TEXTURE_2D, rows);
+    glTexStorage2D(GL_TEXTURE_2D, 1, GL_RGB10_A2, width, WRF_FRAME_HEIGHT);
+    sample_exactly();
+    glBindFramebuffer(GL_FRAMEBUFFER, rows_target);
+    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, rows, 0);
+    if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE)
+        throw std::runtime_error("cannot draw into a texture");
+}
+
+void GlRenderer::draw(int width, int height, const std::vector<ControlSprite>& controls)
 {
     const auto shown = picture_area(width, height);
     const int bottom = height - shown.y - shown.height;
-    glViewport(0, 0, width, height);
-    glClearColor(0, 0, 0, 1);
-    glClear(GL_COLOR_BUFFER_BIT);
-    glViewport(shown.x, bottom, shown.width, shown.height);
-    glUseProgram(picture_program);
-    glUniform4f(picture_place, float(shown.x), float(bottom + shown.height), float(shown.width), float(shown.height));
+    glActiveTexture(GL_TEXTURE0);
+    size_rows(shown.width);
+    glBindVertexArray(vertices);
+    glBindFramebuffer(GL_FRAMEBUFFER, rows_target);
+    glViewport(0, 0, shown.width, WRF_FRAME_HEIGHT);
+    glUseProgram(rows_program);
+    glUniform1f(rows_wide, float(shown.width));
     for (int i = 0; i < 2; ++i) {
         glActiveTexture(GL_TEXTURE0 + i);
         glBindTexture(GL_TEXTURE_2D, textures[i]);
     }
-    glBindVertexArray(vertices);
+    glDrawArrays(GL_TRIANGLES, 0, 3);
+
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+    glViewport(0, 0, width, height);
+    glClearColor(0, 0, 0, 1);
+    glClear(GL_COLOR_BUFFER_BIT);
+    glViewport(shown.x, bottom, shown.width, shown.height);
+    glUseProgram(beam_program);
+    glUniform4f(picture_place, float(shown.x), float(bottom + shown.height), float(shown.width), float(shown.height));
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, rows);
     glDrawArrays(GL_TRIANGLES, 0, 3);
 
     glUseProgram(control_program);
-    glActiveTexture(GL_TEXTURE0);
     glEnable(GL_BLEND);
     glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
     for (const auto& control : controls) {
