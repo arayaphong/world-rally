@@ -389,7 +389,7 @@ static int record_result(struct selection_ctx *ctx, struct post_race_ctx *pr, co
 
 int post_race_enter(struct selection_ctx *ctx, const wrf_host_v2 *host, wrf_state_v2 *state)
 {
-    struct post_race_ctx *pr = calloc(1, sizeof(*pr));
+    auto *pr = static_cast<post_race_ctx *>(calloc(1, sizeof(post_race_ctx)));
     if (!pr)
         return 1;
     ctx->post = pr;
@@ -409,7 +409,7 @@ int post_race_enter(struct selection_ctx *ctx, const wrf_host_v2 *host, wrf_stat
 
     /* Load large and small fonts cleanly onto ctx */
     size_t f16_size = sel_read_file(ctx, host, "assets/DATA/FON16X16.png");
-    struct indexed_png f16 = {0};
+    indexed_png f16{};
     if (!f16_size || !indexed_png_decode(ctx->staging, f16_size, &f16) ||
         f16.width != 16 || f16.height != 16 * 43) {
         indexed_png_free(&f16);
@@ -419,7 +419,7 @@ int post_race_enter(struct selection_ctx *ctx, const wrf_host_v2 *host, wrf_stat
     indexed_png_free(&f16);
 
     size_t f8_size = sel_read_file(ctx, host, "assets/DATA/FONT8X82.png");
-    struct indexed_png f8 = {0};
+    indexed_png f8{};
     if (!f8_size || !indexed_png_decode(ctx->staging, f8_size, &f8) ||
         f8.width != 8 || f8.height != 8 * 99) {
         indexed_png_free(&f8);

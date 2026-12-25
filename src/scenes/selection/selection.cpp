@@ -71,7 +71,7 @@ static bool load_font(struct selection_ctx *ctx, const wrf_host_v2 *host, const 
                       unsigned edge, unsigned count, uint8_t *raster)
 {
     size_t size = read_file(ctx, host, path);
-    struct indexed_png png = {0};
+    indexed_png png{};
     if (size && indexed_png_decode(ctx->staging, size, &png)) {
         if (png.width == edge && png.height == edge * count) {
             memcpy(raster, png.pixels, (size_t)edge * edge * count);
@@ -93,7 +93,7 @@ static void leave(void *instance, const wrf_host_v2 *host, wrf_state_v2 *state)
 {
     (void)host;
     (void)state;
-    struct selection_ctx *ctx = instance;
+    auto *ctx = static_cast<selection_ctx *>(instance);
     if (!ctx)
         return;
     free_art(&ctx->bg);
@@ -437,7 +437,7 @@ static int32_t enter(const wrf_host_v2 *host, wrf_state_v2 *state, uint32_t id, 
         (id > WRF_SCENE_PRERACE && id != WRF_SCENE_HISORT && id != WRF_SCENE_GOV))
         return 1;
     *instance = NULL;
-    struct selection_ctx *ctx = calloc(1, sizeof(*ctx));
+    auto *ctx = static_cast<selection_ctx *>(calloc(1, sizeof(selection_ctx)));
     if (!ctx)
         return 1;
     ctx->scene = id;
@@ -513,14 +513,14 @@ void sel_reload(wrf_result_v2 *result, uint32_t next)
 
 static void reload(wrf_result_v2 *result, uint32_t next)
 {
-    *result = (wrf_result_v2){WRF_RELOAD, next};
+    *result = {WRF_RELOAD, next};
 }
 
 static void lineup(const struct selection_ctx *ctx, wrf_state_v2 *state)
 {
     for (unsigned i = 0; i < WRF_RACER_COUNT; ++i) {
         unsigned id = (ctx->driver + i + 1) % WRF_RACER_COUNT;
-        state->grid[i] = (wrf_grid_entry_v2){id, id == ctx->driver, id == ctx->driver};
+        state->grid[i] = {id, id == ctx->driver, id == ctx->driver};
     }
 }
 
@@ -536,7 +536,7 @@ static int key(struct selection_ctx *ctx, const wrf_host_v2 *host, wrf_state_v2 
         return 0;
     if (code == WRF_KEY_ESCAPE) {
         state->fade_in_menu = ctx->scene == WRF_SCENE_CUP;
-        reload(result, ctx->scene == WRF_SCENE_CUP ? WRF_SCENE_START : ctx->scene - 1);
+        reload(result, ctx->scene == WRF_SCENE_CUP ? uint32_t(WRF_SCENE_START) : ctx->scene - 1);
         return 0;
     }
     if (ctx->scene == WRF_SCENE_CUP) {
@@ -666,10 +666,10 @@ static int animate(struct selection_ctx *ctx, const wrf_host_v2 *host, wrf_resul
 
 static int32_t update(void *instance, const wrf_host_v2 *host, wrf_state_v2 *state, wrf_result_v2 *result)
 {
-    struct selection_ctx *ctx = instance;
+    auto *ctx = static_cast<selection_ctx *>(instance);
     if (!ctx)
         return 1;
-    *result = (wrf_result_v2){WRF_CONTINUE, 0};
+    *result = {WRF_CONTINUE, 0};
     if (ctx->scene == WRF_SCENE_HISORT || ctx->scene == WRF_SCENE_GOV)
         return post_race_update(ctx, host, state, result);
     for (;;) {

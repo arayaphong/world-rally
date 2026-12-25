@@ -61,10 +61,8 @@ if [[ $mode != assets ]]; then
     done
     "${CXX:-c++}" "${cxx_options[@]}" "${shared[@]}" "${front_objs[@]}" "$font" "$png" "$simd" \
         "$setup" -lpng -lhwy -lm -o "$game/modules/front.so"
-    "${CC:-cc}" "${cc_options[@]}" -c "$scenes/selection/selection.c" -o "$stage/selection.o"
-    "${CC:-cc}" "${cc_options[@]}" -c "$scenes/selection/post_race.c" -o "$stage/post_race.o"
-    "${CC:-cc}" "${cc_options[@]}" -c "$scenes/selection/profile.c" -o "$stage/profile.o"
-    "${CXX:-c++}" "${cxx_options[@]}" "${shared[@]}" "$stage/selection.o" "$stage/post_race.o" "$stage/profile.o" "$font" "$png" "$simd" \
+    "${CXX:-c++}" "${cxx_options[@]}" "${shared[@]}" \
+        "$scenes"/selection/*.cpp "$font" "$png" "$simd" \
         "$setup" -lpng -lhwy -lm -o "$game/modules/selection.so"
     "${CXX:-c++}" "${cxx_options[@]}" "${shared[@]}" \
         "$road"/road*.cpp "$font" "$png" "$simd" \
