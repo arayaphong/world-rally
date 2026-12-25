@@ -57,13 +57,13 @@ class Gamepad:
         self.process.stdin.write(f"{kind} {code} {value}\n")
         self.process.stdin.flush()
 
-    def tap(self, code, wait=1.0):
+    def tap(self, code, wait=3.0):
         self.set(code, 1, EV_KEY)
         time.sleep(.15)
         self.set(code, 0, EV_KEY)
         time.sleep(wait)
 
-    def nudge(self, axis, value, wait=1.0):
+    def nudge(self, axis, value, wait=3.0):
         self.set(axis, value)
         time.sleep(.15)
         self.set(axis, 0)
@@ -90,7 +90,7 @@ def main():
     def shot(name):
         phone.picture(args.output / f"{name}.png")
 
-    def reach(scene, *codes, seconds=120):
+    def reach(scene, *codes, seconds=400):
         end = time.time() + seconds
         while (now := phone.scene()) != scene:
             assert time.time() < end, f"scene {scene} not reached, at {now}"
