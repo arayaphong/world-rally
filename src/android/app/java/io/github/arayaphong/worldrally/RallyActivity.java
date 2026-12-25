@@ -90,7 +90,8 @@ public final class RallyActivity extends GameActivity {
     @SuppressWarnings("unused")
     private void rumble(int percent, int device) {
         runOnUiThread(() -> {
-            final var gamepad = InputDevice.getDevice(device); // null for the phone
+            // The device -1 of AndroidGamepad::none is a virtual keyboard of Android, which cannot shake.
+            final var gamepad = device < 0 ? null : InputDevice.getDevice(device);
             if (gamepad != null) {
                 Rumble.shake(gamepad, percent);
                 return;
