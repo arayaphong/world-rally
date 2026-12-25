@@ -5,8 +5,6 @@
 #include <cmath>
 #include <limits>
 
-extern "C" uint32_t road_next_speed(uint32_t, uint32_t, uint32_t, uint32_t);
-
 namespace road {
 namespace {
 // ROAD object 1, +0x4ec38, eight car templates of 0x14c bytes.
@@ -457,6 +455,20 @@ void update_player_steering(Car& car, uint32_t& flags, const CarTuning& spec,
     car.steer = double(car.steering_fp) / 65536.0;
     car.prev_input_flags = flags;
 }
+
+// Speed is 16.16. The race advances one step at a time and handles the
+// starting countdown before invoking this calculation.
+uint32_t next_speed(uint32_t speed, uint32_t rate, uint32_t limit, uint32_t flags)
+{
+    if (speed > limit) return speed - std::min(rate, speed - limit);
+    if (flags & kAccelerate) {
+        speed += rate;
+        return int32_t(speed) > int32_t(limit) ? limit : speed;
+    }
+    speed -= rate;
+    if (flags & kBrake) speed -= rate * 3u;
+    return int32_t(speed) < 0 ? 0 : speed;
+}
 }  // namespace
 
 const CarTuning& car_tuning(int driver_id)
@@ -472,7 +484,7 @@ int steer_direction(uint32_t input)
 void StartState::rev(int driver_id, uint32_t input)
 {
     const auto& spec = car_tuning(driver_id);
-    preview = road_next_speed(preview, spec.rate, spec.top, input);
+    preview = next_speed(preview, spec.rate, spec.top, input);
 }
 
 uint32_t StartState::launch()
@@ -631,7 +643,7 @@ std::array<Position, cars> step_vehicles(RaceSimulation& sim)
                 if (human && i == sim.player && (flags & kAccelerate)) {
                     speed_rate = car.start.acceleration(rate);
                 }
-                car.speed = road_next_speed(car.speed, speed_rate, limit_speed, flags);
+                car.speed = next_speed(car.speed, speed_rate, limit_speed, flags);
 
                 if (human) {
                     update_player_steering(car, flags, spec, active, limit_speed, rate, cmd.steer_amount);

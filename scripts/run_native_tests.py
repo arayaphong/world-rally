@@ -109,8 +109,7 @@ def ensure_road_objs(tmp: Path) -> list[str]:
     if marker.exists():
         return sorted(str(p) for p in obj_dir.glob("*.o"))
     obj_dir.mkdir(parents=True, exist_ok=True)
-    for c_src in (common / "indexed_png.c", common / "front_font.c", road / "road_physics.c",
-                  ROOT / "src/compat/setup_config.c"):
+    for c_src in (common / "indexed_png.c", common / "front_font.c", ROOT / "src/compat/setup_config.c"):
         run_cmd(["cc", *c_flags, "-c", str(c_src), "-o", str(obj_dir / f"{c_src.stem}.o")])
     for cpp_src in (common / "simd_blit.cpp", *sorted(road.glob("road*.cpp"))):
         run_cmd(["c++", *cxx_flags, "-c", str(cpp_src), "-o", str(obj_dir / f"{cpp_src.stem}.o")])
