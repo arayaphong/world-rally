@@ -15,15 +15,7 @@ struct indexed_png {
     size_t pixel_count;
 };
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 bool indexed_png_decode(const uint8_t *data, size_t size, struct indexed_png *image);
 void indexed_png_free(struct indexed_png *image);
-
-#ifdef __cplusplus
-}
-#endif
 
 #endif

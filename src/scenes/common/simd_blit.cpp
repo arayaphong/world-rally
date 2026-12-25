@@ -74,8 +74,10 @@ HWY_EXPORT(BlitMaskedU8);
 HWY_EXPORT(BlendSkyU8);
 HWY_EXPORT(PaletteU8ToU32);
 HWY_EXPORT(TargetNameImpl);
+}  // namespace wrf_simd
 
-extern "C" {
+using namespace wrf_simd;
+
 void wrf_simd_blit_masked_u8(uint8_t* dst, const uint8_t* src, size_t count) {
     HWY_DYNAMIC_DISPATCH(BlitMaskedU8)(dst, src, count);
 }
@@ -92,6 +94,4 @@ void wrf_simd_palette_u8_to_u32(uint32_t* dst, const uint8_t* indices,
 const char* wrf_simd_target_name(void) {
     return HWY_DYNAMIC_DISPATCH(TargetNameImpl)();
 }
-}  // extern "C"
-}  // namespace wrf_simd
 #endif

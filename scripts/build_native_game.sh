@@ -40,7 +40,6 @@ if [[ $mode != assets ]]; then
     mkdir -p -- "$game/modules"
     bash "$repo/scripts/build_native_host.sh" "$game/rally"
     includes=(-I"$src/abi" -I"$src/compat" -I"$scenes/common")
-    cc_options=(-std=c11 -D_POSIX_C_SOURCE=200809L -O2 -Wall -Wextra -Wpedantic -fPIC "${includes[@]}")
     cxx_options=(-std=c++17 -O2 -Wall -Wextra -Wpedantic -fPIC "${includes[@]}")
     shared=(-shared -Wl,-z,defs)
     font="$stage/font.o"
@@ -48,9 +47,9 @@ if [[ $mode != assets ]]; then
     simd="$stage/simd_blit.o"
     setup="$stage/setup_config.o"
     road="$scenes/road"
-    "${CC:-cc}" "${cc_options[@]}" -c "$src/compat/setup_config.c" -o "$setup"
-    "${CC:-cc}" "${cc_options[@]}" -c "$scenes/common/indexed_png.c" -o "$png"
-    "${CC:-cc}" "${cc_options[@]}" -c "$scenes/common/front_font.c" -o "$font"
+    "${CXX:-c++}" "${cxx_options[@]}" -c "$src/compat/setup_config.cpp" -o "$setup"
+    "${CXX:-c++}" "${cxx_options[@]}" -c "$scenes/common/indexed_png.cpp" -o "$png"
+    "${CXX:-c++}" "${cxx_options[@]}" -c "$scenes/common/front_font.cpp" -o "$font"
     "${CXX:-c++}" "${cxx_options[@]}" -DHWY_SHARED_DEFINE -c "$scenes/common/simd_blit.cpp" -o "$simd"
     "${CXX:-c++}" "${cxx_options[@]}" "${shared[@]}" \
         "$scenes"/front/*.cpp "$font" "$png" "$simd" \

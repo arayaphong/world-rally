@@ -1,16 +1,22 @@
 #include "setup_config.h"
 #include "setup_keys.h"
+#include <array>
 #include <stdio.h>
 #include <string.h>
 
-static const uint8_t defaults[SETUP_SIZE] = {
+static constexpr auto defaults = [] {
     /* Sound Blaster Pro and eight voices: SFX and music both start on. */
-    SETUP_VERSION, 33, 32, 2, 7, 1, 34, 86, 0, 64, 255, 8, 100,
-    [SETUP_BINDINGS] = 72, 80, 75, 77, 28, 54,
-    [SETUP_CONTROL_MAP] = 72, 80, 75, 77, 28, 54,
-    [SETUP_ACTION_MASKS] = 4, 0, 8, 0, 1, 0, 2, 0, 16, 0, 32, 0,
-    [SETUP_CAMERA] = 2, 3, 1, 1, 1, 1
-};
+    std::array<uint8_t, SETUP_SIZE> cfg{SETUP_VERSION, 33, 32, 2, 7, 1, 34, 86, 0, 64, 255, 8, 100};
+    constexpr uint8_t keys[] = {72, 80, 75, 77, 28, 54}, camera[] = {2, 3, 1, 1, 1, 1};
+    for (unsigned i = 0; i < 6; ++i) {
+        cfg[SETUP_BINDINGS + i] = cfg[SETUP_CONTROL_MAP + i] = keys[i];
+        cfg[SETUP_CAMERA + i] = camera[i];
+    }
+    constexpr uint8_t actions[] = {4, 8, 1, 2, 16, 32}; /* 16-bit masks */
+    for (unsigned i = 0; i < 6; ++i)
+        cfg[SETUP_ACTION_MASKS + 2 * i] = actions[i];
+    return cfg;
+}();
 
 int32_t setup_save(const wrf_host_v2 *host, const uint8_t cfg[SETUP_SIZE])
 {
@@ -37,7 +43,7 @@ int32_t setup_load(const wrf_host_v2 *host, uint8_t cfg[SETUP_SIZE])
         int32_t status = host->read_resource(host->context, WRF_SETUP_PATH, used,
                                              buffer + used, sizeof(buffer) - used, &count);
         if (status == -2 && used == 0) {
-            memcpy(cfg, defaults, SETUP_SIZE);
+            memcpy(cfg, defaults.data(), SETUP_SIZE);
             return setup_save(host, cfg);
         }
         if (status)

@@ -57,14 +57,9 @@ static inline uint8_t setup_music_volume(const uint8_t cfg[SETUP_SIZE])
     return cfg[SETUP_MUSIC_MUTED] ? 0 : cfg[SETUP_MUSIC_VOLUME];
 }
 
-#ifdef __cplusplus
-extern "C" {
-#endif
 int32_t setup_load(const wrf_host_v2 *host, uint8_t cfg[SETUP_SIZE]);
 /* Hosts without the effect volume extension keep playing at full level. */
 int32_t setup_apply_effect_volume(const wrf_host_v2 *host, const uint8_t cfg[SETUP_SIZE]);
 int32_t setup_save(const wrf_host_v2 *host, const uint8_t cfg[SETUP_SIZE]);
-#ifdef __cplusplus
-}
-#endif
+
 #endif

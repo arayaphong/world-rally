@@ -64,7 +64,7 @@ bool indexed_png_decode(const uint8_t *data, size_t size, struct indexed_png *im
         png_error(png, "invalid PNG palette");
     }
 
-    struct indexed_png out = {0};
+    indexed_png out{};
     out.width = (unsigned)width;
     out.height = (unsigned)height;
     out.pixel_count = (size_t)width * height;
@@ -74,8 +74,8 @@ bool indexed_png_decode(const uint8_t *data, size_t size, struct indexed_png *im
         out.palette[i * 3 + 2] = plte[i].blue;
     }
 
-    uint8_t *pixel_buf = malloc(out.pixel_count);
-    png_bytep *row_buf = malloc((size_t)height * sizeof(*row_buf));
+    auto *pixel_buf = static_cast<uint8_t *>(malloc(out.pixel_count));
+    auto *row_buf = static_cast<png_bytep *>(malloc((size_t)height * sizeof(png_bytep)));
     if (!pixel_buf || !row_buf) {
         free(row_buf);
         free(pixel_buf);
@@ -101,5 +101,5 @@ void indexed_png_free(struct indexed_png *image)
     if (!image)
         return;
     free(image->pixels);
-    *image = (struct indexed_png){0};
+    *image = {};
 }

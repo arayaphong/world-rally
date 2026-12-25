@@ -97,28 +97,25 @@ def road_compile_env():
     common = scenes / "common"
     road = scenes / "road"
     includes = [f"-I{src / 'abi'}", f"-I{src / 'compat'}", f"-I{common}", f"-I{road}"]
-    c_flags = ["-std=c11", "-D_POSIX_C_SOURCE=200809L", "-O2", "-Wall", "-Wextra", "-Wpedantic", *includes]
     cxx_flags = ["-std=c++17", "-O2", "-Wall", "-Wextra", "-Wpedantic", "-DHWY_SHARED_DEFINE", *includes]
-    return common, road, c_flags, cxx_flags
+    return common, road, cxx_flags
 
 
 def ensure_road_objs(tmp: Path) -> list[str]:
-    common, road, c_flags, cxx_flags = road_compile_env()
+    common, road, cxx_flags = road_compile_env()
     obj_dir = tmp / "road_objs"
     marker = obj_dir / ".ready"
     if marker.exists():
         return sorted(str(p) for p in obj_dir.glob("*.o"))
     obj_dir.mkdir(parents=True, exist_ok=True)
-    for c_src in (common / "indexed_png.c", common / "front_font.c", ROOT / "src/compat/setup_config.c"):
-        run_cmd(["cc", *c_flags, "-c", str(c_src), "-o", str(obj_dir / f"{c_src.stem}.o")])
-    for cpp_src in (common / "simd_blit.cpp", *sorted(road.glob("road*.cpp"))):
+    for cpp_src in (*sorted(common.glob("*.cpp")), ROOT / "src/compat/setup_config.cpp", *sorted(road.glob("road*.cpp"))):
         run_cmd(["c++", *cxx_flags, "-c", str(cpp_src), "-o", str(obj_dir / f"{cpp_src.stem}.o")])
     marker.write_text("ok\n", encoding="utf-8")
     return sorted(str(p) for p in obj_dir.glob("*.o"))
 
 
 def build_road_harness(tmp: Path, name: str, test_cpp: Path, extra_srcs=(), extra_inc=(), extra_libs=()) -> Path:
-    _, _, _, cxx_flags = road_compile_env()
+    _, _, cxx_flags = road_compile_env()
     objs = ensure_road_objs(tmp)
     exe = tmp / name
     run_cmd([
@@ -130,7 +127,7 @@ def build_road_harness(tmp: Path, name: str, test_cpp: Path, extra_srcs=(), extr
 
 def run_unit(tmp: Path, source: Path, *link_args):
     # Only link the code under test. No game installation or scene harness is needed.
-    _, _, _, flags = road_compile_env()
+    _, _, flags = road_compile_env()
     exe = tmp / source.stem
     run_cmd(["c++", *flags, "-Isrc/host", str(source), *link_args, "-o", str(exe)])
     run_cmd([str(exe)])
@@ -197,6 +194,8 @@ def collect_suites(tmp, install, env, with_hiscore):
          "src/host/game_files.cpp", "-lvorbisfile")
     unit("controller_input", "src/host/controller_input.cpp")
     unit("touch_layout", "src/host/touch_layout.cpp", "src/host/controller_input.cpp")
+    # A damaged PNG must fail without a leak or an access outside its buffers.
+    unit("indexed_png", "-fsanitize=address,undefined", "src/scenes/common/indexed_png.cpp", "-lpng")
     unit("simd_blit", "src/scenes/common/simd_blit.cpp", "-lhwy")
 
     def integration(name, filename, runner=run_road, **kwargs):

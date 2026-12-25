@@ -44,13 +44,12 @@ def build_pc(work):
     work.mkdir(parents=True, exist_ok=True)
     scenes = ROOT / "src/scenes"
     flags = ["-O2", "-Wall", "-Wextra", "-DHWY_SHARED_DEFINE", "-Isrc/abi", "-Isrc/compat", "-Isrc/scenes/common", f"-I{scenes / 'road'}"]
-    sources = [*sorted((scenes / "road").glob("*.c*")), *sorted((scenes / "common").glob("*.c*")),
-               ROOT / "src/compat/setup_config.c", ROOT / "tests/android/race_trace.cpp"]
+    sources = [*sorted((scenes / "road").glob("*.cpp")), *sorted((scenes / "common").glob("*.cpp")),
+               ROOT / "src/compat/setup_config.cpp", ROOT / "tests/android/race_trace.cpp"]
 
     def compile_one(source):
         target = work / f"{source.stem}.o"
-        language = ["cc", "-std=c11", "-D_POSIX_C_SOURCE=200809L"] if source.suffix == ".c" else ["c++", "-std=c++17"]
-        run(*language, *flags, "-c", source, "-o", target)
+        run("c++", "-std=c++17", *flags, "-c", source, "-o", target)
         return target
 
     with ThreadPoolExecutor(os.cpu_count()) as pool:
