@@ -451,7 +451,7 @@ int main(int argc, char **argv)
 
     /* The average that wins each cup: one star less is not enough, wherever it is missing. */
     static const char *const keys[4] = {"rookie", "amateur", "pro-am", "pro"};
-    static const uint8_t enough[4][4] = {{1, 1, 1, 1}, {3, 1, 1, 1}, {2, 2, 2, 2}, {1, 1, 1, 1}};
+    static const uint8_t enough[4][4] = {{2, 2, 2, 2}, {3, 1, 1, 1}, {1, 1, 1, 1}, {1, 1, 1, 1}};
     for (unsigned cup = 0; cup < 4; ++cup) {
         for (unsigned stage = 0; stage < 4; ++stage) {
             char text[64];
@@ -481,7 +481,7 @@ int main(int argc, char **argv)
     }
     uint8_t cfg_after[68];
     CHECK(host_read(&th, "data/SETUP/SETUP.CFG", 0, cfg_after, 68, &rd) == 0 && cfg_after[0x39] == 0, "SETUP.CFG untouched");
-    printf("[PASS] Test 2 GOV (best result kept, next stage or SELECT CUP, averages 1.00 1.50 2.00, WINNER)\n");
+    printf("[PASS] Test 2 GOV (best result kept, next stage or SELECT CUP, averages 2.00 1.50 1.00, WINNER)\n");
 
     /* 3. What SELECT CUP lets the player start. */
     CHECK(put_profile(&th, "[player]\nname=arm\n") == 0, "write profile");
@@ -489,14 +489,14 @@ int main(int argc, char **argv)
         CHECK(can_start(sc, &th, &host, course / 4, course % 4,
                         course == 3 ? SHOT("cup-new-game") : course == 8 ? SHOT("cup-locked") : NULL) == (course == 0),
               "a new game opens the first stage only");
-    CHECK(put_profile(&th, "[player]\nrookie=3 2 1 1\namateur=2 1 0 0\n") == 0, "write profile");
+    CHECK(put_profile(&th, "[player]\nrookie=3 2 2 1\namateur=2 1 0 0\n") == 0, "write profile");
     for (unsigned course = 0; course < 16; ++course)
         CHECK(can_start(sc, &th, &host, course / 4, course % 4,
                         course == 0 ? SHOT("cup-won") : course == 7 ? SHOT("cup-stage-locked") : NULL) == (course < 7),
               "stages up to the first one not passed");
-    CHECK(put_profile(&th, "[player]\nrookie=3 2 1 1\namateur=2 1 1 1\n") == 0, "write profile");
+    CHECK(put_profile(&th, "[player]\nrookie=3 2 2 1\namateur=2 1 1 1\n") == 0, "write profile");
     CHECK(can_start(sc, &th, &host, 1, 3, SHOT("cup-repair")) == 1 && can_start(sc, &th, &host, 2, 0, NULL) == 0, "passed, too few stars");
-    CHECK(put_profile(&th, "[player]\nrookie=1 1 1 1\namateur=3 3 3 3\npro-am=3 3 3 3\npro=3 2 1 3\n") == 0, "write profile");
+    CHECK(put_profile(&th, "[player]\nrookie=3 3 1 1\namateur=3 3 3 3\npro-am=1 1 1 1\npro=3 2 1 3\n") == 0, "write profile");
     for (unsigned course = 0; course < 16; ++course)
         CHECK(can_start(sc, &th, &host, course / 4, course % 4, course == 12 ? SHOT("cup-pro-stars") : NULL) == 1, "all won");
     for (const char *const *bad = (const char *const[]){"", "rookie=3 3 3 3", "[player]\nrookie=\n", "[player]\nrookie=3 3\n\n3 3x\n",

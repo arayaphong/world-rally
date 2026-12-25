@@ -62,8 +62,8 @@ int profile_save(const struct profile *profile, const wrf_host_v2 *host)
 
 bool cup_won(const struct profile *profile, uint8_t old_wins, unsigned cup)
 {
-    /* An average of 1.00, 1.50 and 2.00 stars. The last cup only has to be finished. */
-    static const unsigned needed[4] = {4, 6, 8, 4};
+    /* An average of 2.00, 1.50 and 1.00 stars: the harder the cup, the less it asks. */
+    static const unsigned needed[4] = {8, 6, 4, 4};
     unsigned total = 0;
     if (old_wins & (1u << cup))
         return true;

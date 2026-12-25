@@ -245,7 +245,7 @@ void test_back(const wrf_scene_v3* sc_sel, HostCtx& h, const wrf_host_v2& host)
     };
     const auto profile = h.save_root / WRF_PROFILE_PATH;
     fs::create_directories(profile.parent_path());
-    std::ofstream(profile, std::ios::binary) << "[player]\nrookie=1 1 1 1\namateur=1 0 0 0\n"; /* opens stage 2.2 */
+    std::ofstream(profile, std::ios::binary) << "[player]\nrookie=2 2 2 2\namateur=1 0 0 0\n"; /* opens stage 2.2 */
     require(play(WRF_SCENE_CUP, {WRF_KEY_RIGHT, WRF_KEY_DOWN, WRF_KEY_ENTER}).first == WRF_SCENE_DRIVER, "CUP -> DRIVER");
     const auto course = st.course;
     require(course == 6, "second course of the second cup");

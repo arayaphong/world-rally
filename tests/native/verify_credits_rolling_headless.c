@@ -317,7 +317,7 @@ int main(int argc, char **argv)
 
     /* Rookie WINNER -> SELECT CUP */
     reset_saves(&th, 0x00);
-    put_stars(&th, "rookie=1 1 1 0");
+    put_stars(&th, "rookie=3 3 3 0");
     init_grid(&st, 4, 0);
     st.race_result.course = 4;
     st.race_result.result_ready = 1;
