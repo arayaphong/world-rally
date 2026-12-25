@@ -40,7 +40,7 @@ def main():
     def vibrations():
         return [line for line in run("shell", "dumpsys", "vibrator_manager").splitlines() if PACKAGE in line]
 
-    deadline = time.monotonic() + 90
+    deadline = time.monotonic() + 300  # a slow emulator needs minutes to reach the first jump
     while not (found := vibrations()) and time.monotonic() < deadline:
         run("shell", "input", "swipe", *map(str, [width * 3 // 4, height // 2] * 2), "15000")
     assert found, "the phone does not shake"
