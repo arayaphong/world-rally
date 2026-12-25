@@ -10,9 +10,10 @@ struct course_entry {
     uint32_t lap_limit;
 };
 
+/* courses.def is in course order. road_course_config.cpp checks that at compile time. */
 static const struct course_entry course_info[WRF_COURSE_COUNT] = {
 #define WRF_COURSE(symbol, code, objects, textures, music, bg, name, label, caption, laps, ...) \
-    [WRF_COURSE_##symbol - 1] = {bg, label, caption, laps},
+    {bg, label, caption, laps},
 #include "courses.def"
 #undef WRF_COURSE
 };

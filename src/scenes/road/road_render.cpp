@@ -1,10 +1,8 @@
 #include "road_render.h"
 #include "road_ground.h"
 #include "road_walls.h"
-extern "C" {
 #include "front_font.h"
 #include "simd_blit.h"
-}
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
