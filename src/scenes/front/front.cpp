@@ -2,6 +2,7 @@
 #include "course_catalog.h"
 #include "front_font.h"
 #include "scene_ids.h"
+#include <exception>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -16,46 +17,29 @@ void front_put32(uint8_t *at, uint32_t value)
         at[i] = (uint8_t)(value >> (i * 8));
 }
 
-int front_png(struct front_ctx *ctx, const char *path, struct indexed_png *image)
+int front_png(struct front_ctx *ctx, const char *path, indexed_png &image)
 {
-    indexed_png_free(image);
-    enum { MAX_PNG = 1024 * 1024 };
-    size_t cap = 4096, used = 0;
-    auto *buf = static_cast<uint8_t *>(malloc(cap));
-    if (!buf)
-        return 2;
+    constexpr size_t max_size = 1024 * 1024;
+    std::vector<uint8_t> file;
+    size_t used = 0;
     for (;;) {
-        if (used == cap) {
-            if (cap >= MAX_PNG) {
-                free(buf);
+        if (used == file.size()) {
+            if (used == max_size) {
                 fprintf(stderr, "front: oversized PNG %s\n", path);
                 return 2;
             }
-            size_t next = cap * 2;
-            if (next > MAX_PNG)
-                next = MAX_PNG;
-            auto *grown = static_cast<uint8_t *>(realloc(buf, next));
-            if (!grown) {
-                free(buf);
-                return 2;
-            }
-            buf = grown;
-            cap = next;
+            file.resize(used ? used * 2 : 4096);
         }
         uint32_t count = 0;
         int s = ctx->host->read_resource(ctx->host->context, path, used,
-                                          buf + used, (uint32_t)(cap - used), &count);
-        if (s) {
-            free(buf);
+                                          file.data() + used, (uint32_t)(file.size() - used), &count);
+        if (s)
             return s;
-        }
         if (count == 0)
             break;
         used += count;
     }
-    int ok = indexed_png_decode(buf, used, image);
-    free(buf);
-    if (!ok) {
+    if (!indexed_png_decode(file.data(), used, image)) {
         fprintf(stderr, "front: invalid indexed PNG %s\n", path);
         return 2;
     }
@@ -66,16 +50,14 @@ static int load_strip(struct front_ctx *ctx, const char *path, unsigned width, u
                       unsigned count, uint8_t *out)
 {
     indexed_png strip{};
-    int s = front_png(ctx, path, &strip);
+    int s = front_png(ctx, path, strip);
     if (s)
         return s;
     if (strip.width != width || strip.height != height * count) {
         fprintf(stderr, "front: unexpected strip dimensions for %s\n", path);
-        indexed_png_free(&strip);
         return 2;
     }
-    memcpy(out, strip.pixels, (size_t)width * height * count);
-    indexed_png_free(&strip);
+    memcpy(out, strip.pixels.data(), (size_t)width * height * count);
     return 0;
 }
 
@@ -95,28 +77,13 @@ void front_label(struct front_ctx *ctx, const char *text, int x, int y, int larg
         front_text(ctx->frame, ctx->small_font, 8, 8, 99, x, y, text);
 }
 
-static void front_destroy(struct front_ctx *ctx)
-{
-    if (!ctx)
-        return;
-    front_bigi_close(ctx);
-    front_credits_close(ctx);
-    front_scores_close(ctx);
-    front_setup_close(ctx);
-    indexed_png_free(&ctx->logos[0]);
-    indexed_png_free(&ctx->logos[1]);
-    indexed_png_free(&ctx->raw);
-    free(ctx);
-}
-
 static int32_t enter(const wrf_host_v2 *host, wrf_state_v2 *state, uint32_t id, void **instance)
-{
+try {
     if (!instance || host->abi_version != WRF_SCENE_ABI_V3 || host->struct_size < sizeof(*host))
         return 2;
     *instance = NULL;
-    auto *ctx = static_cast<front_ctx *>(calloc(1, sizeof(front_ctx)));
-    if (!ctx)
-        return 2;
+    auto owner = std::make_unique<front_ctx>();
+    front_ctx *ctx = owner.get();
     ctx->host = host;
     ctx->scene = id;
     ctx->previous_selection = -1;
@@ -124,10 +91,8 @@ static int32_t enter(const wrf_host_v2 *host, wrf_state_v2 *state, uint32_t id, 
     int status = setup_load(host, ctx->cfg);
     if (!status)
         status = setup_apply_effect_volume(host, ctx->cfg);
-    if (status) {
-        front_destroy(ctx);
+    if (status)
         return status;
-    }
     switch (id) {
     case WRF_SCENE_SETUP:
         ctx->boot_setup = state->skip_setup;
@@ -136,14 +101,14 @@ static int32_t enter(const wrf_host_v2 *host, wrf_state_v2 *state, uint32_t id, 
             status = fonts(ctx) || front_setup_open(ctx);
         break;
     case WRF_SCENE_FADE:
-        status = front_png(ctx, "assets/LOGO/LOGO0.png", &ctx->logos[0]) ||
-                 front_png(ctx, "assets/LOGO/LOGO1.png", &ctx->logos[1]);
+        status = front_png(ctx, "assets/LOGO/LOGO0.png", ctx->logos[0]) ||
+                 front_png(ctx, "assets/LOGO/LOGO1.png", ctx->logos[1]);
         for (unsigned i = 0; !status && i < 2; ++i)
             if (ctx->logos[i].width != 320 || ctx->logos[i].height == 0 || ctx->logos[i].height > 200)
                 status = 2;
         break;
     case WRF_SCENE_SPLIT:
-        status = front_png(ctx, "assets/LOGO/SPLIT.png", &ctx->raw);
+        status = front_png(ctx, "assets/LOGO/SPLIT.png", ctx->raw);
         if (!status && (ctx->raw.width != 320 || ctx->raw.height != 200))
             status = 2;
         break;
@@ -154,7 +119,7 @@ static int32_t enter(const wrf_host_v2 *host, wrf_state_v2 *state, uint32_t id, 
         ctx->menu_fade = state->fade_in_menu;
         state->fade_in_menu = 0;
         status = host->set_track(host->context, 0, 0) || fonts(ctx) ||
-                 front_png(ctx, "assets/START/BG_LOGO.png", &ctx->raw);
+                 front_png(ctx, "assets/START/BG_LOGO.png", ctx->raw);
         if (!status && (ctx->raw.width != 320 || ctx->raw.height != 200))
             status = 2;
         break;
@@ -168,12 +133,13 @@ static int32_t enter(const wrf_host_v2 *host, wrf_state_v2 *state, uint32_t id, 
         status = 2;
         break;
     }
-    if (status) {
-        front_destroy(ctx);
+    if (status)
         return status;
-    }
-    *instance = ctx;
+    *instance = owner.release();
     return 0;
+} catch (const std::exception &error) {
+    fprintf(stderr, "front: %s\n", error.what());
+    return 2;
 }
 
 static int input(struct front_ctx *ctx, wrf_key *key)
@@ -219,7 +185,7 @@ static int fade_record(struct front_ctx *ctx, wrf_result_v2 *result, wrf_key key
     const struct indexed_png *p = &ctx->logos[ctx->record];
     unsigned h = p->height;
     memset(ctx->frame, p->pixels[0], sizeof(ctx->frame));
-    memcpy(ctx->frame + ((200 - h) / 2) * 320, p->pixels, (size_t)h * 320);
+    memcpy(ctx->frame + ((200 - h) / 2) * 320, p->pixels.data(), (size_t)h * 320);
     unsigned age = ctx->tick - ctx->record_tick;
     unsigned intensity = age < 100 ? age : age < 170 ? 100 : age < 270 ? 270 - age : 0;
     for (unsigned i = 0; i < 768; ++i)
@@ -261,7 +227,7 @@ static int menu(struct front_ctx *ctx, wrf_key key, wrf_state_v2 *state, wrf_res
             ctx->skip_tick = ctx->tick + 1;
         }
     }
-    memcpy(ctx->frame, ctx->raw.pixels, 64000);
+    memcpy(ctx->frame, ctx->raw.pixels.data(), 64000);
     memcpy(ctx->palette, ctx->raw.palette, 768);
     for (unsigned i = 0; i < 4; ++i) {
         front_label(ctx, labels[i], x[i], y[i], 0);
@@ -319,7 +285,7 @@ static int menu(struct front_ctx *ctx, wrf_key key, wrf_state_v2 *state, wrf_res
 }
 
 static int32_t update(void *instance, const wrf_host_v2 *host, wrf_state_v2 *state, wrf_result_v2 *result)
-{
+try {
     (void)host;
     auto *ctx = static_cast<front_ctx *>(instance);
     if (!ctx)
@@ -347,7 +313,7 @@ static int32_t update(void *instance, const wrf_host_v2 *host, wrf_state_v2 *sta
         status = fade_record(ctx, result, key);
         break;
     case WRF_SCENE_SPLIT:
-        memcpy(ctx->frame, ctx->raw.pixels, 64000);
+        memcpy(ctx->frame, ctx->raw.pixels.data(), 64000);
         memcpy(ctx->palette, ctx->raw.palette, 768);
         shade = ctx->tick < 63 ? 63 - ctx->tick : 0;
         if (!ctx->skip_tick && (ctx->tick >= 210 || key != WRF_KEY_NONE))
@@ -398,17 +364,19 @@ static int32_t update(void *instance, const wrf_host_v2 *host, wrf_state_v2 *sta
     }
     ++ctx->tick;
     return 0;
+} catch (const std::exception &error) {
+    fprintf(stderr, "front: %s\n", error.what());
+    return 2;
 }
 
 static void leave(void *instance, const wrf_host_v2 *host, wrf_state_v2 *state)
 {
     (void)state;
-    auto *ctx = static_cast<front_ctx *>(instance);
+    std::unique_ptr<front_ctx> ctx(static_cast<front_ctx *>(instance));
     if (!ctx)
         return;
     if (ctx->scene == WRF_SCENE_BIGI || ctx->scene == WRF_SCENE_HISCORE || ctx->scene == WRF_SCENE_CREDITS)
         host->set_track(host->context, 0, 0);
-    front_destroy(ctx);
 }
 
 const wrf_scene_v3 *wrf_get_scene(void)

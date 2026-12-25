@@ -3,7 +3,6 @@
 
 #include "module_abi.h"
 
-#include <stdbool.h>
 #include <stdint.h>
 
 /* The player's name and progress, kept as text in data/profile.ini. */

@@ -22,18 +22,14 @@ Image load_png(const wrf_host_v2& host, const std::string& path, std::array<uint
 {
     const Bytes bytes = read_course_asset(host, path);
     indexed_png png{};
-    require(indexed_png_decode(bytes.data(), bytes.size(), &png), "invalid indexed PNG " + path);
-    struct Guard {
-        indexed_png& ref;
-        ~Guard() { indexed_png_free(&ref); }
-    } guard{png};
+    require(indexed_png_decode(bytes.data(), bytes.size(), png), "invalid indexed PNG " + path);
     if (palette) {
         for (size_t i = 0; i < palette->size(); ++i) {
             uint8_t c = png.palette[i];
             (*palette)[i] = (c & 0xfc) | (c >> 6);
         }
     }
-    return {png.width, png.height, Bytes(png.pixels, png.pixels + png.pixel_count)};
+    return {png.width, png.height, std::move(png.pixels)};
 }
 
 std::vector<Image> load_frames(const wrf_host_v2& host, const std::string& prefix, unsigned count)

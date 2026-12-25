@@ -1,7 +1,6 @@
 #include "front.h"
 #include "setup_keys.h"
 #include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
 
 /* Quoted strings in the LNG file follow fourteen descriptions, then the
@@ -24,7 +23,7 @@ static const unsigned bindings[] = {25,28,96,97,69,27};
 static const unsigned pad_labels[SETUP_PAD_COUNT] = {25,28,69,27};
 
 struct front_setup {
-    struct indexed_png tile;
+    indexed_png tile;
     char labels[140][41], keys[96][6];
     struct {
         enum page page;
@@ -71,22 +70,16 @@ static int locale(struct front_ctx *ctx, struct front_setup *su)
            load_text(ctx, ctx->cfg[SETUP_KEYBOARD] ? "assets/SETUP/BE.KB" : "assets/SETUP/UK.KB",
                      2048, 0, su->keys[0], 96, sizeof(*su->keys));
 }
-void front_setup_close(struct front_ctx *ctx)
+void front_delete::operator()(front_setup *page) const
 {
-    if (!ctx || !ctx->setup)
-        return;
-    indexed_png_free(&ctx->setup->tile);
-    free(ctx->setup);
-    ctx->setup = NULL;
+    delete page;
 }
 
 int front_setup_open(struct front_ctx *ctx)
 {
-    auto *su = static_cast<front_setup *>(calloc(1, sizeof(front_setup)));
-    if (!su)
-        return 2;
-    ctx->setup = su;
-    int s = front_png(ctx, "assets/DATA/SETUP4.png", &su->tile);
+    ctx->setup.reset(new front_setup{});
+    struct front_setup *su = ctx->setup.get();
+    int s = front_png(ctx, "assets/DATA/SETUP4.png", su->tile);
     if (!s && (!su->tile.width || !su->tile.height))
         s = 2;
     if (s)
@@ -427,7 +420,7 @@ static unsigned menu_sound(const struct front_setup *su, wrf_key key)
 
 int front_setup_tick(struct front_ctx *ctx, wrf_key key, unsigned tick, int *done)
 {
-    struct front_setup *su = ctx->setup;
+    struct front_setup *su = ctx->setup.get();
     key = setup_input(su, key);
     const unsigned sound = key == WRF_KEY_NONE ? 0 : menu_sound(su, key);
     int status = activate(ctx, su, key, done);
@@ -442,7 +435,7 @@ int front_setup_tick(struct front_ctx *ctx, wrf_key key, unsigned tick, int *don
     if (status)
         return status;
     for (unsigned y = 0; y < 200; ++y) {
-        const uint8_t *row = su->tile.pixels + (y + tick) % su->tile.height * su->tile.width;
+        const uint8_t *row = su->tile.pixels.data() + (y + tick) % su->tile.height * su->tile.width;
         for (unsigned x = 0; x < 320; ++x)
             ctx->frame[y * 320 + x] = row[(x + tick) % su->tile.width];
     }

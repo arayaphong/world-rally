@@ -2,7 +2,6 @@
 #include "course_catalog.h"
 #include "front_font.h"
 #include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
 
 /* One period of the flag pixel-displacement table, HISCORE object 1 +0x45d8c. */
@@ -46,13 +45,13 @@ static const uint8_t wave[630] = {
 
 struct front_scores {
     uint8_t scores[512], pages[4][64000], texture[64][384];
-    struct indexed_png flag, faces;
+    indexed_png flag, faces;
     unsigned top, hold, left, fade_tick;
 };
 
 static void tile(struct front_scores *sc, uint8_t *frame, unsigned x, unsigned y, unsigned id)
 {
-    const uint8_t *src = sc->faces.pixels + id * 256;
+    const uint8_t *src = sc->faces.pixels.data() + id * 256;
     for (unsigned i = 0; i < 16; ++i)
         memcpy(frame + (y + i) * 320 + x, src + i * 16, 16);
 }
@@ -122,28 +121,21 @@ static int load_scores(struct front_ctx *ctx, struct front_scores *sc)
     return 0;
 }
 
-void front_scores_close(struct front_ctx *ctx)
+void front_delete::operator()(front_scores *page) const
 {
-    if (!ctx || !ctx->scores)
-        return;
-    indexed_png_free(&ctx->scores->flag);
-    indexed_png_free(&ctx->scores->faces);
-    free(ctx->scores);
-    ctx->scores = NULL;
+    delete page;
 }
 
 int front_scores_open(struct front_ctx *ctx)
 {
-    auto *sc = static_cast<front_scores *>(calloc(1, sizeof(front_scores)));
-    if (!sc)
-        return 2;
-    ctx->scores = sc;
-    int s = front_png(ctx, "assets/HISCORE/FLG_TILE.png", &sc->flag);
-    if (!s && sc->flag.pixel_count < 8192)
+    ctx->scores.reset(new front_scores{});
+    struct front_scores *sc = ctx->scores.get();
+    int s = front_png(ctx, "assets/HISCORE/FLG_TILE.png", sc->flag);
+    if (!s && sc->flag.pixels.size() < 8192)
         s = 2;
     if (!s)
-        s = front_png(ctx, "assets/HISCORE/PORT16.png", &sc->faces);
-    if (!s && sc->faces.pixel_count < 14 * 256)
+        s = front_png(ctx, "assets/HISCORE/PORT16.png", sc->faces);
+    if (!s && sc->faces.pixels.size() < 14 * 256)
         s = 2;
     if (!s)
         s = load_scores(ctx, sc);
@@ -158,7 +150,7 @@ int front_scores_open(struct front_ctx *ctx)
 
 int front_scores_tick(struct front_ctx *ctx, unsigned tick, wrf_key key, int *done, unsigned *shade)
 {
-    struct front_scores *sc = ctx->scores;
+    struct front_scores *sc = ctx->scores.get();
     unsigned a = (tick * 2u) % 630, b = 630 - tick % 630;
     unsigned c = 630 - tick * 3 % 630, d = tick * 3 % 630;
     for (unsigned x = 0; x < 384; ++x) {

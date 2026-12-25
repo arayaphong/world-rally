@@ -1,7 +1,6 @@
 #include "front.h"
 #include "front_font.h"
 #include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
 
 enum {
@@ -12,7 +11,7 @@ enum {
 };
 
 struct front_credits {
-    struct indexed_png bg;
+    indexed_png bg;
     uint8_t base_pal[768];
     uint8_t gray_pal[768];
     unsigned phase;
@@ -68,12 +67,10 @@ static void enter_phase(const struct front_ctx *ctx, struct front_credits *cr, u
 
 int front_credits_open(struct front_ctx *ctx)
 {
-    auto *cr = static_cast<front_credits *>(calloc(1, sizeof(front_credits)));
-    if (!cr)
-        return 2;
-    ctx->credits = cr;
+    ctx->credits.reset(new front_credits{});
+    struct front_credits *cr = ctx->credits.get();
 
-    int s = front_png(ctx, "assets/START/BG_LOGO.png", &cr->bg);
+    int s = front_png(ctx, "assets/START/BG_LOGO.png", cr->bg);
     if (!s && (cr->bg.width != 320 || cr->bg.height != 200))
         s = 2;
     if (s)
@@ -105,7 +102,7 @@ int front_credits_open(struct front_ctx *ctx)
 
 int front_credits_tick(struct front_ctx *ctx, wrf_key key, int *done, unsigned *shade)
 {
-    struct front_credits *cr = ctx->credits;
+    struct front_credits *cr = ctx->credits.get();
     if (!cr)
         return 2;
 
@@ -143,7 +140,7 @@ int front_credits_tick(struct front_ctx *ctx, wrf_key key, int *done, unsigned *
         }
     }
 
-    memcpy(ctx->frame, cr->bg.pixels, 64000);
+    memcpy(ctx->frame, cr->bg.pixels.data(), 64000);
     if (cr->phase == 0) {
         memcpy(ctx->palette, cr->base_pal, 768);
         int scroll_px = (int)(cr->scroll_ticks / 4);
@@ -169,11 +166,7 @@ int front_credits_tick(struct front_ctx *ctx, wrf_key key, int *done, unsigned *
     return 0;
 }
 
-void front_credits_close(struct front_ctx *ctx)
+void front_delete::operator()(front_credits *page) const
 {
-    if (!ctx || !ctx->credits)
-        return;
-    indexed_png_free(&ctx->credits->bg);
-    free(ctx->credits);
-    ctx->credits = NULL;
+    delete page;
 }

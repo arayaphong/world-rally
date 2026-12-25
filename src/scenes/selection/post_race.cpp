@@ -3,7 +3,6 @@
 #include "setup_config.h"
 
 #include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
 
 
@@ -30,7 +29,7 @@ struct post_race_ctx {
     int32_t player_rank;
     bool player_qualified;
     uint8_t rank_order[WRF_RACER_COUNT];
-    struct indexed_png faces;
+    indexed_png faces;
     uint8_t face_remap[256];
     struct art cup_art;
     struct art winner_driver;
@@ -217,9 +216,9 @@ static void build_face_remap(struct post_race_ctx *pr, const uint8_t target_pal[
 static void draw_face_tile(struct selection_ctx *ctx, const struct post_race_ctx *pr,
                            int x, int y, unsigned id)
 {
-    if (!pr->faces.pixels || id * 256 + 256 > pr->faces.pixel_count)
+    if (id * 256 + 256 > pr->faces.pixels.size())
         return;
-    const uint8_t *src = pr->faces.pixels + id * 256;
+    const uint8_t *src = pr->faces.pixels.data() + id * 256;
     for (int row = 0; row < 16; ++row) {
         int py = y + row;
         if (py < 0 || py >= SEL_HEIGHT)
@@ -257,8 +256,7 @@ static void draw_gov_rank(struct selection_ctx *ctx, const struct post_race_ctx 
     sel_tile_background(ctx, false);
     sel_text16(ctx, 128, 8, "rank");
     unsigned idx = pr->cup * 4 + pr->stage;
-    const char *cap = course_info[idx].caption;
-    sel_text8(ctx, (SEL_WIDTH - (int)strlen(cap) * 8) / 2, 28, cap);
+    sel_centered8(ctx, 28, course_info[idx].caption);
 
     for (unsigned pos = 0; pos < WRF_RACER_COUNT; ++pos) {
         const wrf_race_entry_v2 *e = &pr->snapshot.entries[pr->rank_order[pos]];
@@ -288,33 +286,29 @@ static void draw_gov_rank(struct selection_ctx *ctx, const struct post_race_ctx 
         }
     }
 
-    char msg[41];
+    std::string msg = "more stars to win the cup";
     if (pr->won)
-        snprintf(msg, sizeof(msg), "%s cup won", cup_names[pr->cup]);
+        msg = std::string(cup_names[pr->cup]) + " cup won";
     else if (!pr->player_qualified)
-        snprintf(msg, sizeof(msg), "not ranked");
+        msg = "not ranked";
     else if (pr->stage < 3)
-        snprintf(msg, sizeof(msg), "next stage %s", course_info[idx + 1].caption);
-    else
-        snprintf(msg, sizeof(msg), "more stars to win the cup");
-    sel_text8(ctx, (SEL_WIDTH - (int)strlen(msg) * 8) / 2, 184, msg);
+        msg = std::string("next stage ") + course_info[idx + 1].caption;
+    sel_centered8(ctx, 184, msg);
 }
 
 static void draw_gov_winner(struct selection_ctx *ctx, const struct post_race_ctx *pr, const wrf_state_v2 *state)
 {
     sel_tile_background(ctx, false);
-    if (pr->winner_driver.raw.pixels)
+    if (!pr->winner_driver.raw.pixels.empty())
         sel_blit(ctx, &pr->winner_driver, 40, 32);
-    if (pr->cup_art.raw.pixels)
+    if (!pr->cup_art.raw.pixels.empty())
         sel_blit(ctx, &pr->cup_art, 210, 40);
     sel_text16(ctx, 112, 12, "winner");
 
-    char line[40];
     char name[4];
     sanitize_name(name, state->driver_name, pr->player_driver);
     name[3] = '\0';
-    snprintf(line, sizeof(line), "%s won %s cup", name, cup_names[pr->cup]);
-    sel_text8(ctx, (SEL_WIDTH - (int)strlen(line) * 8) / 2, 174, line);
+    sel_centered8(ctx, 174, std::string(name) + " won " + cup_names[pr->cup] + " cup");
 
     /* Animated confetti particles in palette colors */
     for (unsigned p = 0; p < 18; ++p) {
@@ -326,7 +320,7 @@ static void draw_gov_winner(struct selection_ctx *ctx, const struct post_race_ct
 
 static int render_gov(struct selection_ctx *ctx, const wrf_host_v2 *host, const wrf_state_v2 *state)
 {
-    const struct post_race_ctx *pr = ctx->post;
+    const struct post_race_ctx *pr = ctx->post.get();
     if (pr->winner)
         draw_gov_winner(ctx, pr, state);
     else
@@ -344,7 +338,7 @@ static void exit_gov(const struct selection_ctx *ctx, wrf_result_v2 *result, uin
 
 static void leave_rank(struct selection_ctx *ctx, const wrf_host_v2 *host, wrf_state_v2 *state, wrf_result_v2 *result)
 {
-    struct post_race_ctx *pr = ctx->post;
+    struct post_race_ctx *pr = ctx->post.get();
     if (pr->won) {
         pr->winner = true;
         pr->timer = 0;
@@ -387,12 +381,21 @@ static int record_result(struct selection_ctx *ctx, struct post_race_ctx *pr, co
     return 0;
 }
 
+static bool load_font(struct selection_ctx *ctx, const wrf_host_v2 *host, const char *path,
+                      unsigned edge, unsigned count, uint8_t *raster)
+{
+    const size_t size = sel_read_file(ctx, host, path);
+    indexed_png font{};
+    if (!size || !indexed_png_decode(ctx->staging, size, font) || font.width != edge || font.height != edge * count)
+        return false;
+    memcpy(raster, font.pixels.data(), font.pixels.size());
+    return true;
+}
+
 int post_race_enter(struct selection_ctx *ctx, const wrf_host_v2 *host, wrf_state_v2 *state)
 {
-    auto *pr = static_cast<post_race_ctx *>(calloc(1, sizeof(post_race_ctx)));
-    if (!pr)
-        return 1;
-    ctx->post = pr;
+    ctx->post.reset(new post_race_ctx{});
+    struct post_race_ctx *pr = ctx->post.get();
 
     if (ctx->scene == WRF_SCENE_HISORT)
         return run_hisort(ctx, host, state);
@@ -407,30 +410,13 @@ int post_race_enter(struct selection_ctx *ctx, const wrf_host_v2 *host, wrf_stat
         !sel_load_art(ctx, host, &ctx->bg, "DRVBCK"))
         return 1;
 
-    /* Load large and small fonts cleanly onto ctx */
-    size_t f16_size = sel_read_file(ctx, host, "assets/DATA/FON16X16.png");
-    indexed_png f16{};
-    if (!f16_size || !indexed_png_decode(ctx->staging, f16_size, &f16) ||
-        f16.width != 16 || f16.height != 16 * 43) {
-        indexed_png_free(&f16);
+    if (!load_font(ctx, host, "assets/DATA/FON16X16.png", 16, 43, ctx->large_font) ||
+        !load_font(ctx, host, "assets/DATA/FONT8X82.png", 8, 99, ctx->small_font))
         return 1;
-    }
-    memcpy(ctx->large_font, f16.pixels, sizeof(ctx->large_font));
-    indexed_png_free(&f16);
-
-    size_t f8_size = sel_read_file(ctx, host, "assets/DATA/FONT8X82.png");
-    indexed_png f8{};
-    if (!f8_size || !indexed_png_decode(ctx->staging, f8_size, &f8) ||
-        f8.width != 8 || f8.height != 8 * 99) {
-        indexed_png_free(&f8);
-        return 1;
-    }
-    memcpy(ctx->small_font, f8.pixels, sizeof(ctx->small_font));
-    indexed_png_free(&f8);
 
     size_t face_size = sel_read_file(ctx, host, "assets/HISCORE/PORT16.png");
-    if (!face_size || !indexed_png_decode(ctx->staging, face_size, &pr->faces) ||
-        pr->faces.pixel_count < 8 * 256)
+    if (!face_size || !indexed_png_decode(ctx->staging, face_size, pr->faces) ||
+        pr->faces.pixels.size() < 8 * 256)
         return 1;
 
     sel_set_palette(ctx, ctx->map.raw.palette);
@@ -487,9 +473,7 @@ int post_race_enter(struct selection_ctx *ctx, const wrf_host_v2 *host, wrf_stat
         }
     }
 
-    char cup_name[16];
-    snprintf(cup_name, sizeof(cup_name), "CUP%u", pr->cup + 1);
-    sel_load_art(ctx, host, &pr->cup_art, cup_name);
+    sel_load_art(ctx, host, &pr->cup_art, "CUP" + std::to_string(pr->cup + 1));
     sel_load_art(ctx, host, &pr->winner_driver, driver_art_names[pr->player_driver]);
 
     if (ctx->trace) {
@@ -504,7 +488,7 @@ int post_race_enter(struct selection_ctx *ctx, const wrf_host_v2 *host, wrf_stat
 
 int post_race_update(struct selection_ctx *ctx, const wrf_host_v2 *host, wrf_state_v2 *state, wrf_result_v2 *result)
 {
-    struct post_race_ctx *pr = ctx->post;
+    struct post_race_ctx *pr = ctx->post.get();
     if (!pr)
         return 1;
     if (ctx->scene == WRF_SCENE_HISORT) {
@@ -552,13 +536,7 @@ int post_race_update(struct selection_ctx *ctx, const wrf_host_v2 *host, wrf_sta
     return render_gov(ctx, host, state);
 }
 
-void post_race_leave(struct selection_ctx *ctx)
+void post_race_delete::operator()(post_race_ctx *post) const
 {
-    if (!ctx || !ctx->post)
-        return;
-    indexed_png_free(&ctx->post->faces);
-    indexed_png_free(&ctx->post->cup_art.raw);
-    indexed_png_free(&ctx->post->winner_driver.raw);
-    free(ctx->post);
-    ctx->post = NULL;
+    delete post;
 }

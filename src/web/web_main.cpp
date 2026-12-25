@@ -119,9 +119,8 @@ indexed_png sheet{};
 
 void open_sheet(const std::string& bytes)
 {
-    indexed_png_free(&sheet);
     sheet = {};
-    if (!indexed_png_decode(reinterpret_cast<const std::uint8_t*>(bytes.data()), bytes.size(), &sheet))
+    if (!indexed_png_decode(reinterpret_cast<const std::uint8_t*>(bytes.data()), bytes.size(), sheet))
         throw std::runtime_error("invalid sprite sheet");
 }
 
@@ -137,7 +136,7 @@ void save_tile(unsigned x, unsigned y, unsigned width, unsigned height, const st
     image.format = PNG_FORMAT_RGB_COLORMAP;
     image.colormap_entries = 256;
     image.flags = PNG_IMAGE_FLAG_FAST;
-    if (!png_image_write_to_file(&image, path.c_str(), 0, sheet.pixels + y * sheet.width + x,
+    if (!png_image_write_to_file(&image, path.c_str(), 0, sheet.pixels.data() + y * sheet.width + x,
                                  static_cast<png_int_32>(sheet.width), sheet.palette))
         throw std::runtime_error(path + ": " + image.message);
 }

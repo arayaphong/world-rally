@@ -5,9 +5,10 @@
 #include "indexed_png.h"
 #include "profile.h"
 
-#include <stdbool.h>
+#include <memory>
 #include <stddef.h>
 #include <stdint.h>
+#include <string>
 
 enum {
     SEL_WIDTH = 320,
@@ -16,10 +17,13 @@ enum {
 };
 
 struct art {
-    struct indexed_png raw;
+    indexed_png raw;
 };
 
 struct post_race_ctx;
+struct post_race_delete {
+    void operator()(post_race_ctx *post) const;
+};
 
 struct selection_ctx {
     struct art bg, map, sprites[8], flags[8];
@@ -38,16 +42,17 @@ struct selection_ctx {
     bool held[WRF_KEY_COUNT], trace, final_frame_reported;
     uint8_t music_volume;
     bool effects_enabled;
-    struct post_race_ctx *post;
+    std::unique_ptr<post_race_ctx, post_race_delete> post;
 };
 
 size_t sel_read_file(struct selection_ctx *ctx, const wrf_host_v2 *host, const char *path);
-bool sel_load_art(struct selection_ctx *ctx, const wrf_host_v2 *host, struct art *dest, const char *name);
+bool sel_load_art(struct selection_ctx *ctx, const wrf_host_v2 *host, struct art *dest, const std::string &name);
 int sel_play_effect(const struct selection_ctx *ctx, const wrf_host_v2 *host, unsigned instrument);
 void sel_set_palette(struct selection_ctx *ctx, const uint8_t *source);
 void sel_blit(struct selection_ctx *ctx, const struct art *a, int left, int top);
 void sel_text8(struct selection_ctx *ctx, int x, int y, const char *s);
 void sel_text16(struct selection_ctx *ctx, int x, int y, const char *s);
+void sel_centered8(struct selection_ctx *ctx, int y, const std::string &s);
 /* One to three stars for a passed stage. */
 void sel_stars(struct selection_ctx *ctx, int x, int y, unsigned count);
 void sel_tile_background(struct selection_ctx *ctx, bool reverse);
@@ -55,6 +60,5 @@ void sel_reload(wrf_result_v2 *result, uint32_t next);
 
 int post_race_enter(struct selection_ctx *ctx, const wrf_host_v2 *host, wrf_state_v2 *state);
 int post_race_update(struct selection_ctx *ctx, const wrf_host_v2 *host, wrf_state_v2 *state, wrf_result_v2 *result);
-void post_race_leave(struct selection_ctx *ctx);
 
 #endif

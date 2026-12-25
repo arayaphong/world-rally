@@ -5,8 +5,8 @@
 #include "simd_blit.h"
 #include "setup_config.h"
 
+#include <exception>
 #include <math.h>
-#include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -47,16 +47,14 @@ static size_t read_file(struct selection_ctx *ctx, const wrf_host_v2 *host, cons
     return 0;
 }
 
-static bool load_art(struct selection_ctx *ctx, const wrf_host_v2 *host, struct art *dest, const char *name)
+static bool load_art(struct selection_ctx *ctx, const wrf_host_v2 *host, struct art *dest, const std::string &name)
 {
-    char path[64];
-    snprintf(path, sizeof(path), "assets/GO/%s.png", name);
-    size_t size = read_file(ctx, host, path);
+    const std::string path = "assets/GO/" + name + ".png";
+    size_t size = read_file(ctx, host, path.c_str());
     if (!size)
         return false;
-    indexed_png_free(&dest->raw);
-    if (!indexed_png_decode(ctx->staging, size, &dest->raw)) {
-        fprintf(stderr, "selection: invalid indexed PNG %s\n", path);
+    if (!indexed_png_decode(ctx->staging, size, dest->raw)) {
+        fprintf(stderr, "selection: invalid indexed PNG %s\n", path.c_str());
         return false;
     }
     return true;
@@ -72,38 +70,19 @@ static bool load_font(struct selection_ctx *ctx, const wrf_host_v2 *host, const 
 {
     size_t size = read_file(ctx, host, path);
     indexed_png png{};
-    if (size && indexed_png_decode(ctx->staging, size, &png)) {
-        if (png.width == edge && png.height == edge * count) {
-            memcpy(raster, png.pixels, (size_t)edge * edge * count);
-            indexed_png_free(&png);
-            return true;
-        }
-        indexed_png_free(&png);
+    if (size && indexed_png_decode(ctx->staging, size, png) && png.width == edge && png.height == edge * count) {
+        memcpy(raster, png.pixels.data(), png.pixels.size());
+        return true;
     }
     fprintf(stderr, "selection: invalid game font %s\n", path);
     return false;
-}
-
-static void free_art(struct art *art)
-{
-    indexed_png_free(&art->raw);
 }
 
 static void leave(void *instance, const wrf_host_v2 *host, wrf_state_v2 *state)
 {
     (void)host;
     (void)state;
-    auto *ctx = static_cast<selection_ctx *>(instance);
-    if (!ctx)
-        return;
-    free_art(&ctx->bg);
-    free_art(&ctx->map);
-    for (unsigned i = 0; i < 8; ++i) {
-        free_art(&ctx->sprites[i]);
-        free_art(&ctx->flags[i]);
-    }
-    post_race_leave(ctx);
-    free(ctx);
+    delete static_cast<selection_ctx *>(instance);
 }
 
 static void set_palette(struct selection_ctx *ctx, const uint8_t *source)
@@ -115,7 +94,7 @@ static void set_palette(struct selection_ctx *ctx, const uint8_t *source)
 static void sprite(struct selection_ctx *ctx, const struct art *a, int left, int top, int width, int height)
 {
     for (int y = top < 0 ? -top : 0; y < height && top + y < HEIGHT; ++y) {
-        const uint8_t *row = a->raw.pixels + (y * (int)a->raw.height / height) * a->raw.width;
+        const uint8_t *row = a->raw.pixels.data() + (y * (int)a->raw.height / height) * a->raw.width;
         for (int x = left < 0 ? -left : 0; x < width && left + x < WIDTH; ++x) {
             uint8_t index = row[x * (int)a->raw.width / width];
             if (index)
@@ -138,7 +117,7 @@ static void blit(struct selection_ctx *ctx, const struct art *a, int left, int t
         return;
     const size_t span = (size_t)(x1 - x0);
     for (int y = y0; y < y1; ++y) {
-        const uint8_t *src = a->raw.pixels + (size_t)(y - top) * a->raw.width + (size_t)(x0 - left);
+        const uint8_t *src = a->raw.pixels.data() + (size_t)(y - top) * a->raw.width + (size_t)(x0 - left);
         uint8_t *dst = ctx->frame + (size_t)y * WIDTH + (size_t)x0;
         wrf_simd_blit_masked_u8(dst, src, span);
     }
@@ -163,7 +142,7 @@ static void tile_background(struct selection_ctx *ctx, bool reverse)
         dy = h - dy;
     }
     for (unsigned y = 0; y < HEIGHT; ++y) {
-        const uint8_t *row = ctx->bg.raw.pixels + ((dy + y) % h) * w;
+        const uint8_t *row = ctx->bg.raw.pixels.data() + ((dy + y) % h) * w;
         for (unsigned x = 0; x < WIDTH; ++x)
             ctx->frame[y * WIDTH + x] = row[(dx + x) % w];
     }
@@ -261,16 +240,15 @@ static void draw_cup(struct selection_ctx *ctx)
     if (ctx->pro_cheat)
         text8(ctx, (WIDTH - 15 * 8) / 2, 146, "pro cup enabled");
     const unsigned course = ctx->cup * 4 + ctx->stage;
-    char label[48] = "";
+    std::string label;
     if (!can_play(ctx, ctx->cup, 0))
-        snprintf(label, sizeof(label), "win %s cup to unlock", cup_names[ctx->cup - 1]);
+        label = std::string("win ") + cup_names[ctx->cup - 1] + " cup to unlock";
     else if (!can_play(ctx, ctx->cup, ctx->stage))
-        snprintf(label, sizeof(label), "finish %s to unlock", course_info[course - 1].caption);
+        label = std::string("finish ") + course_info[course - 1].caption + " to unlock";
     else if (cup_won(&ctx->profile, ctx->old_wins, ctx->cup))
-        snprintf(label, sizeof(label), "winner");
-    text8(ctx, (WIDTH - (int)strlen(label) * 8) / 2, 176, label);
-    snprintf(label, sizeof(label), "stage %s  up/down", course_info[course].caption);
-    text8(ctx, (WIDTH - (int)strlen(label) * 8) / 2, 188, label);
+        label = "winner";
+    sel_centered8(ctx, 176, label);
+    sel_centered8(ctx, 188, std::string("stage ") + course_info[course].caption + "  up/down");
 }
 
 /* INTRO2 projects a carousel with radius 200, camera depth -200 and a
@@ -318,7 +296,7 @@ static void draw_drivers(struct selection_ctx *ctx)
 
 static void draw_prerace(struct selection_ctx *ctx)
 {
-    memcpy(ctx->frame, ctx->bg.raw.pixels, sizeof(ctx->frame));
+    memcpy(ctx->frame, ctx->bg.raw.pixels.data(), sizeof(ctx->frame));
     text16(ctx, ctx->caption_x, 40, course_info[ctx->course_index].caption);
     unsigned car = 1;
     if (ctx->bounce_position < 0 && -ctx->bounce_position >= ctx->bounce_peak / 5)
@@ -389,15 +367,11 @@ static int load_scene(struct selection_ctx *ctx, const wrf_host_v2 *host, wrf_st
         if (!load_art(ctx, host, &ctx->bg, "CUPBCK"))
             return 1;
         for (unsigned i = 0; i < 4; ++i) {
-            char name[16];
-            snprintf(name, sizeof(name), "CUP%u", i + 1);
-            if (!load_art(ctx, host, &ctx->sprites[i], name))
+            const std::string number = std::to_string(i + 1);
+            if (!load_art(ctx, host, &ctx->sprites[i], "CUP" + number) ||
+                !load_art(ctx, host, &ctx->flags[i], "FLAG" + number + "A") ||
+                !load_art(ctx, host, &ctx->flags[4 + i], "FLAG" + number + "B"))
                 return 1;
-            for (unsigned phase = 0; phase < 2; ++phase) {
-                snprintf(name, sizeof(name), "FLAG%u%c", i + 1, phase ? 'B' : 'A');
-                if (!load_art(ctx, host, &ctx->flags[phase * 4 + i], name))
-                    return 1;
-            }
         }
         /* What was chosen before going back from the driver, or the stage to repeat after a race. */
         const unsigned chosen = state->course >= WRF_COURSE_SCOTLAND && state->course <= WRF_COURSE_COUNT
@@ -431,25 +405,22 @@ static int load_scene(struct selection_ctx *ctx, const wrf_host_v2 *host, wrf_st
 }
 
 static int32_t enter(const wrf_host_v2 *host, wrf_state_v2 *state, uint32_t id, void **instance)
-{
+try {
     if (!instance || host->abi_version != WRF_SCENE_ABI_V3 || host->struct_size < sizeof(*host) ||
         !host->set_track || !host->play_effect || id < WRF_SCENE_CUP ||
         (id > WRF_SCENE_PRERACE && id != WRF_SCENE_HISORT && id != WRF_SCENE_GOV))
         return 1;
     *instance = NULL;
-    auto *ctx = static_cast<selection_ctx *>(calloc(1, sizeof(selection_ctx)));
-    if (!ctx)
-        return 1;
+    auto owner = std::make_unique<selection_ctx>();
+    selection_ctx *ctx = owner.get();
     ctx->scene = id;
     ctx->trace = getenv("WRF_TRACE") != NULL;
     uint8_t cfg[SETUP_SIZE];
     int status = setup_load(host, cfg);
     if (!status)
         status = setup_apply_effect_volume(host, cfg);
-    if (status) {
-        leave(ctx, host, state);
+    if (status)
         return status;
-    }
     ctx->music_volume = setup_music_volume(cfg);
     ctx->effects_enabled = setup_effects_enabled(cfg);
     ctx->old_wins = cfg[SETUP_CUP_UNLOCK];
@@ -461,19 +432,20 @@ static int32_t enter(const wrf_host_v2 *host, wrf_state_v2 *state, uint32_t id, 
                  : load_scene(ctx, host, state);
     if (!status && id != WRF_SCENE_HISORT && id != WRF_SCENE_GOV)
         status = render(ctx, host);
-    if (status) {
-        leave(ctx, host, state);
+    if (status)
         return status;
-    }
-    *instance = ctx;
+    *instance = owner.release();
     return 0;
+} catch (const std::exception &error) {
+    fprintf(stderr, "selection: %s\n", error.what());
+    return 1;
 }
 
 size_t sel_read_file(struct selection_ctx *ctx, const wrf_host_v2 *host, const char *path)
 {
     return read_file(ctx, host, path);
 }
-bool sel_load_art(struct selection_ctx *ctx, const wrf_host_v2 *host, struct art *dest, const char *name)
+bool sel_load_art(struct selection_ctx *ctx, const wrf_host_v2 *host, struct art *dest, const std::string &name)
 {
     return load_art(ctx, host, dest, name);
 }
@@ -496,6 +468,10 @@ void sel_text8(struct selection_ctx *ctx, int x, int y, const char *s)
 void sel_text16(struct selection_ctx *ctx, int x, int y, const char *s)
 {
     text16(ctx, x, y, s);
+}
+void sel_centered8(struct selection_ctx *ctx, int y, const std::string &s)
+{
+    text8(ctx, (WIDTH - (int)s.size() * 8) / 2, y, s.c_str());
 }
 void sel_stars(struct selection_ctx *ctx, int x, int y, unsigned count)
 {
@@ -665,7 +641,7 @@ static int animate(struct selection_ctx *ctx, const wrf_host_v2 *host, wrf_resul
 }
 
 static int32_t update(void *instance, const wrf_host_v2 *host, wrf_state_v2 *state, wrf_result_v2 *result)
-{
+try {
     auto *ctx = static_cast<selection_ctx *>(instance);
     if (!ctx)
         return 1;
@@ -688,6 +664,9 @@ static int32_t update(void *instance, const wrf_host_v2 *host, wrf_state_v2 *sta
     if (status || result->action == WRF_RELOAD)
         return status;
     return render(ctx, host);
+} catch (const std::exception &error) {
+    fprintf(stderr, "selection: %s\n", error.what());
+    return 1;
 }
 
 const wrf_scene_v3 *wrf_get_scene(void)

@@ -1,6 +1,5 @@
 #include "front.h"
 #include "simd_blit.h"
-#include <stdlib.h>
 #include <string.h>
 
 /* BIGI's ordered overlay layers and separately paletted backgrounds. All of
@@ -34,8 +33,8 @@ static const struct {
 enum { LAYER_COUNT = sizeof(layer_paths) / sizeof(*layer_paths), IMAGE_COUNT = sizeof(image_specs) / sizeof(*image_specs), ONE = 65536 };
 
 struct front_bigi {
-    struct indexed_png layers[LAYER_COUNT];
-    struct indexed_png images[IMAGE_COUNT];
+    indexed_png layers[LAYER_COUNT];
+    indexed_png images[IMAGE_COUNT];
     uint8_t frozen[64000];
     int scroll, actor_x, left_x, right_x, smile_x, smile_y;
 };
@@ -43,31 +42,21 @@ struct front_bigi {
 static int minimum(int a, int b) { return a < b ? a : b; }
 static int maximum(int a, int b) { return a > b ? a : b; }
 
-void front_bigi_close(struct front_ctx *ctx)
+void front_delete::operator()(front_bigi *page) const
 {
-    if (!ctx || !ctx->bigi)
-        return;
-    struct front_bigi *b = ctx->bigi;
-    for (unsigned i = 0; i < LAYER_COUNT; ++i)
-        indexed_png_free(&b->layers[i]);
-    for (unsigned i = 0; i < IMAGE_COUNT; ++i)
-        indexed_png_free(&b->images[i]);
-    free(b);
-    ctx->bigi = NULL;
+    delete page;
 }
 
 int front_bigi_open(struct front_ctx *ctx)
 {
-    auto *b = static_cast<front_bigi *>(calloc(1, sizeof(front_bigi)));
-    if (!b)
-        return 2;
-    ctx->bigi = b;
+    ctx->bigi.reset(new front_bigi{});
+    struct front_bigi *b = ctx->bigi.get();
     for (unsigned i = 0; i < LAYER_COUNT; ++i) {
-        if (front_png(ctx, layer_paths[i], &b->layers[i]))
+        if (front_png(ctx, layer_paths[i], b->layers[i]))
             return 2;
     }
     for (unsigned i = 0; i < IMAGE_COUNT; ++i) {
-        if (front_png(ctx, image_specs[i].path, &b->images[i]) ||
+        if (front_png(ctx, image_specs[i].path, b->images[i]) ||
             b->images[i].width != image_specs[i].width || b->images[i].height != image_specs[i].height)
             return 2;
     }
@@ -89,7 +78,7 @@ static void par(struct front_ctx *ctx, unsigned which, int x, int y)
         return;
     const size_t span = (size_t)(x1 - x0);
     for (int dy = y0; dy < y1; ++dy) {
-        const uint8_t *src = layer->pixels + (size_t)(dy - y) * layer->width + (size_t)(x0 - x);
+        const uint8_t *src = layer->pixels.data() + (size_t)(dy - y) * layer->width + (size_t)(x0 - x);
         uint8_t *dst = ctx->frame + (size_t)dy * 320 + (size_t)x0;
         wrf_simd_blit_masked_u8(dst, src, span);
     }
@@ -99,7 +88,7 @@ static void background(struct front_ctx *ctx, unsigned which, unsigned x, unsign
 {
     const struct indexed_png *image = &ctx->bigi->images[which];
     for (unsigned row = 0; row < 200; ++row)
-        memcpy(ctx->frame + row * 320, image->pixels + (row + y) * image->width + x, 320);
+        memcpy(ctx->frame + row * 320, image->pixels.data() + (row + y) * image->width + x, 320);
     memcpy(ctx->palette, image->palette, 768);
 }
 
@@ -120,7 +109,7 @@ static void zoom(struct front_ctx *ctx, unsigned which, int center, int top, int
 
 void front_bigi_frame(struct front_ctx *ctx, unsigned tick, unsigned *shade, int *done)
 {
-    struct front_bigi *b = ctx->bigi;
+    struct front_bigi *b = ctx->bigi.get();
     enum { ACTOR_START = 531, ZOOM_START = ACTOR_START + 320, RECEDE_START = ZOOM_START + 78,
            PAIR_START = RECEDE_START + 140, SMILE_START = PAIR_START + 205,
            TITLE_START = SMILE_START + 265, END = TITLE_START + 324 };

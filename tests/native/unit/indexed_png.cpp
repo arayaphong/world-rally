@@ -39,9 +39,8 @@ bool rejected(const Bytes& file)
     const Bytes copy(file.begin(), file.end());
     indexed_png image{};
     image.width = 99;
-    const bool decoded = indexed_png_decode(copy.data(), copy.size(), &image);
-    if (decoded) indexed_png_free(&image);
-    return !decoded && image.width == 99 && !image.pixels;
+    const bool decoded = indexed_png_decode(copy.data(), copy.size(), image);
+    return !decoded && image.width == 99 && image.pixels.empty();
 }
 }  // namespace
 
@@ -49,14 +48,11 @@ int main()
 {
     const Bytes good = make_png(PNG_COLOR_TYPE_PALETTE, 8);
     indexed_png image{};
-    require(indexed_png_decode(good.data(), good.size(), &image), "an indexed PNG decodes");
-    require(image.width == width && image.height == height && image.pixel_count == width * height, "size");
+    require(indexed_png_decode(good.data(), good.size(), image), "an indexed PNG decodes");
+    require(image.width == width && image.height == height && image.pixels.size() == width * height, "size");
     require(image.palette[0] == 1 && image.palette[5] == 60 && image.palette[6] == 0, "palette");
-    for (unsigned i = 0; i < image.pixel_count; ++i)
+    for (unsigned i = 0; i < image.pixels.size(); ++i)
         require(image.pixels[i] == (i % width + i / width) % 2, "pixels");
-    indexed_png_free(&image);
-    require(!image.pixels && !image.width, "free clears the image");
-    indexed_png_free(&image);
 
     for (std::size_t size = 0; size < good.size(); ++size)
         require(rejected(Bytes(good.begin(), good.begin() + size)), "a cut PNG is rejected");

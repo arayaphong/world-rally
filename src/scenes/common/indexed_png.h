@@ -1,21 +1,17 @@
 #ifndef WRF_INDEXED_PNG_H
 #define WRF_INDEXED_PNG_H
 
-#include <stdbool.h>
-#include <stddef.h>
-#include <stdint.h>
-
-enum { INDEXED_PNG_PALETTE_BYTES = 256 * 3 };
+#include <cstddef>
+#include <cstdint>
+#include <vector>
 
 struct indexed_png {
-    unsigned width;
-    unsigned height;
-    uint8_t palette[INDEXED_PNG_PALETTE_BYTES];
-    uint8_t *pixels;
-    size_t pixel_count;
+    unsigned width, height;
+    uint8_t palette[256 * 3];
+    std::vector<uint8_t> pixels; /* rows from the top, without gaps */
 };
 
-bool indexed_png_decode(const uint8_t *data, size_t size, struct indexed_png *image);
-void indexed_png_free(struct indexed_png *image);
+/* Leaves image as it was when the data is damaged or not an 8-bit indexed PNG. */
+bool indexed_png_decode(const uint8_t *data, size_t size, indexed_png &image);
 
 #endif

@@ -1,5 +1,5 @@
 // Play front and selection with a fixed input and write down everything the host can see:
-//   scene_trace GAME GROUP OUTPUT [pixel|save]
+//   scene_trace GAME GROUP OUTPUT [pixel|save|measure]
 // One line per tick holds the picture, the shared state, the result and every other host call.
 // scripts/verify_scenes_match.py compares the lines of two builds. "pixel" and "save" spoil one
 // pixel or one saved byte, to prove that the comparison notices.
@@ -7,15 +7,19 @@
 #include "scene_ids.h"
 #include <algorithm>
 #include <array>
+#include <chrono>
 #include <cinttypes>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <deque>
 #include <dlfcn.h>
 #include <fstream>
 #include <initializer_list>
 #include <iterator>
+#include <malloc.h>
 #include <map>
+#include <new>
 #include <random>
 #include <set>
 #include <stdexcept>
@@ -23,7 +27,41 @@
 #include <vector>
 #include <zlib.h>
 
+// "memory" lets a scene run out of memory at every allocation in turn. This operator new also
+// serves the modules. Allocations of the host callbacks do not count.
+static bool in_scene;
+static int allocations_left = -1;
+
+[[gnu::noinline]] void* operator new(std::size_t size)
+{
+    if (in_scene && allocations_left >= 0 && allocations_left-- == 0) throw std::bad_alloc();
+    if (void* at = std::malloc(size ? size : 1)) return at;
+    throw std::bad_alloc();
+}
+[[gnu::noinline]] void operator delete(void* at) noexcept { std::free(at); }
+[[gnu::noinline]] void operator delete(void* at, std::size_t) noexcept { std::free(at); }
+
 namespace {
+// Time and heap of the scenes themselves, for scripts/measure_scenes.py.
+using Clock = std::chrono::steady_clock;
+Clock::duration scene_time{};
+Clock::time_point scene_since;
+std::size_t scene_heap;
+
+struct InScene {
+    explicit InScene(bool inside) : before(in_scene) { change(inside); }
+    ~InScene() { change(before); }
+    const bool before;
+
+    static void change(bool inside)
+    {
+        const auto now = Clock::now();
+        if (in_scene) scene_time += now - scene_since;
+        scene_since = now;
+        in_scene = inside;
+    }
+};
+
 using Bytes = std::vector<std::uint8_t>;
 const std::string setup_path = "data/SETUP/SETUP.CFG", scores_path = "data/HISCORE/HISCORE.DAT",
                   profile_path = "data/profile.ini";
@@ -91,7 +129,14 @@ public:
         leave();
         paths.clear();
         module = scene <= WRF_SCENE_HISCORE || scene == WRF_SCENE_CREDITS ? front : selection;
-        const int status = module->enter(&host.base.base.base.base.base, &state, scene, &instance);
+        const auto heap = mallinfo2().uordblks + mallinfo2().hblkhd;
+        int status;
+        {
+            const InScene scene_code(true);
+            status = module->enter(&host.base.base.base.base.base, &state, scene, &instance);
+        }
+        const auto held = mallinfo2().uordblks + mallinfo2().hblkhd;
+        if (held > heap) scene_heap = std::max(scene_heap, held - heap);
         std::fprintf(out, "enter %u: %d %d", scene, status, instance != nullptr);
         line();
         result = {};
@@ -109,7 +154,11 @@ public:
     // Returns whether the scene goes on.
     bool tick()
     {
-        const int status = module->update(instance, &host.base.base.base.base.base, &state, &result);
+        int status;
+        {
+            const InScene scene_code(true);
+            status = module->update(instance, &host.base.base.base.base.base, &state, &result);
+        }
         std::fprintf(out, "%d %u", status, result.action);
         if (result.action != WRF_CONTINUE) std::fprintf(out, " -> %u", result.next_scene);
         line();
@@ -199,6 +248,7 @@ private:
     static std::int32_t read(void* context, const char* path, std::uint64_t offset, std::uint8_t* to,
                              std::uint32_t capacity, std::uint32_t* count)
     {
+        const InScene host(false);
         auto& p = self(context);
         *count = 0;
         p.paths.insert(path);
@@ -227,6 +277,7 @@ private:
     }
     static std::int32_t present(void* context, const std::uint8_t* pixels, const std::uint8_t* palette)
     {
+        const InScene host(false);
         auto& p = self(context);
         Hash hash;
         hash.bytes(pixels, WRF_FRAME_WIDTH * WRF_FRAME_HEIGHT);
@@ -244,6 +295,7 @@ private:
     }
     static std::int32_t poll(void* context, wrf_key_event* event)
     {
+        const InScene host(false);
         auto& p = self(context);
         *event = {WRF_KEY_NONE, 0};
         if (p.fails(Call::poll)) return 6;
@@ -255,6 +307,7 @@ private:
     }
     static std::int32_t write(void* context, const char* path, const std::uint8_t* data, std::uint32_t size)
     {
+        const InScene host(false);
         auto& p = self(context);
         if (p.fails(Call::write)) {
             p.note(" write-fails=%s", path);
@@ -272,41 +325,49 @@ private:
     }
     static std::int32_t track(void* context, std::uint32_t number, std::uint32_t volume)
     {
+        const InScene host(false);
         self(context).note(" track=%u:%u", number, volume);
         return self(context).fails(Call::track) ? 8 : 0;
     }
     static std::int32_t engine(void* context, std::uint32_t speed, std::uint32_t throttle)
     {
+        const InScene host(false);
         self(context).note(" engine=%u:%u", speed, throttle);
         return 0;
     }
     static std::int32_t effect(void* context, std::uint32_t number)
     {
+        const InScene host(false);
         self(context).note(" effect=%u", number);
         return self(context).fails(Call::effect) ? 9 : 0;
     }
     static std::int32_t volume(void* context, std::uint32_t percent)
     {
+        const InScene host(false);
         self(context).note(" volume=%u", percent);
         return self(context).fails(Call::volume) ? 10 : 0;
     }
     static std::int32_t rumble(void* context, std::uint32_t percent)
     {
+        const InScene host(false);
         self(context).note(" rumble=%u", percent);
         return 0;
     }
     static std::int32_t menu_open(void* context, std::uint32_t open)
     {
+        const InScene host(false);
         self(context).note(" menu=%u", open);
         return 0;
     }
     static std::int32_t pcm(void* context, std::uint32_t rate, const std::uint8_t*, std::uint32_t count)
     {
+        const InScene host(false);
         self(context).note(" pcm=%u:%u", rate, count);
         return 0;
     }
     static std::int32_t steering(void*, std::int32_t* position)
     {
+        const InScene host(false);
         *position = 0;
         return 0;
     }
@@ -589,6 +650,26 @@ void faults(Player& p)
     }
 }
 
+// Without memory a scene must end with an error, never with a crash or a leak.
+void memory(Player& p)
+{
+    for (unsigned scene = 0; scene <= WRF_SCENE_CREDITS; ++scene) {
+        if (scene == WRF_SCENE_ROAD) continue;
+        int failures = 0;
+        for (bool failed = true; failed; ++failures) {
+            p.start("scene " + std::to_string(scene) + " allocation " + std::to_string(failures));
+            prepare(p, scene);
+            allocations_left = failures;
+            const bool open = p.enter(scene) && p.ticks(3);
+            failed = allocations_left < 0;
+            allocations_left = -1;
+            if (failed && (open || p.result.action != WRF_CONTINUE))
+                throw std::runtime_error("scene " + std::to_string(scene) + " ignores a failed allocation");
+        }
+        std::printf("scene %u survives %d failed allocations\n", scene, failures - 1);
+    }
+}
+
 // Follow the game from scene to scene with keys from a fixed sequence of random numbers.
 void walk(Player& p, unsigned seed)
 {
@@ -626,7 +707,7 @@ void walk(Player& p, unsigned seed)
 
 int main(int argc, char** argv)
 try {
-    if (argc < 4) throw std::runtime_error("Usage: scene_trace GAME GROUP OUTPUT [pixel|save]");
+    if (argc < 4) throw std::runtime_error("Usage: scene_trace GAME GROUP OUTPUT [pixel|save|measure]");
     const std::string group = argv[2];
     Player player(argv[1], argv[3], argc > 4 ? argv[4] : "");
     if (group == "intro") intro(player);
@@ -634,8 +715,11 @@ try {
     else if (group == "selection") selection(player);
     else if (group == "results") results(player);
     else if (group == "faults") faults(player);
+    else if (group == "memory") memory(player);
     else walk(player, unsigned(std::stoul(group)));
     player.leave();
+    if (argc > 4 && !std::strcmp(argv[4], "measure"))
+        std::printf("%.6f %zu\n", std::chrono::duration<double>(scene_time).count(), scene_heap);
     return 0;
 } catch (const std::exception& error) {
     std::fprintf(stderr, "scene_trace: %s\n", error.what());

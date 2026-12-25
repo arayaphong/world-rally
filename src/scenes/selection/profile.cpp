@@ -1,8 +1,8 @@
 #include "profile.h"
 #include "setup_config.h"
 
-#include <stdio.h>
 #include <string.h>
+#include <string>
 
 const char profile_alphabet[] = "abcdefghijklmnopqrstuvwxyz 0123456789-.!?";
 const char *const cup_names[4] = {"rookie", "amateur", "pro-am", "pro"};
@@ -10,10 +10,9 @@ const char *const cup_names[4] = {"rookie", "amateur", "pro-am", "pro"};
 /* The text after "\nkey=", or NULL. */
 static const char *find(const char *text, const char *key)
 {
-    char line[16];
-    snprintf(line, sizeof(line), "\n%s=", key);
-    const char *found = strstr(text, line);
-    return found ? found + strlen(line) : NULL;
+    const std::string line = std::string("\n") + key + "=";
+    const char *found = strstr(text, line.c_str());
+    return found ? found + line.size() : NULL;
 }
 
 static bool parse_name(char name[3], const char *value)
@@ -48,16 +47,18 @@ int profile_save(const struct profile *profile, const wrf_host_v2 *host)
 {
     if (!host->write_resource)
         return 0;
-    char text[128];
-    int size = snprintf(text, sizeof(text), "[player]\n");
+    std::string text = "[player]\n";
     if (profile->named)
-        size += snprintf(text + size, sizeof(text) - (size_t)size, "name=%.3s\n", profile->name);
+        text += "name=" + std::string(profile->name, 3) + "\n";
     for (unsigned cup = 0; cup < 4; ++cup) {
-        const uint8_t *stars = profile->stars[cup];
-        size += snprintf(text + size, sizeof(text) - (size_t)size, "%s=%u %u %u %u\n",
-                         cup_names[cup], stars[0], stars[1], stars[2], stars[3]);
+        text += cup_names[cup];
+        for (unsigned stage = 0; stage < 4; ++stage) {
+            text += stage ? ' ' : '=';
+            text += char('0' + profile->stars[cup][stage]);
+        }
+        text += '\n';
     }
-    return host->write_resource(host->context, WRF_PROFILE_PATH, (const uint8_t *)text, (uint32_t)size);
+    return host->write_resource(host->context, WRF_PROFILE_PATH, (const uint8_t *)text.data(), (uint32_t)text.size());
 }
 
 bool cup_won(const struct profile *profile, uint8_t old_wins, unsigned cup)
