@@ -413,8 +413,6 @@ int main(int argc, char **argv)
     /* 2. What follows a race. */
 #define FINISH(course, rank, shot) finish(sc, &th, &host, &st, course, rank, shot, &inst)
 #define LEAVE() sc->leave(inst, &host, &st)
-#define GOES_ON(res, course_) (res.action == WRF_RELOAD && res.next_scene == WRF_SCENE_PRERACE && \
-                               st.course == (course_) && st.grid_ready == 1)
 #define SELECTS(res, course_) (res.action == WRF_RELOAD && res.next_scene == WRF_SCENE_CUP && st.course == (course_))
 #define SHOT(name) (snprintf(png_path, sizeof(png_path), "%s/" name ".png", out_dir), png_path)
     reset_saves(&th, 0x00);
@@ -427,7 +425,7 @@ int main(int argc, char **argv)
     CHECK(SELECTS(res, 1), "fourth does not pass");
     LEAVE();
     res = FINISH(1, 2, SHOT("gov-rank"));
-    CHECK(GOES_ON(res, 2), "third -> next stage");
+    CHECK(SELECTS(res, 2), "third -> SELECT CUP on the next stage");
     LEAVE();
     CHECK(profile_is(&th, "[player]\nname=arm\nrookie=1 0 0 0\namateur=0 0 0 0\npro-am=0 0 0 0\npro=0 0 0 0\n"),
           "one star beside the name");
@@ -438,7 +436,7 @@ int main(int argc, char **argv)
     CHECK(profile_is(&th, "[player]\nname=arm\nrookie=3 0 0 0\namateur=0 0 0 0\npro-am=0 0 0 0\npro=0 0 0 0\n"),
           "the best result stays");
     res = FINISH(1, -1, NULL);
-    CHECK(GOES_ON(res, 2), "LOSE on a passed stage still goes on");
+    CHECK(SELECTS(res, 1), "LOSE on a passed stage stays on it");
     LEAVE();
     /* The rank page goes on by itself. */
     init_grid(&st, 1, 0);
@@ -446,7 +444,7 @@ int main(int argc, char **argv)
     res = step_ticks(sc, inst, &host, &st, 497);
     CHECK(res.action == WRF_CONTINUE, "RANK stays for 498 ticks");
     res = step_ticks(sc, inst, &host, &st, 1);
-    CHECK(GOES_ON(res, 2), "RANK ends by itself");
+    CHECK(SELECTS(res, 1), "RANK ends by itself");
     LEAVE();
 
     /* The average that wins each cup: one star less is not enough, wherever it is missing. */
@@ -463,7 +461,7 @@ int main(int argc, char **argv)
             if (enough[cup][stage] > 1) { /* passing with one star less does not win it */
                 CHECK(put_profile(&th, text) == 0, "write profile");
                 res = FINISH(course, 4 - enough[cup][stage], stage == 3 ? SHOT("gov-more-stars") : NULL);
-                CHECK(stage < 3 ? GOES_ON(res, course + 1) : SELECTS(res, course), "average too low");
+                CHECK(SELECTS(res, stage < 3 ? course + 1 : course), "average too low");
                 LEAVE();
             }
             CHECK(put_profile(&th, text) == 0, "write profile");
@@ -481,7 +479,7 @@ int main(int argc, char **argv)
     }
     uint8_t cfg_after[68];
     CHECK(host_read(&th, "data/SETUP/SETUP.CFG", 0, cfg_after, 68, &rd) == 0 && cfg_after[0x39] == 0, "SETUP.CFG untouched");
-    printf("[PASS] Test 2 GOV (best result kept, next stage or SELECT CUP, averages 2.00 1.50 1.00, WINNER)\n");
+    printf("[PASS] Test 2 GOV (best result kept, SELECT CUP on the next or the same stage, averages 2.00 1.50 1.00, WINNER)\n");
 
     /* 3. What SELECT CUP lets the player start. */
     CHECK(put_profile(&th, "[player]\nname=arm\n") == 0, "write profile");

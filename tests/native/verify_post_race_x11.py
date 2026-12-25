@@ -147,7 +147,7 @@ def run_suite(source_install, out_dir):
             g.wait(r"^module_load=selection scene=11$")
             g.wait(r"^hisort_done course=1\b")
             g.wait(r"^module_load=selection scene=12$")
-            g.wait(r"^gov_enter course=1 player_rank=-1 stars=0 next=2$")
+            g.wait(r"^gov_enter course=1 player_rank=-1 stars=0 won=0$")
             time.sleep(0.12)
             shot_rank = g.frame(out_dir / "x11-gov-rank.png")
 
@@ -171,7 +171,7 @@ def run_suite(source_install, out_dir):
             g.wait(r"^module_load=selection scene=11$")
             g.wait(r"^hisort_done course=1\b")
             g.wait(r"^module_load=selection scene=12$")
-            g.wait(r"^gov_enter course=1 player_rank=-1 stars=0 next=2$")
+            g.wait(r"^gov_enter course=1 player_rank=-1 stars=0 won=0$")
             time.sleep(0.08)
             g.tap("Return")
             g.wait(r"^gov_exit next_scene=6$")

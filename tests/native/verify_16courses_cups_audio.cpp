@@ -384,7 +384,17 @@ RaceGrids test_all_4_cups_full_playthrough(const wrf_scene_v3* sc_sel, HostCtx& 
             tap(h, WRF_KEY_ENTER); /* advance from RANK */
             if (stage < 3) {
                 res = step(sc_sel, inst, &host, &st, 5);
-                require(res.action == WRF_RELOAD && res.next_scene == WRF_SCENE_PRERACE, "GOV -> next PRERACE");
+                require(res.action == WRF_RELOAD && res.next_scene == WRF_SCENE_CUP, "GOV -> CUP");
+                /* CUP already points at the next stage, and DRIVER at the same driver. */
+                for (const uint32_t scene : {uint32_t(WRF_SCENE_CUP), uint32_t(WRF_SCENE_DRIVER)}) {
+                    sc_sel->leave(inst, &host, &st);
+                    h.keys.clear();
+                    require(sc_sel->enter(&host, &st, scene, &inst) == 0, "enter CUP or DRIVER");
+                    tap(h, WRF_KEY_ENTER);
+                    res = step(sc_sel, inst, &host, &st, 5);
+                }
+                require(res.action == WRF_RELOAD && res.next_scene == WRF_SCENE_PRERACE && st.grid_ready == 1,
+                        "CUP -> DRIVER -> PRERACE");
             } else {
                 res = step(sc_sel, inst, &host, &st, 5);
                 require(res.action == WRF_CONTINUE, "GOV stage 4 -> WINNER");
@@ -412,7 +422,7 @@ RaceGrids test_all_4_cups_full_playthrough(const wrf_scene_v3* sc_sel, HostCtx& 
                                (uint32_t(hi[c * 32 + 6]) << 16) | (uint32_t(hi[c * 32 + 7]) << 24);
         require(top_t == 16000 + (c + 1) * 10, "all 16 courses recorded winner time in HISCORE.DAT");
     }
-    std::printf("[PASS] T02+T03+T18: All 4 cups (16 continuous stages) -> stars in profile.ini -> HISCORE -> CREDITS\n");
+    std::printf("[PASS] T02+T03+T18: All 4 cups (16 stages in order) -> stars in profile.ini -> HISCORE -> CREDITS\n");
     return grids;
 }
 

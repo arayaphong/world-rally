@@ -6,12 +6,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-/* What the result leads to. */
-enum gov_next {
-    NEXT_STAGE,
-    NEXT_WINNER,
-    NEXT_SELECT_CUP
-};
 
 enum {
     GOV_RANK_TICKS = 498,
@@ -28,7 +22,7 @@ struct hiscore_record {
 
 struct post_race_ctx {
     bool winner; /* the winner page follows the rank page */
-    enum gov_next next;
+    bool won; /* and it does, as this result won the cup */
     unsigned timer;
     unsigned cup;
     unsigned stage;
@@ -295,14 +289,14 @@ static void draw_gov_rank(struct selection_ctx *ctx, const struct post_race_ctx 
     }
 
     char msg[41];
-    if (pr->next == NEXT_STAGE)
-        snprintf(msg, sizeof(msg), "next stage %s", course_info[idx + 1].caption);
-    else if (pr->next == NEXT_WINNER)
+    if (pr->won)
         snprintf(msg, sizeof(msg), "%s cup won", cup_names[pr->cup]);
-    else if (pr->player_qualified)
-        snprintf(msg, sizeof(msg), "more stars to win the cup");
-    else
+    else if (!pr->player_qualified)
         snprintf(msg, sizeof(msg), "not ranked");
+    else if (pr->stage < 3)
+        snprintf(msg, sizeof(msg), "next stage %s", course_info[idx + 1].caption);
+    else
+        snprintf(msg, sizeof(msg), "more stars to win the cup");
     sel_text8(ctx, (SEL_WIDTH - (int)strlen(msg) * 8) / 2, 184, msg);
 }
 
@@ -351,25 +345,17 @@ static void exit_gov(const struct selection_ctx *ctx, wrf_result_v2 *result, uin
 static void leave_rank(struct selection_ctx *ctx, const wrf_host_v2 *host, wrf_state_v2 *state, wrf_result_v2 *result)
 {
     struct post_race_ctx *pr = ctx->post;
-    switch (pr->next) {
-    case NEXT_STAGE:
-        state->course += 1;
-        state->lap_limit = course_info[state->course - WRF_COURSE_SCOTLAND].lap_limit;
-        state->grid_ready = 1;
-        memset(&state->race_result, 0, sizeof(state->race_result));
-        exit_gov(ctx, result, WRF_SCENE_PRERACE);
-        break;
-    case NEXT_WINNER:
+    if (pr->won) {
         pr->winner = true;
         pr->timer = 0;
         if (ctx->trace)
             fprintf(stderr, "gov_winner cup=%u\n", pr->cup);
         sel_play_effect(ctx, host, 3);
-        break;
-    case NEXT_SELECT_CUP:
-        exit_gov(ctx, result, WRF_SCENE_CUP);
-        break;
+        return;
     }
+    if (pr->player_qualified && pr->stage < 3)
+        state->course += 1; /* SELECT CUP shows the next stage, or this one again */
+    exit_gov(ctx, result, WRF_SCENE_CUP);
 }
 
 static void leave_winner(const struct selection_ctx *ctx, wrf_state_v2 *state, wrf_result_v2 *result)
@@ -383,7 +369,7 @@ static void leave_winner(const struct selection_ctx *ctx, wrf_state_v2 *state, w
     exit_gov(ctx, result, WRF_SCENE_CUP);
 }
 
-/* Keep the best result of the stage and decide where to go. */
+/* Keep the best result of the stage and see whether it wins the cup. */
 static int record_result(struct selection_ctx *ctx, struct post_race_ctx *pr, const wrf_host_v2 *host)
 {
     struct profile *profile = &ctx->profile;
@@ -397,12 +383,7 @@ static int record_result(struct selection_ctx *ctx, struct post_race_ctx *pr, co
             return status;
     }
     /* A better result on any stage can win the cup. Later wins show again after the last stage. */
-    if (cup_won(profile, ctx->old_wins, pr->cup) && (!was_won || (pr->stage == 3 && pr->player_qualified)))
-        pr->next = NEXT_WINNER;
-    else if (pr->stage < 3 && earlier_stages_passed(profile, ctx->old_wins, pr->cup, pr->stage + 1))
-        pr->next = NEXT_STAGE;
-    else
-        pr->next = NEXT_SELECT_CUP;
+    pr->won = cup_won(profile, ctx->old_wins, pr->cup) && (!was_won || (pr->stage == 3 && pr->player_qualified));
     return 0;
 }
 
@@ -512,8 +493,8 @@ int post_race_enter(struct selection_ctx *ctx, const wrf_host_v2 *host, wrf_stat
     sel_load_art(ctx, host, &pr->winner_driver, driver_art_names[pr->player_driver]);
 
     if (ctx->trace) {
-        fprintf(stderr, "gov_enter course=%u player_rank=%d stars=%u next=%d\n",
-                state->course, pr->player_rank, ctx->profile.stars[pr->cup][pr->stage], (int)pr->next);
+        fprintf(stderr, "gov_enter course=%u player_rank=%d stars=%u won=%d\n",
+                state->course, pr->player_rank, ctx->profile.stars[pr->cup][pr->stage], pr->won);
     }
     status = host->set_track(host->context, 12, ctx->music_volume);
     if (status)

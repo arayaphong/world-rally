@@ -175,7 +175,7 @@ def run_suite(source_install, out_dir):
             lose_shot = g.frame(out_dir / "x11-lose.png")
             g.tap("Return")
             g.wait(r"^road_hisort transition=1$")
-            g.wait(r"^gov_enter course=1 player_rank=-1 stars=0 next=2$")
+            g.wait(r"^gov_enter course=1 player_rank=-1 stars=0 won=0$")
             time.sleep(0.08)
             g.tap("Return")
             g.wait(r"^gov_exit next_scene=6$")
