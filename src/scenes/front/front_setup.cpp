@@ -45,11 +45,11 @@ static int load_text(struct front_ctx *ctx, const char *path, unsigned size, uns
         return 2;
     const uint8_t *pos = text, *end = text + got;
     for (unsigned i = 0; i < count + skip; ++i) {
-        const uint8_t *begin = memchr(pos, '"', (size_t)(end - pos));
+        const uint8_t *begin = static_cast<const uint8_t *>(memchr(pos, '"', (size_t)(end - pos)));
         if (!begin)
             return 2;
         ++begin;
-        const uint8_t *close = memchr(begin, '"', (size_t)(end - begin));
+        const uint8_t *close = static_cast<const uint8_t *>(memchr(begin, '"', (size_t)(end - begin)));
         if (!close)
             return 2;
         if (i >= skip) {
@@ -82,7 +82,7 @@ void front_setup_close(struct front_ctx *ctx)
 
 int front_setup_open(struct front_ctx *ctx)
 {
-    struct front_setup *su = calloc(1, sizeof(*su));
+    auto *su = static_cast<front_setup *>(calloc(1, sizeof(front_setup)));
     if (!su)
         return 2;
     ctx->setup = su;
@@ -136,7 +136,7 @@ static unsigned sound_level(const uint8_t cfg[SETUP_SIZE], int music)
 {
     unsigned full = music ? 255 : 100;
     unsigned level = (cfg[music ? SETUP_MUSIC_VOLUME : SETUP_EFFECT_VOLUME] * LEVEL_STEPS + full / 2) / full;
-    return level < 1 ? 1 : level > LEVEL_STEPS ? LEVEL_STEPS : level;
+    return level < 1 ? 1 : level > LEVEL_STEPS ? unsigned(LEVEL_STEPS) : level;
 }
 static void set_sound_level(uint8_t cfg[SETUP_SIZE], int music, unsigned level)
 {
@@ -229,7 +229,7 @@ static wrf_key setup_input(const struct front_setup *su, wrf_key key)
     if (key == WRF_PAD_START || key == WRF_PAD_BACK)
         return WRF_KEY_ESCAPE;
     if (su->rebinding && su->stack[su->depth].page == JOYSTICK)
-        return key == WRF_KEY_ESCAPE || setup_pad_label(key) ? key : WRF_KEY_NONE;
+        return key == WRF_KEY_ESCAPE || setup_pad_label(key) ? key : unsigned(WRF_KEY_NONE);
     switch (key) {
     case WRF_PAD_UP: return WRF_KEY_UP;
     case WRF_PAD_DOWN: return WRF_KEY_DOWN;

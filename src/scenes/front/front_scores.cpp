@@ -134,7 +134,7 @@ void front_scores_close(struct front_ctx *ctx)
 
 int front_scores_open(struct front_ctx *ctx)
 {
-    struct front_scores *sc = calloc(1, sizeof(*sc));
+    auto *sc = static_cast<front_scores *>(calloc(1, sizeof(front_scores)));
     if (!sc)
         return 2;
     ctx->scores = sc;

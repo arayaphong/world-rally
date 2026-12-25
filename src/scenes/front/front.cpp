@@ -21,7 +21,7 @@ int front_png(struct front_ctx *ctx, const char *path, struct indexed_png *image
     indexed_png_free(image);
     enum { MAX_PNG = 1024 * 1024 };
     size_t cap = 4096, used = 0;
-    uint8_t *buf = malloc(cap);
+    auto *buf = static_cast<uint8_t *>(malloc(cap));
     if (!buf)
         return 2;
     for (;;) {
@@ -34,7 +34,7 @@ int front_png(struct front_ctx *ctx, const char *path, struct indexed_png *image
             size_t next = cap * 2;
             if (next > MAX_PNG)
                 next = MAX_PNG;
-            uint8_t *grown = realloc(buf, next);
+            auto *grown = static_cast<uint8_t *>(realloc(buf, next));
             if (!grown) {
                 free(buf);
                 return 2;
@@ -65,7 +65,7 @@ int front_png(struct front_ctx *ctx, const char *path, struct indexed_png *image
 static int load_strip(struct front_ctx *ctx, const char *path, unsigned width, unsigned height,
                       unsigned count, uint8_t *out)
 {
-    struct indexed_png strip = {0};
+    indexed_png strip{};
     int s = front_png(ctx, path, &strip);
     if (s)
         return s;
@@ -114,7 +114,7 @@ static int32_t enter(const wrf_host_v2 *host, wrf_state_v2 *state, uint32_t id, 
     if (!instance || host->abi_version != WRF_SCENE_ABI_V3 || host->struct_size < sizeof(*host))
         return 2;
     *instance = NULL;
-    struct front_ctx *ctx = calloc(1, sizeof(*ctx));
+    auto *ctx = static_cast<front_ctx *>(calloc(1, sizeof(front_ctx)));
     if (!ctx)
         return 2;
     ctx->host = host;
@@ -321,7 +321,7 @@ static int menu(struct front_ctx *ctx, wrf_key key, wrf_state_v2 *state, wrf_res
 static int32_t update(void *instance, const wrf_host_v2 *host, wrf_state_v2 *state, wrf_result_v2 *result)
 {
     (void)host;
-    struct front_ctx *ctx = instance;
+    auto *ctx = static_cast<front_ctx *>(instance);
     if (!ctx)
         return 2;
     wrf_key key;
@@ -403,7 +403,7 @@ static int32_t update(void *instance, const wrf_host_v2 *host, wrf_state_v2 *sta
 static void leave(void *instance, const wrf_host_v2 *host, wrf_state_v2 *state)
 {
     (void)state;
-    struct front_ctx *ctx = instance;
+    auto *ctx = static_cast<front_ctx *>(instance);
     if (!ctx)
         return;
     if (ctx->scene == WRF_SCENE_BIGI || ctx->scene == WRF_SCENE_HISCORE || ctx->scene == WRF_SCENE_CREDITS)

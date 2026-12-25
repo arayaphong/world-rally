@@ -68,7 +68,7 @@ static void enter_phase(const struct front_ctx *ctx, struct front_credits *cr, u
 
 int front_credits_open(struct front_ctx *ctx)
 {
-    struct front_credits *cr = calloc(1, sizeof(*cr));
+    auto *cr = static_cast<front_credits *>(calloc(1, sizeof(front_credits)));
     if (!cr)
         return 2;
     ctx->credits = cr;
@@ -155,7 +155,7 @@ int front_credits_tick(struct front_ctx *ctx, wrf_key key, int *done, unsigned *
             front_label(ctx, credit_lines[i], (320 - len * 8) / 2, y, 0);
         }
     } else if (cr->phase == 1) {
-        unsigned t = cr->phase_tick <= CREDITS_TRANS_TICKS ? cr->phase_tick : CREDITS_TRANS_TICKS;
+        unsigned t = cr->phase_tick <= CREDITS_TRANS_TICKS ? cr->phase_tick : unsigned(CREDITS_TRANS_TICKS);
         for (unsigned i = 0; i < 768; ++i) {
             unsigned a = cr->base_pal[i];
             unsigned b = cr->gray_pal[i];

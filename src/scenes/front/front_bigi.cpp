@@ -58,7 +58,7 @@ void front_bigi_close(struct front_ctx *ctx)
 
 int front_bigi_open(struct front_ctx *ctx)
 {
-    struct front_bigi *b = calloc(1, sizeof(*b));
+    auto *b = static_cast<front_bigi *>(calloc(1, sizeof(front_bigi)));
     if (!b)
         return 2;
     ctx->bigi = b;
