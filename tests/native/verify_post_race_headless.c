@@ -306,6 +306,16 @@ static wrf_result_v2 finish(const wrf_scene_v3 *sc, struct test_host *th, const 
     return step_ticks(sc, *inst, host, st, 2);
 }
 
+/* The left edge of the ring around the chosen stage. */
+static unsigned marker_x(const struct test_host *th)
+{
+    for (unsigned x = 0; x < 320; ++x)
+        for (unsigned y = 0; y < 200; ++y)
+            if (th->frame[y * 320 + x] == 48)
+                return x;
+    return 320;
+}
+
 /* Whether SELECT CUP starts the stage, with the cursor left on it. */
 static int can_start(const wrf_scene_v3 *sc, struct test_host *th, const wrf_host_v2 *host,
                      unsigned cup, unsigned stage, const char *shot)
@@ -487,6 +497,9 @@ int main(int argc, char **argv)
         CHECK(can_start(sc, &th, &host, course / 4, course % 4,
                         course == 3 ? SHOT("cup-new-game") : course == 8 ? SHOT("cup-locked") : NULL) == (course == 0),
               "a new game opens the first stage only");
+    static const unsigned rings[4] = {131, 101, 138, 76};
+    for (unsigned stage = 0; stage < 4; ++stage)
+        CHECK(can_start(sc, &th, &host, 0, stage, NULL) == (stage == 0) && marker_x(&th) == rings[stage], "ring under the flag");
     CHECK(put_profile(&th, "[player]\nrookie=3 2 2 1\namateur=2 1 0 0\n") == 0, "write profile");
     for (unsigned course = 0; course < 16; ++course)
         CHECK(can_start(sc, &th, &host, course / 4, course % 4,

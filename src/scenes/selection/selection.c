@@ -14,6 +14,7 @@
 #define WIDTH SEL_WIDTH
 #define HEIGHT SEL_HEIGHT
 #define MAX_RAW SEL_MAX_RAW
+#define MARKER 48 /* a palette entry that no picture of SELECT CUP uses */
 
 struct flag_site {
     int x, y, label_dx, label_dy;
@@ -209,6 +210,20 @@ static void stars(struct selection_ctx *ctx, int x, int y, unsigned count)
                         shape[row][col] == 'o' ? 247 : shape[row][col] == '+' ? 246 : 151;
 }
 
+/* A ring around the red dot of the map where the flag of the chosen stage stands. */
+static void draw_marker(struct selection_ctx *ctx)
+{
+    static const char shape[9][16] = {
+        "....#######....", "..##ooooooo##..", ".#ooo#####ooo#.", "#oo##.....##oo#", "#oo#.......#oo#",
+        "#oo##.....##oo#", ".#ooo#####ooo#.", "..##ooooooo##..", "....#######....",
+    };
+    const struct flag_site *p = &sites[ctx->cup][ctx->stage];
+    for (int row = 0; row < 9; ++row)
+        for (int col = 0; col < 15; ++col)
+            if (shape[row][col] != '.')
+                ctx->frame[(p->y + 26 + row) * WIDTH + p->x + 1 + col] = shape[row][col] == 'o' ? MARKER : 151;
+}
+
 /* Draw a flag and its label, then turn what they changed grey if the stage is locked. */
 static void draw_stage(struct selection_ctx *ctx, unsigned stage)
 {
@@ -239,6 +254,7 @@ static void draw_cup(struct selection_ctx *ctx)
     tile_background(ctx, false);
     blit(ctx, &ctx->map, 0, 0);
     blit(ctx, &ctx->sprites[ctx->cup], 222, 1);
+    draw_marker(ctx);
     for (unsigned i = 0; i < 4; ++i)
         draw_stage(ctx, i);
     text16(ctx, 40, 14, "select cup");
@@ -374,6 +390,8 @@ static int load_scene(struct selection_ctx *ctx, const wrf_host_v2 *host, wrf_st
     memset(ctx->palette + 0x2f1, 255, 3);
     if (ctx->scene == WRF_SCENE_CUP) {
         find_greys(ctx);
+        static const uint8_t cyan[3] = {40, 235, 255};
+        memcpy(ctx->palette + MARKER * 3, cyan, sizeof(cyan));
         if (!load_art(ctx, host, &ctx->bg, "CUPBCK"))
             return 1;
         for (unsigned i = 0; i < 4; ++i) {
