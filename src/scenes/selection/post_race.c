@@ -6,19 +6,15 @@
 #include <stdlib.h>
 #include <string.h>
 
-enum gov_mode {
-    GOV_RANK = 0,
-    GOV_CONTINUE,
-    GOV_FINAL,
-    GOV_WINNER,
-    GOV_GAMEOVER
+/* What the result leads to. */
+enum gov_next {
+    NEXT_STAGE,
+    NEXT_WINNER,
+    NEXT_SELECT_CUP
 };
 
 enum {
     GOV_RANK_TICKS = 498,
-    GOV_CONTINUE_STEP_TICKS = 75,
-    GOV_CONTINUE_TICKS = 750,
-    GOV_FINAL_TICKS = 498,
     GOV_END_TICKS = 358,
     HISCORE_SIZE = 512,
     HISCORE_SLOTS_PER_COURSE = 4
@@ -31,18 +27,15 @@ struct hiscore_record {
 };
 
 struct post_race_ctx {
-    enum gov_mode mode;
+    bool winner; /* the winner page follows the rank page */
+    enum gov_next next;
     unsigned timer;
     unsigned cup;
     unsigned stage;
     unsigned player_driver;
     int32_t player_rank;
     bool player_qualified;
-    uint32_t prev_points[WRF_RACER_COUNT];
     uint8_t rank_order[WRF_RACER_COUNT];
-    uint8_t final_order[WRF_RACER_COUNT];
-    unsigned player_final_pos;
-    uint8_t cup_unlock;
     struct indexed_png faces;
     uint8_t face_remap[256];
     struct art cup_art;
@@ -57,10 +50,6 @@ static const char *const ai_short_names[WRF_RACER_COUNT] = {
 static const char *const driver_art_names[WRF_RACER_COUNT] = {
     "DEWEYDEL", "KOSHIRO", "HAMADA", "AMBROISE",
     "MATHIAS", "CHUCKIE", "ROSEMARY", "BANNER"
-};
-
-static const char *const cup_names[4] = {
-    "rookie", "amateur", "pro am", "pro"
 };
 
 static const char *const ordinals[8] = {
@@ -269,39 +258,8 @@ static void format_time(uint32_t ticks, char out[12])
     snprintf(out, 12, "%02u:%02u.%02u", (ticks / 4200) % 100, (ticks / 70) % 60, (ticks % 70) * 100 / 70);
 }
 
-static void compute_final_order(struct post_race_ctx *pr, const wrf_state_v2 *state)
-{
-    for (unsigned i = 0; i < WRF_RACER_COUNT; ++i)
-        pr->final_order[i] = (uint8_t)i;
-    for (unsigned i = 0; i < WRF_RACER_COUNT; ++i) {
-        for (unsigned j = i + 1; j < WRF_RACER_COUNT; ++j) {
-            uint8_t da = pr->final_order[i];
-            uint8_t db = pr->final_order[j];
-            uint32_t pa = state->cup_points[da];
-            uint32_t pb = state->cup_points[db];
-            bool swap = false;
-            if (pb > pa)
-                swap = true;
-            else if (pb == pa && db == pr->player_driver && da != pr->player_driver)
-                swap = true;
-            if (swap) {
-                pr->final_order[i] = db;
-                pr->final_order[j] = da;
-            }
-        }
-    }
-    pr->player_final_pos = 0;
-    for (unsigned i = 0; i < WRF_RACER_COUNT; ++i) {
-        if (pr->final_order[i] == pr->player_driver) {
-            pr->player_final_pos = i;
-            break;
-        }
-    }
-}
-
 static void draw_gov_rank(struct selection_ctx *ctx, const struct post_race_ctx *pr, const wrf_state_v2 *state)
 {
-    static const unsigned pts_for_rank[3] = {3, 2, 1};
     sel_tile_background(ctx, false);
     sel_text16(ctx, 128, 8, "rank");
     unsigned idx = pr->cup * 4 + pr->stage;
@@ -313,7 +271,6 @@ static void draw_gov_rank(struct selection_ctx *ctx, const struct post_race_ctx 
         int col_x = (pos < 4) ? 12 : 168;
         int row_y = 44 + (int)(pos % 4) * 34;
 
-        char label[32];
         if (e->finish_rank >= 0 && e->finish_rank < 8)
             sel_text8(ctx, col_x, row_y + 4, ordinals[e->finish_rank]);
         else
@@ -326,15 +283,10 @@ static void draw_gov_rank(struct selection_ctx *ctx, const struct post_race_ctx 
         sel_text8(ctx, col_x + 48, row_y, e->is_player ? ">" : " ");
         sel_text8(ctx, col_x + 56, row_y, name);
 
-        if (e->finish_rank >= 0 && e->finish_rank < 3) {
-            snprintf(label, sizeof(label), "+%u %2up", pts_for_rank[e->finish_rank],
-                     (unsigned)state->cup_points[e->driver % WRF_RACER_COUNT]);
-        } else if (e->finish_rank >= 0) {
-            snprintf(label, sizeof(label), "+0 %2up", (unsigned)state->cup_points[e->driver % WRF_RACER_COUNT]);
-        } else {
-            snprintf(label, sizeof(label), "out %2up", (unsigned)state->cup_points[e->driver % WRF_RACER_COUNT]);
-        }
-        sel_text8(ctx, col_x + 48, row_y + 10, label);
+        if (e->finish_rank < 0)
+            sel_text8(ctx, col_x + 48, row_y + 10, "out");
+        else if (e->finish_rank < 3)
+            sel_stars(ctx, col_x + 48, row_y + 10, 3 - (unsigned)e->finish_rank);
         if (e->finish_rank >= 0 && e->total_ticks > 0) {
             char tm[12];
             format_time(e->total_ticks, tm);
@@ -342,59 +294,16 @@ static void draw_gov_rank(struct selection_ctx *ctx, const struct post_race_ctx 
         }
     }
 
-    if (pr->player_qualified) {
-        const char *msg = pr->stage < 3 ? "qualified for next stage" : "final standings next";
-        sel_text8(ctx, (SEL_WIDTH - (int)strlen(msg) * 8) / 2, 184, msg);
-    } else {
-        sel_text8(ctx, (SEL_WIDTH - 10 * 8) / 2, 184, "not ranked");
-    }
-}
-
-static void draw_gov_continue(struct selection_ctx *ctx, const struct post_race_ctx *pr, const wrf_state_v2 *state)
-{
-    draw_rect(ctx, 0, 0, SEL_WIDTH, SEL_HEIGHT, 0);
-    unsigned digit = pr->timer / GOV_CONTINUE_STEP_TICKS;
-    unsigned shown = digit >= 9 ? 0 : (9 - digit);
-    char num[4];
-    snprintf(num, sizeof(num), "%u", shown);
-    sel_text16(ctx, 152, 54, num);
-    sel_text16(ctx, 96, 86, "continue");
-
-    char cred[24];
-    snprintf(cred, sizeof(cred), "credits %u", (unsigned)state->credits);
-    sel_text8(ctx, 12, 182, cred);
-    sel_text8(ctx, 168, 182, "enter retry / esc");
-}
-
-static void draw_gov_final(struct selection_ctx *ctx, const struct post_race_ctx *pr, const wrf_state_v2 *state)
-{
-    sel_tile_background(ctx, false);
-    sel_text16(ctx, 80, 10, "final rank");
-    char cup_title[32];
-    snprintf(cup_title, sizeof(cup_title), "%s cup", cup_names[pr->cup % 4]);
-    sel_text8(ctx, (SEL_WIDTH - (int)strlen(cup_title) * 8) / 2, 29, cup_title);
-
-    for (unsigned pos = 0; pos < WRF_RACER_COUNT; ++pos) {
-        unsigned drv = pr->final_order[pos];
-        bool is_player = (drv == pr->player_driver);
-        int col_x = (pos < 4) ? 12 : 168;
-        int row_y = 44 + (int)(pos % 4) * 34;
-
-        sel_text8(ctx, col_x, row_y + 4, ordinals[pos]);
-        draw_face_tile(ctx, pr, col_x + 28, row_y, drv);
-        char name[4];
-        sanitize_name(name, is_player ? state->driver_name : ai_short_names[drv], drv);
-        name[3] = '\0';
-        sel_text8(ctx, col_x + 48, row_y, is_player ? ">" : " ");
-        sel_text8(ctx, col_x + 56, row_y, name);
-
-        char pts[16];
-        snprintf(pts, sizeof(pts), "%2u pts", (unsigned)state->cup_points[drv]);
-        sel_text8(ctx, col_x + 48, row_y + 10, pts);
-    }
-
-    const char *bottom = (pr->final_order[0] == pr->player_driver) ? "champion!" : "better luck next time";
-    sel_text8(ctx, (SEL_WIDTH - (int)strlen(bottom) * 8) / 2, 184, bottom);
+    char msg[41];
+    if (pr->next == NEXT_STAGE)
+        snprintf(msg, sizeof(msg), "next stage %s", course_info[idx + 1].caption);
+    else if (pr->next == NEXT_WINNER)
+        snprintf(msg, sizeof(msg), "%s cup won", cup_names[pr->cup]);
+    else if (pr->player_qualified)
+        snprintf(msg, sizeof(msg), "more stars to win the cup");
+    else
+        snprintf(msg, sizeof(msg), "not ranked");
+    sel_text8(ctx, (SEL_WIDTH - (int)strlen(msg) * 8) / 2, 184, msg);
 }
 
 static void draw_gov_winner(struct selection_ctx *ctx, const struct post_race_ctx *pr, const wrf_state_v2 *state)
@@ -410,7 +319,7 @@ static void draw_gov_winner(struct selection_ctx *ctx, const struct post_race_ct
     char name[4];
     sanitize_name(name, state->driver_name, pr->player_driver);
     name[3] = '\0';
-    snprintf(line, sizeof(line), "%s won %s cup", name, cup_names[pr->cup % 4]);
+    snprintf(line, sizeof(line), "%s won %s cup", name, cup_names[pr->cup]);
     sel_text8(ctx, (SEL_WIDTH - (int)strlen(line) * 8) / 2, 174, line);
 
     /* Animated confetti particles in palette colors */
@@ -421,81 +330,14 @@ static void draw_gov_winner(struct selection_ctx *ctx, const struct post_race_ct
     }
 }
 
-static void draw_gov_gameover(struct selection_ctx *ctx, const struct post_race_ctx *pr, const wrf_state_v2 *state)
-{
-    draw_rect(ctx, 0, 0, SEL_WIDTH, SEL_HEIGHT, 0);
-    sel_text16(ctx, 88, 76, "game over");
-    char sub[40];
-    snprintf(sub, sizeof(sub), "%s cup  %u pts", cup_names[pr->cup % 4],
-             (unsigned)state->cup_points[pr->player_driver % WRF_RACER_COUNT]);
-    sel_text8(ctx, (SEL_WIDTH - (int)strlen(sub) * 8) / 2, 112, sub);
-}
-
 static int render_gov(struct selection_ctx *ctx, const wrf_host_v2 *host, const wrf_state_v2 *state)
 {
     const struct post_race_ctx *pr = ctx->post;
-    switch (pr->mode) {
-    case GOV_RANK:
-        draw_gov_rank(ctx, pr, state);
-        break;
-    case GOV_CONTINUE:
-        draw_gov_continue(ctx, pr, state);
-        break;
-    case GOV_FINAL:
-        draw_gov_final(ctx, pr, state);
-        break;
-    case GOV_WINNER:
+    if (pr->winner)
         draw_gov_winner(ctx, pr, state);
-        break;
-    case GOV_GAMEOVER:
-        draw_gov_gameover(ctx, pr, state);
-        break;
-    }
+    else
+        draw_gov_rank(ctx, pr, state);
     return host->present_frame(host->context, ctx->frame, ctx->palette);
-}
-
-static int unlock_cup_win(struct selection_ctx *ctx, struct post_race_ctx *pr, const wrf_host_v2 *host)
-{
-    uint8_t cfg[SETUP_SIZE];
-    int status = setup_load(host, cfg);
-    if (status)
-        return status;
-    cfg[SETUP_CUP_UNLOCK] |= (uint8_t)(1u << (pr->cup & 3u));
-    status = setup_save(host, cfg);
-    if (status)
-        return status;
-    pr->cup_unlock = cfg[SETUP_CUP_UNLOCK];
-    if (ctx->trace) {
-        fprintf(stderr, "gov_cup_unlock=0x%02x cup=%u\n", pr->cup_unlock, pr->cup);
-    }
-    return 0;
-}
-
-static void enter_mode(const struct selection_ctx *ctx, struct post_race_ctx *pr,
-                       const wrf_host_v2 *host, enum gov_mode mode)
-{
-    pr->mode = mode;
-    pr->timer = 0;
-    if (ctx->trace) {
-        switch (mode) {
-        case GOV_CONTINUE:
-            fprintf(stderr, "gov_mode=continue\n");
-            break;
-        case GOV_FINAL:
-            fprintf(stderr, "gov_mode=final winner=%u player_pos=%u\n",
-                    pr->final_order[0], pr->player_final_pos);
-            break;
-        case GOV_WINNER:
-            fprintf(stderr, "gov_mode=winner cup=%u unlock=0x%02x\n", pr->cup, pr->cup_unlock);
-            break;
-        case GOV_GAMEOVER:
-            fprintf(stderr, "gov_mode=gameover\n");
-            break;
-        default:
-            break;
-        }
-    }
-    sel_play_effect(ctx, host, 3);
 }
 
 static void exit_gov(const struct selection_ctx *ctx, wrf_result_v2 *result, uint32_t next_scene)
@@ -506,43 +348,61 @@ static void exit_gov(const struct selection_ctx *ctx, wrf_result_v2 *result, uin
     sel_reload(result, next_scene);
 }
 
-static int advance_from_rank(struct selection_ctx *ctx, const wrf_host_v2 *host,
-                             wrf_state_v2 *state, wrf_result_v2 *result)
+static void leave_rank(struct selection_ctx *ctx, const wrf_host_v2 *host, wrf_state_v2 *state, wrf_result_v2 *result)
 {
     struct post_race_ctx *pr = ctx->post;
-    if (pr->player_qualified) {
-        if (pr->stage < 3) {
-            state->course += 1;
-            state->lap_limit = course_info[state->course - WRF_COURSE_SCOTLAND].lap_limit;
-            state->grid_ready = 1;
-            memset(&state->race_result, 0, sizeof(state->race_result));
-            exit_gov(ctx, result, WRF_SCENE_PRERACE);
-            return 0;
-        }
-        compute_final_order(pr, state);
-        enter_mode(ctx, pr, host, GOV_FINAL);
-        return 0;
+    switch (pr->next) {
+    case NEXT_STAGE:
+        state->course += 1;
+        state->lap_limit = course_info[state->course - WRF_COURSE_SCOTLAND].lap_limit;
+        state->grid_ready = 1;
+        memset(&state->race_result, 0, sizeof(state->race_result));
+        exit_gov(ctx, result, WRF_SCENE_PRERACE);
+        break;
+    case NEXT_WINNER:
+        pr->winner = true;
+        pr->timer = 0;
+        if (ctx->trace)
+            fprintf(stderr, "gov_winner cup=%u\n", pr->cup);
+        sel_play_effect(ctx, host, 3);
+        break;
+    case NEXT_SELECT_CUP:
+        exit_gov(ctx, result, WRF_SCENE_CUP);
+        break;
     }
-    if (state->credits > 0) {
-        enter_mode(ctx, pr, host, GOV_CONTINUE);
-        return 0;
-    }
-    enter_mode(ctx, pr, host, GOV_GAMEOVER);
-    return 0;
 }
 
-static int advance_from_final(struct selection_ctx *ctx, const wrf_host_v2 *host, wrf_state_v2 *state)
+static void leave_winner(const struct selection_ctx *ctx, wrf_state_v2 *state, wrf_result_v2 *result)
 {
-    (void)state;
-    struct post_race_ctx *pr = ctx->post;
-    if (pr->final_order[0] == pr->player_driver) {
-        int status = unlock_cup_win(ctx, pr, host);
+    if (ctx->post->cup == 3) {
+        state->fade_in_menu = 0;
+        exit_gov(ctx, result, WRF_SCENE_CREDITS);
+        return;
+    }
+    state->course = WRF_COURSE_SCOTLAND + (ctx->post->cup + 1) * 4; /* SELECT CUP shows the cup this opened */
+    exit_gov(ctx, result, WRF_SCENE_CUP);
+}
+
+/* Keep the best result of the stage and decide where to go. */
+static int record_result(struct selection_ctx *ctx, struct post_race_ctx *pr, const wrf_host_v2 *host)
+{
+    struct profile *profile = &ctx->profile;
+    uint8_t *best = &profile->stars[pr->cup][pr->stage];
+    const bool was_won = cup_won(profile, ctx->old_wins, pr->cup);
+    const uint8_t stars = pr->player_qualified ? (uint8_t)(3 - pr->player_rank) : 0;
+    if (stars > *best) {
+        *best = stars;
+        int status = profile_save(profile, host);
         if (status)
             return status;
-        enter_mode(ctx, pr, host, GOV_WINNER);
-        return 0;
     }
-    enter_mode(ctx, pr, host, GOV_GAMEOVER);
+    /* A better result on any stage can win the cup. Later wins show again after the last stage. */
+    if (cup_won(profile, ctx->old_wins, pr->cup) && (!was_won || (pr->stage == 3 && pr->player_qualified)))
+        pr->next = NEXT_WINNER;
+    else if (pr->stage < 3 && earlier_stages_passed(profile, ctx->old_wins, pr->cup, pr->stage + 1))
+        pr->next = NEXT_STAGE;
+    else
+        pr->next = NEXT_SELECT_CUP;
     return 0;
 }
 
@@ -561,7 +421,6 @@ int post_race_enter(struct selection_ctx *ctx, const wrf_host_v2 *host, wrf_stat
 
     pr->cup = (state->course - WRF_COURSE_SCOTLAND) / 4;
     pr->stage = (state->course - WRF_COURSE_SCOTLAND) % 4;
-    pr->cup_unlock = ctx->cup_unlock;
 
     if (!sel_load_art(ctx, host, &ctx->map, "MAP") ||
         !sel_load_art(ctx, host, &ctx->bg, "DRVBCK"))
@@ -597,9 +456,6 @@ int post_race_enter(struct selection_ctx *ctx, const wrf_host_v2 *host, wrf_stat
     memset(ctx->palette + 0x2f1, 255, 3);
     build_face_remap(pr, ctx->map.raw.palette);
 
-    /* Snapshot points before applying stage awards (restored if CONTINUE retries stage). */
-    memcpy(pr->prev_points, state->cup_points, sizeof(pr->prev_points));
-
     if (state->race_result.result_ready) {
         pr->snapshot = state->race_result;
     } else {
@@ -612,22 +468,21 @@ int post_race_enter(struct selection_ctx *ctx, const wrf_host_v2 *host, wrf_stat
         pr->snapshot.finish_status = 2;
     }
 
-    static const uint32_t stage_pts[3] = {3, 2, 1};
     pr->player_driver = state->grid[WRF_RACER_COUNT - 1].driver % WRF_RACER_COUNT;
     pr->player_rank = -1;
     for (unsigned i = 0; i < WRF_RACER_COUNT; ++i) {
         const wrf_race_entry_v2 *e = &pr->snapshot.entries[i];
-        unsigned drv = e->driver % WRF_RACER_COUNT;
         if (e->is_player) {
-            pr->player_driver = drv;
+            pr->player_driver = e->driver % WRF_RACER_COUNT;
             pr->player_rank = e->finish_rank;
         }
-        if (e->finish_rank >= 0 && e->finish_rank < 3)
-            state->cup_points[drv] += stage_pts[e->finish_rank];
     }
 
     pr->player_qualified = (pr->player_rank >= 0 && pr->player_rank <= 2 &&
                             pr->snapshot.finish_status != 2);
+    int status = record_result(ctx, pr, host);
+    if (status)
+        return status;
 
     /* Order entries for GOV_RANK display: ranked 0..7 ascending, then unranked (player first). */
     for (unsigned i = 0; i < WRF_RACER_COUNT; ++i)
@@ -652,17 +507,15 @@ int post_race_enter(struct selection_ctx *ctx, const wrf_host_v2 *host, wrf_stat
     }
 
     char cup_name[16];
-    snprintf(cup_name, sizeof(cup_name), "CUP%u", (pr->cup % 4) + 1);
+    snprintf(cup_name, sizeof(cup_name), "CUP%u", pr->cup + 1);
     sel_load_art(ctx, host, &pr->cup_art, cup_name);
     sel_load_art(ctx, host, &pr->winner_driver, driver_art_names[pr->player_driver]);
 
-    pr->mode = GOV_RANK;
-    pr->timer = 0;
     if (ctx->trace) {
-        fprintf(stderr, "gov_enter course=%u player_rank=%d credits=%u mode=rank\n",
-                state->course, pr->player_rank, (unsigned)state->credits);
+        fprintf(stderr, "gov_enter course=%u player_rank=%d stars=%u next=%d\n",
+                state->course, pr->player_rank, ctx->profile.stars[pr->cup][pr->stage], (int)pr->next);
     }
-    int status = host->set_track(host->context, 12, ctx->music_volume);
+    status = host->set_track(host->context, 12, ctx->music_volume);
     if (status)
         return status;
     return render_gov(ctx, host, state);
@@ -693,77 +546,27 @@ int post_race_update(struct selection_ctx *ctx, const wrf_host_v2 *host, wrf_sta
         if (!pressed)
             continue;
 
-        if (pr->mode == GOV_RANK && (code == WRF_KEY_ENTER || code == WRF_KEY_SPACE)) {
-            sel_play_effect(ctx, host, 6);
-            status = advance_from_rank(ctx, host, state, result);
-            if (status || result->action == WRF_RELOAD)
-                return status;
-        } else if (pr->mode == GOV_CONTINUE) {
-            if (code == WRF_KEY_ENTER || code == WRF_KEY_SPACE) {
-                --state->credits;
-                memcpy(state->cup_points, pr->prev_points, sizeof(state->cup_points));
-                state->grid_ready = 1;
-                memset(&state->race_result, 0, sizeof(state->race_result));
-                if (ctx->trace) {
-                    fprintf(stderr, "gov_continue_accept course=%u credits=%u\n",
-                            state->course, (unsigned)state->credits);
-                }
-                sel_play_effect(ctx, host, 6);
-                exit_gov(ctx, result, WRF_SCENE_PRERACE);
-                return 0;
-            }
-            if (code == WRF_KEY_ESCAPE) {
-                sel_play_effect(ctx, host, 5);
-                enter_mode(ctx, pr, host, GOV_GAMEOVER);
-            } else if (code == WRF_KEY_RIGHT) {
-                sel_play_effect(ctx, host, 5);
-                unsigned step = pr->timer / GOV_CONTINUE_STEP_TICKS + 1;
-                pr->timer = step * GOV_CONTINUE_STEP_TICKS;
-                if (pr->timer >= GOV_CONTINUE_TICKS)
-                    enter_mode(ctx, pr, host, GOV_GAMEOVER);
-            }
-        } else if (pr->mode == GOV_FINAL && (code == WRF_KEY_ENTER || code == WRF_KEY_SPACE)) {
-            sel_play_effect(ctx, host, 6);
-            status = advance_from_final(ctx, host, state);
-            if (status)
-                return status;
-        } else if ((pr->mode == GOV_WINNER || pr->mode == GOV_GAMEOVER) &&
-                   (code == WRF_KEY_ENTER || code == WRF_KEY_SPACE || code == WRF_KEY_ESCAPE)) {
-            sel_play_effect(ctx, host, 6);
-            if (pr->mode == GOV_WINNER && pr->cup == 3) {
-                state->fade_in_menu = 0;
-                exit_gov(ctx, result, WRF_SCENE_CREDITS);
-            } else {
-                state->fade_in_menu = 1;
-                exit_gov(ctx, result, WRF_SCENE_START);
-            }
+        const bool confirm = code == WRF_KEY_ENTER || code == WRF_KEY_SPACE;
+        if (!confirm && !(pr->winner && code == WRF_KEY_ESCAPE))
+            continue;
+        sel_play_effect(ctx, host, 6);
+        if (pr->winner)
+            leave_winner(ctx, state, result);
+        else
+            leave_rank(ctx, host, state, result);
+        if (result->action == WRF_RELOAD)
             return 0;
-        }
     }
 
     ++ctx->ticks;
     ++pr->timer;
 
-    if (pr->mode == GOV_RANK && pr->timer >= GOV_RANK_TICKS) {
-        int status = advance_from_rank(ctx, host, state, result);
-        if (status || result->action == WRF_RELOAD)
-            return status;
-    } else if (pr->mode == GOV_CONTINUE && pr->timer >= GOV_CONTINUE_TICKS) {
-        enter_mode(ctx, pr, host, GOV_GAMEOVER);
-    } else if (pr->mode == GOV_FINAL && pr->timer >= GOV_FINAL_TICKS) {
-        int status = advance_from_final(ctx, host, state);
-        if (status)
-            return status;
-    } else if ((pr->mode == GOV_WINNER || pr->mode == GOV_GAMEOVER) && pr->timer >= GOV_END_TICKS) {
-        if (pr->mode == GOV_WINNER && pr->cup == 3) {
-            state->fade_in_menu = 0;
-            exit_gov(ctx, result, WRF_SCENE_CREDITS);
-        } else {
-            state->fade_in_menu = 1;
-            exit_gov(ctx, result, WRF_SCENE_START);
-        }
+    if (pr->winner && pr->timer >= GOV_END_TICKS)
+        leave_winner(ctx, state, result);
+    else if (!pr->winner && pr->timer >= GOV_RANK_TICKS)
+        leave_rank(ctx, host, state, result);
+    if (result->action == WRF_RELOAD)
         return 0;
-    }
 
     return render_gov(ctx, host, state);
 }

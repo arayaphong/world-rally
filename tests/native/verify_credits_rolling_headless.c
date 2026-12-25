@@ -248,7 +248,6 @@ static void init_grid(wrf_state_v2 *st, uint32_t course, uint32_t player_drv)
 {
     memset(st, 0, sizeof(*st));
     st->course = course;
-    st->credits = 3;
     st->lap_limit = 5;
     memcpy(st->driver_name, "arm", 3);
     st->grid_ready = 1;
@@ -258,6 +257,13 @@ static void init_grid(wrf_state_v2 *st, uint32_t course, uint32_t player_drv)
             st->grid[pos++] = (wrf_grid_entry_v2){d, 0, 0};
     }
     st->grid[7] = (wrf_grid_entry_v2){player_drv, 1, 0};
+}
+
+static void put_stars(struct test_host *th, const char *line)
+{
+    char text[64];
+    const int size = snprintf(text, sizeof(text), "[player]\n%s\n", line);
+    host_write(th, "data/profile.ini", (const uint8_t *)text, (uint32_t)size);
 }
 
 int main(int argc, char **argv)
@@ -290,10 +296,10 @@ int main(int argc, char **argv)
     int ticks_ran = 0;
     char png_path[512];
 
-    /* 1. GOV_WINNER on Pro Cup -> WRF_SCENE_CREDITS (and SETUP.CFG[0x39] |= 0x08), vs Rookie -> START */
+    /* 1. GOV_WINNER on Pro Cup -> WRF_SCENE_CREDITS, vs Rookie -> SELECT CUP on the next cup */
     reset_saves(&th, 0x07);
     init_grid(&st, 16, 0); /* 4.4 Himalayas (Pro Cup stage 4) */
-    st.cup_points[0] = 6;
+    put_stars(&th, "pro=1 1 1 0");
     st.race_result.course = 16;
     st.race_result.result_ready = 1;
     st.race_result.finish_status = 1;
@@ -305,17 +311,13 @@ int main(int argc, char **argv)
     CHECK(sc_sel->enter(&host, &st, WRF_SCENE_GOV, &inst) == 0, "enter Pro GOV");
     push_key(&th, WRF_KEY_ENTER);
     step_ticks(sc_sel, inst, &host, &st, 2, NULL);
-    push_key(&th, WRF_KEY_ENTER);
-    step_ticks(sc_sel, inst, &host, &st, 2, NULL);
     res = step_ticks(sc_sel, inst, &host, &st, 360, NULL);
     CHECK(res.action == WRF_RELOAD && res.next_scene == WRF_SCENE_CREDITS, "Pro WINNER -> CREDITS");
     sc_sel->leave(inst, &host, &st);
-    uint8_t cfg[68];
-    uint32_t rd = 0;
-    CHECK(host_read(&th, "data/SETUP/SETUP.CFG", 0, cfg, 68, &rd) == 0 && cfg[0x39] == 0x0f, "Pro bit 0x08 set");
 
-    /* Rookie WINNER -> START */
+    /* Rookie WINNER -> SELECT CUP */
     reset_saves(&th, 0x00);
+    put_stars(&th, "rookie=1 1 1 0");
     init_grid(&st, 4, 0);
     st.race_result.course = 4;
     st.race_result.result_ready = 1;
@@ -329,12 +331,10 @@ int main(int argc, char **argv)
     CHECK(sc_sel->enter(&host, &st, WRF_SCENE_GOV, &inst) == 0, "enter Rookie GOV");
     push_key(&th, WRF_KEY_ENTER);
     step_ticks(sc_sel, inst, &host, &st, 2, NULL);
-    push_key(&th, WRF_KEY_ENTER);
-    step_ticks(sc_sel, inst, &host, &st, 2, NULL);
     res = step_ticks(sc_sel, inst, &host, &st, 360, NULL);
-    CHECK(res.action == WRF_RELOAD && res.next_scene == WRF_SCENE_START, "Rookie WINNER -> START");
+    CHECK(res.action == WRF_RELOAD && res.next_scene == WRF_SCENE_CUP && st.course == 5, "Rookie WINNER -> SELECT CUP");
     sc_sel->leave(inst, &host, &st);
-    printf("[PASS] Test 1 Pro GOV WINNER -> CREDITS vs Rookie -> START\n");
+    printf("[PASS] Test 1 Pro GOV WINNER -> CREDITS vs Rookie -> SELECT CUP\n");
 
     /* 2. CREDITS (T05): Esc/Right ignored during scroll, Enter -> 33t Phase 1 (key ignored) -> THE END -> Space -> 64t fade -> START + natural auto */
     memset(&st, 0, sizeof(st));

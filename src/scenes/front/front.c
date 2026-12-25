@@ -286,7 +286,6 @@ static int menu(struct front_ctx *ctx, wrf_key key, wrf_state_v2 *state, wrf_res
                     state->rolling_index = (uint8_t)((state->rolling_index + 1u) % 3u);
                     state->course = course;
                     state->lap_limit = course_info[course - 1].lap_limit;
-                    state->credits = 1;
                     memcpy(state->driver_name, "wrf", 3);
                     for (unsigned i = 0; i < WRF_RACER_COUNT; ++i) {
                         state->grid[i].driver = i;
@@ -309,7 +308,9 @@ static int menu(struct front_ctx *ctx, wrf_key key, wrf_state_v2 *state, wrf_res
             } else if (ctx->selection == 3) {
                 result->action = WRF_FINISH;
             } else {
-                state->course = 0; /* SELECT CUP keeps the course only when the player comes back to it */
+                /* SELECT CUP and the driver page keep these only when the player comes back to them. */
+                state->course = 0;
+                memset(state->grid, 0, sizeof(state->grid));
                 reload(result, dest[ctx->selection]);
             }
         }

@@ -243,7 +243,9 @@ void test_back(const wrf_scene_v3* sc_sel, HostCtx& h, const wrf_host_v2& host)
         require(keys.size() == 0 || res.action == WRF_RELOAD, "leave menu");
         return std::make_pair(res.next_scene, frame);
     };
-    fs::remove(h.save_root / WRF_PROFILE_PATH);
+    const auto profile = h.save_root / WRF_PROFILE_PATH;
+    fs::create_directories(profile.parent_path());
+    std::ofstream(profile, std::ios::binary) << "[player]\nrookie=1 1 1 1\namateur=1 0 0 0\n"; /* opens stage 2.2 */
     require(play(WRF_SCENE_CUP, {WRF_KEY_RIGHT, WRF_KEY_DOWN, WRF_KEY_ENTER}).first == WRF_SCENE_DRIVER, "CUP -> DRIVER");
     const auto course = st.course;
     require(course == 6, "second course of the second cup");
@@ -256,8 +258,9 @@ void test_back(const wrf_scene_v3* sc_sel, HostCtx& h, const wrf_host_v2& host)
     require(play(WRF_SCENE_DRIVER, {WRF_KEY_ESCAPE}).first == WRF_SCENE_CUP && !st.fade_in_menu, "DRIVER -> back to CUP");
     require(play(WRF_SCENE_CUP, {WRF_KEY_ENTER}).first == WRF_SCENE_DRIVER && st.course == course, "CUP keeps the course");
     require(play(WRF_SCENE_DRIVER, {WRF_KEY_ENTER}).first == WRF_SCENE_NAME &&
-            st.grid[WRF_RACER_COUNT - 1].driver == 0, "a new cup starts with the first driver");
+            st.grid[WRF_RACER_COUNT - 1].driver == driver, "another course keeps the driver");
     require(play(WRF_SCENE_CUP, {WRF_KEY_ESCAPE}).first == WRF_SCENE_START && st.fade_in_menu, "CUP -> back to START");
+    fs::remove(profile);
     std::printf("[PASS] T26: Escape leads from NAME to DRIVER to CUP to START, with the choices kept\n");
 }
 
@@ -297,7 +300,7 @@ void test_name_once(const wrf_scene_v3* sc_sel, HostCtx& h, const wrf_host_v2& h
     play(WRF_SCENE_NAME, {WRF_KEY_RIGHT, WRF_KEY_ENTER, WRF_KEY_ENTER, WRF_KEY_LEFT, WRF_KEY_ENTER}, st);
     std::ifstream input(file, std::ios::binary);
     const std::string saved{std::istreambuf_iterator<char>(input), {}};
-    require(saved == "[player]\nname=ba?\n", "profile.ini");
+    require(saved == "[player]\nname=ba?\nrookie=0 0 0 0\namateur=0 0 0 0\npro-am=0 0 0 0\npro=0 0 0 0\n", "profile.ini");
     require(known(saved.c_str()) == "ba?", "the saved name is used");
 
     require(known("[player]\r\nname=ARM\r\n") == "arm" && known("[player]\nname=jo") == "jo ", "edited by hand");
@@ -311,8 +314,6 @@ RaceGrids test_all_4_cups_full_playthrough(const wrf_scene_v3* sc_sel, HostCtx& 
 {
     RaceGrids grids{};
     reset_saves(h, 0x00);
-    static const uint8_t expected_masks[4] = {0x01, 0x03, 0x07, 0x0F};
-    static const uint32_t expected_credits[4] = {1, 2, 3, 3};
 
     for (unsigned cup = 0; cup < 4; ++cup) {
         wrf_state_v2 st{};
@@ -325,7 +326,7 @@ RaceGrids test_all_4_cups_full_playthrough(const wrf_scene_v3* sc_sel, HostCtx& 
         tap(h, WRF_KEY_ENTER);
         wrf_result_v2 res = step(sc_sel, inst, &host, &st, 10);
         require(res.action == WRF_RELOAD && res.next_scene == WRF_SCENE_DRIVER &&
-                st.credits == expected_credits[cup] && st.course == cup * 4 + 1,
+                st.course == cup * 4 + 1,
                 "CUP -> DRIVER");
         sc_sel->leave(inst, &host, &st);
 
@@ -386,22 +387,21 @@ RaceGrids test_all_4_cups_full_playthrough(const wrf_scene_v3* sc_sel, HostCtx& 
                 require(res.action == WRF_RELOAD && res.next_scene == WRF_SCENE_PRERACE, "GOV -> next PRERACE");
             } else {
                 res = step(sc_sel, inst, &host, &st, 5);
-                require(res.action == WRF_CONTINUE, "GOV stage 4 -> FINAL RANK");
-                tap(h, WRF_KEY_ENTER); /* FINAL RANK -> WINNER */
-                step(sc_sel, inst, &host, &st, 2);
-                tap(h, WRF_KEY_ENTER); /* WINNER -> CREDITS (Pro) or START */
+                require(res.action == WRF_CONTINUE, "GOV stage 4 -> WINNER");
+                tap(h, WRF_KEY_ENTER); /* WINNER -> CREDITS (Pro) or the next cup */
                 res = step(sc_sel, inst, &host, &st, 5);
-                const uint32_t expected_end = (cup == 3) ? uint32_t(WRF_SCENE_CREDITS) : uint32_t(WRF_SCENE_START);
+                const uint32_t expected_end = (cup == 3) ? uint32_t(WRF_SCENE_CREDITS) : uint32_t(WRF_SCENE_CUP);
                 require(res.action == WRF_RELOAD && res.next_scene == expected_end,
-                        "Cup winner exit scene matches (CREDITS for Pro, START otherwise)");
+                        "Cup winner exit scene matches (CREDITS for Pro, CUP otherwise)");
             }
             sc_sel->leave(inst, &host, &st);
         }
 
-        uint8_t cfg[68];
-        uint32_t rd = 0;
-        require(read_res(&h, "data/SETUP/SETUP.CFG", 0, cfg, 68, &rd) == 0 && cfg[0x39] == expected_masks[cup],
-                "cup unlock bit persisted");
+        static const char* const keys[4] = {"rookie", "amateur", "pro-am", "pro"};
+        std::ifstream input(h.save_root / WRF_PROFILE_PATH, std::ios::binary);
+        const std::string profile{std::istreambuf_iterator<char>(input), {}};
+        require(profile.find("name=aaa\n") != std::string::npos &&
+                profile.find(std::string("\n") + keys[cup] + "=3 3 3 3\n") != std::string::npos, "stars persisted");
     }
 
     uint8_t hi[512];
@@ -412,7 +412,7 @@ RaceGrids test_all_4_cups_full_playthrough(const wrf_scene_v3* sc_sel, HostCtx& 
                                (uint32_t(hi[c * 32 + 6]) << 16) | (uint32_t(hi[c * 32 + 7]) << 24);
         require(top_t == 16000 + (c + 1) * 10, "all 16 courses recorded winner time in HISCORE.DAT");
     }
-    std::printf("[PASS] T02+T03+T18: All 4 cups (16 continuous stages) -> unlock 0x01..0x0F -> HISCORE -> CREDITS\n");
+    std::printf("[PASS] T02+T03+T18: All 4 cups (16 continuous stages) -> stars in profile.ini -> HISCORE -> CREDITS\n");
     return grids;
 }
 
@@ -423,7 +423,6 @@ void test_t21_scotland_audio_events(const wrf_scene_v3* sc_road, HostCtx& h, con
     auto init_scotland_d3 = [&]() {
         st = {};
         st.course = WRF_COURSE_SCOTLAND;
-        st.credits = 1;
         st.lap_limit = 4;
         std::memcpy(st.driver_name, "arm", 3);
         st.grid_ready = 1;

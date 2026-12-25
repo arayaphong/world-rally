@@ -377,7 +377,6 @@ void test_road_so_pause_and_lose(const fs::path& install_dir, const fs::path& ou
                      read_res, present_res, poll_res, submit_res, write_res, track_res, engine_res, effect_res};
     wrf_state_v2 state{};
     state.course = WRF_COURSE_SCOTLAND;
-    state.credits = 1;
     state.lap_limit = 4;
     std::memcpy(state.driver_name, "aaa", 3);
     state.grid_ready = 1;

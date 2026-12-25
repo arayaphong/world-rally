@@ -480,8 +480,6 @@ void hud(Frame& f, const RaceSimulation& sim, const CourseAssets& c, const RoadO
         speed/=10;
     }
     stamp(f,common.speed_digits.data()+10*256,16,16,298,176+hud_y);
-    small(8,181+hud_y,"\357`|$;");
-    char credit[2]={char('0'+std::clamp(sim.credits,0,9)),0};small(44,180+hud_y,credit);
     const int phase = lamp_phase(sim);
     if (phase >= 0) {
         for(int i=0;i<4;++i) icon(i==phase?17+i:21,96+i*32,84);

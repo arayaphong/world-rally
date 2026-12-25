@@ -303,7 +303,7 @@ struct RaceSimulation {
     Camera camera;
     CarField field{};
     RaceProgress race;
-    int player{}, credits{1};
+    int player{};
     bool demo_mode{false};
     std::array<CarImpact, kMaxCarImpacts> car_impacts{};
     WeaponState weapons;

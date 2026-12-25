@@ -121,7 +121,7 @@ async function drive(browser, url) {
   await phone.frame('start');
   await phone.reach(ROAD, 4);
   const profile = await page.evaluate(() => Module.FS.readFile('/data/profile.ini', { encoding: 'utf8' }));
-  assert.strictEqual(profile, '[player]\nname=aaa\n', 'the name is not kept');
+  assert.strictEqual(profile, '[player]\nname=aaa\nrookie=0 0 0 0\namateur=0 0 0 0\npro-am=0 0 0 0\npro=0 0 0 0\n', 'the name is not kept');
   await page.waitForTimeout(1000);
   await phone.frame('ready');
   const measure = page.evaluate(() => new Promise(resolve => {

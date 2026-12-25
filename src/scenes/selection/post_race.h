@@ -3,6 +3,7 @@
 
 #include "course_catalog.h"
 #include "indexed_png.h"
+#include "profile.h"
 
 #include <stdbool.h>
 #include <stddef.h>
@@ -27,7 +28,9 @@ struct selection_ctx {
     uint32_t scene;
     unsigned cup, stage, course_index, driver, name_slot, letter, ticks;
     unsigned cheat_pos;
-    uint8_t cup_unlock;
+    struct profile profile;
+    uint8_t old_wins;       /* cups won according to SETUP.CFG */
+    uint8_t locked[256];    /* the grey that stands for each color on a locked stage */
     bool pro_cheat;
     char draft[4];
     int angle, target_angle, car_x, car_y, dust_x, dust_tick, caption_x;
@@ -45,6 +48,8 @@ void sel_set_palette(struct selection_ctx *ctx, const uint8_t *source);
 void sel_blit(struct selection_ctx *ctx, const struct art *a, int left, int top);
 void sel_text8(struct selection_ctx *ctx, int x, int y, const char *s);
 void sel_text16(struct selection_ctx *ctx, int x, int y, const char *s);
+/* One to three stars for a passed stage. */
+void sel_stars(struct selection_ctx *ctx, int x, int y, unsigned count);
 void sel_tile_background(struct selection_ctx *ctx, bool reverse);
 void sel_reload(wrf_result_v2 *result, uint32_t next);
 

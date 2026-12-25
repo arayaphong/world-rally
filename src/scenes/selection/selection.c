@@ -29,7 +29,6 @@ static const struct flag_site sites[4][4] = {
 static const char *const drivers[] = {
     "DEWEYDEL","KOSHIRO","HAMADA","AMBROISE","MATHIAS","CHUCKIE","ROSEMARY","BANNER",
 };
-static const char alphabet[] = "abcdefghijklmnopqrstuvwxyz 0123456789-.!?";
 
 static size_t read_file(struct selection_ctx *ctx, const wrf_host_v2 *host, const char *path)
 {
@@ -169,9 +168,70 @@ static void tile_background(struct selection_ctx *ctx, bool reverse)
     }
 }
 
-static bool cup_pro_unlocked(const struct selection_ctx *ctx)
+static bool can_play(const struct selection_ctx *ctx, unsigned cup, unsigned stage)
 {
-    return ctx->pro_cheat || (ctx->cup_unlock & 8u) != 0 || (ctx->cup_unlock & 7u) == 7u;
+    return (cup_open(&ctx->profile, ctx->old_wins, cup) || (cup == 3 && ctx->pro_cheat)) &&
+           earlier_stages_passed(&ctx->profile, ctx->old_wins, cup, stage);
+}
+
+/* The palette of the map has greys for the stages that cannot be played yet. */
+static void find_greys(struct selection_ctx *ctx)
+{
+    const uint8_t *palette = ctx->palette;
+    int light[256];
+    for (unsigned i = 0; i < 256; ++i)
+        light[i] = palette[i * 3] * 30 + palette[i * 3 + 1] * 59 + palette[i * 3 + 2] * 11;
+    for (unsigned i = 1; i < 256; ++i) {
+        int nearest = 25600;
+        for (unsigned grey = 1; grey < 256; ++grey) {
+            const uint8_t *c = palette + grey * 3;
+            const int high = c[0] > c[1] ? (c[0] > c[2] ? c[0] : c[2]) : (c[1] > c[2] ? c[1] : c[2]);
+            const int low = c[0] < c[1] ? (c[0] < c[2] ? c[0] : c[2]) : (c[1] < c[2] ? c[1] : c[2]);
+            const int distance = abs(light[grey] - light[i] / 2);
+            if (high - low < 28 && distance < nearest) {
+                nearest = distance;
+                ctx->locked[i] = (uint8_t)grey;
+            }
+        }
+    }
+}
+
+static void stars(struct selection_ctx *ctx, int x, int y, unsigned count)
+{
+    static const char shape[8][9] = {
+        "...#....", "..#o#...", "###o###.", "#ooooo#.", ".#ooo#..", "#oo+oo#.", "#o###o#.", "##...##.",
+    };
+    for (; count > 0; --count, x += 8)
+        for (int row = 0; row < 8; ++row)
+            for (int col = 0; col < 8; ++col)
+                if (shape[row][col] != '.') /* colors of the MAP palette */
+                    ctx->frame[(y + row) * WIDTH + x + col] =
+                        shape[row][col] == 'o' ? 247 : shape[row][col] == '+' ? 246 : 151;
+}
+
+/* Draw a flag and its label, then turn what they changed grey if the stage is locked. */
+static void draw_stage(struct selection_ctx *ctx, unsigned stage)
+{
+    const struct flag_site *p = &sites[ctx->cup][stage];
+    const struct art *flag = &ctx->flags[(ctx->ticks / 8 % 2) * 4 + stage];
+    const char *label = course_info[ctx->cup * 4 + stage].label;
+    const int x = p->x + p->label_dx, y = p->y + p->label_dy;
+    if (can_play(ctx, ctx->cup, stage)) {
+        blit(ctx, flag, p->x, p->y);
+        text8(ctx, x, y, label);
+        /* Two labels of the last cup have another label beside them. */
+        const bool below = ctx->cup == 3 && stage >= 2;
+        stars(ctx, below ? x : x + (int)strlen(label) * 8 + 1, below ? y + 9 : y,
+              ctx->profile.stars[ctx->cup][stage]);
+        return;
+    }
+    static uint8_t map[WIDTH * HEIGHT];
+    memcpy(map, ctx->frame, sizeof(map));
+    memset(ctx->frame, 0, sizeof(ctx->frame));
+    blit(ctx, flag, p->x, p->y);
+    text8(ctx, x, y, label);
+    for (unsigned i = 0; i < sizeof(map); ++i)
+        ctx->frame[i] = ctx->frame[i] ? ctx->locked[ctx->frame[i]] : map[i];
 }
 
 static void draw_cup(struct selection_ctx *ctx)
@@ -179,23 +239,28 @@ static void draw_cup(struct selection_ctx *ctx)
     tile_background(ctx, false);
     blit(ctx, &ctx->map, 0, 0);
     blit(ctx, &ctx->sprites[ctx->cup], 222, 1);
-    for (unsigned i = 0; i < 4; ++i) {
-        const struct flag_site *p = &sites[ctx->cup][i];
-        blit(ctx, &ctx->flags[(ctx->ticks / 8 % 2) * 4 + i], p->x, p->y);
-        text8(ctx, p->x + p->label_dx, p->y + p->label_dy, course_info[ctx->cup * 4 + i].label);
-    }
+    for (unsigned i = 0; i < 4; ++i)
+        draw_stage(ctx, i);
     text16(ctx, 40, 14, "select cup");
-    if (ctx->cup_unlock & (1u << ctx->cup))
-        text8(ctx, (WIDTH - 6 * 8) / 2, 158, "winner");
     if (ctx->pro_cheat)
         text8(ctx, (WIDTH - 15 * 8) / 2, 146, "pro cup enabled");
-    if (ctx->cup == 3 && !cup_pro_unlocked(ctx))
-        text8(ctx, (WIDTH - 17 * 8) / 2, 170, "cup not available");
-    char label[48];
-    int len = snprintf(label, sizeof(label), "stage %s  up/down",
-                       course_info[ctx->cup * 4 + ctx->stage].caption);
-    if (len > 0)
-        text8(ctx, (WIDTH - len * 8) / 2, 184, label);
+    const unsigned course = ctx->cup * 4 + ctx->stage;
+    char label[48] = "";
+    if (!can_play(ctx, ctx->cup, 0)) {
+        unsigned next = ctx->cup - 1; /* the last cup before this one that can be played */
+        while (!cup_open(&ctx->profile, ctx->old_wins, next))
+            --next;
+        snprintf(label, sizeof(label), "win %s cup to unlock", cup_names[next]);
+    } else if (!can_play(ctx, ctx->cup, ctx->stage)) {
+        unsigned next = course - 1; /* the last stage before this one that can be played */
+        while (!can_play(ctx, ctx->cup, next % 4))
+            --next;
+        snprintf(label, sizeof(label), "finish %s to unlock", course_info[next].caption);
+    } else if (cup_won(&ctx->profile, ctx->old_wins, ctx->cup))
+        snprintf(label, sizeof(label), "winner");
+    text8(ctx, (WIDTH - (int)strlen(label) * 8) / 2, 176, label);
+    snprintf(label, sizeof(label), "stage %s  up/down", course_info[course].caption);
+    text8(ctx, (WIDTH - (int)strlen(label) * 8) / 2, 188, label);
 }
 
 /* INTRO2 projects a carousel with radius 200, camera depth -200 and a
@@ -308,6 +373,7 @@ static int load_scene(struct selection_ctx *ctx, const wrf_host_v2 *host, wrf_st
     set_palette(ctx, ctx->map.raw.palette);
     memset(ctx->palette + 0x2f1, 255, 3);
     if (ctx->scene == WRF_SCENE_CUP) {
+        find_greys(ctx);
         if (!load_art(ctx, host, &ctx->bg, "CUPBCK"))
             return 1;
         for (unsigned i = 0; i < 4; ++i) {
@@ -321,7 +387,7 @@ static int load_scene(struct selection_ctx *ctx, const wrf_host_v2 *host, wrf_st
                     return 1;
             }
         }
-        /* What was chosen before going back from the driver. */
+        /* What was chosen before going back from the driver, or the stage to repeat after a race. */
         const unsigned chosen = state->course >= WRF_COURSE_SCOTLAND && state->course <= WRF_COURSE_COUNT
                                     ? state->course - WRF_COURSE_SCOTLAND : 0;
         ctx->cup = chosen / 4;
@@ -337,7 +403,7 @@ static int load_scene(struct selection_ctx *ctx, const wrf_host_v2 *host, wrf_st
         if (!load_art(ctx, host, &ctx->sprites[i], drivers[i]))
             return 1;
     if (ctx->scene == WRF_SCENE_DRIVER) {
-        /* The cup clears the grid, so a player in it means going back from the name. */
+        /* START clears the grid, so a player in it has raced or comes back from the name. */
         const wrf_grid_entry_v2 *player = &state->grid[WRF_RACER_COUNT - 1];
         ctx->driver = player->is_player ? player->driver % WRF_RACER_COUNT : 0;
         ctx->target_angle = ctx->angle = -(int)ctx->driver * 45;
@@ -374,7 +440,10 @@ static int32_t enter(const wrf_host_v2 *host, wrf_state_v2 *state, uint32_t id, 
     }
     ctx->music_volume = setup_music_volume(cfg);
     ctx->effects_enabled = setup_effects_enabled(cfg);
-    ctx->cup_unlock = cfg[SETUP_CUP_UNLOCK];
+    ctx->old_wins = cfg[SETUP_CUP_UNLOCK];
+    size_t size = read_file(ctx, host, WRF_PROFILE_PATH);
+    ctx->staging[size < sizeof(ctx->staging) ? size : 0] = 0;
+    profile_parse(&ctx->profile, (const char *)ctx->staging);
     status = (id == WRF_SCENE_HISORT || id == WRF_SCENE_GOV)
                  ? post_race_enter(ctx, host, state)
                  : load_scene(ctx, host, state);
@@ -416,6 +485,10 @@ void sel_text16(struct selection_ctx *ctx, int x, int y, const char *s)
 {
     text16(ctx, x, y, s);
 }
+void sel_stars(struct selection_ctx *ctx, int x, int y, unsigned count)
+{
+    stars(ctx, x, y, count);
+}
 void sel_tile_background(struct selection_ctx *ctx, bool reverse)
 {
     tile_background(ctx, reverse);
@@ -429,39 +502,6 @@ void sel_reload(wrf_result_v2 *result, uint32_t next)
 static void reload(wrf_result_v2 *result, uint32_t next)
 {
     *result = (wrf_result_v2){WRF_RELOAD, next};
-}
-
-/* Read "name=abc" from the profile. Players may edit the file, so anything the
-   name page could not have written counts as no name. */
-static bool load_name(struct selection_ctx *ctx, const wrf_host_v2 *host, char name[3])
-{
-    size_t size = read_file(ctx, host, WRF_PROFILE_PATH);
-    if (!size || size >= sizeof(ctx->staging))
-        return false;
-    ctx->staging[size] = 0;
-    const char *line = strstr((const char *)ctx->staging, "\nname=");
-    if (!line)
-        return false;
-    line += 6;
-    size_t length = strcspn(line, "\r\n");
-    if (!length || length > 3)
-        return false;
-    memset(name, ' ', 3); /* editors may strip the spaces at the end */
-    for (size_t i = 0; i < length; ++i) {
-        name[i] = line[i] >= 'A' && line[i] <= 'Z' ? line[i] - 'A' + 'a' : line[i];
-        if (!strchr(alphabet, name[i]))
-            return false;
-    }
-    return true;
-}
-
-static int save_name(const wrf_host_v2 *host, const char name[3])
-{
-    if (!host->write_resource)
-        return 0;
-    char text[32];
-    int size = snprintf(text, sizeof(text), "[player]\nname=%.3s\n", name);
-    return host->write_resource(host->context, WRF_PROFILE_PATH, (const uint8_t *)text, (uint32_t)size);
 }
 
 static void lineup(const struct selection_ctx *ctx, wrf_state_v2 *state)
@@ -520,40 +560,35 @@ static int key(struct selection_ctx *ctx, const wrf_host_v2 *host, wrf_state_v2 
             ctx->target_angle = ctx->angle + direction * 45;
             ctx->driver = (ctx->driver - direction + 8) % 8;
         } else {
-            unsigned last = sizeof(alphabet) - 2;
+            unsigned last = (unsigned)strlen(profile_alphabet) - 1;
             if (direction > 0)
                 ctx->letter = ctx->letter == last ? 0 : ctx->letter + 1;
             else
                 ctx->letter = ctx->letter <= 1 ? last : ctx->letter - 1;
-            ctx->draft[ctx->name_slot] = alphabet[ctx->letter];
+            ctx->draft[ctx->name_slot] = profile_alphabet[ctx->letter];
         }
         return play_effect(ctx, host, 5);
     }
     if (code != WRF_KEY_ENTER && code != WRF_KEY_SPACE)
         return 0;
     if (ctx->scene == WRF_SCENE_CUP) {
-        if (ctx->cup == 3 && !cup_pro_unlocked(ctx)) {
+        unsigned idx = ctx->cup * 4 + ctx->stage;
+        if (!can_play(ctx, ctx->cup, ctx->stage)) {
             if (ctx->trace)
-                fprintf(stderr, "cup_pro_locked=1\n");
+                fprintf(stderr, "cup_locked course=%u\n", idx + 1);
             return play_effect(ctx, host, 7);
         }
-        static const uint32_t cup_credits[4] = {1, 2, 3, 3};
-        unsigned idx = ctx->cup * 4 + ctx->stage;
         state->course = WRF_COURSE_SCOTLAND + idx;
-        state->credits = cup_credits[ctx->cup];
         state->lap_limit = course_info[idx].lap_limit;
         state->grid_ready = 0;
-        memset(state->grid, 0, sizeof(state->grid));
         memset(&state->race_result, 0, sizeof(state->race_result));
-        memset(state->cup_points, 0, sizeof(state->cup_points));
         reload(result, WRF_SCENE_DRIVER);
     } else if (ctx->scene == WRF_SCENE_DRIVER) {
         if (ctx->angle != ctx->target_angle)
             return 0;
         lineup(ctx, state);
-        char name[3];
-        if (load_name(ctx, host, name)) {
-            memcpy(state->driver_name, name, sizeof(name));
+        if (ctx->profile.named) {
+            memcpy(state->driver_name, ctx->profile.name, sizeof(state->driver_name));
             state->grid_ready = 1;
             reload(result, WRF_SCENE_PRERACE);
         } else {
@@ -562,13 +597,15 @@ static int key(struct selection_ctx *ctx, const wrf_host_v2 *host, wrf_state_v2 
     } else if (++ctx->name_slot == 3) {
         memcpy(state->driver_name, ctx->draft, sizeof(state->driver_name));
         state->grid_ready = 1;
-        int status = save_name(host, ctx->draft);
+        ctx->profile.named = true;
+        memcpy(ctx->profile.name, ctx->draft, sizeof(ctx->profile.name));
+        int status = profile_save(&ctx->profile, host);
         if (status)
             return status;
         reload(result, WRF_SCENE_PRERACE);
     } else {
         ctx->letter = 0;
-        ctx->draft[ctx->name_slot] = alphabet[0];
+        ctx->draft[ctx->name_slot] = profile_alphabet[0];
     }
     return play_effect(ctx, host, 6);
 }

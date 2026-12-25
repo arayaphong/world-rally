@@ -86,7 +86,10 @@ class Game:
 
 @contextmanager
 def launch(root, work, out, label):
-    (root / "data/profile.ini").unlink(missing_ok=True)  # so that the game asks for the name
+    # Every stage is open, but the game still asks for the name.
+    profile = root / "data/profile.ini"
+    profile.parent.mkdir(parents=True, exist_ok=True)
+    profile.write_text("[player]\n" + "".join(f"{cup}=3 3 3 3\n" for cup in ("rookie", "amateur", "pro-am", "pro")))
     trace = out / f"{label}.log"
     with trace.open("wb") as log:
         child = subprocess.Popen(

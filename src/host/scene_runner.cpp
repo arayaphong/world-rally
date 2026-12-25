@@ -29,7 +29,7 @@ void trace_state(const char* event, std::uint32_t scene, const wrf_state_v2& sta
     std::ostringstream line;
     line << "native_handoff=" << event << " scene=" << scene << " skip_setup=" << unsigned(state.skip_setup)
          << " fade_in_menu=" << unsigned(state.fade_in_menu) << " course=" << state.course
-         << " credits=" << state.credits << " lap_limit=" << state.lap_limit
+         << " lap_limit=" << state.lap_limit
          << " grid_ready=" << unsigned(state.grid_ready) << " name_hex=";
     for (unsigned char byte : state.driver_name) {
         line << hex[byte >> 4] << hex[byte & 15];

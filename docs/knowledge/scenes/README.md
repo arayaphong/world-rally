@@ -11,7 +11,7 @@
 | `front` | SETUP 0 → FADE 1 → SPLIT 2 → BIGI 3 → START 4 | EXE ชื่อเดียวกัน เมื่อเปิดเกม Native จะอ่านการตั้งค่าแล้วผ่านไป FADE ถ้าเลือก SETUP จากเมนูจึงเปิดหน้าตั้งค่า |
 | `selection` | CUP 6 → DRIVER 7 → NAME 8 → PRERACE 9 | INTRO2 ดูแลสามฉากแรก ส่วน BOINK แสดงภาพนำก่อนแข่ง |
 | `road` | ROAD 10 หรือ ROLLING 14 | ROAD และ ROLLING แยกเป็นสอง EXE ใน DOS ส่วน Native ใช้การจำลองเดียวกันและเปิดโหมดเดโมให้ AI ขับทุกคัน |
-| `selection` | HISORT 11 → GOV 12 | HISORT อัปเดตสถิติ แล้ว GOV คิดคะแนนถ้วยและเลือกทางไปต่อ |
+| `selection` | HISORT 11 → GOV 12 | HISORT อัปเดตสถิติ แล้ว GOV บันทึกดาวและเลือกทางไปต่อ สนามถัดไป WINNER หรือกลับ CUP |
 | `front` | HISCORE 5 หรือ CREDITS 13 → START 4 | HISCORE เปิดตารางจากเมนู ส่วน CREDITS ตามหลังการชนะ Pro |
 
 ดู [การบันทึกค่าปุ่ม](saves-and-results.md#setup) · [สิทธิ์เลือกถ้วย](saves-and-results.md#cup) · [รูปแบบตารางสถิติ](saves-and-results.md#scores) · [การตัดสินแชมป์](saves-and-results.md#gov)

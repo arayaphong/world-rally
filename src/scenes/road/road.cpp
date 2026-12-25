@@ -295,7 +295,6 @@ int32_t enter_cached(const wrf_host_v2* host, wrf_state_v2* state, uint32_t id, 
         auto& controls = session->sim.player_controls();
         controls.set_buttons(session->keyboard.buttons(session->assets.bindings));
         session->sim.race.player_rank = session->sim.player + 1;
-        session->sim.credits = int(state->credits);
         session->sim.race.lap_limit = int(state->lap_limit);
         session->sim.init_car_heights();
         session->sim.init_moving_objects();

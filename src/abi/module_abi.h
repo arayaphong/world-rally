@@ -61,14 +61,12 @@ typedef struct wrf_race_result_v2 {
 typedef struct wrf_state_v2 {
     wrf_grid_entry_v2 grid[WRF_RACER_COUNT];
     uint32_t course;
-    uint32_t credits;
     uint32_t lap_limit;
     char driver_name[3];
     uint8_t grid_ready;
     uint8_t skip_setup;
     uint8_t fade_in_menu;
     wrf_race_result_v2 race_result;
-    uint32_t cup_points[WRF_RACER_COUNT];
     uint8_t attract_index;
     uint8_t rolling_index;
 } wrf_state_v2;

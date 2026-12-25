@@ -244,11 +244,10 @@ static wrf_result_v2 step_ticks(const wrf_scene_v3 *sc, void *inst, const wrf_ho
     } \
 } while (0)
 
-static void init_grid(wrf_state_v2 *st, uint32_t course, uint32_t credits, uint32_t player_drv)
+static void init_grid(wrf_state_v2 *st, uint32_t course, uint32_t player_drv)
 {
     memset(st, 0, sizeof(*st));
     st->course = course;
-    st->credits = credits;
     st->lap_limit = 4;
     memcpy(st->driver_name, "arm", 3);
     st->grid_ready = 1;
@@ -259,6 +258,76 @@ static void init_grid(wrf_state_v2 *st, uint32_t course, uint32_t credits, uint3
         st->grid[pos++] = (wrf_grid_entry_v2){d, 0, 0};
     }
     st->grid[7] = (wrf_grid_entry_v2){player_drv, 1, 0};
+}
+
+static int put_profile(struct test_host *th, const char *text)
+{
+    return host_write(th, "data/profile.ini", (const uint8_t *)text, (uint32_t)strlen(text));
+}
+
+static int profile_is(struct test_host *th, const char *expected)
+{
+    char text[256] = "";
+    uint32_t size = 0;
+    if (host_read(th, "data/profile.ini", 0, (uint8_t *)text, sizeof(text) - 1, &size))
+        return 0;
+    if (size != strlen(expected) || memcmp(text, expected, size)) {
+        fprintf(stderr, "profile.ini:\n%s\nexpected:\n%s\n", text, expected);
+        return 0;
+    }
+    return 1;
+}
+
+/* Finish a race in place rank (0 is first, -1 is LOSE or timeout), then press Enter on the rank page. */
+static wrf_result_v2 finish(const wrf_scene_v3 *sc, struct test_host *th, const wrf_host_v2 *host, wrf_state_v2 *st,
+                            uint32_t course, int rank, const char *shot, void **inst)
+{
+    init_grid(st, course, 0);
+    st->race_result.course = course;
+    st->race_result.result_ready = 1;
+    st->race_result.finish_status = rank < 0 ? 2 : 1;
+    int other = 0;
+    for (uint32_t i = 0; i < 8; ++i) {
+        wrf_race_entry_v2 *e = &st->race_result.entries[i];
+        if (i < 7 && other == rank)
+            ++other;
+        e->driver = st->grid[i].driver;
+        e->is_player = st->grid[i].is_player;
+        e->finish_rank = i == 7 ? rank : other++;
+        e->total_ticks = e->finish_rank < 0 ? 0 : 18000 + (uint32_t)e->finish_rank * 500;
+    }
+    wrf_result_v2 res = {WRF_FINISH, 0};
+    th->q_head = th->q_tail = 0;
+    if (sc->enter(host, st, WRF_SCENE_GOV, inst))
+        return res;
+    if (shot)
+        save_png(shot, th->frame, th->palette);
+    push_key(th, WRF_KEY_ENTER);
+    return step_ticks(sc, *inst, host, st, 2);
+}
+
+/* Whether SELECT CUP starts the stage, with the cursor left on it. */
+static int can_start(const wrf_scene_v3 *sc, struct test_host *th, const wrf_host_v2 *host,
+                     unsigned cup, unsigned stage, const char *shot)
+{
+    wrf_state_v2 st = {0};
+    void *inst = NULL;
+    th->q_head = th->q_tail = 0;
+    if (sc->enter(host, &st, WRF_SCENE_CUP, &inst))
+        return -1;
+    for (unsigned i = 0; i < cup; ++i)
+        push_key(th, WRF_KEY_RIGHT);
+    for (unsigned i = 0; i < stage; ++i)
+        push_key(th, WRF_KEY_DOWN);
+    step_ticks(sc, inst, host, &st, 2);
+    if (shot)
+        save_png(shot, th->frame, th->palette);
+    push_key(th, WRF_KEY_ENTER);
+    const wrf_result_v2 res = step_ticks(sc, inst, host, &st, 2);
+    sc->leave(inst, host, &st);
+    if (res.action == WRF_CONTINUE && !st.course)
+        return 0;
+    return res.next_scene == WRF_SCENE_DRIVER && st.course == cup * 4 + stage + 1 ? 1 : -1;
 }
 
 int main(int argc, char **argv)
@@ -296,7 +365,7 @@ int main(int argc, char **argv)
     /* 1. Test HISORT (Top-3 & Best Lap + c2 timeout total_ticks=0, best_lap>0) */
     reset_saves(&th, 0x00);
     wrf_state_v2 st;
-    init_grid(&st, WRF_COURSE_SCOTLAND, 1, 0);
+    init_grid(&st, WRF_COURSE_SCOTLAND, 0);
     st.race_result.course = WRF_COURSE_SCOTLAND;
     st.race_result.result_ready = 1;
     st.race_result.finish_status = 1;
@@ -341,170 +410,112 @@ int main(int argc, char **argv)
     CHECK(get_le32(hi + 28) == 3900, "slot3 best_lap updated to 3900 on timeout");
     printf("[PASS] Test 1 HISORT (Top-3 + Best Lap + timeout best_lap preservation)\n");
 
-    /* 2. Test GOV branches */
-    /* 2a: RANK 3/2/1 pts -> stage advance -> PRERACE */
+    /* 2. What follows a race. */
+#define FINISH(course, rank, shot) finish(sc, &th, &host, &st, course, rank, shot, &inst)
+#define LEAVE() sc->leave(inst, &host, &st)
+#define GOES_ON(res, course_) (res.action == WRF_RELOAD && res.next_scene == WRF_SCENE_PRERACE && \
+                               st.course == (course_) && st.grid_ready == 1)
+#define SELECTS(res, course_) (res.action == WRF_RELOAD && res.next_scene == WRF_SCENE_CUP && st.course == (course_))
+#define SHOT(name) (snprintf(png_path, sizeof(png_path), "%s/" name ".png", out_dir), png_path)
     reset_saves(&th, 0x00);
-    init_grid(&st, WRF_COURSE_SCOTLAND, 1, 0);
-    st.race_result.course = WRF_COURSE_SCOTLAND;
-    st.race_result.result_ready = 1;
-    st.race_result.finish_status = 1;
-    for (uint32_t i = 0; i < 8; ++i) {
-        st.race_result.entries[i].driver = st.grid[i].driver;
-        st.race_result.entries[i].is_player = st.grid[i].is_player;
-        st.race_result.entries[i].finish_rank = (i == 7) ? 0 : (int32_t)(i + 1);
-        st.race_result.entries[i].total_ticks = 18000 + i * 500;
-    }
-    th.q_head = th.q_tail = 0;
-    CHECK(sc->enter(&host, &st, WRF_SCENE_GOV, &inst) == 0, "enter GOV 2a");
-    CHECK(st.cup_points[0] == 3 && st.cup_points[1] == 2 && st.cup_points[2] == 1 && st.cup_points[3] == 0,
-          "RANK 3/2/1 points awarded");
-    snprintf(png_path, sizeof(png_path), "%s/gov-rank.png", out_dir);
-    save_png(png_path, th.frame, th.palette);
-    res = step_ticks(sc, inst, &host, &st, 505);
-    CHECK(res.action == WRF_RELOAD && res.next_scene == WRF_SCENE_PRERACE && st.course == 2,
-          "GOV_RANK 498t -> next course PRERACE");
-    sc->leave(inst, &host, &st);
+    CHECK(put_profile(&th, "[player]\nname=arm\n") == 0, "write profile");
+    res = FINISH(1, -1, SHOT("gov-not-ranked"));
+    CHECK(SELECTS(res, 1), "LOSE on a new stage -> SELECT CUP on that stage");
+    LEAVE();
+    CHECK(profile_is(&th, "[player]\nname=arm\n"), "LOSE saves nothing");
+    res = FINISH(1, 3, NULL);
+    CHECK(SELECTS(res, 1), "fourth does not pass");
+    LEAVE();
+    res = FINISH(1, 2, SHOT("gov-rank"));
+    CHECK(GOES_ON(res, 2), "third -> next stage");
+    LEAVE();
+    CHECK(profile_is(&th, "[player]\nname=arm\nrookie=1 0 0 0\namateur=0 0 0 0\npro-am=0 0 0 0\npro=0 0 0 0\n"),
+          "one star beside the name");
+    res = FINISH(1, 0, NULL);
+    LEAVE();
+    res = FINISH(1, 1, NULL);
+    LEAVE();
+    CHECK(profile_is(&th, "[player]\nname=arm\nrookie=3 0 0 0\namateur=0 0 0 0\npro-am=0 0 0 0\npro=0 0 0 0\n"),
+          "the best result stays");
+    res = FINISH(1, -1, NULL);
+    CHECK(GOES_ON(res, 2), "LOSE on a passed stage still goes on");
+    LEAVE();
+    /* The rank page goes on by itself. */
+    init_grid(&st, 1, 0);
+    CHECK(sc->enter(&host, &st, WRF_SCENE_GOV, &inst) == 0, "enter GOV without a result");
+    res = step_ticks(sc, inst, &host, &st, 497);
+    CHECK(res.action == WRF_CONTINUE, "RANK stays for 498 ticks");
+    res = step_ticks(sc, inst, &host, &st, 1);
+    CHECK(GOES_ON(res, 2), "RANK ends by itself");
+    LEAVE();
 
-    /* 2b: NOT RANKED + point rollback on CONTINUE */
-    th.q_head = th.q_tail = 0;
-    st.credits = 1;
-    st.course = WRF_COURSE_SCOTLAND;
-    st.cup_points[1] = 3;
-    st.race_result.course = WRF_COURSE_SCOTLAND;
-    st.race_result.result_ready = 1;
-    st.race_result.finish_status = 2;
-    for (uint32_t i = 0; i < 8; ++i) {
-        st.race_result.entries[i].driver = st.grid[i].driver;
-        st.race_result.entries[i].is_player = st.grid[i].is_player;
-        st.race_result.entries[i].finish_rank = (i == 7) ? -1 : (int32_t)i;
-    }
-    CHECK(sc->enter(&host, &st, WRF_SCENE_GOV, &inst) == 0, "enter GOV 2b");
-    CHECK(st.cup_points[1] == 6, "AI driver 1 received +3 during failed stage");
-    push_key(&th, WRF_KEY_ENTER); /* skip RANK -> GOV_CONTINUE */
-    res = step_ticks(sc, inst, &host, &st, 2);
-    CHECK(res.action == WRF_CONTINUE, "entered GOV_CONTINUE");
-    snprintf(png_path, sizeof(png_path), "%s/gov-continue.png", out_dir);
-    save_png(png_path, th.frame, th.palette);
-    push_key(&th, WRF_KEY_ENTER); /* accept CONTINUE */
-    res = step_ticks(sc, inst, &host, &st, 2);
-    CHECK(res.action == WRF_RELOAD && res.next_scene == WRF_SCENE_PRERACE && st.credits == 0 && st.cup_points[1] == 3,
-          "CONTINUE decremented credits & rolled back AI points");
-    sc->leave(inst, &host, &st);
-
-    /* 2c: CONTINUE Escape / Right / Countdown / credits=0 -> GAMEOVER -> START */
-    /* Esc in CONTINUE */
-    th.q_head = th.q_tail = 0;
-    st.credits = 2;
-    st.race_result.finish_status = 2;
-    CHECK(sc->enter(&host, &st, WRF_SCENE_GOV, &inst) == 0, "enter GOV 2c-esc");
-    push_key(&th, WRF_KEY_ENTER); /* -> CONTINUE */
-    step_ticks(sc, inst, &host, &st, 2);
-    push_key(&th, WRF_KEY_ESCAPE); /* -> GAMEOVER */
-    res = step_ticks(sc, inst, &host, &st, 370);
-    CHECK(res.action == WRF_RELOAD && res.next_scene == WRF_SCENE_START, "CONTINUE Esc -> GAMEOVER -> START");
-    sc->leave(inst, &host, &st);
-
-    /* Right x10 in CONTINUE */
-    th.q_head = th.q_tail = 0;
-    st.credits = 2;
-    CHECK(sc->enter(&host, &st, WRF_SCENE_GOV, &inst) == 0, "enter GOV 2c-right");
-    push_key(&th, WRF_KEY_ENTER); /* -> CONTINUE */
-    step_ticks(sc, inst, &host, &st, 2);
-    for (int k = 0; k < 10; ++k) push_key(&th, WRF_KEY_RIGHT);
-    res = step_ticks(sc, inst, &host, &st, 370);
-    CHECK(res.action == WRF_RELOAD && res.next_scene == WRF_SCENE_START, "CONTINUE Right x10 -> GAMEOVER -> START");
-    sc->leave(inst, &host, &st);
-
-    /* Countdown timeout (750t) in CONTINUE */
-    th.q_head = th.q_tail = 0;
-    st.credits = 2;
-    CHECK(sc->enter(&host, &st, WRF_SCENE_GOV, &inst) == 0, "enter GOV 2c-timeout");
-    push_key(&th, WRF_KEY_ENTER); /* -> CONTINUE */
-    step_ticks(sc, inst, &host, &st, 2);
-    res = step_ticks(sc, inst, &host, &st, 755);
-    CHECK(res.action == WRF_CONTINUE, "still in GAMEOVER waiting 358t");
-    res = step_ticks(sc, inst, &host, &st, 365);
-    CHECK(res.action == WRF_RELOAD && res.next_scene == WRF_SCENE_START, "CONTINUE timeout -> GAMEOVER -> START");
-    sc->leave(inst, &host, &st);
-
-    /* credits=0 -> skips CONTINUE -> GAMEOVER */
-    th.q_head = th.q_tail = 0;
-    st.credits = 0;
-    CHECK(sc->enter(&host, &st, WRF_SCENE_GOV, &inst) == 0, "enter GOV 2c-zero");
-    push_key(&th, WRF_KEY_ENTER); /* -> GAMEOVER directly */
-    step_ticks(sc, inst, &host, &st, 2);
-    res = step_ticks(sc, inst, &host, &st, 360);
-    CHECK(res.action == WRF_RELOAD && res.next_scene == WRF_SCENE_START, "credits=0 -> GAMEOVER -> START");
-    sc->leave(inst, &host, &st);
-
-    /* 2d: FINAL RANK tie-wins-for-player -> WINNER -> SETUP.CFG[0x39] |= 1<<cup */
-    reset_saves(&th, 0x00);
-    init_grid(&st, 4, 1, 0); /* Stage 4 Rookie (New York) */
-    st.cup_points[0] = 3; /* player will get +3 = 6 */
-    st.cup_points[1] = 4; /* AI 1 will get +2 = 6 (tie!) */
-    st.race_result.course = 4;
-    st.race_result.result_ready = 1;
-    st.race_result.finish_status = 1;
-    for (uint32_t i = 0; i < 8; ++i) {
-        st.race_result.entries[i].driver = st.grid[i].driver;
-        st.race_result.entries[i].is_player = st.grid[i].is_player;
-        st.race_result.entries[i].finish_rank = (i == 7) ? 0 : (int32_t)(i + 1);
-        st.race_result.entries[i].total_ticks = 19000 + i * 300;
-    }
-    th.q_head = th.q_tail = 0;
-    CHECK(sc->enter(&host, &st, WRF_SCENE_GOV, &inst) == 0, "enter GOV 2d FINAL");
-    push_key(&th, WRF_KEY_ENTER); /* RANK -> FINAL RANK */
-    res = step_ticks(sc, inst, &host, &st, 2);
-    CHECK(res.action == WRF_CONTINUE, "entered FINAL RANK");
-    snprintf(png_path, sizeof(png_path), "%s/gov-final-rank.png", out_dir);
-    save_png(png_path, th.frame, th.palette);
-    push_key(&th, WRF_KEY_ENTER); /* FINAL RANK -> WINNER */
-    res = step_ticks(sc, inst, &host, &st, 2);
-    CHECK(res.action == WRF_CONTINUE, "entered WINNER on tie-break");
-    snprintf(png_path, sizeof(png_path), "%s/gov-winner.png", out_dir);
-    save_png(png_path, th.frame, th.palette);
-    res = step_ticks(sc, inst, &host, &st, 360);
-    CHECK(res.action == WRF_RELOAD && res.next_scene == WRF_SCENE_START && st.fade_in_menu == 1,
-          "WINNER 358t -> START");
-    sc->leave(inst, &host, &st);
-
-    uint8_t cfg_after[68];
-    CHECK(host_read(&th, "data/SETUP/SETUP.CFG", 0, cfg_after, 68, &rd) == 0 && cfg_after[0x39] == 0x01,
-          "SETUP.CFG[0x39] |= 0x01 after Rookie cup win");
-    printf("[PASS] Test 2 GOV (RANK, rollback, CONTINUE, GAMEOVER, FINAL tie-break, WINNER, SETUP.CFG[0x39])\n");
-
-    /* 3. Test CUP (T04): all 16 masks x 4 cups = 64 pairs + rftoscana cheat */
-    static const uint32_t expected_credits[4] = {1, 2, 3, 3};
-    int pairs_checked = 0;
-    for (unsigned mask = 0; mask < 16; ++mask) {
-        for (unsigned cup = 0; cup < 4; ++cup) {
-            reset_saves(&th, (uint8_t)mask);
-            memset(&st, 0, sizeof(st));
-            th.q_head = th.q_tail = 0;
-            CHECK(sc->enter(&host, &st, WRF_SCENE_CUP, &inst) == 0, "enter CUP");
-            for (unsigned c = 0; c < cup; ++c)
-                push_key(&th, WRF_KEY_RIGHT);
-            step_ticks(sc, inst, &host, &st, 2);
-            if (mask == 0 && cup == 3) {
-                snprintf(png_path, sizeof(png_path), "%s/cup-pro-locked.png", out_dir);
-                save_png(png_path, th.frame, th.palette);
+    /* The average that wins each cup: one star less is not enough, wherever it is missing. */
+    static const char *const keys[4] = {"rookie", "amateur", "pro-am", "pro"};
+    static const uint8_t enough[4][4] = {{1, 1, 1, 1}, {3, 1, 1, 1}, {2, 2, 2, 2}, {1, 1, 1, 1}};
+    for (unsigned cup = 0; cup < 4; ++cup) {
+        for (unsigned stage = 0; stage < 4; ++stage) {
+            char text[64];
+            uint8_t before[4];
+            memcpy(before, enough[cup], 4);
+            before[stage] = 0;
+            snprintf(text, sizeof(text), "[player]\n%s=%u %u %u %u\n", keys[cup], before[0], before[1], before[2], before[3]);
+            const uint32_t course = cup * 4 + stage + 1;
+            if (enough[cup][stage] > 1) { /* passing with one star less does not win it */
+                CHECK(put_profile(&th, text) == 0, "write profile");
+                res = FINISH(course, 4 - enough[cup][stage], stage == 3 ? SHOT("gov-more-stars") : NULL);
+                CHECK(stage < 3 ? GOES_ON(res, course + 1) : SELECTS(res, course), "average too low");
+                LEAVE();
             }
-            push_key(&th, WRF_KEY_ENTER);
-            res = step_ticks(sc, inst, &host, &st, 2);
-            int pro_ok = ((mask & 8u) != 0) || ((mask & 7u) == 7u);
-            if (cup == 3 && !pro_ok) {
-                CHECK(res.action == WRF_CONTINUE, "Pro cup locked as expected");
-            } else {
-                CHECK(res.action == WRF_RELOAD && res.next_scene == WRF_SCENE_DRIVER, "Cup unlocked");
-                CHECK(st.credits == expected_credits[cup], "Cup initial credits match");
-            }
-            sc->leave(inst, &host, &st);
-            ++pairs_checked;
+            CHECK(put_profile(&th, text) == 0, "write profile");
+            CHECK(cup == 3 || can_start(sc, &th, &host, cup + 1, 0, NULL) == 0, "next cup locked");
+            res = FINISH(course, 3 - enough[cup][stage], NULL);
+            CHECK(res.action == WRF_CONTINUE, "WINNER page");
+            if (stage == 3 && cup == 0)
+                save_png(SHOT("gov-winner"), th.frame, th.palette);
+            res = step_ticks(sc, inst, &host, &st, 360);
+            CHECK(cup == 3 ? res.action == WRF_RELOAD && res.next_scene == WRF_SCENE_CREDITS
+                           : SELECTS(res, (cup + 1) * 4 + 1), "WINNER -> the next cup, or CREDITS after the last");
+            LEAVE();
+            CHECK(cup == 3 || can_start(sc, &th, &host, cup + 1, 0, NULL) == 1, "next cup open");
         }
     }
-    CHECK(pairs_checked == 64, "64 CUP pairs tested");
+    uint8_t cfg_after[68];
+    CHECK(host_read(&th, "data/SETUP/SETUP.CFG", 0, cfg_after, 68, &rd) == 0 && cfg_after[0x39] == 0, "SETUP.CFG untouched");
+    printf("[PASS] Test 2 GOV (best result kept, next stage or SELECT CUP, averages 1.00 1.50 2.00, WINNER)\n");
 
-    /* Cheat code rftoscana (in-memory only, SETUP.CFG[0x39] remains 0x00) */
+    /* 3. What SELECT CUP lets the player start. */
+    CHECK(put_profile(&th, "[player]\nname=arm\n") == 0, "write profile");
+    for (unsigned course = 0; course < 16; ++course)
+        CHECK(can_start(sc, &th, &host, course / 4, course % 4,
+                        course == 3 ? SHOT("cup-new-game") : course == 8 ? SHOT("cup-locked") : NULL) == (course == 0),
+              "a new game opens the first stage only");
+    CHECK(put_profile(&th, "[player]\nrookie=3 2 1 1\namateur=2 1 0 0\n") == 0, "write profile");
+    for (unsigned course = 0; course < 16; ++course)
+        CHECK(can_start(sc, &th, &host, course / 4, course % 4,
+                        course == 0 ? SHOT("cup-won") : course == 7 ? SHOT("cup-stage-locked") : NULL) == (course < 7),
+              "stages up to the first one not passed");
+    CHECK(put_profile(&th, "[player]\nrookie=3 2 1 1\namateur=2 1 1 1\n") == 0, "write profile");
+    CHECK(can_start(sc, &th, &host, 1, 3, SHOT("cup-repair")) == 1 && can_start(sc, &th, &host, 2, 0, NULL) == 0, "passed, too few stars");
+    CHECK(put_profile(&th, "[player]\nrookie=1 1 1 1\namateur=3 3 3 3\npro-am=3 3 3 3\npro=3 2 1 3\n") == 0, "write profile");
+    for (unsigned course = 0; course < 16; ++course)
+        CHECK(can_start(sc, &th, &host, course / 4, course % 4, course == 12 ? SHOT("cup-pro-stars") : NULL) == 1, "all won");
+    for (const char *const *bad = (const char *const[]){"", "rookie=3 3 3 3", "[player]\nrookie=\n", "[player]\nrookie=3 3\n\n3 3x\n",
+                                                        "[player]\nrookie=9 9 9 9\n", "[player]\nrookie=-1 3 3 3\n", NULL}; *bad; ++bad) {
+        CHECK(put_profile(&th, *bad) == 0, "write profile");
+        CHECK(can_start(sc, &th, &host, 0, 0, NULL) == 1 && can_start(sc, &th, &host, 1, 0, NULL) == 0, "broken profile");
+    }
+    /* Cups won in SETUP.CFG before stars were counted stay won. */
+    for (unsigned mask = 0; mask < 16; ++mask) {
+        reset_saves(&th, (uint8_t)mask);
+        CHECK(put_profile(&th, "[player]\n") == 0, "write profile");
+        for (unsigned course = 0; course < 16; ++course) {
+            const unsigned cup = course / 4;
+            const int won = mask >> cup & 1, open = won || cup == 0 || (mask >> (cup - 1) & 1);
+            CHECK(can_start(sc, &th, &host, cup, course % 4, NULL) == (open && (won || course % 4 == 0)), "old save");
+        }
+    }
+
+    /* The cheat opens the last cup until the page is left. */
     reset_saves(&th, 0x00);
     memset(&st, 0, sizeof(st));
     th.q_head = th.q_tail = 0;
@@ -518,12 +529,10 @@ int main(int argc, char **argv)
     step_ticks(sc, inst, &host, &st, 2);
     push_key(&th, WRF_KEY_ENTER);
     res = step_ticks(sc, inst, &host, &st, 2);
-    CHECK(res.action == WRF_RELOAD && res.next_scene == WRF_SCENE_DRIVER && st.credits == 3,
-          "rftoscana cheat enabled Pro Cup");
-    sc->leave(inst, &host, &st);
-    CHECK(host_read(&th, "data/SETUP/SETUP.CFG", 0, cfg_after, 68, &rd) == 0 && cfg_after[0x39] == 0x00,
-          "rftoscana did NOT modify SETUP.CFG[0x39]");
-    printf("[PASS] Test 3 CUP (64 mask x cup pairs + rftoscana in-memory cheat)\n");
+    CHECK(res.action == WRF_RELOAD && res.next_scene == WRF_SCENE_DRIVER && st.course == 13, "rftoscana opens the last cup");
+    LEAVE();
+    CHECK(can_start(sc, &th, &host, 3, 0, NULL) == 0, "rftoscana is not kept");
+    printf("[PASS] Test 3 CUP (stages, stars, broken profiles, 16 old saves, rftoscana)\n");
 
     dlclose(lib);
     return 0;

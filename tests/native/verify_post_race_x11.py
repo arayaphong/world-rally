@@ -142,36 +142,41 @@ def run_suite(source_install, out_dir):
             g.tap("Return")
             g.tap("Return")
 
-            # Attempt 1: Rookie Scotland (credits=1) -> Pause -> LOSE -> HISORT -> GOV RANK
+            # Attempt 1: Rookie Scotland -> Pause -> LOSE -> HISORT -> GOV RANK
             lose_current_race(g)
             g.wait(r"^module_load=selection scene=11$")
             g.wait(r"^hisort_done course=1\b")
             g.wait(r"^module_load=selection scene=12$")
-            g.wait(r"^gov_enter course=1 player_rank=-1 credits=1 mode=rank$")
+            g.wait(r"^gov_enter course=1 player_rank=-1 stars=0 next=2$")
             time.sleep(0.12)
             shot_rank = g.frame(out_dir / "x11-gov-rank.png")
 
-            # GOV RANK -> CONTINUE (credits=1) -> PRERACE -> ROAD (credits=0)
+            # GOV RANK -> SELECT CUP; the locked next stage refuses, then the same stage starts again
             g.tap("Return")
-            g.wait(r"^gov_mode=continue$")
+            g.wait(r"^gov_exit next_scene=6$")
+            time.sleep(0.24)
+            g.tap("Down")
             time.sleep(0.12)
-            shot_cont = g.frame(out_dir / "x11-gov-continue.png")
+            shot_locked = g.frame(out_dir / "x11-cup-locked.png")
             g.tap("Return")
-            g.wait(r"^gov_continue_accept course=1 credits=0$")
-            g.wait(r"^gov_exit next_scene=9$")
+            g.wait(r"^cup_locked course=2$")
+            g.tap("Up")
+            g.tap("Return")
+            g.wait(r"^module_load=selection scene=7$")
+            time.sleep(0.24)
+            g.tap("Return")
 
-            # Attempt 2: Retry Scotland with credits=0 -> Pause -> LOSE -> HISORT -> GOV RANK -> GAME OVER -> START
+            # Attempt 2: Scotland again -> Pause -> LOSE -> HISORT -> GOV RANK -> SELECT CUP -> START
             lose_current_race(g)
             g.wait(r"^module_load=selection scene=11$")
             g.wait(r"^hisort_done course=1\b")
             g.wait(r"^module_load=selection scene=12$")
-            g.wait(r"^gov_enter course=1 player_rank=-1 credits=0 mode=rank$")
+            g.wait(r"^gov_enter course=1 player_rank=-1 stars=0 next=2$")
             time.sleep(0.08)
             g.tap("Return")
-            g.wait(r"^gov_mode=gameover$")
-            time.sleep(0.08)
-            g.tap("Return")
-            g.wait(r"^gov_exit next_scene=4$")
+            g.wait(r"^gov_exit next_scene=6$")
+            time.sleep(0.24)
+            g.tap("Escape")
             g.wait(r"^native_start_selection=0$")
             g.exit_menu()
 
@@ -185,7 +190,7 @@ def run_suite(source_install, out_dir):
         "alsa": {"underruns": int(m[1]), "dropped": int(m[2])},
         "screenshots": {
             "x11-gov-rank": shot_rank,
-            "x11-gov-continue": shot_cont,
+            "x11-cup-locked": shot_locked,
         },
     }
     (out_dir / "report.json").write_text(json.dumps(report, indent=2) + "\n")

@@ -48,7 +48,7 @@ class GridEntry(C.Structure):
 
 
 class State(C.Structure):
-    _fields_ = [("grid", GridEntry * 8), ("course", u32), ("credits", u32), ("lap_limit", u32),
+    _fields_ = [("grid", GridEntry * 8), ("course", u32), ("lap_limit", u32),
                 ("driver_name", C.c_char * 3), ("grid_ready", u8), ("skip_setup", u8), ("fade_in_menu", u8)]
 
 

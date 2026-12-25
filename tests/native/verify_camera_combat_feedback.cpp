@@ -342,7 +342,6 @@ int main(int argc, char** argv)
 
         wrf_state_v2 st{};
         st.course = WRF_COURSE_SCOTLAND;
-        st.credits = 1;
         st.lap_limit = 4;
         st.driver_name[0] = 'a'; st.driver_name[1] = 'r'; st.driver_name[2] = 'm';
         st.grid_ready = 1;

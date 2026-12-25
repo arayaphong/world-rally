@@ -140,10 +140,9 @@ def handoffs(trace):
 
 def check_race_fields(state, checkpoint):
     name = checkpoint[0xc0:0xc3].hex()
-    credits = checkpoint[0xc3] ^ 0xff
     laps = 3 if checkpoint[0xcf] == 0xff else 4
     grid = [struct.unpack_from("<II", checkpoint, i * 24) for i in range(8)]
-    expected = {"course": "1", "credits": str(credits), "lap_limit": str(laps),
+    expected = {"course": "1", "lap_limit": str(laps),
                 "grid_ready": "1", "name_hex": name,
                 "grid": ",".join(f"{driver}:{(flags >> 1) & 1}:{flags & 1}" for driver, flags in grid)}
     require(all(state.get(field) == value for field, value in expected.items()),
