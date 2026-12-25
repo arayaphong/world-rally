@@ -1,0 +1,643 @@
+// Play front and selection with a fixed input and write down everything the host can see:
+//   scene_trace GAME GROUP OUTPUT [pixel|save]
+// One line per tick holds the picture, the shared state, the result and every other host call.
+// scripts/verify_scenes_match.py compares the lines of two builds. "pixel" and "save" spoil one
+// pixel or one saved byte, to prove that the comparison notices.
+#include "module_abi.h"
+#include "scene_ids.h"
+#include <algorithm>
+#include <array>
+#include <cinttypes>
+#include <cstdio>
+#include <cstring>
+#include <deque>
+#include <dlfcn.h>
+#include <fstream>
+#include <initializer_list>
+#include <iterator>
+#include <map>
+#include <random>
+#include <set>
+#include <stdexcept>
+#include <string>
+#include <vector>
+#include <zlib.h>
+
+namespace {
+using Bytes = std::vector<std::uint8_t>;
+const std::string setup_path = "data/SETUP/SETUP.CFG", scores_path = "data/HISCORE/HISCORE.DAT",
+                  profile_path = "data/profile.ini";
+
+struct Hash {
+    std::uint64_t value = 0xcbf29ce484222325u;
+    void add(std::uint64_t word) { value = (value ^ word) * 0x100000001b3u; value ^= value >> 29; }
+    void bytes(const std::uint8_t* at, std::size_t size)
+    {
+        for (; size >= 8; at += 8, size -= 8) {
+            std::uint64_t word;
+            std::memcpy(&word, at, 8);
+            add(word);
+        }
+        while (size--) add(*at++);
+    }
+};
+
+enum class Damage { none, missing, error, truncated, bad_checksum, true_colour, other_picture, oversized, count };
+enum class Call { none, present, poll, write, track, effect, volume };
+
+class Player {
+public:
+    Player(std::string root, const std::string& output, std::string spoil)
+        : game(std::move(root)), spoil(std::move(spoil)), out(std::fopen(output.c_str(), "w"))
+    {
+        if (!out) throw std::runtime_error("cannot write " + output);
+        front = load("front");
+        selection = load("selection");
+        auto& base = host.base.base.base.base.base;
+        base = {WRF_SCENE_ABI_V3, sizeof host, this, read, present, poll, pcm, write, track, engine, effect};
+        host.base.base.base.set_effect_volume = volume;
+        host.base.base.read_steering = steering;
+        host.base.rumble = rumble;
+        host.set_menu_open = menu_open;
+    }
+    ~Player() { std::fclose(out); }
+    Player(const Player&) = delete;
+    Player& operator=(const Player&) = delete;
+
+    wrf_state_v2 state{};
+    wrf_result_v2 result{};
+    std::map<std::string, Bytes> saves;
+    std::set<std::string> paths; // read by the last enter
+    std::string damaged_path;
+    Damage damage = Damage::none;
+    Call failing_call = Call::none;
+    int calls_before_failure = 0;
+
+    // A new scenario starts without saves, except the retail settings of the game.
+    void start(const std::string& name)
+    {
+        leave();
+        std::fprintf(out, "== %s\n", name.c_str());
+        state = {};
+        saves.clear();
+        keys.clear();
+        host.base.base.base.base = {host.base.base.base.base.base, {}};
+        damage = Damage::none;
+        failing_call = Call::none;
+    }
+
+    bool enter(std::uint32_t scene)
+    {
+        leave();
+        paths.clear();
+        module = scene <= WRF_SCENE_HISCORE || scene == WRF_SCENE_CREDITS ? front : selection;
+        const int status = module->enter(&host.base.base.base.base.base, &state, scene, &instance);
+        std::fprintf(out, "enter %u: %d %d", scene, status, instance != nullptr);
+        line();
+        result = {};
+        return !status;
+    }
+    void leave()
+    {
+        if (!instance) return;
+        module->leave(instance, &host.base.base.base.base.base, &state);
+        instance = nullptr;
+        std::fprintf(out, "leave");
+        line();
+    }
+
+    // Returns whether the scene goes on.
+    bool tick()
+    {
+        const int status = module->update(instance, &host.base.base.base.base.base, &state, &result);
+        std::fprintf(out, "%d %u", status, result.action);
+        if (result.action != WRF_CONTINUE) std::fprintf(out, " -> %u", result.next_scene);
+        line();
+        if (status) leave();
+        return !status && result.action == WRF_CONTINUE;
+    }
+    bool ticks(int count)
+    {
+        while (count-- > 0)
+            if (!tick()) return false;
+        return true;
+    }
+    void event(unsigned key, unsigned pressed) { keys.push_back({wrf_key(key), std::uint8_t(pressed)}); }
+    bool tap(unsigned key, int wait = 1)
+    {
+        event(key, 1);
+        event(key, 0);
+        return ticks(wait);
+    }
+    bool type(std::initializer_list<unsigned> list, int wait = 1)
+    {
+        for (const auto key : list)
+            if (!tap(key, wait)) return false;
+        return true;
+    }
+
+private:
+    std::string game, spoil;
+    std::FILE* out;
+    const wrf_scene_v3 *front, *selection, *module{};
+    void* instance{};
+    wrf_host_with_menu host{};
+    std::deque<wrf_key_event> keys;
+    std::string events;
+
+    const wrf_scene_v3* load(const std::string& name)
+    {
+        void* library = dlopen((game + "/modules/" + name + ".so").c_str(), RTLD_NOW | RTLD_LOCAL);
+        if (!library) throw std::runtime_error(dlerror());
+        const auto get = reinterpret_cast<const wrf_scene_v3* (*)()>(dlsym(library, "wrf_get_scene"));
+        if (!get) throw std::runtime_error("no wrf_get_scene in " + name);
+        return get();
+    }
+
+    void line()
+    {
+        Hash hash;
+        for (const auto& row : state.grid) hash.add(row.driver), hash.add(row.is_player), hash.add(row.alternate_color);
+        hash.add(state.course), hash.add(state.lap_limit);
+        hash.bytes(reinterpret_cast<const std::uint8_t*>(state.driver_name), sizeof state.driver_name);
+        hash.add(state.grid_ready), hash.add(state.skip_setup), hash.add(state.fade_in_menu);
+        const auto& race = state.race_result;
+        for (const auto& row : race.entries) {
+            hash.add(row.driver), hash.add(std::uint32_t(row.finish_rank)), hash.add(row.total_ticks);
+            hash.add(row.best_lap_ticks), hash.add(row.is_player), hash.add(row.alternate_color);
+        }
+        hash.add(race.course), hash.add(race.result_ready), hash.add(race.finish_status);
+        hash.add(state.attract_index), hash.add(state.rolling_index);
+        std::fprintf(out, " course=%u state=%016" PRIx64 "%s\n", state.course, hash.value, events.c_str());
+        events.clear();
+    }
+    void damage_file(Bytes& data, Damage damage) const
+    {
+        const bool png = data.size() > 33 && data[1] == 'P';
+        if (damage == Damage::truncated) data.resize(data.size() / 2);
+        if (damage == Damage::oversized) data.resize(1100 * 1024);
+        if (damage == Damage::bad_checksum && png) data[29] ^= 1;
+        if (damage == Damage::true_colour && png) {
+            data[25] = 2; // the colour type in the header, which ends with a checksum
+            const auto sum = crc32(0, data.data() + 12, 17);
+            for (int i = 0; i < 4; ++i) data[29 + i] = std::uint8_t(sum >> (24 - 8 * i));
+        }
+        if (damage == Damage::other_picture && png) {
+            std::ifstream file(game + "/assets/HISCORE/PORT16.png", std::ios::binary);
+            data = Bytes(std::istreambuf_iterator<char>(file), {});
+        }
+    }
+    template <class... T> void note(const char* format, T... values)
+    {
+        char text[160];
+        std::snprintf(text, sizeof text, format, values...);
+        events += text;
+    }
+    bool fails(Call call) { return call == failing_call && calls_before_failure-- == 0; }
+
+    static Player& self(void* context) { return *static_cast<Player*>(context); }
+    static std::int32_t read(void* context, const char* path, std::uint64_t offset, std::uint8_t* to,
+                             std::uint32_t capacity, std::uint32_t* count)
+    {
+        auto& p = self(context);
+        *count = 0;
+        p.paths.insert(path);
+        const auto damage = path == p.damaged_path ? p.damage : Damage::none;
+        if (damage == Damage::missing) return -2;
+        if (damage == Damage::error) return -1;
+        // Files do not change while the program runs.
+        static std::map<std::string, Bytes> files;
+        const auto saved = p.saves.find(path);
+        if (saved == p.saves.end() && !files.count(path)) {
+            std::ifstream file(p.game + "/" + path, std::ios::binary);
+            if (!file) return -2;
+            files[path] = Bytes(std::istreambuf_iterator<char>(file), {});
+        }
+        Bytes changed;
+        const Bytes* data = saved == p.saves.end() ? &files[path] : &saved->second;
+        if (damage != Damage::none) {
+            changed = *data;
+            p.damage_file(changed, damage);
+            data = &changed;
+        }
+        if (offset >= data->size() || !capacity) return 0;
+        *count = std::uint32_t(std::min<std::uint64_t>(capacity, data->size() - offset));
+        std::memcpy(to, data->data() + offset, *count);
+        return 0;
+    }
+    static std::int32_t present(void* context, const std::uint8_t* pixels, const std::uint8_t* palette)
+    {
+        auto& p = self(context);
+        Hash hash;
+        hash.bytes(pixels, WRF_FRAME_WIDTH * WRF_FRAME_HEIGHT);
+        hash.bytes(palette, WRF_PALETTE_BYTES);
+        if (p.spoil == "pixel") {
+            Bytes other(pixels, pixels + WRF_FRAME_WIDTH * WRF_FRAME_HEIGHT);
+            other[WRF_FRAME_WIDTH * 100 + 160] ^= 1;
+            hash = {};
+            hash.bytes(other.data(), other.size());
+            hash.bytes(palette, WRF_PALETTE_BYTES);
+            p.spoil.clear();
+        }
+        p.note(" picture=%016" PRIx64, hash.value);
+        return p.fails(Call::present) ? 5 : 0;
+    }
+    static std::int32_t poll(void* context, wrf_key_event* event)
+    {
+        auto& p = self(context);
+        *event = {WRF_KEY_NONE, 0};
+        if (p.fails(Call::poll)) return 6;
+        if (p.keys.empty()) return 0;
+        *event = p.keys.front();
+        p.keys.pop_front();
+        if (event->key < WRF_KEY_COUNT) p.host.base.base.base.base.held[event->key] = event->pressed;
+        return 0;
+    }
+    static std::int32_t write(void* context, const char* path, const std::uint8_t* data, std::uint32_t size)
+    {
+        auto& p = self(context);
+        if (p.fails(Call::write)) {
+            p.note(" write-fails=%s", path);
+            return 7;
+        }
+        auto& file = p.saves[path] = Bytes(data, data + size);
+        if (p.spoil == "save") {
+            file.back() ^= 1;
+            p.spoil.clear();
+        }
+        Hash hash;
+        hash.bytes(file.data(), file.size());
+        p.note(" write=%s:%u:%016" PRIx64, path, size, hash.value);
+        return 0;
+    }
+    static std::int32_t track(void* context, std::uint32_t number, std::uint32_t volume)
+    {
+        self(context).note(" track=%u:%u", number, volume);
+        return self(context).fails(Call::track) ? 8 : 0;
+    }
+    static std::int32_t engine(void* context, std::uint32_t speed, std::uint32_t throttle)
+    {
+        self(context).note(" engine=%u:%u", speed, throttle);
+        return 0;
+    }
+    static std::int32_t effect(void* context, std::uint32_t number)
+    {
+        self(context).note(" effect=%u", number);
+        return self(context).fails(Call::effect) ? 9 : 0;
+    }
+    static std::int32_t volume(void* context, std::uint32_t percent)
+    {
+        self(context).note(" volume=%u", percent);
+        return self(context).fails(Call::volume) ? 10 : 0;
+    }
+    static std::int32_t rumble(void* context, std::uint32_t percent)
+    {
+        self(context).note(" rumble=%u", percent);
+        return 0;
+    }
+    static std::int32_t menu_open(void* context, std::uint32_t open)
+    {
+        self(context).note(" menu=%u", open);
+        return 0;
+    }
+    static std::int32_t pcm(void* context, std::uint32_t rate, const std::uint8_t*, std::uint32_t count)
+    {
+        self(context).note(" pcm=%u:%u", rate, count);
+        return 0;
+    }
+    static std::int32_t steering(void*, std::int32_t* position)
+    {
+        *position = 0;
+        return 0;
+    }
+};
+
+Bytes text(const std::string& s) { return Bytes(s.begin(), s.end()); }
+
+// Every cup with the stars of its four stages.
+std::string profile(std::array<const char*, 4> stars, const char* name = "arm")
+{
+    std::string s = "[player]\nname=" + std::string(name) + "\n";
+    const char* const cups[] = {"rookie", "amateur", "pro-am", "pro"};
+    for (int i = 0; i < 4; ++i) s += std::string(cups[i]) + "=" + stars[i] + "\n";
+    return s;
+}
+const std::vector<std::string> profiles = {
+    "",
+    profile({"0 0 0 0", "0 0 0 0", "0 0 0 0", "0 0 0 0"}),
+    profile({"3 0 0 0", "0 0 0 0", "0 0 0 0", "0 0 0 0"}),
+    profile({"1 1 1 1", "0 0 0 0", "0 0 0 0", "0 0 0 0"}),
+    profile({"2 2 2 1", "0 0 0 0", "0 0 0 0", "0 0 0 0"}),
+    profile({"2 2 2 2", "1 2 1 0", "0 0 0 0", "0 0 0 0"}),
+    profile({"3 3 3 3", "1 1 2 2", "1 1 0 0", "0 0 0 0"}),
+    profile({"3 3 3 3", "3 3 3 3", "1 1 1 1", "3 2 1 0"}, "a-1"),
+    profile({"3 3 3 3", "3 3 3 3", "3 3 3 3", "1 2 3 3"}, "zzz"),
+    "[player]\nname=long\nrookie=9 1 1 1\namateur=1 1\n\nnonsense",
+};
+
+// The race that ROAD would report, with the player at the given place.
+void finish_race(Player& p, int rank, bool lost, unsigned ticks)
+{
+    auto& race = p.state.race_result;
+    race = {};
+    race.course = p.state.course;
+    race.result_ready = 1;
+    race.finish_status = lost ? 2 : 1;
+    int other = 0;
+    for (unsigned i = 0; i < WRF_RACER_COUNT; ++i) {
+        const auto& row = p.state.grid[i];
+        auto& entry = race.entries[i];
+        entry.driver = row.driver;
+        entry.is_player = row.is_player;
+        entry.alternate_color = row.alternate_color;
+        if (row.is_player) entry.finish_rank = lost ? -1 : rank;
+        else entry.finish_rank = other + (!lost && other >= rank), ++other;
+        if (entry.finish_rank >= 0) entry.total_ticks = ticks + 137 * unsigned(entry.finish_rank);
+        entry.best_lap_ticks = ticks / 5 + 11 * i;
+    }
+}
+
+void line_up(Player& p, unsigned course, unsigned driver)
+{
+    p.state.course = course;
+    p.state.lap_limit = 4;
+    p.state.grid_ready = 1;
+    std::memcpy(p.state.driver_name, "arm", 3);
+    for (unsigned i = 0; i < WRF_RACER_COUNT; ++i) {
+        const unsigned id = (driver + i + 1) % WRF_RACER_COUNT;
+        p.state.grid[i] = {id, id == driver, id == driver};
+    }
+}
+
+void intro(Player& p)
+{
+    p.start("boot");
+    p.state.skip_setup = 1;
+    if (p.enter(WRF_SCENE_SETUP)) p.ticks(2);
+    for (const unsigned scene : {WRF_SCENE_FADE, WRF_SCENE_SPLIT, WRF_SCENE_BIGI, WRF_SCENE_CREDITS, WRF_SCENE_HISCORE}) {
+        p.start("whole scene " + std::to_string(scene));
+        if (p.enter(scene)) p.ticks(12000);
+        for (const int wait : {0, 1, 40, 150, 333, 700, 1500})
+            for (const unsigned key : {WRF_KEY_ENTER, WRF_KEY_SPACE, WRF_KEY_ESCAPE, WRF_KEY_DOWN}) {
+                p.start("scene " + std::to_string(scene) + " key " + std::to_string(key) + " after " + std::to_string(wait));
+                if (p.enter(scene) && p.ticks(wait) && p.tap(key, 90)) p.tap(key, 90);
+            }
+    }
+    p.start("high scores of a player");
+    Bytes scores(512);
+    for (unsigned i = 0; i < scores.size(); ++i) scores[i] = std::uint8_t(i % 8 ? i % 8 < 4 ? 'a' + i % 26 : i % 8 < 6 ? i * 7 : 0 : i / 8 % 8);
+    p.saves[scores_path] = scores;
+    if (p.enter(WRF_SCENE_HISCORE)) p.ticks(4000);
+    for (const unsigned size : {0u, 8u, 511u, 513u}) {
+        p.start("high scores of " + std::to_string(size) + " bytes");
+        p.saves[scores_path] = Bytes(size, 200);
+        if (p.enter(WRF_SCENE_HISCORE)) p.ticks(300);
+    }
+
+    p.start("START demonstrations");
+    for (int i = 0; i < 9; ++i)
+        if (p.enter(WRF_SCENE_START)) p.ticks(900);
+    for (int item = 0; item < 5; ++item)
+        for (const unsigned key : {WRF_KEY_ENTER, WRF_KEY_SPACE, WRF_KEY_ESCAPE}) {
+            p.start("START item " + std::to_string(item) + " key " + std::to_string(key));
+            p.state.fade_in_menu = item % 2;
+            if (!p.enter(WRF_SCENE_START)) continue;
+            for (int i = 0; i < item; ++i) p.tap(item == 4 ? WRF_KEY_UP : WRF_KEY_DOWN, 20);
+            p.tap(key, 60);
+        }
+}
+
+// Visit every row of every page. A page opens and closes with the same number of steps.
+void setup(Player& p)
+{
+    const unsigned ok = WRF_KEY_ENTER, down = WRF_KEY_DOWN;
+    for (int row = 0; row < 8; ++row)
+        for (int inner = 0; inner < 9; ++inner)
+            for (const unsigned change : {WRF_KEY_LEFT, WRF_KEY_RIGHT, WRF_KEY_ENTER, WRF_KEY_ESCAPE}) {
+                p.start("SETUP " + std::to_string(row) + "." + std::to_string(inner) + " key " + std::to_string(change));
+                if (!p.enter(WRF_SCENE_SETUP)) continue;
+                bool open = true;
+                for (int i = 0; open && i < row; ++i) open = p.tap(down);
+                open = open && p.tap(ok);
+                for (int i = 0; open && i < inner; ++i) open = p.tap(down);
+                open = open && p.tap(change) && p.tap(change) && p.tap(WRF_KEY_G) && p.tap(WRF_PAD_LB);
+                for (int i = 0; open && i < 12; ++i) open = p.tap(down) && p.tap(ok);
+                for (int i = 0; open && i < 8; ++i) open = p.tap(WRF_KEY_UP) && p.tap(ok);
+            }
+    // Random keys and buttons in SETUP alone, on top of settings with the sound off.
+    std::mt19937 random(7);
+    p.start("SETUP random");
+    for (int round = 0; round < 60; ++round) {
+        if (round % 6 == 0) {
+            Bytes cfg(68);
+            cfg[0] = 11;
+            for (int i = 0; i < 6; ++i) cfg[13 + i] = cfg[21 + i] = std::uint8_t("\x48\x50\x4b\x4d\x1c\x36"[i]);
+            p.saves[setup_path] = cfg;
+        }
+        if (!p.enter(WRF_SCENE_SETUP)) break;
+        static const unsigned pad[] = {WRF_PAD_UP, WRF_PAD_DOWN, WRF_PAD_DOWN, WRF_PAD_LEFT, WRF_PAD_RIGHT, WRF_PAD_A, WRF_PAD_A,
+                                       WRF_PAD_X, WRF_PAD_LB, WRF_PAD_RB, WRF_PAD_Y, WRF_PAD_B};
+        for (int i = 0; i < 160; ++i) {
+            const unsigned button = pad[random() % std::size(pad)];
+            const bool keyboard = random() % 8 == 0;
+            if (!p.tap(keyboard ? 1 + random() % (WRF_KEY_COUNT - 1) : button)) break;
+        }
+    }
+    for (const unsigned button : {WRF_PAD_START, WRF_PAD_X, WRF_PAD_RB}) {
+        p.start("SETUP.CFG with button " + std::to_string(button));
+        Bytes cfg(68);
+        cfg[0] = 11;
+        const unsigned rows[] = {button, WRF_PAD_X, 0xff, 0xff};
+        std::copy(std::begin(rows), std::end(rows), cfg.begin() + 29);
+        p.saves[setup_path] = cfg;
+        if (p.enter(WRF_SCENE_SETUP)) p.ticks(3);
+    }
+    for (const int size : {0, 10, 67, 68, 69})
+        for (const int version : {11, 12}) {
+            p.start("SETUP.CFG " + std::to_string(size) + " version " + std::to_string(version));
+            Bytes cfg(size);
+            if (size) cfg[0] = std::uint8_t(version);
+            p.saves[setup_path] = cfg;
+            for (const unsigned scene : {WRF_SCENE_SETUP, WRF_SCENE_CUP})
+                if (p.enter(scene)) p.ticks(3);
+        }
+}
+
+void selection(Player& p)
+{
+    for (std::size_t i = 0; i < profiles.size(); ++i)
+        for (unsigned course = 0; course <= WRF_COURSE_COUNT; ++course) {
+            p.start("SELECT CUP profile " + std::to_string(i) + " course " + std::to_string(course));
+            if (i) p.saves[profile_path] = text(profiles[i]);
+            p.state.course = course;
+            if (p.enter(WRF_SCENE_CUP) && p.ticks(17)) p.tap(WRF_KEY_ENTER, 3);
+        }
+    for (const unsigned mask : {1u, 2u, 5u, 7u, 15u}) {
+        p.start("cups won in SETUP.CFG " + std::to_string(mask));
+        Bytes cfg(68);
+        cfg[0] = 11, cfg[1] = 33, cfg[10] = 200, cfg[11] = 8, cfg[12] = 70, cfg[0x39] = std::uint8_t(mask);
+        p.saves[setup_path] = cfg;
+        if (p.enter(WRF_SCENE_CUP))
+            for (int cup = 0; cup < 5; ++cup) p.type({WRF_KEY_DOWN, WRF_KEY_DOWN, WRF_KEY_UP, WRF_KEY_RIGHT}, 5);
+    }
+    p.start("cheat");
+    if (p.enter(WRF_SCENE_CUP)) {
+        p.type({WRF_KEY_R, WRF_KEY_F, WRF_KEY_R, WRF_KEY_F, WRF_KEY_T, WRF_KEY_O, WRF_KEY_S, WRF_KEY_C, WRF_KEY_A, WRF_KEY_N, WRF_KEY_A}, 2);
+        p.type({WRF_KEY_LEFT, WRF_KEY_DOWN, WRF_KEY_ENTER, WRF_KEY_UP, WRF_KEY_ENTER}, 4);
+    }
+    for (unsigned driver = 0; driver < WRF_RACER_COUNT; ++driver)
+        for (const bool named : {false, true}) {
+            p.start("driver " + std::to_string(driver) + (named ? " named" : ""));
+            if (named) p.saves[profile_path] = text(profiles[1]);
+            if (driver % 2) line_up(p, 3, 7 - driver);
+            else p.state.course = 3;
+            if (!p.enter(WRF_SCENE_DRIVER)) continue;
+            for (unsigned i = 0; i < driver; ++i) p.tap(driver % 3 ? WRF_KEY_LEFT : WRF_KEY_RIGHT, i % 2 ? 40 : 7);
+            p.ticks(30);
+            if (p.tap(WRF_KEY_ENTER, 4) || p.result.next_scene != WRF_SCENE_NAME || !p.enter(WRF_SCENE_NAME)) continue;
+            for (unsigned slot = 0; slot < 3; ++slot) {
+                for (unsigned i = 0; i < 9 * slot + driver; ++i)
+                    if (!p.tap(slot % 2 ? WRF_KEY_LEFT : WRF_KEY_RIGHT, 3)) break;
+                if (!p.tap(WRF_KEY_ENTER, 12)) break;
+            }
+        }
+    for (const unsigned scene : {WRF_SCENE_CUP, WRF_SCENE_DRIVER, WRF_SCENE_NAME}) {
+        p.start("Escape in scene " + std::to_string(scene));
+        line_up(p, 5, 6);
+        if (p.enter(scene) && p.ticks(4)) p.tap(WRF_KEY_ESCAPE, 2);
+    }
+    p.start("no driver");
+    if (p.enter(WRF_SCENE_PRERACE)) p.tick();
+    for (unsigned course = 1; course <= WRF_COURSE_COUNT; ++course) {
+        p.start("PRERACE " + std::to_string(course));
+        line_up(p, course, course % 8);
+        if (p.enter(WRF_SCENE_PRERACE)) p.ticks(600);
+    }
+}
+
+// Every place in every stage, and after it the page that the game shows next.
+void results(Player& p)
+{
+    for (std::size_t i = 1; i < profiles.size(); ++i)
+        for (unsigned course = 1; course <= WRF_COURSE_COUNT; ++course)
+            for (const int rank : {0, 1, 2, 3, 7, -1}) {
+                p.start("profile " + std::to_string(i) + " course " + std::to_string(course) + " rank " + std::to_string(rank));
+                p.saves[profile_path] = text(profiles[i]);
+                line_up(p, course, (course + unsigned(rank + 1)) % 8);
+                finish_race(p, rank, rank < 0, 9000 + 1500 * course);
+                if (!p.enter(WRF_SCENE_HISORT) || p.tick() || !p.enter(WRF_SCENE_GOV)) continue;
+                const bool wait = rank == 0 && course % 4 == 0;
+                if (wait ? !p.ticks(3000) : p.ticks(3) && !p.tap(WRF_KEY_ENTER, 12)) continue;
+                p.tap(course % 2 ? WRF_KEY_ESCAPE : WRF_KEY_SPACE, 3);
+            }
+    for (const char* const name : {"\0\0\0", "A/z", "? !"}) {
+        p.start("player with an unusual name");
+        line_up(p, 7, 3);
+        std::memcpy(p.state.driver_name, name, sizeof p.state.driver_name);
+        finish_race(p, 0, false, 5000);
+        if (p.enter(WRF_SCENE_HISORT) && !p.tick() && p.enter(WRF_SCENE_GOV)) p.ticks(5);
+    }
+    p.start("race without a result");
+    line_up(p, 2, 4);
+    if (p.enter(WRF_SCENE_HISORT)) p.tick();
+    if (p.enter(WRF_SCENE_GOV)) p.ticks(5);
+    for (const unsigned size : {0u, 100u, 512u}) {
+        p.start("scores of " + std::to_string(size) + " bytes");
+        p.saves[scores_path] = Bytes(size, 9);
+        line_up(p, 6, 2);
+        finish_race(p, 1, false, 20000);
+        if (p.enter(WRF_SCENE_HISORT)) p.tick();
+    }
+}
+
+void prepare(Player& p, unsigned scene)
+{
+    p.saves[profile_path] = text(profiles[scene == WRF_SCENE_DRIVER ? 0 : 8]);
+    line_up(p, 16, 5);
+    if (scene == WRF_SCENE_HISORT || scene == WRF_SCENE_GOV) finish_race(p, 0, false, 8000);
+}
+
+// Damaged files and host calls that fail must end the same way.
+void faults(Player& p)
+{
+    p.start("unknown scene");
+    if (p.enter(WRF_SCENE_ROLLING)) p.tick();
+    for (unsigned scene = 0; scene <= WRF_SCENE_CREDITS; ++scene) {
+        if (scene == WRF_SCENE_ROAD) continue;
+        const auto name = "scene " + std::to_string(scene) + " ";
+        p.start(name + "paths");
+        prepare(p, scene);
+        if (!p.enter(scene)) throw std::runtime_error(name + "does not start");
+        const auto paths = p.paths;
+        for (const auto& path : paths)
+            for (int damage = 1; damage < int(Damage::count); ++damage) {
+                p.start(name + path + " damage " + std::to_string(damage));
+                prepare(p, scene);
+                p.damaged_path = path;
+                p.damage = Damage(damage);
+                if (p.enter(scene)) p.ticks(4);
+            }
+        for (const auto call : {Call::present, Call::poll, Call::write, Call::track, Call::effect, Call::volume})
+            for (int after = 0; after < 4; ++after) {
+                p.start(name + "call " + std::to_string(int(call)) + " fails after " + std::to_string(after));
+                prepare(p, scene);
+                p.failing_call = call;
+                p.calls_before_failure = after;
+                if (!p.enter(scene)) continue;
+                p.type({WRF_KEY_DOWN, WRF_KEY_LEFT, WRF_KEY_ENTER, WRF_KEY_ENTER, WRF_KEY_ENTER}, 50);
+            }
+    }
+}
+
+// Follow the game from scene to scene with keys from a fixed sequence of random numbers.
+void walk(Player& p, unsigned seed)
+{
+    std::mt19937 random(seed);
+    const auto below = [&](unsigned n) { return unsigned(random() % n); };
+    p.start("walk " + std::to_string(seed));
+    p.saves[profile_path] = text(profiles[seed % profiles.size()]);
+    unsigned scene = seed % 2 ? WRF_SCENE_SETUP : WRF_SCENE_START;
+    for (int left = 9000; left > 0;) {
+        if (scene == WRF_SCENE_ROAD || scene == WRF_SCENE_ROLLING) {
+            const bool race = scene == WRF_SCENE_ROAD;
+            if (race) finish_race(p, int(below(5)), below(6) == 0, 6000 + below(20000));
+            scene = race ? WRF_SCENE_HISORT : WRF_SCENE_START;
+        }
+        if (!p.enter(scene)) throw std::runtime_error("walk cannot enter scene " + std::to_string(scene));
+        bool open = true;
+        while (open && left > 0) {
+            static const unsigned common[] = {WRF_KEY_UP, WRF_KEY_DOWN, WRF_KEY_DOWN, WRF_KEY_LEFT, WRF_KEY_RIGHT, WRF_KEY_ENTER,
+                                              WRF_KEY_ENTER, WRF_KEY_SPACE};
+            const unsigned key = below(12) ? common[below(std::size(common))] : 1 + below(WRF_PAD_END - 1);
+            const int hold = int(below(4)), wait = below(20) ? 1 + int(below(9)) : 60;
+            p.event(key, 1);
+            open = p.ticks(hold);
+            p.event(key, 0);
+            open = open && p.ticks(wait);
+            left -= hold + wait;
+        }
+        if (!open) {
+            if (p.result.action == WRF_FINISH) p.start("again");
+            scene = p.result.action == WRF_RELOAD ? p.result.next_scene : unsigned(WRF_SCENE_START);
+        }
+    }
+}
+} // namespace
+
+int main(int argc, char** argv)
+try {
+    if (argc < 4) throw std::runtime_error("Usage: scene_trace GAME GROUP OUTPUT [pixel|save]");
+    const std::string group = argv[2];
+    Player player(argv[1], argv[3], argc > 4 ? argv[4] : "");
+    if (group == "intro") intro(player);
+    else if (group == "setup") setup(player);
+    else if (group == "selection") selection(player);
+    else if (group == "results") results(player);
+    else if (group == "faults") faults(player);
+    else walk(player, unsigned(std::stoul(group)));
+    player.leave();
+    return 0;
+} catch (const std::exception& error) {
+    std::fprintf(stderr, "scene_trace: %s\n", error.what());
+    return 1;
+}
