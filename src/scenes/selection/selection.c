@@ -262,17 +262,11 @@ static void draw_cup(struct selection_ctx *ctx)
         text8(ctx, (WIDTH - 15 * 8) / 2, 146, "pro cup enabled");
     const unsigned course = ctx->cup * 4 + ctx->stage;
     char label[48] = "";
-    if (!can_play(ctx, ctx->cup, 0)) {
-        unsigned next = ctx->cup - 1; /* the last cup before this one that can be played */
-        while (!cup_open(&ctx->profile, ctx->old_wins, next))
-            --next;
-        snprintf(label, sizeof(label), "win %s cup to unlock", cup_names[next]);
-    } else if (!can_play(ctx, ctx->cup, ctx->stage)) {
-        unsigned next = course - 1; /* the last stage before this one that can be played */
-        while (!can_play(ctx, ctx->cup, next % 4))
-            --next;
-        snprintf(label, sizeof(label), "finish %s to unlock", course_info[next].caption);
-    } else if (cup_won(&ctx->profile, ctx->old_wins, ctx->cup))
+    if (!can_play(ctx, ctx->cup, 0))
+        snprintf(label, sizeof(label), "win %s cup to unlock", cup_names[ctx->cup - 1]);
+    else if (!can_play(ctx, ctx->cup, ctx->stage))
+        snprintf(label, sizeof(label), "finish %s to unlock", course_info[course - 1].caption);
+    else if (cup_won(&ctx->profile, ctx->old_wins, ctx->cup))
         snprintf(label, sizeof(label), "winner");
     text8(ctx, (WIDTH - (int)strlen(label) * 8) / 2, 176, label);
     snprintf(label, sizeof(label), "stage %s  up/down", course_info[course].caption);
