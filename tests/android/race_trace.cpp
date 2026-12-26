@@ -267,10 +267,12 @@ public:
         if (tick % 70 == 0) stunt(tick / 70 % 9);
         if (tick % 70 == 5 && tick / 70 % 9 == 2) stunt(2);
         if (tick / 70 % 9 == 3) turn_hard(tick % 70);
+        for (auto& car : sim.field) test_height(car);
+        if (tick / 70 % 9 == 3) turn_hard(tick % 70);
         // Too high for the roof it stood on a moment ago.
         for (auto& car : sim.field)
             if (car.object_height != INT32_MAX && !car.airborne() && !below(20)) car.height = car.object_height + (100 << 16);
-        if (ticks_left == 150) fill_pool();
+        if (ticks_left == 250) fill_pool();
     }
 
 private:
@@ -395,6 +397,22 @@ private:
         }
     }
 
+    // The simulation compares the height of a car with a roof and with the ground, and has a limit at each of
+    // these distances. Put the car on a limit, or one unit beside it.
+    void test_height(road::Car& car)
+    {
+        constexpr std::array roof_limits{100, 48, 0, -16, -46, -48, -62};
+        constexpr std::array ground_limits{78, 2, 0, -62};
+        const auto lift = [&](std::int32_t surface, int limit) {
+            car.height += surface - car.effective_height() + (limit + below(3) - 1) * 65536;
+        };
+        if (car.object_height != INT32_MAX) {
+            if (!below(10)) lift(car.object_height, roof_limits[below(static_cast<int>(roof_limits.size()))]);
+        } else if (!below(300)) {
+            lift(car.ground_height, ground_limits[below(static_cast<int>(ground_limits.size()))]);
+        }
+    }
+
     // Full lock at full speed, until the car runs into one with a shield, which stops it.
     void turn_hard(int tick)
     {
@@ -402,13 +420,21 @@ private:
             auto& car = sim.field[i];
             if (!car.controls.is_human()) continue;
             if (tick == 0) {
+                // Back on the ground with a shield, whatever happened to it before.
+                car.height = car.ground_height;
+                car.height_offset = car.height_correction = 0;
+                car.height_flags = car.prev_height_flags = road::HeightFlag::contact;
+                car.contact = {};
+                car.items.protection_ticks = 60;
                 const bool right = below(2);
+                const auto lock = static_cast<std::int32_t>(road::car_tuning(car.id).turn);
+                car.steering_fp = right ? lock : -lock; // turning the wheel this far takes a second
                 drivers[i] = {road::kAccelerate | (right ? road::kRight : road::kLeft), 0, 100};
             }
             if (tick < 60) {
                 // Keep it on the road. One time it loses its speed at once while the tyres drag.
                 car.lateral = 0;
-                car.speed = tick == 55 ? 0x8000 : road::car_tuning(car.id).top;
+                car.speed = tick == 58 ? 0x2000 : road::car_tuning(car.id).top;
             }
             else if (tick == 60) {
                 auto& rival = sim.field[(i + 1) % road::cars];
@@ -418,12 +444,12 @@ private:
         }
     }
 
-    // The course holds 256 moving things. What comes after that must find no room.
+    // The course holds 256 moving things. The missiles explode after that and find no room.
     void fill_pool()
     {
+        for (int i = 0; i < road::cars; ++i) fire(i, road::WeaponSelector::homing_missile);
         for (int i = 0; i < 300; ++i)
             fire(i % road::cars, i % 2 ? road::WeaponSelector::rear_mine : road::WeaponSelector::reverse_mine);
-        for (int i = 0; i < road::cars; ++i) fire(i, road::WeaponSelector::homing_missile);
         for (auto& object : sim.moving_objects)
             if (std::holds_alternative<road::SlidingHazard>(object.state)) {
                 object.state = road::ShatterPending{0, 0x40000};
