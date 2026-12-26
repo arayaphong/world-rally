@@ -194,7 +194,7 @@ int main(int argc, char** argv)
         env.renderer.draw(env.sim, env.assets, env.overlay);
         const auto with_sparks = env.renderer.frame;
         save_rgb_png(out_dir / "scotland_multi_rival_impacts.png",
-                     with_sparks.data(), &env.assets.palette[0].r);
+                     with_sparks.pixels().data(), &env.assets.palette[0].r);
 
         auto saved_pool = env.sim.car_impacts;
         for (auto& imp : env.sim.car_impacts) imp.visible = false;
@@ -203,8 +203,8 @@ int main(int argc, char** argv)
         env.sim.car_impacts = saved_pool;
 
         size_t spark_pixels = 0;
-        for (size_t px = 0; px < with_sparks.size(); ++px) {
-            if (with_sparks[px] != without_sparks[px]) ++spark_pixels;
+        for (size_t px = 0; px < with_sparks.pixels().size(); ++px) {
+            if (with_sparks.pixels()[px] != without_sparks.pixels()[px]) ++spark_pixels;
         }
         require(spark_pixels >= 20,
                 "3D projected AI-vs-AI CarImpact sparks must render visible pixels on 320x200 frame");
@@ -325,7 +325,7 @@ int main(int argc, char** argv)
             if (saw_bomb_explode && !saved_combo) {
                 env.renderer.draw(env.sim, env.assets, env.overlay);
                 save_rgb_png(out_dir / "scotland_camera_combat_explosion.png",
-                             env.renderer.frame.data(), &env.assets.palette[0].r);
+                             env.renderer.frame.pixels().data(), &env.assets.palette[0].r);
                 saved_combo = true;
             }
         }

@@ -235,7 +235,7 @@ int32_t render(void* instance, const wrf_host_v2* host)
                 const auto fade = [scale](uint8_t channel) { return uint8_t(channel * scale / 80); };
                 for (auto& color : palette) color = {fade(color.r), fade(color.g), fade(color.b)};
             }
-            if (int32_t s = host->present_frame(host->context, session.renderer.frame.data(), &palette[0].r))
+            if (int32_t s = host->present_frame(host->context, session.renderer.frame.pixels().data(), &palette[0].r))
                 return s;
             ++session.presented_frames;
             if (session.pending_response) {

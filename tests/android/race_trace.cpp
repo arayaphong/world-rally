@@ -243,7 +243,7 @@ int main(int argc, char** argv)
         record(trace, sim, events);
         trace.add("rumble", strength);
         Hash picture;
-        for (const auto pixel : renderer.frame) picture.add(pixel);
+        for (const auto pixel : std::as_const(renderer.frame).pixels()) picture.add(pixel);
         trace.add("picture", picture.value);
         values.write(reinterpret_cast<const char*>(trace.words.data()), trace.words.size() * sizeof(std::uint64_t));
         if (left == 1) {
@@ -252,7 +252,7 @@ int main(int argc, char** argv)
         }
     }
     std::ofstream frame(out + ".frame", std::ios::binary);
-    frame.write(reinterpret_cast<const char*>(renderer.frame.data()), renderer.frame.size());
+    frame.write(reinterpret_cast<const char*>(renderer.frame.pixels().data()), renderer.frame.pixels().size());
     frame.write(reinterpret_cast<const char*>(&assets.palette[0].r), sizeof(assets.palette));
     if (!values.flush() || !frame.flush()) throw std::runtime_error("cannot write " + out);
 }

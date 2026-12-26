@@ -1,5 +1,7 @@
 #include "road_render.h"
 #include "road_ground.h"
+#include "road_sky.h"
+#include "road_view.h"
 #include "road_walls.h"
 #include "front_font.h"
 #include "simd_blit.h"
@@ -8,12 +10,13 @@
 #include <cstdio>
 #include <cstring>
 #include <limits>
+#include <span>
 
 namespace road {
 namespace {
 constexpr int view = view_distance;
 
-using Frame = std::array<uint8_t, width * height>;
+using wrf::Frame;
 
 int driver_label_phase(const RaceSimulation& sim)
 {
@@ -34,16 +37,6 @@ int lamp_phase(const RaceSimulation& sim)
     return sim.race.countdown ? std::min(2, (210 - sim.race.countdown) / 70) : 3;
 }
 
-int sky_front_x(const Camera& camera)
-{
-    return std::min(0, int(camera.front_scroll >> 17));
-}
-
-int sky_back_x(const Camera& camera)
-{
-    return int(camera.back_scroll >> 17);
-}
-
 // The names and arrows are five/two pre-drawn glyphs per label in FONT8X82.COD.
 // The original driver draw leaf places them in the world, before the VGA sampler.
 void driver_label(Frame& frame, const CourseAssets& assets, const RaceSimulation& sim, const Car& car, int x, int y, int depth)
@@ -56,8 +49,8 @@ void driver_label(Frame& frame, const CourseAssets& assets, const RaceSimulation
     static constexpr char labels[cars][6] = {
         "ABCDE", "UVWXY", "Z_&@#", "~\1\2\3\4", "^{}*=", "PQRST", "FGHIJ", "KLMNO"
     };
-    front_text(frame.data(), assets.shared.common->small_font.pixels.data(), 8, 8, 99, x, y, labels[car.id]);
-    front_text(frame.data(), assets.shared.common->small_font.pixels.data(), 8, 8, 99, x + 12, y + 8, "<>");
+    front_text(frame.pixels().data(), assets.shared.common->small_font.pixels.data(), 8, 8, 99, x, y, labels[car.id]);
+    front_text(frame.pixels().data(), assets.shared.common->small_font.pixels.data(), 8, 8, 99, x + 12, y + 8, "<>");
 }
 
 void stamp(Frame& frame, wrf::PixelView image, int x, int y)
@@ -68,7 +61,7 @@ void stamp(Frame& frame, wrf::PixelView image, int x, int y)
     const int y0 = std::max(0, y), y1 = std::min(height, y + h);
     const size_t span = size_t(x1 - x0);
     for (int sy = y0; sy < y1; ++sy)
-        wrf_simd_blit_masked_u8(frame.data() + size_t(sy) * width + x0,
+        wrf_simd_blit_masked_u8(frame.pixels().data() + size_t(sy) * width + x0,
                                 &image[sy - y, x0 - x], span);
 }
 
@@ -80,14 +73,15 @@ struct Projection {
     Projection(const RaceSimulation& s, const CourseAssets& a)
         : sim(s), assets(a), origin(int(s.field[s.player].progress)),
           altitude(s.camera.y), eye_x(-s.camera.x),
-          road(s.track, int(origin), s.camera.x, s.camera.y, s.camera.slope, s.camera.yaw)
+          road(s.track, origin, s.camera)
     {}
     int center(double z) const { return road.center(int(z)); }
     int clip_y(int depth) const { return road.clip_y(depth); }
 };
 
 struct Canvas {
-    Frame& pixels;
+    Frame& frame;
+    std::span<uint8_t> pixels; // of the frame. Finding each dot in two dimensions takes 8% more instructions.
     // Reciprocal depth also clips scenery and cars against the crests of hills.
     std::array<float, width*height> depths{};
     std::vector<int> samples_x, samples_y;
@@ -97,48 +91,6 @@ struct Canvas {
         if (reciprocal >= depths[k]) { depths[k]=reciprocal; pixels[k]=color; }
     }
 };
-
-int wrap(int n,int d) { return (n%d+d)%d; }
-
-void background(Frame& frame,const Projection& p)
-{
-    const auto& assets = p.assets;
-    const Camera& camera = p.sim.camera;
-    const Sprite& front = assets.skyline;
-    const Sprite& back = assets.sky;
-    int vertical = camera.y * 64 + int(int64_t(camera.slope) * 2560 >> 10);
-    int front_y = vertical / 2368, back_y = vertical / 2048;
-    int front_x = sky_front_x(camera);
-    int back_x = sky_back_x(camera);
-    const int first_front = wrap(-front_x, front.width);
-    const int first_back = wrap(-back_x, back.width);
-    for (int y = 0; y < height; ++y) {
-        int fr = std::clamp(y - front_y, 0, front.height-1) * front.width;
-        int br = std::clamp(y - back_y, 0, back.height-1) * back.width;
-        int fx = first_front;
-        int bx = first_back;
-        for (int x = 0; x < width; ) {
-            const int chunk = std::min({width - x, front.width - fx, back.width - bx});
-            wrf_simd_blend_sky_u8(frame.data() + y*width + x,
-                                  front.pixels.data() + fr + fx,
-                                  back.pixels.data() + br + bx, size_t(chunk));
-            x += chunk;
-            fx += chunk;
-            bx += chunk;
-            if (fx == front.width) fx = 0;
-            if (bx == back.width) bx = 0;
-        }
-    }
-}
-
-void draw_ground(Canvas& canvas, const Projection& p)
-{
-    const CourseAssets& assets = p.assets;
-    for (int y = 0; y < int(p.road.rows.size()); ++y) {
-        paint_ground_row(p.road.rows[y], assets.ground.view(), p.sim.track.setup.road_mapping != 0,
-                         canvas.pixels.data() + y * width);
-    }
-}
 
 #include "road_spray_offsets.inc"
 
@@ -379,7 +331,7 @@ void vehicles(Canvas& canvas,const Projection& p)
         int body_clip = sink ? std::min(clip, dry_y + (body_height + 1) / 2) : clip;
         const bool shield_flash = car.items.protection_ticks > 0 && ((sim.race.ticks & 1) == 0);
         sprite(canvas,body.view(),bx,dry_y+sink,size(body.width),body_height,body_clip,z,car.alternate_color,false,shield_flash);
-        if (!player) driver_label(canvas.pixels,assets,sim,car,hx,hy,z);
+        if (!player) driver_label(canvas.frame,assets,sim,car,hx,hy,z);
         sprite(canvas,driver.view(),hx,hy+sink,size(driver.width),size(driver.height),body_clip,z,false,true,shield_flash);
 
         if (track.setup.dust && car.spray != TyreSpray::none && car.grounded && !car.recovering()) {
@@ -398,7 +350,7 @@ void vehicles(Canvas& canvas,const Projection& p)
     }
 }
 
-void draw_car_impacts(Canvas& canvas, RoadFrame& world, const Projection& p)
+void draw_car_impacts(Canvas& canvas, Frame& world, const Projection& p)
 {
     const RaceSimulation& sim = p.sim;
     const TrackData& track = sim.track;
@@ -437,11 +389,11 @@ void draw_car_impacts(Canvas& canvas, RoadFrame& world, const Projection& p)
     }
 }
 
-void time_text(const CourseAssets& assets,Frame& pixels,int row,unsigned ticks)
+void time_text(const CourseAssets& assets,Frame& frame,int row,unsigned ticks)
 {
     char text[16];
     std::snprintf(text,sizeof(text),"%02u[%02u]%02u",(ticks/4200)%100,(ticks/70)%60,((ticks%70)*0x16db6u)>>16);
-    front_text(pixels.data(),assets.shared.common->small_font.pixels.data(),8,8,99,4,row,text);
+    front_text(frame.pixels().data(),assets.shared.common->small_font.pixels.data(),8,8,99,4,row,text);
 }
 
 void hud(Frame& f, const RaceSimulation& sim, const CourseAssets& c, const RoadOverlay& overlay)
@@ -451,10 +403,10 @@ void hud(Frame& f, const RaceSimulation& sim, const CourseAssets& c, const RoadO
     // Mode 0 draws these instruments two rows into the buffer, then shifts the scene up four.
     const int hud_y = rotation_mode(sim.track.setup) ? 0 : -2;
     const auto small=[&](int x,int y,const char* text) {
-        front_text(f.data(),common.small_font.pixels.data(),8,8,99,x,y,text);
+        front_text(f.pixels().data(),common.small_font.pixels.data(),8,8,99,x,y,text);
     };
     const auto big=[&](int x,int y,const char* text) {
-        front_text(f.data(),common.large_font.pixels.data(),16,16,43,x,y,text);
+        front_text(f.pixels().data(),common.large_font.pixels.data(),16,16,43,x,y,text);
     };
     const auto icon=[&](int n,int x,int y){stamp(f,common.icons[n],x,y);};
     icon(sim.race.player_rank-1,269,6+hud_y);
@@ -488,7 +440,7 @@ void hud(Frame& f, const RaceSimulation& sim, const CourseAssets& c, const RoadO
         small((width - 13 * 8) / 2, 40 + hud_y, "demonstration");
     }
     if (overlay.paused||sim.race.finished()) {
-        for (int y=65;y<135;++y) for(int x=64;x<256;++x) if ((x+y)%2==0) f[y*width+x]=0;
+        for (int y=65;y<135;++y) for(int x=64;x<256;++x) if ((x+y)%2==0) f[y,x]=0;
         if(sim.race.finished()) {
             const char* banner = (sim.race.finish == RaceFinish::completed && car.timing.finish_rank == 0) ? "you win!"
                                : (sim.race.finish == RaceFinish::completed && (car.timing.finish_rank == 1 || car.timing.finish_rank == 2)) ? "well done!"
@@ -503,8 +455,8 @@ void hud(Frame& f, const RaceSimulation& sim, const CourseAssets& c, const RoadO
             small(120,118, overlay.pause_selection == 2 ? "> quit"     : "  quit");
         }
     }
-    std::fill_n(f.begin(),width,0);
-    std::fill(f.end()-width,f.end(),0);
+    std::ranges::fill(f.pixels().first(width),0);
+    std::ranges::fill(f.pixels().last(width),0);
 }
 }
 
@@ -512,7 +464,7 @@ bool RoadRenderer::draw_if_changed(const RaceSimulation& sim, const CourseAssets
                                    const RoadOverlay& overlay)
 {
     const std::array state{sim.race.ticks, sim.camera.x, sim.camera.y, sim.camera.slope, sim.camera.yaw,
-                           sky_front_x(sim.camera), sky_back_x(sim.camera),
+                           skyline_left(sim.camera), sky_left(sim.camera),
                            sim.field[sim.player].effective_height(),
                            int(sim.field[sim.player].recovery_blink),
                            driver_label_phase(sim), engine_phase(sim), lamp_phase(sim),
@@ -539,17 +491,18 @@ void RoadRenderer::draw(const RaceSimulation& sim, const CourseAssets& assets,
                         const RoadOverlay& overlay)
 {
     Projection view_of_race{sim, assets};
-    RoadFrame world;
-    Canvas canvas{world, {}, {}, {}};
-    background(world,view_of_race);
+    Frame world;
+    const auto world_view = world.view();
+    Canvas canvas{world, world.pixels(), {}, {}, {}};
+    draw_sky(world_view, assets.sky.view(), assets.skyline.view(), sim.camera);
     scenery(canvas,view_of_race,true);
-    draw_ground(canvas,view_of_race);
+    draw_ground(world_view, view_of_race.road, assets.ground.view(), sim.track.setup.road_mapping != 0);
     canvas.depths.fill(0);
     scenery(canvas,view_of_race);
     draw_moving_objects(canvas,view_of_race);
     vehicles(canvas,view_of_race);
     draw_car_impacts(canvas, world, view_of_race);
-    present_road_view(world,frame,*assets.shared.common,rotation_mode(sim.track.setup),sim.field[sim.player].steer);
+    draw_turned(frame, world, assets.shared.common->view_sine, rotation_mode(sim.track.setup), sim.field[sim.player].steer);
     hud(frame,sim,assets,overlay);
 }
 }

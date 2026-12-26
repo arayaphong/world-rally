@@ -4,6 +4,7 @@
 #include "road.h"
 #include "road_course_config.h"
 #include "road_render.h"
+#include "road_view.h"
 #include "road_sim_physics.h"
 #include "track_files.h"
 
@@ -285,7 +286,7 @@ void test_r04_contacts_16courses(const wrf_host_v2& host)
 
 void test_r09_render_mixer(const fs::path& game_root, const wrf_host_v2& host, const fs::path& tmp_dir)
 {
-    /* 1. RoadRenderer textured vs flat rendering + dust flag + present_road_view */
+    /* 1. RoadRenderer textured vs flat rendering + dust flag + turned view */
     const auto* cfg = road::find_course_config(WRF_COURSE_SCOTLAND);
     road::RaceSimulation sim;
     sim.track = road::load_track(wrf::Host(host), *cfg);
@@ -305,16 +306,17 @@ void test_r09_render_mixer(const fs::path& game_root, const wrf_host_v2& host, c
     sim.track.setup.dust = 0;
     r_flat.draw(sim, assets, overlay);
 
-    require(r_tex.frame.size() == 320u * 200u && r_flat.frame.size() == 320u * 200u, "320x200 RoadFrame");
-    const auto non_zero_px = std::count_if(r_tex.frame.begin(), r_tex.frame.end(), [](uint8_t p) { return p != 0; });
+    const auto painted = [](const wrf::Frame& frame) {
+        return std::ranges::count_if(frame.pixels(), [](uint8_t p) { return p != 0; });
+    };
+    const auto non_zero_px = painted(r_tex.frame);
     require(non_zero_px > 20000, "textured render frame must draw non-trivial pixels");
     require(r_tex.frame != r_flat.frame, "textured vs flat road render must produce distinct frames");
 
-    road::RoadFrame displayed{};
-    road::present_road_view(r_tex.frame, displayed, *assets.shared.common,
-                            road::rotation_mode(sim.track.setup), 0.15);
-    require(std::count_if(displayed.begin(), displayed.end(), [](uint8_t p) { return p != 0; }) > 20000,
-            "present_road_view produced 320x200 displayed frame");
+    wrf::Frame displayed;
+    road::draw_turned(displayed, r_tex.frame, assets.shared.common->view_sine,
+                      road::rotation_mode(sim.track.setup), 0.15);
+    require(painted(displayed) > 20000, "the turned view shows the world");
 
     /* 2. NativeMixer + AudioOutput capture under WRF_AUDIO_DEVICE=null */
     const fs::path pcm_path = tmp_dir / "r09_mixer_capture.u8";

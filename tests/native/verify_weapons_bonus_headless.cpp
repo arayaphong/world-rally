@@ -249,7 +249,7 @@ int main(int argc, char** argv) {
                     if (m.type() == road::MovingObjectType::sliding_hazard) view.sim.moving_objects.push_back(m);
                 }
                 view.renderer.draw(view.sim, view.assets, view.overlay);
-                save_rgb_png(out_dir / "scotland_burst_mines.png", view.renderer.frame.data(),
+                save_rgb_png(out_dir / "scotland_burst_mines.png", view.renderer.frame.pixels().data(),
                              &view.assets.palette[0].r);
             }
         }
@@ -289,7 +289,7 @@ int main(int argc, char** argv) {
             hom.sim.step();
             if (!saved_flight && t == 8) {
                 hom.renderer.draw(hom.sim, hom.assets, hom.overlay);
-                save_rgb_png(out_dir / "scotland_homing_flight.png", hom.renderer.frame.data(),
+                save_rgb_png(out_dir / "scotland_homing_flight.png", hom.renderer.frame.pixels().data(),
                              &hom.assets.palette[0].r);
                 saved_flight = true;
             }
@@ -302,7 +302,7 @@ int main(int argc, char** argv) {
                 saw_fx = true;
                 if (!saved_exp) {
                     hom.renderer.draw(hom.sim, hom.assets, hom.overlay);
-                    save_rgb_png(out_dir / "scotland_homing_explosion.png", hom.renderer.frame.data(),
+                    save_rgb_png(out_dir / "scotland_homing_explosion.png", hom.renderer.frame.pixels().data(),
                                  &hom.assets.palette[0].r);
                     saved_exp = true;
                 }

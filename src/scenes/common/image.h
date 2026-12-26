@@ -38,6 +38,7 @@ public:
     std::span<std::uint8_t> pixels() { return pixels_; }
     std::span<const std::uint8_t> pixels() const { return pixels_; }
     void clear(std::uint8_t color = 0) { pixels_.fill(color); }
+    bool operator==(const Frame&) const = default;
 
 private:
     std::array<std::uint8_t, std::size_t{screen_width} * screen_height> pixels_{};

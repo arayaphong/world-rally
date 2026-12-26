@@ -13,7 +13,6 @@
 
 namespace road {
 constexpr int width = 320, height = 200, section = 64;
-using RoadFrame = std::array<uint8_t, width * height>;
 
 enum class ObjectKind : uint8_t {
     solid = 0,

@@ -272,13 +272,13 @@ void test_t23_rare_items_and_pool(const wrf_host_v2& host)
     std::printf("Part A T23 (rare items + natural AI queue + 26 pool capacity cases): PASS\n");
 }
 
-std::vector<uint8_t> crop_region(const road::RoadFrame& f, int x0, int y0, int x1, int y1)
+std::vector<uint8_t> crop_region(const wrf::Frame& f, int x0, int y0, int x1, int y1)
 {
     std::vector<uint8_t> out;
     out.reserve(size_t((x1 - x0) * (y1 - y0)));
     for (int y = y0; y < y1; ++y)
         for (int x = x0; x < x1; ++x)
-            out.push_back(f[size_t(y * 320 + x)]);
+            out.push_back(f[y, x]);
     return out;
 }
 
@@ -320,7 +320,7 @@ void test_t20_scotland_hud_and_shield(const wrf_host_v2& host, const fs::path& o
     for (int t = 0; t < 40; ++t) sim.step();
     require(sim.field[0].speed > normal_speed, "boost increases speed above normal top speed");
     renderer.draw(sim, assets, overlay);
-    save_rgb_png(out_dir / "hud-boost.png", renderer.frame.data(), &assets.palette[0].r);
+    save_rgb_png(out_dir / "hud-boost.png", renderer.frame.pixels().data(), &assets.palette[0].r);
 
     /* 3. Shield white flash alternating ticks (index 127 in car box [95..225, 120..195]) */
     sim.field[0].items.selector = road::WeaponSelector::shield;
@@ -331,13 +331,13 @@ void test_t20_scotland_hud_and_shield(const wrf_host_v2& host, const fs::path& o
 
     sim.race.ticks = 10; /* even -> white flash (127) */
     renderer.draw(sim, assets, overlay);
-    save_rgb_png(out_dir / "hud-shield-white.png", renderer.frame.data(), &assets.palette[0].r);
+    save_rgb_png(out_dir / "hud-shield-white.png", renderer.frame.pixels().data(), &assets.palette[0].r);
     auto even_car = crop_region(renderer.frame, 95, 120, 225, 195);
     const size_t white_even = size_t(std::count(even_car.begin(), even_car.end(), uint8_t(127)));
 
     sim.race.ticks = 11; /* odd -> normal colors */
     renderer.draw(sim, assets, overlay);
-    save_rgb_png(out_dir / "hud-shield-normal.png", renderer.frame.data(), &assets.palette[0].r);
+    save_rgb_png(out_dir / "hud-shield-normal.png", renderer.frame.pixels().data(), &assets.palette[0].r);
     auto odd_car = crop_region(renderer.frame, 95, 120, 225, 195);
     const size_t white_odd = size_t(std::count(odd_car.begin(), odd_car.end(), uint8_t(127)));
     require(white_even >= white_odd + 200, "even tick must flash car white with palette 127");

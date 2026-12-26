@@ -268,7 +268,7 @@ void test_surface_slide_and_drift_penalty(const wrf_host_v2& host, const fs::pat
     for (int t = 0; t < 75; ++t) vis.step();
     vis.camera.advance(vis.track, vis.field[vis.player]);
     renderer.draw_if_changed(vis, assets, overlay);
-    save_rgb_png(shot_path, renderer.frame.data(), &assets.palette[0].r);
+    save_rgb_png(shot_path, renderer.frame.pixels().data(), &assets.palette[0].r);
     std::printf("Case 4 (Surface lateral slide, drift penalty & skid render): PASS\n");
 }
 }  // namespace

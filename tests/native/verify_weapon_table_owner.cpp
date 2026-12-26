@@ -188,7 +188,7 @@ int main(int argc, char** argv)
             if (!shot_saved && t == 3) {
                 env.renderer.draw(env.sim, env.assets, env.overlay);
                 save_rgb_png(out_dir / "scotland_ai_reverse_mine.png",
-                             env.renderer.frame.data(), &env.assets.palette[0].r);
+                             env.renderer.frame.pixels().data(), &env.assets.palette[0].r);
                 shot_saved = true;
             }
             for (const auto& ev : env.sim.events) {
@@ -250,7 +250,7 @@ int main(int argc, char** argv)
                 saw_explosion = true;
                 hom.renderer.draw(hom.sim, hom.assets, hom.overlay);
                 save_rgb_png(out_dir / "scotland_owner_homing_strike.png",
-                             hom.renderer.frame.data(), &hom.assets.palette[0].r);
+                             hom.renderer.frame.pixels().data(), &hom.assets.palette[0].r);
             }
         }
         require(saw_explosion &&

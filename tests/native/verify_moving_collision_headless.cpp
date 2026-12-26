@@ -202,7 +202,7 @@ int main(int argc, char** argv) {
             }
             if (t == 6 && hit_fast) {
                 kick_fast.renderer.draw(kick_fast.sim, kick_fast.assets, kick_fast.overlay);
-                save_rgb_png(out_dir / "utah2_kind4_drift.png", kick_fast.renderer.frame.data(),
+                save_rgb_png(out_dir / "utah2_kind4_drift.png", kick_fast.renderer.frame.pixels().data(),
                              &kick_fast.assets.palette[0].r);
             }
             kick_fast.sim.events.clear();
@@ -252,7 +252,7 @@ int main(int argc, char** argv) {
                 saw_8_frags = true;
             if (saw_8_frags && !shot_saved) {
                 sh.renderer.draw(sh.sim, sh.assets, sh.overlay);
-                save_rgb_png(out_dir / "new_york2_kind5_shatter.png", sh.renderer.frame.data(),
+                save_rgb_png(out_dir / "new_york2_kind5_shatter.png", sh.renderer.frame.pixels().data(),
                              &sh.assets.palette[0].r);
                 shot_saved = true;
             }
