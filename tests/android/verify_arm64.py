@@ -2,7 +2,7 @@
 """Race the ARM64 game against the PC game: verify_arm64.py GAME_ROOT OUTPUT_DIR
 
 Builds both, drives Scotland for 60 seconds and the other courses for 15 seconds with
-the same driver, and compares every value and picture of every tick. The ARM64 programs run in
+the same driver, drives all courses again with the stunts of race_trace.cpp, and compares every value and picture of every tick. The ARM64 programs run in
 qemu-aarch64-static. GAME_ROOT holds assets/ and data/. Writes report.json and scotland.png.
 """
 
@@ -67,11 +67,11 @@ def load(path):
     return names, np.fromfile(path.with_suffix(".bin"), dtype="<u8").reshape(-1, len(names))
 
 
-def compare(course, seconds, pc, arm, out):
+def compare(course, seconds, pc, arm, out, *mode):
     paths = []
     for name, command in (("pc", [pc]), ("arm64", [QEMU, arm])):
-        paths.append(out / f"{name}-{course}")
-        run(*command, args.game, course, seconds * HZ, paths[-1])
+        paths.append(out / "-".join([name, str(course), *mode]))
+        run(*command, args.game, course, seconds * HZ, paths[-1], *mode)
     (names, a), (arm_names, b) = map(load, paths)
     assert names == arm_names and a.shape == b.shape and len(a) == seconds * HZ
     result = {"ticks": len(a), "values_per_tick": len(names), "pictures": len(np.unique(a[:, names.index("picture")]))}
@@ -87,7 +87,7 @@ def compare(course, seconds, pc, arm, out):
             names[i]: [hex(int(a[tick, i])), hex(int(b[tick, i]))] for i in np.flatnonzero(different[tick])[:12]}}
     frames = [path.with_suffix(".frame").read_bytes() for path in paths]
     result["same"] = not different.any() and frames[0] == frames[1]
-    if course == SCOTLAND:
+    if course == SCOTLAND and not mode:
         image = Image.frombytes("P", (320, 200), frames[1][:64000])
         image.putpalette(frames[1][64000:])
         image.save(out / "scotland.png")
@@ -114,9 +114,11 @@ for test in UNIT_TESTS:
     report["unit_tests"][test] = "pass"
 with ThreadPoolExecutor(os.cpu_count()) as pool:
     jobs = {c: pool.submit(compare, c, 60 if c == SCOTLAND else 15, pc, arm, out) for c in COURSES}
+    stunts = {c: pool.submit(compare, c, 15, pc, arm, out, "stunts") for c in COURSES}
 report["courses"] = {course: job.result() for course, job in jobs.items()}
+report["stunts"] = {course: job.result() for course, job in stunts.items()}
 report["seconds"] = round(time.monotonic() - start, 1)
-report["pass"] = all(course["same"] for course in report["courses"].values())
+report["pass"] = all(course["same"] for course in [*report["courses"].values(), *report["stunts"].values()])
 (out / "report.json").write_text(json.dumps(report, indent=2) + "\n")
 print(json.dumps(report, indent=2))
 raise SystemExit(not report["pass"])

@@ -780,7 +780,7 @@ void race(Player& p, unsigned course)
 }
 
 struct GoodRace {
-    unsigned course, laps;
+    unsigned course, laps, place;
     std::vector<std::pair<int, int>> turns;
 };
 const std::vector<GoodRace> good_races = {
@@ -804,9 +804,30 @@ void good_race(Player& p, const GoodRace& race)
             if (!p.tick()) throw std::runtime_error("the good race stops");
         }
     const auto& player = p.state.race_result.entries[WRF_RACER_COUNT - 1];
-    if (!p.state.race_result.result_ready || player.finish_rank > 2) throw std::runtime_error("the good race ends badly");
+    if (!p.state.race_result.result_ready || player.finish_rank + 1 != int(race.place))
+        throw std::runtime_error("the good race ends in place " + std::to_string(player.finish_rank + 1));
     p.ticks(20);
     p.tap(WRF_KEY_ENTER, 2);
+}
+
+// The wheel at its end for a long time makes the car drag its tyres.
+void full_lock(Player& p)
+{
+    for (unsigned course = 1; course <= 16; ++course) {
+        p.start("full lock on course " + std::to_string(course));
+        line_up(p, course, (course + 5) % 8);
+        p.ticks_per_picture = 6;
+        if (!p.enter(WRF_SCENE_ROAD)) throw std::runtime_error("the race does not start");
+        p.event(WRF_KEY_UP, 1);
+        p.ticks(500);
+        for (int turn = 0; turn < 12; ++turn) {
+            const unsigned key = turn % 2 ? WRF_KEY_LEFT : WRF_KEY_RIGHT;
+            p.event(key, 1);
+            p.ticks(90);
+            p.event(key, 0);
+            p.ticks(30 * (turn % 3));
+        }
+    }
 }
 
 // Without WRF_TRACE nothing may be printed. The modules read it only once, so this needs its own program.
@@ -1104,6 +1125,7 @@ try {
     else if (group == "timeout") timeout(player);
     else if (group == "road-faults") road_faults(player);
     else if (group == "course-files") course_files(player);
+    else if (group == "full-lock") full_lock(player);
     else if (group == "quiet") quiet(player);
     else if (group == "good-races") for (const auto& race : good_races) good_race(player, race);
     else if (group == "road-memory") road_memory(player);

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""List the lines and branches of one scene that verify_scenes_match.py never reaches.
+"""List the lines and branches of one scene that verify_scenes_match.py and verify_race_values.py never reach.
 
 What the walks never reach, the comparison cannot check. Look here before rewriting a scene, and add a
 walk to tests/native/scene_trace.cpp for what is missing. Example, about two minutes for ROAD:
@@ -67,9 +67,18 @@ def main():
         subprocess.run([cxx(), "--coverage", "-shared", *objects, "-lpng", "-lhwy", "-lm", "-o",
                         work / f"modules/{args.scene}.so"], check=True)
         player.result()
+        # ROAD has a second check, which compares the values of the cars.
+        drives = []
+        if args.scene == "road":
+            drives = [(course, mode) for course in range(1, 17) for mode in ([], ["stunts"])]
+            subprocess.run([cxx(), "--coverage", CXX_STANDARD, "-O2", *FLAGS[1:], "-Isrc/scenes/road", "tests/android/race_trace.cpp",
+                            *objects, "-lpng", "-lhwy", "-lm", "-o", work / "race_trace"], cwd=ROOT, check=True)
         list(pool.map(lambda group: subprocess.run([program, work, group, work / f"{group}.txt"], check=True,
                                                    env={**os.environ, "WRF_TRACE": "1"},
                                                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL), groups))
+        list(pool.map(lambda drive: subprocess.run([work / "race_trace", args.game, str(drive[0]), "2100",
+                                                    work / "-".join(["drive", str(drive[0]), *drive[1]]), *drive[1]],
+                                                   check=True, stdout=subprocess.DEVNULL), drives))
         subprocess.run([gcov(), "--json-format", "--branch-probabilities", *objects[:len(scene)]], cwd=work, check=True,
                        stdout=subprocess.DEVNULL)
         lines, branches = {}, {}

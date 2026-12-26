@@ -2,9 +2,10 @@
 """Compare every value of every car between two versions of the race, tick by tick and bit by bit.
 
 Builds tests/android/race_trace.cpp from the Git revision OLD and from the working tree with the same
-compiler, and drives all 16 courses for 30 seconds with the same driver. verify_scenes_match.py sees what
-the host sees. This check also finds a difference that has not reached the picture yet. Example, about
-half a minute, with a revision from before the change as OLD:
+compiler, and drives all 16 courses for 30 seconds twice: once near the racing line, and once with every
+weapon, falls, crowds and full lock. verify_scenes_match.py sees what the host sees. This check also finds
+a difference that has not reached the picture yet. Example, about half a minute, with a revision from
+before the change as OLD, which must have the stunts too:
 
     python3 -B scripts/verify_race_values.py HEAD build/native-game
 """
@@ -21,7 +22,7 @@ from compiler import CXX_STANDARD, cxx
 ROOT = Path(__file__).resolve().parents[1]
 FLAGS = ["-O2", "-DHWY_SHARED_DEFINE", "-Isrc/abi", "-Isrc/compat", "-Isrc/scenes/common", "-Isrc/scenes/road"]
 SOURCES = ("src/scenes/road/*.cpp", "src/scenes/common/*.cpp", "src/compat/*.cpp", "tests/android/race_trace.cpp")
-COURSES, TICKS = range(1, 17), 2100
+DRIVES, TICKS = [(course, mode) for course in range(1, 17) for mode in ("race", "stunts")], 2100
 
 
 def build(pool, tree, out):
@@ -43,8 +44,8 @@ def build(pool, tree, out):
     return link
 
 
-def drive(program, game, course, out):
-    subprocess.run([program, game, str(course), str(TICKS), out], check=True)
+def drive(program, game, course, mode, out):
+    subprocess.run([program, game, str(course), str(TICKS), out, *([mode] if mode != "race" else [])], check=True)
     return Path(f"{out}.names").read_text().split("\n")[:-1], Path(f"{out}.bin").read_bytes(), Path(f"{out}.frame").read_bytes()
 
 
@@ -71,14 +72,16 @@ def main():
         archive = subprocess.run(["git", "archive", args.old, "src", "tests"], cwd=ROOT, check=True,
                                  stdout=subprocess.PIPE).stdout
         subprocess.run(["tar", "-x", "-C", work / "tree"], input=archive, check=True)
+        if '"stunts"' not in (work / "tree/tests/android/race_trace.cpp").read_text():
+            raise SystemExit(f"FAIL: race_trace.cpp of {args.old} has no stunts yet, choose a later revision")
         links = [build(pool, tree, work / side) for side, tree in (("old", work / "tree"), ("new", ROOT))]
         programs = [link() for link in links]
-        runs = [[pool.submit(drive, program, game, course, work / f"{side}-{course}") for course in COURSES]
+        runs = [[pool.submit(drive, program, game, course, mode, work / f"{side}-{course}-{mode}") for course, mode in DRIVES]
                 for side, program in enumerate(programs)]
         failures = []
-        for course, old, new in zip(COURSES, *runs):
+        for (course, mode), old, new in zip(DRIVES, *runs):
             if found := difference(old.result(), new.result()):
-                failures.append(f"  course {course}, {found}")
+                failures.append(f"  {mode} on course {course}, {found}")
         values = len(runs[0][0].result()[0])
         # The comparison itself must notice one changed bit.
         names, words, frame = runs[0][0].result()
@@ -89,7 +92,7 @@ def main():
     if failures:
         print("FAIL:", *failures, sep="\n")
         return 1
-    print(f"PASS: {values} values match in {TICKS} ticks of {len(COURSES)} courses")
+    print(f"PASS: {values} values match in {TICKS} ticks of {len(DRIVES)} drives on 16 courses")
     return 0
 
 
