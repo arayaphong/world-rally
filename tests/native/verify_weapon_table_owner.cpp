@@ -85,7 +85,7 @@ struct Env {
         require(cfg != nullptr, "Scotland config missing");
         sim = road::RaceSimulation{};
         sim.track = road::load_track(wrf::Host(host), *cfg);
-        assets.load(host, *cfg, sim.track);
+        assets = road::load_assets(wrf::Host(host), *cfg, sim.track);
         sim.player = 0;
         sim.player_controls().assign(road::ControllerKind::human);
         sim.race.countdown = 0;
@@ -188,7 +188,7 @@ int main(int argc, char** argv)
             if (!shot_saved && t == 3) {
                 env.renderer.draw(env.sim, env.assets, env.overlay);
                 save_rgb_png(out_dir / "scotland_ai_reverse_mine.png",
-                             env.renderer.frame.data(), env.assets.palette.data());
+                             env.renderer.frame.data(), &env.assets.palette[0].r);
                 shot_saved = true;
             }
             for (const auto& ev : env.sim.events) {
@@ -250,7 +250,7 @@ int main(int argc, char** argv)
                 saw_explosion = true;
                 hom.renderer.draw(hom.sim, hom.assets, hom.overlay);
                 save_rgb_png(out_dir / "scotland_owner_homing_strike.png",
-                             hom.renderer.frame.data(), hom.assets.palette.data());
+                             hom.renderer.frame.data(), &hom.assets.palette[0].r);
             }
         }
         require(saw_explosion &&

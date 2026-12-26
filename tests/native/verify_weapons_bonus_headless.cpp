@@ -76,7 +76,7 @@ struct Env {
         require(cfg != nullptr, "course config not found");
         sim = road::RaceSimulation{};
         sim.track = road::load_track(wrf::Host(host), *cfg);
-        assets.load(host, *cfg, sim.track);
+        assets = road::load_assets(wrf::Host(host), *cfg, sim.track);
         sim.player = 0;
         sim.player_controls().assign(road::ControllerKind::human);
         sim.race.countdown = 0;
@@ -250,7 +250,7 @@ int main(int argc, char** argv) {
                 }
                 view.renderer.draw(view.sim, view.assets, view.overlay);
                 save_rgb_png(out_dir / "scotland_burst_mines.png", view.renderer.frame.data(),
-                             view.assets.palette.data());
+                             &view.assets.palette[0].r);
             }
         }
         size_t type3_count = 0;
@@ -290,7 +290,7 @@ int main(int argc, char** argv) {
             if (!saved_flight && t == 8) {
                 hom.renderer.draw(hom.sim, hom.assets, hom.overlay);
                 save_rgb_png(out_dir / "scotland_homing_flight.png", hom.renderer.frame.data(),
-                             hom.assets.palette.data());
+                             &hom.assets.palette[0].r);
                 saved_flight = true;
             }
             if (hom.sim.field[1].recovering()) saw_hit = true;
@@ -303,7 +303,7 @@ int main(int argc, char** argv) {
                 if (!saved_exp) {
                     hom.renderer.draw(hom.sim, hom.assets, hom.overlay);
                     save_rgb_png(out_dir / "scotland_homing_explosion.png", hom.renderer.frame.data(),
-                                 hom.assets.palette.data());
+                                 &hom.assets.palette[0].r);
                     saved_exp = true;
                 }
             }

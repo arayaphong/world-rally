@@ -293,17 +293,16 @@ void test_r09_render_mixer(const fs::path& game_root, const wrf_host_v2& host, c
     sim.camera.fly_in = 0;
     for (int i = 0; i < 20; ++i)
         sim.camera.advance(sim.track, sim.field[0]);
-    road::CourseAssets assets;
-    assets.load(host, *cfg, sim.track);
+    const auto assets = road::load_assets(wrf::Host(host), *cfg, sim.track);
 
     road::RoadOverlay overlay{};
     road::RoadRenderer r_tex, r_flat;
-    assets.textured = true;
-    sim.track.dust_enabled = true;
+    sim.track.setup.road_mapping = 1;
+    sim.track.setup.dust = 1;
     r_tex.draw(sim, assets, overlay);
 
-    assets.textured = false;
-    sim.track.dust_enabled = false;
+    sim.track.setup.road_mapping = 0;
+    sim.track.setup.dust = 0;
     r_flat.draw(sim, assets, overlay);
 
     require(r_tex.frame.size() == 320u * 200u && r_flat.frame.size() == 320u * 200u, "320x200 RoadFrame");
@@ -312,7 +311,8 @@ void test_r09_render_mixer(const fs::path& game_root, const wrf_host_v2& host, c
     require(r_tex.frame != r_flat.frame, "textured vs flat road render must produce distinct frames");
 
     road::RoadFrame displayed{};
-    road::present_road_view(r_tex.frame, displayed, assets, 0.15);
+    road::present_road_view(r_tex.frame, displayed, *assets.shared.common,
+                            road::rotation_mode(sim.track.setup), 0.15);
     require(std::count_if(displayed.begin(), displayed.end(), [](uint8_t p) { return p != 0; }) > 20000,
             "present_road_view produced 320x200 displayed frame");
 

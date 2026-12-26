@@ -208,7 +208,7 @@ int main(int argc, char** argv)
     road::RoadRumble rumble;
     const road::RoadOverlay overlay;
     sim.track = road::load_track(wrf::Host(host), *config);
-    assets.load(host, *config, sim.track);
+    assets = road::load_assets(wrf::Host(host), *config, sim.track);
     // The same grid as the road scene, with the player at the back.
     sim.player = road::cars - 1;
     sim.player_controls().assign(road::ControllerKind::human);
@@ -253,6 +253,6 @@ int main(int argc, char** argv)
     }
     std::ofstream frame(out + ".frame", std::ios::binary);
     frame.write(reinterpret_cast<const char*>(renderer.frame.data()), renderer.frame.size());
-    frame.write(reinterpret_cast<const char*>(assets.palette.data()), assets.palette.size());
+    frame.write(reinterpret_cast<const char*>(&assets.palette[0].r), sizeof(assets.palette));
     if (!values.flush() || !frame.flush()) throw std::runtime_error("cannot write " + out);
 }

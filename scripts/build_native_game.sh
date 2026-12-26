@@ -43,7 +43,8 @@ if [[ $mode != assets ]]; then
     jobs=()
     finish() { for job in "${jobs[@]}"; do wait "$job"; done; jobs=(); }
     includes=(-I"$src/abi" -I"$src/compat" -I"$scenes/common")
-    cxx_options=(-std=c++23 -O2 -Wall -Wextra -Wpedantic -fPIC "${includes[@]}")
+    # Without the alignment a race takes up to 11% longer or shorter after changes that have nothing to do with it.
+    cxx_options=(-std=c++23 -O2 -falign-functions=64 -falign-loops=32 -Wall -Wextra -Wpedantic -fPIC "${includes[@]}")
     shared=(-shared -Wl,-z,defs)
     # Each module takes from this library only the parts that it uses.
     common="$stage/common.a"
@@ -52,11 +53,29 @@ if [[ $mode != assets ]]; then
     done
     finish
     ar crD "$common" "$stage"/*.o
+    # Another order of the objects avoids a linker error that exception_tables.py explains.
+    link_module() {
+        local module=$1 objects
+        shift
+        objects=("$@")
+        for _ in "$@"; do
+            "$CXX" "${shared[@]}" "${objects[@]}" "$common" -lpng -lhwy -lm -o "$module" || return
+            python3 -B "$repo/scripts/exception_tables.py" "$module" >/dev/null 2>&1 && return
+            objects=("${objects[@]:1}" "${objects[0]}")
+        done
+    }
+    bash "$repo/scripts/build_native_host.sh" "$game/rally" &
+    host=$!
+    for scene in front selection road; do mkdir -- "$stage/$scene"; done
+    printf '%s\0' "$scenes"/{front,selection,road}/*.cpp | xargs -0 -n1 -P"$(nproc)" bash -c '
+        source=${!#}
+        scene=$(basename "$(dirname "$source")")
+        "$CXX" "${@:2:$#-2}" -c "$source" -o "$1/$scene/$(basename "$source" .cpp).o"
+    ' compile "$stage" "${cxx_options[@]}"
     for scene in front selection road; do
-        "$CXX" "${cxx_options[@]}" "${shared[@]}" "$scenes/$scene"/*.cpp "$common" \
-            -lpng -lhwy -lm -o "$game/modules/$scene.so" & jobs+=($!)
+        link_module "$game/modules/$scene.so" "$stage/$scene"/*.o & jobs+=($!)
     done
-    bash "$repo/scripts/build_native_host.sh" "$game/rally" & jobs+=($!)
+    jobs+=("$host")
     finish
     python3 -B "$repo/scripts/exception_tables.py" "$game/rally" "$game"/modules/*.so
 fi

@@ -1,11 +1,12 @@
 #pragma once
 #include "module_abi.h"
-#include "setup_config.h"
+#include "setup.h"
 #include "road_walls.h"
 #include "road_progress.h"
 #include <array>
 #include <cstdint>
 #include <optional>
+#include <span>
 #include <string>
 #include <variant>
 #include <vector>
@@ -250,7 +251,7 @@ struct CourseAi {
 // A course in memory. load_track in track_files.h reads it.
 struct TrackData {
     CourseAi ai;
-    std::array<uint8_t, SETUP_SIZE> setup{};
+    wrf::Setup setup; // of the player
     std::string name;
     uint32_t course_id{WRF_COURSE_SCOTLAND};
     std::vector<Segment> rows;
@@ -259,13 +260,9 @@ struct TrackData {
     std::vector<std::vector<DeckPoint>> decks;
     std::vector<ObjectDescriptor> object_descriptors;
     std::vector<MovingObject> initial_moving;
-    std::vector<Wall> walls;
+    std::span<const Wall> walls;
     std::array<Surface, 8> surfaces{};
     int obstacle_reach{};
-    uint8_t steering_view{3};
-    bool dust_enabled{true};
-    unsigned sky_width{width};
-    unsigned skyline_width{width};
 
     int length() const { return int(rows.size()) * section; }
     unsigned effect_base() const {

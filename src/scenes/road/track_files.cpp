@@ -4,7 +4,6 @@
 #include "setup.h"
 #include <algorithm>
 #include <array>
-#include <bit>
 #include <charconv>
 #include <cstdlib>
 #include <format>
@@ -36,7 +35,7 @@ std::int16_t signed_word_at(std::span<const std::uint8_t> file, std::size_t at)
 
 // Read a file and name it in the error if it is damaged.
 template <class Parse>
-auto parse_file(const wrf::Host& host, const char* path, Parse parse)
+auto parse_file(const wrf::Host& host, const std::string& path, Parse parse)
 {
     const wrf::Bytes file = host.read(path);
     try {
@@ -242,19 +241,16 @@ TrackData load_track(const wrf::Host& host, const CourseConfig& config)
     track.course_id = config.id;
     track.ai = config.ai;
     track.surfaces = config.surfaces;
-    track.walls.assign(config.walls, config.walls + config.wall_count);
+    track.walls = config.walls;
+    track.setup = wrf::Setup::load(host);
 
-    track.setup = std::bit_cast<decltype(track.setup)>(wrf::Setup::load(host));
-    track.steering_view = track.setup[SETUP_CAMERA];
-    track.dust_enabled = track.setup[SETUP_DUST] != 0;
-
-    track.object_descriptors = parse_file(host, config.object_contacts_path, [&](std::span<const std::uint8_t> file) {
+    track.object_descriptors = parse_file(host, std::format("assets/OBJS/OBJS{}_contacts.txt", config.level), [&](std::span<const std::uint8_t> file) {
         return parse_object_table({reinterpret_cast<const char*>(file.data()), file.size()}, config.object_count);
     });
-    auto scenery = parse_file(host, config.obj_path, [&](std::span<const std::uint8_t> file) {
+    auto scenery = parse_file(host, std::format("assets/MAP/LEVEL{}.OBJ", config.level), [&](std::span<const std::uint8_t> file) {
         return parse_scenery(file, track.object_descriptors, track.walls);
     });
-    track.rows = parse_file(host, config.map_path, [&](std::span<const std::uint8_t> file) {
+    track.rows = parse_file(host, std::format("assets/MAP/LEVEL{}.MAP", config.level), [&](std::span<const std::uint8_t> file) {
         return parse_rows(file, scenery.objects.size());
     });
     track.initial_moving = place_props(track.rows, scenery.props);

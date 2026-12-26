@@ -1,6 +1,7 @@
 #include "road_input.h"
 #include "road.h"
 #include "road_controller.h"
+#include "setup_keys.h"
 #include <algorithm>
 #include <cstddef>
 
@@ -11,7 +12,7 @@ constexpr std::array<uint32_t, 6> actions{kAccelerate, kBrake, kLeft, kRight, kJ
 
 unsigned RoadRumble::strength(const RaceSimulation& sim)
 {
-    if (sim.demo_mode || sim.track.setup[SETUP_RUMBLE_DISABLED] || sim.race.countdown)
+    if (sim.demo_mode || sim.track.setup.rumble_disabled || sim.race.countdown)
         return 0;
 
     unsigned peak = 0;
@@ -49,10 +50,17 @@ extern "C" uint32_t road_input(const wrf_key bindings[6], const uint8_t key_down
     return flags;
 }
 
-void RoadKeyboard::restore(const wrf_host_v2& host, const Bindings& bindings, const uint8_t cfg[SETUP_SIZE])
+RoadKeyboard::Bindings key_bindings(const wrf::Setup& setup)
+{
+    RoadKeyboard::Bindings keys;
+    std::ranges::transform(setup.bindings, keys.begin(), setup_key);
+    return keys;
+}
+
+void RoadKeyboard::restore(const wrf_host_v2& host, const Bindings& bindings, const wrf::Setup& setup)
 {
     down.fill(0);
-    std::copy_n(setup_pad_bindings(cfg), pad.size(), pad.begin());
+    pad = setup.pad_buttons();
     if (host.struct_size < sizeof(wrf_host_with_keys))
         return;
     const auto& keys = reinterpret_cast<const wrf_host_with_keys&>(host);

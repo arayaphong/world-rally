@@ -109,11 +109,11 @@ int RoadGeometry::clip_y(int depth) const
     return edges[std::min((depth - first_far) / section, edge_count - 1)];
 }
 
-void paint_ground_row(const GroundRow& row, const Image& tiles, bool textured,
+void paint_ground_row(const GroundRow& row, wrf::PixelView tiles, bool textured,
                       uint8_t* pixels)
 {
     if (!row.track) return;
-    const int stride = int(tiles.w);
+    const int stride = wrf::width_of(tiles);
     const uint32_t step = (uint32_t(stride) << 16) / row.width;
     const uint32_t increment = (step << 16) | uint32_t(row.shade);
     int start = row.left % row.width;
@@ -121,13 +121,13 @@ void paint_ground_row(const GroundRow& row, const Image& tiles, bool textured,
     for (; start < width; start += row.width) {
         const int side = start < row.left ? 0 : start == row.left ? 1 : 2;
         unsigned surface = row.track->surface[side];
-        if (surface >= tiles.h / 32) continue;
+        if (surface >= tiles.extent(0) / 32) continue;
         const int first = std::max(start, 0), end = std::min(start + row.width, width);
         const int base = surface * 32 * stride;
         if (!textured) {
-            std::fill(pixels + first, pixels + end, uint8_t(tiles.pixels[base] + row.shade));
+            std::fill(pixels + first, pixels + end, uint8_t(tiles.data_handle()[base] + row.shade));
         } else {
-            const uint8_t* source = tiles.pixels.data() + base + row.texture_y * stride +
+            const uint8_t* source = tiles.data_handle() + base + row.texture_y * stride +
                                     ((uint32_t(first - start) * step) >> 16);
             // ROAD starts the fractional sample at the entry into its unrolled loop.
             // 0x171000 is the measured DOS/4GW object base, not a host address.

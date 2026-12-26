@@ -121,7 +121,7 @@ void setup_sim(const wrf_host_v2& host, road::RaceSimulation& sim, road::CourseA
     require(cfg != nullptr, "Scotland config missing");
     sim = road::RaceSimulation{};
     sim.track = road::load_track(wrf::Host(host), *cfg);
-    assets.load(host, *cfg, sim.track);
+    assets = road::load_assets(wrf::Host(host), *cfg, sim.track);
     for (auto& seg : sim.track.rows) {
         seg.elevation = 0;
         seg.heading = 0;
@@ -182,7 +182,7 @@ void test_three_car_gate_and_banners(const wrf_host_v2& host, const fs::path& ou
     road::RoadRenderer renderer;
     road::RoadOverlay overlay{};
     renderer.draw(sim, assets, overlay);
-    save_rgb_png(out_dir / "finish-win.png", renderer.frame.data(), assets.palette.data());
+    save_rgb_png(out_dir / "finish-win.png", renderer.frame.data(), &assets.palette[0].r);
 
     // Check 2nd place banner ("well done!") and 4th place banner ("you lose!") render cleanly.
     road::RaceSimulation sim2;
@@ -246,7 +246,7 @@ void test_timeout_42000_cases(const wrf_host_v2& host, const fs::path& out_dir)
     road::RoadRenderer renderer;
     road::RoadOverlay overlay{};
     renderer.draw(sim, assets, overlay);
-    save_rgb_png(out_dir / "finish-timeout-lose.png", renderer.frame.data(), assets.palette.data());
+    save_rgb_png(out_dir / "finish-timeout-lose.png", renderer.frame.data(), &assets.palette[0].r);
     const uint32_t out_total = sim.field[0].timing.total_ticks();
     require(out_total == 0 && sim.field[0].timing.best_lap == 3312,
             "c2: unranked timeout sets total_ticks=0 while preserving best_lap");

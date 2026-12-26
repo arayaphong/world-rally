@@ -85,7 +85,7 @@ void setup_sim(const wrf_host_v2& host, road::RaceSimulation& sim, road::CourseA
     require(config != nullptr, "Scotland config missing");
     sim = road::RaceSimulation{};
     sim.track = road::load_track(wrf::Host(host), *config);
-    assets.load(host, *config, sim.track);
+    assets = road::load_assets(wrf::Host(host), *config, sim.track);
     for (int i = 0; i < road::cars; ++i) {
         sim.field[i].id = i;
         sim.field[i].steering_limit = road::car_tuning(i).turn / 65536.;
@@ -320,7 +320,7 @@ void test_t20_scotland_hud_and_shield(const wrf_host_v2& host, const fs::path& o
     for (int t = 0; t < 40; ++t) sim.step();
     require(sim.field[0].speed > normal_speed, "boost increases speed above normal top speed");
     renderer.draw(sim, assets, overlay);
-    save_rgb_png(out_dir / "hud-boost.png", renderer.frame.data(), assets.palette.data());
+    save_rgb_png(out_dir / "hud-boost.png", renderer.frame.data(), &assets.palette[0].r);
 
     /* 3. Shield white flash alternating ticks (index 127 in car box [95..225, 120..195]) */
     sim.field[0].items.selector = road::WeaponSelector::shield;
@@ -331,13 +331,13 @@ void test_t20_scotland_hud_and_shield(const wrf_host_v2& host, const fs::path& o
 
     sim.race.ticks = 10; /* even -> white flash (127) */
     renderer.draw(sim, assets, overlay);
-    save_rgb_png(out_dir / "hud-shield-white.png", renderer.frame.data(), assets.palette.data());
+    save_rgb_png(out_dir / "hud-shield-white.png", renderer.frame.data(), &assets.palette[0].r);
     auto even_car = crop_region(renderer.frame, 95, 120, 225, 195);
     const size_t white_even = size_t(std::count(even_car.begin(), even_car.end(), uint8_t(127)));
 
     sim.race.ticks = 11; /* odd -> normal colors */
     renderer.draw(sim, assets, overlay);
-    save_rgb_png(out_dir / "hud-shield-normal.png", renderer.frame.data(), assets.palette.data());
+    save_rgb_png(out_dir / "hud-shield-normal.png", renderer.frame.data(), &assets.palette[0].r);
     auto odd_car = crop_region(renderer.frame, 95, 120, 225, 195);
     const size_t white_odd = size_t(std::count(odd_car.begin(), odd_car.end(), uint8_t(127)));
     require(white_even >= white_odd + 200, "even tick must flash car white with palette 127");

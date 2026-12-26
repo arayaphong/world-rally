@@ -11,7 +11,7 @@
 
 namespace road {
 namespace {
-constexpr int view = RoadGeometry::view_distance;
+constexpr int view = view_distance;
 
 using Frame = std::array<uint8_t, width * height>;
 
@@ -56,19 +56,20 @@ void driver_label(Frame& frame, const CourseAssets& assets, const RaceSimulation
     static constexpr char labels[cars][6] = {
         "ABCDE", "UVWXY", "Z_&@#", "~\1\2\3\4", "^{}*=", "PQRST", "FGHIJ", "KLMNO"
     };
-    front_text(frame.data(), assets.shared.common->font8.data(), 8, 8, 99, x, y, labels[car.id]);
-    front_text(frame.data(), assets.shared.common->font8.data(), 8, 8, 99, x + 12, y + 8, "<>");
+    front_text(frame.data(), assets.shared.common->small_font.pixels.data(), 8, 8, 99, x, y, labels[car.id]);
+    front_text(frame.data(), assets.shared.common->small_font.pixels.data(), 8, 8, 99, x + 12, y + 8, "<>");
 }
 
-void stamp(Frame& frame, const uint8_t* pixels, int w, int h, int x, int y)
+void stamp(Frame& frame, wrf::PixelView image, int x, int y)
 {
+    const int w = wrf::width_of(image), h = wrf::height_of(image);
     const int x0 = std::max(0, x), x1 = std::min(width, x + w);
     if (x0 >= x1) return;
     const int y0 = std::max(0, y), y1 = std::min(height, y + h);
     const size_t span = size_t(x1 - x0);
     for (int sy = y0; sy < y1; ++sy)
         wrf_simd_blit_masked_u8(frame.data() + size_t(sy) * width + x0,
-                                pixels + size_t(sy - y) * w + (x0 - x), span);
+                                &image[sy - y, x0 - x], span);
 }
 
 struct Projection {
@@ -103,29 +104,29 @@ void background(Frame& frame,const Projection& p)
 {
     const auto& assets = p.assets;
     const Camera& camera = p.sim.camera;
-    const Image& front = assets.skyline;
-    const Image& back = assets.sky;
+    const Sprite& front = assets.skyline;
+    const Sprite& back = assets.sky;
     int vertical = camera.y * 64 + int(int64_t(camera.slope) * 2560 >> 10);
     int front_y = vertical / 2368, back_y = vertical / 2048;
     int front_x = sky_front_x(camera);
     int back_x = sky_back_x(camera);
-    const int first_front = wrap(-front_x, int(front.w));
-    const int first_back = wrap(-back_x, int(back.w));
+    const int first_front = wrap(-front_x, front.width);
+    const int first_back = wrap(-back_x, back.width);
     for (int y = 0; y < height; ++y) {
-        int fr = std::clamp(y - front_y, 0, int(front.h)-1) * int(front.w);
-        int br = std::clamp(y - back_y, 0, int(back.h)-1) * int(back.w);
+        int fr = std::clamp(y - front_y, 0, front.height-1) * front.width;
+        int br = std::clamp(y - back_y, 0, back.height-1) * back.width;
         int fx = first_front;
         int bx = first_back;
         for (int x = 0; x < width; ) {
-            const int chunk = std::min({width - x, int(front.w) - fx, int(back.w) - bx});
+            const int chunk = std::min({width - x, front.width - fx, back.width - bx});
             wrf_simd_blend_sky_u8(frame.data() + y*width + x,
                                   front.pixels.data() + fr + fx,
                                   back.pixels.data() + br + bx, size_t(chunk));
             x += chunk;
             fx += chunk;
             bx += chunk;
-            if (fx == int(front.w)) fx = 0;
-            if (bx == int(back.w)) bx = 0;
+            if (fx == front.width) fx = 0;
+            if (bx == back.width) bx = 0;
         }
     }
 }
@@ -134,12 +135,11 @@ void draw_ground(Canvas& canvas, const Projection& p)
 {
     const CourseAssets& assets = p.assets;
     for (int y = 0; y < int(p.road.rows.size()); ++y) {
-        paint_ground_row(p.road.rows[y], assets.ground, assets.textured,
+        paint_ground_row(p.road.rows[y], assets.ground.view(), p.sim.track.setup.road_mapping != 0,
                          canvas.pixels.data() + y * width);
     }
 }
 
-struct Point { int x, y; };
 #include "road_spray_offsets.inc"
 
 // ROAD's wall routines interpolate the opposing edges in screen space. Side walls
@@ -158,7 +158,7 @@ void draw_wall(Canvas& out, const Projection& p, const Object& object, int depth
         v[i] = {160 + x*64/z, 100 + int((y*64 + ((z-section)*int64_t(p.sim.camera.slope)>>10))/z)};
     }
     if (clip<=0) return;
-    const Image* image = wall.texture>=0 ? &p.assets.textures[wall.texture] : nullptr;
+    const Sprite* image = wall.texture>=0 ? &p.assets.textures[wall.texture] : nullptr;
     const float reciprocal = 1.f/depth;
     // Mapping modes correspond to column-major side/sloped walls (mode 2) vs
     // row-major fronts and horizontal trapezoids in the vertex table.
@@ -170,12 +170,12 @@ void draw_wall(Canvas& out, const Projection& p, const Object& object, int depth
             int top=v[0].y + int(((int64_t(v[1].y-v[0].y)*65536/span)*column)>>16);
             int bottom=v[3].y + int(((int64_t(v[2].y-v[3].y)*65536/span)*column)>>16);
             if (bottom<=top) continue;
-            int tx = image ? column*((int(image->w)<<16)/span)>>16 : 0;
+            int tx = image ? column*((image->width<<16)/span)>>16 : 0;
             for (int y=std::min(bottom,clip); y>std::max(-1,top); --y) {
                 // The DOS loader rotates mode-2 textures clockwise (+0x28ea3).
                 // Map its column walk back into the original row-major MAW.
-                int ty=image ? int(image->h)-1-((bottom-y)*((int(image->h)<<16)/(bottom-top))>>16) : 0;
-                uint8_t color=image ? image->pixels[ty*image->w+tx] : uint8_t(wall.color);
+                int ty=image ? image->height-1-((bottom-y)*((image->height<<16)/(bottom-top))>>16) : 0;
+                uint8_t color=image ? image->pixels[ty*image->width+tx] : uint8_t(wall.color);
                 out.dot(x,y,color,reciprocal);
             }
         }
@@ -189,10 +189,10 @@ void draw_wall(Canvas& out, const Projection& p, const Object& object, int depth
         int left=v[0].x + int(((int64_t(v[3].x-v[0].x)*65536/span)*row)>>16);
         int right=v[1].x + int(((int64_t(v[2].x-v[1].x)*65536/span)*row)>>16);
         if (right<=left) continue;
-        int ty=image ? row*((int(image->h)<<16)/span)>>16 : 0;
+        int ty=image ? row*((image->height<<16)/span)>>16 : 0;
         for (int x=std::max(0,left); x<std::min(width,right); ++x) {
-            int tx=image ? (x-left)*((int(image->w)<<16)/(right-left))>>16 : 0;
-            uint8_t color=image ? image->pixels[ty*image->w+tx] : uint8_t(wall.color);
+            int tx=image ? (x-left)*((image->width<<16)/(right-left))>>16 : 0;
+            uint8_t color=image ? image->pixels[ty*image->width+tx] : uint8_t(wall.color);
             out.dot(x,y,color,reciprocal);
         }
     }
@@ -231,9 +231,11 @@ void sprite_samples(std::vector<int>& result, int source, int target)
     }
 }
 
-void sprite(Canvas& out, const Image& src, int cx, int cy, int w, int h,
+void sprite(Canvas& out, wrf::PixelView src, int cx, int cy, int w, int h,
             int clip, int depth, bool blue_body=false, bool driver=false, bool shield_flash=false)
 {
+    const int src_w=wrf::width_of(src), src_h=wrf::height_of(src);
+    const uint8_t* const pixels=src.data_handle();
     int left=cx-w/2, top=cy-h/2;
     if (left>=width || left+w<=0 || top>=clip || top+h<=0) return;
     auto& xs = out.samples_x;
@@ -245,22 +247,22 @@ void sprite(Canvas& out, const Image& src, int cx, int cy, int w, int h,
             int step=(source<<16)/target;
             for (int i=0;i<target;++i) axis[i]=((step&65535)/2+i*step)>>16;
         };
-        sample(xs,src.w,w);
-        sample(ys,src.h,h);
+        sample(xs,src_w,w);
+        sample(ys,src_h,h);
     } else {
-        sprite_samples(xs,src.w,w);
-        sprite_samples(ys,src.h,h);
+        sprite_samples(xs,src_w,w);
+        sprite_samples(ys,src_h,h);
     }
     float reciprocal=1.f/depth;
     for (int y=std::max(0,top); y<std::min(clip,top+h); ++y) {
-        size_t row=size_t(ys[y-top])*src.w;
+        size_t row=size_t(ys[y-top])*src_w;
         for (int x=std::max(0,left); x<std::min(width,left+w); ++x) {
             size_t index=row+xs[x-left];
-            uint8_t color=src.pixels[index];
+            uint8_t color=pixels[index];
             if (!color) continue;
             // +0x43990 subtracts 0x20202020 for the second paint ramp.
             if (shield_flash) color = 127;
-            else if (blue_body) color -= 32 + ((index&3)!=0 && src.pixels[index-1]<32);
+            else if (blue_body) color -= 32 + ((index&3)!=0 && pixels[index-1]<32);
             out.dot(x,y,color,reciprocal);
         }
     }
@@ -287,11 +289,11 @@ void scenery(Canvas& canvas,const Projection& p,bool before_ground=false)
                 draw_wall(canvas,p,object,z,clip);
             } else {
                 const auto& src=assets.objects[object.id];
-                const auto& size=assets.object_sizes[object.id][std::max(0,z-section)/4];
+                const auto [w,h]=src.size_at(z);
                 int x=160 + (object.x-int(p.eye_x)+p.center(z))*64/z;
                 int world_y=object.y + int(p.altitude) + int(std::floor(-track.elevation_at(p.origin+z-section)));
                 int y=100 + (world_y*64 + ((z-section)*int64_t(p.sim.camera.slope)>>10) + 320)/z;
-                sprite(canvas,src,x,y,size[0],size[1],clip,z);
+                sprite(canvas,src.view(),x,y,w,h,clip,z);
             }
         }
     }
@@ -308,11 +310,11 @@ void draw_moving_objects(Canvas& canvas, const Projection& p)
         if (z < 54 || z >= view) continue;
         int clip = p.clip_y(z);
         const auto& src = assets.objects[obj.id];
-        const auto& size = assets.object_sizes[obj.id][std::max(0, z - section) / 4];
+        const auto [w, h] = src.size_at(z);
         int x = 160 + (obj.lateral - int(p.eye_x) + p.center(z)) * 64 / z;
         int world_y = obj.height + int(p.altitude) + int(std::floor(-track.elevation_at(p.origin + z - section)));
         int y = 100 + (world_y * 64 + ((z - section) * int64_t(p.sim.camera.slope) >> 10) + 320) / z;
-        sprite(canvas, src, x, y, size[0], size[1], clip, z);
+        sprite(canvas, src.view(), x, y, w, h, clip, z);
     }
 }
 
@@ -370,25 +372,26 @@ void vehicles(Canvas& canvas,const Projection& p)
         int hx=160+(body_x+a.driver_x)*64/z;
         int hy=99+((body_y+vertical.driver_y)*64+projected)/z+std::max(-24,-24*64/divisor);
         int clip=p.clip_y(divisor);
-        auto size=[&](unsigned dim){return std::clamp(int(dim)*64/divisor,1,int(dim));};
+        auto size=[&](int dim){return std::clamp(dim*64/divisor,1,dim);};
         int sink = car.grounded ? int(car.water_depth >> 16) * 64 / z : 0;
-        int body_height = size(body.h);
+        int body_height = size(body.height);
         // Keep the waterline at the original bottom of the projected tyres.
         int body_clip = sink ? std::min(clip, dry_y + (body_height + 1) / 2) : clip;
         const bool shield_flash = car.items.protection_ticks > 0 && ((sim.race.ticks & 1) == 0);
-        sprite(canvas,body,bx,dry_y+sink,size(body.w),body_height,body_clip,z,car.alternate_color,false,shield_flash);
+        sprite(canvas,body.view(),bx,dry_y+sink,size(body.width),body_height,body_clip,z,car.alternate_color,false,shield_flash);
         if (!player) driver_label(canvas.pixels,assets,sim,car,hx,hy,z);
-        sprite(canvas,driver,hx,hy+sink,size(driver.w),size(driver.h),body_clip,z,false,true,shield_flash);
+        sprite(canvas,driver.view(),hx,hy+sink,size(driver.width),size(driver.height),body_clip,z,false,true,shield_flash);
 
-        if (track.dust_enabled && car.spray != TyreSpray::none && car.grounded && !car.recovering()) {
+        if (track.setup.dust && car.spray != TyreSpray::none && car.grounded && !car.recovering()) {
             unsigned kind = unsigned(car.spray);
-            const auto& spray = assets.shared.spray->frames[kind][2 * yaw + spray_phase];
+            const auto spray = assets.shared.spray->frames[kind][2 * yaw + spray_phase];
+            const int spray_w = wrf::width_of(spray), spray_h = wrf::height_of(spray);
             const auto& offset = spray_offsets[kind][pose][spray_phase];
             int scale_depth = std::max(z, section);
-            int w = std::max(1, int(spray.w) * 64 / scale_depth);
-            int h = std::max(1, int(spray.h) * 64 / scale_depth);
-            int x = 160 + (car_x + offset.x + int(spray.w) / 2 - 88) * 64 / z;
-            int y = dry_y + (offset.y + int(spray.h) / 2 - 10) * 64 / z;
+            int w = std::max(1, spray_w * 64 / scale_depth);
+            int h = std::max(1, spray_h * 64 / scale_depth);
+            int x = 160 + (car_x + offset.x + spray_w / 2 - 88) * 64 / z;
+            int y = dry_y + (offset.y + spray_h / 2 - 10) * 64 / z;
             if (!player || y - h / 2 < 185)
                 sprite(canvas,spray,x,y,w,h,player ? height : clip,z);
         }
@@ -409,8 +412,7 @@ void draw_car_impacts(Canvas& canvas, RoadFrame& world, const Projection& p)
         if (image < 0 || image >= CarImpact::frames)
             continue;
         if (impact.car_a == sim.player || impact.car_b == sim.player) {
-            stamp(world, assets.shared.common->impact_frames[size_t(image)].pixels.data(),
-                  size, size, impact.x, impact.y);
+            stamp(world, assets.shared.common->impact[image], impact.x, impact.y);
             continue;
         }
         const int relative = int(std::remainder(impact.progress - double(p.origin), double(track.length())));
@@ -431,7 +433,7 @@ void draw_car_impacts(Canvas& canvas, RoadFrame& world, const Projection& p)
         const int cy = 99 + (body_y * 64 + projected) / z;
         const int dim = std::clamp(size * 96 / divisor, 8, size);
         const int clip = p.clip_y(divisor);
-        sprite(canvas, assets.shared.common->impact_frames[size_t(image)], cx, cy, dim, dim, clip, std::max(1, z_near - 2));
+        sprite(canvas, assets.shared.common->impact[image], cx, cy, dim, dim, clip, std::max(1, z_near - 2));
     }
 }
 
@@ -439,7 +441,7 @@ void time_text(const CourseAssets& assets,Frame& pixels,int row,unsigned ticks)
 {
     char text[16];
     std::snprintf(text,sizeof(text),"%02u[%02u]%02u",(ticks/4200)%100,(ticks/70)%60,((ticks%70)*0x16db6u)>>16);
-    front_text(pixels.data(),assets.shared.common->font8.data(),8,8,99,4,row,text);
+    front_text(pixels.data(),assets.shared.common->small_font.pixels.data(),8,8,99,4,row,text);
 }
 
 void hud(Frame& f, const RaceSimulation& sim, const CourseAssets& c, const RoadOverlay& overlay)
@@ -447,37 +449,37 @@ void hud(Frame& f, const RaceSimulation& sim, const CourseAssets& c, const RoadO
     const Car& car=sim.field[sim.player];
     const auto& common = *c.shared.common;
     // Mode 0 draws these instruments two rows into the buffer, then shifts the scene up four.
-    const int hud_y = c.graphics_mode ? 0 : -2;
+    const int hud_y = rotation_mode(sim.track.setup) ? 0 : -2;
     const auto small=[&](int x,int y,const char* text) {
-        front_text(f.data(),common.font8.data(),8,8,99,x,y,text);
+        front_text(f.data(),common.small_font.pixels.data(),8,8,99,x,y,text);
     };
     const auto big=[&](int x,int y,const char* text) {
-        front_text(f.data(),common.font16.data(),16,16,43,x,y,text);
+        front_text(f.data(),common.large_font.pixels.data(),16,16,43,x,y,text);
     };
-    const auto icon=[&](int n,int x,int y){stamp(f,common.icons.data()+n*1024,32,32,x,y);};
+    const auto icon=[&](int n,int x,int y){stamp(f,common.icons[n],x,y);};
     icon(sim.race.player_rank-1,269,6+hud_y);
     icon(sim.weapons.hud_icon,144,3+hud_y);
     small(4,6+hud_y,"  time"); small(4,25+hud_y,"lap time"); small(4,43+hud_y,"best lap");
     time_text(c,f,16+hud_y,car.timing.race_ticks);time_text(c,f,34+hud_y,car.timing.lap_ticks);time_text(c,f,52+hud_y,car.timing.best_lap);
     small(24,74+hud_y,"lap");
     const int lap=std::clamp(car.timing.lap,0,sim.race.lap_limit);
-    stamp(f,common.lap_digits.data()+128*lap,8,16,24,83+hud_y);
-    stamp(f,common.lap_digits.data()+1280,8,16,32,83+hud_y);
-    stamp(f,common.lap_digits.data()+128*sim.race.lap_limit,8,16,40,83+hud_y);
-    stamp(f,c.outline.data(),96,96,224,60+hud_y);
+    stamp(f,common.lap_digits[lap],24,83+hud_y);
+    stamp(f,common.lap_digits[10],32,83+hud_y);
+    stamp(f,common.lap_digits[sim.race.lap_limit],40,83+hud_y);
+    stamp(f,c.minimap.view(),224,60+hud_y);
     auto dot=[&](int i) {
         int index=(int(sim.field[i].progress)/section)%int(sim.track.rows.size());
-        const auto* pos=c.minimap_positions.data()+index*2;
-        small(222+pos[0],58+pos[1]+hud_y,i==sim.player?"%":"\234");
+        const auto [x,y]=c.minimap_points[index];
+        small(222+x,58+y+hud_y,i==sim.player?"%":"\234");
     };
     for (int i=0;i<cars;++i) if(i!=sim.player) dot(i);
     dot(sim.player);
     unsigned speed=car.speed/0xdbd;
     for(int i=2;i>=0;--i) {
-        stamp(f,common.speed_digits.data()+(speed%10)*256,16,16,248+16*i,176+hud_y);
+        stamp(f,common.speed_digits[int(speed%10)],248+16*i,176+hud_y);
         speed/=10;
     }
-    stamp(f,common.speed_digits.data()+10*256,16,16,298,176+hud_y);
+    stamp(f,common.speed_digits[10],298,176+hud_y);
     const int phase = lamp_phase(sim);
     if (phase >= 0) {
         for(int i=0;i<4;++i) icon(i==phase?17+i:21,96+i*32,84);
@@ -547,7 +549,7 @@ void RoadRenderer::draw(const RaceSimulation& sim, const CourseAssets& assets,
     draw_moving_objects(canvas,view_of_race);
     vehicles(canvas,view_of_race);
     draw_car_impacts(canvas, world, view_of_race);
-    present_road_view(world,frame,assets,sim.field[sim.player].steer);
+    present_road_view(world,frame,*assets.shared.common,rotation_mode(sim.track.setup),sim.field[sim.player].steer);
     hud(frame,sim,assets,overlay);
 }
 }

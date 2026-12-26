@@ -9,8 +9,6 @@ struct GroundRow {
 };
 
 struct RoadGeometry {
-    static constexpr int view_distance = 2624;
-
     RoadGeometry(const TrackData& track, int position, int camera_x, int camera_y,
                  int slope, int yaw);
     int center(int depth) const;
@@ -23,6 +21,6 @@ private:
     int first_far{}, edge_count{};
 };
 
-void paint_ground_row(const GroundRow& row, const Image& tiles, bool textured,
+void paint_ground_row(const GroundRow& row, wrf::PixelView tiles, bool textured,
                       uint8_t* pixels);
 }

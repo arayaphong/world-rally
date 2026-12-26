@@ -1,151 +1,112 @@
-#include "road_render.h"
+#include "road_assets.h"
+#include "little_endian.h"
 #include "road_course_config.h"
-#include "setup_keys.h"
-#include "host.h"
-#include "indexed_png.h"
 #include <algorithm>
-#include <cstdio>
+#include <format>
 #include <stdexcept>
 #include <string>
+#include <string_view>
 #include <utility>
 
 namespace road {
 namespace {
-using Bytes = std::vector<uint8_t>;
-uint16_t le16(const uint8_t* p) { return uint16_t(p[0] | unsigned(p[1]) << 8); }
+Sprite without_palette(wrf::Image image) { return {image.width, image.height, std::move(image.pixels)}; }
 
-void require(bool condition, const std::string& why)
+Sprite load_sprite(const wrf::Host& host, const std::string& path, int width, int height)
 {
-    if (!condition) throw std::runtime_error(why);
+    return without_palette(wrf::load_image(host, path, width, height));
 }
 
-Image load_png(const wrf_host_v2& host, const std::string& path, std::array<uint8_t, 768>* palette = nullptr)
+// The pictures 00.png, 01.png and so on of a folder.
+std::vector<Sprite> load_folder(const wrf::Host& host, std::string_view folder, unsigned count)
 {
-    const Bytes bytes = wrf::Host(host).read(path);
-    indexed_png png{};
-    require(indexed_png_decode(bytes.data(), bytes.size(), png), "invalid indexed PNG " + path);
-    if (palette) {
-        for (size_t i = 0; i < palette->size(); ++i) {
-            uint8_t c = png.palette[i];
-            (*palette)[i] = (c & 0xfc) | (c >> 6);
-        }
-    }
-    return {png.width, png.height, std::move(png.pixels)};
+    std::vector<Sprite> sprites;
+    sprites.reserve(count);
+    for (unsigned i = 0; i < count; ++i)
+        sprites.push_back(without_palette(wrf::load_image(host, std::format("{}/{:02}.png", folder, i))));
+    return sprites;
 }
 
-std::vector<Image> load_frames(const wrf_host_v2& host, const std::string& prefix, unsigned count)
+std::array<std::int16_t, 512> load_view_sine(const wrf::Host& host)
 {
-    std::vector<Image> frames;
-    frames.reserve(count);
-    for (unsigned i = 0; i < count; ++i) {
-        char suffix[16];
-        std::snprintf(suffix, sizeof(suffix), "%02u.png", i);
-        frames.push_back(load_png(host, prefix + suffix));
-    }
-    return frames;
+    constexpr const char* path = "assets/DATA/SIN512.BIN";
+    const wrf::Bytes file = host.read(path);
+    if (file.size() != 1280) throw std::runtime_error(std::format("{}: invalid sine table", path));
+    std::array<std::int16_t, 512> sine;
+    for (std::size_t i = 0; i < sine.size(); ++i) sine[i] = static_cast<std::int16_t>(wrf::load_le<std::uint16_t>(file, 2 * i));
+    return sine;
 }
 
-Bytes load_strip(const wrf_host_v2& host, const char* path, unsigned w, unsigned h, unsigned count)
+// Two bytes for each row. The file may go on after the last row.
+std::vector<Point> load_minimap_points(const wrf::Host& host, const std::string& path, std::size_t rows)
 {
-    Image image = load_png(host, path);
-    require(image.w == w && image.h == h * count, path);
-    return std::move(image.pixels);
-}
-
-template<size_t Count>
-void load_sprites(const wrf_host_v2& host, const char* path, unsigned w, unsigned h,
-                  std::array<Image, Count>& frames)
-{
-    auto raster = load_strip(host, path, w, h, frames.size());
-    auto start = raster.begin();
-    for (auto& frame : frames) {
-        auto end = start + w * h;
-        frame = {w, h, Bytes(start, end)};
-        start = end;
-    }
+    const wrf::Bytes file = host.read(path);
+    if (file.size() < 2 * rows) throw std::runtime_error(std::format("{}: truncated minimap points", path));
+    std::vector<Point> points;
+    points.reserve(rows);
+    for (std::size_t i = 0; i < rows; ++i) points.push_back({file[2 * i], file[2 * i + 1]});
+    return points;
 }
 }  // namespace
 
-CommonAssets::CommonAssets(const wrf_host_v2& host)
+CommonAssets::CommonAssets(const wrf::Host& host)
+    : view_sine(load_view_sine(host)),
+      body(load_folder(host, "assets/DATA/CARS/base", poses)),
+      small_font(wrf::load_small_font(host)),
+      large_font(wrf::load_large_font(host)),
+      lap_digits(wrf::load_strip(host, "assets/DATA/FONT8X16.png", 8, 16, 11)),
+      speed_digits(wrf::load_strip(host, "assets/DATA/SPD16X16.png", 16, 16, 11)),
+      icons(wrf::load_strip(host, "assets/DATA/FNT32X32.png", 32, 32, 22)),
+      impact(wrf::load_strip(host, "assets/DATA/IMPACT1.png", CarImpact::size, CarImpact::size, CarImpact::frames))
 {
-    auto sine = wrf::Host(host).read("assets/DATA/SIN512.BIN");
-    require(sine.size() == 1280, "invalid road view sine table");
-    for (size_t i = 0; i < view_sine.size(); ++i)
-        view_sine[i] = int16_t(le16(sine.data() + 2 * i));
-
-    body = load_frames(host, "assets/DATA/CARS/base/", 27);
-    for (unsigned tyre = 0; tyre < 2; ++tyre) {
-        body_with_tyres[tyre] = load_frames(host, "assets/DATA/CARS/tyres" + std::to_string(tyre) + "/", 27);
-        for (unsigned phase = 0; phase < 2; ++phase) {
-            unsigned variant = 2 * tyre + phase;
-            body_with_engine[variant] = load_frames(host, "assets/DATA/CARS/engine" + std::to_string(variant) + "/", 27);
-        }
-    }
-    for (int i = 0; i < cars; ++i)
-        driver[i] = load_frames(host, "assets/DATA/HERO" + std::to_string(i) + "/", 27);
-    font8 = load_strip(host, "assets/DATA/FONT8X82.png", 8, 8, 99);
-    lap_digits = load_strip(host, "assets/DATA/FONT8X16.png", 8, 16, 11);
-    speed_digits = load_strip(host, "assets/DATA/SPD16X16.png", 16, 16, 11);
-    icons = load_strip(host, "assets/DATA/FNT32X32.png", 32, 32, 22);
-    font16 = load_strip(host, "assets/DATA/FON16X16.png", 16, 16, 43);
-    load_sprites(host, "assets/DATA/IMPACT1.png", CarImpact::size, CarImpact::size, impact_frames);
+    for (std::size_t i = 0; i < body_with_tyres.size(); ++i)
+        body_with_tyres[i] = load_folder(host, std::format("assets/DATA/CARS/tyres{}", i), poses);
+    for (std::size_t i = 0; i < body_with_engine.size(); ++i)
+        body_with_engine[i] = load_folder(host, std::format("assets/DATA/CARS/engine{}", i), poses);
+    for (std::size_t i = 0; i < driver.size(); ++i)
+        driver[i] = load_folder(host, std::format("assets/DATA/HERO{}", i), poses);
 }
 
-TyreSprites::TyreSprites(const wrf_host_v2& host)
+TyreSprites::TyreSprites(const wrf::Host& host)
+    : frames{wrf::load_strip(host, "assets/DATA/DUST.png", 176, 51, 18),
+             wrf::load_strip(host, "assets/DATA/DUST2.png", 152, 40, 18)}
 {
-    load_sprites(host, "assets/DATA/DUST.png", 176, 51, frames[0]);
-    load_sprites(host, "assets/DATA/DUST2.png", 152, 40, frames[1]);
 }
 
-void CourseAssets::load(const wrf_host_v2& host, const CourseConfig& config, const TrackData& track,
-                        RoadResources* cache)
+// ROAD +0x343d8 keeps the size of the step before until the longer side has shrunk by four pixels.
+ScaledSprite::ScaledSprite(Sprite picture) : picture_(std::move(picture))
 {
-    music_track = config.music_track;
-
-    const auto& setup = track.setup;
-    graphics_mode = std::min<unsigned>(setup[SETUP_ROTATION], 3);
-    music_volume = setup_music_volume(setup.data());
-    textured = setup[SETUP_ROAD_MAPPING] != 0;
-    effects_enabled = setup_effects_enabled(setup.data());
-    std::copy_n(setup.begin() + SETUP_BINDINGS, binding_bytes.size(), binding_bytes.begin());
-    std::transform(binding_bytes.begin(), binding_bytes.end(), bindings.begin(), setup_key);
-
-    shared = cache ? *cache : RoadResources{};
-    if (!shared.common)
-        shared.common = std::make_shared<CommonAssets>(host);
-    if (track.dust_enabled && !shared.spray)
-        shared.spray = std::make_shared<TyreSprites>(host);
-
-    ground = load_png(host, config.ground_png, &palette);
-    require(ground.w == config.ground_w && ground.h == config.ground_h, track.name + ": invalid ground tiles");
-    sky = load_png(host, config.sky_png);
-    skyline = load_png(host, config.skyline_png);
-    require(sky.w == track.sky_width && skyline.w == track.skyline_width &&
-            sky.h == config.sky_h && skyline.h == config.skyline_h,
-            track.name + ": invalid sky dimensions");
-
-    objects = load_frames(host, config.objects_prefix, config.object_count);
-    require(objects.size() == config.object_count, track.name + ": unexpected object count");
-    // +0x343d8 retains the preceding object size until its longer dimension shrinks by four.
-    object_sizes.clear();
-    object_sizes.reserve(objects.size());
-    for (const Image& image : objects) {
-        auto& sizes = object_sizes.emplace_back();
-        sizes.reserve((2624 - 64) / 4 + 1);
-        std::array<int, 2> previous{int(image.w), int(image.h)};
-        for (int z = 64; z <= 2624; z += 4) {
-            const std::array<int, 2> next{std::max(1, int(image.w) * 64 / z), std::max(1, int(image.h) * 64 / z)};
-            int axis = next[0] >= next[1] ? 0 : 1;
-            if (previous[axis] - next[axis] >= 4) previous = next;
-            sizes.push_back(previous);
-        }
+    const auto [width, height] = Size{picture_.width, picture_.height};
+    sizes_.reserve((view_distance - section) / depth_step + 1);
+    Size size{width, height};
+    for (int depth = section; depth <= view_distance; depth += depth_step) {
+        const Size next{std::max(1, width * section / depth), std::max(1, height * section / depth)};
+        const int shrunk = next.width >= next.height ? size.width - next.width : size.height - next.height;
+        if (shrunk >= 4) size = next;
+        sizes_.push_back(size);
     }
-    textures = load_frames(host, config.textures_prefix, config.texture_count);
-    outline = load_strip(host, config.minimap_png, 96, 96, 1);
-    minimap_positions = wrf::Host(host).read(config.pos_path);
-    require(minimap_positions.size() >= track.rows.size() * 2, "truncated minimap points");
+}
 
-    if (cache) *cache = shared;
+CourseAssets load_assets(const wrf::Host& host, const CourseConfig& config, const TrackData& track, RoadResources kept)
+{
+    if (!kept.common) kept.common = std::make_shared<CommonAssets>(host);
+    if (track.setup.dust && !kept.spray) kept.spray = std::make_shared<TyreSprites>(host);
+
+    const auto level = config.level;
+    CourseAssets assets;
+    assets.shared = std::move(kept);
+    wrf::Image ground = wrf::load_image(host, std::format("assets/BACK/BLOX{}.png", level), 640, 512);
+    assets.palette = wrf::vga_palette(ground.palette);
+    assets.ground = without_palette(std::move(ground));
+    assets.sky = load_sprite(host, std::format("assets/BACK/SKY{}AP2.png", level), width, config.sky_height);
+    assets.skyline = load_sprite(host, std::format("assets/BACK/SKY{}AP1.png", level), width, config.sky_height);
+    assets.objects.reserve(config.object_count);
+    for (Sprite& picture : load_folder(host, std::format("assets/OBJS/OBJS{}", level), config.object_count))
+        assets.objects.emplace_back(std::move(picture));
+    assets.textures = load_folder(host, std::format("assets/TEXT/TEXT{}", level), config.texture_count);
+    assets.minimap = load_sprite(host, std::format("assets/MAP/LEVEL{}.png", level), 96, 96);
+    assets.minimap_points = load_minimap_points(host, std::format("assets/MAP/LEVEL{}.POS", level), track.rows.size());
+    return assets;
 }
 
 }  // namespace road

@@ -13,17 +13,17 @@ int main()
     const road::RoadKeyboard::Bindings bindings{
         WRF_KEY_C, WRF_KEY_DOWN, WRF_KEY_LEFT, WRF_KEY_RIGHT, WRF_KEY_ENTER, WRF_KEY_RSHIFT
     };
-    uint8_t cfg[SETUP_SIZE]{};
+    wrf::Setup setup;
     for (auto key : bindings) extended.held[key] = 1;
     road::RoadKeyboard keyboard;
-    keyboard.restore(extended.base, bindings, cfg);
+    keyboard.restore(extended.base, bindings, setup);
     require(keyboard.buttons(bindings) ==
                 (3u | road::kAccelerate | road::kBrake | road::kLeft | road::kRight),
             "restore remapped driving keys without inheriting jump or fire");
     require(!keyboard.apply({WRF_KEY_C, 1}), "repeated press is not an edge");
     require(!keyboard.apply({WRF_KEY_C, 0}) && keyboard.apply({WRF_KEY_C, 1}),
             "press after release must be a new edge");
-    keyboard.restore(host, bindings, cfg);
+    keyboard.restore(host, bindings, setup);
     require(keyboard.buttons(bindings) == 3u && keyboard.apply({WRF_KEY_ENTER, 1}) &&
             (keyboard.buttons(bindings) & road::kJump), "event-only host fallback");
 
@@ -41,7 +41,7 @@ int main()
     pad.axes[ABS_Z] = -32767;
     pad.axes[ABS_HAT0X] = 32767;
     require(pad.keys(GamepadMode::Menu)[WRF_KEY_ENTER], "A confirms in menus");
-    keyboard.restore(host, bindings, cfg);
+    keyboard.restore(host, bindings, setup);
     const auto send = [&] {
         const auto keys = pad.keys(GamepadMode::Race);
         for (wrf_key key = WRF_PAD_UP; key < WRF_PAD_END; ++key)
@@ -59,11 +59,8 @@ int main()
     send();
     require(keyboard.buttons(bindings) == (3u | road::kBrake), "LT brakes without throttle");
 
-    cfg[SETUP_PAD_BINDINGS] = WRF_PAD_B;
-    cfg[SETUP_PAD_BINDINGS + 1] = WRF_PAD_LB;
-    cfg[SETUP_PAD_BINDINGS + 2] = WRF_PAD_RT;
-    cfg[SETUP_PAD_BINDINGS + 3] = WRF_PAD_Y;
-    keyboard.restore(host, bindings, cfg);
+    setup.stored_pad_buttons = {WRF_PAD_B, WRF_PAD_LB, WRF_PAD_RT, WRF_PAD_Y};
+    keyboard.restore(host, bindings, setup);
     require(!keyboard.apply({WRF_PAD_B, WRF_PAD_HELD}) && !keyboard.apply({WRF_PAD_RT, WRF_PAD_HELD}) &&
             keyboard.buttons(bindings) == (3u | road::kAccelerate), "carry remapped throttle but not jump");
     pad = {};
@@ -90,10 +87,8 @@ int main()
     require(keyboard.buttons(bindings) == (3u | road::kBrake | road::kJump | road::kLeft),
             "remapped bumper and trigger preserve D-pad steering");
 
-    cfg[SETUP_PAD_BINDINGS + int(SETUP_PAD_ACCELERATE)] = SETUP_PAD_UNBOUND;
-    cfg[SETUP_PAD_BINDINGS + int(SETUP_PAD_BRAKE)] = WRF_PAD_RT;
-    cfg[SETUP_PAD_BINDINGS + int(SETUP_PAD_JUMP)] = SETUP_PAD_UNBOUND;
-    keyboard.restore(host, bindings, cfg);
+    setup.stored_pad_buttons = {SETUP_PAD_UNBOUND, WRF_PAD_RT, SETUP_PAD_UNBOUND, WRF_PAD_Y};
+    keyboard.restore(host, bindings, setup);
     keyboard.apply({WRF_PAD_RT, WRF_PAD_HELD});
     keyboard.apply({WRF_PAD_A, true});
     keyboard.apply({WRF_PAD_LT, true});

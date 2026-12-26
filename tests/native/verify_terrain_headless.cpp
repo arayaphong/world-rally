@@ -83,7 +83,7 @@ struct Env {
         require(cfg != nullptr, "course config not found");
         sim = road::RaceSimulation{};
         sim.track = road::load_track(wrf::Host(host), *cfg);
-        assets.load(host, *cfg, sim.track);
+        assets = road::load_assets(wrf::Host(host), *cfg, sim.track);
         sim.player = 0;
         sim.player_controls().assign(road::ControllerKind::human);
         sim.race.countdown = 0;
@@ -186,7 +186,7 @@ int main(int argc, char** argv) {
             if (t == apex_tick) {
                 jump_env.renderer.draw(jump_env.sim, jump_env.assets, jump_env.overlay);
                 save_rgb_png(out_dir / "scotland_jump_apex.png", jump_env.renderer.frame.data(),
-                             jump_env.assets.palette.data());
+                             &jump_env.assets.palette[0].r);
             }
             for (const auto& ev : jump_env.sim.events) {
                 if (ev.kind != road::RaceEventKind::jump_land) continue;
@@ -261,7 +261,7 @@ int main(int argc, char** argv) {
             if (!drew_deck && (d.height >> 16) >= 120) {
                 deck_env.renderer.draw(deck_env.sim, deck_env.assets, deck_env.overlay);
                 save_rgb_png(out_dir / "kyoto_bridge_deck.png", deck_env.renderer.frame.data(),
-                             deck_env.assets.palette.data());
+                             &deck_env.assets.palette[0].r);
                 drew_deck = true;
             }
 
@@ -335,12 +335,12 @@ int main(int argc, char** argv) {
                     recovered_started = true;
                     if (!saved && cid == WRF_COURSE_NEW_YORK && (c.effective_height() >> 16) < -10) {
                         env.renderer.draw(env.sim, env.assets, env.overlay);
-                        save_rgb_png(out_dir / file_prefix, env.renderer.frame.data(), env.assets.palette.data());
+                        save_rgb_png(out_dir / file_prefix, env.renderer.frame.data(), &env.assets.palette[0].r);
                         saved = true;
                     }
                     if (!saved && cid == WRF_COURSE_HIMALAYAS && c.recovery_delay < -5) {
                         env.renderer.draw(env.sim, env.assets, env.overlay);
-                        save_rgb_png(out_dir / file_prefix, env.renderer.frame.data(), env.assets.palette.data());
+                        save_rgb_png(out_dir / file_prefix, env.renderer.frame.data(), &env.assets.palette[0].r);
                         saved = true;
                     }
                 }

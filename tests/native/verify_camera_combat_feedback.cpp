@@ -111,7 +111,7 @@ struct Env {
         require(cfg != nullptr, "Scotland config missing");
         sim = road::RaceSimulation{};
         sim.track = road::load_track(wrf::Host(host), *cfg);
-        assets.load(host, *cfg, sim.track);
+        assets = road::load_assets(wrf::Host(host), *cfg, sim.track);
         sim.player = 0;
         sim.player_controls().assign(road::ControllerKind::human);
         sim.race.countdown = 0;
@@ -194,7 +194,7 @@ int main(int argc, char** argv)
         env.renderer.draw(env.sim, env.assets, env.overlay);
         const auto with_sparks = env.renderer.frame;
         save_rgb_png(out_dir / "scotland_multi_rival_impacts.png",
-                     with_sparks.data(), env.assets.palette.data());
+                     with_sparks.data(), &env.assets.palette[0].r);
 
         auto saved_pool = env.sim.car_impacts;
         for (auto& imp : env.sim.car_impacts) imp.visible = false;
@@ -263,9 +263,9 @@ int main(int argc, char** argv)
         const auto side_hit = collide(Hit::side, false, false, 0x2a000);
         require(side_hit == 36 && hard_hit == 57, "partial collisions must rumble in proportion to speed lost");
         require(collide(Hit::front, false, false, 0) == 100, "hitting a stationary car must give full rumble");
-        sim.track.setup[SETUP_RUMBLE_DISABLED] = 1;
+        sim.track.setup.rumble_disabled = 1;
         require(!road::RoadRumble{}.strength(sim), "disabled rumble suppresses a damaging impact");
-        sim.track.setup[SETUP_RUMBLE_DISABLED] = 0;
+        sim.track.setup.rumble_disabled = 0;
         sim.demo_mode = true;
         require(!road::RoadRumble{}.strength(sim), "no rumble in attract mode");
     }
@@ -325,7 +325,7 @@ int main(int argc, char** argv)
             if (saw_bomb_explode && !saved_combo) {
                 env.renderer.draw(env.sim, env.assets, env.overlay);
                 save_rgb_png(out_dir / "scotland_camera_combat_explosion.png",
-                             env.renderer.frame.data(), env.assets.palette.data());
+                             env.renderer.frame.data(), &env.assets.palette[0].r);
                 saved_combo = true;
             }
         }

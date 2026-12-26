@@ -30,6 +30,8 @@ struct RoadSession {
     CourseAssets assets;
     RoadRenderer renderer;
     RoadOverlay overlay;
+    unsigned music_track{};
+    RoadKeyboard::Bindings bindings{};
     RoadKeyboard keyboard;
     RoadRumble rumble;
     uint32_t active_skid_sfx{0};
@@ -62,10 +64,10 @@ uint32_t object_sound_id(const TrackData& track, unsigned obj_id)
     return 0;
 }
 
-int32_t handle_events(const wrf_host_v2* host, const CourseAssets& assets, RaceSimulation& sim)
+int32_t handle_events(const wrf_host_v2* host, RaceSimulation& sim)
 {
     const auto play = [&](uint32_t id) -> int32_t {
-        if (!assets.effects_enabled || !id) return 0;
+        if (!sim.track.setup.effects_enabled() || !id) return 0;
         return host->play_effect(host->context, id);
     };
     auto pending = std::move(sim.events);
@@ -227,15 +229,13 @@ int32_t render(void* instance, const wrf_host_v2* host)
         const auto& overlay = session.overlay;
         const bool demo_fading = sim.demo_mode && session.demo_exit_ticks >= 20;
         if (session.renderer.draw_if_changed(sim, assets, overlay) || demo_fading) {
-            std::array<uint8_t, 768> faded_pal{};
-            const uint8_t* pal = assets.palette.data();
+            wrf::Palette palette = assets.palette;
             if (demo_fading) {
-                const unsigned scale = session.demo_exit_ticks >= 100 ? 0u : unsigned(100 - session.demo_exit_ticks);
-                for (size_t i = 0; i < faded_pal.size(); ++i)
-                    faded_pal[i] = uint8_t(assets.palette[i] * scale / 80u);
-                pal = faded_pal.data();
+                const int scale = std::max(0, 100 - session.demo_exit_ticks);
+                const auto fade = [scale](uint8_t channel) { return uint8_t(channel * scale / 80); };
+                for (auto& color : palette) color = {fade(color.r), fade(color.g), fade(color.b)};
             }
-            if (int32_t s = host->present_frame(host->context, session.renderer.frame.data(), pal))
+            if (int32_t s = host->present_frame(host->context, session.renderer.frame.data(), &palette[0].r))
                 return s;
             ++session.presented_frames;
             if (session.pending_response) {
@@ -271,10 +271,13 @@ int32_t enter_cached(const wrf_host_v2* host, wrf_state_v2* state, uint32_t id, 
             session->sim.demo_mode = true;
             session->overlay.demonstration = true;
         }
-        session->sim.track = load_track(wrf::Host(*host), *config);
+        const wrf::Host services(*host);
+        session->sim.track = load_track(services, *config);
+        const wrf::Setup& setup = session->sim.track.setup;
         auto* cache = resources ? static_cast<RoadResources*>(*resources) : nullptr;
-        session->assets.load(*host, *config, session->sim.track, cache);
-        if (int32_t status = setup_apply_effect_volume(host, session->sim.track.setup.data())) return status;
+        session->assets = load_assets(services, *config, session->sim.track, cache ? *cache : RoadResources{});
+        if (cache) *cache = session->assets.shared;
+        services.set_effect_volume(setup.effect_level());
         int seen = 0, players = 0;
         for (int i = 0; i < cars; ++i) {
             const auto& entry = state->grid[i];
@@ -292,9 +295,11 @@ int32_t enter_cached(const wrf_host_v2* host, wrf_state_v2* state, uint32_t id, 
             car.lateral = i % 2 ? -128 : 128;
         }
         if (players != 1) throw std::runtime_error("race grid needs one selected driver");
-        session->keyboard.restore(*host, session->assets.bindings, session->sim.track.setup.data());
+        session->music_track = config->music_track;
+        session->bindings = key_bindings(setup);
+        session->keyboard.restore(*host, session->bindings, setup);
         auto& controls = session->sim.player_controls();
-        controls.set_buttons(session->keyboard.buttons(session->assets.bindings));
+        controls.set_buttons(session->keyboard.buttons(session->bindings));
         session->sim.race.player_rank = session->sim.player + 1;
         session->sim.race.lap_limit = int(state->lap_limit);
         session->sim.init_car_heights();
@@ -304,9 +309,9 @@ int32_t enter_cached(const wrf_host_v2* host, wrf_state_v2* state, uint32_t id, 
         session->sim.camera.advance(session->sim.track, session->sim.field[session->sim.player]);
         int32_t result = render(session.get(), host);
         if (result) return result;
-        if ((result = host->set_track(host->context, session->assets.music_track, session->assets.music_volume)))
+        if ((result = host->set_track(host->context, session->music_track, setup.music_level())))
             return result;
-        if (session->assets.effects_enabled) {
+        if (setup.effects_enabled()) {
             if ((result = host->set_engine(host->context, 0, bool(controls.buttons() & kAccelerate)))) return result;
             if ((result = host->play_effect(host->context, 1))) return result;
         }
@@ -318,12 +323,12 @@ int32_t enter_cached(const wrf_host_v2* host, wrf_state_v2* state, uint32_t id, 
                              session->sim.track.name.c_str(), state->course);
             }
             std::fprintf(stderr, "road_bindings cfg=%02x,%02x,%02x,%02x,%02x,%02x keys=%u,%u,%u,%u,%u,%u\n",
-                         session->assets.binding_bytes[0], session->assets.binding_bytes[1],
-                         session->assets.binding_bytes[2], session->assets.binding_bytes[3],
-                         session->assets.binding_bytes[4], session->assets.binding_bytes[5],
-                         unsigned(session->assets.bindings[0]), unsigned(session->assets.bindings[1]),
-                         unsigned(session->assets.bindings[2]), unsigned(session->assets.bindings[3]),
-                         unsigned(session->assets.bindings[4]), unsigned(session->assets.bindings[5]));
+                         setup.bindings[0], setup.bindings[1],
+                         setup.bindings[2], setup.bindings[3],
+                         setup.bindings[4], setup.bindings[5],
+                         unsigned(session->bindings[0]), unsigned(session->bindings[1]),
+                         unsigned(session->bindings[2]), unsigned(session->bindings[3]),
+                         unsigned(session->bindings[4]), unsigned(session->bindings[5]));
             std::fprintf(stderr, "road_ready course=%s lap_limit=%d driver=%d name=%.3s\n",
                          session->sim.track.name.c_str(), session->sim.race.lap_limit,
                          session->sim.field[session->sim.player].id, state->driver_name);
@@ -389,7 +394,6 @@ int32_t advance(void* instance, const wrf_host_v2* host, wrf_state_v2* state, wr
         RoadSession& session = *static_cast<RoadSession*>(instance);
         RaceSimulation& sim = session.sim;
         auto& controls = sim.player_controls();
-        const CourseAssets& assets = session.assets;
         RoadOverlay& overlay = session.overlay;
         result->action = WRF_CONTINUE;
         const auto engine_speed = [&] {
@@ -458,7 +462,7 @@ int32_t advance(void* instance, const wrf_host_v2* host, wrf_state_v2* state, wr
                     return 0;
                 }
             }
-            const uint32_t input = session.keyboard.buttons(assets.bindings);
+            const uint32_t input = session.keyboard.buttons(session.bindings);
             if (edge && !was_paused) taps |= input & (kJump | kFire);
             if (controls.buttons() != input) {
                 controls.set_buttons(input);
@@ -466,7 +470,7 @@ int32_t advance(void* instance, const wrf_host_v2* host, wrf_state_v2* state, wr
             }
         }
         // Give a jump or fire key pressed and released between two ticks one full tick.
-        if (!sim.demo_mode) controls.set_buttons(session.keyboard.buttons(assets.bindings) | taps);
+        if (!sim.demo_mode) controls.set_buttons(session.keyboard.buttons(session.bindings) | taps);
         if (host->struct_size >= sizeof(wrf_host_with_steering)) {
             int32_t position = 0;
             const auto* wheel = reinterpret_cast<const wrf_host_with_steering*>(host);
@@ -500,7 +504,7 @@ int32_t advance(void* instance, const wrf_host_v2* host, wrf_state_v2* state, wr
                 if (trace()) std::fprintf(stderr, "road_rumble tick=%d strength=%u\n", sim.race.ticks, strength);
                 if (int32_t s = rumble(host, strength)) return s;
             }
-            if (int32_t s = handle_events(host, assets, sim)) return s;
+            if (int32_t s = handle_events(host, sim)) return s;
             if (trace() && !sim.race.countdown && sim.race.ticks && sim.race.ticks % 70 == 0) report(sim);
         }
         if (sim.demo_mode && session.demo_exit_ticks > 0) {
@@ -526,13 +530,13 @@ int32_t advance(void* instance, const wrf_host_v2* host, wrf_state_v2* state, wr
         }
         if (want_skid != session.active_skid_sfx) {
             session.active_skid_sfx = want_skid;
-            if (assets.effects_enabled) {
+            if (sim.track.setup.effects_enabled()) {
                 const uint32_t id = want_skid ? want_skid : uint32_t(WRF_ROAD_SKID_STOP);
                 if (int32_t s = host->play_effect(host->context, id)) return s;
             }
         }
         session.frame_pending = true;
-        if (assets.effects_enabled && (old_speed != engine_speed() || old_throttle != engine_throttle())) {
+        if (sim.track.setup.effects_enabled() && (old_speed != engine_speed() || old_throttle != engine_throttle())) {
             if (int32_t s = host->set_engine(host->context, engine_speed(), engine_throttle())) return s;
         }
         return 0;

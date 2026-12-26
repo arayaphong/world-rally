@@ -276,7 +276,7 @@ private:
     {
         const bool png = data.size() > 33 && data[1] == 'P';
         if (damage == Damage::truncated) data.resize(data.size() / 2);
-        if (damage == Damage::oversized) data.resize(1100 * 1024);
+        if (damage == Damage::oversized) data.resize((png ? 2100 : 1100) * 1024); // more than the game reads of a picture
         if (damage == Damage::bad_checksum && png) data[29] ^= 1;
         if (damage == Damage::true_colour && png) {
             data[25] = 2; // the colour type in the header, which ends with a checksum

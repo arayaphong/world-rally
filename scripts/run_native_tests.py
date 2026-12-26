@@ -215,7 +215,6 @@ def collect_suites(tmp, install, env, with_hiscore):
 
     unit("resource_cache")
     unit("race_progress", "src/scenes/road/road_progress.cpp")
-    unit("road_input", "src/scenes/road/road_input.cpp")
     # Discard the simulation code in the same translation unit as the weapon tables.
     unit("weapon_specs", "-ffunction-sections", "src/scenes/road/road_weapons.cpp", "-Wl,--gc-sections")
     unit("audio_queue", "src/host/audio_output.cpp", "src/host/native_mixer.cpp",
@@ -227,6 +226,7 @@ def collect_suites(tmp, install, env, with_hiscore):
     unit("simd_blit", "src/scenes/common/simd_blit.cpp", "-lhwy")
     for name in ("image", "scene_host", "scene_module", "setup"):
         unit(name, runner=run_shared_unit)
+    unit("road_input", "src/scenes/road/road_input.cpp", runner=run_shared_unit)
     unit("track_files", "src/scenes/road/track_files.cpp", runner=run_shared_unit)
 
     def integration(name, filename, runner=run_road, **kwargs):

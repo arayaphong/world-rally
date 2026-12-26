@@ -86,7 +86,7 @@ struct Env {
         require(cfg != nullptr, "course config missing");
         sim = road::RaceSimulation{};
         sim.track = road::load_track(wrf::Host(host), *cfg);
-        assets.load(host, *cfg, sim.track);
+        assets = road::load_assets(wrf::Host(host), *cfg, sim.track);
         sim.player = 0;
         sim.player_controls().assign(road::ControllerKind::human);
         sim.race.countdown = 0;
@@ -248,7 +248,7 @@ int main(int argc, char** argv)
             if (ai_fired_homing && !shot_saved && t >= 7) {
                 env.renderer.draw(env.sim, env.assets, env.overlay);
                 save_rgb_png(out_dir / "scotland_ai_vs_ai_homing.png",
-                             env.renderer.frame.data(), env.assets.palette.data());
+                             env.renderer.frame.data(), &env.assets.palette[0].r);
                 shot_saved = true;
             }
             if (env.sim.field[2].recovering() && env.sim.field[2].items.last_attacker == 1) {
@@ -302,7 +302,7 @@ int main(int argc, char** argv)
         for (int t = 0; t < 10; ++t) bump_env.sim.step();
         bump_env.renderer.draw(bump_env.sim, bump_env.assets, bump_env.overlay);
         save_rgb_png(out_dir / "scotland_ai_bump_launch.png",
-                     bump_env.renderer.frame.data(), bump_env.assets.palette.data());
+                     bump_env.renderer.frame.data(), &bump_env.assets.palette[0].r);
 
         // 3B: AI lookahead obstacle avoidance vs wide wall 16-tick stuck recovery
         Env avoid_env;

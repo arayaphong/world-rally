@@ -328,7 +328,7 @@ void update_surface_spray(const TrackData& track, Car& car)
     const auto& row = track.segment_at(int(std::floor(car.progress / section)));
     const Surface surface = track.surface_at(row, car.lateral);
     car.spray = TyreSpray::none;
-    if (!track.dust_enabled || !car.speed || !car.grounded || car.recovering())
+    if (!track.setup.dust || !car.speed || !car.grounded || car.recovering())
         return;
     // The original spray pulses for sixteen moving ticks and rests for four.
     if (car.spray_timer > 0) car.spray = surface.spray;

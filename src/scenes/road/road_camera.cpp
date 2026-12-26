@@ -32,7 +32,7 @@ void Camera::advance(const TrackData& track, const Car& car)
     if (ticks > 2 && (ticks & 1)) return;
     x += (-int(std::floor(car.lateral)) - x) >> 1;
     constexpr int turn = 1440 * 65536;
-    int target = int((target_yaw + int64_t(delayed_steering) * (12 * track.steering_view)) % turn);
+    int target = int((target_yaw + int64_t(delayed_steering) * (12 * track.setup.camera)) % turn);
     int difference = yaw - target;
     if (difference >= turn / 2) yaw -= turn;
     if (difference <= -turn / 2) yaw += turn;
@@ -42,16 +42,16 @@ void Camera::advance(const TrackData& track, const Car& car)
 
     // ROAD +0x30db1 sends yaw at full speed to the overlay and 3/2 to
     // the backing image. The sky drawer normalizes each origin once per frame.
-    auto scroll = [](int64_t position, int64_t motion, unsigned w) {
+    auto scroll = [](int64_t position, int64_t motion) {
         position -= motion;
         int pixels = int(position >> 17);
-        int64_t period = int64_t(w) * 131072;
+        int64_t period = int64_t(width) * 131072;
         if (pixels > 0) position -= period;
-        else if (pixels <= -int(w)) position += period;
+        else if (pixels <= -width) position += period;
         return position;
     };
-    front_scroll = scroll(front_scroll, int64_t(delta) * 2, track.skyline_width);
-    back_scroll = scroll(back_scroll, int64_t(delta) * 3, track.sky_width);
+    front_scroll = scroll(front_scroll, int64_t(delta) * 2);
+    back_scroll = scroll(back_scroll, int64_t(delta) * 3);
 
     int dir = -(row.heading >> 3);
     int heading_change = -(next.heading >> 3) - dir;
