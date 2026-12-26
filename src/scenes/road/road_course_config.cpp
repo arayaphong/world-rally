@@ -21,13 +21,8 @@ constexpr Surface wet{.spray = TyreSpray::water, .turn_delay_factor = 0x20000, .
 constexpr Surface water{.speed_factor = 0.6875, .spray = TyreSpray::water, .water_depth = 14,
                         .turn_delay_factor = 0x88000, .turn_drag_divisor = 0xd000};
 
-// Two tiles take turns, and each names the other.
-constexpr Surface flowing(std::uint16_t next) { return {.id = 2, .anim_next = next}; }
-constexpr Surface deep_water(std::uint16_t next)
-{
-    return {.speed_factor = 0.6875, .spray = TyreSpray::water, .water_depth = 14, .id = 0, .anim_next = next,
-            .turn_delay_factor = 0x88000, .turn_drag_divisor = 0x10000};
-}
+constexpr Surface deep_water{.speed_factor = 0.6875, .spray = TyreSpray::water, .water_depth = 14, .id = 0,
+                             .turn_delay_factor = 0x88000, .turn_drag_divisor = 0x10000};
 
 using Surfaces = std::array<Surface, 8>;
 constexpr Surfaces surfaces_00{shoulder, plain, plain, surface_2, plain, drifting, water, wet};
@@ -37,7 +32,7 @@ constexpr Surfaces surfaces_03{plain, plain, plain, plain, plain, shoulder, shou
 constexpr Surfaces surfaces_10{plain, plain, plain, plain, plain, plain, plain, plain};
 constexpr Surfaces surfaces_11{shoulder, shoulder, plain, plain, plain, plain, plain, bumpy_shoulder};
 constexpr Surfaces surfaces_12 = surfaces_00;
-constexpr Surfaces surfaces_13{shoulder, shoulder, flowing(4), flowing(4), flowing(3), bumpy_shoulder, deep_water(7), deep_water(6)};
+constexpr Surfaces surfaces_13{shoulder, shoulder, surface_2, surface_2, surface_2, bumpy_shoulder, deep_water, deep_water};
 constexpr Surfaces surfaces_20 = surfaces_11;
 constexpr Surfaces surfaces_21{shoulder, shoulder, shoulder, plain, surface_5, surface_5, water, surface_0};
 constexpr Surfaces surfaces_22 = surfaces_13;

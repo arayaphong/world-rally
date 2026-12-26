@@ -1,6 +1,7 @@
 #pragma once
 #include "road.h"
 #include "road_controller.h"
+#include <cstddef>
 #include <cstdint>
 
 namespace road {
@@ -45,6 +46,12 @@ struct WeaponHazardSpec {
     int16_t duration_ticks{0};
     bool shatter_event_flag{false};
 };
+
+// Each bonus box of the course has its own number.
+constexpr uint32_t bonus_box_id(int row, std::size_t index)
+{
+    return static_cast<uint32_t>(row) << 16 | static_cast<uint32_t>(index);
+}
 
 constexpr uint8_t kDefaultSpawnGraceTicks = 12;
 

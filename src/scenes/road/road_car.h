@@ -149,7 +149,6 @@ struct Car {
     int32_t height_offset{};        // 16.16 jump lift (+0x78)
     int32_t height_correction{};    // 16.16 fall drop (+0x7c)
     int32_t object_height{0x7fffffff}; // 16.16 bridge deck height (+0xec)
-    int32_t object_slope{};         // 16.16 bridge deck slope (+0x68)
     int32_t arc_initial{};          // 16.16 jump parabola peak (+0x88)
     int32_t arc_remaining{};        // 16.16 jump/fall progress (+0x80)
     int32_t vertical_effect{};      // 16.16 void abyss threshold (+0xc4)
@@ -162,8 +161,6 @@ struct Car {
     uint16_t recovery_cycle{};
     bool recovery_blink{};
     int32_t edge_timer{};
-    int32_t edge_phase{};
-    bool edge_pulse{};
     DriverController controls;
     HeightFlag pending_launch{HeightFlag::none};
     uint32_t ai_base_pace{};

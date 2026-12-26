@@ -44,13 +44,13 @@ public:
     // How far ahead a distance from the start line is. The course is a circle.
     int depth_of(double distance) const
     {
-        return static_cast<int>(std::remainder(distance - origin_, static_cast<double>(track_.length()))) + section;
+        return static_cast<int>(track_.shortest_way(origin_, distance)) + section;
     }
 
     // A point beside the road, with its height below the road.
     Point beside_road(int lateral, int drop, int depth) const
     {
-        const int road = static_cast<int>(std::floor(-track_.elevation_at(origin_ + depth - section)));
+        const int road = floor_to_int(-track_.elevation_at(origin_ + depth - section));
         const std::int64_t y = (drop + camera_.y + road) * 64 + (std::int64_t{depth - section} * camera_.slope >> 10);
         return {160 + (lateral + camera_.x + road_.center(depth)) * 64 / depth, 100 + static_cast<int>(y / depth)};
     }
@@ -275,15 +275,14 @@ void WorldPainter::draw_impact(const CarImpact& impact)
     if (depth < nearest_car || depth >= view_distance) return;
     int before = depth; // the nearer one of the two cars
     if (impact.car_a >= 0 && impact.car_a < cars && impact.car_b >= 0 && impact.car_b < cars) {
-        const double length = sim_.track.length();
         for (const int car : {impact.car_a, impact.car_b}) {
-            const double ahead = std::remainder(sim_.field[car].progress - projection_.origin(), length);
-            before = std::min(before, static_cast<int>(std::floor(ahead)) + section);
+            const double ahead = sim_.track.shortest_way(projection_.origin(), sim_.field[car].progress);
+            before = std::min(before, floor_to_int(ahead) + section);
         }
     }
     const int size_depth = depth - 8;
     const int size = std::clamp(CarImpact::size * 96 / size_depth, 8, CarImpact::size);
-    const int x = projection_.car_x(static_cast<int>(std::floor(impact.lateral)), depth);
+    const int x = projection_.car_x(floor_to_int(impact.lateral), depth);
     canvas_.draw(picture, {Projection::column(x, depth), projection_.car_row(projection_.car_drop(impact.height_fp), depth),
                            size, size, projection_.clip_y(size_depth), std::max(1, before - 2)});
 }

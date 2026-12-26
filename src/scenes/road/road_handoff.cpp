@@ -17,7 +17,7 @@ void line_up(RaceSimulation& sim, std::span<const wrf_grid_entry_v2, cars> grid)
         drivers.set(entry.driver);
         Car& car = sim.field[i];
         car.id = static_cast<int>(entry.driver);
-        car.steering_limit = car_tuning(car.id).turn / 65536.;
+        car.steering_limit = from_fixed(car_tuning(car.id).turn);
         car.alternate_color = entry.alternate_color;
         // Two staggered columns behind the line, with the first place in front.
         car.progress = sim.track.length() - 1000 + (cars - 1 - i) * 64;

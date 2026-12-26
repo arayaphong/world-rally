@@ -1,7 +1,6 @@
 #include "road_moving.h"
 #include <algorithm>
 #include <array>
-#include <cmath>
 #include <limits>
 
 namespace road {
@@ -35,16 +34,8 @@ constexpr std::array<EffectFrame, 6> kEffectFrames{{
     {5, {{{7, 32}, {-64, 29}, {49, -15}, {23, 31}}}},
 }};
 
-constexpr size_t kMaxMovingPool = 256;
-
-int wrap_distance(int d, int track_len)
-{
-    if (track_len <= 0) return d;
-    return (d % track_len + track_len) % track_len;
-}
-
 template <typename MotionState>
-void move_with_drag(MovingObject& obj, MotionState& motion, int32_t forward_limit, int track_len)
+void move_with_drag(MovingObject& obj, MotionState& motion, int32_t forward_limit, const TrackData& track)
 {
     const int32_t lateral_step = motion.lateral_motion >> 5;
     int32_t forward_step = motion.forward_motion >> 5;
@@ -60,13 +51,13 @@ void move_with_drag(MovingObject& obj, MotionState& motion, int32_t forward_limi
 
     const uint32_t frac = uint32_t(motion.forward_fraction) + uint32_t(uint16_t(forward_step & 0xffff));
     motion.forward_fraction = uint16_t(frac & 0xffff);
-    obj.distance = wrap_distance(obj.distance + (forward_step >> 16) + int(frac >> 16), track_len);
+    obj.distance = track.wrap_distance(obj.distance + (forward_step >> 16) + int(frac >> 16));
 }
 
-void update_drifting(MovingObject& obj, DriftingProp& prop, int track_len)
+void update_drifting(MovingObject& obj, DriftingProp& prop, const TrackData& track)
 {
     const bool stop_after = prop.forward_motion < 0x8000;
-    move_with_drag(obj, prop, std::numeric_limits<int32_t>::max(), track_len);
+    move_with_drag(obj, prop, std::numeric_limits<int32_t>::max(), track);
     if (stop_after)
         obj.state = IdleProp{};
 }
@@ -79,8 +70,8 @@ void split_object(size_t index, std::vector<MovingObject>& pool, const TrackData
     size_t extra = 0;
     while (extra < 7 && pattern.id_delta[extra + 1] != 0)
         ++extra;
-    if (pool.size() + extra > kMaxMovingPool)
-        extra = kMaxMovingPool - pool.size();
+    if (pool.size() + extra > max_moving_objects)
+        extra = max_moving_objects - pool.size();
 
     const size_t base_dest = pool.size();
     pool.resize(pool.size() + extra);
@@ -124,14 +115,14 @@ void split_object(size_t index, std::vector<MovingObject>& pool, const TrackData
     }
 }
 
-void update_fragment(MovingObject& obj, Fragment& frag, int track_len)
+void update_fragment(MovingObject& obj, Fragment& frag, const TrackData& track)
 {
     if (frag.bounces_left == 0) {
         obj.state = IdleProp{};
         obj.alive = false;
         return;
     }
-    move_with_drag(obj, frag, 0x80000, track_len);
+    move_with_drag(obj, frag, 0x80000, track);
     const int32_t half_span = frag.arc_span >> 1;
     const int32_t frame = int32_t(frag.arc_frame++) - half_span;
     int16_t h = int16_t(frag.origin_height + ((frame * frame) >> 4) - ((half_span * half_span) >> 4));
@@ -164,7 +155,7 @@ void update_sliding(MovingObject& obj, SlidingHazard& hazard, const TrackData& t
     if (int16_t(obj.height + hazard.half_height) < 0)
         obj.height = int16_t(obj.height + rise);
 
-    const int row_idx = wrap_distance(obj.distance, track.length()) / section;
+    const int row_idx = track.wrap_distance(obj.distance) / section;
     const Surface surf = track.surface_at(track.segment_at(row_idx), double(obj.lateral));
     if (surf.type == 2) {
         obj.height = int16_t(obj.height + rise);
@@ -179,7 +170,7 @@ void update_sliding(MovingObject& obj, SlidingHazard& hazard, const TrackData& t
 void emit_effect(size_t index, RaceSimulation& sim)
 {
     auto& pool = sim.moving_objects;
-    if (pool.size() + 5 > kMaxMovingPool)
+    if (pool.size() + 5 > max_moving_objects)
         return;
     const MovingObject src = pool[index];
     const unsigned base_id = sim.track.effect_base() + 6u;
@@ -207,15 +198,8 @@ void emit_effect(size_t index, RaceSimulation& sim)
         fx_obj.alive = true;
     }
 
-    RaceEvent ev{};
-    ev.kind = RaceEventKind::bomb_explode;
-    ev.tick = sim.race.ticks;
-    ev.id = base_id;
-    ev.distance = src.distance;
-    ev.lateral = src.lateral;
-    ev.attacker = src.owner_car;
-    ev.flag = true;
-    sim.events.push_back(ev);
+    sim.report({.kind = RaceEventKind::bomb_explode, .id = base_id, .distance = double(src.distance),
+                .lateral = double(src.lateral), .attacker = src.owner_car, .flag = true});
 }
 
 void update_homing(size_t index, RaceSimulation& sim)
@@ -226,12 +210,11 @@ void update_homing(size_t index, RaceSimulation& sim)
         return;
     }
     MovingObject& obj = sim.moving_objects[index];
-    const int track_len = sim.track.length();
     homing.gap -= 4;
     if (homing.target_car < 0) {
-        obj.distance = wrap_distance(obj.distance + 4, track_len);
+        obj.distance = sim.track.wrap_distance(obj.distance + 4);
     } else {
-        obj.distance = wrap_distance(int(std::floor(sim.field[homing.target_car].progress)) - homing.gap, track_len);
+        obj.distance = sim.track.wrap_distance(floor_to_int(sim.field[homing.target_car].progress) - homing.gap);
     }
     const int32_t half_span = homing.initial_gap >> 1;
     const int32_t frame = homing.gap - half_span;
@@ -275,7 +258,6 @@ void update_effect(MovingObject& obj, ExplosionFx& fx, const TrackData& track)
 
 void step_moving_objects(RaceSimulation& sim)
 {
-    const int track_len = sim.track.length();
     const size_t initial_count = sim.moving_objects.size();
     for (size_t i = 0; i < initial_count; ++i) {
         MovingObject& obj = sim.moving_objects[i];
@@ -285,9 +267,9 @@ void step_moving_objects(RaceSimulation& sim)
         } else if (std::holds_alternative<HomingProjectile>(obj.state)) {
             update_homing(i, sim);
         } else if (auto* prop = std::get_if<DriftingProp>(&obj.state)) {
-            update_drifting(obj, *prop, track_len);
+            update_drifting(obj, *prop, sim.track);
         } else if (auto* frag = std::get_if<Fragment>(&obj.state)) {
-            update_fragment(obj, *frag, track_len);
+            update_fragment(obj, *frag, sim.track);
         } else if (auto* hazard = std::get_if<SlidingHazard>(&obj.state)) {
             update_sliding(obj, *hazard, sim.track);
         } else if (auto* mine = std::get_if<WaveMine>(&obj.state)) {

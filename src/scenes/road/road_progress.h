@@ -1,5 +1,7 @@
 #pragma once
 #include "road_car.h"
+#include <array>
+#include <cstddef>
 
 namespace road {
 
@@ -20,5 +22,10 @@ struct RaceProgress {
     static int finished_count(const CarField& field);
     static int rank_of(const CarField& field, int index);
 };
+
+// The cars from the first to the last.
+using RunningOrder = std::array<int, cars>;
+RunningOrder running_order(const CarField& field);
+std::size_t place_in(const RunningOrder& order, int index);
 
 }  // namespace road

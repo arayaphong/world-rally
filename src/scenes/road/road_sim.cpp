@@ -5,7 +5,6 @@
 #include "road_moving.h"
 #include "road_sim_physics.h"
 #include "road_weapons.h"
-#include <cmath>
 #include <limits>
 
 namespace road {
@@ -17,7 +16,6 @@ void RaceSimulation::init_car_heights()
         sample_object_surface(track, car);
         car.height = car.ground_height;
         car.object_height = std::numeric_limits<int32_t>::max();
-        car.object_slope = 0;
         car.grounded = true;
         car.height_flags = HeightFlag::contact;
         car.prev_height_flags = HeightFlag::contact;
@@ -53,12 +51,7 @@ void RaceSimulation::step()
         }
         const bool first_red = before == 210 && race.countdown == 209;
         if (first_red || (before != race.countdown && race.countdown % 70 == 0)) {
-            RaceEvent ev{};
-            ev.kind = RaceEventKind::countdown_light;
-            ev.tick = race.ticks;
-            ev.id = unsigned(race.countdown);
-            ev.flag = first_red;
-            events.push_back(ev);
+            report({.kind = RaceEventKind::countdown_light, .id = unsigned(race.countdown), .flag = first_red});
         }
         return;
     }
@@ -84,12 +77,7 @@ void RaceSimulation::step()
     step_surfaces(*this);
     if (race.update_laps(field, player, track.length())) {
         const auto& timing = field[player].timing;
-        RaceEvent ev{};
-        ev.kind = RaceEventKind::lap_advance;
-        ev.tick = race.ticks;
-        ev.id = unsigned(timing.lap);
-        ev.flag = timing.ranked();
-        events.push_back(ev);
+        report({.kind = RaceEventKind::lap_advance, .id = unsigned(timing.lap), .flag = timing.ranked()});
     }
     race.evaluate_finish_gate(field, player, demo_mode);
     step_weapons_after_move(*this);
@@ -99,10 +87,7 @@ void RaceSimulation::step()
 
 bool RaceSimulation::is_within_camera_hearing(double world_distance) const noexcept
 {
-    const double len = double(track.length());
-    if (len <= 0.0)
-        return true;
-    const double rel = std::remainder(world_distance - field[player].progress, len);
+    const double rel = track.shortest_way(field[player].progress, world_distance);
     return rel >= kCameraAudioBehind && rel <= kCameraAudioAhead;
 }
 

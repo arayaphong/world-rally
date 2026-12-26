@@ -1,6 +1,7 @@
 #pragma once
 #include "module_abi.h"
 #include "setup.h"
+#include "road_math.h"
 #include "road_walls.h"
 #include "road_progress.h"
 #include <array>
@@ -13,6 +14,8 @@
 
 namespace road {
 constexpr int width = 320, height = 200, section = 64;
+// The row of the course at a distance from its start.
+inline int row_of(double distance) { return floor_to_int(distance / section); }
 
 enum class ObjectKind : uint8_t {
     solid = 0,
@@ -144,6 +147,8 @@ struct MovingObject {
         return MovingObjectType::idle_prop;
     }
 };
+constexpr std::size_t max_moving_objects = 256;
+
 // The objects of a course have the numbers of their pictures, and its walls the numbers from here on.
 constexpr unsigned first_wall_id = 0x1000;
 struct Object {
@@ -162,7 +167,6 @@ struct Surface {
     uint16_t id{1};
     uint16_t type{0};        // 0=normal, 1=animated water, 2=void/cliff drop-off
     uint16_t edge_timer{0};  // +0x1c shoulder rumble timer
-    uint16_t anim_next{0};   // +0x18 animated tile pair index
     int32_t turn_delay_factor{0xc000};
     int32_t turn_drag_divisor{0x3000};
 };
@@ -232,8 +236,7 @@ struct RaceEvent {
     int x{}, y{};
     double distance{}, lateral{};
     uint32_t speed_before{}, speed_after{};
-    int8_t attacker{-1};
-    int8_t victim{-1};
+    int attacker{-1}, victim{-1};
     TyreSpray spray{TyreSpray::none};
     bool flag{};
     bool penalized{};  // Moving contact changed the victim's driving state.
@@ -264,6 +267,16 @@ struct TrackData {
     int obstacle_reach{};
 
     int length() const { return int(rows.size()) * section; }
+    int wrap_row(int row) const { return wrap(row, static_cast<int>(rows.size())); }
+    int wrap_distance(int distance) const { return wrap(distance, length()); }
+    // The way from one distance to another around the course: always forward, or the shorter one, which is
+    // negative when it goes back.
+    double way_ahead(double from, double to) const
+    {
+        const double way = std::fmod(to - from, double(length()));
+        return way < 0 ? way + length() : way;
+    }
+    double shortest_way(double from, double to) const { return std::remainder(to - from, double(length())); }
     unsigned effect_base() const {
         return object_descriptors.size() >= 10 ? unsigned(object_descriptors.size() - 10) : 0u;
     }
@@ -271,10 +284,10 @@ struct TrackData {
     Surface surface_by_code(unsigned code) const;
     Surface surface_at(const Segment& segment, double lateral) const;
     static constexpr Surface airborne_surface() {
-        return {1.0, TyreSpray::dust, 0, 1, 0, 0, 0, 0x10000, 0x3000};
+        return {.turn_delay_factor = 0x10000};
     }
     static constexpr Surface void_surface() {
-        return {1.0, TyreSpray::dust, 0, 2, 2, 0, 0, 0xc000, 0x3000};
+        return {.id = 2, .type = 2};
     }
     double elevation_at(double position) const;
     double heading_at(double position) const;
@@ -312,6 +325,12 @@ struct RaceSimulation {
     void init_weapons();
     void init_opponents();
     void step();
+    // Tell the scene what happened in this tick.
+    void report(RaceEvent event)
+    {
+        event.tick = race.ticks;
+        events.push_back(event);
+    }
     bool is_within_camera_hearing(double world_distance) const noexcept;
 
     DriverController& player_controls() noexcept { return field[player].controls; }

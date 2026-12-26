@@ -3,13 +3,10 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
-#include <limits>
-#include <numeric>
+#include <utility>
 
 namespace road {
 namespace {
-
-constexpr size_t kMaxMovingPool = 256;
 
 // ROAD.EXE LE 0x4cea6 (256-entry bonus selector wheel).
 constexpr std::array<uint8_t, 256> kBonusTable{{
@@ -65,12 +62,6 @@ constexpr std::array<WeaponHazardSpec, 3> kWeaponHazardSpecs{{
     {WeaponHazardParam::reverse_mine,      HazardContactAction::trigger_reverse_steer,    0x13b, false},
 }};
 
-int wrap_distance(int d, int track_len)
-{
-    if (track_len <= 0) return d;
-    return (d % track_len + track_len) % track_len;
-}
-
 int16_t half_object_height(const TrackData& track, unsigned id)
 {
     if (id < track.object_descriptors.size())
@@ -86,14 +77,13 @@ int16_t car_relative_object_height(const Car& car, int16_t half, int clearance)
 
 void place_behind_car(RaceSimulation& sim, int car_index, const WeaponSpec& spec, int16_t spread)
 {
-    if (sim.moving_objects.size() >= kMaxMovingPool)
+    if (sim.moving_objects.size() >= max_moving_objects)
         return;
     const Car& car = sim.field[car_index];
-    const int track_len = sim.track.length();
     const unsigned id = sim.track.effect_base() + spec.effect_sprite_offset;
     const int16_t half = half_object_height(sim.track, id);
-    const int dist = wrap_distance(int(std::floor(car.progress)) - 1, track_len);
-    const int lat = int(std::floor(car.lateral)) + (spread >> 4);
+    const int dist = sim.track.wrap_distance(floor_to_int(car.progress) - 1);
+    const int lat = floor_to_int(car.lateral) + (spread >> 4);
     const int16_t h = car_relative_object_height(car, half, spec.spawn_clearance);
 
     MovingObject obj{};
@@ -115,21 +105,20 @@ void place_behind_car(RaceSimulation& sim, int car_index, const WeaponSpec& spec
 void launch_front(RaceSimulation& sim, int car_index, const WeaponSpec& spec)
 {
     const Car& car = sim.field[car_index];
-    const int track_len = sim.track.length();
-    const int origin = wrap_distance(int(std::floor(car.progress)) + 1, track_len);
+    const int origin = sim.track.wrap_distance(floor_to_int(car.progress) + 1);
     int nearest = spec.max_lock_gap;
     int target_idx = -1;
     for (int i = 0; i < cars; ++i) {
         if (i == car_index)
             continue;
-        const int d = wrap_distance(int(std::floor(sim.field[i].progress)), track_len);
-        const int gap = wrap_distance(d - origin, track_len);
+        const int d = sim.track.wrap_distance(floor_to_int(sim.field[i].progress));
+        const int gap = sim.track.wrap_distance(d - origin);
         if (gap >= spec.min_lock_gap && gap <= nearest) {
             nearest = gap;
             target_idx = i;
         }
     }
-    if (sim.moving_objects.size() >= kMaxMovingPool)
+    if (sim.moving_objects.size() >= max_moving_objects)
         return;
 
     const Car& target = target_idx >= 0 ? sim.field[target_idx] : car;
@@ -140,9 +129,9 @@ void launch_front(RaceSimulation& sim, int car_index, const WeaponSpec& spec)
 
     MovingObject obj{};
     obj.id = id;
-    obj.lateral = int(std::floor(car.lateral));
+    obj.lateral = floor_to_int(car.lateral);
     obj.height = h;
-    obj.distance = wrap_distance(int(std::floor(car.progress)), track_len);
+    obj.distance = sim.track.wrap_distance(floor_to_int(car.progress));
     obj.owner_car = static_cast<int8_t>(car_index);
     obj.spawn_grace_ticks = spec.spawn_grace_ticks;
     obj.state = HomingProjectile{int32_t(even_gap), even_gap, h, target_idx};
@@ -156,7 +145,7 @@ void launch_burst(RaceSimulation& sim, int car_index, const WeaponSpec& spec)
         return;
     ++sim.weapons.burst_uses;
     for (int16_t spread : kBurstSpread) {
-        if (sim.moving_objects.size() >= kMaxMovingPool)
+        if (sim.moving_objects.size() >= max_moving_objects)
             break;
         place_behind_car(sim, car_index, spec, spread);
     }
@@ -251,14 +240,8 @@ bool dispatch_weapon(RaceSimulation& sim, int car_index)
         }
     }
 
-    RaceEvent ev{};
-    ev.kind = RaceEventKind::weapon_use;
-    ev.tick = sim.race.ticks;
-    ev.value = static_cast<int32_t>(selector);
-    ev.attacker = static_cast<int8_t>(car_index);
-    ev.distance = car.progress;
-    ev.lateral = car.lateral;
-    sim.events.push_back(ev);
+    sim.report({.kind = RaceEventKind::weapon_use, .value = std::to_underlying(selector),
+                .distance = car.progress, .lateral = car.lateral, .attacker = car_index});
     return true;
 }
 
@@ -290,15 +273,9 @@ bool try_pickup_bonus(RaceSimulation& sim, int car_index, uint32_t box_uid)
     } while (rank == 2 && spec && spec->skip_at_rank_two);
 
     if (car_index == sim.player) {
-        RaceEvent ev{};
-        ev.kind = RaceEventKind::weapon_pickup;
-        ev.tick = sim.race.ticks;
-        ev.id = box_uid;
-        ev.value = static_cast<int32_t>(car.items.selector);
-        ev.attacker = static_cast<int8_t>(car_index);
-        ev.distance = car.progress;
-        ev.lateral = car.lateral;
-        sim.events.push_back(ev);
+        sim.report({.kind = RaceEventKind::weapon_pickup, .id = box_uid,
+                    .value = std::to_underlying(car.items.selector),
+                    .distance = car.progress, .lateral = car.lateral, .attacker = car_index});
     }
     return true;
 }
@@ -345,7 +322,7 @@ void step_weapons_after_move(RaceSimulation& sim)
     }
 
     const Car& player = sim.field[sim.player];
-    const int player_row = int(std::floor(player.progress / section));
+    const int player_row = row_of(player.progress);
     if (sim.weapons.last_player_row >= 0 && player_row != sim.weapons.last_player_row)
         sim.weapons.ai_event_delay -= std::max(1, std::abs(player_row - sim.weapons.last_player_row));
     sim.weapons.last_player_row = player_row;
@@ -354,14 +331,8 @@ void step_weapons_after_move(RaceSimulation& sim)
         sim.weapons.ai_event_pending = true;
 
     if (sim.weapons.ai_event_pending && !sim.race.finished() && sim.race.player_rank > 1) {
-        std::array<int, cars> order{};
-        std::iota(order.begin(), order.end(), 0);
-        std::sort(order.begin(), order.end(), [&](int a, int b) {
-            return sim.field[a].progress > sim.field[b].progress;
-        });
-        size_t pos = 0;
-        while (pos < order.size() && order[pos] != sim.player)
-            ++pos;
+        const auto order = running_order(sim.field);
+        const std::size_t pos = place_in(order, sim.player);
         if (pos > 0) {
             const int ahead_idx = order[pos - 1];
             const double gap = sim.field[ahead_idx].progress - player.progress;
@@ -377,21 +348,15 @@ void step_weapons_after_move(RaceSimulation& sim)
                 sim.weapons.ai_event_timer = 35;
                 sim.weapons.ai_event_pending = false;
                 sim.weapons.ai_event_delay = sim.track.ai.weapon_delay;
-                RaceEvent ev{};
-                ev.kind = RaceEventKind::ai_weapon_warn;
-                ev.tick = sim.race.ticks;
-                ev.id = unsigned(ahead_idx);
-                ev.value = static_cast<int32_t>(sim.weapons.ai_event_command);
-                ev.attacker = static_cast<int8_t>(ahead_idx);
-                ev.distance = player.progress;
-                ev.lateral = player.lateral;
-                sim.events.push_back(ev);
+                sim.report({.kind = RaceEventKind::ai_weapon_warn, .id = unsigned(ahead_idx),
+                            .value = std::to_underlying(sim.weapons.ai_event_command),
+                            .distance = player.progress, .lateral = player.lateral, .attacker = ahead_idx});
             }
         }
     }
 
     if (player.items.cooldown > 0) {
-        sim.weapons.hud_icon = 8 + ((sim.race.ticks * 3 + int(std::floor(player.progress))) & 7);
+        sim.weapons.hud_icon = 8 + ((sim.race.ticks * 3 + floor_to_int(player.progress)) & 7);
     } else {
         const WeaponSpec* spec = find_weapon_spec(player.items.selector);
         sim.weapons.hud_icon = spec ? spec->hud_icon : 8;

@@ -1,5 +1,4 @@
 #include "road.h"
-#include <algorithm>
 #include <cmath>
 #include <numbers>
 
@@ -13,15 +12,14 @@ struct Place {
 };
 Place place_of(double position)
 {
-    const int row = static_cast<int>(std::floor(position / section));
+    const int row = row_of(position);
     return {row, position / section - row};
 }
 }  // namespace
 
 const Segment& TrackData::segment_at(int index) const
 {
-    const int count = static_cast<int>(rows.size());
-    return rows[static_cast<std::size_t>((index % count + count) % count)];
+    return rows[static_cast<std::size_t>(wrap_row(index))];
 }
 
 Surface TrackData::surface_by_code(unsigned code) const

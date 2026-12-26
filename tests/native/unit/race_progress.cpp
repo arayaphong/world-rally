@@ -1,4 +1,5 @@
 #include "require.h"
+#include "road.h"
 #include "road_progress.h"
 
 void test_lap_and_best_lap()
@@ -78,8 +79,36 @@ void test_same_tick_finish()
             "same position must not repeat a crossing or advance final time");
 }
 
+void test_running_order()
+{
+    road::CarField field{};
+    for (int i = 0; i < road::cars; ++i) field[i].progress = i % 3 * 100.;
+    const auto order = road::running_order(field);
+    // Cars at the same distance keep the order of the grid.
+    require(order == road::RunningOrder{2, 5, 1, 4, 7, 0, 3, 6}, "the farthest car is first");
+    for (int i = 0; i < road::cars; ++i) require(order[road::place_in(order, i)] == i, "place of each car");
+}
+
+void test_distances()
+{
+    road::TrackData track;
+    track.rows.resize(100);
+    const double length = track.length();
+    require(length == 6400 && track.wrap_row(-1) == 99 && track.wrap_row(100) == 0 && track.wrap_distance(-1) == 6399,
+            "a row or a distance before the start is at the end of the lap");
+    require(road::row_of(-1) == -1 && road::row_of(63.9) == 0 && road::row_of(64) == 1, "rows begin at each 64 units");
+    // One car has just crossed the line, the other is a lap ahead and near the line.
+    require(track.way_ahead(length - 10, 20) == 30 && track.way_ahead(20, 2 * length - 10) == length - 30, "way ahead");
+    require(track.shortest_way(20, 2 * length - 10) == -30 && track.shortest_way(length - 10, 20) == 30, "shortest way");
+}
+
+static_assert(road::fixed_mul(0x18000, -0x20000) == -0x30000 && road::fixed_mul(-1, 1) == -1); // rounds down
+static_assert(road::to_fixed(-1.5) == -0x18000 && road::from_fixed(0x18000) == 1.5);
+
 int main()
 {
     test_lap_and_best_lap();
     test_same_tick_finish();
+    test_running_order();
+    test_distances();
 }

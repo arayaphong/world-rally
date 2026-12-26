@@ -28,9 +28,9 @@ void Camera::advance(const TrackData& track, const Car& car)
     ++ticks;
     int delayed_steering = steering_history.front();
     std::move(steering_history.begin() + 1, steering_history.end(), steering_history.begin());
-    steering_history.back() = int(car.steer * 65536);
+    steering_history.back() = to_fixed(car.steer);
     if (ticks > 2 && (ticks & 1)) return;
-    x += (-int(std::floor(car.lateral)) - x) >> 1;
+    x += (-floor_to_int(car.lateral) - x) >> 1;
     constexpr int turn = 1440 * 65536;
     int target = int((target_yaw + int64_t(delayed_steering) * (12 * track.setup.camera)) % turn);
     int difference = yaw - target;

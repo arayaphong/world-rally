@@ -1,5 +1,6 @@
 #include "road_progress.h"
 #include <algorithm>
+#include <numeric>
 
 namespace road {
 
@@ -64,6 +65,19 @@ void RaceProgress::evaluate_finish_gate(const CarField& field, int player, bool 
         finish = RaceFinish::completed;
     else if (elapsed >= kTimeoutTicks)
         finish = RaceFinish::lost;
+}
+
+RunningOrder running_order(const CarField& field)
+{
+    RunningOrder order{};
+    std::iota(order.begin(), order.end(), 0);
+    std::sort(order.begin(), order.end(), [&](int a, int b) { return field[a].progress > field[b].progress; });
+    return order;
+}
+
+std::size_t place_in(const RunningOrder& order, int index)
+{
+    return static_cast<std::size_t>(std::ranges::find(order, index) - order.begin());
 }
 
 }  // namespace road
