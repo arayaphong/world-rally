@@ -103,3 +103,15 @@ WRF_HEADLESS=1 WRF_AUDIO_DEVICE=null python3 scripts/verify_source_layout.py "$w
 - `routes/report.json` ต้องมี `pass=true` ตัวตรวจย้ายชุดติดตั้ง เปิดจากโฟลเดอร์ว่าง เข้า Scotland เร่ง เลี้ยวสองทิศ ปล่อยรถหยุด พักเกม ออกกลับ START แล้วปิดเกม ดู [ความหมายของผลภาพและเสียง](../evidence.md#native) เมื่อตรวจ High Scores เพิ่ม `--with-hiscore` ท้ายคำสั่งที่สอง
 - เมื่อต้องตรวจ X11 และ ALSA ของเครื่อง ให้ละตัวแปรสภาพแวดล้อมทั้งสอง โหมด headless ตรวจภาพและ PCM ในโปรแกรมได้ แต่ไม่ได้วัดการแสดงผลหรือเวลาหน่วงที่อุปกรณ์จริง
 - ดูหมวดและรหัสกรณีจาก `python3 scripts/run_native_tests.py --list` เลือก `--category unit` ได้ก่อนติดตั้งเกม หลังติดตั้งแล้วใช้ `--fast` เพื่อตรวจดัชนีและรัน Unit กับ Integration หรือ `--suite native_routes_x11` เพื่อเล่น Scotland ผ่านตัวเกม
+
+ตรวจฉากของ `front` และ `selection` โดยไม่ต้องเปิดหน้าต่างเกม แต่ละคำสั่งใช้ราวหนึ่งนาทีหรือน้อยกว่า `OLD` คือชุดติดตั้งที่บิลด์ก่อนแก้โค้ด
+
+```sh
+python3 -B scripts/verify_scenes_match.py OLD build/native-game
+python3 -B scripts/verify_scenes_memory.py build/native-game
+python3 -B scripts/measure_scenes.py OLD build/native-game
+```
+
+- `verify_scenes_match.py` ป้อนปุ่ม เซฟ และไฟล์เสียชุดเดียวกันให้สองบิลด์ แล้วเทียบภาพ คำสั่งเสียง ไฟล์เซฟ ฉากถัดไป และข้อความบันทึกทุก tick ผลแข่งเป็นค่าที่ป้อนให้ ไม่ได้ขับจริง
+- `verify_scenes_memory.py` เดินเส้นทางเดียวกันภายใต้ AddressSanitizer และ UndefinedBehaviorSanitizer แล้วทำให้การจองหน่วยความจำล้มทีละจุด ฉากต้องจบด้วยรหัสผิดพลาดโดยไม่รั่ว
+- `measure_scenes.py` วัดเวลา หน่วยความจำที่ฉากถือ และขนาดโมดูล ไม่รวมเวลาของโฮสต์
