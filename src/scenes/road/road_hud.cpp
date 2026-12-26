@@ -9,9 +9,6 @@ namespace road {
 namespace {
 constexpr int separator = 10; // follows the digits in both strips of numbers
 
-// The unit of the speed is 1/0xdbd km/h.
-constexpr unsigned speed_unit = 0xdbd;
-
 // Such as "01[23]45". The factor is a little less than 100/70, so some times show 0.01 s less than on the score pages.
 std::string clock_text(unsigned ticks)
 {
@@ -71,7 +68,7 @@ void Hud::draw_instruments() const
     picture(common_.lap_digits, separator, 32, top_ + 83);
     picture(common_.lap_digits, sim_.race.lap_limit, 40, top_ + 83);
 
-    int speed = static_cast<int>(car.speed / speed_unit);
+    int speed = static_cast<int>(kmh(car.speed));
     for (const int x : {280, 264, 248}) {
         picture(common_.speed_digits, speed % 10, x, top_ + 176);
         speed /= 10;

@@ -4,6 +4,9 @@
 #include <optional>
 
 namespace road {
+
+// The simulation counts speed in units of 1/0xdbd km/h.
+constexpr unsigned kmh(uint32_t speed) { return speed / 0xdbd; }
 constexpr int cars = 8;
 
 enum class ControllerKind : uint8_t {

@@ -2,32 +2,31 @@
 #include "module_abi.h"
 #include "setup.h"
 #include <array>
+#include <bitset>
+#include <cstdint>
+#include <span>
 
 namespace road {
 
-struct RaceSimulation;
-
-class RoadRumble {
-public:
-    unsigned strength(const RaceSimulation& sim);
-
-private:
-    bool jumping{}; // from the takeoff until the last bounce
-};
-
+// The keys and gamepad buttons that are down, and what the player chose them to do.
 class RoadKeyboard {
 public:
     using Bindings = std::array<wrf_key, 6>;
-    void restore(const wrf_host_v2& host, const Bindings& bindings, const wrf::Setup& setup);
+
+    // held tells for each key whether it was down when the race started. It is empty if the host does not know.
+    explicit RoadKeyboard(const wrf::Setup& setup, std::span<const std::uint8_t> held = {});
+
+    // Returns true if the event starts a press.
     bool apply(wrf_key_event event);
-    uint32_t buttons(const Bindings& bindings) const;
+    // The button flags of road_controller.h.
+    std::uint32_t buttons() const;
+    // In the order of the settings.
+    const Bindings& bindings() const { return bindings_; }
 
 private:
-    std::array<uint8_t, WRF_PAD_END> down{};
-    wrf::Setup::PadButtons pad{};
+    Bindings bindings_;
+    wrf::Setup::PadButtons pad_;
+    std::bitset<WRF_PAD_END> down_;
 };
-
-// The keys that the player chose, in the order of the settings.
-RoadKeyboard::Bindings key_bindings(const wrf::Setup& setup);
 
 }  // namespace road

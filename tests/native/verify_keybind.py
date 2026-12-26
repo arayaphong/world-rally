@@ -3,7 +3,6 @@
 import argparse
 from contextlib import contextmanager
 import csv
-import ctypes as C
 import hashlib
 import json
 import os
@@ -50,27 +49,6 @@ def check_frame(path):
         rgb = img.convert("RGB").tobytes()
     require(len(set(rgb)) >= 10, f"{path.name}: blank or unreadable frame")
     return {"file": path.name, "sha256": hashlib.sha256(rgb).hexdigest(), "unique_bytes": len(set(rgb))}
-
-
-def check_road_module(install):
-    lib = C.CDLL(str(install / "modules/road.so"))
-    u32 = C.c_uint32
-    u8 = C.c_uint8
-    lib.wrf_get_scene.restype = C.POINTER(u32)
-    require(lib.wrf_get_scene()[0] == 3, "expected road.so ABI v3")
-    lib.road_input.restype = u32
-    lib.road_input.argtypes = [C.POINTER(u8), C.POINTER(u8)]
-
-    c_bindings = (u8 * 6)(WRF_KEY_C, 2, 3, 4, 5, 8)
-    keys_c = (u8 * WRF_KEY_COUNT)()
-    keys_c[WRF_KEY_C] = 1
-    keys_up = (u8 * WRF_KEY_COUNT)()
-    keys_up[WRF_KEY_UP] = 1
-    got_c = lib.road_input(c_bindings, keys_c)
-    got_up = lib.road_input(c_bindings, keys_up)
-    require(got_c == 0x20000003, f"road_input with C bound and C pressed returned {got_c:#x}")
-    require(got_up == 0x00000003, f"road_input with C bound and Up pressed returned {got_up:#x}")
-    return {"road_input_c_pressed": hex(got_c), "road_input_up_pressed": hex(got_up)}
 
 
 class Game:
@@ -465,7 +443,6 @@ def run_suite(source_install, out_dir):
 
     report = {
         "pass": True,
-        "module_check": check_road_module(source_install),
         "cases": results,
         "held_starts": held_starts,
         "screenshots": shots,

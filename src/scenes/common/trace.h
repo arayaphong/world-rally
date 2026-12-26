@@ -3,6 +3,7 @@
 #include <cstdlib>
 #include <format>
 #include <print>
+#include <string>
 #include <utility>
 
 namespace wrf {
@@ -30,5 +31,8 @@ void trace(std::format_string<Values...> format, Values&&... values)
         std::fflush(stderr);
     }
 }
+
+// For the lines of trace(). 0 has no 0x in front, which {:#x} would add.
+inline std::string hex(unsigned value) { return value ? std::format("{:#x}", value) : "0"; }
 
 }  // namespace wrf
