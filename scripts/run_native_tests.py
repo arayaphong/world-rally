@@ -100,23 +100,32 @@ def road_compile_env():
     common = scenes / "common"
     road = scenes / "road"
     includes = [f"-I{src / 'abi'}", f"-I{src / 'compat'}", f"-I{common}", f"-I{road}"]
-    cxx_flags = [CXX_STANDARD, "-O2", "-Wall", "-Wextra", "-Wpedantic", "-DHWY_SHARED_DEFINE", *includes]
+    # The assertions stop a test that leaves a span, an array or a picture.
+    cxx_flags = [CXX_STANDARD, "-O2", "-D_GLIBCXX_ASSERTIONS", "-Wall", "-Wextra", "-Wpedantic", "-DHWY_SHARED_DEFINE", *includes]
     return common, road, cxx_flags
 
 
-def ensure_road_objs(tmp: Path) -> list[str]:
-    common, road, cxx_flags = road_compile_env()
-    obj_dir = tmp / "road_objs"
+def compile_once(obj_dir: Path, sources, *extra_flags) -> list[str]:
+    _, _, cxx_flags = road_compile_env()
     marker = obj_dir / ".ready"
     if marker.exists():
         return sorted(str(p) for p in obj_dir.glob("*.o"))
     obj_dir.mkdir(parents=True, exist_ok=True)
-    sources = (*sorted(common.glob("*.cpp")), ROOT / "src/compat/setup_config.cpp", *sorted(road.glob("road*.cpp")))
-    commands = [[cxx(), *cxx_flags, "-c", str(source), "-o", str(obj_dir / f"{source.stem}.o")] for source in sources]
+    commands = [[cxx(), *cxx_flags, *extra_flags, "-c", str(source), "-o", str(obj_dir / f"{source.stem}.o")] for source in sources]
     with ThreadPoolExecutor(os.cpu_count()) as pool:
         list(pool.map(run_cmd, commands))
     marker.write_text("ok\n", encoding="utf-8")
     return sorted(str(p) for p in obj_dir.glob("*.o"))
+
+
+def shared_sources():
+    common, _, _ = road_compile_env()
+    return *sorted(common.glob("*.cpp")), ROOT / "src/compat/setup_config.cpp"
+
+
+def ensure_road_objs(tmp: Path) -> list[str]:
+    _, road, _ = road_compile_env()
+    return compile_once(tmp / "road_objs", (*shared_sources(), *sorted(road.glob("road*.cpp"))))
 
 
 def build_road_harness(tmp: Path, name: str, test_cpp: Path, extra_srcs=(), extra_inc=(), extra_libs=()) -> Path:
@@ -138,6 +147,11 @@ def run_unit(tmp: Path, source: Path, *link_args):
     run_cmd([str(exe)])
 
 
+def run_shared_unit(tmp: Path, source: Path):
+    sanitize = "-fsanitize=address,undefined"
+    run_unit(tmp, source, sanitize, *compile_once(tmp / "shared_objs", shared_sources(), sanitize), "-lpng", "-lhwy")
+
+
 def run_c_scene(install: Path, tmp: Path, source: Path, *, capture=True):
     exe = tmp / source.stem
     run_cmd([
@@ -157,7 +171,7 @@ def run_c_scene(install: Path, tmp: Path, source: Path, *, capture=True):
 def run_resource_cache(tmp: Path, source: Path):
     exe = tmp / "verify_resource_cache"
     run_cmd([
-        cxx(), CXX_STANDARD, "-O2", "-Wall", "-Wextra", "-Wpedantic", "-pthread",
+        cxx(), CXX_STANDARD, "-O2", "-D_GLIBCXX_ASSERTIONS", "-Wall", "-Wextra", "-Wpedantic", "-pthread",
         "-DHWY_SHARED_DEFINE", "-Isrc/host", "-Isrc/abi", "-Isrc/compat", "-Isrc/scenes/common",
         str(source), "src/host/module_services.cpp",
         "src/host/game_files.cpp", "src/host/native_mixer.cpp", "src/host/native_frontend.cpp", "src/host/audio_output.cpp",
@@ -185,9 +199,9 @@ def collect_suites(tmp, install, env, with_hiscore):
     suites.append(Suite("check", "cases_csv_check", TESTS / "cases.csv",
                         partial(check_cases_csv, suites), needs_install=False))
 
-    def unit(name, *link_args):
+    def unit(name, *link_args, runner=run_unit):
         path = TESTS / "unit" / f"{name}.cpp"
-        suites.append(Suite("unit", name, path, partial(run_unit, tmp, path, *link_args),
+        suites.append(Suite("unit", name, path, partial(runner, tmp, path, *link_args),
                             needs_install=False))
 
     unit("resource_cache")
@@ -202,6 +216,8 @@ def collect_suites(tmp, install, env, with_hiscore):
     # A damaged PNG must fail without a leak or an access outside its buffers.
     unit("indexed_png", "-fsanitize=address,undefined", "src/scenes/common/indexed_png.cpp", "-lpng")
     unit("simd_blit", "src/scenes/common/simd_blit.cpp", "-lhwy")
+    for name in ("image", "scene_host", "scene_module", "setup"):
+        unit(name, runner=run_shared_unit)
 
     def integration(name, filename, runner=run_road, **kwargs):
         path = TESTS / filename

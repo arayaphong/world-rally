@@ -40,28 +40,24 @@ if [[ $mode != assets ]]; then
     CXX=$(bash "$repo/scripts/find_cxx.sh")
     export CXX
     mkdir -p -- "$game/modules"
-    bash "$repo/scripts/build_native_host.sh" "$game/rally"
+    jobs=()
+    finish() { for job in "${jobs[@]}"; do wait "$job"; done; jobs=(); }
     includes=(-I"$src/abi" -I"$src/compat" -I"$scenes/common")
     cxx_options=(-std=c++23 -O2 -Wall -Wextra -Wpedantic -fPIC "${includes[@]}")
     shared=(-shared -Wl,-z,defs)
-    font="$stage/font.o"
-    png="$stage/indexed_png.o"
-    simd="$stage/simd_blit.o"
-    setup="$stage/setup_config.o"
-    road="$scenes/road"
-    "$CXX" "${cxx_options[@]}" -c "$src/compat/setup_config.cpp" -o "$setup"
-    "$CXX" "${cxx_options[@]}" -c "$scenes/common/indexed_png.cpp" -o "$png"
-    "$CXX" "${cxx_options[@]}" -c "$scenes/common/front_font.cpp" -o "$font"
-    "$CXX" "${cxx_options[@]}" -DHWY_SHARED_DEFINE -c "$scenes/common/simd_blit.cpp" -o "$simd"
-    "$CXX" "${cxx_options[@]}" "${shared[@]}" \
-        "$scenes"/front/*.cpp "$font" "$png" "$simd" \
-        "$setup" -lpng -lhwy -lm -o "$game/modules/front.so"
-    "$CXX" "${cxx_options[@]}" "${shared[@]}" \
-        "$scenes"/selection/*.cpp "$font" "$png" "$simd" \
-        "$setup" -lpng -lhwy -lm -o "$game/modules/selection.so"
-    "$CXX" "${cxx_options[@]}" "${shared[@]}" \
-        "$road"/road*.cpp "$font" "$png" "$simd" \
-        "$setup" -lpng -lhwy -lm -o "$game/modules/road.so"
+    # Each module takes from this library only the parts that it uses.
+    common="$stage/common.a"
+    for source in "$scenes"/common/*.cpp "$src/compat/setup_config.cpp"; do
+        "$CXX" "${cxx_options[@]}" -DHWY_SHARED_DEFINE -c "$source" -o "$stage/$(basename "$source" .cpp).o" & jobs+=($!)
+    done
+    finish
+    ar crD "$common" "$stage"/*.o
+    for scene in front selection road; do
+        "$CXX" "${cxx_options[@]}" "${shared[@]}" "$scenes/$scene"/*.cpp "$common" \
+            -lpng -lhwy -lm -o "$game/modules/$scene.so" & jobs+=($!)
+    done
+    bash "$repo/scripts/build_native_host.sh" "$game/rally" & jobs+=($!)
+    finish
 fi
 if [[ $mode != code ]]; then
     for component in front selection road; do

@@ -18,7 +18,7 @@ from compiler import CXX_STANDARD, cxx
 from verify_scenes_match import PARTS, ROOT
 
 FLAGS = [CXX_STANDARD, "-O1", "-g", "-fsanitize=address,undefined", "-fno-sanitize-recover=all", "-fPIC",
-         "-DHWY_SHARED_DEFINE", "-Isrc/abi", "-Isrc/compat", "-Isrc/scenes/common"]
+         "-D_GLIBCXX_ASSERTIONS", "-DHWY_SHARED_DEFINE", "-Isrc/abi", "-Isrc/compat", "-Isrc/scenes/common"]
 
 
 def main():
@@ -36,7 +36,13 @@ def main():
         for name in ("assets", "data"):
             (work / name).symlink_to((args.game / name).resolve())
         program = work / "scene_trace"
-        commands = [[cxx(), *FLAGS, "-shared", *sorted((scenes / name).glob("*.cpp")), *shared,
+        def compile_shared(source):
+            target = work / f"{source.stem}.o"
+            subprocess.run([cxx(), *FLAGS, "-c", source, "-o", target], cwd=ROOT, check=True)
+            return target
+
+        objects = list(pool.map(compile_shared, shared))
+        commands = [[cxx(), *FLAGS, "-shared", *sorted((scenes / name).glob("*.cpp")), *objects,
                      "-lpng", "-lhwy", "-lm", "-o", work / f"modules/{name}.so"] for name in ("front", "selection", "road")]
         commands.append([cxx(), *FLAGS, "-rdynamic", "tests/native/scene_trace.cpp", "-ldl", "-lz", "-o", program])
         list(pool.map(lambda command: subprocess.run(command, cwd=ROOT, check=True), commands))
