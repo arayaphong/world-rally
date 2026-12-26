@@ -142,6 +142,7 @@ public:
     }
     // A host of an older version ends after fewer callbacks.
     void offer(std::size_t size) { host.base.base.base.base.base.struct_size = std::uint32_t(size); }
+    const std::string& root() const { return game; }
     void hold(unsigned key) { host.base.base.base.base.held[key] = 1; }
 
     bool enter(std::uint32_t scene)
@@ -767,11 +768,56 @@ void race(Player& p, unsigned course)
     p.state.lap_limit = 1;
     p.keep_resources = course % 2;
     p.ticks_per_picture = int(course % 3);
-    if (!p.enter(WRF_SCENE_ROAD) || !drive(p, random, 14000, true)) return;
+    if (!p.enter(WRF_SCENE_ROAD)) throw std::runtime_error("the race does not start");
+    drive(p, random, 14000, true);
     // Another race with the files of the first one, left through the pause menu.
     line_up(p, course, (course + 3) % 8);
     p.wheel = 0;
-    if (p.enter(WRF_SCENE_ROAD) && drive(p, random, 600, false) && p.tap(WRF_KEY_ESCAPE, 3) && p.tap(WRF_KEY_UP, 3)) p.tap(WRF_KEY_ENTER, 3);
+    if (!p.enter(WRF_SCENE_ROAD) || !drive(p, random, 600, false)) throw std::runtime_error("the second race stops early");
+    p.event(WRF_KEY_UP, 0);
+    if (!p.tap(WRF_KEY_ESCAPE, 3) || !p.tap(WRF_KEY_UP, 3) || p.tap(WRF_KEY_ENTER, 3) || p.result.next_scene != WRF_SCENE_START)
+        throw std::runtime_error("the pause menu does not quit the race");
+}
+
+struct GoodRace {
+    unsigned course, laps;
+    std::vector<std::pair<int, int>> turns;
+};
+const std::vector<GoodRace> good_races = {
+#include "fixtures/good_races.inc"
+};
+
+// Races near the front, where rivals use weapons against the player, and with a prize at the end.
+void good_race(Player& p, const GoodRace& race)
+{
+    p.start("good race on course " + std::to_string(race.course));
+    line_up(p, race.course, 7);
+    p.state.lap_limit = race.laps;
+    if (!p.enter(WRF_SCENE_ROAD)) throw std::runtime_error("the race does not start");
+    p.event(WRF_KEY_UP, 1);
+    int tick = 0;
+    for (const auto& [turn, count] : race.turns)
+        for (const int end = tick + 8 * count; tick < end && !p.state.race_result.result_ready; ++tick) {
+            p.wheel = turn * 1024;
+            if (tick % 210 == 205) p.event(WRF_KEY_RSHIFT, 1);
+            if (tick % 210 == 0) p.event(WRF_KEY_RSHIFT, 0);
+            if (!p.tick()) throw std::runtime_error("the good race stops");
+        }
+    const auto& player = p.state.race_result.entries[WRF_RACER_COUNT - 1];
+    if (!p.state.race_result.result_ready || player.finish_rank > 2) throw std::runtime_error("the good race ends badly");
+    p.ticks(20);
+    p.tap(WRF_KEY_ENTER, 2);
+}
+
+// Without WRF_TRACE nothing may be printed. The modules read it only once, so this needs its own program.
+void quiet(Player& p)
+{
+    std::mt19937 random(3);
+    p.start("race without a log");
+    line_up(p, 11, 4);
+    if (!p.enter(WRF_SCENE_ROAD) || !drive(p, random, 4000, true)) return;
+    p.event(WRF_KEY_UP, 0);
+    for (const unsigned key : {WRF_KEY_ESCAPE, WRF_KEY_DOWN, WRF_KEY_ENTER, WRF_KEY_ENTER}) p.tap(key, 3);
 }
 
 // The other ways through ROAD: menus, endings, settings and older hosts.
@@ -795,6 +841,14 @@ void races(Player& p)
     line_up(p, 2, 1);
     for (const unsigned key : {WRF_KEY_UP, WRF_KEY_LEFT, WRF_KEY_ENTER, WRF_KEY_RSHIFT}) p.hold(key);
     if (p.enter(WRF_SCENE_ROAD)) p.ticks(400);
+    p.start("keys that no keyboard has");
+    line_up(p, 2, 1);
+    if (p.enter(WRF_SCENE_ROAD))
+        for (const unsigned key : std::initializer_list<unsigned>{WRF_KEY_COUNT, WRF_PAD_UP - 1, WRF_PAD_END, 255, WRF_KEY_UP}) p.tap(key, 20);
+    p.start("host without sound");
+    line_up(p, 2, 1);
+    p.offer(sizeof(wrf_host_v2) - 4);
+    p.enter(WRF_SCENE_ROAD);
     p.start("buttons held since the last scene");
     line_up(p, 2, 1);
     if (p.enter(WRF_SCENE_ROAD)) {
@@ -850,7 +904,7 @@ void demonstrations(Player& p)
             line_up(p, course, course % 8);
             p.ticks_per_picture = stop == 200 ? 2 : 0;
             if (!p.enter(WRF_SCENE_ROLLING)) continue;
-            if (!stop) p.ticks(3700);
+            if (!stop) p.ticks(3900);
             else if (p.ticks(stop)) p.tap(WRF_KEY_SPACE, 110);
         }
 }
@@ -862,6 +916,70 @@ void timeout(Player& p)
     line_up(p, 1, 0);
     p.ticks_per_picture = 5;
     if (p.enter(WRF_SCENE_ROAD) && p.ticks(42600)) p.tap(WRF_KEY_ENTER, 2);
+}
+
+// Course files with other numbers in them. Some still make a course, the others must stop the race.
+void course_files(Player& p)
+{
+    std::mt19937 random(7);
+    const auto below = [&](std::size_t n) { return std::size_t(random() % n); };
+    const auto run = [&](const std::string& name, const std::string& path, const Bytes& data) {
+        p.start("course file " + path + " " + name);
+        line_up(p, 10, 5);
+        p.saves[setup_path] = settings({{59, 0}, {64, 0}}); // without dust, so that the entry is faster
+        p.saves[path] = data;
+        if (!p.enter(WRF_SCENE_ROAD)) return;
+        p.event(WRF_KEY_UP, 1);
+        p.ticks(500);
+    };
+    const auto original = [&](const std::string& path) {
+        std::ifstream file(p.root() + "/" + path, std::ios::binary);
+        return Bytes(std::istreambuf_iterator<char>(file), {});
+    };
+    const std::string map = "assets/MAP/LEVEL21.MAP", scenery = "assets/MAP/LEVEL21.OBJ", points = "assets/MAP/LEVEL21.POS",
+                      contacts = "assets/OBJS/OBJS21_contacts.txt", sine = "assets/DATA/SIN512.BIN";
+    for (const auto& path : {map, scenery, points, contacts, sine}) {
+        const Bytes data = original(path);
+        run("empty", path, {});
+        run("one byte", path, Bytes(data.begin(), data.begin() + 1));
+        for (const std::size_t less : {1, 2, 3, 13, 14, 20}) run("without " + std::to_string(less), path, Bytes(data.begin(), data.end() - long(less)));
+    }
+    // Rows of the map: group, height, three surfaces, heading, lateral.
+    const Bytes rows = original(map), objects = original(scenery);
+    for (int i = 0; i < 24; ++i) {
+        Bytes data = rows;
+        // One word in each of ten rows. The race starts 1,000 units, or 16 rows, before the end of the map.
+        for (int j = 0; j < 10; ++j) {
+            const std::size_t count = data.size() / 14, row = j % 2 ? below(count / 2) : count - 1 - below(16);
+            const std::size_t word = i < 7 ? std::size_t(i) : 1 + below(6), at = 14 * row + 2 * word;
+            data[at] = std::uint8_t(random()), data[at + 1] = word == 2 || word == 3 || word == 4 ? 0 : std::uint8_t(below(4));
+            if (word >= 2 && word <= 4) data[at] %= i % 3 ? 32 : 33;
+        }
+        run("words " + std::to_string(i), map, data);
+    }
+    for (int i = 0; i < 16; ++i) {
+        Bytes data = objects;
+        for (int j = 0; j < 1 + i % 4; ++j) {
+            const std::size_t at = 2 * below(data.size() / 2);
+            data[at] = std::uint8_t(random() % (i % 2 ? 28 : 256)), data[at + 1] = i % 3 ? 0 : std::uint8_t(random());
+        }
+        run("words " + std::to_string(i), scenery, data);
+    }
+    for (const char* line : {"# only a comment\n", "\n", "0 0 0 8 -1 -1 1 1", "x\n", "H\n", "H 0 0 0\n", "H 0 5 16\n", "H 0 5 3 9\n", "H 99 5 1\n",
+                             "H 1 40 7\n", "0 0 0 8 -1 -1 1 1 1\n", "99 0 0 8 -1 -1 1 1\n", "0 10 0 8 -1 -1 1 1\n", "0 0 0 8 1 -1 -1 1\n",
+                             "0 0 0 8 1.5 1 1 1\n", "1 4 0 8 -20 -30 20 0\n2 5 1 8 -20 -30 20 0\n", "0 3 0 64 -300 -20 300 0\n", "1 9 0 32 -90 -9 90 0\n",
+                             "0 99999999999 0 8 -1 -1 1 1\n", " 0 0 300 8 -1 -1 1 1\r\n", "3 8 0 8 -50 -50 50 0\n4 7 0 8 -50 -50 50 0\n"}) {
+        Bytes data = original(contacts);
+        data.insert(data.end(), line, line + std::strlen(line));
+        run(std::string("with ") + std::string(line, std::strcspn(line, "\r\n")), contacts, data);
+    }
+    // More props than a race can move.
+    Bytes data = text("H 0 60 3\n");
+    for (int i = 0; i < 28; ++i) {
+        const auto row = text(std::to_string(i) + " 4 0 8 -20 -30 20 0\n");
+        data.insert(data.end(), row.begin(), row.end());
+    }
+    run("where every object moves", contacts, data);
 }
 
 void road_faults(Player& p)
@@ -973,6 +1091,7 @@ int main(int argc, char** argv)
 try {
     if (argc < 4) throw std::runtime_error("Usage: scene_trace GAME GROUP OUTPUT [pixel|save|effect|wheel|measure]");
     const std::string group = argv[2];
+    if (group == "quiet") unsetenv("WRF_TRACE");
     Player player(argv[1], argv[3], argc > 4 ? argv[4] : "");
     if (group == "intro") intro(player);
     else if (group == "setup") setup(player);
@@ -984,6 +1103,9 @@ try {
     else if (group == "demonstrations") demonstrations(player);
     else if (group == "timeout") timeout(player);
     else if (group == "road-faults") road_faults(player);
+    else if (group == "course-files") course_files(player);
+    else if (group == "quiet") quiet(player);
+    else if (group == "good-races") for (const auto& race : good_races) good_race(player, race);
     else if (group == "road-memory") road_memory(player);
     else if (!group.compare(0, 5, "race-")) race(player, unsigned(std::stoul(group.substr(5))));
     else walk(player, unsigned(std::stoul(group)));

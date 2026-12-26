@@ -21,7 +21,7 @@ from compiler import CXX_STANDARD, cxx
 
 ROOT = Path(__file__).resolve().parents[1]
 WALKS = [str(seed) for seed in range(1, 21)]
-RACES = ["road-faults", "demonstrations", "races", "timeout", *(f"race-{course}" for course in range(1, 17))]
+RACES = ["road-faults", "course-files", "demonstrations", "good-races", "quiet", "races", "timeout", *(f"race-{course}" for course in range(1, 17))]
 PARTS = {"races": RACES, "menus": ["results", "intro", "faults", "selection", "setup", *WALKS]}
 # What a scene prints when it fails.
 ERROR = re.compile(r"(front|selection|road|road render|data/SETUP/SETUP\.CFG): ")

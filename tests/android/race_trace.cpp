@@ -2,6 +2,10 @@
 //   race_trace GAME_ROOT COURSE TICKS OUTPUT
 // OUTPUT.names lists the values of a tick, OUTPUT.bin holds them as 64-bit words, and OUTPUT.frame
 // is the last picture as 320x200 palette indices followed by the palette.
+//   race_trace GAME_ROOT COURSE LAPS OUTPUT good
+// Drive well instead, and append the wheel to OUTPUT for tests/native/scene_trace.cpp to repeat. The drives in
+// tests/native/fixtures/good_races.inc are 7 with 2 laps, which wins, and 13 with 2 laps, which comes second
+// after rivals have aimed weapons at the player.
 #include "road.h"
 #include "road_controller.h"
 #include "road_course_config.h"
@@ -17,6 +21,7 @@
 #include <stdexcept>
 #include <string>
 #include <type_traits>
+#include <utility>
 #include <vector>
 
 namespace {
@@ -154,12 +159,39 @@ void drive(road::RaceSimulation& sim)
     sim.player_controls().set_steering(wheel);
 }
 
+// The wheel holds for eight ticks, and the fire button works for 5 of 210 ticks.
+void drive_well(road::RaceSimulation& sim, int laps, const std::string& out)
+{
+    std::vector<std::pair<int, int>> turns; // in 1/64 of the full wheel, and for how many times eight ticks
+    sim.race.lap_limit = laps;
+    for (int tick = 0; !sim.race.finished(); ++tick) {
+        if (tick % 8 == 0) {
+            const auto& car = sim.field[sim.player];
+            const int row = static_cast<int>(car.progress) / road::section + 2;
+            const double off = sim.track.segment_at(row).recovery_lateral - car.lateral;
+            const int turn = std::clamp(static_cast<int>(off * 400), -WRF_STEERING_FULL, +WRF_STEERING_FULL) / 1024;
+            if (turns.empty() || turns.back().first != turn) turns.emplace_back(turn, 0);
+            ++turns.back().second;
+        }
+        sim.player_controls().set_steering(turns.back().first * 1024);
+        sim.player_controls().set_buttons(3 | road::kAccelerate | (tick % 210 > 204 ? road::kFire : 0));
+        sim.step();
+        sim.events.clear();
+    }
+    std::ofstream file(out, std::ios::app);
+    file << "{" << sim.track.course_id << ", " << laps << ", {";
+    for (std::size_t i = 0; i < turns.size(); ++i)
+        file << (i % 14 ? " " : "\n    ") << '{' << turns[i].first << ", " << turns[i].second << "},";
+    file << "\n}},\n";
+    std::printf("course %u: place %d\n", sim.track.course_id, sim.field[sim.player].timing.finish_rank + 1);
+}
+
 } // namespace
 
 int main(int argc, char** argv)
 {
-    if (argc != 5) {
-        std::fprintf(stderr, "Usage: race_trace GAME_ROOT COURSE TICKS OUTPUT\n");
+    if (argc != 5 && argc != 6) {
+        std::fprintf(stderr, "Usage: race_trace GAME_ROOT COURSE TICKS OUTPUT\n       race_trace GAME_ROOT COURSE LAPS OUTPUT good\n");
         return 2;
     }
     std::string root = argv[1];
@@ -195,6 +227,11 @@ int main(int argc, char** argv)
     sim.init_weapons();
     sim.init_opponents();
     sim.camera.advance(sim.track, sim.field[sim.player]);
+
+    if (argc == 6) {
+        drive_well(sim, std::atoi(argv[3]), out);
+        return 0;
+    }
 
     std::ofstream values(out + ".bin", std::ios::binary);
     for (int left = std::atoi(argv[3]); left > 0; --left) {
