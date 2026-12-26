@@ -18,6 +18,7 @@
 struct test_host {
     const char *asset_root;
     const char *save_root;
+    const char *unreadable; /* a file that exists but cannot be read */
     uint8_t frame[WIDTH * HEIGHT];
     uint8_t palette[768];
     int has_frame;
@@ -113,6 +114,8 @@ static int32_t host_read(void *ctx, const char *path, uint64_t offset, uint8_t *
 {
     struct test_host *h = ctx;
     *bytes_read = 0;
+    if (h->unreadable && !strcmp(path, h->unreadable))
+        return -1;
     char full[512];
     snprintf(full, sizeof(full), "%s/%s", h->save_root, path);
     FILE *f = fopen(full, "rb");
@@ -456,6 +459,17 @@ int main(int argc, char **argv)
     res = step_ticks(sc, inst, &host, &st, 1);
     CHECK(SELECTS(res, 1), "RANK ends by itself");
     LEAVE();
+    /* A save that cannot be read stops the scene. A new result must not replace it. */
+    static const char kept[] = "[player]\nname=arm\nrookie=3 3 3 3\namateur=2 2 0 0\npro-am=0 0 0 0\npro=0 0 0 0\n";
+    CHECK(put_profile(&th, kept) == 0, "write profile");
+    th.unreadable = "data/profile.ini";
+    for (uint32_t id = WRF_SCENE_CUP; id <= WRF_SCENE_PRERACE; ++id) {
+        init_grid(&st, 1, 0);
+        CHECK(sc->enter(&host, &st, id, &inst) != 0 && !inst, "no menu without the save");
+    }
+    CHECK(FINISH(7, 0, NULL).action == WRF_FINISH && !inst, "no result page without the save");
+    th.unreadable = NULL;
+    CHECK(profile_is(&th, kept), "an unreadable save stays as it was");
 
     /* The average that wins each cup: one star less is not enough, wherever it is missing. */
     static const char *const keys[4] = {"rookie", "amateur", "pro-am", "pro"};

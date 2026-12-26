@@ -424,8 +424,14 @@ try {
     ctx->music_volume = setup_music_volume(cfg);
     ctx->effects_enabled = setup_effects_enabled(cfg);
     ctx->old_wins = cfg[SETUP_CUP_UNLOCK];
-    size_t size = read_file(ctx, host, WRF_PROFILE_PATH);
-    ctx->staging[size < sizeof(ctx->staging) ? size : 0] = 0;
+    uint32_t size = 0;
+    status = host->read_resource(host->context, WRF_PROFILE_PATH, 0, ctx->staging, sizeof(ctx->staging) - 1, &size);
+    /* Only a missing file means a new player. After any other error the next save would erase the progress. */
+    if (status && status != -2) {
+        fprintf(stderr, "selection: cannot read %s\n", WRF_PROFILE_PATH);
+        return status;
+    }
+    ctx->staging[status ? 0 : size] = 0;
     profile_parse(&ctx->profile, (const char *)ctx->staging);
     status = (id == WRF_SCENE_HISORT || id == WRF_SCENE_GOV)
                  ? post_race_enter(ctx, host, state)
