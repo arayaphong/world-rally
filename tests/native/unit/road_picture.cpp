@@ -1,6 +1,7 @@
-// The ground, the sky and the turned picture of a race, without the files of the game.
+// The ground, the sky, the things on the road and the turned picture of a race, without the files of the game.
 // scripts/verify_scenes_match.py compares the pictures of whole races.
 #include "require.h"
+#include "road_canvas.h"
 #include "road_ground.h"
 #include "road_sky.h"
 #include "road_view.h"
@@ -106,10 +107,64 @@ void check_ground()
     const road::RoadGeometry bent(track, 0, camera);
     require(bent.center(2500) > bent.center(1000) && bent.center(1000) > 0, "a road that turns moves further aside");
 }
+
+void check_canvas()
+{
+    const auto picture = random_picture(40, 30, 0);
+    const auto view = picture.view();
+    const road::Placement place{.x = 25, .y = 15, .width = 40, .height = 30, .clip = 20, .depth = 100};
+    for (const auto paint : {road::Paint::normal, road::Paint::second, road::Paint::flash})
+        for (const auto scaling : {road::Scaling::runs, road::Scaling::steps}) {
+            wrf::Frame frame;
+            road::Canvas(frame).draw(view, place, paint, scaling);
+            for (int y = 0; y < 200; ++y)
+                for (int x = 0; x < 320; ++x) {
+                    const int column = x - 5;
+                    int color = y < 20 && column >= 0 && column < 40 ? view[y, column] : 0;
+                    const int before = color && (y * 40 + column) % 4 ? view[y, column - 1] : 255;
+                    if (color && paint == road::Paint::flash) color = 127;
+                    if (color && paint == road::Paint::second) color = std::uint8_t(color - 32 - (before < 32));
+                    require(frame[y, x] == color, "a picture in its own size, above the clip row");
+                }
+        }
+
+    // Every size and every place, also outside the screen. The assertions of the library watch the pixels.
+    for (int i = 0; i < 2000; ++i) {
+        wrf::Frame frame;
+        const road::Placement any{random_number(-60, 380), random_number(-60, 260), random_number(1, 40), random_number(1, 30),
+                                  random_number(-5, 200), random_number(1, 2623)};
+        const road::Sprite solid{40, 30, std::vector<std::uint8_t>(1200, 5)};
+        road::Canvas(frame).draw(solid.view(), any, road::Paint::normal, road::Scaling(i % 2));
+        const int left = any.x - any.width / 2, top = any.y - any.height / 2;
+        const int columns = std::max(0, std::min(320, left + any.width) - std::max(0, left));
+        const int rows = std::max(0, std::min(any.clip, top + any.height) - std::max(0, top));
+        require(std::ranges::count(frame.pixels(), 5) == columns * rows, "a scaled picture fills its place");
+    }
+
+    wrf::Frame frame;
+    road::Canvas canvas(frame);
+    const road::ScreenWall wall{.corners = {{{10, 20}, {110, 20}, {110, 80}, {10, 80}}}, .texture = nullptr, .color = 9};
+    canvas.draw_front_wall(wall, 300, 200);
+    require(std::ranges::count(frame.pixels(), 9) == 100 * 60 && frame[20, 10] == 9 && frame[79, 109] == 9, "a front wall");
+    auto side = wall;
+    side.color = 8;
+    canvas.draw_side_wall(side, 301, 200);
+    require(std::ranges::count(frame.pixels(), 9) == 100 * 60, "a wall further away stays hidden");
+    canvas.draw_side_wall(side, 300, 50);
+    require(frame[21, 10] == 8 && frame[50, 109] == 8 && frame[51, 109] == 9, "the last one at the same depth covers the others");
+    canvas.forget_depths();
+    const road::Sprite tile{2, 2, {1, 2, 3, 4}};
+    side.texture = &tile;
+    canvas.draw_side_wall(side, 2000, 200);
+    require(frame[30, 20] == 1 && frame[30, 100] == 2 && frame[75, 20] == 3 && frame[75, 100] == 4, "a side wall keeps its texture upright");
+    canvas.draw_front_wall({side.corners, &tile, 0}, 1999, 200);
+    require(frame[30, 20] == 1 && frame[30, 100] == 2 && frame[75, 20] == 3 && frame[75, 100] == 4, "so does a front wall");
+}
 }  // namespace
 
 int main()
 {
+    check_canvas();
     check_sky();
     check_turning();
     check_ground();

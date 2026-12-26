@@ -227,7 +227,7 @@ def collect_suites(tmp, install, env, with_hiscore):
     for name in ("image", "scene_host", "scene_module", "setup"):
         unit(name, runner=run_shared_unit)
     unit("road_input", "src/scenes/road/road_input.cpp", runner=run_shared_unit)
-    unit("road_picture", *(f"src/scenes/road/{name}.cpp" for name in ("road_ground", "road_sky", "road_view", "road_track")),
+    unit("road_picture", *(f"src/scenes/road/{name}.cpp" for name in ("road_canvas", "road_ground", "road_sky", "road_view", "road_track")),
          runner=run_shared_unit)
     unit("track_files", "src/scenes/road/track_files.cpp", runner=run_shared_unit)
 
