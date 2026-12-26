@@ -2,7 +2,8 @@
 """Compare all scenes of two game folders, tick by tick.
 
 Both games get the same keys, saves and damaged files. Every picture, sound command, saved file,
-scene change, error code and log line must match. The races run on all 16 courses to the finish.
+scene change, failure and log line must match. The words of an error may differ. The races run on all
+16 courses to the finish.
 Example, about one minute, with a build from before the change as OLD:
 
     python3 -B scripts/verify_scenes_match.py build/scenes-cpp17 build/native-game
@@ -10,6 +11,7 @@ Example, about one minute, with a build from before the change as OLD:
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 import os
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -21,6 +23,8 @@ ROOT = Path(__file__).resolve().parents[1]
 WALKS = [str(seed) for seed in range(1, 21)]
 RACES = ["road-faults", "demonstrations", "races", "timeout", *(f"race-{course}" for course in range(1, 17))]
 PARTS = {"races": RACES, "menus": ["results", "intro", "faults", "selection", "setup", *WALKS]}
+# What a scene prints when it fails.
+ERROR = re.compile(r"(front|selection|road|road render|data/SETUP/SETUP\.CFG): ")
 # One small change of the output or the input, and the group that must show it.
 SPOILT = {"pixel": "results", "save": "results", "effect": "race-1", "wheel": "race-1"}
 
@@ -30,10 +34,11 @@ def record(program, game, group, out, *spoil):
     trace = out / "trace"
     out.mkdir(parents=True)
     log = subprocess.run([program, game, group, trace, *spoil], env={**os.environ, "WRF_TRACE": "1"},
-                         stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+                         stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    text = log.stdout.decode(errors="replace")
     if log.returncode:
-        raise SystemExit(f"FAIL: {game} stops in {group} with {log.returncode}: {log.stderr[-300:].decode(errors='replace')}")
-    return trace.read_text().splitlines(), (log.stdout + b"\n" + log.stderr).decode(errors="replace").splitlines()
+        raise SystemExit(f"FAIL: {game} stops in {group} with {log.returncode}: {text[-300:]}")
+    return trace.read_text().splitlines(), [line for line in text.splitlines() if not ERROR.match(line)]
 
 
 def difference(group, old, new):

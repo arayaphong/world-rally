@@ -31,7 +31,14 @@ void check_files()
             if (!limited) require(reason() == ReadError::Reason::too_large, "a file over the limit");
         }
 
+    const Bytes large(3 * 1024 * 1024);
+    fake.files["large"] = large;
+    fake.longest_read = UINT32_MAX;
+    require(host.read("large", large.size()) == large, "a caller can raise the limit");
+    require(error_of<std::runtime_error>([&] { host.read("large"); }) == "oversized file large", "its message");
+    require(!host.read_save("no save") && host.read_save("file") == fake.files["file"], "saves");
     fake.failing = "first read";
+    require(error_of<HostError>([&] { host.read_save("file"); }) == "cannot read file", "an unreadable save is not a missing one");
     require(reason() == ReadError::Reason::failed && host.try_read("file").error().status == 14, "an unreadable file");
     fake.failing = "read";
     require(reason(300000) == ReadError::Reason::failed, "a file that disappears halfway is not missing");

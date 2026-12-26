@@ -1,542 +1,284 @@
 #include "post_race.h"
+#include "course_catalog.h"
+#include "high_scores.h"
 #include "scene_ids.h"
-#include "setup_config.h"
+#include "scene_module.h"
+#include "trace.h"
+#include <algorithm>
+#include <climits>
+#include <format>
+#include <stdexcept>
+#include <string>
+#include <string_view>
+#include <utility>
 
-#include <stdio.h>
-#include <string.h>
+namespace wrf::selection {
+namespace {
+constexpr int rank_ticks = 498, winner_ticks = 358;
 
+constexpr std::array<Name, WRF_RACER_COUNT> driver_names{{{'d', 'e', 'w'}, {'k', 'o', 's'}, {'h', 'a', 'm'}, {'a', 'm', 'b'},
+                                                          {'m', 'a', 't'}, {'c', 'h', 'u'}, {'r', 'o', 's'}, {'b', 'a', 'n'}}};
+constexpr std::array ordinals{"1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th"};
 
-enum {
-    GOV_RANK_TICKS = 498,
-    GOV_END_TICKS = 358,
-    HISCORE_SIZE = 512,
-    HISCORE_SLOTS_PER_COURSE = 4
-};
-
-struct hiscore_record {
-    uint8_t driver;
-    char name[3];
-    uint32_t ticks;
-};
-
-struct post_race_ctx {
-    bool winner; /* the winner page follows the rank page */
-    bool won; /* and it does, as this result won the cup */
-    unsigned timer;
-    unsigned cup;
-    unsigned stage;
-    unsigned player_driver;
-    int32_t player_rank;
-    bool player_qualified;
-    uint8_t rank_order[WRF_RACER_COUNT];
-    indexed_png faces;
-    uint8_t face_remap[256];
-    struct art cup_art;
-    struct art winner_driver;
-    wrf_race_result_v2 snapshot;
-};
-
-static const char *const ai_short_names[WRF_RACER_COUNT] = {
-    "dew", "kos", "ham", "amb", "mat", "chu", "ros", "ban"
-};
-
-static const char *const driver_art_names[WRF_RACER_COUNT] = {
-    "DEWEYDEL", "KOSHIRO", "HAMADA", "AMBROISE",
-    "MATHIAS", "CHUCKIE", "ROSEMARY", "BANNER"
-};
-
-static const char *const ordinals[8] = {
-    "1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th"
-};
-
-static uint32_t get_le32(const uint8_t *p)
+// The name of the player, or that of the driver if there is none.
+Name player_name(const wrf_state_v2& state, unsigned driver)
 {
-    return (uint32_t)p[0] | ((uint32_t)p[1] << 8) | ((uint32_t)p[2] << 16) | ((uint32_t)p[3] << 24);
-}
-
-static void put_le32(uint8_t *p, uint32_t v)
-{
-    p[0] = (uint8_t)(v & 0xffu);
-    p[1] = (uint8_t)((v >> 8) & 0xffu);
-    p[2] = (uint8_t)((v >> 16) & 0xffu);
-    p[3] = (uint8_t)((v >> 24) & 0xffu);
-}
-
-static void sanitize_name(char out[3], const char *src, uint32_t driver)
-{
-    bool valid = src && src[0] != '\0' && src[1] != '\0' && src[2] != '\0';
-    if (!valid) {
-        const char *fallback = ai_short_names[driver % WRF_RACER_COUNT];
-        memcpy(out, fallback, 3);
-        return;
+    Name name = std::to_array(state.driver_name);
+    if (std::ranges::contains(name, '\0')) return driver_names[driver % WRF_RACER_COUNT];
+    for (char& c : name) {
+        if (c >= 'A' && c <= 'Z') c = char(c - 'A' + 'a');
+        if (name_alphabet.find(c) == std::string_view::npos) c = '-';
     }
-    for (unsigned i = 0; i < 3; ++i) {
-        char ch = src[i];
-        if (ch >= 'A' && ch <= 'Z')
-            ch = (char)(ch - 'A' + 'a');
-        if (!((ch >= 'a' && ch <= 'z') || (ch >= '0' && ch <= '9') ||
-              ch == ' ' || ch == '-' || ch == '.' || ch == '!' || ch == '?'))
-            ch = '-';
-        out[i] = ch;
-    }
+    return name;
 }
 
-static void init_hiscore_defaults(uint8_t defaults[HISCORE_SIZE])
+Name name_of(const wrf_race_entry_v2& entry, const wrf_state_v2& state)
 {
-    static const char *const names[4] = {"gin", "lem", "pat", "wrf"};
-    static const uint32_t times[4] = {21000, 25200, 29400, 8400};
-    for (unsigned i = 0; i < 64; ++i) {
-        unsigned slot = i % 4;
-        defaults[8 * i] = (uint8_t)slot;
-        memcpy(defaults + 8 * i + 1, names[slot], 3);
-        put_le32(defaults + 8 * i + 4, times[slot]);
-    }
+    return entry.is_player ? player_name(state, entry.driver) : driver_names[entry.driver % WRF_RACER_COUNT];
 }
 
-static int run_hisort(struct selection_ctx *ctx, const wrf_host_v2 *host, const wrf_state_v2 *state)
-{
-    static const char *const path = "data/HISCORE/HISCORE.DAT";
-    uint8_t scores[HISCORE_SIZE];
-    uint8_t defaults[HISCORE_SIZE];
-    init_hiscore_defaults(defaults);
+bool is_faster(std::uint32_t ticks, const Score& score) { return ticks > 0 && (score.ticks == 0 || ticks < score.ticks); }
 
-    uint32_t count = 0;
-    bool dirty = false;
-    int status = host->read_resource(host->context, path, 0, scores, sizeof(scores), &count);
-    if (status == -2) {
-        memcpy(scores, defaults, sizeof(scores));
-        dirty = true;
-    } else if (status) {
-        return status;
+// Returns whether the race changed the scores.
+bool add_race(CourseScores& scores, const wrf_state_v2& state)
+{
+    const CourseScores before = scores;
+    for (const auto& entry : state.race_result.entries) {
+        if (entry.driver >= WRF_RACER_COUNT) continue;
+        const Score score{std::uint8_t(entry.driver), name_of(entry, state), entry.total_ticks};
+        auto& fastest = scores.fastest;
+        const auto place = std::ranges::find_if(fastest, [&](const Score& other) { return is_faster(score.ticks, other); });
+        if (entry.finish_rank >= 0 && place != fastest.end()) {
+            std::shift_right(place, fastest.end(), 1);
+            *place = score;
+        }
+        if (is_faster(entry.best_lap_ticks, scores.best_lap)) scores.best_lap = {score.driver, score.name, entry.best_lap_ticks};
+    }
+    return scores != before;
+}
+
+bool has_course(std::uint32_t course) { return course >= WRF_COURSE_SCOTLAND && course <= WRF_COURSE_COUNT; }
+
+int course_index(std::uint32_t course)
+{
+    if (!has_course(course)) throw std::invalid_argument("the race had no course");
+    return int(course) - WRF_COURSE_SCOTLAND;
+}
+
+// The page can do without this picture.
+std::optional<Image> try_picture(const Host& host, const std::string& name)
+{
+    const auto file = host.try_read(picture_path(name));
+    return file ? decode_png(*file) : std::nullopt;
+}
+
+int squared_distance(Color a, Color b)
+{
+    const int r = a.r - b.r, g = a.g - b.g, blue = a.b - b.b;
+    return r * r + g * g + blue * blue;
+}
+
+// The most similar color of the palette for each color but 0, which stays.
+std::array<std::uint8_t, 256> match_colors(const Palette& from, const Palette& to)
+{
+    std::array<std::uint8_t, 256> matches{};
+    for (int color = 1; color < 256; ++color) {
+        int nearest = INT_MAX;
+        for (int candidate = 1; candidate < 256; ++candidate)
+            if (const int distance = squared_distance(from[color], to[candidate]); distance < nearest) {
+                nearest = distance;
+                matches[color] = std::uint8_t(candidate);
+            }
+    }
+    return matches;
+}
+
+wrf_result_v2 leave_for(std::uint32_t scene)
+{
+    trace("gov_exit next_scene={}", scene);
+    return go_to(scene);
+}
+}  // namespace
+
+ScorePage::ScorePage(Context& context, const wrf_state_v2& state)
+{
+    HighScores scores = HighScores::load(context.host);
+    bool changed = scores.origin != HighScores::Origin::file;
+    const auto& race = state.race_result;
+    if (race.result_ready && has_course(race.course)) {
+        CourseScores& course = scores.courses[course_index(race.course)];
+        changed |= add_race(course, state);
+        trace("hisort_done course={} top1={} best_lap={} dirty={:d}", race.course, course.fastest[0].ticks, course.best_lap.ticks, changed);
+    }
+    if (changed) scores.save(context.host);
+}
+
+wrf_result_v2 ScorePage::update(wrf_state_v2&) { return go_to(WRF_SCENE_GOV); }
+
+ResultPage::ResultPage(Context& context, const wrf_state_v2& state)
+    : context_(context), cup_(course_index(state.course) / stages_per_cup), stage_(course_index(state.course) % stages_per_cup),
+      map_(load_picture(context.host, "MAP")), background_(load_picture(context.host, "DRVBCK")),
+      small_font_(load_small_font(context.host)), large_font_(load_large_font(context.host))
+{
+    context.palette = menu_palette(map_);
+    load_faces();
+
+    const auto& race = state.race_result;
+    if (race.result_ready) {
+        std::ranges::copy(race.entries, entries_.begin());
     } else {
-        for (unsigned i = 0; i < 64; ++i) {
-            if (i >= count / 8 || scores[8 * i] >= WRF_RACER_COUNT) {
-                memcpy(scores + 8 * i, defaults + 8 * i, 8);
-                dirty = true;
-            }
-        }
+        std::ranges::transform(state.grid, entries_.begin(), [](const wrf_grid_entry_v2& car) {
+            return wrf_race_entry_v2{.driver = car.driver, .finish_rank = -1, .total_ticks = 0, .best_lap_ticks = 0,
+                                     .is_player = car.is_player, .alternate_color = 0};
+        });
     }
-
-    const wrf_race_result_v2 *rr = &state->race_result;
-    if (rr->result_ready && rr->course >= WRF_COURSE_SCOTLAND && rr->course <= WRF_COURSE_COUNT) {
-        unsigned course_idx = rr->course - WRF_COURSE_SCOTLAND;
-        unsigned base = course_idx * 32;
-
-        struct hiscore_record top[3];
-        for (unsigned s = 0; s < 3; ++s) {
-            const uint8_t *rec = scores + base + s * 8;
-            top[s].driver = rec[0];
-            memcpy(top[s].name, rec + 1, 3);
-            top[s].ticks = get_le32(rec + 4);
+    driver_ = int(state.grid[WRF_RACER_COUNT - 1].driver % WRF_RACER_COUNT);
+    for (const auto& entry : entries_)
+        if (entry.is_player) {
+            driver_ = int(entry.driver % WRF_RACER_COUNT);
+            rank_ = entry.finish_rank;
         }
+    passed_ = race.result_ready && race.finish_status != 2 && rank_ >= 0 && rank_ <= 2;
+    record_result();
+    sort_ranks();
 
-        struct hiscore_record best_lap;
-        const uint8_t *lap_rec = scores + base + 3 * 8;
-        best_lap.driver = lap_rec[0];
-        memcpy(best_lap.name, lap_rec + 1, 3);
-        best_lap.ticks = get_le32(lap_rec + 4);
-
-        for (unsigned i = 0; i < WRF_RACER_COUNT; ++i) {
-            const wrf_race_entry_v2 *e = &rr->entries[i];
-            if (e->driver >= WRF_RACER_COUNT)
-                continue;
-            char name[3];
-            sanitize_name(name, e->is_player ? state->driver_name : ai_short_names[e->driver], e->driver);
-
-            if (e->finish_rank >= 0 && e->total_ticks > 0) {
-                for (unsigned pos = 0; pos < 3; ++pos) {
-                    if (top[pos].ticks == 0 || e->total_ticks < top[pos].ticks) {
-                        for (unsigned shift = 2; shift > pos; --shift)
-                            top[shift] = top[shift - 1];
-                        top[pos].driver = (uint8_t)e->driver;
-                        memcpy(top[pos].name, name, 3);
-                        top[pos].ticks = e->total_ticks;
-                        dirty = true;
-                        break;
-                    }
-                }
-            }
-
-            if (e->best_lap_ticks > 0 && (best_lap.ticks == 0 || e->best_lap_ticks < best_lap.ticks)) {
-                best_lap.driver = (uint8_t)e->driver;
-                memcpy(best_lap.name, name, 3);
-                best_lap.ticks = e->best_lap_ticks;
-                dirty = true;
-            }
-        }
-
-        for (unsigned s = 0; s < 3; ++s) {
-            uint8_t *rec = scores + base + s * 8;
-            rec[0] = top[s].driver;
-            memcpy(rec + 1, top[s].name, 3);
-            put_le32(rec + 4, top[s].ticks);
-        }
-        uint8_t *lap_out = scores + base + 24;
-        lap_out[0] = best_lap.driver;
-        memcpy(lap_out + 1, best_lap.name, 3);
-        put_le32(lap_out + 4, best_lap.ticks);
-
-        if (ctx->trace) {
-            fprintf(stderr, "hisort_done course=%u top1=%u best_lap=%u dirty=%d\n",
-                    rr->course, get_le32(scores + base + 4), get_le32(scores + base + 28), dirty ? 1 : 0);
-        }
-    }
-
-    if (dirty && host->write_resource) {
-        int wstatus = host->write_resource(host->context, path, scores, sizeof(scores));
-        if (wstatus)
-            return wstatus;
-    }
-    return 0;
+    cup_picture_ = try_picture(context.host, std::format("CUP{}", cup_ + 1));
+    driver_picture_ = try_picture(context.host, driver_pictures[driver_]);
+    trace("gov_enter course={} player_rank={} stars={} won={:d}", state.course, rank_, context.profile.stars[cup_][stage_], won_);
+    context.play_track(12);
+    draw(state);
 }
 
-static void build_face_remap(struct post_race_ctx *pr, const uint8_t target_pal[768])
+void ResultPage::load_faces()
 {
-    pr->face_remap[0] = 0;
-    for (unsigned idx = 1; idx < 256; ++idx) {
-        int r = pr->faces.palette[idx * 3 + 0];
-        int g = pr->faces.palette[idx * 3 + 1];
-        int b = pr->faces.palette[idx * 3 + 2];
-        unsigned best = 1;
-        unsigned best_dist = 0xffffffffu;
-        for (unsigned cand = 1; cand < 256; ++cand) {
-            int dr = r - (int)target_pal[cand * 3 + 0];
-            int dg = g - (int)target_pal[cand * 3 + 1];
-            int db = b - (int)target_pal[cand * 3 + 2];
-            unsigned dist = (unsigned)(dr * dr + dg * dg + db * db);
-            if (dist < best_dist) {
-                best_dist = dist;
-                best = cand;
-            }
-        }
-        pr->face_remap[idx] = (uint8_t)best;
+    constexpr int size = 16;
+    Image faces = load_image(context_.host, "assets/HISCORE/PORT16.png");
+    if (faces.width != size || faces.height < size * int{WRF_RACER_COUNT}) throw std::runtime_error("the portraits have another size");
+    const auto colors = match_colors(faces.palette, map_.palette);
+    for (auto& pixel : faces.pixels) pixel = colors[pixel];
+    faces_ = {size, size, faces.height / size, std::move(faces.pixels)};
+}
+
+// Keep the best result of the stage and see whether it wins the cup.
+void ResultPage::record_result()
+{
+    Profile& profile = context_.profile;
+    auto& best = profile.stars[cup_][stage_];
+    const bool was_won = profile.cup_won(cup_);
+    if (passed_ && 3 - rank_ > best) {
+        best = std::uint8_t(3 - rank_);
+        profile.save(context_.host);
     }
+    // A better result on any stage can win the cup. Later wins show again after the last stage.
+    won_ = profile.cup_won(cup_) && (!was_won || (stage_ == stages_per_cup - 1 && passed_));
 }
 
-static void draw_face_tile(struct selection_ctx *ctx, const struct post_race_ctx *pr,
-                           int x, int y, unsigned id)
+// The ranked cars in their order, then the player and the others that did not finish.
+void ResultPage::sort_ranks()
 {
-    if (id * 256 + 256 > pr->faces.pixels.size())
-        return;
-    const uint8_t *src = pr->faces.pixels.data() + id * 256;
-    for (int row = 0; row < 16; ++row) {
-        int py = y + row;
-        if (py < 0 || py >= SEL_HEIGHT)
-            continue;
-        for (int col = 0; col < 16; ++col) {
-            int px = x + col;
-            if (px < 0 || px >= SEL_WIDTH)
-                continue;
-            uint8_t c = src[row * 16 + col];
-            ctx->frame[py * SEL_WIDTH + px] = pr->face_remap[c];
-        }
+    const auto before = [](const wrf_race_entry_v2& a, const wrf_race_entry_v2& b) {
+        if (a.finish_rank >= 0) return b.finish_rank < 0 || a.finish_rank < b.finish_rank;
+        return b.finish_rank < 0 && a.is_player && !b.is_player;
+    };
+    // This exchange also decides the order of equal cars.
+    for (std::size_t i = 0; i < entries_.size(); ++i)
+        for (std::size_t j = i + 1; j < entries_.size(); ++j)
+            if (before(entries_[j], entries_[i])) std::swap(entries_[i], entries_[j]);
+}
+
+wrf_result_v2 ResultPage::update(wrf_state_v2& state)
+{
+    while (const auto key = context_.next_press()) {
+        const bool confirm = key == WRF_KEY_ENTER || key == WRF_KEY_SPACE;
+        if (!confirm && !(winner_ && key == WRF_KEY_ESCAPE)) continue;
+        context_.play(Sound::accept);
+        if (const auto result = leave(state); result.action != WRF_CONTINUE) return result;
     }
+    ++context_.ticks;
+    if (++timer_ >= (winner_ ? winner_ticks : rank_ticks))
+        if (const auto result = leave(state); result.action != WRF_CONTINUE) return result;
+    draw(state);
+    return stay();
 }
 
-static void draw_rect(struct selection_ctx *ctx, int x, int y, int w, int h, uint8_t color)
+wrf_result_v2 ResultPage::leave(wrf_state_v2& state) { return winner_ ? leave_winner(state) : leave_ranks(state); }
+
+wrf_result_v2 ResultPage::leave_ranks(wrf_state_v2& state)
 {
-    for (int row = y; row < y + h; ++row) {
-        if (row < 0 || row >= SEL_HEIGHT)
-            continue;
-        for (int col = x; col < x + w; ++col) {
-            if (col < 0 || col >= SEL_WIDTH)
-                continue;
-            ctx->frame[row * SEL_WIDTH + col] = color;
-        }
+    if (won_) {
+        winner_ = true;
+        timer_ = 0;
+        trace("gov_winner cup={}", cup_);
+        context_.play(Sound::cups);
+        return stay();
     }
+    if (passed_ && stage_ < stages_per_cup - 1) ++state.course; // SELECT CUP shows the next stage, or this one again
+    return leave_for(WRF_SCENE_CUP);
 }
 
-static void format_time(uint32_t ticks, char out[12])
+wrf_result_v2 ResultPage::leave_winner(wrf_state_v2& state)
 {
-    snprintf(out, 12, "%02u:%02u.%02u", (ticks / 4200) % 100, (ticks / 70) % 60, (ticks % 70) * 100 / 70);
-}
-
-static void draw_gov_rank(struct selection_ctx *ctx, const struct post_race_ctx *pr, const wrf_state_v2 *state)
-{
-    sel_tile_background(ctx, false);
-    sel_text16(ctx, 128, 8, "rank");
-    unsigned idx = pr->cup * 4 + pr->stage;
-    sel_centered8(ctx, 28, course_info[idx].caption);
-
-    for (unsigned pos = 0; pos < WRF_RACER_COUNT; ++pos) {
-        const wrf_race_entry_v2 *e = &pr->snapshot.entries[pr->rank_order[pos]];
-        int col_x = (pos < 4) ? 12 : 168;
-        int row_y = 44 + (int)(pos % 4) * 34;
-
-        if (e->finish_rank >= 0 && e->finish_rank < 8)
-            sel_text8(ctx, col_x, row_y + 4, ordinals[e->finish_rank]);
-        else
-            sel_text8(ctx, col_x, row_y + 4, "---");
-
-        draw_face_tile(ctx, pr, col_x + 28, row_y, e->driver % WRF_RACER_COUNT);
-        char name[4];
-        sanitize_name(name, e->is_player ? state->driver_name : ai_short_names[e->driver % WRF_RACER_COUNT], e->driver);
-        name[3] = '\0';
-        sel_text8(ctx, col_x + 48, row_y, e->is_player ? ">" : " ");
-        sel_text8(ctx, col_x + 56, row_y, name);
-
-        if (e->finish_rank < 0)
-            sel_text8(ctx, col_x + 48, row_y + 10, "out");
-        else if (e->finish_rank < 3)
-            sel_stars(ctx, col_x + 48, row_y + 10, 3 - (unsigned)e->finish_rank);
-        if (e->finish_rank >= 0 && e->total_ticks > 0) {
-            char tm[12];
-            format_time(e->total_ticks, tm);
-            sel_text8(ctx, col_x + 48, row_y + 20, tm);
-        }
+    if (cup_ == cup_count - 1) {
+        state.fade_in_menu = 0;
+        return leave_for(WRF_SCENE_CREDITS);
     }
-
-    std::string msg = "more stars to win the cup";
-    if (pr->won)
-        msg = std::string(cup_names[pr->cup]) + " cup won";
-    else if (!pr->player_qualified)
-        msg = "not ranked";
-    else if (pr->stage < 3)
-        msg = std::string("next stage ") + course_info[idx + 1].caption;
-    sel_centered8(ctx, 184, msg);
+    state.course = std::uint32_t(WRF_COURSE_SCOTLAND + (cup_ + 1) * stages_per_cup); // SELECT CUP shows the cup this opened
+    return leave_for(WRF_SCENE_CUP);
 }
 
-static void draw_gov_winner(struct selection_ctx *ctx, const struct post_race_ctx *pr, const wrf_state_v2 *state)
+void ResultPage::draw(const wrf_state_v2& state)
 {
-    sel_tile_background(ctx, false);
-    if (!pr->winner_driver.raw.pixels.empty())
-        sel_blit(ctx, &pr->winner_driver, 40, 32);
-    if (!pr->cup_art.raw.pixels.empty())
-        sel_blit(ctx, &pr->cup_art, 210, 40);
-    sel_text16(ctx, 112, 12, "winner");
-
-    char name[4];
-    sanitize_name(name, state->driver_name, pr->player_driver);
-    name[3] = '\0';
-    sel_centered8(ctx, 174, std::string(name) + " won " + cup_names[pr->cup] + " cup");
-
-    /* Animated confetti particles in palette colors */
-    for (unsigned p = 0; p < 18; ++p) {
-        int px = (int)((p * 37 + pr->timer * (1 + (p % 3))) % SEL_WIDTH);
-        int py = (int)((p * 29 + pr->timer * (2 + (p % 2))) % SEL_HEIGHT);
-        draw_rect(ctx, px, py, 4, 2, (uint8_t)(4 + (p % 6)));
-    }
+    context_.draw_background(background_);
+    if (winner_) draw_winner(state);
+    else draw_ranks(state);
+    context_.show();
 }
 
-static int render_gov(struct selection_ctx *ctx, const wrf_host_v2 *host, const wrf_state_v2 *state)
+void ResultPage::draw_ranks(const wrf_state_v2& state)
 {
-    const struct post_race_ctx *pr = ctx->post.get();
-    if (pr->winner)
-        draw_gov_winner(ctx, pr, state);
-    else
-        draw_gov_rank(ctx, pr, state);
-    return host->present_frame(host->context, ctx->frame, ctx->palette);
+    const auto screen = context_.frame.view();
+    const int course = cup_ * stages_per_cup + stage_;
+    draw_text(screen, large_font_, 128, 8, "rank");
+    draw_centered(screen, small_font_, 28, course_info[course].caption);
+    for (int i = 0; i < int{WRF_RACER_COUNT}; ++i) draw_entry(entries_[i], state, i < 4 ? 12 : 168, 44 + i % 4 * 34);
+
+    std::string message = "more stars to win the cup";
+    if (won_) message = std::format("{} cup won", cup_names[cup_]);
+    else if (!passed_) message = "not ranked";
+    else if (stage_ < stages_per_cup - 1) message = std::format("next stage {}", course_info[course + 1].caption);
+    draw_centered(screen, small_font_, 184, message);
 }
 
-static void exit_gov(const struct selection_ctx *ctx, wrf_result_v2 *result, uint32_t next_scene)
+void ResultPage::draw_entry(const wrf_race_entry_v2& entry, const wrf_state_v2& state, int x, int y)
 {
-    if (ctx->trace) {
-        fprintf(stderr, "gov_exit next_scene=%u\n", next_scene);
-    }
-    sel_reload(result, next_scene);
-}
-
-static void leave_rank(struct selection_ctx *ctx, const wrf_host_v2 *host, wrf_state_v2 *state, wrf_result_v2 *result)
-{
-    struct post_race_ctx *pr = ctx->post.get();
-    if (pr->won) {
-        pr->winner = true;
-        pr->timer = 0;
-        if (ctx->trace)
-            fprintf(stderr, "gov_winner cup=%u\n", pr->cup);
-        sel_play_effect(ctx, host, 3);
+    const auto screen = context_.frame.view();
+    const int rank = entry.finish_rank;
+    draw_text(screen, small_font_, x, y + 4, rank >= 0 && rank < int(ordinals.size()) ? ordinals[rank] : "---");
+    const PixelView face = faces_[int(entry.driver % WRF_RACER_COUNT)];
+    for (int row = 0; row < faces_.height; ++row)
+        for (int column = 0; column < faces_.width; ++column) screen[y + row, x + 28 + column] = face[row, column];
+    if (entry.is_player) draw_text(screen, small_font_, x + 48, y, ">");
+    draw_text(screen, small_font_, x + 56, y, std::string_view(name_of(entry, state)));
+    if (rank < 0) {
+        draw_text(screen, small_font_, x + 48, y + 10, "out");
         return;
     }
-    if (pr->player_qualified && pr->stage < 3)
-        state->course += 1; /* SELECT CUP shows the next stage, or this one again */
-    exit_gov(ctx, result, WRF_SCENE_CUP);
+    draw_stars(context_.frame, x + 48, y + 10, 3 - rank);
+    if (entry.total_ticks > 0) draw_text(screen, small_font_, x + 48, y + 20, race_time(entry.total_ticks, ':', '.'));
 }
 
-static void leave_winner(const struct selection_ctx *ctx, wrf_state_v2 *state, wrf_result_v2 *result)
+void ResultPage::draw_winner(const wrf_state_v2& state)
 {
-    if (ctx->post->cup == 3) {
-        state->fade_in_menu = 0;
-        exit_gov(ctx, result, WRF_SCENE_CREDITS);
-        return;
-    }
-    state->course = WRF_COURSE_SCOTLAND + (ctx->post->cup + 1) * 4; /* SELECT CUP shows the cup this opened */
-    exit_gov(ctx, result, WRF_SCENE_CUP);
+    const auto screen = context_.frame.view();
+    if (driver_picture_) wrf::draw(screen, driver_picture_->view(), 40, 32);
+    if (cup_picture_) wrf::draw(screen, cup_picture_->view(), 210, 40);
+    draw_text(screen, large_font_, 112, 12, "winner");
+    const Name name = player_name(state, unsigned(driver_));
+    draw_centered(screen, small_font_, 174, std::format("{} won {} cup", std::string_view(name), cup_names[cup_]));
+    // Confetti.
+    for (int i = 0; i < 18; ++i)
+        fill(screen, (i * 37 + timer_ * (1 + i % 3)) % screen_width, (i * 29 + timer_ * (2 + i % 2)) % screen_height, 4, 2,
+             std::uint8_t(4 + i % 6));
 }
 
-/* Keep the best result of the stage and see whether it wins the cup. */
-static int record_result(struct selection_ctx *ctx, struct post_race_ctx *pr, const wrf_host_v2 *host)
-{
-    struct profile *profile = &ctx->profile;
-    uint8_t *best = &profile->stars[pr->cup][pr->stage];
-    const bool was_won = cup_won(profile, ctx->old_wins, pr->cup);
-    const uint8_t stars = pr->player_qualified ? (uint8_t)(3 - pr->player_rank) : 0;
-    if (stars > *best) {
-        *best = stars;
-        int status = profile_save(profile, host);
-        if (status)
-            return status;
-    }
-    /* A better result on any stage can win the cup. Later wins show again after the last stage. */
-    pr->won = cup_won(profile, ctx->old_wins, pr->cup) && (!was_won || (pr->stage == 3 && pr->player_qualified));
-    return 0;
-}
-
-static bool load_font(struct selection_ctx *ctx, const wrf_host_v2 *host, const char *path,
-                      unsigned edge, unsigned count, uint8_t *raster)
-{
-    const size_t size = sel_read_file(ctx, host, path);
-    indexed_png font{};
-    if (!size || !indexed_png_decode(ctx->staging, size, font) || font.width != edge || font.height != edge * count)
-        return false;
-    memcpy(raster, font.pixels.data(), font.pixels.size());
-    return true;
-}
-
-int post_race_enter(struct selection_ctx *ctx, const wrf_host_v2 *host, wrf_state_v2 *state)
-{
-    ctx->post.reset(new post_race_ctx{});
-    struct post_race_ctx *pr = ctx->post.get();
-
-    if (ctx->scene == WRF_SCENE_HISORT)
-        return run_hisort(ctx, host, state);
-
-    if (state->course < WRF_COURSE_SCOTLAND || state->course > WRF_COURSE_COUNT)
-        return 1;
-
-    pr->cup = (state->course - WRF_COURSE_SCOTLAND) / 4;
-    pr->stage = (state->course - WRF_COURSE_SCOTLAND) % 4;
-
-    if (!sel_load_art(ctx, host, &ctx->map, "MAP") ||
-        !sel_load_art(ctx, host, &ctx->bg, "DRVBCK"))
-        return 1;
-
-    if (!load_font(ctx, host, "assets/DATA/FON16X16.png", 16, 43, ctx->large_font) ||
-        !load_font(ctx, host, "assets/DATA/FONT8X82.png", 8, 99, ctx->small_font))
-        return 1;
-
-    size_t face_size = sel_read_file(ctx, host, "assets/HISCORE/PORT16.png");
-    if (!face_size || !indexed_png_decode(ctx->staging, face_size, pr->faces) ||
-        pr->faces.pixels.size() < 8 * 256)
-        return 1;
-
-    sel_set_palette(ctx, ctx->map.raw.palette);
-    memset(ctx->palette + 0x2f1, 255, 3);
-    build_face_remap(pr, ctx->map.raw.palette);
-
-    if (state->race_result.result_ready) {
-        pr->snapshot = state->race_result;
-    } else {
-        for (unsigned i = 0; i < WRF_RACER_COUNT; ++i) {
-            pr->snapshot.entries[i].driver = state->grid[i].driver;
-            pr->snapshot.entries[i].is_player = state->grid[i].is_player;
-            pr->snapshot.entries[i].finish_rank = -1;
-        }
-        pr->snapshot.course = state->course;
-        pr->snapshot.finish_status = 2;
-    }
-
-    pr->player_driver = state->grid[WRF_RACER_COUNT - 1].driver % WRF_RACER_COUNT;
-    pr->player_rank = -1;
-    for (unsigned i = 0; i < WRF_RACER_COUNT; ++i) {
-        const wrf_race_entry_v2 *e = &pr->snapshot.entries[i];
-        if (e->is_player) {
-            pr->player_driver = e->driver % WRF_RACER_COUNT;
-            pr->player_rank = e->finish_rank;
-        }
-    }
-
-    pr->player_qualified = (pr->player_rank >= 0 && pr->player_rank <= 2 &&
-                            pr->snapshot.finish_status != 2);
-    int status = record_result(ctx, pr, host);
-    if (status)
-        return status;
-
-    /* Order entries for GOV_RANK display: ranked 0..7 ascending, then unranked (player first). */
-    for (unsigned i = 0; i < WRF_RACER_COUNT; ++i)
-        pr->rank_order[i] = (uint8_t)i;
-    for (unsigned i = 0; i < WRF_RACER_COUNT; ++i) {
-        for (unsigned j = i + 1; j < WRF_RACER_COUNT; ++j) {
-            const wrf_race_entry_v2 *a = &pr->snapshot.entries[pr->rank_order[i]];
-            const wrf_race_entry_v2 *b = &pr->snapshot.entries[pr->rank_order[j]];
-            bool swap = false;
-            if (a->finish_rank < 0 && b->finish_rank >= 0)
-                swap = true;
-            else if (a->finish_rank >= 0 && b->finish_rank >= 0 && b->finish_rank < a->finish_rank)
-                swap = true;
-            else if (a->finish_rank < 0 && b->finish_rank < 0 && b->is_player && !a->is_player)
-                swap = true;
-            if (swap) {
-                uint8_t tmp = pr->rank_order[i];
-                pr->rank_order[i] = pr->rank_order[j];
-                pr->rank_order[j] = tmp;
-            }
-        }
-    }
-
-    sel_load_art(ctx, host, &pr->cup_art, "CUP" + std::to_string(pr->cup + 1));
-    sel_load_art(ctx, host, &pr->winner_driver, driver_art_names[pr->player_driver]);
-
-    if (ctx->trace) {
-        fprintf(stderr, "gov_enter course=%u player_rank=%d stars=%u won=%d\n",
-                state->course, pr->player_rank, ctx->profile.stars[pr->cup][pr->stage], pr->won);
-    }
-    status = host->set_track(host->context, 12, ctx->music_volume);
-    if (status)
-        return status;
-    return render_gov(ctx, host, state);
-}
-
-int post_race_update(struct selection_ctx *ctx, const wrf_host_v2 *host, wrf_state_v2 *state, wrf_result_v2 *result)
-{
-    struct post_race_ctx *pr = ctx->post.get();
-    if (!pr)
-        return 1;
-    if (ctx->scene == WRF_SCENE_HISORT) {
-        sel_reload(result, WRF_SCENE_GOV);
-        return 0;
-    }
-
-    for (;;) {
-        wrf_key_event event;
-        int status = host->poll_key(host->context, &event);
-        if (status)
-            return status;
-        if (event.key == WRF_KEY_NONE)
-            break;
-        wrf_key code = event.key;
-        if (code >= WRF_KEY_COUNT)
-            continue;
-        bool pressed = event.pressed && !ctx->held[code];
-        ctx->held[code] = event.pressed;
-        if (!pressed)
-            continue;
-
-        const bool confirm = code == WRF_KEY_ENTER || code == WRF_KEY_SPACE;
-        if (!confirm && !(pr->winner && code == WRF_KEY_ESCAPE))
-            continue;
-        sel_play_effect(ctx, host, 6);
-        if (pr->winner)
-            leave_winner(ctx, state, result);
-        else
-            leave_rank(ctx, host, state, result);
-        if (result->action == WRF_RELOAD)
-            return 0;
-    }
-
-    ++ctx->ticks;
-    ++pr->timer;
-
-    if (pr->winner && pr->timer >= GOV_END_TICKS)
-        leave_winner(ctx, state, result);
-    else if (!pr->winner && pr->timer >= GOV_RANK_TICKS)
-        leave_rank(ctx, host, state, result);
-    if (result->action == WRF_RELOAD)
-        return 0;
-
-    return render_gov(ctx, host, state);
-}
-
-void post_race_delete::operator()(post_race_ctx *post) const
-{
-    delete post;
-}
+}  // namespace wrf::selection

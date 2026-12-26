@@ -1,30 +1,36 @@
-#ifndef WRF_SELECTION_PROFILE_H
-#define WRF_SELECTION_PROFILE_H
+#pragma once
+#include "host.h"
+#include <array>
+#include <cstdint>
+#include <optional>
+#include <string_view>
 
-#include "module_abi.h"
+namespace wrf::selection {
 
-#include <stdint.h>
+inline constexpr int cup_count = 4, stages_per_cup = 4;
+inline constexpr std::array<std::string_view, cup_count> cup_names{"rookie", "amateur", "pro-am", "pro"};
 
-/* The player's name and progress, kept as text in data/profile.ini. */
-struct profile {
-    bool named;
-    char name[3];
-    uint8_t stars[4][4]; /* best result by cup and stage: 3, 2, 1 for first to third, 0 when not passed */
+// Characters of a name, in the order the name page shows them.
+inline constexpr std::string_view name_alphabet = "abcdefghijklmnopqrstuvwxyz 0123456789-.!?";
+using Name = std::array<char, 3>;
+
+// The player's name and progress, kept as text in data/profile.ini.
+struct Profile {
+    std::optional<Name> name;
+    // The best result by cup and stage: 3, 2, 1 for first to third, 0 when not passed.
+    std::array<std::array<std::uint8_t, stages_per_cup>, cup_count> stars{};
+    // One bit for each cup won before stars were counted. Only SETUP.CFG stores them.
+    std::uint8_t old_wins = 0;
+
+    // Players may edit the file, so anything the game could not have written counts as absent.
+    static Profile load(const Host& host, std::uint8_t old_wins);
+    void save(const Host& host) const;
+
+    // A cup is won by passing all its stages with enough stars, which opens the next cup.
+    bool cup_won(int cup) const;
+    bool cup_open(int cup) const;
+    // What a stage needs besides an open cup.
+    bool earlier_stages_passed(int cup, int stage) const;
 };
 
-/* Players may edit the file, so anything the game could not have written counts as absent. */
-void profile_parse(struct profile *profile, const char *text);
-int profile_save(const struct profile *profile, const wrf_host_v2 *host);
-
-/* Characters of a name, in the order the name page shows them. */
-extern const char profile_alphabet[];
-extern const char *const cup_names[4];
-
-/* A cup is won by passing all its stages with enough stars, which opens the next cup.
-   old_wins has a bit for each cup won in SETUP.CFG before stars were counted. */
-bool cup_won(const struct profile *profile, uint8_t old_wins, unsigned cup);
-bool cup_open(const struct profile *profile, uint8_t old_wins, unsigned cup);
-/* What a stage needs besides an open cup. */
-bool earlier_stages_passed(const struct profile *profile, uint8_t old_wins, unsigned cup, unsigned stage);
-
-#endif
+}  // namespace wrf::selection

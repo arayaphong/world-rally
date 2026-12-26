@@ -16,6 +16,7 @@ from tempfile import TemporaryDirectory
 import time
 
 from compiler import CXX_STANDARD, cxx
+from exception_tables import functions_without_table, require_tables
 
 ROOT = Path(__file__).resolve().parent.parent
 TESTS = ROOT / "tests/native"
@@ -105,6 +106,15 @@ def road_compile_env():
     return common, road, cxx_flags
 
 
+def link_test(exe: Path, command, objects, libraries):
+    """Build a test program, in another object order when the linker loses an exception table."""
+    for first in range(max(1, len(objects))):
+        run_cmd([cxx(), *command, *objects[first:], *objects[:first], *libraries, "-o", str(exe)])
+        if not functions_without_table(exe):
+            return
+    require_tables(exe)
+
+
 def compile_once(obj_dir: Path, sources, *extra_flags) -> list[str]:
     _, _, cxx_flags = road_compile_env()
     marker = obj_dir / ".ready"
@@ -132,24 +142,23 @@ def build_road_harness(tmp: Path, name: str, test_cpp: Path, extra_srcs=(), extr
     _, _, cxx_flags = road_compile_env()
     objs = ensure_road_objs(tmp)
     exe = tmp / name
-    run_cmd([
-        cxx(), *cxx_flags, *extra_inc, str(test_cpp), *map(str, extra_srcs), *objs,
-        "-lpng", "-lhwy", "-ldl", "-lm", *extra_libs, "-o", str(exe),
-    ])
+    link_test(exe, [*cxx_flags, *extra_inc, str(test_cpp), *map(str, extra_srcs)], objs,
+              ["-lpng", "-lhwy", "-ldl", "-lm", *extra_libs])
     return exe
 
 
-def run_unit(tmp: Path, source: Path, *link_args):
+def run_unit(tmp: Path, source: Path, *link_args, objects=(), libraries=()):
     # Only link the code under test. No game installation or scene harness is needed.
-    _, _, flags = road_compile_env()
+    _, _, cxx_flags = road_compile_env()
     exe = tmp / source.stem
-    run_cmd([cxx(), *flags, "-Isrc/host", str(source), *link_args, "-o", str(exe)])
+    link_test(exe, [*cxx_flags, "-Isrc/host", str(source), *link_args], objects, libraries)
     run_cmd([str(exe)])
 
 
 def run_shared_unit(tmp: Path, source: Path):
     sanitize = "-fsanitize=address,undefined"
-    run_unit(tmp, source, sanitize, *compile_once(tmp / "shared_objs", shared_sources(), sanitize), "-lpng", "-lhwy")
+    run_unit(tmp, source, sanitize, objects=compile_once(tmp / "shared_objs", shared_sources(), sanitize),
+             libraries=["-lpng", "-lhwy"])
 
 
 def run_c_scene(install: Path, tmp: Path, source: Path, *, capture=True):

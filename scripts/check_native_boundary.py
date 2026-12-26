@@ -10,10 +10,11 @@ import subprocess
 import tempfile
 
 from compiler import cxx
+from exception_tables import require_tables
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD_FILES = (
-    "build_native_game.sh", "build_native_host.sh", "find_cxx.sh", "install_native_game.py",
+    "build_native_game.sh", "build_native_host.sh", "find_cxx.sh", "exception_tables.py", "install_native_game.py",
     "package_front.py", "package_selection.py", "package_road.py", "course_catalog.py",
 )
 DOS_SYMBOL = re.compile(r"x86emu|\bRealMode\b|\bVideoBios\b|\bSoundBlaster\b|\bvga_rgb\b|\bDos::")
@@ -40,6 +41,7 @@ def audit(install):
         symbols = subprocess.check_output(["nm", "-a", "-C", path], text=True)
         if DOS_SYMBOL.search(dynamic) or DOS_SYMBOL.search(symbols):
             raise ValueError(f"guest library or symbol in native binary: {path}")
+        require_tables(path)
         data["elf"][path.relative_to(install).as_posix()] = {
             "sha256": sha256(path.read_bytes()).hexdigest(),
             "needed": re.findall(r"Shared library: \[(.*?)\]", dynamic),

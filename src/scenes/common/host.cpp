@@ -11,6 +11,12 @@ void check(std::int32_t status, const char* what)
 {
     if (status) throw HostError(status, what);
 }
+
+[[noreturn]] void fail(const std::string& path, ReadError error)
+{
+    if (error.reason == ReadError::Reason::too_large) throw std::runtime_error("oversized file " + path);
+    throw HostError(error.status, (error.missing() ? "missing file " : "cannot read ") + path);
+}
 }  // namespace
 
 Host::Host(const wrf_host_v2& host) : host_(&host)
@@ -48,14 +54,19 @@ std::expected<Bytes, ReadError> Host::try_read(const std::string& path, std::siz
     }
 }
 
-Bytes Host::read(const std::string& path) const
+Bytes Host::read(const std::string& path, std::size_t max_size) const
+{
+    auto bytes = try_read(path, max_size);
+    if (!bytes) fail(path, bytes.error());
+    return *std::move(bytes);
+}
+
+std::optional<Bytes> Host::read_save(const std::string& path) const
 {
     auto bytes = try_read(path);
     if (bytes) return *std::move(bytes);
-    const auto [reason, status] = bytes.error();
-    throw HostError(status, (reason == ReadError::Reason::missing     ? "missing file "
-                             : reason == ReadError::Reason::too_large ? "oversized file "
-                                                                      : "cannot read ") + path);
+    if (bytes.error().missing()) return std::nullopt;
+    fail(path, bytes.error());
 }
 
 void Host::write(const std::string& path, std::span<const std::uint8_t> data) const
@@ -129,7 +140,8 @@ void Host::set_menu_open(bool open) const
 
 Image load_image(const Host& host, const std::string& path)
 {
-    auto image = decode_png(host.read(path));
+    constexpr std::size_t max_size = 1024 * 1024;
+    auto image = decode_png(host.read(path, max_size));
     if (!image) throw std::runtime_error("invalid indexed PNG " + path);
     return *std::move(image);
 }

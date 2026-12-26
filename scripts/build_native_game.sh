@@ -58,6 +58,7 @@ if [[ $mode != assets ]]; then
     done
     bash "$repo/scripts/build_native_host.sh" "$game/rally" & jobs+=($!)
     finish
+    python3 -B "$repo/scripts/exception_tables.py" "$game/rally" "$game"/modules/*.so
 fi
 if [[ $mode != code ]]; then
     for component in front selection road; do

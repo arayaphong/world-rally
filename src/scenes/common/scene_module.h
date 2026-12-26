@@ -80,8 +80,7 @@ private:
             action();
             return 0;
         } catch (const HostError& error) {
-            report(error.what());
-            return error.status();
+            return error.status(); // the host reports its own error, and a closed window is none
         } catch (const std::exception& error) {
             report(error.what());
         } catch (...) {

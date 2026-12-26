@@ -14,7 +14,7 @@ namespace wrf {
 
 using Bytes = std::vector<std::uint8_t>;
 
-// A call to the host failed. The scene stops and returns this status.
+// A call to the host failed, or the player closed the window. The scene stops and returns this status.
 class HostError : public std::runtime_error {
 public:
     HostError(std::int32_t status, const std::string& what) : std::runtime_error(what), status_(status) {}
@@ -40,8 +40,10 @@ public:
     explicit Host(const wrf_host_v2& host);
 
     std::expected<Bytes, ReadError> try_read(const std::string& path, std::size_t max_size = 2 * 1024 * 1024) const;
-    // For files that the game cannot do without. Throws HostError.
-    Bytes read(const std::string& path) const;
+    // For files that the game cannot do without. Throws if it cannot read one.
+    Bytes read(const std::string& path, std::size_t max_size = 2 * 1024 * 1024) const;
+    // Nothing means that there is no save yet. Throws if it exists but cannot be read, so that it survives.
+    std::optional<Bytes> read_save(const std::string& path) const;
     void write(const std::string& path, std::span<const std::uint8_t> data) const;
 
     void present(const Frame& frame, const Palette& palette) const;

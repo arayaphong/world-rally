@@ -24,11 +24,8 @@ HighScores::HighScores() { courses.fill(new_scores); }
 HighScores HighScores::load(const Host& host)
 {
     HighScores scores;
-    const auto file = host.try_read(path);
-    if (!file) {
-        if (file.error().missing()) return scores;
-        throw HostError(file.error().status, std::string("cannot read ") + path);
-    }
+    const auto file = host.read_save(path);
+    if (!file) return scores;
     scores.origin = Origin::file;
     for (std::size_t i = 0; i < records; ++i) {
         const auto bytes = std::span(*file).subspan(std::min(i * record_size, file->size()));

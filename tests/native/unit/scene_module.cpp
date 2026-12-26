@@ -101,7 +101,7 @@ void check_simple()
     require(printed([&] { require(update() == 2, "out of memory"); }).starts_with("simple: "), "its message");
     require(printed([&] { require(update() == 2, "any other exception"); }) == "simple: unknown error\n", "its message");
     fake.failing = "effect";
-    require(printed([&] { require(update() == 14, "an error of the host"); }) == "simple: cannot play a sound\n", "its message");
+    require(printed([&] { require(update() == 14, "an error of the host"); }).empty(), "which the host reports itself");
     scene->leave(instance, host, &state);
     require(alive == 0 && fake.take_calls() == "track 1 2, effect 3, track 0 0", "leave stops the music");
 }

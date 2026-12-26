@@ -1,92 +1,72 @@
 #include "profile.h"
 #include "setup_config.h"
-
-#include <string.h>
+#include <algorithm>
+#include <format>
+#include <iterator>
+#include <numeric>
+#include <span>
 #include <string>
 
-const char profile_alphabet[] = "abcdefghijklmnopqrstuvwxyz 0123456789-.!?";
-const char *const cup_names[4] = {"rookie", "amateur", "pro-am", "pro"};
-
-/* The text after "\nkey=", or NULL. */
-static const char *find(const char *text, const char *key)
+namespace wrf::selection {
+namespace {
+// The text after "key=" at the start of a line. The first line is a heading.
+std::string_view value_of(std::string_view text, std::string_view key)
 {
-    const std::string line = std::string("\n") + key + "=";
-    const char *found = strstr(text, line.c_str());
-    return found ? found + line.size() : NULL;
+    const std::string start = std::format("\n{}=", key);
+    const auto at = text.find(start);
+    if (at == std::string_view::npos) return {};
+    const auto value = text.substr(at + start.size());
+    return value.substr(0, value.find_first_of("\r\n"));
 }
 
-static bool parse_name(char name[3], const char *value)
+std::optional<Name> parse_name(std::string_view value)
 {
-    size_t length = value ? strcspn(value, "\r\n") : 0;
-    if (!length || length > 3)
-        return false;
-    memset(name, ' ', 3); /* editors may strip the spaces at the end */
-    for (size_t i = 0; i < length; ++i) {
-        name[i] = value[i] >= 'A' && value[i] <= 'Z' ? value[i] - 'A' + 'a' : value[i];
-        if (!strchr(profile_alphabet, name[i]))
-            return false;
+    Name name{' ', ' ', ' '}; // editors may strip the spaces at the end
+    if (value.empty() || value.size() > name.size()) return std::nullopt;
+    std::ranges::transform(value, name.begin(), [](char c) { return c >= 'A' && c <= 'Z' ? char(c - 'A' + 'a') : c; });
+    if (std::string_view(name).find_first_not_of(name_alphabet) != std::string_view::npos) return std::nullopt;
+    return name;
+}
+}  // namespace
+
+Profile Profile::load(const Host& host, std::uint8_t old_wins)
+{
+    const Bytes file = host.read_save(WRF_PROFILE_PATH).value_or(Bytes{});
+    const std::string text(file.begin(), file.end());
+    Profile profile{.name = parse_name(value_of(text, "name")), .old_wins = old_wins};
+    for (int cup = 0; cup < cup_count; ++cup) {
+        const auto value = value_of(text, cup_names[cup]);
+        if (value.size() != 2 * stages_per_cup - 1 || value.find_first_not_of("0123 ") != std::string_view::npos) continue;
+        for (int stage = 0; stage < stages_per_cup; ++stage)
+            if (const char digit = value[2 * stage]; digit != ' ') profile.stars[cup][stage] = std::uint8_t(digit - '0');
     }
-    return true;
+    return profile;
 }
 
-void profile_parse(struct profile *profile, const char *text)
+void Profile::save(const Host& host) const
 {
-    memset(profile, 0, sizeof(*profile));
-    profile->named = parse_name(profile->name, find(text, "name"));
-    for (unsigned cup = 0; cup < 4; ++cup) {
-        const char *value = find(text, cup_names[cup]);
-        if (!value || strcspn(value, "\r\n") != 7 || strspn(value, "0123 ") < 7)
-            continue;
-        for (unsigned stage = 0; stage < 4; ++stage)
-            if (value[stage * 2] != ' ')
-                profile->stars[cup][stage] = (uint8_t)(value[stage * 2] - '0');
-    }
-}
-
-int profile_save(const struct profile *profile, const wrf_host_v2 *host)
-{
-    if (!host->write_resource)
-        return 0;
     std::string text = "[player]\n";
-    if (profile->named)
-        text += "name=" + std::string(profile->name, 3) + "\n";
-    for (unsigned cup = 0; cup < 4; ++cup) {
-        text += cup_names[cup];
-        for (unsigned stage = 0; stage < 4; ++stage) {
-            text += stage ? ' ' : '=';
-            text += char('0' + profile->stars[cup][stage]);
-        }
-        text += '\n';
+    if (name) text += std::format("name={}\n", std::string_view(*name));
+    for (int cup = 0; cup < cup_count; ++cup) {
+        const auto& [first, second, third, fourth] = stars[cup];
+        std::format_to(std::back_inserter(text), "{}={} {} {} {}\n", cup_names[cup], first, second, third, fourth);
     }
-    return host->write_resource(host->context, WRF_PROFILE_PATH, (const uint8_t *)text.data(), (uint32_t)text.size());
+    host.write(WRF_PROFILE_PATH, Bytes(text.begin(), text.end()));
 }
 
-bool cup_won(const struct profile *profile, uint8_t old_wins, unsigned cup)
+bool Profile::cup_won(int cup) const
 {
-    /* An average of 2.00, 1.50 and 1.00 stars: the harder the cup, the less it asks. */
-    static const unsigned needed[4] = {8, 6, 4, 4};
-    unsigned total = 0;
-    if (old_wins & (1u << cup))
-        return true;
-    for (unsigned stage = 0; stage < 4; ++stage) {
-        if (!profile->stars[cup][stage])
-            return false;
-        total += profile->stars[cup][stage];
-    }
-    return total >= needed[cup];
+    // An average of 2.00, 1.50 and 1.00 stars: the harder the cup, the less it asks.
+    static constexpr std::array needed{8, 6, 4, 4};
+    if (old_wins & 1 << cup) return true;
+    return !std::ranges::contains(stars[cup], 0) && std::reduce(stars[cup].begin(), stars[cup].end(), 0) >= needed[cup];
 }
 
-bool cup_open(const struct profile *profile, uint8_t old_wins, unsigned cup)
+bool Profile::cup_open(int cup) const { return cup == 0 || cup_won(cup - 1) || cup_won(cup); }
+
+bool Profile::earlier_stages_passed(int cup, int stage) const
 {
-    return cup == 0 || cup_won(profile, old_wins, cup - 1) || cup_won(profile, old_wins, cup);
+    return cup_won(cup) || !std::ranges::contains(std::span(stars[cup]).first(stage), 0);
 }
 
-bool earlier_stages_passed(const struct profile *profile, uint8_t old_wins, unsigned cup, unsigned stage)
-{
-    if (cup_won(profile, old_wins, cup))
-        return true;
-    for (unsigned i = 0; i < stage; ++i)
-        if (!profile->stars[cup][i])
-            return false;
-    return true;
-}
+}  // namespace wrf::selection

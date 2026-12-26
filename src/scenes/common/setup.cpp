@@ -30,9 +30,8 @@ Setup::PadButtons Setup::pad_buttons() const
 
 Setup Setup::load(const Host& host)
 {
-    const auto file = host.try_read(WRF_SETUP_PATH);
+    const auto file = host.read_save(WRF_SETUP_PATH);
     if (!file) {
-        if (!file.error().missing()) throw HostError(file.error().status, "cannot read " WRF_SETUP_PATH);
         const Setup defaults;
         defaults.save(host);
         return defaults;
