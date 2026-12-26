@@ -77,7 +77,6 @@ struct Env {
     road::RaceSimulation sim;
     road::CourseAssets assets;
     road::RoadRenderer renderer;
-    road::RoadOverlay overlay;
 
     void setup(const wrf_host_v2& host, double progress = 1000.0, double lateral = 0.0, uint32_t speed = 0x30000u)
     {
@@ -186,7 +185,7 @@ int main(int argc, char** argv)
             env.sim.player_controls().set_buttons(road::kAccelerate);
             env.sim.step();
             if (!shot_saved && t == 3) {
-                env.renderer.draw(env.sim, env.assets, env.overlay);
+                env.renderer.draw(env.sim, env.assets);
                 save_rgb_png(out_dir / "scotland_ai_reverse_mine.png",
                              env.renderer.frame.pixels().data(), &env.assets.palette[0].r);
                 shot_saved = true;
@@ -248,7 +247,7 @@ int main(int argc, char** argv)
             }
             if (owned_fx == 6 && !saw_explosion) {
                 saw_explosion = true;
-                hom.renderer.draw(hom.sim, hom.assets, hom.overlay);
+                hom.renderer.draw(hom.sim, hom.assets);
                 save_rgb_png(out_dir / "scotland_owner_homing_strike.png",
                              hom.renderer.frame.pixels().data(), &hom.assets.palette[0].r);
             }

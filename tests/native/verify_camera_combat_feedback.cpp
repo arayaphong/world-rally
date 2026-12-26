@@ -103,7 +103,6 @@ struct Env {
     road::RaceSimulation sim;
     road::CourseAssets assets;
     road::RoadRenderer renderer;
-    road::RoadOverlay overlay;
 
     void setup(const wrf_host_v2& host)
     {
@@ -191,14 +190,14 @@ int main(int argc, char** argv)
         require(!road::RoadRumble{}.strength(env.sim), "nearby AI collisions must not shake the player's pad");
 
         // Verify 3D projected rival sparks visibly alter rendered 320x200 pixels
-        env.renderer.draw(env.sim, env.assets, env.overlay);
+        env.renderer.draw(env.sim, env.assets);
         const auto with_sparks = env.renderer.frame;
         save_rgb_png(out_dir / "scotland_multi_rival_impacts.png",
                      with_sparks.pixels().data(), &env.assets.palette[0].r);
 
         auto saved_pool = env.sim.car_impacts;
         for (auto& imp : env.sim.car_impacts) imp.visible = false;
-        env.renderer.draw(env.sim, env.assets, env.overlay);
+        env.renderer.draw(env.sim, env.assets);
         const auto without_sparks = env.renderer.frame;
         env.sim.car_impacts = saved_pool;
 
@@ -323,7 +322,7 @@ int main(int argc, char** argv)
                     saw_bomb_explode = true;
             }
             if (saw_bomb_explode && !saved_combo) {
-                env.renderer.draw(env.sim, env.assets, env.overlay);
+                env.renderer.draw(env.sim, env.assets);
                 save_rgb_png(out_dir / "scotland_camera_combat_explosion.png",
                              env.renderer.frame.pixels().data(), &env.assets.palette[0].r);
                 saved_combo = true;

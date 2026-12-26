@@ -296,15 +296,14 @@ void test_r09_render_mixer(const fs::path& game_root, const wrf_host_v2& host, c
         sim.camera.advance(sim.track, sim.field[0]);
     const auto assets = road::load_assets(wrf::Host(host), *cfg, sim.track);
 
-    road::RoadOverlay overlay{};
     road::RoadRenderer r_tex, r_flat;
     sim.track.setup.road_mapping = 1;
     sim.track.setup.dust = 1;
-    r_tex.draw(sim, assets, overlay);
+    r_tex.draw(sim, assets);
 
     sim.track.setup.road_mapping = 0;
     sim.track.setup.dust = 0;
-    r_flat.draw(sim, assets, overlay);
+    r_flat.draw(sim, assets);
 
     const auto painted = [](const wrf::Frame& frame) {
         return std::ranges::count_if(frame.pixels(), [](uint8_t p) { return p != 0; });

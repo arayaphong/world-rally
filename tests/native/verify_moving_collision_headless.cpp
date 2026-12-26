@@ -76,7 +76,6 @@ struct Env {
     road::RaceSimulation sim;
     road::CourseAssets assets;
     road::RoadRenderer renderer;
-    road::RoadOverlay overlay;
 
     void setup(const wrf_host_v2& host, uint32_t course_id, double progress, double lateral, uint32_t speed) {
         const auto* cfg = road::find_course_config(course_id);
@@ -201,7 +200,7 @@ int main(int argc, char** argv) {
                 }
             }
             if (t == 6 && hit_fast) {
-                kick_fast.renderer.draw(kick_fast.sim, kick_fast.assets, kick_fast.overlay);
+                kick_fast.renderer.draw(kick_fast.sim, kick_fast.assets);
                 save_rgb_png(out_dir / "utah2_kind4_drift.png", kick_fast.renderer.frame.pixels().data(),
                              &kick_fast.assets.palette[0].r);
             }
@@ -251,7 +250,7 @@ int main(int argc, char** argv) {
             if (sh.sim.moving_objects.size() >= initial_pool + 7)
                 saw_8_frags = true;
             if (saw_8_frags && !shot_saved) {
-                sh.renderer.draw(sh.sim, sh.assets, sh.overlay);
+                sh.renderer.draw(sh.sim, sh.assets);
                 save_rgb_png(out_dir / "new_york2_kind5_shatter.png", sh.renderer.frame.pixels().data(),
                              &sh.assets.palette[0].r);
                 shot_saved = true;

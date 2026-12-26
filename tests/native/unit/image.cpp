@@ -1,6 +1,5 @@
 // The shared drawing code, compared with a simple version that looks at one pixel at a time.
 #include "image.h"
-#include "front_font.h"
 #include "make_png.h"
 #include "require.h"
 #include <algorithm>
@@ -87,6 +86,10 @@ void check_drawing()
     require(refused, "an empty tile is refused");
 }
 
+// The place of each character in the fonts of the game.
+constexpr std::string_view order = "0123456789abcdefghijklmnopqrstuvwxyz .,':!?()-+[]/%"
+                                   "\234<>\357`|$;ABCDEFGHIJKLMNOPQRSTUVWXYZ_&@#^{}*=~\1\2\3\4";
+
 void check_text()
 {
     for (const auto& [size, count] : {std::pair{8, 99}, {16, 43}}) {
@@ -99,8 +102,12 @@ void check_text()
             Frame drawn = noise();
             Frame expected = drawn;
             wrf::draw_text(drawn.view(), font, x, y, text);
-            front_text(expected.pixels().data(), font.pixels.data(), unsigned(size), unsigned(size), unsigned(count), x, y, text.c_str());
-            require(same(drawn, expected), "draw_text matches front_text");
+            paint(expected, [&](int row, int column) {
+                if (column < x || column >= x + size * int(text.size()) || row < y || row >= y + size) return 0;
+                const auto glyph = order.find(text[std::size_t((column - x) / size)]);
+                return glyph < std::size_t(count) ? int(font[int(glyph)][row - y, (column - x) % size]) : 0;
+            });
+            require(same(drawn, expected), "draw_text");
         }
         Frame drawn, expected;
         wrf::draw_centered(drawn.view(), font, 20, "abc");

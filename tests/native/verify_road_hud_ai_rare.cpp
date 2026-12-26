@@ -287,14 +287,13 @@ void test_t20_scotland_hud_and_shield(const wrf_host_v2& host, const fs::path& o
     road::RaceSimulation sim;
     road::CourseAssets assets;
     road::RoadRenderer renderer;
-    road::RoadOverlay overlay{};
 
     /* 1. Countdown lamps 210 -> 140 -> 70 -> 0 */
     setup_sim(host, sim, assets);
     std::vector<std::vector<uint8_t>> lamp_crops;
     for (int cd : {209, 139, 69, 0}) {
         sim.race.countdown = cd;
-        renderer.draw(sim, assets, overlay);
+        renderer.draw(sim, assets);
         lamp_crops.push_back(crop_region(renderer.frame, 96, 84, 224, 116));
     }
     for (size_t i = 0; i + 1 < lamp_crops.size(); ++i) {
@@ -319,7 +318,7 @@ void test_t20_scotland_hud_and_shield(const wrf_host_v2& host, const fs::path& o
     sim.player_controls().set_buttons(road::kAccelerate);
     for (int t = 0; t < 40; ++t) sim.step();
     require(sim.field[0].speed > normal_speed, "boost increases speed above normal top speed");
-    renderer.draw(sim, assets, overlay);
+    renderer.draw(sim, assets);
     save_rgb_png(out_dir / "hud-boost.png", renderer.frame.pixels().data(), &assets.palette[0].r);
 
     /* 3. Shield white flash alternating ticks (index 127 in car box [95..225, 120..195]) */
@@ -330,13 +329,13 @@ void test_t20_scotland_hud_and_shield(const wrf_host_v2& host, const fs::path& o
     sim.player_controls().set_buttons(road::kAccelerate);
 
     sim.race.ticks = 10; /* even -> white flash (127) */
-    renderer.draw(sim, assets, overlay);
+    renderer.draw(sim, assets);
     save_rgb_png(out_dir / "hud-shield-white.png", renderer.frame.pixels().data(), &assets.palette[0].r);
     auto even_car = crop_region(renderer.frame, 95, 120, 225, 195);
     const size_t white_even = size_t(std::count(even_car.begin(), even_car.end(), uint8_t(127)));
 
     sim.race.ticks = 11; /* odd -> normal colors */
-    renderer.draw(sim, assets, overlay);
+    renderer.draw(sim, assets);
     save_rgb_png(out_dir / "hud-shield-normal.png", renderer.frame.pixels().data(), &assets.palette[0].r);
     auto odd_car = crop_region(renderer.frame, 95, 120, 225, 195);
     const size_t white_odd = size_t(std::count(odd_car.begin(), odd_car.end(), uint8_t(127)));
@@ -345,11 +344,11 @@ void test_t20_scotland_hud_and_shield(const wrf_host_v2& host, const fs::path& o
     /* 4. Lap HUD clamping (lap=5 on limit=4) + finish banners */
     sim.field[0].timing.lap = 5;
     sim.race.lap_limit = 4;
-    renderer.draw(sim, assets, overlay);
+    renderer.draw(sim, assets);
     for (auto status : {road::RaceFinish::completed, road::RaceFinish::lost}) {
         sim.race.finish = status;
         sim.field[0].timing.finish_rank = status == road::RaceFinish::completed ? 0 : -1;
-        renderer.draw(sim, assets, overlay);
+        renderer.draw(sim, assets);
     }
 
     std::printf("Part B T20 (countdown lamps, HUD icon, boost speed, shield white=%zu vs normal=%zu): PASS\n",

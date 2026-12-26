@@ -69,7 +69,6 @@ struct Env {
     road::RaceSimulation sim;
     road::CourseAssets assets;
     road::RoadRenderer renderer;
-    road::RoadOverlay overlay;
 
     void setup(const wrf_host_v2& host, uint32_t course_id, double progress, double lateral, uint32_t speed) {
         const auto* cfg = road::find_course_config(course_id);
@@ -248,7 +247,7 @@ int main(int argc, char** argv) {
                 for (const auto& m : burst.sim.moving_objects) {
                     if (m.type() == road::MovingObjectType::sliding_hazard) view.sim.moving_objects.push_back(m);
                 }
-                view.renderer.draw(view.sim, view.assets, view.overlay);
+                view.renderer.draw(view.sim, view.assets);
                 save_rgb_png(out_dir / "scotland_burst_mines.png", view.renderer.frame.pixels().data(),
                              &view.assets.palette[0].r);
             }
@@ -288,7 +287,7 @@ int main(int argc, char** argv) {
             hom.sim.player_controls().set_buttons(road::kAccelerate);
             hom.sim.step();
             if (!saved_flight && t == 8) {
-                hom.renderer.draw(hom.sim, hom.assets, hom.overlay);
+                hom.renderer.draw(hom.sim, hom.assets);
                 save_rgb_png(out_dir / "scotland_homing_flight.png", hom.renderer.frame.pixels().data(),
                              &hom.assets.palette[0].r);
                 saved_flight = true;
@@ -301,7 +300,7 @@ int main(int argc, char** argv) {
             if (fx_cnt == 6) {
                 saw_fx = true;
                 if (!saved_exp) {
-                    hom.renderer.draw(hom.sim, hom.assets, hom.overlay);
+                    hom.renderer.draw(hom.sim, hom.assets);
                     save_rgb_png(out_dir / "scotland_homing_explosion.png", hom.renderer.frame.pixels().data(),
                                  &hom.assets.palette[0].r);
                     saved_exp = true;

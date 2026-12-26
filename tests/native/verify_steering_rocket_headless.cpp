@@ -243,7 +243,6 @@ void test_surface_slide_and_drift_penalty(const wrf_host_v2& host, const fs::pat
     road::RaceSimulation vis;
     road::CourseAssets assets;
     road::RoadRenderer renderer;
-    road::RoadOverlay overlay;
     const auto* cfg = road::find_course_config(WRF_COURSE_SCOTLAND);
     vis.track = road::load_track(wrf::Host(host), *cfg);
     assets = road::load_assets(wrf::Host(host), *cfg, vis.track);
@@ -267,7 +266,7 @@ void test_surface_slide_and_drift_penalty(const wrf_host_v2& host, const fs::pat
     vis.player_controls().set_buttons(road::kAccelerate | road::kRight);
     for (int t = 0; t < 75; ++t) vis.step();
     vis.camera.advance(vis.track, vis.field[vis.player]);
-    renderer.draw_if_changed(vis, assets, overlay);
+    renderer.draw_if_changed(vis, assets);
     save_rgb_png(shot_path, renderer.frame.pixels().data(), &assets.palette[0].r);
     std::printf("Case 4 (Surface lateral slide, drift penalty & skid render): PASS\n");
 }

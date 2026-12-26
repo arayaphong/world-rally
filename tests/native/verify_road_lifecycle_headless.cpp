@@ -180,8 +180,7 @@ void test_three_car_gate_and_banners(const wrf_host_v2& host, const fs::path& ou
             "3rd finished car closes race with status 1");
 
     road::RoadRenderer renderer;
-    road::RoadOverlay overlay{};
-    renderer.draw(sim, assets, overlay);
+    renderer.draw(sim, assets);
     save_rgb_png(out_dir / "finish-win.png", renderer.frame.pixels().data(), &assets.palette[0].r);
 
     // Check 2nd place banner ("well done!") and 4th place banner ("you lose!") render cleanly.
@@ -194,10 +193,10 @@ void test_three_car_gate_and_banners(const wrf_host_v2& host, const fs::path& ou
     std::swap(sim2.field[0], sim2.field[1]);  // player index 0 now has finish_rank=1
     sim2.race.evaluate_finish_gate(sim2.field, sim2.player, sim2.demo_mode);
     require(sim2.race.finished() && sim2.race.finish == road::RaceFinish::completed, "2nd place finished");
-    renderer.draw(sim2, assets, overlay);
+    renderer.draw(sim2, assets);
     const auto frame_well_done = renderer.frame;
     sim2.field[0].timing.finish_rank = 3;  // 4th place -> "you lose!"
-    renderer.draw(sim2, assets, overlay);
+    renderer.draw(sim2, assets);
     require(renderer.frame != frame_well_done, "2nd place and 4th place finish banners must differ");
 
     std::printf("Case 1 (3-car finish gate + YOU WIN / WELL DONE / YOU LOSE banners): PASS\n");
@@ -244,8 +243,7 @@ void test_timeout_42000_cases(const wrf_host_v2& host, const fs::path& out_dir)
     sim.field[0].timing.race_ticks = 41352;
     sim.field[0].timing.best_lap = 3312;
     road::RoadRenderer renderer;
-    road::RoadOverlay overlay{};
-    renderer.draw(sim, assets, overlay);
+    renderer.draw(sim, assets);
     save_rgb_png(out_dir / "finish-timeout-lose.png", renderer.frame.pixels().data(), &assets.palette[0].r);
     const uint32_t out_total = sim.field[0].timing.total_ticks();
     require(out_total == 0 && sim.field[0].timing.best_lap == 3312,

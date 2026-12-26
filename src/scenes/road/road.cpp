@@ -29,7 +29,7 @@ struct RoadSession {
     RaceSimulation sim;
     CourseAssets assets;
     RoadRenderer renderer;
-    RoadOverlay overlay;
+    std::optional<PauseChoice> pause; // while the race is paused
     unsigned music_track{};
     RoadKeyboard::Bindings bindings{};
     RoadKeyboard keyboard;
@@ -226,9 +226,8 @@ int32_t render(void* instance, const wrf_host_v2* host)
         if (!session.frame_pending) return 0;
         const auto& sim = session.sim;
         const auto& assets = session.assets;
-        const auto& overlay = session.overlay;
         const bool demo_fading = sim.demo_mode && session.demo_exit_ticks >= 20;
-        if (session.renderer.draw_if_changed(sim, assets, overlay) || demo_fading) {
+        if (session.renderer.draw_if_changed(sim, assets, session.pause) || demo_fading) {
             wrf::Palette palette = assets.palette;
             if (demo_fading) {
                 const int scale = std::max(0, 100 - session.demo_exit_ticks);
@@ -269,7 +268,6 @@ int32_t enter_cached(const wrf_host_v2* host, wrf_state_v2* state, uint32_t id, 
         auto session = std::make_unique<RoadSession>();
         if (id == WRF_SCENE_ROLLING) {
             session->sim.demo_mode = true;
-            session->overlay.demonstration = true;
         }
         const wrf::Host services(*host);
         session->sim.track = load_track(services, *config);
@@ -394,7 +392,7 @@ int32_t advance(void* instance, const wrf_host_v2* host, wrf_state_v2* state, wr
         RoadSession& session = *static_cast<RoadSession*>(instance);
         RaceSimulation& sim = session.sim;
         auto& controls = sim.player_controls();
-        RoadOverlay& overlay = session.overlay;
+        auto& pause = session.pause;
         result->action = WRF_CONTINUE;
         const auto engine_speed = [&] {
             const Car& driver = sim.field[sim.player];
@@ -403,7 +401,7 @@ int32_t advance(void* instance, const wrf_host_v2* host, wrf_state_v2* state, wr
             return driver.speed / 0xdbd;
         };
         const auto engine_throttle = [&] {
-            return !overlay.paused && !sim.race.finished() && (controls.buttons() & kAccelerate);
+            return !pause && !sim.race.finished() && (controls.buttons() & kAccelerate);
         };
         const auto old_speed = engine_speed();
         const bool old_throttle = engine_throttle();
@@ -413,7 +411,7 @@ int32_t advance(void* instance, const wrf_host_v2* host, wrf_state_v2* state, wr
             if (int32_t status = host->poll_key(host->context, &event)) return status;
             if (event.key == WRF_KEY_NONE) break;
             if (event.key >= WRF_KEY_COUNT && !wrf_is_pad_key(event.key)) continue;
-            const bool edge = session.keyboard.apply(event), was_paused = overlay.paused;
+            const bool edge = session.keyboard.apply(event), was_paused = pause.has_value();
             if (sim.demo_mode) {
                 if (edge && session.demo_exit_ticks == 0) {
                     session.demo_exit_ticks = 1;
@@ -431,28 +429,27 @@ int32_t advance(void* instance, const wrf_host_v2* host, wrf_state_v2* state, wr
                 if (trace()) std::fprintf(stderr, "road_hisort transition=1\n");
                 return 0;
             }
-            if (edge && overlay.paused && (pad_back || event.key == WRF_KEY_ESCAPE)) {
-                overlay.paused = false;
+            if (edge && pause && (pad_back || event.key == WRF_KEY_ESCAPE)) {
+                pause.reset();
                 if (trace()) std::fprintf(stderr, "road_pause active=0\n");
-            } else if (edge && !overlay.paused && (event.key == WRF_KEY_ESCAPE || event.key == WRF_PAD_START) &&
+            } else if (edge && !pause && (event.key == WRF_KEY_ESCAPE || event.key == WRF_PAD_START) &&
                        sim.race.countdown == 0 && sim.race.ticks >= 70) {
-                overlay.paused = true;
-                overlay.pause_selection = 0;
+                pause = PauseChoice::resume;
                 if (int32_t s = rumble(host, 0)) return s;
                 if (trace()) std::fprintf(stderr, "road_pause active=1\n");
-            } else if (overlay.paused && edge && (event.key == WRF_KEY_UP || event.key == WRF_KEY_DOWN ||
-                                                  event.key == WRF_PAD_UP || event.key == WRF_PAD_DOWN)) {
+            } else if (pause && edge && (event.key == WRF_KEY_UP || event.key == WRF_KEY_DOWN ||
+                                         event.key == WRF_PAD_UP || event.key == WRF_PAD_DOWN)) {
                 const bool up = event.key == WRF_KEY_UP || event.key == WRF_PAD_UP;
-                overlay.pause_selection = (overlay.pause_selection + (up ? 2 : 1)) % 3;
-            } else if (edge && overlay.paused && confirm) {
+                pause = PauseChoice((int(*pause) + (up ? 2 : 1)) % 3);
+            } else if (edge && pause && confirm) {
                 // Confirming with A must not trigger its racing action on resume.
                 if (event.key == WRF_PAD_A)
                     session.keyboard.apply({event.key, false});
-                if (overlay.pause_selection == 0) {
-                    overlay.paused = false;
+                if (pause == PauseChoice::resume) {
+                    pause.reset();
                     if (trace()) std::fprintf(stderr, "road_pause active=0\n");
-                } else if (overlay.pause_selection == 1) {
-                    overlay.paused = false;
+                } else if (pause == PauseChoice::lose) {
+                    pause.reset();
                     sim.race.forfeit();
                     if (trace()) std::fprintf(stderr, "road_lose tick=%d\n", sim.race.ticks);
                     write_race_result(sim, *state, state->race_result);
@@ -478,11 +475,11 @@ int32_t advance(void* instance, const wrf_host_v2* host, wrf_state_v2* state, wr
             controls.set_steering(position);
         }
         if (host->struct_size >= sizeof(wrf_host_with_menu)) {
-            const bool open = !sim.demo_mode && (overlay.paused || sim.race.finished());
+            const bool open = !sim.demo_mode && (pause || sim.race.finished());
             const auto* menu = reinterpret_cast<const wrf_host_with_menu*>(host);
             if (int32_t status = menu->set_menu_open(host->context, open)) return status;
         }
-        if (!overlay.paused && !sim.race.finished()) {
+        if (!pause && !sim.race.finished()) {
             const Car& player_car = sim.field[sim.player];
             const uint32_t speed_before = player_car.speed;
             const double progress_before = player_car.progress;
@@ -523,7 +520,7 @@ int32_t advance(void* instance, const wrf_host_v2* host, wrf_state_v2* state, wr
         }
         const Car& driver = sim.field[sim.player];
         uint32_t want_skid = 0;
-        if (!overlay.paused && !sim.race.finished() && !sim.demo_mode && sim.race.countdown <= 0 &&
+        if (!pause && !sim.race.finished() && !sim.demo_mode && sim.race.countdown <= 0 &&
             !driver.airborne() && !driver.recovering() && driver.speed > 0) {
             if (controls.buttons() & kBrake) want_skid = WRF_ROAD_SKID_BRAKE;
             else if (driver.turn_force != 0) want_skid = WRF_ROAD_SKID_TURN;

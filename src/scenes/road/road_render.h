@@ -1,28 +1,23 @@
 #pragma once
 #include "road_assets.h"
+#include "road_hud.h"
 #include <array>
-#include <cstdint>
 #include <optional>
-#include <vector>
 
 namespace road {
 
-struct RoadOverlay {
-    bool paused{};
-    int pause_selection{0};
-    bool demonstration{};
-};
-
+// Draws the pictures of a race one after the other.
 struct RoadRenderer {
     wrf::Frame frame;
 
-    void draw(const RaceSimulation& sim, const CourseAssets& assets, const RoadOverlay& overlay);
-    bool draw_if_changed(const RaceSimulation& sim, const CourseAssets& assets, const RoadOverlay& overlay);
+    // A race that is not paused has no choice of the pause menu.
+    void draw(const RaceSimulation& sim, const CourseAssets& assets, std::optional<PauseChoice> pause = {});
+    // Return whether the picture is another one than before.
+    bool draw_if_changed(const RaceSimulation& sim, const CourseAssets& assets, std::optional<PauseChoice> pause = {});
 
 private:
-    // Values that can affect the displayed frame during the stationary countdown.
-    // During the race, ticks also advance the HUD clock.
-    std::optional<std::array<int, 17>> drawn_state;
+    // Everything that can change the picture before the clock of the race runs. Later the clock itself does.
+    std::optional<std::array<int, 15>> drawn_state;
 };
 
 }  // namespace road

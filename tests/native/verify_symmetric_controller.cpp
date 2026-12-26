@@ -78,7 +78,6 @@ struct Env {
     road::RaceSimulation sim;
     road::CourseAssets assets;
     road::RoadRenderer renderer;
-    road::RoadOverlay overlay;
 
     void setup(const wrf_host_v2& host, uint32_t course_id = WRF_COURSE_SCOTLAND)
     {
@@ -246,7 +245,7 @@ int main(int argc, char** argv)
                 }
             }
             if (ai_fired_homing && !shot_saved && t >= 7) {
-                env.renderer.draw(env.sim, env.assets, env.overlay);
+                env.renderer.draw(env.sim, env.assets);
                 save_rgb_png(out_dir / "scotland_ai_vs_ai_homing.png",
                              env.renderer.frame.pixels().data(), &env.assets.palette[0].r);
                 shot_saved = true;
@@ -300,7 +299,7 @@ int main(int argc, char** argv)
         bump_env.sim.field[0].lateral = 360.0;
         bump_env.sim.camera.advance(bump_env.sim.track, bump_env.sim.field[0]);
         for (int t = 0; t < 10; ++t) bump_env.sim.step();
-        bump_env.renderer.draw(bump_env.sim, bump_env.assets, bump_env.overlay);
+        bump_env.renderer.draw(bump_env.sim, bump_env.assets);
         save_rgb_png(out_dir / "scotland_ai_bump_launch.png",
                      bump_env.renderer.frame.pixels().data(), &bump_env.assets.palette[0].r);
 

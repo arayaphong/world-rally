@@ -206,7 +206,6 @@ int main(int argc, char** argv)
     road::CourseAssets assets;
     road::RoadRenderer renderer;
     road::RoadRumble rumble;
-    const road::RoadOverlay overlay;
     sim.track = road::load_track(wrf::Host(host), *config);
     assets = road::load_assets(wrf::Host(host), *config, sim.track);
     // The same grid as the road scene, with the player at the back.
@@ -238,7 +237,7 @@ int main(int argc, char** argv)
         const auto strength = rumble.strength(sim);
         const auto events = std::move(sim.events);
         sim.events.clear();
-        renderer.draw_if_changed(sim, assets, overlay);
+        renderer.draw_if_changed(sim, assets);
         Trace trace;
         record(trace, sim, events);
         trace.add("rumble", strength);
