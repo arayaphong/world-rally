@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Compare the front and selection scenes of two game folders, tick by tick.
+"""Compare all scenes of two game folders, tick by tick.
 
 Both games get the same keys, saves and damaged files. Every picture, sound command, saved file,
-scene change, error code and log line must match. Example, with the last build in C as OLD:
+scene change, error code and log line must match. The races run on all 16 courses to the finish.
+Example, about one minute, with a build from before the change as OLD:
 
-    python3 -B scripts/verify_scenes_match.py build/scenes-c build/native-game
+    python3 -B scripts/verify_scenes_match.py build/scenes-cpp17 build/native-game
 """
 import argparse
 from concurrent.futures import ThreadPoolExecutor
@@ -16,7 +17,10 @@ from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[1]
 WALKS = [str(seed) for seed in range(1, 21)]
-GROUPS = ["results", "intro", "faults", "selection", "setup", *WALKS]
+RACES = ["road-faults", "demonstrations", "races", "timeout", *(f"race-{course}" for course in range(1, 17))]
+PARTS = {"races": RACES, "menus": ["results", "intro", "faults", "selection", "setup", *WALKS]}
+# One small change of the output or the input, and the group that must show it.
+SPOILT = {"pixel": "results", "save": "results", "effect": "race-1", "wheel": "race-1"}
 
 
 def record(program, game, group, out, *spoil):
@@ -46,22 +50,23 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("old", type=Path)
     parser.add_argument("new", type=Path)
+    parser.add_argument("--part", choices=PARTS, help="compare only the menus or only the races")
     args = parser.parse_args()
+    groups = [group for part, names in PARTS.items() if args.part in (None, part) for group in names]
     with TemporaryDirectory(prefix="scenes-match-") as directory, ThreadPoolExecutor(os.cpu_count()) as pool:
         work = Path(directory)
         program = work / "scene_trace"
         subprocess.run(["c++", "-std=c++17", "-O2", "-Wall", "-Wextra", "-Wpedantic", "-Isrc/abi",
                         "tests/native/scene_trace.cpp", "-ldl", "-lz", "-o", program], cwd=ROOT, check=True)
-        # The comparison itself must notice one pixel and one saved byte.
-        spoilt = {kind: pool.submit(record, program, args.old, GROUPS[0], work / kind, kind) for kind in ("pixel", "save")}
+        # The comparison itself must notice one pixel, one saved byte, one sound and a wheel turned 1% less.
+        spoilt = {kind: pool.submit(record, program, args.old, group, work / kind, kind) for kind, group in SPOILT.items() if group in groups}
         runs = {(side, group): pool.submit(record, program, game, group, work / side / group)
-                for group in GROUPS for side, game in (("old", args.old), ("new", args.new))}
-        clean = runs["old", GROUPS[0]].result()
+                for group in groups for side, game in (("old", args.old), ("new", args.new))}
         for kind, run in spoilt.items():
-            if not difference(kind, clean, run.result()):
+            if not difference(kind, runs["old", SPOILT[kind]].result(), run.result()):
                 raise SystemExit(f"FAIL: the comparison misses a changed {kind}")
         failures, pictures, ticks = [], set(), 0
-        for group in GROUPS:
+        for group in groups:
             old, new = runs["old", group].result(), runs["new", group].result()
             ticks += len(old[0])
             pictures.update(word for line in old[0] for word in line.split() if word.startswith("picture="))

@@ -1,13 +1,15 @@
-// Play front and selection with a fixed input and write down everything the host can see:
-//   scene_trace GAME GROUP OUTPUT [pixel|save|measure]
+// Play every scene with a fixed input and write down everything the host can see:
+//   scene_trace GAME GROUP OUTPUT [pixel|save|effect|wheel|measure]
 // One line per tick holds the picture, the shared state, the result and every other host call.
-// scripts/verify_scenes_match.py compares the lines of two builds. "pixel" and "save" spoil one
-// pixel or one saved byte, to prove that the comparison notices.
+// scripts/verify_scenes_match.py compares the lines of two builds. "pixel", "save" and "effect"
+// spoil one pixel, one saved byte or one sound, and "wheel" turns the wheel 1% less, to
+// prove that the comparison notices.
 #include "module_abi.h"
 #include "scene_ids.h"
 #include <algorithm>
 #include <array>
 #include <chrono>
+#include <cctype>
 #include <cinttypes>
 #include <cstdio>
 #include <cstdlib>
@@ -81,7 +83,7 @@ struct Hash {
 };
 
 enum class Damage { none, missing, error, truncated, bad_checksum, true_colour, other_picture, oversized, count };
-enum class Call { none, present, poll, write, track, effect, volume };
+enum class Call { none, present, poll, write, track, effect, volume, engine, steering, rumble, menu };
 
 class Player {
 public:
@@ -91,6 +93,7 @@ public:
         if (!out) throw std::runtime_error("cannot write " + output);
         front = load("front");
         selection = load("selection");
+        road = load("road");
         auto& base = host.base.base.base.base.base;
         base = {WRF_SCENE_ABI_V3, sizeof host, this, read, present, poll, pcm, write, track, engine, effect};
         host.base.base.base.set_effect_volume = volume;
@@ -98,7 +101,12 @@ public:
         host.base.rumble = rumble;
         host.set_menu_open = menu_open;
     }
-    ~Player() { std::fclose(out); }
+    ~Player()
+    {
+        leave();
+        drop_resources();
+        std::fclose(out);
+    }
     Player(const Player&) = delete;
     Player& operator=(const Player&) = delete;
 
@@ -110,6 +118,10 @@ public:
     Damage damage = Damage::none;
     Call failing_call = Call::none;
     int calls_before_failure = 0;
+    std::int32_t wheel = 0;
+    // ROAD can keep its files between races, and draw once for several ticks. 0 calls update instead.
+    bool keep_resources = false;
+    int ticks_per_picture = 0;
 
     // A new scenario starts without saves, except the retail settings of the game.
     void start(const std::string& name)
@@ -120,20 +132,33 @@ public:
         saves.clear();
         keys.clear();
         host.base.base.base.base = {host.base.base.base.base.base, {}};
+        offer(sizeof host);
         damage = Damage::none;
         failing_call = Call::none;
+        wheel = 0;
+        keep_resources = false;
+        ticks_per_picture = 0;
+        drop_resources();
     }
+    // A host of an older version ends after fewer callbacks.
+    void offer(std::size_t size) { host.base.base.base.base.base.struct_size = std::uint32_t(size); }
+    void hold(unsigned key) { host.base.base.base.base.held[key] = 1; }
 
     bool enter(std::uint32_t scene)
     {
         leave();
         paths.clear();
-        module = scene <= WRF_SCENE_HISCORE || scene == WRF_SCENE_CREDITS ? front : selection;
+        module = scene == WRF_SCENE_ROAD || scene == WRF_SCENE_ROLLING      ? road
+                 : scene <= WRF_SCENE_HISCORE || scene == WRF_SCENE_CREDITS ? front
+                                                                            : selection;
+        ticks_without_picture = 0;
         const auto heap = mallinfo2().uordblks + mallinfo2().hblkhd;
         int status;
         {
             const InScene scene_code(true);
-            status = module->enter(&host.base.base.base.base.base, &state, scene, &instance);
+            const auto* services = &host.base.base.base.base.base;
+            status = keep_resources ? drawing().base.enter_cached(services, &state, scene, &instance, &resources)
+                                    : module->enter(services, &state, scene, &instance);
         }
         const auto held = mallinfo2().uordblks + mallinfo2().hblkhd;
         if (held > heap) scene_heap = std::max(scene_heap, held - heap);
@@ -157,8 +182,19 @@ public:
         int status;
         {
             const InScene scene_code(true);
-            status = module->update(instance, &host.base.base.base.base.base, &state, &result);
+            const auto* services = &host.base.base.base.base.base;
+            if (ticks_per_picture) {
+                result = {UINT32_MAX, 0};
+                status = drawing().advance(instance, services, &state, &result);
+                if (!status && (++ticks_without_picture == ticks_per_picture || result.action != WRF_CONTINUE)) {
+                    ticks_without_picture = 0;
+                    status = drawing().render(instance, services);
+                }
+            } else {
+                status = module->update(instance, services, &state, &result);
+            }
         }
+        ++tick_count;
         std::fprintf(out, "%d %u", status, result.action);
         if (result.action != WRF_CONTINUE) std::fprintf(out, " -> %u", result.next_scene);
         line();
@@ -188,8 +224,9 @@ public:
 private:
     std::string game, spoil;
     std::FILE* out;
-    const wrf_scene_v3 *front, *selection, *module{};
-    void* instance{};
+    const wrf_scene_v3 *front, *selection, *road, *module{};
+    void *instance{}, *resources{};
+    int ticks_without_picture = 0, tick_count = 0;
     wrf_host_with_menu host{};
     std::deque<wrf_key_event> keys;
     std::string events;
@@ -201,6 +238,18 @@ private:
         const auto get = reinterpret_cast<const wrf_scene_v3* (*)()>(dlsym(library, "wrf_get_scene"));
         if (!get) throw std::runtime_error("no wrf_get_scene in " + name);
         return get();
+    }
+
+    // ROAD with its optional functions.
+    const wrf_scene_with_render& drawing() const
+    {
+        if (module->struct_size < sizeof(wrf_scene_with_render)) throw std::runtime_error("the scene cannot draw separately");
+        return *reinterpret_cast<const wrf_scene_with_render*>(module);
+    }
+    void drop_resources()
+    {
+        if (resources) reinterpret_cast<const wrf_scene_with_render*>(road)->base.release_resources(resources);
+        resources = nullptr;
     }
 
     void line()
@@ -333,11 +382,15 @@ private:
     {
         const InScene host(false);
         self(context).note(" engine=%u:%u", speed, throttle);
-        return 0;
+        return self(context).fails(Call::engine) ? 11 : 0;
     }
     static std::int32_t effect(void* context, std::uint32_t number)
     {
         const InScene host(false);
+        if (self(context).spoil == "effect" && self(context).tick_count > 500) {
+            self(context).spoil.clear();
+            ++number;
+        }
         self(context).note(" effect=%u", number);
         return self(context).fails(Call::effect) ? 9 : 0;
     }
@@ -351,13 +404,13 @@ private:
     {
         const InScene host(false);
         self(context).note(" rumble=%u", percent);
-        return 0;
+        return self(context).fails(Call::rumble) ? 12 : 0;
     }
     static std::int32_t menu_open(void* context, std::uint32_t open)
     {
         const InScene host(false);
         self(context).note(" menu=%u", open);
-        return 0;
+        return self(context).fails(Call::menu) ? 13 : 0;
     }
     static std::int32_t pcm(void* context, std::uint32_t rate, const std::uint8_t*, std::uint32_t count)
     {
@@ -365,11 +418,14 @@ private:
         self(context).note(" pcm=%u:%u", rate, count);
         return 0;
     }
-    static std::int32_t steering(void*, std::int32_t* position)
+    static std::int32_t steering(void* context, std::int32_t* position)
     {
         const InScene host(false);
-        *position = 0;
-        return 0;
+        auto& p = self(context);
+        *position = p.wheel;
+        // One tick is not enough: the wheel is only a goal, and the car soon steers the same way again.
+        if (p.spoil == "wheel") *position -= p.wheel / 100;
+        return p.fails(Call::steering) ? 14 : 0;
     }
 };
 
@@ -650,6 +706,190 @@ void faults(Player& p)
     }
 }
 
+Bytes settings(std::initializer_list<std::pair<int, int>> changes)
+{
+    Bytes cfg(68);
+    cfg[0] = 11, cfg[1] = 33, cfg[10] = 200, cfg[11] = 8, cfg[12] = 70, cfg[59] = 2;
+    std::copy_n("\x48\x50\x4b\x4d\x1c\x36", 6, cfg.begin() + 13);
+    for (const auto& [at, value] : changes) cfg[std::size_t(at)] = std::uint8_t(value);
+    return cfg;
+}
+
+// Hold the throttle and steer, jump, fire, brake and pause at random. Half the time the wheel steers.
+bool drive(Player& p, std::mt19937& random, int ticks, bool pause)
+{
+    const auto below = [&](unsigned n) { return unsigned(random() % n); };
+    p.event(WRF_KEY_UP, 1);
+    for (int left = ticks; left > 0;) {
+        const unsigned what = below(20);
+        const int hold = 1 + int(below(25));
+        unsigned key = WRF_KEY_NONE;
+        if (what < 6) p.wheel = int(below(2 * WRF_STEERING_FULL + 1)) - WRF_STEERING_FULL;
+        else if (what < 12) key = what % 2 ? WRF_KEY_LEFT : WRF_KEY_RIGHT, p.wheel = 0;
+        else if (what < 14) key = WRF_KEY_ENTER;
+        else if (what < 16) key = WRF_KEY_RSHIFT;
+        else if (what < 17) key = WRF_KEY_DOWN;
+        else if (what < 18) key = WRF_PAD_A + below(WRF_PAD_LT - WRF_PAD_A + 1);
+        else if (pause && what == 19 && !below(3)) {
+            // Open the pause menu, look at every row and drive on. The throttle key also moves the marker.
+            p.event(WRF_KEY_UP, 0);
+            if (!p.tap(below(2) ? unsigned(WRF_KEY_ESCAPE) : unsigned(WRF_PAD_START), 5)) return false;
+            for (int i = 0; i < 3; ++i)
+                if (!p.tap(below(2) ? unsigned(WRF_KEY_DOWN) : unsigned(WRF_PAD_DOWN), 3)) return false;
+            // A row above the first and back, then confirm it.
+            if (!p.tap(WRF_KEY_UP, 2) || !p.tap(WRF_KEY_DOWN, 2) || !p.tap(below(2) ? unsigned(WRF_KEY_ENTER) : unsigned(WRF_PAD_A), 2)) return false;
+            p.event(WRF_KEY_UP, 1);
+            left -= 24;
+            continue;
+        }
+        if (key != WRF_KEY_NONE) p.event(key, 1);
+        if (!p.ticks(hold)) return false;
+        if (key != WRF_KEY_NONE) p.event(key, 0);
+        left -= hold;
+    }
+    return true;
+}
+
+// One race on each course, driven to the finish when the time allows.
+void race(Player& p, unsigned course)
+{
+    std::mt19937 random(course);
+    p.start("race on course " + std::to_string(course));
+    p.saves[setup_path] = settings({{59, int(course % 4)}, {44, course % 8 == 0}});
+    line_up(p, course, course % 8);
+    p.state.lap_limit = 1;
+    p.keep_resources = course % 2;
+    p.ticks_per_picture = int(course % 3);
+    if (!p.enter(WRF_SCENE_ROAD) || !drive(p, random, 14000, true)) return;
+    // Another race with the files of the first one, left through the pause menu.
+    line_up(p, course, (course + 3) % 8);
+    p.wheel = 0;
+    if (p.enter(WRF_SCENE_ROAD) && drive(p, random, 600, false) && p.tap(WRF_KEY_ESCAPE, 3) && p.tap(WRF_KEY_UP, 3)) p.tap(WRF_KEY_ENTER, 3);
+}
+
+// The other ways through ROAD: menus, endings, settings and older hosts.
+void races(Player& p)
+{
+    std::mt19937 random(1);
+    for (const unsigned confirm : std::initializer_list<unsigned>{WRF_KEY_ENTER, WRF_KEY_ESCAPE, WRF_PAD_A, WRF_PAD_START, WRF_PAD_BACK}) {
+        p.start("give up, key " + std::to_string(confirm));
+        line_up(p, 4, 2);
+        if (!p.enter(WRF_SCENE_ROAD)) continue;
+        // Escape does nothing before the start of the race.
+        if (!p.ticks(20) || !p.tap(WRF_KEY_ESCAPE, 3) || !drive(p, random, 700, false)) continue;
+        if (p.tap(WRF_PAD_START, 4) && p.tap(WRF_PAD_DOWN, 4) && p.tap(WRF_PAD_A, 60)) p.tap(confirm, 2);
+    }
+    for (const unsigned back : std::initializer_list<unsigned>{WRF_KEY_ESCAPE, WRF_PAD_START, WRF_PAD_BACK}) {
+        p.start("close the pause menu, key " + std::to_string(back));
+        line_up(p, 1, 6);
+        if (p.enter(WRF_SCENE_ROAD) && drive(p, random, 500, false) && p.tap(WRF_KEY_ESCAPE, 30)) p.tap(back, 40);
+    }
+    p.start("keys held since the last scene");
+    line_up(p, 2, 1);
+    for (const unsigned key : {WRF_KEY_UP, WRF_KEY_LEFT, WRF_KEY_ENTER, WRF_KEY_RSHIFT}) p.hold(key);
+    if (p.enter(WRF_SCENE_ROAD)) p.ticks(400);
+    p.start("buttons held since the last scene");
+    line_up(p, 2, 1);
+    if (p.enter(WRF_SCENE_ROAD)) {
+        for (const unsigned key : {WRF_PAD_RT, WRF_PAD_A, WRF_PAD_START, WRF_PAD_LEFT}) p.event(key, WRF_PAD_HELD);
+        p.ticks(400);
+    }
+    for (int start = 0; start < 8; ++start) {
+        p.start("throttle before the green light " + std::to_string(start));
+        line_up(p, 9, unsigned(start));
+        if (p.enter(WRF_SCENE_ROAD) && p.ticks(30 * start) && (p.event(WRF_KEY_UP, 1), true)) p.ticks(450 - 30 * start);
+    }
+    const std::vector<std::pair<const char*, Bytes>> configurations = {
+        {"no sound card", settings({{1, 0}})}, {"no music", settings({{43, 1}})}, {"effects at zero", settings({{12, 0}})},
+        {"no rumble", settings({{44, 1}})}, {"other keys", settings({{13, 0x11}, {14, 0x1f}, {15, 0x1e}, {16, 0x20}, {17, 0x39}, {18, 0x2a}})},
+        {"other buttons", settings({{29, WRF_PAD_A}, {30, WRF_PAD_X}, {31, WRF_PAD_RT}, {32, WRF_PAD_LT}})},
+        {"no buttons", settings({{29, 0xff}, {30, 0xff}, {31, 0xff}, {32, 0xff}})}, {"graphics 0", settings({{59, 0}})},
+        {"graphics 1", settings({{59, 1}})}, {"graphics 3", settings({{59, 3}})}, {"graphics 9", settings({{59, 9}, {60, 1}, {61, 1}, {63, 1}, {64, 1}})},
+        {"short file", Bytes(10, 11)}, {"other version", settings({{0, 12}})}};
+    for (const auto& [name, cfg] : configurations) {
+        p.start(std::string("race with ") + name);
+        p.saves[setup_path] = cfg;
+        line_up(p, 6, 3);
+        if (!p.enter(WRF_SCENE_ROAD)) continue;
+        for (const unsigned key : std::initializer_list<unsigned>{WRF_KEY_W, WRF_PAD_A, WRF_PAD_RT}) p.event(key, 1);
+        drive(p, random, 900, false);
+    }
+    for (const auto size : {sizeof(wrf_host_v2), sizeof(wrf_host_with_keys), sizeof(wrf_host_with_effect_volume),
+                            sizeof(wrf_host_with_steering), sizeof(wrf_host_with_rumble)}) {
+        p.start("host of " + std::to_string(size) + " bytes");
+        p.offer(size);
+        line_up(p, 7, 5);
+        if (p.enter(WRF_SCENE_ROAD)) drive(p, random, 900, true);
+    }
+    const std::vector<std::pair<const char*, void (*)(Player&)>> grids = {
+        {"no course", [](Player& q) { q.state.course = 0; }}, {"course 17", [](Player& q) { q.state.course = 17; }},
+        {"no grid", [](Player& q) { q.state.grid_ready = 0; }}, {"no player", [](Player& q) { for (auto& row : q.state.grid) row.is_player = 0; }},
+        {"two players", [](Player& q) { q.state.grid[0].is_player = 1; }}, {"driver 8", [](Player& q) { q.state.grid[1].driver = 8; }},
+        {"a driver twice", [](Player& q) { q.state.grid[1].driver = q.state.grid[2].driver; }}, {"no laps", [](Player& q) { q.state.lap_limit = 0; }}};
+    for (const auto& [name, change] : grids) {
+        p.start(std::string("race with ") + name);
+        line_up(p, 3, 4);
+        change(p);
+        if (p.enter(WRF_SCENE_ROAD)) p.ticks(300);
+    }
+}
+
+// The demonstration drives by itself until its time is over or a key stops it.
+void demonstrations(Player& p)
+{
+    for (const unsigned course : {2u, 3u, 13u})
+        for (const int stop : {0, 1, 200, 2000}) {
+            p.start("demonstration " + std::to_string(course) + " until " + std::to_string(stop));
+            line_up(p, course, course % 8);
+            p.ticks_per_picture = stop == 200 ? 2 : 0;
+            if (!p.enter(WRF_SCENE_ROLLING)) continue;
+            if (!stop) p.ticks(3700);
+            else if (p.ticks(stop)) p.tap(WRF_KEY_SPACE, 110);
+        }
+}
+
+// The race ends after 42,000 ticks, however far the player is.
+void timeout(Player& p)
+{
+    p.start("no driver at the wheel");
+    line_up(p, 1, 0);
+    p.ticks_per_picture = 5;
+    if (p.enter(WRF_SCENE_ROAD) && p.ticks(42600)) p.tap(WRF_KEY_ENTER, 2);
+}
+
+void road_faults(Player& p)
+{
+    const auto prepare = [&p] { line_up(p, 10, 5); };
+    p.start("race paths");
+    prepare();
+    if (!p.enter(WRF_SCENE_ROAD)) throw std::runtime_error("the race does not start");
+    int frame = 0;
+    for (const auto& path : std::set<std::string>(p.paths)) {
+        // Hundreds of files are frames such as 012.png. They take turns, every other file gets every damage.
+        const bool numbered = path.size() > 5 && std::isdigit(static_cast<unsigned char>(path[path.size() - 5])) &&
+                              std::isdigit(static_cast<unsigned char>(path[path.size() - 6]));
+        const int turn = 1 + frame++ % (int(Damage::count) - 1);
+        for (int damage = 1; damage < int(Damage::count); ++damage) {
+            if (numbered && damage != turn) continue;
+            p.start("race " + path + " damage " + std::to_string(damage));
+            prepare();
+            p.damaged_path = path;
+            p.damage = Damage(damage);
+            if (p.enter(WRF_SCENE_ROAD)) p.ticks(4);
+        }
+    }
+    for (const auto call : {Call::present, Call::poll, Call::track, Call::effect, Call::volume, Call::engine, Call::steering,
+                            Call::rumble, Call::menu})
+        for (int after = 0; after < 6; ++after) {
+            p.start("race call " + std::to_string(int(call)) + " fails after " + std::to_string(after));
+            prepare();
+            p.failing_call = call;
+            p.calls_before_failure = after;
+            std::mt19937 random(5);
+            if (p.enter(WRF_SCENE_ROAD)) drive(p, random, 900, true);
+        }
+}
+
 // Without memory a scene must end with an error, never with a crash or a leak.
 void memory(Player& p)
 {
@@ -668,6 +908,23 @@ void memory(Player& p)
         }
         std::printf("scene %u survives %d failed allocations\n", scene, failures - 1);
     }
+}
+
+// A race allocates too often to try every place, so the steps between the failures grow. It may go on
+// after a failure: std::getline turns one into the end of the text, so a course file reads as shorter.
+void road_memory(Player& p)
+{
+    int failures = 0, tried = 0;
+    for (bool failed = true; failed; failures += 1 + failures / 40, ++tried) {
+        p.start("race allocation " + std::to_string(failures));
+        line_up(p, 10, 5);
+        p.keep_resources = tried % 2;
+        allocations_left = failures;
+        if (p.enter(WRF_SCENE_ROAD)) p.ticks(3);
+        failed = allocations_left < 0;
+        allocations_left = -1;
+    }
+    std::printf("race survives %d failed allocations out of %d\n", tried - 1, failures);
 }
 
 // Follow the game from scene to scene with keys from a fixed sequence of random numbers.
@@ -707,7 +964,7 @@ void walk(Player& p, unsigned seed)
 
 int main(int argc, char** argv)
 try {
-    if (argc < 4) throw std::runtime_error("Usage: scene_trace GAME GROUP OUTPUT [pixel|save|measure]");
+    if (argc < 4) throw std::runtime_error("Usage: scene_trace GAME GROUP OUTPUT [pixel|save|effect|wheel|measure]");
     const std::string group = argv[2];
     Player player(argv[1], argv[3], argc > 4 ? argv[4] : "");
     if (group == "intro") intro(player);
@@ -716,6 +973,12 @@ try {
     else if (group == "results") results(player);
     else if (group == "faults") faults(player);
     else if (group == "memory") memory(player);
+    else if (group == "races") races(player);
+    else if (group == "demonstrations") demonstrations(player);
+    else if (group == "timeout") timeout(player);
+    else if (group == "road-faults") road_faults(player);
+    else if (group == "road-memory") road_memory(player);
+    else if (!group.compare(0, 5, "race-")) race(player, unsigned(std::stoul(group.substr(5))));
     else walk(player, unsigned(std::stoul(group)));
     player.leave();
     if (argc > 4 && !std::strcmp(argv[4], "measure"))

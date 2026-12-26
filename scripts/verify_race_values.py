@@ -1,0 +1,95 @@
+#!/usr/bin/env python3
+"""Compare every value of every car between two versions of the race, tick by tick and bit by bit.
+
+Builds tests/android/race_trace.cpp from the Git revision OLD and from the working tree with the same
+compiler, and drives all 16 courses for 30 seconds with the same driver. verify_scenes_match.py sees what
+the host sees. This check also finds a difference that has not reached the picture yet. Example, about
+half a minute, with a revision from before the change as OLD:
+
+    python3 -B scripts/verify_race_values.py HEAD build/native-game
+"""
+import argparse
+from concurrent.futures import ThreadPoolExecutor
+import os
+from pathlib import Path
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+
+ROOT = Path(__file__).resolve().parents[1]
+FLAGS = ["-O2", "-DHWY_SHARED_DEFINE", "-Isrc/abi", "-Isrc/compat", "-Isrc/scenes/common", "-Isrc/scenes/road"]
+SOURCES = ("src/scenes/road/*.cpp", "src/scenes/common/*.cpp", "src/compat/*.cpp", "tests/android/race_trace.cpp")
+COURSES, TICKS = range(1, 17), 2100
+
+
+def build(pool, tree, out):
+    """Start to compile one version and return a function that finishes it."""
+    out.mkdir()
+    objects = []
+    for source in sorted(file for pattern in SOURCES for file in tree.glob(pattern)):
+        objects.append((out / f"{source.stem}.o", source))
+    jobs = [pool.submit(subprocess.run, [os.environ.get("CXX", "c++"), "-std=c++17", *FLAGS, "-c", source, "-o", target],
+                        cwd=tree, check=True) for target, source in objects]
+
+    def link():
+        for job in jobs:
+            job.result()
+        program = out / "race_trace"
+        subprocess.run([os.environ.get("CXX", "c++"), *(target for target, _ in objects), "-lpng", "-lhwy", "-lm", "-o", program],
+                       check=True)
+        return program
+    return link
+
+
+def drive(program, game, course, out):
+    subprocess.run([program, game, str(course), str(TICKS), out], check=True)
+    return Path(f"{out}.names").read_text().split("\n")[:-1], Path(f"{out}.bin").read_bytes(), Path(f"{out}.frame").read_bytes()
+
+
+def difference(old, new):
+    """Name the first value that differs, or return None."""
+    if old[0] != new[0]:
+        return "the two versions record different values"
+    if old[1] == new[1]:
+        return None if old[2] == new[2] else "the last picture differs"
+    at = next(i for i in range(0, max(len(old[1]), len(new[1])), 8) if old[1][i:i + 8] != new[1][i:i + 8]) // 8
+    tick, value = divmod(at, len(old[0]))
+    return f"tick {tick + 1}: {old[0][value]} differs"
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("old", help="Git revision to compare with")
+    parser.add_argument("game", type=Path, help="folder with assets/ and data/, such as an installed game")
+    args = parser.parse_args()
+    game = args.game.resolve()
+    with TemporaryDirectory(prefix="race-values-") as directory, ThreadPoolExecutor(os.cpu_count()) as pool:
+        work = Path(directory)
+        (work / "tree").mkdir()
+        archive = subprocess.run(["git", "archive", args.old, "src", "tests/android/race_trace.cpp"], cwd=ROOT, check=True,
+                                 stdout=subprocess.PIPE).stdout
+        subprocess.run(["tar", "-x", "-C", work / "tree"], input=archive, check=True)
+        links = [build(pool, tree, work / side) for side, tree in (("old", work / "tree"), ("new", ROOT))]
+        programs = [link() for link in links]
+        runs = [[pool.submit(drive, program, game, course, work / f"{side}-{course}") for course in COURSES]
+                for side, program in enumerate(programs)]
+        failures = []
+        for course, old, new in zip(COURSES, *runs):
+            if found := difference(old.result(), new.result()):
+                failures.append(f"  course {course}, {found}")
+        values = len(runs[0][0].result()[0])
+        # The comparison itself must notice one changed bit.
+        names, words, frame = runs[0][0].result()
+        spoilt = bytearray(words)
+        spoilt[len(spoilt) // 2] ^= 1
+        if not difference((names, words, frame), (names, bytes(spoilt), frame)):
+            raise SystemExit("FAIL: the comparison misses a changed bit")
+    if failures:
+        print("FAIL:", *failures, sep="\n")
+        return 1
+    print(f"PASS: {values} values match in {TICKS} ticks of {len(COURSES)} courses")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
