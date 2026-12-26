@@ -1035,8 +1035,7 @@ void memory(Player& p)
     }
 }
 
-// A race allocates too often to try every place, so the steps between the failures grow. It may go on
-// after a failure: std::getline turns one into the end of the text, so a course file reads as shorter.
+// A race allocates too often to try every place, so the steps between the failures grow.
 void road_memory(Player& p)
 {
     int failures = 0, tried = 0;
@@ -1045,9 +1044,10 @@ void road_memory(Player& p)
         line_up(p, 10, 5);
         p.keep_resources = tried % 2;
         allocations_left = failures;
-        if (p.enter(WRF_SCENE_ROAD)) p.ticks(3);
+        const bool open = p.enter(WRF_SCENE_ROAD) && p.ticks(3);
         failed = allocations_left < 0;
         allocations_left = -1;
+        if (failed && open) throw std::runtime_error("the race ignores failed allocation " + std::to_string(failures));
     }
     std::printf("race survives %d failed allocations out of %d\n", tried - 1, failures);
 }

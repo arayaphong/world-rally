@@ -5,6 +5,7 @@
 #include "road.h"
 #include "road_course_config.h"
 #include "road_sim_physics.h"
+#include "track_files.h"
 #include "road_weapons.h"
 
 #include <dlfcn.h>
@@ -504,7 +505,7 @@ void test_t21_scotland_audio_events(const wrf_scene_v3* sc_road, HostCtx& h, con
     /* Direct sim coverage of remaining Scotland audio events (pickup/use/ai_warn/lap/jump/land/finish) */
     const auto* cfg = road::find_course_config(WRF_COURSE_SCOTLAND);
     road::RaceSimulation sim{};
-    sim.track.load(host, *cfg);
+    sim.track = road::load_track(wrf::Host(host), *cfg);
     for (int i = 0; i < road::cars; ++i) {
         sim.field[i].id = i;
         sim.field[i].steering_limit = road::car_tuning(i).turn / 65536.;

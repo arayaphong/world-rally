@@ -3,6 +3,7 @@
 #include "road_course_config.h"
 #include "road_render.h"
 #include "road_sim_physics.h"
+#include "track_files.h"
 #include "road_weapons.h"
 #include <png.h>
 #include <algorithm>
@@ -83,7 +84,7 @@ void setup_sim(const wrf_host_v2& host, road::RaceSimulation& sim, road::CourseA
     const auto* config = road::find_course_config(WRF_COURSE_SCOTLAND);
     require(config != nullptr, "Scotland config missing");
     sim = road::RaceSimulation{};
-    sim.track.load(host, *config);
+    sim.track = road::load_track(wrf::Host(host), *config);
     assets.load(host, *config, sim.track);
     for (int i = 0; i < road::cars; ++i) {
         sim.field[i].id = i;

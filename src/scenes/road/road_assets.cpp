@@ -1,6 +1,7 @@
 #include "road_render.h"
 #include "road_course_config.h"
 #include "setup_keys.h"
+#include "host.h"
 #include "indexed_png.h"
 #include <algorithm>
 #include <cstdio>
@@ -20,7 +21,7 @@ void require(bool condition, const std::string& why)
 
 Image load_png(const wrf_host_v2& host, const std::string& path, std::array<uint8_t, 768>* palette = nullptr)
 {
-    const Bytes bytes = read_course_asset(host, path);
+    const Bytes bytes = wrf::Host(host).read(path);
     indexed_png png{};
     require(indexed_png_decode(bytes.data(), bytes.size(), png), "invalid indexed PNG " + path);
     if (palette) {
@@ -67,7 +68,7 @@ void load_sprites(const wrf_host_v2& host, const char* path, unsigned w, unsigne
 
 CommonAssets::CommonAssets(const wrf_host_v2& host)
 {
-    auto sine = read_course_asset(host, "assets/DATA/SIN512.BIN");
+    auto sine = wrf::Host(host).read("assets/DATA/SIN512.BIN");
     require(sine.size() == 1280, "invalid road view sine table");
     for (size_t i = 0; i < view_sine.size(); ++i)
         view_sine[i] = int16_t(le16(sine.data() + 2 * i));
@@ -141,7 +142,7 @@ void CourseAssets::load(const wrf_host_v2& host, const CourseConfig& config, con
     }
     textures = load_frames(host, config.textures_prefix, config.texture_count);
     outline = load_strip(host, config.minimap_png, 96, 96, 1);
-    minimap_positions = read_course_asset(host, config.pos_path);
+    minimap_positions = wrf::Host(host).read(config.pos_path);
     require(minimap_positions.size() >= track.rows.size() * 2, "truncated minimap points");
 
     if (cache) *cache = shared;

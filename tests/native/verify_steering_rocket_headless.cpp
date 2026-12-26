@@ -2,6 +2,8 @@
 #include "road_course_config.h"
 #include "road_render.h"
 #include "road_sim_physics.h"
+#include "silent_host.h"
+#include "track_files.h"
 #include <png.h>
 #include <algorithm>
 #include <cmath>
@@ -69,7 +71,7 @@ void setup_flat(const wrf_host_v2& host, road::RaceSimulation& sim, int driver_i
     const auto* cfg = road::find_course_config(WRF_COURSE_SCOTLAND);
     require(cfg != nullptr, "Scotland config missing");
     sim = road::RaceSimulation{};
-    sim.track.load(host, *cfg);
+    sim.track = road::load_track(wrf::Host(host), *cfg);
     for (auto& seg : sim.track.rows) {
         seg.elevation = 0;
         seg.heading = 0;
@@ -243,7 +245,7 @@ void test_surface_slide_and_drift_penalty(const wrf_host_v2& host, const fs::pat
     road::RoadRenderer renderer;
     road::RoadOverlay overlay;
     const auto* cfg = road::find_course_config(WRF_COURSE_SCOTLAND);
-    vis.track.load(host, *cfg);
+    vis.track = road::load_track(wrf::Host(host), *cfg);
     assets.load(host, *cfg, vis.track);
     vis.player = 7;
     vis.player_controls().assign(road::ControllerKind::human);
@@ -319,11 +321,7 @@ int main(int argc, char** argv)
         return 2;
     }
     HostCtx ctx{fs::path(argv[1])};
-    wrf_host_v2 host{};
-    host.abi_version = WRF_SCENE_ABI_V3;
-    host.struct_size = sizeof(host);
-    host.context = &ctx;
-    host.read_resource = read_res;
+    const wrf_host_v2 host = silent_host(&ctx, read_res);
 
     test_rocket_start_sweet_spot(host);
     test_overrev_stall_and_underrev(host);

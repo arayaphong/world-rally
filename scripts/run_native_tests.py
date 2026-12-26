@@ -135,7 +135,7 @@ def shared_sources():
 
 def ensure_road_objs(tmp: Path) -> list[str]:
     _, road, _ = road_compile_env()
-    return compile_once(tmp / "road_objs", (*shared_sources(), *sorted(road.glob("road*.cpp"))))
+    return compile_once(tmp / "road_objs", (*shared_sources(), *sorted(road.glob("*.cpp"))))
 
 
 def build_road_harness(tmp: Path, name: str, test_cpp: Path, extra_srcs=(), extra_inc=(), extra_libs=()) -> Path:
@@ -155,9 +155,9 @@ def run_unit(tmp: Path, source: Path, *link_args, objects=(), libraries=()):
     run_cmd([str(exe)])
 
 
-def run_shared_unit(tmp: Path, source: Path):
+def run_shared_unit(tmp: Path, source: Path, *link_args):
     sanitize = "-fsanitize=address,undefined"
-    run_unit(tmp, source, sanitize, objects=compile_once(tmp / "shared_objs", shared_sources(), sanitize),
+    run_unit(tmp, source, sanitize, *link_args, objects=compile_once(tmp / "shared_objs", shared_sources(), sanitize),
              libraries=["-lpng", "-lhwy"])
 
 
@@ -227,6 +227,7 @@ def collect_suites(tmp, install, env, with_hiscore):
     unit("simd_blit", "src/scenes/common/simd_blit.cpp", "-lhwy")
     for name in ("image", "scene_host", "scene_module", "setup"):
         unit(name, runner=run_shared_unit)
+    unit("track_files", "src/scenes/road/track_files.cpp", runner=run_shared_unit)
 
     def integration(name, filename, runner=run_road, **kwargs):
         path = TESTS / filename

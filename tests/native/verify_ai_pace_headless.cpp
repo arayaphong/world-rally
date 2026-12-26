@@ -3,6 +3,8 @@
 #include "road_course_config.h"
 #include "road_render.h"
 #include "road_sim_physics.h"
+#include "silent_host.h"
+#include "track_files.h"
 #include <png.h>
 #include <algorithm>
 #include <cmath>
@@ -72,7 +74,7 @@ void setup_course(const wrf_host_v2& host, road::RaceSimulation& sim, uint32_t c
     const auto* cfg = road::find_course_config(course_id);
     require(cfg != nullptr, "course config not found");
     sim = road::RaceSimulation{};
-    sim.track.load(host, *cfg);
+    sim.track = road::load_track(wrf::Host(host), *cfg);
     sim.player = player_slot;
     sim.player_controls().assign(road::ControllerKind::human);
     sim.race.lap_limit = lap_limit;
@@ -305,7 +307,7 @@ void test_line_overtaking_weaving_and_jump(const wrf_host_v2& host, const fs::pa
     road::RoadRenderer renderer;
     road::RoadOverlay overlay;
     const auto* cfg = road::find_course_config(WRF_COURSE_TOKYO);
-    vis.track.load(host, *cfg);
+    vis.track = road::load_track(wrf::Host(host), *cfg);
     assets.load(host, *cfg, vis.track);
     setup_course(host, vis, WRF_COURSE_TOKYO, 7, 5);
     vis.player_controls().set_buttons(road::kAccelerate);
@@ -324,11 +326,7 @@ int main(int argc, char** argv)
         return 2;
     }
     HostCtx ctx{fs::path(argv[1])};
-    wrf_host_v2 host{};
-    host.abi_version = WRF_SCENE_ABI_V3;
-    host.struct_size = sizeof(host);
-    host.context = &ctx;
-    host.read_resource = read_res;
+    const wrf_host_v2 host = silent_host(&ctx, read_res);
 
     test_init_opponents(host);
     test_rubber_banding(host);

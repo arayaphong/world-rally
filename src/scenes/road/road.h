@@ -144,6 +144,8 @@ struct MovingObject {
         return MovingObjectType::idle_prop;
     }
 };
+// The objects of a course have the numbers of their pictures, and its walls the numbers from here on.
+constexpr unsigned first_wall_id = 0x1000;
 struct Object {
     unsigned id;
     int x, y, z;
@@ -237,9 +239,6 @@ struct RaceEvent {
     bool penalized{};  // Moving contact changed the victim's driving state.
 };
 
-struct CourseConfig;
-std::vector<uint8_t> read_course_asset(const wrf_host_v2& host, const std::string& path);
-
 struct CourseAi {
     int full_pace_laps{};
     uint32_t lead_pace{};
@@ -248,6 +247,7 @@ struct CourseAi {
     int32_t weapon_delay{};
 };
 
+// A course in memory. load_track in track_files.h reads it.
 struct TrackData {
     CourseAi ai;
     std::array<uint8_t, SETUP_SIZE> setup{};
@@ -267,7 +267,6 @@ struct TrackData {
     unsigned sky_width{width};
     unsigned skyline_width{width};
 
-    void load(const wrf_host_v2& host, const CourseConfig& config);
     int length() const { return int(rows.size()) * section; }
     unsigned effect_base() const {
         return object_descriptors.size() >= 10 ? unsigned(object_descriptors.size() - 10) : 0u;

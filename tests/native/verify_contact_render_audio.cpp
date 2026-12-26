@@ -5,6 +5,7 @@
 #include "road_course_config.h"
 #include "road_render.h"
 #include "road_sim_physics.h"
+#include "track_files.h"
 
 #include <algorithm>
 #include <array>
@@ -97,8 +98,7 @@ void test_r04_contacts_16courses(const wrf_host_v2& host)
     for (uint32_t course = 1; course <= 16; ++course) {
         const auto* cfg = road::find_course_config(course);
         require(cfg != nullptr, "find_course_config non-null for all 16 courses");
-        road::TrackData track;
-        track.load(host, *cfg);
+        const auto track = road::load_track(wrf::Host(host), *cfg);
         require(!track.rows.empty(), "track rows non-empty");
         require(!track.object_descriptors.empty(), "track object_descriptors non-empty");
         require(!track.obstacles.empty(), "track obstacles non-empty");
@@ -288,7 +288,7 @@ void test_r09_render_mixer(const fs::path& game_root, const wrf_host_v2& host, c
     /* 1. RoadRenderer textured vs flat rendering + dust flag + present_road_view */
     const auto* cfg = road::find_course_config(WRF_COURSE_SCOTLAND);
     road::RaceSimulation sim;
-    sim.track.load(host, *cfg);
+    sim.track = road::load_track(wrf::Host(host), *cfg);
     init_flat_car(sim, 6592.0, 0.0, 0x40000u);
     sim.camera.fly_in = 0;
     for (int i = 0; i < 20; ++i)

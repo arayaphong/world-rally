@@ -3,6 +3,7 @@
 #include "road_input.h"
 #include "road_render.h"
 #include "road_sim_physics.h"
+#include "track_files.h"
 #include <png.h>
 #include <algorithm>
 #include <cmath>
@@ -81,7 +82,7 @@ struct Env {
         const auto* cfg = road::find_course_config(course_id);
         require(cfg != nullptr, "course config not found");
         sim = road::RaceSimulation{};
-        sim.track.load(host, *cfg);
+        sim.track = road::load_track(wrf::Host(host), *cfg);
         assets.load(host, *cfg, sim.track);
         sim.player = 0;
         sim.player_controls().assign(road::ControllerKind::human);

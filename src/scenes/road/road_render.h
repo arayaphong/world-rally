@@ -8,6 +8,8 @@
 
 namespace road {
 
+struct CourseConfig;
+
 struct Image {
     unsigned w{}, h{};
     std::vector<uint8_t> pixels;

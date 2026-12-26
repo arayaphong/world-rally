@@ -2,6 +2,8 @@
 #include "road_course_config.h"
 #include "road_render.h"
 #include "road_sim_physics.h"
+#include "silent_host.h"
+#include "track_files.h"
 #include "road_weapons.h"
 #include <png.h>
 #include <algorithm>
@@ -73,7 +75,7 @@ struct Env {
         const auto* cfg = road::find_course_config(course_id);
         require(cfg != nullptr, "course config not found");
         sim = road::RaceSimulation{};
-        sim.track.load(host, *cfg);
+        sim.track = road::load_track(wrf::Host(host), *cfg);
         assets.load(host, *cfg, sim.track);
         sim.player = 0;
         sim.player_controls().assign(road::ControllerKind::human);
@@ -117,11 +119,7 @@ std::pair<int, double> find_first_bonus_box(const road::TrackData& track, int mi
 
 int main(int argc, char** argv) {
     HostCtx hctx{argc >= 2 ? fs::path(argv[1]) : fs::path("build/native-game")};
-    wrf_host_v2 host{};
-    host.abi_version = WRF_SCENE_ABI_V3;
-    host.struct_size = sizeof(wrf_host_v2);
-    host.context = &hctx;
-    host.read_resource = read_res;
+    const wrf_host_v2 host = silent_host(&hctx, read_res);
     const fs::path out_dir = argc >= 3 ? fs::path(argv[2])
                                        : fs::path("build/native-tests/road-weapons-bonus");
     fs::create_directories(out_dir);

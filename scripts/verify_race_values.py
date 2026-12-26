@@ -68,7 +68,7 @@ def main():
     with TemporaryDirectory(prefix="race-values-") as directory, ThreadPoolExecutor(os.cpu_count()) as pool:
         work = Path(directory)
         (work / "tree").mkdir()
-        archive = subprocess.run(["git", "archive", args.old, "src", "tests/android/race_trace.cpp"], cwd=ROOT, check=True,
+        archive = subprocess.run(["git", "archive", args.old, "src", "tests"], cwd=ROOT, check=True,
                                  stdout=subprocess.PIPE).stdout
         subprocess.run(["tar", "-x", "-C", work / "tree"], input=archive, check=True)
         links = [build(pool, tree, work / side) for side, tree in (("old", work / "tree"), ("new", ROOT))]

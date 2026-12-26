@@ -5,6 +5,7 @@
 #include "road_course_config.h"
 #include "road_render.h"
 #include "road_sim_physics.h"
+#include "track_files.h"
 #include <dlfcn.h>
 #include <png.h>
 #include <algorithm>
@@ -119,7 +120,7 @@ void setup_sim(const wrf_host_v2& host, road::RaceSimulation& sim, road::CourseA
     const auto* cfg = road::find_course_config(WRF_COURSE_SCOTLAND);
     require(cfg != nullptr, "Scotland config missing");
     sim = road::RaceSimulation{};
-    sim.track.load(host, *cfg);
+    sim.track = road::load_track(wrf::Host(host), *cfg);
     assets.load(host, *cfg, sim.track);
     for (auto& seg : sim.track.rows) {
         seg.elevation = 0;

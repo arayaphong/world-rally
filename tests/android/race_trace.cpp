@@ -12,6 +12,8 @@
 #include "road_input.h"
 #include "road_render.h"
 #include "road_sim_physics.h"
+#include "../native/silent_host.h"
+#include "track_files.h"
 
 #include <algorithm>
 #include <cstdio>
@@ -196,11 +198,7 @@ int main(int argc, char** argv)
     }
     std::string root = argv[1];
     const std::string out = argv[4];
-    wrf_host_v2 host{};
-    host.abi_version = WRF_SCENE_ABI_V3;
-    host.struct_size = sizeof host;
-    host.context = &root;
-    host.read_resource = read_file;
+    const wrf_host_v2 host = silent_host(&root, read_file);
     const auto* config = road::find_course_config(std::atoi(argv[2]));
     if (!config) throw std::runtime_error("unknown course");
 
@@ -209,7 +207,7 @@ int main(int argc, char** argv)
     road::RoadRenderer renderer;
     road::RoadRumble rumble;
     const road::RoadOverlay overlay;
-    sim.track.load(host, *config);
+    sim.track = road::load_track(wrf::Host(host), *config);
     assets.load(host, *config, sim.track);
     // The same grid as the road scene, with the player at the back.
     sim.player = road::cars - 1;

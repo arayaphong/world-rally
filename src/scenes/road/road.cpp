@@ -4,6 +4,7 @@
 #include "road_input.h"
 #include "road_sim_physics.h"
 #include "scene_ids.h"
+#include "track_files.h"
 #include <cstdio>
 #include <cstdlib>
 #include <memory>
@@ -270,7 +271,7 @@ int32_t enter_cached(const wrf_host_v2* host, wrf_state_v2* state, uint32_t id, 
             session->sim.demo_mode = true;
             session->overlay.demonstration = true;
         }
-        session->sim.track.load(*host, *config);
+        session->sim.track = load_track(wrf::Host(*host), *config);
         auto* cache = resources ? static_cast<RoadResources*>(*resources) : nullptr;
         session->assets.load(*host, *config, session->sim.track, cache);
         if (int32_t status = setup_apply_effect_volume(host, session->sim.track.setup.data())) return status;
