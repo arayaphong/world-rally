@@ -90,9 +90,9 @@ int main()
     require(keyboard.buttons(bindings) == (3u | road::kBrake | road::kJump | road::kLeft),
             "remapped bumper and trigger preserve D-pad steering");
 
-    cfg[SETUP_PAD_BINDINGS + SETUP_PAD_ACCELERATE] = SETUP_PAD_UNBOUND;
-    cfg[SETUP_PAD_BINDINGS + SETUP_PAD_BRAKE] = WRF_PAD_RT;
-    cfg[SETUP_PAD_BINDINGS + SETUP_PAD_JUMP] = SETUP_PAD_UNBOUND;
+    cfg[SETUP_PAD_BINDINGS + int(SETUP_PAD_ACCELERATE)] = SETUP_PAD_UNBOUND;
+    cfg[SETUP_PAD_BINDINGS + int(SETUP_PAD_BRAKE)] = WRF_PAD_RT;
+    cfg[SETUP_PAD_BINDINGS + int(SETUP_PAD_JUMP)] = SETUP_PAD_UNBOUND;
     keyboard.restore(host, bindings, cfg);
     keyboard.apply({WRF_PAD_RT, WRF_PAD_HELD});
     keyboard.apply({WRF_PAD_A, true});

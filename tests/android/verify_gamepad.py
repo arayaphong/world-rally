@@ -45,7 +45,7 @@ class Gamepad:
     def __init__(self, phone, output):
         target = {"x86_64": "x86_64", "arm64-v8a": "aarch64"}[phone.shell("getprop ro.product.cpu.abi").strip()]
         program = output / "virtual_gamepad"
-        subprocess.run([NDK / f"{target}-linux-android29-clang++", "-static-libstdc++", "-O1", "-Wall", "-Wextra",
+        subprocess.run([NDK / f"{target}-linux-android29-clang++", "-std=c++23", "-static-libstdc++", "-O1", "-Wall", "-Wextra",
                         Path(__file__).with_name("virtual_gamepad.cpp"), "-o", program], check=True)
         phone.run("push", program, "/data/local/tmp/")
         self.log = output / "rumble.txt"

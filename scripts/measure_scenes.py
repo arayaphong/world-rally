@@ -11,6 +11,7 @@ from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
 
+from compiler import CXX_STANDARD, cxx
 from verify_scenes_match import ROOT
 
 RUNS = 3
@@ -29,7 +30,7 @@ def main():
 
     with TemporaryDirectory(prefix="scenes-measure-") as directory:
         program = Path(directory) / "scene_trace"
-        subprocess.run(["c++", "-std=c++17", "-O2", "-Isrc/abi", "tests/native/scene_trace.cpp", "-ldl", "-lz",
+        subprocess.run([cxx(), CXX_STANDARD, "-O2", "-Isrc/abi", "tests/native/scene_trace.cpp", "-ldl", "-lz",
                         "-o", program], cwd=ROOT, check=True)
         for group in ("intro", "setup", "selection", "results"):
             times, heaps = ([], []), ([], [])

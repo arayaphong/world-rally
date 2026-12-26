@@ -14,9 +14,10 @@ from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
 
+from compiler import CXX_STANDARD, cxx
 from verify_scenes_match import PARTS, ROOT
 
-FLAGS = ["-std=c++17", "-O1", "-g", "-fsanitize=address,undefined", "-fno-sanitize-recover=all", "-fPIC",
+FLAGS = [CXX_STANDARD, "-O1", "-g", "-fsanitize=address,undefined", "-fno-sanitize-recover=all", "-fPIC",
          "-DHWY_SHARED_DEFINE", "-Isrc/abi", "-Isrc/compat", "-Isrc/scenes/common"]
 
 
@@ -35,9 +36,9 @@ def main():
         for name in ("assets", "data"):
             (work / name).symlink_to((args.game / name).resolve())
         program = work / "scene_trace"
-        commands = [["c++", *FLAGS, "-shared", *sorted((scenes / name).glob("*.cpp")), *shared,
+        commands = [[cxx(), *FLAGS, "-shared", *sorted((scenes / name).glob("*.cpp")), *shared,
                      "-lpng", "-lhwy", "-lm", "-o", work / f"modules/{name}.so"] for name in ("front", "selection", "road")]
-        commands.append(["c++", *FLAGS, "-rdynamic", "tests/native/scene_trace.cpp", "-ldl", "-lz", "-o", program])
+        commands.append([cxx(), *FLAGS, "-rdynamic", "tests/native/scene_trace.cpp", "-ldl", "-lz", "-o", program])
         list(pool.map(lambda command: subprocess.run(command, cwd=ROOT, check=True), commands))
 
         def walk(group):

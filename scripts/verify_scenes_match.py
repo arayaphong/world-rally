@@ -15,6 +15,8 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
+from compiler import CXX_STANDARD, cxx
+
 ROOT = Path(__file__).resolve().parents[1]
 WALKS = [str(seed) for seed in range(1, 21)]
 RACES = ["road-faults", "demonstrations", "races", "timeout", *(f"race-{course}" for course in range(1, 17))]
@@ -56,7 +58,7 @@ def main():
     with TemporaryDirectory(prefix="scenes-match-") as directory, ThreadPoolExecutor(os.cpu_count()) as pool:
         work = Path(directory)
         program = work / "scene_trace"
-        subprocess.run(["c++", "-std=c++17", "-O2", "-Wall", "-Wextra", "-Wpedantic", "-Isrc/abi",
+        subprocess.run([cxx(), CXX_STANDARD, "-O2", "-Wall", "-Wextra", "-Wpedantic", "-Isrc/abi",
                         "tests/native/scene_trace.cpp", "-ldl", "-lz", "-o", program], cwd=ROOT, check=True)
         # The comparison itself must notice one pixel, one saved byte, one sound and a wheel turned 1% less.
         spoilt = {kind: pool.submit(record, program, args.old, group, work / kind, kind) for kind, group in SPOILT.items() if group in groups}

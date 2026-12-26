@@ -33,7 +33,7 @@ compile() {
     object=$stage/$(basename "$source").o
     local define=()
     [[ $name == shared ]] || define=(-Dwrf_get_scene="${name}_get_scene")
-    em++ -std=c++17 "${flags[@]}" "${define[@]}" -c "$source" -o "$object"
+    em++ -std=c++23 "${flags[@]}" "${define[@]}" -c "$source" -o "$object"
 }
 export -f compile
 {

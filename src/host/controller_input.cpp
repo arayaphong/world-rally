@@ -33,7 +33,7 @@ void ControllerInput::set_slider(double position)
 
 std::int32_t ControllerInput::steering() const
 {
-    return slider != 0 ? static_cast<std::int32_t>(std::lround(slider * WRF_STEERING_FULL)) : stick;
+    return slider != 0 ? static_cast<std::int32_t>(std::lround(slider * double(WRF_STEERING_FULL))) : stick;
 }
 
 void ControllerInput::use_bindings(const std::uint8_t* setup_bindings)

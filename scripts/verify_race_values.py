@@ -16,6 +16,8 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
+from compiler import CXX_STANDARD, cxx
+
 ROOT = Path(__file__).resolve().parents[1]
 FLAGS = ["-O2", "-DHWY_SHARED_DEFINE", "-Isrc/abi", "-Isrc/compat", "-Isrc/scenes/common", "-Isrc/scenes/road"]
 SOURCES = ("src/scenes/road/*.cpp", "src/scenes/common/*.cpp", "src/compat/*.cpp", "tests/android/race_trace.cpp")
@@ -28,14 +30,14 @@ def build(pool, tree, out):
     objects = []
     for source in sorted(file for pattern in SOURCES for file in tree.glob(pattern)):
         objects.append((out / f"{source.stem}.o", source))
-    jobs = [pool.submit(subprocess.run, [os.environ.get("CXX", "c++"), "-std=c++17", *FLAGS, "-c", source, "-o", target],
+    jobs = [pool.submit(subprocess.run, [cxx(), CXX_STANDARD, *FLAGS, "-c", source, "-o", target],
                         cwd=tree, check=True) for target, source in objects]
 
     def link():
         for job in jobs:
             job.result()
         program = out / "race_trace"
-        subprocess.run([os.environ.get("CXX", "c++"), *(target for target, _ in objects), "-lpng", "-lhwy", "-lm", "-o", program],
+        subprocess.run([cxx(), *(target for target, _ in objects), "-lpng", "-lhwy", "-lm", "-o", program],
                        check=True)
         return program
     return link

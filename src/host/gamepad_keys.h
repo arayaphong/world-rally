@@ -17,7 +17,7 @@ struct GamepadControls {
     {
         // Ignore a stick that does not rest at zero, and reach full lock before its rim.
         const double travel = std::clamp((std::abs(x) - .12) / (.95 - .12), 0., 1.);
-        return static_cast<std::int32_t>(std::lround(std::copysign(travel * WRF_STEERING_FULL, x)));
+        return static_cast<std::int32_t>(std::lround(std::copysign(travel * double(WRF_STEERING_FULL), x)));
     }
 
     // False for a pad that lies on the table, whose stick may be a little off.

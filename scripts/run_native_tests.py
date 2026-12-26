@@ -4,6 +4,7 @@ import argparse
 import csv
 from collections import Counter, defaultdict
 from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from functools import partial
 import os
@@ -13,6 +14,8 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 import time
+
+from compiler import CXX_STANDARD, cxx
 
 ROOT = Path(__file__).resolve().parent.parent
 TESTS = ROOT / "tests/native"
@@ -97,7 +100,7 @@ def road_compile_env():
     common = scenes / "common"
     road = scenes / "road"
     includes = [f"-I{src / 'abi'}", f"-I{src / 'compat'}", f"-I{common}", f"-I{road}"]
-    cxx_flags = ["-std=c++17", "-O2", "-Wall", "-Wextra", "-Wpedantic", "-DHWY_SHARED_DEFINE", *includes]
+    cxx_flags = [CXX_STANDARD, "-O2", "-Wall", "-Wextra", "-Wpedantic", "-DHWY_SHARED_DEFINE", *includes]
     return common, road, cxx_flags
 
 
@@ -108,8 +111,10 @@ def ensure_road_objs(tmp: Path) -> list[str]:
     if marker.exists():
         return sorted(str(p) for p in obj_dir.glob("*.o"))
     obj_dir.mkdir(parents=True, exist_ok=True)
-    for cpp_src in (*sorted(common.glob("*.cpp")), ROOT / "src/compat/setup_config.cpp", *sorted(road.glob("road*.cpp"))):
-        run_cmd(["c++", *cxx_flags, "-c", str(cpp_src), "-o", str(obj_dir / f"{cpp_src.stem}.o")])
+    sources = (*sorted(common.glob("*.cpp")), ROOT / "src/compat/setup_config.cpp", *sorted(road.glob("road*.cpp")))
+    commands = [[cxx(), *cxx_flags, "-c", str(source), "-o", str(obj_dir / f"{source.stem}.o")] for source in sources]
+    with ThreadPoolExecutor(os.cpu_count()) as pool:
+        list(pool.map(run_cmd, commands))
     marker.write_text("ok\n", encoding="utf-8")
     return sorted(str(p) for p in obj_dir.glob("*.o"))
 
@@ -119,7 +124,7 @@ def build_road_harness(tmp: Path, name: str, test_cpp: Path, extra_srcs=(), extr
     objs = ensure_road_objs(tmp)
     exe = tmp / name
     run_cmd([
-        "c++", *cxx_flags, *extra_inc, str(test_cpp), *map(str, extra_srcs), *objs,
+        cxx(), *cxx_flags, *extra_inc, str(test_cpp), *map(str, extra_srcs), *objs,
         "-lpng", "-lhwy", "-ldl", "-lm", *extra_libs, "-o", str(exe),
     ])
     return exe
@@ -129,7 +134,7 @@ def run_unit(tmp: Path, source: Path, *link_args):
     # Only link the code under test. No game installation or scene harness is needed.
     _, _, flags = road_compile_env()
     exe = tmp / source.stem
-    run_cmd(["c++", *flags, "-Isrc/host", str(source), *link_args, "-o", str(exe)])
+    run_cmd([cxx(), *flags, "-Isrc/host", str(source), *link_args, "-o", str(exe)])
     run_cmd([str(exe)])
 
 
@@ -152,7 +157,7 @@ def run_c_scene(install: Path, tmp: Path, source: Path, *, capture=True):
 def run_resource_cache(tmp: Path, source: Path):
     exe = tmp / "verify_resource_cache"
     run_cmd([
-        "c++", "-std=c++17", "-O2", "-Wall", "-Wextra", "-Wpedantic", "-pthread",
+        cxx(), CXX_STANDARD, "-O2", "-Wall", "-Wextra", "-Wpedantic", "-pthread",
         "-DHWY_SHARED_DEFINE", "-Isrc/host", "-Isrc/abi", "-Isrc/compat", "-Isrc/scenes/common",
         str(source), "src/host/module_services.cpp",
         "src/host/game_files.cpp", "src/host/native_mixer.cpp", "src/host/native_frontend.cpp", "src/host/audio_output.cpp",

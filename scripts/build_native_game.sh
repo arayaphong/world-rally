@@ -37,27 +37,29 @@ stage=$(mktemp -d -- "$(dirname -- "$install_dir")/.native-build.XXXXXX")
 trap 'rm -rf -- "$stage"' EXIT
 game=$stage/install
 if [[ $mode != assets ]]; then
+    CXX=$(bash "$repo/scripts/find_cxx.sh")
+    export CXX
     mkdir -p -- "$game/modules"
     bash "$repo/scripts/build_native_host.sh" "$game/rally"
     includes=(-I"$src/abi" -I"$src/compat" -I"$scenes/common")
-    cxx_options=(-std=c++17 -O2 -Wall -Wextra -Wpedantic -fPIC "${includes[@]}")
+    cxx_options=(-std=c++23 -O2 -Wall -Wextra -Wpedantic -fPIC "${includes[@]}")
     shared=(-shared -Wl,-z,defs)
     font="$stage/font.o"
     png="$stage/indexed_png.o"
     simd="$stage/simd_blit.o"
     setup="$stage/setup_config.o"
     road="$scenes/road"
-    "${CXX:-c++}" "${cxx_options[@]}" -c "$src/compat/setup_config.cpp" -o "$setup"
-    "${CXX:-c++}" "${cxx_options[@]}" -c "$scenes/common/indexed_png.cpp" -o "$png"
-    "${CXX:-c++}" "${cxx_options[@]}" -c "$scenes/common/front_font.cpp" -o "$font"
-    "${CXX:-c++}" "${cxx_options[@]}" -DHWY_SHARED_DEFINE -c "$scenes/common/simd_blit.cpp" -o "$simd"
-    "${CXX:-c++}" "${cxx_options[@]}" "${shared[@]}" \
+    "$CXX" "${cxx_options[@]}" -c "$src/compat/setup_config.cpp" -o "$setup"
+    "$CXX" "${cxx_options[@]}" -c "$scenes/common/indexed_png.cpp" -o "$png"
+    "$CXX" "${cxx_options[@]}" -c "$scenes/common/front_font.cpp" -o "$font"
+    "$CXX" "${cxx_options[@]}" -DHWY_SHARED_DEFINE -c "$scenes/common/simd_blit.cpp" -o "$simd"
+    "$CXX" "${cxx_options[@]}" "${shared[@]}" \
         "$scenes"/front/*.cpp "$font" "$png" "$simd" \
         "$setup" -lpng -lhwy -lm -o "$game/modules/front.so"
-    "${CXX:-c++}" "${cxx_options[@]}" "${shared[@]}" \
+    "$CXX" "${cxx_options[@]}" "${shared[@]}" \
         "$scenes"/selection/*.cpp "$font" "$png" "$simd" \
         "$setup" -lpng -lhwy -lm -o "$game/modules/selection.so"
-    "${CXX:-c++}" "${cxx_options[@]}" "${shared[@]}" \
+    "$CXX" "${cxx_options[@]}" "${shared[@]}" \
         "$road"/road*.cpp "$font" "$png" "$simd" \
         "$setup" -lpng -lhwy -lm -o "$game/modules/road.so"
 fi

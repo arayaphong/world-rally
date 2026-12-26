@@ -12,12 +12,16 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import sys
 import time
 
 import numpy as np
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "scripts"))
+from compiler import CXX_STANDARD, cxx
+
 SDK = Path(os.environ.get("ANDROID_SDK_DIR", ROOT / "build/android-sdk"))
 CMAKE = SDK / "cmake/3.31.6/bin"
 QEMU = "qemu-aarch64-static"
@@ -49,12 +53,12 @@ def build_pc(work):
 
     def compile_one(source):
         target = work / f"{source.stem}.o"
-        run("c++", "-std=c++17", *flags, "-c", source, "-o", target)
+        run(cxx(), CXX_STANDARD, *flags, "-c", source, "-o", target)
         return target
 
     with ThreadPoolExecutor(os.cpu_count()) as pool:
         objects = list(pool.map(compile_one, sources))
-    run("c++", *objects, "-lpng", "-lhwy", "-lm", "-o", work / "race_trace")
+    run(cxx(), *objects, "-lpng", "-lhwy", "-lm", "-o", work / "race_trace")
     return work / "race_trace"
 
 
@@ -101,7 +105,7 @@ arm, pc = build_arm64(ROOT / "build/android-tests"), build_pc(ROOT / "build/andr
 report = {"unit_tests": {}, "courses": {}}
 # ThreadSanitizer watches the queue between the game and the audio callback. It needs the PC build.
 race_check = ROOT / "build/android-tests-pc/sound_queue"
-run("c++", "-std=c++17", "-O1", "-g", "-fsanitize=thread", "-Wall", "-Wextra", "-Isrc/android", "-Itests/native/unit",
+run(cxx(), CXX_STANDARD, "-O1", "-g", "-fsanitize=thread", "-Wall", "-Wextra", "-Isrc/android", "-Itests/native/unit",
     "tests/android/sound_queue.cpp", "-o", race_check)
 run("setarch", "-R", race_check)
 report["unit_tests"]["sound_queue_threads"] = "pass"

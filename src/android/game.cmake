@@ -8,7 +8,7 @@ if(NOT EXISTS "${libs}/vorbis" OR NOT EXISTS "${highway}")
     message(FATAL_ERROR "Run scripts/setup_android_sdk.sh first")
 endif()
 set(CMAKE_C_STANDARD 11)
-set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 

@@ -2,15 +2,18 @@
 import argparse
 from hashlib import sha256
 import json
+import os
 from pathlib import Path
 import re
 import shutil
 import subprocess
 import tempfile
 
+from compiler import cxx
+
 ROOT = Path(__file__).resolve().parents[1]
 BUILD_FILES = (
-    "build_native_game.sh", "build_native_host.sh", "install_native_game.py",
+    "build_native_game.sh", "build_native_host.sh", "find_cxx.sh", "install_native_game.py",
     "package_front.py", "package_selection.py", "package_road.py", "course_catalog.py",
 )
 DOS_SYMBOL = re.compile(r"x86emu|\bRealMode\b|\bVideoBios\b|\bSoundBlaster\b|\bvga_rgb\b|\bDos::")
@@ -59,7 +62,7 @@ def check(install):
         resource_count = without_dos_executables(resources)
         target = work / "install"
         subprocess.run(["bash", source / "scripts/build_native_game.sh", resources, target],
-                       cwd=source, check=True)
+                       cwd=source, env={**os.environ, "CXX": cxx()}, check=True)
         isolated = audit(target)
         if current != isolated:
             raise ValueError("the isolated build differs from the installed ELF files")
