@@ -24,6 +24,8 @@ using PixelView = std::mdspan<const std::uint8_t, std::dextents<std::size_t, 2>>
 using MutablePixelView = std::mdspan<std::uint8_t, std::dextents<std::size_t, 2>>;
 constexpr int height_of(PixelView view) { return static_cast<int>(view.extent(0)); }
 constexpr int width_of(PixelView view) { return static_cast<int>(view.extent(1)); }
+// Some pixels of one row, for loops over the whole screen. They are faster than view[y, x] for every pixel.
+constexpr auto row_of(auto view, int y, int x, int count) { return std::span(&view[y, x], std::size_t(count)); }
 
 inline constexpr int screen_width = WRF_FRAME_WIDTH, screen_height = WRF_FRAME_HEIGHT;
 
@@ -46,6 +48,7 @@ struct Image {
     Palette palette{};
     std::vector<std::uint8_t> pixels;
 
+    MutablePixelView view() { return MutablePixelView(pixels.data(), height, width); }
     PixelView view() const { return PixelView(pixels.data(), height, width); }
 };
 

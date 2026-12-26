@@ -37,7 +37,7 @@ struct Setup {
     std::uint8_t rotation = 0;
     std::uint8_t camera = 2;
     std::uint8_t depth = 3;
-    std::uint8_t unknown_62 = 1;
+    std::uint8_t object_mapping = 1;
     std::uint8_t road_mapping = 1;
     std::uint8_t dust = 1;
     std::uint8_t unknown_65 = 1;

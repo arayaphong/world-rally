@@ -1,386 +1,61 @@
-#include "front.h"
-#include "course_catalog.h"
-#include "front_font.h"
-#include "scene_ids.h"
-#include <exception>
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
+// The scenes from the start of the game to the main menu, and the pages that open from it.
+#include "context.h"
+#include "credits.h"
+#include "intro.h"
+#include "logos.h"
+#include "scores.h"
+#include "setup_page.h"
+#include "start.h"
+#include <stdexcept>
+#include <utility>
+#include <variant>
 
-uint32_t front_get32(const uint8_t *at)
-{
-    return (uint32_t)at[0] | (uint32_t)at[1] << 8 | (uint32_t)at[2] << 16 | (uint32_t)at[3] << 24;
-}
-void front_put32(uint8_t *at, uint32_t value)
-{
-    for (unsigned i = 0; i < 4; ++i)
-        at[i] = (uint8_t)(value >> (i * 8));
-}
+namespace wrf::front {
+namespace {
+// The game starts with SETUP. A player who does not want to see it goes on to the logos at once.
+class SkippedSetupPage {
+public:
+    wrf_result_v2 update(Key, wrf_state_v2&) { return go_to(WRF_SCENE_FADE); }
+};
 
-int front_png(struct front_ctx *ctx, const char *path, indexed_png &image)
-{
-    constexpr size_t max_size = 1024 * 1024;
-    std::vector<uint8_t> file;
-    size_t used = 0;
-    for (;;) {
-        if (used == file.size()) {
-            if (used == max_size) {
-                fprintf(stderr, "front: oversized PNG %s\n", path);
-                return 2;
-            }
-            file.resize(used ? used * 2 : 4096);
-        }
-        uint32_t count = 0;
-        int s = ctx->host->read_resource(ctx->host->context, path, used,
-                                          file.data() + used, (uint32_t)(file.size() - used), &count);
-        if (s)
-            return s;
-        if (count == 0)
-            break;
-        used += count;
-    }
-    if (!indexed_png_decode(file.data(), used, image)) {
-        fprintf(stderr, "front: invalid indexed PNG %s\n", path);
-        return 2;
-    }
-    return 0;
-}
+using Page = std::variant<SkippedSetupPage, SetupPage, LogosPage, SplitPage, IntroPage, StartPage, ScoresPage, CreditsPage>;
 
-static int load_strip(struct front_ctx *ctx, const char *path, unsigned width, unsigned height,
-                      unsigned count, uint8_t *out)
+Page open_page(Context& context, wrf_state_v2& state, std::uint32_t id)
 {
-    indexed_png strip{};
-    int s = front_png(ctx, path, strip);
-    if (s)
-        return s;
-    if (strip.width != width || strip.height != height * count) {
-        fprintf(stderr, "front: unexpected strip dimensions for %s\n", path);
-        return 2;
-    }
-    memcpy(out, strip.pixels.data(), (size_t)width * height * count);
-    return 0;
-}
-
-static int fonts(struct front_ctx *ctx)
-{
-    if (load_strip(ctx, "assets/DATA/FONT8X82.png", 8, 8, 99, ctx->small_font) ||
-        load_strip(ctx, "assets/DATA/FON16X16.png", 16, 16, 43, ctx->large_font))
-        return 2;
-    return 0;
-}
-
-void front_label(struct front_ctx *ctx, const char *text, int x, int y, int large)
-{
-    if (large)
-        front_text(ctx->frame, ctx->large_font, 16, 16, 43, x, y, text);
-    else
-        front_text(ctx->frame, ctx->small_font, 8, 8, 99, x, y, text);
-}
-
-static int32_t enter(const wrf_host_v2 *host, wrf_state_v2 *state, uint32_t id, void **instance)
-try {
-    if (!instance || host->abi_version != WRF_SCENE_ABI_V3 || host->struct_size < sizeof(*host))
-        return 2;
-    *instance = NULL;
-    auto owner = std::make_unique<front_ctx>();
-    front_ctx *ctx = owner.get();
-    ctx->host = host;
-    ctx->scene = id;
-    ctx->previous_selection = -1;
-    ctx->trace = getenv("WRF_TRACE") != NULL;
-    int status = setup_load(host, ctx->cfg);
-    if (!status)
-        status = setup_apply_effect_volume(host, ctx->cfg);
-    if (status)
-        return status;
     switch (id) {
     case WRF_SCENE_SETUP:
-        ctx->boot_setup = state->skip_setup;
-        state->skip_setup = 0;
-        if (!ctx->boot_setup)
-            status = fonts(ctx) || front_setup_open(ctx);
-        break;
-    case WRF_SCENE_FADE:
-        status = front_png(ctx, "assets/LOGO/LOGO0.png", ctx->logos[0]) ||
-                 front_png(ctx, "assets/LOGO/LOGO1.png", ctx->logos[1]);
-        for (unsigned i = 0; !status && i < 2; ++i)
-            if (ctx->logos[i].width != 320 || ctx->logos[i].height == 0 || ctx->logos[i].height > 200)
-                status = 2;
-        break;
-    case WRF_SCENE_SPLIT:
-        status = front_png(ctx, "assets/LOGO/SPLIT.png", ctx->raw);
-        if (!status && (ctx->raw.width != 320 || ctx->raw.height != 200))
-            status = 2;
-        break;
-    case WRF_SCENE_BIGI:
-        status = front_bigi_open(ctx);
-        break;
-    case WRF_SCENE_START:
-        ctx->menu_fade = state->fade_in_menu;
-        state->fade_in_menu = 0;
-        status = host->set_track(host->context, 0, 0) || fonts(ctx) ||
-                 front_png(ctx, "assets/START/BG_LOGO.png", ctx->raw);
-        if (!status && (ctx->raw.width != 320 || ctx->raw.height != 200))
-            status = 2;
-        break;
-    case WRF_SCENE_HISCORE:
-        status = fonts(ctx) || front_scores_open(ctx);
-        break;
-    case WRF_SCENE_CREDITS:
-        status = fonts(ctx) || front_credits_open(ctx);
-        break;
-    default:
-        status = 2;
-        break;
-    }
-    if (status)
-        return status;
-    *instance = owner.release();
-    return 0;
-} catch (const std::exception &error) {
-    fprintf(stderr, "front: %s\n", error.what());
-    return 2;
-}
-
-static int input(struct front_ctx *ctx, wrf_key *key)
-{
-    *key = WRF_KEY_NONE;
-    for (;;) {
-        wrf_key_event event;
-        int s = ctx->host->poll_key(ctx->host->context, &event);
-        if (s || event.key == WRF_KEY_NONE)
-            return s;
-        if (event.key >= WRF_KEY_COUNT && !(ctx->setup && wrf_is_pad_key(event.key)))
-            continue;
-        int pressed = event.pressed && !ctx->held[event.key];
-        ctx->held[event.key] = event.pressed;
-        if (pressed) {
-            *key = event.key;
-            return 0;
-        }
+        if (std::exchange(state.skip_setup, std::uint8_t{0})) return SkippedSetupPage();
+        return SetupPage(context);
+    case WRF_SCENE_FADE: return LogosPage(context);
+    case WRF_SCENE_SPLIT: return SplitPage(context);
+    case WRF_SCENE_BIGI: return IntroPage(context);
+    case WRF_SCENE_START: return StartPage(context, state);
+    case WRF_SCENE_HISCORE: return ScoresPage(context);
+    case WRF_SCENE_CREDITS: return CreditsPage(context);
+    default: throw std::invalid_argument("this module does not have the scene");
     }
 }
 
-static void reload(wrf_result_v2 *result, unsigned next)
-{
-    result->action = WRF_RELOAD;
-    result->next_scene = next;
-}
+class Front {
+public:
+    static constexpr const char* name = "front";
+    static constexpr std::int32_t failure = 2;
+    static bool handles(std::uint32_t id) { return id <= WRF_SCENE_HISCORE || id == WRF_SCENE_CREDITS; }
 
-static int show(struct front_ctx *ctx, unsigned shade)
-{
-    uint8_t rgb[768];
-    for (unsigned i = 0; i < sizeof(rgb); ++i) {
-        unsigned dac = ctx->palette[i] >> 2;
-        dac = dac > shade ? dac - shade : 0;
-        rgb[i] = (uint8_t)((dac << 2) | (dac >> 4));
+    Front(const Host& host, wrf_state_v2& state, std::uint32_t id) : context_(host), page_(open_page(context_, state, id)) {}
+    wrf_result_v2 update(wrf_state_v2& state)
+    {
+        const Key key = context_.next_press();
+        const auto result = std::visit([&](auto& page) { return page.update(key, state); }, page_);
+        ++context_.ticks;
+        return result;
     }
-    return ctx->host->present_frame(ctx->host->context, ctx->frame, rgb);
-}
 
-static int fade_record(struct front_ctx *ctx, wrf_result_v2 *result, wrf_key key)
-{
-    if (ctx->record >= 2)
-        return 2;
-    const struct indexed_png *p = &ctx->logos[ctx->record];
-    unsigned h = p->height;
-    memset(ctx->frame, p->pixels[0], sizeof(ctx->frame));
-    memcpy(ctx->frame + ((200 - h) / 2) * 320, p->pixels.data(), (size_t)h * 320);
-    unsigned age = ctx->tick - ctx->record_tick;
-    unsigned intensity = age < 100 ? age : age < 170 ? 100 : age < 270 ? 270 - age : 0;
-    for (unsigned i = 0; i < 768; ++i)
-        ctx->palette[i] = p->palette[i] * intensity / 100;
-    if (key == WRF_KEY_ESCAPE || key == WRF_KEY_ENTER || key == WRF_KEY_SPACE || age >= 270) {
-        ++ctx->record;
-        ctx->record_tick = ctx->tick + 1;
-        if (ctx->record == 2)
-            reload(result, WRF_SCENE_SPLIT);
-    }
-    return 0;
-}
+private:
+    Context context_;
+    Page page_; // refers to the context
+};
+}  // namespace
+}  // namespace wrf::front
 
-static int menu(struct front_ctx *ctx, wrf_key key, wrf_state_v2 *state, wrf_result_v2 *result, unsigned *shade)
-{
-    static const char *const labels[] = {"start", "setup", "high scores", "quit"};
-    static const int x[] = {140,140,116,144}, y[] = {120,130,140,160};
-    static const unsigned dest[] = {WRF_SCENE_CUP, WRF_SCENE_SETUP, WRF_SCENE_HISCORE};
-    static const uint32_t rolling_courses[3] = {
-        WRF_COURSE_FRANCE, WRF_COURSE_NEW_YORK, WRF_COURSE_HAWAII
-    };
-    if (!ctx->skip_tick && (key == WRF_KEY_UP || key == WRF_KEY_DOWN)) {
-        ctx->selection = (ctx->selection + (key == WRF_KEY_UP ? 3 : 1)) % 4;
-        ctx->idle_ticks = 0;
-        if (setup_effects_enabled(ctx->cfg) && ctx->host->play_effect(ctx->host->context, 33))
-            return 2;
-    }
-    if (!ctx->skip_tick && (key == WRF_KEY_ENTER || key == WRF_KEY_SPACE || key == WRF_KEY_ESCAPE)) {
-        if (key == WRF_KEY_ESCAPE)
-            ctx->selection = 3;
-        else if (setup_effects_enabled(ctx->cfg) && ctx->host->play_effect(ctx->host->context, 34))
-            return 2;
-        ctx->skip_tick = ctx->tick + 1;
-    }
-    if (!ctx->skip_tick) {
-        ++ctx->idle_ticks;
-        if (ctx->idle_ticks >= 700) {
-            ctx->attract_trigger = 1;
-            ctx->skip_tick = ctx->tick + 1;
-        }
-    }
-    memcpy(ctx->frame, ctx->raw.pixels.data(), 64000);
-    memcpy(ctx->palette, ctx->raw.palette, 768);
-    for (unsigned i = 0; i < 4; ++i) {
-        front_label(ctx, labels[i], x[i], y[i], 0);
-        if (i == ctx->selection) {
-            uint8_t *pixels = ctx->frame + 320 * y[i] + x[i];
-            for (unsigned n = 0; n < 8 * 320; ++n)
-                if (pixels[n] == 0xfb)
-                    pixels[n] = 0xeb;
-        }
-    }
-    front_label(ctx, "(c) team17 software ltd 1996", 48, 190, 0);
-    if (ctx->menu_fade && ctx->tick < 16)
-        *shade = 63 - ctx->tick * 4;
-    if (ctx->skip_tick && ctx->tick + 1 >= ctx->skip_tick + 10) {
-        *shade = (ctx->tick + 1 - ctx->skip_tick - 10) * 4;
-        if (*shade >= 63) {
-            if (ctx->attract_trigger) {
-                unsigned slot = state->attract_index % 3u;
-                state->attract_index = (uint8_t)((slot + 1u) % 3u);
-                if (slot == 0) {
-                    uint32_t course = rolling_courses[state->rolling_index % 3u];
-                    state->rolling_index = (uint8_t)((state->rolling_index + 1u) % 3u);
-                    state->course = course;
-                    state->lap_limit = course_info[course - 1].lap_limit;
-                    memcpy(state->driver_name, "wrf", 3);
-                    for (unsigned i = 0; i < WRF_RACER_COUNT; ++i) {
-                        state->grid[i].driver = i;
-                        state->grid[i].is_player = (uint8_t)(i == WRF_RACER_COUNT - 1);
-                        state->grid[i].alternate_color = 0;
-                    }
-                    state->grid_ready = 1;
-                    reload(result, WRF_SCENE_ROLLING);
-                } else if (slot == 1) {
-                    reload(result, WRF_SCENE_HISCORE);
-                } else {
-                    reload(result, WRF_SCENE_BIGI);
-                }
-                if (ctx->trace) {
-                    fprintf(stderr, "native_start_attract next_scene=%u attract_index=%u rolling_course=%u\n",
-                            result->next_scene, (unsigned)state->attract_index,
-                            result->next_scene == WRF_SCENE_ROLLING ? state->course : 0u);
-                    fflush(stderr);
-                }
-            } else if (ctx->selection == 3) {
-                result->action = WRF_FINISH;
-            } else {
-                /* SELECT CUP and the driver page keep these only when the player comes back to them. */
-                state->course = 0;
-                memset(state->grid, 0, sizeof(state->grid));
-                reload(result, dest[ctx->selection]);
-            }
-        }
-    }
-    return 0;
-}
-
-static int32_t update(void *instance, const wrf_host_v2 *host, wrf_state_v2 *state, wrf_result_v2 *result)
-try {
-    (void)host;
-    auto *ctx = static_cast<front_ctx *>(instance);
-    if (!ctx)
-        return 2;
-    wrf_key key;
-    int done = 0;
-    int status = input(ctx, &key);
-    unsigned shade = 0;
-    result->action = WRF_CONTINUE;
-    if (status)
-        return status;
-    switch (ctx->scene) {
-    case WRF_SCENE_SETUP:
-        if (ctx->boot_setup) {
-            reload(result, WRF_SCENE_FADE);
-            return 0;
-        }
-        status = front_setup_tick(ctx, key, ctx->tick, &done);
-        if (done) {
-            state->fade_in_menu = 1;
-            reload(result, WRF_SCENE_START);
-        }
-        break;
-    case WRF_SCENE_FADE:
-        status = fade_record(ctx, result, key);
-        break;
-    case WRF_SCENE_SPLIT:
-        memcpy(ctx->frame, ctx->raw.pixels.data(), 64000);
-        memcpy(ctx->palette, ctx->raw.palette, 768);
-        shade = ctx->tick < 63 ? 63 - ctx->tick : 0;
-        if (!ctx->skip_tick && (ctx->tick >= 210 || key != WRF_KEY_NONE))
-            ctx->skip_tick = ctx->tick + 1;
-        if (ctx->skip_tick) {
-            shade += ctx->tick + 1 - ctx->skip_tick;
-            if (shade >= 63)
-                reload(result, WRF_SCENE_BIGI);
-        }
-        break;
-    case WRF_SCENE_BIGI:
-        front_bigi_frame(ctx, ctx->tick, &shade, &done);
-        if (key != WRF_KEY_NONE || done) {
-            state->fade_in_menu = key != WRF_KEY_NONE;
-            reload(result, WRF_SCENE_START);
-        }
-        break;
-    case WRF_SCENE_START:
-        status = menu(ctx, key, state, result, &shade);
-        break;
-    case WRF_SCENE_HISCORE:
-        status = front_scores_tick(ctx, ctx->tick, key, &done, &shade);
-        if (done) {
-            state->fade_in_menu = 1;
-            reload(result, WRF_SCENE_START);
-        }
-        break;
-    case WRF_SCENE_CREDITS:
-        status = front_credits_tick(ctx, key, &done, &shade);
-        if (done) {
-            state->fade_in_menu = 1;
-            reload(result, WRF_SCENE_START);
-        }
-        break;
-    }
-    if (!status)
-        status = show(ctx, shade);
-    if (status)
-        return status;
-    if (ctx->trace && ctx->scene == WRF_SCENE_START && !shade && (int)ctx->selection != ctx->previous_selection) {
-        printf("native_start_selection=%u\n", ctx->selection);
-        fflush(stdout);
-        ctx->previous_selection = (int)ctx->selection;
-    }
-    if (ctx->trace && ctx->scene == WRF_SCENE_HISCORE && ctx->tick == 16) {
-        puts("native_scores_table=1");
-        fflush(stdout);
-    }
-    ++ctx->tick;
-    return 0;
-} catch (const std::exception &error) {
-    fprintf(stderr, "front: %s\n", error.what());
-    return 2;
-}
-
-static void leave(void *instance, const wrf_host_v2 *host, wrf_state_v2 *state)
-{
-    (void)state;
-    std::unique_ptr<front_ctx> ctx(static_cast<front_ctx *>(instance));
-    if (!ctx)
-        return;
-    if (ctx->scene == WRF_SCENE_BIGI || ctx->scene == WRF_SCENE_HISCORE || ctx->scene == WRF_SCENE_CREDITS)
-        host->set_track(host->context, 0, 0);
-}
-
-const wrf_scene_v3 *wrf_get_scene(void)
-{
-    static const wrf_scene_v3 api = {WRF_SCENE_ABI_V3, sizeof(wrf_scene_v3), enter, update, leave};
-    return &api;
-}
+extern "C" const wrf_scene_v3* wrf_get_scene() { return wrf::SceneModule<wrf::front::Front>::descriptor(); }

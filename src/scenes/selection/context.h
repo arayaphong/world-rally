@@ -1,13 +1,10 @@
 #pragma once
-#include "host.h"
-#include "image.h"
-#include "pressed_keys.h"
+#include "menu_context.h"
 #include "profile.h"
-#include "setup.h"
 #include <array>
 #include <cstdint>
-#include <optional>
 #include <string>
+#include <utility>
 
 namespace wrf::selection {
 
@@ -15,27 +12,16 @@ namespace wrf::selection {
 enum class Sound : unsigned { cups = 3, drivers = 4, move = 5, accept = 6, knock = 7 };
 
 // What the pages of this module have in common.
-class Context {
+class Context : public MenuContext {
 public:
     explicit Context(const Host& services);
 
-    void play(Sound sound) const;
-    void play_track(unsigned track) const { host.play_track(track, setup.music_level()); }
-    // The next key that goes down, or nothing.
-    std::optional<wrf_key> next_press();
+    void play(Sound sound) const { play_effect(std::to_underlying(sound)); }
     // Fill the picture with copies of the image, which drift with time.
     void draw_background(const Image& image, bool reverse = false);
     void show() const { host.present(frame, palette); }
 
-    Host host;
-    Setup setup;
     Profile profile;
-    Frame frame;
-    Palette palette{};
-    int ticks = 0;
-
-private:
-    PressedKeys keys_;
 };
 
 // The pictures of the drivers, in the order of their numbers.

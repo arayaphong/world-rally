@@ -1,25 +1,8 @@
 #include "context.h"
-#include <utility>
 
 namespace wrf::selection {
 
-Context::Context(const Host& services) : host(services), setup(Setup::load(host))
-{
-    host.set_effect_volume(setup.effect_level());
-    profile = Profile::load(host, setup.cups_won);
-}
-
-void Context::play(Sound sound) const
-{
-    if (setup.effects_enabled()) host.play_effect(std::to_underlying(sound));
-}
-
-std::optional<wrf_key> Context::next_press()
-{
-    while (const auto event = host.poll_key())
-        if (event->key < WRF_KEY_COUNT && keys_.press(*event)) return event->key;
-    return std::nullopt;
-}
+Context::Context(const Host& services) : MenuContext(services), profile(Profile::load(host, setup.cups_won)) {}
 
 void Context::draw_background(const Image& image, bool reverse)
 {

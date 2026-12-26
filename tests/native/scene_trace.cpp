@@ -688,8 +688,9 @@ void faults(Player& p)
         prepare(p, scene);
         if (!p.enter(scene)) throw std::runtime_error(name + "does not start");
         auto paths = p.paths;
-        // The C++17 build read this font without using it.
+        // The C++17 build read these fonts without using them.
         if (scene == WRF_SCENE_DRIVER) paths.erase("assets/DATA/FONT8X82.png");
+        if (scene == WRF_SCENE_START) paths.erase("assets/DATA/FON16X16.png");
         for (const auto& path : paths)
             for (int damage = 1; damage < int(Damage::count); ++damage) {
                 p.start(name + path + " damage " + std::to_string(damage));

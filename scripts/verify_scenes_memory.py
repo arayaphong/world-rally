@@ -2,7 +2,7 @@
 """Walk all scenes under AddressSanitizer and UndefinedBehaviorSanitizer.
 
 Uses the inputs of verify_scenes_match.py, and also makes every allocation fail in turn. A leak, a use
-after free, an access outside a buffer or a crash fails the check. Example, about 20 seconds for the
+after free, an access outside a buffer or a crash fails the check. Example, about two minutes for the
 menus and 80 for the races:
 
     python3 -B scripts/verify_scenes_memory.py build/native-game --part menus
