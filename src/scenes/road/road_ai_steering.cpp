@@ -58,7 +58,7 @@ int side_of(const RaceSimulation& sim, const Car& car)
 void weave(Car& car, bool player_behind)
 {
     if (!player_behind) {
-        car.ai_weave -= std::clamp(car.ai_weave, -weave_step, weave_step);
+        car.ai_weave = toward_zero(car.ai_weave, weave_step);
         return;
     }
     car.ai_weave += car.ai_weave_dir * weave_step;

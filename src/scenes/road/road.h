@@ -267,13 +267,19 @@ struct TrackData {
 };
 
 struct Camera {
-    int x{}, y{}, slope{}, yaw{}; // Additive lateral offset, absolute height, 16.16 pitch and yaw.
-    int target_yaw{}, ticks{};
-    int fly_in{200 * 65536};
-    int64_t front_scroll{}, back_scroll{}; // Pixel positions with 17 fractional bits (3/2 parallax).
-    std::array<int, 12> steering_history{};
-    bool at_grid() const { return fly_in <= 2 * 65536; }
+    int x{}, y{};         // from the middle of the road to the left, and up
+    int slope{}, yaw{};   // with 16 bits after the point
+    int target_yaw{};     // the direction of the road at the last picture
+    int ticks{};
+    int fly_in{200 * fixed_one}; // how high it still is above its place, at the start of a race
+    // The columns of the two pictures behind the road, with 17 bits after the point.
+    std::int64_t front_scroll{}, back_scroll{};
+    std::array<int, 12> steering_history{};     // of the last ticks
+    bool at_grid() const { return fly_in <= 2 * fixed_one; }
     void advance(const TrackData& track, const Car& car);
+
+private:
+    void turn_to(int target, bool at_once);
 };
 
 struct RaceSimulation {

@@ -16,7 +16,6 @@ using FireRequests = std::array<bool, cars>;
 
 struct DriverCommand {
     uint32_t buttons;
-    bool button_steering;
     int32_t steer_amount;  // Share of the full lock to turn to, up to WRF_STEERING_FULL.
 };
 

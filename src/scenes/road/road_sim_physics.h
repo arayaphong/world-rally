@@ -8,13 +8,16 @@ namespace road {
 
 constexpr int kLateralLimit = 800;
 
+// How a car drives. The speeds and the wheel have 16 bits after the point.
 struct CarTuning {
-    uint32_t top, rate, turn, turn_rate, base_launch;
-    int16_t base_turn_delay;
+    std::uint32_t top, rate;        // speed, and how much of it the car wins in a tick
+    std::uint32_t turn, turn_rate;  // the lock of the wheel, and how far it turns in a tick
+    std::uint32_t base_launch;      // of a jump
+    int base_turn_delay;            // ticks at the lock before the car slides
 };
 
 const CarTuning& car_tuning(int driver_id);
-int steer_direction(uint32_t input);
+int steer_direction(std::uint32_t buttons); // -1 to the left, 1 to the right
 std::uint32_t top_speed(const Car& car); // on a good road
 std::array<Position, cars> step_vehicles(RaceSimulation& sim);
 void step_surfaces(RaceSimulation& sim);

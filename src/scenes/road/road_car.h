@@ -145,13 +145,30 @@ struct CarRecovery {
     bool blink{};
 };
 
+// The start of a race: the right revs give a boost, and too many of them slow the car down.
 struct StartState {
-    uint32_t preview{};
-    int16_t boost_ticks{}, slow_ticks{};
+    std::uint32_t preview{}; // the revs, counted like the speed
+    int boost_ticks{}, slow_ticks{};
 
-    void rev(int driver_id, uint32_t input);
-    uint32_t launch();
-    uint32_t acceleration(uint32_t rate) const;
+    void rev(int driver_id, std::uint32_t buttons);
+    std::uint32_t launch(); // returns the revs if they change the start
+    std::uint32_t acceleration(std::uint32_t rate) const;
+};
+
+// The way of a player's car to the side in each tick, with 16 bits after the point.
+struct CarSteering {
+    std::int32_t wheel{};
+    std::int32_t force{};       // against the wheel, while the car slides
+    std::uint32_t drag{};       // the speed that this slide takes
+    int lock_ticks{};           // since the wheel reached its lock
+    std::int32_t slide{};       // the old way of the car, after the wheel turned to another side
+    std::int32_t slide_goal{};  // the way it keeps to
+    std::int32_t slide_time{};  // for these ticks, also with 16 bits after the point
+    std::uint32_t last_buttons{};
+    int surface_key{-1};
+
+    std::int32_t way() const { return force + slide + wheel; }
+    void straighten() { wheel = force = slide = slide_goal = slide_time = lock_ticks = 0, drag = 0; }
 };
 
 struct Car {
@@ -163,29 +180,19 @@ struct Car {
     bool alternate_color{};
     double steering_limit{1};
     double progress{}, lateral{}, steer{};
-    uint32_t speed{};
-    uint32_t water_depth{}; // 16.16, in world units.
+    std::uint32_t speed{};
+    std::uint32_t water_depth{}; // in world units, with 16 bits after the point
     int spray_timer{};
     TyreSpray spray{TyreSpray::none};
 
     CarHeight height;
     CarRecovery recovery;
-    int32_t edge_timer{};
+    int edge_timer{}; // more than 0 beside the road, where bumps do not launch the car
     DriverController controls;
     uint32_t ai_base_pace{};
     uint32_t ai_live_pace{};
     int ai_weave{}, ai_weave_dir{1};
-    int32_t steering_fp{};
-    int32_t turn_increment{};
-    int32_t turn_limit{};
-    uint32_t turn_drag{};
-    int32_t turn_force{};
-    int32_t lateral_adjustment{};
-    int32_t lateral_target{};
-    int32_t lateral_timer{};
-    uint16_t turn_ticks{};
-    uint32_t prev_input_flags{};
-    int prev_surface_key{-1};
+    CarSteering steering; // of a player
 
     std::int32_t effective_height() const { return height.now(); }
     bool airborne() const { return has_any_flag(height.flags, HeightFlag::airborne_mask); }

@@ -1,4 +1,5 @@
 #pragma once
+#include <algorithm>
 #include <cmath>
 #include <cstdint>
 
@@ -17,5 +18,10 @@ constexpr std::int32_t fixed_mul(std::int32_t a, std::int32_t b)
 inline int floor_to_int(double value) { return static_cast<int>(std::floor(value)); }
 // The place in a circle of this size, from 0 on. The value can be negative.
 constexpr int wrap(int value, int size) { return (value % size + size) % size; }
+
+constexpr std::int32_t toward_zero(std::int32_t value, std::int32_t step)
+{
+    return value - std::clamp(value, -step, step);
+}
 
 }  // namespace road

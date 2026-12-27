@@ -170,21 +170,21 @@ void test_steering_drag_and_drift(const wrf_host_v2& host)
     int ticks_to_drift = 0;
     for (int t = 0; t < 150; ++t) {
         sim.step();
-        if (car3.turn_force != 0) {
+        if (car3.steering.force != 0) {
             ticks_to_drift = t + 1;
             break;
         }
     }
     require(ticks_to_drift > 0 && ticks_to_drift < 80, "driver 3 should enter drift promptly at lock");
     for (int t = 0; t < 20; ++t) sim.step();
-    require(car3.turn_force == -car3.steering_fp && car3.turn_drag > 0, "turn_force and turn_drag active");
-    require(car3.turn_drag <= (car3.speed >> 2), "turn_drag bounded by speed >> 2");
+    require(car3.steering.force == -car3.steering.wheel && car3.steering.drag > 0, "turn_force and turn_drag active");
+    require(car3.steering.drag <= (car3.speed >> 2), "turn_drag bounded by speed >> 2");
 
     // Releasing steering deducts turn_drag from speed once and clears drift fields
-    const uint32_t expected_speed_after = car3.speed - car3.turn_drag;
+    const uint32_t expected_speed_after = car3.speed - car3.steering.drag;
     sim.player_controls().set_buttons(road::kAccelerate);
     sim.step();
-    require(car3.turn_force == 0 && car3.turn_drag == 0 && car3.turn_ticks == 0, "drift cleared on release");
+    require(car3.steering.force == 0 && car3.steering.drag == 0 && car3.steering.lock_ticks == 0, "drift cleared on release");
     require(car3.speed <= expected_speed_after + road::car_tuning(3).rate &&
             car3.speed >= expected_speed_after - road::car_tuning(3).rate,
             "turn_drag deducted from car.speed on release");
@@ -196,10 +196,10 @@ void test_steering_drag_and_drift(const wrf_host_v2& host)
     sim.player_controls().set_buttons(road::kAccelerate | road::kRight);
     for (int t = 0; t < 180; ++t) {
         sim.step();
-        if (car0.turn_force != 0) break;
+        if (car0.steering.force != 0) break;
     }
-    require(car0.turn_ticks == 52 && car0.turn_force != 0,
-            "driver 0 dry delay should be 52 ticks, got " + std::to_string(car0.turn_ticks));
+    require(car0.steering.lock_ticks == 52 && car0.steering.force != 0,
+            "driver 0 dry delay should be 52 ticks, got " + std::to_string(car0.steering.lock_ticks));
     std::printf("Case 3 (Steering drag buildup, release deduction & base_turn_delay): PASS\n");
 }
 
@@ -216,8 +216,8 @@ void test_surface_slide_and_drift_penalty(const wrf_host_v2& host, const fs::pat
     dry_sim.step();
     wet_sim.step();
     // On first direction tick, lateral_timer was set then checked next tick; both started with 0x5a000 vs 0x1e0000
-    require(dry_sim.field[dry_sim.player].lateral_timer == 0x5a000, "dry lateral_timer mismatch");
-    require(wet_sim.field[wet_sim.player].lateral_timer == 0x1e0000, "wet lateral_timer mismatch");
+    require(dry_sim.field[dry_sim.player].steering.slide_time == 0x5a000, "dry lateral_timer mismatch");
+    require(wet_sim.field[wet_sim.player].steering.slide_time == 0x1e0000, "wet lateral_timer mismatch");
 
     // Drift penalty: straight driving beats hard swerving from equal speed
     road::RaceSimulation s_straight, s_drift;
@@ -292,24 +292,24 @@ void test_analog_steering(const wrf_host_v2& host)
     for (int t = 0; t < 150; ++t) {
         const auto& a = drive(keys, road::kRight, 0, 1);
         const auto& b = drive(stick, 0, WRF_STEERING_FULL, 1);
-        require(a.steering_fp == b.steering_fp && a.turn_force == b.turn_force && a.turn_drag == b.turn_drag,
+        require(a.steering.wheel == b.steering.wheel && a.steering.force == b.steering.force && a.steering.drag == b.steering.drag,
                 "a full stick equals a held key");
     }
     setup_flat(host, keys, 0, 1);
     setup_flat(host, stick, 0, 1);
-    require(drive(stick, 0, WRF_STEERING_FULL / 2, 10).steering_fp == drive(keys, road::kRight, 0, 10).steering_fp,
+    require(drive(stick, 0, WRF_STEERING_FULL / 2, 10).steering.wheel == drive(keys, road::kRight, 0, 10).steering.wheel,
             "a half stick turns the wheel no faster than a key");
-    require(drive(stick, 0, WRF_STEERING_FULL / 2, 150).steering_fp == lock / 2, "a half stick holds half lock");
-    require(stick.field[stick.player].turn_force == 0 && stick.field[stick.player].turn_drag == 0,
+    require(drive(stick, 0, WRF_STEERING_FULL / 2, 150).steering.wheel == lock / 2, "a half stick holds half lock");
+    require(stick.field[stick.player].steering.force == 0 && stick.field[stick.player].steering.drag == 0,
             "half lock does not build up drift");
     const auto& eased = drive(stick, 0, WRF_STEERING_FULL / 4, 1);
-    require(eased.steering_fp < lock / 2 && eased.steering_fp > lock / 4, "easing the stick unwinds gradually");
-    require(drive(stick, 0, WRF_STEERING_FULL / 4, 100).steering_fp == lock / 4, "a quarter stick holds quarter lock");
-    require(drive(stick, 0, -WRF_STEERING_FULL / 4, 100).steering_fp == -(lock / 4), "the stick steers left");
-    require(drive(stick, road::kRight, -WRF_STEERING_FULL, 1).steering_fp > 0, "a held key overrides the stick");
-    require(drive(stick, 0, 0, 100).steering_fp == 0, "a centred stick straightens the wheel");
+    require(eased.steering.wheel < lock / 2 && eased.steering.wheel > lock / 4, "easing the stick unwinds gradually");
+    require(drive(stick, 0, WRF_STEERING_FULL / 4, 100).steering.wheel == lock / 4, "a quarter stick holds quarter lock");
+    require(drive(stick, 0, -WRF_STEERING_FULL / 4, 100).steering.wheel == -(lock / 4), "the stick steers left");
+    require(drive(stick, road::kRight, -WRF_STEERING_FULL, 1).steering.wheel > 0, "a held key overrides the stick");
+    require(drive(stick, 0, 0, 100).steering.wheel == 0, "a centred stick straightens the wheel");
     stick.field[stick.player].items.reverse_ticks = 50;
-    require(drive(stick, 0, WRF_STEERING_FULL / 2, 5).steering_fp < 0, "the reverse mine swaps the stick");
+    require(drive(stick, 0, WRF_STEERING_FULL / 2, 5).steering.wheel < 0, "the reverse mine swaps the stick");
     std::printf("Case 5 (Analog steering): PASS\n");
 }
 

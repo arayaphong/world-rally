@@ -299,17 +299,17 @@ void test_recovery()
         car.height.flags |= HeightFlag::recover;
         car.speed = top;
         car.steer = 1;
-        car.turn_ticks = 3;
-        car.turn_drag = car.turn_force = car.steering_fp = 9;
-        car.lateral_adjustment = car.lateral_target = car.lateral_timer = 9;
+        car.steering.lock_ticks = 3;
+        car.steering.drag = car.steering.force = car.steering.wheel = 9;
+        car.steering.slide = car.steering.slide_goal = car.steering.slide_time = 9;
         car.items.boost_ticks = 9;
         car.recovery.blink = true;
         race.run();
         require(car.recovery.delay == 79 && car.recovery.distance == distance * one && !car.recovery.blink &&
                 car.recovery.cycle == 0, "the start of the way back");
-        require(car.speed == 0 && car.steer == 0 && car.turn_ticks == 0 && car.turn_drag == 0 && car.turn_force == 0 &&
-                car.steering_fp == 0 && car.lateral_adjustment == 0 && car.lateral_target == 0 &&
-                car.lateral_timer == 0 && car.items.boost_ticks == 0, "the car stops");
+        require(car.speed == 0 && car.steer == 0 && car.steering.lock_ticks == 0 && car.steering.drag == 0 && car.steering.force == 0 &&
+                car.steering.wheel == 0 && car.steering.slide == 0 && car.steering.slide_goal == 0 &&
+                car.steering.slide_time == 0 && car.items.boost_ticks == 0, "the car stops");
         require(race.reported(road::RaceEventKind::recovery_start, false), "sound of the way back");
         race.track.rows[10 + distance / 64].recovery_lateral = 60;
         race.run(79);

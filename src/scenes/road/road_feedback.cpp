@@ -166,7 +166,7 @@ std::uint32_t skid_sound(const RaceSimulation& sim, bool driving)
     const Car& car = sim.field[sim.player];
     if (!driving || sim.demo_mode || sim.race.countdown > 0 || car.airborne() || car.recovering() || car.speed == 0) return 0;
     if (car.controls.buttons() & kBrake) return WRF_ROAD_SKID_BRAKE;
-    return car.turn_force != 0 ? WRF_ROAD_SKID_TURN : 0;
+    return car.steering.force != 0 ? WRF_ROAD_SKID_TURN : 0;
 }
 }  // namespace
 

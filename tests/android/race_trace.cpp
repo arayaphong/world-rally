@@ -159,17 +159,15 @@ void record(Trace& trace, const road::RaceSimulation& sim, const std::vector<roa
         add("ai_live_pace", car.ai_live_pace);
         add("ai_weave", car.ai_weave);
         add("ai_weave_dir", car.ai_weave_dir);
-        add("steering_fp", car.steering_fp);
-        add("turn_increment", car.turn_increment);
-        add("turn_limit", car.turn_limit);
-        add("turn_drag", car.turn_drag);
-        add("turn_force", car.turn_force);
-        add("lateral_adjustment", car.lateral_adjustment);
-        add("lateral_target", car.lateral_target);
-        add("lateral_timer", car.lateral_timer);
-        add("turn_ticks", car.turn_ticks);
-        add("prev_input_flags", car.prev_input_flags);
-        add("prev_surface_key", car.prev_surface_key);
+        add("steering_fp", car.steering.wheel);
+        add("turn_drag", car.steering.drag);
+        add("turn_force", car.steering.force);
+        add("lateral_adjustment", car.steering.slide);
+        add("lateral_target", car.steering.slide_goal);
+        add("lateral_timer", car.steering.slide_time);
+        add("turn_ticks", car.steering.lock_ticks);
+        add("prev_input_flags", car.steering.last_buttons);
+        add("prev_surface_key", car.steering.surface_key);
     }
     const auto& camera = sim.camera;
     trace.add("camera.x", camera.x);
@@ -427,7 +425,7 @@ private:
                 car.items.protection_ticks = 60;
                 const bool right = below(2);
                 const auto lock = static_cast<std::int32_t>(road::car_tuning(car.id).turn);
-                car.steering_fp = right ? lock : -lock; // turning the wheel this far takes a second
+                car.steering.wheel = right ? lock : -lock; // turning the wheel this far takes a second
                 drivers[i] = {road::kAccelerate | (right ? road::kRight : road::kLeft), 0, 100};
             }
             if (tick < 60) {

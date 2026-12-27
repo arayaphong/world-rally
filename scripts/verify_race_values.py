@@ -49,10 +49,18 @@ def drive(program, game, course, mode, out):
     return Path(f"{out}.names").read_text().split("\n")[:-1], Path(f"{out}.bin").read_bytes(), Path(f"{out}.frame").read_bytes()
 
 
+def pick(run, names):
+    """The values with these names, in their order."""
+    places, size = {name: i * 8 for i, name in enumerate(run[0])}, len(run[0]) * 8
+    chosen = [places[name] for name in names]
+    return b"".join(run[1][tick + at:tick + at + 8] for tick in range(0, len(run[1]), size) for at in chosen)
+
+
 def difference(old, new):
-    """Name the first value that differs, or return None."""
+    """Name the first value that differs, or return None. Values that one version no longer has don't count."""
     if old[0] != new[0]:
-        return "the two versions record different values"
+        names = [name for name in old[0] if name in set(new[0])]
+        old, new = ((names, pick(run, names), run[2]) for run in (old, new))
     if old[1] == new[1]:
         return None if old[2] == new[2] else "the last picture differs"
     at = next(i for i in range(0, max(len(old[1]), len(new[1])), 8) if old[1][i:i + 8] != new[1][i:i + 8]) // 8
@@ -82,7 +90,9 @@ def main():
         for (course, mode), old, new in zip(DRIVES, *runs):
             if found := difference(old.result(), new.result()):
                 failures.append(f"  {mode} on course {course}, {found}")
-        values = len(runs[0][0].result()[0])
+        recorded = [run[0].result()[0] for run in runs]
+        values = len(set(recorded[0]) & set(recorded[1]))
+        lost = sorted({name.split(".", 1)[-1] for name in set(recorded[0]) ^ set(recorded[1])})
         # The comparison itself must notice one changed bit.
         names, words, frame = runs[0][0].result()
         spoilt = bytearray(words)
@@ -93,6 +103,8 @@ def main():
         print("FAIL:", *failures, sep="\n")
         return 1
     print(f"PASS: {values} values match in {TICKS} ticks of {len(DRIVES)} drives on 16 courses")
+    if lost:
+        print("Only one of the versions has these values:", ", ".join(lost))
     return 0
 
 

@@ -34,7 +34,7 @@ DriverCommand sample_driver_command(const RaceSimulation& sim, int index)
     }
     if (sim.weapons.quake_owner >= 0 && index != sim.weapons.quake_owner)
         flags |= kJump;
-    return {flags, human, amount};
+    return {flags, amount};
 }
 
 double sample_lateral_step(RaceSimulation& sim, int index, uint32_t speed_limit)

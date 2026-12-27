@@ -19,13 +19,7 @@ void start_recovery(const TrackData& track, Car& car)
         ++rows;
     car.recovery = {.delay = wait_ticks, .distance = rows * section * fixed_one};
     car.items.clear_effects();
-    car.turn_drag = 0;
-    car.turn_ticks = 0;
-    car.turn_force = 0;
-    car.lateral_adjustment = 0;
-    car.lateral_target = 0;
-    car.lateral_timer = 0;
-    car.steering_fp = 0;
+    car.steering.straighten();
 }
 
 // A car that fell out of the world comes up again from where it was.
