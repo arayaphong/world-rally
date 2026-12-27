@@ -4,6 +4,8 @@ project(rally_tests C CXX)
 include(${CMAKE_CURRENT_SOURCE_DIR}/../../src/android/game.cmake)
 
 if(NOT ANDROID)
+    # The C libraries may come from an older gcc, whose libstdc++ must not be found first.
+    set(CMAKE_C_IMPLICIT_LINK_DIRECTORIES "")
     # Real OpenGL ES from Mesa, see verify_renderer.py.
     add_executable(start_screen start_screen.cpp ${src}/android/gl_renderer.cpp
         ${src}/android/android_frontend.cpp)

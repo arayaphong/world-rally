@@ -9,11 +9,15 @@ import argparse
 import json
 from pathlib import Path
 import subprocess
+import sys
 
 import numpy as np
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "scripts"))
+from compiler import cxx  # noqa: E402
+
 CMAKE = ROOT / "build/android-sdk/cmake/3.31.6/bin"
 SIZES = ((2992, 1344), (2404, 1080), (1280, 720), (1024, 768), (1000, 1000))
 
@@ -65,7 +69,8 @@ args = parser.parse_args()
 game, out = args.game.resolve(), args.output.resolve()
 (out / "saves").mkdir(parents=True, exist_ok=True)
 build = ROOT / "build/android-tests-gles"
-run(CMAKE / "cmake", "-S", "tests/android", "-B", build, "-G", "Ninja", f"-DCMAKE_MAKE_PROGRAM={CMAKE / 'ninja'}",
+run(CMAKE / "cmake", "--fresh", f"-DCMAKE_CXX_COMPILER={cxx()}", "-S", "tests/android", "-B", build, "-G", "Ninja",
+    f"-DCMAKE_MAKE_PROGRAM={CMAKE / 'ninja'}",
     stdout=subprocess.DEVNULL)
 run(CMAKE / "ninja", "-C", build, "--quiet", "start_screen")
 log = run(build / "start_screen", game, out, *(f"{w}x{h}" for w, h in SIZES), stdout=subprocess.PIPE).stdout
