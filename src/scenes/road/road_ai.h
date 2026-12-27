@@ -4,14 +4,17 @@
 
 namespace road {
 
-constexpr uint32_t kAiBaseRate = 0xa00u;
-constexpr uint32_t kAiBaseLaunch = 0x100000u;
+constexpr std::uint32_t ai_base_rate = 0xa00;
+constexpr std::uint32_t ai_base_launch = 0x100000;
 
 void init_opponents(RaceSimulation& sim);
 void update_opponents_pace(RaceSimulation& sim);
-uint32_t ai_input(const RaceSimulation& sim, int index);
+// The buttons that a rival holds: it always accelerates, and jumps when something is in its way.
+std::uint32_t ai_input(const RaceSimulation& sim, int index);
 bool ai_wants_fire(const RaceSimulation& sim, int index);
-double ai_lateral_step(RaceSimulation& sim, int index, uint32_t speed_limit);
-double ai_steering_step(RaceSimulation& sim, int index, uint32_t speed_limit);
+// How far a rival moves to the side in this tick: to its lane, and with ai_steering_step also around an
+// obstacle or to a bonus box.
+double ai_lateral_step(RaceSimulation& sim, int index, std::uint32_t speed_limit);
+double ai_steering_step(RaceSimulation& sim, int index, std::uint32_t speed_limit);
 
 }  // namespace road

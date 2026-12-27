@@ -284,7 +284,7 @@ void update_air_and_jump(RaceSimulation& sim, Car& car, uint32_t flags, const Su
         const int32_t divisor = std::max<int32_t>(1, int32_t(top_ref >> 16));
         const uint32_t doubled = std::min(car.speed * 2u, top_ref);
         const int32_t ratio = int32_t(doubled / uint32_t(divisor));
-        int32_t factor = int32_t(is_player ? spec.base_launch : kAiBaseLaunch);
+        int32_t factor = int32_t(is_player ? spec.base_launch : ai_base_launch);
         if (has_launch) {
             if (has_any_flag(launch, HeightFlag::low_launch) && !has_any_flag(launch, HeightFlag::launch)) {
                 factor >>= 2;
@@ -573,7 +573,7 @@ std::array<Position, cars> step_vehicles(RaceSimulation& sim)
 
         uint32_t flags = cmd.buttons;
         const uint32_t base_top = (human || car.ai_live_pace == 0) ? spec.top : car.ai_live_pace;
-        const uint32_t base_rate = human ? spec.rate : kAiBaseRate;
+        const uint32_t base_rate = human ? spec.rate : ai_base_rate;
         const double factor = active.speed_factor;
         int32_t limit_fp = fixed_mul(to_fixed(factor), int32_t(base_top));
         int32_t rate_fp = fixed_mul(to_fixed(factor), int32_t(base_rate));

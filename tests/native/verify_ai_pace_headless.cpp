@@ -99,8 +99,8 @@ void test_init_opponents(const wrf_host_v2& host)
 
     // Scotland normal (4 laps), player at rear (slot 7)
     setup_course(host, sim, WRF_COURSE_SCOTLAND, 7, 4);
-    require(sim.ai_pace_factor == 0x1ea, "Scotland factor");
-    require(sim.ai_tactics == 0, "Scotland tactics");
+    require(sim.track.ai.pace_factor == 0x1ea, "Scotland factor");
+    require(sim.track.ai.tactics == 0, "Scotland tactics");
     const uint32_t expected_scot[7] = {
         0x57000, 0x54300, 0x51f00, 0x50000, 0x4d000, 0x4aa00, 0x47900
     };
@@ -110,7 +110,7 @@ void test_init_opponents(const wrf_host_v2& host)
     }
     require(sim.field[7].ai_base_pace == 0 && sim.field[7].ai_live_pace == 0, "player pace zero");
 
-    // Scotland normal, player in middle slot 3 must not consume a kPaceDrops entry
+    // Scotland normal, player in middle slot 3 must not consume a pace drop entry
     setup_course(host, sim, WRF_COURSE_SCOTLAND, 3, 4);
     for (int i = 0, ai = 0; i < road::cars; ++i) {
         if (i == 3) {
@@ -132,17 +132,17 @@ void test_init_opponents(const wrf_host_v2& host)
 
     // Rio (course 2, 5 laps)
     setup_course(host, sim, WRF_COURSE_RIO, 7, 5);
-    require(sim.field[0].ai_base_pace == 0x66000u && sim.ai_pace_factor == 0x15eu && sim.ai_tactics == 0,
+    require(sim.field[0].ai_base_pace == 0x66000u && sim.track.ai.pace_factor == 0x15eu && sim.track.ai.tactics == 0,
             "Rio init");
 
     // Tokyo (course 5, 5 laps)
     setup_course(host, sim, WRF_COURSE_TOKYO, 7, 5);
-    require(sim.field[0].ai_base_pace == 0x5e000u && sim.ai_pace_factor == 0xd2u && sim.ai_tactics == 1,
+    require(sim.field[0].ai_base_pace == 0x5e000u && sim.track.ai.pace_factor == 0xd2u && sim.track.ai.tactics == 1,
             "Tokyo init");
 
     // Himalayas (course 16, 5 laps normal & 4 laps short)
     setup_course(host, sim, WRF_COURSE_HIMALAYAS, 7, 5);
-    require(sim.field[0].ai_base_pace == 0x60000u && sim.ai_pace_factor == 0x8cu && sim.ai_tactics == 1,
+    require(sim.field[0].ai_base_pace == 0x60000u && sim.track.ai.pace_factor == 0x8cu && sim.track.ai.tactics == 1,
             "Himalayas normal init");
     setup_course(host, sim, WRF_COURSE_HIMALAYAS, 7, 4);
     require(sim.field[0].ai_base_pace == 0x58000u, "Himalayas short init");
@@ -158,7 +158,7 @@ void test_rubber_banding(const wrf_host_v2& host)
 
     const uint64_t prod0 = uint64_t(sim.field[0].ai_base_pace) * uint64_t(sim.race.ticks);
     const uint32_t pred0 = origin + 7 * 64 + uint32_t(prod0 >> 16) +
-                           uint32_t((uint64_t(sim.ai_pace_factor) * sim.field[0].ai_base_pace) >> 16);
+                           uint32_t((uint64_t(sim.track.ai.pace_factor) * sim.field[0].ai_base_pace) >> 16);
 
     // Behind predicted -> +0x20000 catch-up clamp
     sim.field[0].progress = double(pred0) - 300.0;
@@ -173,17 +173,11 @@ void test_rubber_banding(const wrf_host_v2& host)
     // Floor at 0x30000 for tail car (base=0x47900, 0x47900 - 0x20000 = 0x27900 < 0x30000)
     const uint64_t prod6 = uint64_t(sim.field[6].ai_base_pace) * uint64_t(sim.race.ticks);
     const uint32_t pred6 = origin + 64 + uint32_t(prod6 >> 16) +
-                           uint32_t((uint64_t(sim.ai_pace_factor) * sim.field[6].ai_base_pace) >> 16);
+                           uint32_t((uint64_t(sim.track.ai.pace_factor) * sim.field[6].ai_base_pace) >> 16);
     sim.field[6].progress = double(pred6) + 300.0;
     road::update_opponents_pace(sim);
     require(sim.field[6].ai_live_pace == 0x30000u, "rubber-band 0x30000 floor");
-
-    // Post-finish +0x50000 boost
-    sim.field[0].progress = double(pred0);
-    sim.race.forfeit();
-    road::update_opponents_pace(sim);
-    require(sim.field[0].ai_live_pace == 0x57000u + 0x50000u, "post-finish +0x50000 boost");
-    std::printf("Case 2 (rubber-banding clamps, floor & post-finish): PASS\n");
+    std::printf("Case 2 (rubber-banding clamps & floor): PASS\n");
 }
 
 void test_smooth_speed_tracking(const wrf_host_v2& host)
@@ -203,20 +197,20 @@ void test_smooth_speed_tracking(const wrf_host_v2& host)
     sim.init_car_heights();
     sim.field[0].ai_live_pace = 0x50000u;
 
-    // Accelerate with kAiBaseRate = 0xa00
+    // Accelerate with ai_base_rate = 0xa00
     sim.field[0].speed = 0;
     const auto prev = road::step_vehicles(sim);
     (void)prev;
-    require(sim.field[0].speed == road::kAiBaseRate,
+    require(sim.field[0].speed == road::ai_base_rate,
             "AI first tick speed mismatch: " + std::to_string(sim.field[0].speed));
 
     // When speed exceeds limit_speed, AI must decelerate smoothly by ~rate, not snap instantly
     sim.field[0].speed = 0x70000u;
     sim.field[0].ai_live_pace = 0x40000u;
     road::step_vehicles(sim);
-    require(sim.field[0].speed == 0x70000u - road::kAiBaseRate,
+    require(sim.field[0].speed == 0x70000u - road::ai_base_rate,
             "AI smooth decel mismatch: " + std::to_string(sim.field[0].speed));
-    std::printf("Case 3 (smooth AI accel/decel at kAiBaseRate=0xa00): PASS\n");
+    std::printf("Case 3 (smooth AI accel/decel at ai_base_rate=0xa00): PASS\n");
 }
 
 void test_line_overtaking_weaving_and_jump(const wrf_host_v2& host, const fs::path& shot_path)

@@ -209,12 +209,13 @@ struct RaceEvent {
     bool penalized{};  // Moving contact changed the victim's driving state.
 };
 
+// How the rivals drive on a course.
 struct CourseAi {
-    int full_pace_laps{};
-    uint32_t lead_pace{};
-    uint32_t pace_factor{};
-    uint8_t tactics{};
-    int32_t weapon_delay{};
+    int full_pace_laps{};      // A race with fewer laps is slower.
+    std::uint32_t lead_pace{}; // of the first rival
+    std::uint32_t pace_factor{};
+    std::uint8_t tactics{};    // Not 0: they also make way for the player, or keep the player behind.
+    std::int32_t weapon_delay{};
 };
 
 // A course in memory. load_track in track_files.h reads it.
@@ -289,8 +290,6 @@ struct RaceSimulation {
     WeaponState weapons;
     std::vector<MovingObject> moving_objects;
     std::vector<RaceEvent> events;
-    uint32_t ai_pace_factor{};
-    uint8_t ai_tactics{};
 
     void init_car_heights();
     void init_moving_objects();

@@ -163,8 +163,7 @@ struct Car {
     HeightFlag pending_launch{HeightFlag::none};
     uint32_t ai_base_pace{};
     uint32_t ai_live_pace{};
-    int16_t ai_weave{};
-    int16_t ai_weave_dir{1};
+    int ai_weave{}, ai_weave_dir{1};
     int32_t steering_fp{};
     int32_t turn_increment{};
     int32_t turn_limit{};
