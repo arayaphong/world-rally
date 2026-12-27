@@ -261,7 +261,7 @@ int main(int argc, char** argv)
         // Quake global attribution: 6 grounded rivals credited, 1 airborne rival skipped
         Env qk;
         qk.setup(host, 2000.0, 0.0, 0x30000u);
-        qk.sim.field[5].height_flags = road::HeightFlag::ascending; // airborne rival
+        qk.sim.field[5].height.flags = road::HeightFlag::ascending; // airborne rival
         qk.sim.field[4].items.selector = road::WeaponSelector::quake;
         require(road::dispatch_weapon(qk.sim, 4), "AI 4 dispatches quake");
         require(qk.sim.field[4].items.hits_dealt == 6, "quake must credit 6 grounded rivals");

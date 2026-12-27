@@ -44,7 +44,7 @@ void launch(RaceSimulation& sim, int owner, MovingObject object)
 
 int launch_height(const Car& car, int half_height, const WeaponSpec& spec)
 {
-    return ((car.ground_height - car.effective_height()) >> 16) - half_height - spec.spawn_clearance;
+    return ((car.height.ground - car.effective_height()) >> 16) - half_height - spec.spawn_clearance;
 }
 
 void drop_mine(RaceSimulation& sim, int index, const WeaponSpec& spec, int spread = 0)

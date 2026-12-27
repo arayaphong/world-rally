@@ -42,7 +42,7 @@ bool touches(const TrackData& track, const Car& car, const MovingObject& object,
 
 Contact push(MovingObject& object, Car& car, int index)
 {
-    if (car.items.protection_ticks <= 0 && car.speed >= launching_speed) car.pending_launch |= HeightFlag::launch;
+    if (car.items.protection_ticks <= 0 && car.speed >= launching_speed) car.height.pending_launch |= HeightFlag::launch;
     object.owner_car = index;
     object.spawn_grace_ticks = spawn_grace_ticks;
     object.state = DriftingProp{.lateral_motion = to_fixed(car.steer * 40),
@@ -52,7 +52,7 @@ Contact push(MovingObject& object, Car& car, int index)
 
 Contact smash(MovingObject& object, const ObjectDescriptor& type, Car& car, int index)
 {
-    if (car.items.protection_ticks <= 0) car.pending_launch |= HeightFlag::launch;
+    if (car.items.protection_ticks <= 0) car.height.pending_launch |= HeightFlag::launch;
     object.owner_car = index;
     object.state = ShatterPending{.pattern = type.param, .impact_speed = static_cast<std::int32_t>(car.speed)};
     return {.breaks = true};
@@ -70,13 +70,13 @@ std::optional<Contact> run_into_weapon(RaceSimulation& sim, MovingObject& object
     switch (weapon->action) {
     case HazardContactAction::shatter_and_recover:
         object.state = ShatterPending{.impact_speed = static_cast<std::int32_t>(car.speed >> 1)};
-        if (!shielded) car.height_flags |= HeightFlag::recover;
+        if (!shielded) car.height.flags |= HeightFlag::recover;
         break;
     case HazardContactAction::homing_threshold_recover: {
         // A missile hits only in the second half of its way.
         const auto* missile = std::get_if<HomingProjectile>(&object.state);
         if (!missile || missile->gap > missile->initial_gap >> 1) return std::nullopt;
-        if (!shielded) car.height_flags |= HeightFlag::recover;
+        if (!shielded) car.height.flags |= HeightFlag::recover;
         break;
     }
     case HazardContactAction::trigger_reverse_steer:
@@ -113,14 +113,14 @@ void resolve_moving_contacts(RaceSimulation& sim)
         });
         if (object == sim.moving_objects.end()) continue;
 
-        const auto launch_before = car.pending_launch;
+        const auto launch_before = car.height.pending_launch;
         const auto reverse_before = car.items.reverse_ticks;
         const auto contact = run_into(sim, *object, types[object->id], i);
         if (!contact) continue;
         sim.report({.kind = RaceEventKind::moving_contact, .id = object->id,
                     .distance = double(object->distance), .lateral = double(object->lateral),
                     .attacker = object->owner_car, .victim = i, .flag = contact->breaks,
-                    .penalized = car.recovering() || car.pending_launch != launch_before ||
+                    .penalized = car.recovering() || car.height.pending_launch != launch_before ||
                                  car.items.reverse_ticks > reverse_before});
     }
 }

@@ -127,7 +127,7 @@ void test_missile_lock()
     for (const auto& [ahead, target] : {std::pair{0x30, -1}, {0x31, rival}, {0x321, rival}, {0x322, -1}}) {
         Race race;
         race.field[rival].progress = 640 + ahead;
-        race.field[rival].ground_height = -20 * 0x10000;
+        race.field[rival].height.ground = -20 * 0x10000;
         require(race.use(player, WeaponSelector::homing_missile), "a missile");
         const auto& missile = race.moving_objects.at(0);
         const auto& state = std::get<road::HomingProjectile>(missile.state);
@@ -151,8 +151,8 @@ void test_effects_on_cars()
     race.use(player, WeaponSelector::shield);
     require(items.boost_ticks == 900 && items.protection_ticks == 700, "boost and shield");
 
-    race.field[2].height_flags = road::HeightFlag::ascending;
-    race.field[3].height_flags = road::HeightFlag::recover;
+    race.field[2].height.flags = road::HeightFlag::ascending;
+    race.field[3].height.flags = road::HeightFlag::recover;
     require(!race.use(2, WeaponSelector::quake) && race.use(player, WeaponSelector::quake), "a quake from the ground");
     for (int i = 0; i < road::cars; ++i)
         require(race.field[i].items.hits_taken == (i == player || i == 2 || i == 3 ? 0 : 1), "who feels the quake");

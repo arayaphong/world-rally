@@ -91,7 +91,7 @@ void test_height_of_a_box()
         Course course;
         course.add(ObjectKind::solid);
         auto& car = course.drive(player, {100, 600}, {100, 630});
-        car.height = height * 0x10000;
+        car.height.base = height * 0x10000;
         course.resolve();
         require(car.contact.last.has_value() == hit, "height of a box");
     }
@@ -126,7 +126,7 @@ void test_bumps()
             const auto& car = course.drive(player, {lateral, from}, {lateral, to}, at_speed);
             course.resolve();
             const auto flag = kind == ObjectKind::bump ? HeightFlag::launch : HeightFlag::low_launch;
-            require(car.pending_launch == (hit ? flag : HeightFlag::none), "launch from a bump");
+            require(car.height.pending_launch == (hit ? flag : HeightFlag::none), "launch from a bump");
             require(course.count(road::RaceEventKind::bump) == (hit && kind == ObjectKind::bump), "event of a bump");
         }
     }
@@ -136,23 +136,23 @@ void test_bumps()
     course.add(ObjectKind::bump);
     auto& car = course.drive(player, {100, 600}, {100, 630});
     course.resolve();
-    require(car.pending_launch == HeightFlag::none && car.contact.last == 7u, "the first in the list");
+    require(car.height.pending_launch == HeightFlag::none && car.contact.last == 7u, "the first in the list");
     std::swap(course.sim.track.obstacles[1][0], course.sim.track.obstacles[1][1]);
     course.drive(player, {100, 600}, {100, 630});
     course.resolve();
-    require(car.pending_launch == HeightFlag::launch && car.progress == 630, "the other in the list");
+    require(car.height.pending_launch == HeightFlag::launch && car.progress == 630, "the other in the list");
     // The same bump does not launch the car again before the car has left it.
-    car.pending_launch = HeightFlag::none;
+    car.height.pending_launch = HeightFlag::none;
     course.sim.track.obstacles[1].pop_back();
     course.drive(player, {100, 630}, {100, 632});
     course.resolve();
-    require(car.pending_launch == HeightFlag::none && car.contact.on_bump, "still on the bump");
+    require(car.height.pending_launch == HeightFlag::none && car.contact.on_bump, "still on the bump");
     // A bump does nothing to a car that has just been on the edge of the road.
     car.contact = {};
     car.edge_timer = 1;
     course.drive(player, {100, 600}, {100, 630});
     course.resolve();
-    require(car.pending_launch == HeightFlag::none, "a bump at the edge of the road");
+    require(car.height.pending_launch == HeightFlag::none, "a bump at the edge of the road");
 }
 
 void test_bonus_box()
@@ -200,7 +200,7 @@ void test_props()
         Prop course(ObjectKind::drifting_prop, 610, road::IdleProp{}, at_speed);
         course.car().steer = .5;
         course.resolve();
-        require((course.car().pending_launch == HeightFlag::launch) == launched, "launch from a drifting object");
+        require((course.car().height.pending_launch == HeightFlag::launch) == launched, "launch from a drifting object");
         const auto& state = std::get<road::DriftingProp>(course.object().state);
         require(state.forward_motion == static_cast<int>(at_speed) * 70 && state.lateral_motion == 20 * 0x10000,
                 "push");
@@ -212,7 +212,7 @@ void test_props()
     }
     Prop course(ObjectKind::breakable_prop, 610, road::IdleProp{}, 1, 2);
     course.resolve();
-    require(course.car().pending_launch == HeightFlag::launch && course.sim.events[0].flag,
+    require(course.car().height.pending_launch == HeightFlag::launch && course.sim.events[0].flag,
             "a barrel launches at any speed");
     require(std::get<road::ShatterPending>(course.object().state).pattern == 2, "pattern of the parts");
     course.resolve();
@@ -293,7 +293,7 @@ void test_two_cars()
     for (const auto& [height, hit] : {std::pair{46 * 0x10000, true}, {46 * 0x10000 + 1, false}}) {
         Course flying;
         flying.drive(player, {0, 600}, {0, 606});
-        flying.drive(rival, {0, 622}, {0, 623}, 0).height = height;
+        flying.drive(rival, {0, 622}, {0, 623}, 0).height.base = height;
         require(flying.resolve().count == hit, "height between two cars");
     }
     // The cars meet across the start line, and three cars in a row give their pairs in a fixed order.

@@ -289,7 +289,7 @@ int main(int argc, char** argv)
         bump_env.sim.field[1].speed = 0x30000u;
         bump_env.sim.init_car_heights();
         bump_env.sim.step();
-        require(road::has_any_flag(bump_env.sim.field[1].pending_launch, road::HeightFlag::launch),
+        require(road::has_any_flag(bump_env.sim.field[1].height.pending_launch, road::HeightFlag::launch),
                 "AI car hitting track bump at >=0x28000 must queue HeightFlag::launch");
         bump_env.sim.step();
         require(bump_env.sim.field[1].airborne(), "AI car must become airborne on next tick after bump");

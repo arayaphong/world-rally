@@ -134,27 +134,27 @@ void record(Trace& trace, const road::RaceSimulation& sim, const std::vector<roa
         add("water_depth", car.water_depth);
         add("spray_timer", car.spray_timer);
         add("spray", car.spray);
-        add("height", car.height);
-        add("ground_height", car.ground_height);
-        add("ground_slope", car.ground_slope);
-        add("height_offset", car.height_offset);
-        add("height_correction", car.height_correction);
-        add("object_height", car.object_height);
-        add("arc_initial", car.arc_initial);
-        add("arc_remaining", car.arc_remaining);
-        add("vertical_effect", car.vertical_effect);
-        add("bounces", car.bounces);
-        add("height_flags", car.height_flags);
-        add("prev_height_flags", car.prev_height_flags);
-        add("grounded", car.grounded);
-        add("recovery_delay", car.recovery_delay);
-        add("recovery_distance", car.recovery_distance);
-        add("recovery_cycle", car.recovery_cycle);
-        add("recovery_blink", car.recovery_blink);
+        add("height", car.height.base);
+        add("ground_height", car.height.ground);
+        add("ground_slope", car.height.slope);
+        add("height_offset", car.height.lift);
+        add("height_correction", car.height.drop);
+        add("object_height", car.height.deck.value_or(INT32_MAX));
+        add("arc_initial", car.height.arc_start);
+        add("arc_remaining", car.height.arc);
+        add("vertical_effect", car.height.over_void ? -220 * 65536 : 0);
+        add("bounces", car.height.bounces);
+        add("height_flags", car.height.flags);
+        add("prev_height_flags", car.height.last_flags);
+        add("grounded", car.height.grounded);
+        add("recovery_delay", car.recovery.delay);
+        add("recovery_distance", car.recovery.distance);
+        add("recovery_cycle", car.recovery.cycle);
+        add("recovery_blink", car.recovery.blink);
         add("edge_timer", car.edge_timer);
         add("controls.buttons()", car.controls.buttons());
         add("controls.steering()", car.controls.steering());
-        add("pending_launch", car.pending_launch);
+        add("pending_launch", car.height.pending_launch);
         add("ai_base_pace", car.ai_base_pace);
         add("ai_live_pace", car.ai_live_pace);
         add("ai_weave", car.ai_weave);
@@ -270,7 +270,7 @@ public:
         if (tick / 70 % 9 == 3) turn_hard(tick % 70);
         // Too high for the roof it stood on a moment ago.
         for (auto& car : sim.field)
-            if (car.object_height != INT32_MAX && !car.airborne() && !below(20)) car.height = car.object_height + (100 << 16);
+            if (car.height.deck && !car.airborne() && !below(20)) car.height.base = *car.height.deck + (100 << 16);
         if (ticks_left == 250) fill_pool();
     }
 
@@ -348,7 +348,7 @@ private:
                 const double deck = decks[below(static_cast<int>(decks.size()))] * 64.;
                 const double before = below(128);
                 place(each, deck - before, below(401) - 200);
-                each.height += (below(300) - 40) << 16;
+                each.height.base += (below(300) - 40) << 16;
             }
             break;
         case 2: { // All cars run into each other, the last one is the fastest.
@@ -371,7 +371,7 @@ private:
             }
             break;
         case 5: // High above the ground.
-            car.height += (60 + below(200)) << 16;
+            car.height.base += (60 + below(200)) << 16;
             break;
         case 6: // Something that a car can push or break.
             for (const auto& object : sim.moving_objects)
@@ -385,7 +385,7 @@ private:
             {
                 const auto box = ramps_and_boxes[below(static_cast<int>(ramps_and_boxes.size()))];
                 place(car, box.progress - 100, box.lateral);
-                car.height += below(2) * (150 << 16);
+                car.height.base += below(2) * (150 << 16);
             }
             break;
         case 8: // A missile without a target, and one with a target.
@@ -403,12 +403,12 @@ private:
         constexpr std::array roof_limits{100, 48, 0, -16, -46, -48, -62};
         constexpr std::array ground_limits{78, 2, 0, -62};
         const auto lift = [&](std::int32_t surface, int limit) {
-            car.height += surface - car.effective_height() + (limit + below(3) - 1) * 65536;
+            car.height.base += surface - car.effective_height() + (limit + below(3) - 1) * 65536;
         };
-        if (car.object_height != INT32_MAX) {
-            if (!below(10)) lift(car.object_height, roof_limits[below(static_cast<int>(roof_limits.size()))]);
+        if (car.height.deck) {
+            if (!below(10)) lift(*car.height.deck, roof_limits[below(static_cast<int>(roof_limits.size()))]);
         } else if (!below(300)) {
-            lift(car.ground_height, ground_limits[below(static_cast<int>(ground_limits.size()))]);
+            lift(car.height.ground, ground_limits[below(static_cast<int>(ground_limits.size()))]);
         }
     }
 
@@ -420,9 +420,9 @@ private:
             if (!car.controls.is_human()) continue;
             if (tick == 0) {
                 // Back on the ground with a shield, whatever happened to it before.
-                car.height = car.ground_height;
-                car.height_offset = car.height_correction = 0;
-                car.height_flags = car.prev_height_flags = road::HeightFlag::contact;
+                car.height.base = car.height.ground;
+                car.height.lift = car.height.drop = 0;
+                car.height.flags = car.height.last_flags = road::HeightFlag::contact;
                 car.contact = {};
                 car.items.protection_ticks = 60;
                 const bool right = below(2);

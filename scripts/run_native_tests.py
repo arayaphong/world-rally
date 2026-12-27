@@ -163,8 +163,9 @@ def run_shared_unit(tmp: Path, source: Path, *link_args):
 
 def run_simulation_unit(tmp: Path, source: Path):
     names = ("road_ai", "road_ai_fire", "road_ai_steering", "road_camera", "road_collision", "road_controller",
-             "road_crossing", "road_impact", "road_moving", "road_moving_contact", "road_progress",
-             "road_sim", "road_sim_physics", "road_track", "road_rival_weapon", "road_weapons", "road_weapon_specs")
+             "road_crossing", "road_height", "road_impact", "road_moving", "road_moving_contact", "road_progress",
+             "road_recovery", "road_sim", "road_sim_physics", "road_track", "road_rival_weapon", "road_weapons",
+             "road_weapon_specs")
     sanitize = "-fsanitize=address,undefined"
     run_unit(tmp, source, sanitize,
              objects=compile_once(tmp / "simulation_objs", [ROOT / f"src/scenes/road/{name}.cpp" for name in names], sanitize))
@@ -240,6 +241,7 @@ def collect_suites(tmp, install, env, with_hiscore):
          runner=run_shared_unit)
     unit("road_ai", runner=run_simulation_unit)
     unit("road_collision", runner=run_simulation_unit)
+    unit("road_height", runner=run_simulation_unit)
     unit("road_weapons", runner=run_simulation_unit)
     unit("track_files", "src/scenes/road/track_files.cpp", runner=run_shared_unit)
 

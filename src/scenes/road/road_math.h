@@ -5,7 +5,7 @@
 // The numbers of the DOS game: whole numbers, and 32 bits with 16 of them after the point.
 namespace road {
 
-constexpr double fixed_one = 65536;
+constexpr std::int32_t fixed_one = 0x10000;
 constexpr std::int32_t to_fixed(double value) { return static_cast<std::int32_t>(value * fixed_one); }
 constexpr double from_fixed(std::int64_t value) { return static_cast<double>(value) / fixed_one; }
 // The product keeps its low 32 bits, as in the DOS game.

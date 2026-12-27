@@ -174,13 +174,13 @@ int main(int argc, char** argv) {
             jump_env.sim.events.clear();
             jump_env.sim.step();
             const auto& c = jump_env.sim.field[0];
-            if (road::has_any_flag(c.height_flags, road::HeightFlag::ascending)) saw_ascend = true;
-            if (saw_ascend && !saw_descend && road::has_any_flag(c.height_flags, road::HeightFlag::descending)) {
+            if (road::has_any_flag(c.height.flags, road::HeightFlag::ascending)) saw_ascend = true;
+            if (saw_ascend && !saw_descend && road::has_any_flag(c.height.flags, road::HeightFlag::descending)) {
                 saw_descend = true;
                 apex_tick = t;
             }
-            if (c.height_offset > max_lift) {
-                max_lift = c.height_offset;
+            if (c.height.lift > max_lift) {
+                max_lift = c.height.lift;
             }
             if (t == apex_tick) {
                 jump_env.renderer.draw(jump_env.sim, jump_env.assets);
@@ -213,7 +213,7 @@ int main(int argc, char** argv) {
         early_env.setup(host, WRF_COURSE_SCOTLAND_2, 172 * 64.0 + 4.0, 0.0, 350000);
         early_env.sim.player_controls().set_buttons(road::kAccelerate | road::kJump);
         early_env.sim.step();
-        require(!road::has_any_flag(early_env.sim.field[0].height_flags, road::HeightFlag::ascending),
+        require(!road::has_any_flag(early_env.sim.field[0].height.flags, road::HeightFlag::ascending),
                 "early kJump while water_depth < 14<<16 must be suppressed");
 
         ready_env.setup(host, WRF_COURSE_SCOTLAND_2, 172 * 64.0 + 4.0, 0.0, 350000);
@@ -225,11 +225,11 @@ int main(int argc, char** argv) {
             ready_env.sim.events.clear();
             ready_env.sim.step();
             const auto& c = ready_env.sim.field[0];
-            if (apex_tick < 0 && road::has_any_flag(c.height_flags, road::HeightFlag::descending)) apex_tick = t;
+            if (apex_tick < 0 && road::has_any_flag(c.height.flags, road::HeightFlag::descending)) apex_tick = t;
             for (const auto& ev : ready_env.sim.events) {
                 if (ev.kind == road::RaceEventKind::jump_land && land_tick < 0) {
                     land_tick = t;
-                    post_land_bounces = c.bounces;
+                    post_land_bounces = c.height.bounces;
                 }
             }
         }
@@ -252,12 +252,12 @@ int main(int argc, char** argv) {
             deck_env.sim.player_controls().set_buttons(road::kAccelerate);
             deck_env.sim.step();
             const auto& d = deck_env.sim.field[0];
-            if (d.object_height != std::numeric_limits<int32_t>::max()) {
+            if (d.height.deck) {
                 ++deck_frames;
-                max_deck_height = std::max(max_deck_height, d.height >> 16);
+                max_deck_height = std::max(max_deck_height, d.height.base >> 16);
             }
             if (d.airborne()) ++airborne_flag_frames;
-            if (!drew_deck && (d.height >> 16) >= 120) {
+            if (!drew_deck && (d.height.base >> 16) >= 120) {
                 deck_env.renderer.draw(deck_env.sim, deck_env.assets);
                 save_rgb_png(out_dir / "kyoto_bridge_deck.png", deck_env.renderer.frame.pixels().data(),
                              &deck_env.assets.palette[0].r);
@@ -266,7 +266,7 @@ int main(int argc, char** argv) {
 
             bypass_env.sim.player_controls().set_buttons(road::kAccelerate);
             bypass_env.sim.step();
-            require(bypass_env.sim.field[0].object_height == std::numeric_limits<int32_t>::max(),
+            require(bypass_env.sim.field[0].height.deck == std::nullopt,
                     "bypass lane lateral=240 must stay off bridge deck");
         }
         require(deck_frames >= 80 && max_deck_height >= 150 && airborne_flag_frames == 0 &&
@@ -286,14 +286,14 @@ int main(int argc, char** argv) {
         // Set speed to exact gate (no accelerate so speed stays exact 458752 vs 458751? No, check on first entry tick!)
         fast_env.sim.player_controls().set_buttons(road::kAccelerate);
         fast_env.sim.step();
-        require(road::has_any_flag(fast_env.sim.field[0].height_flags, road::HeightFlag::descending) &&
-                fast_env.sim.field[0].bounces == 2,
+        require(road::has_any_flag(fast_env.sim.field[0].height.flags, road::HeightFlag::descending) &&
+                fast_env.sim.field[0].height.bounces == 2,
                 "Italy row 69 at cutoff 458752 must trigger crest fall (bounces=2)");
 
         // With 0x70000 - 1 speed and no accelerate (actually rate reduces speed below cutoff on step)
         slow_env.sim.player_controls().set_buttons(0);
         slow_env.sim.step();
-        require(!road::has_any_flag(slow_env.sim.field[0].height_flags, road::HeightFlag::descending),
+        require(!road::has_any_flag(slow_env.sim.field[0].height.flags, road::HeightFlag::descending),
                 "Italy row 69 below cutoff (< 458752) must stay grounded");
 
         // Verify fast fall cleanly bounces & lands
@@ -328,7 +328,7 @@ int main(int argc, char** argv) {
                 env.sim.player_controls().set_buttons(road::kAccelerate);
                 env.sim.step();
                 const auto& c = env.sim.field[0];
-                if (road::has_any_flag(c.height_flags, road::HeightFlag::descending) && c.vertical_effect < 0) fell = true;
+                if (road::has_any_flag(c.height.flags, road::HeightFlag::descending) && c.height.over_void) fell = true;
                 if (c.recovering()) {
                     require(!road::RoadRumble{}.strength(env.sim), "a fall is not a collision stop");
                     recovered_started = true;
@@ -337,7 +337,7 @@ int main(int argc, char** argv) {
                         save_rgb_png(out_dir / file_prefix, env.renderer.frame.pixels().data(), &env.assets.palette[0].r);
                         saved = true;
                     }
-                    if (!saved && cid == WRF_COURSE_HIMALAYAS && c.recovery_delay < -5) {
+                    if (!saved && cid == WRF_COURSE_HIMALAYAS && c.recovery.delay < -5) {
                         env.renderer.draw(env.sim, env.assets);
                         save_rgb_png(out_dir / file_prefix, env.renderer.frame.pixels().data(), &env.assets.palette[0].r);
                         saved = true;

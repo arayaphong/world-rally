@@ -372,7 +372,7 @@ int main(int argc, char** argv) {
         for (int t = 0; t < 20; ++t) bst.sim.step();
         require(bst.sim.field[0].speed > road::car_tuning(0).top,
                 "active boost must exceed base top speed");
-        bst.sim.field[0].height_flags |= road::HeightFlag::recover;
+        bst.sim.field[0].height.flags |= road::HeightFlag::recover;
         bst.sim.step();
         require(bst.sim.field[0].items.boost_ticks == 0, "entering HeightFlag::recover must clear boost_ticks to 0");
         std::printf("PASS Case 4 (Selector 2 boost stacking, top speed boost, recovery clear): passed.\n");
@@ -425,7 +425,7 @@ int main(int argc, char** argv) {
     {
         Env qk;
         qk.setup(host, WRF_COURSE_SCOTLAND, 1000.0, 0.0, 0x40000);
-        qk.sim.field[0].height_flags = road::HeightFlag::ascending;
+        qk.sim.field[0].height.flags = road::HeightFlag::ascending;
         qk.sim.field[0].items.selector = road::WeaponSelector::quake;
         qk.sim.player_controls().set_buttons(road::kAccelerate | road::kFire);
         qk.sim.step();

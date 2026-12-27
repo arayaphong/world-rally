@@ -59,7 +59,6 @@ enum class HeightFlag : uint32_t {
     contact = 1u << 24,
     descending = 1u << 25,
     ascending = 1u << 26,
-    jump = 1u << 27,
     airborne_mask = (1u << 25) | (1u << 26),
     launch_mask = (1u << 15) | (1u << 19),
 };
@@ -118,6 +117,34 @@ struct CarContact {
     std::optional<unsigned> last;
 };
 
+// How high the car is, in world units with 16 bits after the point, and how it moves up and down.
+// The offsets are those of the car in the DOS game.
+struct CarHeight {
+    std::int32_t base{};              // +0x60, without the jump
+    std::int32_t lift{};              // +0x78, up from there in a jump
+    std::int32_t drop{};              // +0x7c, and down again
+    std::int32_t ground{};            // +0x70
+    std::int32_t slope{};             // +0x6c, of the ground
+    std::optional<std::int32_t> deck; // +0xec, a bridge above or below the car
+    std::int32_t arc_start{};         // +0x88, the way up is an arc that starts with this value
+    std::int32_t arc{};               // +0x80, and goes down to 0 at the top, and up again in the fall
+    int bounces{};                    // +0x9c, that are left
+    HeightFlag flags{HeightFlag::none}, last_flags{HeightFlag::none}; // +0xcc, now and in the last tick
+    HeightFlag pending_launch{HeightFlag::none};                      // from what the car ran over
+    bool grounded{true};              // so close to the ground that the wheels touch it
+    bool over_void{};                 // +0xc4, no ground to land on
+
+    std::int32_t now() const { return base + lift - drop; }
+};
+
+// The way back to the road.
+struct CarRecovery {
+    int delay{};             // +0xae
+    std::int32_t distance{}; // +0xfc, with 16 bits after the point
+    int cycle{};
+    bool blink{};
+};
+
 struct StartState {
     uint32_t preview{};
     int16_t boost_ticks{}, slow_ticks{};
@@ -141,26 +168,10 @@ struct Car {
     int spray_timer{};
     TyreSpray spray{TyreSpray::none};
 
-    int32_t height{};               // 16.16 fixed-point (+0x60)
-    int32_t ground_height{};        // 16.16 MAP ground height (+0x70)
-    int32_t ground_slope{};         // 16.16 MAP slope (+0x6c)
-    int32_t height_offset{};        // 16.16 jump lift (+0x78)
-    int32_t height_correction{};    // 16.16 fall drop (+0x7c)
-    int32_t object_height{0x7fffffff}; // 16.16 bridge deck height (+0xec)
-    int32_t arc_initial{};          // 16.16 jump parabola peak (+0x88)
-    int32_t arc_remaining{};        // 16.16 jump/fall progress (+0x80)
-    int32_t vertical_effect{};      // 16.16 void abyss threshold (+0xc4)
-    uint16_t bounces{};             // remaining landing bounces (+0x9c)
-    HeightFlag height_flags{HeightFlag::none};      // vertical state bits (+0xcc)
-    HeightFlag prev_height_flags{HeightFlag::none};
-    bool grounded{true};
-    int16_t recovery_delay{};       // +0xae
-    int32_t recovery_distance{};    // 16.16 +0xfc
-    uint16_t recovery_cycle{};
-    bool recovery_blink{};
+    CarHeight height;
+    CarRecovery recovery;
     int32_t edge_timer{};
     DriverController controls;
-    HeightFlag pending_launch{HeightFlag::none};
     uint32_t ai_base_pace{};
     uint32_t ai_live_pace{};
     int ai_weave{}, ai_weave_dir{1};
@@ -176,9 +187,9 @@ struct Car {
     uint32_t prev_input_flags{};
     int prev_surface_key{-1};
 
-    int32_t effective_height() const { return height + height_offset - height_correction; }
-    bool airborne() const { return has_any_flag(height_flags, HeightFlag::airborne_mask); }
-    bool recovering() const { return has_any_flag(height_flags, HeightFlag::recover); }
+    std::int32_t effective_height() const { return height.now(); }
+    bool airborne() const { return has_any_flag(height.flags, HeightFlag::airborne_mask); }
+    bool recovering() const { return has_any_flag(height.flags, HeightFlag::recover); }
 };
 
 using CarField = std::array<Car, cars>;

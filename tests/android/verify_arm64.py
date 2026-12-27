@@ -27,7 +27,7 @@ CMAKE = SDK / "cmake/3.31.6/bin"
 QEMU = "qemu-aarch64-static"
 UNIT_TESTS = ("simd_blit", "race_progress", "road_input", "road_pause", "controller_input", "resource_cache", "touch_layout", "image",
               "scene_host", "scene_module", "setup", "track_files", "road_picture",
-              "road_ai", "road_collision", "road_weapons", "sound_queue", "android_audio", "saves", "frame_stats")
+              "road_ai", "road_collision", "road_height", "road_weapons", "sound_queue", "android_audio", "saves", "frame_stats")
 SCOTLAND, COURSES, HZ = 1, range(1, 17), 70
 
 

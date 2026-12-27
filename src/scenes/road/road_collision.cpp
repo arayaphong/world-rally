@@ -99,7 +99,7 @@ bool launch_from_bump(RaceSimulation& sim, int index, Position from)
     const bool launched_low = fast && on_low_bump;
     if (launched || launched_low) {
         car.contact = {};
-        car.pending_launch |= launched ? HeightFlag::launch : HeightFlag::low_launch;
+        car.height.pending_launch |= launched ? HeightFlag::launch : HeightFlag::low_launch;
     }
     car.contact.on_bump = on_bump;
     if (launched)
@@ -145,7 +145,7 @@ void resolve_blocks(RaceSimulation& sim, int index, Position from, std::uint32_t
         car.contact.ticks = 0;
     } else {
         if (++car.contact.ticks >= longest_contact) {
-            car.height_flags |= HeightFlag::recover;
+            car.height.flags |= HeightFlag::recover;
             car.contact.ticks = 0;
         }
         // The contacts of the player are told after those with the other cars.

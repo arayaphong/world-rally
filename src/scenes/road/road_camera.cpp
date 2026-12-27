@@ -1,7 +1,6 @@
 #include "road.h"
 #include <algorithm>
 #include <cmath>
-#include <limits>
 
 namespace road {
 
@@ -18,8 +17,8 @@ void Camera::advance(const TrackData& track, const Car& car)
     int ground_pitch = (rise * (section - sub) + next_rise * sub) * 16;
     slope += (ground_pitch - slope) >> 3;
     fly_in -= fly_in >> 5;
-    int ground = car.airborne() || car.object_height != std::numeric_limits<int32_t>::max()
-                     ? (car.height >> 16)
+    int ground = car.airborne() || car.height.deck
+                     ? (car.height.base >> 16)
                      : row.elevation + ((next_rise * sub) >> 6);
     y = ground + 99 + (fly_in >> 16);
 

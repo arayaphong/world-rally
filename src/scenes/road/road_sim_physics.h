@@ -15,8 +15,7 @@ struct CarTuning {
 
 const CarTuning& car_tuning(int driver_id);
 int steer_direction(uint32_t input);
-void sample_ground(const TrackData& track, Car& car);
-void sample_object_surface(const TrackData& track, Car& car);
+std::uint32_t top_speed(const Car& car); // on a good road
 std::array<Position, cars> step_vehicles(RaceSimulation& sim);
 void step_surfaces(RaceSimulation& sim);
 

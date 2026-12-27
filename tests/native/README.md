@@ -25,7 +25,7 @@
 | รันเฉพาะ Scotland ผ่านตัวเกม | `python3 scripts/run_native_tests.py --suite native_routes_x11` |
 | รันเฉพาะ E2E | `python3 scripts/run_native_tests.py --category e2e` |
 | รันชุดเร็ว 25 รายการ | `python3 scripts/run_native_tests.py --fast` |
-| รันครบ 42 รายการ | `python3 scripts/run_native_tests.py` |
+| รันครบ 43 รายการ | `python3 scripts/run_native_tests.py` |
 
 ก่อนรันชุดที่ใช้เกม ให้ [บิลด์เกม](../../README.md) ด้วย `./run_native.py --build all --version` ในครั้งแรก หรือ `./run_native.py --build code --version` เมื่อแก้เฉพาะโค้ด ตัวรันทำงานบนสำเนาชั่วคราวของ `build/native-game/` ระบุโฟลเดอร์อื่นเป็นอาร์กิวเมนต์ได้ ใช้ `--skip-gameplay` เพื่อเว้นชุดขับห้าสนาม ส่วนเส้นทาง High Scores ของ `native_routes_x11` จะทำงานเมื่อเพิ่ม `--with-hiscore` เท่านั้น
 
@@ -45,6 +45,7 @@
 | [image](unit/image.cpp) | การวาดภาพ ย่อขยาย ปูพื้น และข้อความ เทียบกับการคำนวณทีละพิกเซล และการหยุดเมื่อเขียนออกนอกภาพ |
 | [road_ai](unit/road_ai.cpp) | ความเร็วไล่ตาม จังหวะยิงและกระโดด การเลือกเลน การส่ายกันผู้เล่น การหลบ และการเก็บกล่องของคู่แข่ง |
 | [road_collision](unit/road_collision.cpp) | ขอบกล่อง ความเร็ว ความสูง และเวลาที่การชนแต่ละแบบเริ่มมีผล โล่ และลำดับคู่รถที่ชน |
+| [road_height](unit/road_height.cpp) | การยืน กระโดด ตก เด้ง สะพาน น้ำ เหว และการพากลับสนาม |
 | [road_weapons](unit/road_weapons.cpp) | วงล้อแจกของ ระยะล็อกเป้า คิวอาวุธของคู่แข่ง ที่ว่างของรายการวัตถุ และการเคลื่อนที่จนวัตถุหายไป |
 | [setup](unit/setup.cpp) | SETUP.CFG 20,000 แบบเทียบกับตัวอ่านเดิม คะแนนที่เสีย และเลขในไฟล์ |
 

@@ -19,7 +19,6 @@ constexpr std::array directions{Direction{WRF_PAD_UP, kAccelerate}, Direction{WR
                                 Direction{WRF_PAD_LEFT, kLeft}, Direction{WRF_PAD_RIGHT, kRight}};
 
 // ROAD has these two bits on at all times.
-constexpr std::uint32_t always_set = 3;
 
 bool is_key(wrf_key key) { return key != WRF_KEY_NONE && key < WRF_KEY_COUNT; }
 // Whether an action goes on for as long as its button is down.

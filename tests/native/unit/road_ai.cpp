@@ -136,27 +136,27 @@ void test_fire_at_cars()
         Race race;
         race.place(other, ahead, lateral);
         require(race.fires(weapon) == fires, "distance to fire at a car");
-        race.field[other].height_flags = road::HeightFlag::recover;
+        race.field[other].height.flags = road::HeightFlag::recover;
         require(!race.fires(weapon), "not at a car on its way back");
-        race.field[other].height_flags = road::HeightFlag::contact;
+        race.field[other].height.flags = road::HeightFlag::contact;
         race.car().items.cooldown = 1;
         require(!race.fires(weapon), "a weapon waits");
         race.car().items.cooldown = 0;
-        race.car().height_flags = road::HeightFlag::recover;
+        race.car().height.flags = road::HeightFlag::recover;
         require(!race.fires(weapon), "not on its own way back");
     }
     Race race;
     require(!race.fires(WeaponSelector::none) && race.fires(WeaponSelector::clear_slot),
             "no weapon, and the empty one");
     require(race.fires(WeaponSelector::quake), "a quake is always good");
-    for (auto& car : race.field) car.height_flags = road::HeightFlag::ascending;
-    race.car().height_flags = road::HeightFlag::contact;
+    for (auto& car : race.field) car.height.flags = road::HeightFlag::ascending;
+    race.car().height.flags = road::HeightFlag::contact;
     require(!race.fires(WeaponSelector::quake), "nobody on the ground to feel it");
-    race.field[other].height_flags = road::HeightFlag::contact;
+    race.field[other].height.flags = road::HeightFlag::contact;
     race.weapons.quake_owner = other;
     require(!race.fires(WeaponSelector::quake), "one quake at a time");
     race.weapons.quake_owner = -1;
-    race.car().height_flags = road::HeightFlag::ascending;
+    race.car().height.flags = road::HeightFlag::ascending;
     require(!race.fires(WeaponSelector::quake), "not in the air");
 }
 
@@ -167,9 +167,9 @@ void test_boost_and_shield()
     race.car().items.boost_ticks = 1;
     require(!race.fires(WeaponSelector::turbo_boost), "one boost at a time");
     race.car().items.boost_ticks = 0;
-    race.car().grounded = false;
+    race.car().height.grounded = false;
     require(!race.fires(WeaponSelector::turbo_boost), "not in the air");
-    race.car().grounded = true;
+    race.car().height.grounded = true;
     for (const auto& [factor, fires] : {std::pair{.95, true}, {.9499, false}}) {
         race.track.surfaces[1].speed_factor = factor;
         require(race.fires(WeaponSelector::turbo_boost) == fires, "not on a slow road");
@@ -264,7 +264,7 @@ void test_obstacles()
             race.car().lateral = lateral;
             race.add_obstacle(kind, left, right, near, far);
             require(race.step() == step, "the way around an obstacle");
-            race.car().height = 51 * 0x10000;
+            race.car().height.base = 51 * 0x10000;
             require(race.step() == std::clamp(-lateral, -8., 8.), "above the obstacle");
         }
     }

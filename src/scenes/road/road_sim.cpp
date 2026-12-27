@@ -2,10 +2,10 @@
 #include "road_ai.h"
 #include "road_collision.h"
 #include "road_controller.h"
+#include "road_height.h"
 #include "road_moving.h"
 #include "road_sim_physics.h"
 #include "road_weapons.h"
-#include <limits>
 
 namespace road {
 
@@ -13,12 +13,11 @@ void RaceSimulation::init_car_heights()
 {
     for (auto& car : field) {
         sample_ground(track, car);
-        sample_object_surface(track, car);
-        car.height = car.ground_height;
-        car.object_height = std::numeric_limits<int32_t>::max();
-        car.grounded = true;
-        car.height_flags = HeightFlag::contact;
-        car.prev_height_flags = HeightFlag::contact;
+        car.height.base = car.height.ground;
+        car.height.deck.reset();
+        car.height.grounded = true;
+        car.height.flags = HeightFlag::contact;
+        car.height.last_flags = HeightFlag::contact;
     }
 }
 

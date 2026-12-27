@@ -18,7 +18,7 @@ bool RoadRenderer::draw_if_changed(const RaceSimulation& sim, const CourseAssets
     const Camera& camera = sim.camera;
     const Car& player = sim.field[sim.player];
     const std::array state{sim.race.ticks, camera.x, camera.y, camera.slope, camera.yaw, skyline_left(camera), sky_left(camera),
-                           player.effective_height(), static_cast<int>(player.recovery_blink),
+                           player.effective_height(), static_cast<int>(player.recovery.blink),
                            driver_label_phase(sim), engine_phase(sim), lamp_phase(sim), sim.weapons.hud_icon,
                            pause ? static_cast<int>(*pause) : -1, static_cast<int>(sim.race.finish)};
     if (drawn_state == state) return false;

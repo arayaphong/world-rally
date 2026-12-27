@@ -193,7 +193,7 @@ void WorldPainter::draw_car(int index)
     const Car& car = sim_.field[index];
     const int progress = static_cast<int>(car.progress);
     const int depth = projection_.depth_of(progress);
-    if (car.recovery_blink || depth < nearest_car || depth >= view_distance) return;
+    if (car.recovery.blink || depth < nearest_car || depth >= view_distance) return;
 
     const bool player = index == sim_.player;
     const int lateral = static_cast<int>(car.lateral);
@@ -216,7 +216,7 @@ void WorldPainter::draw_car(int index)
     const Sprite& driver = common_.driver[car.id][pose.picture()];
 
     const int dry_y = projection_.car_row(drop, depth) + std::min(4, (256 * 65536 / size_depth + 32768) >> 16);
-    const int sunk = car.grounded ? static_cast<int>(car.water_depth >> 16) * 64 / depth : 0;
+    const int sunk = car.height.grounded ? static_cast<int>(car.water_depth >> 16) * 64 / depth : 0;
     const int body_height = scaled(body.height);
     int clip = projection_.clip_y(size_depth);
     if (sunk) clip = std::min(clip, dry_y + (body_height + 1) / 2); // the water reaches to where the tyres would stand
@@ -232,7 +232,7 @@ void WorldPainter::draw_car(int index)
     canvas_.draw(driver.view(), {head_x, head_y + sunk, scaled(driver.width), scaled(driver.height), clip, depth},
                  driver_paint, Scaling::steps);
 
-    if (sim_.track.setup.dust && car.spray != TyreSpray::none && car.grounded && !car.recovering())
+    if (sim_.track.setup.dust && car.spray != TyreSpray::none && car.height.grounded && !car.recovering())
         draw_spray(car, pose, car_x, dry_y, depth, player);
 }
 

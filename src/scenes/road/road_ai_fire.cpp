@@ -39,7 +39,7 @@ bool has_target_behind(const RaceSimulation& sim, int index, double width)
 bool can_use_boost(const RaceSimulation& sim, const Car& car)
 {
     const Segment& segment = sim.track.segment_at(row_of(car.progress));
-    return car.grounded && car.items.boost_ticks <= 0 &&
+    return car.height.grounded && car.items.boost_ticks <= 0 &&
            sim.track.surface_at(segment, car.lateral).speed_factor >= 0.95;
 }
 

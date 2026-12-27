@@ -155,10 +155,10 @@ void test_t23_rare_items_and_pool(const wrf_host_v2& host)
     }
     require(sim.weapons.quake_owner == -1 && sim.weapons.quake_ticks == 0, "quake expired");
     sim.field[2].items.selector = road::WeaponSelector::quake;
-    sim.field[2].height_flags = road::HeightFlag::descending; /* airborne */
+    sim.field[2].height.flags = road::HeightFlag::descending; /* airborne */
     require(!road::dispatch_weapon(sim, 2) && sim.field[2].items.selector == road::WeaponSelector::quake,
             "retry4 retained while airborne");
-    sim.field[2].height_flags = road::HeightFlag::none;
+    sim.field[2].height.flags = road::HeightFlag::none;
     require(road::dispatch_weapon(sim, 2) && sim.weapons.quake_owner == 2 &&
             sim.weapons.quake_ticks == 120 && sim.field[2].items.selector == road::WeaponSelector::none,
             "retry4 succeeds once grounded");
