@@ -154,7 +154,7 @@ int main(int argc, char** argv)
         env.sim.field[0].lateral = 0.0;
         env.sim.field[0].speed = 0x30000u;
 
-        // Rival Pair A: AI 1 rear-ends AI 2 on left lane (+100 ahead of player, gap crosses 21.5 -> 18.0 across kCarLength=20)
+        // Rival Pair A: AI 1 rear-ends AI 2 on left lane (+100 ahead of player, gap crosses 21.5 -> 18.0 across car_length=20)
         env.sim.field[1].progress = 1878.5;
         env.sim.field[1].lateral = -110.0;
         env.sim.field[1].speed = 0x58000u;
@@ -162,7 +162,7 @@ int main(int argc, char** argv)
         env.sim.field[2].lateral = -110.0;
         env.sim.field[2].speed = 0x20000u;
 
-        // Rival Pair B: AI 3 rear-ends AI 4 on right lane (+140 ahead of player, gap crosses 21.5 -> 18.0 across kCarLength=20)
+        // Rival Pair B: AI 3 rear-ends AI 4 on right lane (+140 ahead of player, gap crosses 21.5 -> 18.0 across car_length=20)
         env.sim.field[3].progress = 1918.5;
         env.sim.field[3].lateral = 110.0;
         env.sim.field[3].speed = 0x58000u;

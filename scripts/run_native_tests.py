@@ -161,6 +161,14 @@ def run_shared_unit(tmp: Path, source: Path, *link_args):
              libraries=["-lpng", "-lhwy"])
 
 
+def run_simulation_unit(tmp: Path, source: Path):
+    names = ("road_ai", "road_camera", "road_collision", "road_controller", "road_crossing", "road_impact", "road_moving",
+             "road_moving_contact", "road_progress", "road_sim", "road_sim_physics", "road_track", "road_weapons")
+    sanitize = "-fsanitize=address,undefined"
+    run_unit(tmp, source, sanitize,
+             objects=compile_once(tmp / "simulation_objs", [ROOT / f"src/scenes/road/{name}.cpp" for name in names], sanitize))
+
+
 def run_c_scene(install: Path, tmp: Path, source: Path, *, capture=True):
     exe = tmp / source.stem
     run_cmd([
@@ -230,6 +238,7 @@ def collect_suites(tmp, install, env, with_hiscore):
     unit("road_pause", "src/scenes/road/road_pause.cpp", runner=run_shared_unit)
     unit("road_picture", *(f"src/scenes/road/{name}.cpp" for name in ("road_canvas", "road_ground", "road_sky", "road_view", "road_track")),
          runner=run_shared_unit)
+    unit("road_collision", runner=run_simulation_unit)
     unit("track_files", "src/scenes/road/track_files.cpp", runner=run_shared_unit)
 
     def integration(name, filename, runner=run_road, **kwargs):

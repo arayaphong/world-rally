@@ -331,7 +331,7 @@ int main(int argc, char** argv) {
         scrape.sim.step();
         require(driver.speed == 0 && !rumble.strength(scrape.sim), "recovery must stop without repeating rumble");
 
-        // AI-vs-AI converging side collision: gap closes 83.0 -> 79.8 across 2*kCarHalfWidth (82)
+        // AI-vs-AI converging side collision: gap closes 83.0 -> 79.8 across 2*car_half_width (82)
         Env ai;
         ai.setup(host, WRF_COURSE_SCOTLAND, 6592.0, -500.0, 0);
         ai.sim.field[1].progress = 6592.0;

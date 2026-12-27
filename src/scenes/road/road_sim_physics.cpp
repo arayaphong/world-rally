@@ -539,8 +539,8 @@ void sample_object_surface(const TrackData& track, Car& car)
 
     const int32_t gap = ahead_dist - behind_dist;
     if (gap <= 0 || gap >= 32 ||
-        ahead_lat + ahead_left > int32_t(car.lateral) + kCarHalfWidth ||
-        ahead_lat + ahead_right < int32_t(car.lateral) - kCarHalfWidth)
+        ahead_lat + ahead_left > int32_t(car.lateral) + car_half_width ||
+        ahead_lat + ahead_right < int32_t(car.lateral) - car_half_width)
         return;
 
     const int32_t diff = int32_t(uint32_t(ahead_height - behind_height) << 16);

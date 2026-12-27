@@ -17,7 +17,7 @@ add_executable(race_trace race_trace.cpp)
 target_link_libraries(race_trace PRIVATE game)
 target_include_directories(race_trace PRIVATE ${src}/scenes/road)
 foreach(test simd_blit race_progress road_input road_pause controller_input resource_cache touch_layout
-        image scene_host scene_module setup track_files road_picture)
+        image scene_host scene_module setup track_files road_picture road_collision)
     add_executable(${test} ${repository}/tests/native/unit/${test}.cpp)
     target_link_libraries(${test} PRIVATE game)
     target_include_directories(${test} PRIVATE ${src}/scenes/road)

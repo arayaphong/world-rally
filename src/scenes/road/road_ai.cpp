@@ -289,11 +289,11 @@ double ai_steering_step(RaceSimulation& sim, int index, uint32_t speed_limit)
                 const double far_d = double(row * section + obs.far) - car.progress;
                 if (far_d < 0.0 || near_d > 192.0)
                     continue;
-                if (car_bottom < obs.top || car_bottom - kCarHeight > obs.bottom)
+                if (!car_reaches(car_bottom, obs.top, obs.bottom))
                     continue;
 
                 if (obs.kind == ObjectKind::solid || obs.kind == ObjectKind::wall) {
-                    const double pad = double(kCarHalfWidth) + 16.0;
+                    const double pad = double(car_half_width) + 16.0;
                     if (car.lateral > double(obs.left) - pad && car.lateral < double(obs.right) + pad &&
                         near_d < nearest_obs_dist) {
                         nearest_obs_dist = near_d;
