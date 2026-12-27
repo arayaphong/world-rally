@@ -98,11 +98,9 @@ struct CarTiming {
 struct CarItems {
     int32_t cooldown{};
     uint32_t last_bonus{UINT32_MAX};
-    int16_t boost_ticks{};
-    int16_t reverse_ticks{};
-    int16_t protection_ticks{};
+    int boost_ticks{}, reverse_ticks{}, protection_ticks{};
     WeaponSelector selector{WeaponSelector::none};
-    int8_t last_attacker{-1};
+    int last_attacker{-1};
     uint16_t hits_dealt{};
     uint16_t hits_taken{};
 

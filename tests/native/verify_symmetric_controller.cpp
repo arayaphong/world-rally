@@ -103,7 +103,7 @@ struct Env {
         sim.init_moving_objects();
         sim.init_weapons();
         sim.init_opponents();
-        sim.weapons.ai_event_delay = 100000;
+        sim.weapons.ai.delay = 100000;
         sim.camera.fly_in = 0;
         sim.camera.advance(sim.track, sim.field[0]);
     }
@@ -127,20 +127,20 @@ int main(int argc, char** argv)
         auto& ahead = sim.field[1];
         ahead.progress = sim.field[0].progress + 200;
         sim.race.player_rank = 2;
-        sim.weapons.ai_event_delay = 0;
+        sim.weapons.ai.delay = 0;
         road::step_weapons_after_move(sim);
-        require(sim.weapons.ai_event_target == 1, "AI was selected before controller switch");
+        require(sim.weapons.ai.target == 1, "AI was selected before controller switch");
         ahead.controls.assign(road::ControllerKind::human);
         ahead.controls.set_buttons(road::kLeft);
         ahead.items.selector = road::WeaponSelector::shield;
         sim.init_opponents();
         for (int tick = 0; tick < 36; ++tick)
             road::step_weapons_before_move(sim, road::sample_fire_requests(sim));
-        require(sim.weapons.ai_event_target == -1 && ahead.items.selector == road::WeaponSelector::shield,
+        require(sim.weapons.ai.target == -1 && ahead.items.selector == road::WeaponSelector::shield,
                 "switching to human cancels a queued AI weapon");
-        sim.weapons.ai_event_delay = 0;
+        sim.weapons.ai.delay = 0;
         road::step_weapons_after_move(sim);
-        require(sim.weapons.ai_event_target == -1, "human ahead must not receive an AI weapon warning");
+        require(sim.weapons.ai.target == -1, "human ahead must not receive an AI weapon warning");
         ahead.controls.assign(road::ControllerKind::ai);
         ahead.controls.set_buttons(road::kBrake);
         sim.init_opponents();
@@ -174,7 +174,7 @@ int main(int argc, char** argv)
                 "human car 0 and human car 1 must steer in opposite directions independently");
         bool saw_p2_mine = false;
         for (const auto& m : env.sim.moving_objects) {
-            if (m.owner_car == 1 && m.type() == road::MovingObjectType::sliding_hazard)
+            if (m.owner_car == 1 && m.is<road::SlidingHazard>())
                 saw_p2_mine = true;
         }
         require(saw_p2_mine && env.sim.field[1].items.selector == road::WeaponSelector::none,
@@ -270,7 +270,7 @@ int main(int argc, char** argv)
         trap.sim.step();
         bool ai3_dropped_mine = false;
         for (const auto& m : trap.sim.moving_objects) {
-            if (m.owner_car == 3 && m.type() == road::MovingObjectType::sliding_hazard)
+            if (m.owner_car == 3 && m.is<road::SlidingHazard>())
                 ai3_dropped_mine = true;
         }
         require(ai3_dropped_mine, "AI 3 must autonomously drop rear_mine when trailed by AI 4");

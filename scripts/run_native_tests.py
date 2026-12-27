@@ -163,7 +163,8 @@ def run_shared_unit(tmp: Path, source: Path, *link_args):
 
 def run_simulation_unit(tmp: Path, source: Path):
     names = ("road_ai", "road_camera", "road_collision", "road_controller", "road_crossing", "road_impact", "road_moving",
-             "road_moving_contact", "road_progress", "road_sim", "road_sim_physics", "road_track", "road_weapons")
+             "road_moving_contact", "road_progress", "road_sim", "road_sim_physics", "road_track", "road_rival_weapon",
+             "road_weapons", "road_weapon_specs")
     sanitize = "-fsanitize=address,undefined"
     run_unit(tmp, source, sanitize,
              objects=compile_once(tmp / "simulation_objs", [ROOT / f"src/scenes/road/{name}.cpp" for name in names], sanitize))
@@ -223,8 +224,7 @@ def collect_suites(tmp, install, env, with_hiscore):
 
     unit("resource_cache")
     unit("race_progress", "src/scenes/road/road_progress.cpp")
-    # Discard the simulation code in the same translation unit as the weapon tables.
-    unit("weapon_specs", "-ffunction-sections", "src/scenes/road/road_weapons.cpp", "-Wl,--gc-sections")
+    unit("weapon_specs", "src/scenes/road/road_weapon_specs.cpp")
     unit("audio_queue", "src/host/audio_output.cpp", "src/host/native_mixer.cpp",
          "src/host/game_files.cpp", "-lvorbisfile")
     unit("controller_input", "src/host/controller_input.cpp")
@@ -239,6 +239,7 @@ def collect_suites(tmp, install, env, with_hiscore):
     unit("road_picture", *(f"src/scenes/road/{name}.cpp" for name in ("road_canvas", "road_ground", "road_sky", "road_view", "road_track")),
          runner=run_shared_unit)
     unit("road_collision", runner=run_simulation_unit)
+    unit("road_weapons", runner=run_simulation_unit)
     unit("track_files", "src/scenes/road/track_files.cpp", runner=run_shared_unit)
 
     def integration(name, filename, runner=run_road, **kwargs):

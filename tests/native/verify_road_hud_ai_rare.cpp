@@ -193,14 +193,14 @@ void test_t23_rare_items_and_pool(const wrf_host_v2& host)
     setup_sim(host, sim, assets);
     sim.race.player_rank = 2;
     sim.field[1].progress = sim.field[0].progress + 200.0;
-    sim.weapons.ai_event_delay = 0;
+    sim.weapons.ai.delay = 0;
     road::step_weapons_after_move(sim);
-    require(sim.weapons.ai_event_target == 1 && sim.weapons.ai_event_timer == 35,
+    require(sim.weapons.ai.target == 1 && sim.weapons.ai.timer == 35,
             "natural AI queue scheduled 35-tick timer");
     for (int t = 0; t < 36; ++t) {
         road::step_weapons_before_move(sim, {});
     }
-    require(sim.weapons.ai_event_target == -1 && sim.field[1].items.selector == road::WeaponSelector::none,
+    require(sim.weapons.ai.target == -1 && sim.field[1].items.selector == road::WeaponSelector::none,
             "natural AI queue dispatched and cleared");
 
     /* 26 capacity cases on 256-entry moving_objects pool */
@@ -210,11 +210,7 @@ void test_t23_rare_items_and_pool(const wrf_host_v2& host)
         road::WeaponSelector::homing_missile,
         road::WeaponSelector::reverse_mine,
     };
-    const road::MovingObjectType expected_types[3] = {
-        road::MovingObjectType::sliding_hazard,
-        road::MovingObjectType::homing_projectile,
-        road::MovingObjectType::wave_mine,
-    };
+    const road::MovingObjectState expected_types[3] = {road::SlidingHazard{}, road::HomingProjectile{}, road::WaveMine{}};
     for (size_t n : {size_t(252), size_t(253), size_t(254)}) {
         for (int s_idx = 0; s_idx < 3; ++s_idx) {
             setup_sim(host, sim, assets);
@@ -222,7 +218,7 @@ void test_t23_rare_items_and_pool(const wrf_host_v2& host)
             sim.field[1].items.selector = spawn_sels[s_idx];
             require(road::dispatch_weapon(sim, 1), "pool spawn dispatch");
             require(sim.moving_objects.size() == n + 1, "pool spawn +1 size");
-            require(sim.moving_objects.back().type() == expected_types[s_idx], "pool spawn object type");
+            require(sim.moving_objects.back().state.index() == expected_types[s_idx].index(), "pool spawn object type");
         }
     }
 
@@ -266,7 +262,7 @@ void test_t23_rare_items_and_pool(const wrf_host_v2& host)
         for (size_t k = 0; k < n; ++k)
             require(sim.moving_objects[k].id == 0x100u + unsigned(k), "burst preserved original entries");
         for (size_t k = n; k < sim.moving_objects.size(); ++k)
-            require(sim.moving_objects[k].type() == road::MovingObjectType::sliding_hazard, "burst added type 3");
+            require(sim.moving_objects[k].is<road::SlidingHazard>(), "burst added type 3");
     }
 
     std::printf("Part A T23 (rare items + natural AI queue + 26 pool capacity cases): PASS\n");

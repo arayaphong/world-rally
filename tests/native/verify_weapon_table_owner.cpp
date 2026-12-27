@@ -107,7 +107,7 @@ struct Env {
         sim.init_car_heights();
         sim.init_moving_objects();
         sim.init_weapons();
-        sim.weapons.ai_event_delay = 100000;
+        sim.weapons.ai.delay = 100000;
         sim.camera.fly_in = 0;
         sim.camera.advance(sim.track, sim.field[0]);
     }
@@ -130,12 +130,12 @@ int main(int argc, char** argv)
         env.sim.field[0].items.selector = road::WeaponSelector::rear_mine;
         require(road::dispatch_weapon(env.sim, 0), "dispatch rear_mine");
         const auto& spawned = env.sim.moving_objects.back();
-        require(spawned.owner_car == 0 && spawned.spawn_grace_ticks == road::kDefaultSpawnGraceTicks,
+        require(spawned.owner_car == 0 && spawned.spawn_grace_ticks == road::spawn_grace_ticks,
                 "spawned mine must record owner_car=0 and grace=12");
         const int mine_dist = spawned.distance;
         const int mine_lat = spawned.lateral;
 
-        for (int t = 1; t <= int(road::kDefaultSpawnGraceTicks); ++t) {
+        for (int t = 1; t <= road::spawn_grace_ticks; ++t) {
             env.sim.field[0].progress = double(mine_dist) - 2.0;
             env.sim.field[0].lateral = double(mine_lat);
             env.sim.field[0].speed = 0;
@@ -162,7 +162,7 @@ int main(int argc, char** argv)
         require(env.sim.field[0].speed == 0, "forced recovery must stop the car");
         int owned_frags = 0;
         for (const auto& m : env.sim.moving_objects) {
-            if (m.type() == road::MovingObjectType::fragment && m.owner_car == 0) ++owned_frags;
+            if (m.is<road::Fragment>() && m.owner_car == 0) ++owned_frags;
         }
         require(owned_frags == 8, "shattered mine fragments must inherit owner_car=0");
         std::printf("PASS Case 1 (owner_car & 12-tick spawn_grace_ticks immunity + post-grace self-hit): passed.\n");
@@ -242,7 +242,7 @@ int main(int argc, char** argv)
             hom.sim.step();
             int owned_fx = 0;
             for (const auto& m : hom.sim.moving_objects) {
-                if (m.type() == road::MovingObjectType::explosion_fx && m.owner_car == 0)
+                if (m.is<road::ExplosionFx>() && m.owner_car == 0)
                     ++owned_fx;
             }
             if (owned_fx == 6 && !saw_explosion) {

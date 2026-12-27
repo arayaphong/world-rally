@@ -195,9 +195,8 @@ void record(Trace& trace, const road::RaceSimulation& sim, const std::vector<roa
     trace.add("moving_objects.hash", moving.value);
     Hash effects;
     const auto& w = sim.weapons;
-    MovingHash{effects}.all(w.bonus_index, w.burst_uses, w.quake_owner, w.quake_ticks, w.hud_icon, w.ai_event_delay,
-                            w.ai_event_timer, w.ai_event_index, w.ai_event_target, w.ai_event_command,
-                            w.ai_event_pending, w.last_player_row);
+    MovingHash{effects}.all(w.bonus_index, w.burst_uses, w.quake_owner, w.quake_ticks, w.hud_icon, w.ai.delay, w.ai.timer,
+                            w.ai.index, w.ai.target, w.ai.command, w.ai.pending, w.ai.last_player_row);
     for (const auto& hit : sim.car_impacts)
         MovingHash{effects}.all(hit.start_tick, hit.car_a, hit.car_b, hit.progress, hit.lateral, hit.height_fp, hit.x, hit.y, hit.active, hit.visible);
     for (const auto& event : events)
@@ -247,7 +246,7 @@ public:
         // Soon the list of the bonus boxes starts again.
         sim.weapons.bonus_index = 254;
         // The rivals need no lap before their first weapon.
-        sim.weapons.ai_event_delay = 40;
+        sim.weapons.ai.delay = 40;
         // The race must not end: the scene stops the simulation there. The dial has one digit for the laps.
         sim.race.lap_limit = 9;
         sim.player_controls().assign(human_player ? road::ControllerKind::human : road::ControllerKind::ai);

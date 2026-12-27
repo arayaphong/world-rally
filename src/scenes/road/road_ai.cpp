@@ -97,8 +97,8 @@ uint32_t ai_input(const RaceSimulation& sim, int index)
         const ObjectKind kind = sim.track.object_descriptors[obj.id].kind;
         const bool is_prop = (kind == ObjectKind::drifting_prop);
         const bool is_ground_hazard = (kind == ObjectKind::weapon_hazard) &&
-                                      (obj.type() == MovingObjectType::sliding_hazard ||
-                                       obj.type() == MovingObjectType::wave_mine);
+                                      (obj.is<SlidingHazard>() ||
+                                       obj.is<WaveMine>());
         if (!is_prop && !is_ground_hazard) {
             continue;
         }

@@ -209,8 +209,8 @@ int main(int argc, char** argv) {
         require(hit_fast, "must hit kind 4 moving prop in Utah 2");
         bool saw_moved = false;
         for (const auto& m : kick_fast.sim.moving_objects) {
-            if (m.distance > 4672 && (m.type() == road::MovingObjectType::drifting_prop ||
-                                      m.type() == road::MovingObjectType::idle_prop))
+            if (m.distance > 4672 && (m.is<road::DriftingProp>() ||
+                                      m.is<road::IdleProp>()))
                 saw_moved = true;
         }
         // Check speed < 0x18000 kicks prop WITHOUT setting HeightFlag::launch
@@ -259,7 +259,7 @@ int main(int argc, char** argv) {
         // After 160 ticks fragments around 6272 should have finished 4 bounces & despawned
         int remaining_type2 = 0;
         for (const auto& m : sh.sim.moving_objects) {
-            if (m.type() == road::MovingObjectType::fragment) ++remaining_type2;
+            if (m.is<road::Fragment>()) ++remaining_type2;
         }
         require(shattered && saw_8_frags && shot_saved && remaining_type2 == 0,
                 "kind 5 crate must shatter into 8 fragments and cleanly despawn after 4 bounces");

@@ -97,7 +97,7 @@ struct Env {
         sim.init_car_heights();
         sim.init_moving_objects();
         sim.init_weapons();
-        sim.weapons.ai_event_delay = 100000;
+        sim.weapons.ai.delay = 100000;
         sim.camera.fly_in = 0;
         sim.camera.advance(sim.track, sim.field[0]);
     }
@@ -219,7 +219,7 @@ int main(int argc, char** argv) {
         double mine_d = 499.0;
         double mine_lat = -50.0;
         for (const auto& m : rear.sim.moving_objects) {
-            if (m.type() == road::MovingObjectType::sliding_hazard) { mine_d = m.distance; mine_lat = m.lateral; }
+            if (m.is<road::SlidingHazard>()) { mine_d = m.distance; mine_lat = m.lateral; }
         }
         // Put AI 1 and AI 2 entering the rear mine on the same tick
         rear.sim.field[1].progress = mine_d - 10.0;
@@ -245,7 +245,7 @@ int main(int argc, char** argv) {
                 Env view;
                 view.setup(host, WRF_COURSE_SCOTLAND, 520.0, 0.0, 0);
                 for (const auto& m : burst.sim.moving_objects) {
-                    if (m.type() == road::MovingObjectType::sliding_hazard) view.sim.moving_objects.push_back(m);
+                    if (m.is<road::SlidingHazard>()) view.sim.moving_objects.push_back(m);
                 }
                 view.renderer.draw(view.sim, view.assets);
                 save_rgb_png(out_dir / "scotland_burst_mines.png", view.renderer.frame.pixels().data(),
@@ -254,7 +254,7 @@ int main(int argc, char** argv) {
         }
         size_t type3_count = 0;
         for (const auto& m : burst.sim.moving_objects) {
-            if (m.type() == road::MovingObjectType::sliding_hazard) ++type3_count;
+            if (m.is<road::SlidingHazard>()) ++type3_count;
         }
         require(type3_count == 28 && burst.sim.moving_objects.size() == base_pool + 28 &&
                 burst.sim.field[0].items.selector == road::WeaponSelector::none,
@@ -295,7 +295,7 @@ int main(int argc, char** argv) {
             if (hom.sim.field[1].recovering()) saw_hit = true;
             int fx_cnt = 0;
             for (const auto& m : hom.sim.moving_objects) {
-                if (m.type() == road::MovingObjectType::explosion_fx) ++fx_cnt;
+                if (m.is<road::ExplosionFx>()) ++fx_cnt;
             }
             if (fx_cnt == 6) {
                 saw_fx = true;
@@ -388,12 +388,12 @@ int main(int argc, char** argv) {
         double md = 999.0, mlat = 0.0;
         int h0 = 0, h1 = 0;
         for (const auto& m : rev.sim.moving_objects) {
-            if (m.type() == road::MovingObjectType::wave_mine) { md = m.distance; mlat = m.lateral; h0 = m.height; }
+            if (m.is<road::WaveMine>()) { md = m.distance; mlat = m.lateral; h0 = m.height; }
         }
         rev.sim.player_controls().set_buttons(road::kAccelerate);
         rev.sim.step();
         for (const auto& m : rev.sim.moving_objects) {
-            if (m.type() == road::MovingObjectType::wave_mine) h1 = m.height;
+            if (m.is<road::WaveMine>()) h1 = m.height;
         }
         require(h1 != h0, "type 5 reverse mine height must bob");
 
@@ -485,15 +485,15 @@ int main(int argc, char** argv) {
         aiq.setup(host, WRF_COURSE_SCOTLAND, 1000.0, -128.0, 0x30000);
         aiq.sim.field[1].progress = 1200.0; // gap = 200 (< 256 -> CLOSE_COMMANDS)
         aiq.sim.field[1].speed = 0x30000;
-        aiq.sim.weapons.ai_event_delay = 0;
+        aiq.sim.weapons.ai.delay = 0;
         aiq.sim.player_controls().set_buttons(road::kAccelerate);
         aiq.sim.step();
-        require(aiq.sim.weapons.ai_event_target == 1 && aiq.sim.weapons.ai_event_timer == 35,
+        require(aiq.sim.weapons.ai.target == 1 && aiq.sim.weapons.ai.timer == 35,
                 "AI ahead in gap [128..640] must schedule weapon event when delay reaches 0");
         const size_t mov_before = aiq.sim.moving_objects.size();
         const int16_t prot_before = aiq.sim.field[1].items.protection_ticks;
         for (int t = 0; t < 36; ++t) aiq.sim.step();
-        require(aiq.sim.weapons.ai_event_target == -1 &&
+        require(aiq.sim.weapons.ai.target == -1 &&
                 (aiq.sim.moving_objects.size() > mov_before || aiq.sim.field[1].items.protection_ticks > prot_before),
                 "AI scheduled weapon must dispatch after 35-tick timer expires");
         std::printf("PASS Case 7 (AI opponent weapon queue & 35-tick dispatch): passed.\n");

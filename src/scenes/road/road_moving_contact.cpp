@@ -19,12 +19,11 @@ struct Contact {
 bool can_be_hit(const MovingObject& object, ObjectKind kind, int car)
 {
     if (!object.alive || (object.owner_car == car && object.spawn_grace_ticks > 0)) return false;
-    if (std::holds_alternative<Fragment>(object.state) || std::holds_alternative<ExplosionFx>(object.state))
-        return false;
+    if (object.is<Fragment>() || object.is<ExplosionFx>()) return false;
     switch (kind) {
     case ObjectKind::weapon_hazard: return true;
     case ObjectKind::drifting_prop:
-    case ObjectKind::breakable_prop: return !std::holds_alternative<ShatterPending>(object.state);
+    case ObjectKind::breakable_prop: return !object.is<ShatterPending>();
     default: return false;
     }
 }
@@ -44,8 +43,8 @@ bool touches(const TrackData& track, const Car& car, const MovingObject& object,
 Contact push(MovingObject& object, Car& car, int index)
 {
     if (car.items.protection_ticks <= 0 && car.speed >= launching_speed) car.pending_launch |= HeightFlag::launch;
-    object.owner_car = static_cast<std::int8_t>(index);
-    object.spawn_grace_ticks = kDefaultSpawnGraceTicks;
+    object.owner_car = index;
+    object.spawn_grace_ticks = spawn_grace_ticks;
     object.state = DriftingProp{.lateral_motion = to_fixed(car.steer * 40),
                                 .forward_motion = static_cast<std::int32_t>(car.speed) * 70};
     return {};
@@ -54,7 +53,7 @@ Contact push(MovingObject& object, Car& car, int index)
 Contact smash(MovingObject& object, const ObjectDescriptor& type, Car& car, int index)
 {
     if (car.items.protection_ticks <= 0) car.pending_launch |= HeightFlag::launch;
-    object.owner_car = static_cast<std::int8_t>(index);
+    object.owner_car = index;
     object.state = ShatterPending{.pattern = type.param, .impact_speed = static_cast<std::int32_t>(car.speed)};
     return {.breaks = true};
 }

@@ -1,31 +1,35 @@
 #include "road_moving.h"
+
 #include <algorithm>
 #include <array>
+#include <cstdlib>
 #include <limits>
+#include <variant>
 
 namespace road {
 namespace {
+
+// The parts of an object that breaks. A pattern ends at the first part that has the number of the object itself.
 struct ShatterPattern {
-    std::array<uint8_t, 8> id_delta;
-    std::array<int8_t, 8> side;
-    std::array<int8_t, 8> vertical;
+    std::array<unsigned, 8> next_id;
+    std::array<int, 8> side, vertical;
 };
 
 // ROAD.EXE LE 0x56534 shatter patterns (4 patterns x 8 slots).
-constexpr std::array<ShatterPattern, 4> kPatterns{{
+constexpr std::array<ShatterPattern, 4> shatter_patterns{{
     {{1, 1, 2, 2, 3, 3, 1, 2}, {-60, 60, -30, 30, -50, 50, -15, 15}, {-5, -5, 10, 5, -7, 7, -12, 12}},
     {{1, 1, 1, 1, 1, 1, 1, 1}, {-60, 60, -30, 30, -50, 50, -15, 15}, {-5, -5, 10, 5, -7, 7, -12, 12}},
     {{1, 0, 0, 0, 0, 0, 0, 0}, {-2, 60, -30, 30, -50, 50, -15, 15}, {-5, -5, 10, 5, -7, 7, -12, 12}},
     {{4, 0, 0, 0, 0, 0, 0, 0}, {-2, 60, -30, 30, -50, 50, -15, 15}, {-5, -5, 10, 5, -7, 7, -12, 12}},
 }};
 
-// ROAD.EXE LE 0x56abb 6 explosion animation paths (ticks + 4 offsets).
-struct EffectFrame {
-    uint8_t ticks;
-    std::array<std::array<int8_t, 2>, 4> xy;
+// ROAD.EXE LE 0x56abb: an explosion has six flames. Each shows its two pictures at four places.
+struct ExplosionPath {
+    int ticks; // of one picture, less one
+    std::array<std::array<int, 2>, 4> places;
 };
 
-constexpr std::array<EffectFrame, 6> kEffectFrames{{
+constexpr std::array<ExplosionPath, 6> explosion_paths{{
     {6, {{{-33, 32}, {40, -22}, {1, 0}, {-10, 15}}}},
     {4, {{{0, 7}, {-64, -5}, {32, -32}, {64, -15}}}},
     {3, {{{-55, 10}, {-40, 16}, {10, -7}, {20, -20}}}},
@@ -34,254 +38,206 @@ constexpr std::array<EffectFrame, 6> kEffectFrames{{
     {5, {{{7, 32}, {-64, 29}, {49, -15}, {23, 31}}}},
 }};
 
-template <typename MotionState>
-void move_with_drag(MovingObject& obj, MotionState& motion, int32_t forward_limit, const TrackData& track)
+constexpr unsigned flame_id = 6; // after the first effect, and the second picture follows
+constexpr int missile_step = 4;
+constexpr int hidden_height = 0x4000; // far below the picture
+
+// Move by a 16.16 step, and keep what is left of it.
+int moved(int position, std::uint16_t& fraction, std::int32_t step)
 {
-    const int32_t lateral_step = motion.lateral_motion >> 5;
-    int32_t forward_step = motion.forward_motion >> 5;
-    if (forward_step > forward_limit)
-        forward_step = forward_limit;
+    const std::int64_t next = std::int64_t{position} * 0x10000 + fraction + step;
+    fraction = static_cast<std::uint16_t>(next & 0xffff);
+    return static_cast<int>(next >> 16);
+}
+
+// Each tick takes a part of the motion that is left.
+template <typename Motion>
+void move_with_drag(MovingObject& object, Motion& motion, const TrackData& track,
+                    std::int32_t forward_limit = std::numeric_limits<std::int32_t>::max())
+{
+    const std::int32_t lateral_step = motion.lateral_motion >> 5;
+    const std::int32_t forward_step = std::min(motion.forward_motion >> 5, forward_limit);
     motion.lateral_motion -= lateral_step;
     motion.forward_motion -= forward_step;
-
-    const int64_t lat_fp = int64_t(obj.lateral) * 65536 + motion.lateral_fraction;
-    const int64_t next_lat = lat_fp + lateral_step;
-    obj.lateral = int(next_lat >> 16);
-    motion.lateral_fraction = uint16_t(next_lat & 0xffff);
-
-    const uint32_t frac = uint32_t(motion.forward_fraction) + uint32_t(uint16_t(forward_step & 0xffff));
-    motion.forward_fraction = uint16_t(frac & 0xffff);
-    obj.distance = track.wrap_distance(obj.distance + (forward_step >> 16) + int(frac >> 16));
+    object.lateral = moved(object.lateral, motion.lateral_fraction, lateral_step);
+    object.distance = track.wrap_distance(moved(object.distance, motion.forward_fraction, forward_step));
 }
 
-void update_drifting(MovingObject& obj, DriftingProp& prop, const TrackData& track)
+MovingObject make_part(const MovingObject& whole, const ShatterPending& broken, std::size_t index, std::size_t part,
+                       const TrackData& track)
 {
-    const bool stop_after = prop.forward_motion < 0x8000;
-    move_with_drag(obj, prop, std::numeric_limits<int32_t>::max(), track);
-    if (stop_after)
-        obj.state = IdleProp{};
+    const auto& pattern = shatter_patterns[broken.pattern % shatter_patterns.size()];
+    const int side = pattern.side[part], vertical = pattern.vertical[part];
+    const auto last_id = static_cast<unsigned>(std::max<std::size_t>(track.object_descriptors.size(), 1) - 1);
+    const unsigned id = std::min(whole.id + pattern.next_id[part], last_id);
+
+    // The parts fly apart in different ways, which the place of the object in the list decides.
+    const auto variety = static_cast<unsigned>(index + part);
+    const auto extra = static_cast<std::int32_t>((variety * 3 & 0xf) << 16);
+    const std::int64_t forward = std::int64_t{broken.impact_speed} * 50 - std::int64_t{std::abs(side)} * 0x20000 +
+                                 std::int64_t{vertical} * 0x40000;
+    return {.id = id, .lateral = whole.lateral + side, .height = whole.height + vertical, .distance = whole.distance,
+            .owner_car = whole.owner_car,
+            .state = Fragment{
+                .lateral_motion = (side + (vertical >> 1)) * 0x40000 + (part % 2 ? -extra : extra),
+                .forward_motion = static_cast<std::int32_t>(
+                    std::clamp<std::int64_t>(forward, 0, std::numeric_limits<std::int32_t>::max())),
+                .height_limit = track.half_height(id), .origin_height = whole.height + vertical, .bounces_left = 4,
+                .arc_span = static_cast<int>(variety * 11 & 0x3f) + 0x3f,
+                .visible_ticks = 8 + static_cast<int>(part)}};
 }
 
-void split_object(size_t index, std::vector<MovingObject>& pool, const TrackData& track)
+MovingObject make_flame(const MovingObject& missile, int slot, unsigned id)
 {
-    const MovingObject src = pool[index];
-    const auto pending = std::get<ShatterPending>(src.state);
-    const auto& pattern = kPatterns[pending.pattern % kPatterns.size()];
-    size_t extra = 0;
-    while (extra < 7 && pattern.id_delta[extra + 1] != 0)
-        ++extra;
-    if (pool.size() + extra > max_moving_objects)
-        extra = max_moving_objects - pool.size();
-
-    const size_t base_dest = pool.size();
-    pool.resize(pool.size() + extra);
-
-    for (size_t i = 0; i <= extra; ++i) {
-        MovingObject& frag_obj = (i == 0) ? pool[index] : pool[base_dest + i - 1];
-        const unsigned frag_id = std::min<unsigned>(
-            src.id + pattern.id_delta[i],
-            unsigned(track.object_descriptors.empty() ? 0 : track.object_descriptors.size() - 1));
-        const int side = pattern.side[i];
-        const int vertical = pattern.vertical[i];
-        const int sprite_h = track.object_descriptors.empty() ? 16
-                                                              : track.object_descriptors[frag_id].sprite_height;
-
-        Fragment frag{};
-        frag.height_limit = int16_t(sprite_h >> 1);
-        frag.origin_height = int16_t(src.height + vertical);
-        frag.bounces_left = 4;
-        frag.visible_ticks = uint8_t(8 + i);
-
-        const int toward_center = side < 0 ? side : -side;
-        const int64_t forward = int64_t(pending.impact_speed) * 50 +
-                                int64_t(toward_center) * 0x20000 +
-                                int64_t(vertical) * 0x40000;
-        frag.forward_motion = forward < 0 ? 0 : int32_t(std::min<int64_t>(forward, std::numeric_limits<int32_t>::max()));
-        int32_t spread = int32_t(((index + i) * 3u & 0xfu) << 16);
-        if ((8 - i) & 1)
-            spread = -spread;
-        frag.lateral_motion = int32_t(side + (vertical >> 1)) * 0x40000 + spread;
-        frag.arc_span = uint8_t((((index + i) * 11u) & 0x3fu) + 0x3fu);
-        frag.arc_frame = 0;
-
-        frag_obj = MovingObject{};
-        frag_obj.id = frag_id;
-        frag_obj.lateral = src.lateral + side;
-        frag_obj.height = src.height + vertical;
-        frag_obj.distance = src.distance;
-        frag_obj.owner_car = src.owner_car;
-        frag_obj.state = frag;
-        frag_obj.alive = true;
-    }
+    const auto& path = explosion_paths[static_cast<std::size_t>(slot)];
+    return {.id = id, .lateral = missile.lateral + path.places[0][0], .height = missile.height + path.places[0][1],
+            .distance = missile.distance, .owner_car = missile.owner_car,
+            .state = ExplosionFx{.origin_lateral = missile.lateral, .origin_height = missile.height, .slot = slot,
+                                 .frames_left = static_cast<int>(path.places.size()), .frame_ticks = path.ticks}};
 }
 
-void update_fragment(MovingObject& obj, Fragment& frag, const TrackData& track)
-{
-    if (frag.bounces_left == 0) {
-        obj.state = IdleProp{};
-        obj.alive = false;
-        return;
-    }
-    move_with_drag(obj, frag, 0x80000, track);
-    const int32_t half_span = frag.arc_span >> 1;
-    const int32_t frame = int32_t(frag.arc_frame++) - half_span;
-    int16_t h = int16_t(frag.origin_height + ((frame * frame) >> 4) - ((half_span * half_span) >> 4));
-    const int16_t limit = int16_t(-frag.height_limit);
-    if (h >= limit) {
-        h = limit;
-        frag.origin_height = int16_t(limit - 1);
-        --frag.bounces_left;
-        frag.arc_frame = 0;
-        frag.arc_span >>= 1;
-    }
-    obj.height = h;
+// One tick of the object at this place in the list. An object that comes apart gives its place to its first part
+// and puts the others at the end, so its state and any reference to it are gone after that.
+struct Mover {
+    RaceSimulation& sim;
+    std::size_t index;
 
-    uint8_t visible = uint8_t(frag.visible_ticks - 1u);
-    if (int8_t(visible - frag.hidden_ticks) < 0) {
-        obj.height = 0x4000;
-        visible = 16;
-        ++frag.hidden_ticks;
-        if (int8_t(frag.hidden_ticks) >= 16)
-            --frag.hidden_ticks;
+    MovingObject& self() const { return sim.moving_objects[index]; }
+
+    void operator()(IdleProp&) const {}
+
+    void operator()(DriftingProp& prop) const
+    {
+        const bool last = prop.forward_motion < 0x8000;
+        move_with_drag(self(), prop, sim.track);
+        if (last) self().state = IdleProp{};
     }
-    frag.visible_ticks = visible;
-}
 
-void update_sliding(MovingObject& obj, SlidingHazard& hazard, const TrackData& track)
-{
-    obj.lateral += (hazard.target_lateral - obj.lateral) >> 4;
-    hazard.vertical_speed += (1 << 14);
-    const int16_t rise = int16_t(hazard.vertical_speed >> 16);
-    if (int16_t(obj.height + hazard.half_height) < 0)
-        obj.height = int16_t(obj.height + rise);
+    void operator()(ShatterPending& state) const
+    {
+        const MovingObject whole = self();
+        const ShatterPending broken = state;
+        self() = make_part(whole, broken, index, 0, sim.track);
+        const auto& parts = shatter_patterns[broken.pattern % shatter_patterns.size()].next_id;
+        const auto room = [&] { return sim.moving_objects.size() < max_moving_objects; };
+        for (std::size_t i = 1; i < parts.size() && parts[i] != 0 && room(); ++i)
+            sim.moving_objects.push_back(make_part(whole, broken, index, i, sim.track));
+    }
 
-    const int row_idx = track.wrap_distance(obj.distance) / section;
-    const Surface surf = track.surface_at(track.segment_at(row_idx), double(obj.lateral));
-    if (surf.type == 2) {
-        obj.height = int16_t(obj.height + rise);
-        if (int16_t(obj.height) >= 50) {
-            obj.state = ShatterPending{0, 0};
+    void operator()(Fragment& part) const
+    {
+        MovingObject& object = self();
+        if (part.bounces_left == 0) {
+            object.alive = false;
+            return;
         }
-    } else if (int16_t(obj.height + hazard.half_height) > 0) {
-        obj.height = int16_t(-hazard.half_height);
-    }
-}
-
-void emit_effect(size_t index, RaceSimulation& sim)
-{
-    auto& pool = sim.moving_objects;
-    if (pool.size() + 5 > max_moving_objects)
-        return;
-    const MovingObject src = pool[index];
-    const unsigned base_id = sim.track.effect_base() + 6u;
-    const size_t base_dest = pool.size();
-    pool.resize(pool.size() + 5);
-
-    for (size_t i = 0; i < 6; ++i) {
-        MovingObject& fx_obj = (i == 0) ? pool[index] : pool[base_dest + i - 1];
-        const auto& path = kEffectFrames[i];
-        ExplosionFx fx{};
-        fx.origin_lateral = int16_t(src.lateral);
-        fx.origin_height = int16_t(src.height);
-        fx.slot = uint8_t(i);
-        fx.frames_left = 4;
-        fx.anim_half = 0;
-        fx.frame_ticks = path.ticks;
-
-        fx_obj = MovingObject{};
-        fx_obj.id = base_id;
-        fx_obj.lateral = src.lateral + path.xy[0][0];
-        fx_obj.height = src.height + path.xy[0][1];
-        fx_obj.distance = src.distance;
-        fx_obj.owner_car = src.owner_car;
-        fx_obj.state = fx;
-        fx_obj.alive = true;
+        move_with_drag(object, part, sim.track, 0x80000);
+        const int half_span = part.arc_span >> 1;
+        const int frame = part.arc_frame++ - half_span;
+        object.height = part.origin_height + (frame * frame >> 4) - (half_span * half_span >> 4);
+        const int ground = -part.height_limit;
+        if (object.height >= ground) {
+            object.height = ground;
+            part.origin_height = ground - 1;
+            --part.bounces_left;
+            part.arc_frame = 0;
+            part.arc_span >>= 1;
+        }
+        // It blinks, and stays away longer each time.
+        if (--part.visible_ticks < part.hidden_ticks) {
+            object.height = hidden_height;
+            part.visible_ticks = 16;
+            part.hidden_ticks = std::min(part.hidden_ticks + 1, 15);
+        }
     }
 
-    sim.report({.kind = RaceEventKind::bomb_explode, .id = base_id, .distance = double(src.distance),
-                .lateral = double(src.lateral), .attacker = src.owner_car, .flag = true});
-}
+    void operator()(SlidingHazard& mine) const
+    {
+        MovingObject& object = self();
+        object.lateral += (mine.target_lateral - object.lateral) >> 4;
+        mine.vertical_speed += 0x4000;
+        const int fall = mine.vertical_speed >> 16;
+        if (object.height + mine.half_height < 0) object.height += fall;
 
-void update_homing(size_t index, RaceSimulation& sim)
-{
-    auto& homing = std::get<HomingProjectile>(sim.moving_objects[index].state);
-    if (homing.gap <= 0) {
-        emit_effect(index, sim);
-        return;
+        const Segment& segment = sim.track.segment_at(row_of(object.distance));
+        if (sim.track.surface_at(segment, object.lateral).type == 2) {
+            // There is no ground here.
+            object.height += fall;
+            if (object.height >= 50) object.state = ShatterPending{};
+        } else {
+            object.height = std::min(object.height, -mine.half_height);
+        }
     }
-    MovingObject& obj = sim.moving_objects[index];
-    homing.gap -= 4;
-    if (homing.target_car < 0) {
-        obj.distance = sim.track.wrap_distance(obj.distance + 4);
-    } else {
-        obj.distance = sim.track.wrap_distance(floor_to_int(sim.field[homing.target_car].progress) - homing.gap);
+
+    void operator()(HomingProjectile& missile) const
+    {
+        if (missile.gap <= 0) {
+            explode();
+            return;
+        }
+        MovingObject& object = self();
+        missile.gap -= missile_step;
+        object.distance = sim.track.wrap_distance(
+            missile.target_car < 0 ? object.distance + missile_step
+                                   : floor_to_int(sim.field[missile.target_car].progress) - missile.gap);
+        const int half_span = missile.initial_gap >> 1;
+        const int frame = missile.gap - half_span;
+        object.height = missile.origin_height - ((half_span * half_span - frame * frame) >> 7);
     }
-    const int32_t half_span = homing.initial_gap >> 1;
-    const int32_t frame = homing.gap - half_span;
-    const int32_t arc = (half_span * half_span - frame * frame) >> 7;
-    obj.height = int(homing.origin_height) - arc;
-}
 
-void update_wave(MovingObject& obj, WaveMine& mine)
-{
-    const int32_t offset = int32_t(mine.wave_phase & 0x3ffu) - 0x200;
-    int32_t rise = (offset * offset) / 0x8000;
-    if (int16_t(mine.wave_phase) > 0x3ff)
-        rise = 16 - rise;
-    obj.height = int(mine.base_height) + rise;
-    mine.wave_phase = uint16_t((mine.wave_phase + 64u) & 0x7ffu);
-    if (mine.triggered)
-        obj.alive = false;
-}
+    void operator()(WaveMine& mine) const
+    {
+        const int offset = (mine.wave_phase & 0x3ff) - 0x200;
+        const int rise = offset * offset / 0x8000;
+        self().height = mine.base_height + (mine.wave_phase > 0x3ff ? 16 - rise : rise);
+        mine.wave_phase = (mine.wave_phase + 64) & 0x7ff;
+        if (mine.triggered) self().alive = false;
+    }
 
-void update_effect(MovingObject& obj, ExplosionFx& fx, const TrackData& track)
-{
-    int8_t rem = int8_t(int(fx.frame_ticks) - 1);
-    if (rem < 0) {
-        rem = int8_t(kEffectFrames[fx.slot].ticks);
-        fx.anim_half ^= 1u;
-        if (!fx.anim_half) {
-            if (--fx.frames_left == 0) {
-                obj.alive = false;
-                return;
+    void operator()(ExplosionFx& flame) const
+    {
+        MovingObject& object = self();
+        const auto& path = explosion_paths[static_cast<std::size_t>(flame.slot)];
+        if (--flame.frame_ticks < 0) {
+            flame.frame_ticks = path.ticks;
+            flame.anim_half ^= 1;
+            if (!flame.anim_half) {
+                if (--flame.frames_left == 0) {
+                    object.alive = false;
+                    return;
+                }
+                const auto& place = path.places[path.places.size() - static_cast<std::size_t>(flame.frames_left)];
+                object.lateral = flame.origin_lateral + place[0];
+                object.height = flame.origin_height + place[1];
             }
-            const size_t step_idx = 4u - size_t(fx.frames_left);
-            const auto& xy = kEffectFrames[fx.slot].xy[step_idx];
-            obj.lateral = int(fx.origin_lateral) + xy[0];
-            obj.height = int(fx.origin_height) + xy[1];
         }
+        object.id = sim.track.effect_base() + flame_id + static_cast<unsigned>(flame.anim_half);
     }
-    fx.frame_ticks = uint8_t(rem);
-    obj.id = track.effect_base() + 6u + fx.anim_half;
-}
+
+private:
+    // A missile waits when there is no room for all of the flames.
+    void explode() const
+    {
+        constexpr auto flames = static_cast<int>(explosion_paths.size());
+        if (sim.moving_objects.size() + explosion_paths.size() - 1 > max_moving_objects) return;
+        const MovingObject missile = self();
+        const unsigned id = sim.track.effect_base() + flame_id;
+        self() = make_flame(missile, 0, id);
+        for (int slot = 1; slot < flames; ++slot) sim.moving_objects.push_back(make_flame(missile, slot, id));
+        sim.report({.kind = RaceEventKind::bomb_explode, .id = id, .distance = double(missile.distance),
+                    .lateral = double(missile.lateral), .attacker = missile.owner_car, .flag = true});
+    }
+};
+
 }  // namespace
 
 void step_moving_objects(RaceSimulation& sim)
 {
-    const size_t initial_count = sim.moving_objects.size();
-    for (size_t i = 0; i < initial_count; ++i) {
-        MovingObject& obj = sim.moving_objects[i];
-        if (!obj.alive) continue;
-        if (std::holds_alternative<ShatterPending>(obj.state)) {
-            split_object(i, sim.moving_objects, sim.track);
-        } else if (std::holds_alternative<HomingProjectile>(obj.state)) {
-            update_homing(i, sim);
-        } else if (auto* prop = std::get_if<DriftingProp>(&obj.state)) {
-            update_drifting(obj, *prop, sim.track);
-        } else if (auto* frag = std::get_if<Fragment>(&obj.state)) {
-            update_fragment(obj, *frag, sim.track);
-        } else if (auto* hazard = std::get_if<SlidingHazard>(&obj.state)) {
-            update_sliding(obj, *hazard, sim.track);
-        } else if (auto* mine = std::get_if<WaveMine>(&obj.state)) {
-            update_wave(obj, *mine);
-        } else if (auto* fx = std::get_if<ExplosionFx>(&obj.state)) {
-            update_effect(obj, *fx, sim.track);
-        }
-    }
-    sim.moving_objects.erase(
-        std::remove_if(sim.moving_objects.begin(), sim.moving_objects.end(),
-                       [](const MovingObject& o) { return !o.alive; }),
-        sim.moving_objects.end());
+    // The parts of an object that breaks now start to move in the next tick.
+    const std::size_t count = sim.moving_objects.size();
+    for (std::size_t i = 0; i < count; ++i)
+        if (sim.moving_objects[i].alive) std::visit(Mover{sim, i}, sim.moving_objects[i].state);
+    std::erase_if(sim.moving_objects, [](const MovingObject& object) { return !object.alive; });
 }
 
 }  // namespace road

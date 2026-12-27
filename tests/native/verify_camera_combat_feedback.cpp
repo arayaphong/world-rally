@@ -128,7 +128,7 @@ struct Env {
         sim.init_moving_objects();
         sim.init_weapons();
         sim.init_opponents();
-        sim.weapons.ai_event_delay = 100000;
+        sim.weapons.ai.delay = 100000;
         sim.camera.fly_in = 0;
     }
 };

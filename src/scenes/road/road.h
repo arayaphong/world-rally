@@ -37,17 +37,6 @@ enum class WeaponHazardParam : uint8_t {
     reverse_mine = 3,
 };
 
-enum class MovingObjectType : uint8_t {
-    drifting_prop = 0,
-    shatter_pending = 1,
-    fragment = 2,
-    sliding_hazard = 3,
-    homing_projectile = 4,
-    wave_mine = 5,
-    explosion_fx = 6,
-    idle_prop = 0xff,
-};
-
 struct ObjectBox {
     int left{}, top{}, right{}, bottom{};
 };
@@ -60,92 +49,66 @@ struct ObjectDescriptor {
     std::vector<ObjectBox> boxes;
 };
 
+// What a moving object is doing. Heights go down. A motion is 16.16, and each tick takes 1/32 of it.
 struct IdleProp {};
 
 struct DriftingProp {
-    int32_t lateral_motion{};
-    int32_t forward_motion{};
-    uint16_t lateral_fraction{};
-    uint16_t forward_fraction{};
+    std::int32_t lateral_motion{}, forward_motion{};
+    std::uint16_t lateral_fraction{}, forward_fraction{};
 };
 
 struct ShatterPending {
-    uint8_t pattern{};
-    int32_t impact_speed{};
+    std::uint8_t pattern{};
+    std::int32_t impact_speed{};
 };
 
 struct Fragment {
-    int32_t lateral_motion{};
-    int32_t forward_motion{};
-    uint16_t lateral_fraction{};
-    uint16_t forward_fraction{};
-    int16_t height_limit{};
-    int16_t origin_height{};
-    uint8_t bounces_left{};
-    uint8_t arc_span{};
-    uint8_t arc_frame{};
-    uint8_t hidden_ticks{};
-    uint8_t visible_ticks{};
+    std::int32_t lateral_motion{}, forward_motion{};
+    std::uint16_t lateral_fraction{}, forward_fraction{};
+    int height_limit{}, origin_height{};
+    int bounces_left{};
+    int arc_span{}, arc_frame{};
+    int hidden_ticks{}, visible_ticks{};
 };
 
 struct SlidingHazard {
-    int32_t vertical_speed{};
-    int16_t half_height{};
-    int16_t target_lateral{};
+    std::int32_t vertical_speed{}; // 16.16
+    int half_height{};
+    int target_lateral{};
 };
 
 struct HomingProjectile {
-    int32_t initial_gap{};
-    int32_t gap{};
-    int16_t origin_height{};
+    int initial_gap{}, gap{};
+    int origin_height{};
     int target_car{-1};
 };
 
 struct WaveMine {
-    int16_t base_height{};
-    uint16_t wave_phase{};
+    int base_height{};
+    int wave_phase{};
     bool triggered{};
 };
 
 struct ExplosionFx {
-    int16_t origin_lateral{};
-    int16_t origin_height{};
-    uint8_t slot{};
-    uint8_t frames_left{};
-    uint8_t anim_half{};
-    uint8_t frame_ticks{};
+    int origin_lateral{}, origin_height{};
+    int slot{};
+    int frames_left{};
+    int anim_half{};
+    int frame_ticks{};
 };
 
-using MovingObjectState = std::variant<
-    IdleProp,
-    DriftingProp,
-    ShatterPending,
-    Fragment,
-    SlidingHazard,
-    HomingProjectile,
-    WaveMine,
-    ExplosionFx>;
+using MovingObjectState = std::variant<IdleProp, DriftingProp, ShatterPending, Fragment, SlidingHazard,
+                                       HomingProjectile, WaveMine, ExplosionFx>;
 
 struct MovingObject {
     unsigned id{};
-    int lateral{};
-    int height{};
-    int distance{};
-    int8_t owner_car{-1};
-    uint8_t spawn_grace_ticks{0};
-    MovingObjectState state{IdleProp{}};
+    int lateral{}, height{}, distance{};
+    int owner_car{-1};
+    int spawn_grace_ticks{}; // in which it can't hit its owner
+    MovingObjectState state{};
     bool alive{true};
 
-    MovingObjectType type() const noexcept {
-        if (std::holds_alternative<DriftingProp>(state)) return MovingObjectType::drifting_prop;
-        if (std::holds_alternative<ShatterPending>(state)) return MovingObjectType::shatter_pending;
-        if (std::holds_alternative<Fragment>(state)) return MovingObjectType::fragment;
-        if (std::holds_alternative<SlidingHazard>(state)) return MovingObjectType::sliding_hazard;
-        if (std::holds_alternative<HomingProjectile>(state)) return MovingObjectType::homing_projectile;
-        if (std::holds_alternative<WaveMine>(state)) return MovingObjectType::wave_mine;
-        if (std::holds_alternative<ExplosionFx>(state)) return MovingObjectType::explosion_fx;
-        return MovingObjectType::idle_prop;
-    }
+    template <typename State> bool is() const { return std::holds_alternative<State>(state); }
 };
 constexpr std::size_t max_moving_objects = 256;
 
@@ -184,19 +147,23 @@ struct DeckPoint {
 struct Position {
     double lateral{}, progress{};
 };
-struct WeaponState {
-    int32_t bonus_index{-1};
-    uint16_t burst_uses{};
-    int quake_owner{-1};
-    int16_t quake_ticks{};
-    int hud_icon{8};
-    int32_t ai_event_delay{};
-    int32_t ai_event_timer{-1};
-    int32_t ai_event_index{-1};
-    int ai_event_target{-1};
-    WeaponSelector ai_event_command{WeaponSelector::none};
-    bool ai_event_pending{};
+// The rival ahead of the player gets a weapon from time to time, a moment after a warning.
+struct RivalWeapon {
+    int delay{};     // in rows that the player passes
+    int timer{-1};   // ticks from the warning to the shot
+    int index{-1};   // the last place in the tables of commands
+    int target{-1};  // the car that fires
+    WeaponSelector command{WeaponSelector::none};
+    bool pending{};
     int last_player_row{-1};
+};
+struct WeaponState {
+    int bonus_index{-1}; // the last place on the wheel of the bonus boxes
+    int burst_uses{};
+    int quake_owner{-1};
+    int quake_ticks{};
+    int hud_icon{8};
+    RivalWeapon ai;
 };
 struct CarImpact {
     static constexpr int size = 24, frames = 4, ticks_per_frame = 4;
@@ -279,6 +246,11 @@ struct TrackData {
     double shortest_way(double from, double to) const { return std::remainder(to - from, double(length())); }
     unsigned effect_base() const {
         return object_descriptors.size() >= 10 ? unsigned(object_descriptors.size() - 10) : 0u;
+    }
+    // Half of the height of an object's picture.
+    int half_height(unsigned id) const
+    {
+        return id < object_descriptors.size() ? object_descriptors[id].sprite_height >> 1 : 8;
     }
     const Segment& segment_at(int index) const;
     Surface surface_by_code(unsigned code) const;

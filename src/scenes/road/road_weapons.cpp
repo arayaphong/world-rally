@@ -1,15 +1,16 @@
 #include "road_weapons.h"
 #include "road_sim_physics.h"
+
 #include <algorithm>
 #include <array>
-#include <cmath>
+#include <limits>
 #include <utility>
 
 namespace road {
 namespace {
 
 // ROAD.EXE LE 0x4cea6 (256-entry bonus selector wheel).
-constexpr std::array<uint8_t, 256> kBonusTable{{
+constexpr std::array<std::uint8_t, 256> bonus_wheel{{
     1, 2, 6, 1, 1, 0, 0, 2, 1, 2, 6, 5, 1, 5, 1, 1,
     2, 2, 1, 2, 5, 1, 0, 6, 5, 2, 2, 1, 5, 2, 1, 0,
     1, 1, 5, 2, 5, 5, 6, 0, 2, 5, 1, 0, 5, 2, 0, 5,
@@ -27,340 +28,186 @@ constexpr std::array<uint8_t, 256> kBonusTable{{
     1, 0, 1, 0, 5, 1, 5, 1, 5, 0, 1, 5, 0, 1, 0, 1,
     5, 0, 6, 1, 5, 1, 1, 5, 0, 1, 0, 1, 0, 2, 0, 1,
 }};
+constexpr int rival_pickup_wait = 24; // ticks before a rival can use what it picked up
 
 // ROAD.EXE LE 0x52f13 spread offsets for selector 6 burst.
-constexpr std::array<int16_t, 7> kBurstSpread{{300, -300, 200, -200, 100, -100, 0}};
+constexpr std::array<int, 7> burst_spread{300, -300, 200, -200, 100, -100, 0};
 
-// ROAD.EXE LE 0x5c574 (gap >= 256) and LE 0x5c587 (gap < 256) AI commands.
-constexpr auto kRear = WeaponSelector::rear_mine;
-constexpr auto kReverse = WeaponSelector::reverse_mine;
-constexpr auto kShield = WeaponSelector::shield;
-
-constexpr std::array<WeaponSelector, 19> kFarCommands{{
-    kRear, kReverse, kReverse, kReverse, kRear, kRear, kReverse, kRear, kReverse, kRear,
-    kReverse, kReverse, kRear, kRear, kRear, kReverse, kRear, kRear, kReverse,
-}};
-constexpr std::array<WeaponSelector, 19> kCloseCommands{{
-    kShield, kReverse, kShield, kReverse, kReverse, kShield, kReverse, kShield, kReverse, kShield,
-    kReverse, kShield, kShield, kReverse, kReverse, kShield, kReverse, kReverse, kRear,
-}};
-
-constexpr std::array<WeaponSpec, 8> kWeaponSpecs{{
-    {WeaponSelector::rear_mine,      "rear_mine",      9,  WeaponDelivery::rear_sliding_mine,  0, 40, kDefaultSpawnGraceTicks, 0,     0, 0,    0,     false, false},
-    {WeaponSelector::homing_missile, "homing_missile", 10, WeaponDelivery::front_homing,       4, 15, kDefaultSpawnGraceTicks, 0,     0, 0x30, 0x320, false, false},
-    {WeaponSelector::turbo_boost,    "turbo_boost",    11, WeaponDelivery::self_boost,         0, 0,  0,                       0x1c2, 0, 0,    0,     true,  false},
-    {WeaponSelector::reverse_mine,   "reverse_mine",   12, WeaponDelivery::rear_wave_mine,     9, 18, kDefaultSpawnGraceTicks, 0,     0, 0,    0,     false, false},
-    {WeaponSelector::quake,          "quake",          13, WeaponDelivery::global_quake,       0, 0,  0,                       0x78,  0, 0,    0,     false, true},
-    {WeaponSelector::shield,         "shield",         14, WeaponDelivery::self_shield,        0, 0,  0,                       0x2bc, 0, 0,    0,     false, false},
-    {WeaponSelector::mine_burst,     "mine_burst",     15, WeaponDelivery::rear_sliding_burst, 0, 40, kDefaultSpawnGraceTicks, 0,     4, 0,    0,     false, false},
-    {WeaponSelector::clear_slot,     "clear_slot",     16, WeaponDelivery::none,               0, 0,  0,                       0,     0, 0,    0,     false, false},
-}};
-
-constexpr std::array<WeaponHazardSpec, 3> kWeaponHazardSpecs{{
-    {WeaponHazardParam::sliding_mine,      HazardContactAction::shatter_and_recover,      0,     true},
-    {WeaponHazardParam::homing_projectile, HazardContactAction::homing_threshold_recover, 0,     false},
-    {WeaponHazardParam::reverse_mine,      HazardContactAction::trigger_reverse_steer,    0x13b, false},
-}};
-
-int16_t half_object_height(const TrackData& track, unsigned id)
+// Give the object to the race, unless there is no room.
+void launch(RaceSimulation& sim, int owner, MovingObject object)
 {
-    if (id < track.object_descriptors.size())
-        return int16_t(track.object_descriptors[id].sprite_height >> 1);
-    return 8;
+    if (sim.moving_objects.size() >= max_moving_objects) return;
+    object.owner_car = owner;
+    object.spawn_grace_ticks = spawn_grace_ticks;
+    sim.moving_objects.push_back(object);
 }
 
-int16_t car_relative_object_height(const Car& car, int16_t half, int clearance)
+int launch_height(const Car& car, int half_height, const WeaponSpec& spec)
 {
-    const int32_t rel_fp = car.ground_height - car.effective_height();
-    return int16_t((rel_fp >> 16) - int(half) - clearance);
+    return ((car.ground_height - car.effective_height()) >> 16) - half_height - spec.spawn_clearance;
 }
 
-void place_behind_car(RaceSimulation& sim, int car_index, const WeaponSpec& spec, int16_t spread)
+void drop_mine(RaceSimulation& sim, int index, const WeaponSpec& spec, int spread = 0)
 {
-    if (sim.moving_objects.size() >= max_moving_objects)
-        return;
-    const Car& car = sim.field[car_index];
+    const Car& car = sim.field[index];
     const unsigned id = sim.track.effect_base() + spec.effect_sprite_offset;
-    const int16_t half = half_object_height(sim.track, id);
-    const int dist = sim.track.wrap_distance(floor_to_int(car.progress) - 1);
-    const int lat = floor_to_int(car.lateral) + (spread >> 4);
-    const int16_t h = car_relative_object_height(car, half, spec.spawn_clearance);
-
-    MovingObject obj{};
-    obj.id = id;
-    obj.lateral = lat;
-    obj.height = h;
-    obj.distance = dist;
-    obj.owner_car = static_cast<int8_t>(car_index);
-    obj.spawn_grace_ticks = spec.spawn_grace_ticks;
-    obj.alive = true;
-    if (spec.delivery == WeaponDelivery::rear_wave_mine) {
-        obj.state = WaveMine{h, 0, false};
-    } else {
-        obj.state = SlidingHazard{int32_t(car.speed + 0x40000u), half, int16_t(lat + spread)};
-    }
-    sim.moving_objects.push_back(obj);
+    const int half_height = sim.track.half_height(id);
+    MovingObject mine{.id = id, .lateral = floor_to_int(car.lateral) + (spread >> 4),
+                      .height = launch_height(car, half_height, spec),
+                      .distance = sim.track.wrap_distance(floor_to_int(car.progress) - 1)};
+    if (spec.delivery == WeaponDelivery::rear_wave_mine)
+        mine.state = WaveMine{.base_height = mine.height};
+    else
+        mine.state = SlidingHazard{.vertical_speed = static_cast<std::int32_t>(car.speed + 0x40000),
+                                   .half_height = half_height, .target_lateral = mine.lateral + spread};
+    launch(sim, index, mine);
 }
 
-void launch_front(RaceSimulation& sim, int car_index, const WeaponSpec& spec)
+struct Lock {
+    int car, gap;
+};
+
+// The nearest car ahead. A missile with no target flies as far as it can.
+Lock find_target(const RaceSimulation& sim, int index, const WeaponSpec& spec)
 {
-    const Car& car = sim.field[car_index];
-    const int origin = sim.track.wrap_distance(floor_to_int(car.progress) + 1);
-    int nearest = spec.max_lock_gap;
-    int target_idx = -1;
+    const int from = floor_to_int(sim.field[index].progress) + 1;
+    Lock lock{-1, spec.max_lock_gap};
     for (int i = 0; i < cars; ++i) {
-        if (i == car_index)
-            continue;
-        const int d = sim.track.wrap_distance(floor_to_int(sim.field[i].progress));
-        const int gap = sim.track.wrap_distance(d - origin);
-        if (gap >= spec.min_lock_gap && gap <= nearest) {
-            nearest = gap;
-            target_idx = i;
-        }
+        const int gap = sim.track.wrap_distance(floor_to_int(sim.field[i].progress) - from);
+        if (i != index && gap >= spec.min_lock_gap && gap <= lock.gap) lock = {i, gap};
     }
-    if (sim.moving_objects.size() >= max_moving_objects)
-        return;
-
-    const Car& target = target_idx >= 0 ? sim.field[target_idx] : car;
-    const unsigned id = sim.track.effect_base() + spec.effect_sprite_offset;
-    const int16_t half = half_object_height(sim.track, id);
-    const int16_t h = car_relative_object_height(target, half, spec.spawn_clearance);
-    const int even_gap = nearest & ~1;
-
-    MovingObject obj{};
-    obj.id = id;
-    obj.lateral = floor_to_int(car.lateral);
-    obj.height = h;
-    obj.distance = sim.track.wrap_distance(floor_to_int(car.progress));
-    obj.owner_car = static_cast<int8_t>(car_index);
-    obj.spawn_grace_ticks = spec.spawn_grace_ticks;
-    obj.state = HomingProjectile{int32_t(even_gap), even_gap, h, target_idx};
-    obj.alive = true;
-    sim.moving_objects.push_back(obj);
+    return lock;
 }
 
-void launch_burst(RaceSimulation& sim, int car_index, const WeaponSpec& spec)
+void launch_missile(RaceSimulation& sim, int index, const WeaponSpec& spec)
 {
-    if (spec.max_race_uses > 0 && sim.weapons.burst_uses >= spec.max_race_uses)
-        return;
+    const Car& car = sim.field[index];
+    const Lock lock = find_target(sim, index, spec);
+    const unsigned id = sim.track.effect_base() + spec.effect_sprite_offset;
+    const int height = launch_height(sim.field[lock.car >= 0 ? lock.car : index], sim.track.half_height(id), spec);
+    const int even_gap = lock.gap & ~1;
+    launch(sim, index, {.id = id, .lateral = floor_to_int(car.lateral), .height = height,
+                        .distance = sim.track.wrap_distance(floor_to_int(car.progress)),
+                        .state = HomingProjectile{.initial_gap = even_gap, .gap = even_gap, .origin_height = height,
+                                                  .target_car = lock.car}});
+}
+
+void drop_burst(RaceSimulation& sim, int index, const WeaponSpec& spec)
+{
+    if (sim.weapons.burst_uses >= spec.max_race_uses) return;
     ++sim.weapons.burst_uses;
-    for (int16_t spread : kBurstSpread) {
-        if (sim.moving_objects.size() >= max_moving_objects)
-            break;
-        place_behind_car(sim, car_index, spec, spread);
+    for (const int spread : burst_spread) drop_mine(sim, index, spec, spread);
+}
+
+void start_quake(RaceSimulation& sim, int index, const WeaponSpec& spec)
+{
+    sim.weapons.quake_owner = index;
+    sim.weapons.quake_ticks = spec.duration_ticks;
+    for (int i = 0; i < cars; ++i)
+        if (i != index && !sim.field[i].airborne() && !sim.field[i].recovering())
+            record_weapon_hit(sim.field, index, i);
+}
+
+void step_quake(WeaponState& weapons)
+{
+    if (weapons.quake_owner >= 0 && --weapons.quake_ticks <= 0) {
+        weapons.quake_ticks = 0;
+        weapons.quake_owner = -1;
     }
+}
+
+int weapon_icon(const RaceSimulation& sim)
+{
+    const Car& car = sim.field[sim.player];
+    // The icons turn while the weapon can't be used yet.
+    if (car.items.cooldown > 0) return no_weapon_icon + ((sim.race.ticks * 3 + floor_to_int(car.progress)) & 7);
+    const auto* spec = find_weapon_spec(car.items.selector);
+    return spec ? spec->hud_icon : no_weapon_icon;
 }
 
 }  // namespace
 
-const WeaponSpec* find_weapon_spec(WeaponSelector selector) noexcept
-{
-    const int idx = static_cast<int>(selector);
-    if (idx < 0 || idx >= static_cast<int>(kWeaponSpecs.size()))
-        return nullptr;
-    return &kWeaponSpecs[static_cast<size_t>(idx)];
-}
-
-const WeaponHazardSpec* find_weapon_hazard_spec(WeaponHazardParam param) noexcept
-{
-    for (const auto& spec : kWeaponHazardSpecs) {
-        if (spec.param == param)
-            return &spec;
-    }
-    return nullptr;
-}
-
 void init_weapons(RaceSimulation& sim)
 {
-    sim.weapons = WeaponState{};
-    sim.weapons.ai_event_delay = sim.track.ai.weapon_delay + int32_t(sim.track.rows.size()) - 10;
-    for (Car& car : sim.field)
-        car.items = {};
+    sim.weapons = {};
+    sim.weapons.ai.delay = sim.track.ai.weapon_delay + static_cast<int>(sim.track.rows.size()) - 10;
+    for (Car& car : sim.field) car.items = {};
 }
 
-void record_weapon_hit(CarField& field, int8_t attacker, int victim)
+void record_weapon_hit(CarField& field, int attacker, int victim)
 {
-    Car& target = field[victim];
-    ++target.items.hits_taken;
-    target.items.last_attacker = attacker;
-    if (attacker >= 0 && attacker < cars && attacker != victim) {
-        ++field[attacker].items.hits_dealt;
-    }
+    CarItems& items = field[victim].items;
+    ++items.hits_taken;
+    items.last_attacker = attacker;
+    if (attacker >= 0 && attacker < cars && attacker != victim) ++field[attacker].items.hits_dealt;
 }
 
 bool dispatch_weapon(RaceSimulation& sim, int car_index)
 {
     Car& car = sim.field[car_index];
-    if (car.items.cooldown > 0)
+    const auto* spec = find_weapon_spec(car.items.selector);
+    if (!spec || car.items.cooldown > 0 || (spec->require_grounded && car.airborne()) ||
+        (spec->delivery == WeaponDelivery::global_quake && sim.weapons.quake_owner >= 0))
         return false;
-    const WeaponSelector selector = car.items.selector;
-    if (static_cast<int8_t>(selector) < 0)
-        return false;
-    const WeaponSpec* spec = find_weapon_spec(selector);
-    if (spec) {
-        if ((spec->require_grounded && car.airborne()) ||
-            (spec->delivery == WeaponDelivery::global_quake && sim.weapons.quake_owner >= 0)) {
-            return false;
-        }
-    }
+
     car.items.selector = WeaponSelector::none;
-
-    if (spec) {
-        switch (spec->delivery) {
-        case WeaponDelivery::rear_sliding_mine:
-        case WeaponDelivery::rear_wave_mine:
-            place_behind_car(sim, car_index, *spec, 0);
-            break;
-        case WeaponDelivery::front_homing:
-            launch_front(sim, car_index, *spec);
-            break;
-        case WeaponDelivery::self_boost:
-            car.items.boost_ticks = int16_t(car.items.boost_ticks + spec->duration_ticks);
-            break;
-        case WeaponDelivery::self_shield:
-            car.items.protection_ticks = int16_t(car.items.protection_ticks + spec->duration_ticks);
-            break;
-        case WeaponDelivery::global_quake:
-            sim.weapons.quake_owner = car_index;
-            sim.weapons.quake_ticks = spec->duration_ticks;
-            for (int j = 0; j < cars; ++j) {
-                if (j == car_index)
-                    continue;
-                Car& rival = sim.field[j];
-                if (!rival.airborne() && !rival.recovering()) {
-                    record_weapon_hit(sim.field, static_cast<int8_t>(car_index), j);
-                }
-            }
-            break;
-        case WeaponDelivery::rear_sliding_burst:
-            launch_burst(sim, car_index, *spec);
-            break;
-        case WeaponDelivery::none:
-            break;
-        }
+    switch (spec->delivery) {
+    case WeaponDelivery::rear_sliding_mine:
+    case WeaponDelivery::rear_wave_mine: drop_mine(sim, car_index, *spec); break;
+    case WeaponDelivery::rear_sliding_burst: drop_burst(sim, car_index, *spec); break;
+    case WeaponDelivery::front_homing: launch_missile(sim, car_index, *spec); break;
+    case WeaponDelivery::self_boost: car.items.boost_ticks += spec->duration_ticks; break;
+    case WeaponDelivery::self_shield: car.items.protection_ticks += spec->duration_ticks; break;
+    case WeaponDelivery::global_quake: start_quake(sim, car_index, *spec); break;
+    case WeaponDelivery::none: break;
     }
-
-    sim.report({.kind = RaceEventKind::weapon_use, .value = std::to_underlying(selector),
+    sim.report({.kind = RaceEventKind::weapon_use, .value = std::to_underlying(spec->selector),
                 .distance = car.progress, .lateral = car.lateral, .attacker = car_index});
     return true;
 }
 
-bool try_pickup_bonus(RaceSimulation& sim, int car_index, uint32_t box_uid)
+bool try_pickup_bonus(RaceSimulation& sim, int car_index, std::uint32_t box_uid)
 {
-    if (car_index < 0 || car_index >= cars)
-        return false;
     Car& car = sim.field[car_index];
-    if (car.items.last_bonus == box_uid || car.items.selector != WeaponSelector::none)
-        return false;
+    if (car.items.last_bonus == box_uid || car.items.selector != WeaponSelector::none) return false;
 
-    const bool human = car.controls.is_human();
-    car.items.cooldown = human ? 0 : 24;
+    car.items.cooldown = car.controls.is_human() ? 0 : rival_pickup_wait;
     car.items.last_bonus = box_uid;
-    const int rank = (car_index == sim.player && sim.race.ticks == 0)
-                         ? sim.race.player_rank
-                         : RaceProgress::rank_of(sim.field, car_index);
-    const WeaponSpec* spec = nullptr;
+    const int rank = car_index == sim.player && sim.race.ticks == 0 ? sim.race.player_rank
+                                                                    : RaceProgress::rank_of(sim.field, car_index);
+    int& place = sim.weapons.bonus_index;
+    if (place < 0) place = sim.race.ticks & 0xff;
+    const WeaponSpec* spec{};
     do {
-        int32_t index = sim.weapons.bonus_index;
-        if (index < 0)
-            index = sim.race.ticks & 0xff;
-        ++index;
-        if (index >= int32_t(kBonusTable.size()))
-            index = 0;
-        sim.weapons.bonus_index = index;
-        car.items.selector = static_cast<WeaponSelector>(kBonusTable[size_t(index)]);
-        spec = find_weapon_spec(car.items.selector);
-    } while (rank == 2 && spec && spec->skip_at_rank_two);
+        place = (place + 1) % static_cast<int>(bonus_wheel.size());
+        spec = find_weapon_spec(static_cast<WeaponSelector>(bonus_wheel[static_cast<std::size_t>(place)]));
+    } while (rank == 2 && spec->skip_at_rank_two);
+    car.items.selector = spec->selector;
 
-    if (car_index == sim.player) {
+    if (car_index == sim.player)
         sim.report({.kind = RaceEventKind::weapon_pickup, .id = box_uid,
                     .value = std::to_underlying(car.items.selector),
                     .distance = car.progress, .lateral = car.lateral, .attacker = car_index});
-    }
     return true;
 }
 
 void step_weapons_before_move(RaceSimulation& sim, const FireRequests& fire)
 {
-    for (Car& car : sim.field) {
-        if (car.items.cooldown > 0)
-            --car.items.cooldown;
-    }
-    for (int i = 0; i < cars; ++i) {
-        if (fire[i])
-            dispatch_weapon(sim, i);
-    }
-
-    if (sim.weapons.ai_event_timer >= 0) {
-        --sim.weapons.ai_event_timer;
-        if (sim.weapons.ai_event_timer < 0 && sim.weapons.ai_event_target >= 0) {
-            const int target = sim.weapons.ai_event_target;
-            // The driver may have changed during the warning interval.
-            sim.weapons.ai_event_target = -1;
-            if (!sim.field[target].controls.is_human()) {
-                sim.field[target].items.selector = sim.weapons.ai_event_command;
-                dispatch_weapon(sim, target);
-            }
-        }
-    }
+    for (Car& car : sim.field)
+        if (car.items.cooldown > 0) --car.items.cooldown;
+    for (int i = 0; i < cars; ++i)
+        if (fire[i]) dispatch_weapon(sim, i);
+    step_rival_weapon(sim);
 }
 
 void step_weapons_after_move(RaceSimulation& sim)
 {
-    for (MovingObject& obj : sim.moving_objects) {
-        if (obj.alive && obj.spawn_grace_ticks > 0)
-            --obj.spawn_grace_ticks;
-    }
-    for (Car& car : sim.field)
-        car.items.tick_effects();
-    if (sim.weapons.quake_owner >= 0) {
-        --sim.weapons.quake_ticks;
-        if (sim.weapons.quake_ticks <= 0) {
-            sim.weapons.quake_ticks = 0;
-            sim.weapons.quake_owner = -1;
-        }
-    }
-
-    const Car& player = sim.field[sim.player];
-    const int player_row = row_of(player.progress);
-    if (sim.weapons.last_player_row >= 0 && player_row != sim.weapons.last_player_row)
-        sim.weapons.ai_event_delay -= std::max(1, std::abs(player_row - sim.weapons.last_player_row));
-    sim.weapons.last_player_row = player_row;
-
-    if (sim.weapons.ai_event_delay <= 0)
-        sim.weapons.ai_event_pending = true;
-
-    if (sim.weapons.ai_event_pending && !sim.race.finished() && sim.race.player_rank > 1) {
-        const auto order = running_order(sim.field);
-        const std::size_t pos = place_in(order, sim.player);
-        if (pos > 0) {
-            const int ahead_idx = order[pos - 1];
-            const double gap = sim.field[ahead_idx].progress - player.progress;
-            if (!sim.field[ahead_idx].controls.is_human() && gap >= 128.0 && gap <= 640.0) {
-                int32_t next = sim.weapons.ai_event_index < 0
-                                   ? (sim.race.ticks & 15)
-                                   : sim.weapons.ai_event_index;
-                if (++next >= 19) next = 0;
-                sim.weapons.ai_event_index = next;
-                const auto& table = gap < 256.0 ? kCloseCommands : kFarCommands;
-                sim.weapons.ai_event_command = table[size_t(next)];
-                sim.weapons.ai_event_target = ahead_idx;
-                sim.weapons.ai_event_timer = 35;
-                sim.weapons.ai_event_pending = false;
-                sim.weapons.ai_event_delay = sim.track.ai.weapon_delay;
-                sim.report({.kind = RaceEventKind::ai_weapon_warn, .id = unsigned(ahead_idx),
-                            .value = std::to_underlying(sim.weapons.ai_event_command),
-                            .distance = player.progress, .lateral = player.lateral, .attacker = ahead_idx});
-            }
-        }
-    }
-
-    if (player.items.cooldown > 0) {
-        sim.weapons.hud_icon = 8 + ((sim.race.ticks * 3 + floor_to_int(player.progress)) & 7);
-    } else {
-        const WeaponSpec* spec = find_weapon_spec(player.items.selector);
-        sim.weapons.hud_icon = spec ? spec->hud_icon : 8;
-    }
+    for (MovingObject& object : sim.moving_objects)
+        if (object.alive && object.spawn_grace_ticks > 0) --object.spawn_grace_ticks;
+    for (Car& car : sim.field) car.items.tick_effects();
+    step_quake(sim.weapons);
+    plan_rival_weapon(sim);
+    sim.weapons.hud_icon = weapon_icon(sim);
 }
 
 }  // namespace road

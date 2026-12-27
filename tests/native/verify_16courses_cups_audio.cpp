@@ -520,7 +520,7 @@ void test_t21_scotland_audio_events(const wrf_scene_v3* sc_road, HostCtx& h, con
     sim.field[0].items.selector = road::WeaponSelector::rear_mine;
     road::dispatch_weapon(sim, 0);
     sim.field[1].progress = sim.field[0].progress + 200.0;
-    sim.weapons.ai_event_delay = 0;
+    sim.weapons.ai.delay = 0;
     road::step_weapons_after_move(sim);
     auto push_ev = [&](road::RaceEventKind k, uint32_t id = 0, bool flg = false) {
         road::RaceEvent ev{};
