@@ -162,14 +162,24 @@ def run_shared_unit(tmp: Path, source: Path, *link_args):
              libraries=["-lpng", "-lhwy"])
 
 
-def run_simulation_unit(tmp: Path, source: Path, *link_args):
+def simulation_objects(tmp, sanitize):
     names = ("road_ai", "road_ai_fire", "road_ai_steering", "road_camera", "road_collision", "road_controller",
              "road_crossing", "road_height", "road_impact", "road_moving", "road_moving_contact", "road_progress",
              "road_recovery", "road_sim", "road_sim_physics", "road_steering", "road_track", "road_rival_weapon",
              "road_weapons", "road_weapon_specs", "world_view")
+    return compile_once(tmp / "simulation_objs", [ROOT / f"src/scenes/road/{name}.cpp" for name in names], sanitize)
+
+
+def run_simulation_unit(tmp: Path, source: Path, *link_args):
     sanitize = "-fsanitize=address,undefined"
-    run_unit(tmp, source, sanitize, *link_args,
-             objects=compile_once(tmp / "simulation_objs", [ROOT / f"src/scenes/road/{name}.cpp" for name in names], sanitize))
+    run_unit(tmp, source, sanitize, *link_args, objects=simulation_objects(tmp, sanitize))
+
+
+def run_renderer_unit(tmp: Path, source: Path, *link_args):
+    """A renderer needs the shared files to load its pictures, and the simulation for the world that it shows."""
+    sanitize = "-fsanitize=address,undefined"
+    run_unit(tmp, source, sanitize, *link_args, libraries=["-lpng", "-lhwy"],
+             objects=[*compile_once(tmp / "shared_objs", shared_sources(), sanitize), *simulation_objects(tmp, sanitize)])
 
 
 def run_c_scene(install: Path, tmp: Path, source: Path, *, capture=True):
@@ -245,8 +255,8 @@ def collect_suites(tmp, install, env, with_hiscore):
          runner=run_shared_unit)
     unit("world_view", runner=run_simulation_unit)
     unit("course_strip", "src/scenes/road/3d/course_strip.cpp", "src/scenes/road/3d/strip_camera.cpp", runner=run_simulation_unit)
-    unit("strip_renderer", *(f"src/scenes/road/3d/{name}.cpp" for name in ("course_strip", "strip_camera", "strip_mesh", "strip_renderer", "wireframe")),
-         runner=run_shared_unit)
+    unit("strip_renderer", *(f"src/scenes/road/3d/{name}.cpp" for name in ("course_strip", "strip_camera", "strip_mesh", "strip_renderer", "thing_sizes", "wireframe")),
+         runner=run_renderer_unit)
     unit("road_ai", runner=run_simulation_unit)
     unit("road_collision", runner=run_simulation_unit)
     unit("road_driving", runner=run_simulation_unit)

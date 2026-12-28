@@ -73,9 +73,11 @@ void main()
     vec2 along = (b.xy / b.z - a.xy / a.z) * pixel.zw;
     float size = length(along);
     along = size > 0. ? along / size : vec2(1., 0.);
-    float half_width = max(width * pixel.w, 1.) * .5;
+    // A little more than a pixel, or a line just between two columns of pixels could miss both.
+    float half_width = max(width * pixel.w, 1.01) * .5;
     vec3 end = (gl_VertexID & 1) == 0 ? a : b;
     vec2 aside = vec2(-along.y, along.x) * ((gl_VertexID & 2) == 0 ? -half_width : half_width);
+    aside += along * ((gl_VertexID & 1) == 0 ? -half_width : half_width); // fills the corner between two lines
     end.xy += aside / pixel.zw * end.z;
     gl_Position = on_card(end);
 }
@@ -138,18 +140,8 @@ GlWorld::GlWorld() : surfaces(build(surface_shader)), strokes(build(stroke_shade
     glBindTexture(GL_TEXTURE_2D, bends);
     for (const GLenum filter : {GL_TEXTURE_MIN_FILTER, GL_TEXTURE_MAG_FILTER}) glTexParameteri(GL_TEXTURE_2D, filter, GL_NEAREST);
     for (const GLenum side : {GL_TEXTURE_WRAP_S, GL_TEXTURE_WRAP_T}) glTexParameteri(GL_TEXTURE_2D, side, GL_CLAMP_TO_EDGE);
-    glGenBuffers(1, &triangles);
-    glGenBuffers(1, &lines);
-    glGenVertexArrays(1, &surface_layout);
-    glGenVertexArrays(1, &stroke_layout);
-
-    glBindVertexArray(surface_layout);
-    glBindBuffer(GL_ARRAY_BUFFER, triangles);
-    glEnableVertexAttribArray(0);
-    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(wrf_world_vertex), offset(offsetof(wrf_world_vertex, place)));
-    glEnableVertexAttribArray(1);
-    glVertexAttribPointer(1, 4, GL_UNSIGNED_BYTE, GL_TRUE, sizeof(wrf_world_vertex), offset(offsetof(wrf_world_vertex, color)));
-    glBindVertexArray(0);
+    course = make_buffers();
+    moving = make_buffers();
 }
 
 GlWorld::~GlWorld()
@@ -157,20 +149,68 @@ GlWorld::~GlWorld()
     glDeleteProgram(surfaces.id);
     glDeleteProgram(strokes.id);
     glDeleteTextures(1, &bends);
-    glDeleteBuffers(1, &triangles);
-    glDeleteBuffers(1, &lines);
-    glDeleteVertexArrays(1, &surface_layout);
-    glDeleteVertexArrays(1, &stroke_layout);
+    for (const Buffers& buffers : {course, moving}) {
+        glDeleteBuffers(1, &buffers.triangles);
+        glDeleteBuffers(1, &buffers.lines);
+        glDeleteVertexArrays(1, &buffers.surface_layout);
+        glDeleteVertexArrays(1, &buffers.stroke_layout);
+    }
 }
 
-void GlWorld::load(const wrf_world_model& model)
+GlWorld::Buffers GlWorld::make_buffers()
 {
-    glBindBuffer(GL_ARRAY_BUFFER, triangles);
-    glBufferData(GL_ARRAY_BUFFER, static_cast<GLsizeiptr>(model.triangle_vertex_count * sizeof(wrf_world_vertex)), model.triangles, GL_STATIC_DRAW);
-    glBindBuffer(GL_ARRAY_BUFFER, lines);
-    glBufferData(GL_ARRAY_BUFFER, static_cast<GLsizeiptr>(model.line_count * sizeof(wrf_world_line)), model.lines, GL_STATIC_DRAW);
-    widest = 0;
-    for (std::uint32_t i = 0; i < model.line_count; ++i) widest = std::max(widest, model.lines[i].width);
+    Buffers buffers;
+    glGenBuffers(1, &buffers.triangles);
+    glGenBuffers(1, &buffers.lines);
+    glGenVertexArrays(1, &buffers.surface_layout);
+    glGenVertexArrays(1, &buffers.stroke_layout);
+
+    glBindVertexArray(buffers.surface_layout);
+    glBindBuffer(GL_ARRAY_BUFFER, buffers.triangles);
+    glEnableVertexAttribArray(0);
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(wrf_world_vertex), offset(offsetof(wrf_world_vertex, place)));
+    glEnableVertexAttribArray(1);
+    glVertexAttribPointer(1, 4, GL_UNSIGNED_BYTE, GL_TRUE, sizeof(wrf_world_vertex), offset(offsetof(wrf_world_vertex, color)));
+    glBindVertexArray(0);
+    return buffers;
+}
+
+void GlWorld::fill(Buffers& buffers, const wrf_world_model& model, GLenum usage)
+{
+    glBindBuffer(GL_ARRAY_BUFFER, buffers.triangles);
+    glBufferData(GL_ARRAY_BUFFER, static_cast<GLsizeiptr>(model.triangle_vertex_count * sizeof(wrf_world_vertex)), model.triangles, usage);
+    glBindBuffer(GL_ARRAY_BUFFER, buffers.lines);
+    glBufferData(GL_ARRAY_BUFFER, static_cast<GLsizeiptr>(model.line_count * sizeof(wrf_world_line)), model.lines, usage);
+    buffers.widest = 0;
+    for (std::uint32_t i = 0; i < model.line_count; ++i) buffers.widest = std::max(buffers.widest, model.lines[i].width);
+}
+
+void GlWorld::load(const wrf_world_model& model) { fill(course, model, GL_STATIC_DRAW); }
+
+void GlWorld::draw_surfaces(const Buffers& buffers, std::uint32_t first, std::uint32_t count)
+{
+    if (!count) return;
+    glBindVertexArray(buffers.surface_layout);
+    glDrawArrays(GL_TRIANGLES, static_cast<GLint>(first), static_cast<GLsizei>(count));
+}
+
+// OpenGL ES cannot start at a later instance, so the layout starts there.
+void GlWorld::draw_strokes(const Buffers& buffers, std::uint32_t first, std::uint32_t count)
+{
+    if (!count) return;
+    glBindVertexArray(buffers.stroke_layout);
+    glBindBuffer(GL_ARRAY_BUFFER, buffers.lines);
+    const std::size_t start = first * sizeof(wrf_world_line);
+    const auto attribute = [&](GLuint index, GLint size, GLenum type, GLboolean normalized, std::size_t at) {
+        glEnableVertexAttribArray(index);
+        glVertexAttribPointer(index, size, type, normalized, sizeof(wrf_world_line), offset(start + at));
+        glVertexAttribDivisor(index, 1);
+    };
+    attribute(0, 3, GL_FLOAT, GL_FALSE, offsetof(wrf_world_line, from.place));
+    attribute(1, 3, GL_FLOAT, GL_FALSE, offsetof(wrf_world_line, to.place));
+    attribute(2, 4, GL_UNSIGNED_BYTE, GL_TRUE, offsetof(wrf_world_line, from.color));
+    attribute(3, 1, GL_FLOAT, GL_FALSE, offsetof(wrf_world_line, width));
+    glDrawArraysInstanced(GL_TRIANGLE_STRIP, 0, 4, static_cast<GLsizei>(count));
 }
 
 void GlWorld::use(const Program& program, const wrf_world_picture& picture, int width, int height) const
@@ -206,34 +246,26 @@ void GlWorld::draw(const wrf_world_picture& picture, int width, int height)
     glClearColor(shade(0), shade(1), shade(2), 1);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
+    fill(moving, picture.moving, GL_STREAM_DRAW);
+    const float widest = std::max(course.widest, moving.widest);
+
     // Push the surfaces back by what their depth changes over the width of a line, or they would hide half of it.
     glEnable(GL_POLYGON_OFFSET_FILL);
     glPolygonOffset(1 + widest * static_cast<float>(height) / WRF_FRAME_HEIGHT / 2, 1);
     use(surfaces, picture, width, height);
-    glBindVertexArray(surface_layout);
-    glDrawArrays(GL_TRIANGLES, static_cast<GLint>(picture.first_vertex), static_cast<GLsizei>(picture.vertex_count));
+    draw_surfaces(course, picture.first_vertex, picture.vertex_count);
+    draw_surfaces(moving, 0, picture.moving.triangle_vertex_count);
     glDisable(GL_POLYGON_OFFSET_FILL);
 
-    // OpenGL ES cannot start at a later instance, so the layout starts there.
-    use(strokes, picture, width, height);
-    glBindVertexArray(stroke_layout);
-    glBindBuffer(GL_ARRAY_BUFFER, lines);
-    const std::size_t start = picture.first_line * sizeof(wrf_world_line);
-    const auto attribute = [&](GLuint index, GLint size, GLenum type, GLboolean normalized, std::size_t at) {
-        glEnableVertexAttribArray(index);
-        glVertexAttribPointer(index, size, type, normalized, sizeof(wrf_world_line), offset(start + at));
-        glVertexAttribDivisor(index, 1);
-    };
-    attribute(0, 3, GL_FLOAT, GL_FALSE, offsetof(wrf_world_line, from.place));
-    attribute(1, 3, GL_FLOAT, GL_FALSE, offsetof(wrf_world_line, to.place));
-    attribute(2, 4, GL_UNSIGNED_BYTE, GL_TRUE, offsetof(wrf_world_line, from.color));
-    attribute(3, 1, GL_FLOAT, GL_FALSE, offsetof(wrf_world_line, width));
     // Only surfaces hide a line. The widest ones come last, so that they show where many share a row of pixels.
+    use(strokes, picture, width, height);
     glDepthMask(GL_FALSE);
-    for (const auto& [from, to] : {std::pair{0.f, widest}, std::pair{widest, 1e9f}}) {
+    for (const auto& [from, to] : {std::pair{0.f, course.widest}, std::pair{course.widest, 1e9f}}) {
         glUniform2f(strokes.widths, from, to);
-        glDrawArraysInstanced(GL_TRIANGLE_STRIP, 0, 4, static_cast<GLsizei>(picture.line_count));
+        draw_strokes(course, picture.first_line, picture.line_count);
     }
+    glUniform2f(strokes.widths, 0, 1e9f);
+    draw_strokes(moving, 0, picture.moving.line_count);
     glDepthMask(GL_TRUE);
     glBindVertexArray(0);
 }

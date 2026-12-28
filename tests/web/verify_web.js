@@ -484,6 +484,43 @@ async function world(browser, url) {
   return { edges: { ready: ready.edges, right: right.edges, left: left.edges, back: back.edges }, width: ready.width, sprite_again: true };
 }
 
+// A whole race among the boxes, steered by the edges of the road in the picture.
+async function race(browser, url) {
+  const log = [], context = await browser.newContext(devices['Pixel 7 landscape']);
+  const phone = await open(context, url + '?view=3d/wireframe', log), { page } = phone;
+  await page.locator('#play').tap();
+  await phone.reach(ROAD, 4);
+  const size = page.viewportSize(), began = Date.now();
+  await phone.at(THUMB, size.width * .8, size.height * .6);
+  let pictures = 0;
+  while (await phone.scene() === ROAD && Date.now() - began < 600000) {
+    const aside = await page.evaluate(() => {
+      const screen = document.getElementById('screen'), { width } = screen;
+      const row = screen.getContext('2d').getImageData(0, Math.floor(screen.height * .62), width, 1).data;
+      const at = [];
+      for (let x = 0; x < width; ++x) if (Math.abs(row[x * 4] - 255) + Math.abs(row[x * 4 + 1] - 224) + Math.abs(row[x * 4 + 2] - 96) < 90) at.push(x / width - .5);
+      if (!at.length) return 0;
+      const left = at[0], right = at.at(-1);
+      return right - left > .1 ? (left + right) / 2 : left - Math.sign(left) * .3; // one edge alone
+    });
+    if (await phone.part(WHEEL)) await phone.steer(Math.max(-1, Math.min(1, aside * 4)));
+    if (++pictures % 300 === 100) await look(page, `race-${Math.floor(pictures / 300)}`);
+    // The result waits for a button.
+    if (await page.evaluate(() => !drawn.some(part => part.control === 7))) await phone.tap(OK, 200);
+    await page.waitForTimeout(60);
+  }
+  const seconds = Math.round((Date.now() - began) / 1000), scene = await phone.scene();
+  assert.notStrictEqual(scene, ROAD, 'the race does not end');
+  const speed = await page.evaluate(() => ({ ...speed.summary(), text: document.getElementById('speed').textContent }));
+  await page.waitForTimeout(1500);
+  await page.screenshot({ path: path.join(out, 'race-after.png') });
+  await context.close();
+  no_gl_error(log);
+  assert(seconds > 60 && speed.frames > 500, `the race was too short: ${seconds} seconds`);
+  assert(/^ทั้งการแข่ง: /.test(speed.text), speed.text);
+  return { seconds, next_scene: scene, speed };
+}
+
 // A browser without WebGL 2 shows the DOS pictures.
 async function noWebgl(browser, url) {
   const log = [], context = await browser.newContext(devices['Pixel 7 landscape']);
@@ -535,7 +572,7 @@ async function main() {
     });
     // The first ones measure time, so the graphics card, which is a program here, waits for them.
     const report = {};
-    for (const group of [{ drive, saves, sound_menu: soundMenu, gamepad }, { world, no_webgl: noWebgl, demonstration }]) {
+    for (const group of [{ drive, saves, sound_menu: soundMenu, gamepad }, { world, no_webgl: noWebgl, demonstration }, { race }]) {
       if (only && !(only in group)) continue;
       await Promise.all(Object.entries(group).map(async ([name, check]) => {
         if (only && only !== name) return;

@@ -233,7 +233,8 @@ typedef struct wrf_world_picture {
     float farthest;       /* way ahead */
     const int16_t *bends; /* for each unit of the way ahead, to the right. The last one goes on. */
     uint32_t bend_count;
-    uint32_t first_vertex, vertex_count, first_line, line_count;
+    uint32_t first_vertex, vertex_count, first_line, line_count; /* of the loaded model */
+    wrf_world_model moving; /* for this picture only */
     uint8_t background[4];
     uint8_t see_through;  /* the color of the next frame that shows the world below it */
 } wrf_world_picture;

@@ -39,6 +39,7 @@ public:
 
     LensNumbers lens() const;
     float depth_of(float distance) const { return distance - distance_ + section; }
+    float distance_of(float depth) const { return depth + distance_ - section; }
     ClipPoint project(const StripPoint& point) const { return project(point, depth_of(point.distance)); }
     // For things that move, whose way ahead the view already knows.
     ClipPoint project(const StripPoint& point, float depth) const;

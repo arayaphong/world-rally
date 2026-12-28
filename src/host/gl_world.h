@@ -4,6 +4,8 @@
 
 #include <GLES3/gl3.h>
 
+#include <cstdint>
+
 // Draws the world of a race with OpenGL ES 3 or WebGL 2, see wrf_host_with_world. Create it with a current context and
 // destroy it before that context.
 class GlWorld {
@@ -25,7 +27,17 @@ private:
     static Program build(const char* vertex_shader);
     void use(const Program& program, const wrf_world_picture& picture, int width, int height) const;
 
+    // Triangles and lines on the card, with the way to read them.
+    struct Buffers {
+        GLuint triangles = 0, lines = 0, surface_layout = 0, stroke_layout = 0;
+        float widest = 0; // line
+    };
+    static Buffers make_buffers();
+    static void fill(Buffers& buffers, const wrf_world_model& model, GLenum usage);
+    static void draw_surfaces(const Buffers& buffers, std::uint32_t first, std::uint32_t count);
+    static void draw_strokes(const Buffers& buffers, std::uint32_t first, std::uint32_t count);
+
     Program surfaces, strokes;
-    GLuint bends = 0, triangles = 0, lines = 0, surface_layout = 0, stroke_layout = 0;
-    float widest = 0; // line
+    GLuint bends = 0;
+    Buffers course, moving;
 };

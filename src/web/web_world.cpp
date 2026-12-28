@@ -2,6 +2,7 @@
 
 #include <emscripten/console.h>
 #include <emscripten/html5.h>
+#include <emscripten/val.h>
 
 #include <stdexcept>
 #include <utility>
@@ -90,5 +91,8 @@ void WebWorld::draw(const wrf_world_picture& picture)
     emscripten_get_canvas_element_size(canvas, &old_width, &old_height);
     if (width != old_width || height != old_height) emscripten_set_canvas_element_size(canvas, width, height);
     emscripten_webgl_make_context_current(context);
+    const auto time_card = emscripten::val::module_property("timeCard");
+    time_card(true);
     world->draw(picture, width, height);
+    time_card(false);
 }

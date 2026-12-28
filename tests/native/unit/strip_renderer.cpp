@@ -6,6 +6,7 @@
 #include "require.h"
 #include <algorithm>
 #include <cmath>
+#include <png.h>
 #include <span>
 #include <stdexcept>
 
@@ -13,12 +14,33 @@ using road::CourseStrip, road::section;
 
 namespace {
 constexpr int rows = 100;
+constexpr char car_picture[] = "assets/DATA/CARS/base/13.png";
 
 road::CourseLook hills()
 {
     road::CourseLook course;
     for (int i = 0; i < rows; ++i) course.rows.push_back({.elevation = i * 7 % 50, .surface = {}});
     return course;
+}
+
+// Pictures of 6x4, of which all but the outer pixels show.
+void add_image(FakeHost& fake, const std::string& path)
+{
+    std::vector<std::uint8_t> pixels(6 * 4);
+    for (int y = 1; y < 3; ++y)
+        for (int x = 1; x < 5; ++x) pixels[static_cast<std::size_t>(y * 6 + x)] = 9;
+    png_image image{};
+    image.version = PNG_IMAGE_VERSION;
+    image.width = 6;
+    image.height = 4;
+    image.format = PNG_FORMAT_RGB_COLORMAP;
+    image.colormap_entries = 256;
+    const std::vector<std::uint8_t> colors(256 * 3);
+    png_alloc_size_t size = PNG_IMAGE_PNG_SIZE_MAX(image);
+    auto& file = fake.files[path];
+    file.resize(size);
+    require(png_image_write_to_memory(&image, file.data(), &size, 0, pixels.data(), 0, colors.data()), "a picture");
+    file.resize(size);
 }
 
 road::WorldView view_at(int progress)
@@ -37,9 +59,12 @@ std::pair<float, float> reach(std::span<const wrf_world_vertex> vertices)
     return {low.place[2], high.place[2]};
 }
 
+constexpr road::Wall wall{0, 0, {{0, -50, -32}, {0, -50, 32}, {0, 0, 32}, {0, 0, -32}}, 2};
+
 void check_pictures()
 {
     FakeHost fake;
+    add_image(fake, car_picture);
     const auto course = hills();
     const auto renderer = road::make_strip_renderer("wireframe", wrf::Host(fake.base()), course, nullptr);
     require(fake.take_calls() == "load world" && !renderer->fills_target(), "the course goes to the card once");
@@ -90,6 +115,7 @@ void check_turn()
 void check_failures()
 {
     FakeHost fake;
+    add_image(fake, car_picture);
     const auto make = [&](std::string_view style) { road::make_strip_renderer(style, wrf::Host(fake.base()), hills(), nullptr); };
     require(error_of<std::runtime_error>([&] { make("clay"); }) == "the 3d renderer has no style \"clay\"", "an unknown style");
     fake.failing = "load world";
@@ -100,9 +126,46 @@ void check_failures()
 }
 }  // namespace
 
+// Things that stand on the course are part of the model, and those that move come with each picture.
+void check_things()
+{
+    FakeHost fake;
+    auto course = hills();
+    course.level = "00";
+    course.object_count = 1;
+    add_image(fake, "assets/OBJS/OBJS00/00.png");
+    add_image(fake, car_picture);
+    road::make_strip_renderer("wireframe", wrf::Host(fake.base()), course, nullptr);
+    const std::size_t bare = fake.lines.size();
+    constexpr int far_on = rows * section - 1;
+    course.things = {{0, nullptr, 500, -20, 5 * section + 3}, {0, &wall, -500, 0, 7 * section}, {0, nullptr, 500, 0, far_on}};
+    const auto renderer = road::make_strip_renderer("wireframe", wrf::Host(fake.base()), course, nullptr);
+    // A box has twelve lines and a wall four. Both objects and the wall are in the copies at the start line as needed.
+    std::size_t boxes = 0;
+    for (int copy = -1; copy <= 1; ++copy)
+        for (const int at : {5, rows - 1}) boxes += at + copy * rows >= -CourseStrip::rows_before && at + copy * rows < rows + CourseStrip::rows_after;
+    require(fake.lines.size() - bare == boxes * 12 + 2 * 4, "each thing once, and once in each copy");
+
+    wrf::Frame frame;
+    auto view = view_at(3 * section);
+    view.moving.push_back({0, nullptr, 40, 0, 300});
+    view.moving.push_back({7, nullptr, 40, 0, 300}); // has no picture
+    view.cars.push_back({.lateral = -60, .depth = 500, .height = 10 << 16});
+    view.cars.push_back({.player = true, .depth = section});
+    renderer->draw(frame, view);
+    require(fake.moving_lines.size() == 3 * 12 && fake.moving_vertices.size() == 3 * 36, "three bodies");
+    const auto& object = fake.moving_lines.front().from;
+    require(object.place[0] == 40 - 2 && object.place[2] == 3 * section + 300 - section, "at its place on the strip");
+    view.moving.clear();
+    view.cars.clear();
+    renderer->draw(frame, view);
+    require(fake.moving_lines.empty(), "gone with the next picture");
+}
+
 int main()
 {
     check_pictures();
+    check_things();
     check_turn();
     check_failures();
 }

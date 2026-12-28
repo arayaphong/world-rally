@@ -18,9 +18,9 @@ struct FakeHost {
     std::deque<wrf_key_event> keys;
     std::vector<std::uint8_t> frame, palette;
     std::vector<std::string> calls;
-    std::vector<wrf_world_vertex> vertices;
-    std::vector<wrf_world_line> lines;
-    wrf_world_picture world{}; // its bends are gone after the call
+    std::vector<wrf_world_vertex> vertices, moving_vertices;
+    std::vector<wrf_world_line> lines, moving_lines;
+    wrf_world_picture world{}; // what it points at is gone after the call
     std::string failing; // the name of a call that returns 14
     std::uint32_t longest_read = UINT32_MAX;
     std::int32_t wheel = 0;
@@ -92,8 +92,12 @@ struct FakeHost {
             return host.record("load world");
         };
         services.draw_world = [](void* c, const wrf_world_picture* picture) {
-            self(c).world = *picture;
-            return self(c).record("draw world");
+            auto& host = self(c);
+            host.world = *picture;
+            const auto& moving = picture->moving;
+            host.moving_vertices.assign(moving.triangles, moving.triangles + moving.triangle_vertex_count);
+            host.moving_lines.assign(moving.lines, moving.lines + moving.line_count);
+            return host.record("draw world");
         };
     }
     FakeHost(const FakeHost&) = delete;

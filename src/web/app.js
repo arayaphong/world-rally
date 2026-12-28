@@ -223,7 +223,10 @@ var Module = {
   rumble,
   sceneChanged(scene) {
     Module.scene = scene;
+    speed.sceneChanged(scene);
   },
+  frameDone: work => speed.frameDone(work),
+  timeCard: on => speed.timeCard(on),
   gameFailed(message) {
     console.error(message);
     fail('เกมหยุดทำงาน: ' + message);

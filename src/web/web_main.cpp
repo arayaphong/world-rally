@@ -94,6 +94,7 @@ std::unique_ptr<Game> game;
 
 void frame()
 {
+    const double start = emscripten_get_now();
     try {
         if (!game) game = std::make_unique<Game>();
         web_poll_gamepad(gamepad_mode(game->runner.scene_id()));
@@ -107,6 +108,7 @@ void frame()
         game->follow_race();
         web_play_rumble();
         if (touch.take_changed()) draw_controls();
+        if (world) emscripten::val::module_property("frameDone")(emscripten_get_now() - start);
     } catch (const std::exception& error) {
         emscripten_cancel_main_loop();
         emscripten::val::module_property("gameFailed")(std::string(error.what()));

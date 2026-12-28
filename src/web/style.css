@@ -46,3 +46,4 @@ button:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
 #views input { accent-color: var(--yellow); }
 #play { background: var(--yellow); color: #1a1208; border: 0; padding: 14px 34px; font-size: 20px; }
 #notice { position: absolute; left: 50%; top: 60px; transform: translateX(-50%); width: max-content; max-width: 90vw; margin: 0; padding: 8px 14px; background: #000c; border-radius: 10px; font-size: 14px; }
+#speed { position: absolute; left: 50%; bottom: 4px; transform: translateX(-50%); margin: 0; padding: 0 8px; background: #000a; border-radius: 6px; font-size: 11px; font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; }

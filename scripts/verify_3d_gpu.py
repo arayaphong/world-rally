@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Measure the road that a graphics card draws against the DOS pictures, phase 2 of WIREFRAME_3D_PLAN.md.
+"""Measure what a graphics card draws against the DOS pictures, for WIREFRAME_3D_PLAN.md.
 
 Builds tests/web/world_flight.cpp for WebGL 2 and runs it in Chromium, and again for OpenGL ES 3 on this computer.
-Both fly and drive around Scotland like verify_3d_flight.py, find the edges of the road in the pixels at 320x200, and
-save larger pictures. The builds take a minute the first time. --only runs one of them:
+Both fly and drive around Scotland like verify_3d_flight.py and look at the pixels at 320x200: once for the edges of the
+bare road, and once for the boxes of all things beside the road and on it, which must stand where the sprites do. They
+also save larger pictures. The builds take a minute the first time. --only runs one of them, and --course takes several:
 
     python3 -B scripts/verify_3d_gpu.py build/native-game build/3d-gpu
-    python3 -B scripts/verify_3d_gpu.py build/native-game build/3d-gpu --only pc --course 7
+    python3 -B scripts/verify_3d_gpu.py build/native-game build/3d-gpu --only pc --course 7 8
 """
 import argparse
 from concurrent.futures import ThreadPoolExecutor
@@ -25,23 +26,34 @@ from run_native_tests import ROOT, build_road_harness
 SOURCE = ROOT / "tests/web/world_flight.cpp"
 PAGE = """<!DOCTYPE html>
 <canvas id="world" width="320" height="200"></canvas>
-<script>var Module = { arguments: ['/', '/out', '%d'], preRun: [() => Module.FS.mkdir('/out')], print: text => console.log(text) };</script>
+<script>var Module = { arguments: ['/', '/out', ...location.search.slice(1).split('&')], preRun: [() => Module.FS.mkdir('/out')], print: text => console.log(text) };</script>
 <script src="flight.js"></script>
 """
 
 
-def pc(game, out, course, work):
+PARTS = ("road", "things")
+
+
+def run_all(command, courses):
+    """Run each part of each course on its own, as many at once as there are processors."""
+    jobs = [(str(course), part) for course in courses for part in PARTS]
+    with ThreadPoolExecutor(os.cpu_count()) as pool:
+        return list(pool.map(lambda job: subprocess.run([*command, *job], text=True, stdout=subprocess.PIPE), jobs))
+
+
+def pc(game, out, courses, work):
     program = build_road_harness(work, "world_flight", SOURCE, extra_srcs=[ROOT / "src/host/gl_world.cpp"],
-                                 extra_inc=["-Isrc/host", "-Itests/native"], extra_libs=["-lEGL", "-lGLESv2"])
-    return subprocess.run([program, game, out, str(course)], text=True, stdout=subprocess.PIPE)
+                                 extra_inc=["-Isrc/host", "-Itests/native", "-Itests/web"], extra_libs=["-lEGL", "-lGLESv2"])
+    return run_all([program, game, out], courses)
 
 
-def web(game, out, course, work):
+def web(game, out, courses, work):
     subprocess.run([ROOT / "scripts/setup_emsdk.sh"], check=True, stdout=subprocess.DEVNULL)
     site = work / "site"
     site.mkdir()
     files = work / "files"
-    for file in (*(game / "assets/MAP").glob("*.json"), *(game / "assets/OBJS").glob("*_contacts.txt"), *(game / "data").rglob("*")):
+    for file in (*(game / "assets/MAP").glob("*.json"), *(game / "assets/OBJS").rglob("*"), game / "assets/DATA/CARS/base/13.png",
+                 *(game / "data").rglob("*")):
         if file.is_file():
             target = files / file.relative_to(game)
             target.parent.mkdir(parents=True, exist_ok=True)
@@ -50,7 +62,7 @@ def web(game, out, course, work):
     sources = [SOURCE, ROOT / "src/host/gl_world.cpp", *scenes.glob("road/**/*.cpp"), *scenes.glob("common/*.cpp"),
                *(ROOT / "src/compat").glob("*.cpp")]
     flags = ["-std=c++23", "-O2", "-msimd128", "-fwasm-exceptions", "-DHWY_SHARED_DEFINE", "--use-port=libpng",
-             *(f"-I{ROOT / folder}" for folder in ("src/abi", "src/compat", "src/host", "src/scenes/common", "src/scenes/road", "tests/native")),
+             *(f"-I{ROOT / folder}" for folder in ("src/abi", "src/compat", "src/host", "src/scenes/common", "src/scenes/road", "tests/native", "tests/web")),
              "-isystem", str(ROOT / "build/highway")]
     env = shlex.quote(str(Path(os.environ.get("EMSDK_DIR", ROOT / "build/emsdk")) / "emsdk_env.sh"))
 
@@ -63,8 +75,8 @@ def web(game, out, course, work):
     em(*flags, *(work / f"{i}.o" for i in range(len(sources))), "-sMIN_WEBGL_VERSION=2", "-sMAX_WEBGL_VERSION=2", "-sALLOW_MEMORY_GROWTH",
        "-sSTACK_SIZE=1048576", "-sENVIRONMENT=web", "-sFORCE_FILESYSTEM", "-sEXPORTED_RUNTIME_METHODS=FS",
        "--preload-file", f"{files}@/", "-o", site / "flight.js")
-    (site / "flight.html").write_text(PAGE % course)
-    return subprocess.run(["node", ROOT / "tests/web/run_world_flight.js", site, out], text=True, stdout=subprocess.PIPE)
+    (site / "flight.html").write_text(PAGE)
+    return run_all(["node", ROOT / "tests/web/run_world_flight.js", site, out], courses)
 
 
 def main():
@@ -72,7 +84,7 @@ def main():
     parser.add_argument("game", type=Path)
     parser.add_argument("out", type=Path)
     parser.add_argument("--only", choices=("web", "pc"))
-    parser.add_argument("--course", type=int, default=1, help="from 1 to 16")
+    parser.add_argument("--course", type=int, nargs="+", default=[1], help="from 1 to 16")
     args = parser.parse_args()
     good = True
     for name, run in (("web", web), ("pc", pc)):
@@ -81,12 +93,13 @@ def main():
         out = args.out.resolve() / name
         out.mkdir(parents=True, exist_ok=True)
         with TemporaryDirectory(prefix="3d-gpu-") as work:
-            result = run(args.game.resolve(), out, args.course, Path(work))
+            results = run(args.game.resolve(), out, args.course, Path(work))
         for path in out.glob("*.ppm"):
             Image.open(path).save(path.with_suffix(".png"))
             path.unlink()
-        print(f"== {name}\n{result.stdout}", end="", flush=True)
-        good &= result.returncode == 0
+        for result in results:
+            print(f"== {name}\n{result.stdout}", end="", flush=True)
+            good &= result.returncode == 0
     if not good:
         sys.exit("FAIL: see above")
     print(f"PASS: pictures in {args.out.resolve()}")
