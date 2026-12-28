@@ -138,13 +138,19 @@ in float ahead;
 in vec3 spot;
 void main()
 {
-    // Both outside of the condition, since the card compares neighbouring pixels for the size of the picture to use.
-    float shade = clamp(shades.x - 1. - (ahead - shades.y) / shades.z, 0., shades.x - 1.), first = min(floor(shade), max(shades.x - 2., 0.));
-    float layer = spot.z * shades.x + first;
-    vec3 tile = mix(texture(ground, vec3(spot.xy, layer)).rgb, texture(ground, vec3(spot.xy, layer + 1.)).rgb, shade - first);
-    vec3 thing = texture(things, vec2(spot.x, spot.y / max(spot.z, 1e-6))).rgb * paint.rgb * (255. / 128.);
+    // The card compares neighbouring pixels for the size of the picture to use, which works only outside of conditions.
+    // Reading the pictures does take time, so each pixel reads no more than it shows.
     int kind = int(paint.a * 255. + .5);
-    vec3 color = kind == 255 ? paint.rgb : kind == 254 ? tile : thing;
+    vec2 place = kind == 253 ? vec2(spot.x, spot.y / max(spot.z, 1e-6)) : spot.xy, to_right = dFdx(place), up = dFdy(place);
+    vec3 color = paint.rgb;
+    if (kind == 254) {
+        float shade = clamp(shades.x - 1. - (ahead - shades.y) / shades.z, 0., shades.x - 1.), first = min(floor(shade), max(shades.x - 2., 0.));
+        float layer = spot.z * shades.x + first;
+        color = textureGrad(ground, vec3(place, layer), to_right, up).rgb;
+        if (shade > first) color = mix(color, textureGrad(ground, vec3(place, layer + 1.), to_right, up).rgb, shade - first);
+    } else if (kind == 253) {
+        color = textureGrad(things, place, to_right, up).rgb * paint.rgb * (255. / 128.);
+    }
     if (fade_from > 0. && ahead > fade_from) {
         // A hill must hide the mountains behind it as long as it shows. So it turns into a blurred backdrop, which has
         // the right color but no details, and only at the very end into the real one.

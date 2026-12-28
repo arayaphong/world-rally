@@ -511,9 +511,12 @@ async function whole_race(browser, url, style) {
   await page.locator('#play').tap();
   await phone.reach(ROAD, 4);
   if (style === 'solid') { // the pictures on the ground are there again after the browser took the graphics card away
+    await until_driving(page); // before the start nothing pauses
     await phone.tap(PAUSE);
     await page.waitForTimeout(1500);
     const before = await look(page, 'race-solid-paused');
+    await page.waitForTimeout(1000);
+    assert.strictEqual((await look(page)).data, before.data, 'the paused race goes on');
     await page.evaluate(() => { window.card = document.getElementById('world').getContext('webgl2').getExtension('WEBGL_lose_context'); card.loseContext(); });
     await page.waitForTimeout(500);
     await page.evaluate(() => card.restoreContext());
