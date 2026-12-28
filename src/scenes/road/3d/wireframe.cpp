@@ -62,7 +62,7 @@ template <class Placed>
 void add_surfaces(Mesh& mesh, const Model& model, const Placed& placed)
 {
     for (const auto& [kind, color, corners, spots] : model.triangles) {
-        if (kind == ModelFace::paint) continue;
+        if (kind == ModelFace::paint || kind == ModelFace::along) continue;
         for (std::size_t i = 0; i < corners.size(); i += 3)
             mesh.add_triangle({placed(corners[i]), placed(corners[i + 1]), placed(corners[i + 2])}, night);
     }

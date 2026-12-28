@@ -38,12 +38,14 @@ SHADOW = (27, 0, 0)  # below trees and rocks
 PEACH, SAND, BROWN, DARK, WHITE, LILAC, PANE, GREY, TAN, NAVY = (
     tuple(bytes.fromhex(c)) for c in ("f6c496", "cf9f7c", "8f6242", "6a6c82", "f6eee8", "c9c9de", "7f83d8", "8a8a9c", "b98a5c", "5a5cc0"))
 LEAF, BUSH, GRASS, STONE, BARK = (tuple(bytes.fromhex(c)) for c in ("4f9a3a", "3f8a46", "7ab648", "b5a3a0", "a87a5e"))
+CORNERS = (0, 0), (1, 0), (1, 1), (0, 1)  # of a picture, from the upper left on
+ALONG = 128  # units until the picture along the wall comes again, as in solid.cpp. The length of a course is a multiple of it.
 
 
 class Model:
     def __init__(self):
         self.parts = defaultdict(list)  # points by mode, name, color and whether they have a texture
-        self.spots = []  # in the texture, for the points that have one
+        self.spots = defaultdict(list)  # in the texture, for the points of those that have one
 
     def face(self, color, *corners, role="body"):
         """A flat face with corners in turn around it, without a dent."""
@@ -56,12 +58,13 @@ class Model:
     def paint(self, color, *corners):
         self.face(tuple(min(255, round(c / 10) * 10) for c in color), *corners, role="paint")
 
-    def picture(self, *corners):
+    def picture(self, *corners, role="paint"):
         """A face with a picture on it: each corner is a point and its spot from Texture.spot."""
+        part = "TRIANGLES", role, WHITE, True
         for i in range(1, len(corners) - 1):
             for point, spot in (corners[0], corners[i], corners[i + 1]):
-                self.parts["TRIANGLES", "paint", WHITE, True].append(point)
-                self.spots.append(spot)
+                self.parts[part].append(point)
+                self.spots[part].append(spot)
 
     def line(self, role, color, *points, closed=False):
         points = [*points, points[0]] if closed else points
@@ -84,7 +87,7 @@ class Model:
         for (mode, name, color, textured), points in self.parts.items():
             attributes = {"POSITION": store([(x, y, -z) for x, y, z in points])}
             if textured:
-                attributes["_TEXTURE"] = store(self.spots)
+                attributes["_TEXTURE"] = store(self.spots[mode, name, color, textured])
             linear = [round((c / 255) ** 2.2, 5) for c in color]
             materials.append({"name": name, "doubleSided": True,
                               "pbrMetallicRoughness": {"baseColorFactor": [*linear, 1], "metallicFactor": 0}})
@@ -123,11 +126,9 @@ class Textures:
         self.whole, self.palette = Image.new("P", (self.size, self.size)), None
         self.left = self.top = self.lowest = 0
 
-    def add(self, path):
-        with Image.open(path) as image:
-            image.load()
+    def add(self, image):
         if self.palette not in (None, image.getpalette()):
-            sys.exit(f"{path} has other colors than the pictures before it")
+            sys.exit("a picture has other colors than those before it")
         self.palette = image.getpalette()
         wide, high = (-(-side // self.border) * self.border + 2 * self.border for side in image.size)
         if self.left + wide > self.size:
@@ -153,11 +154,35 @@ class Textures:
 class Picture:
     def __init__(self, path):
         with Image.open(path) as image:
-            self.width, self.height = image.size
-            rgb = image.convert("RGB")
-            self.colors = {(x, y): rgb.getpixel((x, y)) for y in range(self.height) for x in range(self.width)
-                           if image.getpixel((x, y))}
+            image.load()
+        self.width, self.height = image.size
+        rgb = image.convert("RGB")
+        self.colors = {(x, y): rgb.getpixel((x, y)) for y in range(self.height) for x in range(self.width)
+                       if image.getpixel((x, y))}
         self.body = {at for at, color in self.colors.items() if color != SHADOW}
+        self.image = self.filled(image) if len(self.colors) < self.width * self.height else image  # a wall has no shadow
+        self.texture = None  # its place among the others, once Textures has it
+
+    def filled(self, image):
+        """The picture with more of itself where there is none, since a model covers a little more: it is seen as in a
+        mirror at its nearest edge."""
+        image, body = image.copy(), {at: image.getpixel(at) for at in self.body}
+        nearest, edge = {at: at for at in self.body}, sorted(self.body)
+        while edge:
+            after = []
+            for x, y in edge:
+                for at in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)):
+                    if at not in nearest and 0 <= at[0] < self.width and 0 <= at[1] < self.height:
+                        nearest[at] = nearest[x, y]
+                        after.append(at)
+            edge = after
+        for at, (x, y) in nearest.items():
+            image.putpixel(at, body.get((2 * x - at[0], 2 * y - at[1]), body[x, y]))
+        return image
+
+    def pictured(self, corner, ahead=0.0):
+        """The same place as a point of the model and a spot in the texture."""
+        return self.place(corner, ahead), self.texture.spot(corner[0] / self.width, corner[1] / self.height)
 
     def place(self, corner, ahead=0.0):
         """From the corner of a pixel to the units of the model."""
@@ -184,44 +209,23 @@ class Picture:
                 loops.append(simplify(loop, tolerance))
         return sorted((loop for loop in loops if len(loop) > 2), key=length, reverse=True)
 
-    def average(self, corners, usual):
-        """The color of the picture inside of a polygon without dents."""
-        xs, ys = zip(*corners)
-        middle = sum(xs) / len(xs), sum(ys) / len(ys)
-
-        def inside(x, y):
-            sides = [(bx - ax) * (y - ay) - (by - ay) * (x - ax) for (ax, ay), (bx, by) in zip(corners, [*corners[1:], corners[0]])]
-            return min(sides) >= 0 or max(sides) <= 0
-        found = [self.colors[x, y] for y in range(math.floor(min(ys)), math.ceil(max(ys))) for x in range(math.floor(min(xs)), math.ceil(max(xs)))
-                 if (x, y) in self.body and inside(x + .5, y + .5)]
-        if not found:
-            nearest = min(self.body, key=lambda at: math.dist(at, middle), default=None)
-            return self.colors[nearest] if nearest and math.dist(nearest, middle) < 6 else usual
-        return tuple(sum(channel) / len(found) for channel in zip(*found))
-
     def like(self, color, near=70):
         """What the picture has for a color that was read off by eye."""
         found = [c for c in self.colors.values() if math.dist(c, color) < near]
         return tuple(sum(channel) / len(found) for channel in zip(*found)) if found else color
 
-    def mosaic(self, colors):
-        """The picture as few rectangles in few colors: (left, top, right, bottom, color)."""
-        flat = Image.new("RGB", (self.width, self.height))
-        for at, color in self.colors.items():
-            flat.putpixel(at, color)
-        flat = flat.quantize(colors, dither=Image.Dither.NONE).convert("RGB")
-        left = {at: flat.getpixel(at) for at in self.colors}
+    def pieces(self):
+        """What the picture covers as few rectangles: (left, top, right, bottom)."""
+        left = set(self.colors)
         while left:
             x, y = min(left, key=lambda at: (at[1], at[0]))
-            color, right, bottom = left[x, y], x, y
-            while left.get((right, y)) == color:
+            right, bottom = x, y
+            while (right, y) in left:
                 right += 1
-            while all(left.get((i, bottom)) == color for i in range(x, right)):
+            while all((i, bottom) in left for i in range(x, right)):
                 bottom += 1
-            for i in range(x, right):
-                for j in range(y, bottom):
-                    del left[i, j]
-            yield x, y, right, bottom, color
+            left -= {(i, j) for i in range(x, right) for j in range(y, bottom)}
+            yield x, y, right, bottom
 
     def where(self, test):
         return {at for at in self.body if test(*self.colors[at])}
@@ -299,12 +303,12 @@ def solid(picture, color, *, tolerance, depth, inner=(.55, .55), folds=0, rings=
         for i in range(0, len(rim), folds):
             model.line("detail", color, picture.place(rim[i]), picture.place(ring[i], -depth))
         model.line("detail", color, *(picture.place(p, -depth) for p in ring), closed=True)
-    relief(model, picture, middle, rim, color, depth, rings, rough)
+    relief(model, picture, middle, rim, depth, rings, rough)
     return model
 
 
-def relief(model, picture, middle, rim, color, depth, rings, rough):
-    """The side of a body that faces the player, with its colors. Each ring has a size and a part of the depth."""
+def relief(model, picture, middle, rim, depth, rings, rough):
+    """The side of a body that faces the player, with its picture. Each ring has a size and a part of the depth."""
     chance = random.Random(len(rim))
     loops = [[(x, y, 0) for x, y in rim]]
     for size, ahead in rings:
@@ -312,7 +316,7 @@ def relief(model, picture, middle, rim, color, depth, rings, rough):
                        -depth * (ahead - rough * chance.random())) for x, y in rim])
 
     def face(*corners):
-        model.paint(picture.average([(x, y) for x, y, _ in corners], color), *(picture.place((x, y), ahead) for x, y, ahead in corners))
+        model.picture(*(picture.pictured((x, y), ahead) for x, y, ahead in corners))
     for outer, inner in zip(loops, loops[1:]):
         for i in range(len(rim)):
             j = (i + 1) % len(rim)
@@ -323,7 +327,7 @@ def relief(model, picture, middle, rim, color, depth, rings, rough):
         face(corner, loops[-1][(i + 1) % len(rim)], top)
 
 
-def turned(model, picture, depth, bands, color):
+def turned(model, picture, depth, bands):
     """The near half of a body that is round around an upright axis, through the borders of the picture at these rows."""
     steps = 6
     circles = []
@@ -336,7 +340,7 @@ def turned(model, picture, depth, bands, color):
     for upper, lower in zip(circles, circles[1:]):
         for i in range(steps):
             corners = upper[i], upper[i + 1], lower[i + 1], lower[i]
-            model.paint(picture.average([(x, y) for x, y, _ in corners], color), *(picture.place((x, y), ahead) for x, y, ahead in corners))
+            model.picture(*(picture.pictured((x, y), ahead) for x, y, ahead in corners))
 
 
 def bands_of(picture, count):
@@ -355,12 +359,12 @@ def leaves(picture, color, tolerance):
     return model
 
 
-def sign(picture, color, *, tolerance=1.5, depth=3, marks=(), colors=5):
+def sign(picture, color, *, tolerance=1.5, depth=3, marks=()):
     """Boards cut out along the outline of the picture. Marks are the parts that lines go around."""
     model = Model()
     edge = picture.like(color)
-    for left, top, right, bottom, paint in picture.mosaic(colors):
-        model.paint(paint, *map(picture.place, ((left, top), (right, top), (right, bottom), (left, bottom))))
+    for left, top, right, bottom in picture.pieces():
+        model.picture(*map(picture.pictured, ((left, top), (right, top), (right, bottom), (left, bottom))))
     for rim in picture.loops(picture.body, tolerance, 40):
         middle, turn = around(rim)
         for ahead in (0, depth):
@@ -377,7 +381,21 @@ def sign(picture, color, *, tolerance=1.5, depth=3, marks=(), colors=5):
     return model
 
 
-def stones(picture, color):
+def along_wall(left, right):
+    """The side of the wall along the road, where the pieces to the left and right of the road go on in each other.
+
+    Both pictures end lower on one side, so each column fills the height."""
+    border = 10  # the shade beside the stones
+    columns = [(left, x) for x in range(border, left.width)] + [(right, x) for x in range(right.width - border)]
+    image = left.image.resize((len(columns), left.height))
+    for at, (picture, x) in enumerate(columns):
+        rows = [y for column, y in picture.body if column == x]
+        for y in range(image.height):
+            image.putpixel((at, y), picture.image.getpixel((x, min(rows) + y * (max(rows) + 1 - min(rows)) // image.height)))
+    return image
+
+
+def stones(picture, beside_road, color):
     """A piece of the wall along the road. The next one stands right behind it."""
     model = Model()
     xs, ys = zip(*picture.body)
@@ -400,38 +418,26 @@ def stones(picture, color):
             model.line("fine", color, (x, up[row], ahead), (x, up[row + 1], ahead))
             if row:
                 model.line("detail" if row == 2 else "fine", color, (x, up[row], 0), (x, up[row], 16))
-    # Two rows of stones on the sides and the near end, each in a color of the picture.
-    chance = random.Random(picture.width)
-    shades = sorted((picture.colors[at] for at in sorted(picture.body)), key=sum)
-    shades = shades[len(shades) // 4:]
-
-    usual = [sum(channel) / len(shades) for channel in zip(*shades)]
-
-    def stone(*corners):
-        model.paint(between(usual, chance.choice(shades), .6), *corners)
-    for row in range(rows):
-        low, high = up[row], up[row + 1]
-        cut = 5 if row % 2 else 11
-        for x in (x0, x1):
-            for a, b in ((0, cut), (cut, 16)):
-                stone((x, low, a), (x, low, b), (x, high, b), (x, high, a))
-        cuts = [x0, *(x0 + (x1 - x0) * part for part in ((.3, .7) if row % 2 else (.5,))), x1]
-        for a, b in zip(cuts, cuts[1:]):
-            stone((a, low, 0), (b, low, 0), (b, high, 0), (a, high, 0))
-    for a, b in ((0, 8), (8, 16)):
-        stone((x0, y1, a), (x1, y1, a), (x1, y1, b), (x0, y1, b))
+    left, top = x0 + picture.width / 2, picture.height / 2 - y1
+    inside = .3  # so that it does not show between this piece and the one before it
+    corners = [(inside if not x else x1 - x0 - inside, inside if not y else y1 - y0) for x, y in CORNERS]
+    model.picture(*(picture.pictured((left + x, top + y), inside) for x, y in corners))
+    # The picture along the road goes on from piece to piece, see "along" in model.h.
+    part = 16 / ALONG
+    for x in (x0, x1):
+        model.picture(*(((x, y1 - down * (y1 - y0), ahead * 16), beside_road.spot(ahead * part, down)) for ahead, down in CORNERS), role="along")
+    model.picture(*(((x0 + (x1 - x0) * across, y1, ahead * 16), beside_road.spot(ahead * part, .1 + .6 * across)) for ahead, across in CORNERS), role="along")
     return model
 
 
-def objects(folder):
-    def picture(number):
-        return Picture(folder / f"{number:02}.png")
+def objects(pictures, beside_road):
+    picture = pictures.__getitem__
     dark = lambda r, g, b: r + g + b < 420
     yield 0, sign(picture(0), LILAC, marks=[("fine", TAN, lambda r, g, b: r > b + 20, .8, 8)])
     yield 1, sign(picture(1), GREY, marks=[("fine", PEACH, lambda r, g, b: r > b + 20, .8, 8)])
     for number in (2, 3):
         lamp = sign(picture(number), PEACH, depth=8, marks=[("detail", LILAC, lambda r, g, b: b > r, 1.2, 40)])
-        yield number, round_body(lamp, picture(number), 9, 14, PEACH)
+        yield number, round_body(lamp, picture(number), 9, 14)
     yield 4, sign(picture(4), PANE, marks=[("fine", PEACH, lambda r, g, b: r > b, .8, 8)])
     yield 5, sign(picture(5), PEACH, marks=[("detail", TAN, dark, .9, 14)])
     yield 6, sign(picture(6), GREY)
@@ -440,8 +446,8 @@ def objects(folder):
     yield 9, solid(picture(9), BUSH, tolerance=5, depth=3)
     yield 10, solid(picture(10), STONE, tolerance=4, depth=7, folds=2, rough=.3)
     for number in (11, 12):
-        yield number, stones(picture(number), STONE)
-    yield 13, round_body(solid(picture(13), BARK, tolerance=4, depth=2, inner=(.45, .93)), picture(13), 6, 9, BARK)
+        yield number, stones(picture(number), beside_road, STONE)
+    yield 13, round_body(solid(picture(13), BARK, tolerance=4, depth=2, inner=(.45, .93)), picture(13), 6, 9)
     for number in (14, 15, 16):
         yield number, leaves(picture(number), LEAF, 7)
     yield 17, solid(picture(17), LEAF, tolerance=4, depth=6)
@@ -457,11 +463,12 @@ def objects(folder):
     yield 28, sign(picture(28), WARNING, marks=[("outline", WHITE, dark, 1, 20)])
 
 
-def round_body(model, picture, depth, count, color):
+def round_body(model, picture, depth, count):
     """The same lines, but round for the solid style."""
     for key in [key for key in model.parts if key[1] == "paint"]:
         del model.parts[key]
-    turned(model, picture, depth, bands_of(picture, count), color)
+        model.spots.pop(key, None)
+    turned(model, picture, depth, bands_of(picture, count))
     return model
 
 
@@ -484,11 +491,13 @@ def bomb(picture):
         model.line("detail", IRON, rings[2][i], rings[1][i])
     left, top = -picture.width / 2, picture.height / 2
     model.line("outline", (255, 190, 90), (-12, 10, 0), (left + 3, top - 7, 0), (left + 6, top - 1, 0), (left + 13, top - 1, 0))
-    skin = (62, 62, 76)
-    model.paint(skin, *rings[0])
+
+    def face(*corners):
+        model.picture(*(picture.pictured((x + picture.width / 2, picture.height / 2 - y), ahead) for x, y, ahead in corners))
+    face(*rings[0])
     for a, b in zip(rings[:3], rings[1:3]):
         for i in range(corners):
-            model.paint(skin, a[i], a[(i + 1) % corners], b[(i + 1) % corners], b[i])
+            face(a[i], a[(i + 1) % corners], b[(i + 1) % corners], b[i])
     fuse = [(-12, 10), (left + 3, top - 7), (left + 6, top - 1), (left + 13, top - 1)]
     for (ax, ay), (bx, by) in zip(fuse, fuse[1:]):
         model.paint((255, 190, 90), (ax - 1, ay - 1, 0), (ax + 1, ay + 1, 0), (bx + 1, by + 1, 0), (bx - 1, by - 1, 0))
@@ -510,15 +519,17 @@ def crate(picture):
     model.line("detail", WOOD, *inside, closed=True)
     for loop in picture.loops(picture.where(lambda r, g, b: r < 160 and g < 90 and b < 60), 1.2, 60)[:1]:
         model.line("detail", (222, 140, 74), *(picture.place(p, -1) for p in loop), closed=True)
-    for left, top, right, bottom, paint in picture.mosaic(7):
-        model.paint(paint, *map(picture.place, ((left, top), (right, top), (right, bottom), (left, bottom))))
-    planks = 5
+    w, h = picture.width, picture.height
+    model.picture(*map(picture.pictured, ((0, 0), (w, 0), (w, h), (0, h))))
+    # The other sides are made of the board at the left edge of the picture, and the top of the one that shows there.
+    board, boards = 8, 3
     for i in range(4):
         a, b, c, d = near[i], near[(i + 1) % 4], far[(i + 1) % 4], far[i]
-        for plank in range(planks):
-            shade = 1 if plank % 2 else .88
-            model.paint([channel * shade for channel in WOOD], between(a, b, plank / planks), between(a, b, (plank + 1) / planks),
-                        between(d, c, (plank + 1) / planks), between(d, c, plank / planks))
+        ends = ((0, 0), (w, 0), (w, board), (0, board)) if a[1] == b[1] else ((0, board), (0, h), (board, h), (board, board))
+        for part in range(boards):
+            begin, end = part / boards, (part + 1) / boards
+            strip = between(a, d, begin), between(b, c, begin), between(b, c, end), between(a, d, end)
+            model.picture(*zip(strip, (picture.texture.spot(x / w, y / h) for x, y in ends)))
     return model
 
 
@@ -680,7 +691,6 @@ FRONTS = {
     14: (SAND, [(440, 452, BROWN)], [window(.4, .6, 490, 640, DARK), window(.3, .7, 270, 415, DARK), window(.25, .73, 40, 145, NAVY, 2, 1),
                                      window(.07, .24, 0, 130, DARK, 1, 1)]),
 }
-CORNERS = (0, 0), (1, 0), (1, 1), (0, 1)  # of a picture, from the upper left on
 BANNER, ROOFS = 19, {15: TAN, 16: GREY, 17: TAN, 18: GREY}
 
 
@@ -841,17 +851,14 @@ def banner(corners, picture, texture):
     return model
 
 
-def walls(folder, textures):
+def walls(pictures):
     source = (ROOT / "src/scenes/road/road_walls.inc").read_text()
-    pictures = {}
     table = source[source.index(f"walls_{LEVEL}[]"):]
     for number, line in enumerate(table[:table.index("};")].splitlines()[1:]):
         _, texture, *numbers, _ = map(int, re.findall(r"-?\d+", line))
         corners = [(x, -y, ahead) for x, y, ahead in zip(*[iter(numbers)] * 3)]
-        if texture not in pictures:
-            path = folder / f"{texture:02}.png"
-            pictures[texture] = Picture(path), textures.add(path)
-        picture, place = pictures[texture]
+        picture = pictures[texture]
+        place = picture.texture
         if texture == BANNER:
             yield number, banner(corners, picture, place)
         elif texture in ROOFS:
@@ -865,9 +872,16 @@ def main():
         sys.exit(__doc__)
     game, out = Path(sys.argv[1]) / "assets", Path(sys.argv[2])
     count = triangles = lines = 0
+    things, houses = ({int(path.stem): Picture(path) for path in sorted((game / folder).glob("*.png"))} for folder in (f"OBJS/OBJS{LEVEL}", f"TEXT/TEXT{LEVEL}"))
     textures = Textures()
-    for path, models in ((f"{LEVEL}/object-{{:02}}.glb", objects(game / f"OBJS/OBJS{LEVEL}")),
-                         (f"{LEVEL}/wall-{{:02}}.glb", walls(game / f"TEXT/TEXT{LEVEL}", textures)), ("car/{}.glb", car_parts())):
+    side = along_wall(things[11], things[12])
+    places = {}
+    for name, image in sorted([*((picture, picture.image) for picture in (*things.values(), *houses.values())), ("side", side)], key=lambda entry: -entry[1].height):
+        places[name] = textures.add(image)  # the high ones first, which leaves less room between them
+    for picture in (*things.values(), *houses.values()):
+        picture.texture = places[picture]
+    for path, models in ((f"{LEVEL}/object-{{:02}}.glb", objects(things, places["side"])),
+                         (f"{LEVEL}/wall-{{:02}}.glb", walls(houses)), ("car/{}.glb", car_parts())):
         for name, model in models:
             file = out / path.format(name)
             file.parent.mkdir(parents=True, exist_ok=True)

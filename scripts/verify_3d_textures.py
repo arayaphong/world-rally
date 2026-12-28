@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Check that what stands out from the houses of Scotland lies on its own picture.
+"""Check that the models of Scotland show their own pictures.
 
   python3 scripts/verify_3d_textures.py GAME_DIR [OUT_DIR]
 
 Makes the models, reads the files again, and looks at textures.png through them, as the graphics card does:
-  - every picture is there whole, with the colors of its edge around it
+  - every picture is there whole, with the colors of its edge around it, and a thing shows no color of its shadow or of
+    another picture, also where its model covers more than its picture
   - the part of the picture on a window or a ledge is the one that the wall has behind it
   - the edges of windows and ledges lie at most one pixel from an edge in the picture. Level ones do in both halves
     of their width, so they are straight
@@ -23,12 +24,16 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 SIZE, BORDER, HOUSES = 1024, 8, range(15)
+SHADOW = (27, 0, 0)  # below trees and rocks
+WITH_SHADOW = 9, 10, 13
+PIECES_OF_WALL, ALONG = (11, 12), 100  # which show other parts of a picture this wide from piece to piece
+CRATE = 19
 NEAR, CLEAR = 1, .7  # pixels, and the part of the change at the clearest edge within 4 pixels
 FAINT = 25  # a change of colors that is no edge
 
 
-def textured_faces(path):
-    """Each face as four corners of (point, spot)."""
+def textured_corners(path):
+    """The corners of all triangles with a picture as (point, spot), by the name of their material."""
     file = path.read_bytes()
     size = struct.unpack_from("<I", file, 12)[0]
     model, data = json.loads(file[20:20 + size]), file[28 + size:]
@@ -36,11 +41,14 @@ def textured_faces(path):
     def points(accessor):
         view = model["bufferViews"][model["accessors"][accessor]["bufferView"]]
         return list(struct.iter_unpack("<3f", data[view["byteOffset"]:view["byteOffset"] + view["byteLength"]]))
-    for part in model["meshes"][0]["primitives"]:
-        if "_TEXTURE" in part["attributes"]:
-            corners = list(zip(points(part["attributes"]["POSITION"]), points(part["attributes"]["_TEXTURE"])))
-            for i in range(0, len(corners), 6):
-                yield corners[i], corners[i + 1], corners[i + 2], corners[i + 5]
+    return {model["materials"][part["material"]]["name"]: list(zip(points(part["attributes"]["POSITION"]), points(part["attributes"]["_TEXTURE"])))
+            for part in model["meshes"][0]["primitives"] if "_TEXTURE" in part["attributes"]}
+
+
+def textured_faces(path):
+    """Each face of a wall as four corners."""
+    corners = textured_corners(path)["paint"]
+    return [(corners[i], corners[i + 1], corners[i + 2], corners[i + 5]) for i in range(0, len(corners), 6)]
 
 
 def on_picture(spot):
@@ -66,6 +74,41 @@ class Look:
             found.append(math.dist(*(self.pixels[at] for at in pair)))
         cut = [round(steps * i / halves) for i in range(halves + 1)]
         return [sum(found[l:r]) / max(r - l, 1) for l, r in zip(cut, cut[1:])]
+
+
+def check_thing(number, corners, game, atlas, problems):
+    with Image.open(game / f"assets/OBJS/OBJS00/{number:02}.png") as image:
+        colors, width, height = image.convert("RGB"), *image.size
+        body = {(x, y) for x in range(width) for y in range(height)
+                if image.getpixel((x, y)) and not (number in WITH_SHADOW and colors.getpixel((x, y)) == SHADOW)}
+    own = {colors.getpixel(at) for at in body}
+    paint = corners.get("paint")
+    if not paint:
+        problems.append(f"thing {number:02}: no picture")
+        return
+    # Seen from the front each point lies on its own pixel, but not on the sides of the crate.
+    places = {tuple(round(v, 1) for v in (on_picture(spot)[0] - point[0] - width / 2, on_picture(spot)[1] + point[1] - height / 2))
+              for point, spot in (paint[:6] if number == CRATE else paint)}
+    if len(places) != 1:
+        problems.append(f"thing {number:02}: the picture does not lie straight on it: {sorted(places)[:4]}")
+        return
+    left, top = map(round, places.pop())
+    for x in range(-BORDER, width + BORDER):
+        for y in range(-BORDER, height + BORDER):
+            shown = atlas.getpixel((left + x, top + y))
+            if shown != colors.getpixel((x, y)) if (x, y) in body else shown not in own:
+                problems.append(f"thing {number:02}: a foreign color {shown} at {x}, {y}")
+                return
+    if any(not (left - .01 <= x <= left + width + .01 and top - .01 <= y <= top + height + .01) for x, y in (on_picture(spot) for _, spot in paint)):
+        problems.append(f"thing {number:02}: beside its picture")
+    if number in PIECES_OF_WALL:
+        spots = [on_picture(spot) for _, spot in corners["along"]]
+        (first, high), (last, low) = ([round(edge(axis), 2) for axis in zip(*spots)] for edge in (min, max))
+        if abs((last - first) * 8 - ALONG) > .1:
+            problems.append(f"thing {number:02}: a piece of the wall shows {last - first} pixels")
+        across, down = range(round(first) - BORDER, round(first) + ALONG + BORDER), range(round(high) - BORDER, round(low) + BORDER)
+        if any(atlas.getpixel((x, y)) not in own for x in across for y in down):
+            problems.append(f"thing {number:02}: a foreign color along the wall")
 
 
 def main():
@@ -144,10 +187,11 @@ def check(game, models):
                     if away > NEAR:
                         problems.append(f"{texture:02}: {name} of {[tuple(round(v - o, 1) for v, o in zip(p, (left, top))) for p in (a, c)]}, half {half}:"
                                         f" an edge {away} pixels away {[round(v) for v in changes]}")
+    things = [check_thing(int(path.stem[-2:]), textured_corners(path), game, atlas, problems) for path in sorted(models.glob("object-*.glb"))]
     missing = set(HOUSES) - seen
     if missing:
         problems.append(f"no wall with the pictures {missing}")
-    print(f"{len(seen)} pictures, {edges} edges of windows and ledges at most {furthest} pixels from those in the picture, {faint} without one there")
+    print(f"{len(things)} things. {len(seen)} pictures of walls, {edges} edges of windows and ledges at most {furthest} pixels from those in the picture, {faint} without one there")
     print("\n".join(problems) if problems else "PASS")
     sys.exit(bool(problems))
 

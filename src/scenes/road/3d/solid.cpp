@@ -3,6 +3,7 @@
 #include "strip_parts.h"
 #include "strip_style.h"
 #include <array>
+#include <cmath>
 #include <cstddef>
 
 namespace road {
@@ -19,14 +20,26 @@ MeshColor tinted(MeshColor color, MeshColor tint)
     return color;
 }
 
+// How far the picture along the road moves on until a thing at this distance, as make_3d_models.py has it: it comes again
+// after 128 units, and is 100 of the 1024 pixels of all pictures wide.
+float along_at(float distance)
+{
+    constexpr float length = 128, width = 100.f / 1024;
+    return (distance / length - std::floor(distance / length)) * width;
+}
+
 // The colors of a model lie under this tint, or are its own.
 template <class Placed>
-void add_model(Mesh& mesh, const Model& model, const Light& light, const Placed& placed, const MeshColor* tint = nullptr)
+void add_model(Mesh& mesh, const Model& model, const Light& light, const Placed& placed, const MeshColor* tint = nullptr, float along = 0)
 {
     for (const auto& [kind, own, corners, spots] : model.triangles) {
         if (kind == ModelFace::hull) continue;
-        for (std::size_t i = 0; i < spots.size(); i += 3)
-            light.add_pictured(mesh, {placed(corners[i]), placed(corners[i + 1]), placed(corners[i + 2])}, {spots[i], spots[i + 1], spots[i + 2]});
+        const float moved = kind == ModelFace::along ? along : 0;
+        for (std::size_t i = 0; i < spots.size(); i += 3) {
+            std::array spot{spots[i], spots[i + 1], spots[i + 2]};
+            for (auto& corner : spot) corner[0] += moved;
+            light.add_pictured(mesh, {placed(corners[i]), placed(corners[i + 1]), placed(corners[i + 2])}, spot);
+        }
         if (!spots.empty()) continue;
         const MeshColor color = tint ? tinted(own, *tint) : own;
         for (std::size_t i = 0; i < corners.size(); i += 3)
@@ -75,7 +88,7 @@ void Solid::add_ground(Mesh& mesh, const CourseStrip& strip, int row, const Shap
 void Solid::add_thing(Mesh& mesh, const CourseStrip& strip, const StripThing& thing, Joints, const Shapes& shapes) const
 {
     const Light light({0, thing.place.height + 60, thing.place.distance - 300}, thing.wall ? 1 : thing_stretch);
-    if (const Model* model = shapes.models.find(thing)) add_model(mesh, *model, light, StandingModel(strip, thing));
+    if (const Model* model = shapes.models.find(thing)) add_model(mesh, *model, light, StandingModel(strip, thing), nullptr, along_at(thing.place.distance));
     else if (thing.wall) light.add_quad(mesh, wall_corners(strip, thing), plain_wall);
     else if (const ThingSize* size = shapes.sizes.find(thing.id))
         add_box(mesh, box_at(raised(thing.place, -object_drop), *size, 0, object_length), light, plain_thing);

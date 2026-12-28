@@ -14,8 +14,9 @@ namespace road {
 // What scripts/make_3d_models.py wants of a line. The first three make up the shape of the thing.
 enum class ModelLine { outline, near_end, far_end, detail, fine };
 
-// And of a triangle: for every style, only to hide what lies behind the lines, or only for solid shapes.
-enum class ModelFace { body, hull, paint };
+// And of a triangle: for every style, only to hide what lies behind the lines, or only for solid shapes. The picture on
+// the last kind goes on along the road from one thing to the next.
+enum class ModelFace { body, hull, paint, along };
 
 // The shape of one thing around its place, to the right, up and ahead.
 struct Model {

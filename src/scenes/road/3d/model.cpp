@@ -15,7 +15,7 @@ namespace road {
 namespace {
 constexpr unsigned most_walls = 100; // a course has 94
 
-constexpr std::array<std::string_view, 3> face_names{"body", "hull", "paint"}; // as in ModelFace
+constexpr std::array<std::string_view, 4> face_names{"body", "hull", "paint", "along"}; // as in ModelFace
 constexpr std::array<std::string_view, 5> line_names{"outline", "near end", "far end", "detail", "fine"}; // as in ModelLine
 
 struct View { std::size_t start{}, size{}; };
