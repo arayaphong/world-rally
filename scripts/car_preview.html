@@ -23,7 +23,12 @@ figcaption{font-weight:600}
 canvas{display:block;width:100%}
 #dos{image-rendering:pixelated}
 .pair canvas{aspect-ratio:160/84}
-#free{aspect-ratio:16/9;touch-action:pan-y;cursor:grab}
+#free{aspect-ratio:16/9}
+#free,.three canvas{touch-action:pan-y;cursor:grab}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.three canvas{aspect-ratio:1.5}
+.three .small{width:96px}
+.three figcaption span{display:block;font-weight:400}
 .bar{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:end;margin-top:16px}
 fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
 legend,.bar>label{font-size:14px;padding:0 0 4px}
@@ -36,7 +41,7 @@ label:has(:focus-visible),input[type=range]:focus-visible{outline:3px solid var(
 .paint label{padding:0;background:var(--c)}
 .paint label:has(:checked){background:var(--c);box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--ink)}
 .paint{gap:12px}
-@media(max-width:560px){.pair{grid-template-columns:minmax(0,1fr)}#free{aspect-ratio:1.15}}
+@media(max-width:560px){.pair,.three{grid-template-columns:minmax(0,1fr)}#free{aspect-ratio:1.15}}
 </style>
 </head>
 <body>
@@ -54,6 +59,11 @@ label:has(:focus-visible),input[type=range]:focus-visible{outline:3px solid var(
 </div>
 </section>
 <section>
+<h2>เทียบสามรุ่น</h2>
+<p>รถคันเดียวกันที่มุมเดียวกัน ลากที่รูปไหนก็หมุนพร้อมกันหมด รุ่นใกล้ใช้กับรถของผู้เล่นและรถที่อยู่ใกล้ รุ่นไกลใช้เมื่อรถเหลือตัวเล็กบนจอ</p>
+<div class="three" id="three"></div>
+</section>
+<section class="road">
 <h2>หมุนดูรอบคัน</h2>
 <p id="count"></p>
 <canvas id="free" role="img" aria-label="โมเดลรถที่ลากหมุนได้" tabindex="0"></canvas>
@@ -94,13 +104,14 @@ const choose = (id, name, items, draw) => {
   $(id).addEventListener('change', event => { state[name] = +event.target.value; show(); });
 };
 const text = (id, items) => $(id).querySelectorAll('label').forEach((label, i) => label.prepend(items[i]));
-const slopes = ['ลง', 'ราบ', 'ขึ้น'], models = ['ใหม่', 'ตอนนี้'], moves = ['หยุด', 'หมุน'];
+const slopes = ['ลง', 'ราบ', 'ขึ้น'], models = ['เต็ม', 'ใกล้', 'ไกล', 'ในเกมตอนนี้'], moves = ['หยุด', 'หมุน'];
 choose('slopes', 'slope', slopes, () => ''); text('slopes', slopes);
 choose('models', 'model', models, () => ''); text('models', models);
 choose('moves', 'spin', moves, () => ''); text('moves', moves);
 choose('drivers', 'driver', drivers, () => ''); text('drivers', drivers.map(d => d[0]));
 choose('paints', 'paint', paints, ([name, color]) => `title="${name}" aria-label="${name}" style="--c:rgb(${color ?? [219, 147, 87]})"`);
-$('count').textContent = `ลากนิ้วหรือเมาส์เพื่อหมุน โมเดลใหม่มี ${data.triangles[0].toLocaleString('en')} สามเหลี่ยม แบบตอนนี้มี ${data.triangles[1].toLocaleString('en')}`;
+const amount = model => `${data.triangles[model].toLocaleString('en')} สามเหลี่ยม`, now = 3;
+$('three').innerHTML = ['รุ่นเต็ม', 'รุ่นใกล้', 'รุ่นไกล'].map((name, i) => `<figure><canvas class="large" role="img" aria-label="${name}"></canvas><figcaption>${name}<span>${amount(i)}</span><canvas class="small" role="img" aria-label="${name}ขนาดเล็ก"></canvas><span>ขนาดเมื่ออยู่ไกล</span></figcaption></figure>`).join('');
 
 const surface = document.createElement('canvas');
 const gl = surface.getContext('webgl', { antialias: true, alpha: true, preserveDrawingBuffer: true });
@@ -123,7 +134,7 @@ gl.attachShader(program, shader(gl.FRAGMENT_SHADER, 'precision mediump float; va
 gl.linkProgram(program); gl.useProgram(program);
 const where = name => gl.getUniformLocation(program, name), slot = name => gl.getAttribLocation(program, name);
 const load = coded => { const bytes = Uint8Array.from(atob(coded), c => c.charCodeAt()), buffer = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buffer); gl.bufferData(gl.ARRAY_BUFFER, bytes, gl.STATIC_DRAW); return { buffer, bytes: bytes.length }; };
-const parts = Object.fromEntries(Object.entries(data.parts).map(([k, v]) => [k, load(v)])), old = Object.fromEntries(Object.entries(data.old).map(([k, v]) => [k, load(v)]));
+const cars = data.cars.map(parts => Object.fromEntries(Object.entries(parts).map(([k, v]) => [k, load(v)]))), old = Object.fromEntries(Object.entries(data.old).map(([k, v]) => [k, load(v)]));
 gl.enable(gl.DEPTH_TEST);
 gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
 for (const [name, value] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, name, value);
@@ -132,7 +143,8 @@ const times = (a, b) => a.map((_, i) => [0, 1, 2].reduce((sum, k) => sum + a[k *
 const about = (axis, angle) => { const c = Math.cos(angle), s = Math.sin(angle); return axis === 'x' ? [1, 0, 0, 0, c, s, 0, -s, c] : axis === 'z' ? [c, s, 0, -s, c, 0, 0, 0, 1] : [c, 0, -s, 0, 1, 0, s, 0, c]; };
 let rolled = 0, fanned = 0; // the wheels, and the fans of the turbos, which never stop
 
-function draw(canvas, yaw, pitch, scale, middle, steps, pivot) {
+function draw(canvas, model, yaw, pitch, scale, middle, steps, pivot) {
+  const parts = cars[model], current = model === now;
   const width = canvas.clientWidth * Math.min(2, devicePixelRatio) | 0, height = canvas.clientHeight * Math.min(2, devicePixelRatio) | 0;
   if (!width || !height) return;
   if (canvas.width !== width || canvas.height !== height) [canvas.width, canvas.height] = [width, height];
@@ -147,26 +159,26 @@ function draw(canvas, yaw, pitch, scale, middle, steps, pivot) {
   gl.uniform2f(where('shift'), 0, 1 - 2 * middle);
   // Pitch looks down on the car, whose rear stays near.
   gl.uniformMatrix3fv(where('turn'), false, times(about('x', -pitch), about('y', yaw)));
-  gl.uniform1f(where('old'), state.model);
+  gl.uniform1f(where('old'), +current);
   gl.uniform1f(where('pivot'), pivot);
   const put = (part, x, y, z, turned = [1, 0, 0, 0, 1, 0, 0, 0, 1], tint = [255, 255, 255]) => {
     gl.bindBuffer(gl.ARRAY_BUFFER, part.buffer);
-    const stride = state.model ? 14 : 12;
+    const stride = current ? 14 : 12;
     const use = (name, size, type, normal, offset) => { const at = slot(name); if (at < 0) return; gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, size, type, normal, stride, offset); };
     use('place', 3, gl.SHORT, false, 0); use('normal', 3, gl.BYTE, true, 6);
-    if (state.model) { use('flat_', 1, gl.UNSIGNED_BYTE, false, 9); use('own', 3, gl.UNSIGNED_BYTE, true, 10); gl.disableVertexAttribArray(slot('material')); gl.vertexAttrib1f(slot('material'), 0); gl.disableVertexAttribArray(slot('shadow')); gl.vertexAttrib1f(slot('shadow'), 0); }
+    if (current) { use('flat_', 1, gl.UNSIGNED_BYTE, false, 9); use('own', 3, gl.UNSIGNED_BYTE, true, 10); gl.disableVertexAttribArray(slot('material')); gl.vertexAttrib1f(slot('material'), 0); gl.disableVertexAttribArray(slot('shadow')); gl.vertexAttrib1f(slot('shadow'), 0); }
     else { use('material', 1, gl.UNSIGNED_BYTE, false, 9); use('flat_', 1, gl.UNSIGNED_BYTE, false, 10); use('shadow', 1, gl.UNSIGNED_BYTE, true, 11); gl.disableVertexAttribArray(slot('own')); gl.vertexAttrib3f(slot('own'), 1, 1, 1); }
     gl.uniform3f(where('at'), x, y, z); gl.uniformMatrix3fv(where('wheel'), false, turned);
     gl.uniform3f(where('tint'), ...tint.map(c => c / 255));
     gl.drawArrays(gl.TRIANGLES, 0, part.bytes / stride);
   };
   const roll = about('x', rolled), front = times(about('y', steps * 5 * Math.PI / 180), roll);
-  put(state.model ? old.body : parts.body, 0, 0, 0, undefined, chosen ?? copper[5]);
-  if (state.model) { put(old.parts, 0, 0, 0); put(old.driver, 0, 0, 0, undefined, helmet); }
+  put(current ? old.body : parts.body, 0, 0, 0, undefined, chosen ?? copper[5]);
+  if (current) { put(old.parts, 0, 0, 0); put(old.driver, 0, 0, 0, undefined, helmet); }
   for (const side of [-1, 1]) {
-    if (!state.model) put(parts.fan, side * data.turbo[0], data.turbo[1], data.turbo[2], about('z', -fanned)); // the fans of the turbos
-    put(state.model ? old['rear-wheel'] : parts.wheel, side * 47, -8, 0, roll);
-    put(state.model ? old['front-wheel'] : parts.wheel, side * 47, state.model ? -10 : -8, 105, front);
+    if (!current) put(parts.fan, side * data.turbo[0], data.turbo[1], data.turbo[2], about('z', -fanned)); // the fans of the turbos
+    put(current ? old['rear-wheel'] : side < 0 ? parts.left : parts.right, side * 47, -8, 0, roll);
+    put(current ? old['front-wheel'] : side < 0 ? parts.left : parts.right, side * 47, current ? -10 : -8, 105, front);
   }
   const c = canvas.getContext('2d');
   c.clearRect(0, 0, width, height);
@@ -176,29 +188,35 @@ function draw(canvas, yaw, pitch, scale, middle, steps, pivot) {
 const sheet = new Image();
 sheet.src = 'SPRITES';
 const pitches = [.02, .155, .285], rows = [53.6, 54.6, 58];
+const free = $('free');
 function show() {
   const c = $('dos').getContext('2d');
   c.imageSmoothingEnabled = false;
   c.clearRect(0, 0, 160, 84);
   c.drawImage(sheet, state.turn * 160, (state.driver * 3 + state.slope) * 100 + 12, 160, 84, 0, 0, 160, 84);
   const steps = state.turn - 4;
-  $('which').textContent = state.model ? 'โมเดลที่ใช้ในเกมตอนนี้' : 'โมเดลใหม่';
-  draw($('same'), steps * 5 * Math.PI / 180, pitches[state.slope], $('same').clientWidth / 160 * .94, (rows[state.slope] - 12) / 84, steps, 28);
-  draw($('free'), state.yaw, state.pitch, Math.min($('free').clientWidth / 200, $('free').clientHeight / 112) * state.near / 100, .5, 0, 50);
+  $('which').textContent = `โมเดล${['ใหม่ รุ่นเต็ม', 'ใหม่ รุ่นใกล้', 'ใหม่ รุ่นไกล', 'ที่ใช้ในเกมตอนนี้'][state.model]}`;
+  $('count').textContent = `ลากนิ้วหรือเมาส์เพื่อหมุน กำลังดู${['รุ่นเต็ม', 'รุ่นใกล้', 'รุ่นไกล', 'รถในเกมตอนนี้'][state.model]} ${amount(state.model)}`;
+  draw($('same'), state.model, steps * 5 * Math.PI / 180, pitches[state.slope], $('same').clientWidth / 160 * .94, (rows[state.slope] - 12) / 84, steps, 28);
+  const turnable = (canvas, model, near) => draw(canvas, model, state.yaw, state.pitch, Math.min(canvas.clientWidth / 200, canvas.clientHeight / 112) * near, .5, 0, 50);
+  turnable(free, state.model, state.near / 100);
+  document.querySelectorAll('.large').forEach((canvas, i) => turnable(canvas, i, 1.05));
+  document.querySelectorAll('.small').forEach((canvas, i) => turnable(canvas, i, .8));
 }
 
 for (const id of ['turn', 'near']) $(id).addEventListener('input', event => { state[id] = +event.target.value; show(); });
-const free = $('free');
 let held = null;
-free.addEventListener('pointerdown', event => { held = [event.clientX, event.clientY]; free.setPointerCapture(event.pointerId); });
-free.addEventListener('pointermove', event => {
+for (const canvas of [free, ...document.querySelectorAll('.large')]) {
+canvas.addEventListener('pointerdown', event => { held = [event.clientX, event.clientY]; canvas.setPointerCapture(event.pointerId); });
+canvas.addEventListener('pointermove', event => {
   if (!held) return;
   state.yaw += (event.clientX - held[0]) * .01;
   state.pitch = Math.max(-.2, Math.min(1.5, state.pitch + (event.clientY - held[1]) * .01));
   held = [event.clientX, event.clientY];
   show();
 });
-for (const name of ['pointerup', 'pointercancel']) free.addEventListener(name, () => { held = null; });
+for (const name of ['pointerup', 'pointercancel']) canvas.addEventListener(name, () => { held = null; });
+}
 free.addEventListener('keydown', event => {
   const way = { ArrowLeft: [-.1, 0], ArrowRight: [.1, 0], ArrowUp: [0, .1], ArrowDown: [0, -.1] }[event.key];
   if (!way) return;
@@ -208,7 +226,7 @@ free.addEventListener('keydown', event => {
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 if (still.matches) { state.spin = 0; $('spin0').checked = true; }
 let last = 0;
-const frame = now => { if (now - last > 30) { const turned = (now - last) * .006; fanned = (fanned + turned) % (2 * Math.PI); if (state.spin) rolled = (rolled + turned) % (2 * Math.PI); show(); last = now; } requestAnimationFrame(frame); };
+const frame = time => { if (time - last > 30) { const turned = (time - last) * .006; fanned = (fanned + turned) % (2 * Math.PI); if (state.spin) rolled = (rolled + turned) % (2 * Math.PI); show(); last = time; } requestAnimationFrame(frame); };
 const watch = new ResizeObserver(show); watch.observe(free); watch.observe($('same'));
 sheet.onload = show;
 requestAnimationFrame(frame);

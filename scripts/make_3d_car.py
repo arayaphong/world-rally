@@ -3,6 +3,7 @@
 
     python3 -B scripts/make_3d_car.py build/native-game build/car-preview
 
+It makes the car three times: in full as it was designed, and with fewer triangles for near and for far cars in the game.
 OUTPUT_DIR/index.html then has everything in it. It shows pictures of the game, so it does not belong in Git.
 The game does not use this car yet: make_3d_models.py makes the one that it does.
 
@@ -24,6 +25,13 @@ from make_3d_models import car_parts
 
 MATERIALS = PAINT, STEEL, RED, YELLOW, RUBBER, BLACK, SKIN, HELMET, SHIRT, CHROME, INSIDE, LAMP, VISOR = range(13)
 TURN = 2 * math.pi
+FULL, NEAR, FAR = range(3)  # the car as designed, and lighter ones for near and far cars in the game
+level = FULL  # which of them the shapes below make
+
+
+def by(full, near, far):
+    return (full, near, far)[level]
+
 
 
 def power(value, exponent):
@@ -96,17 +104,23 @@ class Mesh:
 
 # ---- shapes
 
-def box(mesh, material, x0, x1, y0, y1, z0, z1):
+def box(mesh, material, x0, x1, y0, y1, z0, z1, unseen=()):
+    """The lighter cars leave out the sides that nobody sees."""
+    unseen = unseen if level else ()
     near, far = ([(x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z)] for z in (z0, z1))
-    mesh.add(material, *near, sharp=True)
-    mesh.add(material, *far, sharp=True)
-    for i in range(4):
+    if "back" not in unseen:
+        mesh.add(material, *near, sharp=True)
+    if "front" not in unseen:
+        mesh.add(material, *far, sharp=True)
+    for i, side in enumerate(("bottom", "right", "top", "left")):
         j = (i + 1) % 4
-        mesh.add(material, near[i], near[j], far[j], far[i], sharp=True)
+        if side not in unseen:
+            mesh.add(material, near[i], near[j], far[j], far[i], sharp=True)
 
 
 def tube(mesh, material, *points, radius=1.5, sides=6, closed=False):
     """Through all points, with the same ring turned at each of them."""
+    sides = by(sides, max(3, round(sides * .65)), 3)
     rows, up = [], None
     count = len(points)
     for i, p in enumerate(points):
@@ -130,6 +144,7 @@ def tube(mesh, material, *points, radius=1.5, sides=6, closed=False):
 
 def egg(mesh, material, middle, half, *, power_of=2.0, sides=12, rows=6, bottom=-1.0, top=1.0):
     """An ellipsoid, or with a higher power a box with round edges, between two of its heights."""
+    sides, rows = by(sides, max(8, 4 * round(sides * .15)), 8 if sides > 12 else 4), by(rows, math.ceil(rows * .6), 3 if rows > 5 else 2)
     e = 2 / power_of
     lines = []
     for r in range(rows + 1):
@@ -146,10 +161,11 @@ def disc(mesh, material, x, y, z, radius, sides=10):
 
 def pipe(mesh, x, y, z0, z1, radius, hole, sides=10):
     """Of steel, open to the back."""
+    sides = by(sides, 7, 4)
     rings = [[(x + r * math.cos(TURN * i / sides), y + r * math.sin(TURN * i / sides), z) for i in range(sides)]
-             for r, z in ((radius, z1), (radius, z0 + .6), (radius - .5, z0), (hole, z0), (hole, z0 + 2))]
+             for r, z in by(((radius, z1), (radius, z0 + .6), (radius - .5, z0), (hole, z0), (hole, z0 + 2)), ((radius, z1), (radius, z0), (hole, z0)), ((radius, z1), (radius, z0)))]
     mesh.grid(STEEL, rings, around=True)
-    disc(mesh, BLACK, x, y, z0 + .4, hole, sides)
+    disc(mesh, BLACK, x, y, z0 + by(.4, .1, -.1), hole, sides)
 
 
 # ---- the parts of the car
@@ -173,7 +189,8 @@ def rear_end(x, y):
     return HULL[0][0] - (5 + belly - under) * (1 - out ** 6)
 
 
-def back_patch(mesh, material, x0, x1, y0, y1, before, columns=8, rows=4):
+def back_patch(mesh, material, x0, x1, y0, y1, before):
+    columns, rows = by((8, 4), (4, 2), (1, 1))
     mesh.grid(material, [[(x, y, rear_end(x, y) - before) for x in (mix(x0, x1, i / columns) for i in range(columns + 1))] for y in (mix(y0, y1, i / rows) for i in range(rows + 1))], away_from=(x0, y0, 0))
 
 
@@ -181,7 +198,9 @@ def hull(mesh):
     e = 2 / HULL_POWER
     near, far, wide = COCKPIT
     rows, decks = [], []  # around the sides and the bottom, and across the top
-    for z in (-15, -8, 0, 8, near, 25, 35, 45, 55, 64, far, 82, 92, 102, 112, 120, 128, 132, 134):
+    around, across = by(30, 16, 8), by(8, 4, 2)
+    for z in by((-15, -8, 0, 8, near, 25, 35, 45, 55, 64, far, 82, 92, 102, 112, 120, 128, 132, 134),
+                (-15, 0, near, 35, 55, far, 92, 104, 116, 128, 134), (-15, near, far, 100, 122, 134)):
         half, low, high = along(HULL, z)
         middle, up = (low + high) / 2, (high - low) / 2
 
@@ -189,8 +208,8 @@ def hull(mesh):
             return half * power(math.cos(turn), e), middle + up * power(math.sin(turn), e), z
 
         first = math.acos((min(wide, .62 * half) / half) ** (1 / e))
-        rows.append([at(first - i / 30 * (math.pi + 2 * first)) for i in range(31)])
-        decks.append([at(first + i / 8 * (math.pi - 2 * first)) for i in range(9)])
+        rows.append([at(first - i / around * (math.pi + 2 * first)) for i in range(around + 1)])
+        decks.append([at(first + i / across * (math.pi - 2 * first)) for i in range(across + 1)])
     mesh.grid(PAINT, rows, away_from=(0, -5, 50))
     first, last = (next(i for i, row in enumerate(rows) if row[0][2] == z) for z in (near, far))
     for part in (decks[:first + 1], decks[last:]):
@@ -207,35 +226,38 @@ def hull(mesh):
             size = math.dist(edge[end], edge[beside])
             cut = [mix(p, q, 1.2 / size) for p, q in zip(edge[end], edge[beside])]
             rim += [cut, *edge[1:-1]] if end == 0 else [cut]
-    tube(mesh, PAINT, *rim, radius=1.2, sides=8, closed=True)
+    if level != FAR:
+        tube(mesh, PAINT, *rim, radius=1.2, sides=8, closed=True)
     # The back, from its edge to its middle.
     _, half, low, high = HULL[0]
     mesh.grid(PAINT, [[(x, y, rear_end(x, y)) for x, y in ((p[0] * part, (low + high) / 2 + (p[1] - (low + high) / 2) * part) for p in rows[0] + decks[0][::-1][1:])]
-                      for part in (1, .97, .92, .85, .76, .66, .55, .44, .33, .22, .11, 0)], away_from=(0, -6, 20))
+                      for part in by((1, .97, .92, .85, .76, .66, .55, .44, .33, .22, .11, 0), (1, .95, .86, .72, .55, .36, 0), (1, .88, .55, 0))], away_from=(0, -6, 20))
 
 
 def engine(car):
     mesh, up = Mesh(), ENGINE_UP
-    box(mesh, BLACK, -12, 12, -5 - up, 6.5, -21, 4)
-    for i in range(6):  # the fins
+    box(mesh, by(BLACK, BLACK, STEEL), -12, 12, -5 - up, 6.5, -21, 4, unseen=("bottom", "front"))
+    for i in range(by(6, 6, 0)):  # the fins
         y = -1.2 + i * 1.5
         wide = 11 + 2.5 * math.sin(math.pi * (i + 1) / 7)
         for side in (-1, 1):
             x0, x1 = sorted((side * 2.6, side * wide))
-            box(mesh, STEEL, x0, x1, y, y + .8, -22.6, -4)
-    egg(mesh, CHROME, (0, 8.2, -8), (12, 1.1, 12), power_of=6, sides=16, rows=4)
-    for i in range(7):
-        box(mesh, BLACK, -10.6 + i * 3.1, -8.8 + i * 3.1, 7.6, 8.9, -20.6, -19)
-    box(mesh, STEEL, -1.9, 1.9, -5, 7.2, -24.5, -20)
-    box(mesh, BLACK, -1.1, 1.1, -4, 5.6, -25, -24)
+            box(mesh, STEEL, x0, x1, y, y + .8, -22.6, -4, unseen=("front", "bottom", "left" if side > 0 else "right"))
+    egg(mesh, CHROME, (0, 8.2, -8), (12, 1.1, 12), power_of=6, sides=by(16, 20, 12), rows=4, bottom=by(-1, -.4, -.4))
+    for i in range(by(7, 7, 0)):
+        box(mesh, BLACK, -10.6 + i * 3.1, -8.8 + i * 3.1, 7.6, 8.9, -20.6, -19, unseen=("front", "bottom"))
+    box(mesh, STEEL, -1.9, 1.9, -5, 7.2, -24.5, -20, unseen=("front", "bottom"))
+    box(mesh, BLACK, -1.1, 1.1, -4, 5.6, -25, -24, unseen=("front", *by((), (), ("top", "bottom", "left", "right"))))
     car.triangles += [(material, sharp, tuple((x, y + up, z) for x, y, z in points)) for material, sharp, points in mesh.triangles]
     # The housings of the turbos: a round lip, and dark behind the fan.
     aside, height, mouth, radius = TURBO
+    sides = by(20, 12, 7)
     for x in (-aside, aside):
-        rings = [[(x + r * math.cos(TURN * i / 20), height + r * math.sin(TURN * i / 20), mouth + z) for i in range(20)]
-                 for r, z in ((radius + .5, 15), (radius + .5, 2.2), (radius + 1.1, 1.2), (radius + 1, .3), (radius + .5, 0), (radius + .1, .5), (radius + .1, 4))]
+        rings = [[(x + r * math.cos(TURN * i / sides), height + r * math.sin(TURN * i / sides), mouth + z) for i in range(sides)]
+                 for r, z in by(((radius + .5, 15), (radius + .5, 2.2), (radius + 1.1, 1.2), (radius + 1, .3), (radius + .5, 0), (radius + .1, .5), (radius + .1, 4)),
+                                ((radius + .5, 15), (radius + .5, 2.2), (radius + 1.1, .8), (radius + .4, 0), (radius + .1, 4)), ((radius + .8, 15), (radius + .8, 0), (radius - .3, 0)))]
         car.grid(STEEL, rings, around=True)
-        disc(car, BLACK, x, height, mouth + 3.6, radius + .2, 20)
+        disc(car, BLACK, x, height, mouth + by(3.6, 3.6, .2), radius + .2, sides)
     # The body rises to a hump below it and has a light rim beside it.
     egg(car, PAINT, (0, -6.5, -17.5), (9.5, 8, 8), power_of=5, sides=18, rows=8)
     edge = [(-15, 6.6), (-15.6, 2), (-15, -3), (-12.5, -7), (-8, -8.6)]
@@ -247,12 +269,17 @@ def cage(mesh):
     for side in (-1, 1):
         def at(x, y, z):
             return side * x, y, z
-        tube(mesh, RED, at(21, 6.5, 5), at(19.5, 16, 14), at(17, 27, 26), at(16, 28.5, 30), at(16, 29.5, 55), at(17.5, 26, 60), at(23, 9, 77))
+        bends = at(21, 6.5, 5), at(19.5, 16, 14), at(17, 27, 26), at(16, 28.5, 30), at(16, 29.5, 55), at(17.5, 26, 60), at(23, 9, 77)
+        tube(mesh, RED, *by(bends, bends, (bends[0], bends[3], bends[4], bends[6])))
         # The spring of the wheel, with its yellow head on top, which an arm holds to the body.
         egg(mesh, YELLOW, at(32.6, 7.6, -9), (3.2, 2.3, 3.2), sides=12, rows=6)
         tube(mesh, STEEL, at(27, 2, -9), at(32.6, 7, -9), radius=1.1)
-        turns = 5
-        tube(mesh, RED, *(at(32.6 + 2.3 * math.cos(TURN * i / 7), 6.5 - 10 * i / (7 * turns), -9 + 2.3 * math.sin(TURN * i / 7)) for i in range(7 * turns + 1)),
+        if level == FAR:
+            tube(mesh, RED, at(32.6, 6.5, -9), at(32.6, -3.5, -9), radius=2.8)
+            tube(mesh, STEEL, at(16, -8, 105), at(37, -8, 105), radius=2.4)
+            continue
+        turns, corners = 5, by(7, 5, 0)
+        tube(mesh, RED, *(at(32.6 + 2.3 * math.cos(TURN * i / corners), 6.5 - 10 * i / (corners * turns), -9 + 2.3 * math.sin(TURN * i / corners)) for i in range(corners * turns + 1)),
              radius=.75, sides=4)
         tube(mesh, CHROME, at(32.6, 6, -9), at(32.6, -5, -9), radius=1, sides=6)
         tube(mesh, STEEL, at(32.6, -3.5, -9), at(32.6, -13, -9), radius=2.6, sides=8)
@@ -262,11 +289,12 @@ def cage(mesh):
     tube(mesh, RED, (-17, 27.6, 27.5), (17, 27.6, 27.5), radius=1.6)
     tube(mesh, RED, (-16.6, 28.6, 57), (16.6, 28.6, 57), radius=1.4)
     # The roof is black.
-    mesh.grid(BLACK, [[(x, 29.6 + 1.2 * math.cos(x / 16 * 1.5), z) for x in (-15.5, -8, 0, 8, 15.5)] for z in (30, 55)], away_from=(0, 0, 44))
+    mesh.grid(BLACK, [[(x, 29.6 + 1.2 * math.cos(x / 16 * 1.5), z) for x in by((-15.5, -8, 0, 8, 15.5), (-15.5, 0, 15.5), (-15.5, 15.5))] for z in (30, 55)], away_from=(0, 0, 44))
     mesh.grid(BLACK, [[(x, 28.2, z) for x in (-15.5, 15.5)] for z in (30, 55)], away_from=(0, 40, 44))
     for x in (-9, 9):
         egg(mesh, CHROME, (x, 31.6, 56), (4.8, 4.2, 3.4), sides=12, rows=6)
-        tube(mesh, STEEL, (x, 28, 56), (x, 31, 56), radius=1.2)
+        if level == FULL:  # hidden by the lamp
+            tube(mesh, STEEL, (x, 28, 56), (x, 31, 56), radius=1.2)
 
 
 def helmet(mesh, middle, half):
@@ -276,24 +304,30 @@ def helmet(mesh, middle, half):
         flat = math.cos(TURN * up)
         return tuple(m + h * out * way for m, h, way in zip(middle, half, (flat * math.sin(TURN * aside), math.sin(TURN * up), flat * math.cos(TURN * aside))))
 
+    parts = by(12, 6, 4)
     # The visor in its dark frame, a stripe over the top to the back, and the edge at the neck.
     for material, aside, low, high, out in ((BLACK, .235, -.035, .085, 1.1), (VISOR, .215, -.02, .07, 1.12)):
-        mesh.grid(material, [[at(mix(-aside, aside, i / 12), up, out) for i in range(13)] for up in (low, mix(low, high, .5), high)], away_from=middle)
-    mesh.grid(RED, [[(x, *at(0, mix(.1, .56, i / 12), 1.06)[1:]) for x in (-1.5, 1.5)] for i in range(13)], away_from=middle)
+        mesh.grid(material, [[at(mix(-aside, aside, i / parts), up, out + by(0, 0, .06)) for i in range(parts + 1)] for up in by((low, mix(low, high, .5), high), (low, high), (low, high))], away_from=middle)
+    mesh.grid(RED, [[(x, *at(0, mix(.1, .56, i / parts), by(1.06, 1.08, 1.14))[1:]) for x in (-1.5, 1.5)] for i in range(parts + 1)], away_from=middle)
+    if level != FULL:
+        return
     neck = [(middle[0] + half[0] * .6 * math.cos(TURN * i / 16), middle[1] - half[1] * .84, middle[2] + half[2] * .6 * math.sin(TURN * i / 16)) for i in range(16)]
     tube(mesh, BLACK, *neck, radius=1, sides=6, closed=True)
 
 
 def driver(mesh):
     egg(mesh, SHIRT, (0, 3.5, 32), (12.5, 8.5, 6), power_of=2.6, sides=14, rows=6, bottom=-.5)
-    for side in (-1, 1):
+    for side in by((-1, 1), (-1, 1), ()):
         tube(mesh, SHIRT, (side * 10.5, 7, 33), (side * 12.5, 4, 40), radius=2.6, sides=7)
         tube(mesh, SKIN, (side * 12.5, 4, 40), (side * 7, 6, 53), radius=1.8, sides=6)
     tube(mesh, SKIN, (0, 9, 32), (0, 13, 32.5), radius=3, sides=8)
     helmet(mesh, (0, 16.4, 32.5), (7.4, 7.8, 8.2))
-    ring = [(8 * math.cos(TURN * i / 14), 8 + 6.5 * math.sin(TURN * i / 14), 54 + 3 * math.sin(TURN * i / 14)) for i in range(14)]
-    tube(mesh, BLACK, *ring, radius=.9, sides=5, closed=True)
     egg(mesh, YELLOW, (0, 10.6, 13.5), (14.5, 2.1, 3), power_of=3.2, sides=14, rows=5)
+    if level == FAR:
+        return
+    wheel_corners = by(14, 10, 0)
+    ring = [(8 * math.cos(TURN * i / wheel_corners), 8 + 6.5 * math.sin(TURN * i / wheel_corners), 54 + 3 * math.sin(TURN * i / wheel_corners)) for i in range(wheel_corners)]
+    tube(mesh, BLACK, *ring, radius=.9, sides=5, closed=True)
     egg(mesh, INSIDE, (0, 2, 21), (13, 9, 3), power_of=4, sides=14, rows=5)
 
 
@@ -302,17 +336,18 @@ def body():
     hull(mesh)
     for side in (-1, 1):
         egg(mesh, PAINT, (side * 32, -5.5, 53), (17, 11.5, 33), power_of=2.9, sides=20, rows=9)
-        box(mesh, BLACK, *sorted((side * 30, side * 34.5)), -18, 1, -10, 14)  # dark between the wheel and the body
+        box(mesh, BLACK, *sorted((side * 30, side * 34.5)), -18, 1, -10, 14, unseen=("front",))  # dark between the wheel and the body
         x0, x1 = side * LAMPS[0], side * LAMPS[1]
         back_patch(mesh, LAMP, x0, x1, *LAMPS[2:], 1)  # a tail light with a lip over it
-        tube(mesh, PAINT, *((x, 5.5, rear_end(x, 5.2) - .8) for x in (mix(side * 16.4, side * 28.4, i / 4) for i in range(5))), radius=.9, sides=5)
+        parts = by(4, 2, 1)
+        tube(mesh, PAINT, *((x, 5.5, rear_end(x, 5.2) - .8) for x in (mix(side * 16.4, side * 28.4, i / parts) for i in range(parts + 1))), radius=.9, sides=5)
         for x in (14.5, 20.5):
             pipe(mesh, side * x, -15, -24, -10, 3, 2)
-        box(mesh, STEEL, *sorted((side * 16, side * 19)), -14, -12.4, -23, -12)
+        box(mesh, STEEL, *sorted((side * 16, side * 19)), -14, -12.4, -23, -12, unseen=("front", "left", "right", "bottom"))
     egg(mesh, PAINT, (0, 1.5, 109), (32, 5.6, 13), power_of=3.4, sides=22, rows=7)
     tube(mesh, RED, (-31, -17.5, -13), (-28, -18.6, -17), (28, -18.6, -17), (31, -17.5, -13), radius=1.2, sides=5)
     tube(mesh, CHROME, (-34, -19, -8), (-32, -19.6, -17), (-27, -19.8, -20), (27, -19.8, -20), (32, -19.6, -17), (34, -19, -8), radius=1.2)
-    box(mesh, BLACK, -29, 29, -20, -18, -14, 88)
+    box(mesh, BLACK, -29, 29, -20, -18, -14, 88, unseen=by((), (), ("top",)))
     engine(mesh)
     cage(mesh)
     driver(mesh)
@@ -328,13 +363,17 @@ def fan(radius, blades):
 
     for i in range(blades):
         # From the hub to the tip. The edge at the mouth is ahead of the one behind it, and the tip is ahead of the hub.
-        rows = [[at(mix(1.2, radius, s), i / blades + .05 * s * s + turn, mix(front, 3, d)) for d, turn in ((0, 0), (.5, .034), (1, .072))]
-                for s, front in ((0, 1), (.35, 1.4), (.7, 1.6), (1, 1.7))]
+        steps, depths = by((((0, 1), (.35, 1.4), (.7, 1.6), (1, 1.7)), ((0, 0), (.5, .034), (1, .072))),
+                           (((0, 1), (.5, 1.5), (1, 1.7)), ((0, 0), (1, .072))), (((0, -.3), (1, -.3)), ((0, 0), (0, .09))))
+        rows = [[at(mix(1.2, radius, s), i / blades + .05 * s * s + turn, mix(front, 3, d)) for d, turn in depths] for s, front in steps]
         for a, b in zip(rows, rows[1:]):
-            for n in range(2):
+            for n in range(len(a) - 1):
                 mesh.add(STEEL, a[n], a[n + 1], b[n + 1], b[n], sharp=True)
-    mesh.grid(STEEL, [[at(r, n / 12, z) for n in range(12)] for r, z in ((1.9, 3.4), (1.6, 1.4), (1.2, .4), (.9, .2))], around=True)
-    mesh.grid(YELLOW, [[at(r, n / 6, z) for n in range(6)] for r, z in ((.9, .4), (.9, -.5), (.01, -.6))], around=True)
+    if level == FAR:
+        return mesh
+    sides = by(12, 6, 0)
+    mesh.grid(STEEL, [[at(r, n / sides, z) for n in range(sides)] for r, z in by(((1.9, 3.4), (1.6, 1.4), (1.2, .4), (.9, .2)), ((1.9, 3.4), (1.2, .4)), ())], around=True)
+    mesh.grid(YELLOW, [[at(r, n / 6, z) for n in range(6)] for r, z in by(((.9, .4), (.9, -.5), (.01, -.6)), ((1.2, .4), (.01, -.6)), ())], around=True)
     return mesh
 
 
@@ -366,6 +405,49 @@ def wheel(half, radius, lugs):
             turn = n / 5
             mesh.add(BLACK, *(at(side * (half - 3.8), r, turn + a) for r, a in ((core - 7.4, -.05), (core - 7.4, .05), (3.6, .05), (3.6, -.05))), sharp=True)
     return mesh
+
+
+def light_wheel(half, radius, lugs, out):
+    """The same wheel with fewer corners, whose rim is only on its outer side: out is -1 for the left and 1 for the right."""
+    mesh = Mesh()
+    core = radius - by(0, 1.6, .5)
+
+    def at(x, r, part):
+        return x, -r * math.cos(TURN * part), r * math.sin(TURN * part)
+
+    def skin(material, sides, profile):
+        mesh.grid(material, [[at(x, r, i / sides) for i in range(sides)] for x, r in profile], around=True, away_from=(0, 0, 0))
+
+    if level == FAR:
+        # The bars are only flat stripes of light and dark there.
+        skin(BLACK, lugs, ((-half, core - 5), (-half + 1, core), (half - 1, core), (half, core - 5)))
+        for i in range(lugs):
+            for side in (-1, 1):  # from its middle, over a corner of the wheel, so that no end stands out
+                mesh.add(RUBBER, *(at(x, radius - .2, (i + a) / lugs) for x, a in ((0, .5), (side * (half - 1), 0), (side * (half - 1), .5), (0, 1))), sharp=True)
+        skin(CHROME, 7, ((out * (half + .3), core - 4.6), (out * (half - 3), 3), (out * (half - 3), .01)))
+        return mesh
+    skin(BLACK, lugs, ((-half, core - 5), (-half + 1, core), (half - 1, core), (half, core - 5)))
+    reach, wide = 1.05 / lugs, .56 / lugs
+    for i in range(lugs):
+        for side in (-1, 1):
+            inner, outer = ([at(x, r, (i + turn) / lugs + ahead) for r, turn in ((core - .3, 0), (radius, 0), (radius, .56), (core - .3, .56))]
+                            for x, ahead in ((0, reach), (side * (half - 2.4), 0)))
+            for n in range(3):
+                mesh.add(RUBBER, inner[n], inner[n + 1], outer[n + 1], outer[n], sharp=True)
+            mesh.add(RUBBER, outer[1], outer[2], *(at(side * half, radius - 2.6, (i + turn) / lugs - .1 / lugs) for turn in (.56, 0)), sharp=True)
+    skin(CHROME, 12, [(out * x, r) for x, r in ((half - .2, core - 4.4), (half + .5, core - 5.2), (half - 4, core - 7), (half - 4, 3), (half - .8, 2.4), (half - .8, .01))])
+    for n in range(5):
+        mesh.add(BLACK, *(at(out * (half - 3.8), r, n / 5 + a) for r, a in ((core - 7.4, -.05), (core - 7.4, .05), (3.6, .05), (3.6, -.05))), sharp=True)
+    mesh.add(BLACK, *(at(-out * (half - .3), core - 4.8, n / 8) for n in range(8)), sharp=True)
+    return mesh
+
+
+def car(which):
+    """The parts of the car: its body, the wheels on the left and on the right, and the fan of a turbo."""
+    global level
+    level = which
+    wheels = [light_wheel(13, 15, by(0, 14, 9), side) for side in (-1, 1)] if level else [wheel(13, 15, 16)] * 2
+    return {"body": body(), "left": wheels[0], "right": wheels[1], "fan": fan(TURBO[3], by(9, 9, 5))}
 
 
 # ---- the page
@@ -437,16 +519,17 @@ def main():
         sys.exit(__doc__)
     game, out = map(Path, sys.argv[1:])
     out.mkdir(parents=True, exist_ok=True)
-    meshes = {"body": body(), "wheel": wheel(13, 15, 16), "fan": fan(TURBO[3], 9)}
-    parts = {name: packed(mesh.points()) for name, mesh in meshes.items()}
-    counts = {name: len(mesh.triangles) for name, mesh in meshes.items()}
+    cars = [car(which) for which in (FULL, NEAR, FAR)]
     old = current_parts()
-    data = {"parts": parts, "old": old, "turbo": TURBO[:3], "triangles": [counts["body"] + 4 * counts["wheel"] + 2 * counts["fan"], sum(
-        len(base64.b64decode(old[name])) // 56 * times for name, times in (("body", 1), ("parts", 1), ("driver", 1), ("rear-wheel", 2), ("front-wheel", 2)))]}
+    counts = [sum(len(mesh.triangles) * (1 if name == "body" else 2) for name, mesh in parts.items()) for parts in cars]
+    counts.append(sum(len(base64.b64decode(old[name])) // 42 * times for name, times in (("body", 1), ("parts", 1), ("driver", 1), ("rear-wheel", 2), ("front-wheel", 2))))
+    data = {"cars": [{name: packed(mesh.points()) for name, mesh in parts.items()} for parts in cars], "old": old, "turbo": TURBO[:3], "triangles": counts}
     page = (Path(__file__).parent / "car_preview.html").read_text()
     page = page.replace("/*DATA*/", json.dumps(data, separators=(",", ":"))).replace("SPRITES", "data:image/png;base64," + sprites(game))
     (out / "index.html").write_text(page)
-    print(f"{counts}, {data['triangles'][0]} triangles for a car and {data['triangles'][1]} now, {len(page) // 1024} KB in {out / 'index.html'}")
+    print("\n".join(f"{name}: {count} triangles, {parts}" for name, count, parts in zip(
+        ("full", "near", "far", "now"), counts, [{name: len(mesh.triangles) for name, mesh in parts.items()} for parts in cars] + [""])))
+    print(f"{len(page) // 1024} KB in {out / 'index.html'}")
 
 
 if __name__ == "__main__":
