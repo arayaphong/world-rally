@@ -223,9 +223,13 @@ typedef struct wrf_world_model {
     uint32_t line_count;
 } wrf_world_model;
 
-/* A point goes to center + (place - eye) * scale / way ahead, in pixels of the 320x200 picture. */
+/* From the eye, with the bend, a place lies this much to the right and down in the picture before it turns:
+   r = (place[0] + bend - eye[0]) * scale / way ahead, d = (eye[1] - place[1]) * scale / way ahead.
+   It goes to center + (r * turn[0] + d * turn[1], d * turn[0] - r * turn[1]), in pixels of the 320x200 picture. */
 typedef struct wrf_world_picture {
     float eye[3], center[2], scale;
+    float turn[2];        /* the cosine and the sine of the angle, times the enlargement */
+    float light;          /* 1, or less while the picture turns black */
     float farthest;       /* way ahead */
     const int16_t *bends; /* for each unit of the way ahead, to the right. The last one goes on. */
     uint32_t bend_count;

@@ -1,5 +1,6 @@
 #include "strip_camera.h"
 #include <cmath>
+#include <numbers>
 
 namespace road {
 
@@ -11,6 +12,16 @@ LensNumbers StripCamera::lens() const
     const float down = static_cast<float>(camera.slope) / 1024;
     return {.eye = {static_cast<float>(-camera.x), static_cast<float>(camera.y) - down, distance_ - section},
             .center_x = width / 2.f, .center_y = height / 2.f + down, .scale = 64};
+}
+
+// The numbers of draw_turned with the middles of the pixels that it reads. It enlarges a picture that can turn by
+// 256/250, and rounds down twice on the way.
+PictureTurn turn_of(const ViewCamera& camera)
+{
+    if (!camera.rotation) return {.from_x = 0, .from_y = 4, .to_x = 0, .to_y = 0, .cosine = 1, .sine = 0};
+    const float angle = static_cast<float>(camera.tilt) * std::numbers::pi_v<float> / 256, larger = 256 / 250.f;
+    return {.from_x = 159.5f, .from_y = 105.5f, .to_x = 159.5f, .to_y = 101.5f,
+            .cosine = std::cos(angle) * larger, .sine = std::sin(angle) * larger};
 }
 
 ClipPoint StripCamera::project(const StripPoint& point, float depth) const

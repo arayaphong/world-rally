@@ -166,7 +166,10 @@ void NativeFrontend::present(const std::uint8_t* indices, const std::uint8_t* pa
         w.rgba.size() * 4, reinterpret_cast<const std::uint8_t*>(w.rgba.data()))));
     w.frame_context.call<void>("putImageData", w.image, 0, 0);
     w.resize();
-    if (see_through >= 0) w.screen_context.call<void>("drawImage", w.world, 0, 0, width * w.scale, height * w.scale);
+    if (see_through >= 0) {
+        w.screen_context.call<void>("clearRect", 0, 0, width * w.scale, height * w.scale);
+        w.screen_context.call<void>("drawImage", w.world, 0, 0, width * w.scale, height * w.scale);
+    }
     w.screen_context.call<void>("drawImage", w.frame, 0, 0, width * w.scale, height * w.scale);
 }
 

@@ -5,23 +5,24 @@
 
 namespace road {
 
-void RoadRenderer::draw(const RaceSimulation& sim, std::optional<PauseChoice> pause) { draw(view_of(sim), sim, pause); }
+void RoadRenderer::draw(const RaceSimulation& sim, std::optional<PauseChoice> pause) { draw(view_of(sim), sim, pause, 1); }
 
-void RoadRenderer::draw(const WorldView& view, const RaceSimulation& sim, std::optional<PauseChoice> pause)
+void RoadRenderer::draw(const WorldView& view, const RaceSimulation& sim, std::optional<PauseChoice> pause, float light)
 {
-    world_->draw(frame, view);
+    world_->draw(frame, view, light);
     draw_hud(frame.view(), sim, hud_, pause);
 }
 
-bool RoadRenderer::draw_if_changed(const RaceSimulation& sim, std::optional<PauseChoice> pause)
+bool RoadRenderer::draw_if_changed(const RaceSimulation& sim, std::optional<PauseChoice> pause, float light)
 {
     // The rest of the instruments changes only with the clock of the race, which the view has.
     State state{view_of(sim), lamp_phase(sim), sim.weapons.hud_icon, sim.race.finish, pause};
-    if (drawn_ == state) return false;
+    const bool other_light = light != 1 && !world_->fills_target();
+    if (drawn_ == state && !other_light) return false;
     // Before the start the change may be out of sight, or between two pictures that look the same.
     const bool compare = drawn_ && sim.race.countdown && world_->fills_target();
     const auto previous = compare ? std::optional(frame) : std::nullopt;
-    draw(state.view, sim, pause);
+    draw(state.view, sim, pause, light);
     drawn_ = std::move(state);
     return !compare || frame != *previous;
 }

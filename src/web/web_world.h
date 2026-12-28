@@ -4,6 +4,7 @@
 #include "world_screen.h"
 
 #include <optional>
+#include <vector>
 
 // The world of a race in a WebGL canvas of its own, which the page does not show. NativeFrontend puts it below the frame.
 class WebWorld : public WorldScreen {
@@ -15,8 +16,15 @@ public:
     void draw(const wrf_world_picture& picture) override;
 
 private:
+    // A phone may take the graphics card away from a page in the background, and give it back empty.
+    static bool lost(int event, const void*, void* self);
+    static bool restored(int event, const void*, void* self);
+    void load_kept();
+
     int context;
-    std::optional<GlWorld> world;
+    std::optional<GlWorld> world; // empty without the card
+    std::vector<wrf_world_vertex> triangles;
+    std::vector<wrf_world_line> lines;
 };
 
 // The color of the next frame that shows the world, or -1 if the frame hides it. Reading it forgets it.

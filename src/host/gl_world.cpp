@@ -22,6 +22,7 @@ precision highp isampler2D;
 uniform isampler2D bends;
 uniform vec3 eye;
 uniform vec3 lens;    // the center and the scale, in pixels of the 320x200 picture
+uniform vec2 turn;    // cosine and sine
 uniform vec2 depths;  // the nearest and the farthest
 uniform vec4 pixel;   // the size of the picture in pixels, and that of a pixel of the 320x200 picture
 
@@ -32,7 +33,8 @@ vec3 project(vec3 place)
     ivec2 size = textureSize(bends, 0);
     int at = clamp(int(floor(depth)), 0, size.x * size.y - 1);
     float bend = float(texelFetch(bends, ivec2(at % size.x, at / size.x), 0).r);
-    return vec3(lens.xy * depth + vec2(place.x + bend - eye.x, eye.y - place.y) * lens.z, depth);
+    vec2 aside = vec2(place.x + bend - eye.x, eye.y - place.y) * lens.z;
+    return vec3(lens.xy * depth + aside * turn.x + vec2(aside.y, -aside.x) * turn.y, depth);
 }
 vec4 on_card(vec3 point)
 {
@@ -81,9 +83,10 @@ void main()
 
 constexpr char paint_shader[] = R"(#version 300 es
 precision mediump float;
+uniform float light;
 flat in vec4 paint;
 out vec4 result;
-void main() { result = paint; }
+void main() { result = vec4(paint.rgb * light, 1.); }
 )";
 
 GLuint compile(GLenum kind, std::initializer_list<const char*> parts)
@@ -123,6 +126,8 @@ GlWorld::Program GlWorld::build(const char* vertex_shader)
     program.lens = glGetUniformLocation(program.id, "lens");
     program.depths = glGetUniformLocation(program.id, "depths");
     program.pixel = glGetUniformLocation(program.id, "pixel");
+    program.turn = glGetUniformLocation(program.id, "turn");
+    program.light = glGetUniformLocation(program.id, "light");
     program.widths = glGetUniformLocation(program.id, "widths");
     return program;
 }
@@ -173,6 +178,8 @@ void GlWorld::use(const Program& program, const wrf_world_picture& picture, int 
     glUseProgram(program.id);
     glUniform3fv(program.eye, 1, picture.eye);
     glUniform3f(program.lens, picture.center[0], picture.center[1], picture.scale);
+    glUniform2fv(program.turn, 1, picture.turn);
+    glUniform1f(program.light, picture.light);
     glUniform2f(program.depths, nearest, picture.farthest);
     const auto w = static_cast<float>(width), h = static_cast<float>(height);
     glUniform4f(program.pixel, w, h, w / WRF_FRAME_WIDTH, h / WRF_FRAME_HEIGHT);
@@ -195,7 +202,8 @@ void GlWorld::draw(const wrf_world_picture& picture, int width, int height)
     glEnable(GL_DEPTH_TEST);
     glDepthFunc(GL_LEQUAL);
     glDepthMask(GL_TRUE);
-    glClearColor(picture.background[0] / 255.f, picture.background[1] / 255.f, picture.background[2] / 255.f, 1);
+    const auto shade = [&](int channel) { return static_cast<float>(picture.background[channel]) / 255 * picture.light; };
+    glClearColor(shade(0), shade(1), shade(2), 1);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
     // Push the surfaces back by what their depth changes over the width of a line, or they would hide half of it.

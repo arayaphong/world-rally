@@ -47,7 +47,9 @@ void check_pictures()
 
     wrf::Frame frame;
     for (const int progress : {0, 1, section, 40 * section + 9, rows * section - 1}) {
-        const auto view = view_at(progress);
+        auto view = view_at(progress);
+        view.camera.rotation = progress % 4;
+        view.camera.tilt = -2 * view.camera.rotation;
         renderer->draw(frame, view);
         require(fake.take_calls() == "draw world", "one picture");
         const auto& picture = fake.world;
@@ -62,9 +64,27 @@ void check_pictures()
         const road::StripPoint point{-400, 33, progress + 700.f};
         const float ahead = point.distance - picture.eye[2];
         const auto expected = camera.project(point);
-        require(std::abs(picture.center[0] + (point.lateral + 5 - picture.eye[0]) * picture.scale / ahead - expected.column()) < .01
-                && std::abs(picture.center[1] + (picture.eye[1] - point.height) * picture.scale / ahead - expected.row()) < .01, "the same place");
+        const auto turn = road::turn_of(view.camera);
+        const float right = (point.lateral + 5 - picture.eye[0]) * picture.scale / ahead, down = (picture.eye[1] - point.height) * picture.scale / ahead;
+        require(std::abs(picture.center[0] + right * picture.turn[0] + down * picture.turn[1] - turn.column(expected.column(), expected.row())) < .01
+                && std::abs(picture.center[1] + down * picture.turn[0] - right * picture.turn[1] - turn.row(expected.column(), expected.row())) < .01, "the same place");
+        require(picture.light == 1, "full light");
     }
+    renderer->draw(frame, view_at(0), .25f);
+    require(fake.world.light == .25f, "a picture that turns black");
+}
+
+// ROAD moves the picture up, and turns its left side up when the player steers to the right.
+void check_turn()
+{
+    const auto still = road::turn_of({});
+    require(still.column(7, 50) == 7 && still.row(7, 50) == 46, "four rows up");
+    road::ViewCamera camera;
+    camera.rotation = 3;
+    camera.tilt = 9;
+    const auto turned = road::turn_of(camera);
+    const float left = turned.row(0, 100), right = turned.row(320, 100);
+    require(left > right && std::abs((left - right) / 320 - 1.024f * std::sin(9 * 3.14159265f / 256)) < 1e-4f, "9/512 of a full turn");
 }
 
 void check_failures()
@@ -83,5 +103,6 @@ void check_failures()
 int main()
 {
     check_pictures();
+    check_turn();
     check_failures();
 }

@@ -6,8 +6,11 @@
 #include "silent_host.h"
 #include "world_renderer.h"
 #include "road_render.h"
+#include "sprites/road_view.h"
 #include <cstdlib>
+#include <map>
 #include <memory>
+#include <numbers>
 #include <stdexcept>
 
 #ifdef __EMSCRIPTEN__
@@ -118,19 +121,68 @@ struct CardHost {
     wrf::Host host() const { return wrf::Host(services.base.base.base.base.base.base); }
 };
 
-// The middles of the pixels with the color of the edges of the road, from the upper left corner on.
-std::vector<Spot> painted_edges(const std::vector<std::uint8_t>& pixels)
+// How the last step of the sprites moves the picture of the world, measured from the pixels that it copies: the best
+// straight way from the middles of the pixels of the picture to those of the world.
+struct Turn {
+    std::array<double, 3> x{}, y{}; // the world is x[0] * column + x[1] * row + x[2]
+
+    Spot to_world(double column, double row) const { return {x[0] * column + x[1] * row + x[2], y[0] * column + y[1] * row + y[2]}; }
+    Spot to_picture(const Spot& at) const
+    {
+        const double size = x[0] * y[1] - x[1] * y[0], right = at.x - x[2], down = at.y - y[2];
+        return {(y[1] * right - x[1] * down) / size, (x[0] * down - y[0] * right) / size};
+    }
+};
+
+Turn measure_turn(int rotation, int tilt)
+{
+    std::array<std::int16_t, 512> sine; // the same numbers as in SIN512.BIN
+    for (int i = 0; i < 512; ++i) sine[i] = static_cast<std::int16_t>(std::lround(256 * std::sin(i * std::numbers::pi / 256)));
+    // Which column and which row of the world each pixel comes from. Black pixels have no source.
+    const auto copied = [&](auto number) {
+        std::array<wrf::Frame, 2> pictures; // the number needs two digits
+        for (int digit = 0; digit < 2; ++digit) {
+            wrf::Frame world;
+            for (int y = 0; y < road::height; ++y)
+                for (int x = 0; x < road::width; ++x) world[y, x] = static_cast<std::uint8_t>(1 + (digit ? number(x, y) / 100 : number(x, y) % 100));
+            road::draw_turned(pictures[digit], world, sine, rotation, tilt);
+        }
+        return pictures;
+    };
+    const auto columns = copied([](int x, int) { return x; }), rows = copied([](int, int y) { return y; });
+    // Least squares around the middle of the pixels used, away from the borders, where ROAD repeats pixels.
+    std::vector<std::array<double, 4>> pairs;
+    std::array<double, 4> middle{};
+    for (int y = 30; y < 165; ++y)
+        for (int x = 20; x < 300; ++x) {
+            const std::array<double, 4> pair{x + .5, y + .5, (columns[0][y, x] - 1) + 100. * (columns[1][y, x] - 1) + .5,
+                                             (rows[0][y, x] - 1) + 100. * (rows[1][y, x] - 1) + .5};
+            pairs.push_back(pair);
+            for (int i = 0; i < 4; ++i) middle[i] += pair[i];
+        }
+    for (double& part : middle) part /= double(pairs.size());
+    double xx = 0, yy = 0, xu = 0, yu = 0, xv = 0, yv = 0; // the pixels fill a rectangle, so x and y are independent
+    for (const auto& pair : pairs) {
+        const double x = pair[0] - middle[0], y = pair[1] - middle[1], u = pair[2] - middle[2], v = pair[3] - middle[3];
+        xx += x * x, yy += y * y, xu += x * u, yu += y * u, xv += x * v, yv += y * v;
+    }
+    const auto line = [&](double a, double b, double to) { return std::array{a, b, to - a * middle[0] - b * middle[1]}; };
+    return {line(xu / xx, yu / yy, middle[2]), line(xv / xx, yv / yy, middle[3])};
+}
+
+// The middles of the pixels with the color of the edges of the road, in the world before it turns.
+std::vector<Spot> painted_edges(const std::vector<std::uint8_t>& pixels, const Turn& turn)
 {
     std::vector<Spot> found;
     for (int y = 0; y < road::height; ++y)
         for (int x = 0; x < road::width; ++x) {
             const auto* p = &pixels[static_cast<std::size_t>((road::height - 1 - y) * road::width + x) * 4];
-            if (p[0] == 255 && p[1] == 224 && p[2] == 96) found.push_back({x + .5, y + .5});
+            if (p[0] == 255 && p[1] == 224 && p[2] == 96) found.push_back(turn.to_world(x + .5, y + .5));
         }
     return found;
 }
 
-void compare(const road::CourseStrip& strip, const road::WorldView& view, const std::vector<Spot>& painted, int moment, Result& result)
+void compare(const road::CourseStrip& strip, const road::WorldView& view, const std::vector<Spot>& painted, const Turn& turn, int moment, Result& result)
 {
     const Edges drawn = edges_of(strip, view);
     const auto breaks = breaks_of(drawn);
@@ -142,7 +194,8 @@ void compare(const road::CourseStrip& strip, const road::WorldView& view, const 
         if (!drawn[side].empty()) top = std::min(top, drawn[side].back().b.y);
         for (const Spot& spot : sprites.spots[side]) {
             if (spot.y > foot_of(drawn[side])) { ++result.below_hills; continue; }
-            if (!on_screen(spot) || spot.x < 3 || spot.x > road::width - 3) continue; // the painted edge can lie just outside
+            const Spot shown = turn.to_picture({spot.x, spot.y + .5});
+            if (!on_screen(shown) || shown.x < 3 || shown.x > road::width - 3 || shown.y < 3) continue; // the painted edge can lie just outside
             double best = 1e9;
             for (const Spot& at : painted) best = std::min(best, std::hypot(at.x - spot.x, at.y - spot.y - .5));
             result.add(best, rounding_of(view, spot.depth), moment);
@@ -153,8 +206,11 @@ void compare(const road::CourseStrip& strip, const road::WorldView& view, const 
             edges.push_back(line);
         }
     }
+    // The pixels of an enlarged picture lie between the rows of the sprites, and a flat road can go far to the side in
+    // one row. So the first and the last row that both have is one further in.
+    const double between = view.camera.rotation ? 1 : 0;
     for (const Spot& at : painted) {
-        if (near_break(at.y - .5, breaks) || at.y < top + 2.5 || at.y > std::min(foot, road::height - 1.)) continue;
+        if (near_break(at.y - .5, breaks, 2 + between) || at.y < top + 2.5 + between || at.y > std::min(foot, road::height - 1.) - between) continue;
         // The deepest road in this row has the most rounding.
         double depth = 64;
         for (const auto& row : sprites.spots)
@@ -165,7 +221,7 @@ void compare(const road::CourseStrip& strip, const road::WorldView& view, const 
     result.end_moment();
 }
 
-void check_course(const std::string& root, const std::string& out, std::uint32_t id)
+void check_course(const std::string& root, const std::string& out, std::uint32_t id, std::uint8_t rotation)
 {
     CardHost card(root);
     const wrf::Host host = card.host();
@@ -174,16 +230,22 @@ void check_course(const std::string& root, const std::string& out, std::uint32_t
     const auto look = road::look_of(course, track);
     const road::CourseStrip strip(look);
     const auto renderer = road::make_world_renderer("3d/wireframe", host, look, nullptr);
+    std::map<int, Turn> turns;
     Target exact(road::width, road::height, 0), smooth(road::width * large, road::height * large, 4);
     wrf::Frame frame;
     std::array<Result, 3> results;
     const int often = track.length() / 7 / 6;
     go_around(host, course, [&](Motion motion, int step, const road::RaceSimulation&, const road::WorldView& view) {
         renderer->draw(frame, view);
-        compare(strip, view, painted_edges(exact.draw(card.world, card.asked)), step, results[motion]);
+        const int tilt = view.camera.tilt;
+        if (!turns.contains(tilt)) turns[tilt] = measure_turn(rotation, tilt);
+        const Turn& turn = turns[tilt];
+        compare(strip, view, painted_edges(exact.draw(card.world, card.asked), turn), turn, step, results[motion]);
         if (step % often == 0)
-            smooth.save(out + "/" + motions[motion] + "-" + std::to_string(id) + "-" + std::to_string(step) + ".ppm", smooth.draw(card.world, card.asked));
-    });
+            smooth.save(out + "/" + motions[motion] + "-" + std::to_string(id) + "-turn" + std::to_string(rotation) + "-" + std::to_string(step) + ".ppm", smooth.draw(card.world, card.asked));
+    }, rotation);
+    std::printf("The picture turns by up to %d/512, in %zu positions\n", std::max(-turns.begin()->first, turns.rbegin()->first), turns.size());
+    require(static_cast<int>(turns.size()) == 6 * rotation + 1, "every position");
     report(id, results);
 }
 }  // namespace
@@ -194,7 +256,8 @@ int main(int argc, char** argv)
     int status = 0;
     try {
         open_card();
-        check_course(argv[1], argv[2], argc == 4 ? static_cast<std::uint32_t>(std::atoi(argv[3])) : 1u);
+        const auto course = argc == 4 ? static_cast<std::uint32_t>(std::atoi(argv[3])) : 1u;
+        for (const std::uint8_t rotation : {0, 3}) check_course(argv[1], argv[2], course, rotation); // not at all, and the most
         std::puts("PASS");
     } catch (const std::exception& error) {
         std::printf("FAIL: %s\n", error.what());

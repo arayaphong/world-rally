@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Play the web build with touch in an emulated phone: verify_web.js OUTPUT_DIR
+// Play the web build with touch in an emulated phone: verify_web.js OUTPUT_DIR [CHECK]
 // Needs build/web from scripts/build_web.sh. Writes report.json and checkpoint images.
 'use strict';
 const { chromium, devices } = require('playwright');
@@ -9,8 +9,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const out = path.resolve(process.argv[2] ?? 'build/verify-web');
+const only = process.argv[3]; // the name of one check
 const root = path.resolve(__dirname, '../..');
-const SETUP = 0, ROAD = 10, START = 4, CUP = 6, DRIVER = 7, NAME = 8;
+const SETUP = 0, ROAD = 10, ROLLING = 14, START = 4, CUP = 6, DRIVER = 7, NAME = 8;
 // Controls in the order of src/host/touch_layout.h.
 const OK = 4, WEAPON = 5, PAUSE = 6, WHEEL = 7, GAS = 8, JUMP = 9, BRAKE = 10, THUMB = 20;
 fs.mkdirSync(out, { recursive: true });
@@ -396,48 +397,132 @@ async function soundMenu(browser, url) {
   return { menu_move: move, menu_select: select, lowest_peak: Math.min(...peaks), highest_peak: Math.max(...peaks), after_leaving: silent };
 }
 
-// The race drawn by the graphics card, and the DOS pictures in a browser that has no WebGL 2.
+// The canvas as the player sees it, without the controls. Counts pixels near the color of the edges of the road.
+async function look(page, name) {
+  const { data, ...seen } = await page.evaluate(() => {
+    const screen = document.getElementById('screen'), all = screen.getContext('2d').getImageData(0, 0, screen.width, screen.height).data;
+    let edges = 0, light = 0;
+    for (let i = 0; i < all.length; i += 4) {
+      edges += Math.abs(all[i] - 255) + Math.abs(all[i + 1] - 224) + Math.abs(all[i + 2] - 96) < 12;
+      light += all[i] + all[i + 1] + all[i + 2];
+    }
+    return { data: screen.toDataURL(), edges, light: light / all.length, width: screen.width };
+  });
+  if (name) fs.writeFileSync(path.join(out, name + '.png'), Buffer.from(data.split(',')[1], 'base64'));
+  return { data, ...seen };
+}
+const no_gl_error = log => assert(!log.some(line => /PAGEERROR|GL_INVALID|INVALID_|error/i.test(line)), log.join('\n'));
+
+// A race drawn by the graphics card, chosen on the page.
 async function world(browser, url) {
-  const report = {};
-  await Promise.all([true, false].map(async card => {
-    const log = [], context = await browser.newContext(devices['Pixel 7 landscape']);
-    if (!card) await context.addInitScript(() => {
-      const get = HTMLCanvasElement.prototype.getContext;
-      HTMLCanvasElement.prototype.getContext = function (kind, ...rest) { return kind.startsWith('webgl') ? null : get.call(this, kind, ...rest); };
-    });
-    const phone = await open(context, url + '?view=3d/wireframe', log), { page } = phone;
-    await page.locator('#play').tap();
-    await phone.reach(ROAD, 4);
-    // The canvas as the player sees it, without the controls. Counts pixels near the color of the edges of the road.
-    const look = async name => {
-      const { data, edges, colors, width } = await page.evaluate(() => {
-        const screen = document.getElementById('screen'), all = screen.getContext('2d').getImageData(0, 0, screen.width, screen.height).data;
-        const seen = new Set();
-        let edges = 0;
-        for (let i = 0; i < all.length; i += 4) {
-          edges += Math.abs(all[i] - 255) + Math.abs(all[i + 1] - 224) + Math.abs(all[i + 2] - 96) < 12;
-          seen.add(all[i] << 16 | all[i + 1] << 8 | all[i + 2]);
-        }
-        return { data: screen.toDataURL(), edges, colors: seen.size, width: screen.width };
-      });
-      fs.writeFileSync(path.join(out, name + '.png'), Buffer.from(data.split(',')[1], 'base64'));
-      return { data, edges, colors, width };
-    };
-    const kind = card ? 'wireframe' : 'no-webgl';
-    await page.waitForTimeout(1500);
-    const ready = await look(kind + '-ready');
-    const size = page.viewportSize();
-    await phone.at(THUMB, size.width * .8, size.height * .6);
-    await page.waitForTimeout(7000);
-    const driving = await look(kind + '-drive');
-    assert.notStrictEqual(driving.data, ready.data, `${kind}: the picture stands still`);
-    if (card) assert(ready.edges > 300 && driving.edges > 300, `no edges of the road: ${ready.edges}, ${driving.edges}`);
-    else assert(driving.edges < 300 && log.some(line => line.includes('WebGL 2')), `the page does not fall back: ${log}`);
-    assert(!log.some(line => /PAGEERROR|GL_INVALID|INVALID_/.test(line)), log.join('\n'));
-    report[kind] = { edges: [ready.edges, driving.edges], colors: driving.colors, width: driving.width };
-    await context.close();
-  }));
-  return report;
+  const log = [], context = await browser.newContext(devices['Pixel 7 landscape']);
+  let phone = await open(context, url, log), { page } = phone;
+  assert(await page.locator('[value=sprite]').isChecked(), 'the DOS pictures are not the usual ones');
+  await page.locator('label', { hasText: '3D' }).tap();
+  await page.screenshot({ path: path.join(out, 'cover-views.png') });
+  await page.locator('#play').tap();
+  await phone.reach(START, 4);
+  await page.waitForTimeout(800);
+  const start = await look(page, 'wireframe-start');
+  assert(start.edges < 300, 'the menus are not the usual ones');
+  await phone.reach(ROAD, 4);
+  await page.waitForTimeout(1500);
+  const ready = await look(page, 'wireframe-ready');
+  const size = page.viewportSize(), thumb = [size.width * .8, size.height * .6];
+  await phone.at(THUMB, ...thumb);
+  await page.waitForTimeout(5000);
+  await phone.steer(1);
+  await page.waitForTimeout(500);
+  const right = await look(page, 'wireframe-right');
+  await phone.steer(-1);
+  await page.waitForTimeout(700);
+  const left = await look(page, 'wireframe-left');
+  await phone.up(WHEEL);
+  for (const [name, seen] of Object.entries({ ready, right, left })) assert(seen.edges > 300, `${name}: no edges of the road: ${seen.edges}`);
+  assert(ready.data !== right.data && right.data !== left.data, 'the picture stands still');
+
+  await phone.tap(PAUSE);
+  const paused = await look(page, 'wireframe-paused');
+  await page.waitForTimeout(500);
+  assert.strictEqual((await look(page)).data, paused.data, 'the paused race goes on');
+  assert(paused.edges > 100, 'the pause menu hides the road');
+  await phone.tap(4); // CONTINUE
+  await page.waitForTimeout(500);
+  assert.notStrictEqual((await look(page)).data, paused.data, 'the race does not go on');
+
+  // The browser takes the graphics card away and gives it back.
+  await page.evaluate(() => { window.card = document.getElementById('world').getContext('webgl2').getExtension('WEBGL_lose_context'); card.loseContext(); });
+  await page.waitForTimeout(500);
+  const is_lost = () => page.evaluate(() => document.getElementById('world').getContext('webgl2').isContextLost());
+  assert(await is_lost(), 'the card is still there');
+  await page.evaluate(() => card.restoreContext());
+  await page.waitForTimeout(200);
+  const frozen = await look(page);
+  await page.waitForTimeout(700);
+  const back = await look(page, 'wireframe-back');
+  assert(!await is_lost() && back.edges > 300 && back.data !== frozen.data, `the road does not come back: ${back.edges}`);
+
+  await phone.tap(PAUSE);
+  for (let i = 0; i < 2; ++i) await phone.tap(1); // QUIT
+  await phone.tap(4, 1500);
+  assert.notStrictEqual(await phone.scene(), ROAD, 'QUIT stays in the race');
+  assert((await look(page)).edges < 300, 'the road stays on the screen');
+  await page.close();
+
+  // The page remembers the choice, and the player can go back.
+  phone = await open(context, url, log);
+  page = phone.page;
+  assert(await page.locator('[value="3d/wireframe"]').isChecked(), 'the choice is not kept');
+  await page.locator('label', { hasText: 'ภาพเดิม' }).tap();
+  await page.locator('#play').tap();
+  await phone.reach(ROAD, 4);
+  await page.waitForTimeout(1500);
+  const sprite = await look(page, 'wireframe-off');
+  assert(sprite.edges < 300, 'the lines stay');
+  await context.close();
+  no_gl_error(log);
+  return { edges: { ready: ready.edges, right: right.edges, left: left.edges, back: back.edges }, width: ready.width, sprite_again: true };
+}
+
+// A browser without WebGL 2 shows the DOS pictures.
+async function noWebgl(browser, url) {
+  const log = [], context = await browser.newContext(devices['Pixel 7 landscape']);
+  await context.addInitScript(() => {
+    const get = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (kind, ...rest) { return kind.startsWith('webgl') ? null : get.call(this, kind, ...rest); };
+  });
+  const phone = await open(context, url + '?view=3d/wireframe', log), { page } = phone;
+  await page.locator('#play').tap();
+  assert(await page.locator('#notice').isVisible() && log.some(line => line.includes('WebGL 2')), 'the page does not say so');
+  await phone.reach(ROAD, 4);
+  await page.waitForTimeout(1500);
+  assert((await look(page, 'no-webgl')).edges < 300);
+  await context.close();
+  no_gl_error(log);
+  return { falls_back: true };
+}
+
+// The demonstration after the menu has waited, which a key turns black.
+async function demonstration(browser, url) {
+  const log = [], context = await browser.newContext(devices['Pixel 7 landscape']);
+  const phone = await open(context, url + '?view=3d/wireframe', log), { page } = phone;
+  await page.locator('#play').tap();
+  await phone.reach(START, 4);
+  await page.waitForFunction(rolling => Module.scene === rolling, ROLLING, { timeout: 90000 });
+  await page.waitForTimeout(4000);
+  const bright = await look(page, 'wireframe-demonstration');
+  await phone.down(4);
+  const lights = [];
+  for (let i = 0; i < 40 && await phone.scene() === ROLLING; ++i) {
+    lights.push((await look(page, i === 5 ? 'wireframe-fading' : '')).light);
+    await page.waitForTimeout(30);
+  }
+  await phone.up(4);
+  await context.close();
+  no_gl_error(log);
+  assert(bright.edges > 300, `no road in the demonstration: ${bright.edges}`);
+  assert(Math.min(...lights) < bright.light * .5, `the picture does not turn black: ${bright.light}, ${lights}`);
+  return { light: [bright.light, Math.min(...lights)] };
 }
 
 async function main() {
@@ -448,10 +533,20 @@ async function main() {
       server.stdout.once('data', data => resolve(String(data).trim()));
       server.once('exit', code => reject(new Error(`server exited: ${code}`)));
     });
-    const names = ['drive', 'saves', 'sound_menu', 'gamepad', 'world'];
-    const results = await Promise.allSettled([drive(browser, url), saves(browser, url), soundMenu(browser, url), gamepad(browser, url), world(browser, url)]);
-    const report = Object.fromEntries(results.map((r, i) => [names[i], r.status === 'fulfilled' ? r.value : { failed: r.reason.message }]));
-    if (results.some(r => r.status === 'rejected')) process.exitCode = 1;
+    // The first ones measure time, so the graphics card, which is a program here, waits for them.
+    const report = {};
+    for (const group of [{ drive, saves, sound_menu: soundMenu, gamepad }, { world, no_webgl: noWebgl, demonstration }]) {
+      if (only && !(only in group)) continue;
+      await Promise.all(Object.entries(group).map(async ([name, check]) => {
+        if (only && only !== name) return;
+        try {
+          report[name] = await check(browser, url);
+        } catch (error) {
+          report[name] = { failed: error.message };
+          process.exitCode = 1;
+        }
+      }));
+    }
     fs.writeFileSync(path.join(out, 'report.json'), JSON.stringify(report, null, 2) + '\n');
     console.log(JSON.stringify(report, null, 2));
   } finally {

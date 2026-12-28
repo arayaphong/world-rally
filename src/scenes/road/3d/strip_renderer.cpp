@@ -28,17 +28,20 @@ public:
         mesh_.lines = {};
     }
 
-    void draw(wrf::Frame& target, const WorldView& view) override
+    void draw(wrf::Frame& target, const WorldView& view, float light) override
     {
         target.clear(see_through);
         // From the row behind the player's car to the end of the view.
         const auto first = static_cast<std::size_t>(view.first_row), last = first + CourseStrip::rows_before + view_distance / section + 1;
         const LensNumbers lens = StripCamera(view).lens();
+        const PictureTurn turn = turn_of(view.camera);
         const auto& [red, green, blue] = mesh_.background;
         host_.draw_world({
             .eye = {lens.eye.lateral, lens.eye.height, lens.eye.distance},
-            .center = {lens.center_x, lens.center_y},
+            .center = {turn.column(lens.center_x, lens.center_y), turn.row(lens.center_x, lens.center_y)},
             .scale = lens.scale,
+            .turn = {turn.cosine, turn.sine},
+            .light = light,
             .farthest = StripCamera::farthest,
             .bends = view.bend.data(),
             .bend_count = static_cast<std::uint32_t>(view.bend.size()),

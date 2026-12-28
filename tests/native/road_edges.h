@@ -192,9 +192,9 @@ inline std::vector<double> breaks_of(const Edges& drawn)
 }
 
 // ROAD does not draw the highest row of a hill, which can hold a long piece of flat road, and rounds the row below it.
-inline bool near_break(double y, const std::vector<double>& breaks)
+inline bool near_break(double y, const std::vector<double>& breaks, double rows = 2)
 {
-    return std::ranges::any_of(breaks, [y](double at) { return std::abs(y - at) < 2; });
+    return std::ranges::any_of(breaks, [=](double at) { return std::abs(y - at) < rows; });
 }
 
 // On the top of a steep hill the ground ends above the lower edge of the picture, because ROAD draws none that is nearer
@@ -204,20 +204,20 @@ inline double foot_of(const std::vector<Line>& drawn) { return drawn.empty() ? r
 // Calls look(kind of motion, step, race, view) for each moment of three laps, seven units after the last one so that they
 // meet every place in a row. First the camera flies over the middle, then it swings from edge to edge with a turned
 // wheel. No car can do that, because walls stand on the road. The third lap is a race with its jumps and the way down
-// to the grid.
+// to the grid. The rotation is how far the player lets the picture turn, see ViewCamera.
 enum Motion { flight, swing, drive };
 inline constexpr const char* motions[] = {"flight", "swing", "drive"};
 
 template <class Look>
-void go_around(const wrf::Host& host, const road::CourseConfig& course, Look look, int step_length = 7)
+void go_around(const wrf::Host& host, const road::CourseConfig& course, Look look, std::uint8_t rotation = 0)
 {
     auto sim = race_on(host, course);
-    sim.track.setup.rotation = 0; // the picture turns after the road is drawn
+    sim.track.setup.rotation = rotation;
     const int length = sim.track.length();
     auto& player = sim.field[sim.player];
     sim.camera.fly_in = 0;
     for (const Motion motion : {flight, swing})
-        for (int way = 0, step = 0; way < length + 4 * road::section; way += step_length, ++step) {
+        for (int way = 0, step = 0; way < length + 4 * road::section; way += 7, ++step) {
             for (auto& car : sim.field) car.progress = length / 2; // out of sight
             player.progress = length - 2 * road::section + way;
             const double turn = motion == swing ? way / 300. : 0;
@@ -229,7 +229,7 @@ void go_around(const wrf::Host& host, const road::CourseConfig& course, Look loo
         }
 
     sim = race_on(host, course);
-    sim.track.setup.rotation = 0;
+    sim.track.setup.rotation = rotation;
     const auto& car = sim.field[sim.player];
     for (int step = 0; car.progress < 2 * length + 1000 && step < 9000; ++step) {
         const double off = sim.track.segment_at(road::row_of(car.progress) + 4).recovery_lateral - car.lateral;

@@ -1,5 +1,6 @@
 #include "web_world.h"
 
+#include <emscripten/console.h>
 #include <emscripten/html5.h>
 
 #include <stdexcept>
@@ -32,10 +33,14 @@ WebWorld::WebWorld()
         emscripten_webgl_destroy_context(context);
         throw;
     }
+    emscripten_set_webglcontextlost_callback(canvas, this, false, lost);
+    emscripten_set_webglcontextrestored_callback(canvas, this, false, restored);
 }
 
 WebWorld::~WebWorld()
 {
+    emscripten_set_webglcontextlost_callback(canvas, nullptr, false, nullptr);
+    emscripten_set_webglcontextrestored_callback(canvas, nullptr, false, nullptr);
     emscripten_webgl_make_context_current(context);
     world.reset();
     emscripten_webgl_destroy_context(context);
@@ -43,12 +48,42 @@ WebWorld::~WebWorld()
 
 void WebWorld::load(const wrf_world_model& model)
 {
+    triangles.assign(model.triangles, model.triangles + model.triangle_vertex_count);
+    lines.assign(model.lines, model.lines + model.line_count);
+    load_kept();
+}
+
+void WebWorld::load_kept()
+{
+    if (!world) return;
     emscripten_webgl_make_context_current(context);
-    world->load(model);
+    world->load({triangles.data(), static_cast<std::uint32_t>(triangles.size()), lines.data(), static_cast<std::uint32_t>(lines.size())});
+}
+
+bool WebWorld::lost(int, const void*, void* self)
+{
+    static_cast<WebWorld*>(self)->world.reset();
+    return true; // ask for it back
+}
+
+bool WebWorld::restored(int, const void*, void* self)
+{
+    auto& that = *static_cast<WebWorld*>(self);
+    try {
+        emscripten_webgl_make_context_current(that.context);
+        that.world.emplace();
+        that.load_kept();
+    } catch (const std::exception& error) {
+        that.world.reset();
+        emscripten_console_error(error.what());
+    }
+    return true;
 }
 
 void WebWorld::draw(const wrf_world_picture& picture)
 {
+    see_through = picture.see_through;
+    if (!world) return; // the canvas keeps its last picture, or is black, until the card comes back
     // As sharp as the canvas that the player sees.
     int width = 0, height = 0, old_width = 0, old_height = 0;
     emscripten_get_canvas_element_size(screen, &width, &height);
@@ -56,5 +91,4 @@ void WebWorld::draw(const wrf_world_picture& picture)
     if (width != old_width || height != old_height) emscripten_set_canvas_element_size(canvas, width, height);
     emscripten_webgl_make_context_current(context);
     world->draw(picture, width, height);
-    see_through = picture.see_through;
 }

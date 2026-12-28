@@ -40,7 +40,7 @@ struct PlainRenderer final : road::WorldRenderer {
     int drawn{};
     road::WorldView last;
 
-    void draw(wrf::Frame& target, const road::WorldView& view) override
+    void draw(wrf::Frame& target, const road::WorldView& view, float) override
     {
         target.clear(color);
         last = view;

@@ -27,8 +27,8 @@ public:
 
     // A race that is not paused has no choice of the pause menu.
     void draw(const RaceSimulation& sim, std::optional<PauseChoice> pause = {});
-    // Return whether the picture is another one than before.
-    bool draw_if_changed(const RaceSimulation& sim, std::optional<PauseChoice> pause = {});
+    // Return whether the picture is another one than before. For the light see WorldRenderer.
+    bool draw_if_changed(const RaceSimulation& sim, std::optional<PauseChoice> pause = {}, float light = 1);
 
     // The colors of the course.
     const wrf::Palette& palette() const { return hud_.minimap.palette; }
@@ -43,7 +43,7 @@ private:
         std::optional<PauseChoice> pause;
         bool operator==(const State&) const = default;
     };
-    void draw(const WorldView& view, const RaceSimulation& sim, std::optional<PauseChoice> pause);
+    void draw(const WorldView& view, const RaceSimulation& sim, std::optional<PauseChoice> pause, float light);
 
     std::unique_ptr<WorldRenderer> world_;
     HudAssets hud_;

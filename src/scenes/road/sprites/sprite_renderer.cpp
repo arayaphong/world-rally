@@ -248,7 +248,7 @@ class SpriteRenderer final : public WorldRenderer {
 public:
     explicit SpriteRenderer(CourseSprites sprites) : sprites_(std::move(sprites)) {}
 
-    void draw(wrf::Frame& target, const WorldView& view) override
+    void draw(wrf::Frame& target, const WorldView& view, float) override
     {
         wrf::Frame world;
         WorldPainter(world, view, sprites_).draw();

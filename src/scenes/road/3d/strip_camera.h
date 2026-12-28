@@ -17,7 +17,19 @@ struct LensNumbers {
     float center_x{}, center_y{}, scale{};
 };
 
-// Looks at a CourseStrip from the place of the player. The numbers are those of ROAD, which keeps the road straight
+// The last step of a picture: ROAD turns it with the steering and moves it up. A place goes from one center to the
+// other, and turns there.
+struct PictureTurn {
+    float from_x{}, from_y{}, to_x{}, to_y{};
+    float cosine{}, sine{}; // times the enlargement
+
+    float column(float x, float y) const { return to_x + (x - from_x) * cosine + (y - from_y) * sine; }
+    float row(float x, float y) const { return to_y + (y - from_y) * cosine - (x - from_x) * sine; }
+};
+
+PictureTurn turn_of(const ViewCamera& camera);
+
+// Looks at a CourseStrip from the place of the player, before the picture turns. The numbers are those of ROAD, which keeps the road straight
 // and moves everything at the same depth to the side by the same amount.
 class StripCamera {
 public:

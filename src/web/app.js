@@ -164,6 +164,14 @@ function openSaves() {
   });
 }
 
+// ---- how the races look: from the address as in ?view=3d/wireframe, or as last time
+function chooseView() {
+  let view = new URLSearchParams(location.search).get('view');
+  try { view ??= localStorage.getItem('view'); } catch {}
+  for (const input of document.querySelectorAll('[name=view]')) if (input.value === view) input.checked = true;
+}
+chooseView();
+
 // ---- the pause button for a mouse, see controls.js for fingers
 $('game').addEventListener('pointerdown', wake);
 $('pause').addEventListener('pointerdown', () => Module.setAction?.(6, true));
@@ -238,9 +246,9 @@ var Module = {
       openAudio();
       $('cover').hidden = true;
       $('play').blur();
-      // A trial: the page with ?view=3d/wireframe draws the races with the graphics card.
-      const view = new URLSearchParams(location.search).get('view');
-      if (!Module.start(view === '3d/wireframe' ? view : '')) notice('เบราว์เซอร์นี้วาดภาพ 3D ไม่ได้ ใช้ภาพแบบเดิมแทน');
+      const view = document.querySelector('[name=view]:checked').value;
+      try { localStorage.setItem('view', view); } catch {} // some frames keep nothing
+      if (!Module.start(view === 'sprite' ? '' : view)) notice('เบราว์เซอร์นี้วาดภาพ 3D ไม่ได้ ใช้ภาพแบบเดิมแทน');
     }, { once: true });
   },
 };

@@ -21,6 +21,8 @@ public:
         return false;
     }
     bool fades() const { return ticks_ >= fade_start; }
+    // From 1 down to 0.
+    float light() const { return fades() ? static_cast<float>(length - ticks_) / (length - fade_start) : 1; }
     wrf::Palette faded(wrf::Palette palette) const
     {
         const auto fade = [this](std::uint8_t channel) {

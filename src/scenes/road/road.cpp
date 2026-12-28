@@ -249,7 +249,7 @@ void Road::step(wrf_state_v2& state)
 void Road::render()
 {
     if (!ticked_) return;
-    if (renderer_.draw_if_changed(sim_, menu_.choice()) || demo_ending_.fades()) {
+    if (renderer_.draw_if_changed(sim_, menu_.choice(), demo_ending_.light()) || demo_ending_.fades()) {
         host_.present(renderer_.frame, demo_ending_.fades() ? demo_ending_.faded(renderer_.palette()) : renderer_.palette());
         response_.after_picture();
     }
