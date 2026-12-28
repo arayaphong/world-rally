@@ -241,9 +241,9 @@ def cage(mesh):
         def at(x, y, z):
             return side * x, y, z
         tube(mesh, RED, at(21, 6.5, 5), at(19.5, 16, 14), at(17, 27, 26), at(16, 28.5, 30), at(16, 29.5, 55), at(17.5, 26, 60), at(23, 9, 77))
-        # A lamp on a stem, and the spring of the wheel.
-        tube(mesh, STEEL, at(30.5, 3, 9), at(30.5, 8, 9), radius=1.1)
-        egg(mesh, YELLOW, at(30.5, 9.5, 9), (2.4, 2.4, 2.4), sides=8, rows=4)
+        # The spring of the wheel, with its yellow head on top, which an arm holds to the body.
+        egg(mesh, YELLOW, at(32.6, 7.6, -9), (3.2, 2.3, 3.2), sides=12, rows=6)
+        tube(mesh, STEEL, at(27, 2, -9), at(32.6, 7, -9), radius=1.1)
         turns = 5
         tube(mesh, RED, *(at(32.6 + 2.3 * math.cos(TURN * i / 7), 6.5 - 10 * i / (7 * turns), -9 + 2.3 * math.sin(TURN * i / 7)) for i in range(7 * turns + 1)),
              radius=.75, sides=4)
