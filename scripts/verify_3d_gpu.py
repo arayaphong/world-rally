@@ -4,8 +4,8 @@
 Builds tests/web/world_flight.cpp for WebGL 2 and runs it in Chromium, and again for OpenGL ES 3 on this computer.
 Both fly and drive around Scotland like verify_3d_flight.py and look at the pixels at 320x200: once for the edges of the
 bare road, and once in each style for all things beside the road and on it, which must stand where the sprites do. They
-also save larger pictures. Those named "sprites" show the DOS picture, the lines and the solid shapes side by side, and
-come only from this computer.
+also save larger pictures. Those named "sprites" show the DOS picture, the lines and the solid shapes with smooth
+and with sharp pixels side by side, and come only from this computer.
 The builds take a minute the first time. --only runs one of them, and --course takes several. --speed measures instead
 how long a picture of each style takes, in the program and on the card, with nothing else running beside it:
 
