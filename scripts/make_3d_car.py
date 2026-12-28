@@ -157,7 +157,7 @@ def pipe(mesh, x, y, z0, z1, radius, hole, sides=10):
 HULL = (  # ahead, half width, low, high
     (-15, 31, -19, 6), (8, 32, -19, 9), (40, 31, -19, 10), (72, 29, -18, 10), (92, 25, -17, 8), (112, 19, -16, 4), (128, 11, -14, -3), (134, 3, -11, -8))
 HULL_POWER = 3.6
-COCKPIT = 44, 30, 20  # middle, half length and half width
+COCKPIT = 15, 73, 18.5  # from, to and half width of its square opening
 
 
 def rear_end(x, y):
@@ -176,34 +176,39 @@ def back_patch(mesh, material, x0, x1, y0, y1, before, columns=4):
 
 def hull(mesh):
     e = 2 / HULL_POWER
-    around = 36
-    places = [-15, -8, 0, 8, 14, 15, 17, 20, 25, 32, 40, 48, 56, 63, 68, 71, 73, 74, 82, 92, 102, 112, 120, 128, 132, 134]
-    rows, rim = [], []
-    for z in places:
+    near, far, wide = COCKPIT
+    rows, decks = [], []  # around the sides and the bottom, and across the top
+    for z in (-15, -8, 0, 8, near, 25, 35, 45, 55, 64, far, 82, 92, 102, 112, 120, 128, 132, 134):
         half, low, high = along(HULL, z)
         middle, up = (low + high) / 2, (high - low) / 2
-        inside = max(0, 1 - ((z - COCKPIT[0]) / COCKPIT[1]) ** 2)
-        opening = COCKPIT[2] * math.sqrt(inside)
-        first = math.acos((opening / half) ** (1 / e))
-        row = []
-        for i in range(around + 1):
-            turn = first - i / around * (math.pi + 2 * first if first < math.pi / 2 else TURN)
-            row.append((half * power(math.cos(turn), e), middle + up * power(math.sin(turn), e), z))
-        rows.append(row)
-        if 14 <= z <= 74:
-            rim.append((row[0], row[-1]))
+
+        def at(turn):
+            return half * power(math.cos(turn), e), middle + up * power(math.sin(turn), e), z
+
+        first = math.acos((min(wide, .62 * half) / half) ** (1 / e))
+        rows.append([at(first - i / 30 * (math.pi + 2 * first)) for i in range(31)])
+        decks.append([at(first + i / 8 * (math.pi - 2 * first)) for i in range(9)])
     mesh.grid(PAINT, rows, away_from=(0, -5, 50))
+    first, last = (next(i for i, row in enumerate(rows) if row[0][2] == z) for z in (near, far))
+    for part in (decks[:first + 1], decks[last:]):
+        mesh.grid(PAINT, part, away_from=(0, -5, 50))
     mesh.add(PAINT, *rows[-1])
+    # The cockpit is a box with a rim.
+    sides = [[row[end] for row in rows[first:last + 1]] for end in (0, -1)]
+    for edge in (*sides, decks[first], decks[last]):
+        mesh.grid(INSIDE, [edge, [(x, -8, z) for x, _, z in edge]], away_from=(0, 0, (near + far) / 2), inwards=True)
+    mesh.add(INSIDE, *((x, -8, z) for x, z in ((-wide, near), (wide, near), (wide, far), (-wide, far))), sharp=True)
+    rim = []  # around it, along the body, with the corners cut
+    for edge in (sides[0], decks[last], sides[1][::-1], decks[first][::-1]):
+        for end, beside in ((0, 1), (-1, -2)):
+            size = math.dist(edge[end], edge[beside])
+            cut = [mix(p, q, 1.2 / size) for p, q in zip(edge[end], edge[beside])]
+            rim += [cut, *edge[1:-1]] if end == 0 else [cut]
+    tube(mesh, PAINT, *rim, radius=1.2, sides=8, closed=True)
     # The back, from its edge to its middle.
     _, half, low, high = HULL[0]
-    mesh.grid(PAINT, [[(x, y, rear_end(x, y)) for x, y in ((p[0] * part, (low + high) / 2 + (p[1] - (low + high) / 2) * part) for p in rows[0])]
+    mesh.grid(PAINT, [[(x, y, rear_end(x, y)) for x, y in ((p[0] * part, (low + high) / 2 + (p[1] - (low + high) / 2) * part) for p in rows[0] + decks[0][::-1][1:])]
                       for part in (1, .97, .92, .85, .76, .66, .55, .44, .33, .22, .11, 0)], away_from=(0, -6, 20))
-    # The cockpit goes down inside of its rim.
-    for side in (0, 1):
-        edge = [pair[side] for pair in rim]
-        mesh.grid(INSIDE, [edge, [(x * .92, y - 5, z) for x, y, z in edge], [(x * .8, -8, z) for x, y, z in edge], [(0, -8, z) for _, _, z in edge]], away_from=(0, 5, 44), inwards=True)
-    ring = [a for a, _ in rim] + [b for _, b in reversed(rim)][1:-1]
-    tube(mesh, PAINT, *ring, radius=1.1, sides=5, closed=True)
 
 
 def engine(mesh):
