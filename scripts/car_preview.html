@@ -79,6 +79,8 @@ const yellow = [[87, 35, 0], [127, 63, 7], [171, 99, 15], [191, 120, 23], [211, 
 const black = [[10, 0, 0], [16, 0, 0], [23, 0, 0], [23, 0, 0], [28, 14, 14], [35, 35, 35], [35, 35, 35], [71, 71, 71], [71, 71, 71]];
 const skin = [[87, 35, 0], [119, 43, 11], [151, 75, 27], [187, 107, 55], [223, 171, 115], [235, 185, 130], [255, 207, 170], [255, 227, 203], [255, 243, 243]];
 const inside = [[23, 0, 0], [60, 14, 0], [87, 23, 0], [110, 30, 0], [135, 39, 0], [135, 39, 0], [165, 45, 0], [195, 51, 0], [195, 51, 0]];
+// A lamp shines by itself, the same from all sides and the most in its middle.
+const lamp = [[87, 10, 0], [110, 14, 4], [135, 18, 8], [160, 22, 12], [185, 28, 18], [205, 36, 24], [222, 48, 34], [236, 66, 48], [245, 86, 64]];
 const chrome = [[23, 0, 0], [35, 35, 35], [107, 103, 103], [143, 139, 139], [179, 171, 171], [219, 207, 207], [255, 243, 243], [255, 243, 243], [255, 243, 243]];
 // Of any color: darker below it, and nearer to white above it.
 const shades = color => [.12, .26, .4, .56, .74, .9].map(k => color.map((c, i) => c * k)).concat([0, .5, .85].map(k => color.map(c => c + (255 - c) * k)));
@@ -112,7 +114,7 @@ void main() {
   if (flat_ > .5 && dot(n, vec3(p.xy, far)) > 0.) n = -n;
   float up = dot(n, normalize(vec3(-.28, .86, -.42)));
   if (old > .5) color = min(vec3(1), own * tint * (.7 + .42 * max(0., up)));
-  else color = texture2D(ramps, vec2((clamp(.33 + .64 * up - shadow, .02, .98) * 8. + .5) / 9., (material + .5) / 16.)).rgb;
+  else color = texture2D(ramps, vec2((clamp((material > 10.5 ? .85 : .33 + .64 * up) - shadow, .02, .98) * 8. + .5) / 9., (material + .5) / 16.)).rgb;
   gl_Position = vec4(p.x * view.x + shift.x * far, p.y * view.y + shift.y * far, (far - 330.) / 400. * far * .5, far);
 }`));
 gl.attachShader(program, shader(gl.FRAGMENT_SHADER, 'precision mediump float; varying vec3 color; void main() { gl_FragColor = vec4(color, 1); }'));
@@ -136,7 +138,7 @@ function draw(canvas, yaw, pitch, scale, middle, steps, pivot) {
   gl.viewport(0, 0, width, height);
   gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   const chosen = paints[state.paint][1], paint = chosen ? shades(chosen) : copper, [, hair, shirt] = drivers[state.driver];
-  const table = [paint, greys, red, yellow, rubber, black, skin, shades(hair), shades(shirt), chrome, inside]; while (table.length < 16) table.push(black);
+  const table = [paint, greys, red, yellow, rubber, black, skin, shades(hair), shades(shirt), chrome, inside, lamp]; while (table.length < 16) table.push(black);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 9, 16, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(table.flat().flatMap(c => [...c, 255])));
   const distance = 510;
   gl.uniform3f(where('view'), 2 * scale / canvas.clientWidth * distance, 2 * scale / canvas.clientHeight * distance, distance - 28);

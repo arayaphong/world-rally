@@ -22,7 +22,7 @@ from PIL import Image
 
 from make_3d_models import car_parts
 
-MATERIALS = PAINT, STEEL, RED, YELLOW, RUBBER, BLACK, SKIN, HAIR, SHIRT, CHROME, INSIDE = range(11)
+MATERIALS = PAINT, STEEL, RED, YELLOW, RUBBER, BLACK, SKIN, HAIR, SHIRT, CHROME, INSIDE, LAMP = range(12)
 TURN = 2 * math.pi
 
 
@@ -157,6 +157,7 @@ def pipe(mesh, x, y, z0, z1, radius, hole, sides=10):
 HULL = (  # ahead, half width, low, high
     (-15, 31, -19, 6), (8, 32, -19, 9), (40, 31, -19, 10), (72, 29, -18, 10), (92, 25, -17, 8), (112, 19, -16, 4), (128, 11, -14, -3), (134, 3, -11, -8))
 HULL_POWER = 3.6
+LAMPS = 17.2, 27.6, 2.2, 5.2  # the tail lights, from the middle and up
 COCKPIT = 15, 73, 18.5  # from, to and half width of its square opening
 
 
@@ -170,8 +171,8 @@ def rear_end(x, y):
     return HULL[0][0] - (5 + belly - under) * (1 - out ** 6)
 
 
-def back_patch(mesh, material, x0, x1, y0, y1, before, columns=4):
-    mesh.grid(material, [[(x, y, rear_end(x, y) - before) for x in (mix(x0, x1, i / columns) for i in range(columns + 1))] for y in (y0, y1)], away_from=(x0, y0, 0))
+def back_patch(mesh, material, x0, x1, y0, y1, before, columns=8, rows=4):
+    mesh.grid(material, [[(x, y, rear_end(x, y) - before) for x in (mix(x0, x1, i / columns) for i in range(columns + 1))] for y in (mix(y0, y1, i / rows) for i in range(rows + 1))], away_from=(x0, y0, 0))
 
 
 def hull(mesh):
@@ -283,8 +284,8 @@ def body():
     for side in (-1, 1):
         egg(mesh, PAINT, (side * 32, -5.5, 53), (17, 11.5, 33), power_of=2.9, sides=20, rows=9)
         box(mesh, BLACK, *sorted((side * 30, side * 34.5)), -18, 1, -10, 14)  # dark between the wheel and the body
-        x0, x1 = side * 17.2, side * 27.6
-        back_patch(mesh, BLACK, x0, x1, 2.2, 5.2, 1)  # an inlet with a lip over it
+        x0, x1 = side * LAMPS[0], side * LAMPS[1]
+        back_patch(mesh, LAMP, x0, x1, *LAMPS[2:], 1)  # a tail light with a lip over it
         tube(mesh, PAINT, *((x, 5.5, rear_end(x, 5.2) - .8) for x in (mix(side * 16.4, side * 28.4, i / 4) for i in range(5))), radius=.9, sides=5)
         for x in (14.5, 20.5):
             pipe(mesh, side * x, -15, -24, -10, 3, 2)
@@ -332,9 +333,13 @@ def wheel(half, radius, lugs):
 # ---- the page
 
 def shadow(point, material):
-    """How much darker it is there, in 255ths of all shades: low on the body."""
+    """How much darker it is there, in 255ths of all shades: low on the body, and at the edges of the lamps."""
     if material == PAINT:
         return round(255 * .2 * min(1, max(0, (-6 - point[1]) / 7)))
+    if material == LAMP:
+        x0, x1, y0, y1 = LAMPS
+        aside, up = abs(2 * abs(point[0]) - x0 - x1) / (x1 - x0), abs(2 * point[1] - y0 - y1) / (y1 - y0)
+        return round(255 * .5 * min(1, max(aside ** 3, up ** 2)))
     return 0
 
 
