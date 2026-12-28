@@ -6,10 +6,12 @@ Both fly and drive around Scotland like verify_3d_flight.py and look at the pixe
 bare road, and once in each style for all things beside the road and on it, which must stand where the sprites do. They
 also save larger pictures. Those named "sprites" show the DOS picture, the lines and the solid shapes side by side, and
 come only from this computer.
-The builds take a minute the first time. --only runs one of them, and --course takes several:
+The builds take a minute the first time. --only runs one of them, and --course takes several. --speed measures instead
+how long a picture of each style takes, in the program and on the card, with nothing else running beside it:
 
     python3 -B scripts/verify_3d_gpu.py build/native-game build/3d-gpu
     python3 -B scripts/verify_3d_gpu.py build/native-game build/3d-gpu --only pc --course 7 8
+    python3 -B scripts/verify_3d_gpu.py build/native-game build/3d-gpu --speed
 """
 import argparse
 from concurrent.futures import ThreadPoolExecutor
@@ -48,26 +50,26 @@ def with_models(game, work):
     return both
 
 
-def run_all(command, courses, parts=PARTS):
-    """Run each part of each course on its own, as many at once as there are processors."""
+def run_all(command, courses, parts):
+    """Run each part of each course on its own, as many at once as there are processors, or one if it measures time."""
     jobs = [(str(course), part) for course in courses for part in parts]
-    with ThreadPoolExecutor(os.cpu_count()) as pool:
+    with ThreadPoolExecutor(1 if "speed" in parts else os.cpu_count()) as pool:
         return list(pool.map(lambda job: subprocess.run([*command, *job], text=True, stdout=subprocess.PIPE), jobs))
 
 
-def pc(game, out, courses, work):
+def pc(game, out, courses, work, speed):
     program = build_road_harness(work, "world_flight", SOURCE, extra_srcs=[ROOT / "src/host/gl_world.cpp"],
                                  extra_inc=["-Isrc/host", "-Itests/native", "-Itests/web"], extra_libs=["-lEGL", "-lGLESv2"])
-    return run_all([program, game, out], courses, (*PARTS, "sprites"))
+    return run_all([program, game, out], courses, ("speed",) if speed else (*PARTS, "sprites"))
 
 
-def web(game, out, courses, work):
+def web(game, out, courses, work, speed):
     subprocess.run([ROOT / "scripts/setup_emsdk.sh"], check=True, stdout=subprocess.DEVNULL)
     site = work / "site"
     site.mkdir()
     files = work / "files"
-    for file in (*(game / "assets/MAP").glob("*.json"), *(game / "assets/OBJS").rglob("*"), *(game / "assets/MODELS").rglob("*"), game / "assets/DATA/CARS/base/13.png", game / "assets/DATA/FONT8X82.png", *(game / "assets/BACK").iterdir(),
-                 *(game / "data").rglob("*")):
+    for file in (*(game / "assets/MAP").glob("*.json"), *(game / "assets/BACK").iterdir(), *(game / "data").rglob("*"),
+                 *(path for name in ("OBJS", "MODELS", "DATA", "TEXT") for path in (game / "assets" / name).rglob("*"))):
         if file.is_file():
             target = files / file.relative_to(game)
             target.parent.mkdir(parents=True, exist_ok=True)
@@ -90,7 +92,7 @@ def web(game, out, courses, work):
        "-sSTACK_SIZE=1048576", "-sENVIRONMENT=web", "-sFORCE_FILESYSTEM", "-sEXPORTED_RUNTIME_METHODS=FS",
        "--preload-file", f"{files}@/", "-o", site / "flight.js")
     (site / "flight.html").write_text(PAGE)
-    return run_all(["node", ROOT / "tests/web/run_world_flight.js", site, out], courses)
+    return run_all(["node", ROOT / "tests/web/run_world_flight.js", site, out], courses, ("speed",) if speed else PARTS)
 
 
 def main():
@@ -99,6 +101,7 @@ def main():
     parser.add_argument("out", type=Path)
     parser.add_argument("--only", choices=("web", "pc"))
     parser.add_argument("--course", type=int, nargs="+", default=[1], help="from 1 to 16")
+    parser.add_argument("--speed", action="store_true", help="measure time instead")
     args = parser.parse_args()
     good = True
     for name, run in (("web", web), ("pc", pc)):
@@ -107,7 +110,7 @@ def main():
         out = args.out.resolve() / name
         out.mkdir(parents=True, exist_ok=True)
         with TemporaryDirectory(prefix="3d-gpu-") as work:
-            results = run(with_models(args.game.resolve(), Path(work)), out, args.course, Path(work))
+            results = run(with_models(args.game.resolve(), Path(work)), out, args.course, Path(work), args.speed)
         for path in out.glob("*.ppm"):
             Image.open(path).save(path.with_suffix(".png"))
             path.unlink()

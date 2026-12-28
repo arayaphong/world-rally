@@ -1,4 +1,4 @@
-// The road of the 3D renderer as the graphics card draws it, against the DOS picture: world_flight GAME_ROOT OUTPUT_DIR [COURSE [road|things|solid|sprites]]
+// The road of the 3D renderer as the graphics card draws it, against the DOS picture: world_flight GAME_ROOT OUTPUT_DIR [COURSE [road|things|solid|sprites|speed]]
 // The same laps as in tests/native/verify_3d_flight.cpp, but with the edges that a card has painted at 320x200. This is
 // one program for WebGL 2 in a browser and for OpenGL ES 3 on a PC. scripts/verify_3d_gpu.py builds and runs both.
 #include "gl_world.h"
@@ -8,6 +8,7 @@
 #include "world_renderer.h"
 #include "road_render.h"
 #include "sprites/road_view.h"
+#include <chrono>
 #include <cstdlib>
 #include <cstring>
 #include <map>
@@ -454,6 +455,72 @@ void show_sprites(const std::string& root, const std::string& out, std::uint32_t
         show(busy, picture_name(out, motion, id, "rare-sprites", step));
     });
 }
+
+// How long a picture of each style takes at the same moments, with all rivals and weapons in it.
+void measure_speed(const std::string& root, std::uint32_t id)
+{
+    using Clock = std::chrono::steady_clock;
+    struct Times {
+        std::vector<double> all;
+
+        void add(Clock::time_point from) { all.push_back(std::chrono::duration<double, std::milli>(Clock::now() - from).count()); }
+        void report(const char* what)
+        {
+            std::ranges::sort(all);
+            double sum = 0;
+            for (const double time : all) sum += time;
+            std::printf(" %s %.2f ms, 95%% under %.2f;", what, sum / double(all.size()), all[all.size() * 95 / 100]);
+        }
+    };
+    struct Style {
+        std::string name;
+        std::unique_ptr<CardHost> card;
+        std::unique_ptr<road::WorldRenderer> renderer;
+        Times program{}, picture{};
+        double triangles = 0, lines = 0;
+    };
+    std::vector<Style> styles;
+    const auto& course = *road::find_course_config(id);
+    auto files = std::make_unique<CardHost>(root);
+    const auto track = road::load_track(files->host(), course);
+    const auto look = road::look_of(course, track);
+    for (const char* name : {"sprite", "3d/wireframe", "3d/solid"}) {
+        auto card = std::make_unique<CardHost>(root);
+        // The renderer keeps what it sent until its next picture, so nothing is copied here.
+        card->services.draw_world = [](void* c, const wrf_world_picture* picture) { return static_cast<CardHost*>(c)->asked = *picture, 0; };
+        auto renderer = road::make_world_renderer(name, card->host(), look, nullptr);
+        styles.push_back({name, std::move(card), std::move(renderer)});
+    }
+    Target target(road::width * large, road::height * large, 4);
+    wrf::Frame frame;
+    int moment = 0;
+    go_around(files->host(), course, [&](Motion motion, int step, const road::RaceSimulation&, const road::WorldView& view) {
+        if (motion != Motion::drive || step % 9) return;
+        auto busy = view;
+        add_rare_things(busy, moment++);
+        for (Style& style : styles) {
+            auto start = Clock::now();
+            style.renderer->draw(frame, busy);
+            style.program.add(start);
+            if (style.name == "sprite") continue;
+            const auto& asked = style.card->asked;
+            style.triangles += (asked.vertex_count + asked.moving.triangle_vertex_count) / 3;
+            style.lines += asked.line_count + asked.moving.line_count;
+            start = Clock::now();
+            target.draw(style.card->world, asked); // reads the pixels, which waits for the card
+            style.picture.add(start);
+        }
+    });
+    for (Style& style : styles) {
+        std::printf("%s, %d pictures of course %u:", style.name.c_str(), moment, id);
+        style.program.report("program");
+        if (!style.picture.all.empty()) {
+            style.picture.report("card");
+            std::printf(" %.0f triangles and %.0f lines", style.triangles / moment, style.lines / moment);
+        }
+        std::printf("\n");
+    }
+}
 }  // namespace
 
 int main(int argc, char** argv)
@@ -469,6 +536,7 @@ int main(int argc, char** argv)
         if (all || !std::strcmp(argv[4], "things")) check_things(argv[1], argv[2], course, "3d/wireframe", road::wireframe());
         if (all || !std::strcmp(argv[4], "solid")) check_things(argv[1], argv[2], course, "3d/solid", road::solid());
         if (argc == 5 && !std::strcmp(argv[4], "sprites")) show_sprites(argv[1], argv[2], course);
+        if (argc == 5 && !std::strcmp(argv[4], "speed")) measure_speed(argv[1], course);
         std::puts("PASS");
     } catch (const std::exception& error) {
         std::printf("FAIL: %s\n", error.what());
