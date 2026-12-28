@@ -19,6 +19,10 @@ and with the triangles:
     body      for every style
     hull      only hides what is behind the lines, where the solid style has a finer shape
     paint     only for the solid style, in colors from the pictures
+    shaded    of the car of the solid style, with a normal at each corner, nine shades from dark to light in the extras
+              of the material, and how much darker each corner is (_SHADOW, in parts of all shades)
+    car, helmet, shirt    the same, in the shades of the color that a car or a driver has
+    lamp      the same, but the light does not change it
 """
 from collections import defaultdict
 import json
@@ -30,6 +34,8 @@ import struct
 import sys
 
 from PIL import Image
+
+import make_3d_car
 
 ROOT = Path(__file__).resolve().parents[1]
 LEVEL = "00"
@@ -72,34 +78,46 @@ class Model:
             self.parts["LINES", role, color, False] += [a, b]
 
     def save(self, path):
-        views, accessors, primitives, materials, data = [], [], [], [], b""
-
-        def store(points):
-            nonlocal data
-            packed = b"".join(struct.pack("<3f", *point) for point in points)
-            stored = [struct.unpack("<3f", packed[i:i + 12]) for i in range(0, len(packed), 12)]
-            views.append({"buffer": 0, "byteOffset": len(data), "byteLength": len(packed)})
-            accessors.append({"bufferView": len(accessors), "componentType": 5126, "count": len(points), "type": "VEC3",
-                              "min": [min(axis) for axis in zip(*stored)], "max": [max(axis) for axis in zip(*stored)]})
-            data += packed
-            return len(accessors) - 1
-
+        file = File()
         for (mode, name, color, textured), points in self.parts.items():
-            attributes = {"POSITION": store([(x, y, -z) for x, y, z in points])}
+            attributes = {"POSITION": [(x, y, -z) for x, y, z in points]}
             if textured:
-                attributes["_TEXTURE"] = store(self.spots[mode, name, color, textured])
+                attributes["_TEXTURE"] = self.spots[mode, name, color, textured]
             linear = [round((c / 255) ** 2.2, 5) for c in color]
-            materials.append({"name": name, "doubleSided": True,
-                              "pbrMetallicRoughness": {"baseColorFactor": [*linear, 1], "metallicFactor": 0}})
-            primitives.append({"attributes": attributes, "material": len(primitives),
-                               "mode": {"LINES": 1, "TRIANGLES": 4}[mode]})
+            file.add(mode, attributes, {"name": name, "doubleSided": True, "pbrMetallicRoughness": {"baseColorFactor": [*linear, 1], "metallicFactor": 0}})
+        file.save(path)
+
+
+class File:
+    """A model in the binary form of glTF 2.0."""
+
+    def __init__(self):
+        self.views, self.accessors, self.primitives, self.materials, self.data = [], [], [], [], b""
+
+    def store(self, rows):
+        """One or three numbers for each point."""
+        size = len(rows[0])
+        packed = b"".join(struct.pack(f"<{size}f", *row) for row in rows)
+        stored = list(struct.iter_unpack(f"<{size}f", packed))
+        self.views.append({"buffer": 0, "byteOffset": len(self.data), "byteLength": len(packed)})
+        self.accessors.append({"bufferView": len(self.accessors), "componentType": 5126, "count": len(rows), "type": {1: "SCALAR", 3: "VEC3"}[size],
+                               "min": [min(axis) for axis in zip(*stored)], "max": [max(axis) for axis in zip(*stored)]})
+        self.data += packed
+        return len(self.accessors) - 1
+
+    def add(self, mode, attributes, material):
+        self.primitives.append({"attributes": {name: self.store(rows) for name, rows in attributes.items()}, "material": len(self.primitives),
+                                "mode": {"LINES": 1, "TRIANGLES": 4}[mode]})
+        self.materials.append(material)
+
+    def save(self, path):
         head = json.dumps({"asset": {"version": "2.0", "generator": "make_3d_models.py"}, "scene": 0, "scenes": [{"nodes": [0]}],
-                           "nodes": [{"mesh": 0, "name": path.stem}], "meshes": [{"primitives": primitives}], "materials": materials,
-                           "accessors": accessors, "bufferViews": views, "buffers": [{"byteLength": len(data)}]},
+                           "nodes": [{"mesh": 0, "name": path.stem}], "meshes": [{"primitives": self.primitives}], "materials": self.materials,
+                           "accessors": self.accessors, "bufferViews": self.views, "buffers": [{"byteLength": len(self.data)}]},
                           separators=(",", ":")).encode()
         head += b" " * (-len(head) % 4)
-        path.write_bytes(struct.pack("<4sII", b"glTF", 2, 28 + len(head) + len(data)) + struct.pack("<I4s", len(head), b"JSON") + head
-                         + struct.pack("<I4s", len(data), b"BIN\0") + data)
+        path.write_bytes(struct.pack("<4sII", b"glTF", 2, 28 + len(head) + len(self.data)) + struct.pack("<I4s", len(head), b"JSON") + head
+                         + struct.pack("<I4s", len(self.data), b"BIN\0") + self.data)
 
 
 # ---- the pictures on the models
@@ -581,9 +599,6 @@ def ring(x, y, ahead, radius, corners):
     return [(x + radius * math.cos(2 * math.pi * i / corners), y + radius * math.sin(2 * math.pi * i / corners), ahead) for i in range(corners)]
 
 
-TYRE = (70, 70, 80)
-
-
 def wheel(half_width, radius):
     """Around its own middle. The renderer turns it by half of the way between two treads."""
     model = Model()
@@ -592,19 +607,17 @@ def wheel(half_width, radius):
             for x in (-half_width, half_width)]
     for rim in rims:
         model.hull(RUBBER, *rim)
-        model.paint(TYRE, *rim)
-        model.paint((170, 172, 182), *((x * 1.03, y * .5, z * .5) for x, y, z in rim))
         model.line("outline", RUBBER, *rim, closed=True)
         model.line("detail", GREY, *((x * 1.02, y * .5, z * .5) for x, y, z in rim), closed=True)
     for i in range(treads):
         after = (i + 1) % treads
         model.hull(RUBBER, rims[0][i], rims[1][i], rims[1][after], rims[0][after])
-        model.paint(TYRE if i % 2 else (100, 100, 110), rims[0][i], rims[1][i], rims[1][after], rims[0][after])
         model.line("outline", RUBBER, rims[0][i], rims[1][i])
     return model
 
 
 def car_parts():
+    """The car of wireframe. make_3d_car.py has that of the solid style."""
     paint = (255, 255, 255)  # the renderer gives each car its color
     body = Model()
     loft(body, paint, [(-8, 31, 26, -19, 8), (30, 32, 30, -19, 12), (78, 28, 28, -19, 12), (128, 14, 17, -15, 2)])
@@ -615,41 +628,26 @@ def car_parts():
         tube(body, paint, (side * 19, 9, 8), (side * 16, 33, 24))
     tube(body, paint, (-16, 33, 24), (16, 33, 24))
     tube(body, paint, (-15, 33, 46), (15, 33, 46))
-    # The bay of the engine, the seat and the stripes are darker.
-    for x in (-23, 23):
-        body.paint((60, 60, 60), (x - 6, 2, -8.6), (x + 6, 2, -8.6), (x + 6, 6, -8.4), (x - 6, 6, -8.4))
-    body.paint((150, 150, 150), (-30.8, -18.8, -8.4), (30.8, -18.8, -8.4), (30, -13, -8.4), (-30, -13, -8.4))
-    body.paint((205, 205, 205), (-27, 7, -8.4), (27, 7, -8.4), (26, 8, -8.4), (-26, 8, -8.4))
-    body.paint((90, 90, 90), (-22, 12.6, 30), (22, 12.6, 30), (20, 12.6, 74), (-20, 12.6, 74))
     yield "body", body
 
     parts = Model()
     block(parts, STEEL, -13, 13, -6, 9, -16, 4, "outline")
     for x in (-7, 7):
         parts.line("detail", STEEL, *ring(x, -1, -16.5, 4.5, 8), closed=True)
-        parts.paint((40, 40, 48), *ring(x, -1, -17, 4.5, 8))
     for x in (-19, -13, 13, 19):
-        parts.paint((40, 40, 48), *ring(x, -16, -12.5, 2.6, 6))
         parts.line("detail", STEEL, *ring(x, -16, -12, 2.6, 6), closed=True)
     tube(parts, STEEL, (-32, -21, -10), (32, -21, -10))
     for x in (-9, 9):
         parts.line("detail", WHITE, *ring(x, 36, 24, 3.5, 6), closed=True)
-        parts.paint((250, 250, 240), *ring(x, 36, 24, 3.5, 6))
-    driver = Model()
     block(parts, HELMET, -12, 12, 8, 14, 30, 42, "detail", role="hull")
-    block(driver, WHITE, -13, 13, 8, 15, 30, 42, None, role="paint")
     head = [ring(0, 21, 26, 4, 8), ring(0, 21, 34, 8, 8), ring(0, 21, 42, 4, 8)]
     parts.hull(HELMET, *head[0])
-    driver.paint(WHITE, *head[0])
     for a, b in zip(head, head[1:]):
         for i in range(8):
-            corners = a[i], a[(i + 1) % 8], b[(i + 1) % 8], b[i]
-            parts.hull(HELMET, *corners)
-            driver.paint(WHITE, *corners)
+            parts.hull(HELMET, a[i], a[(i + 1) % 8], b[(i + 1) % 8], b[i])
     parts.line("outline", HELMET, *head[1], closed=True)
     parts.line("detail", HELMET, *head[0], closed=True)
     yield "parts", parts
-    yield "driver", driver  # in the colors of each driver
     yield "rear-wheel", wheel(13, 15)
     yield "front-wheel", wheel(8, 13)
 
@@ -892,6 +890,16 @@ def main():
                     lines += len(points) // 2
                 else:
                     triangles += len(points) // 3
+    for name, faces in make_3d_car.game_cars():
+        file = File()
+        for (role, shades, both_sides), corners in faces.items():
+            points, normals, shadows = zip(*corners)
+            ahead_turned = [[(x, y, -z) for x, y, z in rows] for rows in (points, normals)]
+            file.add("TRIANGLES", {"POSITION": ahead_turned[0], "NORMAL": ahead_turned[1], "_SHADOW": [(shadow,) for shadow in shadows]},
+                     {"name": role, "doubleSided": both_sides, **({"extras": {"shades": shades}} if shades else {})})
+            triangles += len(corners) // 3
+        file.save(out / f"car/{name}.glb")
+        count += 1
     textures.save(out / LEVEL / "textures.png")
     print(f"{count} models with {triangles} triangles and {lines} lines in {out}")
 

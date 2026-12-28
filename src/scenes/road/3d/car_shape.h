@@ -16,10 +16,15 @@ public:
 
     // A point of the car, from the middle of its rear axle to the right, up and ahead. Up counts from the middle of the picture.
     StripPoint on_car(const StripPoint& point) const;
-    // A point of a wheel, from the middle of the wheel.
-    StripPoint on_wheel(const StripPoint& point, bool front, float side) const;
+    // A point of a wheel, from the middle of the wheel. The front axle is this far above that of the car.
+    StripPoint on_wheel(const StripPoint& point, bool front, float side, float front_height = axle_height_front) const;
+    // Which way something of the car or of a wheel points in the end, in the real length of the car and without the slope.
+    StripPoint car_way(const StripPoint& way) const;
+    StripPoint wheel_way(const StripPoint& way, bool front) const { return car_way(turned_wheel(way, front)); }
 
 private:
+    StripPoint turned_wheel(const StripPoint& point, bool front) const;
+
     StripPoint place_;
     float larger_, slope_;
     float cosine_, sine_;             // of the way that the car turns away from the road

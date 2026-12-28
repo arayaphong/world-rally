@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""Make a trial of a detailed car for the solid style, and a page that shows it beside the pictures of the DOS game.
+"""Make the car of the solid style, and a page that shows it beside the pictures of the DOS game.
 
     python3 -B scripts/make_3d_car.py build/native-game build/car-preview
 
 It makes the car three times: in full as it was designed, and with fewer triangles for near and for far cars in the game.
 OUTPUT_DIR/index.html then has everything in it. It shows pictures of the game, so it does not belong in Git.
-The game does not use this car yet: make_3d_models.py makes the one that it does.
+make_3d_models.py puts the two light cars into the files of the game, and wireframe has a simpler one there.
 
 Everything is a real shape without a picture on it. Lengths are pixels of the pictures, to the right, up and ahead of
-the middle of the rear axle, as in car_parts of make_3d_models.py. Each point has a material and a normal, and the page
-turns the light on it into one of the shades that the pictures have for that material.
+the middle of the rear axle, as in car_parts of make_3d_models.py. Each point has a material and a normal, and the game
+and the page turn the light on it into one of the shades that the pictures have for that material.
 """
 import base64
 import io
@@ -21,9 +21,22 @@ import sys
 
 from PIL import Image
 
-from make_3d_models import car_parts
-
 MATERIALS = PAINT, STEEL, RED, YELLOW, RUBBER, BLACK, SKIN, HELMET, SHIRT, CHROME, INSIDE, LAMP, VISOR = range(13)
+# The shades that the pictures have for each material, from dark to light. The paint, the helmet and the shirt have
+# those of any color, as shades_of in detailed_car.cpp and "shades" in car_preview.html make them.
+SHADES = {
+    STEEL: ((23, 0, 0), (35, 35, 35), (52, 52, 52), (71, 71, 71), (107, 103, 103), (143, 139, 139), (179, 171, 171), (219, 207, 207), (255, 243, 243)),
+    RED: ((87, 23, 0), (135, 39, 0), (195, 51, 0), (225, 57, 0), (255, 63, 0), (255, 63, 0), (255, 111, 63), (255, 159, 127), (255, 207, 191)),
+    YELLOW: ((87, 35, 0), (127, 63, 7), (171, 99, 15), (191, 120, 23), (211, 143, 31), (255, 191, 51), (255, 211, 115), (255, 231, 179), (255, 243, 243)),
+    RUBBER: ((14, 0, 0), (23, 0, 0), (35, 35, 35), (35, 35, 35), (71, 71, 71), (82, 79, 79), (107, 103, 103), (179, 171, 171), (255, 243, 243)),
+    BLACK: ((10, 0, 0), (16, 0, 0), (23, 0, 0), (23, 0, 0), (28, 14, 14), (35, 35, 35), (35, 35, 35), (71, 71, 71), (71, 71, 71)),
+    SKIN: ((87, 35, 0), (119, 43, 11), (151, 75, 27), (187, 107, 55), (223, 171, 115), (235, 185, 130), (255, 207, 170), (255, 227, 203), (255, 243, 243)),
+    CHROME: ((23, 0, 0), (35, 35, 35), (107, 103, 103), (143, 139, 139), (179, 171, 171), (219, 207, 207), (255, 243, 243), (255, 243, 243), (255, 243, 243)),
+    INSIDE: ((23, 0, 0), (60, 14, 0), (87, 23, 0), (110, 30, 0), (135, 39, 0), (135, 39, 0), (165, 45, 0), (195, 51, 0), (195, 51, 0)),
+    LAMP: ((87, 10, 0), (110, 14, 4), (135, 18, 8), (160, 22, 12), (185, 28, 18), (205, 36, 24), (222, 48, 34), (236, 66, 48), (245, 86, 64)),  # shines by itself, the most in its middle
+    VISOR: ((10, 5, 10), (16, 10, 18), (23, 18, 30), (35, 35, 55), (45, 55, 85), (60, 80, 120), (95, 125, 170), (150, 180, 215), (225, 238, 250)),  # dark glass that shows the sky in its upper part
+}
+TINTED = {PAINT: "car", HELMET: "helmet", SHIRT: "shirt"}
 TURN = 2 * math.pi
 FULL, NEAR, FAR = range(3)  # the car as designed, and lighter ones for near and far cars in the game
 level = FULL  # which of them the shapes below make
@@ -175,6 +188,7 @@ HULL = (  # ahead, half width, low, high
 HULL_POWER = 3.6
 LAMPS = 17.2, 27.6, 2.2, 5.2  # the tail lights, from the middle and up
 ENGINE_UP = 4  # it stands out of the body by this much more than in the pictures
+# This is also in detailed_car.cpp.
 TURBO = 9, -1.6 + ENGINE_UP, -29.6, 4.6  # aside, up and the mouth of the two turbos, and the radius of their fans
 COCKPIT = 15, 73, 18.5  # from, to and half width of its square opening
 
@@ -469,21 +483,15 @@ def packed(points):
     return base64.b64encode(data).decode()
 
 
-def current_parts():
-    """The car that the game has now, with the color of each corner. It comes back as four lists of numbers."""
-    found = {}
-    for name, model in car_parts():
-        rows = []
-        for (mode, role, color, _), points in model.parts.items():
-            if mode == "TRIANGLES" and role in ("body", "paint"):
-                for i in range(0, len(points), 3):
-                    a, b, c = points[i:i + 3]
-                    u, v = [q - p for p, q in zip(a, b)], [q - p for p, q in zip(a, c)]
-                    n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]
-                    size = math.hypot(*n) or 1
-                    rows += [struct.pack("<3h3bB3Bx", *(round(p * 20) for p in point), *(round(m / size * 127) for m in n), 1, *color) for point in (a, b, c)]
-        found[name] = base64.b64encode(b"".join(rows)).decode()
-    return found
+def game_cars():
+    """The two light cars for make_3d_models.py: the name of each part, and its triangles by material and whether they show both sides."""
+    for name, which in (("near", NEAR), ("far", FAR)):
+        for part, mesh in car(which).items():
+            faces = {}
+            for point, normal, material, sharp in mesh.points():
+                faces.setdefault((TINTED.get(material, "lamp" if material == LAMP else "shaded"), SHADES.get(material), sharp), []).append(
+                    (point, normal, shadow(point, material) / 255))
+            yield f"{name}-{part}", faces
 
 
 # The middle of a car in its picture and the seat of the driver from there, as in sprite_renderer.cpp.
@@ -520,15 +528,14 @@ def main():
     game, out = map(Path, sys.argv[1:])
     out.mkdir(parents=True, exist_ok=True)
     cars = [car(which) for which in (FULL, NEAR, FAR)]
-    old = current_parts()
     counts = [sum(len(mesh.triangles) * (1 if name == "body" else 2) for name, mesh in parts.items()) for parts in cars]
-    counts.append(sum(len(base64.b64decode(old[name])) // 42 * times for name, times in (("body", 1), ("parts", 1), ("driver", 1), ("rear-wheel", 2), ("front-wheel", 2))))
-    data = {"cars": [{name: packed(mesh.points()) for name, mesh in parts.items()} for parts in cars], "old": old, "turbo": TURBO[:3], "triangles": counts}
+    data = {"cars": [{name: packed(mesh.points()) for name, mesh in parts.items()} for parts in cars], "turbo": TURBO[:3], "triangles": counts,
+            "shades": [SHADES.get(material) for material in MATERIALS]}
     page = (Path(__file__).parent / "car_preview.html").read_text()
     page = page.replace("/*DATA*/", json.dumps(data, separators=(",", ":"))).replace("SPRITES", "data:image/png;base64," + sprites(game))
     (out / "index.html").write_text(page)
     print("\n".join(f"{name}: {count} triangles, {parts}" for name, count, parts in zip(
-        ("full", "near", "far", "now"), counts, [{name: len(mesh.triangles) for name, mesh in parts.items()} for parts in cars] + [""])))
+        ("full", "near", "far"), counts, [{name: len(mesh.triangles) for name, mesh in parts.items()} for parts in cars])))
     print(f"{len(page) // 1024} KB in {out / 'index.html'}")
 
 

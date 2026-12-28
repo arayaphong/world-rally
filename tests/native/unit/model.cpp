@@ -62,6 +62,34 @@ void check_good()
     require(pictured.triangles[0].spots.size() == 3 && pictured.triangles[0].spots[1] == road::TextureSpot{3.5f, 4.5f, 5.5f}, "a spot in the picture for each corner, as it is");
 }
 
+// The triangle with a normal at each corner and shades, as the detailed car has it. Its shadows are the first numbers of the file.
+std::string shaded(const std::string& name, const std::string& extras, const std::string& attributes = R"("NORMAL": 0, "_SHADOW": 3)")
+{
+    std::string text = with(R"({"POSITION": 0})", "{\"POSITION\": 0, " + attributes + "}");
+    const auto change = [&](const std::string& old, const std::string& changed) { text.replace(text.find(old), old.size(), changed); };
+    change("\"name\": \"body\"", "\"name\": \"" + name + "\", \"extras\": {" + extras + "}");
+    change(R"("type": "VEC3"}],)", R"("type": "VEC3"}, {"bufferView": 0, "componentType": 5126, "count": 3, "type": "SCALAR"}],)");
+    return text;
+}
+
+const std::string nine = R"("shades": [[0,0,0],[1,1,1],[2,2,2],[3,3,3],[4,4,4],[5,5,5],[6,6,6],[7,7,7],[8,9,255]])";
+
+void check_shaded()
+{
+    const auto model = road::read_model(file_of(shaded("shaded", nine)));
+    const auto& part = model.triangles[0];
+    require(part.kind == road::ModelFace::shaded && part.shades[8] == road::MeshColor{8, 9, 255} && part.both_sides, "shades of its own");
+    require(part.normals.size() == 3 && part.normals[1].lateral == 3.5f && part.normals[1].distance == -5.5f, "normals turn around like points");
+    require(part.shadows == std::vector{.5f, 1.5f, 2.5f}, "a shadow for each corner");
+    require(road::read_model(file_of(shaded("car", ""))).triangles[0].kind == road::ModelFace::car, "the color of a car needs no shades");
+
+    const std::string eight = nine.substr(0, nine.rfind(",[")) + "]", ten = nine.substr(0, nine.size() - 1) + ",[1,1,1]]";
+    for (const auto& file : {shaded("shaded", ""), shaded("lamp", ""), shaded("shaded", eight), shaded("shaded", ten), shaded("shaded", nine, R"("NORMAL": 0)"),
+                             shaded("shaded", nine, R"("_SHADOW": 3)"), shaded("shaded", nine, R"("NORMAL": 1, "_SHADOW": 3)"),
+                             shaded("shaded", nine, R"("NORMAL": 3, "_SHADOW": 3)"), shaded("shaded", nine, R"("NORMAL": 0, "_SHADOW": 0)")})
+        require(error_of<std::runtime_error>([&] { road::read_model(file_of(file)); }) != "no error", "refuses half of the light: " + file);
+}
+
 void check_bad()
 {
     const auto refuses = [](const Bytes& file, const std::string& what) {
@@ -103,6 +131,11 @@ void check_files()
     fake.files["assets/MODELS/00/textures.png"] = make_png(PNG_COLOR_TYPE_PALETTE, 8, 32, 16);
     const auto pictured = road::load_models(host, "00", 3);
     require(pictured.pictures && pictured.pictures->width == 32 && pictured.pictures->height == 16, "the picture of the things");
+    for (const std::string part : {"body", "left", "right", "fan"}) {
+        require(!road::load_models(host, "00", 0).near_car, "no car without all of its parts");
+        fake.files["assets/MODELS/car/near-" + part + ".glb"] = file_of(shaded("shaded", nine));
+    }
+    require(road::load_models(host, "00", 0).near_car && !road::load_models(host, "00", 0).far_car, "a car for near ones only");
     fake.files["assets/MODELS/00/object-02.glb"] = {1, 2, 3};
     require(error_of<std::runtime_error>([&] { road::load_models(host, "00", 3); }) == "assets/MODELS/00/object-02.glb: a model ends too early", "the name of a damaged file");
 }
@@ -111,6 +144,7 @@ void check_files()
 int main()
 {
     check_good();
+    check_shaded();
     check_bad();
     check_files();
 }

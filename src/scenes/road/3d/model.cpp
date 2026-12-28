@@ -15,13 +15,13 @@ namespace road {
 namespace {
 constexpr unsigned most_walls = 100; // a course has 94
 
-constexpr std::array<std::string_view, 4> face_names{"body", "hull", "paint", "along"}; // as in ModelFace
+constexpr std::array<std::string_view, 9> face_names{"body", "hull", "paint", "along", "shaded", "car", "helmet", "shirt", "lamp"}; // as in ModelFace
 constexpr std::array<std::string_view, 5> line_names{"outline", "near end", "far end", "detail", "fine"}; // as in ModelLine
 
 struct View { std::size_t start{}, size{}; };
-struct Accessor { std::size_t view{}, count{}; };
-struct Material { std::string_view name; MeshColor color{}; };
-struct Primitive { std::size_t position{}, material{}; std::optional<std::size_t> texture; int mode{}; };
+struct Accessor { std::size_t view{}, count{}, numbers{}; }; // so many for each point
+struct Material { std::string_view name; MeshColor color{}; std::optional<Shades> shades; bool both_sides{}; };
+struct Primitive { std::optional<std::size_t> position, texture, normal, shadow; std::size_t material{}; int mode{}; };
 
 std::size_t size_in(wrf::JsonReader& json) { return static_cast<std::size_t>(json.integer(0, INT_MAX)); }
 
@@ -59,13 +59,17 @@ public:
         Model model;
         for (const Primitive& part : primitives_) {
             const Material& material = at(materials_, part.material);
-            auto points = points_of(part.position);
+            if (!part.position) throw std::runtime_error("a model without points");
+            auto points = points_of(*part.position);
             constexpr int lines = 1, triangles = 4;
             if (points.size() % (part.mode == lines ? 2 : 3)) throw std::runtime_error("a model with half a line or triangle");
             if (part.mode == triangles) {
                 const auto kind = std::ranges::find(face_names, material.name);
                 if (kind == face_names.end()) throw std::runtime_error(std::format("a model with unknown triangles \"{}\"", material.name));
-                model.triangles.push_back({static_cast<ModelFace>(kind - face_names.begin()), material.color, std::move(points), spots_of(part)});
+                Model::Triangles faces{.kind = static_cast<ModelFace>(kind - face_names.begin()), .color = material.color,
+                                       .corners = std::move(points), .spots = spots_of(part)};
+                if (faces.kind >= ModelFace::shaded) add_shades(faces, part, material);
+                model.triangles.push_back(std::move(faces));
                 continue;
             }
             const auto kind = std::ranges::find(line_names, material.name);
@@ -111,7 +115,9 @@ private:
             else if (key == "count") accessor.count = size_in(json);
             else if (key == "componentType") json.integer(floats, floats);
             else if (key == "type") {
-                if (json.string() != "VEC3") json.fail("points need three numbers");
+                const auto type = json.string();
+                if (type != "VEC3" && type != "SCALAR") json.fail("points need one or three numbers");
+                accessor.numbers = type == "VEC3" ? 3 : 1;
             } else if (key == "min" || key == "max") json.skip();
             else json.fail("a part of an accessor that this game does not read");
         });
@@ -132,6 +138,18 @@ private:
                     if (channel < material.color.size()) material.color[channel++] = static_cast<std::uint8_t>(std::lround(shade * 255));
                 });
             });
+            else if (key == "doubleSided") material.both_sides = json.boolean();
+            else if (key == "extras") json.object([&](std::string_view part) {
+                if (part != "shades") return json.skip();
+                Shades shades;
+                std::size_t count = 0;
+                json.array([&] {
+                    if (count == shades.size()) json.fail("too many shades");
+                    std::ranges::copy(json.integers<3>(0, 255), shades[count++].begin());
+                });
+                if (count != shades.size()) json.fail("too few shades");
+                material.shades = shades;
+            });
             else json.skip();
         });
         materials_.push_back(material);
@@ -149,7 +167,9 @@ private:
                     else if (name == "attributes") json.object([&](std::string_view attribute) {
                         if (attribute == "POSITION") part.position = size_in(json);
                         else if (attribute == "_TEXTURE") part.texture = size_in(json);
-                        else json.fail("a model with more than points and pictures");
+                        else if (attribute == "NORMAL") part.normal = size_in(json);
+                        else if (attribute == "_SHADOW") part.shadow = size_in(json);
+                        else json.fail("a part of a point that this game does not read");
                     });
                     else json.fail("a part of a mesh that this game does not read");
                 });
@@ -163,28 +183,46 @@ private:
         std::vector<TextureSpot> spots;
         if (!part.texture) return spots;
         for (const auto& [across, down, back] : points_of(*part.texture)) spots.push_back({across, down, -back});
-        if (spots.size() != at(accessors_, part.position).count) throw std::runtime_error("a model with a picture on some of its points");
+        if (spots.size() != at(accessors_, *part.position).count) throw std::runtime_error("a model with a picture on some of its points");
         return spots;
+    }
+
+    void add_shades(Model::Triangles& faces, const Primitive& part, const Material& material) const
+    {
+        if (!part.normal || !part.shadow) throw std::runtime_error("a shaded model without normals or shadows");
+        faces.normals = points_of(*part.normal);
+        for (const auto& [shadow] : rows_of<1>(*part.shadow)) faces.shadows.push_back(shadow);
+        if (faces.normals.size() != faces.corners.size() || faces.shadows.size() != faces.corners.size())
+            throw std::runtime_error("a model with light on some of its points");
+        const bool tinted = faces.kind == ModelFace::car || faces.kind == ModelFace::helmet || faces.kind == ModelFace::shirt;
+        if (!tinted && !material.shades) throw std::runtime_error("a shaded model without shades");
+        if (!tinted) faces.shades = *material.shades;
+        faces.both_sides = material.both_sides;
     }
 
     std::vector<StripPoint> points_of(std::size_t index) const
     {
-        constexpr std::size_t point_size = 12;
+        std::vector<StripPoint> points;
+        for (const auto& [right, up, back] : rows_of<3>(index)) points.push_back({right, up, -back}); // glTF counts the way ahead backwards
+        return points;
+    }
+
+    template <std::size_t Numbers>
+    std::vector<std::array<float, Numbers>> rows_of(std::size_t index) const
+    {
+        constexpr std::size_t row_size = Numbers * 4;
         const Accessor& accessor = at(accessors_, index);
         const View& view = at(views_, accessor.view);
-        if (view.start > data_.size() || view.size > data_.size() - view.start || accessor.count > view.size / point_size)
+        if (accessor.numbers != Numbers) throw std::runtime_error("a model with another count of numbers for each point");
+        if (view.start > data_.size() || view.size > data_.size() - view.start || accessor.count > view.size / row_size)
             throw std::runtime_error("a model with points outside its data");
-        std::vector<StripPoint> points;
-        points.reserve(accessor.count);
-        for (std::size_t i = 0; i < accessor.count; ++i) {
-            const auto axis = [&](std::size_t number) {
-                const float value = std::bit_cast<float>(word_at(data_, view.start + i * point_size + number * 4));
-                if (!std::isfinite(value)) throw std::runtime_error("a model with a point nowhere");
-                return value;
-            };
-            points.push_back({axis(0), axis(1), -axis(2)}); // glTF counts the way ahead backwards
-        }
-        return points;
+        std::vector<std::array<float, Numbers>> rows(accessor.count);
+        for (std::size_t i = 0; i < rows.size(); ++i)
+            for (std::size_t number = 0; number < Numbers; ++number) {
+                rows[i][number] = std::bit_cast<float>(word_at(data_, view.start + i * row_size + number * 4));
+                if (!std::isfinite(rows[i][number])) throw std::runtime_error("a model with a point nowhere");
+            }
+        return rows;
     }
 
     std::span<const std::uint8_t> data_;
@@ -219,9 +257,16 @@ std::optional<CarModel> load_car(const wrf::Host& host)
 {
     auto body = load_model(host, "car/body"), parts = load_model(host, "car/parts");
     auto rear = load_model(host, "car/rear-wheel"), front = load_model(host, "car/front-wheel");
-    auto driver = load_model(host, "car/driver");
-    if (!body || !parts || !driver || !rear || !front) return std::nullopt;
-    return CarModel{std::move(*body), std::move(*parts), std::move(*driver), std::move(*rear), std::move(*front)};
+    if (!body || !parts || !rear || !front) return std::nullopt;
+    return CarModel{std::move(*body), std::move(*parts), std::move(*rear), std::move(*front)};
+}
+
+std::optional<DetailedCar> load_detailed_car(const wrf::Host& host, std::string_view name)
+{
+    const auto load = [&](std::string_view part) { return load_model(host, std::format("car/{}-{}", name, part)); };
+    auto body = load("body"), left = load("left"), right = load("right"), fan = load("fan");
+    if (!body || !left || !right || !fan) return std::nullopt;
+    return DetailedCar{std::move(*body), std::move(*left), std::move(*right), std::move(*fan)};
 }
 }  // namespace
 
@@ -235,7 +280,8 @@ const Model* Models::find(const StripThing& thing) const
 
 Models load_models(const wrf::Host& host, std::string_view level, unsigned object_count)
 {
-    Models models{load_kind(host, level, "object", object_count), load_kind(host, level, "wall", most_walls), load_car(host), {}};
+    Models models{.objects = load_kind(host, level, "object", object_count), .walls = load_kind(host, level, "wall", most_walls), .car = load_car(host),
+                  .near_car = load_detailed_car(host, "near"), .far_car = load_detailed_car(host, "far"), .pictures = {}};
     const auto pictured = [](const std::optional<Model>& model) {
         return model && std::ranges::any_of(model->triangles, [](const Model::Triangles& part) { return !part.spots.empty(); });
     };

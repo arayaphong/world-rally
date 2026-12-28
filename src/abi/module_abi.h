@@ -207,7 +207,7 @@ typedef struct wrf_host_with_menu {
    Things at the same way ahead of the eye all move to the side by the same bend. */
 typedef struct wrf_world_vertex {
     float place[3];
-    uint8_t color[4]; /* red, green, blue and one of WRF_PAINT_... */
+    uint8_t color[4]; /* red, green, blue and one of WRF_PAINT_..., the same for a whole triangle. The colors blend between its corners. */
     /* For the ground: across and along a tile, which goes on beside itself, and its number. For things: a place in their
        picture from its first pixel on, whose parts of the width and the height are texture[0] and texture[1] /
        texture[2]. The division comes last, at each pixel. */

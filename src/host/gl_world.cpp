@@ -48,7 +48,7 @@ constexpr char surface_shader[] = R"(
 layout(location = 0) in vec3 place;
 layout(location = 1) in vec4 color;
 layout(location = 2) in vec3 texture_place;
-flat out vec4 paint;
+out vec4 paint;
 out float ahead;
 out vec3 spot;
 void main()
@@ -133,7 +133,7 @@ uniform float fade_from; // 0 without a backdrop
 uniform highp sampler2DArray ground;
 uniform sampler2D things;
 uniform vec3 shades; // of each tile: how many, where the last one begins, and how long one is
-flat in vec4 paint;
+in vec4 paint;
 in float ahead;
 in vec3 spot;
 void main()

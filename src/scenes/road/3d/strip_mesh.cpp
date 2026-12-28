@@ -23,6 +23,11 @@ void Mesh::add_triangle(const std::array<StripPoint, 3>& corners, MeshColor colo
     for (const StripPoint& corner : corners) triangles.push_back(vertex(corner, color));
 }
 
+void Mesh::add_blended(const std::array<StripPoint, 3>& corners, const std::array<MeshColor, 3>& colors)
+{
+    for (std::size_t corner = 0; corner < 3; ++corner) triangles.push_back(vertex(corners[corner], colors[corner]));
+}
+
 void Mesh::add_quad(const std::array<StripPoint, 4>& corners, MeshColor color)
 {
     for (const std::size_t corner : {0, 1, 2, 0, 2, 3}) triangles.push_back(vertex(corners[corner], color));

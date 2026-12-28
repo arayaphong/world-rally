@@ -24,6 +24,7 @@ struct Mesh {
 
     void add_line(const StripPoint& from, const StripPoint& to, Pen pen);
     void add_triangle(const std::array<StripPoint, 3>& corners, MeshColor color);
+    void add_blended(const std::array<StripPoint, 3>& corners, const std::array<MeshColor, 3>& colors); // with a color for each corner
     // Corners in turn around it.
     void add_quad(const std::array<StripPoint, 4>& corners, MeshColor color);
     // With a tile of the ground on it, or a part of the picture of the things. The color 128 leaves that as it is.

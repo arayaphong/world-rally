@@ -38,21 +38,31 @@ CarShape::CarShape(const ViewCar& car, const StripPoint& place, float larger)
     place_.height -= static_cast<float>(car.water);
 }
 
-StripPoint CarShape::on_car(const StripPoint& point) const
+StripPoint CarShape::car_way(const StripPoint& way) const
 {
-    const float ahead = point.distance - pivot;
-    const float right = point.lateral * cosine_ + ahead * sine_;
-    const float along = (pivot + ahead * cosine_ - point.lateral * sine_) / flatness;
-    return {place_.lateral + right * larger_, place_.height + (point.height + along * slope_) * larger_, place_.distance + along * larger_};
+    return {way.lateral * cosine_ + way.distance * sine_, way.height, way.distance * cosine_ - way.lateral * sine_};
 }
 
-StripPoint CarShape::on_wheel(const StripPoint& point, bool front, float side) const
+StripPoint CarShape::on_car(const StripPoint& point) const
+{
+    const StripPoint turned = car_way({point.lateral, point.height, point.distance - pivot});
+    const float along = (pivot + turned.distance) / flatness;
+    return {place_.lateral + turned.lateral * larger_, place_.height + (turned.height + along * slope_) * larger_, place_.distance + along * larger_};
+}
+
+StripPoint CarShape::turned_wheel(const StripPoint& point, bool front) const
 {
     const float up = point.height * roll_cosine_ - point.distance * roll_sine_;
     const float ahead = point.height * roll_sine_ + point.distance * roll_cosine_;
-    const float turn_cosine = front ? wheel_cosine_ : 1, turn_sine = front ? wheel_sine_ : 0;
-    return on_car({side * wheel_side + point.lateral * turn_cosine + ahead * turn_sine, (front ? axle_height_front : axle_height_rear) + up,
-                   (front ? front_axle : rear_axle) + ahead * turn_cosine - point.lateral * turn_sine});
+    if (!front) return {point.lateral, up, ahead};
+    return {point.lateral * wheel_cosine_ + ahead * wheel_sine_, up, ahead * wheel_cosine_ - point.lateral * wheel_sine_};
+}
+
+StripPoint CarShape::on_wheel(const StripPoint& point, bool front, float side, float front_height) const
+{
+    const StripPoint turned = turned_wheel(point, front);
+    return on_car({side * wheel_side + turned.lateral, (front ? front_height : axle_height_rear) + turned.height,
+                   (front ? front_axle : rear_axle) + turned.distance});
 }
 
 }  // namespace road

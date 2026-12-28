@@ -1,3 +1,4 @@
+#include "detailed_car.h"
 #include "effects.h"
 #include "light.h"
 #include "strip_parts.h"
@@ -10,15 +11,8 @@ namespace road {
 namespace {
 constexpr MeshColor plain_wall{190, 170, 150}, plain_thing{150, 150, 130}, plain_moving{214, 140, 70};
 constexpr MeshColor shadow{84, 78, 76};
-constexpr MeshColor hair[cars]{{236, 190, 90}, {62, 52, 56}, {236, 236, 240}, {70, 190, 90}, {214, 160, 70}, {60, 170, 80}, {170, 160, 190}, {240, 240, 244}};
 // The models are flatter than the things that they show.
 constexpr float thing_stretch = 3;
-
-MeshColor tinted(MeshColor color, MeshColor tint)
-{
-    for (std::size_t i = 0; i < color.size(); ++i) color[i] = static_cast<std::uint8_t>(color[i] * tint[i] / 255);
-    return color;
-}
 
 // How far the picture along the road moves on until a thing at this distance, as make_3d_models.py has it: it comes again
 // after 128 units, and is 100 of the 1024 pixels of all pictures wide.
@@ -28,22 +22,22 @@ float along_at(float distance)
     return (distance / length - std::floor(distance / length)) * width;
 }
 
-// The colors of a model lie under this tint, or are its own.
 template <class Placed>
-void add_model(Mesh& mesh, const Model& model, const Light& light, const Placed& placed, const MeshColor* tint = nullptr, float along = 0)
+void add_model(Mesh& mesh, const Model& model, const Light& light, const Placed& placed, float along = 0)
 {
-    for (const auto& [kind, own, corners, spots] : model.triangles) {
-        if (kind == ModelFace::hull) continue;
-        const float moved = kind == ModelFace::along ? along : 0;
+    for (const Model::Triangles& part : model.triangles) {
+        const auto& corners = part.corners;
+        const auto& spots = part.spots;
+        if (part.kind == ModelFace::hull) continue;
+        const float moved = part.kind == ModelFace::along ? along : 0;
         for (std::size_t i = 0; i < spots.size(); i += 3) {
             std::array spot{spots[i], spots[i + 1], spots[i + 2]};
             for (auto& corner : spot) corner[0] += moved;
             light.add_pictured(mesh, {placed(corners[i]), placed(corners[i + 1]), placed(corners[i + 2])}, spot);
         }
         if (!spots.empty()) continue;
-        const MeshColor color = tint ? tinted(own, *tint) : own;
         for (std::size_t i = 0; i < corners.size(); i += 3)
-            light.add_triangle(mesh, {placed(corners[i]), placed(corners[i + 1]), placed(corners[i + 2])}, color);
+            light.add_triangle(mesh, {placed(corners[i]), placed(corners[i + 1]), placed(corners[i + 2])}, part.color);
     }
 }
 
@@ -88,7 +82,7 @@ void Solid::add_ground(Mesh& mesh, const CourseStrip& strip, int row, const Shap
 void Solid::add_thing(Mesh& mesh, const CourseStrip& strip, const StripThing& thing, Joints, const Shapes& shapes) const
 {
     const Light light({0, thing.place.height + 60, thing.place.distance - 300}, thing.wall ? 1 : thing_stretch);
-    if (const Model* model = shapes.models.find(thing)) add_model(mesh, *model, light, StandingModel(strip, thing), nullptr, along_at(thing.place.distance));
+    if (const Model* model = shapes.models.find(thing)) add_model(mesh, *model, light, StandingModel(strip, thing), along_at(thing.place.distance));
     else if (thing.wall) light.add_quad(mesh, wall_corners(strip, thing), plain_wall);
     else if (const ThingSize* size = shapes.sizes.find(thing.id))
         add_box(mesh, box_at(raised(thing.place, -object_drop), *size, 0, object_length), light, plain_thing);
@@ -106,17 +100,14 @@ void Solid::add_car(Mesh& mesh, const ViewCar& car, const StripPoint& place, con
 {
     const MeshColor color = car_color(car);
     const StripPoint middle = raised(place, car_rise);
-    const Light light({0, middle.height + 80, middle.distance - 200}, CarShape::flatness);
-    if (const auto& model = shapes.models.car) {
+    if (const auto& model = car.depth <= near_car_depth ? shapes.models.near_car : shapes.models.far_car) {
         const CarShape shape(car, middle, ThingSizes::enlarged(car.depth));
         const auto on_car = [&](const StripPoint& point) { return shape.on_car(point); };
-        add_model(mesh, model->body, light, on_car, &color);
-        add_model(mesh, model->parts, light, on_car);
-        add_model(mesh, model->driver, light, on_car, &hair[car.driver]);
-        for_each_wheel(*model, shape, [&](const Model& wheel, const auto& placed) { add_model(mesh, wheel, light, placed); });
+        add_detailed_car(mesh, *model, car, shape, middle, color, ticks);
         if (!car.water) // below the car
             mesh.add_quad({on_car({-44, -21, -4}), on_car({44, -21, -4}), on_car({40, -21, 112}), on_car({-40, -21, 112})}, shadow);
     } else {
+        const Light light({0, middle.height + 80, middle.distance - 200}, CarShape::flatness);
         add_box(mesh, box_at(middle, shapes.sizes.car_at(car.depth), 0, car_length_drawn), light, color);
     }
     add_solid_spray(mesh, car, place, ticks);
