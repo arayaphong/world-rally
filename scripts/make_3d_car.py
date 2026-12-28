@@ -22,7 +22,7 @@ from PIL import Image
 
 from make_3d_models import car_parts
 
-MATERIALS = PAINT, STEEL, RED, YELLOW, RUBBER, BLACK, SKIN, HAIR, SHIRT, CHROME, INSIDE, LAMP = range(12)
+MATERIALS = PAINT, STEEL, RED, YELLOW, RUBBER, BLACK, SKIN, HELMET, SHIRT, CHROME, INSIDE, LAMP, VISOR = range(13)
 TURN = 2 * math.pi
 
 
@@ -262,16 +262,28 @@ def cage(mesh):
         tube(mesh, STEEL, (x, 28, 56), (x, 31, 56), radius=1.2)
 
 
+def helmet(mesh, middle, half):
+    egg(mesh, HELMET, middle, half, power_of=2.2, sides=20, rows=10, bottom=-.82)
+
+    def at(aside, up, out):  # both in turns, from straight ahead and from level
+        flat = math.cos(TURN * up)
+        return tuple(m + h * out * way for m, h, way in zip(middle, half, (flat * math.sin(TURN * aside), math.sin(TURN * up), flat * math.cos(TURN * aside))))
+
+    # The visor in its dark frame, a stripe over the top to the back, and the edge at the neck.
+    for material, aside, low, high, out in ((BLACK, .235, -.035, .085, 1.1), (VISOR, .215, -.02, .07, 1.12)):
+        mesh.grid(material, [[at(mix(-aside, aside, i / 12), up, out) for i in range(13)] for up in (low, mix(low, high, .5), high)], away_from=middle)
+    mesh.grid(RED, [[(x, *at(0, mix(.1, .56, i / 12), 1.06)[1:]) for x in (-1.5, 1.5)] for i in range(13)], away_from=middle)
+    neck = [(middle[0] + half[0] * .6 * math.cos(TURN * i / 16), middle[1] - half[1] * .84, middle[2] + half[2] * .6 * math.sin(TURN * i / 16)) for i in range(16)]
+    tube(mesh, BLACK, *neck, radius=1, sides=6, closed=True)
+
+
 def driver(mesh):
     egg(mesh, SHIRT, (0, 3.5, 32), (12.5, 8.5, 6), power_of=2.6, sides=14, rows=6, bottom=-.5)
     for side in (-1, 1):
         tube(mesh, SHIRT, (side * 10.5, 7, 33), (side * 12.5, 4, 40), radius=2.6, sides=7)
         tube(mesh, SKIN, (side * 12.5, 4, 40), (side * 7, 6, 53), radius=1.8, sides=6)
     tube(mesh, SKIN, (0, 9, 32), (0, 13, 32.5), radius=3, sides=8)
-    egg(mesh, SKIN, (0, 15.5, 34), (6.4, 7.2, 6.6), sides=10, rows=6)
-    egg(mesh, HAIR, (0, 16.6, 33), (7, 7.2, 6.6), sides=12, rows=6, bottom=-.6)
-    for x, y, z, size in ((-2.8, 19, 31.5, 5), (2.8, 19.4, 31.5, 5), (-3.4, 14.5, 30.6, 5.2), (3.4, 14, 30.6, 5.2), (0, 16.5, 29.4, 5), (-3, 10.5, 30, 4.4), (3, 10.5, 30, 4.4)):
-        egg(mesh, HAIR, (x, y, z), (size, size * .85, size), sides=7, rows=4)
+    helmet(mesh, (0, 16.4, 32.5), (7.4, 7.8, 8.2))
     ring = [(8 * math.cos(TURN * i / 14), 8 + 6.5 * math.sin(TURN * i / 14), 54 + 3 * math.sin(TURN * i / 14)) for i in range(14)]
     tube(mesh, BLACK, *ring, radius=.9, sides=5, closed=True)
     egg(mesh, YELLOW, (0, 10.6, 13.5), (14.5, 2.1, 3), power_of=3.2, sides=14, rows=5)
