@@ -34,6 +34,18 @@ Shapes load_shapes(const wrf::Host& host, const CourseLook& course, const StripS
             style.paints() ? load_ground(host, course.level) : Ground{}};
 }
 
+// Red, green, blue and 255 for each.
+std::vector<std::uint8_t> pixels_of(const wrf::Image& image)
+{
+    std::vector<std::uint8_t> pixels;
+    pixels.reserve(image.pixels.size() * 4);
+    for (const std::uint8_t index : image.pixels) {
+        const wrf::Color color = image.palette[index];
+        pixels.insert(pixels.end(), {color.r, color.g, color.b, 255});
+    }
+    return pixels;
+}
+
 // The sky and the skyline of the DOS game, which move as they did there.
 class Backdrop {
 public:
@@ -75,6 +87,8 @@ public:
     {
         if (style.paints()) backdrop_.emplace(host, course, shapes_.ground.palette);
         const Ground& ground = shapes_.ground;
+        const auto& pictures = shapes_.models.pictures;
+        const auto things = style.paints() && pictures ? pixels_of(*pictures) : std::vector<std::uint8_t>{};
         host_.load_world(model_of(mesh_), {
             .ground = ground.tiles ? ground.pixels.data() : nullptr,
             .ground_width = Ground::tile_width,
@@ -83,9 +97,13 @@ public:
             .ground_shades = Ground::shades,
             .shades_from = Ground::shades_from,
             .shade_length = Ground::shade_length,
+            .things = things.empty() ? nullptr : things.data(),
+            .things_width = pictures ? static_cast<std::uint32_t>(pictures->width) : 0,
+            .things_height = pictures ? static_cast<std::uint32_t>(pictures->height) : 0,
             .sharp = style.sharp(),
         });
         shapes_.ground.pixels = {};
+        shapes_.models.pictures.reset();
         // The graphics card has its own copy.
         mesh_.triangles = {};
         mesh_.lines = {};

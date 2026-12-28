@@ -25,7 +25,7 @@ private:
     std::optional<GlWorld> world; // empty without the card
     std::vector<wrf_world_vertex> triangles;
     std::vector<wrf_world_line> lines;
-    std::vector<std::uint8_t> ground;
+    std::vector<std::uint8_t> ground, things;
     wrf_world_textures textures{};
 };
 

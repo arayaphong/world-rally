@@ -1,6 +1,7 @@
 // Models of things in binary glTF: what the reader takes, and that a damaged file stops with an error.
 #include "3d/model.h"
 #include "fake_host.h"
+#include "make_png.h"
 #include "require.h"
 #include <bit>
 #include <random>
@@ -8,8 +9,6 @@
 #include <string>
 
 namespace {
-using Bytes = std::vector<std::uint8_t>;
-
 void add_word(Bytes& out, std::uint32_t word)
 {
     for (int shift = 0; shift < 32; shift += 8) out.push_back(static_cast<std::uint8_t>(word >> shift));
@@ -57,6 +56,9 @@ void check_good()
     require(corner.lateral == 3.5f && corner.height == 4.5f && corner.distance == -5.5f, "the way ahead turns around");
     require(model.lines[0].kind == road::ModelLine::outline && model.lines[0].ends[0].lateral == 15.5f && model.lines[1].kind == road::ModelLine::fine,
             "the shape comes first");
+    require(model.triangles[0].spots.empty(), "no picture");
+    const auto pictured = road::read_model(file_of(with(R"({"POSITION": 0})", R"({"POSITION": 0, "_TEXTURE": 0})")));
+    require(pictured.triangles[0].spots.size() == 3 && pictured.triangles[0].spots[1] == road::TextureSpot{3.5f, 4.5f, 5.5f}, "a spot in the picture for each corner, as it is");
 }
 
 void check_bad()
@@ -69,6 +71,7 @@ void check_bad()
     refuses(file_of(triangle_and_line, 20), "a point outside the data");
     for (const auto& [old, changed] : {std::pair{"\"count\": 3", "\"count\": 2"}, {"\"count\": 3", "\"count\": 2000000000"}, {"5126", "5123"}, {"VEC3", "VEC2"},
                                        {"\"mode\": 4", "\"mode\": 5"}, {"\"POSITION\": 0", "\"POSITION\": 9"}, {"\"POSITION\": 0", "\"NORMAL\": 0"},
+                                       {R"({"POSITION": 0})", R"({"POSITION": 0, "_TEXTURE": 1})"}, {R"({"POSITION": 0})", R"({"POSITION": 0, "_TEXTURE": 9})"},
                                        {"\"name\": \"fine\"", "\"name\": \"thick\""}, {"\"name\": \"body\"", "\"name\": \"skin\""}, {"\"material\": 2", "\"material\": 3"}, {"\"byteOffset\": 60", "\"byteOffset\": 90"},
                                        {"\"byteLength\": 36}", "\"byteLength\": 36, \"byteStride\": 16}"}})
         refuses(file_of(with(old, changed)), changed);
@@ -93,6 +96,12 @@ void check_files()
     constexpr road::Wall wall{};
     require(models.find({1, nullptr, {}}) && !models.find({0, nullptr, {}}) && !models.find({9, nullptr, {}}) && models.find({2, &wall, {}}) && !models.find({1, &wall, {}}),
             "models by the number of their thing");
+    require(!models.pictures, "no picture without models that have one");
+    fake.files["assets/MODELS/00/wall-02.glb"] = file_of(with(R"({"POSITION": 0})", R"({"POSITION": 0, "_TEXTURE": 0})"));
+    require(error_of<std::exception>([&] { road::load_models(host, "00", 3); }) != "no error", "needs the picture then");
+    fake.files["assets/MODELS/00/textures.png"] = make_png(PNG_COLOR_TYPE_PALETTE, 8, 32, 16);
+    const auto pictured = road::load_models(host, "00", 3);
+    require(pictured.pictures && pictured.pictures->width == 32 && pictured.pictures->height == 16, "the picture of the things");
     fake.files["assets/MODELS/00/object-02.glb"] = {1, 2, 3};
     require(error_of<std::runtime_error>([&] { road::load_models(host, "00", 3); }) == "assets/MODELS/00/object-02.glb: a model ends too early", "the name of a damaged file");
 }

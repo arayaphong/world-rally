@@ -131,17 +131,20 @@ constexpr char surface_paint_shader[] = R"(
 uniform vec2 depths;
 uniform float fade_from; // 0 without a backdrop
 uniform highp sampler2DArray ground;
+uniform sampler2D things;
 uniform vec3 shades; // of each tile: how many, where the last one begins, and how long one is
 flat in vec4 paint;
 in float ahead;
 in vec3 spot;
 void main()
 {
-    // Outside of the condition, since the card compares neighbouring pixels for the size of the picture to use.
+    // Both outside of the condition, since the card compares neighbouring pixels for the size of the picture to use.
     float shade = clamp(shades.x - 1. - (ahead - shades.y) / shades.z, 0., shades.x - 1.), first = min(floor(shade), max(shades.x - 2., 0.));
     float layer = spot.z * shades.x + first;
     vec3 tile = mix(texture(ground, vec3(spot.xy, layer)).rgb, texture(ground, vec3(spot.xy, layer + 1.)).rgb, shade - first);
-    vec3 color = paint.a > .998 ? paint.rgb : tile;
+    vec3 thing = texture(things, vec2(spot.x, spot.y / max(spot.z, 1e-6))).rgb * paint.rgb * (255. / 128.);
+    int kind = int(paint.a * 255. + .5);
+    vec3 color = kind == 255 ? paint.rgb : kind == 254 ? tile : thing;
     if (fade_from > 0. && ahead > fade_from) {
         // A hill must hide the mountains behind it as long as it shows. So it turns into a blurred backdrop, which has
         // the right color but no details, and only at the very end into the real one.
@@ -167,6 +170,8 @@ GLuint compile(GLenum kind, std::initializer_list<const char*> parts)
     }
     return shader;
 }
+
+constexpr std::uint8_t white[4] = {255, 255, 255, 255}; // where there is no picture
 
 // From EXT_texture_filter_anisotropic, which keeps the ground clear where it lies flat to the eye.
 constexpr GLenum texture_anisotropy = 0x84FE, max_texture_anisotropy = 0x84FF;
@@ -215,6 +220,7 @@ GlWorld::Program GlWorld::build(const char* vertex_shader, const char* fragment_
     program.backdrop_center = glGetUniformLocation(program.id, "backdrop_center");
     program.fade_from = glGetUniformLocation(program.id, "fade_from");
     program.ground = glGetUniformLocation(program.id, "ground");
+    program.things = glGetUniformLocation(program.id, "things");
     program.shades = glGetUniformLocation(program.id, "shades");
     return program;
 }
@@ -233,10 +239,11 @@ GlWorld::GlWorld()
     const GLubyte black[4] = {0, 0, 0, 255};
     glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, 1, 1, 0, GL_RGBA, GL_UNSIGNED_BYTE, black);
     glGenTextures(1, &ground);
-    load_ground({});
+    glGenTextures(1, &things);
     glGenVertexArrays(1, &nothing);
     course = make_buffers();
     moving = make_buffers();
+    load({}, {});
 }
 
 GlWorld::~GlWorld()
@@ -247,6 +254,7 @@ GlWorld::~GlWorld()
     glDeleteTextures(1, &bends);
     glDeleteTextures(1, &backdrop);
     glDeleteTextures(1, &ground);
+    glDeleteTextures(1, &things);
     glDeleteVertexArrays(1, &nothing);
     for (const Buffers& buffers : {course, moving}) {
         glDeleteBuffers(1, &buffers.triangles);
@@ -290,13 +298,13 @@ void GlWorld::load(const wrf_world_model& model, const wrf_world_textures& textu
 {
     fill(course, model, GL_STATIC_DRAW);
     load_ground(textures);
+    load_things(textures);
 }
 
 // Each tile is a layer of its own, so that the smaller pictures for the distance do not mix it with others.
 void GlWorld::load_ground(const wrf_world_textures& textures)
 {
-    constexpr std::uint8_t white[4] = {255, 255, 255, 255};
-    const wrf_world_textures one{white, 1, 1, 1, 1, 0, 1, 0};
+    const wrf_world_textures one{white, 1, 1, 1, 1, 0, 1, nullptr, 0, 0, 0};
     const wrf_world_textures& all = textures.ground ? textures : one;
     glActiveTexture(GL_TEXTURE2);
     glBindTexture(GL_TEXTURE_2D_ARRAY, ground);
@@ -310,6 +318,22 @@ void GlWorld::load_ground(const wrf_world_textures& textures)
     glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MAG_FILTER, all.sharp ? GL_NEAREST : GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
     if (const float most = most_anisotropy(); most > 1) glTexParameterf(GL_TEXTURE_2D_ARRAY, texture_anisotropy, std::min(most, 8.f));
+}
+
+void GlWorld::load_things(const wrf_world_textures& textures) const
+{
+    const bool some = textures.things;
+    glActiveTexture(GL_TEXTURE3);
+    glBindTexture(GL_TEXTURE_2D, things);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, some ? static_cast<GLsizei>(textures.things_width) : 1, some ? static_cast<GLsizei>(textures.things_height) : 1,
+                 0, GL_RGBA, GL_UNSIGNED_BYTE, some ? textures.things : white);
+    // Smaller ones would mix pictures that lie next to each other.
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, 3);
+    glGenerateMipmap(GL_TEXTURE_2D);
+    for (const GLenum side : {GL_TEXTURE_WRAP_S, GL_TEXTURE_WRAP_T}) glTexParameteri(GL_TEXTURE_2D, side, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, textures.sharp ? GL_NEAREST : GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+    if (const float most = most_anisotropy(); most > 1) glTexParameterf(GL_TEXTURE_2D, texture_anisotropy, std::min(most, 4.f));
 }
 
 void GlWorld::draw_surfaces(const Buffers& buffers, std::uint32_t first, std::uint32_t count)
@@ -350,6 +374,7 @@ void GlWorld::use(const Program& program, const wrf_world_picture& picture, int 
     glUniform2f(program.depths, nearest, picture.farthest);
     glUniform1i(program.backdrop, 1);
     glUniform1i(program.ground, 2);
+    glUniform1i(program.things, 3);
     glUniform3fv(program.shades, 1, shades);
     glUniform2fv(program.backdrop_center, 1, picture.backdrop_center);
     glUniform1f(program.fade_from, picture.backdrop ? picture.fade_from : 0);
@@ -372,6 +397,8 @@ void GlWorld::draw(const wrf_world_picture& picture, int width, int height)
     load_backdrop(picture);
     glActiveTexture(GL_TEXTURE2);
     glBindTexture(GL_TEXTURE_2D_ARRAY, ground);
+    glActiveTexture(GL_TEXTURE3);
+    glBindTexture(GL_TEXTURE_2D, things);
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, bends);
     // Whole rows of the texture, where the last bend goes on.

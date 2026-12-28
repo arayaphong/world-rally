@@ -208,10 +208,14 @@ typedef struct wrf_host_with_menu {
 typedef struct wrf_world_vertex {
     float place[3];
     uint8_t color[4]; /* red, green, blue and one of WRF_PAINT_... */
-    float texture[3]; /* for the ground: across and along a tile, which goes on beside itself, and its number */
+    /* For the ground: across and along a tile, which goes on beside itself, and its number. For things: a place in their
+       picture from its first pixel on, whose parts of the width and the height are texture[0] and texture[1] /
+       texture[2]. The division comes last, at each pixel. */
+    float texture[3];
 } wrf_world_vertex;
 #define WRF_PAINT_PLAIN 255u  /* the color itself */
 #define WRF_PAINT_GROUND 254u /* a tile of the ground */
+#define WRF_PAINT_THING 253u  /* the picture of the things, where the color 128 leaves it as it is, and 64 makes it half as bright */
 
 typedef struct wrf_world_point {
     float place[3];
@@ -239,6 +243,8 @@ typedef struct wrf_world_textures {
     const uint8_t *ground;
     uint32_t ground_width, ground_height, ground_count, ground_shades;
     float shades_from, shade_length;
+    const uint8_t *things; /* or null */
+    uint32_t things_width, things_height;
     uint32_t sharp; /* whether pixels near the eye keep their edges */
 } wrf_world_textures;
 

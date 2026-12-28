@@ -23,8 +23,11 @@ MeshColor tinted(MeshColor color, MeshColor tint)
 template <class Placed>
 void add_model(Mesh& mesh, const Model& model, const Light& light, const Placed& placed, const MeshColor* tint = nullptr)
 {
-    for (const auto& [kind, own, corners] : model.triangles) {
+    for (const auto& [kind, own, corners, spots] : model.triangles) {
         if (kind == ModelFace::hull) continue;
+        for (std::size_t i = 0; i < spots.size(); i += 3)
+            light.add_pictured(mesh, {placed(corners[i]), placed(corners[i + 1]), placed(corners[i + 2])}, {spots[i], spots[i + 1], spots[i + 2]});
+        if (!spots.empty()) continue;
         const MeshColor color = tint ? tinted(own, *tint) : own;
         for (std::size_t i = 0; i < corners.size(); i += 3)
             light.add_triangle(mesh, {placed(corners[i]), placed(corners[i + 1]), placed(corners[i + 2])}, color);

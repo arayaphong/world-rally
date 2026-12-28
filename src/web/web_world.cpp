@@ -52,9 +52,12 @@ void WebWorld::load(const wrf_world_model& model, const wrf_world_textures& pict
     triangles.assign(model.triangles, model.triangles + model.triangle_vertex_count);
     lines.assign(model.lines, model.lines + model.line_count);
     textures = pictures;
-    if (textures.ground) ground.assign(textures.ground, textures.ground + std::size_t{textures.ground_width} * textures.ground_height * textures.ground_count * textures.ground_shades * 4);
-    else ground.clear();
-    textures.ground = textures.ground ? ground.data() : nullptr;
+    const auto keep = [](std::vector<std::uint8_t>& kept, const std::uint8_t*& pixels, std::size_t count) {
+        kept.assign(pixels, pixels + (pixels ? count * 4 : 0));
+        if (pixels) pixels = kept.data();
+    };
+    keep(ground, textures.ground, std::size_t{textures.ground_width} * textures.ground_height * textures.ground_count * textures.ground_shades);
+    keep(things, textures.things, std::size_t{textures.things_width} * textures.things_height);
     load_kept();
 }
 

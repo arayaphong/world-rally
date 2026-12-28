@@ -1,11 +1,10 @@
 #include "strip_mesh.h"
-#include <algorithm>
 
 namespace road {
 namespace {
-wrf_world_vertex vertex(const StripPoint& point, MeshColor color)
+wrf_world_vertex vertex(const StripPoint& point, MeshColor color, std::uint8_t paint = WRF_PAINT_PLAIN, const TextureSpot& spot = {})
 {
-    return {{point.lateral, point.height, point.distance}, {color[0], color[1], color[2], WRF_PAINT_PLAIN}, {}};
+    return {{point.lateral, point.height, point.distance}, {color[0], color[1], color[2], paint}, {spot[0], spot[1], spot[2]}};
 }
 
 wrf_world_point line_end(const StripPoint& point, MeshColor color)
@@ -29,13 +28,14 @@ void Mesh::add_quad(const std::array<StripPoint, 4>& corners, MeshColor color)
     for (const std::size_t corner : {0, 1, 2, 0, 2, 3}) triangles.push_back(vertex(corners[corner], color));
 }
 
-void Mesh::add_ground(const std::array<StripPoint, 4>& corners, const std::array<std::array<float, 3>, 4>& texture)
+void Mesh::add_ground(const std::array<StripPoint, 4>& corners, const std::array<TextureSpot, 4>& spots)
 {
-    for (const std::size_t corner : {0, 1, 2, 0, 2, 3}) {
-        auto& added = triangles.emplace_back(vertex(corners[corner], {255, 255, 255}));
-        added.color[3] = WRF_PAINT_GROUND;
-        std::ranges::copy(texture[corner], added.texture);
-    }
+    for (const std::size_t corner : {0, 1, 2, 0, 2, 3}) triangles.push_back(vertex(corners[corner], {255, 255, 255}, WRF_PAINT_GROUND, spots[corner]));
+}
+
+void Mesh::add_pictured(const std::array<StripPoint, 3>& corners, const std::array<TextureSpot, 3>& spots, MeshColor color)
+{
+    for (std::size_t corner = 0; corner < 3; ++corner) triangles.push_back(vertex(corners[corner], color, WRF_PAINT_THING, spots[corner]));
 }
 
 void Mesh::add_box(const std::array<StripPoint, 8>& corners, MeshColor color, Pen near, Pen rest)

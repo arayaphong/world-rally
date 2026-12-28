@@ -15,6 +15,8 @@ public:
     void add_triangle(Mesh& mesh, const std::array<StripPoint, 3>& corners, MeshColor color) const;
     // The corners in turn around it.
     void add_quad(Mesh& mesh, const std::array<StripPoint, 4>& corners, MeshColor color) const;
+    // With a part of the picture of the things on it, which has shades of its own already.
+    void add_pictured(Mesh& mesh, const std::array<StripPoint, 3>& corners, const std::array<TextureSpot, 3>& spots) const;
     MeshColor shade(const std::array<StripPoint, 3>& corners, MeshColor color) const;
 
 private:

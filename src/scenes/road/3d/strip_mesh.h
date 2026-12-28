@@ -9,6 +9,7 @@
 namespace road {
 
 using MeshColor = std::array<std::uint8_t, 3>;
+using TextureSpot = std::array<float, 3>; // see wrf_world_vertex
 
 struct Pen {
     MeshColor color{};
@@ -25,8 +26,9 @@ struct Mesh {
     void add_triangle(const std::array<StripPoint, 3>& corners, MeshColor color);
     // Corners in turn around it.
     void add_quad(const std::array<StripPoint, 4>& corners, MeshColor color);
-    // With a tile of the ground on it, see wrf_world_vertex.
-    void add_ground(const std::array<StripPoint, 4>& corners, const std::array<std::array<float, 3>, 4>& texture);
+    // With a tile of the ground on it, or a part of the picture of the things. The color 128 leaves that as it is.
+    void add_ground(const std::array<StripPoint, 4>& corners, const std::array<TextureSpot, 4>& spots);
+    void add_pictured(const std::array<StripPoint, 3>& corners, const std::array<TextureSpot, 3>& spots, MeshColor color);
     // A solid body with its corners in turn around the near end and then around the far one, in the same order.
     // The first four lines go around the near end.
     void add_box(const std::array<StripPoint, 8>& corners, MeshColor color, Pen near, Pen rest);

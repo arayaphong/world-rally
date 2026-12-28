@@ -1,6 +1,7 @@
 #pragma once
 #include "course_strip.h"
 #include "host.h"
+#include "image.h"
 #include "strip_mesh.h"
 #include <cstdint>
 #include <optional>
@@ -22,6 +23,7 @@ struct Model {
         ModelFace kind;
         MeshColor color;
         std::vector<StripPoint> corners; // three for each
+        std::vector<TextureSpot> spots;  // one for each corner in the picture of the things, or none
     };
     struct Lines {
         ModelLine kind;
@@ -46,6 +48,7 @@ struct CarModel {
 struct Models {
     std::vector<std::optional<Model>> objects, walls; // by their number
     std::optional<CarModel> car;
+    std::optional<wrf::Image> pictures; // on those of the things
 
     const Model* find(const StripThing& thing) const;
     const Model* find_object(unsigned id) const { return id < objects.size() && objects[id] ? &*objects[id] : nullptr; }

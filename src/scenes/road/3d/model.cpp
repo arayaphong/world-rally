@@ -21,7 +21,7 @@ constexpr std::array<std::string_view, 5> line_names{"outline", "near end", "far
 struct View { std::size_t start{}, size{}; };
 struct Accessor { std::size_t view{}, count{}; };
 struct Material { std::string_view name; MeshColor color{}; };
-struct Primitive { std::size_t position{}, material{}; int mode{}; };
+struct Primitive { std::size_t position{}, material{}; std::optional<std::size_t> texture; int mode{}; };
 
 std::size_t size_in(wrf::JsonReader& json) { return static_cast<std::size_t>(json.integer(0, INT_MAX)); }
 
@@ -65,7 +65,7 @@ public:
             if (part.mode == triangles) {
                 const auto kind = std::ranges::find(face_names, material.name);
                 if (kind == face_names.end()) throw std::runtime_error(std::format("a model with unknown triangles \"{}\"", material.name));
-                model.triangles.push_back({static_cast<ModelFace>(kind - face_names.begin()), material.color, std::move(points)});
+                model.triangles.push_back({static_cast<ModelFace>(kind - face_names.begin()), material.color, std::move(points), spots_of(part)});
                 continue;
             }
             const auto kind = std::ranges::find(line_names, material.name);
@@ -147,14 +147,24 @@ private:
                     if (name == "mode") part.mode = json.integer(0, 6);
                     else if (name == "material") part.material = size_in(json);
                     else if (name == "attributes") json.object([&](std::string_view attribute) {
-                        if (attribute != "POSITION") json.fail("a model with more than points");
-                        part.position = size_in(json);
+                        if (attribute == "POSITION") part.position = size_in(json);
+                        else if (attribute == "_TEXTURE") part.texture = size_in(json);
+                        else json.fail("a model with more than points and pictures");
                     });
                     else json.fail("a part of a mesh that this game does not read");
                 });
                 primitives_.push_back(part);
             });
         });
+    }
+
+    std::vector<TextureSpot> spots_of(const Primitive& part) const
+    {
+        std::vector<TextureSpot> spots;
+        if (!part.texture) return spots;
+        for (const auto& [across, down, back] : points_of(*part.texture)) spots.push_back({across, down, -back});
+        if (spots.size() != at(accessors_, part.position).count) throw std::runtime_error("a model with a picture on some of its points");
+        return spots;
     }
 
     std::vector<StripPoint> points_of(std::size_t index) const
@@ -225,7 +235,13 @@ const Model* Models::find(const StripThing& thing) const
 
 Models load_models(const wrf::Host& host, std::string_view level, unsigned object_count)
 {
-    return {load_kind(host, level, "object", object_count), load_kind(host, level, "wall", most_walls), load_car(host)};
+    Models models{load_kind(host, level, "object", object_count), load_kind(host, level, "wall", most_walls), load_car(host), {}};
+    const auto pictured = [](const std::optional<Model>& model) {
+        return model && std::ranges::any_of(model->triangles, [](const Model::Triangles& part) { return !part.spots.empty(); });
+    };
+    if (std::ranges::any_of(models.objects, pictured) || std::ranges::any_of(models.walls, pictured))
+        models.pictures = wrf::load_image(host, std::format("assets/MODELS/{}/textures.png", level));
+    return models;
 }
 
 }  // namespace road
