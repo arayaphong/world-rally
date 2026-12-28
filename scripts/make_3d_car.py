@@ -244,8 +244,8 @@ def cage(mesh):
         tube(mesh, CHROME, at(32.6, 6, -9), at(32.6, -5, -9), radius=1, sides=6)
         tube(mesh, STEEL, at(32.6, -3.5, -9), at(32.6, -13, -9), radius=2.6, sides=8)
         tube(mesh, STEEL, at(28, -8, 0), at(37, -8, 0), radius=3, sides=8)
-        tube(mesh, STEEL, at(20, -10, 105), at(42, -10, 105), radius=2, sides=6)
-        tube(mesh, STEEL, at(22, -4, 98), at(40, -8, 104), radius=1.2, sides=5)
+        tube(mesh, STEEL, at(16, -8, 105), at(37, -8, 105), radius=2.4, sides=6)
+        tube(mesh, STEEL, at(20, -2, 98), at(36, -6, 104), radius=1.2, sides=5)
     tube(mesh, RED, (-17, 27.6, 27.5), (17, 27.6, 27.5), radius=1.6)
     tube(mesh, RED, (-16.6, 28.6, 57), (16.6, 28.6, 57), radius=1.4)
     # The roof is black.
@@ -276,7 +276,7 @@ def body():
     mesh = Mesh()
     hull(mesh)
     for side in (-1, 1):
-        egg(mesh, PAINT, (side * 32, -5.5, 58), (17, 11.5, 36), power_of=2.9, sides=20, rows=9)
+        egg(mesh, PAINT, (side * 32, -5.5, 53), (17, 11.5, 33), power_of=2.9, sides=20, rows=9)
         box(mesh, BLACK, *sorted((side * 30, side * 34.5)), -18, 1, -10, 14)  # dark between the wheel and the body
         x0, x1 = side * 17.2, side * 27.6
         back_patch(mesh, BLACK, x0, x1, 2.2, 5.2, 1)  # an inlet with a lip over it
@@ -284,7 +284,7 @@ def body():
         for x in (14.5, 20.5):
             pipe(mesh, side * x, -15, -24, -10, 3, 2)
         box(mesh, STEEL, *sorted((side * 16, side * 19)), -14, -12.4, -23, -12)
-    egg(mesh, PAINT, (0, 1.5, 109), (40, 5.6, 13), power_of=3.4, sides=22, rows=7)
+    egg(mesh, PAINT, (0, 1.5, 109), (32, 5.6, 13), power_of=3.4, sides=22, rows=7)
     tube(mesh, RED, (-31, -17.5, -13), (-28, -18.6, -17), (28, -18.6, -17), (31, -17.5, -13), radius=1.2, sides=5)
     tube(mesh, CHROME, (-34, -19, -8), (-32, -19.6, -17), (-27, -19.8, -20), (27, -19.8, -20), (32, -19.6, -17), (34, -19, -8), radius=1.2)
     box(mesh, BLACK, -29, 29, -20, -18, -14, 88)
@@ -389,11 +389,11 @@ def main():
         sys.exit(__doc__)
     game, out = map(Path, sys.argv[1:])
     out.mkdir(parents=True, exist_ok=True)
-    meshes = {"body": body(), "rear": wheel(13, 15, 16), "front": wheel(8, 13, 14)}
+    meshes = {"body": body(), "wheel": wheel(13, 15, 16)}
     parts = {name: packed(mesh.points()) for name, mesh in meshes.items()}
     counts = {name: len(mesh.triangles) for name, mesh in meshes.items()}
     old = current_parts()
-    data = {"parts": parts, "old": old, "triangles": [counts["body"] + 2 * counts["rear"] + 2 * counts["front"], sum(
+    data = {"parts": parts, "old": old, "triangles": [counts["body"] + 4 * counts["wheel"], sum(
         len(base64.b64decode(old[name])) // 56 * times for name, times in (("body", 1), ("parts", 1), ("driver", 1), ("rear-wheel", 2), ("front-wheel", 2)))]}
     page = (Path(__file__).parent / "car_preview.html").read_text()
     page = page.replace("/*DATA*/", json.dumps(data, separators=(",", ":"))).replace("SPRITES", "data:image/png;base64," + sprites(game))

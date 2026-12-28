@@ -160,8 +160,8 @@ function draw(canvas, yaw, pitch, scale, middle, steps, pivot) {
   put(state.model ? old.body : parts.body, 0, 0, 0, undefined, chosen ?? copper[5]);
   if (state.model) { put(old.parts, 0, 0, 0); put(old.driver, 0, 0, 0, undefined, hair); }
   for (const side of [-1, 1]) {
-    put(state.model ? old['rear-wheel'] : parts.rear, side * 47, -8, 0, roll);
-    put(state.model ? old['front-wheel'] : parts.front, side * 47, -10, 105, front);
+    put(state.model ? old['rear-wheel'] : parts.wheel, side * 47, -8, 0, roll);
+    put(state.model ? old['front-wheel'] : parts.wheel, side * 47, state.model ? -10 : -8, 105, front);
   }
   const c = canvas.getContext('2d');
   c.clearRect(0, 0, width, height);
