@@ -26,8 +26,11 @@ public:
     // One of these things, as the course has it. The lines of its shape come first.
     virtual void add_thing(Mesh& mesh, const CourseStrip& strip, const StripThing& thing, Joints joints, const Shapes& shapes) const = 0;
     // One body of a picture, at a place on the strip.
-    virtual void add_car(Mesh& mesh, const ViewCar& car, const StripPoint& place, const Shapes& shapes) const = 0;
+    // The ticks are those of the race, for things that repeat.
+    virtual void add_car(Mesh& mesh, const ViewCar& car, const StripPoint& place, const Shapes& shapes, int ticks) const = 0;
     virtual void add_object(Mesh& mesh, const ViewThing& object, const StripPoint& place, const Shapes& shapes) const = 0;
+    // Sparks of this size around their place.
+    virtual void add_impact(Mesh& mesh, const ViewImpact& impact, const StripPoint& place, float size) const = 0;
 };
 
 const StripStyle& wireframe();

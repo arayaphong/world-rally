@@ -24,24 +24,6 @@ struct Box { double left{}, right{}, top{}, bottom{}; };
 
 // The lines of the shape of a thing that lie where its picture is: for a box the four around its near end.
 using Ring = std::vector<wrf_world_line>;
-struct RingColor { int red, green, blue; };
-inline constexpr RingColor moving_ring{255, 150, 50}, rival_ring{255, 84, 84}, player_ring{120, 226, 255};
-
-inline std::vector<Ring> rings_of(std::span<const wrf_world_line> lines, std::initializer_list<RingColor> colors)
-{
-    std::vector<Ring> rings;
-    int side = 0;
-    for (const auto& line : lines) {
-        const auto* c = line.from.color;
-        if (std::ranges::none_of(colors, [c](const RingColor& color) { return c[0] == color.red && c[1] == color.green && c[2] == color.blue; })) continue;
-        if (side == 0) rings.emplace_back();
-        rings.back().push_back(line);
-        side = (side + 1) % 4;
-    }
-    require(side == 0, "whole rings");
-    return rings;
-}
-
 // The sprites round their middle and their size to whole pixels, and the size changes in steps of four.
 struct Errors {
     explicit Errors(std::string named, double near_enough = enough_within) : name(std::move(named)), enough(near_enough) {}
@@ -75,7 +57,9 @@ struct Errors {
 struct Expected {
     Ring ring;
     Box box;              // in the world before it moves up
-    bool by_middle{};     // The size of a picture changes in steps. Its middle does not.
+    // The size of a picture changes in steps, but its middle does not. The rear wheels of a car are lower than its
+    // picture is high, so only their middle to the side and their lower end count.
+    enum { whole, middle, wheels } by{};
     Errors* errors{};
     std::string name;
 };
@@ -136,7 +120,7 @@ private:
                 box->bottom = std::max(box->bottom, row + .5);
             }
         for (std::size_t i = 0; i < things.size(); ++i) {
-            const auto& [ring, box, by_middle, errors, name] = things[i];
+            const auto& [ring, box, by, errors, name] = things[i];
             constexpr double rim = 3;
             const bool whole_x = box.left > rim && box.right < road::width - rim;
             const bool whole_y = box.top > up + rim && box.bottom < up + road::height - rim;
@@ -144,6 +128,7 @@ private:
                                   std::min(box.bottom, up + road::height) - std::max(box.top, up) > rim;
             if (!(whole_x && whole_y)) {
                 // Only its edges show, and a large thing can have all of them outside.
+                if (by == Expected::wheels) continue; // they can be below the picture while the car still shows
                 if (in_sight && (whole_x || whole_y)) {
                     require(found[i].has_value(), name + " is missing");
                     ++errors->shown;
@@ -151,15 +136,16 @@ private:
                 continue;
             }
             if (!found[i] && !in_sight) continue; // too small for a pixel
-            require(found[i].has_value(), std::format("{} is missing from {:.1f},{:.1f} to {:.1f},{:.1f}", name, box.left, box.top, box.right, box.bottom));
+require(found[i].has_value(), std::format("{} is missing from {:.1f},{:.1f} to {:.1f},{:.1f}", name, box.left, box.top, box.right, box.bottom));
             ++errors->shown;
             const Box& at = *found[i];
             // ROAD stops enlarging a picture at the depth 64, so that the ring can reach the border before the sprite does.
             constexpr double close = 16;
             const bool near_border = box.left < close || box.right > road::width - close || box.top < up + close || box.bottom > up + road::height - close;
             if (near_border && (at.left < 1 || at.right > road::width - 1 || at.top < up + 1 || at.bottom > up + road::height - 1)) continue;
-            const double error = by_middle
-                ? std::hypot((at.left + at.right - box.left - box.right) / 2, (at.top + at.bottom - box.top - box.bottom) / 2)
+            const double error = by == Expected::wheels
+                ? std::hypot((at.left + at.right - box.left - box.right) / 2, at.bottom - box.bottom)
+                : by == Expected::middle ? std::hypot((at.left + at.right - box.left - box.right) / 2, (at.top + at.bottom - box.top - box.bottom) / 2)
                 : std::max({std::abs(at.left - box.left), std::abs(at.right - box.right), std::abs(at.top - box.top), std::abs(at.bottom - box.bottom)});
             errors->add(error, name);
         }
@@ -245,9 +231,9 @@ public:
                     const auto p = sprites.beside_road(thing.lateral + corner.x, thing.drop + corner.y, thing.depth + corner.z);
                     box = {std::min(box.left, p.x + 0.), std::max(box.right, p.x + 0.), std::min(box.top, p.y + 0.), std::max(box.bottom, p.y + 0.)};
                 }
-                if (!outside) all.push_back({ring, box, false, &walls, name});
+                if (!outside) all.push_back({ring, box, Expected::whole, &walls, name});
             } else if (thing.depth >= road::nearest_object) {
-                all.push_back({ring, box_of(sprites, thing), true, &objects, name});
+                all.push_back({ring, box_of(sprites, thing), Expected::middle, &objects, name});
             }
         }
         return all;

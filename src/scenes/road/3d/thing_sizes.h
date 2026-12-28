@@ -15,16 +15,18 @@ struct ThingSize {
 
 // ROAD knows the sizes of things only from their pictures.
 struct ThingSizes {
-    static constexpr int nearest_car = 48; // that ROAD draws
-
     std::vector<ThingSize> objects;
     ThingSize car;
 
-    // ROAD takes the size of a car from eight units before its place.
+    // ROAD takes the size of a car from eight units before its place, and never makes it larger than the picture.
     ThingSize car_at(int depth) const
     {
-        const float larger = static_cast<float>(depth) / static_cast<float>(std::max(depth, nearest_car) - 8);
+        const float larger = enlarged(depth);
         return {car.left * larger, car.right * larger, car.top * larger, car.bottom * larger};
+    }
+    static float enlarged(int depth)
+    {
+        return static_cast<float>(std::max(depth, section)) / static_cast<float>(std::max(depth - 8, section));
     }
     // Moving objects can have numbers without a picture. ROAD does not draw them.
     const ThingSize* find(unsigned id) const { return id < objects.size() ? &objects[id] : nullptr; }

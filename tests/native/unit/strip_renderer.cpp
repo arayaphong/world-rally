@@ -23,16 +23,16 @@ road::CourseLook hills()
     return course;
 }
 
-// Pictures of 6x4, of which all but the outer pixels show.
-void add_image(FakeHost& fake, const std::string& path)
+// Pictures of which all but the outer pixels show.
+void add_image(FakeHost& fake, const std::string& path, unsigned width = 6, unsigned height = 4)
 {
-    std::vector<std::uint8_t> pixels(6 * 4);
-    for (int y = 1; y < 3; ++y)
-        for (int x = 1; x < 5; ++x) pixels[static_cast<std::size_t>(y * 6 + x)] = 9;
+    std::vector<std::uint8_t> pixels(std::size_t{width} * height);
+    for (unsigned y = 1; y < height - 1; ++y)
+        for (unsigned x = 1; x < width - 1; ++x) pixels[std::size_t{y} * width + x] = 9;
     png_image image{};
     image.version = PNG_IMAGE_VERSION;
-    image.width = 6;
-    image.height = 4;
+    image.width = width;
+    image.height = height;
     image.format = PNG_FORMAT_RGB_COLORMAP;
     image.colormap_entries = 256;
     const std::vector<std::uint8_t> colors(256 * 3);
@@ -65,6 +65,7 @@ void check_pictures()
 {
     FakeHost fake;
     add_image(fake, car_picture);
+    add_image(fake, "assets/DATA/FONT8X82.png", 8, 8 * 99);
     const auto course = hills();
     const auto renderer = road::make_strip_renderer("wireframe", wrf::Host(fake.base()), course, nullptr);
     require(fake.take_calls() == "load world" && !renderer->fills_target(), "the course goes to the card once");
@@ -116,6 +117,7 @@ void check_failures()
 {
     FakeHost fake;
     add_image(fake, car_picture);
+    add_image(fake, "assets/DATA/FONT8X82.png", 8, 8 * 99);
     const auto make = [&](std::string_view style) { road::make_strip_renderer(style, wrf::Host(fake.base()), hills(), nullptr); };
     require(error_of<std::runtime_error>([&] { make("clay"); }) == "the 3d renderer has no style \"clay\"", "an unknown style");
     fake.failing = "load world";
@@ -135,6 +137,7 @@ void check_things()
     course.object_count = 1;
     add_image(fake, "assets/OBJS/OBJS00/00.png");
     add_image(fake, car_picture);
+    add_image(fake, "assets/DATA/FONT8X82.png", 8, 8 * 99);
     road::make_strip_renderer("wireframe", wrf::Host(fake.base()), course, nullptr);
     const std::size_t bare = fake.lines.size();
     constexpr int far_on = rows * section - 1;
@@ -160,6 +163,34 @@ void check_things()
     view.cars.clear();
     renderer->draw(frame, view);
     require(fake.moving_lines.empty(), "gone with the next picture");
+
+    const auto lines_of = [&](road::ViewCar car) {
+        car.lateral = -60;
+        car.depth = 500;
+        view.cars = {car};
+        renderer->draw(frame, view);
+        return fake.moving_lines.size();
+    };
+    const std::size_t plain = lines_of({});
+    require(lines_of({.spray = road::TyreSpray::dust}) > plain && lines_of({.spray = road::TyreSpray::water}) > plain, "what the wheels throw up");
+    lines_of({.driver = 2});
+    const auto second = fake.moving_lines.front().from;
+    lines_of({.driver = 3});
+    require(!std::ranges::equal(second.color, fake.moving_lines.front().from.color), "each driver has a color");
+    view.cars.clear();
+    view.impacts = {{.age = 3, .player = true, .x = 20, .y = 5}, {.age = 15, .lateral = 40, .depth = 400, .front_depth = 390}, {.depth = 60}};
+    renderer->draw(frame, view);
+    require(fake.moving_lines.size() == 2 * 16, "sparks of the player and of a rival in sight");
+    const road::StripCamera camera(view);
+    const auto& star = fake.moving_lines.front().from.place;
+    const auto shown = camera.project({star[0], star[1], star[2]});
+    require(std::abs(shown.column() - 180) < 1 && std::abs(shown.row() - (81 - 24 * .35f)) < 1, "those of the player at their place on the screen");
+
+    // The name of a rival lies over the picture.
+    view.impacts.clear();
+    view.cars = {{.driver = 1, .lateral = -30, .depth = 128, .height = 0, .named = true}};
+    renderer->draw(frame, view);
+    require(std::ranges::any_of(frame.pixels(), [&](auto p) { return p != fake.world.see_through; }), "a name");
 }
 
 int main()

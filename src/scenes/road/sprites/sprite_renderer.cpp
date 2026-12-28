@@ -1,4 +1,5 @@
 #include "sprite_renderer.h"
+#include "../driver_labels.h"
 #include "../road_math.h"
 #include "road_canvas.h"
 #include "road_ground.h"
@@ -26,10 +27,6 @@ constexpr std::array<CarAnchor, CommonSprites::poses> anchors{{
     {4, 2, -2, -2}, {7, 1, -6, 0}, {6, 0, -6, 0}, {5, 0, -4, 0}, {0, 0, 0, 0},
     {-4, 0, 3, 0}, {-6, 0, 6, 0}, {-6, 1, 5, 0}, {-4, 2, 2, -2},
 }};
-
-// The small font holds the names of the drivers as five characters each.
-constexpr std::array<std::string_view, cars> driver_labels{
-    "ABCDE", "UVWXY", "Z_&@#", "~\1\2\3\4", "^{}*=", "PQRST", "FGHIJ", "KLMNO"};
 
 // How a car stands: three slopes of nine directions each, seen from the camera.
 struct CarPose {
@@ -175,7 +172,7 @@ void WorldPainter::draw_label(const ViewCar& car, int x, int y)
     const int left = x - 20, top = y - 3200 / car.depth;
     if (left < 0 || left > 280 || top < 0 || top > 183) return;
     wrf::draw_text(canvas_.view(), common_.small_font, left, top, driver_labels[car.driver]);
-    wrf::draw_text(canvas_.view(), common_.small_font, left + 12, top + 8, "<>");
+    wrf::draw_text(canvas_.view(), common_.small_font, left + 12, top + 8, driver_arrow);
 }
 
 void WorldPainter::draw_spray(const ViewCar& car, const CarPose& pose, int car_x, int bottom)

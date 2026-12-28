@@ -65,7 +65,7 @@ def web(game, out, courses, work):
     site = work / "site"
     site.mkdir()
     files = work / "files"
-    for file in (*(game / "assets/MAP").glob("*.json"), *(game / "assets/OBJS").rglob("*"), *(game / "assets/MODELS").rglob("*"), game / "assets/DATA/CARS/base/13.png",
+    for file in (*(game / "assets/MAP").glob("*.json"), *(game / "assets/OBJS").rglob("*"), *(game / "assets/MODELS").rglob("*"), game / "assets/DATA/CARS/base/13.png", game / "assets/DATA/FONT8X82.png",
                  *(game / "data").rglob("*")):
         if file.is_file():
             target = files / file.relative_to(game)

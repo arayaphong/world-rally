@@ -8,6 +8,7 @@
 #include <cstddef>
 #include <format>
 #include <stdexcept>
+#include <string>
 #include <utility>
 
 namespace road {
@@ -180,21 +181,33 @@ private:
     std::vector<Primitive> primitives_;
 };
 
+std::optional<Model> load_model(const wrf::Host& host, const std::string& name)
+{
+    const auto path = "assets/MODELS/" + name + ".glb";
+    const auto file = host.try_read(path);
+    if (!file && file.error().missing()) return std::nullopt;
+    if (!file) throw wrf::HostError(file.error().status, "cannot read " + path);
+    try {
+        return read_model(*file);
+    } catch (const std::runtime_error& error) {
+        throw std::runtime_error(path + ": " + error.what());
+    }
+}
+
 std::vector<std::optional<Model>> load_kind(const wrf::Host& host, std::string_view level, std::string_view kind, unsigned count)
 {
-    std::vector<std::optional<Model>> models(count);
-    for (unsigned number = 0; number < count; ++number) {
-        const auto path = std::format("assets/MODELS/{}/{}-{:02}.glb", level, kind, number);
-        const auto file = host.try_read(path);
-        if (!file && file.error().missing()) continue;
-        if (!file) throw wrf::HostError(file.error().status, "cannot read " + path);
-        try {
-            models[number] = read_model(*file);
-        } catch (const std::runtime_error& error) {
-            throw std::runtime_error(path + ": " + error.what());
-        }
-    }
+    std::vector<std::optional<Model>> models;
+    models.reserve(count);
+    for (unsigned number = 0; number < count; ++number) models.push_back(load_model(host, std::format("{}/{}-{:02}", level, kind, number)));
     return models;
+}
+
+std::optional<CarModel> load_car(const wrf::Host& host)
+{
+    auto body = load_model(host, "car/body"), parts = load_model(host, "car/parts");
+    auto rear = load_model(host, "car/rear-wheel"), front = load_model(host, "car/front-wheel");
+    if (!body || !parts || !rear || !front) return std::nullopt;
+    return CarModel{std::move(*body), std::move(*parts), std::move(*rear), std::move(*front)};
 }
 }  // namespace
 
@@ -202,13 +215,13 @@ Model read_model(std::span<const std::uint8_t> file) { return ModelReader(file).
 
 const Model* Models::find(const StripThing& thing) const
 {
-    const auto& models = thing.wall ? walls : objects;
-    return thing.id < models.size() && models[thing.id] ? &*models[thing.id] : nullptr;
+    if (!thing.wall) return find_object(thing.id);
+    return thing.id < walls.size() && walls[thing.id] ? &*walls[thing.id] : nullptr;
 }
 
 Models load_models(const wrf::Host& host, std::string_view level, unsigned object_count)
 {
-    return {load_kind(host, level, "object", object_count), load_kind(host, level, "wall", most_walls)};
+    return {load_kind(host, level, "object", object_count), load_kind(host, level, "wall", most_walls), load_car(host)};
 }
 
 }  // namespace road

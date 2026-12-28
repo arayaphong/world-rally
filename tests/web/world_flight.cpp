@@ -307,22 +307,41 @@ void check_things(const std::string& root, const std::string& out, std::uint32_t
             smooth.save(picture_name(out, motion, id, "things", step), smooth.draw(card.world, card.asked));
         }
         if (step % 9) return;
-        renderer->draw(frame, view);
+        // Cars that drive straight on, since the turned ones have other pictures.
+        auto straight = view;
+        straight.impacts.clear();
+        for (road::ViewCar& car : straight.cars) car = {.driver = car.driver, .player = car.player, .lateral = car.lateral, .depth = car.depth, .height = car.height};
+        renderer->draw(frame, straight);
         most_lines = std::max(most_lines, card.asked.line_count);
         most_triangles = std::max(most_triangles, card.asked.vertex_count / 3);
         auto expected = standing.in(view, objects, walls);
 
         const road::Projection sprites(view);
-        const auto rings = rings_of(card.moving_lines, {moving_ring, rival_ring, player_ring});
+        const road::StripCamera camera(view);
+        // The style makes each body once more, to tell which of the lines are its own.
         std::size_t next = 0;
-        for (const road::ViewThing& thing : view.moving) {
+        const auto ring_of = [&](int depth, auto add) {
+            const road::StripPoint place{0, 0, camera.distance_of(static_cast<float>(depth))};
+            road::Mesh alone;
+            add(alone, place);
+            Ring ring;
+            require(!alone.lines.empty() && next + alone.lines.size() <= card.moving_lines.size(), "each body is drawn");
+            for (const auto& line : alone.lines) {
+                if (std::abs(line.from.place[2] - place.distance) < .01 && std::abs(line.to.place[2] - place.distance) < .01) ring.push_back(card.moving_lines[next]);
+                ++next;
+            }
+            require(!ring.empty(), "a body has a shape");
+            return ring;
+        };
+        const auto& style = road::wireframe();
+        for (const road::ViewThing& thing : straight.moving) {
             if (thing.id >= standing.pictures().size()) continue;
-            const Ring& ring = rings.at(next++);
+            const Ring ring = ring_of(thing.depth, [&](road::Mesh& mesh, const road::StripPoint& place) { style.add_object(mesh, thing, place, shapes); });
             if (thing.depth >= road::nearest_object)
-                expected.push_back({ring, standing.box_of(sprites, thing), true, &moving, std::format("moving object {} at the depth {}", thing.id, thing.depth)});
+                expected.push_back({ring, standing.box_of(sprites, thing), Expected::middle, &moving, std::format("moving object {} at the depth {}", thing.id, thing.depth)});
         }
-        for (const road::ViewCar& car : view.cars) {
-            const Ring& ring = rings.at(next++);
+        for (const road::ViewCar& car : straight.cars) {
+            const Ring ring = ring_of(car.depth, [&](road::Mesh& mesh, const road::StripPoint& place) { style.add_car(mesh, car, place, shapes, view.ticks); });
             if (car.depth < road::nearest_car) continue;
             // As in WorldPainter::draw_car, but the anchors of its poses belong to the pictures.
             const int size_depth = car.depth - 8;
@@ -333,10 +352,18 @@ void check_things(const std::string& root, const std::string& out, std::uint32_t
             const int low = static_cast<int>(std::int64_t{car.depth - road::section} * 0xe00 >> 10) / car.depth;
             const int y = sprites.car_row(sprites.car_drop(car.height), car.depth) - low + std::min(4, (256 * 65536 / size_depth + 32768) >> 16);
             const int width = scaled(car_image.width), height = scaled(car_image.height);
-            expected.push_back({ring, StandingThings::opaque_part(car_image.view(), x - width / 2, y - height / 2, width, height), true, &cars,
-                                std::format("car at the depth {} after {}", car.depth, step)});
+            auto box = StandingThings::opaque_part(car_image.view(), x - width / 2, y - height / 2, width, height);
+            if (shapes.models.car) {
+                // The lower end from the middle and the exact size. Its size in the picture is rounded, and does not
+                // grow when a car is nearer than that of the player. A solid car has to, or it would leave the road.
+                const auto whole = StandingThings::opaque_part(car_image.view(), 0, 0, car_image.width, car_image.height);
+                const double grown = 64. / (car.depth < road::section ? car.depth : std::max(size_depth, road::section));
+                box.bottom = (box.top + box.bottom) / 2. + (whole.bottom - whole.top) / 2. * grown;
+            }
+            expected.push_back({ring, box,
+                                shapes.models.car ? Expected::wheels : Expected::middle, &cars, std::format("car at the depth {} after {}", car.depth, step)});
         }
-        require(next == rings.size(), "no other bodies");
+        require(next == card.moving_lines.size(), "no other bodies");
 
         RingCheck::run(std::move(expected), [&](const std::vector<wrf_world_line>& lines) {
             auto picture = card.asked;
@@ -350,6 +377,27 @@ void check_things(const std::string& root, const std::string& out, std::uint32_t
     std::fflush(stdout);
     for (const Errors* errors : {&objects, &walls, &cars, &moving}) errors->check();
 }
+
+// Things that a race shows only now and then: all rivals, weapons with their pieces, dust, water and sparks.
+void add_rare_things(road::WorldView& view, int moment)
+{
+    std::erase_if(view.cars, [](const road::ViewCar& car) { return !car.player; });
+    if (view.cars.empty()) return;
+    view.moving.clear();
+    view.cars[0].spray = moment % 2 ? road::TyreSpray::water : road::TyreSpray::dust;
+    view.cars[0].steering = moment % 3 - 1;
+    const auto level = [&](int depth) { return static_cast<std::int32_t>(view.elevation_at(depth) * 65536); };
+    for (int i = 1; i < road::cars; ++i) {
+        const int depth = 90 + 45 * i;
+        view.cars.push_back({.driver = i, .lateral = i % 2 ? -230 + 12 * i : 200 - 12 * i, .depth = depth, .height = level(depth), .steering = (i + moment) % 3 * .5 - .5,
+                             .flashes = i == 5, .named = i < 4, .spray = i % 3 == 1 ? road::TyreSpray::dust : road::TyreSpray::none});
+    }
+    unsigned id = 19; // of the first weapon
+    for (const int lateral : {-330, -250, -150, -60, 40, 130, 210, 300})
+        view.moving.push_back({id == 24 ? 28u : id, nullptr, lateral, id % 2 ? -50 : -90, 200 + 20 * (static_cast<int>(id) % 3)}), ++id;
+    view.impacts = {{.age = 4 * (moment % 4), .player = true, .x = 50, .y = 0}, {.age = 8, .lateral = -120, .depth = 170, .height = level(170), .front_depth = 150}};
+}
+
 // The DOS picture on the left and the 3D one on the right, for people.
 void show_sprites(const std::string& root, const std::string& out, std::uint32_t id)
 {
@@ -364,12 +412,17 @@ void show_sprites(const std::string& root, const std::string& out, std::uint32_t
     Target smooth(wide, high, 4);
     wrf::Frame frame;
     const int often = track.length() / 7 / 6;
-    go_around(host, course, [&](Motion motion, int step, const road::RaceSimulation&, const road::WorldView& view) {
-        if (step % often != often / 2) return;
-        lines->draw(frame, view);
-        const auto pixels = smooth.draw(card.world, card.asked);
+    const auto show = [&](const road::WorldView& view, const std::string& path) {
+        wrf::Frame instruments; // and the names of the rivals
+        lines->draw(instruments, view);
+        auto pixels = smooth.draw(card.world, card.asked);
+        for (int y = 0; y < high; ++y)
+            for (int x = 0; x < wide; ++x)
+                if (const auto index = instruments[y / large, x / large]; index != card.asked.see_through) {
+                    const wrf::Color color = palette[index];
+                    std::copy_n(std::array{color.r, color.g, color.b}.begin(), 3, &pixels[static_cast<std::size_t>((high - 1 - y) * wide + x) * 4]);
+                }
         sprites->draw(frame, view);
-        const auto path = picture_name(out, motion, id, "sprites", step);
         std::ofstream file(path, std::ios::binary);
         file << "P6\n" << wide * 2 << ' ' << high << "\n255\n";
         for (int y = 0; y < high; ++y) {
@@ -382,6 +435,15 @@ void show_sprites(const std::string& root, const std::string& out, std::uint32_t
             for (int x = 0; x < wide; ++x) file.write(reinterpret_cast<const char*>(&pixels[static_cast<std::size_t>((high - 1 - y) * wide + x) * 4]), 3);
         }
         require(file.good(), "cannot write " + path);
+    };
+    int moment = 0;
+    go_around(host, course, [&](Motion motion, int step, const road::RaceSimulation&, const road::WorldView& view) {
+        if (step % often != often / 2) return;
+        show(view, picture_name(out, motion, id, "sprites", step));
+        if (id != 1) return; // the numbers of the things are those of Scotland
+        auto busy = view;
+        add_rare_things(busy, moment++);
+        show(busy, picture_name(out, motion, id, "rare-sprites", step));
     });
 }
 }  // namespace

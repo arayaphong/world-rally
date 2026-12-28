@@ -1,7 +1,10 @@
 #include "strip_renderer.h"
+#include "../driver_labels.h"
 #include "../road_math.h"
 #include "strip_style.h"
+#include <algorithm>
 #include <cmath>
+#include <cstddef>
 #include <format>
 #include <stdexcept>
 #include <utility>
@@ -24,7 +27,7 @@ class StripRenderer final : public WorldRenderer {
 public:
     StripRenderer(const wrf::Host& host, const StripStyle& style, const CourseLook& course)
         : host_(host), style_(style), shapes_{load_sizes(host, course.level, course.object_count), load_models(host, course.level, course.object_count)},
-          mesh_(style.course(CourseStrip(course), shapes_))
+          small_font_(wrf::load_small_font(host)), mesh_(style.course(CourseStrip(course), shapes_))
     {
         host_.load_world(model_of(mesh_));
         // The graphics card has its own copy.
@@ -37,12 +40,15 @@ public:
 
 private:
     void add_moving(const WorldView& view, const StripCamera& camera);
+    void add_impact(const WorldView& view, const StripCamera& camera, const ViewImpact& impact);
+    void add_name(wrf::Frame& target, const WorldView& view, const StripCamera& camera, const PictureTurn& turn, const ViewCar& car);
     template <class Add>
     void add_body(const WorldView& view, const StripCamera& camera, int depth, int bend_depth, StripPoint place, Add add);
 
     wrf::Host host_;
     const StripStyle& style_;
     Shapes shapes_;
+    wrf::Strip small_font_;
     StripMesh mesh_;
     Mesh moving_; // for one picture
 };
@@ -77,7 +83,41 @@ void StripRenderer::add_moving(const WorldView& view, const StripCamera& camera)
         // ROAD bends the road to a car 16 units further on, but not to the player's car.
         add_body(view, camera, car.depth, car.player ? section : car.depth + 16,
                  {static_cast<float>(car.lateral), static_cast<float>(from_fixed(car.height)), 0},
-                 [&](const StripPoint& place) { style_.add_car(moving_, car, place, shapes_); });
+                 [&](const StripPoint& place) { style_.add_car(moving_, car, place, shapes_, view.ticks); });
+    for (const ViewImpact& impact : view.impacts) add_impact(view, camera, impact);
+}
+
+void StripRenderer::add_impact(const WorldView& view, const StripCamera& camera, const ViewImpact& impact)
+{
+    constexpr int picture_size = 24;
+    const auto add = [&](float size) { return [&, size](const StripPoint& place) { style_.add_impact(moving_, impact, place, size); }; };
+    if (impact.player) {
+        // ROAD puts these flat on the screen, before everything else, where the road does not bend them.
+        constexpr int depth = 40;
+        constexpr float scale = float(depth) / section, row = 64 + picture_size / 2;
+        const LensNumbers lens = camera.lens();
+        const float down = (row + static_cast<float>(impact.y) - lens.center_y) * scale;
+        const float right = static_cast<float>(impact.x) * scale - static_cast<float>(view.bend_at(section));
+        return add_body(view, camera, depth, section, {lens.eye.lateral + right, lens.eye.height - down, 0}, add(picture_size * scale));
+    }
+    if (impact.depth <= section) return;
+    const float size = std::clamp(picture_size * 96.f / static_cast<float>(impact.depth - 8), 8.f, float(picture_size)); // in pixels
+    const int before = std::max(section, impact.front_depth - 4);
+    add_body(view, camera, before, impact.depth + 16, {static_cast<float>(impact.lateral), static_cast<float>(from_fixed(impact.height)) + car_rise, 0},
+             add(size * static_cast<float>(before) / section));
+}
+
+// The name of a rival over its driver, with an arrow.
+void StripRenderer::add_name(wrf::Frame& target, const WorldView& view, const StripCamera& camera, const PictureTurn& turn, const ViewCar& car)
+{
+    constexpr float over_driver = 101; // the height of the text above that of the car
+    const StripPoint head{static_cast<float>(car.lateral + view.bend_at(car.depth + 16) - view.bend_at(car.depth)),
+                          static_cast<float>(from_fixed(car.height)) + over_driver, 0};
+    const ClipPoint spot = camera.project(head, static_cast<float>(car.depth));
+    const int left = floor_to_int(turn.column(spot.column(), spot.row())) - 20, top = floor_to_int(turn.row(spot.column(), spot.row()));
+    if (left < 0 || left > 280 || top < 0 || top > 183) return;
+    wrf::draw_text(target.view(), small_font_, left, top, driver_labels[static_cast<std::size_t>(car.driver)]);
+    wrf::draw_text(target.view(), small_font_, left + 12, top + 8, driver_arrow);
 }
 
 void StripRenderer::draw(wrf::Frame& target, const WorldView& view, float light)
@@ -89,6 +129,8 @@ void StripRenderer::draw(wrf::Frame& target, const WorldView& view, float light)
     const auto first = static_cast<std::size_t>(view.first_row), last = first + CourseStrip::rows_before + view_distance / section + 1;
     const LensNumbers lens = camera.lens();
     const PictureTurn turn = turn_of(view.camera);
+    for (const ViewCar& car : view.cars)
+        if (car.named) add_name(target, view, camera, turn, car);
     const auto& [red, green, blue] = mesh_.background;
     host_.draw_world({
         .eye = {lens.eye.lateral, lens.eye.height, lens.eye.distance},

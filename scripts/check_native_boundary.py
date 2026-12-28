@@ -25,7 +25,7 @@ DOS_SYMBOL = re.compile(r"x86emu|\bRealMode\b|\bVideoBios\b|\bSoundBlaster\b|\bv
 
 
 # Each folder in src/scenes/road is a renderer. It may use these headers of the race and no others.
-RENDERER_HEADERS = {"world_renderer.h", "world_view.h", "road_units.h", "road_math.h", "road_walls.h"}
+RENDERER_HEADERS = {"world_renderer.h", "world_view.h", "road_units.h", "road_math.h", "road_walls.h", "driver_labels.h"}
 
 
 def check_renderers(road):

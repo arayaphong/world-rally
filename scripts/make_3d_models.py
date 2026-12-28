@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Make the models of the 3D renderer from the pictures of the game: make_3d_models.py GAME_ROOT OUTPUT_DIR
 
-Writes one glTF binary for each object and wall of Scotland, such as 00/object-09.glb and 00/wall-00.glb. The game
-reads them from assets/MODELS. They come from pictures of the game, so they must not go into the repository. ROAD
+Writes one glTF binary for each object and wall of Scotland, such as 00/object-09.glb and 00/wall-00.glb, and the parts
+of a car, such as car/body.glb. The game reads them from assets/MODELS. They come from pictures of the game, so they must not go into the repository. ROAD
 draws things without a model as boxes.
 
 Coordinates are those of ROAD: right, up and ahead, with one unit for each pixel of a picture. glTF counts the way
 ahead backwards. An object has its middle where its picture has it, and its outline at 0 ahead has the size of the
 picture. A wall has its middle at its place in the course. Its shape follows the corners in road_walls.inc.
+The parts of a car keep its real length. The game makes it as flat as in the pictures.
 
 The materials tell the renderer what to do with the lines:
     outline   the shape itself
@@ -164,6 +165,9 @@ def around(loop):
     return middle, rim
 
 
+WOOD, IRON, WARNING, RUBBER, STEEL, HELMET = (tuple(bytes.fromhex(c)) for c in ("e0b070", "b4bedc", "ff6a32", "8c8e9c", "a9aebd", "ffd75e"))
+
+
 # ---- objects
 
 def solid(picture, color, *, tolerance, depth, inner=(.55, .55), folds=0):
@@ -260,6 +264,141 @@ def objects(folder):
         yield number, leaves(picture(number), LEAF, 7)
     yield 17, solid(picture(17), LEAF, tolerance=4, depth=6)
     yield 27, sign(picture(27), WHITE, marks=[("detail", (255, 96, 40), lambda r, g, b: r > g + 90, 1, 12)])
+
+    # Weapons, their pieces and explosions
+    yield 19, crate(picture(19))
+    for number in (20, 21, 22):
+        yield number, solid(picture(number), WOOD, tolerance=2, depth=3, folds=3)
+    yield 23, bomb(picture(23))
+    for number, color in ((25, (255, 214, 110)), (26, (255, 100, 40))):
+        yield number, solid(picture(number), color, tolerance=1.5, depth=8, folds=2)
+    yield 28, sign(picture(28), WARNING, marks=[("outline", WHITE, dark, 1, 20)])
+
+
+def bomb(picture):
+    """A ball with its fuse up on the left."""
+    radius, depth, corners = 18, 10, 14
+    model = Model()
+
+    def circle(size, ahead):
+        return [(radius * size * math.cos(2 * math.pi * i / corners), -4 + radius * size * math.sin(2 * math.pi * i / corners), ahead) for i in range(corners)]
+    rings = [circle(math.cos(turn), depth * math.sin(turn)) for turn in (math.radians(part) for part in (-70, -35, 0, 35, 70))]
+    for end in (rings[0], rings[-1]):
+        model.face(IRON, *end)
+    for a, b in zip(rings, rings[1:]):
+        for i in range(corners):
+            model.face(IRON, a[i], a[(i + 1) % corners], b[(i + 1) % corners], b[i])
+    model.line("outline", IRON, *rings[2], closed=True)
+    model.line("detail", IRON, *rings[1], closed=True)
+    for i in (0, 3, 7, 10):
+        model.line("detail", IRON, rings[2][i], rings[1][i])
+    left, top = -picture.width / 2, picture.height / 2
+    model.line("outline", (255, 190, 90), (-12, 10, 0), (left + 3, top - 7, 0), (left + 6, top - 1, 0), (left + 13, top - 1, 0))
+    return model
+
+
+def crate(picture):
+    model = Model()
+    x, y, depth = picture.width / 2, picture.height / 2, 24
+    near, far = ([(-x, -y, ahead), (x, -y, ahead), (x, y, ahead), (-x, y, ahead)] for ahead in (0, depth))
+    model.face(WOOD, *near)
+    model.face(WOOD, *far)
+    for i in range(4):
+        model.face(WOOD, near[i], near[(i + 1) % 4], far[(i + 1) % 4], far[i])
+        model.line("outline", WOOD, near[i], far[i])
+    for end in (near, far):
+        model.line("outline", WOOD, *end, closed=True)
+    inside = [(px * .78, py * .78, -.5) for px, py, _ in near]
+    model.line("detail", WOOD, *inside, closed=True)
+    for loop in picture.loops(picture.where(lambda r, g, b: r < 160 and g < 90 and b < 60), 1.2, 60)[:1]:
+        model.line("detail", (222, 140, 74), *(picture.place(p, -1) for p in loop), closed=True)
+    return model
+
+
+# ---- the car, measured in the pictures of its nine directions. The middle of the rear axle is at 0 ahead.
+
+def tube(model, color, *points):
+    model.line("outline", color, *points)
+
+
+def loft(model, color, sections):
+    """A body through sections of (ahead, half width below, half width above, low, high)."""
+    rings = [[(-below, low, ahead), (below, low, ahead), (above, high, ahead), (-above, high, ahead)] for ahead, below, above, low, high in sections]
+    for ring in (rings[0], rings[-1]):
+        model.face(color, *ring)
+        model.line("outline", color, *ring, closed=True)
+    for ring in rings[1:-1]:
+        model.line("detail", color, *ring, closed=True)
+    for a, b in zip(rings, rings[1:]):
+        for i in range(4):
+            model.face(color, a[i], a[(i + 1) % 4], b[(i + 1) % 4], b[i])
+            model.line("outline", color, a[i], b[i])
+
+
+def block(model, color, x0, x1, y0, y1, z0, z1, role):
+    near, far = ([(x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z)] for z in (z0, z1))
+    for end in (near, far):
+        model.face(color, *end)
+        model.line(role, color, *end, closed=True)
+    for i in range(4):
+        model.face(color, near[i], near[(i + 1) % 4], far[(i + 1) % 4], far[i])
+        model.line(role, color, near[i], far[i])
+
+
+def ring(x, y, ahead, radius, corners):
+    return [(x + radius * math.cos(2 * math.pi * i / corners), y + radius * math.sin(2 * math.pi * i / corners), ahead) for i in range(corners)]
+
+
+def wheel(half_width, radius):
+    """Around its own middle. The renderer turns it by half of the way between two treads."""
+    model = Model()
+    treads = 12
+    rims = [[(x, -radius * math.cos(2 * math.pi * i / treads), radius * math.sin(2 * math.pi * i / treads)) for i in range(treads)]
+            for x in (-half_width, half_width)]
+    for rim in rims:
+        model.face(RUBBER, *rim)
+        model.line("outline", RUBBER, *rim, closed=True)
+        model.line("detail", GREY, *((x * 1.02, y * .5, z * .5) for x, y, z in rim), closed=True)
+    for i in range(treads):
+        after = (i + 1) % treads
+        model.face(RUBBER, rims[0][i], rims[1][i], rims[1][after], rims[0][after])
+        model.line("outline", RUBBER, rims[0][i], rims[1][i])
+    return model
+
+
+def car_parts():
+    paint = (255, 255, 255)  # the renderer gives each car its color
+    body = Model()
+    loft(body, paint, [(-8, 31, 26, -19, 8), (30, 32, 30, -19, 12), (78, 28, 28, -19, 12), (128, 14, 17, -15, 2)])
+    for side in (-1, 1):
+        x0, x1 = sorted((side * 26, side * 52))
+        block(body, paint, x0, x1, 5, 9, 88, 120, "outline")
+        tube(body, paint, (side * 28, 9, -4), (side * 16, 33, 24), (side * 15, 33, 46), (side * 25, 12, 74))
+        tube(body, paint, (side * 19, 9, 8), (side * 16, 33, 24))
+    tube(body, paint, (-16, 33, 24), (16, 33, 24))
+    tube(body, paint, (-15, 33, 46), (15, 33, 46))
+    yield "body", body
+
+    parts = Model()
+    block(parts, STEEL, -13, 13, -6, 9, -16, 4, "outline")
+    for x in (-7, 7):
+        parts.line("detail", STEEL, *ring(x, -1, -16.5, 4.5, 8), closed=True)
+    for x in (-19, -13, 13, 19):
+        parts.line("detail", STEEL, *ring(x, -16, -12, 2.6, 6), closed=True)
+    tube(parts, STEEL, (-32, -21, -10), (32, -21, -10))
+    for x in (-9, 9):
+        parts.line("detail", WHITE, *ring(x, 36, 24, 3.5, 6), closed=True)
+    block(parts, HELMET, -12, 12, 8, 14, 30, 42, "detail")
+    head = [ring(0, 21, 26, 4, 8), ring(0, 21, 34, 8, 8), ring(0, 21, 42, 4, 8)]
+    parts.face(HELMET, *head[0])
+    for a, b in zip(head, head[1:]):
+        for i in range(8):
+            parts.face(HELMET, a[i], a[(i + 1) % 8], b[(i + 1) % 8], b[i])
+    parts.line("outline", HELMET, *head[1], closed=True)
+    parts.line("detail", HELMET, *head[0], closed=True)
+    yield "parts", parts
+    yield "rear-wheel", wheel(13, 15)
+    yield "front-wheel", wheel(8, 13)
 
 
 # ---- houses, in units above the ground and parts of the width, read from the pictures
@@ -406,12 +545,14 @@ def walls(folder):
 def main():
     if len(sys.argv) != 3:
         sys.exit(__doc__)
-    game, out = Path(sys.argv[1]) / "assets", Path(sys.argv[2]) / LEVEL
-    out.mkdir(parents=True, exist_ok=True)
+    game, out = Path(sys.argv[1]) / "assets", Path(sys.argv[2])
     count = triangles = lines = 0
-    for kind, models in (("object", objects(game / f"OBJS/OBJS{LEVEL}")), ("wall", walls(game / f"TEXT/TEXT{LEVEL}"))):
-        for number, model in models:
-            model.save(out / f"{kind}-{number:02}.glb")
+    for path, models in ((f"{LEVEL}/object-{{:02}}.glb", objects(game / f"OBJS/OBJS{LEVEL}")),
+                         (f"{LEVEL}/wall-{{:02}}.glb", walls(game / f"TEXT/TEXT{LEVEL}")), ("car/{}.glb", car_parts())):
+        for name, model in models:
+            file = out / path.format(name)
+            file.parent.mkdir(parents=True, exist_ok=True)
+            model.save(file)
             count += 1
             for (mode, *_), points in model.parts.items():
                 if mode == "LINES":

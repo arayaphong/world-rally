@@ -1,7 +1,10 @@
 #include "strip_style.h"
+#include "car_shape.h"
+#include "effects.h"
 #include "../road_math.h"
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
 
 namespace road {
 namespace {
@@ -11,8 +14,10 @@ constexpr Pen edge{{255, 224, 96}, 1}, across{{88, 104, 150}, .5f}, across_betwe
 constexpr Pen object_near{{76, 176, 108}, .5f}, object_rest{{38, 92, 62}, .3f};
 constexpr Pen wall{{150, 118, 200}, .5f};
 constexpr Pen moving_near{{255, 150, 50}, .7f}, moving_rest{{170, 92, 30}, .5f};
-constexpr Pen rival_near{{255, 84, 84}, .8f}, rival_rest{{180, 48, 56}, .6f};
-constexpr Pen player_near{{120, 226, 255}, .8f}, player_rest{{64, 140, 176}, .6f};
+// Each driver has a color, but none that of the player or of the edges of the road.
+constexpr MeshColor player_color{120, 226, 255}, protected_color{255, 255, 255};
+constexpr MeshColor driver_colors[cars]{{255, 84, 84},   {255, 150, 60}, {176, 232, 90},  {255, 124, 204},
+                                        {172, 132, 255}, {96, 144, 255}, {232, 232, 236}, {84, 220, 160}};
 constexpr float ground_width = 16000; // to each side, further than the picture shows anywhere
 constexpr float field_width = 2400;   // of the lines beside the road
 
@@ -20,6 +25,8 @@ constexpr float field_width = 2400;   // of the lines beside the road
 // a few pixels, and the rest only shows up closer to the player.
 struct Stroke { float width, reach; };
 constexpr Stroke strokes[] = {{.5f, 3400}, {.5f, 3400}, {.5f, 3400}, {.4f, 1100}, {.3f, 480}};
+// Those of the things that move stand out.
+constexpr Stroke moving_strokes[] = {{.7f, 0}, {.7f, 0}, {.7f, 0}, {.5f, 700}, {.4f, 300}};
 
 MeshColor dimmed(MeshColor color, float light)
 {
@@ -55,17 +62,9 @@ float ground_at(const CourseStrip& strip, float distance)
 class Wireframe final : public StripStyle {
 public:
     StripMesh course(const CourseStrip& strip, const Shapes& shapes) const override;
-    void add_car(Mesh& mesh, const ViewCar& car, const StripPoint& place, const Shapes& shapes) const override
-    {
-        mesh.add_box(box_at(raised(place, car_rise), shapes.sizes.car_at(car.depth), 0, car_length_drawn), night,
-                     car.player ? player_near : rival_near, car.player ? player_rest : rival_rest);
-    }
-    void add_object(Mesh& mesh, const ViewThing& object, const StripPoint& place, const Shapes& shapes) const override
-    {
-        if (const ThingSize* size = shapes.sizes.find(object.id))
-            mesh.add_box(box_at(raised(place, -object_drop), *size, 0, object_length), night, moving_near, moving_rest);
-    }
-
+    void add_car(Mesh& mesh, const ViewCar& car, const StripPoint& place, const Shapes& shapes, int ticks) const override;
+    void add_object(Mesh& mesh, const ViewThing& object, const StripPoint& place, const Shapes& shapes) const override;
+    void add_impact(Mesh& mesh, const ViewImpact& impact, const StripPoint& place, float size) const override { add_sparks(mesh, impact, place, size); }
     void add_thing(Mesh& mesh, const CourseStrip& strip, const StripThing& thing, Joints joints, const Shapes& shapes) const override;
 
 private:
@@ -105,6 +104,57 @@ void Wireframe::add_wall(Mesh& mesh, const CourseStrip& strip, const StripThing&
     for (std::size_t i = 0; i < corners.size(); ++i) mesh.add_line(corners[i], corners[(i + 1) % 4], wall);
 }
 
+template <class Placed>
+void add_surfaces(Mesh& mesh, const Model& model, const Placed& placed)
+{
+    for (const auto& [color, corners] : model.triangles)
+        for (std::size_t i = 0; i < corners.size(); i += 3)
+            mesh.add_triangle({placed(corners[i]), placed(corners[i + 1]), placed(corners[i + 2])}, night);
+}
+
+// A model that moves, in its own colors or in this one.
+template <class Placed>
+void add_moving_model(Mesh& mesh, const Model& model, const MeshColor* color, const Placed& placed)
+{
+    add_surfaces(mesh, model, placed);
+    for (const auto& [kind, own, ends] : model.lines) {
+        const auto [width, reach] = moving_strokes[static_cast<std::size_t>(kind)];
+        const Pen pen{dimmed(color ? *color : own, kind < ModelLine::detail ? 1 : .7f), width, reach};
+        for (std::size_t i = 0; i < ends.size(); i += 2) mesh.add_line(placed(ends[i]), placed(ends[i + 1]), pen);
+    }
+}
+
+void Wireframe::add_object(Mesh& mesh, const ViewThing& object, const StripPoint& place, const Shapes& shapes) const
+{
+    const StripPoint middle = raised(place, -object_drop);
+    if (const Model* model = shapes.models.find_object(object.id))
+        add_moving_model(mesh, *model, nullptr, [&](const StripPoint& point) {
+            return StripPoint{middle.lateral + point.lateral, middle.height + point.height, middle.distance + point.distance};
+        });
+    else if (const ThingSize* size = shapes.sizes.find(object.id))
+        mesh.add_box(box_at(middle, *size, 0, object_length), night, moving_near, moving_rest);
+}
+
+void Wireframe::add_car(Mesh& mesh, const ViewCar& car, const StripPoint& place, const Shapes& shapes, int ticks) const
+{
+    MeshColor color = car.flashes ? protected_color : car.player ? player_color : driver_colors[car.driver];
+    if (car.second_color && !car.flashes) color = dimmed(color, .75f);
+    const StripPoint middle = raised(place, car_rise);
+    if (const auto& model = shapes.models.car) {
+        const CarShape shape(car, middle, ThingSizes::enlarged(car.depth));
+        const auto on_car = [&](const StripPoint& point) { return shape.on_car(point); };
+        add_moving_model(mesh, model->body, &color, on_car);
+        add_moving_model(mesh, model->parts, nullptr, on_car);
+        for (const bool front : {false, true})
+            for (const float side : {-1.f, 1.f})
+                add_moving_model(mesh, front ? model->front_wheel : model->rear_wheel, nullptr,
+                                 [&](const StripPoint& point) { return shape.on_wheel(point, front, side); });
+    } else {
+        mesh.add_box(box_at(middle, shapes.sizes.car_at(car.depth), 0, car_length_drawn), night, {color, .8f}, {dimmed(color, .65f), .6f});
+    }
+    add_spray(mesh, car, place, ticks);
+}
+
 // Models follow the slope of the road too.
 void Wireframe::add_model(Mesh& mesh, const CourseStrip& strip, const StripThing& thing, const Model& model, Joints joints)
 {
@@ -113,9 +163,7 @@ void Wireframe::add_model(Mesh& mesh, const CourseStrip& strip, const StripThing
         const float distance = thing.place.distance + point.distance;
         return StripPoint{thing.place.lateral + point.lateral, ground_at(strip, distance) + up + point.height, distance};
     };
-    for (const auto& [color, corners] : model.triangles)
-        for (std::size_t i = 0; i < corners.size(); i += 3)
-            mesh.add_triangle({placed(corners[i]), placed(corners[i + 1]), placed(corners[i + 2])}, night);
+    add_surfaces(mesh, model, placed);
     for (const auto& [kind, color, ends] : model.lines) {
         if ((kind == ModelLine::near_end && joints.near) || (kind == ModelLine::far_end && joints.far)) continue;
         const auto [width, reach] = strokes[static_cast<std::size_t>(kind)];

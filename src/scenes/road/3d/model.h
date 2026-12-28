@@ -31,11 +31,19 @@ struct Model {
 // Reads what make_3d_models.py writes, which is a small part of glTF 2.0 in its binary form. Throws on anything else.
 Model read_model(std::span<const std::uint8_t> file);
 
+struct CarModel {
+    Model body; // in the color of each car
+    Model parts;
+    Model rear_wheel, front_wheel; // around their own middle
+};
+
 // Things of most courses have no models yet.
 struct Models {
     std::vector<std::optional<Model>> objects, walls; // by their number
+    std::optional<CarModel> car;
 
     const Model* find(const StripThing& thing) const;
+    const Model* find_object(unsigned id) const { return id < objects.size() && objects[id] ? &*objects[id] : nullptr; }
 };
 
 Models load_models(const wrf::Host& host, std::string_view level, unsigned object_count);
