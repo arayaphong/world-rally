@@ -165,7 +165,7 @@ def run_simulation_unit(tmp: Path, source: Path):
     names = ("road_ai", "road_ai_fire", "road_ai_steering", "road_camera", "road_collision", "road_controller",
              "road_crossing", "road_height", "road_impact", "road_moving", "road_moving_contact", "road_progress",
              "road_recovery", "road_sim", "road_sim_physics", "road_steering", "road_track", "road_rival_weapon",
-             "road_weapons", "road_weapon_specs")
+             "road_weapons", "road_weapon_specs", "world_view")
     sanitize = "-fsanitize=address,undefined"
     run_unit(tmp, source, sanitize,
              objects=compile_once(tmp / "simulation_objs", [ROOT / f"src/scenes/road/{name}.cpp" for name in names], sanitize))
@@ -237,8 +237,9 @@ def collect_suites(tmp, install, env, with_hiscore):
         unit(name, runner=run_shared_unit)
     unit("road_input", "src/scenes/road/road_input.cpp", runner=run_shared_unit)
     unit("road_pause", "src/scenes/road/road_pause.cpp", runner=run_shared_unit)
-    unit("road_picture", *(f"src/scenes/road/{name}.cpp" for name in ("road_canvas", "road_ground", "road_sky", "road_view", "road_track")),
+    unit("road_picture", *(f"src/scenes/road/{name}.cpp" for name in ("road_canvas", "road_ground", "road_sky", "road_view")),
          runner=run_shared_unit)
+    unit("world_view", runner=run_simulation_unit)
     unit("road_ai", runner=run_simulation_unit)
     unit("road_collision", runner=run_simulation_unit)
     unit("road_driving", runner=run_simulation_unit)

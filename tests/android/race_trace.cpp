@@ -196,7 +196,7 @@ void record(Trace& trace, const road::RaceSimulation& sim, const std::vector<roa
     MovingHash{effects}.all(w.bonus_index, w.burst_uses, w.quake_owner, w.quake_ticks, w.hud_icon, w.ai.delay, w.ai.timer,
                             w.ai.index, w.ai.target, w.ai.command, w.ai.pending, w.ai.last_player_row);
     for (const auto& hit : sim.car_impacts)
-        MovingHash{effects}.all(hit.start_tick, hit.car_a, hit.car_b, hit.progress, hit.lateral, hit.height_fp, hit.x, hit.y, hit.active, hit.visible);
+        MovingHash{effects}.all(hit.start_tick, hit.car_a, hit.car_b, hit.progress, hit.lateral, hit.height_fp, hit.visible ? hit.x : 0, hit.visible ? hit.y : 0, hit.active, hit.visible);
     for (const auto& event : events)
         MovingHash{effects}.all(event.kind, event.tick, event.id, event.value, event.x, event.y, event.distance, event.lateral,
                                 event.speed_before, event.speed_after,

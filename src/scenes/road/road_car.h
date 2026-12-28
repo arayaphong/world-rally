@@ -1,4 +1,5 @@
 #pragma once
+#include "road_units.h"
 #include <array>
 #include <cstdint>
 #include <optional>
@@ -7,7 +8,6 @@ namespace road {
 
 // The simulation counts speed in units of 1/0xdbd km/h.
 constexpr unsigned kmh(uint32_t speed) { return speed / 0xdbd; }
-constexpr int cars = 8;
 
 enum class ControllerKind : uint8_t {
     ai = 0,
@@ -81,8 +81,6 @@ constexpr HeightFlag& operator&=(HeightFlag& a, HeightFlag b) noexcept {
 constexpr bool has_any_flag(HeightFlag flags, HeightFlag mask) noexcept {
     return (static_cast<uint32_t>(flags) & static_cast<uint32_t>(mask)) != 0u;
 }
-
-enum class TyreSpray { none = -1, dust, water };
 
 struct CarTiming {
     int lap{};

@@ -2,6 +2,7 @@
 #include "module_abi.h"
 #include "setup.h"
 #include "road_math.h"
+#include "road_units.h"
 #include "road_walls.h"
 #include "road_progress.h"
 #include <array>
@@ -13,7 +14,6 @@
 #include <vector>
 
 namespace road {
-constexpr int width = 320, height = 200, section = 64;
 // The row of the course at a distance from its start.
 inline int row_of(double distance) { return floor_to_int(distance / section); }
 
@@ -167,13 +167,13 @@ struct WeaponState {
     RivalWeapon ai;
 };
 struct CarImpact {
-    static constexpr int size = 24, frames = 4, ticks_per_frame = 4;
+    static constexpr int lifetime = 16; // in ticks
     int start_tick{};
     int car_a{-1}, car_b{-1};
     double progress{};
     double lateral{};
     int32_t height_fp{};
-    int x{}, y{};
+    int x{}, y{}; // from the camera when the cars last touched, see ViewImpact
     bool active{};
     bool visible{};
 };

@@ -46,7 +46,7 @@ CommonAssets::CommonAssets(const wrf::Host& host)
       lap_digits(wrf::load_strip(host, "assets/DATA/FONT8X16.png", 8, 16, 11)),
       speed_digits(wrf::load_strip(host, "assets/DATA/SPD16X16.png", 16, 16, 11)),
       icons(wrf::load_strip(host, "assets/DATA/FNT32X32.png", 32, 32, 22)),
-      impact(wrf::load_strip(host, "assets/DATA/IMPACT1.png", CarImpact::size, CarImpact::size, CarImpact::frames))
+      impact(wrf::load_strip(host, "assets/DATA/IMPACT1.png", impact_size, impact_size, impact_pictures))
 {
     for (std::size_t i = 0; i < body_with_tyres.size(); ++i)
         body_with_tyres[i] = load_folder(host, std::format("assets/DATA/CARS/tyres{}", i), poses);

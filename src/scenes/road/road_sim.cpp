@@ -57,7 +57,7 @@ void RaceSimulation::step()
 
     ++race.ticks;
     for (CarImpact& impact : car_impacts) {
-        if (impact.active && race.ticks - impact.start_tick >= CarImpact::frames * CarImpact::ticks_per_frame) {
+        if (impact.active && race.ticks - impact.start_tick >= CarImpact::lifetime) {
             impact.active = false;
             impact.visible = false;
         }

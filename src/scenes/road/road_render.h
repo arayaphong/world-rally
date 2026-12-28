@@ -1,7 +1,7 @@
 #pragma once
 #include "road_assets.h"
 #include "road_hud.h"
-#include <array>
+#include "world_view.h"
 #include <optional>
 
 namespace road {
@@ -16,8 +16,17 @@ struct RoadRenderer {
     bool draw_if_changed(const RaceSimulation& sim, const CourseAssets& assets, std::optional<PauseChoice> pause = {});
 
 private:
-    // Everything that can change the picture before the clock of the race runs. Later the clock itself does.
-    std::optional<std::array<int, 15>> drawn_state;
+    // Everything that can change the picture.
+    struct State {
+        WorldView view;
+        int lamp{}, icon{};
+        RaceFinish finish{};
+        std::optional<PauseChoice> pause;
+        bool operator==(const State&) const = default;
+    };
+    void draw(const WorldView& view, const RaceSimulation& sim, const CourseAssets& assets, std::optional<PauseChoice> pause);
+
+    std::optional<State> drawn_;
 };
 
 }  // namespace road

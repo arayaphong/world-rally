@@ -14,14 +14,11 @@ int first_column(int left, int picture_width)
 }
 }  // namespace
 
-int skyline_left(const Camera& camera) { return std::min(0, static_cast<int>(camera.front_scroll >> 17)); }
-int sky_left(const Camera& camera) { return static_cast<int>(camera.back_scroll >> 17); }
-
-void draw_sky(wrf::MutablePixelView target, wrf::PixelView sky, wrf::PixelView skyline, const Camera& camera)
+void draw_sky(wrf::MutablePixelView target, wrf::PixelView sky, wrf::PixelView skyline, const ViewCamera& camera)
 {
     const int sky_width = wrf::width_of(sky), skyline_width = wrf::width_of(skyline);
-    const int sky_start = first_column(sky_left(camera), sky_width);
-    const int skyline_start = first_column(skyline_left(camera), skyline_width);
+    const int sky_start = first_column(static_cast<int>(camera.back_scroll >> 17), sky_width);
+    const int skyline_start = first_column(std::min(0, static_cast<int>(camera.front_scroll >> 17)), skyline_width);
     // The camera climbs or looks down: both pictures move down, the sky a little further.
     const int rise = camera.y * 64 + static_cast<int>(std::int64_t{camera.slope} * 2560 >> 10);
     const int sky_top = rise / 2048, skyline_top = rise / 2368;

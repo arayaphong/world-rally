@@ -12,12 +12,11 @@ CarImpact& place_for(std::array<CarImpact, RaceSimulation::kMaxCarImpacts>& impa
     return free != impacts.end() ? *free : *std::ranges::min_element(impacts, {}, &CarImpact::start_tick);
 }
 
-void place_on_screen(RaceSimulation& sim, CarImpact& impact, const Car& a, const Car& b)
+void place_before_camera(RaceSimulation& sim, CarImpact& impact, const Car& a, const Car& b)
 {
-    constexpr int car_row = 87; // the bottom of a car on level ground
     const double elevation = (sim.track.elevation_at(a.progress) + sim.track.elevation_at(b.progress)) / 2;
-    impact.x = (width - CarImpact::size) / 2 + sim.camera.x + floor_to_int(impact.lateral);
-    impact.y = car_row + sim.camera.y - floor_to_int(elevation) - car_height / 2;
+    impact.x = sim.camera.x + floor_to_int(impact.lateral);
+    impact.y = sim.camera.y - floor_to_int(elevation);
     impact.visible = true;
 }
 
@@ -43,7 +42,7 @@ void record_car_impacts(RaceSimulation& sim, const CollidingPairList& pairs, con
         // The player sees an impact only when their own car was moving.
         const bool moving = a == sim.player || b == sim.player ? speeds_before[sim.player] > 0
                                                                : speeds_before[a] > 0 || speeds_before[b] > 0;
-        if (moving) place_on_screen(sim, impact, car_a, car_b);
+        if (moving) place_before_camera(sim, impact, car_a, car_b);
         if (started)
             sim.report({.kind = RaceEventKind::car_impact, .x = impact.x, .y = impact.y,
                         .distance = impact.progress, .lateral = impact.lateral,

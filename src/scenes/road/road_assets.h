@@ -13,8 +13,7 @@ namespace road {
 
 struct CourseConfig;
 
-// How far ahead the race draws, in the units of the road.
-constexpr int view_distance = 2624;
+constexpr int impact_size = 24, impact_pictures = 4;
 
 // A picture that takes the palette of the course.
 struct Sprite {

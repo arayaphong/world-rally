@@ -2,7 +2,6 @@
 #include "road_view.h"
 #include <algorithm>
 #include <array>
-#include <cmath>
 #include <initializer_list>
 
 namespace road {
@@ -55,26 +54,23 @@ struct Rows {
 };
 }  // namespace
 
-int rotation_mode(const wrf::Setup& setup) { return std::min<int>(setup.rotation, 3); }
-
-void draw_turned(wrf::Frame& target, wrf::Frame& world, std::span<const std::int16_t, 512> sine, int mode, double steering)
+void draw_turned(wrf::Frame& target, wrf::Frame& world, std::span<const std::int16_t, 512> sine, int rotation, int tilt)
 {
     target.clear();
     const auto source = world.pixels();
-    if (!mode) {
+    if (!rotation) {
         std::ranges::copy(source.subspan((1 + shift_rows) * width, (198 - shift_rows) * width),
                           target.pixels().subspan(width).begin());
         return;
     }
-    const int angle = std::clamp(static_cast<int>(std::floor(steering * 2)), -3 * mode, 3 * mode);
-    fill_corners(source, mode, angle);
+    fill_corners(source, rotation, tilt);
     // One step to the right on the screen in the world, in 1/256 pixels. The view is 256/250 times as large.
-    const int dx = sine[(angle + 128) & 511] * 250 / 256;
-    const int dy = sine[angle & 511] * 250 / 256;
+    const int dx = sine[(tilt + 128) & 511] * 250 / 256;
+    const int dy = sine[tilt & 511] * 250 / 256;
     std::array<int, width> offsets; // of the pixels of one row from its start
     for (int x = 0; x < width; ++x) offsets[x] = ((x + 1) * dx >> 8) + ((x + 1) * dy >> 8) * width;
     const auto [lowest, highest] = std::ranges::minmax(offsets);
-    const Rows rows = mode == 1 ? Rows{0, height - 1} : Rows{1, height - 2};
+    const Rows rows = rotation == 1 ? Rows{0, height - 1} : Rows{1, height - 2};
 
     int start_x = width / 2 * 256 - dx * 160 + dy * 100;
     int start_y = height / 2 * 256 - dy * 160 - dx * 100;

@@ -313,8 +313,8 @@ void test_r09_render_mixer(const fs::path& game_root, const wrf_host_v2& host, c
     require(r_tex.frame != r_flat.frame, "textured vs flat road render must produce distinct frames");
 
     wrf::Frame displayed;
-    road::draw_turned(displayed, r_tex.frame, assets.shared.common->view_sine,
-                      road::rotation_mode(sim.track.setup), 0.15);
+    const int rotation = road::rotation_mode(sim.track.setup);
+    road::draw_turned(displayed, r_tex.frame, assets.shared.common->view_sine, rotation, road::tilt_of(rotation, 0.15));
     require(painted(displayed) > 20000, "the turned view shows the world");
 
     /* 2. NativeMixer + AudioOutput capture under WRF_AUDIO_DEVICE=null */

@@ -30,7 +30,7 @@ void check_sky()
         return picture[std::clamp(y, 0, 99), (x % 320 + 320) % 320];
     };
     for (int i = 0; i < 50; ++i) {
-        road::Camera camera;
+        road::ViewCamera camera;
         camera.front_scroll = std::int64_t{random_number(-400, 5)} << 17;
         camera.back_scroll = std::int64_t{random_number(-400, 5)} << 17;
         camera.y = random_number(-3000, 3000);
@@ -51,7 +51,7 @@ void check_turning()
     std::array<std::int16_t, 512> sine;
     for (int i = 0; i < 512; ++i) sine[i] = std::int16_t(std::lround(256 * std::sin(i * std::numbers::pi / 256)));
     for (int mode = 0; mode <= 3; ++mode)
-        for (double steering = -6; steering <= 6; steering += 0.5) {
+        for (int tilt = -3 * mode; tilt <= 3 * mode; ++tilt) {
             // The outermost rows are not part of a picture that turns further. A read outside the world stops the test.
             wrf::Frame world, shown;
             world.clear(7);
@@ -60,7 +60,7 @@ void check_turning()
                 std::ranges::fill(world.pixels().last(320), 1);
             }
             shown.clear(9);
-            road::draw_turned(shown, world, sine, mode, steering);
+            road::draw_turned(shown, world, sine, mode, tilt);
             const int rows = mode ? 192 : 194;
             require(std::ranges::count(shown.pixels(), 7) == rows * 320 &&
                     std::ranges::count(shown.pixels().first(320), 0) == 320 &&
@@ -71,41 +71,41 @@ void check_turning()
     for (int y = 0; y < 200; ++y)
         for (int x = 0; x < 320; ++x) world[y, x] = std::uint8_t(y);
     wrf::Frame level = world;
-    road::draw_turned(shown, level, sine, 0, 5);
+    road::draw_turned(shown, level, sine, 0, 0);
     require(shown[1, 0] == 5 && shown[194, 319] == 198 && level == world, "without turning the picture only moves up");
-    road::draw_turned(shown, world, sine, 3, 5);
+    road::draw_turned(shown, world, sine, 3, 9);
     require(shown[100, 310] > shown[100, 10], "a turn to the right lowers the left side");
-    require(road::rotation_mode({.rotation = 200}) == 3, "a damaged setting turns as far as the highest one");
 }
 
 void check_ground()
 {
-    road::TrackData track;
-    track.rows.assign(100, {.group = 0, .elevation = 0, .surface = {0, 1, 2}, .heading = 0});
+    road::WorldView view;
+    view.camera.y = 99;
+    for (auto& row : view.rows) row.surface = {0, 1, 2};
     const road::Sprite tiles{640, 96, [] {
         std::vector<std::uint8_t> pixels(640 * 96);
         for (std::size_t i = 0; i < pixels.size(); ++i) pixels[i] = std::uint8_t(50 * (1 + i / (640 * 32)));
         return pixels;
     }()};
-    road::Camera camera;
-    camera.y = 99;
-    const road::RoadGeometry flat(track, 0, camera);
+    const road::RoadGeometry flat(view);
     wrf::Frame textured, plain;
     road::draw_ground(textured.view(), flat, tiles.view(), true);
     road::draw_ground(plain.view(), flat, tiles.view(), false);
     require(textured == plain, "tiles of one color look the same without their pictures");
     require(plain[198, 160] == 103 && plain[110, 0] < 60 && plain[110, 160] >= 100 && plain[110, 319] >= 150,
             "the road lies between the two sides");
-    require(!plain[100, 160] && !flat.rows()[100].segment, "nothing above the horizon");
-    for (int depth = 0; depth < road::view_distance; ++depth) require(!flat.center(depth), "a straight road does not bend");
+    require(!plain[100, 160] && !flat.rows()[100].road, "nothing above the horizon");
     require(flat.clip_y(0) == 199 && flat.clip_y(2000) > flat.clip_y(2500), "a flat road hides nothing in front of it");
 
-    for (int i = 10; i < 20; ++i) track.rows[i].elevation = 60;
-    const road::RoadGeometry hill(track, 0, camera);
-    require(hill.clip_y(1500) < flat.clip_y(1500), "a hill reaches higher on the screen");
-    for (int i = 0; i < 100; ++i) track.rows[i].heading = -8 * i;
-    const road::RoadGeometry bent(track, 0, camera);
-    require(bent.center(2500) > bent.center(1000) && bent.center(1000) > 0, "a road that turns moves further aside");
+    auto hilly = view;
+    for (int i = 11; i < 21; ++i) hilly.rows[i].elevation = 60;
+    require(road::RoadGeometry(hilly).clip_y(1500) < flat.clip_y(1500), "a hill reaches higher on the screen");
+    auto bent = view;
+    for (std::size_t depth = 0; depth < bent.bend.size(); ++depth) bent.bend[depth] = std::int16_t(depth);
+    const road::RoadGeometry turned(bent);
+    for (int y = 110; y < 199; ++y)
+        require(turned.rows()[y].left > flat.rows()[y].left && turned.rows()[y].width == flat.rows()[y].width,
+                "a road that bends moves aside");
 }
 
 void check_canvas()
