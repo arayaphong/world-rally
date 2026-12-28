@@ -158,6 +158,8 @@ HULL = (  # ahead, half width, low, high
     (-15, 31, -19, 6), (8, 32, -19, 9), (40, 31, -19, 10), (72, 29, -18, 10), (92, 25, -17, 8), (112, 19, -16, 4), (128, 11, -14, -3), (134, 3, -11, -8))
 HULL_POWER = 3.6
 LAMPS = 17.2, 27.6, 2.2, 5.2  # the tail lights, from the middle and up
+ENGINE_UP = 4  # it stands out of the body by this much more than in the pictures
+TURBO = 9, -1.6 + ENGINE_UP, -29.6, 4.6  # aside, up and the mouth of the two turbos, and the radius of their fans
 COCKPIT = 15, 73, 18.5  # from, to and half width of its square opening
 
 
@@ -213,7 +215,7 @@ def hull(mesh):
 
 
 def engine(car):
-    mesh, up = Mesh(), 4  # it stands out of the body by this much more than in the pictures
+    mesh, up = Mesh(), ENGINE_UP
     box(mesh, BLACK, -12, 12, -5 - up, 6.5, -21, 4)
     for i in range(6):  # the fins
         y = -1.2 + i * 1.5
@@ -226,9 +228,14 @@ def engine(car):
         box(mesh, BLACK, -10.6 + i * 3.1, -8.8 + i * 3.1, 7.6, 8.9, -20.6, -19)
     box(mesh, STEEL, -1.9, 1.9, -5, 7.2, -24.5, -20)
     box(mesh, BLACK, -1.1, 1.1, -4, 5.6, -25, -24)
-    for x in (-9, 9):
-        pipe(mesh, x, -1.6, -25.5, -14, 4.6, 3.2, 12)
     car.triangles += [(material, sharp, tuple((x, y + up, z) for x, y, z in points)) for material, sharp, points in mesh.triangles]
+    # The housings of the turbos: a round lip, and dark behind the fan.
+    aside, height, mouth, radius = TURBO
+    for x in (-aside, aside):
+        rings = [[(x + r * math.cos(TURN * i / 20), height + r * math.sin(TURN * i / 20), mouth + z) for i in range(20)]
+                 for r, z in ((radius + .5, 15), (radius + .5, 2.2), (radius + 1.1, 1.2), (radius + 1, .3), (radius + .5, 0), (radius + .1, .5), (radius + .1, 4))]
+        car.grid(STEEL, rings, around=True)
+        disc(car, BLACK, x, height, mouth + 3.6, radius + .2, 20)
     # The body rises to a hump below it and has a light rim beside it.
     egg(car, PAINT, (0, -6.5, -17.5), (9.5, 8, 8), power_of=5, sides=18, rows=8)
     edge = [(-15, 6.6), (-15.6, 2), (-15, -3), (-12.5, -7), (-8, -8.6)]
@@ -309,6 +316,25 @@ def body():
     engine(mesh)
     cage(mesh)
     driver(mesh)
+    return mesh
+
+
+def fan(radius, blades):
+    """Of a turbo, around its own middle: bent blades on a hub with a nut, open to the back."""
+    mesh = Mesh()
+
+    def at(r, part, z):
+        return r * math.cos(TURN * part), r * math.sin(TURN * part), z
+
+    for i in range(blades):
+        # From the hub to the tip. The edge at the mouth is ahead of the one behind it, and the tip is ahead of the hub.
+        rows = [[at(mix(1.2, radius, s), i / blades + .05 * s * s + turn, mix(front, 3, d)) for d, turn in ((0, 0), (.5, .034), (1, .072))]
+                for s, front in ((0, 1), (.35, 1.4), (.7, 1.6), (1, 1.7))]
+        for a, b in zip(rows, rows[1:]):
+            for n in range(2):
+                mesh.add(STEEL, a[n], a[n + 1], b[n + 1], b[n], sharp=True)
+    mesh.grid(STEEL, [[at(r, n / 12, z) for n in range(12)] for r, z in ((1.9, 3.4), (1.6, 1.4), (1.2, .4), (.9, .2))], around=True)
+    mesh.grid(YELLOW, [[at(r, n / 6, z) for n in range(6)] for r, z in ((.9, .4), (.9, -.5), (.01, -.6))], around=True)
     return mesh
 
 
@@ -411,11 +437,11 @@ def main():
         sys.exit(__doc__)
     game, out = map(Path, sys.argv[1:])
     out.mkdir(parents=True, exist_ok=True)
-    meshes = {"body": body(), "wheel": wheel(13, 15, 16)}
+    meshes = {"body": body(), "wheel": wheel(13, 15, 16), "fan": fan(TURBO[3], 9)}
     parts = {name: packed(mesh.points()) for name, mesh in meshes.items()}
     counts = {name: len(mesh.triangles) for name, mesh in meshes.items()}
     old = current_parts()
-    data = {"parts": parts, "old": old, "triangles": [counts["body"] + 4 * counts["wheel"], sum(
+    data = {"parts": parts, "old": old, "turbo": TURBO[:3], "triangles": [counts["body"] + 4 * counts["wheel"] + 2 * counts["fan"], sum(
         len(base64.b64decode(old[name])) // 56 * times for name, times in (("body", 1), ("parts", 1), ("driver", 1), ("rear-wheel", 2), ("front-wheel", 2)))]}
     page = (Path(__file__).parent / "car_preview.html").read_text()
     page = page.replace("/*DATA*/", json.dumps(data, separators=(",", ":"))).replace("SPRITES", "data:image/png;base64," + sprites(game))

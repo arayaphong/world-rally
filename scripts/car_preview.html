@@ -129,7 +129,7 @@ gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
 for (const [name, value] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, name, value);
 
 const times = (a, b) => a.map((_, i) => [0, 1, 2].reduce((sum, k) => sum + a[k * 3 + i % 3] * b[Math.floor(i / 3) * 3 + k], 0)); // by columns
-const about = (axis, angle) => { const c = Math.cos(angle), s = Math.sin(angle); return axis === 'x' ? [1, 0, 0, 0, c, s, 0, -s, c] : [c, 0, -s, 0, 1, 0, s, 0, c]; };
+const about = (axis, angle) => { const c = Math.cos(angle), s = Math.sin(angle); return axis === 'x' ? [1, 0, 0, 0, c, s, 0, -s, c] : axis === 'z' ? [c, s, 0, -s, c, 0, 0, 0, 1] : [c, 0, -s, 0, 1, 0, s, 0, c]; };
 let rolled = 0;
 
 function draw(canvas, yaw, pitch, scale, middle, steps, pivot) {
@@ -164,6 +164,7 @@ function draw(canvas, yaw, pitch, scale, middle, steps, pivot) {
   put(state.model ? old.body : parts.body, 0, 0, 0, undefined, chosen ?? copper[5]);
   if (state.model) { put(old.parts, 0, 0, 0); put(old.driver, 0, 0, 0, undefined, helmet); }
   for (const side of [-1, 1]) {
+    if (!state.model) put(parts.fan, side * data.turbo[0], data.turbo[1], data.turbo[2], about('z', -rolled)); // the fans of the turbos
     put(state.model ? old['rear-wheel'] : parts.wheel, side * 47, -8, 0, roll);
     put(state.model ? old['front-wheel'] : parts.wheel, side * 47, state.model ? -10 : -8, 105, front);
   }
