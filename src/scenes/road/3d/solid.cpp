@@ -43,10 +43,7 @@ void add_box(Mesh& mesh, const std::array<StripPoint, 8>& corners, const Light& 
 
 class Solid final : public StripStyle {
 public:
-    explicit Solid(bool sharp) : sharp_(sharp) {}
-
     bool paints() const override { return true; }
-    bool sharp() const override { return sharp_; }
     void add_thing(Mesh& mesh, const CourseStrip& strip, const StripThing& thing, Joints joints, const Shapes& shapes) const override;
     void add_car(Mesh& mesh, const ViewCar& car, const StripPoint& place, const Shapes& shapes, int ticks) const override;
     void add_object(Mesh& mesh, const ViewThing& object, const StripPoint& place, const Shapes& shapes) const override;
@@ -55,8 +52,6 @@ public:
 private:
     MeshColor background() const override { return {200, 214, 222}; } // hidden by the sky of the game
     void add_ground(Mesh& mesh, const CourseStrip& strip, int row, const Shapes& shapes) const override;
-
-    bool sharp_;
 };
 
 // The tile of the road, and those of both sides, which go on beside themselves.
@@ -117,13 +112,7 @@ void Solid::add_car(Mesh& mesh, const ViewCar& car, const StripPoint& place, con
 
 const StripStyle& solid()
 {
-    static const Solid style(false);
-    return style;
-}
-
-const StripStyle& solid_sharp()
-{
-    static const Solid style(true);
+    static const Solid style;
     return style;
 }
 

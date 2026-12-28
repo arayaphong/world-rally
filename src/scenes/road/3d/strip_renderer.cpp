@@ -19,7 +19,6 @@ constexpr std::uint8_t see_through = 255; // no instrument uses this color
 constexpr std::pair<std::string_view, const StripStyle& (*)()> styles[] = {
     {"wireframe", wireframe},
     {"solid", solid},
-    {"solid-sharp", solid_sharp},
 };
 
 wrf_world_model model_of(const Mesh& mesh)
@@ -100,7 +99,6 @@ public:
             .things = things.empty() ? nullptr : things.data(),
             .things_width = pictures ? static_cast<std::uint32_t>(pictures->width) : 0,
             .things_height = pictures ? static_cast<std::uint32_t>(pictures->height) : 0,
-            .sharp = style.sharp(),
         });
         shapes_.ground.pixels = {};
         shapes_.models.pictures.reset();

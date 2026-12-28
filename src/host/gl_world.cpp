@@ -304,7 +304,7 @@ void GlWorld::load(const wrf_world_model& model, const wrf_world_textures& textu
 // Each tile is a layer of its own, so that the smaller pictures for the distance do not mix it with others.
 void GlWorld::load_ground(const wrf_world_textures& textures)
 {
-    const wrf_world_textures one{white, 1, 1, 1, 1, 0, 1, nullptr, 0, 0, 0};
+    const wrf_world_textures one{white, 1, 1, 1, 1, 0, 1, nullptr, 0, 0};
     const wrf_world_textures& all = textures.ground ? textures : one;
     glActiveTexture(GL_TEXTURE2);
     glBindTexture(GL_TEXTURE_2D_ARRAY, ground);
@@ -315,7 +315,7 @@ void GlWorld::load_ground(const wrf_world_textures& textures)
     shades[0] = static_cast<float>(all.ground_shades), shades[1] = all.shades_from, shades[2] = all.shade_length;
     glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_WRAP_S, GL_REPEAT);
     glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-    glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MAG_FILTER, all.sharp ? GL_NEAREST : GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
     if (const float most = most_anisotropy(); most > 1) glTexParameterf(GL_TEXTURE_2D_ARRAY, texture_anisotropy, std::min(most, 8.f));
 }
@@ -331,7 +331,7 @@ void GlWorld::load_things(const wrf_world_textures& textures) const
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, 3);
     glGenerateMipmap(GL_TEXTURE_2D);
     for (const GLenum side : {GL_TEXTURE_WRAP_S, GL_TEXTURE_WRAP_T}) glTexParameteri(GL_TEXTURE_2D, side, GL_CLAMP_TO_EDGE);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, textures.sharp ? GL_NEAREST : GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
     if (const float most = most_anisotropy(); most > 1) glTexParameterf(GL_TEXTURE_2D, texture_anisotropy, std::min(most, 4.f));
 }

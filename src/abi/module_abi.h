@@ -245,7 +245,6 @@ typedef struct wrf_world_textures {
     float shades_from, shade_length;
     const uint8_t *things; /* or null */
     uint32_t things_width, things_height;
-    uint32_t sharp; /* whether pixels near the eye keep their edges */
 } wrf_world_textures;
 
 /* From the eye, with the bend, a place lies this much to the right and down in the picture before it turns:
