@@ -4,6 +4,7 @@
 #include "world_view.h"
 #include <memory>
 #include <string_view>
+#include <vector>
 
 namespace road {
 
@@ -22,12 +23,21 @@ public:
     virtual std::shared_ptr<const KeptModels> kept() const { return nullptr; }
 };
 
+// A thing that stands on the course, see ViewThing. Its distance counts from the start line.
+struct CourseThing {
+    unsigned id{};
+    const Wall* wall{}; // null for an object
+    int lateral{}, drop{}, distance{};
+};
+
 // What a renderer has to know about a course to load its things.
 struct CourseLook {
     std::string_view level; // a pair of digits in the names of its files
     unsigned object_count{}, texture_count{};
     int sky_height{};
     bool spray{}; // the player wants to see dust and water
+    std::vector<ViewRow> rows;       // the whole course, for a renderer that lays it out once
+    std::vector<CourseThing> things; // from the start line on
 };
 
 inline constexpr std::string_view default_world_renderer = "sprite";

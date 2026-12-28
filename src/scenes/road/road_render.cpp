@@ -26,13 +26,27 @@ bool RoadRenderer::draw_if_changed(const RaceSimulation& sim, std::optional<Paus
     return !compare || frame != *previous;
 }
 
-RoadRenderer load_renderer(const wrf::Host& host, const CourseConfig& course, const wrf::Setup& setup, RoadResources kept,
+CourseLook look_of(const CourseConfig& course, const TrackData& track)
+{
+    CourseLook look{.level = course.level, .object_count = course.object_count, .texture_count = course.texture_count,
+                    .sky_height = course.sky_height, .spray = track.setup.dust != 0, .rows = {}, .things = {}};
+    for (int start = 0; const Segment& segment : track.rows) {
+        look.rows.push_back({segment.elevation, segment.surface});
+        for (const Object& object : track.groups[segment.group]) {
+            const bool is_wall = object.id >= first_wall_id;
+            const unsigned id = is_wall ? object.id - first_wall_id : object.id;
+            look.things.push_back({id, is_wall ? &track.walls[id] : nullptr, object.x, object.y, start + object.z});
+        }
+        start += section;
+    }
+    return look;
+}
+
+RoadRenderer load_renderer(const wrf::Host& host, const CourseConfig& course, const TrackData& track, RoadResources kept,
                            std::string_view world)
 {
-    const CourseLook look{.level = course.level, .object_count = course.object_count, .texture_count = course.texture_count,
-                          .sky_height = course.sky_height, .spray = setup.dust != 0};
     HudAssets hud = load_hud(host, course.level, std::move(kept.hud));
-    return {make_world_renderer(world, host, look, std::move(kept.world)), std::move(hud)};
+    return {make_world_renderer(world, host, look_of(course, track), std::move(kept.world)), std::move(hud)};
 }
 
 }  // namespace road

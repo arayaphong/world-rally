@@ -85,7 +85,7 @@ void setup_sim(const wrf_host_v2& host, road::RaceSimulation& sim, road::RoadRen
     require(config != nullptr, "Scotland config missing");
     sim = road::RaceSimulation{};
     sim.track = road::load_track(wrf::Host(host), *config);
-    renderer = road::load_renderer(wrf::Host(host), *config, sim.track.setup);
+    renderer = road::load_renderer(wrf::Host(host), *config, sim.track);
     for (int i = 0; i < road::cars; ++i) {
         sim.field[i].id = i;
         sim.field[i].steering_limit = road::car_tuning(i).turn / 65536.;

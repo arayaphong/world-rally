@@ -300,7 +300,7 @@ void test_line_overtaking_weaving_and_jump(const wrf_host_v2& host, const fs::pa
     road::RoadRenderer renderer;
     const auto* cfg = road::find_course_config(WRF_COURSE_TOKYO);
     vis.track = road::load_track(wrf::Host(host), *cfg);
-    renderer = road::load_renderer(wrf::Host(host), *cfg, vis.track.setup);
+    renderer = road::load_renderer(wrf::Host(host), *cfg, vis.track);
     setup_course(host, vis, WRF_COURSE_TOKYO, 7, 5);
     vis.player_controls().set_buttons(road::kAccelerate);
     for (int t = 0; t < 180; ++t) vis.step();

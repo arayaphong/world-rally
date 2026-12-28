@@ -9,6 +9,7 @@
 namespace road {
 
 struct CourseConfig;
+struct TrackData;
 
 // Only data that no course changes survives a race.
 struct RoadResources {
@@ -49,8 +50,11 @@ private:
     std::optional<State> drawn_;
 };
 
+// The whole course for a renderer.
+CourseLook look_of(const CourseConfig& course, const TrackData& track);
+
 // Throws if a file is missing or damaged. What an earlier race has kept is not loaded again.
-RoadRenderer load_renderer(const wrf::Host& host, const CourseConfig& course, const wrf::Setup& setup, RoadResources kept = {},
+RoadRenderer load_renderer(const wrf::Host& host, const CourseConfig& course, const TrackData& track, RoadResources kept = {},
                            std::string_view world = default_world_renderer);
 
 }  // namespace road

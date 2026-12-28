@@ -162,13 +162,13 @@ def run_shared_unit(tmp: Path, source: Path, *link_args):
              libraries=["-lpng", "-lhwy"])
 
 
-def run_simulation_unit(tmp: Path, source: Path):
+def run_simulation_unit(tmp: Path, source: Path, *link_args):
     names = ("road_ai", "road_ai_fire", "road_ai_steering", "road_camera", "road_collision", "road_controller",
              "road_crossing", "road_height", "road_impact", "road_moving", "road_moving_contact", "road_progress",
              "road_recovery", "road_sim", "road_sim_physics", "road_steering", "road_track", "road_rival_weapon",
              "road_weapons", "road_weapon_specs", "world_view")
     sanitize = "-fsanitize=address,undefined"
-    run_unit(tmp, source, sanitize,
+    run_unit(tmp, source, sanitize, *link_args,
              objects=compile_once(tmp / "simulation_objs", [ROOT / f"src/scenes/road/{name}.cpp" for name in names], sanitize))
 
 
@@ -244,6 +244,7 @@ def collect_suites(tmp, install, env, with_hiscore):
     unit("road_picture", *(f"src/scenes/road/sprites/{name}.cpp" for name in ("road_canvas", "road_ground", "road_sky", "road_view")),
          runner=run_shared_unit)
     unit("world_view", runner=run_simulation_unit)
+    unit("course_strip", "src/scenes/road/3d/course_strip.cpp", "src/scenes/road/3d/strip_camera.cpp", runner=run_simulation_unit)
     unit("road_ai", runner=run_simulation_unit)
     unit("road_collision", runner=run_simulation_unit)
     unit("road_driving", runner=run_simulation_unit)
@@ -272,6 +273,7 @@ def collect_suites(tmp, install, env, with_hiscore):
     integration("road_symmetric_controller_headless", "verify_symmetric_controller.cpp")
     integration("road_camera_feedback_headless", "verify_camera_combat_feedback.cpp")
     integration("world_renderer_headless", "verify_world_renderer.cpp")
+    integration("3d_flight_headless", "verify_3d_flight.cpp")
     integration("road_ai_pace_headless", "verify_ai_pace_headless.cpp", shot="tokyo_ai_pack.png")
     integration("contact_render_audio_headless", "verify_contact_render_audio.cpp", mixer=True)
 

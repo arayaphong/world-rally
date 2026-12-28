@@ -295,8 +295,8 @@ void test_r09_render_mixer(const fs::path& game_root, const wrf_host_v2& host, c
         sim.camera.advance(sim.track, sim.field[0]);
     sim.track.setup.road_mapping = 1;
     sim.track.setup.dust = 1;
-    auto r_tex = road::load_renderer(wrf::Host(host), *cfg, sim.track.setup);
-    auto r_flat = road::load_renderer(wrf::Host(host), *cfg, sim.track.setup, r_tex.resources());
+    auto r_tex = road::load_renderer(wrf::Host(host), *cfg, sim.track);
+    auto r_flat = road::load_renderer(wrf::Host(host), *cfg, sim.track, r_tex.resources());
     r_tex.draw(sim);
 
     sim.track.setup.road_mapping = 0;

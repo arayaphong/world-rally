@@ -103,7 +103,7 @@ void check_course(const wrf::Host& host, std::uint32_t id)
 {
     const auto& course = *road::find_course_config(id);
     auto shown = race_on(host, course), plain = race_on(host, course);
-    auto sprites = road::load_renderer(host, course, shown.track.setup);
+    auto sprites = road::load_renderer(host, course, shown.track);
     auto owned = std::make_unique<PlainRenderer>();
     const PlainRenderer& seen = *owned;
     road::RoadRenderer other(std::move(owned), road::load_hud(host, course.level, nullptr));
@@ -128,9 +128,9 @@ void check_course(const wrf::Host& host, std::uint32_t id)
 void check_choice(const wrf::Host& host)
 {
     const auto& course = *road::find_course_config(WRF_COURSE_SCOTLAND);
-    const wrf::Setup setup = wrf::Setup::load(host);
+    const auto track = road::load_track(host, course);
     const auto choose = [&](std::string_view name) {
-        return error_of<std::runtime_error>([&] { road::load_renderer(host, course, setup, {}, name); });
+        return error_of<std::runtime_error>([&] { road::load_renderer(host, course, track, {}, name); });
     };
     require(choose("sprite") == "no error" && choose(road::default_world_renderer) == "no error", "the renderer of the DOS pictures");
     require(choose("crayon") == "there is no renderer \"crayon\"" && choose("") != "no error" && choose("sprite2") != "no error", "unknown names");
@@ -138,9 +138,9 @@ void check_choice(const wrf::Host& host)
 
     // A renderer finds only what one of its own kind has kept.
     struct OtherModels : road::KeptModels {};
-    const auto first = road::load_renderer(host, course, setup).resources();
-    require(road::load_renderer(host, course, setup, first).resources().world == first.world, "pictures stay for the next race");
-    require(road::load_renderer(host, course, setup, {first.hud, std::make_shared<OtherModels>()}).resources().world != nullptr, "models of another renderer");
+    const auto first = road::load_renderer(host, course, track).resources();
+    require(road::load_renderer(host, course, track, first).resources().world == first.world, "pictures stay for the next race");
+    require(road::load_renderer(host, course, track, {first.hud, std::make_shared<OtherModels>()}).resources().world != nullptr, "models of another renderer");
 }
 }  // namespace
 

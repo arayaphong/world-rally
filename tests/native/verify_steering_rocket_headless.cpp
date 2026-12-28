@@ -244,7 +244,7 @@ void test_surface_slide_and_drift_penalty(const wrf_host_v2& host, const fs::pat
     road::RoadRenderer renderer;
     const auto* cfg = road::find_course_config(WRF_COURSE_SCOTLAND);
     vis.track = road::load_track(wrf::Host(host), *cfg);
-    renderer = road::load_renderer(wrf::Host(host), *cfg, vis.track.setup);
+    renderer = road::load_renderer(wrf::Host(host), *cfg, vis.track);
     vis.player = 7;
     vis.player_controls().assign(road::ControllerKind::human);
     vis.race.lap_limit = 4;

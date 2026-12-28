@@ -121,7 +121,7 @@ void setup_sim(const wrf_host_v2& host, road::RaceSimulation& sim, road::RoadRen
     require(cfg != nullptr, "Scotland config missing");
     sim = road::RaceSimulation{};
     sim.track = road::load_track(wrf::Host(host), *cfg);
-    renderer = road::load_renderer(wrf::Host(host), *cfg, sim.track.setup);
+    renderer = road::load_renderer(wrf::Host(host), *cfg, sim.track);
     for (auto& seg : sim.track.rows) {
         seg.elevation = 0;
         seg.heading = 0;
