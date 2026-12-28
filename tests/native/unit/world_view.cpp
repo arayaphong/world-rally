@@ -55,11 +55,15 @@ void check_scenery()
     track.rows[0].group = 1;
     track.rows[0].elevation = 640;
     view = view_of(course.sim);
-    require(view.passed == 54 && view.scenery.back().depth == 64 + 10 + 16, "an object behind the start line");
+    require(view.first_row == rows - 1 && view.passed == 54 && view.scenery.back().depth == 64 + 10 + 16, "an object behind the start line");
     require(view.row(0).elevation == 0 && view.row(1).elevation == 640 && view.row(2).elevation == 0, "rows go on after the last");
     require(view.elevation_at(64) == 540 && view.elevation_at(74) == 640 && view.elevation_at(64 + 10 + 32) == 320, "a hill");
     require(view.elevation_at(1) == 0 && view.elevation_at(road::view_distance + road::section - 1) == 0, "from the nearest to the farthest wall");
     require(view.row(0).surface == std::array{0u, 2u, 4u}, "surfaces");
+
+    course.sim.field[0].progress = 2 * length + 70;
+    require(view_of(course.sim).first_row == 1, "rows count from the start line in every lap");
+    course.sim.field[0].progress = length - 10;
 
     course.sim.moving_objects = {{.id = 9, .lateral = 7, .height = -3, .distance = 30}, {.id = 8, .distance = 40, .alive = false},
                                  {.id = 8, .height = 0x3000, .distance = 40}, {.id = 8, .distance = length / 2}};
