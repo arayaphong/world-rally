@@ -211,8 +211,9 @@ def hull(mesh):
                       for part in (1, .97, .92, .85, .76, .66, .55, .44, .33, .22, .11, 0)], away_from=(0, -6, 20))
 
 
-def engine(mesh):
-    box(mesh, BLACK, -12, 12, -5, 6.5, -21, 4)
+def engine(car):
+    mesh, up = Mesh(), 4  # it stands out of the body by this much more than in the pictures
+    box(mesh, BLACK, -12, 12, -5 - up, 6.5, -21, 4)
     for i in range(6):  # the fins
         y = -1.2 + i * 1.5
         wide = 11 + 2.5 * math.sin(math.pi * (i + 1) / 7)
@@ -226,11 +227,12 @@ def engine(mesh):
     box(mesh, BLACK, -1.1, 1.1, -4, 5.6, -25, -24)
     for x in (-9, 9):
         pipe(mesh, x, -1.6, -25.5, -14, 4.6, 3.2, 12)
+    car.triangles += [(material, sharp, tuple((x, y + up, z) for x, y, z in points)) for material, sharp, points in mesh.triangles]
     # The body rises to a hump below it and has a light rim beside it.
-    egg(mesh, PAINT, (0, -6.5, -17.5), (9.5, 8, 8), power_of=5, sides=18, rows=8)
+    egg(car, PAINT, (0, -6.5, -17.5), (9.5, 8, 8), power_of=5, sides=18, rows=8)
     edge = [(-15, 6.6), (-15.6, 2), (-15, -3), (-12.5, -7), (-8, -8.6)]
     for side in (-1, 1):
-        tube(mesh, PAINT, *((side * x, y, rear_end(x, y) - .4) for x, y in edge), radius=1.3, sides=8)
+        tube(car, PAINT, *((side * x, y, rear_end(x, y) - .4) for x, y in edge), radius=1.3, sides=8)
 
 
 def cage(mesh):
