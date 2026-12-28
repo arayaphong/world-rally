@@ -940,7 +940,7 @@ void timeout(Player& p)
 }
 
 // Course files with other numbers in them. Some still make a course, the others must stop the race.
-void course_files(Player& p)
+void course_files(Player& p, bool json)
 {
     std::mt19937 random(7);
     const auto below = [&](std::size_t n) { return std::size_t(random() % n); };
@@ -957,34 +957,73 @@ void course_files(Player& p)
         std::ifstream file(p.root() + "/" + path, std::ios::binary);
         return Bytes(std::istreambuf_iterator<char>(file), {});
     };
-    const std::string map = "assets/MAP/LEVEL21.MAP", scenery = "assets/MAP/LEVEL21.OBJ", points = "assets/MAP/LEVEL21.POS",
+    const std::string course = "assets/MAP/LEVEL21.json",
                       contacts = "assets/OBJS/OBJS21_contacts.txt", sine = "assets/DATA/SIN512.BIN";
-    for (const auto& path : {map, scenery, points, contacts, sine}) {
+    for (const auto& path : json ? std::vector{course} : std::vector{contacts, sine}) {
         const Bytes data = original(path);
         run("empty", path, {});
         run("one byte", path, Bytes(data.begin(), data.begin() + 1));
         for (const std::size_t less : {1, 2, 3, 13, 14, 20}) run("without " + std::to_string(less), path, Bytes(data.begin(), data.end() - long(less)));
     }
-    // Rows of the map: group, height, three surfaces, heading, lateral.
-    const Bytes rows = original(map), objects = original(scenery);
-    for (int i = 0; i < 24; ++i) {
-        Bytes data = rows;
-        // One word in each of ten rows. The race starts 1,000 units, or 16 rows, before the end of the map.
-        for (int j = 0; j < 10; ++j) {
-            const std::size_t count = data.size() / 14, row = j % 2 ? below(count / 2) : count - 1 - below(16);
-            const std::size_t word = i < 7 ? std::size_t(i) : 1 + below(6), at = 14 * row + 2 * word;
-            data[at] = std::uint8_t(random()), data[at + 1] = word == 2 || word == 3 || word == 4 ? 0 : std::uint8_t(below(4));
-            if (word >= 2 && word <= 4) data[at] %= i % 3 ? 32 : 33;
+    if (json) {
+        for (int damage = 1; damage < int(Damage::count); ++damage) {
+            p.start("course file damage " + std::to_string(damage));
+            line_up(p, 10, 5);
+            p.damaged_path = course;
+            p.damage = Damage(damage);
+            if (p.enter(WRF_SCENE_ROAD)) p.ticks(4);
         }
-        run("words " + std::to_string(i), map, data);
-    }
-    for (int i = 0; i < 16; ++i) {
-        Bytes data = objects;
-        for (int j = 0; j < 1 + i % 4; ++j) {
-            const std::size_t at = 2 * below(data.size() / 2);
-            data[at] = std::uint8_t(random() % (i % 2 ? 28 : 256)), data[at + 1] = i % 3 ? 0 : std::uint8_t(random());
+        const Bytes file = original(course);
+        const std::string whole(file.begin(), file.end());
+        std::vector<std::string> lines;
+        std::vector<std::size_t> rows, objects;
+        std::istringstream input(whole);
+        for (std::string line; std::getline(input, line); lines.push_back(line)) {
+            if (line.find("\"heading\"") != std::string::npos) rows.push_back(lines.size());
+            if (line.find("\"at\"") != std::string::npos) objects.push_back(lines.size());
         }
-        run("words " + std::to_string(i), scenery, data);
+        const auto joined = [](const std::vector<std::string>& parts) {
+            std::string all;
+            for (const auto& part : parts) all += part + "\n";
+            return text(all);
+        };
+        // Give a number of a line, counted from the left, another value.
+        const auto put = [](std::string& line, std::size_t which, int value) {
+            std::size_t at = 0, end = 0;
+            for (std::size_t i = 0; i <= which; ++i) {
+                at = line.find_first_of("-0123456789", end);
+                if (at == std::string::npos) return;
+                end = std::min(line.find_first_not_of("-0123456789", at), line.size());
+            }
+            line.replace(at, end - at, std::to_string(value));
+        };
+        // Group, height, three surfaces, heading, line of the rivals. The race starts 1,000 units, or 16 rows,
+        // before the end of the course.
+        for (int i = 0; i < 24; ++i) {
+            auto changed = lines;
+            for (int j = 0; j < 10; ++j) {
+                const std::size_t row = j % 2 ? below(rows.size() / 2) : rows.size() - 1 - below(16);
+                const std::size_t number = i < 7 ? std::size_t(i) : 1 + below(6);
+                const bool surface = number >= 2 && number <= 4;
+                put(changed[rows[row]], number, surface ? int(below(i % 3 ? 32 : 33)) : int(below(number == 0 ? 60 : 1024)) - (number == 6 ? 512 : 0));
+            }
+            run("rows " + std::to_string(i), course, joined(changed));
+        }
+        // The number of an object and its place.
+        for (int i = 0; i < 16; ++i) {
+            auto changed = lines;
+            for (int j = 0; j < 1 + i % 4; ++j)
+                put(changed[objects[below(objects.size())]], below(4), int(below(i % 2 ? 28 : 256)) * (i % 3 ? 1 : 100));
+            run("objects " + std::to_string(i), course, joined(changed));
+        }
+        for (const auto& [from, to] : std::vector<std::pair<std::string, std::string>>{
+                 {"\"version\": 1", "\"version\": 2"}, {"\"heading\"", "\"height\""}, {"\"rival_jump\": false", "\"rival_jump\": 0"},
+                 {"\"object\"", "\"wall\""}, {"\"at\": [", "\"at\": [1.5, "}, {"\"rows\": [", "\"rows\": [,"}, {"\"groups\"", "\"gr\\u006fups\""}}) {
+            std::string changed = whole;
+            changed.replace(changed.find(from), from.size(), to);
+            run("with " + to, course, text(changed));
+        }
+        return;
     }
     for (const char* line : {"# only a comment\n", "\n", "0 0 0 8 -1 -1 1 1", "x\n", "H\n", "H 0 0 0\n", "H 0 5 16\n", "H 0 5 3 9\n", "H 99 5 1\n",
                              "H 1 40 7\n", "0 0 0 8 -1 -1 1 1 1\n", "99 0 0 8 -1 -1 1 1\n", "0 10 0 8 -1 -1 1 1\n", "0 0 0 8 1 -1 -1 1\n",
@@ -1011,6 +1050,7 @@ void road_faults(Player& p)
     if (!p.enter(WRF_SCENE_ROAD)) throw std::runtime_error("the race does not start");
     int frame = 0;
     for (const auto& path : std::set<std::string>(p.paths)) {
+        if (path.starts_with("assets/MAP/") && !path.ends_with(".png")) continue; // see course_files
         // Hundreds of files are frames such as 012.png. They take turns, every other file gets every damage.
         const bool numbered = path.size() > 5 && std::isdigit(static_cast<unsigned char>(path[path.size() - 5])) &&
                               std::isdigit(static_cast<unsigned char>(path[path.size() - 6]));
@@ -1124,7 +1164,8 @@ try {
     else if (group == "demonstrations") demonstrations(player);
     else if (group == "timeout") timeout(player);
     else if (group == "road-faults") road_faults(player);
-    else if (group == "course-files") course_files(player);
+    else if (group == "course-files") course_files(player, false);
+    else if (group == "course-json") course_files(player, true);
     else if (group == "full-lock") full_lock(player);
     else if (group == "quiet") quiet(player);
     else if (group == "good-races") for (const auto& race : good_races) good_race(player, race);

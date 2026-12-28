@@ -74,7 +74,6 @@ struct CourseAssets {
     std::vector<ScaledSprite> objects;
     std::vector<Sprite> textures; // of the walls
     Sprite minimap;
-    std::vector<Point> minimap_points; // one for each row of the road
 };
 
 // Throws if a file is missing or damaged. What an earlier race has kept is not loaded again.

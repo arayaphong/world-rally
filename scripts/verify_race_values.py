@@ -8,6 +8,8 @@ a difference that has not reached the picture yet. Example, about half a minute,
 before the change as OLD, which must have the stunts too:
 
     python3 -B scripts/verify_race_values.py HEAD build/native-game
+
+If the change also altered the files of the game, give the old version its own with --old-game.
 """
 import argparse
 from concurrent.futures import ThreadPoolExecutor
@@ -72,8 +74,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("old", help="Git revision to compare with")
     parser.add_argument("game", type=Path, help="folder with assets/ and data/, such as an installed game")
+    parser.add_argument("--old-game", type=Path, help="the same for OLD (default: game)")
     args = parser.parse_args()
-    game = args.game.resolve()
+    games = [(args.old_game or args.game).resolve(), args.game.resolve()]
     with TemporaryDirectory(prefix="race-values-") as directory, ThreadPoolExecutor(os.cpu_count()) as pool:
         work = Path(directory)
         (work / "tree").mkdir()
@@ -84,7 +87,7 @@ def main():
             raise SystemExit(f"FAIL: race_trace.cpp of {args.old} has no stunts yet, choose a later revision")
         links = [build(pool, tree, work / side) for side, tree in (("old", work / "tree"), ("new", ROOT))]
         programs = [link() for link in links]
-        runs = [[pool.submit(drive, program, game, course, mode, work / f"{side}-{course}-{mode}") for course, mode in DRIVES]
+        runs = [[pool.submit(drive, program, games[side], course, mode, work / f"{side}-{course}-{mode}") for course, mode in DRIVES]
                 for side, program in enumerate(programs)]
         failures = []
         for (course, mode), old, new in zip(DRIVES, *runs):

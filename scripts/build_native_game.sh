@@ -32,6 +32,11 @@ if [[ $mode != all && ! -f "$install_dir/manifest.json" ]]; then
     exit 1
 fi
 
+if [[ $mode == code && ! -f "$install_dir/assets/MAP/LEVEL00.json" ]]; then
+    echo "The assets are older than this code. Build all once: ./run_native.py --build all" >&2
+    exit 1
+fi
+
 mkdir -p -- "$(dirname -- "$install_dir")"
 stage=$(mktemp -d -- "$(dirname -- "$install_dir")/.native-build.XXXXXX")
 trap 'rm -rf -- "$stage"' EXIT

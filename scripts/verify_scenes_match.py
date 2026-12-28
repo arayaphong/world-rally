@@ -21,7 +21,7 @@ from compiler import CXX_STANDARD, cxx
 
 ROOT = Path(__file__).resolve().parents[1]
 WALKS = [str(seed) for seed in range(1, 21)]
-RACES = ["road-faults", "course-files", "demonstrations", "good-races", "full-lock", "quiet", "races", "timeout", *(f"race-{course}" for course in range(1, 17))]
+RACES = ["road-faults", "course-files", "course-json", "demonstrations", "good-races", "full-lock", "quiet", "races", "timeout", *(f"race-{course}" for course in range(1, 17))]
 PARTS = {"races": RACES, "menus": ["results", "intro", "faults", "selection", "setup", *WALKS]}
 # What a scene prints when it fails.
 ERROR = re.compile(r"(front|selection|road|road render|data/SETUP/SETUP\.CFG): ")
@@ -60,6 +60,9 @@ def main():
     parser.add_argument("--part", choices=PARTS, help="compare only the menus or only the races")
     args = parser.parse_args()
     groups = [group for part, names in PARTS.items() if args.part in (None, part) for group in names]
+    if "course-json" in groups and not (args.old / "assets/MAP/LEVEL21.json").is_file():
+        groups.remove("course-json")
+        print(f"{args.old} has binary course files, so damaged JSON files are not compared")
     with TemporaryDirectory(prefix="scenes-match-") as directory, ThreadPoolExecutor(os.cpu_count()) as pool:
         work = Path(directory)
         program = work / "scene_trace"

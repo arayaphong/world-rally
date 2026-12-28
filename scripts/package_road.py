@@ -17,7 +17,7 @@ ASSETS = [
           f"assets/OBJS/OBJS{course.level}_contacts.txt",
           *(f"assets/TEXT/TEXT{course.level}/{i:02d}.png" for i in range(course.textures)),
           f"assets/MAP/LEVEL{course.level}.png",
-          *(f"assets/MAP/LEVEL{course.level}.{ext}" for ext in ("MAP", "OBJ", "POS")),
+          f"assets/MAP/LEVEL{course.level}.json",
       )),
     *(f"assets/MUSIC/TRACK{track:02d}.ogg" for track in sorted({course.music for course in COURSES})),
     "assets/SFX/engine_startup.wav", "assets/SFX/engine.wav", "assets/SFX/lap_beep.wav",

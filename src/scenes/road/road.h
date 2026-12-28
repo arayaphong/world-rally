@@ -140,6 +140,7 @@ struct Segment {
     int heading;
     int recovery_lateral{};
     bool ai_jump{false};
+    std::array<int, 2> minimap{}; // where the small map shows a car on this row
 };
 struct DeckPoint {
     int lateral{}, height{}, z{}, left{}, right{};

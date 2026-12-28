@@ -86,9 +86,8 @@ void Hud::draw_minimap() const
 
 void Hud::draw_minimap_dot(int car) const
 {
-    const auto row = static_cast<std::size_t>(sim_.field[car].progress) / section % assets_.minimap_points.size();
-    const Point& point = assets_.minimap_points[row];
-    text(222 + point.x, top_ + 58 + point.y, car == sim_.player ? "%" : "\234");
+    const auto [x, y] = sim_.track.segment_at(row_of(sim_.field[car].progress)).minimap;
+    text(222 + x, top_ + 58 + y, car == sim_.player ? "%" : "\234");
 }
 
 void Hud::draw_lamps() const

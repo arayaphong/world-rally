@@ -1,5 +1,5 @@
 #include "track_files.h"
-#include "little_endian.h"
+#include "json_reader.h"
 #include "road_course_config.h"
 #include "setup.h"
 #include <algorithm>
@@ -7,6 +7,7 @@
 #include <charconv>
 #include <cstdlib>
 #include <format>
+#include <limits>
 #include <new>
 #include <optional>
 #include <ranges>
@@ -17,20 +18,12 @@
 
 namespace road {
 namespace {
-constexpr std::uint16_t end_mark = 0xffff; // after each group, after the last group and after the last row
 constexpr std::size_t max_groups = 256, max_props = 256;
-constexpr unsigned surface_codes = 32;
-constexpr std::size_t object_bytes = 8, row_bytes = 14;
+constexpr int surface_codes = 32, longest_line = 2048;
 
 void require(bool condition, const char* problem)
 {
     if (!condition) throw std::runtime_error(problem);
-}
-
-std::uint16_t word_at(std::span<const std::uint8_t> file, std::size_t at) { return wrf::load_le<std::uint16_t>(file, at); }
-std::int16_t signed_word_at(std::span<const std::uint8_t> file, std::size_t at)
-{
-    return static_cast<std::int16_t>(word_at(file, at));
 }
 
 // Read a file and name it in the error if it is damaged.
@@ -39,7 +32,7 @@ auto parse_file(const wrf::Host& host, const std::string& path, Parse parse)
 {
     const wrf::Bytes file = host.read(path);
     try {
-        return parse(file);
+        return parse(std::string_view(reinterpret_cast<const char*>(file.data()), file.size()));
     } catch (const std::bad_alloc&) {
         throw;
     } catch (const std::exception& error) {
@@ -97,22 +90,14 @@ Obstacle moved(Obstacle bounds, const Object& object)
     return bounds;
 }
 
-Object parse_object(std::span<const std::uint8_t> file, std::size_t at)
-{
-    const Object object{word_at(file, at), signed_word_at(file, at + 2) - 400, signed_word_at(file, at + 4),
-                        signed_word_at(file, at + 6)};
-    require(object.z >= 0 && object.z < section, "an object lies outside its row");
-    return object;
-}
-
 // Collects the objects of one group after the other.
 class SceneryBuilder {
 public:
     SceneryBuilder(std::span<const ObjectDescriptor> table, std::span<const Wall> walls) : table_(table), walls_(walls) {}
 
+    std::size_t groups() const { return scenery_.objects.size(); }
     void begin_group()
     {
-        require(scenery_.objects.size() < max_groups, "too many groups of objects");
         scenery_.objects.emplace_back();
         scenery_.props.emplace_back();
         scenery_.obstacles.emplace_back();
@@ -124,7 +109,6 @@ public:
         if (object.id < table_.size()) {
             add_sprite(object, table_[object.id]);
         } else {
-            require(object.id >= first_wall_id && object.id - first_wall_id < walls_.size(), "an object that the course lacks");
             scenery_.objects.back().push_back(object);
             const auto bounds = wall_bounds(walls_[object.id - first_wall_id], object.id);
             if (bounds) add_obstacle(moved(*bounds, object), bounds->far);
@@ -159,6 +143,58 @@ private:
         scenery_.obstacle_reach = std::max(scenery_.obstacle_reach, half);
     }
 };
+
+Segment read_row(wrf::JsonReader& json)
+{
+    constexpr int lowest = std::numeric_limits<std::int16_t>::min(), highest = std::numeric_limits<std::int16_t>::max();
+    Segment row{};
+    json.members<7>({"group", "height", "surface", "heading", "rival_line", "rival_jump", "minimap"}, [&](std::size_t member) {
+        switch (member) {
+        case 0: row.group = static_cast<unsigned>(json.integer(0, max_groups - 1)); break;
+        case 1: row.elevation = json.integer(lowest, highest); break;
+        case 2: std::ranges::copy(json.integers<3>(0, surface_codes - 1), row.surface.begin()); break;
+        case 3: row.heading = json.integer(lowest, highest); break;
+        case 4: row.recovery_lateral = json.integer(-longest_line, longest_line - 1); break;
+        case 5: row.ai_jump = json.boolean(); break;
+        default: row.minimap = json.integers<2>(0, 255);
+        }
+    });
+    return row;
+}
+
+// An object has the number of its picture or of its wall, and its place: sideways, height, along the row.
+Object read_object(wrf::JsonReader& json, std::size_t picture_count, std::size_t wall_count)
+{
+    constexpr int lowest = std::numeric_limits<std::int16_t>::min(), highest = std::numeric_limits<std::int16_t>::max();
+    std::optional<unsigned> id;
+    std::optional<std::array<int, 3>> place;
+    json.object([&](std::string_view key) {
+        if (key == "at" && !place) {
+            place = json.integers<3>(lowest, highest);
+        } else if ((key == "object" || key == "wall") && !id) {
+            const bool wall = key == "wall";
+            const int count = static_cast<int>(wall ? wall_count : picture_count);
+            id = static_cast<unsigned>(json.integer(0, count - 1)) + (wall ? first_wall_id : 0);
+        } else {
+            json.fail(std::format("\"{}\" does not belong here", key));
+        }
+    });
+    if (!id || !place) json.fail("an object without a number or a place");
+    const auto [x, y, z] = *place;
+    if (z < 0 || z >= section) json.fail("an object lies outside its row");
+    return {*id, x, y, z};
+}
+
+Scenery read_scenery(wrf::JsonReader& json, std::span<const ObjectDescriptor> table, std::span<const Wall> walls)
+{
+    SceneryBuilder builder(table, walls);
+    json.array([&] {
+        if (builder.groups() == max_groups) json.fail("too many groups of objects");
+        builder.begin_group();
+        json.array([&] { builder.add(read_object(json, table.size(), walls.size())); });
+    });
+    return std::move(builder).finish();
+}
 
 // The props of the whole course, each at its place along the road.
 std::vector<MovingObject> place_props(std::span<const Segment> rows, std::span<const std::vector<Object>> props)
@@ -200,38 +236,24 @@ std::vector<ObjectDescriptor> parse_object_table(std::string_view text, std::siz
     return table;
 }
 
-Scenery parse_scenery(std::span<const std::uint8_t> file, std::span<const ObjectDescriptor> table, std::span<const Wall> walls)
+CourseFile parse_course(std::string_view text, std::span<const ObjectDescriptor> table, std::span<const Wall> walls)
 {
-    SceneryBuilder builder(table, walls);
-    std::size_t at = 0;
-    do {
-        builder.begin_group();
-        for (; word_at(file, at) != end_mark; at += object_bytes) builder.add(parse_object(file, at));
-        at += sizeof(end_mark);
-    } while (word_at(file, at) != end_mark);
-    return std::move(builder).finish();
-}
-
-std::vector<Segment> parse_rows(std::span<const std::uint8_t> file, std::size_t group_count)
-{
-    std::vector<Segment> rows;
-    for (std::size_t at = 0; word_at(file, at) != end_mark; at += row_bytes) {
-        // The line that rivals drive in twelve bits with a sign, and whether they jump here in the highest bit.
-        const std::uint16_t line = word_at(file, at + 12);
-        const Segment row{
-            .group = word_at(file, at),
-            .elevation = signed_word_at(file, at + 2),
-            .surface = {word_at(file, at + 4), word_at(file, at + 6), word_at(file, at + 8)},
-            .heading = signed_word_at(file, at + 10),
-            .recovery_lateral = static_cast<std::int16_t>(line << 4) >> 4,
-            .ai_jump = (line & 0x8000) != 0,
-        };
-        require(row.group < group_count, "a row with an unknown group of objects");
-        require(std::ranges::max(row.surface) < surface_codes, "a row with an unknown surface");
-        rows.push_back(row);
-    }
-    require(!rows.empty(), "a course without a road");
-    return rows;
+    CourseFile course;
+    wrf::JsonReader json(text);
+    json.members<3>({"version", "rows", "groups"}, [&](std::size_t member) {
+        switch (member) {
+        case 0:
+            if (json.integer(0, 1'000'000) != 1) json.fail("this game reads only version 1");
+            break;
+        case 1: json.array([&] { course.rows.push_back(read_row(json)); }); break;
+        default: course.scenery = read_scenery(json, table, walls);
+        }
+    });
+    json.finish();
+    require(!course.rows.empty(), "a course without a road");
+    require(std::ranges::max(course.rows, {}, &Segment::group).group < course.scenery.objects.size(),
+            "a row with an unknown group of objects");
+    return course;
 }
 
 TrackData load_track(const wrf::Host& host, const CourseConfig& config)
@@ -244,15 +266,13 @@ TrackData load_track(const wrf::Host& host, const CourseConfig& config)
     track.walls = config.walls;
     track.setup = wrf::Setup::load(host);
 
-    track.object_descriptors = parse_file(host, std::format("assets/OBJS/OBJS{}_contacts.txt", config.level), [&](std::span<const std::uint8_t> file) {
-        return parse_object_table({reinterpret_cast<const char*>(file.data()), file.size()}, config.object_count);
+    track.object_descriptors = parse_file(host, std::format("assets/OBJS/OBJS{}_contacts.txt", config.level), [&](std::string_view text) {
+        return parse_object_table(text, config.object_count);
     });
-    auto scenery = parse_file(host, std::format("assets/MAP/LEVEL{}.OBJ", config.level), [&](std::span<const std::uint8_t> file) {
-        return parse_scenery(file, track.object_descriptors, track.walls);
+    auto [rows, scenery] = parse_file(host, std::format("assets/MAP/LEVEL{}.json", config.level), [&](std::string_view text) {
+        return parse_course(text, track.object_descriptors, track.walls);
     });
-    track.rows = parse_file(host, std::format("assets/MAP/LEVEL{}.MAP", config.level), [&](std::span<const std::uint8_t> file) {
-        return parse_rows(file, scenery.objects.size());
-    });
+    track.rows = std::move(rows);
     track.initial_moving = place_props(track.rows, scenery.props);
     track.groups = std::move(scenery.objects);
     track.obstacles = std::move(scenery.obstacles);

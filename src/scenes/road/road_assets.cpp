@@ -36,17 +36,6 @@ std::array<std::int16_t, 512> load_view_sine(const wrf::Host& host)
     for (std::size_t i = 0; i < sine.size(); ++i) sine[i] = static_cast<std::int16_t>(wrf::load_le<std::uint16_t>(file, 2 * i));
     return sine;
 }
-
-// Two bytes for each row. The file may go on after the last row.
-std::vector<Point> load_minimap_points(const wrf::Host& host, const std::string& path, std::size_t rows)
-{
-    const wrf::Bytes file = host.read(path);
-    if (file.size() < 2 * rows) throw std::runtime_error(std::format("{}: truncated minimap points", path));
-    std::vector<Point> points;
-    points.reserve(rows);
-    for (std::size_t i = 0; i < rows; ++i) points.push_back({file[2 * i], file[2 * i + 1]});
-    return points;
-}
 }  // namespace
 
 CommonAssets::CommonAssets(const wrf::Host& host)
@@ -105,7 +94,6 @@ CourseAssets load_assets(const wrf::Host& host, const CourseConfig& config, cons
         assets.objects.emplace_back(std::move(picture));
     assets.textures = load_folder(host, std::format("assets/TEXT/TEXT{}", level), config.texture_count);
     assets.minimap = load_sprite(host, std::format("assets/MAP/LEVEL{}.png", level), 96, 96);
-    assets.minimap_points = load_minimap_points(host, std::format("assets/MAP/LEVEL{}.POS", level), track.rows.size());
     return assets;
 }
 

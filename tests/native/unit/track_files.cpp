@@ -2,29 +2,35 @@
 #include "track_files.h"
 #include "fake_host.h"
 #include "require.h"
-#include <initializer_list>
+#include <array>
+#include <format>
 #include <string>
+#include <utility>
 #include <vector>
 
 using namespace road;
 
 namespace {
-using Bytes = std::vector<std::uint8_t>;
-
-Bytes words(std::initializer_list<int> values)
+// One row and one object as in LEVELnn.json. A test changes a part of them.
+const std::string plain_row = R"({"group": 0, "height": 0, "surface": [0, 0, 0], "heading": 0, "rival_line": 0, "rival_jump": false, "minimap": [0, 0]})";
+std::string object(const std::string& kind, int id, int x, int y, int z)
 {
-    Bytes bytes;
-    for (const int value : values) bytes.push_back(std::uint8_t(value)), bytes.push_back(std::uint8_t(value >> 8));
-    return bytes;
+    return std::format(R"({{"{}": {}, "at": [{}, {}, {}]}})", kind, id, x, y, z);
 }
-constexpr int end = 0xffff;
-
-template <class Parse>
-void require_every_shorter_file_fails(const Bytes& file, Parse parse)
+std::string course(const std::string& rows, const std::string& groups)
 {
-    parse(file);
-    for (std::size_t size = 0; size < file.size(); ++size)
-        error_of<std::exception>([&] { parse(Bytes(file.begin(), file.begin() + std::ptrdiff_t(size))); });
+    return R"({"version": 1, "rows": [)" + rows + R"(], "groups": [)" + groups + "]}\n";
+}
+std::string changed(std::string text, const std::string& from, const std::string& to)
+{
+    require(text.contains(from), "the test changes a part that is there");
+    return text.replace(text.find(from), from.size(), to);
+}
+std::string joined(const std::vector<std::string>& parts)
+{
+    std::string all;
+    for (const auto& part : parts) all += (all.empty() ? "" : ", ") + part;
+    return all;
 }
 
 void check_object_table()
@@ -52,10 +58,11 @@ void check_scenery()
         {0, 0, {{-280, 5, -16}, {280, 5, -16}, {280, 5, 16}, {-280, 5, 16}}, 1}, // flat
         {0, 0, {{-280, -128, 16}, {280, -128, 16}, {280, 128, -16}, {-280, 128, -16}}, 1}, // a slope
     };
-    const auto parse = [&](const Bytes& file) { return parse_scenery(file, table, walls); };
-    const Bytes file = words({0, 500, -8, 3, 1, 400, 50, 0, 2, 410, 60, 63, 3, 400, 10, 1, 4, 400, 0, 0, end, // sprites
-                              0x1000, 450, 40, 20, 0x1001, 400, 0, 9, 0x1002, 400, 0, 0, 0x1003, 400, 0, 0, end, end});
-    const auto scenery = parse(file);
+    const auto parse = [&](const std::string& groups) { return parse_course(course(plain_row, groups), table, walls).scenery; };
+    const auto scenery = parse("[" + joined({object("object", 0, 100, -8, 3), object("object", 1, 0, 50, 0), object("object", 2, 10, 60, 63),
+                                             object("object", 3, 0, 10, 1), object("object", 4, 0, 0, 0)}) + "], [" +
+                               joined({object("wall", 0, 50, 40, 20), object("wall", 1, 0, 0, 9), object("wall", 2, 0, 0, 0),
+                                       object("wall", 3, 0, 0, 0)}) + "]");
     require(scenery.objects.size() == 2 && scenery.props.size() == 2 && scenery.obstacles.size() == 2 && scenery.decks.size() == 2, "two groups");
     const auto& sprites = scenery.objects[0];
     require(sprites.size() == 4 && sprites[0].id == 0 && sprites[0].x == 100 && sprites[0].y == -8 && sprites[0].z == 3, "a picture");
@@ -72,32 +79,44 @@ void check_scenery()
     require(is(stops[0], 46, 40 - 304, 54, 360, 4, 36) && stops[0].kind == ObjectKind::wall && stops[0].id == 0x1000, "a wall along the road");
     require(is(stops[1], -280, 0, 280, 320, 5, 13), "a wall across the road");
 
-    require_every_shorter_file_fails(file, parse);
-    for (const auto& bad : {words({5, 400, 0, 0, end, end}), words({0x0fff, 400, 0, 0, end, end}), words({0x1004, 400, 0, 0, end, end}),
-                            words({0, 400, 0, 64, end, end}), words({0, 400, 0, -1, end, end})})
-        error_of<std::runtime_error>([&] { parse(bad); });
-    require(parse(words({end, end})).objects.size() == 1, "one group without objects");
-    Bytes many;
-    for (int i = 0; i < 256; ++i) many.insert_range(many.end(), words({0, 400, 0, 0, end}));
-    Bytes closed = many;
-    closed.insert_range(closed.end(), words({end}));
-    require(parse(closed).objects.size() == 256, "as many groups as a course can have");
-    many.insert_range(many.end(), words({0, 400, 0, 0, end, end}));
-    error_of<std::runtime_error>([&] { parse(many); });
+    for (const auto& bad : {object("object", 5, 0, 0, 0), object("object", -1, 0, 0, 0), object("wall", 4, 0, 0, 0), object("wall", -1, 0, 0, 0),
+                            object("object", 0, 0, 0, 64), object("object", 0, 0, 0, -1), object("object", 0, 40000, 0, 0), object("tree", 0, 0, 0, 0),
+                            std::string(R"({"object": 0})"), std::string(R"({"at": [0, 0, 0]})"), std::string(R"({"object": 0, "at": [0, 0]})"),
+                            std::string(R"({"object": 0, "wall": 0, "at": [0, 0, 0]})"), std::string(R"({"object": 0, "at": [0, 0, 0], "at": [0, 0, 0]})")})
+        require(error_of<std::runtime_error>([&] { parse("[" + bad + "]"); }).starts_with("line 1: "), "refuses " + bad);
+    require(parse("[]").objects.size() == 1, "one group without objects");
+    std::vector<std::string> many(256, "[" + object("object", 0, 0, 0, 0) + "]");
+    require(parse(joined(many)).objects.size() == 256, "as many groups as a course can have");
+    many.push_back("[]");
+    require(error_of<std::runtime_error>([&] { parse(joined(many)); }) != "no error", "too many groups");
 }
 
 void check_rows()
 {
-    const Bytes file = words({1, -5, 0, 31, 2, -11000, 0x8fff, 0, 300, 1, 2, 3, 40, 0x07ff, 0, 0, 0, 0, 0, 0, 0x7800, end, 9});
-    const auto rows = parse_rows(file, 2);
-    require(rows.size() == 3 && rows[0].group == 1 && rows[0].elevation == -5 && rows[0].heading == -11000, "rows until the mark");
-    require(rows[0].surface == std::array{0u, 31u, 2u}, "left, road and right");
-    require(rows[0].recovery_lateral == -1 && rows[0].ai_jump, "a line of -1 and a jump");
-    require(rows[1].recovery_lateral == 2047 && !rows[1].ai_jump && rows[2].recovery_lateral == -2048, "the farthest lines");
-    require_every_shorter_file_fails(Bytes(file.begin(), file.end() - 2), [](const Bytes& part) { parse_rows(part, 2); });
-    error_of<std::runtime_error>([&] { parse_rows(file, 1); });
-    error_of<std::runtime_error>([&] { parse_rows(words({0, 0, 0, 32, 0, 0, 0, end}), 1); });
-    error_of<std::runtime_error>([&] { parse_rows(words({end}), 1); });
+    const std::string rows = R"({"group": 1, "height": -5, "surface": [0, 31, 2], "heading": -11000, "rival_line": -1, "rival_jump": true, "minimap": [53, 255]},
+ {"minimap": [1, 2], "rival_jump": false, "rival_line": 2047, "heading": 40, "surface": [1, 2, 3], "height": 300, "group": 0},
+ )" + changed(plain_row, "\"rival_line\": 0", "\"rival_line\": -2048");
+    const auto parse = [](const std::string& text) { return parse_course(text, {}, {}).rows; };
+    const std::string file = course(rows, "[], []");
+    const auto read = parse(file);
+    require(read.size() == 3 && read[0].group == 1 && read[0].elevation == -5 && read[0].heading == -11000, "every row");
+    require(read[0].surface == std::array{0u, 31u, 2u} && read[0].minimap == std::array{53, 255}, "left, road and right, and a point");
+    require(read[0].recovery_lateral == -1 && read[0].ai_jump, "a line of -1 and a jump");
+    require(read[1].recovery_lateral == 2047 && !read[1].ai_jump && read[1].elevation == 300 && read[2].recovery_lateral == -2048,
+            "the farthest lines, and names in another order");
+
+    for (std::size_t size = 0; size + 1 < file.size(); ++size) // without the last line break it is still complete
+        require(error_of<std::runtime_error>([&] { parse(file.substr(0, size)); }) != "no error", "a shorter file");
+    const std::string one = course(plain_row, "[]");
+    parse(one);
+    for (const auto& [from, to] : std::vector<std::pair<std::string, std::string>>{
+             {"\"group\": 0", "\"group\": 1"}, {"\"group\": 0, ", ""}, {"\"group\"", "\"grid\""}, {"\"heading\"", "\"height\""}, {"[0, 0, 0]", "[0, 32, 0]"},
+             {"[0, 0, 0]", "[0, 0]"}, {"[0, 0, 0]", "[0, 0, 0, 0]"}, {"\"height\": 0", "\"height\": 32768"}, {"\"height\": 0", "\"height\": -32769"},
+             {"\"rival_line\": 0", "\"rival_line\": 2048"}, {"\"rival_line\": 0", "\"rival_line\": -2049"}, {"false", "0"}, {"[0, 0]", "[0, 256]"},
+             {"\"version\": 1", "\"version\": 2"}, {"\"version\": 1, ", ""}, {plain_row, ""}, {"\n", "x"}})
+        require(error_of<std::runtime_error>([&] { parse(changed(one, from, to)); }) != "no error", "refuses " + to + " for " + from);
+    require(error_of<std::runtime_error>([&] { parse(changed(file, "\"heading\": 40", "\"heading\": 4e1")); }) == "line 2: '}' should be here",
+            "the error names the line");
 }
 }  // namespace
 

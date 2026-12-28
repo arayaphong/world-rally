@@ -15,6 +15,7 @@ from indexed_png import (
 )
 from package_front import ASSETS as FRONT_ASSETS, PAR_PALETTES
 from course_catalog import COURSES
+from course_json import BINARY as COURSE_FILES, to_json
 from package_road import ASSETS as ROAD_ASSETS
 from package_selection import ASSETS as SELECTION_ASSETS
 from rip_wrf_audio import rip
@@ -38,6 +39,7 @@ COD_SPECS = {
     "assets/DATA/DUST.png": ("assets/DATA/DUST.COD", 176, 51, 18, "assets/BACK/BLOX00.RAW"),
     "assets/DATA/DUST2.png": ("assets/DATA/DUST2.COD", 152, 40, 18, "assets/BACK/BLOX00.RAW"),
 }
+COURSE_ASSETS = {f"assets/MAP/LEVEL{course.level}.json" for course in COURSES}
 MAW_ASSETS = {
     name for name in ASSETS
     if name.startswith(("assets/OBJS/OBJS", "assets/TEXT/TEXT", "assets/DATA/CARS/", "assets/DATA/HERO"))
@@ -95,6 +97,7 @@ def prepare(archive, target):
             "assets/DATA/ENGINES.256", "assets/DATA/ENGINES.OFF",
             *(f"assets/DATA/HERO{i}A.MAW" for i in range(8)),
         }
+        course_sources = {f"assets/MAP/LEVEL{course.level}.{kind}" for course in COURSES for kind in COURSE_FILES}
         mod_sources = {"assets/SPL/EXTRA.MOD", "assets/SPL/ENGLAND.MOD", "assets/SPL/NEWYORK.MOD", "assets/SPL/DESERT.MOD"}
         for name in DISC_ASSETS:
             if name in PAR_PALETTES:
@@ -105,7 +108,7 @@ def prepare(archive, target):
                 cod_src, w, h, count, pal_src = COD_SPECS[name]
                 cod_targets[cod_src] = (name, w, h, count, pal_src)
                 needed_palettes.add(pal_src)
-            elif name in MAW_ASSETS:
+            elif name in MAW_ASSETS or name in COURSE_ASSETS:
                 continue
             elif name.endswith(".png"):
                 raw_targets[name[:-4] + ".RAW"] = name
@@ -113,7 +116,7 @@ def prepare(archive, target):
                 copy_targets.add(name)
         disc_sources = (
             set(par_targets) | set(cod_targets) | set(raw_targets) | copy_targets
-            | needed_palettes | maw_sources | mod_sources
+            | needed_palettes | maw_sources | mod_sources | course_sources
         )
 
         palettes = {}
@@ -132,7 +135,7 @@ def prepare(archive, target):
                     _write_bytes(game / raw_targets[rel], raw_to_png(payload))
                 if rel in needed_palettes:
                     palettes[rel] = payload[32:800]
-                if rel in par_targets or rel in cod_targets or rel in maw_sources or rel in mod_sources:
+                if rel in par_targets or rel in cod_targets or rel in maw_sources | mod_sources | course_sources:
                     blobs[rel] = payload
         for par_src, (dest_name, pal_src) in par_targets.items():
             _write_bytes(game / dest_name, par_to_png(blobs[par_src], palettes[pal_src]))
@@ -142,6 +145,8 @@ def prepare(archive, target):
         for course in COURSES:
             code = course.level
             pal = palettes[f"assets/BACK/BLOX{code}.RAW"]
+            files = (blobs[f"assets/MAP/LEVEL{code}.{kind}"] for kind in COURSE_FILES)
+            _write_bytes(game / f"assets/MAP/LEVEL{code}.json", to_json(*files).encode("ascii"))
             _write_frames(game, f"assets/OBJS/OBJS{code}",
                           maw_indexed_frames(blobs[f"assets/OBJS/OBJS{code}.MAW"], course.objects, 120, 800),
                           pal, transparent_zero=True)

@@ -233,7 +233,7 @@ def collect_suites(tmp, install, env, with_hiscore):
     # A damaged PNG must fail without a leak or an access outside its buffers.
     unit("indexed_png", "-fsanitize=address,undefined", "src/scenes/common/indexed_png.cpp", "-lpng")
     unit("simd_blit", "src/scenes/common/simd_blit.cpp", "-lhwy")
-    for name in ("image", "scene_host", "scene_module", "setup"):
+    for name in ("image", "json_reader", "scene_host", "scene_module", "setup"):
         unit(name, runner=run_shared_unit)
     unit("road_input", "src/scenes/road/road_input.cpp", runner=run_shared_unit)
     unit("road_pause", "src/scenes/road/road_pause.cpp", runner=run_shared_unit)
