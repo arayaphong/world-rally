@@ -39,6 +39,7 @@ button:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
 #cover progress { width: min(320px, 80vw); height: 14px; accent-color: var(--yellow); }
 #views { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0; padding: 0; border: 0; }
 #views legend { padding: 0 0 6px; margin: auto; }
+@media (max-height: 440px) { #views legend { float: left; margin: auto 0; padding: 0; } }
 #views label { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; background: var(--panel); border: 2px solid #ffffff38; border-radius: 16px; cursor: pointer; }
 #views label:has(:checked) { border-color: var(--yellow); }
 #views label:has(:focus-visible) { outline: 3px solid var(--yellow); outline-offset: 2px; }
