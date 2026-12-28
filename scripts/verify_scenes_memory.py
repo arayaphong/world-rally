@@ -42,7 +42,7 @@ def main():
             return target
 
         objects = list(pool.map(compile_shared, shared))
-        commands = [[cxx(), *FLAGS, "-shared", *sorted((scenes / name).glob("*.cpp")), *objects,
+        commands = [[cxx(), *FLAGS, "-shared", *sorted((scenes / name).rglob("*.cpp")), *objects,
                      "-lpng", "-lhwy", "-lm", "-o", work / f"modules/{name}.so"] for name in ("front", "selection", "road")]
         commands.append([cxx(), *FLAGS, "-rdynamic", "tests/native/scene_trace.cpp", "-ldl", "-lz", "-o", program])
         list(pool.map(lambda command: subprocess.run(command, cwd=ROOT, check=True), commands))

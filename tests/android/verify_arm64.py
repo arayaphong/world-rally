@@ -49,7 +49,7 @@ def build_pc(work):
     work.mkdir(parents=True, exist_ok=True)
     scenes = ROOT / "src/scenes"
     flags = ["-O2", "-Wall", "-Wextra", "-DHWY_SHARED_DEFINE", "-Isrc/abi", "-Isrc/compat", "-Isrc/scenes/common", f"-I{scenes / 'road'}"]
-    sources = [*sorted((scenes / "road").glob("*.cpp")), *sorted((scenes / "common").glob("*.cpp")),
+    sources = [*sorted((scenes / "road").rglob("*.cpp")), *sorted((scenes / "common").glob("*.cpp")),
                ROOT / "src/compat/setup_config.cpp", ROOT / "tests/android/race_trace.cpp"]
 
     def compile_one(source):

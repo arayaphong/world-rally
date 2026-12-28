@@ -67,7 +67,6 @@ void require(bool cond, const std::string& msg) {
 
 struct Env {
     road::RaceSimulation sim;
-    road::CourseAssets assets;
     road::RoadRenderer renderer;
 
     void setup(const wrf_host_v2& host, uint32_t course_id, double progress, double lateral, uint32_t speed) {
@@ -75,7 +74,7 @@ struct Env {
         require(cfg != nullptr, "course config not found");
         sim = road::RaceSimulation{};
         sim.track = road::load_track(wrf::Host(host), *cfg);
-        assets = road::load_assets(wrf::Host(host), *cfg, sim.track);
+        renderer = road::load_renderer(wrf::Host(host), *cfg, sim.track.setup);
         sim.player = 0;
         sim.player_controls().assign(road::ControllerKind::human);
         sim.race.countdown = 0;
@@ -247,9 +246,9 @@ int main(int argc, char** argv) {
                 for (const auto& m : burst.sim.moving_objects) {
                     if (m.is<road::SlidingHazard>()) view.sim.moving_objects.push_back(m);
                 }
-                view.renderer.draw(view.sim, view.assets);
+                view.renderer.draw(view.sim);
                 save_rgb_png(out_dir / "scotland_burst_mines.png", view.renderer.frame.pixels().data(),
-                             &view.assets.palette[0].r);
+                             &view.renderer.palette()[0].r);
             }
         }
         size_t type3_count = 0;
@@ -287,9 +286,9 @@ int main(int argc, char** argv) {
             hom.sim.player_controls().set_buttons(road::kAccelerate);
             hom.sim.step();
             if (!saved_flight && t == 8) {
-                hom.renderer.draw(hom.sim, hom.assets);
+                hom.renderer.draw(hom.sim);
                 save_rgb_png(out_dir / "scotland_homing_flight.png", hom.renderer.frame.pixels().data(),
-                             &hom.assets.palette[0].r);
+                             &hom.renderer.palette()[0].r);
                 saved_flight = true;
             }
             if (hom.sim.field[1].recovering()) saw_hit = true;
@@ -300,9 +299,9 @@ int main(int argc, char** argv) {
             if (fx_cnt == 6) {
                 saw_fx = true;
                 if (!saved_exp) {
-                    hom.renderer.draw(hom.sim, hom.assets);
+                    hom.renderer.draw(hom.sim);
                     save_rgb_png(out_dir / "scotland_homing_explosion.png", hom.renderer.frame.pixels().data(),
-                                 &hom.assets.palette[0].r);
+                                 &hom.renderer.palette()[0].r);
                     saved_exp = true;
                 }
             }

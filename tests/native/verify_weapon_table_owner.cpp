@@ -75,7 +75,6 @@ void save_rgb_png(const fs::path& path, const uint8_t* idx, const uint8_t* pal)
 
 struct Env {
     road::RaceSimulation sim;
-    road::CourseAssets assets;
     road::RoadRenderer renderer;
 
     void setup(const wrf_host_v2& host, double progress = 1000.0, double lateral = 0.0, uint32_t speed = 0x30000u)
@@ -84,7 +83,7 @@ struct Env {
         require(cfg != nullptr, "Scotland config missing");
         sim = road::RaceSimulation{};
         sim.track = road::load_track(wrf::Host(host), *cfg);
-        assets = road::load_assets(wrf::Host(host), *cfg, sim.track);
+        renderer = road::load_renderer(wrf::Host(host), *cfg, sim.track.setup);
         sim.player = 0;
         sim.player_controls().assign(road::ControllerKind::human);
         sim.race.countdown = 0;
@@ -185,9 +184,9 @@ int main(int argc, char** argv)
             env.sim.player_controls().set_buttons(road::kAccelerate);
             env.sim.step();
             if (!shot_saved && t == 3) {
-                env.renderer.draw(env.sim, env.assets);
+                env.renderer.draw(env.sim);
                 save_rgb_png(out_dir / "scotland_ai_reverse_mine.png",
-                             env.renderer.frame.pixels().data(), &env.assets.palette[0].r);
+                             env.renderer.frame.pixels().data(), &env.renderer.palette()[0].r);
                 shot_saved = true;
             }
             for (const auto& ev : env.sim.events) {
@@ -247,9 +246,9 @@ int main(int argc, char** argv)
             }
             if (owned_fx == 6 && !saw_explosion) {
                 saw_explosion = true;
-                hom.renderer.draw(hom.sim, hom.assets);
+                hom.renderer.draw(hom.sim);
                 save_rgb_png(out_dir / "scotland_owner_homing_strike.png",
-                             hom.renderer.frame.pixels().data(), &hom.assets.palette[0].r);
+                             hom.renderer.frame.pixels().data(), &hom.renderer.palette()[0].r);
             }
         }
         require(saw_explosion &&

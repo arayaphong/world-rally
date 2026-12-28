@@ -15,6 +15,7 @@ import sys
 from tempfile import TemporaryDirectory
 import time
 
+from check_native_boundary import check_renderers
 from compiler import CXX_STANDARD, cxx
 from exception_tables import functions_without_table, require_tables
 
@@ -135,7 +136,7 @@ def shared_sources():
 
 def ensure_road_objs(tmp: Path) -> list[str]:
     _, road, _ = road_compile_env()
-    return compile_once(tmp / "road_objs", (*shared_sources(), *sorted(road.glob("*.cpp"))))
+    return compile_once(tmp / "road_objs", (*shared_sources(), *sorted(road.rglob("*.cpp"))))
 
 
 def build_road_harness(tmp: Path, name: str, test_cpp: Path, extra_srcs=(), extra_inc=(), extra_libs=()) -> Path:
@@ -218,6 +219,9 @@ def collect_suites(tmp, install, env, with_hiscore):
     suites.append(Suite("check", "cases_csv_check", TESTS / "cases.csv",
                         partial(check_cases_csv, suites), needs_install=False))
 
+    suites.append(Suite("check", "renderer_boundary", ROOT / "scripts/check_native_boundary.py",
+                        partial(check_renderers, ROOT / "src/scenes/road"), needs_install=False))
+
     def unit(name, *link_args, runner=run_unit):
         path = TESTS / "unit" / f"{name}.cpp"
         suites.append(Suite("unit", name, path, partial(runner, tmp, path, *link_args),
@@ -237,7 +241,7 @@ def collect_suites(tmp, install, env, with_hiscore):
         unit(name, runner=run_shared_unit)
     unit("road_input", "src/scenes/road/road_input.cpp", runner=run_shared_unit)
     unit("road_pause", "src/scenes/road/road_pause.cpp", runner=run_shared_unit)
-    unit("road_picture", *(f"src/scenes/road/{name}.cpp" for name in ("road_canvas", "road_ground", "road_sky", "road_view")),
+    unit("road_picture", *(f"src/scenes/road/sprites/{name}.cpp" for name in ("road_canvas", "road_ground", "road_sky", "road_view")),
          runner=run_shared_unit)
     unit("world_view", runner=run_simulation_unit)
     unit("road_ai", runner=run_simulation_unit)
@@ -267,6 +271,7 @@ def collect_suites(tmp, install, env, with_hiscore):
     integration("road_weapon_table_owner_headless", "verify_weapon_table_owner.cpp")
     integration("road_symmetric_controller_headless", "verify_symmetric_controller.cpp")
     integration("road_camera_feedback_headless", "verify_camera_combat_feedback.cpp")
+    integration("world_renderer_headless", "verify_world_renderer.cpp")
     integration("road_ai_pace_headless", "verify_ai_pace_headless.cpp", shot="tokyo_ai_pack.png")
     integration("contact_render_audio_headless", "verify_contact_render_audio.cpp", mixer=True)
 

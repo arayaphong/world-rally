@@ -101,7 +101,6 @@ void save_rgb_png(const fs::path& path, const uint8_t* idx, const uint8_t* pal)
 
 struct Env {
     road::RaceSimulation sim;
-    road::CourseAssets assets;
     road::RoadRenderer renderer;
 
     void setup(const wrf_host_v2& host)
@@ -110,7 +109,7 @@ struct Env {
         require(cfg != nullptr, "Scotland config missing");
         sim = road::RaceSimulation{};
         sim.track = road::load_track(wrf::Host(host), *cfg);
-        assets = road::load_assets(wrf::Host(host), *cfg, sim.track);
+        renderer = road::load_renderer(wrf::Host(host), *cfg, sim.track.setup);
         sim.player = 0;
         sim.player_controls().assign(road::ControllerKind::human);
         sim.race.countdown = 0;
@@ -190,14 +189,14 @@ int main(int argc, char** argv)
         require(!road::RoadRumble{}.strength(env.sim), "nearby AI collisions must not shake the player's pad");
 
         // Verify 3D projected rival sparks visibly alter rendered 320x200 pixels
-        env.renderer.draw(env.sim, env.assets);
+        env.renderer.draw(env.sim);
         const auto with_sparks = env.renderer.frame;
         save_rgb_png(out_dir / "scotland_multi_rival_impacts.png",
-                     with_sparks.pixels().data(), &env.assets.palette[0].r);
+                     with_sparks.pixels().data(), &env.renderer.palette()[0].r);
 
         auto saved_pool = env.sim.car_impacts;
         for (auto& imp : env.sim.car_impacts) imp.visible = false;
-        env.renderer.draw(env.sim, env.assets);
+        env.renderer.draw(env.sim);
         const auto without_sparks = env.renderer.frame;
         env.sim.car_impacts = saved_pool;
 
@@ -322,9 +321,9 @@ int main(int argc, char** argv)
                     saw_bomb_explode = true;
             }
             if (saw_bomb_explode && !saved_combo) {
-                env.renderer.draw(env.sim, env.assets);
+                env.renderer.draw(env.sim);
                 save_rgb_png(out_dir / "scotland_camera_combat_explosion.png",
-                             env.renderer.frame.pixels().data(), &env.assets.palette[0].r);
+                             env.renderer.frame.pixels().data(), &env.renderer.palette()[0].r);
                 saved_combo = true;
             }
         }

@@ -4,6 +4,7 @@
 #include <format>
 #include <string>
 #include <string_view>
+#include <utility>
 
 namespace road {
 namespace {
@@ -24,8 +25,8 @@ std::string_view result_text(const RaceSimulation& sim)
 
 class Hud {
 public:
-    Hud(wrf::MutablePixelView target, const RaceSimulation& sim, const CourseAssets& assets)
-        : target_(target), sim_(sim), assets_(assets), common_(*assets.shared.common),
+    Hud(wrf::MutablePixelView target, const RaceSimulation& sim, const HudAssets& assets)
+        : target_(target), sim_(sim), assets_(assets), common_(*assets.common),
           // ROAD draws the instruments two rows further down in a picture that turns.
           top_(rotation_mode(sim.track.setup) ? 0 : -2)
     {}
@@ -45,8 +46,8 @@ private:
 
     wrf::MutablePixelView target_;
     const RaceSimulation& sim_;
-    const CourseAssets& assets_;
-    const CommonAssets& common_;
+    const HudAssets& assets_;
+    const HudPictures& common_;
     int top_;
 };
 
@@ -126,13 +127,30 @@ void Hud::draw_pause_menu(PauseChoice chosen) const
 }
 }  // namespace
 
+HudPictures::HudPictures(const wrf::Host& host)
+    : small_font(wrf::load_small_font(host)),
+      large_font(wrf::load_large_font(host)),
+      lap_digits(wrf::load_strip(host, "assets/DATA/FONT8X16.png", 8, 16, 11)),
+      speed_digits(wrf::load_strip(host, "assets/DATA/SPD16X16.png", 16, 16, 11)),
+      icons(wrf::load_strip(host, "assets/DATA/FNT32X32.png", 32, 32, 22))
+{
+}
+
+HudAssets load_hud(const wrf::Host& host, std::string_view level, std::shared_ptr<const HudPictures> kept)
+{
+    if (!kept) kept = std::make_shared<HudPictures>(host);
+    HudAssets assets{std::move(kept), wrf::load_image(host, std::format("assets/MAP/LEVEL{}.png", level), 96, 96)};
+    assets.minimap.palette = wrf::vga_palette(assets.minimap.palette);
+    return assets;
+}
+
 int lamp_phase(const RaceSimulation& sim)
 {
     if (!sim.camera.at_grid() || (!sim.race.countdown && sim.race.ticks >= 55)) return -1;
     return sim.race.countdown ? std::min(2, (210 - sim.race.countdown) / 70) : 3;
 }
 
-void draw_hud(wrf::MutablePixelView target, const RaceSimulation& sim, const CourseAssets& assets,
+void draw_hud(wrf::MutablePixelView target, const RaceSimulation& sim, const HudAssets& assets,
               std::optional<PauseChoice> pause)
 {
     const Hud hud(target, sim, assets);

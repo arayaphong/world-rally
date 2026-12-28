@@ -497,11 +497,10 @@ int main(int argc, char** argv)
     if (!config) throw std::runtime_error("unknown course");
 
     road::RaceSimulation sim;
-    road::CourseAssets assets;
     road::RoadRenderer renderer;
     road::RoadRumble rumble;
     sim.track = road::load_track(wrf::Host(host), *config);
-    assets = road::load_assets(wrf::Host(host), *config, sim.track);
+    renderer = road::load_renderer(wrf::Host(host), *config, sim.track.setup);
     const bool stunts = argc == 6 && std::string(argv[5]) == "stunts";
     const unsigned course = sim.track.course_id;
     // The same grid as the road scene, with the player at the back. The stunts begin anywhere on it.
@@ -537,7 +536,7 @@ int main(int argc, char** argv)
         const auto events = std::move(sim.events);
         sim.events.clear();
         // Drawing takes most of the time, and the first drive compares every picture.
-        if (!stunts || left % 8 == 1) renderer.draw_if_changed(sim, assets);
+        if (!stunts || left % 8 == 1) renderer.draw_if_changed(sim);
         Trace trace;
         record(trace, sim, events);
         trace.add("rumble", strength);
@@ -552,6 +551,6 @@ int main(int argc, char** argv)
     }
     std::ofstream frame(out + ".frame", std::ios::binary);
     frame.write(reinterpret_cast<const char*>(renderer.frame.pixels().data()), renderer.frame.pixels().size());
-    frame.write(reinterpret_cast<const char*>(&assets.palette[0].r), sizeof(assets.palette));
+    frame.write(reinterpret_cast<const char*>(&renderer.palette()[0].r), sizeof(renderer.palette()));
     if (!values.flush() || !frame.flush()) throw std::runtime_error("cannot write " + out);
 }

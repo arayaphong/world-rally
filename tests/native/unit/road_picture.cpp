@@ -1,10 +1,10 @@
 // The ground, the sky, the things on the road and the turned picture of a race, without the files of the game.
 // scripts/verify_scenes_match.py compares the pictures of whole races.
 #include "require.h"
-#include "road_canvas.h"
-#include "road_ground.h"
-#include "road_sky.h"
-#include "road_view.h"
+#include "sprites/road_canvas.h"
+#include "sprites/road_ground.h"
+#include "sprites/road_sky.h"
+#include "sprites/road_view.h"
 #include <algorithm>
 #include <cmath>
 #include <numbers>

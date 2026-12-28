@@ -13,6 +13,7 @@
 | ขับรถทีละคัน: คำสั่ง พื้นและการกระโดด น้ำและการกลับสนาม พวงมาลัย ระยะที่เดิน | `road_controller.cpp`, `road_height.cpp`, `road_recovery.cpp`, `road_steering.cpp`, `road_ai_steering.cpp`, `road_sim_physics.cpp` |
 | วัตถุเคลื่อนที่และการชน | `road_moving.cpp`, `road_collision.cpp`, `road_crossing.cpp`, `road_moving_contact.cpp` |
 | รอบ อันดับ กล้อง และภาพรอยชน | `road_progress.cpp`, `road_camera.cpp`, `road_impact.cpp` |
+| ภาพ: สิ่งที่กล้องเห็น ช่องเสียบตัววาด ภาพ sprite และหน้าปัด ดู[จากข้อมูลสนามถึงภาพ](rendering.md#native-view) | `world_view.cpp`, `world_renderer.cpp`, `sprites/`, `road_render.cpp`, `road_hud.cpp` |
 
 การแก้ไฟล์เหล่านี้โดยไม่ตั้งใจให้ผลเปลี่ยนต้องได้ค่าเดิมทุกบิต สามจุดต่อไปนี้ย่อแล้วผลเปลี่ยนโดยที่การขับทั่วไปมองไม่เห็น
 

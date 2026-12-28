@@ -297,17 +297,16 @@ void test_line_overtaking_weaving_and_jump(const wrf_host_v2& host, const fs::pa
 
     // 4e. Render a multi-tick Tokyo checkpoint frame to verify live rendering with AI pack
     road::RaceSimulation vis;
-    road::CourseAssets assets;
     road::RoadRenderer renderer;
     const auto* cfg = road::find_course_config(WRF_COURSE_TOKYO);
     vis.track = road::load_track(wrf::Host(host), *cfg);
-    assets = road::load_assets(wrf::Host(host), *cfg, vis.track);
+    renderer = road::load_renderer(wrf::Host(host), *cfg, vis.track.setup);
     setup_course(host, vis, WRF_COURSE_TOKYO, 7, 5);
     vis.player_controls().set_buttons(road::kAccelerate);
     for (int t = 0; t < 180; ++t) vis.step();
     vis.camera.advance(vis.track, vis.field[vis.player]);
-    renderer.draw_if_changed(vis, assets);
-    save_rgb_png(shot_path, renderer.frame.pixels().data(), &assets.palette[0].r);
+    renderer.draw_if_changed(vis);
+    save_rgb_png(shot_path, renderer.frame.pixels().data(), &renderer.palette()[0].r);
     std::printf("Case 4 (racing line, overtaking, weaving, jump & Tokyo pack render): PASS\n");
 }
 }  // namespace

@@ -1,4 +1,8 @@
-"""Build the native install in a source tree and resource tree without DOS components."""
+"""Build the native install in a source tree and resource tree without DOS components.
+
+It also checks that the race and the renderers of its world know each other only through WorldView and
+WorldRenderer. scripts/run_native_tests.py runs that part alone as renderer_boundary.
+"""
 import argparse
 from hashlib import sha256
 import json
@@ -18,6 +22,34 @@ BUILD_FILES = (
     "package_front.py", "package_selection.py", "package_road.py", "course_catalog.py",
 )
 DOS_SYMBOL = re.compile(r"x86emu|\bRealMode\b|\bVideoBios\b|\bSoundBlaster\b|\bvga_rgb\b|\bDos::")
+
+
+# Each folder in src/scenes/road is a renderer. It may use these headers of the race and no others.
+RENDERER_HEADERS = {"world_renderer.h", "world_view.h", "road_units.h", "road_math.h", "road_walls.h"}
+
+
+def check_renderers(road):
+    """Follow the includes between the files of the race."""
+    def includes(path):
+        for name in re.findall(r'^\s*#\s*include\s*"(.+?)"', path.read_text(encoding="utf-8"), re.M):
+            for folder in (path.parent, road):
+                if (folder / name).is_file():
+                    yield (folder / name).resolve()
+                    break
+
+    road = road.resolve()
+    count = 0
+    for path in sorted(road.rglob("*")):
+        for target in includes(path) if path.suffix in (".cpp", ".h", ".inc") else ():
+            count += 1
+            if path.parent != road or path.name in RENDERER_HEADERS:
+                if target.parent != path.parent and target.name not in RENDERER_HEADERS or target.name == "road.h":
+                    raise ValueError(f"{path.relative_to(road)} belongs to the renderers and includes {target.name}")
+                if path.parent == road and target.name not in RENDERER_HEADERS:
+                    raise ValueError(f"{path.name} is for the renderers and includes {target.name}")
+            elif target.parent != road and path.name != "world_renderer.cpp":
+                raise ValueError(f"{path.name} belongs to the race and includes {target.relative_to(road)}")
+    print(f"  followed {count} includes: the race and its renderers share only {len(RENDERER_HEADERS)} headers")
 
 
 def without_dos_executables(root):
@@ -50,6 +82,7 @@ def audit(install):
 
 
 def check(install):
+    check_renderers(ROOT / "src/scenes/road")
     current = audit(install)
     with tempfile.TemporaryDirectory(prefix="wrf-native-only-") as tmp:
         work = Path(tmp)

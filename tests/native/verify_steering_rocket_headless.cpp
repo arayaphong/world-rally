@@ -241,11 +241,10 @@ void test_surface_slide_and_drift_penalty(const wrf_host_v2& host, const fs::pat
 
     // Render 320x200 Scotland frame of driver 3 in hard turn drift
     road::RaceSimulation vis;
-    road::CourseAssets assets;
     road::RoadRenderer renderer;
     const auto* cfg = road::find_course_config(WRF_COURSE_SCOTLAND);
     vis.track = road::load_track(wrf::Host(host), *cfg);
-    assets = road::load_assets(wrf::Host(host), *cfg, vis.track);
+    renderer = road::load_renderer(wrf::Host(host), *cfg, vis.track.setup);
     vis.player = 7;
     vis.player_controls().assign(road::ControllerKind::human);
     vis.race.lap_limit = 4;
@@ -266,8 +265,8 @@ void test_surface_slide_and_drift_penalty(const wrf_host_v2& host, const fs::pat
     vis.player_controls().set_buttons(road::kAccelerate | road::kRight);
     for (int t = 0; t < 75; ++t) vis.step();
     vis.camera.advance(vis.track, vis.field[vis.player]);
-    renderer.draw_if_changed(vis, assets);
-    save_rgb_png(shot_path, renderer.frame.pixels().data(), &assets.palette[0].r);
+    renderer.draw_if_changed(vis);
+    save_rgb_png(shot_path, renderer.frame.pixels().data(), &renderer.palette()[0].r);
     std::printf("Case 4 (Surface lateral slide, drift penalty & skid render): PASS\n");
 }
 }  // namespace

@@ -1,0 +1,40 @@
+#pragma once
+#include "host.h"
+#include "image.h"
+#include "world_view.h"
+#include <memory>
+#include <string_view>
+
+namespace road {
+
+// What a renderer keeps in memory for the next race. Each one has its own type.
+struct KeptModels {
+    virtual ~KeptModels() = default;
+};
+
+// One way of drawing the world. It loads what it needs when a race starts, and learns nothing about the race but
+// the view of each moment. The scene draws the instruments over its picture.
+class WorldRenderer {
+public:
+    virtual ~WorldRenderer() = default;
+    // Fill the whole target.
+    virtual void draw(wrf::Frame& target, const WorldView& view) = 0;
+    virtual std::shared_ptr<const KeptModels> kept() const { return nullptr; }
+};
+
+// What a renderer has to know about a course to load its things.
+struct CourseLook {
+    std::string_view level; // a pair of digits in the names of its files
+    unsigned object_count{}, texture_count{};
+    int sky_height{};
+    bool spray{}; // the player wants to see dust and water
+};
+
+inline constexpr std::string_view default_world_renderer = "sprite";
+
+// Make a renderer from its name, which may go on with one of its styles, as in "3d/wireframe". Kept is what the
+// renderer of an earlier race has kept, or null. Throws if there is no such renderer or style, or a file is damaged.
+std::unique_ptr<WorldRenderer> make_world_renderer(std::string_view choice, const wrf::Host& host, const CourseLook& course,
+                                                   std::shared_ptr<const KeptModels> kept);
+
+}  // namespace road

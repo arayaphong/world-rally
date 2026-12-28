@@ -54,7 +54,7 @@ def main():
             (work / name).symlink_to((args.game / name).resolve())
         program = work / "scene_trace"
         shared = [*sorted((ROOT / "src/scenes/common").glob("*.cpp")), ROOT / "src/compat/setup_config.cpp"]
-        scene = sorted((ROOT / "src/scenes" / args.scene).glob("*.cpp"))
+        scene = sorted((ROOT / "src/scenes" / args.scene).rglob("*.cpp"))
 
         def compile_one(source):
             target = work / f"{source.stem}.o"

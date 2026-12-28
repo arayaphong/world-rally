@@ -1,7 +1,7 @@
 #pragma once
+#include "../world_renderer.h"
 #include "host.h"
 #include "image.h"
-#include "road.h"
 #include <algorithm>
 #include <array>
 #include <cstddef>
@@ -10,8 +10,6 @@
 #include <vector>
 
 namespace road {
-
-struct CourseConfig;
 
 constexpr int impact_size = 24, impact_pictures = 4;
 
@@ -24,8 +22,8 @@ struct Sprite {
 };
 
 // What every race shows.
-struct CommonAssets {
-    explicit CommonAssets(const wrf::Host& host);
+struct CommonSprites {
+    explicit CommonSprites(const wrf::Host& host);
 
     static constexpr int poses = 27; // nine directions while the car climbs, drives level and descends
     std::array<std::int16_t, 512> view_sine{};
@@ -33,7 +31,7 @@ struct CommonAssets {
     std::array<std::vector<Sprite>, 2> body_with_tyres;  // by the turn of the wheels
     std::array<std::vector<Sprite>, 4> body_with_engine; // by the turn of the wheels and the shake of the engine
     std::array<std::vector<Sprite>, cars> driver;
-    wrf::Strip small_font, large_font, lap_digits, speed_digits, icons, impact;
+    wrf::Strip small_font, impact;
 };
 
 // Behind the wheels. The pictures of a direction are two, which take turns.
@@ -43,9 +41,9 @@ struct TyreSprites {
     std::array<wrf::Strip, 2> frames; // dust and water, see TyreSpray
 };
 
-// Only data that no course changes survives a race.
-struct RoadResources {
-    std::shared_ptr<const CommonAssets> common;
+// Only pictures that no course changes survive a race.
+struct KeptSprites : KeptModels {
+    std::shared_ptr<const CommonSprites> common;
     std::shared_ptr<const TyreSprites> spray; // not loaded while the player has it switched off
 };
 
@@ -66,16 +64,14 @@ private:
     std::vector<Size> sizes_;
 };
 
-struct CourseAssets {
-    RoadResources shared;
-    wrf::Palette palette{};
+struct CourseSprites {
+    std::shared_ptr<const KeptSprites> kept;
     Sprite ground, sky, skyline;
     std::vector<ScaledSprite> objects;
     std::vector<Sprite> textures; // of the walls
-    Sprite minimap;
 };
 
 // Throws if a file is missing or damaged. What an earlier race has kept is not loaded again.
-CourseAssets load_assets(const wrf::Host& host, const CourseConfig& config, const TrackData& track, RoadResources kept = {});
+CourseSprites load_sprites(const wrf::Host& host, const CourseLook& course, std::shared_ptr<const KeptSprites> kept);
 
 }  // namespace road

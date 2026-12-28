@@ -79,13 +79,13 @@ void save_rgb_png(const fs::path& path, const uint8_t* idx, const uint8_t* pal)
     std::fclose(fp);
 }
 
-void setup_sim(const wrf_host_v2& host, road::RaceSimulation& sim, road::CourseAssets& assets)
+void setup_sim(const wrf_host_v2& host, road::RaceSimulation& sim, road::RoadRenderer& renderer)
 {
     const auto* config = road::find_course_config(WRF_COURSE_SCOTLAND);
     require(config != nullptr, "Scotland config missing");
     sim = road::RaceSimulation{};
     sim.track = road::load_track(wrf::Host(host), *config);
-    assets = road::load_assets(wrf::Host(host), *config, sim.track);
+    renderer = road::load_renderer(wrf::Host(host), *config, sim.track.setup);
     for (int i = 0; i < road::cars; ++i) {
         sim.field[i].id = i;
         sim.field[i].steering_limit = road::car_tuning(i).turn / 65536.;
@@ -121,8 +121,8 @@ void fill_pool(road::RaceSimulation& sim, size_t count)
 void test_t23_rare_items_and_pool(const wrf_host_v2& host)
 {
     road::RaceSimulation sim;
-    road::CourseAssets assets;
-    setup_sim(host, sim, assets);
+    road::RoadRenderer renderer;
+    setup_sim(host, sim, renderer);
 
     /* single4, busy4, retry4, owner4 */
     sim.field[1].items.selector = road::WeaponSelector::quake;
@@ -190,7 +190,7 @@ void test_t23_rare_items_and_pool(const wrf_host_v2& host)
     require(road::dispatch_weapon(sim, 1) && sim.field[1].items.protection_ticks == 1400, "cd0 item 5 stacks");
 
     /* Natural AI queue: after_move sets 35-tick timer, before_move decrements and dispatches */
-    setup_sim(host, sim, assets);
+    setup_sim(host, sim, renderer);
     sim.race.player_rank = 2;
     sim.field[1].progress = sim.field[0].progress + 200.0;
     sim.weapons.ai.delay = 0;
@@ -213,7 +213,7 @@ void test_t23_rare_items_and_pool(const wrf_host_v2& host)
     const road::MovingObjectState expected_types[3] = {road::SlidingHazard{}, road::HomingProjectile{}, road::WaveMine{}};
     for (size_t n : {size_t(252), size_t(253), size_t(254)}) {
         for (int s_idx = 0; s_idx < 3; ++s_idx) {
-            setup_sim(host, sim, assets);
+            setup_sim(host, sim, renderer);
             fill_pool(sim, n);
             sim.field[1].items.selector = spawn_sels[s_idx];
             require(road::dispatch_weapon(sim, 1), "pool spawn dispatch");
@@ -225,7 +225,7 @@ void test_t23_rare_items_and_pool(const wrf_host_v2& host)
     /* 2) n = 254 x sel in {2, 4, 5, 7} with cooldown = 0 -> 254 unchanged, buffs applied (4 cases) */
     for (road::WeaponSelector sel : {road::WeaponSelector::turbo_boost, road::WeaponSelector::quake,
                                      road::WeaponSelector::shield, road::WeaponSelector::clear_slot}) {
-        setup_sim(host, sim, assets);
+        setup_sim(host, sim, renderer);
         fill_pool(sim, 254);
         sim.field[1].items.selector = sel;
         require(road::dispatch_weapon(sim, 1), "254 cd=0 buff/clear dispatch");
@@ -240,7 +240,7 @@ void test_t23_rare_items_and_pool(const wrf_host_v2& host)
     for (road::WeaponSelector sel : {road::WeaponSelector::turbo_boost, road::WeaponSelector::quake,
                                      road::WeaponSelector::shield, road::WeaponSelector::mine_burst,
                                      road::WeaponSelector::clear_slot}) {
-        setup_sim(host, sim, assets);
+        setup_sim(host, sim, renderer);
         fill_pool(sim, 254);
         sim.field[1].items.selector = sel;
         sim.field[1].items.cooldown = 1;
@@ -253,7 +253,7 @@ void test_t23_rare_items_and_pool(const wrf_host_v2& host)
 
     /* 4) n in {247..254} x sel = 6 (launch_burst) -> adds min(7, 256 - n) items of type 3 (8 cases) */
     for (size_t n = 247; n <= 254; ++n) {
-        setup_sim(host, sim, assets);
+        setup_sim(host, sim, renderer);
         fill_pool(sim, n);
         sim.field[1].items.selector = road::WeaponSelector::mine_burst;
         require(road::dispatch_weapon(sim, 1), "burst dispatch");
@@ -281,15 +281,14 @@ std::vector<uint8_t> crop_region(const wrf::Frame& f, int x0, int y0, int x1, in
 void test_t20_scotland_hud_and_shield(const wrf_host_v2& host, const fs::path& out_dir)
 {
     road::RaceSimulation sim;
-    road::CourseAssets assets;
     road::RoadRenderer renderer;
 
     /* 1. Countdown lamps 210 -> 140 -> 70 -> 0 */
-    setup_sim(host, sim, assets);
+    setup_sim(host, sim, renderer);
     std::vector<std::vector<uint8_t>> lamp_crops;
     for (int cd : {209, 139, 69, 0}) {
         sim.race.countdown = cd;
-        renderer.draw(sim, assets);
+        renderer.draw(sim);
         lamp_crops.push_back(crop_region(renderer.frame, 96, 84, 224, 116));
     }
     for (size_t i = 0; i + 1 < lamp_crops.size(); ++i) {
@@ -297,7 +296,7 @@ void test_t20_scotland_hud_and_shield(const wrf_host_v2& host, const fs::path& o
     }
 
     /* 2. Pickup & use HUD icon + boost speedometer */
-    setup_sim(host, sim, assets);
+    setup_sim(host, sim, renderer);
     require(sim.weapons.hud_icon == 8, "initial HUD icon is X (8)");
     sim.player_controls().set_buttons(road::kAccelerate);
     for (int t = 0; t < 260; ++t) sim.step();
@@ -314,8 +313,8 @@ void test_t20_scotland_hud_and_shield(const wrf_host_v2& host, const fs::path& o
     sim.player_controls().set_buttons(road::kAccelerate);
     for (int t = 0; t < 40; ++t) sim.step();
     require(sim.field[0].speed > normal_speed, "boost increases speed above normal top speed");
-    renderer.draw(sim, assets);
-    save_rgb_png(out_dir / "hud-boost.png", renderer.frame.pixels().data(), &assets.palette[0].r);
+    renderer.draw(sim);
+    save_rgb_png(out_dir / "hud-boost.png", renderer.frame.pixels().data(), &renderer.palette()[0].r);
 
     /* 3. Shield white flash alternating ticks (index 127 in car box [95..225, 120..195]) */
     sim.field[0].items.selector = road::WeaponSelector::shield;
@@ -325,14 +324,14 @@ void test_t20_scotland_hud_and_shield(const wrf_host_v2& host, const fs::path& o
     sim.player_controls().set_buttons(road::kAccelerate);
 
     sim.race.ticks = 10; /* even -> white flash (127) */
-    renderer.draw(sim, assets);
-    save_rgb_png(out_dir / "hud-shield-white.png", renderer.frame.pixels().data(), &assets.palette[0].r);
+    renderer.draw(sim);
+    save_rgb_png(out_dir / "hud-shield-white.png", renderer.frame.pixels().data(), &renderer.palette()[0].r);
     auto even_car = crop_region(renderer.frame, 95, 120, 225, 195);
     const size_t white_even = size_t(std::count(even_car.begin(), even_car.end(), uint8_t(127)));
 
     sim.race.ticks = 11; /* odd -> normal colors */
-    renderer.draw(sim, assets);
-    save_rgb_png(out_dir / "hud-shield-normal.png", renderer.frame.pixels().data(), &assets.palette[0].r);
+    renderer.draw(sim);
+    save_rgb_png(out_dir / "hud-shield-normal.png", renderer.frame.pixels().data(), &renderer.palette()[0].r);
     auto odd_car = crop_region(renderer.frame, 95, 120, 225, 195);
     const size_t white_odd = size_t(std::count(odd_car.begin(), odd_car.end(), uint8_t(127)));
     require(white_even >= white_odd + 200, "even tick must flash car white with palette 127");
@@ -340,11 +339,11 @@ void test_t20_scotland_hud_and_shield(const wrf_host_v2& host, const fs::path& o
     /* 4. Lap HUD clamping (lap=5 on limit=4) + finish banners */
     sim.field[0].timing.lap = 5;
     sim.race.lap_limit = 4;
-    renderer.draw(sim, assets);
+    renderer.draw(sim);
     for (auto status : {road::RaceFinish::completed, road::RaceFinish::lost}) {
         sim.race.finish = status;
         sim.field[0].timing.finish_rank = status == road::RaceFinish::completed ? 0 : -1;
-        renderer.draw(sim, assets);
+        renderer.draw(sim);
     }
 
     std::printf("Part B T20 (countdown lamps, HUD icon, boost speed, shield white=%zu vs normal=%zu): PASS\n",

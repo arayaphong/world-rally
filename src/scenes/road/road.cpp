@@ -113,9 +113,8 @@ private:
 
     wrf::Host host_;
     RaceSimulation sim_;
-    CourseAssets assets_;
-    RoadKeyboard keyboard_;
     RoadRenderer renderer_;
+    RoadKeyboard keyboard_;
     RoadRumble rumble_;
     DrivingSounds sounds_;
     PauseMenu menu_;
@@ -126,9 +125,9 @@ private:
 
 Road::Road(const wrf::Host& host, wrf_state_v2& state, std::uint32_t id, Resources& resources)
     : host_(host), sim_(race_on(host, course_of(state), id == WRF_SCENE_ROLLING)),
-      assets_(load_assets(host, course_of(state), sim_.track, resources)), keyboard_(sim_.track.setup, host.held_keys())
+      renderer_(load_renderer(host, course_of(state), sim_.track.setup, resources)), keyboard_(sim_.track.setup, host.held_keys())
 {
-    resources = assets_.shared;
+    resources = renderer_.resources();
     const wrf::Setup& setup = sim_.track.setup;
     host_.set_effect_volume(setup.effect_level());
     sim_.race.lap_limit = static_cast<int>(state.lap_limit);
@@ -244,8 +243,8 @@ void Road::step(wrf_state_v2& state)
 void Road::render()
 {
     if (!ticked_) return;
-    if (renderer_.draw_if_changed(sim_, assets_, menu_.choice()) || demo_ending_.fades()) {
-        host_.present(renderer_.frame, demo_ending_.fades() ? demo_ending_.faded(assets_.palette) : assets_.palette);
+    if (renderer_.draw_if_changed(sim_, menu_.choice()) || demo_ending_.fades()) {
+        host_.present(renderer_.frame, demo_ending_.fades() ? demo_ending_.faded(renderer_.palette()) : renderer_.palette());
         response_.after_picture();
     }
     ticked_ = false;

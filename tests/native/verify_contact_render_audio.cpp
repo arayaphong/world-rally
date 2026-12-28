@@ -4,7 +4,6 @@
 #include "road.h"
 #include "road_course_config.h"
 #include "road_render.h"
-#include "road_view.h"
 #include "road_sim_physics.h"
 #include "track_files.h"
 
@@ -294,16 +293,15 @@ void test_r09_render_mixer(const fs::path& game_root, const wrf_host_v2& host, c
     sim.camera.fly_in = 0;
     for (int i = 0; i < 20; ++i)
         sim.camera.advance(sim.track, sim.field[0]);
-    const auto assets = road::load_assets(wrf::Host(host), *cfg, sim.track);
-
-    road::RoadRenderer r_tex, r_flat;
     sim.track.setup.road_mapping = 1;
     sim.track.setup.dust = 1;
-    r_tex.draw(sim, assets);
+    auto r_tex = road::load_renderer(wrf::Host(host), *cfg, sim.track.setup);
+    auto r_flat = road::load_renderer(wrf::Host(host), *cfg, sim.track.setup, r_tex.resources());
+    r_tex.draw(sim);
 
     sim.track.setup.road_mapping = 0;
     sim.track.setup.dust = 0;
-    r_flat.draw(sim, assets);
+    r_flat.draw(sim);
 
     const auto painted = [](const wrf::Frame& frame) {
         return std::ranges::count_if(frame.pixels(), [](uint8_t p) { return p != 0; });
@@ -312,10 +310,11 @@ void test_r09_render_mixer(const fs::path& game_root, const wrf_host_v2& host, c
     require(non_zero_px > 20000, "textured render frame must draw non-trivial pixels");
     require(r_tex.frame != r_flat.frame, "textured vs flat road render must produce distinct frames");
 
-    wrf::Frame displayed;
-    const int rotation = road::rotation_mode(sim.track.setup);
-    road::draw_turned(displayed, r_tex.frame, assets.shared.common->view_sine, rotation, road::tilt_of(rotation, 0.15));
-    require(painted(displayed) > 20000, "the turned view shows the world");
+    sim.track.setup.rotation = 3;
+    sim.field[sim.player].steer = 3;
+    const auto level = r_flat.frame;
+    r_flat.draw(sim);
+    require(painted(r_flat.frame) > 20000 && r_flat.frame != level, "the turned view shows the world");
 
     /* 2. NativeMixer + AudioOutput capture under WRF_AUDIO_DEVICE=null */
     const fs::path pcm_path = tmp_dir / "r09_mixer_capture.u8";

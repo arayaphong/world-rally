@@ -39,7 +39,7 @@ export -f compile
 {
     printf 'front %s\n' "$scenes"/front/*.cpp
     printf 'selection %s\n' "$scenes"/selection/*.cpp
-    printf 'road %s\n' "$scenes"/road/*.cpp
+    printf 'road %s\n' "$scenes"/road/*.cpp "$scenes"/road/sprites/*.cpp
     printf 'shared %s\n' "$scenes"/common/*.cpp "$src"/compat/*.cpp "$src"/web/*.cpp \
         "$src"/host/{controller_input,game_files,native_mixer,module_services,scene_runner,touch_layout}.cpp
 } > "$stage/sources"

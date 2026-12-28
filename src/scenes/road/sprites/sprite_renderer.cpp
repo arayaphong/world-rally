@@ -1,12 +1,15 @@
-#include "road_world.h"
+#include "sprite_renderer.h"
+#include "../road_math.h"
 #include "road_canvas.h"
 #include "road_ground.h"
-#include "road_math.h"
 #include "road_sky.h"
+#include "road_view.h"
+#include "sprite_assets.h"
 #include <algorithm>
 #include <cmath>
-#include <ranges>
+#include <stdexcept>
 #include <string_view>
+#include <utility>
 
 namespace road {
 namespace {
@@ -17,7 +20,7 @@ constexpr int nearest_object = 54, nearest_car = 48;
 
 // The middle of a car in its picture, and the seat of the driver from there (+0x5283c and +0x528a8).
 struct CarAnchor { int x, y, driver_x, driver_y; };
-constexpr std::array<CarAnchor, CommonAssets::poses> anchors{{
+constexpr std::array<CarAnchor, CommonSprites::poses> anchors{{
     {3, 2, -5, 0}, {6, 1, -5, 0}, {7, 0, -4, 1}, {5, 0, -3, 1}, {0, 0, 0, 1},
     {-4, 0, 2, 1}, {-7, 0, 3, 1}, {-5, 1, 5, 0}, {-3, 2, 4, 0},
     {3, 2, -3, -2}, {6, 1, -6, 0}, {7, 0, -6, 0}, {5, 0, -3, 0}, {0, 0, 0, 0},
@@ -85,15 +88,15 @@ CarPose pose_of(const ViewCar& car, int car_x, int camera_slope)
 
 class WorldPainter {
 public:
-    WorldPainter(wrf::Frame& target, const WorldView& view, const CourseAssets& assets)
-        : view_(view), assets_(assets), common_(*assets.shared.common), projection_(view), canvas_(target)
+    WorldPainter(wrf::Frame& target, const WorldView& view, const CourseSprites& sprites)
+        : view_(view), sprites_(sprites), common_(*sprites.kept->common), projection_(view), canvas_(target)
     {}
 
     void draw()
     {
-        draw_sky(canvas_.view(), assets_.sky.view(), assets_.skyline.view(), view_.camera);
+        draw_sky(canvas_.view(), sprites_.sky.view(), sprites_.skyline.view(), view_.camera);
         draw_scenery(true);
-        draw_ground(canvas_.view(), projection_.road(), assets_.ground.view(), !view_.plain_ground);
+        draw_ground(canvas_.view(), projection_.road(), sprites_.ground.view(), !view_.plain_ground);
         canvas_.forget_depths();
         draw_scenery(false);
         for (const ViewThing& object : view_.moving) draw_moving_object(object);
@@ -112,8 +115,8 @@ private:
     void draw_impact(const ViewImpact& impact);
 
     const WorldView& view_;
-    const CourseAssets& assets_;
-    const CommonAssets& common_;
+    const CourseSprites& sprites_;
+    const CommonSprites& common_;
     Projection projection_;
     Canvas canvas_;
 };
@@ -133,7 +136,7 @@ void WorldPainter::draw_wall(const ViewThing& thing, int clip)
 {
     const Wall& wall = *thing.wall;
     const int depth = thing.depth;
-    ScreenWall shown{.corners = {}, .texture = wall.texture >= 0 ? &assets_.textures[wall.texture] : nullptr,
+    ScreenWall shown{.corners = {}, .texture = wall.texture >= 0 ? &sprites_.textures[wall.texture] : nullptr,
                      .color = static_cast<std::uint8_t>(wall.color)};
     for (std::size_t i = 0; i < shown.corners.size(); ++i) {
         const Vertex& corner = wall.v[i];
@@ -147,7 +150,7 @@ void WorldPainter::draw_wall(const ViewThing& thing, int clip)
 
 void WorldPainter::draw_picture(const ViewThing& thing, int clip)
 {
-    const ScaledSprite& picture = assets_.objects[thing.id];
+    const ScaledSprite& picture = sprites_.objects[thing.id];
     const Point center = projection_.beside_road(thing.lateral, thing.drop + 5, thing.depth);
     const Size size = picture.size_at(thing.depth);
     canvas_.draw(picture.view(), {center.x, center.y, size.width, size.height, clip, thing.depth});
@@ -155,7 +158,7 @@ void WorldPainter::draw_picture(const ViewThing& thing, int clip)
 
 void WorldPainter::draw_moving_object(const ViewThing& object)
 {
-    if (object.id < assets_.objects.size() && object.depth >= nearest_object)
+    if (object.id < sprites_.objects.size() && object.depth >= nearest_object)
         draw_picture(object, projection_.clip_y(object.depth));
 }
 
@@ -214,7 +217,7 @@ void WorldPainter::draw_spray(const ViewCar& car, const CarPose& pose, int car_x
     const int depth = car.depth;
     const auto kind = static_cast<std::size_t>(car.spray);
     const int phase = view_.ticks / 5 & 1; // of the two pictures that take turns
-    const auto picture = assets_.shared.spray->frames[kind][2 * pose.direction + phase];
+    const auto picture = sprites_.kept->spray->frames[kind][2 * pose.direction + phase];
     const int picture_width = wrf::width_of(picture), picture_height = wrf::height_of(picture);
     const Point& offset = spray_offsets[kind][pose.picture()][phase];
     const auto scaled = [depth](int size) { return std::max(1, size * 64 / std::max(depth, section)); };
@@ -240,11 +243,29 @@ void WorldPainter::draw_impact(const ViewImpact& impact)
                            projection_.car_row(projection_.car_drop(impact.height), depth), size, size,
                            projection_.clip_y(size_depth), std::max(1, impact.front_depth - 2)});
 }
+
+class SpriteRenderer final : public WorldRenderer {
+public:
+    explicit SpriteRenderer(CourseSprites sprites) : sprites_(std::move(sprites)) {}
+
+    void draw(wrf::Frame& target, const WorldView& view) override
+    {
+        wrf::Frame world;
+        WorldPainter(world, view, sprites_).draw();
+        draw_turned(target, world, sprites_.kept->common->view_sine, view.camera.rotation, view.camera.tilt);
+    }
+    std::shared_ptr<const KeptModels> kept() const override { return sprites_.kept; }
+
+private:
+    CourseSprites sprites_;
+};
 }  // namespace
 
-void draw_world(wrf::Frame& target, const WorldView& view, const CourseAssets& assets)
+std::unique_ptr<WorldRenderer> make_sprite_renderer(std::string_view style, const wrf::Host& host, const CourseLook& course,
+                                                    std::shared_ptr<const KeptModels> kept)
 {
-    WorldPainter(target, view, assets).draw();
+    if (!style.empty()) throw std::runtime_error("the sprite renderer has no styles");
+    return std::make_unique<SpriteRenderer>(load_sprites(host, course, std::dynamic_pointer_cast<const KeptSprites>(std::move(kept))));
 }
 
 }  // namespace road

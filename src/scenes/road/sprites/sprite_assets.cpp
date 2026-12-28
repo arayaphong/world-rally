@@ -1,6 +1,5 @@
-#include "road_assets.h"
+#include "sprite_assets.h"
 #include "little_endian.h"
-#include "road_course_config.h"
 #include <algorithm>
 #include <format>
 #include <stdexcept>
@@ -38,14 +37,10 @@ std::array<std::int16_t, 512> load_view_sine(const wrf::Host& host)
 }
 }  // namespace
 
-CommonAssets::CommonAssets(const wrf::Host& host)
+CommonSprites::CommonSprites(const wrf::Host& host)
     : view_sine(load_view_sine(host)),
       body(load_folder(host, "assets/DATA/CARS/base", poses)),
       small_font(wrf::load_small_font(host)),
-      large_font(wrf::load_large_font(host)),
-      lap_digits(wrf::load_strip(host, "assets/DATA/FONT8X16.png", 8, 16, 11)),
-      speed_digits(wrf::load_strip(host, "assets/DATA/SPD16X16.png", 16, 16, 11)),
-      icons(wrf::load_strip(host, "assets/DATA/FNT32X32.png", 32, 32, 22)),
       impact(wrf::load_strip(host, "assets/DATA/IMPACT1.png", impact_size, impact_size, impact_pictures))
 {
     for (std::size_t i = 0; i < body_with_tyres.size(); ++i)
@@ -76,25 +71,26 @@ ScaledSprite::ScaledSprite(Sprite picture) : picture_(std::move(picture))
     }
 }
 
-CourseAssets load_assets(const wrf::Host& host, const CourseConfig& config, const TrackData& track, RoadResources kept)
+CourseSprites load_sprites(const wrf::Host& host, const CourseLook& course, std::shared_ptr<const KeptSprites> kept)
 {
-    if (!kept.common) kept.common = std::make_shared<CommonAssets>(host);
-    if (track.setup.dust && !kept.spray) kept.spray = std::make_shared<TyreSprites>(host);
+    if (!kept || (course.spray && !kept->spray)) {
+        auto more = kept ? std::make_shared<KeptSprites>(*kept) : std::make_shared<KeptSprites>();
+        if (!more->common) more->common = std::make_shared<CommonSprites>(host);
+        if (course.spray) more->spray = std::make_shared<TyreSprites>(host);
+        kept = std::move(more);
+    }
 
-    const auto level = config.level;
-    CourseAssets assets;
-    assets.shared = std::move(kept);
-    wrf::Image ground = wrf::load_image(host, std::format("assets/BACK/BLOX{}.png", level), 640, 512);
-    assets.palette = wrf::vga_palette(ground.palette);
-    assets.ground = without_palette(std::move(ground));
-    assets.sky = load_sprite(host, std::format("assets/BACK/SKY{}AP2.png", level), width, config.sky_height);
-    assets.skyline = load_sprite(host, std::format("assets/BACK/SKY{}AP1.png", level), width, config.sky_height);
-    assets.objects.reserve(config.object_count);
-    for (Sprite& picture : load_folder(host, std::format("assets/OBJS/OBJS{}", level), config.object_count))
-        assets.objects.emplace_back(std::move(picture));
-    assets.textures = load_folder(host, std::format("assets/TEXT/TEXT{}", level), config.texture_count);
-    assets.minimap = load_sprite(host, std::format("assets/MAP/LEVEL{}.png", level), 96, 96);
-    return assets;
+    const auto level = course.level;
+    CourseSprites sprites;
+    sprites.kept = std::move(kept);
+    sprites.ground = load_sprite(host, std::format("assets/BACK/BLOX{}.png", level), 640, 512);
+    sprites.sky = load_sprite(host, std::format("assets/BACK/SKY{}AP2.png", level), width, course.sky_height);
+    sprites.skyline = load_sprite(host, std::format("assets/BACK/SKY{}AP1.png", level), width, course.sky_height);
+    sprites.objects.reserve(course.object_count);
+    for (Sprite& picture : load_folder(host, std::format("assets/OBJS/OBJS{}", level), course.object_count))
+        sprites.objects.emplace_back(std::move(picture));
+    sprites.textures = load_folder(host, std::format("assets/TEXT/TEXT{}", level), course.texture_count);
+    return sprites;
 }
 
 }  // namespace road

@@ -23,7 +23,7 @@ from compiler import CXX_STANDARD, cxx
 
 ROOT = Path(__file__).resolve().parents[1]
 FLAGS = ["-O2", "-DHWY_SHARED_DEFINE", "-Isrc/abi", "-Isrc/compat", "-Isrc/scenes/common", "-Isrc/scenes/road"]
-SOURCES = ("src/scenes/road/*.cpp", "src/scenes/common/*.cpp", "src/compat/*.cpp", "tests/android/race_trace.cpp")
+SOURCES = ("src/scenes/road/**/*.cpp", "src/scenes/common/*.cpp", "src/compat/*.cpp", "tests/android/race_trace.cpp")
 DRIVES, TICKS = [(course, mode) for course in range(1, 17) for mode in ("race", "stunts")], 2100
 
 

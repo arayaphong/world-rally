@@ -1,6 +1,6 @@
 #pragma once
 #include "image.h"
-#include "road_assets.h"
+#include "sprite_assets.h"
 #include <array>
 #include <cstddef>
 #include <cstdint>

@@ -74,7 +74,6 @@ void require(bool cond, const std::string& msg) {
 
 struct Env {
     road::RaceSimulation sim;
-    road::CourseAssets assets;
     road::RoadRenderer renderer;
 
     void setup(const wrf_host_v2& host, uint32_t course_id, double progress, double lateral, uint32_t speed) {
@@ -82,7 +81,7 @@ struct Env {
         require(cfg != nullptr, "course config not found");
         sim = road::RaceSimulation{};
         sim.track = road::load_track(wrf::Host(host), *cfg);
-        assets = road::load_assets(wrf::Host(host), *cfg, sim.track);
+        renderer = road::load_renderer(wrf::Host(host), *cfg, sim.track.setup);
         sim.player = 0;
         sim.player_controls().assign(road::ControllerKind::human);
         sim.race.countdown = 0;
@@ -200,9 +199,9 @@ int main(int argc, char** argv) {
                 }
             }
             if (t == 6 && hit_fast) {
-                kick_fast.renderer.draw(kick_fast.sim, kick_fast.assets);
+                kick_fast.renderer.draw(kick_fast.sim);
                 save_rgb_png(out_dir / "utah2_kind4_drift.png", kick_fast.renderer.frame.pixels().data(),
-                             &kick_fast.assets.palette[0].r);
+                             &kick_fast.renderer.palette()[0].r);
             }
             kick_fast.sim.events.clear();
         }
@@ -250,9 +249,9 @@ int main(int argc, char** argv) {
             if (sh.sim.moving_objects.size() >= initial_pool + 7)
                 saw_8_frags = true;
             if (saw_8_frags && !shot_saved) {
-                sh.renderer.draw(sh.sim, sh.assets);
+                sh.renderer.draw(sh.sim);
                 save_rgb_png(out_dir / "new_york2_kind5_shatter.png", sh.renderer.frame.pixels().data(),
-                             &sh.assets.palette[0].r);
+                             &sh.renderer.palette()[0].r);
                 shot_saved = true;
             }
         }

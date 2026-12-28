@@ -72,11 +72,12 @@ if [[ $mode != assets ]]; then
     bash "$repo/scripts/build_native_host.sh" "$game/rally" &
     host=$!
     for scene in front selection road; do mkdir -- "$stage/$scene"; done
-    printf '%s\0' "$scenes"/{front,selection,road}/*.cpp | xargs -0 -n1 -P"$(nproc)" bash -c '
+    find "$scenes"/{front,selection,road} -name '*.cpp' -print0 | sort -z | xargs -0 -n1 -P"$(nproc)" bash -c '
         source=${!#}
-        scene=$(basename "$(dirname "$source")")
-        "$CXX" "${@:2:$#-2}" -c "$source" -o "$1/$scene/$(basename "$source" .cpp).o"
-    ' compile "$stage" "${cxx_options[@]}"
+        scene=${source#"$2/"}
+        scene=${scene%%/*}
+        "$CXX" "${@:3:$#-3}" -c "$source" -o "$1/$scene/$(basename "$source" .cpp).o"
+    ' compile "$stage" "$scenes" "${cxx_options[@]}"
     for scene in front selection road; do
         link_module "$game/modules/$scene.so" "$stage/$scene"/*.o & jobs+=($!)
     done
