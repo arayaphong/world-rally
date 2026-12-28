@@ -10,7 +10,8 @@
 // destroy it before that context.
 class GlWorld {
 public:
-    GlWorld();
+    // Whether a program draws instead of a card, which then leaves out what takes it half of its time.
+    explicit GlWorld(bool software = false);
     ~GlWorld();
     GlWorld(const GlWorld&) = delete;
     GlWorld& operator=(const GlWorld&) = delete;
@@ -43,6 +44,7 @@ private:
     void load_backdrop(const wrf_world_picture& picture) const;
 
     Program surfaces, strokes, sky;
+    float anisotropy; // how many times the card may read a picture that lies flat to the eye
     GLuint bends = 0, backdrop = 0, ground = 0, things = 0, nothing = 0; // textures and an empty layout
     Buffers course, moving;
     float shades[3] = {1, 0, 1}; // of the ground: how many, where they begin, and how long one is

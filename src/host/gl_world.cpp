@@ -182,8 +182,9 @@ constexpr std::uint8_t white[4] = {255, 255, 255, 255}; // where there is no pic
 // From EXT_texture_filter_anisotropic, which keeps the ground clear where it lies flat to the eye.
 constexpr GLenum texture_anisotropy = 0x84FE, max_texture_anisotropy = 0x84FF;
 
-float most_anisotropy()
+float anisotropy_of(bool software)
 {
+    if (software) return 1;
     GLint count = 0;
     glGetIntegerv(GL_NUM_EXTENSIONS, &count);
     for (GLint i = 0; i < count; ++i) {
@@ -191,7 +192,7 @@ float most_anisotropy()
         if (!name.ends_with("EXT_texture_filter_anisotropic")) continue;
         float most = 1;
         glGetFloatv(max_texture_anisotropy, &most);
-        return most;
+        return std::min(most, 4.f);
     }
     return 1;
 }
@@ -231,8 +232,9 @@ GlWorld::Program GlWorld::build(const char* vertex_shader, const char* fragment_
     return program;
 }
 
-GlWorld::GlWorld()
-    : surfaces(build(surface_shader, surface_paint_shader)), strokes(build(stroke_shader, nullptr)), sky(build(sky_shader, sky_paint_shader))
+GlWorld::GlWorld(bool software)
+    : surfaces(build(surface_shader, surface_paint_shader)), strokes(build(stroke_shader, nullptr)), sky(build(sky_shader, sky_paint_shader)),
+      anisotropy(anisotropy_of(software))
 {
     glGenTextures(1, &bends);
     glBindTexture(GL_TEXTURE_2D, bends);
@@ -323,7 +325,7 @@ void GlWorld::load_ground(const wrf_world_textures& textures)
     glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
     glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
-    if (const float most = most_anisotropy(); most > 1) glTexParameterf(GL_TEXTURE_2D_ARRAY, texture_anisotropy, std::min(most, 8.f));
+    if (anisotropy > 1) glTexParameterf(GL_TEXTURE_2D_ARRAY, texture_anisotropy, anisotropy);
 }
 
 void GlWorld::load_things(const wrf_world_textures& textures) const
@@ -339,7 +341,7 @@ void GlWorld::load_things(const wrf_world_textures& textures) const
     for (const GLenum side : {GL_TEXTURE_WRAP_S, GL_TEXTURE_WRAP_T}) glTexParameteri(GL_TEXTURE_2D, side, GL_CLAMP_TO_EDGE);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
-    if (const float most = most_anisotropy(); most > 1) glTexParameterf(GL_TEXTURE_2D, texture_anisotropy, std::min(most, 4.f));
+    if (anisotropy > 1) glTexParameterf(GL_TEXTURE_2D, texture_anisotropy, anisotropy);
 }
 
 void GlWorld::draw_surfaces(const Buffers& buffers, std::uint32_t first, std::uint32_t count)

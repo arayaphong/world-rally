@@ -39,7 +39,7 @@ void Light::add_quad(Mesh& mesh, const std::array<StripPoint, 4>& corners, MeshC
 
 void Light::add_pictured(Mesh& mesh, const std::array<StripPoint, 3>& corners, const std::array<TextureSpot, 3>& spots) const
 {
-    constexpr float weaker = .4f;
+    constexpr float weaker = .2f; // the nearest to the colors of the DOS pictures that still shows the shape
     mesh.add_pictured(corners, spots, Light(viewer_, stretch_, strength_ * weaker).shade(corners, {128, 128, 128}));
 }
 

@@ -424,7 +424,7 @@ async function until_driving(page) {
   const start = await time(), began = Date.now();
   assert(start.includes('1'), 'no time on the screen');
   while (await time() === start) {
-    assert(Date.now() - began < 60000, 'the race does not start');
+    assert(Date.now() - began < 150000, 'the race does not start');
     await page.waitForTimeout(200);
   }
 }
@@ -510,8 +510,11 @@ async function whole_race(browser, url, style) {
   assert(await page.locator(`[value="3d/${style}"]`).isChecked(), 'the page does not offer this style');
   await page.locator('#play').tap();
   await phone.reach(ROAD, 4);
+  const size = page.viewportSize(), press = () => phone.at(THUMB, size.width * .8, size.height * .6);
+  await press();
   if (style === 'solid') { // the pictures on the ground are there again after the browser took the graphics card away
-    await until_driving(page); // before the start nothing pauses
+    await until_driving(page); // before the start nothing pauses, and the clock waits until the car crosses the line
+    await phone.up(THUMB);
     await phone.tap(PAUSE);
     await page.waitForTimeout(1500);
     const before = await look(page, 'race-solid-paused');
@@ -523,11 +526,11 @@ async function whole_race(browser, url, style) {
     await page.waitForTimeout(3000);
     assert.strictEqual((await look(page, 'race-solid-restored')).data, before.data, 'the picture changed with the card');
     await phone.tap(4); // CONTINUE
+    await press();
   }
-  const size = page.viewportSize(), began = Date.now();
-  await phone.at(THUMB, size.width * .8, size.height * .6);
+  const began = Date.now();
   let pictures = 0;
-  while (await phone.scene() === ROAD && Date.now() - began < 1080000) {
+  while (await phone.scene() === ROAD && Date.now() - began < 1800000) {
     const aside = await page.evaluate(solid => {
       const screen = document.getElementById('screen'), { width } = screen;
       const row = screen.getContext('2d').getImageData(0, Math.floor(screen.height * .62), width, 1).data;
@@ -602,7 +605,8 @@ async function demonstration(browser, url) {
 
 async function main() {
   const server = spawn('python3', ['-B', path.join(root, 'run_web.py'), '--strict', '--port', '0'], { stdio: ['ignore', 'pipe', 'inherit'] });
-  const browser = await chromium.launch({ args: ['--autoplay-policy=user-gesture-required'] });
+  const launch = () => chromium.launch({ args: ['--autoplay-policy=user-gesture-required'] });
+  const browser = await launch();
   try {
     const url = await new Promise((resolve, reject) => {
       server.stdout.once('data', data => resolve(String(data).trim()));
@@ -615,7 +619,9 @@ async function main() {
       await Promise.all(Object.entries(group).map(async ([name, check]) => {
         if (only && only !== name) return;
         try {
-          report[name] = await check(browser, url);
+          // A browser draws for all of its pages in turn, and these take minutes.
+          const own = check === race || check === raceSolid ? await launch() : browser;
+          report[name] = await check(own, url).finally(() => own === browser || own.close());
         } catch (error) {
           report[name] = { failed: error.message };
           process.exitCode = 1;

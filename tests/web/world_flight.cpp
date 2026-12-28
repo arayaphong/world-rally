@@ -1,4 +1,4 @@
-// The road of the 3D renderer as the graphics card draws it, against the DOS picture: world_flight GAME_ROOT OUTPUT_DIR [COURSE [road|things|solid|sprites|speed]]
+// The road of the 3D renderer as the graphics card draws it, against the DOS picture: world_flight GAME_ROOT OUTPUT_DIR [COURSE [road|things|solid|sprites|motion|speed]]
 // The same laps as in tests/native/verify_3d_flight.cpp, but with the edges that a card has painted at 320x200. This is
 // one program for WebGL 2 in a browser and for OpenGL ES 3 on a PC. scripts/verify_3d_gpu.py builds and runs both.
 #include "gl_world.h"
@@ -403,7 +403,8 @@ void add_rare_things(road::WorldView& view, int moment)
 }
 
 // The DOS picture on the left, then the lines and the solid shapes, for people.
-void show_sprites(const std::string& root, const std::string& out, std::uint32_t id)
+// Or every tick of two seconds at four places without the lines, one after another in the file "motion".
+void show_sprites(const std::string& root, const std::string& out, std::uint32_t id, bool motion)
 {
     CardHost card(root), solid_card(root);
     const wrf::Host host = card.host();
@@ -417,7 +418,7 @@ void show_sprites(const std::string& root, const std::string& out, std::uint32_t
     Target smooth(wide, high, 4);
     wrf::Frame frame;
     const int often = track.length() / 7 / 6;
-    const auto show = [&](const road::WorldView& view, const std::string& path) {
+    const auto show = [&](const road::WorldView& view, std::ofstream& file) {
         const auto picture_of = [&](road::WorldRenderer& renderer, CardHost& own) {
             wrf::Frame instruments; // and the names of the rivals
             renderer.draw(instruments, view);
@@ -430,10 +431,10 @@ void show_sprites(const std::string& root, const std::string& out, std::uint32_t
                     }
             return pixels;
         };
-        const std::array pictures{picture_of(*lines, card), picture_of(*solid, solid_card)};
+        std::vector<std::vector<std::uint8_t>> pictures{picture_of(*solid, solid_card)};
+        if (!motion) pictures.insert(pictures.begin(), picture_of(*lines, card));
         sprites->draw(frame, view);
-        std::ofstream file(path, std::ios::binary);
-        file << "P6\n" << wide * 3 << ' ' << high << "\n255\n";
+        if (!motion) file << "P6\n" << wide * 3 << ' ' << high << "\n255\n";
         for (int y = 0; y < high; ++y) {
             // The scene moves the picture of the sprites up before it shows it.
             const int row = y / large + 4;
@@ -443,16 +444,27 @@ void show_sprites(const std::string& root, const std::string& out, std::uint32_t
             }
             for (const auto& pixels : pictures) for (int x = 0; x < wide; ++x) file.write(reinterpret_cast<const char*>(&pixels[static_cast<std::size_t>((high - 1 - y) * wide + x) * 4]), 3);
         }
-        require(file.good(), "cannot write " + path);
+        require(file.good(), "cannot write a picture");
+    };
+    if (motion) {
+        std::ofstream film(out + "/motion", std::ios::binary);
+        go_around(host, course, [&](Motion way, int step, const road::RaceSimulation&, const road::WorldView& view) {
+            if (way == Motion::drive && step % 1100 >= 400 && step % 1100 < 540 && step < 4400) show(view, film);
+        });
+        return;
+    }
+    const auto save = [&](const road::WorldView& view, const std::string& path) {
+        std::ofstream file(path, std::ios::binary);
+        show(view, file);
     };
     int moment = 0;
     go_around(host, course, [&](Motion motion, int step, const road::RaceSimulation&, const road::WorldView& view) {
         if (step % often != often / 2) return;
-        show(view, picture_name(out, motion, id, "sprites", step));
+        save(view, picture_name(out, motion, id, "sprites", step));
         if (id != 1) return; // the numbers of the things are those of Scotland
         auto busy = view;
         add_rare_things(busy, moment++);
-        show(busy, picture_name(out, motion, id, "rare-sprites", step));
+        save(busy, picture_name(out, motion, id, "rare-sprites", step));
     });
 }
 
@@ -535,7 +547,8 @@ int main(int argc, char** argv)
             for (const std::uint8_t rotation : {0, 3}) check_road(argv[1], argv[2], course, rotation); // not at all, and the most
         if (all || !std::strcmp(argv[4], "things")) check_things(argv[1], argv[2], course, "3d/wireframe", road::wireframe());
         if (all || !std::strcmp(argv[4], "solid")) check_things(argv[1], argv[2], course, "3d/solid", road::solid());
-        if (argc == 5 && !std::strcmp(argv[4], "sprites")) show_sprites(argv[1], argv[2], course);
+        if (argc == 5 && !std::strcmp(argv[4], "sprites")) show_sprites(argv[1], argv[2], course, false);
+        if (argc == 5 && !std::strcmp(argv[4], "motion")) show_sprites(argv[1], argv[2], course, true);
         if (argc == 5 && !std::strcmp(argv[4], "speed")) measure_speed(argv[1], course);
         std::puts("PASS");
     } catch (const std::exception& error) {

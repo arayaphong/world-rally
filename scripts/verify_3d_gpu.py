@@ -57,10 +57,13 @@ def run_all(command, courses, parts):
         return list(pool.map(lambda job: subprocess.run([*command, *job], text=True, stdout=subprocess.PIPE), jobs))
 
 
+def build_pc(work):
+    return build_road_harness(work, "world_flight", SOURCE, extra_srcs=[ROOT / "src/host/gl_world.cpp"],
+                              extra_inc=["-Isrc/host", "-Itests/native", "-Itests/web"], extra_libs=["-lEGL", "-lGLESv2"])
+
+
 def pc(game, out, courses, work, speed):
-    program = build_road_harness(work, "world_flight", SOURCE, extra_srcs=[ROOT / "src/host/gl_world.cpp"],
-                                 extra_inc=["-Isrc/host", "-Itests/native", "-Itests/web"], extra_libs=["-lEGL", "-lGLESv2"])
-    return run_all([program, game, out], courses, ("speed",) if speed else (*PARTS, "sprites"))
+    return run_all([build_pc(work), game, out], courses, ("speed",) if speed else (*PARTS, "sprites"))
 
 
 def web(game, out, courses, work, speed):

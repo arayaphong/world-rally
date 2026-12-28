@@ -4,13 +4,26 @@
 #include <emscripten/html5.h>
 #include <emscripten/val.h>
 
+#include <algorithm>
+#include <array>
 #include <stdexcept>
+#include <string_view>
 #include <utility>
 
 namespace {
 
 constexpr const char *canvas = "#world", *screen = "#screen";
 int see_through = -1;
+
+// Whether the browser has no graphics card for this and draws by itself, if it tells.
+bool is_software(int context)
+{
+    constexpr GLenum unmasked_renderer = 0x9246; // from WEBGL_debug_renderer_info
+    if (!emscripten_webgl_enable_extension(context, "WEBGL_debug_renderer_info")) return false;
+    const auto* text = reinterpret_cast<const char*>(glGetString(unmasked_renderer));
+    const std::string_view name = text ? text : "";
+    return std::ranges::any_of(std::array{"SwiftShader", "llvmpipe", "Basic Render"}, [&](const char* program) { return name.contains(program); });
+}
 
 } // namespace
 
@@ -29,7 +42,7 @@ WebWorld::WebWorld()
     if (context <= 0) throw std::runtime_error("the browser has no WebGL 2");
     emscripten_webgl_make_context_current(context);
     try {
-        world.emplace();
+        world.emplace(is_software(context));
     } catch (...) {
         emscripten_webgl_destroy_context(context);
         throw;
@@ -79,7 +92,7 @@ bool WebWorld::restored(int, const void*, void* self)
     auto& that = *static_cast<WebWorld*>(self);
     try {
         emscripten_webgl_make_context_current(that.context);
-        that.world.emplace();
+        that.world.emplace(is_software(that.context));
         that.load_kept();
     } catch (const std::exception& error) {
         that.world.reset();
