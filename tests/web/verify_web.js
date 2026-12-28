@@ -411,6 +411,23 @@ async function look(page, name) {
   if (name) fs.writeFileSync(path.join(out, name + '.png'), Buffer.from(data.split(',')[1], 'base64'));
   return { data, ...seen };
 }
+// Without a graphics card the race runs slower than the clock, so the lights before the start take longer. Wait for the
+// orange digits under TIME to change.
+async function until_driving(page) {
+  const time = () => page.evaluate(() => {
+    const screen = document.getElementById('screen'), scale = screen.width / 320;
+    const digits = screen.getContext('2d').getImageData(0, 16 * scale, 70 * scale, 8 * scale).data;
+    let shape = '';
+    for (let i = 0; i < digits.length; i += 4) shape += digits[i] > 240 && digits[i + 1] > 60 && digits[i + 1] < 110 && digits[i + 2] < 20 ? 1 : 0;
+    return shape;
+  });
+  const start = await time(), began = Date.now();
+  assert(start.includes('1'), 'no time on the screen');
+  while (await time() === start) {
+    assert(Date.now() - began < 60000, 'the race does not start');
+    await page.waitForTimeout(200);
+  }
+}
 const no_gl_error = log => assert(!log.some(line => /PAGEERROR|GL_INVALID|INVALID_|error/i.test(line)), log.join('\n'));
 
 // A race drawn by the graphics card, chosen on the page.
@@ -430,7 +447,7 @@ async function world(browser, url) {
   const ready = await look(page, 'wireframe-ready');
   const size = page.viewportSize(), thumb = [size.width * .8, size.height * .6];
   await phone.at(THUMB, ...thumb);
-  await page.waitForTimeout(5000);
+  await until_driving(page);
   await phone.steer(1);
   await page.waitForTimeout(500);
   const right = await look(page, 'wireframe-right');
@@ -493,7 +510,7 @@ async function race(browser, url) {
   const size = page.viewportSize(), began = Date.now();
   await phone.at(THUMB, size.width * .8, size.height * .6);
   let pictures = 0;
-  while (await phone.scene() === ROAD && Date.now() - began < 600000) {
+  while (await phone.scene() === ROAD && Date.now() - began < 1080000) {
     const aside = await page.evaluate(() => {
       const screen = document.getElementById('screen'), { width } = screen;
       const row = screen.getContext('2d').getImageData(0, Math.floor(screen.height * .62), width, 1).data;

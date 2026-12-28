@@ -23,8 +23,8 @@ wrf_world_model model_of(const Mesh& mesh)
 class StripRenderer final : public WorldRenderer {
 public:
     StripRenderer(const wrf::Host& host, const StripStyle& style, const CourseLook& course)
-        : host_(host), style_(style), sizes_(load_sizes(host, course.level, course.object_count)),
-          mesh_(style.course(CourseStrip(course), sizes_))
+        : host_(host), style_(style), shapes_{load_sizes(host, course.level, course.object_count), load_models(host, course.level, course.object_count)},
+          mesh_(style.course(CourseStrip(course), shapes_))
     {
         host_.load_world(model_of(mesh_));
         // The graphics card has its own copy.
@@ -42,7 +42,7 @@ private:
 
     wrf::Host host_;
     const StripStyle& style_;
-    ThingSizes sizes_;
+    Shapes shapes_;
     StripMesh mesh_;
     Mesh moving_; // for one picture
 };
@@ -72,12 +72,12 @@ void StripRenderer::add_moving(const WorldView& view, const StripCamera& camera)
     for (const ViewThing& object : view.moving)
         add_body(view, camera, object.depth, object.depth,
                  {static_cast<float>(object.lateral), static_cast<float>(view.elevation_at(object.depth) - object.drop), 0},
-                 [&](const StripPoint& place) { style_.add_object(moving_, object, place, sizes_); });
+                 [&](const StripPoint& place) { style_.add_object(moving_, object, place, shapes_); });
     for (const ViewCar& car : view.cars)
         // ROAD bends the road to a car 16 units further on, but not to the player's car.
         add_body(view, camera, car.depth, car.player ? section : car.depth + 16,
                  {static_cast<float>(car.lateral), static_cast<float>(from_fixed(car.height)), 0},
-                 [&](const StripPoint& place) { style_.add_car(moving_, car, place, sizes_); });
+                 [&](const StripPoint& place) { style_.add_car(moving_, car, place, shapes_); });
 }
 
 void StripRenderer::draw(wrf::Frame& target, const WorldView& view, float light)

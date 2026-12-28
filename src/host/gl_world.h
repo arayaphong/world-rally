@@ -22,7 +22,7 @@ public:
 private:
     struct Program {
         GLuint id = 0;
-        GLint eye = -1, lens = -1, depths = -1, pixel = -1, turn = -1, light = -1, widths = -1;
+        GLint eye = -1, lens = -1, depths = -1, pixel = -1, turn = -1, light = -1, widths = -1, background = -1;
     };
     static Program build(const char* vertex_shader);
     void use(const Program& program, const wrf_world_picture& picture, int width, int height) const;

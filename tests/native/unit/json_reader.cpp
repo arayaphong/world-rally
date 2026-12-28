@@ -41,6 +41,27 @@ int main()
     require(seen == "yes no ", "true and false");
     for (const char* bad : {"True", "tru", "1", ""}) require(error_of<std::runtime_error>([&] { JsonReader(bad).boolean(); }) != "no error", bad);
 
+    for (const auto& [text, value] : {std::pair{"0.25", .25}, {" -3", -3.}, {"1e3", 1000.}, {"6.5E-1", .65}}) {
+        JsonReader json(text);
+        require(json.number() == value, text);
+        json.finish();
+    }
+    for (const char* bad : {"", "x", "nan", "inf", "1e999", "\"1\""}) require(error_of<std::runtime_error>([&] { JsonReader(bad).number(); }) != "no error", bad);
+    require(JsonReader(" \"near end\"").string() == "near end", "text");
+    for (const char* any : {"1.5", "true", "\"a\"", "[]", "{}", R"([1, {"a": [], "b": {"c": "d"}}, [2, [false]]])"}) {
+        const std::string text = std::string("[") + any + ", 7]";
+        JsonReader json(text);
+        bool first = true;
+        json.array([&] {
+            if (first) json.skip();
+            else require(json.integer(0, 9) == 7, any);
+            first = false;
+        });
+        json.finish();
+    }
+    for (const char* bad : {"", "[", "{", "[1", "[1,", "[1}", "{1}", R"({"a"})", R"({"a": })", R"({"a": 1])", "nothing", "\"a"})
+        require(error_of<std::runtime_error>([&] { JsonReader(bad).skip(); }) != "no error", std::string("does not pass over ") + bad);
+
     JsonReader nested(R"({"b": [3, 4], "a": -1, "empty": {}, "none": []})");
     int a = 0;
     std::array<int, 2> b{};

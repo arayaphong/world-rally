@@ -213,6 +213,7 @@ typedef struct wrf_world_vertex {
 typedef struct wrf_world_line {
     wrf_world_vertex from, to;
     float width; /* in pixels of the 320x200 picture, however large it is drawn */
+    float reach; /* fades out until its nearer end is this way ahead, or 0 to show at any distance */
 } wrf_world_line;
 
 /* Triangles hide what lies behind them. Lines on their surface stay visible. */

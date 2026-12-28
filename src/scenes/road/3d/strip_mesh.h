@@ -13,6 +13,7 @@ using MeshColor = std::array<std::uint8_t, 3>;
 struct Pen {
     MeshColor color{};
     float width{}; // in pixels of the 320x200 picture
+    float reach{}; // way ahead where the line has faded out, or 0
 };
 
 // Surfaces and lines on the strip.
@@ -21,6 +22,7 @@ struct Mesh {
     std::vector<wrf_world_line> lines;
 
     void add_line(const StripPoint& from, const StripPoint& to, Pen pen);
+    void add_triangle(const std::array<StripPoint, 3>& corners, MeshColor color);
     // Corners in turn around it.
     void add_quad(const std::array<StripPoint, 4>& corners, MeshColor color);
     // A solid body with its corners in turn around the near end and then around the far one, in the same order.

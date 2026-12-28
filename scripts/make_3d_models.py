@@ -1,0 +1,425 @@
+#!/usr/bin/env python3
+"""Make the models of the 3D renderer from the pictures of the game: make_3d_models.py GAME_ROOT OUTPUT_DIR
+
+Writes one glTF binary for each object and wall of Scotland, such as 00/object-09.glb and 00/wall-00.glb. The game
+reads them from assets/MODELS. They come from pictures of the game, so they must not go into the repository. ROAD
+draws things without a model as boxes.
+
+Coordinates are those of ROAD: right, up and ahead, with one unit for each pixel of a picture. glTF counts the way
+ahead backwards. An object has its middle where its picture has it, and its outline at 0 ahead has the size of the
+picture. A wall has its middle at its place in the course. Its shape follows the corners in road_walls.inc.
+
+The materials tell the renderer what to do with the lines:
+    outline   the shape itself
+    near end, far end   also the shape, but left out where the next piece goes on
+    detail    left out far away
+    fine      only close to the player
+"""
+from collections import defaultdict
+import json
+import math
+from pathlib import Path
+import re
+import struct
+import sys
+
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parents[1]
+LEVEL = "00"
+SHADOW = (27, 0, 0)  # below trees and rocks
+
+PEACH, SAND, BROWN, DARK, WHITE, LILAC, PANE, GREY, TAN, NAVY = (
+    tuple(bytes.fromhex(c)) for c in ("f6c496", "cf9f7c", "8f6242", "6a6c82", "f6eee8", "c9c9de", "7f83d8", "8a8a9c", "b98a5c", "5a5cc0"))
+LEAF, BUSH, GRASS, STONE, BARK = (tuple(bytes.fromhex(c)) for c in ("4f9a3a", "3f8a46", "7ab648", "b5a3a0", "a87a5e"))
+
+
+class Model:
+    def __init__(self):
+        self.parts = defaultdict(list)  # points by mode, name and color
+
+    def face(self, color, *corners):
+        """A flat face with corners in turn around it, without a dent."""
+        for i in range(1, len(corners) - 1):
+            self.parts["TRIANGLES", "body", color] += [corners[0], corners[i], corners[i + 1]]
+
+    def line(self, role, color, *points, closed=False):
+        points = [*points, points[0]] if closed else points
+        for a, b in zip(points, points[1:]):
+            self.parts["LINES", role, color] += [a, b]
+
+    def save(self, path):
+        views, accessors, primitives, materials, data = [], [], [], [], b""
+        for (mode, name, color), points in self.parts.items():
+            points = [(x, y, -z) for x, y, z in points]
+            packed = b"".join(struct.pack("<3f", *point) for point in points)
+            stored = [struct.unpack("<3f", packed[i:i + 12]) for i in range(0, len(packed), 12)]
+            views.append({"buffer": 0, "byteOffset": len(data), "byteLength": len(packed)})
+            accessors.append({"bufferView": len(accessors), "componentType": 5126, "count": len(points), "type": "VEC3",
+                              "min": [min(axis) for axis in zip(*stored)], "max": [max(axis) for axis in zip(*stored)]})
+            linear = [round((c / 255) ** 2.2, 5) for c in color]
+            materials.append({"name": name, "doubleSided": True,
+                              "pbrMetallicRoughness": {"baseColorFactor": [*linear, 1], "metallicFactor": 0}})
+            primitives.append({"attributes": {"POSITION": len(primitives)}, "material": len(primitives),
+                               "mode": {"LINES": 1, "TRIANGLES": 4}[mode]})
+            data += packed
+        head = json.dumps({"asset": {"version": "2.0", "generator": "make_3d_models.py"}, "scene": 0, "scenes": [{"nodes": [0]}],
+                           "nodes": [{"mesh": 0, "name": path.stem}], "meshes": [{"primitives": primitives}], "materials": materials,
+                           "accessors": accessors, "bufferViews": views, "buffers": [{"byteLength": len(data)}]},
+                          separators=(",", ":")).encode()
+        head += b" " * (-len(head) % 4)
+        path.write_bytes(struct.pack("<4sII", b"glTF", 2, 28 + len(head) + len(data)) + struct.pack("<I4s", len(head), b"JSON") + head
+                         + struct.pack("<I4s", len(data), b"BIN\0") + data)
+
+
+# ---- shapes in a picture
+
+class Picture:
+    def __init__(self, path):
+        with Image.open(path) as image:
+            self.width, self.height = image.size
+            rgb = image.convert("RGB")
+            self.colors = {(x, y): rgb.getpixel((x, y)) for y in range(self.height) for x in range(self.width)
+                           if image.getpixel((x, y))}
+        self.body = {at for at, color in self.colors.items() if color != SHADOW}
+
+    def place(self, corner, ahead=0.0):
+        """From the corner of a pixel to the units of the model."""
+        return corner[0] - self.width / 2, self.height / 2 - corner[1], ahead
+
+    def loops(self, pixels, tolerance, smallest=6):
+        """The borders of these pixels as polygons with few corners, the longest first."""
+        after = defaultdict(list)
+        for x, y in pixels:  # with the pixel to the right of each step
+            for neighbour, step in (((x, y - 1), ((x, y), (x + 1, y))), ((x + 1, y), ((x + 1, y), (x + 1, y + 1))),
+                                    ((x, y + 1), ((x + 1, y + 1), (x, y + 1))), ((x - 1, y), ((x, y + 1), (x, y)))):
+                if neighbour not in pixels:
+                    after[step[0]].append(step[1])
+        loops = []
+        while after:
+            start = at = min(after)
+            loop = []
+            while True:
+                loop.append(at)
+                at = after[at].pop() if len(after[at]) > 1 else after.pop(at)[0]
+                if at == start:
+                    break
+            if len(loop) >= smallest:
+                loops.append(simplify(loop, tolerance))
+        return sorted((loop for loop in loops if len(loop) > 2), key=length, reverse=True)
+
+    def where(self, test):
+        return {at for at in self.body if test(*self.colors[at])}
+
+
+def length(loop):
+    return sum(math.dist(a, b) for a, b in zip(loop, [*loop[1:], loop[0]]))
+
+
+def simplify(loop, tolerance):
+    """Leave out corners of a closed loop that lie this close to the line between the others. Keeps the outermost ones."""
+    keep = {min(range(len(loop)), key=lambda i: sign * loop[i][axis]) for axis in (0, 1) for sign in (1, -1)}
+
+    def split(a, b):
+        points = [i % len(loop) for i in range(a + 1, b)]
+        if not points:
+            return
+        (x0, y0), (x1, y1) = loop[a % len(loop)], loop[b % len(loop)]
+        span = math.hypot(x1 - x0, y1 - y0)
+
+        def off(i):
+            x, y = loop[i]
+            return abs((x1 - x0) * (y - y0) - (y1 - y0) * (x - x0)) / span if span else math.hypot(x - x0, y - y0)
+        far = max(range(a + 1, b), key=lambda i: off(i % len(loop)))
+        if off(far % len(loop)) > tolerance:
+            keep.add(far % len(loop))
+            split(a, far)
+            split(far, b)
+
+    corners = sorted(keep)
+    for a, b in zip(corners, [*corners[1:], corners[0] + len(loop)]):
+        split(a, b)
+    return [loop[i] for i in sorted(keep)]
+
+
+def around(loop):
+    """The middle of a polygon, and the polygon without the corners where its border turns back as seen from there. So a
+    dome over it has no folds. Keeps the outermost corners."""
+    limits = [[f(p[axis] for p in loop) for f in (min, max)] for axis in (0, 1)]
+    middle = tuple(sum(limit) / 2 for limit in limits)
+    rim = list(loop)
+
+    def turn(a, b):
+        (ax, ay), (bx, by) = ((p[0] - middle[0], p[1] - middle[1]) for p in (a, b))
+        return math.atan2(ax * by - ay * bx, ax * bx + ay * by)
+
+    def outermost(p):
+        return any(p[axis] in limits[axis] for axis in (0, 1))
+    way = math.copysign(1, sum(turn(a, b) for a, b in zip(rim, [*rim[1:], rim[0]])))
+    while len(rim) > 3:
+        back = [i for i in range(len(rim)) if turn(rim[i - 1], rim[i]) * way <= 0]
+        if not back:
+            break
+        rim.remove(min((rim[back[0] - 1], rim[back[0]]), key=lambda p: (outermost(p), math.dist(p, middle))))
+    return middle, rim
+
+
+# ---- objects
+
+def solid(picture, color, *, tolerance, depth, inner=(.55, .55), folds=0):
+    """A rounded body behind and in front of the outline of a picture, with some of its folds as lines."""
+    model = Model()
+    middle, rim = around(picture.loops(picture.body, tolerance)[0])
+    ring = [(middle[0] + (x - middle[0]) * inner[0], middle[1] + (y - middle[1]) * inner[1]) for x, y in rim]
+    for side in (-depth, depth):
+        front = [picture.place(p, side) for p in ring]
+        for i, (a, b) in enumerate(zip(rim, [*rim[1:], rim[0]])):
+            model.face(color, picture.place(a), picture.place(b), front[(i + 1) % len(rim)], front[i])
+            model.face(color, picture.place(middle, side), front[i], front[(i + 1) % len(rim)])
+    model.line("outline", color, *(picture.place(p) for p in rim), closed=True)
+    if folds:
+        for i in range(0, len(rim), folds):
+            model.line("detail", color, picture.place(rim[i]), picture.place(ring[i], -depth))
+        model.line("detail", color, *(picture.place(p, -depth) for p in ring), closed=True)
+    return model
+
+
+def leaves(picture, color, tolerance):
+    """The crown of a tree is made of many of these, so each shows only its outline and a crease or two."""
+    model = solid(picture, color, tolerance=tolerance, depth=7)
+    w, h = picture.width, picture.height
+    for x, y, reach in ((-.2, .12, .2), (.12, -.08, .17)):
+        arc = [(w * (x + reach * math.cos(t)), h * (y + reach * .8 * math.sin(t)), -8) for t in (math.pi * q / 4 for q in range(5))]
+        model.line("fine", color, *arc)
+    return model
+
+
+def sign(picture, color, *, tolerance=1.5, depth=3, marks=()):
+    """Boards cut out along the outline of the picture. Marks are the parts that lines go around."""
+    model = Model()
+    for rim in picture.loops(picture.body, tolerance, 40):
+        middle, turn = around(rim)
+        for ahead in (0, depth):
+            for a, b in zip(turn, [*turn[1:], turn[0]]):
+                model.face(color, picture.place(middle, ahead), picture.place(a, ahead), picture.place(b, ahead))
+            model.line("outline" if not ahead else "detail", color, *(picture.place(p, ahead) for p in turn), closed=True)
+        for a, b in zip(turn, [*turn[1:], turn[0]]):
+            model.face(color, picture.place(a), picture.place(b), picture.place(b, depth), picture.place(a, depth))
+    for role, mark, test, close, smallest in marks:
+        for loop in picture.loops(picture.where(test), close, smallest):
+            model.line(role, mark, *(picture.place(p, -.5) for p in loop), closed=True)
+    return model
+
+
+def stones(picture, color):
+    """A piece of the wall along the road. The next one stands right behind it."""
+    model = Model()
+    xs, ys = zip(*picture.body)
+    x0, x1, y0, y1 = min(xs) - picture.width / 2, max(xs) + 1 - picture.width / 2, picture.height / 2 - max(ys) - 1, picture.height / 2 - min(ys)
+    ends = {ahead: [(x0, y0, ahead), (x1, y0, ahead), (x1, y1, ahead), (x0, y1, ahead)] for ahead in (0, 16)}
+    near, far = ends[0], ends[16]
+    model.face(color, *near)
+    model.face(color, *far)
+    for i in range(4):
+        j = (i + 1) % 4
+        model.face(color, near[i], near[j], far[j], far[i])
+        model.line("outline", color, near[i], far[i])
+    model.line("near end", color, *near, closed=True)
+    model.line("far end", color, *far, closed=True)
+    rows = 4
+    for x in (x0, x1):
+        up = [y0 + (y1 - y0) * row / rows for row in range(rows + 1)]
+        for row in range(rows):
+            ahead = 4 if row % 2 else 12
+            model.line("fine", color, (x, up[row], ahead), (x, up[row + 1], ahead))
+            if row:
+                model.line("detail" if row == 2 else "fine", color, (x, up[row], 0), (x, up[row], 16))
+    return model
+
+
+
+def objects(folder):
+    def picture(number):
+        return Picture(folder / f"{number:02}.png")
+    dark = lambda r, g, b: r + g + b < 420
+    yield 0, sign(picture(0), LILAC, marks=[("fine", TAN, lambda r, g, b: r > b + 20, .8, 8)])
+    yield 1, sign(picture(1), GREY, marks=[("fine", PEACH, lambda r, g, b: r > b + 20, .8, 8)])
+    for number in (2, 3):
+        yield number, sign(picture(number), PEACH, depth=8, marks=[("detail", LILAC, lambda r, g, b: b > r, 1.2, 40)])
+    yield 4, sign(picture(4), PANE, marks=[("fine", PEACH, lambda r, g, b: r > b, .8, 8)])
+    yield 5, sign(picture(5), PEACH, marks=[("detail", TAN, dark, .9, 14)])
+    yield 6, sign(picture(6), GREY)
+    for number in (7, 8):
+        yield number, solid(picture(number), GRASS, tolerance=5, depth=5)
+    yield 9, solid(picture(9), BUSH, tolerance=5, depth=3)
+    yield 10, solid(picture(10), STONE, tolerance=4, depth=7, folds=2)
+    for number in (11, 12):
+        yield number, stones(picture(number), STONE)
+    yield 13, solid(picture(13), BARK, tolerance=4, depth=2, inner=(.45, .93))
+    for number in (14, 15, 16):
+        yield number, leaves(picture(number), LEAF, 7)
+    yield 17, solid(picture(17), LEAF, tolerance=4, depth=6)
+    yield 27, sign(picture(27), WHITE, marks=[("detail", (255, 96, 40), lambda r, g, b: r > g + 90, 1, 12)])
+
+
+# ---- houses, in units above the ground and parts of the width, read from the pictures
+
+def window(left, right, low, high, frame=WHITE, columns=3, rows=4):
+    return left, right, low, high, frame, columns, rows
+
+
+# For each texture: the color, the ledges and beams as (low, high, color), and the windows and doors.
+GABLE = [(372, 418, BROWN), (155, 195, BROWN)]
+TIMBER = [(155, 195, BROWN), (470, 503, DARK), (585, 610, BROWN)]
+TALL = [(690, 722, BROWN), (450, 475, BROWN), (155, 195, BROWN)]
+PLAIN = [(690, 722, GREY), (450, 475, GREY), (185, 198, GREY)]
+FRONTS = {
+    0: (PEACH, GABLE, [window(.86, 1, 485, 570, columns=1, rows=2), window(.66, 1, 215, 370), window(.19, 1, 50, 150, columns=6, rows=3)]),
+    1: (PEACH, GABLE, [window(0, .17, 485, 570, columns=1, rows=2), window(0, .34, 215, 370), window(0, .24, 50, 150, columns=2, rows=3),
+                       window(.38, .82, 0, 130, PANE, 1, 1)]),
+    2: (SAND, [(620, 640, BROWN), (405, 425, BROWN), (183, 200, BROWN)],
+        [window(at, at + .19, low, low + 155, LILAC) for at in (.17, .65) for low in (445, 215)]
+        + [window(.67, .81, 55, 140, LILAC, 2, 2), window(.17, .36, 0, 135, BROWN, 1, 1)]),
+    3: (LILAC, [(690, 720, WHITE), (195, 222, WHITE)], [window(.37, .79, 475, 660), window(.37, .79, 245, 435), window(.18, 1, 45, 150, columns=3, rows=1)]),
+    4: (LILAC, [(690, 720, WHITE), (195, 222, WHITE)], [window(.2, .63, 475, 660), window(.2, .63, 245, 435), window(.38, .82, 0, 130, TAN, 2, 2)]),
+    5: (PEACH, TIMBER, [window(.3, .72, 265, 410, BROWN), window(.77, 1, 605, 670, BROWN, 2, 2), window(.24, .74, 0, 135, BROWN, 3, 1)]),
+    6: (PEACH, TIMBER, [window(.04, .46, 265, 410, BROWN), window(.55, .97, 265, 410, BROWN), window(0, .2, 605, 670, BROWN, 2, 2),
+                        window(.3, .7, 0, 130, BROWN, 3, 1)]),
+    7: (PEACH, TIMBER, [window(.3, .72, 265, 410, BROWN), window(.77, 1, 605, 670, BROWN, 2, 2), window(.18, .8, 35, 155, BROWN, 5, 3)]),
+    8: (LILAC, [(180, 195, DARK)], [window(.43, .57, 70, 150, BROWN, 1, 2)]),
+    9: (WHITE, TALL, [window(.38, .78, 520, 680, BROWN), window(.38, .78, 265, 410, BROWN), window(.85, 1, 785, 860, BROWN, 1, 2),
+                      window(.05, .8, 25, 150, BROWN, 6, 3), window(.82, 1, 0, 150, NAVY, 1, 1)]),
+    10: (WHITE, TALL, [window(.22, .62, 520, 680, BROWN), window(.22, .62, 265, 410, BROWN), window(0, .17, 785, 860, BROWN, 1, 2),
+                       window(.2, 1, 25, 150, BROWN, 6, 3), window(0, .18, 0, 150, NAVY, 1, 1)]),
+    11: (PEACH, PLAIN, [window(.37, .66, 565, 640, DARK, 3, 2), window(.31, .72, 270, 415, DARK), window(.25, .73, 0, 135, DARK, 4, 1)]),
+    12: (PEACH, PLAIN, [window(.13, .4, 565, 640, DARK, 3, 2), window(.6, .88, 565, 640, DARK, 3, 2), window(.08, .48, 270, 415, DARK),
+                        window(.54, .95, 270, 415, DARK), window(.07, .82, 25, 150, DARK, 7, 1), window(.86, 1, 0, 120, NAVY, 1, 1)]),
+    13: (PEACH, PLAIN, [window(.3, .58, 565, 640, DARK, 3, 2), window(.22, .64, 270, 415, DARK), window(.2, .97, 25, 150, DARK, 7, 1),
+                        window(0, .16, 0, 120, NAVY, 1, 1)]),
+    14: (SAND, [(440, 452, BROWN)], [window(.4, .6, 490, 640, DARK), window(.3, .7, 270, 415, DARK), window(.25, .73, 40, 145, NAVY, 2, 1),
+                                     window(.07, .24, 0, 130, DARK, 1, 1)]),
+}
+BANNER, ROOFS = 19, {15: TAN, 16: GREY, 17: TAN, 18: GREY}
+
+
+def between(a, b, part):
+    return tuple(p + (q - p) * part for p, q in zip(a, b))
+
+
+def house(corners, front):
+    """The front of half a house. Its ledges and windows stand out towards the road, or towards the player."""
+    color, ledges, windows = front
+    top_left, top_right, _, bottom = corners
+    beside_road = top_left[0] == top_right[0]
+    out = (1 if top_left[2] < top_right[2] else -1) if beside_road else 0
+    ground = bottom[1]
+
+    def top(part):
+        return top_left[1] + (top_right[1] - top_left[1]) * part - ground
+
+    def at(part, up, stands_out=0):
+        x, _, ahead = between(top_left, top_right, part)
+        return (x + out * stands_out, ground + up, ahead) if beside_road else (x, ground + up, ahead - stands_out * .35)
+
+    model = Model()
+    ends = {part: [at(part, 0), at(part, top(part))] for part in (0, 1)}
+    model.face(color, ends[0][0], ends[1][0], ends[1][1], ends[0][1])
+    model.line("outline", color, ends[0][1], ends[1][1])
+    model.line("outline", color, ends[0][0], ends[1][0])
+    for part, end in ends.items():
+        near = part == (0 if top_left[2] < top_right[2] else 1)
+        model.line("outline" if not beside_road else "near end" if near else "far end", color, *end)
+
+    def slab(left, right, low, high, stands_out, paint, role):
+        """A flat box on the wall."""
+        near = [at(left, low, stands_out), at(right, low, stands_out), at(right, high, stands_out), at(left, high, stands_out)]
+        back = [at(left, low), at(right, low), at(right, high), at(left, high)]
+        model.face(paint, *near)
+        for i in range(4):
+            model.face(paint, near[i], near[(i + 1) % 4], back[(i + 1) % 4], back[i])
+        if role:
+            model.line(role, paint, *near, closed=True)
+
+    for low, high, paint in ledges:
+        left, right = 0, 1
+        if top_left[1] != top_right[1] and high > min(top(0), top(1)):  # below the roof
+            meets = (high - top(0)) / (top(1) - top(0))
+            left, right = (meets, 1) if top(1) > top(0) else (0, meets)
+        if low < max(top(0), top(1)):
+            high = min(high, max(top(0), top(1)))
+            slab(left, right, low, high, 8, paint, None)
+            for up in (low, high):
+                model.line("detail", paint, at(left, up, 8), at(right, up, 8))
+    for left, right, low, high, paint, columns, rows in windows:
+        slab(left, right, low, high, 5, paint, "detail")
+        for i in range(1, columns):
+            part = left + (right - left) * i / columns
+            model.line("fine", paint, at(part, low, 5.5), at(part, high, 5.5))
+        for i in range(1, rows):
+            up = low + (high - low) * i / rows
+            model.line("fine", paint, at(left, up, 5.5), at(right, up, 5.5))
+    return model
+
+
+def roof(corners, color):
+    top_left, top_right, bottom_right, bottom_left = corners
+    model = Model()
+    model.face(color, *corners)
+    model.line("outline", color, *corners, closed=True)
+    for i in range(1, 5):
+        model.line("detail" if i % 2 else "fine", color, between(top_left, bottom_left, i / 5), between(top_right, bottom_right, i / 5))
+    return model
+
+
+def banner(corners, picture):
+    """The start line, with the letters from the picture."""
+    model = Model()
+    top_left, _, bottom_right, _ = corners
+    model.face(WHITE, *corners)
+    model.line("outline", WHITE, *corners, closed=True)
+
+    def place(p):
+        return (top_left[0] + (bottom_right[0] - top_left[0]) * p[0] / picture.width,
+                top_left[1] + (bottom_right[1] - top_left[1]) * p[1] / picture.height, top_left[2] - 1)
+    letters = picture.where(lambda r, g, b: r > b + 60)
+    inside = {(x, y) for x, y in picture.where(lambda r, g, b: r < 100) if 8 < y < picture.height - 5}
+    for role, color, pixels, close in (("outline", (255, 110, 60), letters, 1.5), ("fine", TAN, inside, 1)):
+        for loop in picture.loops({p for p in pixels if 8 < p[1] < picture.height - 5}, close, 20):
+            model.line(role, color, *map(place, loop), closed=True)
+    return model
+
+
+def walls(folder):
+    source = (ROOT / "src/scenes/road/road_walls.inc").read_text()
+    table = source[source.index(f"walls_{LEVEL}[]"):]
+    for number, line in enumerate(table[:table.index("};")].splitlines()[1:]):
+        _, texture, *numbers, _ = map(int, re.findall(r"-?\d+", line))
+        corners = [(x, -y, ahead) for x, y, ahead in zip(*[iter(numbers)] * 3)]
+        if texture == BANNER:
+            yield number, banner(corners, Picture(folder / f"{texture:02}.png"))
+        elif texture in ROOFS:
+            yield number, roof(corners, ROOFS[texture])
+        else:
+            yield number, house(corners, FRONTS[texture])
+
+
+def main():
+    if len(sys.argv) != 3:
+        sys.exit(__doc__)
+    game, out = Path(sys.argv[1]) / "assets", Path(sys.argv[2]) / LEVEL
+    out.mkdir(parents=True, exist_ok=True)
+    count = triangles = lines = 0
+    for kind, models in (("object", objects(game / f"OBJS/OBJS{LEVEL}")), ("wall", walls(game / f"TEXT/TEXT{LEVEL}"))):
+        for number, model in models:
+            model.save(out / f"{kind}-{number:02}.glb")
+            count += 1
+            for (mode, *_), points in model.parts.items():
+                if mode == "LINES":
+                    lines += len(points) // 2
+                else:
+                    triangles += len(points) // 3
+    print(f"{count} models with {triangles} triangles and {lines} lines in {out}")
+
+
+if __name__ == "__main__":
+    main()

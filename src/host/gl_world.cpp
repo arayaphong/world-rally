@@ -59,13 +59,17 @@ constexpr char stroke_shader[] = R"(
 layout(location = 0) in vec3 from;
 layout(location = 1) in vec3 to;
 layout(location = 2) in vec4 color;
-layout(location = 3) in float width;
+layout(location = 3) in vec2 width_and_reach;
+uniform vec3 background;
 uniform vec2 widths; // draw the lines from the first width up to the second
 flat out vec4 paint;
 void main()
 {
-    paint = color;
-    if (width < widths.x || width >= widths.y) { gl_Position = vec4(2., 2., 2., 1.); return; }
+    float width = width_and_reach.x, reach = width_and_reach.y;
+    float ahead = min(from.z, to.z) - eye.z;
+    float faint = reach > 0. ? smoothstep(.5, 1., ahead / reach) : 0.;
+    paint = vec4(mix(color.rgb, background, faint), 1.);
+    if (faint >= 1. || width < widths.x || width >= widths.y) { gl_Position = vec4(2., 2., 2., 1.); return; }
     vec3 a = project(from), b = project(to);
     if (max(a.z, b.z) <= depths.x) { gl_Position = vec4(2., 2., 2., 1.); return; }
     if (a.z < depths.x) a = mix(a, b, (depths.x - a.z) / (b.z - a.z));
@@ -131,6 +135,7 @@ GlWorld::Program GlWorld::build(const char* vertex_shader)
     program.turn = glGetUniformLocation(program.id, "turn");
     program.light = glGetUniformLocation(program.id, "light");
     program.widths = glGetUniformLocation(program.id, "widths");
+    program.background = glGetUniformLocation(program.id, "background");
     return program;
 }
 
@@ -209,7 +214,8 @@ void GlWorld::draw_strokes(const Buffers& buffers, std::uint32_t first, std::uin
     attribute(0, 3, GL_FLOAT, GL_FALSE, offsetof(wrf_world_line, from.place));
     attribute(1, 3, GL_FLOAT, GL_FALSE, offsetof(wrf_world_line, to.place));
     attribute(2, 4, GL_UNSIGNED_BYTE, GL_TRUE, offsetof(wrf_world_line, from.color));
-    attribute(3, 1, GL_FLOAT, GL_FALSE, offsetof(wrf_world_line, width));
+    static_assert(offsetof(wrf_world_line, reach) == offsetof(wrf_world_line, width) + sizeof(float));
+    attribute(3, 2, GL_FLOAT, GL_FALSE, offsetof(wrf_world_line, width));
     glDrawArraysInstanced(GL_TRIANGLE_STRIP, 0, 4, static_cast<GLsizei>(count));
 }
 
@@ -220,6 +226,7 @@ void GlWorld::use(const Program& program, const wrf_world_picture& picture, int 
     glUniform3f(program.lens, picture.center[0], picture.center[1], picture.scale);
     glUniform2fv(program.turn, 1, picture.turn);
     glUniform1f(program.light, picture.light);
+    glUniform3f(program.background, picture.background[0] / 255.f, picture.background[1] / 255.f, picture.background[2] / 255.f);
     glUniform2f(program.depths, nearest, picture.farthest);
     const auto w = static_cast<float>(width), h = static_cast<float>(height);
     glUniform4f(program.pixel, w, h, w / WRF_FRAME_WIDTH, h / WRF_FRAME_HEIGHT);

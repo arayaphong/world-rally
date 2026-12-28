@@ -10,7 +10,12 @@ wrf_world_vertex vertex(const StripPoint& point, MeshColor color)
 
 void Mesh::add_line(const StripPoint& from, const StripPoint& to, Pen pen)
 {
-    lines.push_back({vertex(from, pen.color), vertex(to, pen.color), pen.width});
+    lines.push_back({vertex(from, pen.color), vertex(to, pen.color), pen.width, pen.reach});
+}
+
+void Mesh::add_triangle(const std::array<StripPoint, 3>& corners, MeshColor color)
+{
+    for (const StripPoint& corner : corners) triangles.push_back(vertex(corner, color));
 }
 
 void Mesh::add_quad(const std::array<StripPoint, 4>& corners, MeshColor color)

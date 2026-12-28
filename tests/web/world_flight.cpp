@@ -1,4 +1,4 @@
-// The road of the 3D renderer as the graphics card draws it, against the DOS picture: world_flight GAME_ROOT OUTPUT_DIR [COURSE [road|things]]
+// The road of the 3D renderer as the graphics card draws it, against the DOS picture: world_flight GAME_ROOT OUTPUT_DIR [COURSE [road|things|sprites]]
 // The same laps as in tests/native/verify_3d_flight.cpp, but with the edges that a card has painted at 320x200. This is
 // one program for WebGL 2 in a browser and for OpenGL ES 3 on a PC. scripts/verify_3d_gpu.py builds and runs both.
 #include "gl_world.h"
@@ -269,11 +269,14 @@ void check_road(const std::string& root, const std::string& out, std::uint32_t i
     report(id, results);
 }
 
-std::vector<road::ScaledSprite> load_pictures(const wrf::Host& host, const road::CourseLook& look)
+// Without the shadow on the ground, which models do not have.
+std::vector<road::ScaledSprite> load_pictures(const wrf::Host& host, const road::CourseLook& look, const road::Models& models)
 {
     std::vector<road::ScaledSprite> pictures;
     for (unsigned i = 0; i < look.object_count; ++i) {
         auto image = wrf::load_image(host, std::format("assets/OBJS/OBJS{}/{:02}.png", look.level, i));
+        constexpr wrf::Color shadow{27, 0, 0};
+        if (models.objects[i]) for (auto& pixel : image.pixels) if (image.palette[pixel] == shadow) pixel = 0;
         pictures.emplace_back(road::Sprite{image.width, image.height, std::move(image.pixels)});
     }
     return pictures;
@@ -289,12 +292,15 @@ void check_things(const std::string& root, const std::string& out, std::uint32_t
     const auto look = road::look_of(course, track);
     const road::CourseStrip strip(look);
     const auto renderer = road::make_world_renderer("3d/wireframe", host, look, nullptr);
-    const StandingThings standing(strip, card.lines, load_pictures(host, look));
+    const road::Shapes shapes{road::load_sizes(host, look.level, look.object_count), road::load_models(host, look.level, look.object_count)};
+    const StandingThings standing(strip, shapes, card.lines, load_pictures(host, look, shapes.models));
+    std::printf("Course %u: %zu of %zu things have models, %zu lines\n", id, standing.modeled(), standing.count(), card.lines.size());
     const auto car_image = wrf::load_image(host, "assets/DATA/CARS/base/13.png");
     Target exact(road::width, road::height, 0), smooth(road::width * large, road::height * large, 4);
     wrf::Frame frame;
     Errors objects("objects"), walls("walls"), cars("cars", .95), moving("moving objects");
     const int often = track.length() / 7 / 6;
+    std::uint32_t most_lines = 0, most_triangles = 0;
     go_around(host, course, [&](Motion motion, int step, const road::RaceSimulation&, const road::WorldView& view) {
         if (step % often == 0) {
             renderer->draw(frame, view);
@@ -302,6 +308,8 @@ void check_things(const std::string& root, const std::string& out, std::uint32_t
         }
         if (step % 9) return;
         renderer->draw(frame, view);
+        most_lines = std::max(most_lines, card.asked.line_count);
+        most_triangles = std::max(most_triangles, card.asked.vertex_count / 3);
         auto expected = standing.in(view, objects, walls);
 
         const road::Projection sprites(view);
@@ -337,10 +345,44 @@ void check_things(const std::string& root, const std::string& out, std::uint32_t
             return exact.draw(card.world, picture);
         }, 4); // rows that ROAD moves the picture up
     });
-    std::printf("Course %u, every ninth moment\n", id);
+    std::printf("Course %u, every ninth moment, up to %u triangles and %u lines in a picture\n", id, most_triangles, most_lines);
     for (const Errors* errors : {&objects, &walls, &cars, &moving}) if (errors->measured || errors == &objects) errors->report();
     std::fflush(stdout);
     for (const Errors* errors : {&objects, &walls, &cars, &moving}) errors->check();
+}
+// The DOS picture on the left and the 3D one on the right, for people.
+void show_sprites(const std::string& root, const std::string& out, std::uint32_t id)
+{
+    CardHost card(root);
+    const wrf::Host host = card.host();
+    const auto& course = *road::find_course_config(id);
+    const auto track = road::load_track(host, course);
+    const auto look = road::look_of(course, track);
+    const auto sprites = road::make_world_renderer("sprite", host, look, nullptr), lines = road::make_world_renderer("3d/wireframe", host, look, nullptr);
+    const auto palette = wrf::load_image(host, std::format("assets/OBJS/OBJS{}/00.png", look.level)).palette;
+    constexpr int wide = road::width * large, high = road::height * large;
+    Target smooth(wide, high, 4);
+    wrf::Frame frame;
+    const int often = track.length() / 7 / 6;
+    go_around(host, course, [&](Motion motion, int step, const road::RaceSimulation&, const road::WorldView& view) {
+        if (step % often != often / 2) return;
+        lines->draw(frame, view);
+        const auto pixels = smooth.draw(card.world, card.asked);
+        sprites->draw(frame, view);
+        const auto path = picture_name(out, motion, id, "sprites", step);
+        std::ofstream file(path, std::ios::binary);
+        file << "P6\n" << wide * 2 << ' ' << high << "\n255\n";
+        for (int y = 0; y < high; ++y) {
+            // The scene moves the picture of the sprites up before it shows it.
+            const int row = y / large + 4;
+            for (int x = 0; x < wide; ++x) {
+                const wrf::Color color = row < road::height ? palette[frame[row, x / large]] : wrf::Color{};
+                file.put(static_cast<char>(color.r)).put(static_cast<char>(color.g)).put(static_cast<char>(color.b));
+            }
+            for (int x = 0; x < wide; ++x) file.write(reinterpret_cast<const char*>(&pixels[static_cast<std::size_t>((high - 1 - y) * wide + x) * 4]), 3);
+        }
+        require(file.good(), "cannot write " + path);
+    });
 }
 }  // namespace
 
@@ -355,6 +397,7 @@ int main(int argc, char** argv)
         if (all || !std::strcmp(argv[4], "road"))
             for (const std::uint8_t rotation : {0, 3}) check_road(argv[1], argv[2], course, rotation); // not at all, and the most
         if (all || !std::strcmp(argv[4], "things")) check_things(argv[1], argv[2], course);
+        if (argc == 5 && !std::strcmp(argv[4], "sprites")) show_sprites(argv[1], argv[2], course);
         std::puts("PASS");
     } catch (const std::exception& error) {
         std::printf("FAIL: %s\n", error.what());

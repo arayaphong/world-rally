@@ -8,7 +8,7 @@
 namespace wrf {
 
 // Reads the JSON files that scripts/course_json.py writes, from the first value to the last, without a copy
-// in memory. It knows objects, arrays, whole numbers, true and false. Every error names the line.
+// in memory. It also reads what glTF files need. Every error names the line.
 class JsonReader {
 public:
     explicit JsonReader(std::string_view text) : text_(text) {}
@@ -69,6 +69,12 @@ public:
 
     int integer(int lowest, int highest);
     bool boolean();
+    // Any number, also with a fraction.
+    double number();
+    // Without the special characters that begin with a backslash.
+    std::string_view string() { return name(); }
+    // Pass over a value of any kind.
+    void skip();
     // Nothing may follow the last value.
     void finish();
 

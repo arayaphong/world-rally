@@ -2,6 +2,7 @@
 #pragma once
 #include "3d/course_strip.h"
 #include "3d/strip_camera.h"
+#include "3d/strip_style.h"
 #include "module_abi.h"
 #include "road_edges.h"
 #include "sprites/road_projection.h"
@@ -9,6 +10,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <cstring>
 #include <format>
 #include <functional>
 #include <map>
@@ -20,10 +22,10 @@
 
 struct Box { double left{}, right{}, top{}, bottom{}; };
 
-// The rings of four lines around a wall or around the near end of a box, which have a color of their own.
-using Ring = std::array<wrf_world_line, 4>;
+// The lines of the shape of a thing that lie where its picture is: for a box the four around its near end.
+using Ring = std::vector<wrf_world_line>;
 struct RingColor { int red, green, blue; };
-inline constexpr RingColor object_ring{76, 176, 108}, wall_ring{150, 118, 200}, moving_ring{255, 150, 50}, rival_ring{255, 84, 84}, player_ring{120, 226, 255};
+inline constexpr RingColor moving_ring{255, 150, 50}, rival_ring{255, 84, 84}, player_ring{120, 226, 255};
 
 inline std::vector<Ring> rings_of(std::span<const wrf_world_line> lines, std::initializer_list<RingColor> colors)
 {
@@ -33,7 +35,7 @@ inline std::vector<Ring> rings_of(std::span<const wrf_world_line> lines, std::in
         const auto* c = line.from.color;
         if (std::ranges::none_of(colors, [c](const RingColor& color) { return c[0] == color.red && c[1] == color.green && c[2] == color.blue; })) continue;
         if (side == 0) rings.emplace_back();
-        rings.back()[static_cast<std::size_t>(side)] = line;
+        rings.back().push_back(line);
         side = (side + 1) % 4;
     }
     require(side == 0, "whole rings");
@@ -116,6 +118,7 @@ private:
                     end->color[2] = 0;
                 }
                 line.width = .1f; // one pixel
+                line.reach = 0;
                 lines.push_back(line);
             }
         const auto pixels = draw(lines);
@@ -166,16 +169,49 @@ private:
 // All rings that stand on the course, in the order of the way.
 class StandingThings {
 public:
-    StandingThings(const road::CourseStrip& strip, std::span<const wrf_world_line> lines, std::vector<road::ScaledSprite> pictures)
+    // Checks that the mesh for the card has each thing once, and in the order of the way.
+    StandingThings(const road::CourseStrip& strip, const road::Shapes& shapes, std::span<const wrf_world_line> lines, std::vector<road::ScaledSprite> pictures)
         : pictures_(std::move(pictures))
     {
+        const auto& style = road::wireframe();
         for (const auto& thing : strip.things) things_.push_back({&thing, {}});
         std::ranges::stable_sort(things_, {}, [](const Standing& s) { return s.thing->place.distance; });
-        const auto rings = rings_of(lines, {object_ring, wall_ring});
-        require(rings.size() == things_.size(), "each thing is drawn once");
-        for (std::size_t i = 0; i < rings.size(); ++i) things_[i].ring = rings[i];
+        auto next = lines.begin();
+        for (Standing& standing : things_) {
+            const auto& thing = *standing.thing;
+            const road::Model* model = shapes.models.find(thing);
+            modeled_ += model != nullptr;
+            // Without the ends that the mesh leaves out between two pieces of a row.
+            const auto lines_with = [&](road::Joints joints) {
+                road::Mesh mesh;
+                style.add_thing(mesh, strip, thing, joints, shapes);
+                return mesh.lines;
+            };
+            bool found = false;
+            for (const road::Joints joints : {road::Joints{}, {true, false}, {false, true}, {true, true}}) {
+                const auto own = lines_with(joints);
+                // The ground of the next rows can come first.
+                const auto at = std::search(next, std::min(next + std::ptrdiff_t(own.size()) + 200, lines.end()), own.begin(), own.end(), same_line);
+                if (own.empty() || at == std::min(next + std::ptrdiff_t(own.size()) + 200, lines.end())) continue;
+                next = at + std::ptrdiff_t(own.size());
+                found = true;
+                break;
+            }
+            require(found, "each thing is drawn once");
+            auto all = lines_with({});
+            std::size_t shape = 4;
+            if (model) {
+                shape = 0;
+                for (const auto& part : model->lines) if (part.kind < road::ModelLine::detail) shape += part.ends.size() / 2;
+            }
+            for (std::size_t i = 0; i < shape; ++i)
+                if (thing.wall || (all[i].from.place[2] == thing.place.distance && all[i].to.place[2] == thing.place.distance)) standing.ring.push_back(all[i]);
+            require(!standing.ring.empty(), "a thing has a shape");
+        }
     }
 
+    std::size_t count() const { return things_.size(); }
+    std::size_t modeled() const { return modeled_; }
     const std::vector<road::ScaledSprite>& pictures() const { return pictures_; }
 
     std::vector<Expected> in(const road::WorldView& view, Errors& objects, Errors& walls) const
@@ -241,7 +277,10 @@ public:
     }
 
 private:
+    static bool same_line(const wrf_world_line& a, const wrf_world_line& b) { return !std::memcmp(&a, &b, sizeof a); }
+
     struct Standing { const road::StripThing* thing; Ring ring; };
+    std::size_t modeled_{};
     std::vector<Standing> things_;
     std::vector<road::ScaledSprite> pictures_;
 };

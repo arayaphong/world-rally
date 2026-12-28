@@ -4,7 +4,8 @@
 Builds tests/web/world_flight.cpp for WebGL 2 and runs it in Chromium, and again for OpenGL ES 3 on this computer.
 Both fly and drive around Scotland like verify_3d_flight.py and look at the pixels at 320x200: once for the edges of the
 bare road, and once for the boxes of all things beside the road and on it, which must stand where the sprites do. They
-also save larger pictures. The builds take a minute the first time. --only runs one of them, and --course takes several:
+also save larger pictures. Those named "sprites" have the DOS picture on the left, and come only from this computer.
+The builds take a minute the first time. --only runs one of them, and --course takes several:
 
     python3 -B scripts/verify_3d_gpu.py build/native-game build/3d-gpu
     python3 -B scripts/verify_3d_gpu.py build/native-game build/3d-gpu --only pc --course 7 8
@@ -34,9 +35,21 @@ PAGE = """<!DOCTYPE html>
 PARTS = ("road", "things")
 
 
-def run_all(command, courses):
+def with_models(game, work):
+    """The installed game together with the models that the web build has."""
+    both = work / "game"
+    (both / "assets").mkdir(parents=True)
+    (both / "data").symlink_to(game / "data")
+    for path in (game / "assets").iterdir():
+        if path.name != "MODELS":
+            (both / "assets" / path.name).symlink_to(path)
+    subprocess.run([sys.executable, "-B", ROOT / "scripts/make_3d_models.py", game, both / "assets/MODELS"], check=True)
+    return both
+
+
+def run_all(command, courses, parts=PARTS):
     """Run each part of each course on its own, as many at once as there are processors."""
-    jobs = [(str(course), part) for course in courses for part in PARTS]
+    jobs = [(str(course), part) for course in courses for part in parts]
     with ThreadPoolExecutor(os.cpu_count()) as pool:
         return list(pool.map(lambda job: subprocess.run([*command, *job], text=True, stdout=subprocess.PIPE), jobs))
 
@@ -44,7 +57,7 @@ def run_all(command, courses):
 def pc(game, out, courses, work):
     program = build_road_harness(work, "world_flight", SOURCE, extra_srcs=[ROOT / "src/host/gl_world.cpp"],
                                  extra_inc=["-Isrc/host", "-Itests/native", "-Itests/web"], extra_libs=["-lEGL", "-lGLESv2"])
-    return run_all([program, game, out], courses)
+    return run_all([program, game, out], courses, (*PARTS, "sprites"))
 
 
 def web(game, out, courses, work):
@@ -52,7 +65,7 @@ def web(game, out, courses, work):
     site = work / "site"
     site.mkdir()
     files = work / "files"
-    for file in (*(game / "assets/MAP").glob("*.json"), *(game / "assets/OBJS").rglob("*"), game / "assets/DATA/CARS/base/13.png",
+    for file in (*(game / "assets/MAP").glob("*.json"), *(game / "assets/OBJS").rglob("*"), *(game / "assets/MODELS").rglob("*"), game / "assets/DATA/CARS/base/13.png",
                  *(game / "data").rglob("*")):
         if file.is_file():
             target = files / file.relative_to(game)
@@ -93,7 +106,7 @@ def main():
         out = args.out.resolve() / name
         out.mkdir(parents=True, exist_ok=True)
         with TemporaryDirectory(prefix="3d-gpu-") as work:
-            results = run(args.game.resolve(), out, args.course, Path(work))
+            results = run(with_models(args.game.resolve(), Path(work)), out, args.course, Path(work))
         for path in out.glob("*.ppm"):
             Image.open(path).save(path.with_suffix(".png"))
             path.unlink()
