@@ -75,6 +75,7 @@ struct WorldView {
     int engine_phase{}; // 0 or 1, for the shake of the engines
     bool plain_ground{}; // the player wants no pictures on the ground
 
+    int first_row{}; // of the course, under the player's car
     int passed{}; // how much of the row under the player's car lies behind it
     std::array<ViewRow, view_distance / section + 3> rows{}; // from the one before that row on
     // How far the road has bent to the side at each depth.
