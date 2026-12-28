@@ -47,11 +47,19 @@ constexpr char surface_shader[] = R"(
 layout(location = 0) in vec3 place;
 layout(location = 1) in vec4 color;
 flat out vec4 paint;
+out float ahead;
 void main()
 {
     paint = color;
-    gl_Position = on_card(project(place));
+    vec3 point = project(place);
+    ahead = point.z;
+    gl_Position = on_card(point);
 }
+)";
+
+// One triangle that covers the picture.
+constexpr char sky_shader[] = R"(
+void main() { gl_Position = vec4(gl_VertexID == 1 ? 3. : -1., gl_VertexID == 2 ? 3. : -1., 0., 1.); }
 )";
 
 // Each line is a thin rectangle on the screen, since the width of GL_LINES is one pixel on most cards.
@@ -95,6 +103,39 @@ out vec4 result;
 void main() { result = vec4(paint.rgb * light, 1.); }
 )";
 
+// The backdrop at a pixel, before the picture turns.
+constexpr char backdrop_shader[] = R"(#version 300 es
+precision highp float;
+uniform float light;
+uniform vec3 lens;
+uniform vec2 turn;
+uniform vec4 pixel;
+uniform sampler2D backdrop;
+uniform vec2 backdrop_center;
+out vec4 result;
+vec3 behind()
+{
+    vec2 off = vec2(gl_FragCoord.x, pixel.y - gl_FragCoord.y) / pixel.zw - lens.xy;
+    vec2 place = vec2(off.x * turn.x - off.y * turn.y, off.x * turn.y + off.y * turn.x) / dot(turn, turn) + backdrop_center;
+    return textureLod(backdrop, place / vec2(textureSize(backdrop, 0)), 0.).rgb;
+}
+)";
+constexpr char sky_paint_shader[] = R"(
+void main() { result = vec4(behind() * light, 1.); }
+)";
+constexpr char surface_paint_shader[] = R"(
+uniform vec2 depths;
+uniform float fade_from; // 0 without a backdrop
+flat in vec4 paint;
+in float ahead;
+void main()
+{
+    vec3 color = paint.rgb;
+    if (fade_from > 0. && ahead > fade_from) color = mix(color, behind(), smoothstep(fade_from, depths.y, ahead));
+    result = vec4(color * light, 1.);
+}
+)";
+
 GLuint compile(GLenum kind, std::initializer_list<const char*> parts)
 {
     const GLuint shader = glCreateShader(kind);
@@ -115,10 +156,10 @@ const void* offset(std::size_t bytes) { return reinterpret_cast<const void*>(byt
 
 } // namespace
 
-GlWorld::Program GlWorld::build(const char* vertex_shader)
+GlWorld::Program GlWorld::build(const char* vertex_shader, const char* fragment_shader)
 {
     Program program;
-    const GLuint vertex = compile(GL_VERTEX_SHADER, {header, vertex_shader}), fragment = compile(GL_FRAGMENT_SHADER, {paint_shader});
+    const GLuint vertex = compile(GL_VERTEX_SHADER, {header, vertex_shader}), fragment = fragment_shader ? compile(GL_FRAGMENT_SHADER, {backdrop_shader, fragment_shader}) : compile(GL_FRAGMENT_SHADER, {paint_shader});
     program.id = glCreateProgram();
     for (const GLuint shader : {vertex, fragment}) {
         glAttachShader(program.id, shader);
@@ -136,15 +177,26 @@ GlWorld::Program GlWorld::build(const char* vertex_shader)
     program.light = glGetUniformLocation(program.id, "light");
     program.widths = glGetUniformLocation(program.id, "widths");
     program.background = glGetUniformLocation(program.id, "background");
+    program.backdrop = glGetUniformLocation(program.id, "backdrop");
+    program.backdrop_center = glGetUniformLocation(program.id, "backdrop_center");
+    program.fade_from = glGetUniformLocation(program.id, "fade_from");
     return program;
 }
 
-GlWorld::GlWorld() : surfaces(build(surface_shader)), strokes(build(stroke_shader))
+GlWorld::GlWorld()
+    : surfaces(build(surface_shader, surface_paint_shader)), strokes(build(stroke_shader, nullptr)), sky(build(sky_shader, sky_paint_shader))
 {
     glGenTextures(1, &bends);
     glBindTexture(GL_TEXTURE_2D, bends);
     for (const GLenum filter : {GL_TEXTURE_MIN_FILTER, GL_TEXTURE_MAG_FILTER}) glTexParameteri(GL_TEXTURE_2D, filter, GL_NEAREST);
     for (const GLenum side : {GL_TEXTURE_WRAP_S, GL_TEXTURE_WRAP_T}) glTexParameteri(GL_TEXTURE_2D, side, GL_CLAMP_TO_EDGE);
+    glGenTextures(1, &backdrop);
+    glBindTexture(GL_TEXTURE_2D, backdrop);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    const GLubyte black[4] = {0, 0, 0, 255};
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, 1, 1, 0, GL_RGBA, GL_UNSIGNED_BYTE, black);
+    glGenVertexArrays(1, &nothing);
     course = make_buffers();
     moving = make_buffers();
 }
@@ -153,7 +205,10 @@ GlWorld::~GlWorld()
 {
     glDeleteProgram(surfaces.id);
     glDeleteProgram(strokes.id);
+    glDeleteProgram(sky.id);
     glDeleteTextures(1, &bends);
+    glDeleteTextures(1, &backdrop);
+    glDeleteVertexArrays(1, &nothing);
     for (const Buffers& buffers : {course, moving}) {
         glDeleteBuffers(1, &buffers.triangles);
         glDeleteBuffers(1, &buffers.lines);
@@ -228,12 +283,25 @@ void GlWorld::use(const Program& program, const wrf_world_picture& picture, int 
     glUniform1f(program.light, picture.light);
     glUniform3f(program.background, picture.background[0] / 255.f, picture.background[1] / 255.f, picture.background[2] / 255.f);
     glUniform2f(program.depths, nearest, picture.farthest);
+    glUniform1i(program.backdrop, 1);
+    glUniform2fv(program.backdrop_center, 1, picture.backdrop_center);
+    glUniform1f(program.fade_from, picture.backdrop ? picture.fade_from : 0);
     const auto w = static_cast<float>(width), h = static_cast<float>(height);
     glUniform4f(program.pixel, w, h, w / WRF_FRAME_WIDTH, h / WRF_FRAME_HEIGHT);
 }
 
+void GlWorld::load_backdrop(const wrf_world_picture& picture) const
+{
+    glActiveTexture(GL_TEXTURE1);
+    glBindTexture(GL_TEXTURE_2D, backdrop);
+    glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
+    if (picture.backdrop)
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, WRF_FRAME_WIDTH, WRF_FRAME_HEIGHT, 0, GL_RGBA, GL_UNSIGNED_BYTE, picture.backdrop);
+}
+
 void GlWorld::draw(const wrf_world_picture& picture, int width, int height)
 {
+    load_backdrop(picture);
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, bends);
     // Whole rows of the texture, where the last bend goes on.
@@ -252,6 +320,14 @@ void GlWorld::draw(const wrf_world_picture& picture, int width, int height)
     const auto shade = [&](int channel) { return static_cast<float>(picture.background[channel]) / 255 * picture.light; };
     glClearColor(shade(0), shade(1), shade(2), 1);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
+    if (picture.backdrop) {
+        glDisable(GL_DEPTH_TEST);
+        use(sky, picture, width, height);
+        glBindVertexArray(nothing);
+        glDrawArrays(GL_TRIANGLES, 0, 3);
+        glEnable(GL_DEPTH_TEST);
+    }
 
     fill(moving, picture.moving, GL_STREAM_DRAW);
     const float widest = std::max(course.widest, moving.widest);

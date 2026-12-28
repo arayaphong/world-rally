@@ -8,5 +8,8 @@ namespace road {
 void add_spray(Mesh& mesh, const ViewCar& car, const StripPoint& place, int ticks);
 // Sparks around their place, about as large as this.
 void add_sparks(Mesh& mesh, const ViewImpact& impact, const StripPoint& place, float size);
+// The same as solid shapes.
+void add_solid_spray(Mesh& mesh, const ViewCar& car, const StripPoint& place, int ticks);
+void add_solid_sparks(Mesh& mesh, const ViewImpact& impact, const StripPoint& place, float size);
 
 }  // namespace road

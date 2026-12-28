@@ -4,7 +4,7 @@
 #include "road_canvas.h"
 #include "road_ground.h"
 #include "road_projection.h"
-#include "road_sky.h"
+#include "../road_sky.h"
 #include "road_view.h"
 #include "sprite_assets.h"
 #include <algorithm>

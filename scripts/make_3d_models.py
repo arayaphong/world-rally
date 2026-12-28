@@ -2,8 +2,8 @@
 """Make the models of the 3D renderer from the pictures of the game: make_3d_models.py GAME_ROOT OUTPUT_DIR
 
 Writes one glTF binary for each object and wall of Scotland, such as 00/object-09.glb and 00/wall-00.glb, and the parts
-of a car, such as car/body.glb. The game reads them from assets/MODELS. They come from pictures of the game, so they must not go into the repository. ROAD
-draws things without a model as boxes.
+of a car, such as car/body.glb. The game reads them from assets/MODELS. They come from pictures of the game, so they
+must not go into the repository. ROAD draws things without a model as boxes.
 
 Coordinates are those of ROAD: right, up and ahead, with one unit for each pixel of a picture. glTF counts the way
 ahead backwards. An object has its middle where its picture has it, and its outline at 0 ahead has the size of the
@@ -15,11 +15,16 @@ The materials tell the renderer what to do with the lines:
     near end, far end   also the shape, but left out where the next piece goes on
     detail    left out far away
     fine      only close to the player
+and with the triangles:
+    body      for every style
+    hull      only hides what is behind the lines, where the solid style has a finer shape
+    paint     only for the solid style, in colors from the pictures
 """
 from collections import defaultdict
 import json
 import math
 from pathlib import Path
+import random
 import re
 import struct
 import sys
@@ -39,10 +44,16 @@ class Model:
     def __init__(self):
         self.parts = defaultdict(list)  # points by mode, name and color
 
-    def face(self, color, *corners):
+    def face(self, color, *corners, role="body"):
         """A flat face with corners in turn around it, without a dent."""
         for i in range(1, len(corners) - 1):
-            self.parts["TRIANGLES", "body", color] += [corners[0], corners[i], corners[i + 1]]
+            self.parts["TRIANGLES", role, color] += [corners[0], corners[i], corners[i + 1]]
+
+    def hull(self, color, *corners):
+        self.face(color, *corners, role="hull")
+
+    def paint(self, color, *corners):
+        self.face(tuple(min(255, round(c / 10) * 10) for c in color), *corners, role="paint")
 
     def line(self, role, color, *points, closed=False):
         points = [*points, points[0]] if closed else points
@@ -109,6 +120,45 @@ class Picture:
                 loops.append(simplify(loop, tolerance))
         return sorted((loop for loop in loops if len(loop) > 2), key=length, reverse=True)
 
+    def average(self, corners, usual):
+        """The color of the picture inside of a polygon without dents."""
+        xs, ys = zip(*corners)
+        middle = sum(xs) / len(xs), sum(ys) / len(ys)
+
+        def inside(x, y):
+            sides = [(bx - ax) * (y - ay) - (by - ay) * (x - ax) for (ax, ay), (bx, by) in zip(corners, [*corners[1:], corners[0]])]
+            return min(sides) >= 0 or max(sides) <= 0
+        found = [self.colors[x, y] for y in range(math.floor(min(ys)), math.ceil(max(ys))) for x in range(math.floor(min(xs)), math.ceil(max(xs)))
+                 if (x, y) in self.body and inside(x + .5, y + .5)]
+        if not found:
+            nearest = min(self.body, key=lambda at: math.dist(at, middle), default=None)
+            return self.colors[nearest] if nearest and math.dist(nearest, middle) < 6 else usual
+        return tuple(sum(channel) / len(found) for channel in zip(*found))
+
+    def like(self, color, near=70):
+        """What the picture has for a color that was read off by eye."""
+        found = [c for c in self.colors.values() if math.dist(c, color) < near]
+        return tuple(sum(channel) / len(found) for channel in zip(*found)) if found else color
+
+    def mosaic(self, colors):
+        """The picture as few rectangles in few colors: (left, top, right, bottom, color)."""
+        flat = Image.new("RGB", (self.width, self.height))
+        for at, color in self.colors.items():
+            flat.putpixel(at, color)
+        flat = flat.quantize(colors, dither=Image.Dither.NONE).convert("RGB")
+        left = {at: flat.getpixel(at) for at in self.colors}
+        while left:
+            x, y = min(left, key=lambda at: (at[1], at[0]))
+            color, right, bottom = left[x, y], x, y
+            while left.get((right, y)) == color:
+                right += 1
+            while all(left.get((i, bottom)) == color for i in range(x, right)):
+                bottom += 1
+            for i in range(x, right):
+                for j in range(y, bottom):
+                    del left[i, j]
+            yield x, y, right, bottom, color
+
     def where(self, test):
         return {at for at in self.body if test(*self.colors[at])}
 
@@ -170,7 +220,7 @@ WOOD, IRON, WARNING, RUBBER, STEEL, HELMET = (tuple(bytes.fromhex(c)) for c in (
 
 # ---- objects
 
-def solid(picture, color, *, tolerance, depth, inner=(.55, .55), folds=0):
+def solid(picture, color, *, tolerance, depth, inner=(.55, .55), folds=0, rings=((.8, .6), (.42, .95)), rough=0.0):
     """A rounded body behind and in front of the outline of a picture, with some of its folds as lines."""
     model = Model()
     middle, rim = around(picture.loops(picture.body, tolerance)[0])
@@ -178,19 +228,62 @@ def solid(picture, color, *, tolerance, depth, inner=(.55, .55), folds=0):
     for side in (-depth, depth):
         front = [picture.place(p, side) for p in ring]
         for i, (a, b) in enumerate(zip(rim, [*rim[1:], rim[0]])):
-            model.face(color, picture.place(a), picture.place(b), front[(i + 1) % len(rim)], front[i])
-            model.face(color, picture.place(middle, side), front[i], front[(i + 1) % len(rim)])
+            model.hull(color, picture.place(a), picture.place(b), front[(i + 1) % len(rim)], front[i])
+            model.hull(color, picture.place(middle, side), front[i], front[(i + 1) % len(rim)])
     model.line("outline", color, *(picture.place(p) for p in rim), closed=True)
     if folds:
         for i in range(0, len(rim), folds):
             model.line("detail", color, picture.place(rim[i]), picture.place(ring[i], -depth))
         model.line("detail", color, *(picture.place(p, -depth) for p in ring), closed=True)
+    relief(model, picture, middle, rim, color, depth, rings, rough)
     return model
+
+
+def relief(model, picture, middle, rim, color, depth, rings, rough):
+    """The side of a body that faces the player, with its colors. Each ring has a size and a part of the depth."""
+    chance = random.Random(len(rim))
+    loops = [[(x, y, 0) for x, y in rim]]
+    for size, ahead in rings:
+        loops.append([(middle[0] + (x - middle[0]) * (size + rough * chance.uniform(-.5, .5)), middle[1] + (y - middle[1]) * (size + rough * chance.uniform(-.5, .5)),
+                       -depth * (ahead - rough * chance.random())) for x, y in rim])
+
+    def face(*corners):
+        model.paint(picture.average([(x, y) for x, y, _ in corners], color), *(picture.place((x, y), ahead) for x, y, ahead in corners))
+    for outer, inner in zip(loops, loops[1:]):
+        for i in range(len(rim)):
+            j = (i + 1) % len(rim)
+            face(outer[i], outer[j], inner[j])
+            face(outer[i], inner[j], inner[i])
+    top = (*middle, -depth)
+    for i, corner in enumerate(loops[-1]):
+        face(corner, loops[-1][(i + 1) % len(rim)], top)
+
+
+def turned(model, picture, depth, bands, color):
+    """The near half of a body that is round around an upright axis, through the borders of the picture at these rows."""
+    steps = 6
+    circles = []
+    for row in bands:
+        around_row = 3 if row in (bands[0], bands[-1]) else 1  # the picture ends in a point
+        line = [x for x, y in picture.body if abs(y + .5 - row) < around_row]
+        left, right = (min(line), max(line) + 1) if line else (picture.width / 2,) * 2
+        middle, half = (left + right) / 2, (right - left) / 2
+        circles.append([(middle - half * math.cos(math.pi * i / steps), row, -depth * math.sin(math.pi * i / steps)) for i in range(steps + 1)])
+    for upper, lower in zip(circles, circles[1:]):
+        for i in range(steps):
+            corners = upper[i], upper[i + 1], lower[i + 1], lower[i]
+            model.paint(picture.average([(x, y) for x, y, _ in corners], color), *(picture.place((x, y), ahead) for x, y, ahead in corners))
+
+
+def bands_of(picture, count):
+    rows = [y for _, y in picture.body]
+    first, last = min(rows), max(rows) + 1
+    return [first + (last - first) * i / count for i in range(count + 1)]
 
 
 def leaves(picture, color, tolerance):
     """The crown of a tree is made of many of these, so each shows only its outline and a crease or two."""
-    model = solid(picture, color, tolerance=tolerance, depth=7)
+    model = solid(picture, color, tolerance=tolerance, depth=7, rings=((.86, .45), (.62, .8), (.34, .95)), rough=.22)
     w, h = picture.width, picture.height
     for x, y, reach in ((-.2, .12, .2), (.12, -.08, .17)):
         arc = [(w * (x + reach * math.cos(t)), h * (y + reach * .8 * math.sin(t)), -8) for t in (math.pi * q / 4 for q in range(5))]
@@ -198,17 +291,22 @@ def leaves(picture, color, tolerance):
     return model
 
 
-def sign(picture, color, *, tolerance=1.5, depth=3, marks=()):
+def sign(picture, color, *, tolerance=1.5, depth=3, marks=(), colors=5):
     """Boards cut out along the outline of the picture. Marks are the parts that lines go around."""
     model = Model()
+    edge = picture.like(color)
+    for left, top, right, bottom, paint in picture.mosaic(colors):
+        model.paint(paint, *map(picture.place, ((left, top), (right, top), (right, bottom), (left, bottom))))
     for rim in picture.loops(picture.body, tolerance, 40):
         middle, turn = around(rim)
         for ahead in (0, depth):
             for a, b in zip(turn, [*turn[1:], turn[0]]):
-                model.face(color, picture.place(middle, ahead), picture.place(a, ahead), picture.place(b, ahead))
+                model.hull(color, picture.place(middle, ahead), picture.place(a, ahead), picture.place(b, ahead))
             model.line("outline" if not ahead else "detail", color, *(picture.place(p, ahead) for p in turn), closed=True)
         for a, b in zip(turn, [*turn[1:], turn[0]]):
-            model.face(color, picture.place(a), picture.place(b), picture.place(b, depth), picture.place(a, depth))
+            model.hull(color, picture.place(a), picture.place(b), picture.place(b, depth), picture.place(a, depth))
+            model.paint(edge, picture.place(a), picture.place(b), picture.place(b, depth), picture.place(a, depth))
+            model.paint(edge, picture.place(middle, .6), picture.place(a, .6), picture.place(b, .6))
     for role, mark, test, close, smallest in marks:
         for loop in picture.loops(picture.where(test), close, smallest):
             model.line(role, mark, *(picture.place(p, -.5) for p in loop), closed=True)
@@ -222,11 +320,11 @@ def stones(picture, color):
     x0, x1, y0, y1 = min(xs) - picture.width / 2, max(xs) + 1 - picture.width / 2, picture.height / 2 - max(ys) - 1, picture.height / 2 - min(ys)
     ends = {ahead: [(x0, y0, ahead), (x1, y0, ahead), (x1, y1, ahead), (x0, y1, ahead)] for ahead in (0, 16)}
     near, far = ends[0], ends[16]
-    model.face(color, *near)
-    model.face(color, *far)
+    model.hull(color, *near)
+    model.hull(color, *far)
     for i in range(4):
         j = (i + 1) % 4
-        model.face(color, near[i], near[j], far[j], far[i])
+        model.hull(color, near[i], near[j], far[j], far[i])
         model.line("outline", color, near[i], far[i])
     model.line("near end", color, *near, closed=True)
     model.line("far end", color, *far, closed=True)
@@ -238,8 +336,27 @@ def stones(picture, color):
             model.line("fine", color, (x, up[row], ahead), (x, up[row + 1], ahead))
             if row:
                 model.line("detail" if row == 2 else "fine", color, (x, up[row], 0), (x, up[row], 16))
-    return model
+    # Two rows of stones on the sides and the near end, each in a color of the picture.
+    chance = random.Random(picture.width)
+    shades = sorted((picture.colors[at] for at in sorted(picture.body)), key=sum)
+    shades = shades[len(shades) // 4:]
 
+    usual = [sum(channel) / len(shades) for channel in zip(*shades)]
+
+    def stone(*corners):
+        model.paint(between(usual, chance.choice(shades), .6), *corners)
+    for row in range(rows):
+        low, high = up[row], up[row + 1]
+        cut = 5 if row % 2 else 11
+        for x in (x0, x1):
+            for a, b in ((0, cut), (cut, 16)):
+                stone((x, low, a), (x, low, b), (x, high, b), (x, high, a))
+        cuts = [x0, *(x0 + (x1 - x0) * part for part in ((.3, .7) if row % 2 else (.5,))), x1]
+        for a, b in zip(cuts, cuts[1:]):
+            stone((a, low, 0), (b, low, 0), (b, high, 0), (a, high, 0))
+    for a, b in ((0, 8), (8, 16)):
+        stone((x0, y1, a), (x1, y1, a), (x1, y1, b), (x0, y1, b))
+    return model
 
 
 def objects(folder):
@@ -249,17 +366,18 @@ def objects(folder):
     yield 0, sign(picture(0), LILAC, marks=[("fine", TAN, lambda r, g, b: r > b + 20, .8, 8)])
     yield 1, sign(picture(1), GREY, marks=[("fine", PEACH, lambda r, g, b: r > b + 20, .8, 8)])
     for number in (2, 3):
-        yield number, sign(picture(number), PEACH, depth=8, marks=[("detail", LILAC, lambda r, g, b: b > r, 1.2, 40)])
+        lamp = sign(picture(number), PEACH, depth=8, marks=[("detail", LILAC, lambda r, g, b: b > r, 1.2, 40)])
+        yield number, round_body(lamp, picture(number), 9, 14, PEACH)
     yield 4, sign(picture(4), PANE, marks=[("fine", PEACH, lambda r, g, b: r > b, .8, 8)])
     yield 5, sign(picture(5), PEACH, marks=[("detail", TAN, dark, .9, 14)])
     yield 6, sign(picture(6), GREY)
     for number in (7, 8):
         yield number, solid(picture(number), GRASS, tolerance=5, depth=5)
     yield 9, solid(picture(9), BUSH, tolerance=5, depth=3)
-    yield 10, solid(picture(10), STONE, tolerance=4, depth=7, folds=2)
+    yield 10, solid(picture(10), STONE, tolerance=4, depth=7, folds=2, rough=.3)
     for number in (11, 12):
         yield number, stones(picture(number), STONE)
-    yield 13, solid(picture(13), BARK, tolerance=4, depth=2, inner=(.45, .93))
+    yield 13, round_body(solid(picture(13), BARK, tolerance=4, depth=2, inner=(.45, .93)), picture(13), 6, 9, BARK)
     for number in (14, 15, 16):
         yield number, leaves(picture(number), LEAF, 7)
     yield 17, solid(picture(17), LEAF, tolerance=4, depth=6)
@@ -275,6 +393,14 @@ def objects(folder):
     yield 28, sign(picture(28), WARNING, marks=[("outline", WHITE, dark, 1, 20)])
 
 
+def round_body(model, picture, depth, count, color):
+    """The same lines, but round for the solid style."""
+    for key in [key for key in model.parts if key[1] == "paint"]:
+        del model.parts[key]
+    turned(model, picture, depth, bands_of(picture, count), color)
+    return model
+
+
 def bomb(picture):
     """A ball with its fuse up on the left."""
     radius, depth, corners = 18, 10, 14
@@ -284,16 +410,24 @@ def bomb(picture):
         return [(radius * size * math.cos(2 * math.pi * i / corners), -4 + radius * size * math.sin(2 * math.pi * i / corners), ahead) for i in range(corners)]
     rings = [circle(math.cos(turn), depth * math.sin(turn)) for turn in (math.radians(part) for part in (-70, -35, 0, 35, 70))]
     for end in (rings[0], rings[-1]):
-        model.face(IRON, *end)
+        model.hull(IRON, *end)
     for a, b in zip(rings, rings[1:]):
         for i in range(corners):
-            model.face(IRON, a[i], a[(i + 1) % corners], b[(i + 1) % corners], b[i])
+            model.hull(IRON, a[i], a[(i + 1) % corners], b[(i + 1) % corners], b[i])
     model.line("outline", IRON, *rings[2], closed=True)
     model.line("detail", IRON, *rings[1], closed=True)
     for i in (0, 3, 7, 10):
         model.line("detail", IRON, rings[2][i], rings[1][i])
     left, top = -picture.width / 2, picture.height / 2
     model.line("outline", (255, 190, 90), (-12, 10, 0), (left + 3, top - 7, 0), (left + 6, top - 1, 0), (left + 13, top - 1, 0))
+    skin = (62, 62, 76)
+    model.paint(skin, *rings[0])
+    for a, b in zip(rings[:3], rings[1:3]):
+        for i in range(corners):
+            model.paint(skin, a[i], a[(i + 1) % corners], b[(i + 1) % corners], b[i])
+    fuse = [(-12, 10), (left + 3, top - 7), (left + 6, top - 1), (left + 13, top - 1)]
+    for (ax, ay), (bx, by) in zip(fuse, fuse[1:]):
+        model.paint((255, 190, 90), (ax - 1, ay - 1, 0), (ax + 1, ay + 1, 0), (bx + 1, by + 1, 0), (bx - 1, by - 1, 0))
     return model
 
 
@@ -301,10 +435,10 @@ def crate(picture):
     model = Model()
     x, y, depth = picture.width / 2, picture.height / 2, 24
     near, far = ([(-x, -y, ahead), (x, -y, ahead), (x, y, ahead), (-x, y, ahead)] for ahead in (0, depth))
-    model.face(WOOD, *near)
-    model.face(WOOD, *far)
+    model.hull(WOOD, *near)
+    model.hull(WOOD, *far)
     for i in range(4):
-        model.face(WOOD, near[i], near[(i + 1) % 4], far[(i + 1) % 4], far[i])
+        model.hull(WOOD, near[i], near[(i + 1) % 4], far[(i + 1) % 4], far[i])
         model.line("outline", WOOD, near[i], far[i])
     for end in (near, far):
         model.line("outline", WOOD, *end, closed=True)
@@ -312,13 +446,34 @@ def crate(picture):
     model.line("detail", WOOD, *inside, closed=True)
     for loop in picture.loops(picture.where(lambda r, g, b: r < 160 and g < 90 and b < 60), 1.2, 60)[:1]:
         model.line("detail", (222, 140, 74), *(picture.place(p, -1) for p in loop), closed=True)
+    for left, top, right, bottom, paint in picture.mosaic(7):
+        model.paint(paint, *map(picture.place, ((left, top), (right, top), (right, bottom), (left, bottom))))
+    planks = 5
+    for i in range(4):
+        a, b, c, d = near[i], near[(i + 1) % 4], far[(i + 1) % 4], far[i]
+        for plank in range(planks):
+            shade = 1 if plank % 2 else .88
+            model.paint([channel * shade for channel in WOOD], between(a, b, plank / planks), between(a, b, (plank + 1) / planks),
+                        between(d, c, (plank + 1) / planks), between(d, c, plank / planks))
     return model
 
 
 # ---- the car, measured in the pictures of its nine directions. The middle of the rear axle is at 0 ahead.
 
-def tube(model, color, *points):
+def tube(model, color, *points, thick=2.2):
     model.line("outline", color, *points)
+    for a, b in zip(points, points[1:]):
+        along = [q - p for p, q in zip(a, b)]
+        size = math.hypot(*along)
+        aside = (0, 1, 0) if abs(along[1]) < .7 * size else (1, 0, 0)
+        u = [along[1] * aside[2] - along[2] * aside[1], along[2] * aside[0] - along[0] * aside[2], along[0] * aside[1] - along[1] * aside[0]]
+        u = [c / math.hypot(*u) for c in u]
+        v = [(along[i - 2] * u[i - 1] - along[i - 1] * u[i - 2]) / size for i in range(3)]
+        ends = [[tuple(p[k] + thick * (u[k] * math.cos(turn) + v[k] * math.sin(turn)) for k in range(3))
+                 for turn in (math.pi / 4 + math.pi / 2 * i for i in range(4))] for p in (a, b)]
+        for i in range(4):
+            j = (i + 1) % 4
+            model.paint(color, ends[0][i], ends[0][j], ends[1][j], ends[1][i])
 
 
 def loft(model, color, sections):
@@ -335,18 +490,23 @@ def loft(model, color, sections):
             model.line("outline", color, a[i], b[i])
 
 
-def block(model, color, x0, x1, y0, y1, z0, z1, role):
+def block(model, color, x0, x1, y0, y1, z0, z1, line, role="body"):
     near, far = ([(x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z)] for z in (z0, z1))
     for end in (near, far):
-        model.face(color, *end)
-        model.line(role, color, *end, closed=True)
+        model.face(color, *end, role=role)
+        if line:
+            model.line(line, color, *end, closed=True)
     for i in range(4):
-        model.face(color, near[i], near[(i + 1) % 4], far[(i + 1) % 4], far[i])
-        model.line(role, color, near[i], far[i])
+        model.face(color, near[i], near[(i + 1) % 4], far[(i + 1) % 4], far[i], role=role)
+        if line:
+            model.line(line, color, near[i], far[i])
 
 
 def ring(x, y, ahead, radius, corners):
     return [(x + radius * math.cos(2 * math.pi * i / corners), y + radius * math.sin(2 * math.pi * i / corners), ahead) for i in range(corners)]
+
+
+TYRE = (70, 70, 80)
 
 
 def wheel(half_width, radius):
@@ -356,12 +516,15 @@ def wheel(half_width, radius):
     rims = [[(x, -radius * math.cos(2 * math.pi * i / treads), radius * math.sin(2 * math.pi * i / treads)) for i in range(treads)]
             for x in (-half_width, half_width)]
     for rim in rims:
-        model.face(RUBBER, *rim)
+        model.hull(RUBBER, *rim)
+        model.paint(TYRE, *rim)
+        model.paint((170, 172, 182), *((x * 1.03, y * .5, z * .5) for x, y, z in rim))
         model.line("outline", RUBBER, *rim, closed=True)
         model.line("detail", GREY, *((x * 1.02, y * .5, z * .5) for x, y, z in rim), closed=True)
     for i in range(treads):
         after = (i + 1) % treads
-        model.face(RUBBER, rims[0][i], rims[1][i], rims[1][after], rims[0][after])
+        model.hull(RUBBER, rims[0][i], rims[1][i], rims[1][after], rims[0][after])
+        model.paint(TYRE if i % 2 else (100, 100, 110), rims[0][i], rims[1][i], rims[1][after], rims[0][after])
         model.line("outline", RUBBER, rims[0][i], rims[1][i])
     return model
 
@@ -377,26 +540,41 @@ def car_parts():
         tube(body, paint, (side * 19, 9, 8), (side * 16, 33, 24))
     tube(body, paint, (-16, 33, 24), (16, 33, 24))
     tube(body, paint, (-15, 33, 46), (15, 33, 46))
+    # The bay of the engine, the seat and the stripes are darker.
+    for x in (-23, 23):
+        body.paint((60, 60, 60), (x - 6, 2, -8.6), (x + 6, 2, -8.6), (x + 6, 6, -8.4), (x - 6, 6, -8.4))
+    body.paint((150, 150, 150), (-30.8, -18.8, -8.4), (30.8, -18.8, -8.4), (30, -13, -8.4), (-30, -13, -8.4))
+    body.paint((205, 205, 205), (-27, 7, -8.4), (27, 7, -8.4), (26, 8, -8.4), (-26, 8, -8.4))
+    body.paint((90, 90, 90), (-22, 12.6, 30), (22, 12.6, 30), (20, 12.6, 74), (-20, 12.6, 74))
     yield "body", body
 
     parts = Model()
     block(parts, STEEL, -13, 13, -6, 9, -16, 4, "outline")
     for x in (-7, 7):
         parts.line("detail", STEEL, *ring(x, -1, -16.5, 4.5, 8), closed=True)
+        parts.paint((40, 40, 48), *ring(x, -1, -17, 4.5, 8))
     for x in (-19, -13, 13, 19):
+        parts.paint((40, 40, 48), *ring(x, -16, -12.5, 2.6, 6))
         parts.line("detail", STEEL, *ring(x, -16, -12, 2.6, 6), closed=True)
     tube(parts, STEEL, (-32, -21, -10), (32, -21, -10))
     for x in (-9, 9):
         parts.line("detail", WHITE, *ring(x, 36, 24, 3.5, 6), closed=True)
-    block(parts, HELMET, -12, 12, 8, 14, 30, 42, "detail")
+        parts.paint((250, 250, 240), *ring(x, 36, 24, 3.5, 6))
+    driver = Model()
+    block(parts, HELMET, -12, 12, 8, 14, 30, 42, "detail", role="hull")
+    block(driver, WHITE, -13, 13, 8, 15, 30, 42, None, role="paint")
     head = [ring(0, 21, 26, 4, 8), ring(0, 21, 34, 8, 8), ring(0, 21, 42, 4, 8)]
-    parts.face(HELMET, *head[0])
+    parts.hull(HELMET, *head[0])
+    driver.paint(WHITE, *head[0])
     for a, b in zip(head, head[1:]):
         for i in range(8):
-            parts.face(HELMET, a[i], a[(i + 1) % 8], b[(i + 1) % 8], b[i])
+            corners = a[i], a[(i + 1) % 8], b[(i + 1) % 8], b[i]
+            parts.hull(HELMET, *corners)
+            driver.paint(WHITE, *corners)
     parts.line("outline", HELMET, *head[1], closed=True)
     parts.line("detail", HELMET, *head[0], closed=True)
     yield "parts", parts
+    yield "driver", driver  # in the colors of each driver
     yield "rear-wheel", wheel(13, 15)
     yield "front-wheel", wheel(8, 13)
 
@@ -438,6 +616,9 @@ FRONTS = {
     14: (SAND, [(440, 452, BROWN)], [window(.4, .6, 490, 640, DARK), window(.3, .7, 270, 415, DARK), window(.25, .73, 40, 145, NAVY, 2, 1),
                                      window(.07, .24, 0, 130, DARK, 1, 1)]),
 }
+# The lowest floor has another color up to this height.
+BASES = {**dict.fromkeys((0, 1, 5, 6, 7), (155, WHITE)), **dict.fromkeys((3, 4), (195, SAND)), **dict.fromkeys((11, 12, 13), (185, DARK))}
+GLASS = (92, 98, 200)
 BANNER, ROOFS = 19, {15: TAN, 16: GREY, 17: TAN, 18: GREY}
 
 
@@ -445,9 +626,10 @@ def between(a, b, part):
     return tuple(p + (q - p) * part for p, q in zip(a, b))
 
 
-def house(corners, front):
+def house(corners, front, picture, base):
     """The front of half a house. Its ledges and windows stand out towards the road, or towards the player."""
     color, ledges, windows = front
+    skin = picture.like(color)
     top_left, top_right, _, bottom = corners
     beside_road = top_left[0] == top_right[0]
     out = (1 if top_left[2] < top_right[2] else -1) if beside_road else 0
@@ -462,7 +644,11 @@ def house(corners, front):
 
     model = Model()
     ends = {part: [at(part, 0), at(part, top(part))] for part in (0, 1)}
-    model.face(color, ends[0][0], ends[1][0], ends[1][1], ends[0][1])
+    model.hull(color, ends[0][0], ends[1][0], ends[1][1], ends[0][1])
+    height, foot = base or (0, color)
+    if height:
+        model.paint(picture.like(foot), ends[0][0], ends[1][0], at(1, height), at(0, height))
+    model.paint(skin, at(0, height), at(1, height), ends[1][1], ends[0][1])
     model.line("outline", color, ends[0][1], ends[1][1])
     model.line("outline", color, ends[0][0], ends[1][0])
     for part, end in ends.items():
@@ -473,9 +659,13 @@ def house(corners, front):
         """A flat box on the wall."""
         near = [at(left, low, stands_out), at(right, low, stands_out), at(right, high, stands_out), at(left, high, stands_out)]
         back = [at(left, low), at(right, low), at(right, high), at(left, high)]
-        model.face(paint, *near)
+        model.hull(paint, *near)
+        shown = picture.like(paint, 50)
+        model.paint(shown, *near)
         for i in range(4):
-            model.face(paint, near[i], near[(i + 1) % 4], back[(i + 1) % 4], back[i])
+            side = near[i], near[(i + 1) % 4], back[(i + 1) % 4], back[i]
+            model.hull(paint, *side)
+            model.paint([c * .85 for c in shown], *side)
         if role:
             model.line(role, paint, *near, closed=True)
 
@@ -491,6 +681,12 @@ def house(corners, front):
                 model.line("detail", paint, at(left, up, 8), at(right, up, 8))
     for left, right, low, high, paint, columns, rows in windows:
         slab(left, right, low, high, 5, paint, "detail")
+        if columns * rows > 1:
+            for i in range(columns):
+                for j in range(rows):
+                    (x0, x1), (y0, y1) = ([first + (last - first) * (n + edge) / count for edge in (.12, .88)]
+                                          for first, last, n, count in ((left, right, i, columns), (low, high, j, rows)))
+                    model.paint(GLASS, at(x0, y0, 6), at(x1, y0, 6), at(x1, y1, 6), at(x0, y1, 6))
         for i in range(1, columns):
             part = left + (right - left) * i / columns
             model.line("fine", paint, at(part, low, 5.5), at(part, high, 5.5))
@@ -500,11 +696,15 @@ def house(corners, front):
     return model
 
 
-def roof(corners, color):
+def roof(corners, color, picture):
     top_left, top_right, bottom_right, bottom_left = corners
     model = Model()
-    model.face(color, *corners)
+    model.hull(color, *corners)
     model.line("outline", color, *corners, closed=True)
+    for i in range(8):
+        shade = 1 if i % 2 else .88
+        model.paint([c * shade for c in picture.like(color)], between(top_left, bottom_left, i / 8), between(top_right, bottom_right, i / 8),
+                    between(top_right, bottom_right, (i + 1) / 8), between(top_left, bottom_left, (i + 1) / 8))
     for i in range(1, 5):
         model.line("detail" if i % 2 else "fine", color, between(top_left, bottom_left, i / 5), between(top_right, bottom_right, i / 5))
     return model
@@ -514,12 +714,15 @@ def banner(corners, picture):
     """The start line, with the letters from the picture."""
     model = Model()
     top_left, _, bottom_right, _ = corners
-    model.face(WHITE, *corners)
+    model.hull(WHITE, *corners)
+    model.paint(WHITE, *corners)
     model.line("outline", WHITE, *corners, closed=True)
 
     def place(p):
         return (top_left[0] + (bottom_right[0] - top_left[0]) * p[0] / picture.width,
                 top_left[1] + (bottom_right[1] - top_left[1]) * p[1] / picture.height, top_left[2] - 1)
+    for left, top, right, bottom, paint in picture.mosaic(5):
+        model.paint(paint, *map(place, ((left, top), (right, top), (right, bottom), (left, bottom))))
     letters = picture.where(lambda r, g, b: r > b + 60)
     inside = {(x, y) for x, y in picture.where(lambda r, g, b: r < 100) if 8 < y < picture.height - 5}
     for role, color, pixels, close in (("outline", (255, 110, 60), letters, 1.5), ("fine", TAN, inside, 1)):
@@ -530,16 +733,20 @@ def banner(corners, picture):
 
 def walls(folder):
     source = (ROOT / "src/scenes/road/road_walls.inc").read_text()
+    pictures = {}
     table = source[source.index(f"walls_{LEVEL}[]"):]
     for number, line in enumerate(table[:table.index("};")].splitlines()[1:]):
         _, texture, *numbers, _ = map(int, re.findall(r"-?\d+", line))
         corners = [(x, -y, ahead) for x, y, ahead in zip(*[iter(numbers)] * 3)]
+        if texture not in pictures:
+            pictures[texture] = Picture(folder / f"{texture:02}.png")
+        picture = pictures[texture]
         if texture == BANNER:
-            yield number, banner(corners, Picture(folder / f"{texture:02}.png"))
+            yield number, banner(corners, picture)
         elif texture in ROOFS:
-            yield number, roof(corners, ROOFS[texture])
+            yield number, roof(corners, ROOFS[texture], picture)
         else:
-            yield number, house(corners, FRONTS[texture])
+            yield number, house(corners, FRONTS[texture], picture, BASES.get(texture))
 
 
 def main():

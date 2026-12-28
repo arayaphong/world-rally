@@ -3,7 +3,7 @@
 #include "require.h"
 #include "sprites/road_canvas.h"
 #include "sprites/road_ground.h"
-#include "sprites/road_sky.h"
+#include "road_sky.h"
 #include "sprites/road_view.h"
 #include <algorithm>
 #include <cmath>

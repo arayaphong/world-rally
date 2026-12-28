@@ -5,6 +5,7 @@
 #include "fake_host.h"
 #include "require.h"
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <png.h>
 #include <span>
@@ -163,6 +164,7 @@ void check_things()
     view.cars.clear();
     renderer->draw(frame, view);
     require(fake.moving_lines.empty(), "gone with the next picture");
+    require(!fake.world.backdrop, "lines have no sky");
 
     const auto lines_of = [&](road::ViewCar car) {
         car.lateral = -60;
@@ -193,8 +195,55 @@ void check_things()
     require(std::ranges::any_of(frame.pixels(), [&](auto p) { return p != fake.world.see_through; }), "a name");
 }
 
+// The solid style has the ground in the colors of the tiles, the sky of the game behind the world, and no lines.
+void check_solid()
+{
+    FakeHost fake;
+    auto course = hills();
+    course.level = "00";
+    course.object_count = 1;
+    course.sky_height = 100;
+    for (auto& row : course.rows) row.surface = {0, 1, 0};
+    course.things = {{0, nullptr, 500, -20, 5 * section + 3}, {0, &wall, -500, 0, 7 * section}};
+    add_image(fake, "assets/OBJS/OBJS00/00.png");
+    add_image(fake, car_picture);
+    add_image(fake, "assets/DATA/FONT8X82.png", 8, 8 * 99);
+    const auto make = [&] { return road::make_strip_renderer("solid", wrf::Host(fake.base()), course, nullptr); };
+    require(error_of<std::exception>(make) != "no error", "needs the ground");
+    add_image(fake, "assets/BACK/BLOX00.png", 640, 64);
+    for (const char* path : {"assets/BACK/SKY00AP1.png", "assets/BACK/SKY00AP2.png"}) add_image(fake, path, 320, 100);
+    const auto renderer = make();
+    require(fake.lines.empty() && fake.vertices.size() % 3 == 0, "surfaces alone");
+
+    wrf::Frame frame;
+    auto view = view_at(3 * section);
+    view.moving.push_back({0, nullptr, 40, 0, 300});
+    view.cars.push_back({.depth = section, .spray = road::TyreSpray::none});
+    view.impacts = {{.player = true}};
+    renderer->draw(frame, view);
+    const auto& picture = fake.world;
+    require(picture.backdrop && picture.fade_from > 0 && picture.fade_from < picture.farthest, "a sky to fade into");
+    require(picture.backdrop_center[0] == 160 && fake.moving_lines.empty(), "in the middle, and no lines");
+    const std::size_t plain = fake.moving_vertices.size();
+    for (const auto spray : {road::TyreSpray::dust, road::TyreSpray::water}) {
+        view.cars[0].spray = spray;
+        renderer->draw(frame, view);
+        require(fake.moving_vertices.size() > plain, "what the wheels throw up");
+    }
+    // Every row has ground from side to side without a gap: its pieces add up to its size.
+    const auto row = std::span(fake.vertices).subspan(picture.first_vertex, picture.vertex_count);
+    double area = 0;
+    for (std::size_t i = 0; i < row.size(); i += 3) {
+        const auto &a = row[i].place, &b = row[i + 1].place, &c = row[i + 2].place;
+        const bool level = std::ranges::all_of(std::array{&a, &b, &c}, [](const auto* p) { return (*p)[2] >= 10 * section && (*p)[2] <= 11 * section; });
+        if (level) area += std::abs((b[0] - a[0]) * (c[2] - a[2]) - (c[0] - a[0]) * (b[2] - a[2])) / 2;
+    }
+    require(std::abs(area / (32000. * section) - 1) < 1e-3, "a whole row of ground");
+}
+
 int main()
 {
+    check_solid();
     check_pictures();
     check_things();
     check_turn();

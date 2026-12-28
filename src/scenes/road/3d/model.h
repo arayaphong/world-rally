@@ -13,9 +13,13 @@ namespace road {
 // What scripts/make_3d_models.py wants of a line. The first three make up the shape of the thing.
 enum class ModelLine { outline, near_end, far_end, detail, fine };
 
+// And of a triangle: for every style, only to hide what lies behind the lines, or only for solid shapes.
+enum class ModelFace { body, hull, paint };
+
 // The shape of one thing around its place, to the right, up and ahead.
 struct Model {
     struct Triangles {
+        ModelFace kind;
         MeshColor color;
         std::vector<StripPoint> corners; // three for each
     };
@@ -34,6 +38,7 @@ Model read_model(std::span<const std::uint8_t> file);
 struct CarModel {
     Model body; // in the color of each car
     Model parts;
+    Model driver; // in the colors of each driver, for solid shapes
     Model rear_wheel, front_wheel; // around their own middle
 };
 

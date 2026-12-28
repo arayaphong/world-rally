@@ -22,9 +22,9 @@ public:
 private:
     struct Program {
         GLuint id = 0;
-        GLint eye = -1, lens = -1, depths = -1, pixel = -1, turn = -1, light = -1, widths = -1, background = -1;
+        GLint eye = -1, lens = -1, depths = -1, pixel = -1, turn = -1, light = -1, widths = -1, background = -1, backdrop = -1, backdrop_center = -1, fade_from = -1;
     };
-    static Program build(const char* vertex_shader);
+    static Program build(const char* vertex_shader, const char* fragment_shader);
     void use(const Program& program, const wrf_world_picture& picture, int width, int height) const;
 
     // Triangles and lines on the card, with the way to read them.
@@ -37,7 +37,9 @@ private:
     static void draw_surfaces(const Buffers& buffers, std::uint32_t first, std::uint32_t count);
     static void draw_strokes(const Buffers& buffers, std::uint32_t first, std::uint32_t count);
 
-    Program surfaces, strokes;
-    GLuint bends = 0;
+    void load_backdrop(const wrf_world_picture& picture) const;
+
+    Program surfaces, strokes, sky;
+    GLuint bends = 0, backdrop = 0, nothing = 0; // textures and an empty layout
     Buffers course, moving;
 };

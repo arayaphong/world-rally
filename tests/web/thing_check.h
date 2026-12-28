@@ -2,6 +2,7 @@
 #pragma once
 #include "3d/course_strip.h"
 #include "3d/strip_camera.h"
+#include "3d/strip_parts.h"
 #include "3d/strip_style.h"
 #include "module_abi.h"
 #include "road_edges.h"
@@ -24,6 +25,16 @@ struct Box { double left{}, right{}, top{}, bottom{}; };
 
 // The lines of the shape of a thing that lie where its picture is: for a box the four around its near end.
 using Ring = std::vector<wrf_world_line>;
+
+// The lines of a mesh, or the borders of its triangles if its style has none.
+inline Ring lines_of(std::span<const wrf_world_line> lines, std::span<const wrf_world_vertex> triangles)
+{
+    if (!lines.empty()) return {lines.begin(), lines.end()};
+    Ring borders;
+    for (std::size_t i = 0; i < triangles.size(); i += 3)
+        for (std::size_t j = 0; j < 3; ++j) borders.push_back({triangles[i + j], triangles[i + (j + 1) % 3], 0, 0});
+    return borders;
+}
 // The sprites round their middle and their size to whole pixels, and the size changes in steps of four.
 struct Errors {
     explicit Errors(std::string named, double near_enough = enough_within) : name(std::move(named)), enough(near_enough) {}
@@ -156,10 +167,10 @@ require(found[i].has_value(), std::format("{} is missing from {:.1f},{:.1f} to {
 class StandingThings {
 public:
     // Checks that the mesh for the card has each thing once, and in the order of the way.
-    StandingThings(const road::CourseStrip& strip, const road::Shapes& shapes, std::span<const wrf_world_line> lines, std::vector<road::ScaledSprite> pictures)
+    StandingThings(const road::StripStyle& style, const road::CourseStrip& strip, const road::Shapes& shapes, std::span<const wrf_world_line> lines, std::vector<road::ScaledSprite> pictures)
         : pictures_(std::move(pictures))
     {
-        const auto& style = road::wireframe();
+        const std::ptrdiff_t ground = style.paints() ? 100000 : 200; // lines of the rows before the next thing
         for (const auto& thing : strip.things) things_.push_back({&thing, {}});
         std::ranges::stable_sort(things_, {}, [](const Standing& s) { return s.thing->place.distance; });
         auto next = lines.begin();
@@ -171,14 +182,14 @@ public:
             const auto lines_with = [&](road::Joints joints) {
                 road::Mesh mesh;
                 style.add_thing(mesh, strip, thing, joints, shapes);
-                return mesh.lines;
+                return lines_of(mesh.lines, mesh.triangles);
             };
             bool found = false;
             for (const road::Joints joints : {road::Joints{}, {true, false}, {false, true}, {true, true}}) {
                 const auto own = lines_with(joints);
                 // The ground of the next rows can come first.
-                const auto at = std::search(next, std::min(next + std::ptrdiff_t(own.size()) + 200, lines.end()), own.begin(), own.end(), same_line);
-                if (own.empty() || at == std::min(next + std::ptrdiff_t(own.size()) + 200, lines.end())) continue;
+                const auto at = std::search(next, next + std::min(std::ptrdiff_t(own.size()) + ground, lines.end() - next), own.begin(), own.end(), same_line);
+                if (own.empty() || at == next + std::min(std::ptrdiff_t(own.size()) + ground, lines.end() - next)) continue;
                 next = at + std::ptrdiff_t(own.size());
                 found = true;
                 break;
@@ -186,12 +197,13 @@ public:
             require(found, "each thing is drawn once");
             auto all = lines_with({});
             std::size_t shape = 4;
-            if (model) {
+            if (style.paints()) shape = all.size();
+            else if (model) {
                 shape = 0;
                 for (const auto& part : model->lines) if (part.kind < road::ModelLine::detail) shape += part.ends.size() / 2;
             }
             for (std::size_t i = 0; i < shape; ++i)
-                if (thing.wall || (all[i].from.place[2] == thing.place.distance && all[i].to.place[2] == thing.place.distance)) standing.ring.push_back(all[i]);
+                if (thing.wall ? !style.paints() || in_wall(strip, thing, all[i]) : (all[i].from.place[2] == thing.place.distance && all[i].to.place[2] == thing.place.distance)) standing.ring.push_back(all[i]);
             require(!standing.ring.empty(), "a thing has a shape");
         }
     }
@@ -264,6 +276,17 @@ public:
 
 private:
     static bool same_line(const wrf_world_line& a, const wrf_world_line& b) { return !std::memcmp(&a, &b, sizeof a); }
+
+    // What stands out from a wall would make its outline larger.
+    static bool in_wall(const road::CourseStrip& strip, const road::StripThing& thing, const wrf_world_line& line)
+    {
+        const auto corners = road::wall_corners(strip, thing);
+        const auto flat = [&](auto part, int axis) {
+            return std::ranges::all_of(corners, [&](const auto& corner) { return corner.*part == corners[0].*part; }) &&
+                   (std::abs(line.from.place[axis] - corners[0].*part) > .01 || std::abs(line.to.place[axis] - corners[0].*part) > .01);
+        };
+        return !flat(&road::StripPoint::lateral, 0) && !flat(&road::StripPoint::distance, 2);
+    }
 
     struct Standing { const road::StripThing* thing; Ring ring; };
     std::size_t modeled_{};

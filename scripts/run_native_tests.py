@@ -251,13 +251,16 @@ def collect_suites(tmp, install, env, with_hiscore):
         unit(name, runner=run_shared_unit)
     unit("road_input", "src/scenes/road/road_input.cpp", runner=run_shared_unit)
     unit("road_pause", "src/scenes/road/road_pause.cpp", runner=run_shared_unit)
-    unit("road_picture", *(f"src/scenes/road/sprites/{name}.cpp" for name in ("road_canvas", "road_ground", "road_sky", "road_view")),
+    unit("road_picture", "src/scenes/road/road_sky.cpp", *(f"src/scenes/road/sprites/{name}.cpp" for name in ("road_canvas", "road_ground", "road_view")),
          runner=run_shared_unit)
     unit("world_view", runner=run_simulation_unit)
     unit("course_strip", "src/scenes/road/3d/course_strip.cpp", "src/scenes/road/3d/strip_camera.cpp", runner=run_simulation_unit)
-    unit("strip_renderer", *(f"src/scenes/road/3d/{name}.cpp" for name in ("car_shape", "course_strip", "effects", "model", "strip_camera", "strip_mesh", "strip_renderer", "thing_sizes", "wireframe")),
+    unit("strip_renderer", "src/scenes/road/road_sky.cpp", *(f"src/scenes/road/3d/{name}.cpp" for name in (
+             "car_shape", "course_strip", "effects", "ground_colors", "light", "model", "solid", "strip_camera", "strip_mesh", "strip_parts",
+             "strip_renderer", "strip_style", "thing_sizes", "wireframe")),
          runner=run_renderer_unit)
     unit("car_shape", "src/scenes/road/3d/car_shape.cpp")
+    unit("light", "src/scenes/road/3d/light.cpp", "src/scenes/road/3d/strip_mesh.cpp")
     unit("model", "src/scenes/road/3d/model.cpp", runner=run_shared_unit)
     unit("road_ai", runner=run_simulation_unit)
     unit("road_collision", runner=run_simulation_unit)

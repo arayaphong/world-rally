@@ -3,8 +3,9 @@
 
 Builds tests/web/world_flight.cpp for WebGL 2 and runs it in Chromium, and again for OpenGL ES 3 on this computer.
 Both fly and drive around Scotland like verify_3d_flight.py and look at the pixels at 320x200: once for the edges of the
-bare road, and once for the boxes of all things beside the road and on it, which must stand where the sprites do. They
-also save larger pictures. Those named "sprites" have the DOS picture on the left, and come only from this computer.
+bare road, and once in each style for all things beside the road and on it, which must stand where the sprites do. They
+also save larger pictures. Those named "sprites" show the DOS picture, the lines and the solid shapes side by side, and
+come only from this computer.
 The builds take a minute the first time. --only runs one of them, and --course takes several:
 
     python3 -B scripts/verify_3d_gpu.py build/native-game build/3d-gpu
@@ -32,7 +33,7 @@ PAGE = """<!DOCTYPE html>
 """
 
 
-PARTS = ("road", "things")
+PARTS = ("road", "things", "solid")
 
 
 def with_models(game, work):
@@ -65,7 +66,7 @@ def web(game, out, courses, work):
     site = work / "site"
     site.mkdir()
     files = work / "files"
-    for file in (*(game / "assets/MAP").glob("*.json"), *(game / "assets/OBJS").rglob("*"), *(game / "assets/MODELS").rglob("*"), game / "assets/DATA/CARS/base/13.png", game / "assets/DATA/FONT8X82.png",
+    for file in (*(game / "assets/MAP").glob("*.json"), *(game / "assets/OBJS").rglob("*"), *(game / "assets/MODELS").rglob("*"), game / "assets/DATA/CARS/base/13.png", game / "assets/DATA/FONT8X82.png", *(game / "assets/BACK").iterdir(),
                  *(game / "data").rglob("*")):
         if file.is_file():
             target = files / file.relative_to(game)

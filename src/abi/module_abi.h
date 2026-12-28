@@ -237,6 +237,13 @@ typedef struct wrf_world_picture {
     uint32_t first_vertex, vertex_count, first_line, line_count; /* of the loaded model */
     wrf_world_model moving; /* for this picture only */
     uint8_t background[4];
+    /* A picture behind everything: 320x200 pixels of red, green, blue and 255 from the top row on, or null for the
+       background alone. It goes on beside itself, and with its first and last rows above and below. It turns with the
+       world, and backdrop_center is the place in it that comes to center. Surfaces fade into it from the way ahead
+       fade_from up to the farthest. */
+    const uint8_t *backdrop;
+    float backdrop_center[2];
+    float fade_from;
     uint8_t see_through;  /* the color of the next frame that shows the world below it */
 } wrf_world_picture;
 

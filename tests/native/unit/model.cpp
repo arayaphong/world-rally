@@ -51,6 +51,8 @@ void check_good()
     const auto model = road::read_model(file_of(triangle_and_line));
     require(model.triangles.size() == 1 && model.triangles[0].corners.size() == 3 && model.lines.size() == 2, "one triangle and two lines");
     require(model.triangles[0].color == road::MeshColor{255, 0, 128}, "the color as a screen shows it");
+    require(model.triangles[0].kind == road::ModelFace::body, "for every style");
+    require(road::read_model(file_of(with("\"name\": \"body\"", "\"name\": \"paint\""))).triangles[0].kind == road::ModelFace::paint, "only for solid shapes");
     const auto& corner = model.triangles[0].corners[1];
     require(corner.lateral == 3.5f && corner.height == 4.5f && corner.distance == -5.5f, "the way ahead turns around");
     require(model.lines[0].kind == road::ModelLine::outline && model.lines[0].ends[0].lateral == 15.5f && model.lines[1].kind == road::ModelLine::fine,
@@ -67,7 +69,7 @@ void check_bad()
     refuses(file_of(triangle_and_line, 20), "a point outside the data");
     for (const auto& [old, changed] : {std::pair{"\"count\": 3", "\"count\": 2"}, {"\"count\": 3", "\"count\": 2000000000"}, {"5126", "5123"}, {"VEC3", "VEC2"},
                                        {"\"mode\": 4", "\"mode\": 5"}, {"\"POSITION\": 0", "\"POSITION\": 9"}, {"\"POSITION\": 0", "\"NORMAL\": 0"},
-                                       {"\"name\": \"fine\"", "\"name\": \"thick\""}, {"\"material\": 2", "\"material\": 3"}, {"\"byteOffset\": 60", "\"byteOffset\": 90"},
+                                       {"\"name\": \"fine\"", "\"name\": \"thick\""}, {"\"name\": \"body\"", "\"name\": \"skin\""}, {"\"material\": 2", "\"material\": 3"}, {"\"byteOffset\": 60", "\"byteOffset\": 90"},
                                        {"\"byteLength\": 36}", "\"byteLength\": 36, \"byteStride\": 16}"}})
         refuses(file_of(with(old, changed)), changed);
 

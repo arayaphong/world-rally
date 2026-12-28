@@ -15,6 +15,7 @@ namespace road {
 namespace {
 constexpr unsigned most_walls = 100; // a course has 94
 
+constexpr std::array<std::string_view, 3> face_names{"body", "hull", "paint"}; // as in ModelFace
 constexpr std::array<std::string_view, 5> line_names{"outline", "near end", "far end", "detail", "fine"}; // as in ModelLine
 
 struct View { std::size_t start{}, size{}; };
@@ -62,7 +63,9 @@ public:
             constexpr int lines = 1, triangles = 4;
             if (points.size() % (part.mode == lines ? 2 : 3)) throw std::runtime_error("a model with half a line or triangle");
             if (part.mode == triangles) {
-                model.triangles.push_back({material.color, std::move(points)});
+                const auto kind = std::ranges::find(face_names, material.name);
+                if (kind == face_names.end()) throw std::runtime_error(std::format("a model with unknown triangles \"{}\"", material.name));
+                model.triangles.push_back({static_cast<ModelFace>(kind - face_names.begin()), material.color, std::move(points)});
                 continue;
             }
             const auto kind = std::ranges::find(line_names, material.name);
@@ -206,8 +209,9 @@ std::optional<CarModel> load_car(const wrf::Host& host)
 {
     auto body = load_model(host, "car/body"), parts = load_model(host, "car/parts");
     auto rear = load_model(host, "car/rear-wheel"), front = load_model(host, "car/front-wheel");
-    if (!body || !parts || !rear || !front) return std::nullopt;
-    return CarModel{std::move(*body), std::move(*parts), std::move(*rear), std::move(*front)};
+    auto driver = load_model(host, "car/driver");
+    if (!body || !parts || !driver || !rear || !front) return std::nullopt;
+    return CarModel{std::move(*body), std::move(*parts), std::move(*driver), std::move(*rear), std::move(*front)};
 }
 }  // namespace
 

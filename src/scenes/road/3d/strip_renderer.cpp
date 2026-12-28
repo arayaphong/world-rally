@@ -1,13 +1,16 @@
 #include "strip_renderer.h"
 #include "../driver_labels.h"
 #include "../road_math.h"
+#include "../road_sky.h"
 #include "strip_style.h"
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
 #include <format>
+#include <optional>
 #include <stdexcept>
 #include <utility>
+#include <vector>
 
 namespace road {
 namespace {
@@ -15,6 +18,7 @@ constexpr std::uint8_t see_through = 255; // no instrument uses this color
 
 constexpr std::pair<std::string_view, const StripStyle& (*)()> styles[] = {
     {"wireframe", wireframe},
+    {"solid", solid},
 };
 
 wrf_world_model model_of(const Mesh& mesh)
@@ -23,12 +27,52 @@ wrf_world_model model_of(const Mesh& mesh)
             static_cast<std::uint32_t>(mesh.lines.size())};
 }
 
+Shapes load_shapes(const wrf::Host& host, const CourseLook& course, const StripStyle& style)
+{
+    return {load_sizes(host, course.level, course.object_count), load_models(host, course.level, course.object_count),
+            style.paints() ? load_ground(host, course.level) : GroundColors{}};
+}
+
+// The sky and the skyline of the DOS game, which move as they did there.
+class Backdrop {
+public:
+    Backdrop(const wrf::Host& host, const CourseLook& course, const wrf::Palette& palette)
+        : palette_(palette), sky_(load(host, course, 2)), skyline_(load(host, course, 1)), pixels_(std::size_t{width} * height * 4, 255)
+    {
+    }
+
+    // 320x200 pixels of four bytes, until the next call.
+    const std::uint8_t* draw(const ViewCamera& camera)
+    {
+        draw_sky(frame_.view(), sky_.view(), skyline_.view(), camera);
+        auto* to = pixels_.data();
+        for (const std::uint8_t index : frame_.pixels()) {
+            const wrf::Color color = palette_[index];
+            to[0] = color.r, to[1] = color.g, to[2] = color.b;
+            to += 4;
+        }
+        return pixels_.data();
+    }
+
+private:
+    static wrf::Image load(const wrf::Host& host, const CourseLook& course, int layer)
+    {
+        return wrf::load_image(host, std::format("assets/BACK/SKY{}AP{}.png", course.level, layer), width, course.sky_height);
+    }
+
+    wrf::Palette palette_;
+    wrf::Image sky_, skyline_;
+    wrf::Frame frame_;
+    std::vector<std::uint8_t> pixels_;
+};
+
 class StripRenderer final : public WorldRenderer {
 public:
     StripRenderer(const wrf::Host& host, const StripStyle& style, const CourseLook& course)
-        : host_(host), style_(style), shapes_{load_sizes(host, course.level, course.object_count), load_models(host, course.level, course.object_count)},
+        : host_(host), style_(style), shapes_(load_shapes(host, course, style)),
           small_font_(wrf::load_small_font(host)), mesh_(style.course(CourseStrip(course), shapes_))
     {
+        if (style.paints()) backdrop_.emplace(host, course, shapes_.ground.palette);
         host_.load_world(model_of(mesh_));
         // The graphics card has its own copy.
         mesh_.triangles = {};
@@ -49,6 +93,7 @@ private:
     const StripStyle& style_;
     Shapes shapes_;
     wrf::Strip small_font_;
+    std::optional<Backdrop> backdrop_;
     StripMesh mesh_;
     Mesh moving_; // for one picture
 };
@@ -147,6 +192,9 @@ void StripRenderer::draw(wrf::Frame& target, const WorldView& view, float light)
         .line_count = mesh_.first_line[last] - mesh_.first_line[first],
         .moving = model_of(moving_),
         .background = {red, green, blue, 255},
+        .backdrop = backdrop_ ? backdrop_->draw(view.camera) : nullptr,
+        .backdrop_center = {lens.center_x, lens.center_y},
+        .fade_from = StripCamera::farthest * .5f,
         .see_through = see_through,
     });
 }
