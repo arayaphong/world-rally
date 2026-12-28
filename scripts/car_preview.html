@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>Rally car preview</title>
+<meta name="claude:search" content="A 3D model preview of a rally buggy. Turn the car, compare it with the pixel pictures of a DOS racing game at the same angle, switch to the simpler model, and change its color and driver. A car viewer or turntable on a warm road-colored page.">
+<meta name="viewport" content="width=device-width">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:wght@600&family=IBM+Plex+Sans+Thai:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#d9c6c3,#1d0f0c);--road:light-dark(#bda5a3,#2c1a16);--ink:light-dark(#170000,#ffe9dc);--hot:light-dark(#c33300,#ff6f3f);--on:light-dark(#fff3f0,#170000)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'IBM Plex Sans Thai',sans-serif;overflow-x:clip}
+section{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+section>*{max-width:1240px;margin-inline:auto}
+.road{background:var(--road)}
+h1,h2{font:600 clamp(32px,5vw,48px)/1.1 Kanit,sans-serif;margin-block:0 8px}
+h2{font-size:clamp(24px,3.4vw,34px)}
+p{margin-block:0 16px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 24px}
+figure{margin:0}
+figcaption{font-weight:600}
+canvas{display:block;width:100%}
+#dos{image-rendering:pixelated}
+.pair canvas{aspect-ratio:160/84}
+#free{aspect-ratio:16/9;touch-action:pan-y;cursor:grab}
+.bar{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:end;margin-top:16px}
+fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+legend,.bar>label{font-size:14px;padding:0 0 4px}
+.bar>label{flex:1 1 220px;display:grid}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--hot)}
+fieldset label{position:relative;display:grid;place-items:center;min-width:44px;height:44px;padding:0 14px;border:2px solid var(--ink);border-radius:6px;cursor:pointer;font-weight:600}
+fieldset input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+fieldset label:has(:checked){background:var(--ink);color:var(--bg)}
+label:has(:focus-visible),input[type=range]:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.paint label{padding:0;background:var(--c)}
+.paint label:has(:checked){background:var(--c);box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--ink)}
+.paint{gap:12px}
+@media(max-width:560px){.pair{grid-template-columns:minmax(0,1fr)}#free{aspect-ratio:1.15}}
+</style>
+</head>
+<body>
+<section class="road">
+<h1>รถแบบละเอียด เทียบกับภาพเดิม</h1>
+<p>ทุกชิ้นเป็นรูปทรงจริง ไม่ได้แปะภาพ sprite เลื่อนเพื่อหันรถไปพร้อมกันทั้งสองฝั่ง</p>
+<div class="pair">
+<figure><canvas id="dos" width="160" height="84" role="img" aria-label="ภาพ sprite จากเกมเดิม"></canvas><figcaption>ภาพ sprite เดิม</figcaption></figure>
+<figure><canvas id="same" role="img" aria-label="โมเดล 3D ที่มุมเดียวกัน"></canvas><figcaption id="which">โมเดลใหม่</figcaption></figure>
+</div>
+<div class="bar">
+<label for="turn">หันรถ (9 มุมที่เกมมี)<input id="turn" type="range" min="0" max="8" value="4"></label>
+<fieldset id="slopes"><legend>ความชันของถนน</legend></fieldset>
+<fieldset id="models"><legend>โมเดล</legend></fieldset>
+</div>
+</section>
+<section>
+<h2>หมุนดูรอบคัน</h2>
+<p id="count"></p>
+<canvas id="free" role="img" aria-label="โมเดลรถที่ลากหมุนได้" tabindex="0"></canvas>
+<div class="bar">
+<fieldset id="paints" class="paint"><legend>สีรถ</legend></fieldset>
+<fieldset id="drivers"><legend>คนขับ</legend></fieldset>
+<fieldset id="moves"><legend>ล้อ</legend></fieldset>
+<label for="near">ระยะ<input id="near" type="range" min="50" max="180" value="100"></label>
+</div>
+</section>
+<script>
+{
+const data = /*DATA*/;
+const $ = id => document.getElementById(id);
+const paints = [['ส้มตามภาพเดิม', null], ['ฟ้า (ผู้เล่น)', [120, 226, 255]], ['แดง', [255, 84, 84]], ['ส้ม', [255, 150, 60]], ['เขียวอ่อน', [176, 232, 90]], ['ชมพู', [255, 124, 204]],
+  ['ม่วง', [172, 132, 255]], ['น้ำเงิน', [96, 144, 255]], ['ขาว', [232, 232, 236]], ['เขียว', [84, 220, 160]]];
+// The shades that the pictures have for each material, from dark to light.
+const copper = [[23, 0, 0], [87, 23, 0], [119, 43, 11], [151, 75, 27], [187, 107, 55], [219, 147, 87], [255, 191, 127], [255, 227, 203], [255, 243, 243]];
+const greys = [[23, 0, 0], [35, 35, 35], [52, 52, 52], [71, 71, 71], [107, 103, 103], [143, 139, 139], [179, 171, 171], [219, 207, 207], [255, 243, 243]];
+const rubber = [[14, 0, 0], [23, 0, 0], [35, 35, 35], [35, 35, 35], [71, 71, 71], [82, 79, 79], [107, 103, 103], [179, 171, 171], [255, 243, 243]];
+const red = [[87, 23, 0], [135, 39, 0], [195, 51, 0], [225, 57, 0], [255, 63, 0], [255, 63, 0], [255, 111, 63], [255, 159, 127], [255, 207, 191]];
+const yellow = [[87, 35, 0], [127, 63, 7], [171, 99, 15], [191, 120, 23], [211, 143, 31], [255, 191, 51], [255, 211, 115], [255, 231, 179], [255, 243, 243]];
+const black = [[10, 0, 0], [16, 0, 0], [23, 0, 0], [23, 0, 0], [28, 14, 14], [35, 35, 35], [35, 35, 35], [71, 71, 71], [71, 71, 71]];
+const skin = [[87, 35, 0], [119, 43, 11], [151, 75, 27], [187, 107, 55], [223, 171, 115], [235, 185, 130], [255, 207, 170], [255, 227, 203], [255, 243, 243]];
+const inside = [[23, 0, 0], [60, 14, 0], [87, 23, 0], [110, 30, 0], [135, 39, 0], [135, 39, 0], [165, 45, 0], [195, 51, 0], [195, 51, 0]];
+const chrome = [[23, 0, 0], [35, 35, 35], [107, 103, 103], [143, 139, 139], [179, 171, 171], [219, 207, 207], [255, 243, 243], [255, 243, 243], [255, 243, 243]];
+// Of any color: darker below it, and nearer to white above it.
+const shades = color => [.12, .26, .4, .56, .74, .9].map(k => color.map((c, i) => c * k)).concat([0, .5, .85].map(k => color.map(c => c + (255 - c) * k)));
+const drivers = [['ผมทอง', [255, 200, 80], [150, 90, 40]], ['ผมดำ', [62, 52, 56], [255, 63, 0]], ['ผมขาว', [225, 222, 225], [60, 80, 230]], ['ผมเขียว', [40, 170, 60], [225, 225, 255]]];
+const state = { turn: 4, slope: 1, model: 0, paint: 0, driver: 0, spin: 1, near: 100, yaw: .75, pitch: .42 };
+
+const choose = (id, name, items, draw) => {
+  $(id).insertAdjacentHTML('beforeend', items.map((item, i) => `<label ${draw(item)}><input type="radio" name="${name}" id="${name}${i}" value="${i}" ${state[name] === i ? 'checked' : ''}></label>`).join(''));
+  $(id).addEventListener('change', event => { state[name] = +event.target.value; show(); });
+};
+const text = (id, items) => $(id).querySelectorAll('label').forEach((label, i) => label.prepend(items[i]));
+const slopes = ['ลง', 'ราบ', 'ขึ้น'], models = ['ใหม่', 'ตอนนี้'], moves = ['หยุด', 'หมุน'];
+choose('slopes', 'slope', slopes, () => ''); text('slopes', slopes);
+choose('models', 'model', models, () => ''); text('models', models);
+choose('moves', 'spin', moves, () => ''); text('moves', moves);
+choose('drivers', 'driver', drivers, () => ''); text('drivers', drivers.map(d => d[0]));
+choose('paints', 'paint', paints, ([name, color]) => `title="${name}" aria-label="${name}" style="--c:rgb(${color ?? [219, 147, 87]})"`);
+$('count').textContent = `ลากนิ้วหรือเมาส์เพื่อหมุน โมเดลใหม่มี ${data.triangles[0].toLocaleString('en')} สามเหลี่ยม แบบตอนนี้มี ${data.triangles[1].toLocaleString('en')}`;
+
+const surface = document.createElement('canvas');
+const gl = surface.getContext('webgl', { antialias: true, alpha: true, preserveDrawingBuffer: true });
+const shader = (type, source) => { const s = gl.createShader(type); gl.shaderSource(s, source); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(s)); return s; };
+// The light on each corner gives its color, which the game can do in the same way.
+const program = gl.createProgram();
+gl.attachShader(program, shader(gl.VERTEX_SHADER, `
+attribute vec3 place, normal, own; attribute float material, flat_, shadow;
+uniform mat3 turn, wheel; uniform vec3 at, view; uniform vec2 shift; uniform float old, pivot; uniform vec3 tint; uniform sampler2D ramps; varying vec3 color;
+void main() {
+  vec3 p = turn * (wheel * (place / 20.) + at - vec3(0, 0, pivot)), n = normalize(turn * (wheel * normal));
+  float far = view.z + 28. + p.z;
+  if (flat_ > .5 && dot(n, vec3(p.xy, far)) > 0.) n = -n;
+  float up = dot(n, normalize(vec3(-.28, .86, -.42)));
+  if (old > .5) color = min(vec3(1), own * tint * (.7 + .42 * max(0., up)));
+  else color = texture2D(ramps, vec2((clamp(.33 + .64 * up - shadow, .02, .98) * 8. + .5) / 9., (material + .5) / 16.)).rgb;
+  gl_Position = vec4(p.x * view.x + shift.x * far, p.y * view.y + shift.y * far, (far - 330.) / 400. * far * .5, far);
+}`));
+gl.attachShader(program, shader(gl.FRAGMENT_SHADER, 'precision mediump float; varying vec3 color; void main() { gl_FragColor = vec4(color, 1); }'));
+gl.linkProgram(program); gl.useProgram(program);
+const where = name => gl.getUniformLocation(program, name), slot = name => gl.getAttribLocation(program, name);
+const load = coded => { const bytes = Uint8Array.from(atob(coded), c => c.charCodeAt()), buffer = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buffer); gl.bufferData(gl.ARRAY_BUFFER, bytes, gl.STATIC_DRAW); return { buffer, bytes: bytes.length }; };
+const parts = Object.fromEntries(Object.entries(data.parts).map(([k, v]) => [k, load(v)])), old = Object.fromEntries(Object.entries(data.old).map(([k, v]) => [k, load(v)]));
+gl.enable(gl.DEPTH_TEST);
+gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+for (const [name, value] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, name, value);
+
+const times = (a, b) => a.map((_, i) => [0, 1, 2].reduce((sum, k) => sum + a[k * 3 + i % 3] * b[Math.floor(i / 3) * 3 + k], 0)); // by columns
+const about = (axis, angle) => { const c = Math.cos(angle), s = Math.sin(angle); return axis === 'x' ? [1, 0, 0, 0, c, s, 0, -s, c] : [c, 0, -s, 0, 1, 0, s, 0, c]; };
+let rolled = 0;
+
+function draw(canvas, yaw, pitch, scale, middle, steps, pivot) {
+  const width = canvas.clientWidth * Math.min(2, devicePixelRatio) | 0, height = canvas.clientHeight * Math.min(2, devicePixelRatio) | 0;
+  if (!width || !height) return;
+  if (canvas.width !== width || canvas.height !== height) [canvas.width, canvas.height] = [width, height];
+  if (surface.width < width || surface.height < height) [surface.width, surface.height] = [Math.max(width, surface.width), Math.max(height, surface.height)];
+  gl.viewport(0, 0, width, height);
+  gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  const chosen = paints[state.paint][1], paint = chosen ? shades(chosen) : copper, [, hair, shirt] = drivers[state.driver];
+  const table = [paint, greys, red, yellow, rubber, black, skin, shades(hair), shades(shirt), chrome, inside]; while (table.length < 16) table.push(black);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 9, 16, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(table.flat().flatMap(c => [...c, 255])));
+  const distance = 510;
+  gl.uniform3f(where('view'), 2 * scale / canvas.clientWidth * distance, 2 * scale / canvas.clientHeight * distance, distance - 28);
+  gl.uniform2f(where('shift'), 0, 1 - 2 * middle);
+  // Pitch looks down on the car, whose rear stays near.
+  gl.uniformMatrix3fv(where('turn'), false, times(about('x', -pitch), about('y', yaw)));
+  gl.uniform1f(where('old'), state.model);
+  gl.uniform1f(where('pivot'), pivot);
+  const put = (part, x, y, z, turned = [1, 0, 0, 0, 1, 0, 0, 0, 1], tint = [255, 255, 255]) => {
+    gl.bindBuffer(gl.ARRAY_BUFFER, part.buffer);
+    const stride = state.model ? 14 : 12;
+    const use = (name, size, type, normal, offset) => { const at = slot(name); if (at < 0) return; gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, size, type, normal, stride, offset); };
+    use('place', 3, gl.SHORT, false, 0); use('normal', 3, gl.BYTE, true, 6);
+    if (state.model) { use('flat_', 1, gl.UNSIGNED_BYTE, false, 9); use('own', 3, gl.UNSIGNED_BYTE, true, 10); gl.disableVertexAttribArray(slot('material')); gl.vertexAttrib1f(slot('material'), 0); gl.disableVertexAttribArray(slot('shadow')); gl.vertexAttrib1f(slot('shadow'), 0); }
+    else { use('material', 1, gl.UNSIGNED_BYTE, false, 9); use('flat_', 1, gl.UNSIGNED_BYTE, false, 10); use('shadow', 1, gl.UNSIGNED_BYTE, true, 11); gl.disableVertexAttribArray(slot('own')); gl.vertexAttrib3f(slot('own'), 1, 1, 1); }
+    gl.uniform3f(where('at'), x, y, z); gl.uniformMatrix3fv(where('wheel'), false, turned);
+    gl.uniform3f(where('tint'), ...tint.map(c => c / 255));
+    gl.drawArrays(gl.TRIANGLES, 0, part.bytes / stride);
+  };
+  const roll = about('x', rolled), front = times(about('y', steps * 5 * Math.PI / 180), roll);
+  put(state.model ? old.body : parts.body, 0, 0, 0, undefined, chosen ?? copper[5]);
+  if (state.model) { put(old.parts, 0, 0, 0); put(old.driver, 0, 0, 0, undefined, hair); }
+  for (const side of [-1, 1]) {
+    put(state.model ? old['rear-wheel'] : parts.rear, side * 47, -8, 0, roll);
+    put(state.model ? old['front-wheel'] : parts.front, side * 47, -10, 105, front);
+  }
+  const c = canvas.getContext('2d');
+  c.clearRect(0, 0, width, height);
+  c.drawImage(surface, 0, surface.height - height, width, height, 0, 0, width, height);
+}
+
+const sheet = new Image();
+sheet.src = 'SPRITES';
+const pitches = [.02, .155, .285], rows = [53.6, 54.6, 58];
+function show() {
+  const c = $('dos').getContext('2d');
+  c.imageSmoothingEnabled = false;
+  c.clearRect(0, 0, 160, 84);
+  c.drawImage(sheet, state.turn * 160, (state.driver * 3 + state.slope) * 100 + 12, 160, 84, 0, 0, 160, 84);
+  const steps = state.turn - 4;
+  $('which').textContent = state.model ? 'โมเดลที่ใช้ในเกมตอนนี้' : 'โมเดลใหม่';
+  draw($('same'), steps * 5 * Math.PI / 180, pitches[state.slope], $('same').clientWidth / 160 * .94, (rows[state.slope] - 12) / 84, steps, 28);
+  draw($('free'), state.yaw, state.pitch, Math.min($('free').clientWidth / 200, $('free').clientHeight / 112) * state.near / 100, .5, 0, 50);
+}
+
+for (const id of ['turn', 'near']) $(id).addEventListener('input', event => { state[id] = +event.target.value; show(); });
+const free = $('free');
+let held = null;
+free.addEventListener('pointerdown', event => { held = [event.clientX, event.clientY]; free.setPointerCapture(event.pointerId); });
+free.addEventListener('pointermove', event => {
+  if (!held) return;
+  state.yaw += (event.clientX - held[0]) * .01;
+  state.pitch = Math.max(-.2, Math.min(1.5, state.pitch + (event.clientY - held[1]) * .01));
+  held = [event.clientX, event.clientY];
+  show();
+});
+for (const name of ['pointerup', 'pointercancel']) free.addEventListener(name, () => { held = null; });
+free.addEventListener('keydown', event => {
+  const way = { ArrowLeft: [-.1, 0], ArrowRight: [.1, 0], ArrowUp: [0, .1], ArrowDown: [0, -.1] }[event.key];
+  if (!way) return;
+  event.preventDefault();
+  state.yaw += way[0]; state.pitch = Math.max(-.2, Math.min(1.5, state.pitch + way[1])); show();
+});
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+if (still.matches) { state.spin = 0; $('spin0').checked = true; }
+let last = 0;
+const frame = now => { if (state.spin && now - last > 30) { rolled = (rolled + (now - last) * .006) % (2 * Math.PI); show(); last = now; } else if (!state.spin) last = now; requestAnimationFrame(frame); };
+const watch = new ResizeObserver(show); watch.observe(free); watch.observe($('same'));
+sheet.onload = show;
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
