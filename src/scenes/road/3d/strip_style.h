@@ -1,5 +1,5 @@
 #pragma once
-#include "ground_colors.h"
+#include "ground.h"
 #include "model.h"
 #include "strip_camera.h"
 #include "strip_mesh.h"
@@ -11,7 +11,7 @@ namespace road {
 struct Shapes {
     ThingSizes sizes;
     Models models;
-    GroundColors ground; // only for a style that paints
+    Ground ground; // only for a style that paints
 };
 
 // Whether another piece goes on right where this one ends, so that no line should part them.
@@ -27,6 +27,8 @@ public:
     StripMesh course(const CourseStrip& strip, const Shapes& shapes) const;
     // Whether it shows the colors of the ground, and the sky of the game behind the world.
     virtual bool paints() const { return false; }
+    // Whether the pixels of its pictures keep their edges near the player.
+    virtual bool sharp() const { return false; }
     // One of these things, as the course has it. If the style has lines, those of its shape come first.
     virtual void add_thing(Mesh& mesh, const CourseStrip& strip, const StripThing& thing, Joints joints, const Shapes& shapes) const = 0;
     // One body of a picture, at a place on the strip.
@@ -44,5 +46,6 @@ private:
 
 const StripStyle& wireframe(); // glowing lines
 const StripStyle& solid();     // shapes in the colors of the pictures, with light
+const StripStyle& solid_sharp();
 
 }  // namespace road

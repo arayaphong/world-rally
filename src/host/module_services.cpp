@@ -175,12 +175,12 @@ void NativeServices::use_world_screen(WorldScreen& screen, std::string renderer)
     callbacks.load_world = load_world;
     callbacks.draw_world = draw_world;
 }
-std::int32_t NativeServices::load_world(void* ctx, const wrf_world_model* model) noexcept
+std::int32_t NativeServices::load_world(void* ctx, const wrf_world_model* model, const wrf_world_textures* textures) noexcept
 {
     return invoke(ctx, [&](NativeServices& s) {
-        if (!model || (!model->triangles && model->triangle_vertex_count) || (!model->lines && model->line_count))
+        if (!model || (!model->triangles && model->triangle_vertex_count) || (!model->lines && model->line_count) || !textures)
             throw std::invalid_argument("invalid world");
-        s.world_screen->load(*model);
+        s.world_screen->load(*model, *textures);
     });
 }
 std::int32_t NativeServices::draw_world(void* ctx, const wrf_world_picture* picture) noexcept

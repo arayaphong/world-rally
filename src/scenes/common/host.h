@@ -67,7 +67,7 @@ public:
     // The renderer that the player chose for the world of a race. Empty for the usual one.
     std::string_view world_renderer() const;
     // For a graphics card, see wrf_host_with_world. These throw if the host has none.
-    void load_world(const wrf_world_model& model) const;
+    void load_world(const wrf_world_model& model, const wrf_world_textures& textures = {}) const;
     void draw_world(const wrf_world_picture& picture) const;
 
 private:

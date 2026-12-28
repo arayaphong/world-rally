@@ -64,7 +64,7 @@ private:
     static std::int32_t effect_volume(void*, std::uint32_t) noexcept;
     static std::int32_t read_steering(void*, std::int32_t*) noexcept;
     static std::int32_t menu_open(void*, std::uint32_t) noexcept;
-    static std::int32_t load_world(void*, const wrf_world_model*) noexcept;
+    static std::int32_t load_world(void*, const wrf_world_model*, const wrf_world_textures*) noexcept;
     static std::int32_t draw_world(void*, const wrf_world_picture*) noexcept;
     static std::int32_t present(void*, const std::uint8_t*, const std::uint8_t*) noexcept;
     static std::int32_t poll(void*, wrf_key_event*) noexcept;

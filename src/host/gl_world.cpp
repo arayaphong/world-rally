@@ -6,6 +6,7 @@
 #include <initializer_list>
 #include <stdexcept>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -46,11 +47,14 @@ vec4 on_card(vec3 point)
 constexpr char surface_shader[] = R"(
 layout(location = 0) in vec3 place;
 layout(location = 1) in vec4 color;
+layout(location = 2) in vec3 texture_place;
 flat out vec4 paint;
 out float ahead;
+out vec3 spot;
 void main()
 {
     paint = color;
+    spot = texture_place;
     vec3 point = project(place);
     ahead = point.z;
     gl_Position = on_card(point);
@@ -113,25 +117,37 @@ uniform vec4 pixel;
 uniform sampler2D backdrop;
 uniform vec2 backdrop_center;
 out vec4 result;
-vec3 behind()
+vec3 behind(float level)
 {
     vec2 off = vec2(gl_FragCoord.x, pixel.y - gl_FragCoord.y) / pixel.zw - lens.xy;
     vec2 place = vec2(off.x * turn.x - off.y * turn.y, off.x * turn.y + off.y * turn.x) / dot(turn, turn) + backdrop_center;
-    return textureLod(backdrop, place / vec2(textureSize(backdrop, 0)), 0.).rgb;
+    return textureLod(backdrop, place / vec2(textureSize(backdrop, 0)), level).rgb;
 }
 )";
 constexpr char sky_paint_shader[] = R"(
-void main() { result = vec4(behind() * light, 1.); }
+void main() { result = vec4(behind(0.) * light, 1.); }
 )";
 constexpr char surface_paint_shader[] = R"(
 uniform vec2 depths;
 uniform float fade_from; // 0 without a backdrop
+uniform highp sampler2DArray ground;
+uniform vec3 shades; // of each tile: how many, where the last one begins, and how long one is
 flat in vec4 paint;
 in float ahead;
+in vec3 spot;
 void main()
 {
-    vec3 color = paint.rgb;
-    if (fade_from > 0. && ahead > fade_from) color = mix(color, behind(), smoothstep(fade_from, depths.y, ahead));
+    // Outside of the condition, since the card compares neighbouring pixels for the size of the picture to use.
+    float shade = clamp(shades.x - 1. - (ahead - shades.y) / shades.z, 0., shades.x - 1.), first = min(floor(shade), max(shades.x - 2., 0.));
+    float layer = spot.z * shades.x + first;
+    vec3 tile = mix(texture(ground, vec3(spot.xy, layer)).rgb, texture(ground, vec3(spot.xy, layer + 1.)).rgb, shade - first);
+    vec3 color = paint.a > .998 ? paint.rgb : tile;
+    if (fade_from > 0. && ahead > fade_from) {
+        // A hill must hide the mountains behind it as long as it shows. So it turns into a blurred backdrop, which has
+        // the right color but no details, and only at the very end into the real one.
+        color = mix(color, behind(5.), smoothstep(fade_from, mix(fade_from, depths.y, .9), ahead));
+        color = mix(color, behind(0.), smoothstep(mix(fade_from, depths.y, .85), depths.y, ahead));
+    }
     result = vec4(color * light, 1.);
 }
 )";
@@ -152,6 +168,23 @@ GLuint compile(GLenum kind, std::initializer_list<const char*> parts)
     return shader;
 }
 
+// From EXT_texture_filter_anisotropic, which keeps the ground clear where it lies flat to the eye.
+constexpr GLenum texture_anisotropy = 0x84FE, max_texture_anisotropy = 0x84FF;
+
+float most_anisotropy()
+{
+    GLint count = 0;
+    glGetIntegerv(GL_NUM_EXTENSIONS, &count);
+    for (GLint i = 0; i < count; ++i) {
+        const std::string_view name = reinterpret_cast<const char*>(glGetStringi(GL_EXTENSIONS, static_cast<GLuint>(i)));
+        if (!name.ends_with("EXT_texture_filter_anisotropic")) continue;
+        float most = 1;
+        glGetFloatv(max_texture_anisotropy, &most);
+        return most;
+    }
+    return 1;
+}
+
 const void* offset(std::size_t bytes) { return reinterpret_cast<const void*>(bytes); }
 
 } // namespace
@@ -159,7 +192,8 @@ const void* offset(std::size_t bytes) { return reinterpret_cast<const void*>(byt
 GlWorld::Program GlWorld::build(const char* vertex_shader, const char* fragment_shader)
 {
     Program program;
-    const GLuint vertex = compile(GL_VERTEX_SHADER, {header, vertex_shader}), fragment = fragment_shader ? compile(GL_FRAGMENT_SHADER, {backdrop_shader, fragment_shader}) : compile(GL_FRAGMENT_SHADER, {paint_shader});
+    const GLuint vertex = compile(GL_VERTEX_SHADER, {header, vertex_shader});
+    const GLuint fragment = fragment_shader ? compile(GL_FRAGMENT_SHADER, {backdrop_shader, fragment_shader}) : compile(GL_FRAGMENT_SHADER, {paint_shader});
     program.id = glCreateProgram();
     for (const GLuint shader : {vertex, fragment}) {
         glAttachShader(program.id, shader);
@@ -180,6 +214,8 @@ GlWorld::Program GlWorld::build(const char* vertex_shader, const char* fragment_
     program.backdrop = glGetUniformLocation(program.id, "backdrop");
     program.backdrop_center = glGetUniformLocation(program.id, "backdrop_center");
     program.fade_from = glGetUniformLocation(program.id, "fade_from");
+    program.ground = glGetUniformLocation(program.id, "ground");
+    program.shades = glGetUniformLocation(program.id, "shades");
     return program;
 }
 
@@ -192,10 +228,12 @@ GlWorld::GlWorld()
     for (const GLenum side : {GL_TEXTURE_WRAP_S, GL_TEXTURE_WRAP_T}) glTexParameteri(GL_TEXTURE_2D, side, GL_CLAMP_TO_EDGE);
     glGenTextures(1, &backdrop);
     glBindTexture(GL_TEXTURE_2D, backdrop);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_NEAREST);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
     const GLubyte black[4] = {0, 0, 0, 255};
     glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, 1, 1, 0, GL_RGBA, GL_UNSIGNED_BYTE, black);
+    glGenTextures(1, &ground);
+    load_ground({});
     glGenVertexArrays(1, &nothing);
     course = make_buffers();
     moving = make_buffers();
@@ -208,6 +246,7 @@ GlWorld::~GlWorld()
     glDeleteProgram(sky.id);
     glDeleteTextures(1, &bends);
     glDeleteTextures(1, &backdrop);
+    glDeleteTextures(1, &ground);
     glDeleteVertexArrays(1, &nothing);
     for (const Buffers& buffers : {course, moving}) {
         glDeleteBuffers(1, &buffers.triangles);
@@ -231,6 +270,8 @@ GlWorld::Buffers GlWorld::make_buffers()
     glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(wrf_world_vertex), offset(offsetof(wrf_world_vertex, place)));
     glEnableVertexAttribArray(1);
     glVertexAttribPointer(1, 4, GL_UNSIGNED_BYTE, GL_TRUE, sizeof(wrf_world_vertex), offset(offsetof(wrf_world_vertex, color)));
+    glEnableVertexAttribArray(2);
+    glVertexAttribPointer(2, 3, GL_FLOAT, GL_FALSE, sizeof(wrf_world_vertex), offset(offsetof(wrf_world_vertex, texture)));
     glBindVertexArray(0);
     return buffers;
 }
@@ -245,7 +286,31 @@ void GlWorld::fill(Buffers& buffers, const wrf_world_model& model, GLenum usage)
     for (std::uint32_t i = 0; i < model.line_count; ++i) buffers.widest = std::max(buffers.widest, model.lines[i].width);
 }
 
-void GlWorld::load(const wrf_world_model& model) { fill(course, model, GL_STATIC_DRAW); }
+void GlWorld::load(const wrf_world_model& model, const wrf_world_textures& textures)
+{
+    fill(course, model, GL_STATIC_DRAW);
+    load_ground(textures);
+}
+
+// Each tile is a layer of its own, so that the smaller pictures for the distance do not mix it with others.
+void GlWorld::load_ground(const wrf_world_textures& textures)
+{
+    constexpr std::uint8_t white[4] = {255, 255, 255, 255};
+    const wrf_world_textures one{white, 1, 1, 1, 1, 0, 1, 0};
+    const wrf_world_textures& all = textures.ground ? textures : one;
+    glActiveTexture(GL_TEXTURE2);
+    glBindTexture(GL_TEXTURE_2D_ARRAY, ground);
+    glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
+    glTexImage3D(GL_TEXTURE_2D_ARRAY, 0, GL_RGBA8, static_cast<GLsizei>(all.ground_width), static_cast<GLsizei>(all.ground_height),
+                 static_cast<GLsizei>(all.ground_count * all.ground_shades), 0, GL_RGBA, GL_UNSIGNED_BYTE, all.ground);
+    glGenerateMipmap(GL_TEXTURE_2D_ARRAY);
+    shades[0] = static_cast<float>(all.ground_shades), shades[1] = all.shades_from, shades[2] = all.shade_length;
+    glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_WRAP_S, GL_REPEAT);
+    glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MAG_FILTER, all.sharp ? GL_NEAREST : GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+    if (const float most = most_anisotropy(); most > 1) glTexParameterf(GL_TEXTURE_2D_ARRAY, texture_anisotropy, std::min(most, 8.f));
+}
 
 void GlWorld::draw_surfaces(const Buffers& buffers, std::uint32_t first, std::uint32_t count)
 {
@@ -284,6 +349,8 @@ void GlWorld::use(const Program& program, const wrf_world_picture& picture, int 
     glUniform3f(program.background, picture.background[0] / 255.f, picture.background[1] / 255.f, picture.background[2] / 255.f);
     glUniform2f(program.depths, nearest, picture.farthest);
     glUniform1i(program.backdrop, 1);
+    glUniform1i(program.ground, 2);
+    glUniform3fv(program.shades, 1, shades);
     glUniform2fv(program.backdrop_center, 1, picture.backdrop_center);
     glUniform1f(program.fade_from, picture.backdrop ? picture.fade_from : 0);
     const auto w = static_cast<float>(width), h = static_cast<float>(height);
@@ -295,13 +362,16 @@ void GlWorld::load_backdrop(const wrf_world_picture& picture) const
     glActiveTexture(GL_TEXTURE1);
     glBindTexture(GL_TEXTURE_2D, backdrop);
     glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
-    if (picture.backdrop)
-        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, WRF_FRAME_WIDTH, WRF_FRAME_HEIGHT, 0, GL_RGBA, GL_UNSIGNED_BYTE, picture.backdrop);
+    if (!picture.backdrop) return;
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, WRF_FRAME_WIDTH, WRF_FRAME_HEIGHT, 0, GL_RGBA, GL_UNSIGNED_BYTE, picture.backdrop);
+    glGenerateMipmap(GL_TEXTURE_2D);
 }
 
 void GlWorld::draw(const wrf_world_picture& picture, int width, int height)
 {
     load_backdrop(picture);
+    glActiveTexture(GL_TEXTURE2);
+    glBindTexture(GL_TEXTURE_2D_ARRAY, ground);
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, bends);
     // Whole rows of the texture, where the last bend goes on.

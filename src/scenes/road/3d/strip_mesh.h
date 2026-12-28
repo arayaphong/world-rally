@@ -25,6 +25,8 @@ struct Mesh {
     void add_triangle(const std::array<StripPoint, 3>& corners, MeshColor color);
     // Corners in turn around it.
     void add_quad(const std::array<StripPoint, 4>& corners, MeshColor color);
+    // With a tile of the ground on it, see wrf_world_vertex.
+    void add_ground(const std::array<StripPoint, 4>& corners, const std::array<std::array<float, 3>, 4>& texture);
     // A solid body with its corners in turn around the near end and then around the far one, in the same order.
     // The first four lines go around the near end.
     void add_box(const std::array<StripPoint, 8>& corners, MeshColor color, Pen near, Pen rest);

@@ -20,6 +20,7 @@ struct FakeHost {
     std::vector<std::string> calls;
     std::vector<wrf_world_vertex> vertices, moving_vertices;
     std::vector<wrf_world_line> lines, moving_lines;
+    wrf_world_textures textures{}; // what they point at is gone after the call
     wrf_world_picture world{}; // what it points at is gone after the call
     std::string failing; // the name of a call that returns 14
     std::uint32_t longest_read = UINT32_MAX;
@@ -85,10 +86,11 @@ struct FakeHost {
         };
         services.base.base.rumble = [](void* c, std::uint32_t percent) { return self(c).record("rumble", text(percent)); };
         services.base.set_menu_open = [](void* c, std::uint32_t open) { return self(c).record("menu", text(open)); };
-        services.load_world = [](void* c, const wrf_world_model* model) {
+        services.load_world = [](void* c, const wrf_world_model* model, const wrf_world_textures* textures) {
             auto& host = self(c);
             host.vertices.assign(model->triangles, model->triangles + model->triangle_vertex_count);
             host.lines.assign(model->lines, model->lines + model->line_count);
+            host.textures = *textures;
             return host.record("load world");
         };
         services.draw_world = [](void* c, const wrf_world_picture* picture) {

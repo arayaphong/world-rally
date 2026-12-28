@@ -31,8 +31,14 @@ inline Ring lines_of(std::span<const wrf_world_line> lines, std::span<const wrf_
 {
     if (!lines.empty()) return {lines.begin(), lines.end()};
     Ring borders;
+    const auto point = [](const wrf_world_vertex& corner) {
+        wrf_world_point result;
+        std::ranges::copy(corner.place, result.place);
+        std::ranges::copy(corner.color, result.color);
+        return result;
+    };
     for (std::size_t i = 0; i < triangles.size(); i += 3)
-        for (std::size_t j = 0; j < 3; ++j) borders.push_back({triangles[i + j], triangles[i + (j + 1) % 3], 0, 0});
+        for (std::size_t j = 0; j < 3; ++j) borders.push_back({point(triangles[i + j]), point(triangles[i + (j + 1) % 3]), 0, 0});
     return borders;
 }
 // The sprites round their middle and their size to whole pixels, and the size changes in steps of four.

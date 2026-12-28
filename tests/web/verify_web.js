@@ -510,6 +510,17 @@ async function whole_race(browser, url, style) {
   assert(await page.locator(`[value="3d/${style}"]`).isChecked(), 'the page does not offer this style');
   await page.locator('#play').tap();
   await phone.reach(ROAD, 4);
+  if (style === 'solid') { // the pictures on the ground are there again after the browser took the graphics card away
+    await phone.tap(PAUSE);
+    await page.waitForTimeout(1500);
+    const before = await look(page, 'race-solid-paused');
+    await page.evaluate(() => { window.card = document.getElementById('world').getContext('webgl2').getExtension('WEBGL_lose_context'); card.loseContext(); });
+    await page.waitForTimeout(500);
+    await page.evaluate(() => card.restoreContext());
+    await page.waitForTimeout(3000);
+    assert.strictEqual((await look(page, 'race-solid-restored')).data, before.data, 'the picture changed with the card');
+    await phone.tap(4); // CONTINUE
+  }
   const size = page.viewportSize(), began = Date.now();
   await phone.at(THUMB, size.width * .8, size.height * .6);
   let pictures = 0;
@@ -519,7 +530,7 @@ async function whole_race(browser, url, style) {
       const row = screen.getContext('2d').getImageData(0, Math.floor(screen.height * .62), width, 1).data;
       const at = [];
       if (solid) {
-        for (let x = 0; x < width; x += 4) if (row[x * 4] > 150 && row[x * 4] > row[x * 4 + 1] && row[x * 4 + 2] > row[x * 4] * .8) at.push(x / width - .5);
+        for (let x = 0; x < width; x += 4) if (row[x * 4] > 130 && row[x * 4] > row[x * 4 + 1] && row[x * 4 + 2] > row[x * 4] * .8) at.push(x / width - .5);
         return at.length ? at.reduce((sum, x) => sum + x, 0) / at.length : 0;
       }
       for (let x = 0; x < width; ++x) if (Math.abs(row[x * 4] - 255) + Math.abs(row[x * 4 + 1] - 224) + Math.abs(row[x * 4 + 2] - 96) < 90) at.push(x / width - .5);

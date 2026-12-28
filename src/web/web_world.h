@@ -12,7 +12,7 @@ public:
     // Throws if the browser has no WebGL 2.
     WebWorld();
     ~WebWorld() override;
-    void load(const wrf_world_model& model) override;
+    void load(const wrf_world_model& model, const wrf_world_textures& textures) override;
     void draw(const wrf_world_picture& picture) override;
 
 private:
@@ -25,6 +25,8 @@ private:
     std::optional<GlWorld> world; // empty without the card
     std::vector<wrf_world_vertex> triangles;
     std::vector<wrf_world_line> lines;
+    std::vector<std::uint8_t> ground;
+    wrf_world_textures textures{};
 };
 
 // The color of the next frame that shows the world, or -1 if the frame hides it. Reading it forgets it.

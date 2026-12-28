@@ -112,9 +112,9 @@ struct CardHost {
             return read_file(&static_cast<CardHost*>(c)->root, path, offset, out, capacity, got);
         });
         base.struct_size = sizeof(services);
-        services.load_world = [](void* c, const wrf_world_model* model) {
+        services.load_world = [](void* c, const wrf_world_model* model, const wrf_world_textures* textures) {
             auto& self = *static_cast<CardHost*>(c);
-            self.world.load(*model);
+            self.world.load(*model, *textures);
             self.lines.assign(model->lines, model->lines + model->line_count);
             self.triangles.assign(model->triangles, model->triangles + model->triangle_vertex_count);
             return 0;
@@ -402,16 +402,17 @@ void add_rare_things(road::WorldView& view, int moment)
     view.impacts = {{.age = 4 * (moment % 4), .player = true, .x = 50, .y = 0}, {.age = 8, .lateral = -120, .depth = 170, .height = level(170), .front_depth = 150}};
 }
 
-// The DOS picture on the left, then the lines and the solid shapes, for people.
+// The DOS picture on the left, then the lines and the solid shapes with smooth and with sharp pictures, for people.
 void show_sprites(const std::string& root, const std::string& out, std::uint32_t id)
 {
-    CardHost card(root), solid_card(root);
+    CardHost card(root), solid_card(root), sharp_card(root);
     const wrf::Host host = card.host();
     const auto& course = *road::find_course_config(id);
     const auto track = road::load_track(host, course);
     const auto look = road::look_of(course, track);
     const auto sprites = road::make_world_renderer("sprite", host, look, nullptr), lines = road::make_world_renderer("3d/wireframe", host, look, nullptr),
-               solid = road::make_world_renderer("3d/solid", solid_card.host(), look, nullptr);
+               solid = road::make_world_renderer("3d/solid", solid_card.host(), look, nullptr),
+               sharp = road::make_world_renderer("3d/solid-sharp", sharp_card.host(), look, nullptr);
     const auto palette = wrf::load_image(host, std::format("assets/OBJS/OBJS{}/00.png", look.level)).palette;
     constexpr int wide = road::width * large, high = road::height * large;
     Target smooth(wide, high, 4);
@@ -430,10 +431,10 @@ void show_sprites(const std::string& root, const std::string& out, std::uint32_t
                     }
             return pixels;
         };
-        const std::array pictures{picture_of(*lines, card), picture_of(*solid, solid_card)};
+        const std::array pictures{picture_of(*lines, card), picture_of(*solid, solid_card), picture_of(*sharp, sharp_card)};
         sprites->draw(frame, view);
         std::ofstream file(path, std::ios::binary);
-        file << "P6\n" << wide * 3 << ' ' << high << "\n255\n";
+        file << "P6\n" << wide * 4 << ' ' << high << "\n255\n";
         for (int y = 0; y < high; ++y) {
             // The scene moves the picture of the sprites up before it shows it.
             const int row = y / large + 4;

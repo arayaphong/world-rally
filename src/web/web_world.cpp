@@ -47,10 +47,14 @@ WebWorld::~WebWorld()
     emscripten_webgl_destroy_context(context);
 }
 
-void WebWorld::load(const wrf_world_model& model)
+void WebWorld::load(const wrf_world_model& model, const wrf_world_textures& pictures)
 {
     triangles.assign(model.triangles, model.triangles + model.triangle_vertex_count);
     lines.assign(model.lines, model.lines + model.line_count);
+    textures = pictures;
+    if (textures.ground) ground.assign(textures.ground, textures.ground + std::size_t{textures.ground_width} * textures.ground_height * textures.ground_count * textures.ground_shades * 4);
+    else ground.clear();
+    textures.ground = textures.ground ? ground.data() : nullptr;
     load_kept();
 }
 
@@ -58,7 +62,7 @@ void WebWorld::load_kept()
 {
     if (!world) return;
     emscripten_webgl_make_context_current(context);
-    world->load({triangles.data(), static_cast<std::uint32_t>(triangles.size()), lines.data(), static_cast<std::uint32_t>(lines.size())});
+    world->load({triangles.data(), static_cast<std::uint32_t>(triangles.size()), lines.data(), static_cast<std::uint32_t>(lines.size())}, textures);
 }
 
 bool WebWorld::lost(int, const void*, void* self)

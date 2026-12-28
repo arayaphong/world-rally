@@ -213,6 +213,16 @@ void check_solid()
     add_image(fake, "assets/BACK/BLOX00.png", 640, 64);
     for (const char* path : {"assets/BACK/SKY00AP1.png", "assets/BACK/SKY00AP2.png"}) add_image(fake, path, 320, 100);
     const auto renderer = make();
+    const auto& textures = fake.textures;
+    require(textures.ground && textures.ground_width == 640 && textures.ground_height == 32 && textures.ground_count == 2 && textures.ground_shades == 4, "two tiles");
+    for (const auto& vertex : fake.vertices) {
+        if (vertex.color[3] == WRF_PAINT_PLAIN) continue;
+        const auto [across, along, number] = std::to_array(vertex.texture);
+        const float lateral = vertex.place[0], row = vertex.place[2] / section;
+        require(vertex.color[3] == WRF_PAINT_GROUND && std::abs(across - (lateral + 400) / 800) < 1e-3, "a tile is as wide as the road");
+        require(row == std::floor(row) && (along == 0 || along == 1), "and as long as a row");
+        require(number == (std::abs(lateral) > 400 ? 0 : number), "the sides have their own");
+    }
     require(fake.lines.empty() && fake.vertices.size() % 3 == 0, "surfaces alone");
 
     wrf::Frame frame;
@@ -235,7 +245,7 @@ void check_solid()
     double area = 0;
     for (std::size_t i = 0; i < row.size(); i += 3) {
         const auto &a = row[i].place, &b = row[i + 1].place, &c = row[i + 2].place;
-        const bool level = std::ranges::all_of(std::array{&a, &b, &c}, [](const auto* p) { return (*p)[2] >= 10 * section && (*p)[2] <= 11 * section; });
+        const bool level = row[i].color[3] == WRF_PAINT_GROUND && std::ranges::all_of(std::array{&a, &b, &c}, [](const auto* p) { return (*p)[2] >= 10 * section && (*p)[2] <= 11 * section; });
         if (level) area += std::abs((b[0] - a[0]) * (c[2] - a[2]) - (c[0] - a[0]) * (b[2] - a[2])) / 2;
     }
     require(std::abs(area / (32000. * section) - 1) < 1e-3, "a whole row of ground");

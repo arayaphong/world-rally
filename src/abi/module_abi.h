@@ -207,11 +207,19 @@ typedef struct wrf_host_with_menu {
    Things at the same way ahead of the eye all move to the side by the same bend. */
 typedef struct wrf_world_vertex {
     float place[3];
-    uint8_t color[4]; /* red, green, blue and 255 */
+    uint8_t color[4]; /* red, green, blue and one of WRF_PAINT_... */
+    float texture[3]; /* for the ground: across and along a tile, which goes on beside itself, and its number */
 } wrf_world_vertex;
+#define WRF_PAINT_PLAIN 255u  /* the color itself */
+#define WRF_PAINT_GROUND 254u /* a tile of the ground */
+
+typedef struct wrf_world_point {
+    float place[3];
+    uint8_t color[4]; /* red, green, blue and 255 */
+} wrf_world_point;
 
 typedef struct wrf_world_line {
-    wrf_world_vertex from, to;
+    wrf_world_point from, to;
     float width; /* in pixels of the 320x200 picture, however large it is drawn */
     float reach; /* fades out until its nearer end is this way ahead, or 0 to show at any distance */
 } wrf_world_line;
@@ -223,6 +231,16 @@ typedef struct wrf_world_model {
     const wrf_world_line *lines;
     uint32_t line_count;
 } wrf_world_model;
+
+/* Pictures on the surfaces of the loaded model: pixels of red, green, blue and 255, from the first row on. */
+typedef struct wrf_world_textures {
+    /* One tile after the other, or null. Each comes ground_shades times in a row, first as it is far away. The last
+       one is for the way ahead shades_from and nearer, and the one before it for shade_length further on. */
+    const uint8_t *ground;
+    uint32_t ground_width, ground_height, ground_count, ground_shades;
+    float shades_from, shade_length;
+    uint32_t sharp; /* whether pixels near the eye keep their edges */
+} wrf_world_textures;
 
 /* From the eye, with the bend, a place lies this much to the right and down in the picture before it turns:
    r = (place[0] + bend - eye[0]) * scale / way ahead, d = (eye[1] - place[1]) * scale / way ahead.
@@ -239,8 +257,8 @@ typedef struct wrf_world_picture {
     uint8_t background[4];
     /* A picture behind everything: 320x200 pixels of red, green, blue and 255 from the top row on, or null for the
        background alone. It goes on beside itself, and with its first and last rows above and below. It turns with the
-       world, and backdrop_center is the place in it that comes to center. Surfaces fade into it from the way ahead
-       fade_from up to the farthest. */
+       world, and backdrop_center is the place in it that comes to center. Surfaces fade into its colors from the way
+       ahead fade_from on, first without its details, and into itself at the farthest. */
     const uint8_t *backdrop;
     float backdrop_center[2];
     float fade_from;
@@ -249,12 +267,12 @@ typedef struct wrf_world_picture {
 
 /* Optional v3 host extension for hosts that draw with a graphics card. world_renderer is the name of the
    renderer that ROAD shall use, or null for the pictures of the DOS game. Then the host may lack the calls.
-   load_world copies the model and drops the last one. draw_world is followed by present_frame, or by
+   load_world copies the model and the textures and drops the last ones. draw_world is followed by present_frame, or by
    another draw_world if the picture is not shown. */
 typedef struct wrf_host_with_world {
     wrf_host_with_menu base;
     const char *world_renderer;
-    int32_t (*load_world)(void *context, const wrf_world_model *model);
+    int32_t (*load_world)(void *context, const wrf_world_model *model, const wrf_world_textures *textures);
     int32_t (*draw_world)(void *context, const wrf_world_picture *picture);
 } wrf_host_with_world;
 

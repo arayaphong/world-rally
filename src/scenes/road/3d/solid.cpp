@@ -40,7 +40,10 @@ void add_box(Mesh& mesh, const std::array<StripPoint, 8>& corners, const Light& 
 
 class Solid final : public StripStyle {
 public:
+    explicit Solid(bool sharp) : sharp_(sharp) {}
+
     bool paints() const override { return true; }
+    bool sharp() const override { return sharp_; }
     void add_thing(Mesh& mesh, const CourseStrip& strip, const StripThing& thing, Joints joints, const Shapes& shapes) const override;
     void add_car(Mesh& mesh, const ViewCar& car, const StripPoint& place, const Shapes& shapes, int ticks) const override;
     void add_object(Mesh& mesh, const ViewThing& object, const StripPoint& place, const Shapes& shapes) const override;
@@ -49,33 +52,26 @@ public:
 private:
     MeshColor background() const override { return {200, 214, 222}; } // hidden by the sky of the game
     void add_ground(Mesh& mesh, const CourseStrip& strip, int row, const Shapes& shapes) const override;
+
+    bool sharp_;
 };
 
-// The tiles of the road and of both sides, which go on beside themselves. Further out their average is enough.
+// The tile of the road, and those of both sides, which go on beside themselves.
 void Solid::add_ground(Mesh& mesh, const CourseStrip& strip, int row, const Shapes& shapes) const
 {
-    constexpr float half = CourseStrip::road_half_width, width = 2 * half;
-    constexpr int detailed = 2; // tiles on each side
-    const float start = float(row * section), low = strip.elevation_at_row(row), high = strip.elevation_at_row(row + 1);
-    const Light light({0, low + 100, start - 100}, 1, .3f); // hills show by themselves, and ROAD has no shade for them
-    const auto at = [&](float lateral, float part) { return StripPoint{lateral, low + (high - low) * part, start + part * section}; };
-    const auto add = [&](float left, float right, float near, float far, MeshColor color) {
-        light.add_quad(mesh, {at(left, near), at(right, near), at(right, far), at(left, far)}, color);
-    };
+    constexpr float half = CourseStrip::road_half_width;
+    const float near = float(row * section), far = near + section, low = strip.elevation_at_row(row), high = strip.elevation_at_row(row + 1);
     const auto& surface = strip.surface[static_cast<std::size_t>(row + CourseStrip::rows_before)];
-    for (int place = -detailed; place <= detailed; ++place) {
-        const unsigned number = surface[place < 0 ? 0 : place ? 2 : 1];
-        if (number >= shapes.ground.tiles.size()) continue;
-        const GroundTile& tile = shapes.ground.tiles[number];
-        for (std::size_t part = 0; part < tile.runs.size(); ++part)
-            for (const auto& [from, to, color] : tile.runs[part]) {
-                const float left = width * float(place) - half;
-                add(left + from, left + to, float(part) / GroundTile::parts, float(part + 1) / GroundTile::parts, color);
-            }
-    }
-    constexpr float outer = half + detailed * width;
-    if (surface[0] < shapes.ground.tiles.size()) add(-ground_width, -outer, 0, 1, shapes.ground.tiles[surface[0]].average);
-    if (surface[2] < shapes.ground.tiles.size()) add(outer, ground_width, 0, 1, shapes.ground.tiles[surface[2]].average);
+    const auto add = [&](float left, float right, unsigned tile) {
+        if (tile >= shapes.ground.tiles) return;
+        const std::array<StripPoint, 4> corners{{{left, low, near}, {right, low, near}, {right, high, far}, {left, high, far}}};
+        const auto across = [](float lateral) { return (lateral + half) / (2 * half); };
+        const float number = static_cast<float>(tile);
+        mesh.add_ground(corners, {{{across(left), 0, number}, {across(right), 0, number}, {across(right), 1, number}, {across(left), 1, number}}});
+    };
+    add(-ground_width, -half, surface[0]);
+    add(-half, half, surface[1]);
+    add(half, ground_width, surface[2]);
 }
 
 void Solid::add_thing(Mesh& mesh, const CourseStrip& strip, const StripThing& thing, Joints, const Shapes& shapes) const
@@ -118,7 +114,13 @@ void Solid::add_car(Mesh& mesh, const ViewCar& car, const StripPoint& place, con
 
 const StripStyle& solid()
 {
-    static const Solid style;
+    static const Solid style(false);
+    return style;
+}
+
+const StripStyle& solid_sharp()
+{
+    static const Solid style(true);
     return style;
 }
 

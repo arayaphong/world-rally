@@ -144,11 +144,11 @@ std::string_view Host::world_renderer() const
     return host && host->world_renderer ? host->world_renderer : "";
 }
 
-void Host::load_world(const wrf_world_model& model) const
+void Host::load_world(const wrf_world_model& model, const wrf_world_textures& textures) const
 {
     const auto* host = extension<wrf_host_with_world>();
     if (!host || !host->load_world) throw std::runtime_error("the host has no graphics card");
-    check(host->load_world(host_->context, &model), "cannot load the world");
+    check(host->load_world(host_->context, &model, &textures), "cannot load the world");
 }
 
 void Host::draw_world(const wrf_world_picture& picture) const

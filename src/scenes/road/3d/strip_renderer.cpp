@@ -19,6 +19,7 @@ constexpr std::uint8_t see_through = 255; // no instrument uses this color
 constexpr std::pair<std::string_view, const StripStyle& (*)()> styles[] = {
     {"wireframe", wireframe},
     {"solid", solid},
+    {"solid-sharp", solid_sharp},
 };
 
 wrf_world_model model_of(const Mesh& mesh)
@@ -30,7 +31,7 @@ wrf_world_model model_of(const Mesh& mesh)
 Shapes load_shapes(const wrf::Host& host, const CourseLook& course, const StripStyle& style)
 {
     return {load_sizes(host, course.level, course.object_count), load_models(host, course.level, course.object_count),
-            style.paints() ? load_ground(host, course.level) : GroundColors{}};
+            style.paints() ? load_ground(host, course.level) : Ground{}};
 }
 
 // The sky and the skyline of the DOS game, which move as they did there.
@@ -73,7 +74,18 @@ public:
           small_font_(wrf::load_small_font(host)), mesh_(style.course(CourseStrip(course), shapes_))
     {
         if (style.paints()) backdrop_.emplace(host, course, shapes_.ground.palette);
-        host_.load_world(model_of(mesh_));
+        const Ground& ground = shapes_.ground;
+        host_.load_world(model_of(mesh_), {
+            .ground = ground.tiles ? ground.pixels.data() : nullptr,
+            .ground_width = Ground::tile_width,
+            .ground_height = Ground::tile_height,
+            .ground_count = ground.tiles,
+            .ground_shades = Ground::shades,
+            .shades_from = Ground::shades_from,
+            .shade_length = Ground::shade_length,
+            .sharp = style.sharp(),
+        });
+        shapes_.ground.pixels = {};
         // The graphics card has its own copy.
         mesh_.triangles = {};
         mesh_.lines = {};
@@ -106,7 +118,7 @@ void StripRenderer::add_body(const WorldView& view, const StripCamera& camera, i
     const std::size_t first_vertex = moving_.triangles.size(), first_line = moving_.lines.size();
     place.distance = camera.distance_of(static_cast<float>(depth));
     add(place);
-    const auto straighten = [&](wrf_world_vertex& vertex) {
+    const auto straighten = [&](auto& vertex) {
         const int own = view.bend_at(floor_to_int(camera.depth_of(vertex.place[2])));
         vertex.place[0] += static_cast<float>(view.bend_at(bend_depth) - own);
     };

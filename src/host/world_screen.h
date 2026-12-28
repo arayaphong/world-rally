@@ -6,6 +6,6 @@
 class WorldScreen {
 public:
     virtual ~WorldScreen() = default;
-    virtual void load(const wrf_world_model& model) = 0;
+    virtual void load(const wrf_world_model& model, const wrf_world_textures& textures) = 0;
     virtual void draw(const wrf_world_picture& picture) = 0;
 };
