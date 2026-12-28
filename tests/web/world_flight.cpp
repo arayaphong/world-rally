@@ -524,6 +524,9 @@ void measure_speed(const std::string& root, std::uint32_t id)
         }
     });
     for (Style& style : styles) {
+        if (!style.card->triangles.empty() || !style.card->lines.empty())
+            std::printf("%s, course %u in memory: %zu triangles, %.1f MB\n", style.name.c_str(), id, style.card->triangles.size() / 3,
+                double(style.card->triangles.size() * sizeof(wrf_world_vertex) + style.card->lines.size() * sizeof(wrf_world_line)) / 1e6);
         std::printf("%s, %d pictures of course %u:", style.name.c_str(), moment, id);
         style.program.report("program");
         if (!style.picture.all.empty()) {
