@@ -11,6 +11,12 @@ struct ClipPoint {
     float row() const { return y / depth; }
 };
 
+// The camera as a plain lens: a point goes to center + (point + bend - eye) * scale / depth, where up is up.
+struct LensNumbers {
+    StripPoint eye;
+    float center_x{}, center_y{}, scale{};
+};
+
 // Looks at a CourseStrip from the place of the player. The numbers are those of ROAD, which keeps the road straight
 // and moves everything at the same depth to the side by the same amount.
 class StripCamera {
@@ -19,6 +25,7 @@ public:
 
     explicit StripCamera(const WorldView& view) : view_(view), distance_(static_cast<float>(view.first_row * section + view.passed)) {}
 
+    LensNumbers lens() const;
     float depth_of(float distance) const { return distance - distance_ + section; }
     ClipPoint project(const StripPoint& point) const { return project(point, depth_of(point.distance)); }
     // For things that move, whose way ahead the view already knows.

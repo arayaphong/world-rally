@@ -17,11 +17,11 @@ NativeServices::NativeServices(fs::path installation_root, std::unique_ptr<GameF
       files(game_files ? std::move(game_files) : std::make_unique<FolderFiles>(root)),
       callbacks{}, mixer(*files)
 {
-    callbacks.base.base = {{{{WRF_SCENE_ABI_V3, sizeof(wrf_host_with_steering), this, read, present, poll,
+    callbacks.base.base.base = {{{{WRF_SCENE_ABI_V3, sizeof(wrf_host_with_steering), this, read, present, poll,
                               submit, write, track, engine, effect}, {}}, effect_volume}, read_steering};
-    callbacks.base.base.base.base.base.struct_size = sizeof(callbacks);
-    callbacks.set_menu_open = menu_open;
-    callbacks.base.rumble = [](void* ctx, uint32_t percent) noexcept {
+    callbacks.base.base.base.base.base.base.struct_size = sizeof(callbacks);
+    callbacks.base.set_menu_open = menu_open;
+    callbacks.base.base.rumble = [](void* ctx, uint32_t percent) noexcept {
         return invoke(ctx, [&](NativeServices& s) {
             if (percent > 100) throw std::invalid_argument("invalid rumble strength");
             if (s.frontend) s.frontend->rumble(percent);
@@ -167,6 +167,30 @@ std::int32_t NativeServices::menu_open(void* ctx, std::uint32_t open) noexcept
     return invoke(ctx, [&](NativeServices& s) { s.race_menu = open != 0; });
 }
 
+void NativeServices::use_world_screen(WorldScreen& screen, std::string renderer)
+{
+    world_screen = &screen;
+    world_renderer = std::move(renderer);
+    callbacks.world_renderer = world_renderer.c_str();
+    callbacks.load_world = load_world;
+    callbacks.draw_world = draw_world;
+}
+std::int32_t NativeServices::load_world(void* ctx, const wrf_world_model* model) noexcept
+{
+    return invoke(ctx, [&](NativeServices& s) {
+        if (!model || (!model->triangles && model->triangle_vertex_count) || (!model->lines && model->line_count))
+            throw std::invalid_argument("invalid world");
+        s.world_screen->load(*model);
+    });
+}
+std::int32_t NativeServices::draw_world(void* ctx, const wrf_world_picture* picture) noexcept
+{
+    return invoke(ctx, [&](NativeServices& s) {
+        if (!picture || !picture->bends || !picture->bend_count) throw std::invalid_argument("invalid view of the world");
+        s.world_screen->draw(*picture);
+    });
+}
+
 std::int32_t NativeServices::present(void* context, const std::uint8_t* indices,
                                      const std::uint8_t* palette_rgb) noexcept
 {
@@ -191,7 +215,7 @@ std::int32_t NativeServices::poll(void* context, wrf_key_event* event) noexcept
         if (!service.frontend || !service.frontend->poll(*event))
             return;
         if (event->key > WRF_KEY_NONE && event->key < WRF_KEY_COUNT)
-            service.callbacks.base.base.base.base.held[event->key] = event->pressed;
+            service.callbacks.base.base.base.base.base.held[event->key] = event->pressed;
         if (std::getenv("WRF_TRACE")) {
             std::cout << "native_key=" << unsigned(event->key)
                       << " pressed=" << unsigned(event->pressed) << std::endl;

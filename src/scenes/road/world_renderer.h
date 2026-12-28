@@ -18,8 +18,10 @@ struct KeptModels {
 class WorldRenderer {
 public:
     virtual ~WorldRenderer() = default;
-    // Fill the whole target.
+    // Fill the whole target. A renderer that uses the graphics card leaves it see-through, see wrf_host_with_world.
     virtual void draw(wrf::Frame& target, const WorldView& view) = 0;
+    // Whether the target holds the whole picture. Otherwise the same target can stand for different pictures.
+    virtual bool fills_target() const { return true; }
     virtual std::shared_ptr<const KeptModels> kept() const { return nullptr; }
 };
 

@@ -1,0 +1,231 @@
+#include "gl_world.h"
+
+#include <algorithm>
+#include <cstddef>
+#include <cstdint>
+#include <initializer_list>
+#include <stdexcept>
+#include <string>
+#include <utility>
+#include <vector>
+
+namespace {
+
+constexpr float nearest = 8; // way ahead
+constexpr int bend_columns = 64;
+
+// Both programs begin with this. The bends lie in a texture of 64 columns, because one row could be too long.
+constexpr char header[] = R"(#version 300 es
+precision highp float;
+precision highp int;
+precision highp isampler2D;
+uniform isampler2D bends;
+uniform vec3 eye;
+uniform vec3 lens;    // the center and the scale, in pixels of the 320x200 picture
+uniform vec2 depths;  // the nearest and the farthest
+uniform vec4 pixel;   // the size of the picture in pixels, and that of a pixel of the 320x200 picture
+
+// The place in that picture before the division by the depth, which comes last.
+vec3 project(vec3 place)
+{
+    float depth = place.z - eye.z;
+    ivec2 size = textureSize(bends, 0);
+    int at = clamp(int(floor(depth)), 0, size.x * size.y - 1);
+    float bend = float(texelFetch(bends, ivec2(at % size.x, at / size.x), 0).r);
+    return vec3(lens.xy * depth + vec2(place.x + bend - eye.x, eye.y - place.y) * lens.z, depth);
+}
+vec4 on_card(vec3 point)
+{
+    float n = depths.x, f = depths.y;
+    return vec4(point.x / 160. - point.z, point.z - point.y / 100., ((f + n) * point.z - 2. * f * n) / (f - n), point.z);
+}
+)";
+
+constexpr char surface_shader[] = R"(
+layout(location = 0) in vec3 place;
+layout(location = 1) in vec4 color;
+flat out vec4 paint;
+void main()
+{
+    paint = color;
+    gl_Position = on_card(project(place));
+}
+)";
+
+// Each line is a thin rectangle on the screen, since the width of GL_LINES is one pixel on most cards.
+constexpr char stroke_shader[] = R"(
+layout(location = 0) in vec3 from;
+layout(location = 1) in vec3 to;
+layout(location = 2) in vec4 color;
+layout(location = 3) in float width;
+uniform vec2 widths; // draw the lines from the first width up to the second
+flat out vec4 paint;
+void main()
+{
+    paint = color;
+    if (width < widths.x || width >= widths.y) { gl_Position = vec4(2., 2., 2., 1.); return; }
+    vec3 a = project(from), b = project(to);
+    if (max(a.z, b.z) <= depths.x) { gl_Position = vec4(2., 2., 2., 1.); return; }
+    if (a.z < depths.x) a = mix(a, b, (depths.x - a.z) / (b.z - a.z));
+    if (b.z < depths.x) b = mix(b, a, (depths.x - b.z) / (a.z - b.z));
+    vec2 along = (b.xy / b.z - a.xy / a.z) * pixel.zw;
+    float size = length(along);
+    along = size > 0. ? along / size : vec2(1., 0.);
+    float half_width = max(width * pixel.w, 1.) * .5;
+    vec3 end = (gl_VertexID & 1) == 0 ? a : b;
+    vec2 aside = vec2(-along.y, along.x) * ((gl_VertexID & 2) == 0 ? -half_width : half_width);
+    end.xy += aside / pixel.zw * end.z;
+    gl_Position = on_card(end);
+}
+)";
+
+constexpr char paint_shader[] = R"(#version 300 es
+precision mediump float;
+flat in vec4 paint;
+out vec4 result;
+void main() { result = paint; }
+)";
+
+GLuint compile(GLenum kind, std::initializer_list<const char*> parts)
+{
+    const GLuint shader = glCreateShader(kind);
+    glShaderSource(shader, static_cast<GLsizei>(parts.size()), parts.begin(), nullptr);
+    glCompileShader(shader);
+    GLint good = 0;
+    glGetShaderiv(shader, GL_COMPILE_STATUS, &good);
+    if (!good) {
+        char log[1024] = "";
+        glGetShaderInfoLog(shader, sizeof log, nullptr, log);
+        glDeleteShader(shader);
+        throw std::runtime_error(std::string("cannot compile the shader of the world: ") + log);
+    }
+    return shader;
+}
+
+const void* offset(std::size_t bytes) { return reinterpret_cast<const void*>(bytes); }
+
+} // namespace
+
+GlWorld::Program GlWorld::build(const char* vertex_shader)
+{
+    Program program;
+    const GLuint vertex = compile(GL_VERTEX_SHADER, {header, vertex_shader}), fragment = compile(GL_FRAGMENT_SHADER, {paint_shader});
+    program.id = glCreateProgram();
+    for (const GLuint shader : {vertex, fragment}) {
+        glAttachShader(program.id, shader);
+        glDeleteShader(shader);
+    }
+    glLinkProgram(program.id);
+    GLint good = 0;
+    glGetProgramiv(program.id, GL_LINK_STATUS, &good);
+    if (!good) throw std::runtime_error("cannot link the shaders of the world");
+    program.eye = glGetUniformLocation(program.id, "eye");
+    program.lens = glGetUniformLocation(program.id, "lens");
+    program.depths = glGetUniformLocation(program.id, "depths");
+    program.pixel = glGetUniformLocation(program.id, "pixel");
+    program.widths = glGetUniformLocation(program.id, "widths");
+    return program;
+}
+
+GlWorld::GlWorld() : surfaces(build(surface_shader)), strokes(build(stroke_shader))
+{
+    glGenTextures(1, &bends);
+    glBindTexture(GL_TEXTURE_2D, bends);
+    for (const GLenum filter : {GL_TEXTURE_MIN_FILTER, GL_TEXTURE_MAG_FILTER}) glTexParameteri(GL_TEXTURE_2D, filter, GL_NEAREST);
+    for (const GLenum side : {GL_TEXTURE_WRAP_S, GL_TEXTURE_WRAP_T}) glTexParameteri(GL_TEXTURE_2D, side, GL_CLAMP_TO_EDGE);
+    glGenBuffers(1, &triangles);
+    glGenBuffers(1, &lines);
+    glGenVertexArrays(1, &surface_layout);
+    glGenVertexArrays(1, &stroke_layout);
+
+    glBindVertexArray(surface_layout);
+    glBindBuffer(GL_ARRAY_BUFFER, triangles);
+    glEnableVertexAttribArray(0);
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(wrf_world_vertex), offset(offsetof(wrf_world_vertex, place)));
+    glEnableVertexAttribArray(1);
+    glVertexAttribPointer(1, 4, GL_UNSIGNED_BYTE, GL_TRUE, sizeof(wrf_world_vertex), offset(offsetof(wrf_world_vertex, color)));
+    glBindVertexArray(0);
+}
+
+GlWorld::~GlWorld()
+{
+    glDeleteProgram(surfaces.id);
+    glDeleteProgram(strokes.id);
+    glDeleteTextures(1, &bends);
+    glDeleteBuffers(1, &triangles);
+    glDeleteBuffers(1, &lines);
+    glDeleteVertexArrays(1, &surface_layout);
+    glDeleteVertexArrays(1, &stroke_layout);
+}
+
+void GlWorld::load(const wrf_world_model& model)
+{
+    glBindBuffer(GL_ARRAY_BUFFER, triangles);
+    glBufferData(GL_ARRAY_BUFFER, static_cast<GLsizeiptr>(model.triangle_vertex_count * sizeof(wrf_world_vertex)), model.triangles, GL_STATIC_DRAW);
+    glBindBuffer(GL_ARRAY_BUFFER, lines);
+    glBufferData(GL_ARRAY_BUFFER, static_cast<GLsizeiptr>(model.line_count * sizeof(wrf_world_line)), model.lines, GL_STATIC_DRAW);
+    widest = 0;
+    for (std::uint32_t i = 0; i < model.line_count; ++i) widest = std::max(widest, model.lines[i].width);
+}
+
+void GlWorld::use(const Program& program, const wrf_world_picture& picture, int width, int height) const
+{
+    glUseProgram(program.id);
+    glUniform3fv(program.eye, 1, picture.eye);
+    glUniform3f(program.lens, picture.center[0], picture.center[1], picture.scale);
+    glUniform2f(program.depths, nearest, picture.farthest);
+    const auto w = static_cast<float>(width), h = static_cast<float>(height);
+    glUniform4f(program.pixel, w, h, w / WRF_FRAME_WIDTH, h / WRF_FRAME_HEIGHT);
+}
+
+void GlWorld::draw(const wrf_world_picture& picture, int width, int height)
+{
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, bends);
+    // Whole rows of the texture, where the last bend goes on.
+    const int bend_rows = (static_cast<int>(picture.bend_count) + bend_columns - 1) / bend_columns;
+    std::vector<std::int16_t> table(picture.bends, picture.bends + picture.bend_count);
+    table.resize(static_cast<std::size_t>(bend_rows * bend_columns), table.back());
+    glPixelStorei(GL_UNPACK_ALIGNMENT, 2);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_R16I, bend_columns, bend_rows, 0, GL_RED_INTEGER, GL_SHORT, table.data());
+
+    glViewport(0, 0, width, height);
+    glDisable(GL_BLEND);
+    glDisable(GL_CULL_FACE);
+    glEnable(GL_DEPTH_TEST);
+    glDepthFunc(GL_LEQUAL);
+    glDepthMask(GL_TRUE);
+    glClearColor(picture.background[0] / 255.f, picture.background[1] / 255.f, picture.background[2] / 255.f, 1);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
+    // Push the surfaces back by what their depth changes over the width of a line, or they would hide half of it.
+    glEnable(GL_POLYGON_OFFSET_FILL);
+    glPolygonOffset(1 + widest * static_cast<float>(height) / WRF_FRAME_HEIGHT / 2, 1);
+    use(surfaces, picture, width, height);
+    glBindVertexArray(surface_layout);
+    glDrawArrays(GL_TRIANGLES, static_cast<GLint>(picture.first_vertex), static_cast<GLsizei>(picture.vertex_count));
+    glDisable(GL_POLYGON_OFFSET_FILL);
+
+    // OpenGL ES cannot start at a later instance, so the layout starts there.
+    use(strokes, picture, width, height);
+    glBindVertexArray(stroke_layout);
+    glBindBuffer(GL_ARRAY_BUFFER, lines);
+    const std::size_t start = picture.first_line * sizeof(wrf_world_line);
+    const auto attribute = [&](GLuint index, GLint size, GLenum type, GLboolean normalized, std::size_t at) {
+        glEnableVertexAttribArray(index);
+        glVertexAttribPointer(index, size, type, normalized, sizeof(wrf_world_line), offset(start + at));
+        glVertexAttribDivisor(index, 1);
+    };
+    attribute(0, 3, GL_FLOAT, GL_FALSE, offsetof(wrf_world_line, from.place));
+    attribute(1, 3, GL_FLOAT, GL_FALSE, offsetof(wrf_world_line, to.place));
+    attribute(2, 4, GL_UNSIGNED_BYTE, GL_TRUE, offsetof(wrf_world_line, from.color));
+    attribute(3, 1, GL_FLOAT, GL_FALSE, offsetof(wrf_world_line, width));
+    // Only surfaces hide a line. The widest ones come last, so that they show where many share a row of pixels.
+    glDepthMask(GL_FALSE);
+    for (const auto& [from, to] : {std::pair{0.f, widest}, std::pair{widest, 1e9f}}) {
+        glUniform2f(strokes.widths, from, to);
+        glDrawArraysInstanced(GL_TRIANGLE_STRIP, 0, 4, static_cast<GLsizei>(picture.line_count));
+    }
+    glDepthMask(GL_TRUE);
+    glBindVertexArray(0);
+}

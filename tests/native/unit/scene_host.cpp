@@ -66,8 +66,18 @@ void check_services()
         return host.steering();
     };
     require(use_all() == -500 && fake.take_calls() == "volume 70, rumble 30, menu 1, wheel", "all services");
-    fake.services.base.base.base.base.held[WRF_KEY_UP] = 1;
+    fake.services.base.base.base.base.base.held[WRF_KEY_UP] = 1;
     require(host.held_keys().size() == WRF_KEY_COUNT && host.held_keys()[WRF_KEY_UP] == 1, "held keys");
+
+    require(host.world_renderer().empty(), "the usual pictures unless the player chooses others");
+    fake.services.world_renderer = "3d/wireframe";
+    require(host.world_renderer() == "3d/wireframe", "the chosen renderer");
+    host.load_world({});
+    host.draw_world({});
+    require(fake.take_calls() == "load world, draw world", "the graphics card");
+    fake.base().struct_size = sizeof(wrf_host_with_menu);
+    require(host.world_renderer().empty() && error_of<std::runtime_error>([&] { host.load_world({}); }) == "the host has no graphics card"
+            && error_of<std::runtime_error>([&] { host.draw_world({}); }) == "the host has no graphics card", "a host without a graphics card");
 
     fake.base().struct_size = sizeof(wrf_host_with_steering);
     require(use_all() == -500 && fake.take_calls() == "volume 70, wheel", "a host without rumble");
@@ -97,7 +107,8 @@ void check_services()
         {"track", [](const Host& h) { h.play_track(1, 1); }}, {"effect", [](const Host& h) { h.play_effect(1); }},
         {"engine", [](const Host& h) { h.set_engine(1, false); }}, {"volume", [](const Host& h) { h.set_effect_volume(1); }},
         {"wheel", [](const Host& h) { h.steering(); }}, {"rumble", [](const Host& h) { h.rumble(1); }},
-        {"menu", [](const Host& h) { h.set_menu_open(false); }}};
+        {"menu", [](const Host& h) { h.set_menu_open(false); }}, {"load world", [](const Host& h) { h.load_world({}); }},
+        {"draw world", [](const Host& h) { h.draw_world({}); }}};
     for (const auto& [name, call] : failures) {
         fake.failing = name;
         require(error_of<HostError>([&] { call(host); }) != "no error", std::string(name) + " reports its error");

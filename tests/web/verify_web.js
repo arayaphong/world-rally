@@ -396,6 +396,50 @@ async function soundMenu(browser, url) {
   return { menu_move: move, menu_select: select, lowest_peak: Math.min(...peaks), highest_peak: Math.max(...peaks), after_leaving: silent };
 }
 
+// The race drawn by the graphics card, and the DOS pictures in a browser that has no WebGL 2.
+async function world(browser, url) {
+  const report = {};
+  await Promise.all([true, false].map(async card => {
+    const log = [], context = await browser.newContext(devices['Pixel 7 landscape']);
+    if (!card) await context.addInitScript(() => {
+      const get = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function (kind, ...rest) { return kind.startsWith('webgl') ? null : get.call(this, kind, ...rest); };
+    });
+    const phone = await open(context, url + '?view=3d/wireframe', log), { page } = phone;
+    await page.locator('#play').tap();
+    await phone.reach(ROAD, 4);
+    // The canvas as the player sees it, without the controls. Counts pixels near the color of the edges of the road.
+    const look = async name => {
+      const { data, edges, colors, width } = await page.evaluate(() => {
+        const screen = document.getElementById('screen'), all = screen.getContext('2d').getImageData(0, 0, screen.width, screen.height).data;
+        const seen = new Set();
+        let edges = 0;
+        for (let i = 0; i < all.length; i += 4) {
+          edges += Math.abs(all[i] - 255) + Math.abs(all[i + 1] - 224) + Math.abs(all[i + 2] - 96) < 12;
+          seen.add(all[i] << 16 | all[i + 1] << 8 | all[i + 2]);
+        }
+        return { data: screen.toDataURL(), edges, colors: seen.size, width: screen.width };
+      });
+      fs.writeFileSync(path.join(out, name + '.png'), Buffer.from(data.split(',')[1], 'base64'));
+      return { data, edges, colors, width };
+    };
+    const kind = card ? 'wireframe' : 'no-webgl';
+    await page.waitForTimeout(1500);
+    const ready = await look(kind + '-ready');
+    const size = page.viewportSize();
+    await phone.at(THUMB, size.width * .8, size.height * .6);
+    await page.waitForTimeout(7000);
+    const driving = await look(kind + '-drive');
+    assert.notStrictEqual(driving.data, ready.data, `${kind}: the picture stands still`);
+    if (card) assert(ready.edges > 300 && driving.edges > 300, `no edges of the road: ${ready.edges}, ${driving.edges}`);
+    else assert(driving.edges < 300 && log.some(line => line.includes('WebGL 2')), `the page does not fall back: ${log}`);
+    assert(!log.some(line => /PAGEERROR|GL_INVALID|INVALID_/.test(line)), log.join('\n'));
+    report[kind] = { edges: [ready.edges, driving.edges], colors: driving.colors, width: driving.width };
+    await context.close();
+  }));
+  return report;
+}
+
 async function main() {
   const server = spawn('python3', ['-B', path.join(root, 'run_web.py'), '--strict', '--port', '0'], { stdio: ['ignore', 'pipe', 'inherit'] });
   const browser = await chromium.launch({ args: ['--autoplay-policy=user-gesture-required'] });
@@ -404,8 +448,8 @@ async function main() {
       server.stdout.once('data', data => resolve(String(data).trim()));
       server.once('exit', code => reject(new Error(`server exited: ${code}`)));
     });
-    const names = ['drive', 'saves', 'sound_menu', 'gamepad'];
-    const results = await Promise.allSettled([drive(browser, url), saves(browser, url), soundMenu(browser, url), gamepad(browser, url)]);
+    const names = ['drive', 'saves', 'sound_menu', 'gamepad', 'world'];
+    const results = await Promise.allSettled([drive(browser, url), saves(browser, url), soundMenu(browser, url), gamepad(browser, url), world(browser, url)]);
     const report = Object.fromEntries(results.map((r, i) => [names[i], r.status === 'fulfilled' ? r.value : { failed: r.reason.message }]));
     if (results.some(r => r.status === 'rejected')) process.exitCode = 1;
     fs.writeFileSync(path.join(out, 'report.json'), JSON.stringify(report, null, 2) + '\n');

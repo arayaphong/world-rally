@@ -238,7 +238,9 @@ var Module = {
       openAudio();
       $('cover').hidden = true;
       $('play').blur();
-      Module.start();
+      // A trial: the page with ?view=3d/wireframe draws the races with the graphics card.
+      const view = new URLSearchParams(location.search).get('view');
+      if (!Module.start(view === '3d/wireframe' ? view : '')) notice('เบราว์เซอร์นี้วาดภาพ 3D ไม่ได้ ใช้ภาพแบบเดิมแทน');
     }, { once: true });
   },
 };

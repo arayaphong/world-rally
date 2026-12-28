@@ -5,9 +5,11 @@
 #include "setup_config.h"
 #include "touch_layout.h"
 #include "web_input.h"
+#include "web_world.h"
 
 #include <emscripten.h>
 #include <emscripten/bind.h>
+#include <emscripten/console.h>
 #include <emscripten/val.h>
 
 #include <png.h>
@@ -47,6 +49,9 @@ void draw_controls()
     emscripten::val::module_property("drawControls")(emscripten::val::array(parts));
 }
 
+std::unique_ptr<WebWorld> world; // null for the pictures of the DOS game
+std::string world_renderer;
+
 struct Game {
     ModuleResources front{front_get_scene()}, selection{selection_get_scene()}, road{road_get_scene()};
     NativeServices services{"/"};
@@ -56,7 +61,11 @@ struct Game {
     std::uint32_t scene = UINT32_MAX;
     bool driving = false;
 
-    Game() { services.set_track_loader(load_track); }
+    Game()
+    {
+        services.set_track_loader(load_track);
+        if (world) services.use_world_screen(*world, world_renderer);
+    }
 
     void scene_changed()
     {
@@ -104,10 +113,20 @@ void frame()
     }
 }
 
-void start()
+// Returns false if the browser cannot use the renderer. The game then starts with the usual one.
+bool start(const std::string& renderer)
 {
+    if (!renderer.empty()) {
+        try {
+            world = std::make_unique<WebWorld>();
+            world_renderer = renderer;
+        } catch (const std::exception& error) {
+            emscripten_console_warn(error.what());
+        }
+    }
     web_install_keyboard();
     emscripten_set_main_loop(frame, 0, false);
+    return renderer.empty() || world;
 }
 
 void track_ready(unsigned number)

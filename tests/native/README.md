@@ -9,7 +9,7 @@
 | หมวด | ขอบเขต | จำนวนชุด | ตัวอย่าง |
 | --- | --- | ---: | --- |
 | `check` | ตรวจรหัส พาธ และความตรงกันระหว่างตารางกับตัวรัน และเส้นแบ่งระหว่างการแข่งกับตัววาด | 2 | `cases_csv_check` |
-| `unit` | เรียกโค้ดส่วนเดียวด้วยข้อมูลที่กำหนดในเทสต์ ไม่ต้องติดตั้งเกม | 24 | `race_progress` ตรวจการนับรอบและอันดับเมื่อเข้าเส้นชัยพร้อมกัน |
+| `unit` | เรียกโค้ดส่วนเดียวด้วยข้อมูลที่กำหนดในเทสต์ ไม่ต้องติดตั้งเกม | 25 | `race_progress` ตรวจการนับรอบและอันดับเมื่อเข้าเส้นชัยพร้อมกัน |
 | `integration` | ตรวจหลายส่วนร่วมกันในโปรแกรมทดสอบ เช่น การอ่านไฟล์ การโหลดโมดูล หรือฟิสิกส์ร่วมกับภาพ | 18 | `road_lifecycle_headless` ตรวจการหยุดเกม ภาพ และผลแข่ง |
 | `e2e` | เปิดโปรเซส `rally` แล้วส่งปุ่มและตรวจผลจากเกมจริง | 6 | `native_routes_x11` เล่นเส้นทาง Scotland |
 
@@ -24,8 +24,8 @@
 | รันเฉพาะ Integration | `python3 scripts/run_native_tests.py --category integration` |
 | รันเฉพาะ Scotland ผ่านตัวเกม | `python3 scripts/run_native_tests.py --suite native_routes_x11` |
 | รันเฉพาะ E2E | `python3 scripts/run_native_tests.py --category e2e` |
-| รันชุดเร็ว 44 รายการ | `python3 scripts/run_native_tests.py --fast` |
-| รันครบ 50 รายการ | `python3 scripts/run_native_tests.py` |
+| รันชุดเร็ว 45 รายการ | `python3 scripts/run_native_tests.py --fast` |
+| รันครบ 51 รายการ | `python3 scripts/run_native_tests.py` |
 
 ก่อนรันชุดที่ใช้เกม ให้ [บิลด์เกม](../../README.md) ด้วย `./run_native.py --build all --version` ในครั้งแรก หรือ `./run_native.py --build code --version` เมื่อแก้เฉพาะโค้ด ตัวรันทำงานบนสำเนาชั่วคราวของ `build/native-game/` ระบุโฟลเดอร์อื่นเป็นอาร์กิวเมนต์ได้ ใช้ `--skip-gameplay` เพื่อเว้นชุดขับห้าสนาม ส่วนเส้นทาง High Scores ของ `native_routes_x11` จะทำงานเมื่อเพิ่ม `--with-hiscore` เท่านั้น
 

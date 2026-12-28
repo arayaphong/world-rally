@@ -19,7 +19,7 @@ bool RoadRenderer::draw_if_changed(const RaceSimulation& sim, std::optional<Paus
     State state{view_of(sim), lamp_phase(sim), sim.weapons.hud_icon, sim.race.finish, pause};
     if (drawn_ == state) return false;
     // Before the start the change may be out of sight, or between two pictures that look the same.
-    const bool compare = drawn_ && sim.race.countdown;
+    const bool compare = drawn_ && sim.race.countdown && world_->fills_target();
     const auto previous = compare ? std::optional(frame) : std::nullopt;
     draw(state.view, sim, pause);
     drawn_ = std::move(state);

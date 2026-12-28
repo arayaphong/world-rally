@@ -203,6 +203,48 @@ typedef struct wrf_host_with_menu {
     int32_t (*set_menu_open)(void *context, uint32_t open);
 } wrf_host_with_menu;
 
+/* A world for the graphics card, in the units of the scene: right, up, and ahead.
+   Things at the same way ahead of the eye all move to the side by the same bend. */
+typedef struct wrf_world_vertex {
+    float place[3];
+    uint8_t color[4]; /* red, green, blue and 255 */
+} wrf_world_vertex;
+
+typedef struct wrf_world_line {
+    wrf_world_vertex from, to;
+    float width; /* in pixels of the 320x200 picture, however large it is drawn */
+} wrf_world_line;
+
+/* Triangles hide what lies behind them. Lines on their surface stay visible. */
+typedef struct wrf_world_model {
+    const wrf_world_vertex *triangles; /* three vertices for each */
+    uint32_t triangle_vertex_count;
+    const wrf_world_line *lines;
+    uint32_t line_count;
+} wrf_world_model;
+
+/* A point goes to center + (place - eye) * scale / way ahead, in pixels of the 320x200 picture. */
+typedef struct wrf_world_picture {
+    float eye[3], center[2], scale;
+    float farthest;       /* way ahead */
+    const int16_t *bends; /* for each unit of the way ahead, to the right. The last one goes on. */
+    uint32_t bend_count;
+    uint32_t first_vertex, vertex_count, first_line, line_count;
+    uint8_t background[4];
+    uint8_t see_through;  /* the color of the next frame that shows the world below it */
+} wrf_world_picture;
+
+/* Optional v3 host extension for hosts that draw with a graphics card. world_renderer is the name of the
+   renderer that ROAD shall use, or null for the pictures of the DOS game. Then the host may lack the calls.
+   load_world copies the model and drops the last one. draw_world is followed by present_frame, or by
+   another draw_world if the picture is not shown. */
+typedef struct wrf_host_with_world {
+    wrf_host_with_menu base;
+    const char *world_renderer;
+    int32_t (*load_world)(void *context, const wrf_world_model *model);
+    int32_t (*draw_world)(void *context, const wrf_world_picture *picture);
+} wrf_host_with_world;
+
 typedef struct wrf_scene_v3 {
     uint32_t abi_version;
     uint32_t struct_size;

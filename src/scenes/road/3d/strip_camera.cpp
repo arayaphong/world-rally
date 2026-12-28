@@ -3,12 +3,21 @@
 
 namespace road {
 
-ClipPoint StripCamera::project(const StripPoint& point, float depth) const
+// ROAD looks down by adding (depth - 64) * slope to each height below the camera. That is the same as a horizon further
+// down and a camera a little lower.
+LensNumbers StripCamera::lens() const
 {
     const ViewCamera& camera = view_.camera;
-    const float right = point.lateral + static_cast<float>(camera.x + view_.bend_at(static_cast<int>(std::floor(depth))));
-    const float below = static_cast<float>(camera.y) - point.height;
-    return {160 * depth + right * 64, 100 * depth + below * 64 + (depth - section) * static_cast<float>(camera.slope) / 1024, depth};
+    const float down = static_cast<float>(camera.slope) / 1024;
+    return {.eye = {static_cast<float>(-camera.x), static_cast<float>(camera.y) - down, distance_ - section},
+            .center_x = width / 2.f, .center_y = height / 2.f + down, .scale = 64};
+}
+
+ClipPoint StripCamera::project(const StripPoint& point, float depth) const
+{
+    const LensNumbers lens = this->lens();
+    const float right = point.lateral + static_cast<float>(view_.bend_at(static_cast<int>(std::floor(depth)))) - lens.eye.lateral;
+    return {lens.center_x * depth + right * lens.scale, lens.center_y * depth + (lens.eye.height - point.height) * lens.scale, depth};
 }
 
 bool cut_to_depths(ClipPoint& a, ClipPoint& b, float nearest, float farthest)

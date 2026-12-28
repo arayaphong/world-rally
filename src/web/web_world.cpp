@@ -1,0 +1,60 @@
+#include "web_world.h"
+
+#include <emscripten/html5.h>
+
+#include <stdexcept>
+#include <utility>
+
+namespace {
+
+constexpr const char *canvas = "#world", *screen = "#screen";
+int see_through = -1;
+
+} // namespace
+
+int web_take_see_through() { return std::exchange(see_through, -1); }
+
+WebWorld::WebWorld()
+{
+    EmscriptenWebGLContextAttributes wanted;
+    emscripten_webgl_init_context_attributes(&wanted);
+    wanted.majorVersion = 2;
+    wanted.alpha = false;
+    wanted.depth = true;
+    wanted.antialias = true;
+    wanted.powerPreference = EM_WEBGL_POWER_PREFERENCE_HIGH_PERFORMANCE;
+    context = static_cast<int>(emscripten_webgl_create_context(canvas, &wanted));
+    if (context <= 0) throw std::runtime_error("the browser has no WebGL 2");
+    emscripten_webgl_make_context_current(context);
+    try {
+        world.emplace();
+    } catch (...) {
+        emscripten_webgl_destroy_context(context);
+        throw;
+    }
+}
+
+WebWorld::~WebWorld()
+{
+    emscripten_webgl_make_context_current(context);
+    world.reset();
+    emscripten_webgl_destroy_context(context);
+}
+
+void WebWorld::load(const wrf_world_model& model)
+{
+    emscripten_webgl_make_context_current(context);
+    world->load(model);
+}
+
+void WebWorld::draw(const wrf_world_picture& picture)
+{
+    // As sharp as the canvas that the player sees.
+    int width = 0, height = 0, old_width = 0, old_height = 0;
+    emscripten_get_canvas_element_size(screen, &width, &height);
+    emscripten_get_canvas_element_size(canvas, &old_width, &old_height);
+    if (width != old_width || height != old_height) emscripten_set_canvas_element_size(canvas, width, height);
+    emscripten_webgl_make_context_current(context);
+    world->draw(picture, width, height);
+    see_through = picture.see_through;
+}

@@ -245,6 +245,8 @@ def collect_suites(tmp, install, env, with_hiscore):
          runner=run_shared_unit)
     unit("world_view", runner=run_simulation_unit)
     unit("course_strip", "src/scenes/road/3d/course_strip.cpp", "src/scenes/road/3d/strip_camera.cpp", runner=run_simulation_unit)
+    unit("strip_renderer", *(f"src/scenes/road/3d/{name}.cpp" for name in ("course_strip", "strip_camera", "strip_mesh", "strip_renderer", "wireframe")),
+         runner=run_shared_unit)
     unit("road_ai", runner=run_simulation_unit)
     unit("road_collision", runner=run_simulation_unit)
     unit("road_driving", runner=run_simulation_unit)

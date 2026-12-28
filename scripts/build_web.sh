@@ -41,7 +41,7 @@ export -f compile
     printf 'selection %s\n' "$scenes"/selection/*.cpp
     printf 'road %s\n' "$scenes"/road/*.cpp "$scenes"/road/{sprites,3d}/*.cpp
     printf 'shared %s\n' "$scenes"/common/*.cpp "$src"/compat/*.cpp "$src"/web/*.cpp \
-        "$src"/host/{controller_input,game_files,native_mixer,module_services,scene_runner,touch_layout}.cpp
+        "$src"/host/{controller_input,game_files,gl_world,native_mixer,module_services,scene_runner,touch_layout}.cpp
 } > "$stage/sources"
 pids=()
 jobs=$(nproc)
@@ -59,7 +59,7 @@ rm -f "$stage/files/defaults/data/profile.ini" # the name of whoever played this
 mv "$stage/files/defaults/data"/* "$stage/files/defaults/" && rmdir "$stage/files/defaults/data"
 python3 -B "$root/scripts/pack_web_assets.py" "$game" "$stage/site"
 tar -C "$game" --exclude=assets/MUSIC --exclude='*.png' --exclude='*.wav' -cf - assets | tar -C "$stage/files" -xf -
-em++ "${flags[@]}" "$stage"/*.o -lembind -lidbfs.js -sDYNAMIC_EXECUTION=0 -sALLOW_MEMORY_GROWTH \
+em++ "${flags[@]}" "$stage"/*.o -lembind -lidbfs.js -sMIN_WEBGL_VERSION=2 -sMAX_WEBGL_VERSION=2 -sDYNAMIC_EXECUTION=0 -sALLOW_MEMORY_GROWTH \
     -sINITIAL_MEMORY=67108864 -sSTACK_SIZE=1048576 -sENVIRONMENT=web -sFORCE_FILESYSTEM \
     -sEXPORTED_RUNTIME_METHODS=FS,IDBFS --preload-file "$stage/files/assets@/assets" \
     --preload-file "$stage/files/defaults@/defaults" -o "$stage/site/rally.js"
