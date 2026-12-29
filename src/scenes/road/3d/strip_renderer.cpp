@@ -2,6 +2,7 @@
 #include "../driver_labels.h"
 #include "../road_math.h"
 #include "../road_sky.h"
+#include "strip_parts.h"
 #include "strip_style.h"
 #include <algorithm>
 #include <cmath>
@@ -152,11 +153,38 @@ void StripRenderer::add_moving(const WorldView& view, const StripCamera& camera)
         add_body(view, camera, object.depth, object.depth,
                  {static_cast<float>(object.lateral), static_cast<float>(view.elevation_at(object.depth) - object.drop), 0},
                  [&](const StripPoint& place) { style_.add_object(moving_, object, place, shapes_); });
-    for (const ViewCar& car : view.cars)
+    // ROAD keeps the player in front. Only a nearer rival whose projected body overlaps the player's can cover it.
+    const auto player = std::find_if(view.cars.begin(), view.cars.end(), [](const ViewCar& car) { return car.player; });
+    const PictureTurn turn = turn_of(view.camera);
+    const auto box_of = [&](const ViewCar& car) {
+        std::array<float, 4> box{};
+        bool first = true;
+        const StripPoint middle{static_cast<float>(car.lateral), static_cast<float>(from_fixed(car.height)) + car_rise,
+                                camera.distance_of(car.depth)};
+        for (const StripPoint& corner : box_at(middle, shapes_.sizes.car_at(car.depth), 0, 0)) {
+            const ClipPoint point = camera.project(corner);
+            const float x = turn.column(point.column(), point.row()), y = turn.row(point.column(), point.row());
+            if (first) {
+                box = {x, y, x, y};
+                first = false;
+            } else {
+                box[0] = std::min(box[0], x); box[1] = std::min(box[1], y);
+                box[2] = std::max(box[2], x); box[3] = std::max(box[3], y);
+            }
+        }
+        return box;
+    };
+    const auto overlaps = [](const std::array<float, 4>& a, const std::array<float, 4>& b) {
+        return a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
+    };
+    const std::array<float, 4> player_box = player != view.cars.end() ? box_of(*player) : std::array<float, 4>{};
+    for (const ViewCar& car : view.cars) {
+        if (!car.player && player != view.cars.end() && car.depth > 0 && car.depth < player->depth && overlaps(box_of(car), player_box)) continue;
         // ROAD bends the road to a car 16 units further on, but not to the player's car.
         add_body(view, camera, car.depth, car.player ? section : car.depth + 16,
                  {static_cast<float>(car.lateral), static_cast<float>(from_fixed(car.height)), 0},
                  [&](const StripPoint& place) { style_.add_car(moving_, car, place, shapes_, view.ticks); });
+    }
     for (const ViewImpact& impact : view.impacts) add_impact(view, camera, impact);
 }
 
@@ -222,7 +250,7 @@ void StripRenderer::draw(wrf::Frame& target, const WorldView& view, float light)
         .background = {red, green, blue, 255},
         .backdrop = backdrop_ ? backdrop_->draw(view.camera) : nullptr,
         .backdrop_center = {lens.center_x, lens.center_y},
-        .fade_from = StripCamera::farthest * .5f,
+        .fade_from = StripCamera::farthest * .75f,
         .see_through = see_through,
     });
 }
