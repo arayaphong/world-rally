@@ -3,6 +3,7 @@
 #include "light.h"
 #include "strip_parts.h"
 #include "strip_style.h"
+#include <algorithm>
 #include <array>
 #include <cmath>
 #include <cstddef>
@@ -25,6 +26,9 @@ float along_at(float distance)
 template <class Placed>
 void add_model(Mesh& mesh, const Model& model, const Light& light, const Placed& placed, float along = 0)
 {
+    float nearest = 0;
+    for (const Model::Triangles& part : model.triangles)
+        for (const StripPoint& corner : part.corners) nearest = std::min(nearest, corner.distance);
     for (const Model::Triangles& part : model.triangles) {
         const auto& corners = part.corners;
         const auto& spots = part.spots;
@@ -33,11 +37,16 @@ void add_model(Mesh& mesh, const Model& model, const Light& light, const Placed&
         for (std::size_t i = 0; i < spots.size(); i += 3) {
             std::array spot{spots[i], spots[i + 1], spots[i + 2]};
             for (auto& corner : spot) corner[0] += moved;
-            light.add_pictured(mesh, {placed(corners[i]), placed(corners[i + 1]), placed(corners[i + 2])}, spot);
+            light.add_pictured(mesh, {placed(corners[i]), placed(corners[i + 1]), placed(corners[i + 2])}, spot,
+                               {corners[i].distance, corners[i + 1].distance, corners[i + 2].distance}, nearest);
         }
         if (!spots.empty()) continue;
-        for (std::size_t i = 0; i < corners.size(); i += 3)
-            light.add_triangle(mesh, {placed(corners[i]), placed(corners[i + 1]), placed(corners[i + 2])}, part.color);
+        for (std::size_t i = 0; i < corners.size(); i += 3) {
+            const auto face = [&](const auto& at) { return std::array{at(corners[i]), at(corners[i + 1]), at(corners[i + 2])}; };
+            if (part.kind != ModelFace::shadow) light.add_triangle(mesh, face(placed), part.color);
+            else if constexpr (requires { placed.on_ground(corners[i]); }) mesh.add_triangle(face([&](const StripPoint& point) { return placed.on_ground(point); }), part.color);
+            else mesh.add_triangle(face(placed), part.color);
+        }
     }
 }
 

@@ -59,7 +59,7 @@ rm -f "$stage/files/defaults/data/profile.ini" # the name of whoever played this
 mv "$stage/files/defaults/data"/* "$stage/files/defaults/" && rmdir "$stage/files/defaults/data"
 python3 -B "$root/scripts/pack_web_assets.py" "$game" "$stage/site"
 tar -C "$game" --exclude=assets/MUSIC --exclude='*.png' --exclude='*.wav' -cf - assets | tar -C "$stage/files" -xf -
-python3 -B "$root/scripts/make_3d_models.py" "$game" "$stage/files/assets/MODELS"
+"$root/scripts/make_3d_files.sh" "$game" "$stage/files/assets/MODELS"
 em++ "${flags[@]}" "$stage"/*.o -lembind -lidbfs.js -sMIN_WEBGL_VERSION=2 -sMAX_WEBGL_VERSION=2 -sDYNAMIC_EXECUTION=0 -sALLOW_MEMORY_GROWTH \
     -sINITIAL_MEMORY=67108864 -sSTACK_SIZE=1048576 -sENVIRONMENT=web -sFORCE_FILESYSTEM \
     -sEXPORTED_RUNTIME_METHODS=FS,IDBFS --preload-file "$stage/files/assets@/assets" \

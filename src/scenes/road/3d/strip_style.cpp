@@ -51,6 +51,9 @@ StripMesh StripStyle::course(const CourseStrip& strip, const Shapes& shapes) con
     std::vector<const StripThing*> things;
     for (const StripThing& thing : strip.things) things.push_back(&thing);
     const auto distance = [](const StripThing* thing) { return thing->place.distance; };
+    // Among things at the same distance the first one of a row stays in front, as in ROAD: the card shows the last one of
+    // those with the same depth.
+    if (paints()) std::ranges::reverse(things);
     std::ranges::stable_sort(things, {}, distance);
     const auto joints = joints_of(things);
 

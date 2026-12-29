@@ -46,7 +46,7 @@ def with_models(game, work):
     for path in (game / "assets").iterdir():
         if path.name != "MODELS":
             (both / "assets" / path.name).symlink_to(path)
-    subprocess.run([sys.executable, "-B", ROOT / "scripts/make_3d_models.py", game, both / "assets/MODELS"], check=True)
+    subprocess.run([ROOT / "scripts/make_3d_files.sh", game, both / "assets/MODELS"], check=True)
     return both
 
 

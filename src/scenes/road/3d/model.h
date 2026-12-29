@@ -16,9 +16,10 @@ namespace road {
 enum class ModelLine { outline, near_end, far_end, detail, fine };
 
 // And of a triangle: for every style, only to hide what lies behind the lines, or only for solid shapes. The picture on
-// "along" goes on along the road from one thing to the next. The kinds from "shaded" on are those of the detailed car: light
-// turns them into one of their shades, or into one of the color that this car or its driver has. A lamp shines by itself.
-enum class ModelFace { body, hull, paint, along, shaded, car, helmet, shirt, lamp };
+// "along" goes on along the road from one thing to the next. A shadow lies on the ground, and light does not change it.
+// The kinds from "shaded" on are those of the detailed car: light turns them into one of their shades, or into one of the
+// color that this car or its driver has. A lamp shines by itself.
+enum class ModelFace { body, hull, paint, along, shadow, shaded, car, helmet, shirt, lamp };
 
 // From dark to light.
 using Shades = std::array<MeshColor, 9>;

@@ -27,9 +27,10 @@ struct Mesh {
     void add_blended(const std::array<StripPoint, 3>& corners, const std::array<MeshColor, 3>& colors); // with a color for each corner
     // Corners in turn around it.
     void add_quad(const std::array<StripPoint, 4>& corners, MeshColor color);
-    // With a tile of the ground on it, or a part of the picture of the things. The color 128 leaves that as it is.
+    // With a tile of the ground on it, or a part of the picture of the things. The light 128 leaves that as it is, and
+    // each corner has how far ahead of the middle of its thing it lies. The nearest corner of the thing has the last number.
     void add_ground(const std::array<StripPoint, 4>& corners, const std::array<TextureSpot, 4>& spots);
-    void add_pictured(const std::array<StripPoint, 3>& corners, const std::array<TextureSpot, 3>& spots, MeshColor color);
+    void add_pictured(const std::array<StripPoint, 3>& corners, const std::array<TextureSpot, 3>& spots, std::uint8_t light, const std::array<float, 3>& ahead, float nearest);
     // A solid body with its corners in turn around the near end and then around the far one, in the same order.
     // The first four lines go around the near end.
     void add_box(const std::array<StripPoint, 8>& corners, MeshColor color, Pen near, Pen rest);

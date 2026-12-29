@@ -33,6 +33,9 @@ struct StandingModel {
 
     StandingModel(const CourseStrip& strip, const StripThing& thing);
     StripPoint operator()(const StripPoint& point) const;
+    // For a shadow. The pictures have it at the height of the ground, give or take what the ground of ROAD hides. One on
+    // a wall stays there.
+    StripPoint on_ground(const StripPoint& point) const;
 };
 struct MovingModel {
     StripPoint middle;

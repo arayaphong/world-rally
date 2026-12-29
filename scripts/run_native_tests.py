@@ -254,7 +254,8 @@ def collect_suites(tmp, install, env, with_hiscore):
     unit("road_picture", "src/scenes/road/road_sky.cpp", *(f"src/scenes/road/sprites/{name}.cpp" for name in ("road_canvas", "road_ground", "road_view")),
          runner=run_shared_unit)
     unit("world_view", runner=run_simulation_unit)
-    unit("course_strip", "src/scenes/road/3d/course_strip.cpp", "src/scenes/road/3d/strip_camera.cpp", runner=run_simulation_unit)
+    unit("course_strip", "src/scenes/road/3d/course_strip.cpp", "src/scenes/road/3d/strip_camera.cpp",
+         "src/scenes/road/3d/strip_parts.cpp", "src/scenes/road/3d/car_shape.cpp", runner=run_simulation_unit)
     unit("strip_renderer", "src/scenes/road/road_sky.cpp", *(f"src/scenes/road/3d/{name}.cpp" for name in (
              "car_shape", "course_strip", "detailed_car", "effects", "ground", "light", "model", "solid", "strip_camera", "strip_mesh", "strip_parts",
              "strip_renderer", "strip_style", "thing_sizes", "wireframe")),

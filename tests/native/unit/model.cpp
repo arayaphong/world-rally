@@ -57,6 +57,7 @@ void check_good()
     require(model.lines[0].kind == road::ModelLine::outline && model.lines[0].ends[0].lateral == 15.5f && model.lines[1].kind == road::ModelLine::fine,
             "the shape comes first");
     require(road::read_model(file_of(with("\"name\": \"body\"", "\"name\": \"along\""))).triangles[0].kind == road::ModelFace::along, "a picture that goes on");
+    require(road::read_model(file_of(with("\"name\": \"body\"", "\"name\": \"shadow\""))).triangles[0].kind == road::ModelFace::shadow, "a shadow");
     require(model.triangles[0].spots.empty(), "no picture");
     const auto pictured = road::read_model(file_of(with(R"({"POSITION": 0})", R"({"POSITION": 0, "_TEXTURE": 0})")));
     require(pictured.triangles[0].spots.size() == 3 && pictured.triangles[0].spots[1] == road::TextureSpot{3.5f, 4.5f, 5.5f}, "a spot in the picture for each corner, as it is");

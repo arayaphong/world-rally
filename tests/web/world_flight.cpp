@@ -15,6 +15,7 @@
 #include <memory>
 #include <format>
 #include <numbers>
+#include <sstream>
 #include <stdexcept>
 
 #ifdef __EMSCRIPTEN__
@@ -272,13 +273,27 @@ void check_road(const std::string& root, const std::string& out, std::uint32_t i
 }
 
 // Without the shadow on the ground, which models do not have.
-std::vector<road::ScaledSprite> load_pictures(const wrf::Host& host, const road::CourseLook& look, const road::Models& models)
+std::vector<road::ScaledSprite> load_pictures(const wrf::Host& host, const road::CourseLook& look, const road::Models& models, const road::StripStyle& style)
 {
     std::vector<road::ScaledSprite> pictures;
+    std::map<unsigned, std::array<unsigned, 4>> bodies; // from make_3d_courses.py. Scotland has no such file.
+    if (const auto file = host.try_read(std::format("assets/MODELS/{}/bodies.txt", look.level))) {
+        std::istringstream text(std::string(file->begin(), file->end()));
+        for (unsigned number; text >> number;) for (auto& side : bodies[number]) text >> side;
+    }
     for (unsigned i = 0; i < look.object_count; ++i) {
         auto image = wrf::load_image(host, std::format("assets/OBJS/OBJS{}/{:02}.png", look.level, i));
         constexpr wrf::Color shadow{27, 0, 0};
-        if (models.objects[i]) for (auto& pixel : image.pixels) if (image.palette[pixel] == shadow) pixel = 0;
+        const auto& model = models.objects[i];
+        if (!model || (!style.paints() && model->lines.empty())) {
+            // A box has the size of the whole picture.
+        } else if (const auto body = bodies.find(i); body != bodies.end()) {
+            const auto [left, top, right, bottom] = body->second;
+            for (std::size_t at = 0; at < image.pixels.size(); ++at) {
+                const auto x = static_cast<unsigned>(at % image.width), y = static_cast<unsigned>(at / image.width);
+                if (x < left || x >= right || y < top || y >= bottom) image.pixels[at] = 0;
+            }
+        } else for (auto& pixel : image.pixels) if (image.palette[pixel] == shadow) pixel = 0;
         pictures.emplace_back(road::Sprite{image.width, image.height, std::move(image.pixels)});
     }
     return pictures;
@@ -295,7 +310,8 @@ void check_things(const std::string& root, const std::string& out, std::uint32_t
     const road::CourseStrip strip(look);
     const auto renderer = road::make_world_renderer(name, host, look, nullptr);
     const road::Shapes shapes{road::load_sizes(host, look.level, look.object_count), road::load_models(host, look.level, look.object_count), {}};
-    const StandingThings standing(style, strip, shapes, lines_of(card.lines, card.triangles), load_pictures(host, look, shapes.models));
+    const road::Shapes bodies = without_shadows(shapes);
+    const StandingThings standing(style, strip, shapes, lines_of(card.lines, card.triangles), load_pictures(host, look, shapes.models, style));
     std::printf("Course %u %s: %zu of %zu things have models, %zu lines, %zu triangles\n", id, std::string(name).c_str(), standing.modeled(), standing.count(), card.lines.size(), card.triangles.size() / 3);
     const auto car_image = wrf::load_image(host, "assets/DATA/CARS/base/13.png");
     Target exact(road::width, road::height, 0), smooth(road::width * large, road::height * large, 4);
@@ -325,13 +341,15 @@ void check_things(const std::string& root, const std::string& out, std::uint32_t
         std::size_t next = 0;
         const auto ring_of = [&](int depth, auto add) {
             const road::StripPoint place{0, 0, camera.distance_of(static_cast<float>(depth))};
-            road::Mesh alone;
-            add(alone, place);
+            road::Mesh alone, body;
+            add(alone, place, shapes);
+            add(body, place, bodies);
+            const std::size_t without_shadow = next + lines_of(body.lines, body.triangles).size();
             Ring ring;
             const Ring own = lines_of(alone.lines, alone.triangles);
             require(!own.empty() && next + own.size() <= sent.size(), "each body is drawn");
             for (const auto& line : own) {
-                if (std::abs(line.from.place[2] - place.distance) < .01 && std::abs(line.to.place[2] - place.distance) < .01) ring.push_back(sent[next]);
+                if (next < without_shadow && std::abs(line.from.place[2] - place.distance) < .01 && std::abs(line.to.place[2] - place.distance) < .01) ring.push_back(sent[next]);
                 ++next;
             }
             require(!ring.empty(), "a body has a shape");
@@ -339,12 +357,12 @@ void check_things(const std::string& root, const std::string& out, std::uint32_t
         };
         for (const road::ViewThing& thing : straight.moving) {
             if (thing.id >= standing.pictures().size()) continue;
-            const Ring ring = ring_of(thing.depth, [&](road::Mesh& mesh, const road::StripPoint& place) { style.add_object(mesh, thing, place, shapes); });
+            const Ring ring = ring_of(thing.depth, [&](road::Mesh& mesh, const road::StripPoint& place, const road::Shapes& shapes) { style.add_object(mesh, thing, place, shapes); });
             if (thing.depth >= road::nearest_object)
                 expected.push_back({ring, standing.box_of(sprites, thing), Expected::middle, &moving, std::format("moving object {} at the depth {}", thing.id, thing.depth)});
         }
         for (const road::ViewCar& car : straight.cars) {
-            const Ring ring = ring_of(car.depth, [&](road::Mesh& mesh, const road::StripPoint& place) { style.add_car(mesh, car, place, shapes, view.ticks); });
+            const Ring ring = ring_of(car.depth, [&](road::Mesh& mesh, const road::StripPoint& place, const road::Shapes& shapes) { style.add_car(mesh, car, place, shapes, view.ticks); });
             if (car.depth < road::nearest_car) continue;
             // As in WorldPainter::draw_car, but the anchors of its poses belong to the pictures.
             const int size_depth = car.depth - 8;

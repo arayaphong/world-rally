@@ -1,4 +1,6 @@
 #include "strip_mesh.h"
+#include <algorithm>
+#include <cmath>
 
 namespace road {
 namespace {
@@ -38,9 +40,11 @@ void Mesh::add_ground(const std::array<StripPoint, 4>& corners, const std::array
     for (const std::size_t corner : {0, 1, 2, 0, 2, 3}) triangles.push_back(vertex(corners[corner], {255, 255, 255}, WRF_PAINT_GROUND, spots[corner]));
 }
 
-void Mesh::add_pictured(const std::array<StripPoint, 3>& corners, const std::array<TextureSpot, 3>& spots, MeshColor color)
+void Mesh::add_pictured(const std::array<StripPoint, 3>& corners, const std::array<TextureSpot, 3>& spots, std::uint8_t light, const std::array<float, 3>& ahead, float nearest)
 {
-    for (std::size_t corner = 0; corner < 3; ++corner) triangles.push_back(vertex(corners[corner], color, WRF_PAINT_THING, spots[corner]));
+    const auto from_middle = [](float way) { return static_cast<std::uint8_t>(std::clamp(std::lround(128 + way), 0l, 255l)); };
+    for (std::size_t corner = 0; corner < 3; ++corner)
+        triangles.push_back(vertex(corners[corner], {light, from_middle(ahead[corner]), from_middle(nearest)}, WRF_PAINT_THING, spots[corner]));
 }
 
 void Mesh::add_box(const std::array<StripPoint, 8>& corners, MeshColor color, Pen near, Pen rest)

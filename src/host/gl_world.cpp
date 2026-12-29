@@ -58,6 +58,13 @@ void main()
     vec3 point = project(place);
     ahead = point.z;
     gl_Position = on_card(point);
+    // ROAD leaves out a thing whose middle is this near, or that reaches behind the eye. A sign that hangs over the road
+    // would fill the whole picture. The card cuts off what lies before the nearest depth, which costs less than a
+    // condition for each pixel.
+    if (int(color.a * 255. + .5) == 253) {
+        float middle = ahead - (color.g * 255. - 128.);
+        if (middle < 53.5 || middle + color.b * 255. - 128. < .5) gl_Position.z = -2. * gl_Position.w;
+    }
 }
 )";
 
@@ -149,7 +156,7 @@ void main()
         color = textureGrad(ground, vec3(place, layer), to_right, up).rgb;
         if (shade > first) color = mix(color, textureGrad(ground, vec3(place, layer + 1.), to_right, up).rgb, shade - first);
     } else if (kind == 253) {
-        color = textureGrad(things, place, to_right, up).rgb * paint.rgb * (255. / 128.);
+        color = textureGrad(things, place, to_right, up).rgb * paint.r * (255. / 128.);
     }
     if (fade_from > 0. && ahead > fade_from) {
         // A hill must hide the mountains behind it as long as it shows. So it turns into a blurred backdrop, which has

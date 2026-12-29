@@ -1,6 +1,7 @@
 // A course laid out as one straight road: its copies on both sides of the start line, and the camera that bends it.
 #include "3d/course_strip.h"
 #include "3d/strip_camera.h"
+#include "3d/strip_parts.h"
 #include "fake_host.h"
 #include "require.h"
 #include "world_view.h"
@@ -53,6 +54,19 @@ void check_copies()
     require(error_of<std::runtime_error>([&] { CourseStrip{small}; }) == "the course has no rows", "no course");
 }
 
+void check_shadows()
+{
+    const CourseStrip strip(hills());
+    const auto shown = [&](float up) {
+        const road::StripThing thing{5, nullptr, {100, strip.elevation_at_row(3) + up, 3 * section}};
+        return road::StandingModel(strip, thing).on_ground({7, -20, 32});
+    };
+    const float ground = strip.elevation_at_row(3) / 2 + strip.elevation_at_row(4) / 2;
+    const auto near = shown(30), high = shown(80);
+    require(near.lateral == 107 && near.distance == 3 * section + 32 && std::abs(near.height - ground - 1) < 1e-3, "a shadow follows the ground");
+    require(std::abs(high.height - ground - (80 - road::object_drop - 20)) < 1e-3, "that of a thing on a wall stays there");
+}
+
 void check_camera()
 {
     const CourseStrip strip(hills());
@@ -89,5 +103,6 @@ void check_camera()
 int main()
 {
     check_copies();
+    check_shadows();
     check_camera();
 }

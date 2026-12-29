@@ -37,10 +37,10 @@ void Light::add_quad(Mesh& mesh, const std::array<StripPoint, 4>& corners, MeshC
     mesh.add_quad(corners, shade({corners[0], corners[1], corners[2]}, color));
 }
 
-void Light::add_pictured(Mesh& mesh, const std::array<StripPoint, 3>& corners, const std::array<TextureSpot, 3>& spots) const
+void Light::add_pictured(Mesh& mesh, const std::array<StripPoint, 3>& corners, const std::array<TextureSpot, 3>& spots, const std::array<float, 3>& ahead, float nearest) const
 {
     constexpr float weaker = .2f; // the nearest to the colors of the DOS pictures that still shows the shape
-    mesh.add_pictured(corners, spots, Light(viewer_, stretch_, strength_ * weaker).shade(corners, {128, 128, 128}));
+    mesh.add_pictured(corners, spots, Light(viewer_, stretch_, strength_ * weaker).shade(corners, {128, 128, 128})[0], ahead, nearest);
 }
 
 }  // namespace road

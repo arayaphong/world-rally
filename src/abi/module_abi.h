@@ -215,7 +215,9 @@ typedef struct wrf_world_vertex {
 } wrf_world_vertex;
 #define WRF_PAINT_PLAIN 255u  /* the color itself */
 #define WRF_PAINT_GROUND 254u /* a tile of the ground */
-#define WRF_PAINT_THING 253u  /* the picture of the things, where the color 128 leaves it as it is, and 64 makes it half as bright */
+#define WRF_PAINT_THING 253u  /* the picture of the things. A red of 128 leaves it as it is, and 64 makes it half as bright.
+                                 Green is 128 and how far ahead of the middle of its thing the vertex lies, and
+                                 blue the same for the nearest vertex of the thing. */
 
 typedef struct wrf_world_point {
     float place[3];

@@ -169,6 +169,14 @@ require(found[i].has_value(), std::format("{} is missing from {:.1f},{:.1f} to {
     }
 };
 
+// The pictures are measured without their shadows, which are the last part of a model.
+inline road::Shapes without_shadows(road::Shapes shapes)
+{
+    for (auto& model : shapes.models.objects)
+        if (model) std::erase_if(model->triangles, [](const auto& part) { return part.kind == road::ModelFace::shadow; });
+    return shapes;
+}
+
 // All rings that stand on the course, in the order of the way.
 class StandingThings {
 public:
@@ -178,21 +186,23 @@ public:
     {
         const std::ptrdiff_t ground = style.paints() ? 100000 : 200; // lines of the rows before the next thing
         for (const auto& thing : strip.things) things_.push_back({&thing, {}});
+        if (style.paints()) std::ranges::reverse(things_); // as StripStyle::course draws them
         std::ranges::stable_sort(things_, {}, [](const Standing& s) { return s.thing->place.distance; });
+        const road::Shapes bodies = without_shadows(shapes);
         auto next = lines.begin();
         for (Standing& standing : things_) {
             const auto& thing = *standing.thing;
             const road::Model* model = shapes.models.find(thing);
             modeled_ += model != nullptr;
             // Without the ends that the mesh leaves out between two pieces of a row.
-            const auto lines_with = [&](road::Joints joints) {
+            const auto lines_with = [&](road::Joints joints, const road::Shapes& shapes) {
                 road::Mesh mesh;
                 style.add_thing(mesh, strip, thing, joints, shapes);
                 return lines_of(mesh.lines, mesh.triangles);
             };
             bool found = false;
             for (const road::Joints joints : {road::Joints{}, {true, false}, {false, true}, {true, true}}) {
-                const auto own = lines_with(joints);
+                const auto own = lines_with(joints, shapes);
                 // The ground of the next rows can come first.
                 const auto at = std::search(next, next + std::min(std::ptrdiff_t(own.size()) + ground, lines.end() - next), own.begin(), own.end(), same_line);
                 if (own.empty() || at == next + std::min(std::ptrdiff_t(own.size()) + ground, lines.end() - next)) continue;
@@ -201,10 +211,10 @@ public:
                 break;
             }
             require(found, "each thing is drawn once");
-            auto all = lines_with({});
+            auto all = lines_with({}, bodies);
             std::size_t shape = 4;
             if (style.paints()) shape = all.size();
-            else if (model) {
+            else if (model && !model->lines.empty()) {
                 shape = 0;
                 for (const auto& part : model->lines) if (part.kind < road::ModelLine::detail) shape += part.ends.size() / 2;
             }

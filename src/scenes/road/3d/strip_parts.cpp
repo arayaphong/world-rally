@@ -73,4 +73,12 @@ StripPoint StandingModel::operator()(const StripPoint& point) const
     return {place.lateral + point.lateral, ground_at(strip, distance) + up + point.height, distance};
 }
 
+StripPoint StandingModel::on_ground(const StripPoint& point) const
+{
+    constexpr float near = 16, above = 1;
+    StripPoint shown = (*this)(point);
+    if (const float ground = ground_at(strip, shown.distance); std::abs(shown.height - ground) <= near) shown.height = ground + above;
+    return shown;
+}
+
 }  // namespace road

@@ -84,7 +84,7 @@ void add_moving_model(Mesh& mesh, const Model& model, const MeshColor* color, co
 void Wireframe::add_object(Mesh& mesh, const ViewThing& object, const StripPoint& place, const Shapes& shapes) const
 {
     const StripPoint middle = raised(place, -object_drop);
-    if (const Model* model = shapes.models.find_object(object.id))
+    if (const Model* model = shapes.models.find_object(object.id); model && !model->lines.empty())
         add_moving_model(mesh, *model, nullptr, MovingModel{middle});
     else if (const ThingSize* size = shapes.sizes.find(object.id))
         mesh.add_box(box_at(middle, *size, 0, object_length), night, moving_near, moving_rest);
@@ -121,7 +121,7 @@ void Wireframe::add_model(Mesh& mesh, const CourseStrip& strip, const StripThing
 
 void Wireframe::add_thing(Mesh& mesh, const CourseStrip& strip, const StripThing& thing, Joints joints, const Shapes& shapes) const
 {
-    if (const Model* model = shapes.models.find(thing)) add_model(mesh, strip, thing, *model, joints);
+    if (const Model* model = shapes.models.find(thing); model && !model->lines.empty()) add_model(mesh, strip, thing, *model, joints);
     else if (thing.wall) add_wall(mesh, strip, thing);
     else if (const ThingSize* size = shapes.sizes.find(thing.id))
         mesh.add_box(box_at(raised(thing.place, -object_drop), *size, 0, object_length), night, object_near, object_rest);
