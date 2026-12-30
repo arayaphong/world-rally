@@ -5,6 +5,7 @@ include(${CMAKE_CURRENT_SOURCE_DIR}/../game.cmake)
 find_package(game-activity REQUIRED CONFIG)
 file(GLOB sources CONFIGURE_DEPENDS ${src}/android/*.cpp)
 add_library(rally SHARED ${sources})
+target_sources(rally PRIVATE ${src}/host/gl_world.cpp)
 target_compile_options(rally PRIVATE -Wall -Wextra)
 # nativewindow comes before android: phones find ANativeWindow_setFrameRate only there, and
 # because that call is optional on old versions, a missing library shows up as a null call.
