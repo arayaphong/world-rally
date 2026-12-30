@@ -32,6 +32,9 @@ BOARDS = """00/00 00/01 00/04 00/05 00/06 00/27 00/28 01/01 01/08 02/09 02/10 02
 # Their dark parts look like a shadow, but are not.
 WITHOUT_SHADOW = "01/05 01/06 01/07 21/01 21/06 21/13 21/15".split()
 SHAPED = {"00/19": models.crate, "00/23": models.bomb}  # by hand, for all courses
+# Shrubs and hedges (not the cherry-tree crowns or the palm leaves). Same outline works for paired courses.
+BUSHES = """00/09 00/14 00/15 00/16 00/17 01/05 01/06 02/01 02/02 02/03 02/04 10/06 11/08 11/13
+            13/00 13/01 13/02 21/01 23/00""".split()
 
 SHADOWS = {(27, 0, 0), (0, 0, 0), (23, 0, 0)}
 FLATTER = .3        # than a round body, as ROAD shows things
@@ -40,6 +43,7 @@ BOARD = 4           # units thick
 SHADOW_LENGTH = 1.5 # units ahead for each row of the picture
 SHADOW_CORNERS = 12
 SIZES = (400, 40), (100, 90), (0, 300)  # placed more often than this: about so many triangles
+BUSH_SIZES = (400, 60), (100, 120), (0, 400)  # a little smoother shrubs, without raising every object's budget
 
 
 def outline_of(path):
@@ -53,6 +57,7 @@ class Names:
         def outlines(names):
             return {outline_of(game / f"OBJS/OBJS{name[:2]}/{name[3:]}.png"): name for name in names}
         self.boards, self.without_shadow, self.shaped = map(outlines, (BOARDS, WITHOUT_SHADOW, SHAPED))
+        self.bushes = set(outlines(BUSHES))
 
 
 def shadow_of(picture):
@@ -138,9 +143,10 @@ def spot(picture, corner):
     return picture.texture.spot(x / picture.width, y / picture.height)
 
 
-def thing(picture, count, board):
+def thing(picture, count, board, bush=False):
     model = models.Model()
-    budget = next(size for more, size in SIZES if count >= more)
+    sizes = BUSH_SIZES if bush else SIZES
+    budget = next(size for more, size in sizes if count >= more)
     size = math.sqrt(len(picture.body))
     corners, edges, holes = polygon_of(picture.body, 1.5 if board else max(1.5, size / (22 if budget > 150 else 12)))
     if not len(corners):
@@ -234,7 +240,7 @@ def make(game, out, level, names):
         if outline in names.shaped:
             model = SHAPED[names.shaped[outline]](picture)
         else:
-            model = thing(picture, placed[number], outline in names.boards)
+            model = thing(picture, placed[number], outline in names.boards, outline in names.bushes)
             if shadows[number].any():
                 add_shadow(model, picture, shadows[number])
         if model.parts:
