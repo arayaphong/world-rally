@@ -1,4 +1,5 @@
 #include "indexed_png.h"
+#include "course_catalog.h"
 #include "module_services.h"
 #include "scene_ids.h"
 #include "scene_runner.h"
@@ -116,7 +117,7 @@ void frame()
 }
 
 // Returns false if the browser cannot use the renderer. The game then starts with the usual one.
-bool start(const std::string& renderer)
+bool start(const std::string& renderer, int course)
 {
     if (!renderer.empty()) {
         try {
@@ -127,6 +128,22 @@ bool start(const std::string& renderer)
         }
     }
     web_install_keyboard();
+    if (course >= 1 && course <= WRF_COURSE_COUNT) {
+        wrf_state_v2 state{};
+        state.course = static_cast<std::uint32_t>(course);
+        state.lap_limit = course_info[course - 1].lap_limit;
+        for (unsigned i = 0; i < WRF_RACER_COUNT; ++i) {
+            const unsigned id = (i + 1) % WRF_RACER_COUNT;
+            state.grid[i] = {id, id == 0, id == 0};
+        }
+        state.driver_name[0] = 'Y';
+        state.driver_name[1] = 'O';
+        state.driver_name[2] = 'U';
+        state.grid_ready = 1;
+        game = std::make_unique<Game>();
+        game->runner.start_at(WRF_SCENE_ROAD, state);
+        load_track(course_tracks[course - 1]);
+    }
     emscripten_set_main_loop(frame, 0, false);
     return renderer.empty() || world;
 }
@@ -166,7 +183,7 @@ void save_tile(unsigned x, unsigned y, unsigned width, unsigned height, const st
 
 EMSCRIPTEN_BINDINGS(world_rally)
 {
-    emscripten::function("start", &start);
+    emscripten::function("start", +[](const std::string& renderer, int course) { return start(renderer, course); });
     emscripten::function("setAction", +[](int action, bool pressed) { web_controls.set_action(action, pressed); });
     // Sizes and places are in canvas pixels, dp of them to a CSS pixel.
     emscripten::function("setScreen", +[](int width, int height, float dp, int x, int y, int w, int h) {

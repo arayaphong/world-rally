@@ -52,6 +52,14 @@ SceneRunner::SceneRunner(NativeServices& services, Resolver resolver, std::strin
     handoff.skip_setup = game;
 }
 
+void SceneRunner::start_at(std::uint32_t first_scene, const wrf_state_v2& state)
+{
+    name = game_module(first_scene);
+    scene = first_scene;
+    handoff = state;
+    handoff.skip_setup = 0;
+}
+
 void SceneRunner::enter()
 {
     auto& next = resolver(name);

@@ -3,6 +3,7 @@ const $ = id => document.getElementById(id);
 const SAVE = '/data', DEFAULTS = '/defaults';
 const audio = { context: null, port: null, stats: null, kind: 'none' };
 let noticeTimer = 0;
+let starting = false;
 
 function notice(text) {
   $('notice').textContent = text;
@@ -182,7 +183,7 @@ function releaseAll() {
   Module.releaseKeys?.();
 }
 addEventListener('contextmenu', event => event.preventDefault());
-addEventListener('touchmove', event => event.preventDefault(), { passive: false });
+addEventListener('touchmove', event => { if (!(event.target instanceof Element && event.target.closest('#cover'))) event.preventDefault(); }, { passive: false });
 addEventListener('keydown', wake, true);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
@@ -245,14 +246,21 @@ var Module = {
     $('play').hidden = false;
     $('play').focus();
     for (const track of [19, 12, 15]) loadTrack(track);
-    $('play').addEventListener('click', () => {
+    for (const button of document.querySelectorAll('.stage')) button.disabled = false;
+    const launch = (course) => {
+      if (starting) return;
+      starting = true;
       openAudio();
       $('cover').hidden = true;
       $('play').blur();
       const view = document.querySelector('[name=view]:checked').value;
       try { localStorage.setItem('view', view); } catch {} // some frames keep nothing
-      if (!Module.start(view === 'sprite' ? '' : view)) notice('เบราว์เซอร์นี้วาดภาพ 3D ไม่ได้ ใช้ภาพแบบเดิมแทน');
-    }, { once: true });
+      if (!Module.start(view === 'sprite' ? '' : view, course)) notice('เบราว์เซอร์นี้วาดภาพ 3D ไม่ได้ ใช้ภาพแบบเดิมแทน');
+    };
+    $('play').addEventListener('click', () => launch(0));
+    for (const button of document.querySelectorAll('.stage')) {
+      button.addEventListener('click', () => launch(Number(button.dataset.course));
+    }
   },
 };
 addEventListener('error', event => {
