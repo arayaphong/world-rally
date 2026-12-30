@@ -34,8 +34,8 @@ void AndroidWorld::load(const wrf_world_model& model, const wrf_world_textures& 
         kept.assign(pixels, pixels + (pixels ? count : 0));
         if (pixels) pixels = kept.data();
     };
-    keep(cache.ground, cache.textures.ground, std::size_t{cache.textures.ground_width} * cache.textures.ground_height * cache.textures.ground_count * cache.textures.ground_shades);
-    keep(cache.things, cache.textures.things, std::size_t{cache.textures.things_width} * cache.textures.things_height);
+    keep(cache.ground, cache.textures.ground, std::size_t{cache.textures.ground_width} * cache.textures.ground_height * cache.textures.ground_count * cache.textures.ground_shades * 4);
+    keep(cache.things, cache.textures.things, std::size_t{cache.textures.things_width} * cache.textures.things_height * 4);
     cache.loaded = true;
     upload();
 }
