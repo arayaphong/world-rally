@@ -259,7 +259,7 @@ var Module = {
     };
     $('play').addEventListener('click', () => launch(0));
     for (const button of document.querySelectorAll('.stage')) {
-      button.addEventListener('click', () => launch(Number(button.dataset.course));
+      button.addEventListener('click', () => launch(Number(button.dataset.course)));
     }
   },
 };
