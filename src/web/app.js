@@ -170,6 +170,7 @@ function chooseView() {
   let view = new URLSearchParams(location.search).get('view');
   try { view ??= localStorage.getItem('view'); } catch {}
   for (const input of document.querySelectorAll('[name=view]')) if (input.value === view) input.checked = true;
+  if (!document.querySelector('[name=view]:checked')) document.querySelector('[name=view]').checked = true;
 }
 chooseView();
 
@@ -247,19 +248,19 @@ var Module = {
     $('play').focus();
     for (const track of [19, 12, 15]) loadTrack(track);
     for (const button of document.querySelectorAll('.stage')) button.disabled = false;
-    const launch = (course) => {
+    const launch = (course, forcedView = '') => {
       if (starting) return;
       starting = true;
       openAudio();
       $('cover').hidden = true;
       $('play').blur();
-      const view = document.querySelector('[name=view]:checked').value;
+      const view = forcedView || document.querySelector('[name=view]:checked').value;
       try { localStorage.setItem('view', view); } catch {} // some frames keep nothing
       if (!Module.start(view === 'sprite' ? '' : view, course)) notice('เบราว์เซอร์นี้วาดภาพ 3D ไม่ได้ ใช้ภาพแบบเดิมแทน');
     };
     $('play').addEventListener('click', () => launch(0));
     for (const button of document.querySelectorAll('.stage')) {
-      button.addEventListener('click', () => launch(Number(button.dataset.course)));
+      button.addEventListener('click', () => launch(Number(button.dataset.course), button.dataset.view || ''));
     }
   },
 };

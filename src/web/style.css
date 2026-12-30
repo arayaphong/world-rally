@@ -54,3 +54,4 @@ button:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
 .stage { min-height: 40px; padding: 4px 8px; border-radius: 10px; font-size: 14px; }
 .stage:disabled { opacity: .45; cursor: wait; }
 @media (max-width: 520px) { .stage-grid { grid-template-columns: repeat(2, 1fr); } }
+.wire-only { display: block; width: 100%; margin-top: 10px; border-color: var(--yellow); }
