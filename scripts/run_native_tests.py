@@ -162,14 +162,24 @@ def run_shared_unit(tmp: Path, source: Path, *link_args):
              libraries=["-lpng", "-lhwy"])
 
 
-def run_simulation_unit(tmp: Path, source: Path):
+def simulation_objects(tmp, sanitize):
     names = ("road_ai", "road_ai_fire", "road_ai_steering", "road_camera", "road_collision", "road_controller",
              "road_crossing", "road_height", "road_impact", "road_moving", "road_moving_contact", "road_progress",
              "road_recovery", "road_sim", "road_sim_physics", "road_steering", "road_track", "road_rival_weapon",
              "road_weapons", "road_weapon_specs", "world_view")
+    return compile_once(tmp / "simulation_objs", [ROOT / f"src/scenes/road/{name}.cpp" for name in names], sanitize)
+
+
+def run_simulation_unit(tmp: Path, source: Path, *link_args):
     sanitize = "-fsanitize=address,undefined"
-    run_unit(tmp, source, sanitize,
-             objects=compile_once(tmp / "simulation_objs", [ROOT / f"src/scenes/road/{name}.cpp" for name in names], sanitize))
+    run_unit(tmp, source, sanitize, *link_args, objects=simulation_objects(tmp, sanitize))
+
+
+def run_renderer_unit(tmp: Path, source: Path, *link_args):
+    """A renderer needs the shared files to load its pictures, and the simulation for the world that it shows."""
+    sanitize = "-fsanitize=address,undefined"
+    run_unit(tmp, source, sanitize, *link_args, libraries=["-lpng", "-lhwy"],
+             objects=[*compile_once(tmp / "shared_objs", shared_sources(), sanitize), *simulation_objects(tmp, sanitize)])
 
 
 def run_c_scene(install: Path, tmp: Path, source: Path, *, capture=True):
@@ -241,9 +251,18 @@ def collect_suites(tmp, install, env, with_hiscore):
         unit(name, runner=run_shared_unit)
     unit("road_input", "src/scenes/road/road_input.cpp", runner=run_shared_unit)
     unit("road_pause", "src/scenes/road/road_pause.cpp", runner=run_shared_unit)
-    unit("road_picture", *(f"src/scenes/road/sprites/{name}.cpp" for name in ("road_canvas", "road_ground", "road_sky", "road_view")),
+    unit("road_picture", "src/scenes/road/road_sky.cpp", *(f"src/scenes/road/sprites/{name}.cpp" for name in ("road_canvas", "road_ground", "road_view")),
          runner=run_shared_unit)
     unit("world_view", runner=run_simulation_unit)
+    unit("course_strip", "src/scenes/road/3d/course_strip.cpp", "src/scenes/road/3d/strip_camera.cpp",
+         "src/scenes/road/3d/strip_parts.cpp", "src/scenes/road/3d/car_shape.cpp", runner=run_simulation_unit)
+    unit("strip_renderer", "src/scenes/road/road_sky.cpp", *(f"src/scenes/road/3d/{name}.cpp" for name in (
+             "car_shape", "course_strip", "detailed_car", "effects", "ground", "light", "model", "solid", "strip_camera", "strip_mesh", "strip_parts",
+             "strip_renderer", "strip_style", "thing_sizes", "wireframe")),
+         runner=run_renderer_unit)
+    unit("car_shape", "src/scenes/road/3d/car_shape.cpp")
+    unit("light", "src/scenes/road/3d/light.cpp", "src/scenes/road/3d/strip_mesh.cpp")
+    unit("model", "src/scenes/road/3d/model.cpp", runner=run_shared_unit)
     unit("road_ai", runner=run_simulation_unit)
     unit("road_collision", runner=run_simulation_unit)
     unit("road_driving", runner=run_simulation_unit)
@@ -272,6 +291,7 @@ def collect_suites(tmp, install, env, with_hiscore):
     integration("road_symmetric_controller_headless", "verify_symmetric_controller.cpp")
     integration("road_camera_feedback_headless", "verify_camera_combat_feedback.cpp")
     integration("world_renderer_headless", "verify_world_renderer.cpp")
+    integration("3d_flight_headless", "verify_3d_flight.cpp")
     integration("road_ai_pace_headless", "verify_ai_pace_headless.cpp", shot="tokyo_ai_pack.png")
     integration("contact_render_audio_headless", "verify_contact_render_audio.cpp", mixer=True)
 

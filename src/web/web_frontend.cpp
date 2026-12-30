@@ -2,6 +2,7 @@
 #include "native_frontend.h"
 #include "simd_blit.h"
 #include "web_input.h"
+#include "web_world.h"
 
 #include <emscripten/html5.h>
 #include <emscripten/val.h>
@@ -116,7 +117,7 @@ void web_install_keyboard()
 
 struct NativeFrontend::Window {
     val screen = val::null(), screen_context = val::null();
-    val frame = val::null(), frame_context = val::null(), image = val::null(), pixels = val::null();
+    val world = val::null(), frame = val::null(), frame_context = val::null(), image = val::null(), pixels = val::null();
     int scale = 0;
     std::array<std::uint32_t, width * height> rgba{};
 
@@ -124,6 +125,7 @@ struct NativeFrontend::Window {
     {
         const val document = val::global("document");
         screen = document.call<val>("getElementById", std::string("screen"));
+        world = document.call<val>("getElementById", std::string("world"));
         frame = document.call<val>("createElement", std::string("canvas"));
         frame.set("width", width);
         frame.set("height", height);
@@ -157,11 +159,17 @@ void NativeFrontend::present(const std::uint8_t* indices, const std::uint8_t* pa
     std::array<std::uint32_t, 256> colors;
     for (unsigned i = 0; i < colors.size(); ++i)
         colors[i] = 0xff000000u | palette[i * 3] | palette[i * 3 + 1] << 8 | palette[i * 3 + 2] << 16;
+    const int see_through = web_take_see_through();
+    if (see_through >= 0) colors[static_cast<unsigned>(see_through)] = 0;
     wrf_simd_palette_u8_to_u32(w.rgba.data(), indices, colors.data(), w.rgba.size());
     w.pixels.call<void>("set", val(emscripten::typed_memory_view(
         w.rgba.size() * 4, reinterpret_cast<const std::uint8_t*>(w.rgba.data()))));
     w.frame_context.call<void>("putImageData", w.image, 0, 0);
     w.resize();
+    if (see_through >= 0) {
+        w.screen_context.call<void>("clearRect", 0, 0, width * w.scale, height * w.scale);
+        w.screen_context.call<void>("drawImage", w.world, 0, 0, width * w.scale, height * w.scale);
+    }
     w.screen_context.call<void>("drawImage", w.frame, 0, 0, width * w.scale, height * w.scale);
 }
 

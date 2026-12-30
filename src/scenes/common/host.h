@@ -8,6 +8,7 @@
 #include <span>
 #include <stdexcept>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace wrf {
@@ -62,6 +63,12 @@ public:
     void set_effect_volume(unsigned percent) const;
     void rumble(unsigned percent) const;
     void set_menu_open(bool open) const;
+
+    // The renderer that the player chose for the world of a race. Empty for the usual one.
+    std::string_view world_renderer() const;
+    // For a graphics card, see wrf_host_with_world. These throw if the host has none.
+    void load_world(const wrf_world_model& model, const wrf_world_textures& textures = {}) const;
+    void draw_world(const wrf_world_picture& picture) const;
 
 private:
     template <class Extension> const Extension* extension() const;

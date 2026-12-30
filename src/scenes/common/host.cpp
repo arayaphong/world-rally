@@ -138,6 +138,26 @@ void Host::set_menu_open(bool open) const
         check(host->set_menu_open(host_->context, open), "cannot switch the controls");
 }
 
+std::string_view Host::world_renderer() const
+{
+    const auto* host = extension<wrf_host_with_world>();
+    return host && host->world_renderer ? host->world_renderer : "";
+}
+
+void Host::load_world(const wrf_world_model& model, const wrf_world_textures& textures) const
+{
+    const auto* host = extension<wrf_host_with_world>();
+    if (!host || !host->load_world) throw std::runtime_error("the host has no graphics card");
+    check(host->load_world(host_->context, &model, &textures), "cannot load the world");
+}
+
+void Host::draw_world(const wrf_world_picture& picture) const
+{
+    const auto* host = extension<wrf_host_with_world>();
+    if (!host || !host->draw_world) throw std::runtime_error("the host has no graphics card");
+    check(host->draw_world(host_->context, &picture), "cannot draw the world");
+}
+
 Image load_image(const Host& host, const std::string& path)
 {
     constexpr std::size_t max_size = 1024 * 1024;

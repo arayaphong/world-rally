@@ -500,7 +500,7 @@ int main(int argc, char** argv)
     road::RoadRenderer renderer;
     road::RoadRumble rumble;
     sim.track = road::load_track(wrf::Host(host), *config);
-    renderer = road::load_renderer(wrf::Host(host), *config, sim.track.setup);
+    renderer = road::load_renderer(wrf::Host(host), *config, sim.track);
     const bool stunts = argc == 6 && std::string(argv[5]) == "stunts";
     const unsigned course = sim.track.course_id;
     // The same grid as the road scene, with the player at the back. The stunts begin anywhere on it.

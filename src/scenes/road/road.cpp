@@ -28,6 +28,12 @@ const CourseConfig& course_of(const wrf_state_v2& state)
     return *course;
 }
 
+std::string_view world_of(const wrf::Host& host)
+{
+    const auto chosen = host.world_renderer();
+    return chosen.empty() ? default_world_renderer : chosen;
+}
+
 RaceSimulation race_on(const wrf::Host& host, const CourseConfig& course, bool demonstration)
 {
     RaceSimulation sim;
@@ -125,7 +131,7 @@ private:
 
 Road::Road(const wrf::Host& host, wrf_state_v2& state, std::uint32_t id, Resources& resources)
     : host_(host), sim_(race_on(host, course_of(state), id == WRF_SCENE_ROLLING)),
-      renderer_(load_renderer(host, course_of(state), sim_.track.setup, resources)), keyboard_(sim_.track.setup, host.held_keys())
+      renderer_(load_renderer(host, course_of(state), sim_.track, resources, world_of(host))), keyboard_(sim_.track.setup, host.held_keys())
 {
     resources = renderer_.resources();
     const wrf::Setup& setup = sim_.track.setup;
@@ -243,7 +249,7 @@ void Road::step(wrf_state_v2& state)
 void Road::render()
 {
     if (!ticked_) return;
-    if (renderer_.draw_if_changed(sim_, menu_.choice()) || demo_ending_.fades()) {
+    if (renderer_.draw_if_changed(sim_, menu_.choice(), demo_ending_.light()) || demo_ending_.fades()) {
         host_.present(renderer_.frame, demo_ending_.fades() ? demo_ending_.faded(renderer_.palette()) : renderer_.palette());
         response_.after_picture();
     }

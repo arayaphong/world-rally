@@ -1,6 +1,8 @@
 #include "json_reader.h"
 #include <charconv>
+#include <cmath>
 #include <stdexcept>
+#include <string>
 #include <system_error>
 
 namespace wrf {
@@ -31,6 +33,46 @@ bool JsonReader::boolean()
         }
     }
     fail("true or false should be here");
+}
+
+double JsonReader::number()
+{
+    skip_blanks();
+    const std::string_view rest = text_.substr(at_);
+    double number{};
+    const auto [end, error] = std::from_chars(rest.data(), rest.data() + rest.size(), number);
+    if (error != std::errc{} || !std::isfinite(number)) fail("a number should be here");
+    at_ += static_cast<std::size_t>(end - rest.data());
+    return number;
+}
+
+void JsonReader::skip()
+{
+    // Without recursion, so that a damaged file cannot use up the stack.
+    std::string open;
+    do {
+        skip_blanks();
+        const char mark = at_ < text_.size() ? text_[at_] : '\0';
+        if (mark == '{' || mark == '[') {
+            ++at_;
+            open += mark == '{' ? '}' : ']';
+            if (!take(open.back())) {
+                if (mark == '{') name(), expect(':');
+                continue;
+            }
+            open.pop_back();
+        } else if (mark == '"') name();
+        else if (mark == 't' || mark == 'f') boolean();
+        else number();
+        while (!open.empty()) {
+            if (take(',')) {
+                if (open.back() == '}') name(), expect(':');
+                break;
+            }
+            expect(open.back());
+            open.pop_back();
+        }
+    } while (!open.empty());
 }
 
 void JsonReader::finish()

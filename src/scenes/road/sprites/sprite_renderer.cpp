@@ -1,8 +1,10 @@
 #include "sprite_renderer.h"
+#include "../driver_labels.h"
 #include "../road_math.h"
 #include "road_canvas.h"
 #include "road_ground.h"
-#include "road_sky.h"
+#include "road_projection.h"
+#include "../road_sky.h"
 #include "road_view.h"
 #include "sprite_assets.h"
 #include <algorithm>
@@ -15,9 +17,6 @@ namespace road {
 namespace {
 #include "road_spray_offsets.inc"
 
-// Things nearer than these are beside or behind the camera.
-constexpr int nearest_object = 54, nearest_car = 48;
-
 // The middle of a car in its picture, and the seat of the driver from there (+0x5283c and +0x528a8).
 struct CarAnchor { int x, y, driver_x, driver_y; };
 constexpr std::array<CarAnchor, CommonSprites::poses> anchors{{
@@ -28,42 +27,6 @@ constexpr std::array<CarAnchor, CommonSprites::poses> anchors{{
     {4, 2, -2, -2}, {7, 1, -6, 0}, {6, 0, -6, 0}, {5, 0, -4, 0}, {0, 0, 0, 0},
     {-4, 0, 3, 0}, {-6, 0, 6, 0}, {-6, 1, 5, 0}, {-4, 2, 2, -2},
 }};
-
-// The small font holds the names of the drivers as five characters each.
-constexpr std::array<std::string_view, cars> driver_labels{
-    "ABCDE", "UVWXY", "Z_&@#", "~\1\2\3\4", "^{}*=", "PQRST", "FGHIJ", "KLMNO"};
-
-// Turns places on the course into places on the screen.
-class Projection {
-public:
-    explicit Projection(const WorldView& view) : view_(view), camera_(view.camera), road_(view) {}
-
-    const RoadGeometry& road() const { return road_; }
-    int clip_y(int depth) const { return road_.clip_y(depth); }
-
-    // A point beside the road, with its height below the road.
-    Point beside_road(int lateral, int drop, int depth) const
-    {
-        const int road = floor_to_int(-view_.elevation_at(depth));
-        const std::int64_t y = (drop + camera_.y + road) * 64 + (std::int64_t{depth - section} * camera_.slope >> 10);
-        return {160 + (lateral + camera_.x + view_.bend_at(depth)) * 64 / depth, 100 + static_cast<int>(y / depth)};
-    }
-
-    // The column of something on the road, and the row of a car whose height is measured down from the camera.
-    int car_x(int lateral, int depth) const { return lateral + camera_.x + view_.bend_at(depth + 16); }
-    static int column(int x, int depth) { return 160 + x * 64 / depth; }
-    int car_row(int drop, int depth) const
-    {
-        const int tilt = static_cast<int>(std::int64_t{depth - section} * (camera_.slope + 0xe00) >> 10);
-        return 99 + (drop * 64 + tilt) / depth;
-    }
-    int car_drop(std::int32_t height) const { return camera_.y - (height >> 16) - 27; }
-
-private:
-    const WorldView& view_;
-    const ViewCamera& camera_;
-    RoadGeometry road_;
-};
 
 // How a car stands: three slopes of nine directions each, seen from the camera.
 struct CarPose {
@@ -209,7 +172,7 @@ void WorldPainter::draw_label(const ViewCar& car, int x, int y)
     const int left = x - 20, top = y - 3200 / car.depth;
     if (left < 0 || left > 280 || top < 0 || top > 183) return;
     wrf::draw_text(canvas_.view(), common_.small_font, left, top, driver_labels[car.driver]);
-    wrf::draw_text(canvas_.view(), common_.small_font, left + 12, top + 8, "<>");
+    wrf::draw_text(canvas_.view(), common_.small_font, left + 12, top + 8, driver_arrow);
 }
 
 void WorldPainter::draw_spray(const ViewCar& car, const CarPose& pose, int car_x, int bottom)
@@ -248,7 +211,7 @@ class SpriteRenderer final : public WorldRenderer {
 public:
     explicit SpriteRenderer(CourseSprites sprites) : sprites_(std::move(sprites)) {}
 
-    void draw(wrf::Frame& target, const WorldView& view) override
+    void draw(wrf::Frame& target, const WorldView& view, float) override
     {
         wrf::Frame world;
         WorldPainter(world, view, sprites_).draw();

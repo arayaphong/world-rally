@@ -10,15 +10,44 @@
 <body>
 <main id="game">
   <canvas id="screen" width="320" height="200" aria-label="จอเกม World Rally Fever"></canvas>
+  <canvas id="world" width="320" height="200" hidden></canvas>
   <canvas id="controls" aria-label="ปุ่มสัมผัสของเกม"></canvas>
   <div class="top">
     <button id="pause">พัก / กลับ</button>
     <button id="full" hidden>เต็มจอ</button>
   </div>
+  <p id="speed" hidden></p>
   <div id="cover">
     <h1>World Rally Fever</h1>
     <progress id="bar" max="1" value="0" aria-label="ความคืบหน้าการโหลด"></progress>
     <p id="status" role="status">กำลังโหลดเกม</p>
+    <fieldset id="stages">
+      <legend>เลือกด่านเพื่อเข้าแข่งเลย</legend>
+      <div class="stage-grid">
+      <button type="button" class="stage" data-course="1" disabled>1.1 Scotland</button>
+      <button type="button" class="stage" data-course="2" disabled>1.2 Rio</button>
+      <button type="button" class="stage" data-course="3" disabled>1.3 France</button>
+      <button type="button" class="stage" data-course="4" disabled>1.4 New York</button>
+      <button type="button" class="stage" data-course="5" disabled>2.1 Tokyo</button>
+      <button type="button" class="stage" data-course="6" disabled>2.2 Utah</button>
+      <button type="button" class="stage" data-course="7" disabled>2.3 Scotland 2</button>
+      <button type="button" class="stage" data-course="8" disabled>2.4 Hawaii</button>
+      <button type="button" class="stage" data-course="9" disabled>3.1 Utah 2</button>
+      <button type="button" class="stage" data-course="10" disabled>3.2 Kyoto</button>
+      <button type="button" class="stage" data-course="11" disabled>3.3 Hawaii 2</button>
+      <button type="button" class="stage" data-course="12" disabled>3.4 Italy</button>
+      <button type="button" class="stage" data-course="13" disabled>4.1 France 2</button>
+      <button type="button" class="stage" data-course="14" disabled>4.2 Kyoto 2</button>
+      <button type="button" class="stage" data-course="15" disabled>4.3 New York 2</button>
+      <button type="button" class="stage" data-course="16" disabled>4.4 Himalayas</button>
+      </div>
+      <button type="button" class="stage wire-only" data-course="1" data-view="3d/wireframe" disabled>เส้น 3D ลงรายละเอียด · 1.1 Scotland เท่านั้น</button>
+    </fieldset>
+    <fieldset id="views">
+      <legend>ภาพในการแข่ง</legend>
+      <label><input type="radio" name="view" value="sprite" checked> ภาพเดิม</label>
+      <label><input type="radio" name="view" value="3d/solid"> โมเดล 3D (ทดลอง)</label>
+    </fieldset>
     <button id="play" hidden>แตะเพื่อเริ่ม</button>
     <p id="hint">แตะฝั่งซ้ายเพื่อเลี้ยว ยิ่งห่างเส้นกลางยิ่งเลี้ยวมาก แตะค้างฝั่งขวาตรงไหนก็ได้เพื่อเร่ง ดันนิ้วขึ้นเร็ว ๆ เพื่อกระโดด ดันไปทางซ้ายเพื่อใช้อาวุธ<br>หมุนโทรศัพท์แนวนอนเพื่อให้จอใหญ่ขึ้น<br>บนคอมพิวเตอร์ใช้ลูกศร, Enter, Shift ขวา และ Esc</p>
   </div>
@@ -26,6 +55,7 @@
 </main>
 <script src="controls.js"></script>
 <script src="rumble.js"></script>
+<script src="speed.js"></script>
 <script src="app.js"></script>
 <script src="rally.js"></script>
 </body>

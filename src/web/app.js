@@ -3,6 +3,7 @@ const $ = id => document.getElementById(id);
 const SAVE = '/data', DEFAULTS = '/defaults';
 const audio = { context: null, port: null, stats: null, kind: 'none' };
 let noticeTimer = 0;
+let starting = false;
 
 function notice(text) {
   $('notice').textContent = text;
@@ -164,6 +165,15 @@ function openSaves() {
   });
 }
 
+// ---- how the races look: from the address as in ?view=3d/wireframe, or as last time
+function chooseView() {
+  let view = new URLSearchParams(location.search).get('view');
+  try { view ??= localStorage.getItem('view'); } catch {}
+  for (const input of document.querySelectorAll('[name=view]')) if (input.value === view) input.checked = true;
+  if (!document.querySelector('[name=view]:checked')) document.querySelector('[name=view]').checked = true;
+}
+chooseView();
+
 // ---- the pause button for a mouse, see controls.js for fingers
 $('game').addEventListener('pointerdown', wake);
 $('pause').addEventListener('pointerdown', () => Module.setAction?.(6, true));
@@ -174,7 +184,7 @@ function releaseAll() {
   Module.releaseKeys?.();
 }
 addEventListener('contextmenu', event => event.preventDefault());
-addEventListener('touchmove', event => event.preventDefault(), { passive: false });
+addEventListener('touchmove', event => { if (!(event.target instanceof Element && event.target.closest('#cover'))) event.preventDefault(); }, { passive: false });
 addEventListener('keydown', wake, true);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
@@ -215,7 +225,10 @@ var Module = {
   rumble,
   sceneChanged(scene) {
     Module.scene = scene;
+    speed.sceneChanged(scene);
   },
+  frameDone: work => speed.frameDone(work),
+  timeCard: on => speed.timeCard(on),
   gameFailed(message) {
     console.error(message);
     fail('เกมหยุดทำงาน: ' + message);
@@ -234,12 +247,21 @@ var Module = {
     $('play').hidden = false;
     $('play').focus();
     for (const track of [19, 12, 15]) loadTrack(track);
-    $('play').addEventListener('click', () => {
+    for (const button of document.querySelectorAll('.stage')) button.disabled = false;
+    const launch = (course, forcedView = '') => {
+      if (starting) return;
+      starting = true;
       openAudio();
       $('cover').hidden = true;
       $('play').blur();
-      Module.start();
-    }, { once: true });
+      const view = forcedView || document.querySelector('[name=view]:checked').value;
+      try { localStorage.setItem('view', view); } catch {} // some frames keep nothing
+      if (!Module.start(view === 'sprite' ? '' : view, course)) notice('เบราว์เซอร์นี้วาดภาพ 3D ไม่ได้ ใช้ภาพแบบเดิมแทน');
+    };
+    $('play').addEventListener('click', () => launch(0));
+    for (const button of document.querySelectorAll('.stage')) {
+      button.addEventListener('click', () => launch(Number(button.dataset.course), button.dataset.view || ''));
+    }
   },
 };
 addEventListener('error', event => {

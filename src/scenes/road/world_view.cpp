@@ -25,6 +25,7 @@ public:
         : sim_(sim), track_(sim.track), view_(view), origin_(static_cast<int>(sim.field[sim.player].progress)),
           row_(origin_ / section)
     {
+        view_.first_row = track_.wrap_row(row_);
         view_.passed = origin_ % section;
     }
 

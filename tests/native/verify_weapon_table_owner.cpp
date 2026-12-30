@@ -83,7 +83,7 @@ struct Env {
         require(cfg != nullptr, "Scotland config missing");
         sim = road::RaceSimulation{};
         sim.track = road::load_track(wrf::Host(host), *cfg);
-        renderer = road::load_renderer(wrf::Host(host), *cfg, sim.track.setup);
+        renderer = road::load_renderer(wrf::Host(host), *cfg, sim.track);
         sim.player = 0;
         sim.player_controls().assign(road::ControllerKind::human);
         sim.race.countdown = 0;

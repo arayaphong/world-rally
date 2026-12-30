@@ -1,4 +1,5 @@
 #include "world_renderer.h"
+#include "3d/strip_renderer.h"
 #include "sprites/sprite_renderer.h"
 #include <format>
 #include <stdexcept>
@@ -13,6 +14,7 @@ struct Choice {
 };
 constexpr Choice choices[] = {
     {"sprite", make_sprite_renderer},
+    {"3d", make_strip_renderer},
 };
 }  // namespace
 

@@ -28,6 +28,8 @@ public:
     Clock::time_point next_tick() const { return deadline; }
     std::uint32_t scene_id() const { return scene; }
     const wrf_state_v2& state() const { return handoff; }
+    // Replace the initial handoff for hosts that offer direct course selection. The game still follows later scenes.
+    void start_at(std::uint32_t first_scene, const wrf_state_v2& state);
 
 private:
     NativeServices& services;
