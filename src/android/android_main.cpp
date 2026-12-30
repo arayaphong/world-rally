@@ -19,17 +19,12 @@
 #include <game-activity/GameActivity.h>
 #include <game-activity/native_app_glue/android_native_app_glue.h>
 
-#include <csignal>
-#include <execinfo.h>
-#include <fcntl.h>
-#include <unistd.h>
 #include <atomic>
 #include <chrono>
 #include <cstdint>
 #include <memory>
 #include <stdexcept>
 #include <string>
-#include <fstream>
 
 extern "C" {
 const wrf_scene_v3* front_get_scene(void);
@@ -41,20 +36,6 @@ namespace {
 
 constexpr float drawn_frames_per_second = 60;
 constexpr std::int64_t report_hold_ns = 3'000'000'000; // on the pause button
-char crash_path[512]{};
-
-void record_crash(int signal, siginfo_t* info, void*) noexcept
-{
-    const int fd = open(crash_path, O_WRONLY | O_CREAT | O_TRUNC, 0600);
-    if (fd >= 0) {
-        char text[128];
-        const int length = std::snprintf(text, sizeof(text), "signal=%d address=%p\n", signal, info ? info->si_addr : nullptr);
-        if (length > 0) write(fd, text, std::min<int>(length, sizeof(text) - 1));
-        close(fd);
-    }
-    std::signal(signal, SIG_DFL);
-    std::_Exit(128 + signal);
-}
 
 // Set by the user interface thread.
 std::atomic<int> back_presses{0};
@@ -292,19 +273,6 @@ struct App {
         android_frontend = {};
         back_presses = 0;
         device_removed = false;
-        std::snprintf(crash_path, sizeof(crash_path), "%s/last-crash.txt", android->activity->internalDataPath);
-        for (const int signal : {SIGSEGV, SIGABRT, SIGBUS, SIGILL, SIGFPE}) {
-            struct sigaction action{};
-            action.sa_sigaction = record_crash;
-            action.sa_flags = SA_SIGINFO;
-            sigaction(signal, &action, nullptr);
-        }
-        std::ifstream previous(crash_path);
-        std::string report((std::istreambuf_iterator<char>(previous)), std::istreambuf_iterator<char>());
-        if (!report.empty()) {
-            std::remove(crash_path);
-            java.show_error(("Crash ก่อนหน้านี้ (แคปหน้านี้ส่งให้ผู้พัฒนา):\n" + report).c_str());
-        }
         AndroidGamepad::enable_axes();
         android_app_set_key_event_filter(android, [](const GameActivityKeyEvent* event) {
             return AndroidGamepad::reads(*event);
