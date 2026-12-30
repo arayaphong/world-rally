@@ -135,6 +135,8 @@ void sample_exactly()
 
 GlRenderer::GlRenderer() : rows_program(link(rows_source)), beam_program(link(beam_source)), control_program(link(control_source)), overlay_program(link(overlay_source))
 {
+    glUseProgram(control_program);
+    glUniform1i(glGetUniformLocation(control_program, "image"), 0);
     glUseProgram(rows_program);
     glUniform1i(glGetUniformLocation(rows_program, "picture"), 0);
     glUniform1i(glGetUniformLocation(rows_program, "palette"), 1);
@@ -262,8 +264,9 @@ void GlRenderer::draw_overlay(int width, int height, int see_through, const std:
     draw_controls(width, height, controls);
 }
 
-void GlRenderer::draw_controls(int width, int height, const std::vector<ControlSprite>& controls)
+void GlRenderer::draw_controls(int, int height, const std::vector<ControlSprite>& controls)
 {
+    glActiveTexture(GL_TEXTURE0);
     glUseProgram(control_program);
     glEnable(GL_BLEND);
     glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
