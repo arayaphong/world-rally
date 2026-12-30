@@ -18,7 +18,8 @@ public:
 
     void load(const wrf_world_model& model, const wrf_world_textures& textures);
     // Fill the framebuffer in use, which has this size and a depth buffer.
-    void draw(const wrf_world_picture& picture, int width, int height);
+    // The default origin draws from the lower-left corner, as before. origin_x/y place a partial viewport.
+    void draw(const wrf_world_picture& picture, int width, int height, int origin_x = 0, int origin_y = 0);
 
 private:
     struct Program {
