@@ -120,7 +120,7 @@ GLuint link(const char* source)
     }
     glLinkProgram(program);
     GLint ok = 0;
-    glGetProgramiv(program.id, GL_LINK_STATUS, &ok);
+    glGetProgramiv(program, GL_LINK_STATUS, &ok);
     if (!ok) throw std::runtime_error("cannot link the shaders");
     return program;
 }
