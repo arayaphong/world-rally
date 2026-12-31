@@ -79,6 +79,34 @@ void main()
 }
 )";
 
+constexpr char scanline_source[] = R"(#version 300 es
+precision highp float;
+uniform float height;
+out vec4 color;
+void main()
+{
+    float wave = .5 + .5 * cos(6.2831853 * (gl_FragCoord.y / height) * 200.0);
+    color = vec4(0.0, 0.0, 0.0, .16 * wave);
+}
+)";
+
+// HUD and names over 3D world. see_through is the clear color of StripRenderer.
+constexpr char overlay_source[] = R"(#version 300 es
+precision highp float;
+uniform lowp sampler2D picture, palette;
+uniform vec4 area;
+uniform float clear_color;
+out vec4 color;
+void main()
+{
+    vec2 at = vec2((gl_FragCoord.x - area.x) * 320.0 / area.z, (area.y - gl_FragCoord.y) * 200.0 / area.w);
+    if (at.x < 0.0 || at.x >= 320.0 || at.y < 0.0 || at.y >= 200.0) discard;
+    float index = floor(texelFetch(picture, ivec2(int(at.x), int(at.y)), 0).r * 255.0 + 0.5);
+    if (abs(index - clear_color) < 0.5) discard;
+    color = vec4(texelFetch(palette, ivec2(int(index), 0), 0).rgb, 1.0);
+}
+)";
+
 GLuint compile(GLenum type, const char* source)
 {
     const GLuint shader = glCreateShader(type);
@@ -116,14 +144,19 @@ void sample_exactly()
 
 } // namespace
 
-GlRenderer::GlRenderer() : rows_program(link(rows_source)), beam_program(link(beam_source)), control_program(link(control_source))
+GlRenderer::GlRenderer() : rows_program(link(rows_source)), beam_program(link(beam_source)), control_program(link(control_source)), overlay_program(link(overlay_source)), scanline_program(link(scanline_source))
 {
+    glUseProgram(control_program);
+    glUniform1i(glGetUniformLocation(control_program, "image"), 0);
     glUseProgram(rows_program);
     glUniform1i(glGetUniformLocation(rows_program, "picture"), 0);
     glUniform1i(glGetUniformLocation(rows_program, "palette"), 1);
     rows_wide = glGetUniformLocation(rows_program, "width");
     picture_place = glGetUniformLocation(beam_program, "area");
     control_place = glGetUniformLocation(control_program, "place");
+    overlay_place = glGetUniformLocation(overlay_program, "area");
+    overlay_clear = glGetUniformLocation(overlay_program, "clear_color");
+    scanline_place = glGetUniformLocation(scanline_program, "height");
     opacity = glGetUniformLocation(control_program, "opacity");
     glGenVertexArrays(1, &vertices);
     glGenTextures(2, textures);
@@ -149,6 +182,8 @@ GlRenderer::~GlRenderer()
     glDeleteProgram(rows_program);
     glDeleteProgram(beam_program);
     glDeleteProgram(control_program);
+    glDeleteProgram(overlay_program);
+    glDeleteProgram(scanline_program);
 }
 
 void GlRenderer::set_picture(const std::uint8_t* indices, const std::uint8_t* palette)
@@ -215,6 +250,51 @@ void GlRenderer::draw(int width, int height, const std::vector<ControlSprite>& c
     glBindTexture(GL_TEXTURE_2D, rows);
     glDrawArrays(GL_TRIANGLES, 0, 3);
 
+    draw_controls(width, height, controls);
+}
+
+void GlRenderer::draw_overlay(int width, int height, int see_through, const std::vector<ControlSprite>& controls)
+{
+    const auto shown = picture_area(width, height);
+    const int bottom = height - shown.y - shown.height;
+    glActiveTexture(GL_TEXTURE0);
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+    glViewport(0, 0, width, height);
+    glDisable(GL_DEPTH_TEST);
+    glDisable(GL_CULL_FACE);
+    glBindVertexArray(vertices);
+    glUseProgram(overlay_program);
+    glUniform4f(overlay_place, float(shown.x), float(bottom + shown.height), float(shown.width), float(shown.height));
+    glUniform1f(overlay_clear, float(see_through));
+    for (int i = 0; i < 2; ++i) {
+        glActiveTexture(GL_TEXTURE0 + i);
+        glBindTexture(GL_TEXTURE_2D, textures[i]);
+    }
+    glUniform1i(glGetUniformLocation(overlay_program, "picture"), 0);
+    glUniform1i(glGetUniformLocation(overlay_program, "palette"), 1);
+    glDrawArrays(GL_TRIANGLES, 0, 3);
+    draw_controls(width, height, controls);
+    draw_scanlines(width, height);
+}
+
+void GlRenderer::draw_scanlines(int width, int height)
+{
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+    glViewport(0, 0, width, height);
+    glDisable(GL_DEPTH_TEST);
+    glDisable(GL_CULL_FACE);
+    glBindVertexArray(vertices);
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glUseProgram(scanline_program);
+    glUniform1f(scanline_place, static_cast<float>(height));
+    glDrawArrays(GL_TRIANGLES, 0, 3);
+    glDisable(GL_BLEND);
+}
+
+void GlRenderer::draw_controls(int, int height, const std::vector<ControlSprite>& controls)
+{
+    glActiveTexture(GL_TEXTURE0);
     glUseProgram(control_program);
     glEnable(GL_BLEND);
     glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);

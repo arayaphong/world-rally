@@ -2,6 +2,7 @@
 #include "android_audio.h"
 #include "android_frontend.h"
 #include "android_gamepad.h"
+#include "android_world.h"
 #include "asset_files.h"
 #include "frame_stats.h"
 #include "gl_renderer.h"
@@ -130,12 +131,13 @@ public:
 
     // Returns false when the graphics driver has lost the context.
     // handover_ns gets the time that the display took to accept the picture.
-    bool show(const std::vector<ControlSprite>& controls, std::int64_t& handover_ns)
+    bool show(const std::vector<ControlSprite>& controls, std::int64_t& handover_ns, bool over_world = false)
     {
         auto& frontend = android_frontend;
         if (frontend.changed) renderer->set_picture(frontend.indices.data(), frontend.palette.data());
         frontend.changed = false;
-        renderer->draw(width(), height(), controls);
+        if (over_world) renderer->draw_overlay(width(), height(), android_world_clear_color, controls);
+        else renderer->draw(width(), height(), controls);
         const auto drawn = now_ns();
         const bool shown = eglSwapBuffers(display, surface);
         handover_ns = now_ns() - drawn;
@@ -149,19 +151,21 @@ public:
     int width() const { return measure(EGL_WIDTH); }
     int height() const { return measure(EGL_HEIGHT); }
     GlRenderer& gl() { return *renderer; }
+    AndroidWorld& world_screen() { return *world; }
 
 private:
     EGLDisplay display = EGL_NO_DISPLAY;
     EGLContext context = EGL_NO_CONTEXT;
     EGLSurface surface = EGL_NO_SURFACE;
     std::unique_ptr<GlRenderer> renderer;
+    std::unique_ptr<AndroidWorld> world;
 
     void open(ANativeWindow* window)
     {
         display = eglGetDisplay(EGL_DEFAULT_DISPLAY);
         check(eglInitialize(display, nullptr, nullptr), "eglInitialize");
         const EGLint wanted[] = {EGL_RENDERABLE_TYPE, EGL_OPENGL_ES3_BIT, EGL_SURFACE_TYPE, EGL_WINDOW_BIT,
-                                 EGL_RED_SIZE, 8, EGL_GREEN_SIZE, 8, EGL_BLUE_SIZE, 8, EGL_NONE};
+                                 EGL_RED_SIZE, 8, EGL_GREEN_SIZE, 8, EGL_BLUE_SIZE, 8, EGL_DEPTH_SIZE, 24, EGL_NONE};
         EGLConfig config = nullptr;
         EGLint found = 0;
         check(eglChooseConfig(display, wanted, &config, 1, &found) && found, "eglChooseConfig");
@@ -174,10 +178,12 @@ private:
         if (__builtin_available(android 30, *))
             ANativeWindow_setFrameRate(window, drawn_frames_per_second, ANATIVEWINDOW_FRAME_RATE_COMPATIBILITY_DEFAULT);
         renderer = std::make_unique<GlRenderer>();
+        world = std::make_unique<AndroidWorld>([this] { return std::make_pair(width(), height()); });
         android_frontend.changed = true;
     }
     void close()
     {
+        world.reset();
         renderer.reset();
         eglMakeCurrent(display, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT);
         if (surface != EGL_NO_SURFACE) eglDestroySurface(display, surface);
@@ -308,7 +314,12 @@ struct App {
         handover = 0;
         place_controls(false);
         read_input();
-        if (!game) game = std::make_unique<Game>(android->activity, touch);
+        android_world_frame = false;
+        android_world_clear_color = -1;
+        if (!game) {
+            game = std::make_unique<Game>(android->activity, touch);
+            attach_solid();
+        }
         if (!game->step()) {
             stopped = true;
             game.reset();
@@ -318,7 +329,7 @@ struct App {
         if (android_frontend.rumble >= 0) java.rumble(android_frontend.rumble, playing_with_pad ? pad.device() : AndroidGamepad::none);
         android_frontend.rumble = -1;
         android_frontend.changed |= touch.take_changed();
-        if (android_frontend.changed) show();
+        if (android_frontend.changed || android_world_frame) show(android_world_frame);
         measure(vsync, now_ns() - start - handover, raced);
         watch_pause_button(vsync);
     }
@@ -436,10 +447,15 @@ struct App {
         show_controls(true);
     }
 
-    void show()
+    void attach_solid()
+    {
+        if (game && screen) game->services.use_world_screen(screen->world_screen(), "3d/solid");
+    }
+
+    void show(bool over_world = false)
     {
         const auto controls = playing_with_pad ? std::vector<ControlSprite>{} : touch.sprites();
-        if (screen->show(controls, handover)) return;
+        if (screen->show(controls, handover, over_world)) return;
         open_screen();
         screen->show(controls, handover);
     }
@@ -448,6 +464,7 @@ struct App {
     {
         screen.reset(); // its surface must go before the window can have another
         screen = std::make_unique<Screen>(android->window);
+        attach_solid();
         place_controls(true);
     }
 

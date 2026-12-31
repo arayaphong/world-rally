@@ -407,7 +407,7 @@ void GlWorld::load_backdrop(const wrf_world_picture& picture) const
     glGenerateMipmap(GL_TEXTURE_2D);
 }
 
-void GlWorld::draw(const wrf_world_picture& picture, int width, int height)
+void GlWorld::draw(const wrf_world_picture& picture, int width, int height, int origin_x, int origin_y)
 {
     load_backdrop(picture);
     glActiveTexture(GL_TEXTURE2);
@@ -423,7 +423,7 @@ void GlWorld::draw(const wrf_world_picture& picture, int width, int height)
     glPixelStorei(GL_UNPACK_ALIGNMENT, 2);
     glTexImage2D(GL_TEXTURE_2D, 0, GL_R16I, bend_columns, bend_rows, 0, GL_RED_INTEGER, GL_SHORT, table.data());
 
-    glViewport(0, 0, width, height);
+    glViewport(origin_x, origin_y, width, height);
     glDisable(GL_BLEND);
     glDisable(GL_CULL_FACE);
     glEnable(GL_DEPTH_TEST);
