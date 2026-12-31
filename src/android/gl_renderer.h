@@ -24,6 +24,8 @@ public:
     void draw(int width, int height, const std::vector<ControlSprite>& controls = {});
     // Draw the HUD and controls over an already-rendered 3D world. see_through is left untouched.
     void draw_overlay(int width, int height, int see_through, const std::vector<ControlSprite>& controls = {});
+    // Apply the scanlines to the finished framebuffer just before it is shown.
+    void draw_scanlines(int width, int height);
 
 private:
     GLuint rows_program = 0, beam_program = 0, control_program = 0, scanline_program = 0, overlay_program = 0, rows = 0, rows_target = 0, vertices = 0, textures[2]{}, control_textures[CONTROL_COUNT]{};

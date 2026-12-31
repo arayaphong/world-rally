@@ -79,16 +79,13 @@ void main()
 }
 )";
 
-// Gentle horizontal lines on the 3D scene. HUD and controls are drawn after it.
 constexpr char scanline_source[] = R"(#version 300 es
 precision highp float;
-uniform vec4 area;
+uniform float height;
 out vec4 color;
 void main()
 {
-    float local = area.y - gl_FragCoord.y;
-    if (local < 0.0 || local >= area.w) discard;
-    float wave = .5 + .5 * cos(6.2831853 * (local / area.w) * 200.0);
+    float wave = .5 + .5 * cos(6.2831853 * (gl_FragCoord.y / height) * 200.0);
     color = vec4(0.0, 0.0, 0.0, .16 * wave);
 }
 )";
@@ -159,7 +156,7 @@ GlRenderer::GlRenderer() : rows_program(link(rows_source)), beam_program(link(be
     control_place = glGetUniformLocation(control_program, "place");
     overlay_place = glGetUniformLocation(overlay_program, "area");
     overlay_clear = glGetUniformLocation(overlay_program, "clear_color");
-    scanline_place = glGetUniformLocation(scanline_program, "area");
+    scanline_place = glGetUniformLocation(scanline_program, "height");
     opacity = glGetUniformLocation(control_program, "opacity");
     glGenVertexArrays(1, &vertices);
     glGenTextures(2, textures);
@@ -266,12 +263,6 @@ void GlRenderer::draw_overlay(int width, int height, int see_through, const std:
     glDisable(GL_DEPTH_TEST);
     glDisable(GL_CULL_FACE);
     glBindVertexArray(vertices);
-    glEnable(GL_BLEND);
-    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-    glUseProgram(scanline_program);
-    glUniform4f(scanline_place, float(shown.x), float(bottom + shown.height), float(shown.width), float(shown.height));
-    glDrawArrays(GL_TRIANGLES, 0, 3);
-    glDisable(GL_BLEND);
     glUseProgram(overlay_program);
     glUniform4f(overlay_place, float(shown.x), float(bottom + shown.height), float(shown.width), float(shown.height));
     glUniform1f(overlay_clear, float(see_through));
@@ -283,6 +274,22 @@ void GlRenderer::draw_overlay(int width, int height, int see_through, const std:
     glUniform1i(glGetUniformLocation(overlay_program, "palette"), 1);
     glDrawArrays(GL_TRIANGLES, 0, 3);
     draw_controls(width, height, controls);
+    draw_scanlines(width, height);
+}
+
+void GlRenderer::draw_scanlines(int width, int height)
+{
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+    glViewport(0, 0, width, height);
+    glDisable(GL_DEPTH_TEST);
+    glDisable(GL_CULL_FACE);
+    glBindVertexArray(vertices);
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glUseProgram(scanline_program);
+    glUniform1f(scanline_place, static_cast<float>(height));
+    glDrawArrays(GL_TRIANGLES, 0, 3);
+    glDisable(GL_BLEND);
 }
 
 void GlRenderer::draw_controls(int, int height, const std::vector<ControlSprite>& controls)
