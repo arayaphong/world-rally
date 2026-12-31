@@ -79,6 +79,20 @@ void main()
 }
 )";
 
+// Gentle horizontal lines on the 3D scene. HUD and controls are drawn after it.
+constexpr char scanline_source[] = R"(#version 300 es
+precision highp float;
+uniform vec4 area;
+out vec4 color;
+void main()
+{
+    float local = area.y - gl_FragCoord.y;
+    if (local < 0.0 || local >= area.w) discard;
+    float wave = .5 + .5 * cos(6.2831853 * (local / area.w) * 200.0);
+    color = vec4(0.0, 0.0, 0.0, .16 * wave);
+}
+)";
+
 // HUD and names over 3D world. see_through is the clear color of StripRenderer.
 constexpr char overlay_source[] = R"(#version 300 es
 precision highp float;
@@ -133,7 +147,7 @@ void sample_exactly()
 
 } // namespace
 
-GlRenderer::GlRenderer() : rows_program(link(rows_source)), beam_program(link(beam_source)), control_program(link(control_source)), overlay_program(link(overlay_source))
+GlRenderer::GlRenderer() : rows_program(link(rows_source)), beam_program(link(beam_source)), control_program(link(control_source)), overlay_program(link(overlay_source)), scanline_program(link(scanline_source))
 {
     glUseProgram(control_program);
     glUniform1i(glGetUniformLocation(control_program, "image"), 0);
@@ -145,6 +159,7 @@ GlRenderer::GlRenderer() : rows_program(link(rows_source)), beam_program(link(be
     control_place = glGetUniformLocation(control_program, "place");
     overlay_place = glGetUniformLocation(overlay_program, "area");
     overlay_clear = glGetUniformLocation(overlay_program, "clear_color");
+    scanline_place = glGetUniformLocation(scanline_program, "area");
     opacity = glGetUniformLocation(control_program, "opacity");
     glGenVertexArrays(1, &vertices);
     glGenTextures(2, textures);
@@ -171,6 +186,7 @@ GlRenderer::~GlRenderer()
     glDeleteProgram(beam_program);
     glDeleteProgram(control_program);
     glDeleteProgram(overlay_program);
+    glDeleteProgram(scanline_program);
 }
 
 void GlRenderer::set_picture(const std::uint8_t* indices, const std::uint8_t* palette)
@@ -249,8 +265,13 @@ void GlRenderer::draw_overlay(int width, int height, int see_through, const std:
     glViewport(0, 0, width, height);
     glDisable(GL_DEPTH_TEST);
     glDisable(GL_CULL_FACE);
-    glDisable(GL_BLEND);
     glBindVertexArray(vertices);
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glUseProgram(scanline_program);
+    glUniform4f(scanline_place, float(shown.x), float(bottom + shown.height), float(shown.width), float(shown.height));
+    glDrawArrays(GL_TRIANGLES, 0, 3);
+    glDisable(GL_BLEND);
     glUseProgram(overlay_program);
     glUniform4f(overlay_place, float(shown.x), float(bottom + shown.height), float(shown.width), float(shown.height));
     glUniform1f(overlay_clear, float(see_through));

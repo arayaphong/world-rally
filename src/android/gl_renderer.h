@@ -26,9 +26,9 @@ public:
     void draw_overlay(int width, int height, int see_through, const std::vector<ControlSprite>& controls = {});
 
 private:
-    GLuint rows_program = 0, beam_program = 0, control_program = 0, overlay_program = 0, rows = 0, rows_target = 0, vertices = 0, textures[2]{}, control_textures[CONTROL_COUNT]{};
+    GLuint rows_program = 0, beam_program = 0, control_program = 0, scanline_program = 0, overlay_program = 0, rows = 0, rows_target = 0, vertices = 0, textures[2]{}, control_textures[CONTROL_COUNT]{};
     int rows_width = 0;
-    GLint rows_wide = -1, picture_place = -1, control_place = -1, opacity = -1, overlay_place = -1, overlay_clear = -1;
+    GLint rows_wide = -1, picture_place = -1, control_place = -1, opacity = -1, overlay_place = -1, overlay_clear = -1, scanline_place = -1;
 
     void draw_controls(int width, int height, const std::vector<ControlSprite>& controls);
 
