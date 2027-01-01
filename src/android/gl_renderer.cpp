@@ -273,8 +273,8 @@ void GlRenderer::draw_overlay(int width, int height, int see_through, const std:
     glUniform1i(glGetUniformLocation(overlay_program, "picture"), 0);
     glUniform1i(glGetUniformLocation(overlay_program, "palette"), 1);
     glDrawArrays(GL_TRIANGLES, 0, 3);
-    draw_controls(width, height, controls);
     draw_scanlines(width, height);
+    draw_controls(width, height, controls);
 }
 
 void GlRenderer::draw_scanlines(int width, int height)

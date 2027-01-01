@@ -315,7 +315,6 @@ struct App {
         place_controls(false);
         read_input();
         android_world_frame = false;
-        android_world_clear_color = -1;
         if (!game) {
             game = std::make_unique<Game>(android->activity, touch);
             attach_solid();
@@ -329,7 +328,8 @@ struct App {
         if (android_frontend.rumble >= 0) java.rumble(android_frontend.rumble, playing_with_pad ? pad.device() : AndroidGamepad::none);
         android_frontend.rumble = -1;
         android_frontend.changed |= touch.take_changed();
-        if (android_frontend.changed || android_world_frame) show(android_world_frame);
+        if (in_race() && !android_world_frame) screen->world_screen().draw_saved();
+        if (android_frontend.changed || android_world_frame) show(in_race());
         measure(vsync, now_ns() - start - handover, raced);
         watch_pause_button(vsync);
     }
