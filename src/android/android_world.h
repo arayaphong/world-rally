@@ -18,9 +18,13 @@ public:
 
     void load(const wrf_world_model& model, const wrf_world_textures& textures) override;
     void draw(const wrf_world_picture& picture) override;
+    // Redraw the most recent world picture when a menu frame does not render the track.
+    void draw_saved();
 
 private:
     void upload();
     std::function<std::pair<int, int>()> surface_size;
     GlWorld world;
+    wrf_world_picture last_picture{};
+    bool has_last_picture = false;
 };

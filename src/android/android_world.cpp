@@ -59,6 +59,15 @@ void AndroidWorld::upload()
 
 void AndroidWorld::draw(const wrf_world_picture& picture)
 {
+    last_picture = picture;
+    has_last_picture = true;
+    draw_saved();
+}
+
+void AndroidWorld::draw_saved()
+{
+    if (!has_last_picture) return;
+    const wrf_world_picture& picture = last_picture;
     const auto [width, height] = surface_size();
     const auto shown = picture_area(width, height);
     const int bottom = height - shown.y - shown.height;
