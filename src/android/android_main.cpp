@@ -315,7 +315,6 @@ struct App {
         place_controls(false);
         read_input();
         android_world_frame = false;
-        android_world_clear_color = -1;
         if (!game) {
             game = std::make_unique<Game>(android->activity, touch);
             attach_solid();
